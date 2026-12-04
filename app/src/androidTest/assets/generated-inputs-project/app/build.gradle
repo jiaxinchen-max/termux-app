@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+android { namespace 'test.generated.input'; compileSdk 34; buildToolsVersion '34.0.0'; defaultConfig { minSdk 24; targetSdk 34 }; flavorDimensions += 'tier'; productFlavors { free { dimension 'tier' }; paid { dimension 'tier' } } }
+dependencies { implementation project(':library') }
+abstract class GeneratedResources extends DefaultTask {
+ @OutputDirectory abstract DirectoryProperty getOutputDir()
+ @TaskAction void generate() {
+  def target = outputDir.file('values/designer_generated.xml').get().asFile
+  target.parentFile.mkdirs()
+  target.text = "<resources><string name='generated_message'>Manifest source</string></resources>"
+ }
+}
+abstract class TransformManifest extends DefaultTask {
+ @InputFile abstract RegularFileProperty getSourceManifest()
+ @OutputFile abstract RegularFileProperty getFinalManifest()
+ @TaskAction void transform() {
+  def target = finalManifest.get().asFile
+  target.parentFile.mkdirs()
+  target.text = sourceManifest.get().asFile.getText('UTF-8').replace('@style/SourceTheme', '@style/FinalTheme')
+ }
+}
+androidComponents.onVariants(androidComponents.selector().withName('freeDebug')) { variant ->
+ def generate = tasks.register('generateDesignerResources', GeneratedResources)
+ variant.sources.res.addGeneratedSourceDirectory(generate, { it.outputDir })
+ def transform = tasks.register('transformDesignerManifest', TransformManifest)
+ variant.artifacts.use(transform).wiredWithFiles({ it.sourceManifest }, { it.finalManifest }).toTransform(com.android.build.api.artifact.SingleArtifact.MERGED_MANIFEST.INSTANCE)
+}

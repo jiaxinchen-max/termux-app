@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "serial": "emulator-5556",
+  "files": 15,
+  "seconds": 40.907,
+  "apk_sha256": "12db54624b5d02813fd8807be5b00d03992a192be4791e6063715ff94acc9d26",
+  "apk_bytes": 47010754,
+  "preserved_projects_preferences_and_job": true,
+  "checks": [
+    "single workspace command after Save and Activity recreation",
+    "all saved disk files unchanged immediately after the batch undo",
+    "unopened draft retained its individual redo",
+    "explicit second save persisted restored contents for all 15 files"
+  ]
+}

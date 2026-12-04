@@ -4,7 +4,7 @@
   "modules": [
     {
       "path": ":annotation:annotations",
-      "disposition": "待迁移评估",
+      "disposition": "按需设计器编入固定的 ViewAdapter 注解，用于原 adapter 来源与注册；其余注解按消费点处理。",
       "verified": false,
       "gradleProjectReferences": [
         "utilities.frameworkStubs",
@@ -15,11 +15,12 @@
         "common.jkotlin"
       ],
       "buildFileSha256": "f7a065fd6653e70083b764fef6bf5df4e3923dbec33d1ae9d957fd562f5c9a45",
-      "sourceFiles": 2
+      "sourceFiles": 2,
+      "classification": "compiled-subset"
     },
     {
       "path": ":annotation:processors",
-      "disposition": "待迁移评估",
+      "disposition": "原 EventBus 注解生成器。宿主使用显式监听与任务回调，原生成器未接入。",
       "verified": false,
       "gradleProjectReferences": [
         "annotation.annotations",
@@ -32,11 +33,12 @@
         "google.auto.service.annotations"
       ],
       "buildFileSha256": "f59d7d5819d780f724e9873ff434237cb485954f569e044eb2b051b2d84d54d9",
-      "sourceFiles": 1
+      "sourceFiles": 1,
+      "classification": "build-time-adaptation"
     },
     {
       "path": ":annotation:processors-ksp",
-      "disposition": "待迁移评估",
+      "disposition": "原 ViewAdapter 索引生成器。按需设计器使用固定的 SDK adapter 注册；其余 KSP 输出待逐项核对。",
       "verified": false,
       "gradleProjectReferences": [
         "annotation.annotations"
@@ -49,11 +51,12 @@
         "google.auto.service.annotations"
       ],
       "buildFileSha256": "827da50f10756effff46d58edc56743fb31f676bb66916f98859be334b02022c",
-      "sourceFiles": 5
+      "sourceFiles": 5,
+      "classification": "build-time-adaptation"
     },
     {
       "path": ":core:actions",
-      "disposition": "待迁移评估",
+      "disposition": "IdeActivity 与各编辑任务接通动作菜单。完整上游动作注册和事件 SPI 待核对。",
       "verified": false,
       "gradleProjectReferences": [
         "core.common",
@@ -72,11 +75,15 @@
         "google.material"
       ],
       "buildFileSha256": "73107273ba9ce48096229a301f8e3fb9fe157dac15c13ef3e141452a7adb9640",
-      "sourceFiles": 12
+      "sourceFiles": 12,
+      "classification": "host-adaptation",
+      "surfaceEvidence": [
+        "evidence/java-registered-actions-coverage.json"
+      ]
     },
     {
       "path": ":core:app",
-      "disposition": "待迁移评估",
+      "disposition": "Termux IDE 欢迎页、工作区、Gradle 任务和语言入口接通；其余设置及兼容性见实施清单。",
       "verified": false,
       "gradleProjectReferences": [
         "annotation.processors",
@@ -162,11 +169,15 @@
         "logging.logback.core"
       ],
       "buildFileSha256": "bd5cb5e19016425dbe886674a09892a475f6955d77199ede2d15a725f2216494",
-      "sourceFiles": 305
+      "sourceFiles": 305,
+      "classification": "host-adaptation",
+      "surfaceEvidence": [
+        "evidence/vulkan-snake-acceptance.json"
+      ]
     },
     {
       "path": ":core:common",
-      "disposition": "待迁移评估",
+      "disposition": "Tree-sitter 组件使用原共享源码；原运行时公共接口仍按现有宿主入口适配。",
       "verified": false,
       "gradleProjectReferences": [
         "core.resources",
@@ -196,11 +207,15 @@
         "tests.robolectric"
       ],
       "buildFileSha256": "1c1f5171b1548050baa038d202e085ef990037ea4747827ee44ba956e80580d4",
-      "sourceFiles": 82
+      "sourceFiles": 82,
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/incremental-verification.json"
+      ]
     },
     {
       "path": ":core:indexing-api",
-      "disposition": "待迁移评估",
+      "disposition": "ide-index 编入原 ClassTrie 所需接口并进入实际源码、依赖和平台索引；完整接口待核对。",
       "verified": false,
       "gradleProjectReferences": [
         "core.common",
@@ -213,11 +228,16 @@
         "google.auto.service.annotations"
       ],
       "buildFileSha256": "cb9e7c361ec4319f01f6fabe62fa5d89ce9052d50e5cd701a90f0dba1c8186b5",
-      "sourceFiles": 6
+      "sourceFiles": 6,
+      "evidence": "evidence/java-language-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/project-model-store-verification.json"
+      ]
     },
     {
       "path": ":core:indexing-core",
-      "disposition": "待迁移评估",
+      "disposition": "ide-index 编入类树及 JAR 索引读取所需源码。完整增量和资源索引覆盖仍待验收。",
       "verified": false,
       "gradleProjectReferences": [
         "core.common",
@@ -232,11 +252,16 @@
         "google.auto.service.annotations"
       ],
       "buildFileSha256": "530ea334b232cd19484639372a4f85d60c4b9234adac55c02e6d7af055f61caf",
-      "sourceFiles": 3
+      "sourceFiles": 3,
+      "evidence": "evidence/java-language-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/project-model-store-verification.json"
+      ]
     },
     {
       "path": ":core:lsp-api",
-      "disposition": "待迁移评估",
+      "disposition": "宿主使用有界 Java/XML 请求和快照收据，取消与错误适配到 Sora；通用 LSP 接口未完整接入。",
       "verified": false,
       "gradleProjectReferences": [
         "annotation.processors",
@@ -259,11 +284,15 @@
         "google.material"
       ],
       "buildFileSha256": "5070d756aae797b9f3b2ecf4106b1014d51bbd2efd873b981a2f47290ef753b0",
-      "sourceFiles": 24
+      "sourceFiles": 24,
+      "classification": "host-adaptation",
+      "surfaceEvidence": [
+        "evidence/bulk-language-device.json"
+      ]
     },
     {
       "path": ":core:lsp-models",
-      "disposition": "待迁移评估",
+      "disposition": "编入原 TextEdit 和 IndexedTextEdit；其余服务模型通过宿主请求适配。",
       "verified": false,
       "gradleProjectReferences": [
         "core.common"
@@ -277,11 +306,16 @@
         "composite.fuzzysearch"
       ],
       "buildFileSha256": "aab05c2dd5ccbb703f241a4c53acb46ecec4dd704ae665b5bc9681cac8c10e7e",
-      "sourceFiles": 22
+      "sourceFiles": 22,
+      "evidence": "evidence/xml-language-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/xml-attribute-values-verification.json"
+      ]
     },
     {
       "path": ":core:projects",
-      "disposition": "待迁移评估",
+      "disposition": "编入原 ClassTrie 所需项目源码，由真实 Gradle 模型与 Termux 项目工作区供给。",
       "verified": false,
       "gradleProjectReferences": [
         "annotation.processors",
@@ -304,11 +338,15 @@
         "google.guava"
       ],
       "buildFileSha256": "203ddcdfad3924a747f8336dbe316d68ca422731292752f8495cc9acd10b819a",
-      "sourceFiles": 26
+      "sourceFiles": 26,
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/project-model-store-verification.json"
+      ]
     },
     {
       "path": ":core:resources",
-      "disposition": "待迁移评估",
+      "disposition": "固定上游图标、布局等只按使用点接入，Termux 管理宿主本地化和主题。",
       "verified": false,
       "gradleProjectReferences": [],
       "libraryAliases": [
@@ -318,11 +356,15 @@
         "google.material"
       ],
       "buildFileSha256": "c628806e5d90eb28136ad6458409f032d9c9995b9e2b1c0a883d2661a212f491",
-      "sourceFiles": 243
+      "sourceFiles": 243,
+      "classification": "host-adaptation",
+      "surfaceEvidence": [
+        "evidence/designer-registry-verification.json"
+      ]
     },
     {
       "path": ":editor:api",
-      "disposition": "待迁移评估",
+      "disposition": "Tree-sitter 编入已用增量编辑器 API，宿主编辑与会话使用固定 Sora 内核。",
       "verified": false,
       "gradleProjectReferences": [
         "core.common",
@@ -334,11 +376,15 @@
         "androidide.ts"
       ],
       "buildFileSha256": "e5ccd94143503ec2e3a141a2f897053d3acfa587208a6f443d66260a423d662f",
-      "sourceFiles": 22
+      "sourceFiles": 22,
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/incremental-verification.json"
+      ]
     },
     {
       "path": ":editor:impl",
-      "disposition": "待迁移评估",
+      "disposition": "原配色、跨度、增量文档及 Java 查询规则运行于按需插件；其他语言入口与事件仍待。",
       "verified": false,
       "gradleProjectReferences": [
         "annotation.annotations",
@@ -380,11 +426,20 @@
         "versions.ksp"
       ],
       "buildFileSha256": "95033513e5d5e99eef20b5ddd5de2b2c701ae65deff22878654a41817032ad6f",
-      "sourceFiles": 118
+      "sourceFiles": 118,
+      "partialVerification": [
+        "evidence/treesitter-palette-verification.json",
+        "evidence/newline-verification.json",
+        "evidence/completion-api-verification.json"
+      ],
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/incremental-verification.json"
+      ]
     },
     {
       "path": ":editor:lexers",
-      "disposition": "待迁移评估",
+      "disposition": "宿主基础词法回退加按需五语言 Tree-sitter；全部原 lexer 覆盖仍待核对。",
       "verified": false,
       "gradleProjectReferences": [],
       "libraryAliases": [
@@ -394,11 +449,15 @@
         "tests.junit"
       ],
       "buildFileSha256": "9aef55d14695831d651aeb7309d08fa30527c95ba203d57bc83ef158d0a1aa44",
-      "sourceFiles": 17
+      "sourceFiles": 17,
+      "classification": "host-adaptation",
+      "surfaceEvidence": [
+        "evidence/incremental-verification.json"
+      ]
     },
     {
       "path": ":editor:treesitter",
-      "disposition": "待迁移评估",
+      "disposition": "原增量文档、编辑旧树和查询运行于按需 DEX/JNI；完整 worker 生命周期和其它语言仍待。",
       "verified": false,
       "gradleProjectReferences": [
         "core.common",
@@ -412,33 +471,40 @@
         "common.kotlin.coroutines.android"
       ],
       "buildFileSha256": "0d34fbfd78ca0ba46d5b535bf7cbafe48b101810f3839684331da288d5028651",
-      "sourceFiles": 28
+      "sourceFiles": 28,
+      "partialVerification": "evidence/treesitter-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/incremental-verification.json"
+      ]
     },
     {
       "path": ":event:eventbus",
-      "disposition": "待迁移评估",
+      "disposition": "原异步事件分发由当前入口的显式监听、收据与任务回调承接。其余上游事件待核对。",
       "verified": false,
       "gradleProjectReferences": [],
       "libraryAliases": [
         "common.jkotlin"
       ],
       "buildFileSha256": "f2ff951f36967f92f426f6ecc1b25b5f2a13c5c544df5cd0f568b9d048420d85",
-      "sourceFiles": 28
+      "sourceFiles": 28,
+      "classification": "host-adaptation"
     },
     {
       "path": ":event:eventbus-android",
-      "disposition": "待迁移评估",
+      "disposition": "宿主以 Android Handler、生命周期与 Sora 事件分发所接功能，未嵌入原 Android EventBus。",
       "verified": false,
       "gradleProjectReferences": [
         "event.eventbus"
       ],
       "libraryAliases": [],
       "buildFileSha256": "d9df7c8de0d30594056dff8a3ee0861363a8acecc39f4254e3bec297cbac4e72",
-      "sourceFiles": 5
+      "sourceFiles": 5,
+      "classification": "host-adaptation"
     },
     {
       "path": ":event:eventbus-events",
-      "disposition": "待迁移评估",
+      "disposition": "文件、草稿和偏好事件在已接工作区流转；其余事件与效果仍待核对。",
       "verified": false,
       "gradleProjectReferences": [
         "event.eventbus",
@@ -449,11 +515,15 @@
         "common.kotlin"
       ],
       "buildFileSha256": "3b931f779b7e6bafd410c1d8a44644284602c4564b43b8155eaf40dc7149d905",
-      "sourceFiles": 10
+      "sourceFiles": 10,
+      "classification": "host-adaptation",
+      "surfaceEvidence": [
+        "evidence/file-creation-verification.json"
+      ]
     },
     {
       "path": ":java:javac-services",
-      "disposition": "待迁移评估",
+      "disposition": "按需 Java JVM 使用固定 relocated javac，并复用真实分析会话。完整编译服务接口仍待。",
       "verified": false,
       "gradleProjectReferences": [
         "core.common",
@@ -469,11 +539,15 @@
         "tests.robolectric"
       ],
       "buildFileSha256": "d031dcdaae552a3b887d6e8990d11576fe6ad4fbc7712ed49231c15d2bddf9bf",
-      "sourceFiles": 39
+      "sourceFiles": 39,
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/bulk-language-device.json"
+      ]
     },
     {
       "path": ":java:lsp",
-      "disposition": "待迁移评估",
+      "disposition": "已接补全、签名、定义、引用、诊断、格式化及登记代码动作；其它上下文和更细粒度分析待完成。",
       "verified": false,
       "gradleProjectReferences": [
         "annotation.processors",
@@ -512,11 +586,16 @@
         "google.material"
       ],
       "buildFileSha256": "7135b36da4ba2905f82d5842a441616ecd18a5c79e3ccd4a4a0608f7f1a889d7",
-      "sourceFiles": 152
+      "sourceFiles": 152,
+      "evidence": "evidence/java-language-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/bulk-language-device.json"
+      ]
     },
     {
       "path": ":logging:idestats",
-      "disposition": "待迁移评估",
+      "disposition": "原 IDE 使用统计与上报 worker。未接入原统计 SDK，独立记录此项，未作为设备构建或运行验收。",
       "verified": false,
       "gradleProjectReferences": [
         "core.common",
@@ -539,11 +618,12 @@
         "tests.google.truth"
       ],
       "buildFileSha256": "d403eb4536d260dd4295fad63c46f98f66a5b5b45e08a8bdee11456e9887bc82",
-      "sourceFiles": 7
+      "sourceFiles": 7,
+      "classification": "scope-review"
     },
     {
       "path": ":logging:logger",
-      "disposition": "固定原始源码合并编译至独立 native JVM tooling 服务；宿主同步链路已接入，设备回归待完成",
+      "disposition": "各按需引擎或宿主接入原日志接口所需源码，UI 从实际作业和运行客户端读取。",
       "verified": false,
       "gradleProjectReferences": [
         "utilities.buildInfo",
@@ -557,11 +637,15 @@
       ],
       "buildFileSha256": "675db3bebe51ad24206bf739d07ca85648548e3dd25d664e2644997ea03f4ec2",
       "sourceFiles": 10,
-      "evidence": "evidence/tooling-verification.json"
+      "evidence": "evidence/tooling-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/tooling-verification.json"
+      ]
     },
     {
       "path": ":logging:logsender",
-      "disposition": "待迁移评估",
+      "disposition": "固定 LogSender AAR 支持同进程重连、主进程日志和受限宿主连接，公开载荷已实测。多进程待核对。",
       "verified": false,
       "gradleProjectReferences": [],
       "libraryAliases": [
@@ -570,11 +654,16 @@
         "tests.robolectric"
       ],
       "buildFileSha256": "9a0b477a91aa33c9e15359e5cda27b4679ae46dda27c74915b57c4abeec6be2f",
-      "sourceFiles": 16
+      "sourceFiles": 16,
+      "evidence": "evidence/run-logs-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/logsender-public-metrics.json"
+      ]
     },
     {
       "path": ":logging:logsender-sample",
-      "disposition": "待迁移评估",
+      "disposition": "上游日志发送示例为验证用工程。Termux 使用隔离运行日志测试工程。",
       "verified": false,
       "gradleProjectReferences": [
         "logging.logger",
@@ -589,11 +678,15 @@
         "tests.robolectric"
       ],
       "buildFileSha256": "3bfaf7efbd1c80b58b7af882418da334d6e03b443cc6a9b42a61873c8c0a36f2",
-      "sourceFiles": 11
+      "sourceFiles": 11,
+      "classification": "test-fixture",
+      "surfaceEvidence": [
+        "evidence/logsender-public-metrics.json"
+      ]
     },
     {
       "path": ":termux:application",
-      "disposition": "复用现有 Termux 模块",
+      "disposition": "复用目标 app 的 Termux 原生应用及工具环境。",
       "verified": false,
       "gradleProjectReferences": [
         "core.common",
@@ -617,11 +710,15 @@
         "google.material"
       ],
       "buildFileSha256": "908e7e24bb5ee32b478e66ffced9e92e2139e49fe6fe93a927369c283d778fc0",
-      "sourceFiles": 41
+      "sourceFiles": 41,
+      "classification": "runtime-reuse",
+      "surfaceEvidence": [
+        "evidence/vulkan-snake-acceptance.json"
+      ]
     },
     {
       "path": ":termux:emulator",
-      "disposition": "复用现有 Termux 模块",
+      "disposition": "复用目标 terminal-emulator 的终端内核。",
       "verified": false,
       "gradleProjectReferences": [
         "testing.unitTest"
@@ -630,11 +727,15 @@
         "androidx.annotation"
       ],
       "buildFileSha256": "fa97c38f74842c0e8be1cad3f6e17344e1f7990ea0190fb42e1b1e10dd973829",
-      "sourceFiles": 35
+      "sourceFiles": 35,
+      "classification": "runtime-reuse",
+      "surfaceEvidence": [
+        "evidence/vulkan-snake-acceptance.json"
+      ]
     },
     {
       "path": ":termux:shared",
-      "disposition": "复用现有 Termux 模块",
+      "disposition": "复用目标 termux-shared 的 Termux 环境、路径和进程接口。",
       "verified": false,
       "gradleProjectReferences": [
         "core.common",
@@ -661,11 +762,15 @@
         "google.material"
       ],
       "buildFileSha256": "b841847f819ba4580860c89c22c76b2f945c377824ac00aa7b47132b3d222231",
-      "sourceFiles": 129
+      "sourceFiles": 129,
+      "classification": "runtime-reuse",
+      "surfaceEvidence": [
+        "evidence/vulkan-snake-acceptance.json"
+      ]
     },
     {
       "path": ":termux:view",
-      "disposition": "复用现有 Termux 模块",
+      "disposition": "复用目标 terminal-view 的原终端界面。",
       "verified": false,
       "gradleProjectReferences": [
         "core.resources",
@@ -676,11 +781,15 @@
         "androidx.annotation"
       ],
       "buildFileSha256": "08b857006284a91216b47120e592f23a9cf2e08c0f337f3c7291f8d8360a4d08",
-      "sourceFiles": 9
+      "sourceFiles": 9,
+      "classification": "runtime-reuse",
+      "surfaceEvidence": [
+        "evidence/vulkan-snake-acceptance.json"
+      ]
     },
     {
       "path": ":testing:androidTest",
-      "disposition": "待迁移评估",
+      "disposition": "目标 app AndroidTest 使用真实 TermuxApplication、原生进程和设备插件。兼容矩阵仍待补齐。",
       "verified": false,
       "gradleProjectReferences": [
         "core.common",
@@ -702,11 +811,15 @@
         "tests.junit"
       ],
       "buildFileSha256": "1dc492adcc05109da5ece4c6e6603075a0e4bd07bfd210055f5b08eaa7f4bff7",
-      "sourceFiles": 8
+      "sourceFiles": 8,
+      "classification": "test-fixture",
+      "surfaceEvidence": [
+        "evidence/vulkan-snake-acceptance.json"
+      ]
     },
     {
       "path": ":testing:benchmarks",
-      "disposition": "待迁移评估",
+      "disposition": "以当前设备分阶段耗时和缓存命中作为进度证据；未完整移入上游基准。",
       "verified": false,
       "gradleProjectReferences": [
         "core.common",
@@ -725,11 +838,15 @@
         "tests.junit"
       ],
       "buildFileSha256": "149a521d167a5aa9e82bb493d6b49af51f16749d77c41ec18b59f217748dc701",
-      "sourceFiles": 2
+      "sourceFiles": 2,
+      "classification": "test-fixture",
+      "surfaceEvidence": [
+        "evidence/external-gradle-configuration-verification.json"
+      ]
     },
     {
       "path": ":testing:commonTest",
-      "disposition": "待迁移评估",
+      "disposition": "目标使用现有宿主和设备夹具基础设施。未直接接入上游通用测试模块。",
       "verified": false,
       "gradleProjectReferences": [
         "logging.logger",
@@ -741,11 +858,12 @@
         "tests.junit"
       ],
       "buildFileSha256": "004e5eb12d029f82733ad21eb839b6ed11a6baa0aae5c22b5b6eb46433204bec",
-      "sourceFiles": 5
+      "sourceFiles": 5,
+      "classification": "test-fixture"
     },
     {
       "path": ":testing:gradleToolingTest",
-      "disposition": "待迁移评估",
+      "disposition": "真实 Gradle 模型、变体和设备构建有专项证据；更广工具版本测试待完成。",
       "verified": false,
       "gradleProjectReferences": [
         "logging.logger",
@@ -763,11 +881,15 @@
         "tests.robolectric"
       ],
       "buildFileSha256": "30a3b088a123369517fffaa342d7540637ef42b32177374eb9e9278187f6fa7e",
-      "sourceFiles": 3
+      "sourceFiles": 3,
+      "classification": "test-fixture",
+      "surfaceEvidence": [
+        "evidence/tooling-verification.json"
+      ]
     },
     {
       "path": ":testing:lspTest",
-      "disposition": "待迁移评估",
+      "disposition": "各按需组件使用定向语义测试与真实 Sora 设备用例；完整上游夹具待核。",
       "verified": false,
       "gradleProjectReferences": [
         "core.actions",
@@ -786,11 +908,15 @@
         "tests.mockito.kotlin"
       ],
       "buildFileSha256": "b327d38e25840304e2b12a3e3960fa30270910f4de44f292b25b2e6763507208",
-      "sourceFiles": 3
+      "sourceFiles": 3,
+      "classification": "test-fixture",
+      "surfaceEvidence": [
+        "evidence/bulk-language-device.json"
+      ]
     },
     {
       "path": ":testing:unitTest",
-      "disposition": "待迁移评估",
+      "disposition": "目标使用宿主 Gradle/Robolectric 与独立 Linux 组件测试。",
       "verified": false,
       "gradleProjectReferences": [
         "core.common",
@@ -806,11 +932,12 @@
         "tests.robolectric"
       ],
       "buildFileSha256": "87823466c99850e52777c96332a01a480a014bb3f3d2d31e651fea7037fe22ad",
-      "sourceFiles": 0
+      "sourceFiles": 0,
+      "classification": "test-fixture"
     },
     {
       "path": ":tooling:api",
-      "disposition": "固定原始源码合并编译至独立 native JVM tooling 服务；宿主同步链路已接入，设备回归待完成",
+      "disposition": "固定 Tooling API 协议在按需 native JVM 服务中编译，宿主按请求映射真实模型。",
       "verified": false,
       "gradleProjectReferences": [
         "logging.logger",
@@ -826,11 +953,15 @@
       ],
       "buildFileSha256": "7f7c2b24aced78bfdafa126a10c0de7bf90c238158f0c061f7581a856e1c3f62",
       "sourceFiles": 20,
-      "evidence": "evidence/tooling-verification.json"
+      "evidence": "evidence/tooling-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/tooling-verification.json"
+      ]
     },
     {
       "path": ":tooling:builder-model-impl",
-      "disposition": "固定原始源码合并编译至独立 native JVM tooling 服务；宿主同步链路已接入，设备回归待完成",
+      "disposition": "固定模型构建器与所选 Gradle/AGP 实际工件集成；扩展兼容仍待。",
       "verified": false,
       "gradleProjectReferences": [
         "utilities.buildInfo"
@@ -841,11 +972,15 @@
       ],
       "buildFileSha256": "d6b86e6d4e2f5614991dcc99ebce1654004e929386a4b3ce143484ca824302c2",
       "sourceFiles": 37,
-      "evidence": "evidence/tooling-verification.json"
+      "evidence": "evidence/tooling-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/project-model-store-verification.json"
+      ]
     },
     {
       "path": ":tooling:events",
-      "disposition": "固定原始源码合并编译至独立 native JVM tooling 服务；宿主同步链路已接入，设备回归待完成",
+      "disposition": "固定 tooling 事件在 JVM 内使用；宿主显示进度、日志和取消结果。",
       "verified": false,
       "gradleProjectReferences": [],
       "libraryAliases": [
@@ -853,11 +988,15 @@
       ],
       "buildFileSha256": "83f6ae3949b05015e823dd1a668eae372c85312f45d6fb5b1f4fc6f607c33c2a",
       "sourceFiles": 48,
-      "evidence": "evidence/tooling-verification.json"
+      "evidence": "evidence/tooling-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/tooling-verification.json"
+      ]
     },
     {
       "path": ":tooling:impl",
-      "disposition": "固定原始源码合并编译至独立 native JVM tooling 服务；宿主同步链路已接入，设备回归待完成",
+      "disposition": "固定 Gradle 连接与模型同步在设备 JVM 使用。外部配置失效的设备专项仍待。",
       "verified": false,
       "gradleProjectReferences": [
         "testing.gradleToolingTest",
@@ -876,11 +1015,15 @@
       ],
       "buildFileSha256": "c4505c8c383dbb1284ff523e55eced659d11a849368a4c9eaa1691589849f4d6",
       "sourceFiles": 30,
-      "evidence": "evidence/tooling-verification.json"
+      "evidence": "evidence/tooling-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/external-gradle-configuration-verification.json"
+      ]
     },
     {
       "path": ":tooling:model",
-      "disposition": "固定原始源码合并编译至独立 native JVM tooling 服务；宿主同步链路已接入，设备回归待完成",
+      "disposition": "固定 Gradle 模型提供构建任务、变体、源集和依赖，宿主留存经指纹校验的模型。",
       "verified": false,
       "gradleProjectReferences": [
         "logging.logger",
@@ -893,11 +1036,15 @@
       ],
       "buildFileSha256": "d80daf82176fb5b26ef2dadbbededa53b627f6550d06d0efcfc093823758d9d4",
       "sourceFiles": 30,
-      "evidence": "evidence/tooling-verification.json"
+      "evidence": "evidence/tooling-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/project-model-store-verification.json"
+      ]
     },
     {
       "path": ":tooling:plugin",
-      "disposition": "待迁移评估",
+      "disposition": "构建时按需注入固定 LogSender AAR，另用真实 AGP init 脚本获取模型输入。其余原插件职责待核。",
       "verified": false,
       "gradleProjectReferences": [
         "tooling.pluginConfig",
@@ -910,20 +1057,28 @@
         "tests.junit.platformLauncher"
       ],
       "buildFileSha256": "c8594cb07430a2ebfc84188554a5dc24f83e60e537d826474a3592de6996c0e5",
-      "sourceFiles": 34
+      "sourceFiles": 34,
+      "classification": "host-adaptation",
+      "surfaceEvidence": [
+        "evidence/logsender-public-metrics.json"
+      ]
     },
     {
       "path": ":tooling:plugin-config",
-      "disposition": "待迁移评估",
+      "disposition": "LogSender 的可调试变体启用、依赖和配置由宿主固定声明及脚本传给 Gradle。",
       "verified": false,
       "gradleProjectReferences": [],
       "libraryAliases": [],
       "buildFileSha256": "4829a447bf17fd248dd50918c826cbbfb5d66132e8021f0fcf24427f90cc6bb8",
-      "sourceFiles": 2
+      "sourceFiles": 2,
+      "classification": "host-adaptation",
+      "surfaceEvidence": [
+        "evidence/logsender-public-metrics.json"
+      ]
     },
     {
       "path": ":utilities:build-info",
-      "disposition": "固定原始源码合并编译至独立 native JVM tooling 服务；宿主同步链路已接入，设备回归待完成",
+      "disposition": "按需 tooling 构建使用原版本接口所需源码，固定工件将版本和源摘要留在交付描述。",
       "verified": false,
       "gradleProjectReferences": [],
       "libraryAliases": [
@@ -931,11 +1086,15 @@
       ],
       "buildFileSha256": "74ad85ef2740ae8c8012c6e852aa395f90bd6592637e9a91dea7b18c28727700",
       "sourceFiles": 1,
-      "evidence": "evidence/tooling-verification.json"
+      "evidence": "evidence/tooling-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/tooling-verification.json"
+      ]
     },
     {
       "path": ":utilities:flashbar",
-      "disposition": "待迁移评估",
+      "disposition": "宿主沿用通知、Toast 和对话框呈现同类成功、错误及取消反馈。",
       "verified": false,
       "gradleProjectReferences": [
         "core.resources"
@@ -949,20 +1108,22 @@
         "google.material"
       ],
       "buildFileSha256": "36de4252b43f62e12457fd3fc6869ef0ce485b8cba591afa8932f1dcae3431fb",
-      "sourceFiles": 18
+      "sourceFiles": 18,
+      "classification": "host-adaptation"
     },
     {
       "path": ":utilities:framework-stubs",
-      "disposition": "待迁移评估",
+      "disposition": "原构建期框架桩由 Android SDK 和各组件的固定编译接口提供；APK 不载入框架桩。",
       "verified": false,
       "gradleProjectReferences": [],
       "libraryAliases": [],
       "buildFileSha256": "f1d1ab5ff1354c6fa86d7860bc07d77cfa3e6a5c696ac28aafe79de6bcc07f18",
-      "sourceFiles": 0
+      "sourceFiles": 0,
+      "classification": "build-time-adaptation"
     },
     {
       "path": ":utilities:lookup",
-      "disposition": "待迁移评估",
+      "disposition": "当前宿主通过显式插件接口和任务依赖传递能力，原通用 Lookup 注册表未迁移。",
       "verified": false,
       "gradleProjectReferences": [
         "logging.logger",
@@ -977,11 +1138,12 @@
         "tests.junit"
       ],
       "buildFileSha256": "8790dac4d68210d6b028dad06dee35a83422510e47530a3d1a7e66923f2fdf0d",
-      "sourceFiles": 6
+      "sourceFiles": 6,
+      "classification": "host-adaptation"
     },
     {
       "path": ":utilities:preferences",
-      "disposition": "待迁移评估",
+      "disposition": "编辑器、Java、XML、工具链、Gradle 和项目启动设置接入原行为对应的宿主偏好。其余设置见实施清单。",
       "verified": false,
       "gradleProjectReferences": [
         "core.common",
@@ -995,11 +1157,12 @@
         "google.material"
       ],
       "buildFileSha256": "f6483a3487d84b9578730e1314e54ea9254fa90dfd47237eb0e29b05ee0d07a5",
-      "sourceFiles": 29
+      "sourceFiles": 29,
+      "classification": "host-adaptation"
     },
     {
       "path": ":utilities:shared",
-      "disposition": "固定原始源码合并编译至独立 native JVM tooling 服务；宿主同步链路已接入，设备回归待完成",
+      "disposition": "多个组件编入实际使用的原共享工具，保留固定源码和独立发布边界。",
       "verified": false,
       "gradleProjectReferences": [
         "logging.logger",
@@ -1015,11 +1178,15 @@
       ],
       "buildFileSha256": "79f9bd2db2b2b1e94bf20fa16c70df6db0188d3b83e643594135c873b0857960",
       "sourceFiles": 28,
-      "evidence": "evidence/tooling-verification.json"
+      "evidence": "evidence/tooling-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/tooling-verification.json"
+      ]
     },
     {
       "path": ":utilities:templates-api",
-      "disposition": "待迁移评估",
+      "disposition": "模板 API 与参数模型由按需组件构建和消费，原八模板由真实向导调用。",
       "verified": false,
       "gradleProjectReferences": [
         "core.common",
@@ -1036,11 +1203,15 @@
         "google.material"
       ],
       "buildFileSha256": "23932cae11c3c42c8c4ca8085b5126810e13b63c0fe5dbcb0621188ddfce168a",
-      "sourceFiles": 51
+      "sourceFiles": 51,
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/templates-verification.json"
+      ]
     },
     {
       "path": ":utilities:templates-impl",
-      "disposition": "待迁移评估",
+      "disposition": "原八种工程模板及 recipes 在按需组件中实际生成代码。缩略图和其他兼容待验收。",
       "verified": false,
       "gradleProjectReferences": [
         "core.common",
@@ -1059,22 +1230,30 @@
         "google.auto.service.annotations"
       ],
       "buildFileSha256": "f98b32361d606b8ab38496bbcd3a253c29cdaea9f58371e04c00a07a29c954de",
-      "sourceFiles": 79
+      "sourceFiles": 79,
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/templates-verification.json"
+      ]
     },
     {
       "path": ":utilities:treeview",
-      "disposition": "待迁移评估",
+      "disposition": "宿主文件树和设计器层级接入展开、选择及动作；其他交互和用例继续核对。",
       "verified": false,
       "gradleProjectReferences": [],
       "libraryAliases": [
         "androidx.appcompat"
       ],
       "buildFileSha256": "1b16b9f06cd95a0647c0a7b41ac5c36fb248fd1fb1236b720cec6507de30329d",
-      "sourceFiles": 7
+      "sourceFiles": 7,
+      "classification": "host-adaptation",
+      "surfaceEvidence": [
+        "evidence/file-creation-verification.json"
+      ]
     },
     {
       "path": ":utilities:uidesigner",
-      "disposition": "待迁移评估",
+      "disposition": "接通可编辑画布、拖放、属性、XML 输出、历史和系统预览；其余资源及属性行为继续核对。",
       "verified": false,
       "gradleProjectReferences": [
         "annotation.annotations",
@@ -1104,11 +1283,16 @@
         "tests.robolectric"
       ],
       "buildFileSha256": "bbfcec1fa1dc0e18f3c2658e96c178da25a33a77194db9f17a4a6bf812d05c7d",
-      "sourceFiles": 70
+      "sourceFiles": 70,
+      "evidence": "evidence/layout-designer-verification.json",
+      "classification": "host-adaptation",
+      "surfaceEvidence": [
+        "evidence/designer-registry-verification.json"
+      ]
     },
     {
       "path": ":utilities:xml-inflater",
-      "disposition": "待迁移评估",
+      "disposition": "按需 ART 插件实际编入原布局处理器、视图模型和适配器；预览使用原资源注册生命周期。",
       "verified": false,
       "gradleProjectReferences": [
         "annotation.annotations",
@@ -1128,11 +1312,16 @@
         "versions.ksp"
       ],
       "buildFileSha256": "c43e7739776eabd1826b93252cffb093c1dd650039c5cb800fb10de9d104611f",
-      "sourceFiles": 123
+      "sourceFiles": 123,
+      "evidence": "evidence/layout-designer-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/designer-registry-verification.json"
+      ]
     },
     {
       "path": ":xml:aaptcompiler",
-      "disposition": "待迁移评估",
+      "disposition": "XML JVM 与设计器使用固定 AAPT 工具对所选配置和资源表解析；其余原资源覆盖待。",
       "verified": false,
       "gradleProjectReferences": [
         "logging.logger",
@@ -1152,11 +1341,15 @@
         "tests.robolectric"
       ],
       "buildFileSha256": "82394c5f1841f4c1821a98e02f473cc15e3e8e4b04864cee310e9871469f49f7",
-      "sourceFiles": 40
+      "sourceFiles": 40,
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/designer-registry-verification.json"
+      ]
     },
     {
       "path": ":xml:dom",
-      "disposition": "固定原始源码合并编译至独立 native JVM tooling 服务；宿主同步链路已接入，设备回归待完成",
+      "disposition": "固定 LemMinX/JAXP DOM 由按需 XML 和 tooling JAR 使用。",
       "verified": false,
       "gradleProjectReferences": [
         "utilities.shared"
@@ -1172,11 +1365,15 @@
       ],
       "buildFileSha256": "6fe3e965b73ecddf15e9960a74b416d372f7639edb0f1c6f64a305cdce41e874",
       "sourceFiles": 47,
-      "evidence": "evidence/tooling-verification.json"
+      "evidence": "evidence/tooling-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/xml-attribute-values-verification.json"
+      ]
     },
     {
       "path": ":xml:lsp",
-      "disposition": "待迁移评估",
+      "disposition": "固定 XML 格式化与多类资源规则已接，支持按包、布局类、权限和分段属性值补全。其余匹配兼容待。",
       "verified": false,
       "gradleProjectReferences": [
         "annotation.processors",
@@ -1202,11 +1399,16 @@
         "google.material"
       ],
       "buildFileSha256": "ea97bf5bf2e3d5b59941deab4e91fafa428d2847a7409673f2603c527bc62586",
-      "sourceFiles": 58
+      "sourceFiles": 58,
+      "evidence": "evidence/xml-language-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/xml-attribute-values-verification.json"
+      ]
     },
     {
       "path": ":xml:resources-api",
-      "disposition": "待迁移评估",
+      "disposition": "按需 XML 和设计器使用原模块/框架/AAR 资源表查询及配置选择。更广输入支持待验收。",
       "verified": false,
       "gradleProjectReferences": [
         "utilities.shared"
@@ -1219,11 +1421,15 @@
         "google.protobuf"
       ],
       "buildFileSha256": "2ccb30a427c040190ee97665527eef6d3833649d9aab8f5709f94f4d48bea47b",
-      "sourceFiles": 33
+      "sourceFiles": 33,
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/designer-registry-verification.json"
+      ]
     },
     {
       "path": ":xml:utils",
-      "disposition": "待迁移评估",
+      "disposition": "固定 API 版本及资源工具解析 SDK 元信息，并供 JVM/ART 组件使用。",
       "verified": false,
       "gradleProjectReferences": [
         "core.common",
@@ -1243,7 +1449,34 @@
         "tests.robolectric"
       ],
       "buildFileSha256": "f01abc19de5b3c7b9f96ce730f7434924781ad39bf4045d66e7db5cb8941bdcf",
-      "sourceFiles": 28
+      "sourceFiles": 28,
+      "partialVerification": "evidence/completion-api-verification.json",
+      "classification": "compiled-subset",
+      "surfaceEvidence": [
+        "evidence/xml-manifest-permission-api-verification.json"
+      ]
     }
-  ]
+  ],
+  "nativeJavaDependencies": {
+    "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "modules": [
+      "third-party/androidide-javac",
+      "third-party/androidide-java-format",
+      "third-party/androidide-java-language",
+      "third-party/androidide-api-versions"
+    ],
+    "compiler": "固定 composite-builds/build-deps/java-compiler 与 jdk-compiler，原 properties-parser 生成消息",
+    "formatter": "固定 composite-builds/build-deps/google-java-format；原 AutoValue 生成器",
+    "runtime": "现有 Termux native JDK17，独立按需组件，不进入 ART",
+    "evidence": "evidence/java-language-verification.json",
+    "apiVersions": "固定xml/utils七份API parser/registry/model，在按需JVM中运行；实际平台符号和javac擦除描述符",
+    "apiVersionsEvidence": "evidence/completion-api-verification.json"
+  },
+  "nativeXmlDependencies": {
+    "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "module": "third-party/androidide-xml-language",
+    "toolingSha256": "983dc4968a5f1800226e391031a1da26a58784f41c681b254c2496f4714b59df",
+    "runtime": "existing native JDK17 with thin XML JAR + verified published tooling JAR; not loaded by ART",
+    "evidence": "evidence/xml-language-verification.json"
+  }
 }

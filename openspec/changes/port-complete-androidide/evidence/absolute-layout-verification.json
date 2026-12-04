@@ -1,0 +1,113 @@
+{
+  "status": "passed",
+  "component": {
+    "status": "published-anonymous-verified",
+    "bytes": 831788,
+    "sha256": "231dcea9fdfcded004bc711c77fb4cf5dca6189e49562ead75a6aeabec2aec52",
+    "source_zip_bytes": 2884861,
+    "source_zip_sha256": "f2a7f1b337c436df4bbb6359edc230535dbc23de2cb3e12281a796224415e546",
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "upstream_compiled_files": 73,
+    "widget_adapter_sources": 50,
+    "resource_dependency_compiled_locally": false
+  },
+  "reproduction": "absolute-layout-reproduction.json",
+  "host_tests": 2,
+  "engine": {
+    "status": "passed",
+    "strict_native_full_layout_pixel_comparisons": 2,
+    "native_child_bounds_and_layout_params": 4,
+    "profiles": 2,
+    "sdk_absolute_parent_padding_and_coordinates": true,
+    "selection_drag_and_coordinate_undo": true,
+    "unsupported_margins_preserved_warned": true,
+    "resource_only_system_frontend": true,
+    "resource_archive_compilations": 1,
+    "elapsed_ms": 652
+  },
+  "ui": {
+    "status": "passed",
+    "actual_native_control_tap_selection": true,
+    "scaled_canvas_sdk_screen_transform": true,
+    "palette_add_undo": true,
+    "absolute_coordinate_and_recreation": true,
+    "single_editor_history": true,
+    "absolute_children_preserved": true,
+    "disk_unchanged": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0,
+    "elapsed_ms": 16847
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "be274f3f7c6cb64036a201171d36be185efa10a22c9088f3e3998c642fd852c0",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true,
+    "unique_probe_and_fixture_removed_by_test": true,
+    "candidate": "SHA-verified locally SDK-built ART JAR; production pin/protocol and read-only DEX loader"
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "be274f3f7c6cb64036a201171d36be185efa10a22c9088f3e3998c642fd852c0",
+    "apk_bytes": 48897320,
+    "dex_count": 17,
+    "defined_classes": 15697,
+    "missing_classes": [],
+    "errors": []
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 164,
+    "assets": [
+      {
+        "name": "designer-drawables-v21-231dcea9fdfc.jar",
+        "id": 811724794,
+        "bytes": 831788,
+        "sha256": "231dcea9fdfcded004bc711c77fb4cf5dca6189e49562ead75a6aeabec2aec52",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v21-231dcea9fdfc.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v21-231dcea9fdfc-sources.zip",
+        "id": 811724916,
+        "bytes": 2884861,
+        "sha256": "f2a7f1b337c436df4bbb6359edc230535dbc23de2cb3e12281a796224415e546",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v21-231dcea9fdfc-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v21-231dcea9fdfc.properties",
+        "id": 811725101,
+        "bytes": 253,
+        "sha256": "645153fc5272d1e5ac090362c5d61cda3a2f16f51e52e24b47c7c0ae82a580f8",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v21-231dcea9fdfc.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 167
+  },
+  "actual_reuse": [
+    "Unchanged original AbsoluteLayoutAdapter with compiled ViewGroupAdapter handlers",
+    "Public SDK AbsoluteLayout and AbsoluteLayout.LayoutParams; Android owns positioning, parent padding, measure and drawing",
+    "Existing source document/history, resource expansion, selection/drag and system archive frontends"
+  ],
+  "limits": [
+    "SDK x/y properties, no new drag-to-coordinate positioning algorithm. Existing order/drop behavior retained.",
+    "Unsupported margin/weight/layout_gravity are retained and warned about.",
+    "Two full-layout pixel comparisons at160LTR/320RTL with four child bounds/params checks; not all density/direction combinations or older/OEM devices.",
+    "One resource-only archive, zero project Gradle sync/build.",
+    "WebView and complete original inflater/metadata remain pending."
+  ],
+  "next": "Original WebView adapter with bounded blank SDK preview and explicit destroy lifecycle"
+}

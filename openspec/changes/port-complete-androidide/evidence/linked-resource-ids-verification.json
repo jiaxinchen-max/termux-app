@@ -1,0 +1,103 @@
+{
+  "status": "passed",
+  "version": 43,
+  "upstream_reuse": "AGP LinkApplicationAndroidResourcesTask stableIdsOutputFileProperty; AAPT2 --stable-ids",
+  "host_tests_passed": 12,
+  "apk_bytes": 48927643,
+  "apk_growth_bytes": 0,
+  "apk_sha256": "6fda45b9ff73c1e5b5d16eb7910751e18e3a2bbd75555e0f1c2942c0d4145ca8",
+  "original_fixture_syncs": 1,
+  "original_fixture_link_tasks": 1,
+  "additional_syncs_or_link_tasks_in_retest": 0,
+  "first_ui_failure": "Espresso Undo row visibility after the linked-ID checks",
+  "final_ui_seconds": 37.761,
+  "device": {
+    "status": "passed",
+    "built_ids": {
+      "array/mixed": 2130771968,
+      "color/accent": 2130837504,
+      "drawable/badge": 2130903040,
+      "id/built_anchor": 2130968576,
+      "layout/activity_main": 2131034112,
+      "layout/card": 2131034113,
+      "string/alias": 2131099648,
+      "string/value": 2131099649,
+      "style/Preview.Built": 2131165184
+    },
+    "both_previews_and_recreation": true,
+    "retained_fixture": true,
+    "gradle_jobs_during_preview": 0,
+    "elapsed_ms": 37555
+  },
+  "device_install": {
+    "status": "passed",
+    "installed_apk_sha256": "6fda45b9ff73c1e5b5d16eb7910751e18e3a2bbd75555e0f1c2942c0d4145ca8",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preferences_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "agp_8_6_1_configuration_probe": {
+    "status": "passed",
+    "agp": "8.6.1",
+    "app": {
+      "variant": "debug",
+      "applicationId": "com.example.templatejava.debug",
+      "path": "/Users/chenjiaxin/StudioProjects/termux-app/build/ide-probes/linked-resource-id-agp861/project/app/build/intermediates/stable_resource_ids_file/debug/processDebugResources/stableIds.txt"
+    },
+    "library_excluded": true,
+    "artifact_absent_after_help_only": true
+  },
+  "reproduction": {
+    "status": "passed",
+    "fresh_sdk_source_jar_identical": true,
+    "fresh_source_zip_identical": true,
+    "jar_sha256": "a77bac7ba32d60dd7d86ab09e84f1fe3122c3a5150862c1350bc8898bb306a78",
+    "source_zip_sha256": "9736e3a50827691ad931f5530a27e8cddfc2234aa609e9e285caf11fd1c6d553",
+    "standalone_jvm_components_built_locally": false
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 269,
+    "assets": [
+      {
+        "name": "designer-drawables-v43-a77bac7ba32d.jar",
+        "id": 816844919,
+        "bytes": 1529131,
+        "sha256": "a77bac7ba32d60dd7d86ab09e84f1fe3122c3a5150862c1350bc8898bb306a78",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v43-a77bac7ba32d.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v43-a77bac7ba32d-sources.zip",
+        "id": 816845707,
+        "bytes": 3255984,
+        "sha256": "9736e3a50827691ad931f5530a27e8cddfc2234aa609e9e285caf11fd1c6d553",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v43-a77bac7ba32d-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v43-a77bac7ba32d.properties",
+        "id": 816846314,
+        "bytes": 254,
+        "sha256": "fd355cbd5c161fda5cb7e86d7ca1f7dd2d15f85db1cd612846d387ed0d4d6f7f",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v43-a77bac7ba32d.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 272
+  },
+  "remaining": [
+    "Designer resource registry lifecycle",
+    "Nonstandard application package IDs and broader AGP or device versions"
+  ]
+}

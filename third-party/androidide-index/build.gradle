@@ -1,0 +1,38 @@
+apply plugin: 'java-library'
+apply plugin: 'org.jetbrains.kotlin.jvm'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    kotlinOptions.jvmTarget = '1.8'
+}
+sourceSets.main.java.srcDirs = [
+    'upstream/utilities/shared/src/main/java',
+    'upstream/core/projects/src/main/java'
+]
+dependencies {
+    api 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+    // The host uses MoreFiles/RecursiveDeleteOption on API26+, which Guava's
+    // android artifact omits. These pinned index sources only need ImmutableSet.
+    api 'com.google.guava:guava:24.1-jre'
+}
+def verifySources = tasks.register('verifyUpstreamSources') {
+    inputs.file 'upstream-lock.json'
+    inputs.dir 'upstream'
+    doLast {
+        def lock = new groovy.json.JsonSlurper().parse(file('upstream-lock.json'))
+        def actual = fileTree('upstream').files.collect {
+            file('upstream').toPath().relativize(it.toPath()).toString().replace('\\', '/')
+        }.toSet()
+        if (actual != lock.files.keySet()) throw new GradleException('AndroidIDE index source inventory differs')
+        lock.files.each { path, expected ->
+            def sha = java.security.MessageDigest.getInstance('SHA-256')
+                .digest(file("upstream/$path").bytes).encodeHex().toString()
+            if (sha != expected) throw new GradleException("AndroidIDE index source changed: $path")
+        }
+    }
+}
+tasks.named('compileKotlin') { dependsOn verifySources }
+tasks.named('compileJava') { dependsOn verifySources }

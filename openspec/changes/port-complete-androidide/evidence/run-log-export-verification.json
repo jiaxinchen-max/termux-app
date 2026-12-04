@@ -1,0 +1,46 @@
+{
+  "status": "host_runtime_log_export_verified",
+  "host": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "executions": 2,
+    "initial_failure": "macOS /var temporary-directory alias rejected by strict path guard; fixture canonicalized"
+  },
+  "device": {
+    "distinct_flows": 1,
+    "executions": 3,
+    "final_seconds": 8.203,
+    "initial_failure": "ActivityScenario.recreate attempted RESUMED while picker Activity covered caller",
+    "actual_system_rotation": true,
+    "picker_is_test_only_standin": true,
+    "real_cross_uid_content_resolver": true,
+    "final_rotation_cleanup_verified": true
+  },
+  "component_builds": 0,
+  "component_pins_changed": false,
+  "new_public_assets": 0,
+  "gradle_sync_runs": 0,
+  "old_full_regression_rerun": false,
+  "cleanup": "run-log-export-device-cleanup.json",
+  "installation": "run-log-export-install.json",
+  "pending_publication": "run-logs-pending-publish-batch.json",
+  "ssh": {
+    "old_session_expired": true,
+    "direct_attempts_timed_out": 2,
+    "additional_config_retry_rejected_by_auto_review": true,
+    "component_builds_stopped": true,
+    "pure_host_work_completed": true
+  },
+  "limits": {
+    "max_characters": 262144,
+    "max_snapshot_bytes": 794624,
+    "max_snapshots": 8,
+    "expiration_hours": 24
+  },
+  "limitations": [
+    "picker contract tested with cross-UID stand-in, not all DocumentsUI/provider implementations",
+    "copy interruption/process death can leave partial destination; automatic copy resumption not guaranteed"
+  ]
+}

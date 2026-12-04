@@ -1,0 +1,266 @@
+{
+  "status": "Diagnostic_Add_Import_And_Public_Delivery_Passed",
+  "date": "2026-11-28",
+  "overall_migration": "InProgress",
+  "upstream": {
+    "commit": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "references": [
+      {
+        "path": "java/lsp/src/main/java/com/itsaky/androidide/lsp/java/actions/diagnostics/AddImportAction.kt",
+        "sha256": "1aa7675217563bedd43ccc96887148317ba9e4bf2d7ca83eca13559209dd410b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "java/lsp/src/main/java/com/itsaky/androidide/lsp/java/rewrite/AddImport.java",
+        "sha256": "cc8fbc7a4e624eafecdf4419c3d844d23a10f9a1c5c8b7ac5657fe854b7e5a5a",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "java/lsp/src/main/java/com/itsaky/androidide/lsp/java/models/DiagnosticCode.kt",
+        "sha256": "bd6a493ea6a8105ee565147a4d62faaf53eace10c1c91d937decdc1b3a62ed04",
+        "matches_fixed_commit": true
+      }
+    ],
+    "adaptation": "Host diagnostic action uses compiler diagnostic code and exact identifier range, then existing pinned imports-v1 completion API; only verified importEdit is applied. No new component payload."
+  },
+  "implementation": {
+    "component_changed": false,
+    "component_sha256": "c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8",
+    "protocol": "existing language/complete + imports-v1",
+    "entry": "Current-file unresolved identifier in Java diagnostics: go to problem or add missing import",
+    "diagnostic_code": "compiler.err.cant.resolve.location",
+    "severity": "ERROR",
+    "identifier_code_points_minimum": 2,
+    "candidates": "Only exact same-name types carrying validated importEdit; user explicitly selects",
+    "edit": "Insert header import only; preserve original logical selection and Content/undo; no save",
+    "stale_rejection": "All opened drafts, versions, buffers and set; captured selection on fix request and candidate application",
+    "lifecycle": "Activity destruction closes action/choice dialogs and cancels shared native client",
+    "limits": "No single-character type fixes, static-method import, batch fixes or organize imports"
+  },
+  "host_tests": {
+    "tests": 208,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "e786e0f3017af122ff55d81f6ab985ab6c88d90c81650561887cba56f4dac25d",
+    "apk_bytes": 51023261,
+    "dex_count": 17,
+    "defined_classes": 15471,
+    "missing_classes": [],
+    "errors": []
+  },
+  "install": {
+    "installed": [
+      {
+        "package": "com.termux",
+        "bytes": 51023261,
+        "sha256": "e786e0f3017af122ff55d81f6ab985ab6c88d90c81650561887cba56f4dac25d",
+        "installed_sha256": "e786e0f3017af122ff55d81f6ab985ab6c88d90c81650561887cba56f4dac25d"
+      },
+      {
+        "package": "com.termux.test",
+        "bytes": 940108,
+        "sha256": "e785a4ed571d48d4daf2ee75b9b1d939009906b3d5a7123b9d16fa899acb152e",
+        "installed_sha256": "e785a4ed571d48d4daf2ee75b9b1d939009906b3d5a7123b9d16fa899acb152e"
+      }
+    ],
+    "data_preserved": true,
+    "public_download_required": true,
+    "component_sha256": "c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8",
+    "private_install_moved_to": "files/ide-components/install/java-language-c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8.jar.before-public-import-fix",
+    "v3_download_archive_absent": true,
+    "v3_partial_absent": true
+  },
+  "device": {
+    "passed": true,
+    "tests": 1,
+    "seconds": 298.989,
+    "metrics": {
+      "real_sync_ms": 239592,
+      "project": "ui-import-99ca0533-55a8-4763-a1ae-025128623a5c",
+      "syncedAt": 1795795230023,
+      "real_model_reused": false,
+      "automatic_import_from_other_draft": true,
+      "single_undo_redo_and_recreation": true,
+      "cursor_after_selected_type": true,
+      "import_package_static_and_nested_type": true,
+      "existing_import_not_duplicated": true,
+      "diagnostic_import_fix_cancel_and_navigation": true,
+      "diagnostic_import_only_preserves_selection": true,
+      "diagnostic_import_undo_redo_and_recreation": true,
+      "drafts_not_saved": true
+    },
+    "model": {
+      "project": "/data/user/0/com.termux/files/home/projects/ui-import-99ca0533-55a8-4763-a1ae-025128623a5c",
+      "syncedAt": 1795795230023,
+      "configurationFingerprint": "c0ab695d442b94f6b8e1f00c8ff569ea46fc6d35347305d73e681c356e0168db",
+      "toolchainIdentity": "/data/data/com.termux/files/usr/lib/jvm/java-17-openjdk\n/data/data/com.termux/files/home/android-sdk\n/data/data/com.termux/files/usr/bin/aapt2",
+      "languageContexts": [
+        {
+          "path": ":",
+          "type": "Java",
+          "variant": "",
+          "projectDir": "/data/user/0/com.termux/files/home/projects/ui-import-99ca0533-55a8-4763-a1ae-025128623a5c",
+          "sourceVersion": "17",
+          "sources": [],
+          "classpaths": [],
+          "bootClasspaths": [],
+          "resources": [],
+          "dependencies": []
+        },
+        {
+          "path": ":app",
+          "type": "Android",
+          "variant": "debug",
+          "projectDir": "/data/user/0/com.termux/files/home/projects/ui-import-99ca0533-55a8-4763-a1ae-025128623a5c/app",
+          "sourceVersion": "1.8",
+          "sources": [
+            "/data/user/0/com.termux/files/home/projects/ui-import-99ca0533-55a8-4763-a1ae-025128623a5c/app/src/main/java",
+            "/data/user/0/com.termux/files/home/projects/ui-import-99ca0533-55a8-4763-a1ae-025128623a5c/app/code",
+            "/data/user/0/com.termux/files/home/projects/ui-import-99ca0533-55a8-4763-a1ae-025128623a5c/app/src/main/kotlin",
+            "/data/user/0/com.termux/files/home/projects/ui-import-99ca0533-55a8-4763-a1ae-025128623a5c/app/src/debug/java",
+            "/data/user/0/com.termux/files/home/projects/ui-import-99ca0533-55a8-4763-a1ae-025128623a5c/app/src/debug/kotlin",
+            "/data/user/0/com.termux/files/home/projects/ui-import-99ca0533-55a8-4763-a1ae-025128623a5c/app/build/generated/ap_generated_sources/debug/out"
+          ],
+          "classpaths": [
+            "/data/user/0/com.termux/files/home/projects/ui-import-99ca0533-55a8-4763-a1ae-025128623a5c/app/build/intermediates/compile_library_classes_jar/debug/classes.jar",
+            "/data/user/0/com.termux/files/home/projects/ui-import-99ca0533-55a8-4763-a1ae-025128623a5c/app/build/intermediates/compile_and_runtime_not_namespaced_r_class_jar/debug/processDebugResources/R.jar"
+          ],
+          "bootClasspaths": [
+            "/data/data/com.termux/files/home/android-sdk/platforms/android-34/android.jar"
+          ],
+          "resources": [
+            "/data/user/0/com.termux/files/home/projects/ui-import-99ca0533-55a8-4763-a1ae-025128623a5c/app/src/main/res",
+            "/data/user/0/com.termux/files/home/projects/ui-import-99ca0533-55a8-4763-a1ae-025128623a5c/app/src/debug/res",
+            "/data/user/0/com.termux/files/home/projects/ui-import-99ca0533-55a8-4763-a1ae-025128623a5c/app/build/generated/res/resValues/debug"
+          ],
+          "dependencies": []
+        }
+      ],
+      "read_from_device": true,
+      "real_model_reused": false
+    },
+    "log": "import-fix-device.log",
+    "scope": [
+      "Existing automatic import, single undo/redo and recreation",
+      "Import package/static member/nested type/manual existing import",
+      "New diagnostic go-to and add-import choice cancellation",
+      "New import-only fix preserves selection and source text",
+      "New fix single undo/redo, reconstruction retains undo, unselected choice closed on reconstruction",
+      "Both draft source files remain unchanged on disk"
+    ]
+  },
+  "public_assets": {
+    "assets": [
+      {
+        "name": "androidide-java-language-c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8.jar",
+        "bytes": 7786881,
+        "sha256": "c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8"
+      },
+      {
+        "name": "androidide-java-language-source-c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8.zip",
+        "bytes": 2533655,
+        "sha256": "14fc71399d7ac8efd139f7c6273152e22d9f14e98d64edf806703ed361c6a1ec"
+      },
+      {
+        "name": "java-language-c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8.properties",
+        "bytes": 307,
+        "sha256": "a6f114ec1fc412b49b20523e4d4680aa161ee4f62949b46f3edbc050e3f783fe"
+      }
+    ],
+    "target": "jiaxinchen-max/termux-app-packages",
+    "release": "ide-components",
+    "published": true,
+    "overwrites": false,
+    "approval_for_new_assets_pending": false,
+    "approval": "User explicitly approved this three-asset group on 2026-11-27",
+    "anonymous_download_verified": true
+  },
+  "anonymous_public_download": {
+    "verified": true,
+    "assets": [
+      {
+        "name": "androidide-java-language-c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8.jar",
+        "bytes": 7786881,
+        "sha256": "c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8.jar",
+        "anonymous_https": true,
+        "matched": true
+      },
+      {
+        "name": "androidide-java-language-source-c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8.zip",
+        "bytes": 2533655,
+        "sha256": "14fc71399d7ac8efd139f7c6273152e22d9f14e98d64edf806703ed361c6a1ec",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-source-c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8.zip",
+        "anonymous_https": true,
+        "matched": true
+      },
+      {
+        "name": "java-language-c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8.properties",
+        "bytes": 307,
+        "sha256": "a6f114ec1fc412b49b20523e4d4680aa161ee4f62949b46f3edbc050e3f783fe",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/java-language-c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8.properties",
+        "anonymous_https": true,
+        "matched": true
+      }
+    ],
+    "overwrites": false
+  },
+  "device_public_download": {
+    "passed": true,
+    "log": "import-fix-device.log",
+    "initial_private_install_moved": true,
+    "initial_archive_and_partial_absent": true,
+    "normal_application_download": true,
+    "installed_sha256": "c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8",
+    "downloaded_sha256": "c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8",
+    "downloaded_bytes": 7786881,
+    "state": "VERIFIED",
+    "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8.jar",
+    "host_apk": "e786e0f3017af122ff55d81f6ab985ab6c88d90c81650561887cba56f4dac25d"
+  },
+  "cleanup": {
+    "status": "passed",
+    "fixture_removed": "ui-import-99ca0533-55a8-4763-a1ae-025128623a5c",
+    "model_key_removed": "b25c43e01beff8e74ac790b1f5622ce2c16941e74e8c66f2342a715a8901ca9a",
+    "after": {
+      "projects": [
+        "ImportedProject",
+        "MyApplicationV",
+        "VerifyWelcome"
+      ],
+      "language_tasks": [
+        "5f5d9559-47f0-47bf-98b8-38564464bb79"
+      ]
+    },
+    "baseline_preserved": true,
+    "metrics_removed": true,
+    "component_private_backup_removed": true,
+    "old_local_apk_backup_bytes_removed": 51021865,
+    "no_active_build": true,
+    "normal_entry_command": "Starting: Intent { cmp=com.termux/.app.TermuxActivity }"
+  },
+  "remote": {
+    "builder": "builder@120.24.191.156:6022",
+    "preflight": "SSH/Linux/Corretto17 available; disk 57738868 KiB free",
+    "new_component_build": false,
+    "local_container_started": false
+  },
+  "remaining": [
+    "Full diagnostic/code actions, generation and refactoring",
+    "Single-character type and batch import fixes; organize imports",
+    "Dependency source navigation and automatic signature window",
+    "Remaining XML/schema/resource coverage",
+    "Layout preview and existing upstream designer",
+    "LogSender runtime logs",
+    "Remaining editor actions/settings and compatibility checks"
+  ],
+  "git": {
+    "committed": false,
+    "pushed": false,
+    "existing_changes_preserved": true
+  }
+}

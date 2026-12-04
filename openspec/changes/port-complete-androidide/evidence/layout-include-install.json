@@ -1,0 +1,22 @@
+{
+  "installed": [
+    {
+      "package": "com.termux",
+      "apk": "/Users/chenjiaxin/StudioProjects/termux-app/app/build/outputs/apk/debug/termux-app_apt-android-7-debug_universal.apk",
+      "bytes": 46752674,
+      "sha256": "d8777cda6f02eb10d6bdb42fd09ff13e36b7d68f6ee94d450d305f1e1cc79d07",
+      "certificate_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+      "installed_sha256": "d8777cda6f02eb10d6bdb42fd09ff13e36b7d68f6ee94d450d305f1e1cc79d07"
+    },
+    {
+      "package": "com.termux.test",
+      "apk": "/Users/chenjiaxin/StudioProjects/termux-app/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "bytes": 1186971,
+      "sha256": "d046a13cb7ea7c9e92ac00ab89dcd093939f8a02df84d3c73665c901439ac491",
+      "certificate_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+      "installed_sha256": "d046a13cb7ea7c9e92ac00ab89dcd093939f8a02df84d3c73665c901439ac491"
+    }
+  ],
+  "data_preserved": true,
+  "device": "emulator-5556"
+}

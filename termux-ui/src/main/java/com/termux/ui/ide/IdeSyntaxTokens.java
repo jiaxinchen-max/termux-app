@@ -28,24 +28,62 @@ public final class IdeSyntaxTokens {
         // Avoid recursive regex backtracking on long quoted strings or incomplete comments.
         for (int i = 0; i < text.length() && tokens.size() < LIMIT; ) {
             if (Thread.currentThread().isInterrupted()) return Collections.emptyList();
-            int start = i; char c = text.charAt(i);
-            if (c == '\'' || c == '"') {
-                i++;
-                while (i < text.length()) {
-                    char next = text.charAt(i++);
-                    if (next == '\\' && i < text.length()) i++;
-                    else if (next == c) break;
-                }
-            } else if (!xml && text.startsWith("//", i)) {
-                int end = text.indexOf('\n', i + 2); i = end < 0 ? text.length() : end;
-            } else if (!xml && text.startsWith("/*", i)) {
-                int end = text.indexOf("*/", i + 2); i = end < 0 ? text.length() : end + 2;
-            } else if (xml && text.startsWith("<!--", i)) {
-                int end = text.indexOf("-->", i + 4); i = end < 0 ? text.length() : end + 3;
-            } else { i++; continue; }
-            tokens.add(new Token(start, i, true));
+            int end = literalEnd(text, i, xml, false);
+            if (end > i) tokens.add(new Token(i, end, true));
+            i = Math.max(i + 1, end);
         }
         return tokens;
     }
+
+    /** Preserve line breaks and token boundaries for callers matching source expressions. */
+    static String withoutLiterals(String text, boolean kotlin) {
+        StringBuilder code = new StringBuilder(text);
+        for (int i = 0; i < text.length(); ) {
+            int end = literalEnd(text, i, false, kotlin);
+            if (end == i) { i++; continue; }
+            for (; i < end; i++) {
+                char c = text.charAt(i);
+                if (c != '\n' && c != '\r') code.setCharAt(i, ' ');
+            }
+        }
+        return code.toString();
+    }
+
+    static int literalEnd(String text, int at, boolean xml, boolean kotlin) {
+        if (!xml && text.startsWith("//", at)) {
+            int end = at + 2;
+            while (end < text.length() && text.charAt(end) != '\n' && text.charAt(end) != '\r') end++;
+            return end;
+        }
+        if (!xml && text.startsWith("/*", at)) {
+            if (!kotlin) {
+                int end = text.indexOf("*/", at + 2);
+                return end < 0 ? text.length() : end + 2;
+            }
+            int depth = 1;
+            for (int end = at + 2; end + 1 < text.length(); end++) {
+                if (text.startsWith("/*", end)) { depth++; end++; }
+                else if (text.startsWith("*/", end)) {
+                    if (--depth == 0) return end + 2;
+                    end++;
+                }
+            }
+            return text.length();
+        }
+        if (xml && text.startsWith("<!--", at)) {
+            int end = text.indexOf("-->", at + 4);
+            return end < 0 ? text.length() : end + 3;
+        }
+        char quote = text.charAt(at);
+        if (quote != '"' && quote != '\'' && !(kotlin && quote == '`')) return at;
+        boolean multiline = !xml && text.startsWith("\"\"\"", at);
+        for (int end = at + (multiline ? 3 : 1); end < text.length(); end++) {
+            if (text.charAt(end) == '\\' && !(kotlin && multiline)) end++;
+            else if (multiline ? text.startsWith("\"\"\"", end) : text.charAt(end) == quote)
+                return end + (multiline ? 3 : 1);
+        }
+        return text.length();
+    }
+
     private IdeSyntaxTokens() { }
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_java_sort_imports">整理 Java 导入</string>
+    <string name="ide_java_remove_unused_imports">移除未使用的 Java 导入</string>
+    <string name="ide_import_action_preview">预览导入修改</string>
+    <string name="ide_import_action_before">原文</string>
+    <string name="ide_import_action_after">修改后</string>
+    <string name="ide_import_action_apply">应用</string>
+    <string name="ide_import_action_unchanged">导入没有变化。</string>
+</resources>

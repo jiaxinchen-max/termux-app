@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_java_comment_lines">注释行</string>
+    <string name="ide_java_uncomment_lines">取消行注释</string>
+    <string name="ide_java_comment_capacity">注释后将超过编辑器容量，未修改任何行。</string>
+</resources>

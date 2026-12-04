@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "scope": "Original eight project-template engines and small host parameter UI; not whole AndroidIDE migration",
+  "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "compiled_original_kotlin_files": 75,
+  "source_files_locked": 138,
+  "registered_templates": 8,
+  "generation_matrix_combinations": 30,
+  "remote_junit_tests": 5,
+  "actual_192m_jar_rpc": "templates-remote-tests.json",
+  "host_publication_tests": 3,
+  "device_test": "templates-ui.json",
+  "device_elapsed_ms": 32001,
+  "source_reproduction": "templates-reproduction.json",
+  "jar_and_source_zip_identical": true,
+  "sdk_project_builds": "templates-sdk-builds.json",
+  "sdk_generated_source_unchanged": true,
+  "post_build_example_apk_installation": {
+    "status": "passed",
+    "platform": "templates-platform-apk.json",
+    "compose": "templates-compose-apk.json",
+    "actual_ui": [
+      "Hello World!",
+      "Hello Android!"
+    ],
+    "temporary_packages_removed": true
+  },
+  "publication": "templates-publication.json",
+  "published_new_assets": 3,
+  "old_assets_unchanged": 254,
+  "release_asset_count": 257,
+  "component_bytes": 541528,
+  "source_zip_bytes": 345777,
+  "source_zip_stayed_remote": true,
+  "host_apk": "templates-host-apk.json",
+  "host_growth_bytes": 8083,
+  "optional_engine_and_assets_embedded": false,
+  "preserved_projects_and_preferences": "templates-install.json",
+  "legacy_fixture_factory_kept_for_existing_tests": true,
+  "not_claimed": [
+    "Original Android thumbnail gallery/Android view renderer",
+    "All thirty generation combinations SDK/APK compiled",
+    "Kotlin semantic LSP",
+    "Remaining project/resource/language interfaces"
+  ]
+}

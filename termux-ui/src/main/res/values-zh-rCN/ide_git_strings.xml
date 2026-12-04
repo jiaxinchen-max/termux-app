@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_git_clone">克隆 Git 仓库</string>
+    <string name="ide_git_remote">HTTP(S) 或 SSH 仓库地址</string>
+    <string name="ide_git_help">使用 Termux Git，不安装工具、不执行项目构建。SSH 需先在终端配置密钥和已知主机。不包含交互认证、递归子模块及 Git LFS。</string>
+    <string name="ide_git_invalid">请检查仓库地址，并使用未占用的项目名称。</string>
+    <string name="ide_git_missing">请先在 Termux 安装 Git 和 OpenSSH：pkg install git openssh</string>
+    <string name="ide_git_open">打开克隆项目</string>
+    <string name="ide_git_no_project">没有可打开的已完成克隆项目。</string>
+    <string name="ide_git_failed">Git 退出码为 %1$d，请查看任务日志。</string>
+    <string name="ide_git_timeout">Git 克隆已超过 15 分钟并超时。</string>
+    <string name="ide_git_cleanup">清理克隆残留</string>
+    <string name="ide_git_cleanup_needed">请先清理上次克隆的残留数据，再开始新任务。</string>
+    <string name="ide_git_cleanup_pending">暂存克隆数据清理未完成：%1$s。可点击“清理克隆残留”或重新进入 IDE 重试。</string>
+</resources>

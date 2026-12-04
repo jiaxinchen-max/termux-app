@@ -1,0 +1,231 @@
+{
+  "status": "Host_And_Device_Gradle_Targets_Verified",
+  "date": "2026-11-26",
+  "scope": "Original tooling task filtering, module variant reinitialization, configured application assemble targets, selected task execution and freshness validation",
+  "builder_probe": {
+    "target": "builder@120.24.191.156:6022",
+    "ready": true,
+    "jdk": "Corretto 17.0.10+7",
+    "free_disk_bytes": 11700928512,
+    "available_memory_bytes": 27354181632,
+    "components_changed": false,
+    "local_component_builds": false
+  },
+  "host_suite": {
+    "tests": 79,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "final_targeted_regression": {
+    "com.termux.ui.ide.IdeGradleTargetsTest": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "com.termux.ui.ide.IdeToolingModelTest": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "real_tooling_model": {
+    "jvm_modules": true,
+    "android_application": true,
+    "agp": "8.6.1",
+    "gradle": "8.7",
+    "sdk": 34,
+    "selected_variant": "release",
+    "validated": [
+      "Configured variant",
+      "Original assembleTaskName",
+      "Task membership",
+      "Release language contexts"
+    ],
+    "prebuilt_component": true
+  },
+  "script_tests": {
+    "tests": 14,
+    "coverage": [
+      "Quoted task argv including spaces and shell metacharacters",
+      "Missing/multiple/option-like arguments rejected",
+      "Ordinary Java task needs no Android tools",
+      "Nonzero Gradle status retained",
+      "Project Wrapper used"
+    ]
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "a2de3fe7be946ef694a97306401e287145d0e1f4108916b5edf4397858a9a97e",
+    "apk_bytes": 48730202,
+    "dex_count": 17,
+    "defined_classes": 15297,
+    "missing_classes": [],
+    "errors": [],
+    "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "min_sdk": 21,
+    "target_sdk": 28,
+    "abi": "arm64-v8a",
+    "signature_verified": true,
+    "test_only": false,
+    "installed_by_agent": true,
+    "installed_base_sha256": "a2de3fe7be946ef694a97306401e287145d0e1f4108916b5edf4397858a9a97e"
+  },
+  "device_attempts": [
+    {
+      "apk_sha256": "0d3096e925692b5ab0c57f4d7859c9b4a8a102e99af6ed081e1f98a5f9b1a2c0",
+      "initial_sync": "Succeeded: 2 actual modules, debug/release variants; ~19 seconds",
+      "variant_ui": "Submitted {:app=release} to original tooling service",
+      "result": "Invalidated by diagnostic SIGQUIT output entering stdio framing (Missing Content-Length); not a passing run"
+    },
+    {
+      "apk_sha256": "d11862b1e65276a13bc9e05b669fabc34bd3da64ecd305d9253aa37bddba71b9",
+      "startup": "Passed",
+      "language_and_gradle_ui": "Failed to acquire window focus",
+      "environment": "WindowManager identified Application Not Responding: com.android.systemui; headless reruns also affected",
+      "result": "No complete task/variant device pass; final rerun stopped explicitly"
+    }
+  ],
+  "limitations": [
+    "Per-module selection is sequential; one Gradle task per run",
+    "Transient emulator stalls remain reproducible; earlier SystemUI ANR root cause is unresolved",
+    "Activity recreation tested; physical rotation and broader projects/AGP versions remain to validate",
+    "General build log export and remaining AndroidIDE parity are incomplete"
+  ],
+  "publication": "No new component assets, commits or pushes",
+  "environment_restored": {
+    "visible_same_avd": true,
+    "bluetooth_enable_command_succeeded": true,
+    "normal_app_launch_command_succeeded": true,
+    "app_data_preserved": true,
+    "bluetooth_on": "1",
+    "test_projects_removed": true
+  },
+  "device_verification": {
+    "date": "2026-11-26",
+    "device": "emulator-5556",
+    "avd": "Pixel_Fold_API_35",
+    "api": 35,
+    "apk_sha256": "a2de3fe7be946ef694a97306401e287145d0e1f4108916b5edf4397858a9a97e",
+    "test_apk_sha256": "53cc9b070809e5734c1eefda841124c805b8b065e7e13c80d412c7ed672c83e9",
+    "gradle_run": {
+      "tests": 1,
+      "failures": 0,
+      "seconds": 235.227,
+      "log": "gradle-targets-device-success.log",
+      "verified": [
+        "Original tooling initial debug sync",
+        "UI release variant selection and successful resync",
+        "Activity recreation preserves release model",
+        "UI assembleRelease creates real APK with AndroidManifest.xml",
+        "Filtered custom task runs without APK",
+        "Running task cancellation",
+        "Configuration edit after confirmation prevents runner launch"
+      ]
+    },
+    "startup_language_run": {
+      "tests": 3,
+      "failures": 0,
+      "seconds": 8.381,
+      "log": "gradle-targets-language-regression.log",
+      "verified": [
+        "Real TermuxApplication/Guava startup",
+        "Java and XML native format on unsaved buffer",
+        "Activity recreation, undo and unchanged file on disk"
+      ]
+    },
+    "models": [
+      {
+        "job": "4e43abc0-aa21-4b89-aa99-749bdf899e17",
+        "project": "/data/user/0/com.termux/files/home/projects/ui-gradle-4933c7f6-b72d-4e59-be12-81c0ad91429a",
+        "syncedAt": 1795690136979,
+        "modules": [
+          {
+            "path": ":",
+            "type": "Java",
+            "variant": null,
+            "tasks": 27
+          },
+          {
+            "path": ":app",
+            "type": "Android",
+            "variant": "debug",
+            "tasks": 289
+          }
+        ]
+      },
+      {
+        "job": "16029b84-4b7f-4d07-b01a-1350e04fd167",
+        "project": "/data/user/0/com.termux/files/home/projects/ui-gradle-4933c7f6-b72d-4e59-be12-81c0ad91429a",
+        "syncedAt": 1795690283263,
+        "modules": [
+          {
+            "path": ":",
+            "type": "Java",
+            "variant": null,
+            "tasks": 27
+          },
+          {
+            "path": ":app",
+            "type": "Android",
+            "variant": "release",
+            "tasks": 289
+          }
+        ]
+      }
+    ],
+    "jobs": {
+      "release_build": "ee5444c7-0226-455a-8812-5c4a12edd13c",
+      "custom_task": "24f8b888-049e-40c3-96ce-f09b923d94cd",
+      "cancelled": "cd4c1cef-86ea-46f8-9f9d-ac023c1ecf24",
+      "stale_rejected": "9b7a1433-53a2-4fa2-bf84-b0dca49c33dc"
+    },
+    "artifact": {
+      "name": "app-release-unsigned.apk",
+      "bytes": 3204,
+      "sha256": "cf90b5f7abb709337722d056c89cc60a230066f4feee0dc3ddf9c4187572170b",
+      "build_seconds": 45,
+      "zip_manifest_verified_by_test": true
+    },
+    "private_process_groups_after_completion": {
+      "4e43abc0-aa21-4b89-aa99-749bdf899e17": {
+        "leader": 3558,
+        "members": []
+      },
+      "16029b84-4b7f-4d07-b01a-1350e04fd167": {
+        "leader": 3700,
+        "members": []
+      },
+      "ee5444c7-0226-455a-8812-5c4a12edd13c": {
+        "leader": 3962,
+        "members": []
+      },
+      "24f8b888-049e-40c3-96ce-f09b923d94cd": {
+        "leader": 4149,
+        "members": []
+      },
+      "cd4c1cef-86ea-46f8-9f9d-ac023c1ecf24": {
+        "leader": 4273,
+        "members": []
+      }
+    },
+    "stale_rejection": {
+      "state": "failed",
+      "runner_created": false,
+      "log": "Configuration/tool path changed; synchronize again"
+    },
+    "environment": {
+      "test_projects_removed": true,
+      "original_projects": [
+        "ImportedProject",
+        "MyApplicationV",
+        "VerifyWelcome"
+      ],
+      "bluetooth_on": "1",
+      "system_stall": "Transient ADB/global stall and system stack-dump timeout recovered; no fresh ANR dialog in this passing Gradle run",
+      "systemui_anr_root_cause": "Not established; successful regression does not prove the earlier system issue fixed"
+    }
+  }
+}

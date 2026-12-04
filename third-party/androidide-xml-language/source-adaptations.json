@@ -1,0 +1,46 @@
+{
+  "patches": [
+    {
+      "path": "xml/resources-api/src/main/java/com/android/aaptcompiler/android/ResTableConfig.kt",
+      "before": "if (script?.contentEquals(localeScript) != true)",
+      "after": "if (script?.contentEquals(settings.localeScript) != true)",
+      "reason": "Compare the candidate/computed script with the requested script, as AOSP ResTable_config::match does; the pinned Kotlin transliteration compared against itself or an empty candidate script."
+    },
+    {
+      "path": "xml/resources-api/src/main/java/com/android/aaptcompiler/ResourceValues.kt",
+      "before": "class RawString(val value: StringPool.Ref) : Item() {",
+      "after": "class RawString(val value: StringPool.Ref) : Item() {\n  /** Original flattened text retained before raw quote stripping. */\n  var cookedString: String? = null"
+    },
+    {
+      "path": "xml/resources-api/src/main/java/com/android/aaptcompiler/ResourceValues.kt",
+      "before": "    val newRaw = RawString(newPool.makeRef(value))",
+      "after": "    val newRaw = RawString(newPool.makeRef(value))\n    newRaw.cookedString = cookedString"
+    },
+    {
+      "path": "xml/aaptcompiler/src/main/java/com/android/aaptcompiler/TableExtractor.kt",
+      "before": "      return RawString(\n        table.stringPool.makeRef(raw, Context(config=config)))",
+      "after": "      return RawString(\n        table.stringPool.makeRef(raw, Context(config=config))).also {\n          it.cookedString = flattenedXml.styleString.str\n        }"
+    },
+    {
+      "path": "xml/aaptcompiler/src/main/java/com/android/aaptcompiler/proto/ProtoDeserialize.kt",
+      "before": "      val resourceEntry = resourceGroup.findOrCreateEntry(entry.name)",
+      "after": "      val resourceEntry = resourceGroup.findOrCreateEntry(\n        entry.name, if (entry.hasEntryId()) entry.entryId.id.toShort() else null\n      )"
+    },
+    {
+      "path": "xml/aaptcompiler/src/main/java/com/android/aaptcompiler/proto/ProtoDeserialize.kt",
+      "before": "      if (resourceId.isValidId()) {",
+      "after": "      if (original.hasPackageId() && group.hasTypeId() && entry.hasEntryId() && resourceId.isValidId()) {"
+    },
+    {
+      "path": "xml/aaptcompiler/src/main/java/com/android/aaptcompiler/proto/ProtoDeserialize.kt",
+      "before": "    val resourceGroup = resourcePackage.findOrCreateGroup(resType)",
+      "after": "    val resourceGroup = resourcePackage.findOrCreateGroup(\n      resType, if (group.hasTypeId()) group.typeId.id.toByte() else null\n    )"
+    }
+  ],
+  "references": [
+    {
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-9.0.0_r12/libs/androidfw/ResourceTypes.cpp",
+      "sha256": "533dba51e08adf46114286ed13987c648fece800aae03971c71ff6aab883ad1a"
+    }
+  ]
+}

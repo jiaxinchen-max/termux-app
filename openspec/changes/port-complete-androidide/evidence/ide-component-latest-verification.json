@@ -1,0 +1,812 @@
+{
+  "date": "2026-12-04",
+  "repository": "jiaxinchen-max/termux-app-packages",
+  "release": "ide-components",
+  "release_id": 458898299,
+  "release_counts": {
+    "before_cleanup": 368,
+    "after_first_prune": 44,
+    "before_final_prune": 53,
+    "retained": 29,
+    "total_deleted": 348,
+    "total_deleted_bytes": 962432669
+  },
+  "new_public_assets": [
+    {
+      "id": 832501556,
+      "name": "androidide-xml-language-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.jar",
+      "size": 10317422,
+      "digest": "sha256:be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500"
+    },
+    {
+      "id": 832502149,
+      "name": "androidide-xml-language-source-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.zip",
+      "size": 426297,
+      "digest": "sha256:2a5c4e8ba9dda67a2f618b4b96edf9f4aa0f7da7dd9bf40191ed47cad8b352c2"
+    },
+    {
+      "id": 832502271,
+      "name": "xml-language-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.properties",
+      "size": 387,
+      "digest": "sha256:a81057bb956b0538130c6c3863b1b505e6e5247bc7c46cf5edc00d7052aa9266"
+    },
+    {
+      "id": 832502330,
+      "name": "androidide-templates-d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64.jar",
+      "size": 541529,
+      "digest": "sha256:d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64"
+    },
+    {
+      "id": 832502437,
+      "name": "androidide-templates-source-d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64.zip",
+      "size": 345714,
+      "digest": "sha256:499056c745bd0c441e3bc5dfbbd904cfc029eedded19ab2867eb9e926ece4f93"
+    },
+    {
+      "id": 832502576,
+      "name": "templates-d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64.properties",
+      "size": 302,
+      "digest": "sha256:dda33c73ab80c570cfba4f64195064ee0836bd5dce43654c7429313b32305efa"
+    },
+    {
+      "id": 832516848,
+      "name": "designer-drawables-v49-0937f4f5599d-sources.zip",
+      "size": 3259813,
+      "digest": "sha256:464fb374a07feb546eb87aa5df0474b19f83deaabb71751256db674a987c7649"
+    },
+    {
+      "id": 832516811,
+      "name": "designer-drawables-v49-0937f4f5599d.jar",
+      "size": 1535404,
+      "digest": "sha256:0937f4f5599df931c934fffca17b2cdfcc4cf7bce01ae4281032330202831256"
+    },
+    {
+      "id": 832516793,
+      "name": "designer-drawables-v49-0937f4f5599d.properties",
+      "size": 254,
+      "digest": "sha256:172a2b69ef544d9997606bab5cb7b9bc54229e9d2f29798d3f134e0fc7fdbebf"
+    }
+  ],
+  "removed_from_latest_release": [
+    {
+      "digest": "sha256:01d1050432371aeac731e2d124a6a5733afcb49853465bd2b1160b8bcb786ebd",
+      "id": 815967097,
+      "name": "androidide-java-language-01d1050432371aeac731e2d124a6a5733afcb49853465bd2b1160b8bcb786ebd.jar",
+      "size": 9874219
+    },
+    {
+      "digest": "sha256:792645aa1e1fd964ced067a2e817be52c2ea3c8e1f7a16147bbbd6bf8c01c435",
+      "id": 815967861,
+      "name": "androidide-java-language-source-01d1050432371aeac731e2d124a6a5733afcb49853465bd2b1160b8bcb786ebd.zip",
+      "size": 3399833
+    },
+    {
+      "digest": "sha256:1d9189655416ec1f77561bd941d7c603dde9f2b184e8a243f9127684a8eabbc7",
+      "id": 816070219,
+      "name": "androidide-templates-1d9189655416ec1f77561bd941d7c603dde9f2b184e8a243f9127684a8eabbc7.jar",
+      "size": 541528
+    },
+    {
+      "digest": "sha256:4a7d37aee94cd69999e8dc59af8c832c98bb4e1e813532254a88d0efecce22b1",
+      "id": 816070457,
+      "name": "androidide-templates-source-1d9189655416ec1f77561bd941d7c603dde9f2b184e8a243f9127684a8eabbc7.zip",
+      "size": 345777
+    },
+    {
+      "digest": "sha256:d74fb96af773daa2fdc116569bc246d75d0bcf6fd9480f804531a44a5b2becd1",
+      "id": 794122741,
+      "name": "androidide-tooling-source.tar.gz",
+      "size": 4261531
+    },
+    {
+      "digest": "sha256:983dc4968a5f1800226e391031a1da26a58784f41c681b254c2496f4714b59df",
+      "id": 794113941,
+      "name": "androidide-tooling.jar",
+      "size": 18168770
+    },
+    {
+      "digest": "sha256:1dd5beb6c24613f705f8ff882829d6c7b95be9815f21268491176ec2507cc845",
+      "id": 815912247,
+      "name": "androidide-xml-language-1dd5beb6c24613f705f8ff882829d6c7b95be9815f21268491176ec2507cc845.jar",
+      "size": 10124454
+    },
+    {
+      "digest": "sha256:201a7fc9153cceaa57987786d0a5f58ecf8f19be8a89e4e05babaa013ea80693",
+      "id": 816373889,
+      "name": "androidide-xml-language-201a7fc9153cceaa57987786d0a5f58ecf8f19be8a89e4e05babaa013ea80693.jar",
+      "size": 10131873
+    },
+    {
+      "digest": "sha256:484f93a4d81ae7299b1f15342ad7ca59cb192a308bb42beedb2a92465aa672c7",
+      "id": 822160346,
+      "name": "androidide-xml-language-484f93a4d81ae7299b1f15342ad7ca59cb192a308bb42beedb2a92465aa672c7.jar",
+      "size": 10317423
+    },
+    {
+      "digest": "sha256:60763de5a3575cb256e6431c0ccdf00ccab74107ac13383832d5bd79b4d6273a",
+      "id": 813090456,
+      "name": "androidide-xml-language-60763de5a3575cb256e6431c0ccdf00ccab74107ac13383832d5bd79b4d6273a.jar",
+      "size": 10108828
+    },
+    {
+      "digest": "sha256:b6643cdb8166be2ee5e53b7a7e869ebf2182e375dd0715eb71d15ad4e695a2bc",
+      "id": 815913029,
+      "name": "androidide-xml-language-source-1dd5beb6c24613f705f8ff882829d6c7b95be9815f21268491176ec2507cc845.zip",
+      "size": 337517
+    },
+    {
+      "digest": "sha256:573d617eb5bda13236a7955242ad01ed9e4e468a48d4843c5ba95cee3a5294eb",
+      "id": 816374450,
+      "name": "androidide-xml-language-source-201a7fc9153cceaa57987786d0a5f58ecf8f19be8a89e4e05babaa013ea80693.zip",
+      "size": 348996
+    },
+    {
+      "digest": "sha256:26bf52abb1af833afa8a5618d7d163ed9a9dd99d94db48282167d4d74d98d682",
+      "id": 822161139,
+      "name": "androidide-xml-language-source-484f93a4d81ae7299b1f15342ad7ca59cb192a308bb42beedb2a92465aa672c7.zip",
+      "size": 426194
+    },
+    {
+      "digest": "sha256:8ea643f4797b50180460e5806dda99e3e0d5d1a12138598aedd82bb475bd382a",
+      "id": 813091674,
+      "name": "androidide-xml-language-source-60763de5a3575cb256e6431c0ccdf00ccab74107ac13383832d5bd79b4d6273a.zip",
+      "size": 325098
+    },
+    {
+      "digest": "sha256:2f4780d6cc3d961cae8f8c70cb4ba9e28f7d232547c46e66b738f571c778930c",
+      "id": 794114087,
+      "name": "component.properties",
+      "size": 237
+    },
+    {
+      "digest": "sha256:b70350d33839a73acfa77f8f7b47d02eb92dfe5553fa6d8f91f1de3f673667b3",
+      "id": 823262125,
+      "name": "designer-drawables-v48-0937f4f5599d-sources.zip",
+      "size": 3259764
+    },
+    {
+      "digest": "sha256:0937f4f5599df931c934fffca17b2cdfcc4cf7bce01ae4281032330202831256",
+      "id": 823261828,
+      "name": "designer-drawables-v48-0937f4f5599d.jar",
+      "size": 1535404
+    },
+    {
+      "digest": "sha256:1d7d7523ef47468f18be4e62fa87cccd93fc91911a1dadf0c028939411118f66",
+      "id": 823262430,
+      "name": "designer-drawables-v48-0937f4f5599d.properties",
+      "size": 254
+    },
+    {
+      "digest": "sha256:7149eb4d8d84f6149f579ed27acddd44dd22e8bb3692377c01e5f689d280f8fb",
+      "id": 815983217,
+      "name": "java-language-01d1050432371aeac731e2d124a6a5733afcb49853465bd2b1160b8bcb786ebd.properties",
+      "size": 308
+    },
+    {
+      "digest": "sha256:cea20f4aff2babeba1761554e4dfbf38d4c690e7a1b6f8eefcdf163741e5b56a",
+      "id": 816070698,
+      "name": "templates-1d9189655416ec1f77561bd941d7c603dde9f2b184e8a243f9127684a8eabbc7.properties",
+      "size": 302
+    },
+    {
+      "digest": "sha256:acbfa55a04f7890d5530217fab959d5d0a3bc9c59f10dab56bb204c9025d6248",
+      "id": 815913216,
+      "name": "xml-language-1dd5beb6c24613f705f8ff882829d6c7b95be9815f21268491176ec2507cc845.properties",
+      "size": 386
+    },
+    {
+      "digest": "sha256:a81883adddd6f0ee806ee7ec03a767a5eabd425997704b10806a5fabbf064cf6",
+      "id": 816374691,
+      "name": "xml-language-201a7fc9153cceaa57987786d0a5f58ecf8f19be8a89e4e05babaa013ea80693.properties",
+      "size": 386
+    },
+    {
+      "digest": "sha256:6b04ddbe5cf01dad1eea46f18be2964a4d19388462dba1a9906987564b196b2b",
+      "id": 822161307,
+      "name": "xml-language-484f93a4d81ae7299b1f15342ad7ca59cb192a308bb42beedb2a92465aa672c7.properties",
+      "size": 387
+    },
+    {
+      "digest": "sha256:41c2fb7b87808888991ebd7fc10ae19f287de2b8f591ea3011b408013080ba21",
+      "id": 813092060,
+      "name": "xml-language-60763de5a3575cb256e6431c0ccdf00ccab74107ac13383832d5bd79b4d6273a.properties",
+      "size": 386
+    }
+  ],
+  "retained_asset_manifest": [
+    {
+      "digest": "sha256:3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "id": 794114171,
+      "name": "LICENSE",
+      "size": 35149
+    },
+    {
+      "digest": "sha256:db7608640a75b0c15d06e83fddcca97e9e872fa690c6f9278e022860680262d3",
+      "id": 830673655,
+      "name": "androidide-java-language-db7608640a75b0c15d06e83fddcca97e9e872fa690c6f9278e022860680262d3.jar",
+      "size": 9961850
+    },
+    {
+      "digest": "sha256:078a02e2d26b792da1d05c4d0b7152cefe8e40881090e137a7ed8d25431dee51",
+      "id": 830674016,
+      "name": "androidide-java-language-source-db7608640a75b0c15d06e83fddcca97e9e872fa690c6f9278e022860680262d3.zip",
+      "size": 3472103
+    },
+    {
+      "digest": "sha256:d9f77ffe831fcd8a88a324654d9353c075b0f4bd0ceda066aab31794ae84d68d",
+      "id": 818089592,
+      "name": "androidide-logsender-d9f77ffe831fcd8a88a324654d9353c075b0f4bd0ceda066aab31794ae84d68d.aar",
+      "size": 18415
+    },
+    {
+      "digest": "sha256:8aea78505a8cf25362ba23ef5c6d35c885828f3323abbf8cca74049ca0a572e7",
+      "id": 818089678,
+      "name": "androidide-logsender-source-d9f77ffe831fcd8a88a324654d9353c075b0f4bd0ceda066aab31794ae84d68d.zip",
+      "size": 54531
+    },
+    {
+      "digest": "sha256:2557eb0b6eed2ac308795063133c6df3bc9424f322e716539a969583eca837ee",
+      "id": 818107204,
+      "name": "androidide-template-gallery-2557eb0b6eed2ac308795063133c6df3bc9424f322e716539a969583eca837ee.jar",
+      "size": 75612
+    },
+    {
+      "digest": "sha256:de850b21ded0074b15be1a42a7a4ef842d4c5055c4aa8909ac26fcb8560d036f",
+      "id": 818107289,
+      "name": "androidide-template-gallery-source-2557eb0b6eed2ac308795063133c6df3bc9424f322e716539a969583eca837ee.zip",
+      "size": 80088
+    },
+    {
+      "digest": "sha256:d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64",
+      "id": 832502330,
+      "name": "androidide-templates-d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64.jar",
+      "size": 541529
+    },
+    {
+      "digest": "sha256:499056c745bd0c441e3bc5dfbbd904cfc029eedded19ab2867eb9e926ece4f93",
+      "id": 832502437,
+      "name": "androidide-templates-source-d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64.zip",
+      "size": 345714
+    },
+    {
+      "digest": "sha256:85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17",
+      "id": 830124648,
+      "name": "androidide-tooling-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.jar",
+      "size": 18212255
+    },
+    {
+      "digest": "sha256:3c634f00d4c133802312a939649cd8ab0ddd441157e25af7ff1ea285594d2955",
+      "id": 830125790,
+      "name": "androidide-tooling-source-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.zip",
+      "size": 7593101
+    },
+    {
+      "digest": "sha256:be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500",
+      "id": 832501556,
+      "name": "androidide-xml-language-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.jar",
+      "size": 10317422
+    },
+    {
+      "digest": "sha256:2a5c4e8ba9dda67a2f618b4b96edf9f4aa0f7da7dd9bf40191ed47cad8b352c2",
+      "id": 832502149,
+      "name": "androidide-xml-language-source-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.zip",
+      "size": 426297
+    },
+    {
+      "digest": "sha256:464fb374a07feb546eb87aa5df0474b19f83deaabb71751256db674a987c7649",
+      "id": 832516848,
+      "name": "designer-drawables-v49-0937f4f5599d-sources.zip",
+      "size": 3259813
+    },
+    {
+      "digest": "sha256:0937f4f5599df931c934fffca17b2cdfcc4cf7bce01ae4281032330202831256",
+      "id": 832516811,
+      "name": "designer-drawables-v49-0937f4f5599d.jar",
+      "size": 1535404
+    },
+    {
+      "digest": "sha256:172a2b69ef544d9997606bab5cb7b9bc54229e9d2f29798d3f134e0fc7fdbebf",
+      "id": 832516793,
+      "name": "designer-drawables-v49-0937f4f5599d.properties",
+      "size": 254
+    },
+    {
+      "digest": "sha256:d24cf12afd7b85ae113f62d07a067e6c04288fd3b5d81a6e6c4ab7d5189760f8",
+      "id": 830674217,
+      "name": "java-language-db7608640a75b0c15d06e83fddcca97e9e872fa690c6f9278e022860680262d3.properties",
+      "size": 308
+    },
+    {
+      "digest": "sha256:708d784099a776873a5f6bfe8c10b0f0c971c1951e58bec754246627d87f4f44",
+      "id": 818089774,
+      "name": "logsender-d9f77ffe831fcd8a88a324654d9353c075b0f4bd0ceda066aab31794ae84d68d.properties",
+      "size": 301
+    },
+    {
+      "digest": "sha256:a25c38a3096d9fc2edeb6ce497e8502694abe321242c2dc10e1207c0b3cbc916",
+      "id": 815501653,
+      "name": "resource-merger-v6-6e4c72b31cd6-sources.zip",
+      "size": 8043789
+    },
+    {
+      "digest": "sha256:6e4c72b31cd604ed8f4b7d293aae3b8023177559d34ceb52a98b028caeb96905",
+      "id": 815501206,
+      "name": "resource-merger-v6-6e4c72b31cd6.jar",
+      "size": 8567809
+    },
+    {
+      "digest": "sha256:db6cc54566d4cfe903437b3c4ecfaa15b443f6d04652790cb46e1f809ab5590c",
+      "id": 815502134,
+      "name": "resource-merger-v6-6e4c72b31cd6.properties",
+      "size": 249
+    },
+    {
+      "digest": "sha256:88f58f1a998ff82a7dcf2bb143b6b6f180d295812d5a65c0a5a6b187f74a9b76",
+      "id": 818107382,
+      "name": "template-gallery-2557eb0b6eed2ac308795063133c6df3bc9424f322e716539a969583eca837ee.properties",
+      "size": 308
+    },
+    {
+      "digest": "sha256:dda33c73ab80c570cfba4f64195064ee0836bd5dce43654c7429313b32305efa",
+      "id": 832502576,
+      "name": "templates-d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64.properties",
+      "size": 302
+    },
+    {
+      "digest": "sha256:c2f854cbaf5d08a0d24afd7566d14bf3fc572e90865394e9b000cc054c9bae2d",
+      "id": 830126346,
+      "name": "tooling-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.properties",
+      "size": 302
+    },
+    {
+      "digest": "sha256:3239c649d9e31d36e9664e89c42f19a56a62febecd6bd2e85ecdfa05ef81bd98",
+      "id": 826236652,
+      "name": "treesitter-v9-cf48312ce9a6-sources.zip",
+      "size": 4683105
+    },
+    {
+      "digest": "sha256:cf48312ce9a61def2fb61fed4ba2578ab58073f387677bcc6e7efcf2c8c74b3c",
+      "id": 826236654,
+      "name": "treesitter-v9-cf48312ce9a6.jar",
+      "size": 2734067
+    },
+    {
+      "digest": "sha256:24444fcef4e7bcd0020952d59bdc9a32ace587c3031334ac0b8537e4aa11a06e",
+      "id": 826236653,
+      "name": "treesitter-v9-cf48312ce9a6.properties",
+      "size": 244
+    },
+    {
+      "digest": "sha256:e112cef04aff372775c7ac26e8fce98ba4909c3d60be72e2e4f97bdb5a713be2",
+      "id": 794114270,
+      "name": "upstream-lock.json",
+      "size": 418955
+    },
+    {
+      "digest": "sha256:a81057bb956b0538130c6c3863b1b505e6e5247bc7c46cf5edc00d7052aa9266",
+      "id": 832502271,
+      "name": "xml-language-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.properties",
+      "size": 387
+    }
+  ],
+  "host_component_pins": {
+    "assets/ide/java/component.properties": {
+      "asset": "androidide-java-language-db7608640a75b0c15d06e83fddcca97e9e872fa690c6f9278e022860680262d3.jar",
+      "version": 33,
+      "sha256": "db7608640a75b0c15d06e83fddcca97e9e872fa690c6f9278e022860680262d3",
+      "files": [
+        "androidide-java-language-db7608640a75b0c15d06e83fddcca97e9e872fa690c6f9278e022860680262d3.jar",
+        "androidide-java-language-source-db7608640a75b0c15d06e83fddcca97e9e872fa690c6f9278e022860680262d3.zip",
+        "java-language-db7608640a75b0c15d06e83fddcca97e9e872fa690c6f9278e022860680262d3.properties"
+      ]
+    },
+    "assets/ide/logsender/component.properties": {
+      "asset": "androidide-logsender-d9f77ffe831fcd8a88a324654d9353c075b0f4bd0ceda066aab31794ae84d68d.aar",
+      "version": 2,
+      "sha256": "d9f77ffe831fcd8a88a324654d9353c075b0f4bd0ceda066aab31794ae84d68d",
+      "files": [
+        "androidide-logsender-d9f77ffe831fcd8a88a324654d9353c075b0f4bd0ceda066aab31794ae84d68d.aar",
+        "androidide-logsender-source-d9f77ffe831fcd8a88a324654d9353c075b0f4bd0ceda066aab31794ae84d68d.zip",
+        "logsender-d9f77ffe831fcd8a88a324654d9353c075b0f4bd0ceda066aab31794ae84d68d.properties"
+      ]
+    },
+    "assets/ide/resources/component.properties": {
+      "asset": "resource-merger-v6-6e4c72b31cd6.jar",
+      "version": 6,
+      "sha256": "6e4c72b31cd604ed8f4b7d293aae3b8023177559d34ceb52a98b028caeb96905",
+      "files": [
+        "resource-merger-v6-6e4c72b31cd6-sources.zip",
+        "resource-merger-v6-6e4c72b31cd6.jar",
+        "resource-merger-v6-6e4c72b31cd6.properties"
+      ]
+    },
+    "assets/ide/syntax/component.properties": {
+      "asset": "treesitter-v9-cf48312ce9a6.jar",
+      "version": 9,
+      "sha256": "cf48312ce9a61def2fb61fed4ba2578ab58073f387677bcc6e7efcf2c8c74b3c",
+      "files": [
+        "treesitter-v9-cf48312ce9a6-sources.zip",
+        "treesitter-v9-cf48312ce9a6.jar",
+        "treesitter-v9-cf48312ce9a6.properties"
+      ]
+    },
+    "assets/ide/templates/gallery.properties": {
+      "asset": "androidide-template-gallery-2557eb0b6eed2ac308795063133c6df3bc9424f322e716539a969583eca837ee.jar",
+      "version": 1,
+      "sha256": "2557eb0b6eed2ac308795063133c6df3bc9424f322e716539a969583eca837ee",
+      "files": [
+        "androidide-template-gallery-2557eb0b6eed2ac308795063133c6df3bc9424f322e716539a969583eca837ee.jar",
+        "androidide-template-gallery-source-2557eb0b6eed2ac308795063133c6df3bc9424f322e716539a969583eca837ee.zip",
+        "template-gallery-2557eb0b6eed2ac308795063133c6df3bc9424f322e716539a969583eca837ee.properties"
+      ]
+    },
+    "assets/ide/tooling/component.properties": {
+      "asset": "androidide-tooling-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.jar",
+      "version": 5,
+      "sha256": "85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17",
+      "files": [
+        "androidide-tooling-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.jar",
+        "androidide-tooling-source-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.zip",
+        "tooling-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.properties"
+      ]
+    },
+    "assets/ide/drawables/component.properties": {
+      "asset": "designer-drawables-v49-0937f4f5599d.jar",
+      "version": 49,
+      "sha256": "0937f4f5599df931c934fffca17b2cdfcc4cf7bce01ae4281032330202831256",
+      "files": [
+        "designer-drawables-v49-0937f4f5599d-sources.zip",
+        "designer-drawables-v49-0937f4f5599d.jar",
+        "designer-drawables-v49-0937f4f5599d.properties"
+      ]
+    },
+    "assets/ide/templates/component.properties": {
+      "asset": "androidide-templates-d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64.jar",
+      "version": 2,
+      "sha256": "d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64",
+      "files": [
+        "androidide-templates-d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64.jar",
+        "androidide-templates-source-d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64.zip",
+        "templates-d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64.properties"
+      ]
+    },
+    "assets/ide/xml/component.properties": {
+      "asset": "androidide-xml-language-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.jar",
+      "version": 20,
+      "sha256": "be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500",
+      "files": [
+        "androidide-xml-language-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.jar",
+        "androidide-xml-language-source-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.zip",
+        "xml-language-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.properties"
+      ]
+    }
+  },
+  "component_reproduction": {
+    "linux": {
+      "job": "/home/builder/ide-component-builder/jobs/ide-latest-pins.nr9h_mp5",
+      "xml": {
+        "component": "androidide-xml-language-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.jar",
+        "bytes": 10317422,
+        "sha256": "be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500",
+        "source": "androidide-xml-language-source-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.zip",
+        "source_bytes": 426297,
+        "source_sha256": "2a5c4e8ba9dda67a2f618b4b96edf9f4aa0f7da7dd9bf40191ed47cad8b352c2",
+        "tooling_sha256": "85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17",
+        "pinned_source_files": 104,
+        "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+        "tests": {
+          "tests": 98,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "templates": {
+        "component": "androidide-templates-d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64.jar",
+        "sha256": "d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64",
+        "bytes": 541529,
+        "pin": "templates-d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64.properties",
+        "pin_bytes": 302,
+        "pin_sha256": "dda33c73ab80c570cfba4f64195064ee0836bd5dce43654c7429313b32305efa",
+        "source": "androidide-templates-source-d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64.zip",
+        "source_bytes": 345714,
+        "source_sha256": "499056c745bd0c441e3bc5dfbbd904cfc029eedded19ab2867eb9e926ece4f93",
+        "upstream_files": 138,
+        "dependencies": [
+          {
+            "name": "java",
+            "path": "dependencies/java.jar",
+            "sha256": "db7608640a75b0c15d06e83fddcca97e9e872fa690c6f9278e022860680262d3",
+            "bytes": 9961850,
+            "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-db7608640a75b0c15d06e83fddcca97e9e872fa690c6f9278e022860680262d3.jar",
+            "source_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-source-db7608640a75b0c15d06e83fddcca97e9e872fa690c6f9278e022860680262d3.zip"
+          },
+          {
+            "name": "xml",
+            "path": "dependencies/xml.jar",
+            "sha256": "be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500",
+            "bytes": 10317422,
+            "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.jar",
+            "source_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-source-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.zip"
+          },
+          {
+            "name": "tooling",
+            "path": "dependencies/tooling.jar",
+            "sha256": "85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17",
+            "bytes": 18212255,
+            "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-tooling-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.jar",
+            "source_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-tooling-source-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.zip"
+          }
+        ],
+        "tests": {
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "source_reproduction": true
+    },
+    "designer": {
+      "source_reproduction": true,
+      "dex_identical_to_v48": true,
+      "assets": [
+        {
+          "name": "designer-drawables-v49-0937f4f5599d-sources.zip",
+          "size": 3259813,
+          "digest": "sha256:464fb374a07feb546eb87aa5df0474b19f83deaabb71751256db674a987c7649"
+        },
+        {
+          "name": "designer-drawables-v49-0937f4f5599d.jar",
+          "size": 1535404,
+          "digest": "sha256:0937f4f5599df931c934fffca17b2cdfcc4cf7bce01ae4281032330202831256"
+        },
+        {
+          "name": "designer-drawables-v49-0937f4f5599d.properties",
+          "size": 254,
+          "digest": "sha256:172a2b69ef544d9997606bab5cb7b9bc54229e9d2f29798d3f134e0fc7fdbebf"
+        }
+      ]
+    }
+  },
+  "retained_source_audit": {
+    "androidide-java-language-source-db7608640a75b0c15d06e83fddcca97e9e872fa690c6f9278e022860680262d3.zip": {},
+    "androidide-logsender-source-d9f77ffe831fcd8a88a324654d9353c075b0f4bd0ceda066aab31794ae84d68d.zip": {},
+    "androidide-template-gallery-source-2557eb0b6eed2ac308795063133c6df3bc9424f322e716539a969583eca837ee.zip": {},
+    "androidide-templates-source-d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64.zip": {},
+    "androidide-tooling-source-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.zip": {},
+    "androidide-xml-language-source-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.zip": {
+      "third-party/androidide-xml-language/README.md": [
+        "androidide-tooling-source.tar.gz"
+      ]
+    },
+    "designer-drawables-v49-0937f4f5599d-sources.zip": {},
+    "resource-merger-v6-6e4c72b31cd6-sources.zip": {},
+    "treesitter-v9-cf48312ce9a6-sources.zip": {}
+  },
+  "source_audit_note": "The XML v20 module README retains a legacy Tooling source filename. The archive build pin and root README use Tooling v5.",
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "b9628ff63e57aac5386f6e17678eb524dc0bd58c0cf061944667cb68e8a47bff",
+    "apk_bytes": 46247902,
+    "dex_count": 17,
+    "defined_classes": 16112,
+    "missing_classes": [],
+    "errors": [],
+    "unit_tests": 2,
+    "arm64": true,
+    "delivery": "build/ide-delivery/termux-app-androidide-arm64-debug.apk"
+  },
+  "device": {
+    "projects": [
+      "CommunityNdkVerification",
+      "IdeNdkAutoVerification",
+      "verfication"
+    ],
+    "installed_apk_sha256": {
+      "com.termux": "b9628ff63e57aac5386f6e17678eb524dc0bd58c0cf061944667cb68e8a47bff",
+      "com.termux.test": "b4dfc9b306461728c9688a603b26ce49418699e330df09b5533e4ea38758aea7"
+    },
+    "device_tests": {
+      "designer": 1,
+      "xml": 1,
+      "templates": 2
+    },
+    "metrics": {
+      "designer": {
+        "version": 49,
+        "sha256": "0937f4f5599df931c934fffca17b2cdfcc4cf7bce01ae4281032330202831256",
+        "no_private_install_code_or_archive": true,
+        "production_https_download": true,
+        "readonly_external_dex": true,
+        "composite_rendered": true,
+        "progress": 1535404
+      },
+      "xml": {
+        "status": "passed",
+        "actual_settings_dialog_boolean_three_numbers_and_empty_modes": true,
+        "cancel_keeps_profile_draft_and_selection": true,
+        "invalid_values_do_not_commit_or_dismiss": true,
+        "original_native_join_and_expand_collapse_space_output": true,
+        "settings_and_single_undo_survive_recreation": true,
+        "android_mixed_string_content_preserved": true,
+        "source_disk_unchanged": true,
+        "gradle_jobs": 0,
+        "elapsed_ms": 34723
+      },
+      "templates": {
+        "status": "passed",
+        "eight_original_template_choices": true,
+        "cancel_and_invalid_name_and_existing_project_rejected": true,
+        "parameters_and_template_survive_recreation": true,
+        "original_java_platform_groovy_files": true,
+        "compose_kotlin_only_and_original_theme_kts_files": true,
+        "verified_gradle87_wrapper_and_license": true,
+        "native_tasks_reaped_and_removed": true,
+        "gradle_jobs": 0,
+        "elapsed_ms": 11948
+      }
+    },
+    "initial_combined_run": "Process crashed during initial instrumentation startup; separate reruns passed.",
+    "final_cache_pins": [
+      "files/ide-components/install/templates-d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64.jar",
+      "files/ide-components/install/designer-drawables-0937f4f5599df931c934fffca17b2cdfcc4cf7bce01ae4281032330202831256.jar",
+      "files/ide-components/install/xml-language-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.jar",
+      "files/ide-components/install/resource-merger-6e4c72b31cd604ed8f4b7d293aae3b8023177559d34ceb52a98b028caeb96905.jar",
+      "files/ide-components/install/template-gallery-2557eb0b6eed2ac308795063133c6df3bc9424f322e716539a969583eca837ee.jar",
+      "files/ide-components/install/treesitter-cf48312ce9a61def2fb61fed4ba2578ab58073f387677bcc6e7efcf2c8c74b3c.jar",
+      "files/ide-components/install/logsender-d9f77ffe831fcd8a88a324654d9353c075b0f4bd0ceda066aab31794ae84d68d.jar",
+      "files/ide-components/install/tooling-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.jar",
+      "files/ide-components/install/java-language-db7608640a75b0c15d06e83fddcca97e9e872fa690c6f9278e022860680262d3.jar"
+    ]
+  },
+  "cleanup": {
+    "local": {
+      "files": 12,
+      "bytes": 101142242
+    },
+    "device": {
+      "files": 6,
+      "bytes": 67195164,
+      "paths": [
+        {
+          "path": "files/ide-components/install/tooling-983dc4968a5f1800226e391031a1da26a58784f41c681b254c2496f4714b59df.jar",
+          "size": 18168770
+        },
+        {
+          "path": "files/ide-components/install/xml-language-1dd5beb6c24613f705f8ff882829d6c7b95be9815f21268491176ec2507cc845.jar",
+          "size": 10124454
+        },
+        {
+          "path": "files/ide-components/install/java-language-01d1050432371aeac731e2d124a6a5733afcb49853465bd2b1160b8bcb786ebd.jar",
+          "size": 9874219
+        },
+        {
+          "path": "files/ide-components/install/templates-1d9189655416ec1f77561bd941d7c603dde9f2b184e8a243f9127684a8eabbc7.jar",
+          "size": 541528
+        },
+        {
+          "path": "files/ide-components/install/xml-language-484f93a4d81ae7299b1f15342ad7ca59cb192a308bb42beedb2a92465aa672c7.jar",
+          "size": 10317423
+        },
+        {
+          "path": "files/ide-components/downloads/ide-tooling-1.archive",
+          "size": 18168770
+        }
+      ]
+    },
+    "builder6013": {
+      "files": 102,
+      "bytes": 1157535498,
+      "paths": [
+        "/home/builder/ide-component-builder/jobs/style-raw-string-v5/delivery/androidide-xml-language-60cfda9e4c4a8dd4173e0b1d02e70021e8b116a2af7a5675706dee09566ff351.jar",
+        "/home/builder/ide-component-builder/jobs/java-auto-imports-v19-1796098966/delivery/androidide-java-language-4d3a23250b108cc3a20067ab807b2ce09417fc38edd83e6ad42ba87c01479f22.jar",
+        "/home/builder/ide-component-builder/jobs/eeca1e21d48d4378bea387e2a36eb02a/add-throws-delivery/androidide-java-language-3fc28ea147f76c8616d9d82b20b0e2bebead572c9b7f0decefc0542b642bed3a.jar",
+        "/home/builder/ide-component-builder/jobs/java-method-expansion-AFxsot/delivery/androidide-java-language-3c2219108a4c89d2fd926134123d21214464c910ad4452361d79cd13bcb7fe03.jar",
+        "/home/builder/ide-component-builder/jobs/resource-fonts-v4-1796001207116/build/server/androidide-resource-merger.jar",
+        "/home/builder/ide-component-builder/jobs/resource-fonts-v4-1796001207116/delivery/resource-merger-v4-56217b271ec1.jar",
+        "/home/builder/ide-component-builder/jobs/java-method-analysis-TorOvo/delivery-clean/androidide-java-language-597f0a5e19440aba1b540c1026a67a808c01a8cafa5a166f834214e647bd7801.jar",
+        "/home/builder/ide-component-builder/jobs/xml-format-options-v8-1796101596/delivery/androidide-xml-language-1dd5beb6c24613f705f8ff882829d6c7b95be9815f21268491176ec2507cc845.jar",
+        "/home/builder/ide-component-builder/jobs/xml-format-options-v8-1796101596/source-reproduction/delivery/androidide-xml-language-1dd5beb6c24613f705f8ff882829d6c7b95be9815f21268491176ec2507cc845.jar",
+        "/home/builder/ide-component-builder/jobs/57d8bfd4c0db482d8133a616c9352ab4/tooling.jar",
+        "/home/builder/ide-component-builder/jobs/java-format-style-v18-1796095799/delivery/androidide-java-language-b113949b909dbf043b79152c5f78f3b52b4bfc12a9057f669d0dc3c024f4ab1d.jar",
+        "/home/builder/ide-component-builder/jobs/1b549fdf4324461e8fd314aaa87537e2/tooling.jar",
+        "/home/builder/ide-component-builder/jobs/resource-merger-v3-1795991415272/build/server/androidide-resource-merger.jar",
+        "/home/builder/ide-component-builder/jobs/resource-merger-v3-1795991415272/delivery/resource-merger-v3-3f5389eb37cd.jar",
+        "/home/builder/ide-component-builder/jobs/module-resource-graph-v9-1796107181/delivery/androidide-xml-language-201a7fc9153cceaa57987786d0a5f58ecf8f19be8a89e4e05babaa013ea80693.jar",
+        "/home/builder/ide-component-builder/jobs/module-resource-graph-v9-1796107181/verified-tooling.jar",
+        "/home/builder/ide-component-builder/jobs/module-resource-graph-v9-1796107181/reproduction-delivery/androidide-xml-language-201a7fc9153cceaa57987786d0a5f58ecf8f19be8a89e4e05babaa013ea80693.jar",
+        "/home/builder/ide-component-builder/jobs/8508b57377734048bd6255db8b1dfc42/constructor-delivery/androidide-java-language-7e17a85d04ceb0e61e8d64cb669e69dbd30fbe1f0e9878ad813938a7c6873c63.jar",
+        "/home/builder/ide-component-builder/jobs/2e4f484aabfe4575aab6fd8508578caa/tooling.jar",
+        "/home/builder/ide-component-builder/jobs/755cac8eb90344d7adff5767d3aab0d0/suppress-unchecked-delivery/androidide-java-language-8357b49a0f39b00aa2d6179f492db01974a952cf52649d0234676d79cf103ff8.jar",
+        "/home/builder/ide-component-builder/jobs/263818245ff04ac79e8324c3cd4edc7f/androidide-java-language-c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8.jar",
+        "/home/builder/ide-component-builder/jobs/854f3fa7a5f840cba2a3d01507aebe97/androidide-tooling-13fcba3c560adda681d20568e74e14ce5f58d13da21e6300b3eb3ef3bfec7a1d.jar",
+        "/home/builder/ide-component-builder/jobs/490147cb9fa947aaa1629e4638b0040d/implement-methods-delivery/androidide-java-language-44d791f5bedec0271fa37b1ec37524d148d0d29ae0de82b3e28cc849190b92d6.jar",
+        "/home/builder/ide-component-builder/jobs/java-unused-v20-1796099575/delivery/androidide-java-language-e4f65099fe00a46f32273b7567fa4cad9101c7624b4febd193853d6a8df41f14.jar",
+        "/home/builder/ide-component-builder/jobs/xml-manifest-values-v14/delivery/androidide-xml-language-d3f2051dc214300002f86d138dfda5cd7fb6628aa7cd9659d4444d515d218c36.jar",
+        "/home/builder/ide-component-builder/jobs/xml-manifest-values-v14/verified-tooling.jar",
+        "/home/builder/ide-component-builder/jobs/xml-manifest-values-v14/reproduction-delivery/androidide-xml-language-d3f2051dc214300002f86d138dfda5cd7fb6628aa7cd9659d4444d515d218c36.jar",
+        "/home/builder/ide-component-builder/jobs/java-class-completion-v24-1796130828/delivery/androidide-java-language-58d89eb23afe772bf59f42f103d40e79491186077e184d0d2201c963e732867b.jar",
+        "/home/builder/ide-component-builder/jobs/330a9731ad184e34a83681eb23121503/androidide-xml-language-91c0a67b3c8413135ae5fdc8ebbf3a80a8f72456f81b96d166ae1ee2a62fcc79.jar",
+        "/home/builder/ide-component-builder/jobs/330a9731ad184e34a83681eb23121503/tooling.jar",
+        "/home/builder/ide-component-builder/jobs/c819ff52f8fd40b1b25c33b341c115c1/tooling.jar",
+        "/home/builder/ide-component-builder/jobs/xml-namespace-import-v11-1796121710/delivery/androidide-xml-language-611b11af7228a58897fd32c147f8888cbb43ead368dc54aabd39fa0aa7da9fff.jar",
+        "/home/builder/ide-component-builder/jobs/xml-namespace-import-v11-1796121710/verified-tooling.jar",
+        "/home/builder/ide-component-builder/jobs/xml-namespace-import-v11-1796121710/reproduction-delivery/androidide-xml-language-611b11af7228a58897fd32c147f8888cbb43ead368dc54aabd39fa0aa7da9fff.jar",
+        "/home/builder/ide-component-builder/jobs/resource-merger-v2-1795990156625/build/server/androidide-resource-merger.jar",
+        "/home/builder/ide-component-builder/jobs/resource-merger-v2-1795990156625/delivery/resource-merger-v2-c77d79064f7b.jar",
+        "/home/builder/ide-component-builder/jobs/xml-attribute-values-v17/delivery/androidide-xml-language-f69e9aaa654a74709c006b2e05496e6e2cf6158be9b642677a1baed4cb4039f8.jar",
+        "/home/builder/ide-component-builder/jobs/xml-attribute-values-v17/verified-tooling.jar",
+        "/home/builder/ide-component-builder/jobs/xml-attribute-values-v17/reproduction-delivery/androidide-xml-language-f69e9aaa654a74709c006b2e05496e6e2cf6158be9b642677a1baed4cb4039f8.jar",
+        "/home/builder/ide-component-builder/jobs/bde340ccce764f26bcdf6f8103c7b2c7/override-methods-delivery/androidide-java-language-806343fc84d81272e6f370e69a3e97f5b29add5f06f01c6f928919c09801e6d0.jar",
+        "/home/builder/ide-component-builder/jobs/java-constructor-v32.i1pg6L/reproduction.eREfnc/delivery/androidide-java-language-6d598ab5b3ce3c4fe197ec22062c4ce8952cd113ab804162535b3f9c8b8e9138.jar",
+        "/home/builder/ide-component-builder/jobs/java-constructor-v32.i1pg6L/reproduction.CLUhzy/delivery/androidide-java-language-6d598ab5b3ce3c4fe197ec22062c4ce8952cd113ab804162535b3f9c8b8e9138.jar",
+        "/home/builder/ide-component-builder/jobs/xml-layout-class-tags-v15/delivery/androidide-xml-language-1c21093c0c8b0435897a87e845ea3719e08baaf57d6a7acf7c73c77c05999943.jar",
+        "/home/builder/ide-component-builder/jobs/xml-layout-class-tags-v15/verified-tooling.jar",
+        "/home/builder/ide-component-builder/jobs/xml-layout-class-tags-v15/reproduction-delivery/androidide-xml-language-1c21093c0c8b0435897a87e845ea3719e08baaf57d6a7acf7c73c77c05999943.jar",
+        "/home/builder/ide-component-builder/jobs/xml-indent-v7-1796096899/delivery/androidide-xml-language-04f6359dd90bc95fa53bdeb2fc08f770b12416279ac82b204f3e7a9a61bf025c.jar",
+        "/home/builder/ide-component-builder/jobs/7e75351043b14eb5b840afe02c821eee/dependency-source-delivery/androidide-tooling-b489cef5e343a05dd1629f1bcc8440954bb21651a2b7314c60ac3d1c661962b8.jar",
+        "/home/builder/ide-component-builder/jobs/xml-package-uri-v12/verified-tooling.jar",
+        "/home/builder/ide-component-builder/jobs/template-engine-v1-1796103790/delivery/androidide-templates-1d9189655416ec1f77561bd941d7c603dde9f2b184e8a243f9127684a8eabbc7.jar",
+        "/home/builder/ide-component-builder/jobs/template-engine-v1-1796103790/source/third-party/androidide-templates/dependencies/tooling.jar",
+        "/home/builder/ide-component-builder/jobs/template-engine-v1-1796103790/source/third-party/androidide-templates/dependencies/java.jar",
+        "/home/builder/ide-component-builder/jobs/template-engine-v1-1796103790/source/third-party/androidide-templates/dependencies/xml.jar",
+        "/home/builder/ide-component-builder/jobs/java-inline-static-kFvwDh/source-stage/androidide-java-language-6093ca5b1bb042cc08023983b76bcaecf2465df192add4c90b3b361b8be6ed4b.jar",
+        "/home/builder/ide-component-builder/jobs/java-inline-static-kFvwDh/delivery/androidide-java-language-6093ca5b1bb042cc08023983b76bcaecf2465df192add4c90b3b361b8be6ed4b.jar",
+        "/home/builder/ide-component-builder/jobs/java-inline-static-kFvwDh/replay-delivery/androidide-java-language-6093ca5b1bb042cc08023983b76bcaecf2465df192add4c90b3b361b8be6ed4b.jar",
+        "/home/builder/ide-component-builder/jobs/resource-merger-891f20838a774302a47950d8ce1f981a/build/server/androidide-resource-merger.jar",
+        "/home/builder/ide-component-builder/jobs/resource-merger-891f20838a774302a47950d8ce1f981a/delivery/resource-merger-v1-e9bf20d7329b.jar",
+        "/home/builder/ide-component-builder/jobs/resource-dependencies-v5-1796010833/source/build/server/androidide-resource-merger.jar",
+        "/home/builder/ide-component-builder/jobs/resource-dependencies-v5-1796010833/source/delivery/resource-merger-v5-6e01d7078b38.jar",
+        "/home/builder/ide-component-builder/jobs/java-member-reference-v22-1796102815/delivery/androidide-java-language-01d1050432371aeac731e2d124a6a5733afcb49853465bd2b1160b8bcb786ebd.jar",
+        "/home/builder/ide-component-builder/jobs/90a2e429dcae44cdbcc66cc6e31b73b4/tooling.jar",
+        "/home/builder/ide-component-builder/jobs/90a2e429dcae44cdbcc66cc6e31b73b4/androidide-xml-language-0bf91a7f8dcdbcde857b06741f9928f814f0c40ef60b208dc144ca6d180dc468.jar",
+        "/home/builder/ide-component-builder/jobs/bfcd9f9930174303a4fff4a7c5f0c898/tooling.jar",
+        "/home/builder/ide-component-builder/jobs/3ebfb9c225c44d3da290b7e3ed1a3846/tooling.jar",
+        "/home/builder/ide-component-builder/jobs/3ebfb9c225c44d3da290b7e3ed1a3846/delivery/androidide-xml-language-68fb99417c121ef42a969de3b51148dd5c2080adcb75d88ee79cab9630e28b8d.jar",
+        "/home/builder/ide-component-builder/jobs/xml-resource-schemas-v13/delivery/androidide-xml-language-cfbd5f96e67822478c0fcb1a939923de2bacb8421356f6915684c751bc618596.jar",
+        "/home/builder/ide-component-builder/jobs/xml-resource-schemas-v13/verified-tooling.jar",
+        "/home/builder/ide-component-builder/jobs/xml-resource-schemas-v13/reproduction-delivery/androidide-xml-language-cfbd5f96e67822478c0fcb1a939923de2bacb8421356f6915684c751bc618596.jar",
+        "/home/builder/ide-component-builder/jobs/java-api-v15-1795997706/delivery-final/androidide-java-language-7bd1a8b242bc94fa940ca4be623dcd75e273eeaf891b0cb4d115013247c43116.jar",
+        "/home/builder/ide-component-builder/jobs/bulk-overlays-1796132169/xml/delivery/androidide-xml-language-06bedd1909ec56ee3487206fe2fb4604a5a43991cf9b934fc1284cbc0fac008c.jar",
+        "/home/builder/ide-component-builder/jobs/bulk-overlays-1796132169/xml/reproduction-delivery/androidide-xml-language-06bedd1909ec56ee3487206fe2fb4604a5a43991cf9b934fc1284cbc0fac008c.jar",
+        "/home/builder/ide-component-builder/jobs/bulk-overlays-1796132169/java/delivery/androidide-java-language-b8a30006c4c49df871b75a6df0696a261136f85fe4cb26c610725534fc30281a.jar",
+        "/home/builder/ide-component-builder/jobs/java-exact-import-v16-1796005903/delivery/androidide-java-language-20b9d1a4d89e17820cbd08939a5d64500bf9eb09422dae3d01cb9700ccce1fb0.jar",
+        "/home/builder/ide-component-builder/jobs/a81be289417e4893aefcf076463737a4/selection-expansion-delivery/androidide-java-language-1fd08a23c3459d7d2944660a44f97031a3355e017795c24fe3c2e65e1d89a522.jar",
+        "/home/builder/ide-component-builder/jobs/a04fff27a8da4499966b45a257c91669/accessors-delivery/androidide-java-language-91b5e27181c5aae91b45f0763d3175839feb9444dcd4bbefb53dc61536cc18b4.jar",
+        "/home/builder/ide-component-builder/jobs/154fd4838adf4a97a69533d26e525752/tooling.jar",
+        "/home/builder/ide-component-builder/jobs/791268b0a6904d26b1a330f21b4766a9/dependency-source-delivery/androidide-java-language-20958354a1943d6dbc878b3ba42e9518dcc06c6442e659ce474d5255f6c62bd9.jar",
+        "/home/builder/ide-component-builder/jobs/java-static-import-BwiELV/final-replay-delivery/androidide-java-language-c40fe1ed600ef889f356f9a8c41a26d1b8c85c773ea87af58fe38bc19014830f.jar",
+        "/home/builder/ide-component-builder/jobs/java-static-import-BwiELV/final-delivery/androidide-java-language-c40fe1ed600ef889f356f9a8c41a26d1b8c85c773ea87af58fe38bc19014830f.jar",
+        "/home/builder/ide-component-builder/jobs/72ba5e364b93417ca706a2d8e5c36bdc/to-string-delivery/androidide-java-language-19807de970c071420c1a89cab6c8732387fe597df42d98bddffd80fd575d12a1.jar",
+        "/home/builder/ide-component-builder/jobs/d6b5208cd0724620b94aa40f06765567/androidide-java-language-42a3efcc0982a5d636c8bfc90a9d698dcb3f305c9b91ae1dd482c1d58ef56c00.jar",
+        "/home/builder/ide-component-builder/jobs/java-missing-method-v21-1796100559/delivery/androidide-java-language-c22abf22211af4fc39cb5ab047af951a5ede2c0fc5e9d580440a27c2089e400f.jar",
+        "/home/builder/ide-component-builder/jobs/61d460b24e92497d80cca9a952fe827b/androidide-java-language-36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238.jar",
+        "/home/builder/ide-component-builder/jobs/java-constructor-navigation-v26-1796137652/release-v26/androidide-java-language-849733ec1a3547c52efa2c78144df819ddbe6cc35ca8d94e02b3d9025bc5dc04.jar",
+        "/home/builder/ide-component-builder/jobs/tooling-generated-res-v4-1796006817/delivery/androidide-tooling-3bccc87fe85aef95dc96f717718127d1057086529ac42f9f066b9eb5959d822f.jar",
+        "/home/builder/ide-component-builder/jobs/2c4fad08115e4830afd83420a92734e3/unused-throws-delivery/androidide-java-language-856b8c56088f42f5eae3676e66bcd80075ab6c24c57fe2d0a081b020313111c1.jar",
+        "/home/builder/ide-component-builder/jobs/xml-manifest-permission-api-v16/delivery/androidide-xml-language-0aa035388cbf0fb288833e92d1ba689ac8d1b254258f9aa47deb246a1ee9e572.jar",
+        "/home/builder/ide-component-builder/jobs/xml-manifest-permission-api-v16/verified-tooling.jar",
+        "/home/builder/ide-component-builder/jobs/xml-manifest-permission-api-v16/reproduction-delivery/androidide-xml-language-0aa035388cbf0fb288833e92d1ba689ac8d1b254258f9aa47deb246a1ee9e572.jar",
+        "/home/builder/ide-component-builder/jobs/xml-project-cache-v10-1796121100/delivery/androidide-xml-language-36583cf90af43fbf6da29c3dcdee9304b1f7b47d0260f9f2e672d22a5c775348.jar",
+        "/home/builder/ide-component-builder/jobs/xml-project-cache-v10-1796121100/verified-tooling.jar",
+        "/home/builder/ide-component-builder/jobs/xml-project-cache-v10-1796121100/reproduction-delivery/androidide-xml-language-36583cf90af43fbf6da29c3dcdee9304b1f7b47d0260f9f2e672d22a5c775348.jar",
+        "/home/builder/ide-component-builder/jobs/linked-resource-ids-v6/reproduction-8ea643f4797b/delivery/androidide-xml-language-60763de5a3575cb256e6431c0ccdf00ccab74107ac13383832d5bd79b4d6273a.jar",
+        "/home/builder/ide-component-builder/jobs/linked-resource-ids-v6/delivery/androidide-xml-language-60763de5a3575cb256e6431c0ccdf00ccab74107ac13383832d5bd79b4d6273a.jar",
+        "/home/builder/ide-component-builder/jobs/java-compile-cache-v23-1796120300/delivery/androidide-java-language-7620315a07feee664c5f6ad251830829a234149649ef0d65cbc5bdf30441d4c7.jar",
+        "/home/builder/ide-component-builder/jobs/80bc39cde62d4420a363bfa5b7fe0647/tooling.jar",
+        "/home/builder/ide-component-builder/jobs/java-signature-docs-v17-1796008316/delivery-final/androidide-java-language-3d197094b58e8e4cfe5d5680683b2e82a9dc4032793a0f565b20d86b94e2b4fe.jar",
+        "/home/builder/ide-component-builder/jobs/e63700ef857a43f283f1ec7edbd0ecca/tooling.jar",
+        "/home/builder/ide-component-builder/jobs/java-incremental-SkCneC/delivery/androidide-java-language-306d2d1b602fc654558635df5bc6902c24e6032b4714c6ef721e5567b98df10a.jar",
+        "/home/builder/ide-component-builder/jobs/java-incremental-SkCneC/replay-delivery/androidide-java-language-306d2d1b602fc654558635df5bc6902c24e6032b4714c6ef721e5567b98df10a.jar",
+        "/home/builder/ide-component-builder/jobs/xml-theme-values-4wFW31/final-replay-delivery/androidide-xml-language-484f93a4d81ae7299b1f15342ad7ca59cb192a308bb42beedb2a92465aa672c7.jar",
+        "/home/builder/ide-component-builder/jobs/xml-theme-values-4wFW31/final-delivery/androidide-xml-language-484f93a4d81ae7299b1f15342ad7ca59cb192a308bb42beedb2a92465aa672c7.jar"
+      ],
+      "retained_artifacts": [
+        "0584825699f279c2f02f482b99a9c5308b2180b36ae7cbcc6da5ba50a5454101  /home/builder/ide-component-builder/jobs/linked-resource-ids-v6/delivery/androidide-xml-language-0584825699f279c2f02f482b99a9c5308b2180b36ae7cbcc6da5ba50a5454101.jar",
+        "be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500  /home/builder/ide-component-builder/jobs/ide-latest-pins.nr9h_mp5/xml-delivery/androidide-xml-language-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.jar",
+        "d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64  /home/builder/ide-component-builder/jobs/ide-latest-pins.nr9h_mp5/templates-delivery/androidide-templates-d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64.jar"
+      ]
+    }
+  }
+}

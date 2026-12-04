@@ -1,0 +1,12 @@
+{
+  "source": "Android NDK 25.1.8937393 sysroot Vulkan C headers",
+  "upstream": "https://github.com/KhronosGroup/Vulkan-Headers",
+  "license": "Apache-2.0",
+  "header_version": "203",
+  "files": {
+    "vulkan.h": "d8432ffbc254efe46ddf12fa9ccd42f89f8cb9a95be2b3bb9c052f0ca2271678",
+    "vulkan_core.h": "ed258f35e7c1d42dab371af4070f9dccbdcf313df779487a1caaca6c7ce20644",
+    "vk_platform.h": "5a26441f281f760911b9ed0f706336e72f6bc8b8e3c6c305ab7147e8780e6ab4",
+    "vulkan_android.h": "9c5fe090f69ac8206c72b8a16505712413762467b0d60898049beebf44cc74ba"
+  }
+}

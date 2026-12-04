@@ -1,0 +1,5 @@
+<resources>
+    <string name="ide_java_create_missing_method">创建缺失方法</string>
+    <string name="ide_java_method_created">已在源文件草稿中创建方法</string>
+    <string name="ide_java_missing_method_update">请更新 Java 组件以创建缺失方法</string>
+</resources>

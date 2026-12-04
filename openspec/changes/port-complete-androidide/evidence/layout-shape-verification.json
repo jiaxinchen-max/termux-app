@@ -1,0 +1,153 @@
+{
+  "status": "verified-private-candidate-publication-pending",
+  "date": "2026-11-30",
+  "builder_gate": {
+    "port": 6022,
+    "ssh": "password-authenticated",
+    "os": "Linux",
+    "jdk": "Corretto 17.0.10+7",
+    "available_kib": 56377028
+  },
+  "sdk_builds_local": true,
+  "standalone_jvm_components_built": false,
+  "reused_upstream_files": 13,
+  "new_upstream_compiled_files": [
+    "IDrawableParser.kt",
+    "ShapeDrawableParser.kt"
+  ],
+  "plugin": {
+    "status": "built-private-not-published",
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "upstream_compiled_files": 13,
+    "adapted_compilation_copies": {
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/vectormaster/VectorMasterDrawable.java": "5b3d1501beebabb0f0630e8fe1df78c487bfdbfc4b70e9fced02e85d23ff5f93",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/vectormaster/utilities/legacyparser/PathParser.java": "bae4512a1bd64bb43d99feaa0b675cd2f939d9e40ceb667686b5547939751012",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/drawable/IDrawableParser.kt": "5f181a10ea0b57fd09884dd0807dc6ee12379a5f09366682c5816e451aeaffef",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/drawable/ShapeDrawableParser.kt": "a820ffa3cacb8f5512d78d37d412ccb7ad0b47a40821f25ab0e44afc6887370b"
+    },
+    "api_sha256": "8de39f5aeba7f6e16eaaaf47d45c69b3164a921d12d022c55352c6a8fec433c1",
+    "artifact": "/Users/chenjiaxin/StudioProjects/termux-app/build/ide-plugins/designer-drawables-v2/device-assets/designer-drawables.jar",
+    "bytes": 41280,
+    "sha256": "fa1234a86435e4587aec3f7c79a73b90fbc45c1249e4074a339dd3fd649e919b",
+    "host_runtime_dependency": false,
+    "host_payload_embedded": false,
+    "source_zip": "/Users/chenjiaxin/StudioProjects/termux-app/build/ide-plugins/designer-drawables-v2/delivery/designer-drawables-v2-fa1234a86435-sources.zip",
+    "source_zip_bytes": 61740,
+    "source_zip_sha256": "f4ff3e41a98d4b4b2c8954acbd83fd238b793f55fea16e524fbff6836c6dfd76",
+    "kotlin_compiler": "1.9.24",
+    "kotlin_runtime_code_references": [],
+    "kotlin_runtime_bundled": false,
+    "generated_source_newlines": "LF",
+    "java": "javac 17.0.10",
+    "sdk_platform": 34,
+    "build_tools": "34.0.0"
+  },
+  "host": {
+    "status": "passed",
+    "apk_sha256": "618707d3e2f28a5b05f7edc865acf9be9ed9d00e2c9693615da1502c05e923ec",
+    "apk_bytes": 48887202,
+    "dex_count": 17,
+    "defined_classes": 15642,
+    "missing_classes": [],
+    "errors": [],
+    "previous_apk_bytes": 48887186,
+    "apk_growth_bytes": 16,
+    "previous_defined_classes": 15641
+  },
+  "host_tests": {
+    "tests": 5,
+    "failures": 0,
+    "seconds": 1.929
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "api": 35,
+    "new_ui_tests": 1,
+    "seconds": 8.897,
+    "initial_issue": "AOSP XML corners use integer pixel-size rounding; fixed before final pass",
+    "native_pixel_instances": 7,
+    "shape_instances": 6,
+    "vector_instances": 1,
+    "rejected_inputs": 14,
+    "private_verified_cache_used": true,
+    "real_public_download_verified": false,
+    "full_old_regression_run": false
+  },
+  "output_build": {
+    "xml_files": 10,
+    "agp": "8.6.1",
+    "sdk": 34,
+    "seconds": 7,
+    "full_apk_build": "passed",
+    "installed": false,
+    "manifest_modified_for_build": false,
+    "xml_sha256": {
+      "AndroidManifest.xml": "f2185282376a8094a102131d171a648f8b76497c53196fe6b5bffbde53d5141d",
+      "res/drawable/shape_mark.xml": "66182fb62f230401e4f1fb5d0f510650b6d48501894489b74cd633f559b88bc0",
+      "res/drawable/shape_gradient2.xml": "899e8c3692e9752b7f36b1e87dc5617d2744cdfee3f896cf0c28dc7443542d23",
+      "res/drawable/shape_panel.xml": "710eaaf7712afca6a16cb192a9d3341d6fae08c785c19fcc622bfba31eac82cf",
+      "res/drawable/shape_gradient3.xml": "5b32ef0552646f21a128180c7ef83b622c8ef94e8032828945914b9dd3c9908d",
+      "res/drawable/shape_round.xml": "92350ce5d3e034d7cd25caf102eafb8207a4de20b4934b2e4f462181a292d3f6",
+      "res/drawable/shape_oval.xml": "5e7f269ff27e523779463ca8a566628e941bd847316771ee5830d7b71c075b29",
+      "res/drawable/shape_dash.xml": "34d64a8caa9fdd6693dabf16195bf170a932fba32bd21cbc5bacd3973e29629a",
+      "res/layout/shape_main.xml": "4fa510d969601b756465fd603e67d2c18906283692971c90c29cd4f347e7aeaf",
+      "res/values/shape_styles.xml": "4ee0cc3767e855602de558bcda920452141d5d501e571bcdb16192a7b14d2044"
+    }
+  },
+  "test_apk": {
+    "bytes": 1230035,
+    "sha256": "c48bf4842daa739f2e015bc12ece0b60c2b07df0c1913f1d1868ae03dc8f43f9"
+  },
+  "cleanup": {
+    "status": "passed",
+    "projects_unchanged": true,
+    "model_files_unchanged": 12,
+    "preferences_unchanged": true,
+    "installed_host_sha256": "618707d3e2f28a5b05f7edc865acf9be9ed9d00e2c9693615da1502c05e923ec",
+    "candidate_plugin_sha256": "fa1234a86435e4587aec3f7c79a73b90fbc45c1249e4074a339dd3fd649e919b",
+    "candidate_kept_installed": true,
+    "code_cache_mode": "400",
+    "download_archive_removed": true,
+    "test_export_metrics_screenshot_removed": true,
+    "discarded_probe_hashes": [
+      "87fd175203606ba319505c3b8735827e24fe78af2a2465c9791a245973f18ffa",
+      "aa15a9c9be18a3615b68cf96e7e412503daf2c6a57bfdb862158ad3d4e68bdd9"
+    ],
+    "discarded_probe_device_files": [
+      "files/ide-components/install/designer-drawables-aa15a9c9be18a3615b68cf96e7e412503daf2c6a57bfdb862158ad3d4e68bdd9.jar",
+      "files/ide-components/tasks/designer-drawables-aa15a9c9be18a3615b68cf96e7e412503daf2c6a57bfdb862158ad3d4e68bdd9.properties"
+    ],
+    "previous_v1_candidate_preserved": true
+  },
+  "delivery": {
+    "status": "ready-not-published",
+    "repository": "jiaxinchen-max/termux-app-packages",
+    "release": "ide-components",
+    "release_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/ide-components",
+    "existing_asset_count": 59,
+    "new_assets": {
+      "designer-drawables-v2-fa1234a86435.jar": {
+        "bytes": 41280,
+        "sha256": "fa1234a86435e4587aec3f7c79a73b90fbc45c1249e4074a339dd3fd649e919b"
+      },
+      "designer-drawables-v2-fa1234a86435-sources.zip": {
+        "bytes": 61740,
+        "sha256": "f4ff3e41a98d4b4b2c8954acbd83fd238b793f55fea16e524fbff6836c6dfd76"
+      },
+      "designer-drawables-v2-fa1234a86435.properties": {
+        "bytes": 250,
+        "sha256": "9e6fb3989c9543828994556e6d7df66b756b8eb2cebce0bf7f66ab4b1e30e17f"
+      }
+    },
+    "name_collisions": [],
+    "source_publication_authorized": false
+  },
+  "release_apk_assembled": false,
+  "remaining": [
+    "Public release and anonymous first download",
+    "Padding and nondefault gradient stops require API29+; wider device matrix",
+    "ring/radial/sweep, selector/layer-list/inset, bitmap and state colors",
+    "Qualified/dependency/framework resources and complete inflater/designer"
+  ],
+  "committed_or_pushed": false
+}

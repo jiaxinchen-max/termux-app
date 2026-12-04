@@ -1,0 +1,29 @@
+{
+  "status": "published-anonymous-verified",
+  "authorization": "standing user authorization recorded in AGENTS.md",
+  "assets": [
+    {
+      "name": "designer-drawables-v2-fa1234a86435-sources.zip",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v2-fa1234a86435-sources.zip",
+      "bytes": 61740,
+      "sha256": "f4ff3e41a98d4b4b2c8954acbd83fd238b793f55fea16e524fbff6836c6dfd76",
+      "anonymous_https_verified": true
+    },
+    {
+      "name": "designer-drawables-v2-fa1234a86435.jar",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v2-fa1234a86435.jar",
+      "bytes": 41280,
+      "sha256": "fa1234a86435e4587aec3f7c79a73b90fbc45c1249e4074a339dd3fd649e919b",
+      "anonymous_https_verified": true
+    },
+    {
+      "name": "designer-drawables-v2-fa1234a86435.properties",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v2-fa1234a86435.properties",
+      "bytes": 250,
+      "sha256": "9e6fb3989c9543828994556e6d7df66b756b8eb2cebce0bf7f66ab4b1e30e17f",
+      "anonymous_https_verified": true
+    }
+  ],
+  "release_asset_count": 62,
+  "previous_assets_overwritten": false
+}

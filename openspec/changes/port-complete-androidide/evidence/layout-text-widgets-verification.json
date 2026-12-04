@@ -1,0 +1,102 @@
+{
+  "status": "completed-text-selection-rating-subset",
+  "migration_complete": false,
+  "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "upstream_compiled_files": 41,
+  "adapter_source_files": 20,
+  "new_original_adapter_files": 12,
+  "new_palette_controls": [
+    "RadioGroup",
+    "ToggleButton",
+    "RatingBar"
+  ],
+  "feature": [
+    "text lines/minLines/maxLines/singleLine/ellipsis/lineHeight/drawablePadding",
+    "Switch labels/showText/splitTrack/minWidth/paddings",
+    "rating stars/step/rating/indicator and radio orientation"
+  ],
+  "checks": {
+    "new_host_tests": 3,
+    "host_seconds": 1.699,
+    "native_device_final_seconds": 2.616,
+    "native_pixel_widgets": 7,
+    "native_geometry_and_text_control_properties": true,
+    "rejected_inputs": 13,
+    "ui_properties_history_recreate_editor_undo_save": true,
+    "ui_passed_in_initial_batch": true,
+    "initial_two_test_batch_seconds": 22.836,
+    "initial_native_failure": "RadioGroup had checked child state but no registered ID; fixed before final native pass",
+    "affected_native_test_only_repeated_after_fix": true,
+    "actual_saved_xml_apk_build_seconds": 6,
+    "output_xml_files": 2,
+    "source_zip_only_offline_reproduction": true,
+    "jar_and_source_zip_byte_identical": true,
+    "anonymous_public_assets_byte_identical": true,
+    "old_asset_count_unchanged": 80,
+    "release_asset_count": 83,
+    "old_full_regression_repeated": false,
+    "old_device_network_test_repeated": false
+  },
+  "adaptations": [
+    "lineHeight uses SDK dimension/setLineHeight instead of incorrect setLines; standard lines handler added",
+    "SizeUtils default size uses SDK scaledDensity",
+    "disabledAlpha private-field reflection handler omitted",
+    "stepSize before rating; labels before checked",
+    "Host preserves SDK default text gravity; generated preview RadioButton IDs before group admission"
+  ],
+  "plugin": {
+    "bytes": 674439,
+    "sha256": "0b93d010b4e293cf94db4c4ebf15c58c4e895cb4082e2709f1f0cef6c261c512",
+    "source_zip_bytes": 690906,
+    "source_zip_sha256": "62f4f691a21a66476574599e80bf2825ac298a82842aca844c5584406f1d7c4f",
+    "host_embedded": false
+  },
+  "host": {
+    "status": "passed",
+    "apk_sha256": "fdc2d96ae2a37ccfa30a298717c04622dd9946e64adc75a9a2549d2e92446b2e",
+    "apk_bytes": 48886770,
+    "dex_count": 17,
+    "defined_classes": 15650,
+    "missing_classes": [],
+    "errors": []
+  },
+  "host_growth_from_v6_bytes": 24,
+  "installed_data": {
+    "status": "passed",
+    "installed_host_sha256": "fdc2d96ae2a37ccfa30a298717c04622dd9946e64adc75a9a2549d2e92446b2e",
+    "public_plugin_sha256": "0b93d010b4e293cf94db4c4ebf15c58c4e895cb4082e2709f1f0cef6c261c512",
+    "code_cache_mode": "400",
+    "project_directories_unchanged": 6,
+    "model_files_unchanged": 13,
+    "preferences_unchanged": 8,
+    "game_project_preserved": true,
+    "all_previous_public_plugin_installations_preserved": true,
+    "temporary_test_exports_removed": true,
+    "superseded_local_candidates_removed": [
+      {
+        "name": "designer-drawables-v7-e2839d4351fc.properties",
+        "bytes": 251,
+        "sha256": "e2c696f3174362adadb490f6cdc11a6ed29d4366a60c180d7735b627b2def226"
+      },
+      {
+        "name": "designer-drawables-v7-e2839d4351fc-sources.zip",
+        "bytes": 690191,
+        "sha256": "dee81e49993b9d38872c3e2ea28c52644fad7df43ae5643be3f1fd124734e48f"
+      },
+      {
+        "name": "designer-drawables-v7-e2839d4351fc.jar",
+        "bytes": 674082,
+        "sha256": "e2839d4351fcb011dc90f49b293665606e12ac0dabb73c9a2dd1c8436edbbfdd"
+      }
+    ],
+    "reproduction_temp_removed": true
+  },
+  "remaining": [
+    "full inflater/resource/project interfaces and designer metadata",
+    "remaining original controls and complete attribute surface",
+    "RadioGroup checkedButton resource ID resolution",
+    "state colors/drawable tint/qualified and dependency resources",
+    "other global tasks.md scope"
+  ],
+  "next": "Audit original AAPT config matching from verified remotely built XML JAR for resource-qualifier selection"
+}

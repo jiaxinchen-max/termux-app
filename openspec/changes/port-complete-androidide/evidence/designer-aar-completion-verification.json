@@ -1,0 +1,74 @@
+{
+  "status": "passed",
+  "sdk": 34,
+  "designer_plugin_version": 48,
+  "scope": "fixed upstream designer resource interfaces, supported platform widgets, and ordinary AGP AAR resource merging",
+  "host_tests": {
+    "IdeLayoutMergedResourcesTest": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "IdeLayoutDesignerTest": {
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "IdeLayoutConfigurationsTest": {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "device": {
+    "status": "passed",
+    "serial": "emulator-5556",
+    "seconds": 12.983,
+    "apk_sha256": "caf37385f1785bef6576a601bf132f7f38a481ca69680c7c4d235a17a9a714a3",
+    "component_sha256": {
+      "drawables": "0937f4f5599df931c934fffca17b2cdfcc4cf7bce01ae4281032330202831256"
+    },
+    "tests_passed": 2,
+    "tests": [
+      "com.termux.ui.ide.IdeDesignerAarParityDeviceTest#styledAarResourcesAndLayoutPropertiesMatchTheBuiltApk",
+      "com.termux.ui.ide.IdeNativeLayoutParamsDeviceTest#relativeRulesKeepSdkIdsAndStylePrecedence"
+    ]
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "caf37385f1785bef6576a601bf132f7f38a481ca69680c7c4d235a17a9a714a3",
+    "apk_bytes": 46145585,
+    "dex_count": 17,
+    "defined_classes": 15970,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "change_bytes": 0
+  },
+  "reference": {
+    "agp": "8.6.1",
+    "variant": "freeDebug",
+    "dependency": "external file AAR",
+    "aar_sha256": "4d0ec74aaa91d372f8b4e12a0631394527714e48f1ab5a1d9dde9a9b19daf06b",
+    "apk_sha256": "2e15c7cd5893b783ba15da27b8de3664913313ebf072a56e8690fc96d036d306",
+    "outputs": {
+      "device_xml_sha256": "32cd105571c6fe5df9a0474cc3b6a21bed57f0b822410490641e8b25782230f3",
+      "rebuilt_apk_sha256": "10ed81f394b7618272c5f793a2b8d63950ba0f5bb81d07706061180b7659f5c3"
+    },
+    "resource_only_aar_annotation_extraction": "Skipped offline with an empty typedef recipe; no Java sources",
+    "fixture": "app/src/androidTest/assets/designer-aar-parity"
+  },
+  "coverage": [
+    "configuration-selected color XML and solid color candidates in designer selectors",
+    "application style inheriting AAR style inheriting Material framework style",
+    "day/night default and selected color parity against the built app",
+    "style spans on native Spinner and ListView entries",
+    "divider and popup attributes plus preservation of authored foreground",
+    "included ID and visibility precedence plus relative geometry under LTR/RTL",
+    "device-exported XML compiled in same AGP app with the external AAR"
+  ],
+  "new_optional_components": 0
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_navigation_back">返回上次跳转位置</string>
+    <string name="ide_navigation_forward">前进到下个跳转位置</string>
+</resources>

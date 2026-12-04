@@ -1,0 +1,66 @@
+{
+  "status": "audited-next-task",
+  "repository": "jiaxinchen-max/AndroidIDE",
+  "commit": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "files": [
+    {
+      "repository": "jiaxinchen-max/AndroidIDE",
+      "commit": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+      "path": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/AbstractParser.kt",
+      "sha256": "0ee9833e18ac370bc46a339e025fb3b15c1d1057338fe98a202e75877276ee15"
+    },
+    {
+      "path": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/utils/basicParseUtils.kt",
+      "bytes": 14401,
+      "sha256": "326dfefdb002e134a79c217939d6f13a00cf3a759e92643745874eaaa7d44ad3"
+    },
+    {
+      "path": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/utils/viewParseUtils.kt",
+      "bytes": 2773,
+      "sha256": "fe9591139b5ff3dd9fc72a591aae39f29cf94c25c4736e0cbebe1132ef006a04"
+    },
+    {
+      "path": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/TextViewAdapter.kt",
+      "sha256": "092d9bd27f3fab45ad1a4e24ce54f93f93aec36f381b54b2759575fde2e8a154"
+    }
+  ],
+  "actual_remaining_text_handlers": [
+    "drawableLeft",
+    "drawableTop",
+    "drawableRight",
+    "drawableBottom",
+    "drawableStart",
+    "drawableEnd",
+    "autoLink",
+    "linksClickable",
+    "marqueeRepeatLimit"
+  ],
+  "reuse": "Compile existing pinned TextViewAdapter handlers, extend the small WidgetPlugin.Values drawable callback into the existing v14 SDK archive/old XML adapter paths",
+  "upstream_gaps_not_migration_blockers": [
+    "TextViewAdapter has no fontFamily registration; parseTypeface only supports standard system enums",
+    "basicParseUtils.parseColorStateList is ColorStateList.valueOf(parseColor(...)); no multi-state XML color parsing",
+    "basicParseUtils.parseDrawable handles XML file references and colors only; binary image support in v14 is an SDK-backed extension"
+  ],
+  "expected_adaptations": [
+    "Use original handlers with SDK intrinsic-bounds setters for compound drawables",
+    "Correct original drawableStart/End absolute setter calls to relative SDK APIs; verify mixed absolute/relative under LTR/RTL",
+    "Reapply text after original autoLink mask in this host adaptation because base text is prepared before optional widget dispatch",
+    "Disable preview focus/key navigation; designer touch remains selection-only"
+  ],
+  "required_verification": [
+    "Independent compiled TestAPK native TextViews with vector/bitmap compound drawables, padding, clearing, LTR/RTL and mixed sides",
+    "autoLink spans/flags and read-only preview behavior",
+    "Actual attribute picker/history/recreation/editor single undo; avoid another Gradle sync/build"
+  ],
+  "sdk_source_audit": {
+    "sdk": 34,
+    "path": "android/widget/TextView.java",
+    "sha256": "0f9cd0a862d050f0b559e915b224aaaaae05d26ee3e4949ad765c372d97f952c",
+    "methods": [
+      "Drawables.resolveWithLayoutDirection",
+      "setRelativeDrawablesIfNeeded",
+      "setCompoundDrawablesRelative"
+    ],
+    "actual_behavior": "With RTL support, any nonnull relative drawable overrides BOTH horizontal slots; compatibility-mode references fall back only when physical slots are absent. Preview and independent native reference both explicitly enable RTL."
+  }
+}

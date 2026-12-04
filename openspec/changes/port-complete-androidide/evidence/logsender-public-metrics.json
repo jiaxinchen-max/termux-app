@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "url": "https:\/\/github.com\/jiaxinchen-max\/termux-app-packages\/releases\/download\/ide-components\/androidide-logsender-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.aar",
+  "sha256": "85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a",
+  "bytes": 18304,
+  "elapsed_ms": 3214,
+  "empty_isolated_private_storage": true,
+  "production_IdeLogInjection_prepare": true,
+  "test_or_private_payload_seeded": false,
+  "user_component_cache_untouched": true
+}

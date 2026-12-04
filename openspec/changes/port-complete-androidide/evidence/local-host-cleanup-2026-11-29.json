@@ -1,0 +1,1420 @@
+{
+  "policy": "remote-only; failed builder check stops all migration work",
+  "removed_build_trees": [
+    {
+      "path": ".gradle",
+      "before_bytes": 34430976,
+      "after_bytes": 0,
+      "reclaimed_bytes": 34430976
+    },
+    {
+      "path": "app/build",
+      "before_bytes": 691294208,
+      "after_bytes": 0,
+      "reclaimed_bytes": 691294208
+    },
+    {
+      "path": "build",
+      "before_bytes": 249741312,
+      "after_bytes": 0,
+      "reclaimed_bytes": 249741312
+    },
+    {
+      "path": "float-ball/build",
+      "before_bytes": 1376256,
+      "after_bytes": 0,
+      "reclaimed_bytes": 1376256
+    },
+    {
+      "path": "shell-loader/build",
+      "before_bytes": 495616,
+      "after_bytes": 0,
+      "reclaimed_bytes": 495616
+    },
+    {
+      "path": "shell-loader/stub/build",
+      "before_bytes": 81920,
+      "after_bytes": 0,
+      "reclaimed_bytes": 81920
+    },
+    {
+      "path": "terminal-emulator/build",
+      "before_bytes": 2502656,
+      "after_bytes": 0,
+      "reclaimed_bytes": 2502656
+    },
+    {
+      "path": "terminal-view/build",
+      "before_bytes": 868352,
+      "after_bytes": 0,
+      "reclaimed_bytes": 868352
+    },
+    {
+      "path": "termux-api/build",
+      "before_bytes": 11624448,
+      "after_bytes": 0,
+      "reclaimed_bytes": 11624448
+    },
+    {
+      "path": "termux-render/build",
+      "before_bytes": 61440,
+      "after_bytes": 0,
+      "reclaimed_bytes": 61440
+    },
+    {
+      "path": "termux-shared/build",
+      "before_bytes": 62058496,
+      "after_bytes": 0,
+      "reclaimed_bytes": 62058496
+    },
+    {
+      "path": "termux-ui/build",
+      "before_bytes": 104976384,
+      "after_bytes": 0,
+      "reclaimed_bytes": 104976384
+    },
+    {
+      "path": "termux-usb/build",
+      "before_bytes": 303104,
+      "after_bytes": 0,
+      "reclaimed_bytes": 303104
+    },
+    {
+      "path": "termux-x11/.cxx",
+      "before_bytes": 318472192,
+      "after_bytes": 0,
+      "reclaimed_bytes": 318472192
+    },
+    {
+      "path": "termux-x11/build",
+      "before_bytes": 263049216,
+      "after_bytes": 0,
+      "reclaimed_bytes": 263049216
+    },
+    {
+      "path": "third-party/androidide-index/build",
+      "before_bytes": 851968,
+      "after_bytes": 0,
+      "reclaimed_bytes": 851968
+    },
+    {
+      "path": "third-party/androidide-java-format/build",
+      "before_bytes": 1302528,
+      "after_bytes": 0,
+      "reclaimed_bytes": 1302528
+    },
+    {
+      "path": "third-party/androidide-java-language/build",
+      "before_bytes": 165740544,
+      "after_bytes": 10702848,
+      "reclaimed_bytes": 155037696
+    },
+    {
+      "path": "third-party/androidide-javac/build",
+      "before_bytes": 18591744,
+      "after_bytes": 0,
+      "reclaimed_bytes": 18591744
+    },
+    {
+      "path": "third-party/androidide-logsender/build",
+      "before_bytes": 110592,
+      "after_bytes": 81920,
+      "reclaimed_bytes": 28672
+    },
+    {
+      "path": "third-party/androidide-tooling/build",
+      "before_bytes": 82321408,
+      "after_bytes": 0,
+      "reclaimed_bytes": 82321408
+    },
+    {
+      "path": "third-party/androidide-xml-language/build",
+      "before_bytes": 42389504,
+      "after_bytes": 0,
+      "reclaimed_bytes": 42389504
+    },
+    {
+      "path": "third-party/sora-editor/build",
+      "before_bytes": 7995392,
+      "after_bytes": 0,
+      "reclaimed_bytes": 7995392
+    }
+  ],
+  "removed_temporary_files": [
+    {
+      "path": "/private/tmp/build-logsender-remote.py",
+      "bytes": 2664
+    },
+    {
+      "path": "/private/tmp/ide-layout-designer-apk-second.log",
+      "bytes": 19890
+    },
+    {
+      "path": "/private/tmp/ide-layout-designer-apk.log",
+      "bytes": 34703
+    },
+    {
+      "path": "/private/tmp/ide-layout-designer-device-final.log",
+      "bytes": 791
+    },
+    {
+      "path": "/private/tmp/ide-layout-designer-device-second.log",
+      "bytes": 2026
+    },
+    {
+      "path": "/private/tmp/ide-layout-designer-device-third.log",
+      "bytes": 791
+    },
+    {
+      "path": "/private/tmp/ide-layout-designer-device.log",
+      "bytes": 2027
+    },
+    {
+      "path": "/private/tmp/ide-layout-designer-final-build.log",
+      "bytes": 20609
+    },
+    {
+      "path": "/private/tmp/ide-layout-designer-final-install.log",
+      "bytes": 1042
+    },
+    {
+      "path": "/private/tmp/ide-layout-designer-finish.py",
+      "bytes": 4396
+    },
+    {
+      "path": "/private/tmp/ide-layout-designer-host.log",
+      "bytes": 14352
+    },
+    {
+      "path": "/private/tmp/ide-layout-designer-install.py",
+      "bytes": 2121
+    },
+    {
+      "path": "/private/tmp/ide-layout-designer-test-apk.log",
+      "bytes": 18856
+    },
+    {
+      "path": "/private/tmp/ide-layout-designer-test-install.log",
+      "bytes": 162
+    },
+    {
+      "path": "/private/tmp/ide-layout-drag.png",
+      "bytes": 199449
+    },
+    {
+      "path": "/private/tmp/ide-layout-live.png",
+      "bytes": 3134749
+    },
+    {
+      "path": "/private/tmp/ide-log-injection-build.log",
+      "bytes": 3934
+    },
+    {
+      "path": "/private/tmp/ide-log-injection-debug.apk",
+      "bytes": 14608
+    },
+    {
+      "path": "/private/tmp/ide-log-injection-device-diagnostic.log",
+      "bytes": 1980
+    },
+    {
+      "path": "/private/tmp/ide-log-injection-device-final.log",
+      "bytes": 821
+    },
+    {
+      "path": "/private/tmp/ide-log-injection-diagnostic-build.log",
+      "bytes": 18761
+    },
+    {
+      "path": "/private/tmp/ide-log-injection-final-build.log",
+      "bytes": 18761
+    },
+    {
+      "path": "/private/tmp/ide-log-injection-final-install.log",
+      "bytes": 162
+    },
+    {
+      "path": "/private/tmp/ide-log-injection-test-install.log",
+      "bytes": 162
+    },
+    {
+      "path": "/private/tmp/ide-logsender-delivery.json",
+      "bytes": 992
+    },
+    {
+      "path": "/private/tmp/ide-logsender-source-reproduce.py",
+      "bytes": 2524
+    },
+    {
+      "path": "/private/tmp/ide-logsender-source.zip",
+      "bytes": 53075
+    },
+    {
+      "path": "/private/tmp/ide-run-log-export-apk-final.log",
+      "bytes": 20065
+    },
+    {
+      "path": "/private/tmp/ide-run-log-export-apk.log",
+      "bytes": 38386
+    },
+    {
+      "path": "/private/tmp/ide-run-log-export-baseline.py",
+      "bytes": 1775
+    },
+    {
+      "path": "/private/tmp/ide-run-log-export-device-cleanup.log",
+      "bytes": 830
+    },
+    {
+      "path": "/private/tmp/ide-run-log-export-device-final.log",
+      "bytes": 830
+    },
+    {
+      "path": "/private/tmp/ide-run-log-export-device.log",
+      "bytes": 2751
+    },
+    {
+      "path": "/private/tmp/ide-run-log-export-finish.py",
+      "bytes": 4317
+    },
+    {
+      "path": "/private/tmp/ide-run-log-export-host-final.log",
+      "bytes": 11066
+    },
+    {
+      "path": "/private/tmp/ide-run-log-export-host.log",
+      "bytes": 15475
+    },
+    {
+      "path": "/private/tmp/ide-run-log-export-install.log",
+      "bytes": 1087
+    },
+    {
+      "path": "/private/tmp/ide-run-log-export-install.py",
+      "bytes": 2113
+    },
+    {
+      "path": "/private/tmp/ide-run-log-export-test-cleanup.log",
+      "bytes": 19215
+    },
+    {
+      "path": "/private/tmp/ide-run-log-export-test-final.log",
+      "bytes": 19215
+    },
+    {
+      "path": "/private/tmp/ide-run-logs-apk.log",
+      "bytes": 34653
+    },
+    {
+      "path": "/private/tmp/ide-run-logs-baseline.py",
+      "bytes": 1763
+    },
+    {
+      "path": "/private/tmp/ide-run-logs-device-final.log",
+      "bytes": 2749
+    },
+    {
+      "path": "/private/tmp/ide-run-logs-device.log",
+      "bytes": 1889
+    },
+    {
+      "path": "/private/tmp/ide-run-logs-finish.py",
+      "bytes": 4040
+    },
+    {
+      "path": "/private/tmp/ide-run-logs-host.log",
+      "bytes": 14375
+    },
+    {
+      "path": "/private/tmp/ide-run-logs-injection-test-apk.log",
+      "bytes": 18761
+    },
+    {
+      "path": "/private/tmp/ide-run-logs-install.log",
+      "bytes": 1286
+    },
+    {
+      "path": "/private/tmp/ide-run-logs-install.py",
+      "bytes": 2989
+    },
+    {
+      "path": "/private/tmp/ide-run-logs-release-before.json",
+      "bytes": 34338
+    },
+    {
+      "path": "/private/tmp/ide-run-logs-test-final.log",
+      "bytes": 18987
+    },
+    {
+      "path": "/private/tmp/ide-runtime-export-live.png",
+      "bytes": 3133911
+    },
+    {
+      "path": "/private/tmp/write-layout-device-test.py",
+      "bytes": 12419
+    }
+  ],
+  "reclaimed_bytes": 2200172811,
+  "source_and_device_data_preserved": true,
+  "remote_backup": {
+    "remote_directory": "/home/builder/ide-component-builder/pending-deliveries/5b9359c7ad0a465ab2b672c359253fb5",
+    "assets": 6,
+    "all_sha256_verified": true,
+    "public_release": false
+  },
+  "pending_assets_removed_locally_after_remote_verification": true,
+  "bootstrap_assets_moved_remote": [
+    {
+      "name": "bootstrap-arm.zip",
+      "bytes": 25165495,
+      "sha256": "6459a786acbae50d4c8a36fa1c3de6a4dd2d482572f6d54f73274709bd627325"
+    },
+    {
+      "name": "bootstrap-i686.zip",
+      "bytes": 26195084,
+      "sha256": "919d212b2f19e08600938db4079e794e947365022dbfd50ac342c50fcedcd7be"
+    },
+    {
+      "name": "bootstrap-aarch64.zip",
+      "bytes": 26958995,
+      "sha256": "4a51a7eb209fe82efc24d52e3cccc13165f27377290687cb82038cbd8e948430"
+    },
+    {
+      "name": "bootstrap-x86_64.zip",
+      "bytes": 27989100,
+      "sha256": "61b02fdc03ea4f5d9da8d8cf018013fdc6659e6da6cbf44e9b24d1c623580b89"
+    }
+  ],
+  "additional_generated_caches_removed": [
+    {
+      "path": "termux-render/.cxx",
+      "bytes": 737280
+    },
+    {
+      "path": "tools/ide/__pycache__",
+      "bytes": 90112
+    },
+    {
+      "path": "third-party/androidide-logsender/__pycache__",
+      "bytes": 8192
+    },
+    {
+      "path": "third-party/androidide-tooling/jaxp/build",
+      "bytes": 21090304
+    },
+    {
+      "path": "third-party/androidide-javac/properties-generator/build",
+      "bytes": 143360
+    }
+  ],
+  "additional_temporary_files_removed": [
+    {
+      "path": "/private/tmp/ide-implement-public-finish.py",
+      "bytes": 4327
+    },
+    {
+      "path": "/private/tmp/ide-suppress-unchecked-remote.log",
+      "bytes": 1103
+    },
+    {
+      "path": "/private/tmp/ide-editor-colors-device-prepare.py",
+      "bytes": 1850
+    },
+    {
+      "path": "/private/tmp/ide-line-comments-device-prepare.py",
+      "bytes": 1223
+    },
+    {
+      "path": "/private/tmp/ide-line-comments-device-prepare.log",
+      "bytes": 43
+    },
+    {
+      "path": "/private/tmp/ide-implement-package.json",
+      "bytes": 640
+    },
+    {
+      "path": "/private/tmp/ide-implement-install.py",
+      "bytes": 4139
+    },
+    {
+      "path": "/private/tmp/ide-accessors-publish.py",
+      "bytes": 1784
+    },
+    {
+      "path": "/private/tmp/ide-open-with-apk.log",
+      "bytes": 21582
+    },
+    {
+      "path": "/private/tmp/ide-editor-colors-finish.py",
+      "bytes": 7857
+    },
+    {
+      "path": "/private/tmp/ide-dependency-enum-install.py",
+      "bytes": 2801
+    },
+    {
+      "path": "/private/tmp/ide-selection-expansion-host.log",
+      "bytes": 14070
+    },
+    {
+      "path": "/private/tmp/ide-override-methods-finish.py",
+      "bytes": 8623
+    },
+    {
+      "path": "/private/tmp/ide-accessors-install.log",
+      "bytes": 1253
+    },
+    {
+      "path": "/private/tmp/ide-dependency-enum-host-final.log",
+      "bytes": 19388
+    },
+    {
+      "path": "/private/tmp/ide-accessors-public-download.py",
+      "bytes": 1754
+    },
+    {
+      "path": "/private/tmp/ide-suppress-unchecked-reproduce.py",
+      "bytes": 2164
+    },
+    {
+      "path": "/private/tmp/ide-override-methods-install.py",
+      "bytes": 4127
+    },
+    {
+      "path": "/private/tmp/ide-open-with-device-prepare.log",
+      "bytes": 43
+    },
+    {
+      "path": "/private/tmp/ide-selection-expansion-remote.log",
+      "bytes": 1103
+    },
+    {
+      "path": "/private/tmp/ide-implement-reproduction.log",
+      "bytes": 10233
+    },
+    {
+      "path": "/private/tmp/ide-accessors-reproduce.py",
+      "bytes": 2146
+    },
+    {
+      "path": "/private/tmp/ide-accessors-release-before.json",
+      "bytes": 21871
+    },
+    {
+      "path": "/private/tmp/ide-dependency-cleanup.py",
+      "bytes": 5264
+    },
+    {
+      "path": "/private/tmp/ide-selection-expansion-release-before.json",
+      "bytes": 33911
+    },
+    {
+      "path": "/private/tmp/ide-suppress-unchecked-public-download.py",
+      "bytes": 1772
+    },
+    {
+      "path": "/private/tmp/ide-accessors-logcat.txt",
+      "bytes": 410290
+    },
+    {
+      "path": "/private/tmp/ide-accessors-finish.py",
+      "bytes": 6345
+    },
+    {
+      "path": "/private/tmp/ide-override-methods-publish.py",
+      "bytes": 1805
+    },
+    {
+      "path": "/private/tmp/ide-constructor-prefs-before.xml",
+      "bytes": 253
+    },
+    {
+      "path": "/private/tmp/ide-constructor-package.json",
+      "bytes": 640
+    },
+    {
+      "path": "/private/tmp/ide-dependency-reproduce.py",
+      "bytes": 2180
+    },
+    {
+      "path": "/private/tmp/ide-project-rename-install.log",
+      "bytes": 1220
+    },
+    {
+      "path": "/private/tmp/ide-unused-throws-finish.log",
+      "bytes": 2067
+    },
+    {
+      "path": "/private/tmp/ide-to-string-finish.log",
+      "bytes": 3041
+    },
+    {
+      "path": "/private/tmp/ide-dependency-public-download.py",
+      "bytes": 1725
+    },
+    {
+      "path": "/private/tmp/ide-add-throws-x11-before.json",
+      "bytes": 557
+    },
+    {
+      "path": "/private/tmp/ide-add-throws-finish.py",
+      "bytes": 6456
+    },
+    {
+      "path": "/private/tmp/ide-dependency-host-final.log",
+      "bytes": 23454
+    },
+    {
+      "path": "/private/tmp/ide-missing-constructor-finish.py",
+      "bytes": 5073
+    },
+    {
+      "path": "/private/tmp/ide-constructor-finish.py",
+      "bytes": 6626
+    },
+    {
+      "path": "/private/tmp/ide-sticky-scroll-install.log",
+      "bytes": 1317
+    },
+    {
+      "path": "/private/tmp/ide-accessors-host.log",
+      "bytes": 25713
+    },
+    {
+      "path": "/private/tmp/ide-project-rename-apk.log",
+      "bytes": 21626
+    },
+    {
+      "path": "/private/tmp/ide-dependency-public-finish.log",
+      "bytes": 3092
+    },
+    {
+      "path": "/private/tmp/ide-dependency-public-record.py",
+      "bytes": 6128
+    },
+    {
+      "path": "/private/tmp/ide-missing-constructor-test-rebuild.log",
+      "bytes": 17601
+    },
+    {
+      "path": "/private/tmp/ide-implement-recover.py",
+      "bytes": 1956
+    },
+    {
+      "path": "/private/tmp/ide-override-methods-reproduce.py",
+      "bytes": 2160
+    },
+    {
+      "path": "/private/tmp/ide-implement-publish.py",
+      "bytes": 1808
+    },
+    {
+      "path": "/private/tmp/ide-open-with-install.py",
+      "bytes": 3734
+    },
+    {
+      "path": "/private/tmp/ide-open-with-finish.py",
+      "bytes": 4961
+    },
+    {
+      "path": "/private/tmp/ide-accessors-install.py",
+      "bytes": 4081
+    },
+    {
+      "path": "/private/tmp/ide-selection-expansion-install.log",
+      "bytes": 1264
+    },
+    {
+      "path": "/private/tmp/ide-dependency-cleanup.log",
+      "bytes": 785
+    },
+    {
+      "path": "/private/tmp/ide-override-methods-reproduction.log",
+      "bytes": 8536
+    },
+    {
+      "path": "/private/tmp/ide-to-string-device-prepare.py",
+      "bytes": 1211
+    },
+    {
+      "path": "/private/tmp/ide-open-with-install.log",
+      "bytes": 1215
+    },
+    {
+      "path": "/private/tmp/ide-to-string-host.log",
+      "bytes": 25713
+    },
+    {
+      "path": "/private/tmp/ide-color-scheme.txt",
+      "bytes": 240
+    },
+    {
+      "path": "/private/tmp/ide-project-rename-install.py",
+      "bytes": 3764
+    },
+    {
+      "path": "/private/tmp/ide-dependency-install.log",
+      "bytes": 1498
+    },
+    {
+      "path": "/private/tmp/ide-dependency-recover-tooling.py",
+      "bytes": 1952
+    },
+    {
+      "path": "/private/tmp/ide-editor-colors-install.log",
+      "bytes": 1219
+    },
+    {
+      "path": "/private/tmp/ide-sticky-scroll-x11-before.json",
+      "bytes": 557
+    },
+    {
+      "path": "/private/tmp/ide-selection-expansion-device-prepare.log",
+      "bytes": 43
+    },
+    {
+      "path": "/private/tmp/ide-suppress-unchecked-install.log",
+      "bytes": 1611
+    },
+    {
+      "path": "/private/tmp/ide-missing-constructor-host.log",
+      "bytes": 18780
+    },
+    {
+      "path": "/private/tmp/ide-constructor-finish.log",
+      "bytes": 1936
+    },
+    {
+      "path": "/private/tmp/ide-to-string-reproduce.py",
+      "bytes": 2146
+    },
+    {
+      "path": "/private/tmp/ide-accessors-reproduction.log",
+      "bytes": 8536
+    },
+    {
+      "path": "/private/tmp/ide-open-with-prefs-before.xml",
+      "bytes": 253
+    },
+    {
+      "path": "/private/tmp/ide-project-rename-x11-before.json",
+      "bytes": 574
+    },
+    {
+      "path": "/private/tmp/ide-open-with-device-prepare.py",
+      "bytes": 1211
+    },
+    {
+      "path": "/private/tmp/ide-selection-expansion-publish.py",
+      "bytes": 1814
+    },
+    {
+      "path": "/private/tmp/ide-missing-constructor-device-prepare.log",
+      "bytes": 43
+    },
+    {
+      "path": "/private/tmp/ide-dependency-host-compile.log",
+      "bytes": 13649
+    },
+    {
+      "path": "/private/tmp/ide-to-string-install.log",
+      "bytes": 1253
+    },
+    {
+      "path": "/private/tmp/ide-editor-color-keys.txt",
+      "bytes": 2715
+    },
+    {
+      "path": "/private/tmp/ide-project-rename-finish.py",
+      "bytes": 6598
+    },
+    {
+      "path": "/private/tmp/ide-implement-release-before.json",
+      "bytes": 19973
+    },
+    {
+      "path": "/private/tmp/ide-to-string-release-before.json",
+      "bytes": 25433
+    },
+    {
+      "path": "/private/tmp/ide-implement-install.log",
+      "bytes": 1261
+    },
+    {
+      "path": "/private/tmp/ide-suppress-unchecked-publish.py",
+      "bytes": 1979
+    },
+    {
+      "path": "/private/tmp/ide-source-model-edit.py",
+      "bytes": 3628
+    },
+    {
+      "path": "/private/tmp/ide-dependency-release-final.json",
+      "bytes": 16536
+    },
+    {
+      "path": "/private/tmp/ide-implement-reproduction-final.log",
+      "bytes": 8536
+    },
+    {
+      "path": "/private/tmp/ide-sticky-scroll-apk.log",
+      "bytes": 19794
+    },
+    {
+      "path": "/private/tmp/ide-sticky-scroll-host.log",
+      "bytes": 7293
+    },
+    {
+      "path": "/private/tmp/ide-suppress-unchecked-package.log",
+      "bytes": 640
+    },
+    {
+      "path": "/private/tmp/ide-suppress-unchecked-x11-before.json",
+      "bytes": 557
+    },
+    {
+      "path": "/private/tmp/ide-accessors-dexopt-main.log",
+      "bytes": 8
+    },
+    {
+      "path": "/private/tmp/ide-accessors-remote.log",
+      "bytes": 1103
+    },
+    {
+      "path": "/private/tmp/ide-implement-recovery.log",
+      "bytes": 577
+    },
+    {
+      "path": "/private/tmp/ide-project-rename-recent-before.xml",
+      "bytes": 20280
+    },
+    {
+      "path": "/private/tmp/ide-to-string-prefs-before.xml",
+      "bytes": 253
+    },
+    {
+      "path": "/private/tmp/ide-implement-remote.log",
+      "bytes": 4632
+    },
+    {
+      "path": "/private/tmp/ide-color-default.txt",
+      "bytes": 1701
+    },
+    {
+      "path": "/private/tmp/ide-override-methods-host.log",
+      "bytes": 25886
+    },
+    {
+      "path": "/private/tmp/ide-suppress-unchecked-install.py",
+      "bytes": 5038
+    },
+    {
+      "path": "/private/tmp/ide-project-rename-final-host.log",
+      "bytes": 19905
+    },
+    {
+      "path": "/private/tmp/ide-dependency-reproduction.log",
+      "bytes": 48310
+    },
+    {
+      "path": "/private/tmp/ide-selection-expansion-reproduce.py",
+      "bytes": 2166
+    },
+    {
+      "path": "/private/tmp/ide-missing-constructor-install.py",
+      "bytes": 3367
+    },
+    {
+      "path": "/private/tmp/ide-add-throws-package.log",
+      "bytes": 640
+    },
+    {
+      "path": "/private/tmp/ide-to-string-warm-launch.log",
+      "bytes": 191
+    },
+    {
+      "path": "/private/tmp/ide-selection-expansion-prefs-before.xml",
+      "bytes": 253
+    },
+    {
+      "path": "/private/tmp/ide-open-with-x11-before.json",
+      "bytes": 574
+    },
+    {
+      "path": "/private/tmp/ide-add-throws-reproduce.py",
+      "bytes": 2148
+    },
+    {
+      "path": "/private/tmp/ide-implement-remote-fixed.log",
+      "bytes": 4632
+    },
+    {
+      "path": "/private/tmp/ide-selection-expansion-public-download.py",
+      "bytes": 1774
+    },
+    {
+      "path": "/private/tmp/ide-implement-vendor.py",
+      "bytes": 1779
+    },
+    {
+      "path": "/private/tmp/ide-dependency-public-finish.py",
+      "bytes": 6797
+    },
+    {
+      "path": "/private/tmp/ide-editor-colors-test-rebuild.log",
+      "bytes": 17686
+    },
+    {
+      "path": "/private/tmp/ide-override-methods-remote.log",
+      "bytes": 1103
+    },
+    {
+      "path": "/private/tmp/ide-line-comments-apk.log",
+      "bytes": 21742
+    },
+    {
+      "path": "/private/tmp/ide-dependency-fixture-remote.py",
+      "bytes": 1897
+    },
+    {
+      "path": "/private/tmp/ide-add-throws-host.log",
+      "bytes": 38669
+    },
+    {
+      "path": "/private/tmp/ide-selection-expansion-install.py",
+      "bytes": 4230
+    },
+    {
+      "path": "/private/tmp/ide-to-string-crash-buffer.log",
+      "bytes": 16199
+    },
+    {
+      "path": "/private/tmp/ide-dependency-tooling-remote.log",
+      "bytes": 1021
+    },
+    {
+      "path": "/private/tmp/ide-add-throws-install.log",
+      "bytes": 1611
+    },
+    {
+      "path": "/private/tmp/ide-unused-throws-public-download.py",
+      "bytes": 1762
+    },
+    {
+      "path": "/private/tmp/ide-implement-host.log",
+      "bytes": 25713
+    },
+    {
+      "path": "/private/tmp/ide-suppress-unchecked-host.log",
+      "bytes": 38669
+    },
+    {
+      "path": "/private/tmp/ide-upstream-tree-77ee1a3.json",
+      "bytes": 2260588
+    },
+    {
+      "path": "/private/tmp/ide-constructor-reproduce.py",
+      "bytes": 2150
+    },
+    {
+      "path": "/private/tmp/ide-constructor-public-download.py",
+      "bytes": 1758
+    },
+    {
+      "path": "/private/tmp/ide-editor-colors-host.log",
+      "bytes": 11171
+    },
+    {
+      "path": "/private/tmp/ide-line-comments-install.py",
+      "bytes": 3766
+    },
+    {
+      "path": "/private/tmp/ide-dependency-java-remote-final.log",
+      "bytes": 1104
+    },
+    {
+      "path": "/private/tmp/ide-accessors-finish.log",
+      "bytes": 1865
+    },
+    {
+      "path": "/private/tmp/ide-add-throws-publish.py",
+      "bytes": 1947
+    },
+    {
+      "path": "/private/tmp/ide-source-host-edit.py",
+      "bytes": 9134
+    },
+    {
+      "path": "/private/tmp/ide-dependency-host-verified.log",
+      "bytes": 19713
+    },
+    {
+      "path": "/private/tmp/ide-add-throws-public-download.py",
+      "bytes": 1756
+    },
+    {
+      "path": "/private/tmp/ide-dependency-tooling-recovery.log",
+      "bytes": 580
+    },
+    {
+      "path": "/private/tmp/ide-override-methods-device-prepare.py",
+      "bytes": 1232
+    },
+    {
+      "path": "/private/tmp/ide-dependency-publish.py",
+      "bytes": 2336
+    },
+    {
+      "path": "/private/tmp/ide-override-methods-package.json",
+      "bytes": 640
+    },
+    {
+      "path": "/private/tmp/ide-constructor-remote.log",
+      "bytes": 1103
+    },
+    {
+      "path": "/private/tmp/ide-editor-colors-device-prepare.log",
+      "bytes": 43
+    },
+    {
+      "path": "/private/tmp/ide-constructor-release-before.json",
+      "bytes": 23652
+    },
+    {
+      "path": "/private/tmp/ide-to-string-install.py",
+      "bytes": 4073
+    },
+    {
+      "path": "/private/tmp/ide-implement-remote-final.log",
+      "bytes": 4632
+    },
+    {
+      "path": "/private/tmp/ide-unused-throws-install.py",
+      "bytes": 5004
+    },
+    {
+      "path": "/private/tmp/ide-dependency-install-android-test.py",
+      "bytes": 1436
+    },
+    {
+      "path": "/private/tmp/ide-editor-colors-head.txt",
+      "bytes": 905
+    },
+    {
+      "path": "/private/tmp/ide-implement-host-edit.py",
+      "bytes": 4724
+    },
+    {
+      "path": "/private/tmp/ide-dependency-android-test-build.log",
+      "bytes": 17371
+    },
+    {
+      "path": "/private/tmp/ide-override-methods-install.log",
+      "bytes": 1260
+    },
+    {
+      "path": "/private/tmp/ide-dependency-java-remote.log",
+      "bytes": 987
+    },
+    {
+      "path": "/private/tmp/ide-unused-throws-package.log",
+      "bytes": 640
+    },
+    {
+      "path": "/private/tmp/ide-dependency-install.py",
+      "bytes": 4394
+    },
+    {
+      "path": "/private/tmp/ide-implement-reproduce.py",
+      "bytes": 2162
+    },
+    {
+      "path": "/private/tmp/ide-source-language-edit.py",
+      "bytes": 5335
+    },
+    {
+      "path": "/private/tmp/ide-override-methods-prefs-before.xml",
+      "bytes": 253
+    },
+    {
+      "path": "/private/tmp/ide-project-rename-device-prepare.py",
+      "bytes": 1494
+    },
+    {
+      "path": "/private/tmp/ide-dependency-public-prepare.py",
+      "bytes": 3611
+    },
+    {
+      "path": "/private/tmp/ide-implement-finish.py",
+      "bytes": 6401
+    },
+    {
+      "path": "/private/tmp/ide-suppress-unchecked-reproduce.log",
+      "bytes": 8536
+    },
+    {
+      "path": "/private/tmp/ide-to-string-publish.py",
+      "bytes": 1784
+    },
+    {
+      "path": "/private/tmp/ide-unused-throws-publish.py",
+      "bytes": 1959
+    },
+    {
+      "path": "/private/tmp/ide-unused-throws-reproduce.log",
+      "bytes": 8536
+    },
+    {
+      "path": "/private/tmp/ide-editor-colors-final-host.log",
+      "bytes": 22905
+    },
+    {
+      "path": "/private/tmp/ide-override-methods-finish.log",
+      "bytes": 3164
+    },
+    {
+      "path": "/private/tmp/ide-constructor-device-prepare.py",
+      "bytes": 1217
+    },
+    {
+      "path": "/private/tmp/ide-add-throws-reproduce.log",
+      "bytes": 8536
+    },
+    {
+      "path": "/private/tmp/ide-line-comments-prefs-before.xml",
+      "bytes": 253
+    },
+    {
+      "path": "/private/tmp/ide-editor-colors-prefs-before.xml",
+      "bytes": 253
+    },
+    {
+      "path": "/private/tmp/ide-constructor-host.log",
+      "bytes": 25713
+    },
+    {
+      "path": "/private/tmp/ide-color-editor.txt",
+      "bytes": 983
+    },
+    {
+      "path": "/private/tmp/ide-unused-throws-install.log",
+      "bytes": 1611
+    },
+    {
+      "path": "/private/tmp/ide-dependency-host-state-final.log",
+      "bytes": 19735
+    },
+    {
+      "path": "/private/tmp/ide-add-throws-install.py",
+      "bytes": 4971
+    },
+    {
+      "path": "/private/tmp/ide-project-rename-device-prepare.log",
+      "bytes": 43
+    },
+    {
+      "path": "/private/tmp/ide-suppress-unchecked-public-download.log",
+      "bytes": 209
+    },
+    {
+      "path": "/private/tmp/ide-override-methods-remote-final.log",
+      "bytes": 1104
+    },
+    {
+      "path": "/private/tmp/ide-constructor-device-prepare.log",
+      "bytes": 43
+    },
+    {
+      "path": "/private/tmp/ide-to-string-device-write.py",
+      "bytes": 12561
+    },
+    {
+      "path": "/private/tmp/ide-implement-finish.log",
+      "bytes": 1770
+    },
+    {
+      "path": "/private/tmp/ide-editor-colors-install.py",
+      "bytes": 3761
+    },
+    {
+      "path": "/private/tmp/ide-constructor-reproduction.log",
+      "bytes": 8536
+    },
+    {
+      "path": "/private/tmp/ide-line-comments-install.log",
+      "bytes": 1219
+    },
+    {
+      "path": "/private/tmp/ide-accessors-package.json",
+      "bytes": 640
+    },
+    {
+      "path": "/private/tmp/ide-override-methods-public-download.py",
+      "bytes": 1768
+    },
+    {
+      "path": "/private/tmp/ide-dependency-enum-install.log",
+      "bytes": 1822
+    },
+    {
+      "path": "/private/tmp/ide-editor-colors-recent-before.xml",
+      "bytes": 20280
+    },
+    {
+      "path": "/private/tmp/ide-unused-throws-x11-before.json",
+      "bytes": 557
+    },
+    {
+      "path": "/private/tmp/ide-constructor-publish.py",
+      "bytes": 1790
+    },
+    {
+      "path": "/private/tmp/ide-suppress-unchecked-finish.py",
+      "bytes": 6808
+    },
+    {
+      "path": "/private/tmp/ide-override-methods-release-before.json",
+      "bytes": 27214
+    },
+    {
+      "path": "/private/tmp/ide-selection-expansion-package.json",
+      "bytes": 640
+    },
+    {
+      "path": "/private/tmp/ide-implement-public-download.py",
+      "bytes": 1770
+    },
+    {
+      "path": "/private/tmp/ide-sticky-scroll-install.py",
+      "bytes": 4399
+    },
+    {
+      "path": "/private/tmp/ide-add-throws-remote.log",
+      "bytes": 1103
+    },
+    {
+      "path": "/private/tmp/ide-project-rename-prefs-before.xml",
+      "bytes": 253
+    },
+    {
+      "path": "/private/tmp/ide-dependency-tooling-package.json",
+      "bytes": 782
+    },
+    {
+      "path": "/private/tmp/ide-selection-expansion-finish.py",
+      "bytes": 5943
+    },
+    {
+      "path": "/private/tmp/ide-to-string-public-download.py",
+      "bytes": 1754
+    },
+    {
+      "path": "/private/tmp/ide-dependency-final-install.py",
+      "bytes": 2759
+    },
+    {
+      "path": "/private/tmp/ide-suppress-unchecked-finish.log",
+      "bytes": 2042
+    },
+    {
+      "path": "/private/tmp/ide-sticky-scroll-apk-output.log",
+      "bytes": 17673
+    },
+    {
+      "path": "/private/tmp/ide-editor-colors-test-build.log",
+      "bytes": 17686
+    },
+    {
+      "path": "/private/tmp/ide-line-comments-finish.py",
+      "bytes": 4695
+    },
+    {
+      "path": "/private/tmp/ide-selection-expansion-apk.log",
+      "bytes": 21648
+    },
+    {
+      "path": "/private/tmp/ide-open-with-host.log",
+      "bytes": 11187
+    },
+    {
+      "path": "/private/tmp/ide-to-string-device-prepare.log",
+      "bytes": 43
+    },
+    {
+      "path": "/private/tmp/ide-accessors-dexopt-test.log",
+      "bytes": 8
+    },
+    {
+      "path": "/private/tmp/ide-selection-expansion-device-prepare.py",
+      "bytes": 1241
+    },
+    {
+      "path": "/private/tmp/ide-unused-throws-reproduce.py",
+      "bytes": 2154
+    },
+    {
+      "path": "/private/tmp/ide-line-comments-host.log",
+      "bytes": 14308
+    },
+    {
+      "path": "/private/tmp/ide-missing-constructor-install.log",
+      "bytes": 1226
+    },
+    {
+      "path": "/private/tmp/ide-project-rename-host.log",
+      "bytes": 11077
+    },
+    {
+      "path": "/private/tmp/ide-missing-constructor-device-prepare.py",
+      "bytes": 1241
+    },
+    {
+      "path": "/private/tmp/ide-dependency-model-capture.py",
+      "bytes": 761
+    },
+    {
+      "path": "/private/tmp/ide-unused-throws-finish.py",
+      "bytes": 6737
+    },
+    {
+      "path": "/private/tmp/ide-to-string-package.json",
+      "bytes": 640
+    },
+    {
+      "path": "/private/tmp/ide-line-comments-x11-before.json",
+      "bytes": 574
+    },
+    {
+      "path": "/private/tmp/ide-unused-throws-remote.log",
+      "bytes": 1103
+    },
+    {
+      "path": "/private/tmp/ide-constructor-install.log",
+      "bytes": 1256
+    },
+    {
+      "path": "/private/tmp/ide-to-string-remote.log",
+      "bytes": 1103
+    },
+    {
+      "path": "/private/tmp/ide-missing-constructor-prefs-before.xml",
+      "bytes": 253
+    },
+    {
+      "path": "/private/tmp/ide-sticky-scroll-build.log",
+      "bytes": 34745
+    },
+    {
+      "path": "/private/tmp/ide-unused-throws-host.log",
+      "bytes": 38669
+    },
+    {
+      "path": "/private/tmp/ide-implement-remote-verified.log",
+      "bytes": 1014
+    },
+    {
+      "path": "/private/tmp/ide-selection-expansion-reproduction.log",
+      "bytes": 8536
+    },
+    {
+      "path": "/private/tmp/ide-constructor-install.py",
+      "bytes": 4089
+    },
+    {
+      "path": "/private/tmp/ide-override-methods-device-prepare.log",
+      "bytes": 43
+    },
+    {
+      "path": "/private/tmp/ide-to-string-reproduction.log",
+      "bytes": 8536
+    },
+    {
+      "path": "/private/tmp/ide-implement-public-prepare.py",
+      "bytes": 2363
+    },
+    {
+      "path": "/private/tmp/ide-dependency-enum-host.log",
+      "bytes": 11573
+    },
+    {
+      "path": "/private/tmp/ide-add-throws-public-download.log",
+      "bytes": 209
+    },
+    {
+      "path": "/private/tmp/ide-sticky-scroll-finish.py",
+      "bytes": 6456
+    },
+    {
+      "path": "/private/tmp/ide-dependency-release-before.json",
+      "bytes": 16536
+    },
+    {
+      "path": "/private/tmp/ide-to-string-finish.py",
+      "bytes": 8366
+    },
+    {
+      "path": "/private/tmp/ide-editor-colors-x11-before.json",
+      "bytes": 574
+    },
+    {
+      "path": "/private/tmp/ide-dependency-final-evidence.py",
+      "bytes": 9727
+    },
+    {
+      "path": "/private/tmp/ide-dependency-final-install.log",
+      "bytes": 1750
+    },
+    {
+      "path": "/private/tmp/ide-dependency-java-package.json",
+      "bytes": 640
+    }
+  ],
+  "seven_dirty_x11_source_diffs_unchanged": true,
+  "remaining_local_build_directories": [],
+  "shared_sdk_global_caches_and_device_data_untouched": true,
+  "unpublished_assets_manifest": [
+    {
+      "path": "third-party/androidide-java-language/build/delivery/androidide-java-language-856b8c56088f42f5eae3676e66bcd80075ab6c24c57fe2d0a081b020313111c1.jar",
+      "name": "androidide-java-language-856b8c56088f42f5eae3676e66bcd80075ab6c24c57fe2d0a081b020313111c1.jar",
+      "bytes": 7980810,
+      "sha256": "856b8c56088f42f5eae3676e66bcd80075ab6c24c57fe2d0a081b020313111c1",
+      "group": "Java v14"
+    },
+    {
+      "path": "third-party/androidide-java-language/build/delivery/androidide-java-language-source-856b8c56088f42f5eae3676e66bcd80075ab6c24c57fe2d0a081b020313111c1.zip",
+      "name": "androidide-java-language-source-856b8c56088f42f5eae3676e66bcd80075ab6c24c57fe2d0a081b020313111c1.zip",
+      "bytes": 2712247,
+      "sha256": "e45fa695c56e7586411d47d895e05ac9ad3ecbf21bbe441449bc264a4961f56d",
+      "group": "Java v14"
+    },
+    {
+      "path": "third-party/androidide-java-language/build/delivery/java-language-856b8c56088f42f5eae3676e66bcd80075ab6c24c57fe2d0a081b020313111c1.properties",
+      "name": "java-language-856b8c56088f42f5eae3676e66bcd80075ab6c24c57fe2d0a081b020313111c1.properties",
+      "bytes": 308,
+      "sha256": "6ed8cd7e40020a8f4a844f113978033f46af0ae6fb6fb2a9b988677913f2b7d8",
+      "group": "Java v14"
+    },
+    {
+      "path": "third-party/androidide-logsender/build/delivery/androidide-logsender-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.aar",
+      "name": "androidide-logsender-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.aar",
+      "bytes": 18304,
+      "sha256": "85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a",
+      "group": "LogSender v1"
+    },
+    {
+      "path": "third-party/androidide-logsender/build/delivery/androidide-logsender-source-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.zip",
+      "name": "androidide-logsender-source-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.zip",
+      "bytes": 54310,
+      "sha256": "ba6c96fb30ec9154982a726ebb380b1fbfd697f1392a4b31f448e65dd87e20be",
+      "group": "LogSender v1"
+    },
+    {
+      "path": "third-party/androidide-logsender/build/delivery/logsender-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.properties",
+      "name": "logsender-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.properties",
+      "bytes": 301,
+      "sha256": "8dad39affb98aabe66cda94a3d2cc932ec06fcfc4a9fcb63978b98fba1a79086",
+      "group": "LogSender v1"
+    }
+  ],
+  "pending_delivery_binaries_retained_locally": false
+}

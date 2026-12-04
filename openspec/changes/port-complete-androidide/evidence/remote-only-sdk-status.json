@@ -1,0 +1,32 @@
+{
+  "stage": "blocked_sdk_archive_download",
+  "builder_ssh": "connected",
+  "reason": "Google official commandline-tools archive read timed out; need a reachable SDK mirror/proxy",
+  "bootstrap_assets_verified": [
+    {
+      "name": "bootstrap-arm.zip",
+      "bytes": 25165495,
+      "sha256": "6459a786acbae50d4c8a36fa1c3de6a4dd2d482572f6d54f73274709bd627325"
+    },
+    {
+      "name": "bootstrap-i686.zip",
+      "bytes": 26195084,
+      "sha256": "919d212b2f19e08600938db4079e794e947365022dbfd50ac342c50fcedcd7be"
+    },
+    {
+      "name": "bootstrap-aarch64.zip",
+      "bytes": 26958995,
+      "sha256": "4a51a7eb209fe82efc24d52e3cccc13165f27377290687cb82038cbd8e948430"
+    },
+    {
+      "name": "bootstrap-x86_64.zip",
+      "bytes": 27989100,
+      "sha256": "61b02fdc03ea4f5d9da8d8cf018013fdc6659e6da6cbf44e9b24d1c623580b89"
+    }
+  ],
+  "partial_download_removed_bytes": 0,
+  "active_java_processes": [],
+  "existing_java_zombies": 47,
+  "no_apk_build_started": true,
+  "time": 1795934969.3029022
+}

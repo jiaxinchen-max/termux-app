@@ -10,10 +10,12 @@ import java.util.*;
 /** Discovers native installations without changing other sessions' environment. */
 public final class IdeToolchain {
     public final File prefix, home, sdk, javaHome, aapt2;
+    final IdeGradlePreferences gradlePreferences;
     public IdeToolchain(Context context) throws IOException {
         prefix = new File(TermuxConstants.TERMUX_PREFIX_DIR_PATH);
         home = new File(TermuxConstants.TERMUX_HOME_DIR_PATH);
         SharedPreferences p = context.getSharedPreferences("termux_ide", Context.MODE_PRIVATE);
+        gradlePreferences = IdeGradlePreferences.load(context);
         String customJava = p.getString("java_home", "").trim();
         File candidate = null;
         if (!customJava.isEmpty()) candidate = new File(customJava);
@@ -50,9 +52,35 @@ public final class IdeToolchain {
         return "JAVA_HOME: " + javaHome + (new File(javaHome, "bin/java").canExecute() ? " ✓" : " ✗")
             + "\nSDK: " + sdk + (new File(sdk, "platforms/android-34/android.jar").isFile() ? " ✓ API 34" : " ✗ API 34")
             + "\nAAPT2: " + aapt2 + (aapt2.canExecute() ? " ✓" : " ✗")
+            + "\nCtags: " + new File(prefix, "bin/ctags").canExecute()
+            + "\nGit: " + new File(prefix, "bin/git").canExecute()
+            + "\nSSH: " + new File(prefix, "bin/ssh").canExecute()
             + "\nClang: " + new File(prefix, "bin/clang").canExecute()
+            + "\nClangd: " + new File(prefix, "bin/clangd").canExecute()
             + "\nCMake: " + new File(prefix, "bin/cmake").canExecute()
             + "\nNinja: " + new File(prefix, "bin/ninja").canExecute();
+    }
+    public List<File> installedJavaHomes() throws IOException {
+        Set<File> homes = new LinkedHashSet<>();
+        addJavaHome(homes, javaHome);
+        File[] candidates = new File(prefix, "opt").listFiles((parent, name) -> name.matches("openjdk(?:-[0-9]+)?"));
+        if (candidates != null) {
+            Arrays.sort(candidates);
+            for (File candidate : candidates) addJavaHome(homes, candidate);
+        }
+        File executable = new File(prefix, "bin/java");
+        if (executable.canExecute()) addJavaHome(homes, executable.getCanonicalFile().getParentFile().getParentFile());
+        return new ArrayList<>(homes);
+    }
+
+    private static void addJavaHome(Set<File> homes, File candidate) throws IOException {
+        if (candidate != null && new File(candidate, "bin/java").canExecute()
+                && new File(candidate, "bin/javac").canExecute()) homes.add(candidate.getCanonicalFile());
+    }
+    public String identity() throws IOException {
+        String nativePaths = javaHome.getCanonicalPath() + "\n" + sdk.getCanonicalPath() + "\n" + aapt2.getCanonicalPath();
+        return gradlePreferences.installationPath.isEmpty() ? nativePaths
+            : nativePaths + "\nGradle: " + new File(gradlePreferences.installationPath).getCanonicalPath();
     }
     public static String quote(String value) { return "'" + value.replace("'", "'\\''") + "'"; }
 }

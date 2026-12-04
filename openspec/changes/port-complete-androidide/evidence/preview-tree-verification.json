@@ -1,0 +1,116 @@
+{
+  "status": "passed",
+  "component": {
+    "bytes": 1401413,
+    "sha256": "c961f01512f29da763d70d8be46c3e6b51bb4c9a6c86d5ef3f66942e4fd4b72e",
+    "source_zip_bytes": 3098363,
+    "source_zip_sha256": "e49991acc0e9c443741f537a0fc926df895b2d2f8f6dcf615999a230786812ca",
+    "widget_adapter_sources": 51,
+    "resource_dependency_compiled_locally": false
+  },
+  "reproduction": "preview-tree-reproduction.json",
+  "engine": {
+    "status": "passed",
+    "original_native_hierarchy": true,
+    "primary_and_include_source_identity": true,
+    "same_model_and_attribute_reused": true,
+    "foreign_namespace_preserved": true,
+    "resolver_scope_released": true,
+    "owner_release_without_plugin_argument": true,
+    "rejected_web_model_released": true,
+    "editor_xml_unchanged": true,
+    "elapsed_ms": 13030
+  },
+  "ui": {
+    "status": "passed",
+    "actual_native_control_tap_selection": true,
+    "refresh_rotation_add_undo_destroy_previous_viewports": true,
+    "system_close_preserves_editable_viewport": true,
+    "apply_and_unchanged_cancel_destroy": true,
+    "scaled_canvas_sdk_screen_transform": true,
+    "palette_add_undo": true,
+    "web_alpha_and_recreation": true,
+    "single_editor_history": true,
+    "web_native_overlay_preserved": true,
+    "disk_unchanged": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0,
+    "elapsed_ms": 27058
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "e040dd89be399d04c0ebaebb4498162d5f36cd40820e4b8b41cb8c76ad9781ca",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48897380,
+    "apk_sha256": "e040dd89be399d04c0ebaebb4498162d5f36cd40820e4b8b41cb8c76ad9781ca",
+    "dex_files": 17,
+    "classes": 15698,
+    "optional_xml_processor_embedded": false,
+    "previous_apk_bytes": 48897320,
+    "delta_bytes": 60
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 176,
+    "assets": [
+      {
+        "name": "designer-drawables-v25-c961f01512f2.jar",
+        "id": 812033042,
+        "bytes": 1401413,
+        "sha256": "c961f01512f29da763d70d8be46c3e6b51bb4c9a6c86d5ef3f66942e4fd4b72e",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v25-c961f01512f2.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v25-c961f01512f2-sources.zip",
+        "id": 812033271,
+        "bytes": 3098363,
+        "sha256": "e49991acc0e9c443741f537a0fc926df895b2d2f8f6dcf615999a230786812ca",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v25-c961f01512f2-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v25-c961f01512f2.properties",
+        "id": 812033601,
+        "bytes": 254,
+        "sha256": "1baafb5ab278c72f36b0e086a3476b9b3c448aede8737c57b0cd0300169e527c",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v25-c961f01512f2.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 179
+  },
+  "actual_reuse": [
+    "One original DefaultComponentFactory/ViewImpl/ViewGroupImpl/attribute/namespace/adapter model per known rendered XML widget for the preview tree lifetime, replacing production per-field ephemeral models",
+    "Existing original ViewGroupImpl.addChild performs actual native attachment and original parent/children bookkeeping for complete known-view prefixes",
+    "Existing original ViewImpl.addAttribute/updateAttribute dispatch updates the same original attribute object across fields/calls; unsupported namespaces retained without execution",
+    "Primary LayoutFile uses selected source path/resource entry; included layouts use explicit snapshot resource name/path",
+    "Host-owned keyed tags retain owning widget plugin, copied source metadata contains no retained DOM; explicit detach/release disposes only that native subtree",
+    "Attribute value callbacks borrowed for one call then reset to a static unbound sentinel, preventing adapter retention of host Context/resource callback closures",
+    "Skipped native widgets are released immediately after container admission rejects them; existing WebView destroy path reused"
+  ],
+  "limits": [
+    "Persistent here means lifetime of one rendered preview tree, not a mutable source-model cache across designer refresh/configuration/history; each rebuilt preview owns fresh source-bound original models.",
+    "Unknown project/custom views and native-generated children remain host fallbacks. If a parent has unmodelled native children, native append order is retained rather than inserting at an incomplete original model index; the original model tree is deliberately partial in that branch.",
+    "Host still owns expansion/theme/layout parameters/admission/drag ordering. Original LayoutInflaterImpl main loop, full project/module facade and palette/applyBasic metadata remain pending.",
+    "No real module/resource project object is fabricated. Includes retain snapshot resource identity, not original file location for merged resources.",
+    "Two direct ART methods only this round; second final run justified by fixing mixed-placeholder insertion order and adding independent-subtree release case, not an old language/game regression.",
+    "Existing API35 emulator only."
+  ],
+  "next": "Compile and integrate original LayoutInflaterImpl loop with explicit selected resource/module facade, preserving the existing validated preview ownership and resource boundary"
+}

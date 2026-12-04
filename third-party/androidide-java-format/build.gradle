@@ -1,0 +1,29 @@
+apply plugin: 'java-library'
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+sourceSets.main.java.srcDirs = ['upstream/composite-builds/build-deps/google-java-format/src/main/java']
+dependencies {
+    implementation project(':ide-javac')
+    implementation 'com.google.guava:guava:32.1.3-android'
+    implementation 'com.google.auto.value:auto-value-annotations:1.10.4'
+    annotationProcessor 'com.google.auto.value:auto-value:1.10.4'
+}
+tasks.register('verifyUpstreamSources') {
+    inputs.file 'upstream-lock.json'
+    inputs.dir 'upstream'
+    doLast {
+        def lock = new groovy.json.JsonSlurper().parse(file('upstream-lock.json'))
+        def actual = fileTree('upstream').files.collect {
+            file('upstream').toPath().relativize(it.toPath()).toString().replace('\\', '/')
+        }.toSet()
+        if (actual != lock.files.keySet()) throw new GradleException('AndroidIDE formatter source inventory differs')
+        lock.files.each { path, expected ->
+            def sha = java.security.MessageDigest.getInstance('SHA-256')
+                .digest(file("upstream/$path").bytes).encodeHex().toString()
+            if (sha != expected) throw new GradleException("AndroidIDE formatter source changed: $path")
+        }
+    }
+}
+tasks.named('compileJava') { dependsOn tasks.named('verifyUpstreamSources') }

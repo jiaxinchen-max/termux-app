@@ -1,0 +1,92 @@
+{
+  "status": "passed",
+  "tree_sitter_version": 9,
+  "component_sha256": "cf48312ce9a61def2fb61fed4ba2578ab58073f387677bcc6e7efcf2c8c74b3c",
+  "component_bytes": 2734067,
+  "reproduction": {
+    "bytecode_compiler": "Linux builder port 6022, Corretto 17.0.10, Python 3.8, Kotlin 1.9.24",
+    "bytecode_sha256": "d47e6fef305a4d21d92a2715ff3873286908eb328e189ecacf669211aec0a18a",
+    "source_archive_clean_directory_byte_match": true,
+    "android_34_local_d8_byte_match": true
+  },
+  "public_release": {
+    "previous_assets_preserved": 356,
+    "total_assets": 359,
+    "anonymous_downloads": [
+      {
+        "name": "treesitter-v9-cf48312ce9a6-sources.zip",
+        "bytes": 4683105,
+        "sha256": "3239c649d9e31d36e9664e89c42f19a56a62febecd6bd2e85ecdfa05ef81bd98",
+        "asset_id": 826236652
+      },
+      {
+        "name": "treesitter-v9-cf48312ce9a6.jar",
+        "bytes": 2734067,
+        "sha256": "cf48312ce9a61def2fb61fed4ba2578ab58073f387677bcc6e7efcf2c8c74b3c",
+        "asset_id": 826236654
+      },
+      {
+        "name": "treesitter-v9-cf48312ce9a6.properties",
+        "bytes": 244,
+        "sha256": "24444fcef4e7bcd0020952d59bdc9a32ace587c3031334ac0b8537e4aa11a06e",
+        "asset_id": 826236653
+      }
+    ]
+  },
+  "host_tests": {
+    "IdeEditorSettingsTest": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "IdeSoraEditorTest": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "runs": {
+      "incremental": {
+        "tests_passed": 2,
+        "seconds": 8.838
+      },
+      "parity": {
+        "tests_passed": 1,
+        "seconds": 40.185
+      },
+      "editor": {
+        "tests_passed": 1,
+        "seconds": 29.065
+      }
+    },
+    "cold_style_and_block_comparisons": 165,
+    "installed_apk_sha256": "d8d02a6c1c35615e7e67d57c87687cc509e38111d10fcf6a54b185db7691444a",
+    "app_data_retained": true
+  },
+  "coverage": [
+    "Incremental highlight row reuse for Java, Kotlin, XML, JSON and logs",
+    "Multiline insertions and deletions shift and reuse suffix rows, with LF, CRLF and CR comparison cases",
+    "JSON scalar and pair changes reuse unaffected rows; renamed bindings, Kotlin interpolation and custom local rules recompute",
+    "Real editor multiline JSON edit, one undo, no disk save, tab switch, recreation and disable release the owning session"
+  ],
+  "limits": {
+    "cached_spans_per_document": 24000,
+    "partial_reuse_requires_valid_trees_and_bounded_structural_changes": true,
+    "local_and_sticky_block_queries": "Recomputed using the original provider"
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "d8d02a6c1c35615e7e67d57c87687cc509e38111d10fcf6a54b185db7691444a",
+    "apk_bytes": 46145585,
+    "dex_count": 17,
+    "defined_classes": 15973,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "change_bytes": 0
+  }
+}

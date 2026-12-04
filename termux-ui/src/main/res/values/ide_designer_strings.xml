@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="ide_designer_panes" type="id" />
+    <item name="ide_designer_code" type="id" />
+    <item name="ide_designer_preview_pane" type="id" />
+    <item name="ide_designer_toggle_tree" type="id" />
+    <string name="ide_designer_code_mode">Code</string>
+    <string name="ide_designer_split_mode">Split</string>
+    <string name="ide_designer_preview_mode">Preview</string>
+    <string name="ide_designer_hierarchy">Layout hierarchy</string>
+    <string name="ide_designer_options">Designer options</string>
+    <string name="ide_designer_preview_scale">Preview scale</string>
+    <string name="ide_designer_preview_fit">Fit to window</string>
+    <string name="ide_designer_preview_actual">Actual size (100%)</string>
+    <string name="ide_designer_invalid_xml">Preview shows the last valid XML. %1$s</string>
+    <string name="ide_designer_copy_xml">Copy XML</string>
+    <string name="ide_designer_xml_copied">XML copied</string>
+    <item name="ide_designer_widget_models" type="id" />
+    <item name="ide_designer_drawings" type="id" />
+    <string name="ide_designer_drawings">Enable designer preview</string>
+    <string name="ide_designer_drawings_needed">Enable the drawing plugin to preview these drawables.</string>
+    <string name="ide_designer_drawings_progress">Cancel plugin download (%1$d%%)</string>
+    <string name="ide_designer_drawings_error">Cannot enable drawing preview: %1$s</string>
+    <item name="ide_designer_theme_source" type="id" />
+    <item name="ide_designer_resource_source" type="id" />
+    <string name="ide_designer_variant_needed">Enable preview to use this module’s selected variant resources: %1$s</string>
+    <string name="ide_designer_variant_ready">Resources from this module’s selected variant: %1$s</string>
+    <string name="ide_designer_resources_preparing">Cancel resource preview preparation</string>
+    <string name="ide_designer_variant_sync">Current-directory resources only. Synchronize the project and reopen to use variant resources.</string>
+    <string name="ide_designer_variant_error">Current-directory resources only. Variant resources unavailable: %1$s</string>
+    <item name="ide_designer_palette" type="id" /><item name="ide_designer_add" type="id" /><item name="ide_designer_tree" type="id" /><item name="ide_designer_canvas" type="id" /><item name="ide_designer_status" type="id" /><item name="ide_designer_attribute" type="id" /><item name="ide_designer_value" type="id" />
+    <string name="ide_layout_designer">Layout designer</string>
+    <string name="ide_designer_scope">Apply changes to the editor, then save the XML.</string>
+    <string name="ide_designer_xml">View XML</string><string name="ide_designer_properties">Properties</string><string name="ide_designer_add">Add</string><string name="ide_designer_remove">Remove</string><string name="ide_designer_up">Up</string><string name="ide_designer_down">Down</string>
+    <string name="ide_designer_apply">Apply to editor draft</string><string name="ide_designer_discard">Discard the staged designer changes?</string><string name="ide_designer_remove_confirm">Remove this view and its children? You can undo this in the designer.</string>
+    <string name="ide_designer_value">Attribute value</string><string name="ide_designer_resources">Resources</string><string name="ide_designer_no_resources">No supported resources in this directory’s values XML.</string>
+    <string name="ide_designer_choose_value">Choose value</string><string name="ide_designer_no_values">No eligible values for this attribute. Relative anchors require a sibling with a unique ID.</string>
+    <string name="ide_designer_add_attribute">Add attribute</string>
+    <string name="ide_designer_suggest_value">Suggest attribute values</string>
+    <string name="ide_designer_no_suggestions">No suggestions for this value.</string>
+    <string name="ide_designer_include_layout">Choose included layout</string><string name="ide_designer_no_layouts">No other supported layouts in res/layout.</string>
+    <string name="ide_designer_no_styles">No supported local styles in res/values.</string>
+    <string name="ide_designer_ready">Select a view to edit. Hold a hierarchy row or Add to drag; drop into a supported container.</string><string name="ide_designer_unsupported">Preview omitted or approximated: %1$s</string>
+    <string name="ide_designer_theme">Preview theme</string>
+    <string name="ide_designer_theme_none">None (preview defaults)</string>
+    <string name="ide_designer_theme_application">Manifest application → %1$s</string>
+    <string name="ide_designer_theme_activity">Activity %1$s → %2$s</string>
+    <string name="ide_designer_theme_automatic">Automatic (layout or Manifest)</string>
+    <string name="ide_designer_theme_automatic_activity">Automatic Activity %1$s → %2$s</string>
+    <string name="ide_designer_runtime_theme">Runtime theme option → %1$s</string>
+    <string name="ide_designer_configuration">Preview configuration</string>
+    <string name="ide_designer_appearance">Appearance</string>
+    <string name="ide_designer_direction">Layout direction</string>
+    <string name="ide_designer_light">Light</string>
+    <string name="ide_designer_dark">Dark</string>
+    <string name="ide_designer_follow_ide">Follow IDE</string>
+    <string name="ide_designer_follow_locale">Follow locale</string>
+    <string name="ide_designer_ltr">Left to right</string>
+    <string name="ide_designer_rtl">Right to left</string>
+    <string name="ide_designer_theme_undeclared">No declared theme</string>
+    <string name="ide_designer_widgets_needed">Enable the designer plugin to preview widget attributes.</string>
+    <string name="ide_designer_qualifiers_needed">Enable the designer plugin to select resources for this preview configuration.</string>
+</resources>

@@ -1,0 +1,29 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" tools:viewBindingIgnore="true"
+    android:orientation="vertical" android:layoutDirection="ltr" android:layout_width="match_parent" android:layout_height="match_parent">
+    <!-- view and parent layout parameters use separate contexts -->
+    <TextView android:theme="@style/ParamsChild" android:layout_width="?attr/paramsWidth" android:layout_height="?attr/paramsHeight"
+        android:layout_marginLeft="?attr/paramsGap" android:paddingLeft="?attr/paramsGap" android:text="Parent size" />
+    <TextView android:theme="@style/ParamsChild" style="?attr/paramsStyle" />
+    <include layout="@layout/params_theme_panel" />
+    <include layout="@layout/params_theme_panel" android:theme="@style/ParamsInclude" android:layout_width="?attr/paramsWidth"
+        android:layout_height="?attr/paramsHeight" android:layout_marginLeft="?attr/paramsGap" />
+    <include layout="@layout/params_theme_panel" android:layout_width="200dp" android:layout_marginLeft="80dp" />
+    <include layout="@layout/params_theme_panel" android:layout_width="?attr/paramsMissing" android:layout_height="40dp" android:layout_marginLeft="80dp" />
+    <LinearLayout android:theme="@style/ParamsChild" android:layout_width="260dp" android:layout_height="56dp">
+        <TextView android:theme="@style/ParamsInclude" android:layout_width="?attr/paramsWidth" android:layout_height="?attr/paramsHeight"
+            android:layout_marginLeft="?attr/paramsGap" android:paddingLeft="?attr/paramsGap" android:text="Nested parent" />
+    </LinearLayout>
+    <include layout="@layout/params_theme_rows" android:theme="@style/ParamsInclude" />
+    <FrameLayout android:theme="@style/ParamsChild" android:layout_width="260dp" android:layout_height="64dp">
+        <TextView android:theme="@style/ParamsInclude" android:layout_width="?attr/paramsWidth" android:layout_height="?attr/paramsHeight"
+            android:layout_marginLeft="?attr/paramsGap" android:layout_gravity="?attr/paramsGravity" android:paddingLeft="?attr/paramsGap" android:text="Parent gravity" />
+    </FrameLayout>
+    <RelativeLayout android:theme="@style/ParamsChild" android:layout_width="260dp" android:layout_height="64dp">
+        <TextView android:id="@id/params_anchor" android:layout_width="40dp" android:layout_height="24dp" android:text="Anchor" />
+        <TextView android:theme="@style/ParamsInclude" android:id="?attr/paramsViewId" android:layout_width="?attr/paramsWidth" android:layout_height="?attr/paramsHeight"
+            android:layout_toRightOf="?attr/paramsAnchor" android:layout_marginLeft="?attr/paramsGap" android:paddingLeft="?attr/paramsGap" android:text="Parent anchor" />
+    </RelativeLayout>
+    <FrameLayout android:theme="@style/ParamsDirect" android:layout_width="260dp" android:layout_height="32dp">
+        <TextView android:text="Theme defaults" />
+    </FrameLayout>
+</LinearLayout>

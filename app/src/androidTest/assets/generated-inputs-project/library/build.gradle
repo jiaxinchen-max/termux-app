@@ -1,0 +1,2 @@
+plugins { id 'com.android.library' }
+android { namespace 'test.generated.lib'; compileSdk 34; buildToolsVersion '34.0.0'; defaultConfig { minSdk 24 }; buildTypes { debug { resValue 'color','generated_tone','#ff117755' }; release { resValue 'color','generated_tone','#ffaa1166' } } }

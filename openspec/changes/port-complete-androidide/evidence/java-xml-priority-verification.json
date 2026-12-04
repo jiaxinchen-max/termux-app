@@ -1,0 +1,86 @@
+{
+  "status": "passed",
+  "components": {
+    "java": {
+      "component": "androidide-java-language-c40fe1ed600ef889f356f9a8c41a26d1b8c85c773ea87af58fe38bc19014830f.jar",
+      "bytes": 9926503,
+      "sha256": "c40fe1ed600ef889f356f9a8c41a26d1b8c85c773ea87af58fe38bc19014830f",
+      "reproduction_jdk": "Amazon Corretto 17.0.10+7",
+      "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+      "source": "androidide-java-language-source-c40fe1ed600ef889f356f9a8c41a26d1b8c85c773ea87af58fe38bc19014830f.zip",
+      "source_bytes": 3452356,
+      "source_sha256": "78b057a42db5de20b77c7b8e9edb75f6244f21178c026d19623cab33c72867d9",
+      "pinned_source_files": 751,
+      "directory": "/home/builder/ide-component-builder/jobs/java-static-import-BwiELV/final-delivery",
+      "version": 27,
+      "source_reproduction_byte_identical": true,
+      "pin": "java-language-c40fe1ed600ef889f356f9a8c41a26d1b8c85c773ea87af58fe38bc19014830f.properties",
+      "pin_sha256": "f62a1e56863970b0827725b6e87e408a7977daaee361ef5bcf82fe4a0b75f21b",
+      "pin_bytes": 308
+    },
+    "xml": {
+      "component": "androidide-xml-language-484f93a4d81ae7299b1f15342ad7ca59cb192a308bb42beedb2a92465aa672c7.jar",
+      "bytes": 10317423,
+      "sha256": "484f93a4d81ae7299b1f15342ad7ca59cb192a308bb42beedb2a92465aa672c7",
+      "source": "androidide-xml-language-source-484f93a4d81ae7299b1f15342ad7ca59cb192a308bb42beedb2a92465aa672c7.zip",
+      "source_bytes": 426194,
+      "source_sha256": "26bf52abb1af833afa8a5618d7d163ed9a9dd99d94db48282167d4d74d98d682",
+      "tooling_sha256": "983dc4968a5f1800226e391031a1da26a58784f41c681b254c2496f4714b59df",
+      "pinned_source_files": 104,
+      "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+      "directory": "/home/builder/ide-component-builder/jobs/xml-theme-values-4wFW31/final-delivery",
+      "version": 19,
+      "source_reproduction_byte_identical": true,
+      "pin": "xml-language-484f93a4d81ae7299b1f15342ad7ca59cb192a308bb42beedb2a92465aa672c7.properties",
+      "pin_sha256": "6b04ddbe5cf01dad1eea46f18be2964a4d19388462dba1a9906987564b196b2b",
+      "pin_bytes": 387
+    }
+  },
+  "host_tests_passed": 22,
+  "java_remote_tests_passed": 28,
+  "device": {
+    "serial": "emulator-5556",
+    "installed_apk_sha256_verified": true,
+    "java_static_import_and_xml_value_flows_seconds": 36.382,
+    "dependency_source_flow_seconds": 263.804,
+    "dependency_attachment_entry": "fixture-module/src/main/java/fixture/Api.java",
+    "dependency_metrics": {
+      "sync_ms": 235379,
+      "synced_at": 1796211259767,
+      "real_source_attachment_and_exact_overload": true,
+      "readonly_recreation_and_search": true,
+      "back_forward_after_tab_close": true,
+      "draft_cursor_undo_redo_preserved": true,
+      "project_and_archive_unchanged": true,
+      "no_extraction": true,
+      "native_tasks_cleaned": true
+    },
+    "initial_dependency_test_outcomes": [
+      "legacy Save assertion updated for editor menu",
+      "test process startup ANR resolved with package dex verification"
+    ],
+    "status": "passed",
+    "apk_sha256": "cfbd6622d987ade0a802fc93ead3f801b34e5cb87bca48507511dd38d62f6b30",
+    "component_sha256": {
+      "java": "c40fe1ed600ef889f356f9a8c41a26d1b8c85c773ea87af58fe38bc19014830f",
+      "xml": "484f93a4d81ae7299b1f15342ad7ca59cb192a308bb42beedb2a92465aa672c7"
+    },
+    "java_static_import_ui": true,
+    "prefixed_maven_attachment_ui": true,
+    "xml_theme_and_mixed_units_ui": true,
+    "final_xml_ui_seconds": 11.177
+  },
+  "xml_remote_tests_passed": 13,
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "cfbd6622d987ade0a802fc93ead3f801b34e5cb87bca48507511dd38d62f6b30",
+    "apk_bytes": 46125105,
+    "dex_count": 17,
+    "defined_classes": 15945,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "difference_from_previous_delivery_bytes": -49152
+  },
+  "publication": "language-v27-v19-publication.json"
+}

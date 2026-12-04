@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <group android:pivotX="12" android:pivotY="12" android:rotation="-27">
+        <path android:fillColor="@color/local_games_on_surface"
+            android:pathData="M3.9,4.2H7.2L8.8,5.4H13.9C17.5,5.4 20.8,7.6 22,11.3C19.6,9.7 17.4,9.1 14,9.2H13.6L14.4,20.3Q14.5,21.5 13.3,21.5H10.5Q9.3,21.5 9.4,20.3L10.2,9.2H8.8L7.2,10.5H3.9Q3,10.5 3,9.6V5.1Q3,4.2 3.9,4.2Z" />
+    </group>
+</vector>

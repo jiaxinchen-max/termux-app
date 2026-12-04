@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_launch_installed_app">Launch installed app</string>
+    <string name="ide_launch_app">Launch</string>
+    <string name="ide_launch_confirm">Launch the installed app for this selected module and variant?\n\n%1$s\n\nInstall the matching APK first. This does not build or install the app.</string>
+    <string name="ide_launch_no_apps">No selected application modules. Synchronize an Android application project first.</string>
+    <string name="ide_launch_missing_id">The selected variant has no valid application ID. Synchronize the project again.</string>
+    <string name="ide_launch_unavailable">Cannot launch this app. Install the matching APK and check that it has an enabled launcher activity.</string>
+    <string name="ide_export_build_log">Export build task log</string>
+    <string name="ide_log_export_running">Wait until the task finishes before exporting its log.</string>
+    <string name="ide_log_export_unavailable">No completed task log is available. Try selecting export again.</string>
+    <string name="ide_log_export_capacity">Too many pending log exports. Cancel pending exports or retry after cached snapshots expire.</string>
+</resources>

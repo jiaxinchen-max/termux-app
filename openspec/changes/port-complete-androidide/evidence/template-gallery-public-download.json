@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "serial": "emulator-5556",
+  "cache_absent_before": true,
+  "production_public_download": true,
+  "sha256": "2557eb0b6eed2ac308795063133c6df3bc9424f322e716539a969583eca837ee",
+  "bytes": 75612,
+  "device_seconds": 3.695,
+  "previews": 8
+}

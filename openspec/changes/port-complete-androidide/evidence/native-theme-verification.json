@@ -1,0 +1,164 @@
+{
+  "status": "passed",
+  "component": {
+    "bytes": 1516908,
+    "sha256": "3b77f5ca885c1057151733ee95a680689907339ef20f39533416e0ecada03b8d",
+    "source_zip_bytes": 3241158,
+    "source_zip_sha256": "6404be568799e534ae701f1aaf219cff5c1454d7c54d06a866c168a7968b6a6e",
+    "upstream_compiled_files": 106,
+    "resource_dependency_classes": 1016,
+    "resource_dependency_sources": 57,
+    "resource_dependency_compiled_locally": false
+  },
+  "host_tests": 7,
+  "host_test_seconds": 2.821,
+  "device_tests": 4,
+  "device_cases": {
+    "status": "passed",
+    "cases": {
+      "com.termux.ui.ide.IdeNamespaceDeviceTest#originalModulePackageAndNativeArchiveResolveQualifiedResourceGraph": {
+        "initial_status": 0,
+        "initial_apk_sha256": "defe2a24a84b8f21ba7571d1e806e04e5cbcb60c8ec611692052e09efc56b4f0",
+        "final_status": 0
+      },
+      "com.termux.ui.ide.IdeNativeThemeDeviceTest#editableNativeThemeScopesMatchPlatformForSelectorsComplexImagesAndDefaults": {
+        "initial_status": -2,
+        "initial_apk_sha256": "defe2a24a84b8f21ba7571d1e806e04e5cbcb60c8ec611692052e09efc56b4f0",
+        "final_status": 0,
+        "final_apk_sha256": "c24473a5ad3b0c6c20eb57c079434afa74196faceba91d8357e098b38e3286a0",
+        "final_retest": "native-theme-device-final.log"
+      },
+      "com.termux.ui.ide.IdeNativeThemeDeviceTest#themeScopesRejectForeignReferencesDepthAndClosedFacade": {
+        "initial_status": 0,
+        "initial_apk_sha256": "defe2a24a84b8f21ba7571d1e806e04e5cbcb60c8ec611692052e09efc56b4f0",
+        "final_status": 0
+      },
+      "com.termux.ui.ide.IdeNativeThemeUiTest#designerPreparesNativeThemeAndRetainsLocalScopesAcrossRecreationAndReload": {
+        "initial_status": 0,
+        "initial_apk_sha256": "defe2a24a84b8f21ba7571d1e806e04e5cbcb60c8ec611692052e09efc56b4f0",
+        "final_status": 0
+      }
+    },
+    "total_distinct_cases": 4,
+    "initial_seconds": 87.034,
+    "affected_case_retest_seconds": 31.142,
+    "retest_scope": "Only the failed false-warning case; SDK payload unchanged, no game/language/full widget rerun"
+  },
+  "engine": {
+    "status": "passed",
+    "actual_private_native_context_not_project_code": true,
+    "framework_parent_theme_default_button_matches_platform": true,
+    "root_local_and_following_sibling_theme_isolation": true,
+    "stateful_text_colors_follow_view_state": true,
+    "local_ring_and_framework_image_match_native_inflater": true,
+    "author_source_and_models_preserved": true
+  },
+  "ui": {
+    "status": "passed",
+    "manifest_theme_automatically_prepares_private_resource_archive": true,
+    "real_editable_root_local_and_sibling_native_theme_scopes": true,
+    "stateful_colors_and_complex_local_drawables": true,
+    "recreation_and_resource_observer_reload": true,
+    "new_gradle_jobs": 0,
+    "author_xml_unchanged": true
+  },
+  "affected_existing_namespace_case": {
+    "status": "passed",
+    "original_table_package_is_selected_namespace": true,
+    "namespace_differs_from_application_id": true,
+    "qualified_alias_style_parent_theme_attr_include_array_drawable_and_scalar": true,
+    "literal_reference_text_not_normalized": true,
+    "native_table_namespace_private_manifest_boot_only_context": true,
+    "raw_qualified_native_model_reference_and_release": true
+  },
+  "source_audit": {
+    "status": "passed",
+    "sdk_upstream_compiled_files": 106,
+    "sdk_source_zip_reproduced": true,
+    "standalone_jvm_changes": false,
+    "original_runtime_reuse": [
+      "Existing pinned original LayoutInflaterImpl/ViewImpl/ViewGroupImpl/selected resource snapshot and model lifecycle",
+      "Existing private native AAPT2 resource compiler and validated archive cookie/namespace",
+      "Android Resources.Theme setTo/applyStyle/resolveAttribute over the actual selected resource archive",
+      "Android native ColorStateList and Drawable loaders with isolated root/local/sibling theme scopes"
+    ],
+    "host_only_small_api_context_binding_and_scalar_warning_dispatch": true,
+    "no_alternate_resource_or_style_parser": true,
+    "project_classes_not_loaded": true,
+    "optional_engine_not_embedded": true,
+    "remaining": [
+      "Explicit framework widget style/textAppearance full native application",
+      "Application/dependency linked tables and qualified native View IDs",
+      "Remaining module interfaces, Manifest placeholders/drafts and other overall migration items"
+    ]
+  },
+  "reproduction": "native-theme-reproduction.json",
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 215,
+    "assets": [
+      {
+        "name": "designer-drawables-v36-3b77f5ca885c.jar",
+        "id": 813327775,
+        "bytes": 1516908,
+        "sha256": "3b77f5ca885c1057151733ee95a680689907339ef20f39533416e0ecada03b8d",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v36-3b77f5ca885c.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v36-3b77f5ca885c-sources.zip",
+        "id": 813327978,
+        "bytes": 3241158,
+        "sha256": "6404be568799e534ae701f1aaf219cff5c1454d7c54d06a866c168a7968b6a6e",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v36-3b77f5ca885c-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v36-3b77f5ca885c.properties",
+        "id": 813328284,
+        "bytes": 254,
+        "sha256": "6f3ab3e782c203ea6a3aa8f5f1b6df2fff9014a3b2d726289a69eec2b25b0878",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v36-3b77f5ca885c.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 218
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "c24473a5ad3b0c6c20eb57c079434afa74196faceba91d8357e098b38e3286a0",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "device_data_not_cleared": true,
+    "user_projects_unchanged": true,
+    "ui_captured_editor_recent_enabled_preferences_restored": true,
+    "device_tests": 4
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48898412,
+    "apk_sha256": "c24473a5ad3b0c6c20eb57c079434afa74196faceba91d8357e098b38e3286a0",
+    "dex_files": 17,
+    "classes": 15740,
+    "optional_table_decoder_embedded": false
+  },
+  "initial_findings": [
+    "Native ColorStateList and drawing values were already correct; the scalar-only warning path falsely flagged @color references. Native-capable color references now reach the native decoder without that warning.",
+    "Plain scalar colors still resolve through the original snapshot and do not request an image archive.",
+    "Two final-test processes hit startup ANR before test entry; the same affected case passed after Android package dexopt without another component change, reinstall, emulator restart or data clear."
+  ],
+  "validation_scope": "7 directly affected theme/parent/literal host cases; 3 new device cases plus 1 affected original namespace case. After the false-warning repair only the failed native comparison case was repeated; SDK bytes stayed identical. No game/language/full widget regression.",
+  "next": [
+    "Explicit framework widget style/textAppearance full native application",
+    "Application/dependency linked tables and qualified native View IDs",
+    "Remaining module interfaces, Manifest placeholders/drafts and other overall migration items"
+  ]
+}

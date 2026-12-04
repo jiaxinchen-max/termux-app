@@ -1,0 +1,11 @@
+{
+  "project": "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759",
+  "path": "/data/user/0/com.termux/files/home/projects/ui-to-string-3dffee38-7028-4340-be02-31eb707dd759",
+  "model_key": "8a7fa451055ffea178fe709614405b3bf099892b4ed3a89445a7bd52b1c832dc",
+  "synced_at": 1795880869134,
+  "model_sha256": "35f43683ea75ea645637ac5f37b4b76178c4ad9c84e6cc9c21848a7ca1163657",
+  "source": "/data/user/0/com.termux/files/home/projects/ui-to-string-3dffee38-7028-4340-be02-31eb707dd759/src/main/java/Demo.java",
+  "purpose": "Reuse this real, fingerprint-valid Java model for remaining migration feature flows; never resync if still valid",
+  "project_disk_kib": 328,
+  "model_disk_kib": 20
+}

@@ -1,0 +1,117 @@
+{
+  "status": "delivered",
+  "scope": "Java original TreeSitterIndentProvider through virtual target newline; other languages unchanged",
+  "compiled_upstream_surfaces": 38,
+  "plugin": {
+    "bytes": 2714830,
+    "sha256": "e6ab9c4b9e54042539270f06a4c5549fef9a103536aa90e8d9899d8c4c020b32",
+    "source_bytes": 4665169,
+    "source_sha256": "7e23d26bfc89583fa1ecc2d6b87871c5682e0d2b2ce34e88745cc90c731b821c"
+  },
+  "source_reproduction": {
+    "status": "passed",
+    "new_offline_directory": true,
+    "jar_identical": true,
+    "source_identical": true,
+    "jar_sha256": "e6ab9c4b9e54042539270f06a4c5549fef9a103536aa90e8d9899d8c4c020b32",
+    "source_sha256": "7e23d26bfc89583fa1ecc2d6b87871c5682e0d2b2ce34e88745cc90c731b821c",
+    "native_aars_reused_not_rebuilt": true
+  },
+  "engine_device_seconds": 3.997,
+  "ui_device_seconds": 23.975,
+  "engine_metrics": {
+    "elapsed_ms": 3909,
+    "original_provider_cases": 8,
+    "worst_request_ms": 56,
+    "virtual_target_line": true,
+    "utf16_tabs_crlf_and_boolean_row_flags": true,
+    "dedent_and_auto_sentinel": true,
+    "bounded_and_cancelled_fallback": true,
+    "xml_json_legacy_queries_not_claimed": true
+  },
+  "ui_metrics": {
+    "elapsed_ms": 23221,
+    "first_ime_enter_ms": 25,
+    "original_query_adds_nested_level": true,
+    "spaces_tabs_and_hardware_enter": true,
+    "recreation_and_single_undo": true,
+    "disable_clears_query_callback": true,
+    "source_and_job_unchanged": true,
+    "new_syncs": 0
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "3a02cf1136541af3d6707756f3c9cdef32d6d8ca85951ad8fc0699194dcb12c0",
+    "apk_bytes": 48895573,
+    "dex_count": 17,
+    "defined_classes": 15685,
+    "missing_classes": [],
+    "errors": []
+  },
+  "host_apk_delta_bytes": 0,
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "3a02cf1136541af3d6707756f3c9cdef32d6d8ca85951ad8fc0699194dcb12c0",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "only_new_fixture_removed": true
+  },
+  "publication": {
+    "status": "passed",
+    "assets": [
+      {
+        "name": "treesitter-v4-e6ab9c4b9e54.jar",
+        "id": 810772216,
+        "bytes": 2714830,
+        "sha256": "e6ab9c4b9e54042539270f06a4c5549fef9a103536aa90e8d9899d8c4c020b32",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/treesitter-v4-e6ab9c4b9e54.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "treesitter-v4-e6ab9c4b9e54-sources.zip",
+        "id": 810772502,
+        "bytes": 4665169,
+        "sha256": "7e23d26bfc89583fa1ecc2d6b87871c5682e0d2b2ce34e88745cc90c731b821c",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/treesitter-v4-e6ab9c4b9e54-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "treesitter-v4-e6ab9c4b9e54.properties",
+        "id": 810772775,
+        "bytes": 244,
+        "sha256": "debdc0990331928f51efc8a3fcf41c0961ae7c662e18b953a35b39699093225f",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/treesitter-v4-e6ab9c4b9e54.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "standing_user_authorization": true,
+    "overwrites": false,
+    "previous_assets": 128,
+    "release_assets": 131,
+    "old_assets_unchanged": true,
+    "production_download_regression": "not repeated; formal downloader tested with candidate bytes; anonymous production bytes identical"
+  },
+  "limits": {
+    "utf16_units": 32768,
+    "lines": 2048,
+    "native_parse_microseconds": 20000,
+    "cooperative_budget_ms": 50,
+    "query_match_limit": 4096,
+    "work_units": 20000,
+    "absolute_indent_spaces": 256
+  },
+  "timing_limit": "cooperative checks cannot preempt class loading/JNI/GC; warm request maximum observed 56ms, first UI Enter 25ms; no hard wall-clock guarantee",
+  "initial_runtime_failure": "Android framework restarted during forced ART compilation; later startup ANR before test began. Reusable ART compile then both targeted tests passed. No AVD restart or data reset.",
+  "remaining": [
+    "incremental tree reuse and larger files",
+    "other language newline/indent; pinned XML/JSON capture mismatch",
+    "remaining general IDE migration"
+  ],
+  "goal_still_active": true
+}

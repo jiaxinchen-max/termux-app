@@ -1,0 +1,177 @@
+{
+  "status": "Host_And_6_Distinct_Device_Cases_Verified_Public_XML_Download_Verified",
+  "date": "2026-11-27",
+  "overall_migration": "InProgress",
+  "upstream_commit": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "upstream": [
+    {
+      "path": "core/common/src/main/java/com/itsaky/androidide/utils/TypefaceUtils.kt",
+      "sha256": "58f081fa628988f5ee408e4365f077338e00ececcc6c26fee10da725a47fe0e2"
+    },
+    {
+      "path": "core/app/src/main/java/com/itsaky/androidide/ui/CodeEditorView.kt",
+      "sha256": "76a16a3872d0f99cc49e97893250391e6d191fd1f12b96b93c4f136e31a2be94"
+    },
+    {
+      "path": "utilities/preferences/src/main/java/com/itsaky/androidide/preferences/internal/EditorPreferences.kt",
+      "sha256": "148f6f325bd4c29085794207a7204588673022654891fb80e023195725b257b0"
+    }
+  ],
+  "scope": [
+    "Default-off custom editor font from existing Termux ~/.termux/font.ttf",
+    "Same typeface for text and line numbers; missing/truncated/invalid/oversize falls back to monospace",
+    "Bounded 8MiB content-addressed immutable private cache; only two font snapshots retained",
+    "Applying settings/new editor reloads custom font; no filesystem watcher",
+    "Settings confirm/cancel/reset/recreation, content identity/selection/undo preserved"
+  ],
+  "host_tests": {
+    "tests": 196,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "installed": {
+    "installed": [
+      {
+        "package": "com.termux",
+        "bytes": 51020925,
+        "sha256": "e3f9335f541968ef6f382d33e722424b50a63726148ee44c948f0465a17a0172",
+        "installed_sha256": "e3f9335f541968ef6f382d33e722424b50a63726148ee44c948f0465a17a0172"
+      },
+      {
+        "package": "com.termux.test",
+        "bytes": 940108,
+        "sha256": "6fe44c450180f26880a1e537ea3f71346cdf118cd882235be06202392499f90f",
+        "installed_sha256": "6fe44c450180f26880a1e537ea3f71346cdf118cd882235be06202392499f90f"
+      }
+    ],
+    "component_seed_sha256": "0bf91a7f8dcdbcde857b06741f9928f814f0c40ef60b208dc144ca6d180dc468",
+    "component_publicly_published": true,
+    "data_preserved": true
+  },
+  "font_device": {
+    "tests": 2,
+    "seconds": 42.778,
+    "log": "custom-font-device-final.log",
+    "cases": [
+      "native system font glyph widths for code/line numbers",
+      "same filename replaced by another valid font, then restored",
+      "native SFNT invalid-table fallback, sparse oversize and missing font",
+      "cancel and unconfirmed recreation do not persist",
+      "cross-tab and Activity recreation retain buffer/selection/undo",
+      "reset to monospace and real undo/redo without saving project files",
+      "original user font restored, including symlink semantics"
+    ],
+    "assertion_notes": "All original font width/buffer/selection/undo assertions retained. Added a second valid font replacement at the same source filename."
+  },
+  "initial_failures": [
+    {
+      "kind": "StartupANR",
+      "pid": 28230,
+      "log": "custom-font-device-startup-anr.log",
+      "trace_detail": "custom-font-startup-anr-detail.log",
+      "note": "System failed to complete application startup; unchanged APK retried. No Java main stack available: tombstoned dump timed out."
+    },
+    {
+      "kind": "WrongFontFallback",
+      "log": "custom-font-device-path-cache-failure.log",
+      "actual_width": 48,
+      "expected_monospace_width": 114,
+      "note": "Real font measurement exposed platform fallback/path behavior; fixed with immutable snapshots and explicit null/DEFAULT fallback, keeping assertions."
+    },
+    {
+      "kind": "UndoMenuClipped",
+      "log": "custom-font-editor-regression.log",
+      "passed_cases": 3,
+      "note": "XML format completed; Undo click rejected by visibility constraint. Test scrolls real menu row to center before unchanged normal click, same as existing close-file helper."
+    }
+  ],
+  "remaining": [
+    "Custom syntax color schemes and scope blocks/sticky headers",
+    "Remaining editor actions and language preferences",
+    "Other full migration tasks in tasks.md"
+  ],
+  "final_host_apk": {
+    "status": "passed",
+    "apk_sha256": "e3f9335f541968ef6f382d33e722424b50a63726148ee44c948f0465a17a0172",
+    "apk_bytes": 51020925,
+    "dex_count": 17,
+    "defined_classes": 15464,
+    "missing_classes": [],
+    "errors": []
+  },
+  "cleanup": {
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome"
+    ],
+    "language_task_directories": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "original_font_absent_and_test_backups_removed": true,
+    "public_download_backups_removed": true,
+    "fonts": [
+      {
+        "name": "font-1e65d9bbb6864fd4a32b96a8f0de3739b667c9eac793ec2d6d00bab7adb5a965.ttf",
+        "sha256": "1e65d9bbb6864fd4a32b96a8f0de3739b667c9eac793ec2d6d00bab7adb5a965",
+        "bytes": 246740
+      },
+      {
+        "name": "font-9ca9debb09459bf4e3e7f826f5cd0f35f253902b85684921fce2ba3f28dd0f50.ttf",
+        "sha256": "9ca9debb09459bf4e3e7f826f5cd0f35f253902b85684921fce2ba3f28dd0f50",
+        "bytes": 2371712
+      }
+    ],
+    "font_cache_bytes": 2618452,
+    "installed": [
+      {
+        "package": "com.termux",
+        "sha256": "e3f9335f541968ef6f382d33e722424b50a63726148ee44c948f0465a17a0172"
+      },
+      {
+        "package": "com.termux.test",
+        "sha256": "bf78d6a67951c5e15909a5e343ddf74c923070be29005d338e5324dd9131af4b"
+      }
+    ],
+    "task_inactive": true,
+    "normal_entry_restored": true
+  },
+  "public_xml_download": {
+    "passed": true,
+    "install_seed_temporarily_removed": true,
+    "new_version_download_archive_absent_before": true,
+    "downloaded_archive_sha256": "0bf91a7f8dcdbcde857b06741f9928f814f0c40ef60b208dc144ca6d180dc468",
+    "installed_sha256": "0bf91a7f8dcdbcde857b06741f9928f814f0c40ef60b208dc144ca6d180dc468",
+    "tests": 1,
+    "source": "public pinned release URL via normal application component preparation"
+  },
+  "device_summary": {
+    "distinct_cases_passed_on_final_main_apk": 6,
+    "final_main_apk_case_executions": 7,
+    "initial_undo_click_failure_on_final_main_apk": 1,
+    "earlier_main_apk_font_failure": 1,
+    "earlier_main_apk_settings_pass": 1,
+    "separate_startup_anr": 1
+  },
+  "test_apk_versions": [
+    {
+      "sha256": "6fe44c450180f26880a1e537ea3f71346cdf118cd882235be06202392499f90f",
+      "uses": "font/settings 2 cases passed; close/Java format 3 passed; XML format completed then Undo click failed"
+    },
+    {
+      "sha256": "bf78d6a67951c5e15909a5e343ddf74c923070be29005d338e5324dd9131af4b",
+      "uses": "only IdeLanguageUiTest.menu centering changed; fresh public download/XML format/recreation/undo passed"
+    }
+  ],
+  "editor_regression": {
+    "original_suite_tests": 4,
+    "passed_initial": 3,
+    "initial_seconds": 41.388,
+    "xml_retry_passed": true,
+    "xml_retry_seconds": 16.683,
+    "assertions_or_timeouts_relaxed": false
+  },
+  "local_disk_available_gib_approx": 62,
+  "independent_components_built_locally": false
+}

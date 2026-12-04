@@ -1,0 +1,19 @@
+{
+  "component": "androidide-logsender-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.aar",
+  "sha256": "85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a",
+  "bytes": 18304,
+  "source": "androidide-logsender-source-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.zip",
+  "source_sha256": "ba6c96fb30ec9154982a726ebb380b1fbfd697f1392a4b31f448e65dd87e20be",
+  "source_bytes": 54310,
+  "configuration": "logsender-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.properties",
+  "configuration_bytes": 301,
+  "configuration_sha256": "8dad39affb98aabe66cda94a3d2cc932ec06fcfc4a9fcb63978b98fba1a79086",
+  "remote_build": {
+    "job": "/home/builder/ide-component-builder/logsender-d6d7c959574748beb444baef70905724",
+    "bytes": 18304,
+    "sha256": "85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a",
+    "source_reproduction_identical": true,
+    "new_java_processes": []
+  },
+  "public_delivery_pending": true
+}

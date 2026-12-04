@@ -1,0 +1,39 @@
+<resources>
+    <attr name="appearanceChoice" format="reference" />
+    <color name="appearance_hint">#882244</color>
+    <style name="AppearanceProbeTheme" parent="">
+        <item name="android:textViewStyle">@style/AppearanceProbeWidget</item>
+        <item name="android:textAppearance">@style/AppearanceBase</item>
+        <item name="android:textColor">#704020</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:colorAccent">#b02030</item>
+        <item name="appearanceChoice">@style/AppearanceBase.Warm</item>
+    </style>
+    <style name="AppearanceProbeWidget" parent="">
+        <item name="android:textAppearance">@style/AppearanceBase</item>
+        <item name="android:textStyle">italic</item>
+    </style>
+    <style name="AppearanceDirect" parent="">
+        <item name="android:textColor">#226688</item>
+        <item name="android:textSize">19sp</item>
+    </style>
+    <style name="AppearanceBase" parent="">
+        <item name="android:textColor">?android:attr/colorAccent</item>
+        <item name="android:textColorHint">@color/appearance_hint</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:layout_marginLeft">50dp</item>
+        <item name="android:padding">40dp</item>
+    </style>
+    <style name="AppearanceBase.Warm">
+        <item name="android:textColor">#b02030</item>
+    </style>
+    <style name="AppearanceLarge" parent="AppearanceBase">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+</resources>

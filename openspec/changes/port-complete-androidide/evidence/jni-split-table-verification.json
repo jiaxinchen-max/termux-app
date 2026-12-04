@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "device_serial": "emulator-5556",
+  "device": {
+    "caller_table_implementation_separate": true,
+    "same_name_table_excluded": true,
+    "both_directions_and_pointer": true,
+    "dirty_drafts_and_history": true,
+    "files_unchanged": true,
+    "status": "passed",
+    "split_seconds": 14.026,
+    "external_seconds": 10.232,
+    "local_seconds": 8.936,
+    "navigation_workers_reaped": true
+  },
+  "host_tests": 9,
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "87574996c76385e544a4de238932ea05307eed6e8cb386fda3d4cf1af65c42c2",
+    "apk_bytes": 46207109,
+    "dex_count": 17,
+    "defined_classes": 16064,
+    "missing_classes": [],
+    "errors": []
+  },
+  "apk_delta_bytes": 8192,
+  "new_component_assets": 0
+}

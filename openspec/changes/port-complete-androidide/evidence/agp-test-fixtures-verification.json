@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "agp": "8.5.2",
+  "variant": "paidDebug",
+  "tooling_version": 4,
+  "java_component_version": 29,
+  "local_sdk_agp_versions": [
+    "8.5.2",
+    "8.6.1"
+  ],
+  "independent_fixture_classpath": true,
+  "private_classpath_absent_in_consumer": true,
+  "main_excludes_fixture_sources": true,
+  "host_tests": {
+    "tests": 19,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "test": "IdeDependencySourceUiTest#navigatesSelectedLocalAgpTestFixtures",
+    "seconds": 18.046,
+    "custom_source_root_overload": true,
+    "selected_variant_source_root": true,
+    "fixture_to_main": true,
+    "installed_apk_sha256": "fb248a2dcfd4b7e63272b207c3b81fb34e232f9d73fd2f0fbb7e34260dbc5f84"
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "fb248a2dcfd4b7e63272b207c3b81fb34e232f9d73fd2f0fbb7e34260dbc5f84",
+    "apk_bytes": 46129201,
+    "dex_count": 17,
+    "defined_classes": 15948,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk"
+  }
+}

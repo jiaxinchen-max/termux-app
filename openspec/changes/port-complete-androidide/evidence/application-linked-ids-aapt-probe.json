@@ -1,0 +1,11 @@
+{
+  "status": "sdk-probe-passed-host-integration-pending",
+  "agp_runtime_symbol_list_sha256": "fa8afa431f4805d2c1feda30fdcfc5797c0517666aee7f5ece8e907cc8fd4b32",
+  "namespace": "test.resource.app",
+  "resource": "test.resource.app:string/layer_shared",
+  "actual_agp_id": "0x7f010003",
+  "isolated_preview_id": "0x7f010001",
+  "stable_preview_id": "0x7f010003",
+  "draft_only_distinct_from_built_symbols": true,
+  "app_manifest_remains_private": true
+}

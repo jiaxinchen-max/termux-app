@@ -1,0 +1,122 @@
+{
+  "status": "passed",
+  "component": {
+    "status": "published-anonymous-verified",
+    "bytes": 827942,
+    "sha256": "69f3cb21295236ce6f9c7f261f55691da516fc092f038aafc96d5ebaf7d6e5c1",
+    "source_zip_bytes": 2878778,
+    "source_zip_sha256": "bd30576dc0581783a3430254571f9c19a3e1eb8fab30a515bfa31df39c6a62c5",
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "upstream_compiled_files": 70,
+    "widget_adapter_sources": 47,
+    "widget_resource_files": 1,
+    "resource_dependency_compiled_locally": false
+  },
+  "reproduction": "graphics-widgets-reproduction.json",
+  "host_tests": 4,
+  "engine": {
+    "status": "passed",
+    "editable_and_system_frontends": true,
+    "actual_hardware_window": true,
+    "surface_created_destroyed": 4,
+    "surface_texture_created_released": 2,
+    "original_designer_texture_class": true,
+    "contact_listener_absent_no_launch": true,
+    "pinned_original_icon_vectormaster": true,
+    "unsupported_texture_fields_preserved_warned": true,
+    "project_media_not_claimed": true,
+    "resource_archive_compilations": 1,
+    "elapsed_ms": 1044
+  },
+  "ui": {
+    "status": "passed",
+    "actual_native_control_tap_selection": true,
+    "scaled_canvas_sdk_screen_transform": true,
+    "palette_add_undo": true,
+    "texture_alpha_and_recreation": true,
+    "single_editor_history": true,
+    "generated_children_not_xml": true,
+    "disk_unchanged": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0,
+    "elapsed_ms": 17907
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "1cb671e70bc7a2516e3c8a128b86408b5aa9e6229a66ab77262aee4f624cae59",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true,
+    "unique_probe_and_fixture_removed_by_test": true,
+    "candidate": "SHA-verified locally SDK-built ART JAR; production pin/protocol and read-only DEX loader"
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "1cb671e70bc7a2516e3c8a128b86408b5aa9e6229a66ab77262aee4f624cae59",
+    "apk_bytes": 48897320,
+    "dex_count": 17,
+    "defined_classes": 15697,
+    "missing_classes": [],
+    "errors": []
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 158,
+    "assets": [
+      {
+        "name": "designer-drawables-v19-69f3cb212952.jar",
+        "id": 811676065,
+        "bytes": 827942,
+        "sha256": "69f3cb21295236ce6f9c7f261f55691da516fc092f038aafc96d5ebaf7d6e5c1",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v19-69f3cb212952.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v19-69f3cb212952-sources.zip",
+        "id": 811676229,
+        "bytes": 2878778,
+        "sha256": "bd30576dc0581783a3430254571f9c19a3e1eb8fab30a515bfa31df39c6a62c5",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v19-69f3cb212952-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v19-69f3cb212952.properties",
+        "id": 811676462,
+        "bytes": 253,
+        "sha256": "2c47b1eb19e2136e5597b6389cd53aa256bfb56cc2db7ade7cee5ca276759f54",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v19-69f3cb212952.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 161
+  },
+  "actual_reuse": [
+    "Four original graphics/media adapters compiled unchanged in source, annotation/palette dependencies removed in copies",
+    "Actual original DesignerTextureView; only annotation dependency removed",
+    "Original postCreateAttrHandlers remains executed; fixed registry replaces original factory hook and maps subclass back to TextureView",
+    "Original SHA-pinned ic_android vector resource through existing VectorMaster, independently accounted as resource not compiled source",
+    "Public SDK SurfaceView/TextureView/VideoView lifecycle and QuickContactBadge image behavior"
+  ],
+  "limits": [
+    "Empty SDK surfaces only: no project rendering, producer, URL or video playback claimed",
+    "No surface pixel comparison or media content rendering claimed; lifecycle observed in actual hardware window",
+    "QuickContact preview does not query or open real contacts; SDK OnClickListener absent",
+    "Texture unsupported background/foreground ignored by original class, XML retained and editable frontend warns",
+    "Existing arm64 API35 emulator only; older API/OEM and broader configuration coverage pending",
+    "One resource archive in engine plus UI preparation, zero project Gradle sync/build"
+  ],
+  "iteration_notes": [
+    "Initial UI could not prepare framework image archive because plugin placeholder was not ImageView; preflight demand now inspects source tag/reference before optional plugin creation, also covers ImageButton. Four host tests and final engine/UI pass. Initial failure log preserved."
+  ],
+  "next": "Remaining AbsoluteLayout, AnalogClock, GestureOverlayView, WebView and complete inflater/metadata"
+}

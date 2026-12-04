@@ -1,0 +1,26 @@
+<resources>
+    <string name="ide_xml_options">XML 格式化设置</string>
+    <string name="ide_xml_options_content">字符串资源、xml:space="preserve" 和保留空白标签保持原内容。</string>
+    <string name="ide_xml_trim_final">清理末尾空行</string>
+    <string name="ide_xml_insert_final">添加末尾换行</string>
+    <string name="ide_xml_split_attributes">属性分行</string>
+    <string name="ide_xml_join_cdata">合并 CDATA 换行</string>
+    <string name="ide_xml_join_comments">合并注释换行</string>
+    <string name="ide_xml_join_content">合并文本换行</string>
+    <string name="ide_xml_empty_space">空标签结束符前加空格</string>
+    <string name="ide_xml_preserve_empty">保留空元素中的空白</string>
+    <string name="ide_xml_preserve_attributes">保留属性原有换行</string>
+    <string name="ide_xml_close_new_line">结束尖括号另起一行</string>
+    <string name="ide_xml_trim_trailing">清理行末空白</string>
+    <string name="ide_xml_line_width">最大行宽（20–500）</string>
+    <string name="ide_xml_preserved_lines">保留空行数（0–10）</string>
+    <string name="ide_xml_attribute_indent">属性额外缩进（0–16）</string>
+    <string name="ide_xml_attribute_indent_auto">自动：编辑器缩进宽度的一半</string>
+    <string name="ide_xml_empty_mode">空元素写法</string>
+    <string name="ide_xml_empty_collapse">折叠空元素</string>
+    <string name="ide_xml_empty_expand">展开空元素</string>
+    <string name="ide_xml_empty_ignore">保持原写法</string>
+    <string name="ide_xml_options_invalid">行宽须为20–500，空行数0–10，属性缩进0–16或留空。</string>
+    <string name="ide_xml_options_update">请更新 XML 组件以使用格式化设置</string>
+    <string name="ide_xml_options_changed">XML 格式化设置已变化，已丢弃旧结果</string>
+</resources>

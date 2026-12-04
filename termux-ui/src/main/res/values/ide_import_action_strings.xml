@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="ide_import_action_preview" type="id" />
+    <item name="ide_import_action_before" type="id" />
+    <item name="ide_import_action_after" type="id" />
+    <string name="ide_java_sort_imports">Sort Java imports</string>
+    <string name="ide_java_remove_unused_imports">Remove unused Java imports</string>
+    <string name="ide_import_action_preview">Preview import changes</string>
+    <string name="ide_import_action_before">Before</string>
+    <string name="ide_import_action_after">After</string>
+    <string name="ide_import_action_apply">Apply</string>
+    <string name="ide_import_action_unchanged">No import changes.</string>
+</resources>

@@ -1,0 +1,14 @@
+{
+  "project": "/data/user/0/com.termux/files/home/projects/ui-launch-b4ebe2fd-99ea-4462-a4c4-65286011c7b5",
+  "syncedAt": 1795751685071,
+  "modules": [
+    {
+      "path": ":app",
+      "selected": "release",
+      "applicationIds": {
+        "debug": "com.termux.test.debug",
+        "release": "com.termux.test"
+      }
+    }
+  ]
+}

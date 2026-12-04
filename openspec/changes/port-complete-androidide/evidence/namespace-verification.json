@@ -1,0 +1,148 @@
+{
+  "status": "passed",
+  "component": {
+    "bytes": 1498840,
+    "sha256": "426e48bc63cdf1786825b48c9be67604ef93bf45d1e1f048f445272647d911b3",
+    "source_zip_bytes": 3234043,
+    "source_zip_sha256": "8c7d5565bfd3239648fcff6949db0d38c544702a3478dcded17d12f6f6c296a2",
+    "upstream_compiled_files": 106,
+    "resource_dependency_classes": 1011,
+    "resource_dependency_sources": 56,
+    "resource_dependency_compiled_locally": false
+  },
+  "host_tests": 2,
+  "host_test_seconds": 1.506,
+  "device_tests": 5,
+  "device_seconds": 30.935,
+  "engine": {
+    "status": "passed",
+    "original_table_package_is_selected_namespace": true,
+    "namespace_differs_from_application_id": true,
+    "qualified_alias_style_parent_theme_attr_include_array_drawable_and_scalar": true,
+    "literal_reference_text_not_normalized": true,
+    "native_table_namespace_private_manifest_boot_only_context": true,
+    "raw_qualified_native_model_reference_and_release": true
+  },
+  "negative": {
+    "status": "passed",
+    "invalid_and_android_namespaces_rejected": true,
+    "foreign_project_or_application_id_not_aliased": true,
+    "foreign_archive_reference_rejected_by_native_aapt": true
+  },
+  "isolation": {
+    "status": "passed",
+    "two_namespaces_coexist_under_private_manifest": true,
+    "module_namespace_equal_to_host_package_does_not_load_host_resources": true,
+    "host_resources_unchanged": true
+  },
+  "ui": {
+    "status": "passed",
+    "cached_original_agp_schema_namespace_not_application_id": true,
+    "actual_declared_library_owner_two_equal_priority_roots": true,
+    "original_agp_merge_and_qualified_resource_graph": true,
+    "recreate_and_source_observer_reload": true,
+    "native_resource_package_actual_manifest_context_private": true,
+    "author_qualified_references_unchanged": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0
+  },
+  "existing_cached_metadata": {
+    "status": "read-only-verified",
+    "android_modules": 12,
+    "metadata_namespace_fields": 12,
+    "nonempty_namespace_fields": 12,
+    "no_project_names_or_sources_recorded": true,
+    "no_model_or_user_data_changed": true,
+    "existing_cached_models": 13,
+    "new_gradle_sync_executed": false
+  },
+  "reproduction": "namespace-reproduction.json",
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 206,
+    "assets": [
+      {
+        "name": "designer-drawables-v34-426e48bc63cd.jar",
+        "id": 812842295,
+        "bytes": 1498840,
+        "sha256": "426e48bc63cdf1786825b48c9be67604ef93bf45d1e1f048f445272647d911b3",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v34-426e48bc63cd.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v34-426e48bc63cd-sources.zip",
+        "id": 812842538,
+        "bytes": 3234043,
+        "sha256": "8c7d5565bfd3239648fcff6949db0d38c544702a3478dcded17d12f6f6c296a2",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v34-426e48bc63cd-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v34-426e48bc63cd.properties",
+        "id": 812842715,
+        "bytes": 254,
+        "sha256": "d443b3644f3ee4f80166d100558afcc3876e4843d3e3a3c57f62b7a886d98513",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v34-426e48bc63cd.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 209
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "c2fdf83c8e589fe48db827673732399a9db7253ce55d50041b3d578ef80c987a",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48898412,
+    "apk_sha256": "c2fdf83c8e589fe48db827673732399a9db7253ce55d50041b3d578ef80c987a",
+    "dex_files": 17,
+    "classes": 15734,
+    "optional_xml_processor_embedded": false,
+    "previous_apk_bytes": 48898412,
+    "delta_bytes": 0,
+    "optional_namespace_engine_embedded": false
+  },
+  "source_audit": {
+    "status": "published-source-reproduced-device-verified",
+    "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "actual_original_runtime": [
+      "Selected AndroidProjectMetadata.namespace is passed through actual owning source sets; no applicationId/Manifest package inference",
+      "Original ResourceTablePackage.name binds the unnamed package; original entries, configs, reference objects and qualified lookup remain in use",
+      "Explicit ModuleCompiler/ModuleSnapshot plus ModuleResources capabilities avoid default-method ABI assumptions",
+      "Host structural style/include/drawable ownership localizes only the selected namespace; typed literal @/? strings remain untouched",
+      "Native AAPT2 links under actual namespace and renames only Manifest to fixed private package. Bounded generated metadata and root private asset cookie verify resource package identity. ApplicationInfo/context package and boot-only loader remain private",
+      "Same-namespace include/font references pass the existing cycle/binary-font validation; foreign packages do not alias local resources"
+    ],
+    "remaining": [
+      "Separate dependency/framework resource tables and remaining module metadata",
+      "Actual linked application/framework IDs and qualified ID semantics",
+      "Further API/AGP/layout compatibility"
+    ],
+    "jvm_inputs_changed": false,
+    "standalone_jvm_compiled_locally": false
+  },
+  "validation_scope": "3 new engine methods + 1 new UI + directly affected old default RawString/AAPT method; no game/language/full widget regression",
+  "initial_findings": [
+    "Existing archive include/font preflight admitted only unqualified references; now localizes only the verified selected namespace before unchanged closure/cycle validation",
+    "UI polled an intermediate include placeholder as TextView before the async engine completed; readiness check now waits for actual concrete widget types"
+  ],
+  "next": [
+    "Separate dependency/framework resource tables and remaining module metadata",
+    "Actual linked application/framework IDs and qualified ID semantics",
+    "Further API/AGP/layout compatibility"
+  ]
+}

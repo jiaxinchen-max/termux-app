@@ -1,0 +1,14 @@
+{
+  "bg": "@surface",
+  "line.num.bg": "@surface",
+  "line.divider": "@surface",
+  "text.normal": "@foreground",
+  "line.num": "#6c819c",
+  "text.cursor": "@cursor",
+  "text.selection.handle": "@cursor",
+  "text.selected.bg": "#667e9dc5",
+  "completion.window.text.label": "@foreground",
+  "completion.window.text.detail": "#6c819c",
+  "completion.window.text.type": "#c17d36",
+  "completion.window.text.api": "#43865a"
+}

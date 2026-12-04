@@ -1,0 +1,36 @@
+{
+  "types": [
+    "java"
+  ],
+  "local.scopes": [
+    "scope"
+  ],
+  "local.scopes.members": [
+    "scope.members"
+  ],
+  "local.definitions": [
+    "definition.var",
+    "definition.field"
+  ],
+  "local.references": [
+    "reference"
+  ],
+  "styles": {
+    "keyword": {
+      "fg": "#1757a0",
+      "bold": true
+    },
+    "comment": {
+      "fg": "#68788c",
+      "italic": true
+    },
+    "type": "#1269aa",
+    "variable.field": "#ad5f12",
+    "function.declaration": "#7046aa",
+    "string": {
+      "fg": "#387030",
+      "completion": false,
+      "maybeHexColor": true
+    }
+  }
+}

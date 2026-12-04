@@ -1,0 +1,1 @@
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:insetLeft="2.75dp" android:insetTop="1.25dp" android:insetRight="3.5dp" android:insetBottom="4.75px"><selector><item android:state_pressed="true" android:drawable="@drawable/inline_accent"/><item android:drawable="@drawable/inline_selector"/></selector></inset>

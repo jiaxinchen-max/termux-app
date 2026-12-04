@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="ide_editor_color_scheme" type="id" />
+    <string name="ide_editor_color_scheme">配色方案</string>
+    <string name="ide_editor_color_default">应用默认</string>
+    <string name="ide_editor_color_unavailable">不可用：%1$s</string>
+    <string name="ide_editor_color_summary">自定义目录：~/.termux/ide-schemes/&lt;key&gt;/scheme.prop。支持编辑器界面颜色与 -dark 变体，无效文件退回应用默认；尚不应用语言捕获样式。</string>
+    <string name="ide_editor_colors_reload">重载配色方案</string>
+</resources>

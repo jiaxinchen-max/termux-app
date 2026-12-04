@@ -1,0 +1,157 @@
+{
+  "status": "passed",
+  "component": {
+    "component": "androidide-java-language-b113949b909dbf043b79152c5f78f3b52b4bfc12a9057f669d0dc3c024f4ab1d.jar",
+    "bytes": 9784438,
+    "sha256": "b113949b909dbf043b79152c5f78f3b52b4bfc12a9057f669d0dc3c024f4ab1d",
+    "reproduction_jdk": "Amazon Corretto 17.0.10+7",
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+    "source": "androidide-java-language-source-b113949b909dbf043b79152c5f78f3b52b4bfc12a9057f669d0dc3c024f4ab1d.zip",
+    "source_bytes": 3349892,
+    "source_sha256": "b5e3fe3a9455b890693b34dd5fc49735442a4c101eaec849d440cd6d5fa9ec11",
+    "pinned_source_files": 708
+  },
+  "source_audit": {
+    "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "original_sources": {
+      "java/lsp/src/main/java/com/itsaky/androidide/lsp/java/models/JavaServerSettings.java": "77eaf846ab3c4ef573549dda237aa7c5e0e21d51da4f31a72cf218d6f9e98134",
+      "utilities/preferences/src/main/java/com/itsaky/androidide/preferences/internal/JavaPreferences.kt": "d0037da4384d7e7981fe81c7dc688945d3b92d646e2614e73e42426c58a980b3"
+    },
+    "compiled_methods": [
+      "JavaServerSettings.getFormatterOptions",
+      "JavaServerSettings.getStyle"
+    ],
+    "method_bodies_modified": false,
+    "preference_transport": "Validated RPC GOOGLE/AOSP boolean replaces Android preference-manager access; no formatter algorithm change",
+    "helper_sha256": "b9bbdf2a7cfb49164432b341e7daee873ab0a493ea7410951e650692bccc86a1",
+    "compiled_class": "com.itsaky.androidide.lsp.java.models.JavaServerSettings",
+    "host_preferences_adaptation": "Only Android preference transport/lifecycle removed; original method bodies and declaring class name retained",
+    "status": "delivered",
+    "sdk_preference": "googleJavaStyle boolean, default false=AOSP as original JavaPreferences",
+    "old_wire_default": "GOOGLE retained when formatterStyle field absent",
+    "new_host_wire": "Explicit GOOGLE/AOSP on format and sort-imports; capability checked; stale setting result rejected",
+    "sdk_tests": {
+      "name": "com.termux.ui.ide.IdeEditorSettingsTest",
+      "tests": "1",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-01T03:38:53",
+      "hostname": "FW97X1MQVQ",
+      "time": "1.925"
+    },
+    "source_zip_stays_remote": true,
+    "original_javadoc_option": true,
+    "limitations": [
+      "Only original Java AOSP/Google style setting; full XML formatting settings and semantic caches remain pending"
+    ]
+  },
+  "remote_tests": {
+    "name": "com.termux.ide.java.JavaFormatterStyleTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-01T03:32:46",
+    "hostname": "b49e91b468ec",
+    "time": "0.19"
+  },
+  "fat_jar_smoke": {
+    "status": "passed",
+    "metadata_and_prior_capabilities": true,
+    "actual_fat_jar_aosp_google_formatting": true,
+    "shutdown": true,
+    "heap_mib": 192
+  },
+  "sdk_tests": {
+    "name": "com.termux.ui.ide.IdeEditorSettingsTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-01T03:38:53",
+    "hostname": "FW97X1MQVQ",
+    "time": "1.925"
+  },
+  "device_seconds": 23.535,
+  "ui": {
+    "status": "passed",
+    "original_aosp_four_google_two_space_styles": true,
+    "actual_native_import_order_follows_preference": true,
+    "cancel_and_settings_recreation_do_not_commit": true,
+    "selection_draft_single_undo_and_editor_recreation": true,
+    "no_implicit_save": true,
+    "gradle_jobs": 0,
+    "elapsed_ms": 23188
+  },
+  "reproduction": {
+    "source_sha256": "b5e3fe3a9455b890693b34dd5fc49735442a4c101eaec849d440cd6d5fa9ec11",
+    "expected_sha256": "b113949b909dbf043b79152c5f78f3b52b4bfc12a9057f669d0dc3c024f4ab1d",
+    "tests_rerun": false,
+    "build_exit": 0,
+    "rebuilt_sha256": "b113949b909dbf043b79152c5f78f3b52b4bfc12a9057f669d0dc3c024f4ab1d",
+    "identical": true
+  },
+  "publication": {
+    "status": "passed",
+    "standing_authorization": true,
+    "source_zip_stayed_remote": true,
+    "anonymous_download_via_temporary_loopback_ssh_proxy": true,
+    "old_assets": 233,
+    "assets": [
+      {
+        "name": "androidide-java-language-b113949b909dbf043b79152c5f78f3b52b4bfc12a9057f669d0dc3c024f4ab1d.jar",
+        "id": 815634536,
+        "bytes": 9784438,
+        "sha256": "b113949b909dbf043b79152c5f78f3b52b4bfc12a9057f669d0dc3c024f4ab1d",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-b113949b909dbf043b79152c5f78f3b52b4bfc12a9057f669d0dc3c024f4ab1d.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "androidide-java-language-source-b113949b909dbf043b79152c5f78f3b52b4bfc12a9057f669d0dc3c024f4ab1d.zip",
+        "id": 815638123,
+        "bytes": 3349892,
+        "sha256": "b5e3fe3a9455b890693b34dd5fc49735442a4c101eaec849d440cd6d5fa9ec11",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-source-b113949b909dbf043b79152c5f78f3b52b4bfc12a9057f669d0dc3c024f4ab1d.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "java-language-b113949b909dbf043b79152c5f78f3b52b4bfc12a9057f669d0dc3c024f4ab1d.properties",
+        "id": 815640207,
+        "bytes": 308,
+        "sha256": "dbe626bd7f13d4591f4c98190989cb466777e0281feb3d2cc20e81077a56e917",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/java-language-b113949b909dbf043b79152c5f78f3b52b4bfc12a9057f669d0dc3c024f4ab1d.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 236
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "be9260c67c1439d56f4779c0a258f559e651df638951102259ea06e97cedf155",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preferences_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48900696,
+    "apk_sha256": "be9260c67c1439d56f4779c0a258f559e651df638951102259ea06e97cedf155",
+    "dex_files": 17,
+    "classes": 15761,
+    "optional_java_formatter_implementation_embedded": false
+  },
+  "host_apk_growth_bytes": 2284,
+  "source_zip_stays_remote": true,
+  "remaining": [
+    "Only original Java AOSP/Google style setting; full XML formatting settings and semantic caches remain pending"
+  ]
+}

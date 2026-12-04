@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_close_other_files">Close other files</string>
+    <string name="ide_close_all_files">Close all files</string>
+    <string name="ide_close_unsaved_title">Unsaved files</string>
+    <string name="ide_close_unsaved">%1$d files have unsaved changes:\n\n%2$s</string>
+    <string name="ide_save_and_close">Save and close</string>
+    <string name="ide_discard_and_close">Discard and close</string>
+    <item name="ide_file_tree" type="id" />
+    <string name="ide_file_rename">Rename</string>
+    <string name="ide_file_delete">Delete</string>
+    <string name="ide_file_copy_path">Copy absolute path</string>
+    <string name="ide_file_copy_relative_path">Copy project-relative path</string>
+    <string name="ide_file_path_copied">Path copied</string>
+    <string name="ide_file_delete_confirm">Permanently delete %1$s?\n\n%2$d unsaved open documents will be discarded.</string>
+    <string name="ide_file_working">Updating project files…</string>
+    <string name="ide_file_cleanup_pending">Removed from project. Remaining data could not be cleaned up:\n%1$s</string>
+    <string name="ide_file_retry_cleanup">Retry cleanup</string>
+    <string name="ide_file_deleted">Deleted</string>
+</resources>

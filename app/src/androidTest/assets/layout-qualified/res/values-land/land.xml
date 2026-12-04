@@ -1,0 +1,1 @@
+<resources><string name='qualifier_title'>landscape</string><style name='QualifierCard'><item name='android:textColor'>#103050</item><item name='android:background'>@color/qualifier_fill</item></style></resources>

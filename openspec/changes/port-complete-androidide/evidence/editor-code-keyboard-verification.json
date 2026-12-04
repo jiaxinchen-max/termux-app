@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-01",
+  "status": "passed",
+  "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "upstream_behavior": [
+    "EditorPreferences.visiblePasswordFlag defaults to true",
+    "IDEEditor.createInputTypeFlags preserves multiline and no-suggestions flags",
+    "CodeEditorView applies the updated input type"
+  ],
+  "host_tests_passed": 7,
+  "device": {
+    "serial": "emulator-5556",
+    "test": "IdeEditorSettingsUiTest.settingsApplyPersistAndCancelWithoutLosingDraftSelectionOrUndo",
+    "seconds": 56.177,
+    "checks": [
+      "default visible-password input variation",
+      "normal text variation with no suggestions after disabling",
+      "chosen mode across Activity recreation",
+      "cancel preserves the previous mode",
+      "reset restores the upstream default",
+      "draft, selection, undo and original file contents",
+      "existing projects, editor and recent preferences, IDE preference and last Gradle job unchanged"
+    ],
+    "first_attempt": "Sora suppressed soft IME for a hardware keyboard; test now temporarily enables the soft IME for EditorInfo assertions and restores the original View flag"
+  },
+  "host_apk": {
+    "abi": "arm64-v8a",
+    "bytes": 46989642,
+    "sha256": "7447df3ed631b7f6b4104237f7f33600f8ed03d6d8a9ca6369f4a45dd308c234",
+    "optional_dex_boundary_verified": true,
+    "installed_hash_verified": true
+  }
+}

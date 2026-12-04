@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_project_rename_summary">重命名项目目录会保留草稿与撤销历史。语言服务和构建目标需重新同步 Gradle 后使用。</string>
+    <string name="ide_project_rename_resync">项目已重命名，请重新同步 Gradle。</string>
+</resources>

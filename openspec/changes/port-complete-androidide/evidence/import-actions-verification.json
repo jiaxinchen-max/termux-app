@@ -1,0 +1,328 @@
+{
+  "status": "Import_Actions_And_Public_Delivery_Verified",
+  "date": "2026-11-28",
+  "overall_migration": "InProgress",
+  "upstream": {
+    "commit": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "references": [
+      {
+        "path": "java/lsp/src/main/java/com/itsaky/androidide/lsp/java/actions/common/OrganizeImportsAction.kt",
+        "sha256": "9d495b98015307472675ce422a6fbbf9a23706940f1402122a751782cc825abe",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "java/lsp/src/main/java/com/itsaky/androidide/lsp/java/actions/common/RemoveUnusedImportsAction.kt",
+        "sha256": "0a3402a86e5d27c56ebd339b2f4dda8e7718408a912842fb95ddca98f6e6b3af",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "composite-builds/build-deps/google-java-format/src/main/java/com/google/googlejavaformat/java/ImportOrderer.java",
+        "sha256": "d7782eb88370d84ac7577d4beb6953ec1c62bf1cbcc8bdfaaad4c9ef0009d452",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "composite-builds/build-deps/google-java-format/src/main/java/com/google/googlejavaformat/java/RemoveUnusedImports.java",
+        "sha256": "01b83c003be4d03eb833a39246183eb8b64f45e561968d276a9bff9742c1a20d",
+        "matches_fixed_commit": true
+      }
+    ],
+    "adaptation": "Exact upstream ImportOrderer GOOGLE and RemoveUnusedImports algorithms behind bounded native operations; independent of Gradle model, host previews minimal replacement and preserves undo. AST name usage is not symbol binding."
+  },
+  "remote": {
+    "component": "java",
+    "source_sha256": "74c374c0d40f1f615924031d036e3199674926782f5c606c49e0207ff96edfdc",
+    "jar_sha256": "36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238",
+    "jar_bytes": 7787165,
+    "job": "/home/builder/ide-component-builder/jobs/61d460b24e92497d80cca9a952fe827b",
+    "builder": "builder@120.24.191.156:6022",
+    "jdk": "openjdk version \"17.0.10\" 2024-01-16 LTS\nOpenJDK Runtime Environment Corretto-17.0.10.7.1 (build 17.0.10+7-LTS)\nOpenJDK 64-Bit Server VM Corretto-17.0.10.7.1 (build 17.0.10+7-LTS, mixed mode, sharing)",
+    "tests": {
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "source_reproduction": {
+    "source_sha256": "b5630f3438f450d197928c07c1e9d8497b68cba38c8071629ad2ac00ae41049c",
+    "expected_sha256": "36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238",
+    "build_exit": 0,
+    "rebuilt_sha256": "36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238",
+    "identical": true,
+    "offline": true,
+    "builder": "builder@120.24.191.156:6022"
+  },
+  "implementation": {
+    "operations": [
+      "sort-imports",
+      "remove-unused-imports"
+    ],
+    "metadata": "importActions=google-v1",
+    "analysis": "Original upstream Google ImportOrderer and javac AST-name RemoveUnusedImports; not full symbol binding",
+    "requires_gradle_model": false,
+    "writes_source_files": false,
+    "preview": "Before/after whole-line context around minimal changed block; confirm/cancel; recreation discards preview",
+    "application": "UTF16/CRLF-safe common prefix/suffix replacement, unchanged-body selection mapped by delta, changed-block position clamped, original Content and single undo retained",
+    "receipts": "All open drafts, versions, buffers and set checked before preview and before queued application",
+    "timeouts": {
+      "metadata_seconds": 20,
+      "language_seconds": 90
+    },
+    "input_utf16_limit": 131072,
+    "limitations": [
+      "Google sort style only; no current AOSP style preference",
+      "Original unused algorithm keeps wildcard and JavaDoc uses, removes current-package/java.lang imports, can keep imports for same-name variable references",
+      "No binding-level import disambiguation or project-wide/batch fixes"
+    ]
+  },
+  "host_tests": {
+    "tests": 221,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "c7a367f14eff8932cd1031aaa99d74a6be39182da0537462beb78d9a4c6bc946",
+    "apk_bytes": 51030561,
+    "dex_count": 17,
+    "defined_classes": 15484,
+    "missing_classes": [],
+    "errors": []
+  },
+  "install": {
+    "installed": [
+      {
+        "package": "com.termux",
+        "bytes": 51030561,
+        "sha256": "c7a367f14eff8932cd1031aaa99d74a6be39182da0537462beb78d9a4c6bc946",
+        "installed_sha256": "c7a367f14eff8932cd1031aaa99d74a6be39182da0537462beb78d9a4c6bc946"
+      },
+      {
+        "package": "com.termux.test",
+        "bytes": 940108,
+        "sha256": "16115560f07cc74b7a573850e7daeed211db636e746e50924a0ed902a38381b9",
+        "installed_sha256": "16115560f07cc74b7a573850e7daeed211db636e746e50924a0ed902a38381b9"
+      }
+    ],
+    "data_preserved": true,
+    "component_sha256": "36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238",
+    "component_seeded_privately": true,
+    "public_url_pending": true,
+    "old_apk_backup": "/Users/chenjiaxin/StudioProjects/termux-app/build/ide-backups/before-import-actions.apk",
+    "test_update": "File tree accessibility locator and private fixture reuse only; production APK unchanged"
+  },
+  "device_actions": {
+    "passed": true,
+    "seconds": 50.981,
+    "log": "import-actions-device.log",
+    "metrics": {
+      "project": "ui-import-actions-38600770-4e09-4d3f-9ac2-bcdb47b70012",
+      "project_synchronized": false,
+      "sort_preview_cancel_and_apply": true,
+      "unused_preview_apply": true,
+      "crlf_license_body_and_selection_preserved": true,
+      "single_undo_redo_and_recreation": true,
+      "preview_recreation_does_not_apply": true,
+      "request_group_cancelled_on_recreation": true,
+      "disk_unchanged": true,
+      "maximum_new_language_task_directories": 1,
+      "native_requests_observed": 5
+    }
+  },
+  "device_legacy_format": {
+    "passed": true,
+    "seconds": 36.737,
+    "log": "import-actions-format-regression.log"
+  },
+  "prior_failures": [
+    {
+      "kind": "remote test expectation",
+      "log": "import-actions-remote-initial.log",
+      "description": "Field declaration name is not IdentifierTree usage; test corrected to use actual variable reference and additionally assert declaration-only removal"
+    },
+    {
+      "kind": "host prebuilt cache guard",
+      "log": "import-actions-host-initial-cache.log",
+      "description": "No tests ran; new remote prebuilt JAR copied/verified with fetch-components.py, no local component compilation"
+    },
+    {
+      "kind": "device fixture navigation",
+      "log": "import-actions-device-initial-navigation.log",
+      "seconds": 34.593,
+      "description": "New test locator omitted existing file-tree content description; failed before import assertions. Locator fixed, functional assertions retained."
+    }
+  ],
+  "host_apk_unchanged_after_navigation_test_fix": true,
+  "optional_art_note": "After test-only reinstall, ART speed command client timed out at 40s after install/SHA checks succeeded. Subsequent process check showed no dex2oat; both device cases then passed. No product failure inferred.",
+  "distinct_final_device_tests": 2,
+  "total_device_executions": 4,
+  "cleanup": {
+    "status": "passed",
+    "fixture_removed": "ui-import-actions-38600770-4e09-4d3f-9ac2-bcdb47b70012",
+    "no_project_model_created": true,
+    "after": {
+      "projects": [
+        "ImportedProject",
+        "MyApplicationV",
+        "VerifyWelcome"
+      ],
+      "language_tasks": [
+        "5f5d9559-47f0-47bf-98b8-38564464bb79"
+      ]
+    },
+    "baseline_preserved": true,
+    "metrics_removed": true,
+    "no_active_build": true,
+    "component_seeded_privately": true,
+    "component_sha256": "36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238",
+    "new_download_cache_absent": true,
+    "stable_apk_backup_retained": "/Users/chenjiaxin/StudioProjects/termux-app/build/ide-backups/before-import-actions.apk",
+    "stable_apk_backup_bytes": 51027269,
+    "backup_retention_reason": "Retain until new v4 assets have authorized public release and clean public download verification",
+    "normal_entry_command": "Starting: Intent { cmp=com.termux/.app.TermuxActivity }"
+  },
+  "delivery": {
+    "target": "jiaxinchen-max/termux-app-packages",
+    "release": "ide-components",
+    "assets": [
+      {
+        "name": "androidide-java-language-36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238.jar",
+        "bytes": 7787165,
+        "sha256": "36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238"
+      },
+      {
+        "name": "androidide-java-language-source-36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238.zip",
+        "bytes": 2535895,
+        "sha256": "b5630f3438f450d197928c07c1e9d8497b68cba38c8071629ad2ac00ae41049c"
+      },
+      {
+        "name": "java-language-36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238.properties",
+        "bytes": 307,
+        "sha256": "17ea6c0071c23dbec7626e560ab92828b7ac34381891281b4457c841397dcb32"
+      }
+    ],
+    "published": true,
+    "overwrites": false,
+    "approval_for_new_assets_pending": false,
+    "approval": "User explicitly allowed this three-asset Java v4 group",
+    "anonymous_download_verified": true
+  },
+  "release_check": {
+    "target": "jiaxinchen-max/termux-app-packages",
+    "release": "ide-components",
+    "new_asset_names_already_present": [],
+    "upload_attempted": false
+  },
+  "publication_attempted": true,
+  "remaining": [
+    "Other code actions, generation and refactoring",
+    "Single-character/batch import fixes and binding-level disambiguation",
+    "Dependency source navigation and signature documentation/parameter names",
+    "Other XML/schema/resource coverage",
+    "Layout preview and existing designer",
+    "LogSender runtime logs",
+    "Remaining settings and compatibility coverage"
+  ],
+  "git": {
+    "committed": false,
+    "pushed": false,
+    "existing_changes_preserved": true
+  },
+  "local_component_compilation": false,
+  "local_container_started": false,
+  "public_download": {
+    "verified": true,
+    "assets": [
+      {
+        "name": "androidide-java-language-36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238.jar",
+        "bytes": 7787165,
+        "sha256": "36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238.jar",
+        "anonymous_https": true,
+        "matched": true
+      },
+      {
+        "name": "androidide-java-language-source-36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238.zip",
+        "bytes": 2535895,
+        "sha256": "b5630f3438f450d197928c07c1e9d8497b68cba38c8071629ad2ac00ae41049c",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-source-36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238.zip",
+        "anonymous_https": true,
+        "matched": true
+      },
+      {
+        "name": "java-language-36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238.properties",
+        "bytes": 307,
+        "sha256": "17ea6c0071c23dbec7626e560ab92828b7ac34381891281b4457c841397dcb32",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/java-language-36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238.properties",
+        "anonymous_https": true,
+        "matched": true
+      }
+    ],
+    "overwrites": false
+  },
+  "public_device": {
+    "passed": true,
+    "seconds": 36.395,
+    "host_apk_sha256": "c7a367f14eff8932cd1031aaa99d74a6be39182da0537462beb78d9a4c6bc946",
+    "test_apk_sha256": "16115560f07cc74b7a573850e7daeed211db636e746e50924a0ed902a38381b9",
+    "initial_private_install_moved": true,
+    "initial_v4_archive_and_partial_absent": true,
+    "normal_application_download": true,
+    "downloaded_bytes": 7787165,
+    "download_state": "VERIFIED",
+    "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238.jar",
+    "installed_sha256": "36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238",
+    "downloaded_sha256": "36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238",
+    "metrics": {
+      "project": "ui-import-actions-3feb7c29-46a9-423f-8c33-28f748cfcc6f",
+      "project_synchronized": false,
+      "sort_preview_cancel_and_apply": true,
+      "unused_preview_apply": true,
+      "crlf_license_body_and_selection_preserved": true,
+      "single_undo_redo_and_recreation": true,
+      "preview_recreation_does_not_apply": true,
+      "request_group_cancelled_on_recreation": true,
+      "disk_unchanged": true,
+      "maximum_new_language_task_directories": 1,
+      "native_requests_observed": 5
+    },
+    "cleanup": {
+      "fixture_removed": "ui-import-actions-3feb7c29-46a9-423f-8c33-28f748cfcc6f",
+      "model_files_unchanged": true,
+      "baseline_preserved": true,
+      "projects": [
+        "ImportedProject",
+        "MyApplicationV",
+        "VerifyWelcome"
+      ],
+      "language_tasks": [
+        "5f5d9559-47f0-47bf-98b8-38564464bb79"
+      ],
+      "metrics_removed": true,
+      "private_component_backup_removed": true,
+      "old_local_apk_backup_bytes_removed": 51027269,
+      "no_active_build": true,
+      "normal_entry_command": "Starting: Intent { cmp=com.termux/.app.TermuxActivity }"
+    }
+  },
+  "latest_cleanup": {
+    "fixture_removed": "ui-import-actions-3feb7c29-46a9-423f-8c33-28f748cfcc6f",
+    "model_files_unchanged": true,
+    "baseline_preserved": true,
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome"
+    ],
+    "language_tasks": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "metrics_removed": true,
+    "private_component_backup_removed": true,
+    "old_local_apk_backup_bytes_removed": 51027269,
+    "no_active_build": true,
+    "normal_entry_command": "Starting: Intent { cmp=com.termux/.app.TermuxActivity }"
+  },
+  "original_install_note": "Initial private-component installation is historical. Authorized public delivery subsequently removed that copy and downloaded v4 through the normal application URL."
+}

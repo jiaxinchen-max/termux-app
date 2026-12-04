@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_java_google_style">使用 Google Java 代码风格</string>
+    <string name="ide_java_format_style_summary">关闭时使用 AndroidIDE 默认的 AOSP 风格。用于 Java 格式化和导入排序，与编辑器缩进设置独立。</string>
+    <string name="ide_java_format_style_update">请更新 Java 组件以选择 AOSP 或 Google 格式化风格。</string>
+    <string name="ide_java_format_style_changed">Java 格式化设置已改变，请重新执行。</string>
+    <string name="ide_xml_format_settings_update">请更新 XML 组件以使用编辑器缩进设置。</string>
+    <string name="ide_xml_format_settings_changed">XML 缩进设置已改变，请重新执行。</string>
+</resources>

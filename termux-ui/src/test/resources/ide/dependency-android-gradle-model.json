@@ -1,0 +1,3382 @@
+{
+  "project": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99",
+  "syncedAt": 1795867239797,
+  "modules": [
+    {
+      "metadata": {
+        "compilerSettings": {
+          "javaSourceVersion": "17",
+          "javaBytecodeVersion": "17",
+          "gsonType": "com.itsaky.androidide.tooling.api.models.JavaModuleCompilerSettings",
+          "serialVersionUID": 1
+        },
+        "classesJar": "module-jar-does-not-exist.jar",
+        "buildScript": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/build.gradle",
+        "type": 0,
+        "name": "DependencyAndroid",
+        "projectPath": ":",
+        "projectDir": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99",
+        "buildDir": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/build",
+        "gsonType": "com.itsaky.androidide.tooling.api.models.JavaProjectMetadata",
+        "serialVersionUID": 1
+      },
+      "type": "Java",
+      "tasks": [
+        {
+          "name": "buildEnvironment",
+          "description": "Displays all buildscript dependencies declared in root project 'DependencyAndroid'.",
+          "group": "help",
+          "path": ":buildEnvironment",
+          "projectPath": ":",
+          "displayName": "task ':buildEnvironment'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "cleanIdea",
+          "description": "Cleans IDEA project files (IML, IPR)",
+          "group": "IDE",
+          "path": ":cleanIdea",
+          "projectPath": ":",
+          "displayName": "task ':cleanIdea'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "cleanIdeaModule",
+          "path": ":cleanIdeaModule",
+          "projectPath": ":",
+          "displayName": "task ':cleanIdeaModule'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "cleanIdeaProject",
+          "path": ":cleanIdeaProject",
+          "projectPath": ":",
+          "displayName": "task ':cleanIdeaProject'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "cleanIdeaWorkspace",
+          "path": ":cleanIdeaWorkspace",
+          "projectPath": ":",
+          "displayName": "task ':cleanIdeaWorkspace'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "components",
+          "description": "Displays the components produced by root project 'DependencyAndroid'. [deprecated]",
+          "path": ":components",
+          "projectPath": ":",
+          "displayName": "task ':components'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "dependencies",
+          "description": "Displays all dependencies declared in root project 'DependencyAndroid'.",
+          "group": "help",
+          "path": ":dependencies",
+          "projectPath": ":",
+          "displayName": "task ':dependencies'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "dependencyInsight",
+          "description": "Displays the insight into a specific dependency in root project 'DependencyAndroid'.",
+          "group": "help",
+          "path": ":dependencyInsight",
+          "projectPath": ":",
+          "displayName": "task ':dependencyInsight'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "dependentComponents",
+          "description": "Displays the dependent components of components in root project 'DependencyAndroid'. [deprecated]",
+          "path": ":dependentComponents",
+          "projectPath": ":",
+          "displayName": "task ':dependentComponents'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "help",
+          "description": "Displays a help message.",
+          "group": "help",
+          "path": ":help",
+          "projectPath": ":",
+          "displayName": "task ':help'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "idea",
+          "description": "Generates IDEA project files (IML, IPR, IWS)",
+          "group": "IDE",
+          "path": ":idea",
+          "projectPath": ":",
+          "displayName": "task ':idea'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "ideaModule",
+          "description": "Generates IDEA module files (IML)",
+          "path": ":ideaModule",
+          "projectPath": ":",
+          "displayName": "task ':ideaModule'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "ideaProject",
+          "description": "Generates IDEA project file (IPR)",
+          "path": ":ideaProject",
+          "projectPath": ":",
+          "displayName": "task ':ideaProject'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "ideaWorkspace",
+          "description": "Generates an IDEA workspace file (IWS)",
+          "path": ":ideaWorkspace",
+          "projectPath": ":",
+          "displayName": "task ':ideaWorkspace'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "init",
+          "description": "Initializes a new Gradle build.",
+          "group": "Build Setup",
+          "path": ":init",
+          "projectPath": ":",
+          "displayName": "task ':init'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "javaToolchains",
+          "description": "Displays the detected java toolchains.",
+          "group": "help",
+          "path": ":javaToolchains",
+          "projectPath": ":",
+          "displayName": "task ':javaToolchains'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "model",
+          "description": "Displays the configuration model of root project 'DependencyAndroid'. [deprecated]",
+          "path": ":model",
+          "projectPath": ":",
+          "displayName": "task ':model'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "openIdea",
+          "description": "Opens the IDEA project",
+          "group": "IDE",
+          "path": ":openIdea",
+          "projectPath": ":",
+          "displayName": "task ':openIdea'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "outgoingVariants",
+          "description": "Displays the outgoing variants of root project 'DependencyAndroid'.",
+          "group": "help",
+          "path": ":outgoingVariants",
+          "projectPath": ":",
+          "displayName": "task ':outgoingVariants'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "prepareKotlinBuildScriptModel",
+          "path": ":prepareKotlinBuildScriptModel",
+          "projectPath": ":",
+          "displayName": "task ':prepareKotlinBuildScriptModel'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "projects",
+          "description": "Displays the sub-projects of root project 'DependencyAndroid'.",
+          "group": "help",
+          "path": ":projects",
+          "projectPath": ":",
+          "displayName": "task ':projects'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "properties",
+          "description": "Displays the properties of root project 'DependencyAndroid'.",
+          "group": "help",
+          "path": ":properties",
+          "projectPath": ":",
+          "displayName": "task ':properties'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "resolvableConfigurations",
+          "description": "Displays the configurations that can be resolved in root project 'DependencyAndroid'.",
+          "group": "help",
+          "path": ":resolvableConfigurations",
+          "projectPath": ":",
+          "displayName": "task ':resolvableConfigurations'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "tasks",
+          "description": "Displays the tasks runnable from root project 'DependencyAndroid' (some of the displayed tasks may belong to subprojects).",
+          "group": "help",
+          "path": ":tasks",
+          "projectPath": ":",
+          "displayName": "task ':tasks'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "wrapper",
+          "description": "Generates Gradle wrapper files.",
+          "group": "Build Setup",
+          "path": ":wrapper",
+          "projectPath": ":",
+          "displayName": "task ':wrapper'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        }
+      ],
+      "sources": [
+        {
+          "serialVersionUID": 1,
+          "sourceDirectories": [],
+          "testDirectories": []
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "metadata": {
+        "androidType": 0,
+        "flags": {
+          "booleanFlagMap": {},
+          "serialVersionUID": 1
+        },
+        "javaCompileOptions": {
+          "encoding": "UTF-8",
+          "isCoreLibraryDesugaringEnabled": false,
+          "sourceCompatibility": "1.8",
+          "targetCompatibility": "1.8",
+          "javaSourceVersion": "1.8",
+          "javaBytecodeVersion": "1.8",
+          "gsonType": "com.itsaky.androidide.builder.model.DefaultJavaCompileOptions",
+          "serialVersionUID": 1
+        },
+        "viewBindingOptions": {
+          "serialVersionUID": 1,
+          "isEnabled": false
+        },
+        "namespace": "test.dependency.model",
+        "androidTestNamespace": "test.dependency.model.test",
+        "classesJar": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build/intermediates/compile_library_classes_jar/debug/classes.jar",
+        "buildScript": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build.gradle",
+        "type": 0,
+        "name": "app",
+        "projectPath": ":app",
+        "projectDir": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app",
+        "buildDir": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build",
+        "gsonType": "com.itsaky.androidide.tooling.api.models.AndroidProjectMetadata",
+        "serialVersionUID": 1
+      },
+      "type": "Android",
+      "tasks": [
+        {
+          "name": "analyzeDebugAndroidTestDependencies",
+          "path": ":app:analyzeDebugAndroidTestDependencies",
+          "projectPath": ":app",
+          "displayName": "task ':app:analyzeDebugAndroidTestDependencies'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "analyzeDebugDependencies",
+          "path": ":app:analyzeDebugDependencies",
+          "projectPath": ":app",
+          "displayName": "task ':app:analyzeDebugDependencies'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "analyzeDebugUnitTestDependencies",
+          "path": ":app:analyzeDebugUnitTestDependencies",
+          "projectPath": ":app",
+          "displayName": "task ':app:analyzeDebugUnitTestDependencies'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "analyzeReleaseDependencies",
+          "path": ":app:analyzeReleaseDependencies",
+          "projectPath": ":app",
+          "displayName": "task ':app:analyzeReleaseDependencies'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "analyzeReleaseUnitTestDependencies",
+          "path": ":app:analyzeReleaseUnitTestDependencies",
+          "projectPath": ":app",
+          "displayName": "task ':app:analyzeReleaseUnitTestDependencies'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "androidDependencies",
+          "description": "Displays the Android dependencies of the project.",
+          "group": "Android",
+          "path": ":app:androidDependencies",
+          "projectPath": ":app",
+          "displayName": "task ':app:androidDependencies'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "asarToCompatSplitsForDebug",
+          "path": ":app:asarToCompatSplitsForDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:asarToCompatSplitsForDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "asarToCompatSplitsForRelease",
+          "path": ":app:asarToCompatSplitsForRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:asarToCompatSplitsForRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "assemble",
+          "description": "Assemble main outputs for all the variants.",
+          "group": "build",
+          "path": ":app:assemble",
+          "projectPath": ":app",
+          "displayName": "task ':app:assemble'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "assembleAndroidTest",
+          "description": "Assembles all the Test applications.",
+          "group": "build",
+          "path": ":app:assembleAndroidTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:assembleAndroidTest'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "assembleDebug",
+          "description": "Assembles main output for variant debug",
+          "path": ":app:assembleDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:assembleDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "assembleDebugAndroidTest",
+          "description": "Assembles main output for variant debugAndroidTest",
+          "path": ":app:assembleDebugAndroidTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:assembleDebugAndroidTest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "assembleDebugUnitTest",
+          "description": "Assembles main output for variant debugUnitTest",
+          "path": ":app:assembleDebugUnitTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:assembleDebugUnitTest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "assembleRelease",
+          "description": "Assembles main output for variant release",
+          "path": ":app:assembleRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:assembleRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "assembleReleaseUnitTest",
+          "description": "Assembles main output for variant releaseUnitTest",
+          "path": ":app:assembleReleaseUnitTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:assembleReleaseUnitTest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "assembleUnitTest",
+          "description": "Assembles all the unit test applications.",
+          "group": "build",
+          "path": ":app:assembleUnitTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:assembleUnitTest'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "build",
+          "description": "Assembles and tests this project.",
+          "group": "build",
+          "path": ":app:build",
+          "projectPath": ":app",
+          "displayName": "task ':app:build'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "buildDebugPreBundle",
+          "path": ":app:buildDebugPreBundle",
+          "projectPath": ":app",
+          "displayName": "task ':app:buildDebugPreBundle'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "buildDependents",
+          "description": "Assembles and tests this project and all projects that depend on it.",
+          "group": "build",
+          "path": ":app:buildDependents",
+          "projectPath": ":app",
+          "displayName": "task ':app:buildDependents'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "buildEnvironment",
+          "description": "Displays all buildscript dependencies declared in project ':app'.",
+          "group": "help",
+          "path": ":app:buildEnvironment",
+          "projectPath": ":app",
+          "displayName": "task ':app:buildEnvironment'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "buildNeeded",
+          "description": "Assembles and tests this project and all projects it depends on.",
+          "group": "build",
+          "path": ":app:buildNeeded",
+          "projectPath": ":app",
+          "displayName": "task ':app:buildNeeded'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "buildReleasePreBundle",
+          "path": ":app:buildReleasePreBundle",
+          "projectPath": ":app",
+          "displayName": "task ':app:buildReleasePreBundle'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "bundle",
+          "description": "Assemble bundles for all the variants.",
+          "group": "build",
+          "path": ":app:bundle",
+          "projectPath": ":app",
+          "displayName": "task ':app:bundle'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "bundleDebug",
+          "description": "Assembles bundle for variant debug",
+          "path": ":app:bundleDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:bundleDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "bundleDebugClassesToCompileJar",
+          "path": ":app:bundleDebugClassesToCompileJar",
+          "projectPath": ":app",
+          "displayName": "task ':app:bundleDebugClassesToCompileJar'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "bundleDebugClassesToRuntimeJar",
+          "path": ":app:bundleDebugClassesToRuntimeJar",
+          "projectPath": ":app",
+          "displayName": "task ':app:bundleDebugClassesToRuntimeJar'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "bundleDebugResources",
+          "path": ":app:bundleDebugResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:bundleDebugResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "bundleRelease",
+          "description": "Assembles bundle for variant release",
+          "path": ":app:bundleRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:bundleRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "bundleReleaseClassesToCompileJar",
+          "path": ":app:bundleReleaseClassesToCompileJar",
+          "projectPath": ":app",
+          "displayName": "task ':app:bundleReleaseClassesToCompileJar'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "bundleReleaseClassesToRuntimeJar",
+          "path": ":app:bundleReleaseClassesToRuntimeJar",
+          "projectPath": ":app",
+          "displayName": "task ':app:bundleReleaseClassesToRuntimeJar'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "bundleReleaseResources",
+          "path": ":app:bundleReleaseResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:bundleReleaseResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "check",
+          "description": "Runs all checks.",
+          "group": "verification",
+          "path": ":app:check",
+          "projectPath": ":app",
+          "displayName": "task ':app:check'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "checkDebugAarMetadata",
+          "path": ":app:checkDebugAarMetadata",
+          "projectPath": ":app",
+          "displayName": "task ':app:checkDebugAarMetadata'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "checkDebugAndroidTestAarMetadata",
+          "path": ":app:checkDebugAndroidTestAarMetadata",
+          "projectPath": ":app",
+          "displayName": "task ':app:checkDebugAndroidTestAarMetadata'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "checkDebugAndroidTestDuplicateClasses",
+          "path": ":app:checkDebugAndroidTestDuplicateClasses",
+          "projectPath": ":app",
+          "displayName": "task ':app:checkDebugAndroidTestDuplicateClasses'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "checkDebugDuplicateClasses",
+          "path": ":app:checkDebugDuplicateClasses",
+          "projectPath": ":app",
+          "displayName": "task ':app:checkDebugDuplicateClasses'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "checkDebugManifest",
+          "path": ":app:checkDebugManifest",
+          "projectPath": ":app",
+          "displayName": "task ':app:checkDebugManifest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "checkJetifier",
+          "description": "Checks whether Jetifier is needed for the current project",
+          "group": "verification",
+          "path": ":app:checkJetifier",
+          "projectPath": ":app",
+          "displayName": "task ':app:checkJetifier'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "checkReleaseAarMetadata",
+          "path": ":app:checkReleaseAarMetadata",
+          "projectPath": ":app",
+          "displayName": "task ':app:checkReleaseAarMetadata'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "checkReleaseDuplicateClasses",
+          "path": ":app:checkReleaseDuplicateClasses",
+          "projectPath": ":app",
+          "displayName": "task ':app:checkReleaseDuplicateClasses'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "checkReleaseManifest",
+          "path": ":app:checkReleaseManifest",
+          "projectPath": ":app",
+          "displayName": "task ':app:checkReleaseManifest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "clean",
+          "description": "Deletes the build directory.",
+          "group": "build",
+          "path": ":app:clean",
+          "projectPath": ":app",
+          "displayName": "task ':app:clean'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "cleanIdea",
+          "description": "Cleans IDEA project files (IML, IPR)",
+          "group": "IDE",
+          "path": ":app:cleanIdea",
+          "projectPath": ":app",
+          "displayName": "task ':app:cleanIdea'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "cleanIdeaModule",
+          "path": ":app:cleanIdeaModule",
+          "projectPath": ":app",
+          "displayName": "task ':app:cleanIdeaModule'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "collectReleaseDependencies",
+          "path": ":app:collectReleaseDependencies",
+          "projectPath": ":app",
+          "displayName": "task ':app:collectReleaseDependencies'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compileDebugAndroidTestJavaWithJavac",
+          "path": ":app:compileDebugAndroidTestJavaWithJavac",
+          "projectPath": ":app",
+          "displayName": "task ':app:compileDebugAndroidTestJavaWithJavac'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compileDebugAndroidTestShaders",
+          "path": ":app:compileDebugAndroidTestShaders",
+          "projectPath": ":app",
+          "displayName": "task ':app:compileDebugAndroidTestShaders'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compileDebugAndroidTestSources",
+          "group": "build",
+          "path": ":app:compileDebugAndroidTestSources",
+          "projectPath": ":app",
+          "displayName": "task ':app:compileDebugAndroidTestSources'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compileDebugArtProfile",
+          "path": ":app:compileDebugArtProfile",
+          "projectPath": ":app",
+          "displayName": "task ':app:compileDebugArtProfile'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compileDebugJavaWithJavac",
+          "path": ":app:compileDebugJavaWithJavac",
+          "projectPath": ":app",
+          "displayName": "task ':app:compileDebugJavaWithJavac'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compileDebugShaders",
+          "path": ":app:compileDebugShaders",
+          "projectPath": ":app",
+          "displayName": "task ':app:compileDebugShaders'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compileDebugSources",
+          "group": "build",
+          "path": ":app:compileDebugSources",
+          "projectPath": ":app",
+          "displayName": "task ':app:compileDebugSources'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compileDebugUnitTestJavaWithJavac",
+          "path": ":app:compileDebugUnitTestJavaWithJavac",
+          "projectPath": ":app",
+          "displayName": "task ':app:compileDebugUnitTestJavaWithJavac'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compileDebugUnitTestSources",
+          "group": "build",
+          "path": ":app:compileDebugUnitTestSources",
+          "projectPath": ":app",
+          "displayName": "task ':app:compileDebugUnitTestSources'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compileLint",
+          "path": ":app:compileLint",
+          "projectPath": ":app",
+          "displayName": "task ':app:compileLint'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compileLintChecks",
+          "path": ":app:compileLintChecks",
+          "projectPath": ":app",
+          "displayName": "task ':app:compileLintChecks'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compileReleaseArtProfile",
+          "path": ":app:compileReleaseArtProfile",
+          "projectPath": ":app",
+          "displayName": "task ':app:compileReleaseArtProfile'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compileReleaseJavaWithJavac",
+          "path": ":app:compileReleaseJavaWithJavac",
+          "projectPath": ":app",
+          "displayName": "task ':app:compileReleaseJavaWithJavac'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compileReleaseShaders",
+          "path": ":app:compileReleaseShaders",
+          "projectPath": ":app",
+          "displayName": "task ':app:compileReleaseShaders'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compileReleaseSources",
+          "group": "build",
+          "path": ":app:compileReleaseSources",
+          "projectPath": ":app",
+          "displayName": "task ':app:compileReleaseSources'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compileReleaseUnitTestJavaWithJavac",
+          "path": ":app:compileReleaseUnitTestJavaWithJavac",
+          "projectPath": ":app",
+          "displayName": "task ':app:compileReleaseUnitTestJavaWithJavac'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compileReleaseUnitTestSources",
+          "group": "build",
+          "path": ":app:compileReleaseUnitTestSources",
+          "projectPath": ":app",
+          "displayName": "task ':app:compileReleaseUnitTestSources'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "components",
+          "description": "Displays the components produced by project ':app'. [deprecated]",
+          "path": ":app:components",
+          "projectPath": ":app",
+          "displayName": "task ':app:components'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compressDebugAndroidTestAssets",
+          "path": ":app:compressDebugAndroidTestAssets",
+          "projectPath": ":app",
+          "displayName": "task ':app:compressDebugAndroidTestAssets'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compressDebugAssets",
+          "path": ":app:compressDebugAssets",
+          "projectPath": ":app",
+          "displayName": "task ':app:compressDebugAssets'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "compressReleaseAssets",
+          "path": ":app:compressReleaseAssets",
+          "projectPath": ":app",
+          "displayName": "task ':app:compressReleaseAssets'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "configureReleaseDependencies",
+          "path": ":app:configureReleaseDependencies",
+          "projectPath": ":app",
+          "displayName": "task ':app:configureReleaseDependencies'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "connectedAndroidTest",
+          "description": "Installs and runs instrumentation tests for all flavors on connected devices.",
+          "group": "verification",
+          "path": ":app:connectedAndroidTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:connectedAndroidTest'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "connectedCheck",
+          "description": "Runs all device checks on currently connected devices.",
+          "group": "verification",
+          "path": ":app:connectedCheck",
+          "projectPath": ":app",
+          "displayName": "task ':app:connectedCheck'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "connectedDebugAndroidTest",
+          "description": "Installs and runs the tests for debug on connected devices.",
+          "group": "verification",
+          "path": ":app:connectedDebugAndroidTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:connectedDebugAndroidTest'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "consumeConfigAttr",
+          "path": ":app:consumeConfigAttr",
+          "projectPath": ":app",
+          "displayName": "task ':app:consumeConfigAttr'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "createDebugAndroidTestApkListingFileRedirect",
+          "path": ":app:createDebugAndroidTestApkListingFileRedirect",
+          "projectPath": ":app",
+          "displayName": "task ':app:createDebugAndroidTestApkListingFileRedirect'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "createDebugApkListingFileRedirect",
+          "path": ":app:createDebugApkListingFileRedirect",
+          "projectPath": ":app",
+          "displayName": "task ':app:createDebugApkListingFileRedirect'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "createDebugApksFromBundleListingFileRedirect",
+          "path": ":app:createDebugApksFromBundleListingFileRedirect",
+          "projectPath": ":app",
+          "displayName": "task ':app:createDebugApksFromBundleListingFileRedirect'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "createDebugBundleListingFileRedirect",
+          "path": ":app:createDebugBundleListingFileRedirect",
+          "projectPath": ":app",
+          "displayName": "task ':app:createDebugBundleListingFileRedirect'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "createDebugCompatibleScreenManifests",
+          "path": ":app:createDebugCompatibleScreenManifests",
+          "projectPath": ":app",
+          "displayName": "task ':app:createDebugCompatibleScreenManifests'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "createMockableJar",
+          "path": ":app:createMockableJar",
+          "projectPath": ":app",
+          "displayName": "task ':app:createMockableJar'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "createReleaseApkListingFileRedirect",
+          "path": ":app:createReleaseApkListingFileRedirect",
+          "projectPath": ":app",
+          "displayName": "task ':app:createReleaseApkListingFileRedirect'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "createReleaseApksFromBundleListingFileRedirect",
+          "path": ":app:createReleaseApksFromBundleListingFileRedirect",
+          "projectPath": ":app",
+          "displayName": "task ':app:createReleaseApksFromBundleListingFileRedirect'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "createReleaseBundleListingFileRedirect",
+          "path": ":app:createReleaseBundleListingFileRedirect",
+          "projectPath": ":app",
+          "displayName": "task ':app:createReleaseBundleListingFileRedirect'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "createReleaseCompatibleScreenManifests",
+          "path": ":app:createReleaseCompatibleScreenManifests",
+          "projectPath": ":app",
+          "displayName": "task ':app:createReleaseCompatibleScreenManifests'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "dependencies",
+          "description": "Displays all dependencies declared in project ':app'.",
+          "group": "help",
+          "path": ":app:dependencies",
+          "projectPath": ":app",
+          "displayName": "task ':app:dependencies'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "dependencyInsight",
+          "description": "Displays the insight into a specific dependency in project ':app'.",
+          "group": "help",
+          "path": ":app:dependencyInsight",
+          "projectPath": ":app",
+          "displayName": "task ':app:dependencyInsight'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "dependentComponents",
+          "description": "Displays the dependent components of components in project ':app'. [deprecated]",
+          "path": ":app:dependentComponents",
+          "projectPath": ":app",
+          "displayName": "task ':app:dependentComponents'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "desugarDebugAndroidTestFileDependencies",
+          "path": ":app:desugarDebugAndroidTestFileDependencies",
+          "projectPath": ":app",
+          "displayName": "task ':app:desugarDebugAndroidTestFileDependencies'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "desugarDebugFileDependencies",
+          "path": ":app:desugarDebugFileDependencies",
+          "projectPath": ":app",
+          "displayName": "task ':app:desugarDebugFileDependencies'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "desugarReleaseFileDependencies",
+          "path": ":app:desugarReleaseFileDependencies",
+          "projectPath": ":app",
+          "displayName": "task ':app:desugarReleaseFileDependencies'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "deviceAndroidTest",
+          "description": "Installs and runs instrumentation tests using all Device Providers.",
+          "group": "verification",
+          "path": ":app:deviceAndroidTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:deviceAndroidTest'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "deviceCheck",
+          "description": "Runs all device checks using Device Providers and Test Servers.",
+          "group": "verification",
+          "path": ":app:deviceCheck",
+          "projectPath": ":app",
+          "displayName": "task ':app:deviceCheck'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "dexBuilderDebug",
+          "path": ":app:dexBuilderDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:dexBuilderDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "dexBuilderDebugAndroidTest",
+          "path": ":app:dexBuilderDebugAndroidTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:dexBuilderDebugAndroidTest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "dexBuilderRelease",
+          "path": ":app:dexBuilderRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:dexBuilderRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "extractApksForDebug",
+          "path": ":app:extractApksForDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:extractApksForDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "extractApksForRelease",
+          "path": ":app:extractApksForRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:extractApksForRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "extractApksFromBundleForDebug",
+          "path": ":app:extractApksFromBundleForDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:extractApksFromBundleForDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "extractApksFromBundleForRelease",
+          "path": ":app:extractApksFromBundleForRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:extractApksFromBundleForRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "extractDebugNativeDebugMetadata",
+          "path": ":app:extractDebugNativeDebugMetadata",
+          "projectPath": ":app",
+          "displayName": "task ':app:extractDebugNativeDebugMetadata'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "extractDebugNativeSymbolTables",
+          "path": ":app:extractDebugNativeSymbolTables",
+          "projectPath": ":app",
+          "displayName": "task ':app:extractDebugNativeSymbolTables'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "extractDeepLinksDebug",
+          "path": ":app:extractDeepLinksDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:extractDeepLinksDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "extractDeepLinksRelease",
+          "path": ":app:extractDeepLinksRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:extractDeepLinksRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "extractProguardFiles",
+          "path": ":app:extractProguardFiles",
+          "projectPath": ":app",
+          "displayName": "task ':app:extractProguardFiles'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "extractReleaseNativeDebugMetadata",
+          "path": ":app:extractReleaseNativeDebugMetadata",
+          "projectPath": ":app",
+          "displayName": "task ':app:extractReleaseNativeDebugMetadata'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "extractReleaseNativeSymbolTables",
+          "path": ":app:extractReleaseNativeSymbolTables",
+          "projectPath": ":app",
+          "displayName": "task ':app:extractReleaseNativeSymbolTables'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "extractReleaseVersionControlInfo",
+          "path": ":app:extractReleaseVersionControlInfo",
+          "projectPath": ":app",
+          "displayName": "task ':app:extractReleaseVersionControlInfo'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugAndroidTestAssets",
+          "path": ":app:generateDebugAndroidTestAssets",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugAndroidTestAssets'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugAndroidTestLintModel",
+          "path": ":app:generateDebugAndroidTestLintModel",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugAndroidTestLintModel'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugAndroidTestResValues",
+          "path": ":app:generateDebugAndroidTestResValues",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugAndroidTestResValues'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugAndroidTestResources",
+          "path": ":app:generateDebugAndroidTestResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugAndroidTestResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugAndroidTestSources",
+          "path": ":app:generateDebugAndroidTestSources",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugAndroidTestSources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugAssets",
+          "path": ":app:generateDebugAssets",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugAssets'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugFeatureMetadata",
+          "path": ":app:generateDebugFeatureMetadata",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugFeatureMetadata'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugFeatureTransitiveDeps",
+          "path": ":app:generateDebugFeatureTransitiveDeps",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugFeatureTransitiveDeps'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugLintModel",
+          "path": ":app:generateDebugLintModel",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugLintModel'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugLintReportModel",
+          "path": ":app:generateDebugLintReportModel",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugLintReportModel'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugManifestClass",
+          "path": ":app:generateDebugManifestClass",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugManifestClass'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugResValues",
+          "path": ":app:generateDebugResValues",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugResValues'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugResources",
+          "path": ":app:generateDebugResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugSources",
+          "path": ":app:generateDebugSources",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugSources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugUnitTestAssets",
+          "path": ":app:generateDebugUnitTestAssets",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugUnitTestAssets'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugUnitTestLintModel",
+          "path": ":app:generateDebugUnitTestLintModel",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugUnitTestLintModel'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugUnitTestResources",
+          "path": ":app:generateDebugUnitTestResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugUnitTestResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateDebugUnitTestSources",
+          "path": ":app:generateDebugUnitTestSources",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateDebugUnitTestSources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateReleaseAssets",
+          "path": ":app:generateReleaseAssets",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateReleaseAssets'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateReleaseFeatureMetadata",
+          "path": ":app:generateReleaseFeatureMetadata",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateReleaseFeatureMetadata'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateReleaseFeatureTransitiveDeps",
+          "path": ":app:generateReleaseFeatureTransitiveDeps",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateReleaseFeatureTransitiveDeps'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateReleaseLintModel",
+          "path": ":app:generateReleaseLintModel",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateReleaseLintModel'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateReleaseLintReportModel",
+          "path": ":app:generateReleaseLintReportModel",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateReleaseLintReportModel'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateReleaseLintVitalReportModel",
+          "path": ":app:generateReleaseLintVitalReportModel",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateReleaseLintVitalReportModel'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateReleaseManifestClass",
+          "path": ":app:generateReleaseManifestClass",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateReleaseManifestClass'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateReleaseResValues",
+          "path": ":app:generateReleaseResValues",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateReleaseResValues'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateReleaseResources",
+          "path": ":app:generateReleaseResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateReleaseResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateReleaseSources",
+          "path": ":app:generateReleaseSources",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateReleaseSources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateReleaseUnitTestAssets",
+          "path": ":app:generateReleaseUnitTestAssets",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateReleaseUnitTestAssets'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateReleaseUnitTestLintModel",
+          "path": ":app:generateReleaseUnitTestLintModel",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateReleaseUnitTestLintModel'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateReleaseUnitTestResources",
+          "path": ":app:generateReleaseUnitTestResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateReleaseUnitTestResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "generateReleaseUnitTestSources",
+          "path": ":app:generateReleaseUnitTestSources",
+          "projectPath": ":app",
+          "displayName": "task ':app:generateReleaseUnitTestSources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "help",
+          "description": "Displays a help message.",
+          "group": "help",
+          "path": ":app:help",
+          "projectPath": ":app",
+          "displayName": "task ':app:help'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "idea",
+          "description": "Generates IDEA project files (IML, IPR, IWS)",
+          "group": "IDE",
+          "path": ":app:idea",
+          "projectPath": ":app",
+          "displayName": "task ':app:idea'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "ideaModule",
+          "description": "Generates IDEA module files (IML)",
+          "path": ":app:ideaModule",
+          "projectPath": ":app",
+          "displayName": "task ':app:ideaModule'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "installDebug",
+          "description": "Installs the Debug build.",
+          "group": "Install",
+          "path": ":app:installDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:installDebug'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "installDebugAndroidTest",
+          "description": "Installs the android (on device) tests for the Debug build.",
+          "group": "Install",
+          "path": ":app:installDebugAndroidTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:installDebugAndroidTest'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "javaPreCompileDebug",
+          "path": ":app:javaPreCompileDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:javaPreCompileDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "javaPreCompileDebugAndroidTest",
+          "path": ":app:javaPreCompileDebugAndroidTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:javaPreCompileDebugAndroidTest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "javaPreCompileDebugUnitTest",
+          "path": ":app:javaPreCompileDebugUnitTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:javaPreCompileDebugUnitTest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "javaPreCompileRelease",
+          "path": ":app:javaPreCompileRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:javaPreCompileRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "javaPreCompileReleaseUnitTest",
+          "path": ":app:javaPreCompileReleaseUnitTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:javaPreCompileReleaseUnitTest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "javaToolchains",
+          "description": "Displays the detected java toolchains.",
+          "group": "help",
+          "path": ":app:javaToolchains",
+          "projectPath": ":app",
+          "displayName": "task ':app:javaToolchains'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "lint",
+          "description": "Runs lint on the default variant.",
+          "group": "verification",
+          "path": ":app:lint",
+          "projectPath": ":app",
+          "displayName": "task ':app:lint'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "lintAnalyzeDebug",
+          "description": "Run lint analysis on the debug component",
+          "path": ":app:lintAnalyzeDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:lintAnalyzeDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "lintAnalyzeDebugAndroidTest",
+          "description": "Run lint analysis on the debugAndroidTest component",
+          "path": ":app:lintAnalyzeDebugAndroidTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:lintAnalyzeDebugAndroidTest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "lintAnalyzeDebugUnitTest",
+          "description": "Run lint analysis on the debugUnitTest component",
+          "path": ":app:lintAnalyzeDebugUnitTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:lintAnalyzeDebugUnitTest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "lintAnalyzeRelease",
+          "description": "Run lint analysis on the release component",
+          "path": ":app:lintAnalyzeRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:lintAnalyzeRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "lintAnalyzeReleaseUnitTest",
+          "description": "Run lint analysis on the releaseUnitTest component",
+          "path": ":app:lintAnalyzeReleaseUnitTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:lintAnalyzeReleaseUnitTest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "lintDebug",
+          "description": "Print text output from the corresponding lint report task",
+          "group": "verification",
+          "path": ":app:lintDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:lintDebug'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "lintFix",
+          "description": "Runs lint on the default variant and applies any safe suggestions to the source code.",
+          "group": "verification",
+          "path": ":app:lintFix",
+          "projectPath": ":app",
+          "displayName": "task ':app:lintFix'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "lintFixDebug",
+          "description": "Fix lint on the debug variant",
+          "path": ":app:lintFixDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:lintFixDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "lintFixRelease",
+          "description": "Fix lint on the release variant",
+          "path": ":app:lintFixRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:lintFixRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "lintRelease",
+          "description": "Print text output from the corresponding lint report task",
+          "group": "verification",
+          "path": ":app:lintRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:lintRelease'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "lintReportDebug",
+          "description": "Run lint on the debug variant",
+          "path": ":app:lintReportDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:lintReportDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "lintReportRelease",
+          "description": "Run lint on the release variant",
+          "path": ":app:lintReportRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:lintReportRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "lintVitalAnalyzeRelease",
+          "description": "Run lint analysis with only the fatal issues enabled ",
+          "path": ":app:lintVitalAnalyzeRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:lintVitalAnalyzeRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "lintVitalRelease",
+          "description": "Print text output from the corresponding lint report task",
+          "group": "verification",
+          "path": ":app:lintVitalRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:lintVitalRelease'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "lintVitalReportRelease",
+          "description": "Run lint with only the fatal issues enabled on the release variant",
+          "path": ":app:lintVitalReportRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:lintVitalReportRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "makeApkFromBundleForDebug",
+          "path": ":app:makeApkFromBundleForDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:makeApkFromBundleForDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "makeApkFromBundleForRelease",
+          "path": ":app:makeApkFromBundleForRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:makeApkFromBundleForRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mapDebugAndroidTestSourceSetPaths",
+          "path": ":app:mapDebugAndroidTestSourceSetPaths",
+          "projectPath": ":app",
+          "displayName": "task ':app:mapDebugAndroidTestSourceSetPaths'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mapDebugSourceSetPaths",
+          "path": ":app:mapDebugSourceSetPaths",
+          "projectPath": ":app",
+          "displayName": "task ':app:mapDebugSourceSetPaths'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mapReleaseSourceSetPaths",
+          "path": ":app:mapReleaseSourceSetPaths",
+          "projectPath": ":app",
+          "displayName": "task ':app:mapReleaseSourceSetPaths'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDebugAndroidTestAssets",
+          "path": ":app:mergeDebugAndroidTestAssets",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDebugAndroidTestAssets'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDebugAndroidTestGeneratedProguardFiles",
+          "path": ":app:mergeDebugAndroidTestGeneratedProguardFiles",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDebugAndroidTestGeneratedProguardFiles'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDebugAndroidTestJavaResource",
+          "path": ":app:mergeDebugAndroidTestJavaResource",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDebugAndroidTestJavaResource'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDebugAndroidTestJniLibFolders",
+          "path": ":app:mergeDebugAndroidTestJniLibFolders",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDebugAndroidTestJniLibFolders'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDebugAndroidTestNativeLibs",
+          "path": ":app:mergeDebugAndroidTestNativeLibs",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDebugAndroidTestNativeLibs'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDebugAndroidTestResources",
+          "path": ":app:mergeDebugAndroidTestResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDebugAndroidTestResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDebugAndroidTestShaders",
+          "path": ":app:mergeDebugAndroidTestShaders",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDebugAndroidTestShaders'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDebugArtProfile",
+          "path": ":app:mergeDebugArtProfile",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDebugArtProfile'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDebugAssets",
+          "path": ":app:mergeDebugAssets",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDebugAssets'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDebugGeneratedProguardFiles",
+          "path": ":app:mergeDebugGeneratedProguardFiles",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDebugGeneratedProguardFiles'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDebugJavaResource",
+          "path": ":app:mergeDebugJavaResource",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDebugJavaResource'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDebugJniLibFolders",
+          "path": ":app:mergeDebugJniLibFolders",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDebugJniLibFolders'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDebugNativeDebugMetadata",
+          "path": ":app:mergeDebugNativeDebugMetadata",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDebugNativeDebugMetadata'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDebugNativeLibs",
+          "path": ":app:mergeDebugNativeLibs",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDebugNativeLibs'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDebugResources",
+          "path": ":app:mergeDebugResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDebugResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDebugShaders",
+          "path": ":app:mergeDebugShaders",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDebugShaders'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDebugStartupProfile",
+          "path": ":app:mergeDebugStartupProfile",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDebugStartupProfile'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeDexRelease",
+          "path": ":app:mergeDexRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeDexRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeExtDexDebug",
+          "path": ":app:mergeExtDexDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeExtDexDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeExtDexDebugAndroidTest",
+          "path": ":app:mergeExtDexDebugAndroidTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeExtDexDebugAndroidTest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeExtDexRelease",
+          "path": ":app:mergeExtDexRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeExtDexRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeLibDexDebug",
+          "path": ":app:mergeLibDexDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeLibDexDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeLibDexDebugAndroidTest",
+          "path": ":app:mergeLibDexDebugAndroidTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeLibDexDebugAndroidTest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeProjectDexDebug",
+          "path": ":app:mergeProjectDexDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeProjectDexDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeProjectDexDebugAndroidTest",
+          "path": ":app:mergeProjectDexDebugAndroidTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeProjectDexDebugAndroidTest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeReleaseArtProfile",
+          "path": ":app:mergeReleaseArtProfile",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeReleaseArtProfile'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeReleaseAssets",
+          "path": ":app:mergeReleaseAssets",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeReleaseAssets'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeReleaseGeneratedProguardFiles",
+          "path": ":app:mergeReleaseGeneratedProguardFiles",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeReleaseGeneratedProguardFiles'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeReleaseGlobalSynthetics",
+          "path": ":app:mergeReleaseGlobalSynthetics",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeReleaseGlobalSynthetics'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeReleaseJavaResource",
+          "path": ":app:mergeReleaseJavaResource",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeReleaseJavaResource'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeReleaseJniLibFolders",
+          "path": ":app:mergeReleaseJniLibFolders",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeReleaseJniLibFolders'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeReleaseNativeDebugMetadata",
+          "path": ":app:mergeReleaseNativeDebugMetadata",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeReleaseNativeDebugMetadata'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeReleaseNativeLibs",
+          "path": ":app:mergeReleaseNativeLibs",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeReleaseNativeLibs'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeReleaseResources",
+          "path": ":app:mergeReleaseResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeReleaseResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeReleaseShaders",
+          "path": ":app:mergeReleaseShaders",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeReleaseShaders'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "mergeReleaseStartupProfile",
+          "path": ":app:mergeReleaseStartupProfile",
+          "projectPath": ":app",
+          "displayName": "task ':app:mergeReleaseStartupProfile'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "model",
+          "description": "Displays the configuration model of project ':app'. [deprecated]",
+          "path": ":app:model",
+          "projectPath": ":app",
+          "displayName": "task ':app:model'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "optimizeReleaseResources",
+          "path": ":app:optimizeReleaseResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:optimizeReleaseResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "outgoingVariants",
+          "description": "Displays the outgoing variants of project ':app'.",
+          "group": "help",
+          "path": ":app:outgoingVariants",
+          "projectPath": ":app",
+          "displayName": "task ':app:outgoingVariants'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "packageDebug",
+          "path": ":app:packageDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:packageDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "packageDebugAndroidTest",
+          "path": ":app:packageDebugAndroidTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:packageDebugAndroidTest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "packageDebugBundle",
+          "path": ":app:packageDebugBundle",
+          "projectPath": ":app",
+          "displayName": "task ':app:packageDebugBundle'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "packageDebugResources",
+          "path": ":app:packageDebugResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:packageDebugResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "packageDebugUniversalApk",
+          "path": ":app:packageDebugUniversalApk",
+          "projectPath": ":app",
+          "displayName": "task ':app:packageDebugUniversalApk'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "packageRelease",
+          "path": ":app:packageRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:packageRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "packageReleaseBundle",
+          "path": ":app:packageReleaseBundle",
+          "projectPath": ":app",
+          "displayName": "task ':app:packageReleaseBundle'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "packageReleaseResources",
+          "path": ":app:packageReleaseResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:packageReleaseResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "packageReleaseUniversalApk",
+          "path": ":app:packageReleaseUniversalApk",
+          "projectPath": ":app",
+          "displayName": "task ':app:packageReleaseUniversalApk'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "parseDebugIntegrityConfig",
+          "path": ":app:parseDebugIntegrityConfig",
+          "projectPath": ":app",
+          "displayName": "task ':app:parseDebugIntegrityConfig'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "parseDebugLocalResources",
+          "path": ":app:parseDebugLocalResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:parseDebugLocalResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "parseReleaseIntegrityConfig",
+          "path": ":app:parseReleaseIntegrityConfig",
+          "projectPath": ":app",
+          "displayName": "task ':app:parseReleaseIntegrityConfig'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "parseReleaseLocalResources",
+          "path": ":app:parseReleaseLocalResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:parseReleaseLocalResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "preBuild",
+          "path": ":app:preBuild",
+          "projectPath": ":app",
+          "displayName": "task ':app:preBuild'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "preDebugAndroidTestBuild",
+          "path": ":app:preDebugAndroidTestBuild",
+          "projectPath": ":app",
+          "displayName": "task ':app:preDebugAndroidTestBuild'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "preDebugBuild",
+          "path": ":app:preDebugBuild",
+          "projectPath": ":app",
+          "displayName": "task ':app:preDebugBuild'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "preDebugUnitTestBuild",
+          "path": ":app:preDebugUnitTestBuild",
+          "projectPath": ":app",
+          "displayName": "task ':app:preDebugUnitTestBuild'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "preReleaseBuild",
+          "path": ":app:preReleaseBuild",
+          "projectPath": ":app",
+          "displayName": "task ':app:preReleaseBuild'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "preReleaseUnitTestBuild",
+          "path": ":app:preReleaseUnitTestBuild",
+          "projectPath": ":app",
+          "displayName": "task ':app:preReleaseUnitTestBuild'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "prepareLintJarForPublish",
+          "path": ":app:prepareLintJarForPublish",
+          "projectPath": ":app",
+          "displayName": "task ':app:prepareLintJarForPublish'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processApplicationManifestDebugForBundle",
+          "path": ":app:processApplicationManifestDebugForBundle",
+          "projectPath": ":app",
+          "displayName": "task ':app:processApplicationManifestDebugForBundle'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processApplicationManifestReleaseForBundle",
+          "path": ":app:processApplicationManifestReleaseForBundle",
+          "projectPath": ":app",
+          "displayName": "task ':app:processApplicationManifestReleaseForBundle'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processDebugAndroidTestJavaRes",
+          "path": ":app:processDebugAndroidTestJavaRes",
+          "projectPath": ":app",
+          "displayName": "task ':app:processDebugAndroidTestJavaRes'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processDebugAndroidTestManifest",
+          "path": ":app:processDebugAndroidTestManifest",
+          "projectPath": ":app",
+          "displayName": "task ':app:processDebugAndroidTestManifest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processDebugAndroidTestResources",
+          "path": ":app:processDebugAndroidTestResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:processDebugAndroidTestResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processDebugJavaRes",
+          "path": ":app:processDebugJavaRes",
+          "projectPath": ":app",
+          "displayName": "task ':app:processDebugJavaRes'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processDebugMainManifest",
+          "path": ":app:processDebugMainManifest",
+          "projectPath": ":app",
+          "displayName": "task ':app:processDebugMainManifest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processDebugManifest",
+          "path": ":app:processDebugManifest",
+          "projectPath": ":app",
+          "displayName": "task ':app:processDebugManifest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processDebugManifestForInstantApp",
+          "path": ":app:processDebugManifestForInstantApp",
+          "projectPath": ":app",
+          "displayName": "task ':app:processDebugManifestForInstantApp'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processDebugManifestForPackage",
+          "path": ":app:processDebugManifestForPackage",
+          "projectPath": ":app",
+          "displayName": "task ':app:processDebugManifestForPackage'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processDebugResources",
+          "path": ":app:processDebugResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:processDebugResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processDebugUnitTestJavaRes",
+          "path": ":app:processDebugUnitTestJavaRes",
+          "projectPath": ":app",
+          "displayName": "task ':app:processDebugUnitTestJavaRes'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processManifestDebugForFeature",
+          "path": ":app:processManifestDebugForFeature",
+          "projectPath": ":app",
+          "displayName": "task ':app:processManifestDebugForFeature'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processManifestReleaseForFeature",
+          "path": ":app:processManifestReleaseForFeature",
+          "projectPath": ":app",
+          "displayName": "task ':app:processManifestReleaseForFeature'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processReleaseJavaRes",
+          "path": ":app:processReleaseJavaRes",
+          "projectPath": ":app",
+          "displayName": "task ':app:processReleaseJavaRes'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processReleaseMainManifest",
+          "path": ":app:processReleaseMainManifest",
+          "projectPath": ":app",
+          "displayName": "task ':app:processReleaseMainManifest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processReleaseManifest",
+          "path": ":app:processReleaseManifest",
+          "projectPath": ":app",
+          "displayName": "task ':app:processReleaseManifest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processReleaseManifestForInstantApp",
+          "path": ":app:processReleaseManifestForInstantApp",
+          "projectPath": ":app",
+          "displayName": "task ':app:processReleaseManifestForInstantApp'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processReleaseManifestForPackage",
+          "path": ":app:processReleaseManifestForPackage",
+          "projectPath": ":app",
+          "displayName": "task ':app:processReleaseManifestForPackage'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processReleaseResources",
+          "path": ":app:processReleaseResources",
+          "projectPath": ":app",
+          "displayName": "task ':app:processReleaseResources'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "processReleaseUnitTestJavaRes",
+          "path": ":app:processReleaseUnitTestJavaRes",
+          "projectPath": ":app",
+          "displayName": "task ':app:processReleaseUnitTestJavaRes'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "produceDebugBundleIdeListingFile",
+          "path": ":app:produceDebugBundleIdeListingFile",
+          "projectPath": ":app",
+          "displayName": "task ':app:produceDebugBundleIdeListingFile'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "produceReleaseBundleIdeListingFile",
+          "path": ":app:produceReleaseBundleIdeListingFile",
+          "projectPath": ":app",
+          "displayName": "task ':app:produceReleaseBundleIdeListingFile'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "projects",
+          "description": "Displays the sub-projects of project ':app'.",
+          "group": "help",
+          "path": ":app:projects",
+          "projectPath": ":app",
+          "displayName": "task ':app:projects'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "properties",
+          "description": "Displays the properties of project ':app'.",
+          "group": "help",
+          "path": ":app:properties",
+          "projectPath": ":app",
+          "displayName": "task ':app:properties'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "resolvableConfigurations",
+          "description": "Displays the configurations that can be resolved in project ':app'.",
+          "group": "help",
+          "path": ":app:resolvableConfigurations",
+          "projectPath": ":app",
+          "displayName": "task ':app:resolvableConfigurations'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "resolveConfigAttr",
+          "path": ":app:resolveConfigAttr",
+          "projectPath": ":app",
+          "displayName": "task ':app:resolveConfigAttr'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "sdkReleaseDependencyData",
+          "path": ":app:sdkReleaseDependencyData",
+          "projectPath": ":app",
+          "displayName": "task ':app:sdkReleaseDependencyData'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "signDebugBundle",
+          "path": ":app:signDebugBundle",
+          "projectPath": ":app",
+          "displayName": "task ':app:signDebugBundle'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "signReleaseBundle",
+          "path": ":app:signReleaseBundle",
+          "projectPath": ":app",
+          "displayName": "task ':app:signReleaseBundle'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "signingConfigWriterDebug",
+          "path": ":app:signingConfigWriterDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:signingConfigWriterDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "signingConfigWriterDebugAndroidTest",
+          "path": ":app:signingConfigWriterDebugAndroidTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:signingConfigWriterDebugAndroidTest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "signingConfigWriterRelease",
+          "path": ":app:signingConfigWriterRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:signingConfigWriterRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "signingReport",
+          "description": "Displays the signing info for the base and test modules",
+          "group": "Android",
+          "path": ":app:signingReport",
+          "projectPath": ":app",
+          "displayName": "task ':app:signingReport'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "sourceSets",
+          "description": "Prints out all the source sets defined in this project.",
+          "group": "Android",
+          "path": ":app:sourceSets",
+          "projectPath": ":app",
+          "displayName": "task ':app:sourceSets'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "stripDebugAndroidTestDebugSymbols",
+          "path": ":app:stripDebugAndroidTestDebugSymbols",
+          "projectPath": ":app",
+          "displayName": "task ':app:stripDebugAndroidTestDebugSymbols'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "stripDebugDebugSymbols",
+          "path": ":app:stripDebugDebugSymbols",
+          "projectPath": ":app",
+          "displayName": "task ':app:stripDebugDebugSymbols'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "stripReleaseDebugSymbols",
+          "path": ":app:stripReleaseDebugSymbols",
+          "projectPath": ":app",
+          "displayName": "task ':app:stripReleaseDebugSymbols'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "tasks",
+          "description": "Displays the tasks runnable from project ':app'.",
+          "group": "help",
+          "path": ":app:tasks",
+          "projectPath": ":app",
+          "displayName": "task ':app:tasks'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "test",
+          "description": "Run unit tests for all variants.",
+          "group": "verification",
+          "path": ":app:test",
+          "projectPath": ":app",
+          "displayName": "task ':app:test'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "testDebugUnitTest",
+          "description": "Run unit tests for the debug build.",
+          "group": "verification",
+          "path": ":app:testDebugUnitTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:testDebugUnitTest'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "testReleaseUnitTest",
+          "description": "Run unit tests for the release build.",
+          "group": "verification",
+          "path": ":app:testReleaseUnitTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:testReleaseUnitTest'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "uninstallAll",
+          "description": "Uninstall all applications.",
+          "group": "Install",
+          "path": ":app:uninstallAll",
+          "projectPath": ":app",
+          "displayName": "task ':app:uninstallAll'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "uninstallDebug",
+          "description": "Uninstalls the Debug build.",
+          "group": "Install",
+          "path": ":app:uninstallDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:uninstallDebug'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "uninstallDebugAndroidTest",
+          "description": "Uninstalls the android (on device) tests for the Debug build.",
+          "group": "Install",
+          "path": ":app:uninstallDebugAndroidTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:uninstallDebugAndroidTest'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "uninstallRelease",
+          "description": "Uninstalls the Release build.",
+          "group": "Install",
+          "path": ":app:uninstallRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:uninstallRelease'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "updateLintBaseline",
+          "description": "Updates the lint baseline using the default variant.",
+          "group": "verification",
+          "path": ":app:updateLintBaseline",
+          "projectPath": ":app",
+          "displayName": "task ':app:updateLintBaseline'",
+          "isPublic": true,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "updateLintBaselineDebug",
+          "description": "Update the lint baseline using the debug variant",
+          "path": ":app:updateLintBaselineDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:updateLintBaselineDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "updateLintBaselineRelease",
+          "description": "Update the lint baseline using the release variant",
+          "path": ":app:updateLintBaselineRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:updateLintBaselineRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "validateSigningDebug",
+          "path": ":app:validateSigningDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:validateSigningDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "validateSigningDebugAndroidTest",
+          "path": ":app:validateSigningDebugAndroidTest",
+          "projectPath": ":app",
+          "displayName": "task ':app:validateSigningDebugAndroidTest'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "writeDebugAndroidTestSigningConfigVersions",
+          "path": ":app:writeDebugAndroidTestSigningConfigVersions",
+          "projectPath": ":app",
+          "displayName": "task ':app:writeDebugAndroidTestSigningConfigVersions'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "writeDebugAppMetadata",
+          "path": ":app:writeDebugAppMetadata",
+          "projectPath": ":app",
+          "displayName": "task ':app:writeDebugAppMetadata'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "writeDebugApplicationId",
+          "path": ":app:writeDebugApplicationId",
+          "projectPath": ":app",
+          "displayName": "task ':app:writeDebugApplicationId'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "writeDebugModuleMetadata",
+          "path": ":app:writeDebugModuleMetadata",
+          "projectPath": ":app",
+          "displayName": "task ':app:writeDebugModuleMetadata'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "writeDebugSigningConfigVersions",
+          "path": ":app:writeDebugSigningConfigVersions",
+          "projectPath": ":app",
+          "displayName": "task ':app:writeDebugSigningConfigVersions'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "writeReleaseAppMetadata",
+          "path": ":app:writeReleaseAppMetadata",
+          "projectPath": ":app",
+          "displayName": "task ':app:writeReleaseAppMetadata'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "writeReleaseApplicationId",
+          "path": ":app:writeReleaseApplicationId",
+          "projectPath": ":app",
+          "displayName": "task ':app:writeReleaseApplicationId'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "writeReleaseModuleMetadata",
+          "path": ":app:writeReleaseModuleMetadata",
+          "projectPath": ":app",
+          "displayName": "task ':app:writeReleaseModuleMetadata'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "writeReleaseSigningConfigVersions",
+          "path": ":app:writeReleaseSigningConfigVersions",
+          "projectPath": ":app",
+          "displayName": "task ':app:writeReleaseSigningConfigVersions'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "zipApksForDebug",
+          "path": ":app:zipApksForDebug",
+          "projectPath": ":app",
+          "displayName": "task ':app:zipApksForDebug'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "zipApksForRelease",
+          "path": ":app:zipApksForRelease",
+          "projectPath": ":app",
+          "displayName": "task ':app:zipApksForRelease'",
+          "isPublic": false,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.GradleTask",
+          "serialVersionUID": 1
+        }
+      ],
+      "variant": "debug",
+      "variants": [
+        {
+          "name": "debug",
+          "mainArtifact": {
+            "name": "debug",
+            "applicationId": "test.dependency.model",
+            "resGenTaskName": "generateDebugResources",
+            "assembleTaskOutputListingFile": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build/intermediates/apk_ide_redirect_file/debug/createDebugApkListingFileRedirect/redirect.txt",
+            "generatedResourceFolders": [
+              "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build/generated/res/resValues/debug"
+            ],
+            "generatedSourceFolders": [
+              "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build/generated/ap_generated_sources/debug/out"
+            ],
+            "minSdkVersion": 21,
+            "signingConfigName": "debug",
+            "sourceGenTaskName": "generateDebugSources",
+            "assembleTaskName": "assembleDebug",
+            "classJars": [
+              "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build/intermediates/compile_and_runtime_not_namespaced_r_class_jar/debug/processDebugResources/R.jar"
+            ],
+            "compileTaskName": "compileDebugSources",
+            "targetSdkVersionOverride": 34,
+            "gsonType": "com.itsaky.androidide.tooling.api.models.AndroidArtifactMetadata",
+            "serialVersionUID": 1
+          },
+          "gsonType": "com.itsaky.androidide.tooling.api.models.BasicAndroidVariantMetadata",
+          "serialVersionUID": 1
+        },
+        {
+          "name": "release",
+          "mainArtifact": {
+            "name": "release",
+            "applicationId": "test.dependency.model",
+            "resGenTaskName": "generateReleaseResources",
+            "assembleTaskOutputListingFile": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build/intermediates/apk_ide_redirect_file/release/createReleaseApkListingFileRedirect/redirect.txt",
+            "generatedResourceFolders": [
+              "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build/generated/res/resValues/release"
+            ],
+            "generatedSourceFolders": [
+              "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build/generated/ap_generated_sources/release/out"
+            ],
+            "minSdkVersion": 21,
+            "sourceGenTaskName": "generateReleaseSources",
+            "assembleTaskName": "assembleRelease",
+            "classJars": [
+              "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build/intermediates/compile_and_runtime_not_namespaced_r_class_jar/release/processReleaseResources/R.jar"
+            ],
+            "compileTaskName": "compileReleaseSources",
+            "targetSdkVersionOverride": 34,
+            "gsonType": "com.itsaky.androidide.tooling.api.models.AndroidArtifactMetadata",
+            "serialVersionUID": 1
+          },
+          "gsonType": "com.itsaky.androidide.tooling.api.models.BasicAndroidVariantMetadata",
+          "serialVersionUID": 1
+        }
+      ],
+      "bootClasspaths": [
+        "/data/data/com.termux/files/home/android-sdk/platforms/android-34/android.jar"
+      ],
+      "sources": {
+        "serialVersionUID": 1,
+        "androidTestSourceProvider": {
+          "serialVersionUID": 1,
+          "assetsDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/androidTest/assets"
+          ],
+          "customDirectories": [],
+          "javaDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/androidTest/java"
+          ],
+          "jniLibsDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/androidTest/jniLibs"
+          ],
+          "kotlinDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/androidTest/java",
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/androidTest/kotlin"
+          ],
+          "manifestFile": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/androidTest/AndroidManifest.xml",
+          "name": "androidTest",
+          "resDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/androidTest/res"
+          ],
+          "resourcesDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/androidTest/resources"
+          ],
+          "shadersDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/androidTest/shaders"
+          ]
+        },
+        "sourceProvider": {
+          "serialVersionUID": 1,
+          "assetsDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/assets"
+          ],
+          "customDirectories": [],
+          "javaDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/java"
+          ],
+          "jniLibsDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/jniLibs"
+          ],
+          "kotlinDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/java",
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/kotlin"
+          ],
+          "manifestFile": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/AndroidManifest.xml",
+          "name": "main",
+          "resDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/res"
+          ],
+          "resourcesDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/resources"
+          ],
+          "shadersDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/shaders"
+          ]
+        },
+        "unitTestSourceProvider": {
+          "serialVersionUID": 1,
+          "assetsDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/test/assets"
+          ],
+          "customDirectories": [],
+          "javaDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/test/java"
+          ],
+          "jniLibsDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/test/jniLibs"
+          ],
+          "kotlinDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/test/java",
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/test/kotlin"
+          ],
+          "manifestFile": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/test/AndroidManifest.xml",
+          "name": "test",
+          "resDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/test/res"
+          ],
+          "resourcesDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/test/resources"
+          ],
+          "shadersDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/test/shaders"
+          ]
+        },
+        "deviceTestSourceProviders": {},
+        "hostTestSourceProviders": {}
+      },
+      "selectedSourceSets": [
+        {
+          "serialVersionUID": 1,
+          "assetsDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/assets"
+          ],
+          "customDirectories": [],
+          "javaDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/java"
+          ],
+          "jniLibsDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/jniLibs"
+          ],
+          "kotlinDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/java",
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/kotlin"
+          ],
+          "manifestFile": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/AndroidManifest.xml",
+          "name": "main",
+          "resDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/res"
+          ],
+          "resourcesDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/resources"
+          ],
+          "shadersDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/shaders"
+          ]
+        },
+        {
+          "serialVersionUID": 1,
+          "assetsDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/debug/assets"
+          ],
+          "customDirectories": [],
+          "javaDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/debug/java"
+          ],
+          "jniLibsDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/debug/jniLibs"
+          ],
+          "kotlinDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/debug/java",
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/debug/kotlin"
+          ],
+          "manifestFile": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/debug/AndroidManifest.xml",
+          "name": "debug",
+          "resDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/debug/res"
+          ],
+          "resourcesDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/debug/resources"
+          ],
+          "shadersDirectories": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/debug/shaders"
+          ]
+        }
+      ],
+      "libraries": {
+        "fixture|api|1.0|org.gradle.category>library, org.gradle.libraryelements>jar, org.gradle.status>release, org.gradle.usage>java-api|fixture:api:1.0": {
+          "serialVersionUID": 1,
+          "artifact": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/repo/fixture/api/1.0/api-1.0.jar",
+          "key": "fixture|api|1.0|org.gradle.category>library, org.gradle.libraryelements>jar, org.gradle.status>release, org.gradle.usage>java-api|fixture:api:1.0",
+          "libraryInfo": {
+            "attributes": {
+              "org.gradle.status": "release",
+              "org.gradle.usage": "java-api",
+              "org.gradle.libraryelements": "jar",
+              "org.gradle.category": "library"
+            },
+            "capabilities": [
+              "fixture:api:1.0"
+            ],
+            "isTestFixtures": false,
+            "productFlavors": {},
+            "group": "fixture",
+            "name": "api",
+            "version": "1.0",
+            "serialVersionUID": 1
+          },
+          "type": 2,
+          "dependencies": [],
+          "lookupPackage": true,
+          "packageName": ""
+        }
+      },
+      "artifact": {
+        "otherArtifacts": {},
+        "name": "debug",
+        "mainArtifact": {
+          "name": "debug",
+          "applicationId": "test.dependency.model",
+          "resGenTaskName": "generateDebugResources",
+          "assembleTaskOutputListingFile": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build/intermediates/apk_ide_redirect_file/debug/createDebugApkListingFileRedirect/redirect.txt",
+          "generatedResourceFolders": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build/generated/res/resValues/debug"
+          ],
+          "generatedSourceFolders": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build/generated/ap_generated_sources/debug/out"
+          ],
+          "minSdkVersion": 21,
+          "signingConfigName": "debug",
+          "sourceGenTaskName": "generateDebugSources",
+          "assembleTaskName": "assembleDebug",
+          "classJars": [
+            "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build/intermediates/compile_and_runtime_not_namespaced_r_class_jar/debug/processDebugResources/R.jar"
+          ],
+          "compileTaskName": "compileDebugSources",
+          "targetSdkVersionOverride": 34,
+          "gsonType": "com.itsaky.androidide.tooling.api.models.AndroidArtifactMetadata",
+          "serialVersionUID": 1
+        },
+        "gsonType": "com.itsaky.androidide.tooling.api.models.AndroidVariantMetadata",
+        "serialVersionUID": 1
+      }
+    }
+  ],
+  "issues": {
+    "syncIssues": [
+      {
+        "message": "You have experimental IDE flag gradle.ide.gradle.skip.runtime.classpath.for.libraries enabled,\nbut AGP boolean option android.experimental.dependency.excludeLibraryComponentsFromConstraints is not used.\n\nPlease set below in gradle.properties:\n\nandroid.experimental.dependency.excludeLibraryComponentsFromConstraints=true\n",
+        "severity": 1,
+        "type": 0,
+        "serialVersionUID": 1
+      },
+      {
+        "data": "8.5.2:8.5.0",
+        "message": "You are using Android Gradle Plugin version that has not been tested with AndroidIDE.",
+        "severity": 1,
+        "type": -1,
+        "serialVersionUID": 1
+      }
+    ],
+    "serialVersionUID": 1
+  },
+  "configurationFingerprint": "01c5c476036065c66ea0b5e72a33104a0d7710faeabef91c2818720378c7acbc",
+  "toolchainIdentity": "/data/data/com.termux/files/usr/lib/jvm/java-17-openjdk\n/data/data/com.termux/files/home/android-sdk\n/data/data/com.termux/files/usr/bin/aapt2",
+  "languageContexts": [
+    {
+      "sourceAttachments": [],
+      "path": ":",
+      "type": "Java",
+      "variant": "",
+      "projectDir": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99",
+      "sourceVersion": "17",
+      "sources": [],
+      "classpaths": [],
+      "bootClasspaths": [],
+      "resources": [],
+      "dependencies": []
+    },
+    {
+      "sourceAttachments": [],
+      "path": ":app",
+      "type": "Android",
+      "variant": "debug",
+      "projectDir": "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app",
+      "sourceVersion": "1.8",
+      "sources": [
+        "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/java",
+        "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/kotlin",
+        "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/debug/java",
+        "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/debug/kotlin",
+        "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build/generated/ap_generated_sources/debug/out"
+      ],
+      "classpaths": [
+        "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build/intermediates/compile_library_classes_jar/debug/classes.jar",
+        "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build/intermediates/compile_and_runtime_not_namespaced_r_class_jar/debug/processDebugResources/R.jar"
+      ],
+      "bootClasspaths": [
+        "/data/data/com.termux/files/home/android-sdk/platforms/android-34/android.jar"
+      ],
+      "resources": [
+        "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/main/res",
+        "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/src/debug/res",
+        "/data/user/0/com.termux/files/home/projects/ui-dependency-android-f347d7c6-8f1a-4be5-97fa-283103059f99/app/build/generated/res/resValues/debug"
+      ],
+      "dependencies": []
+    }
+  ]
+}

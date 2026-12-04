@@ -1,0 +1,57 @@
+{
+  "status": "adapter-runtime-subset-published-and-device-verified",
+  "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "files": {
+    "build.gradle.kts": "c43e7739776eabd1826b93252cffb093c1dd650039c5cb800fb10de9d104611f",
+    "ViewAdapter.kt": "c7e9de82f25dc47e97d93ca4d5df5246cc429e285f5ab2cd256e3e66365270be"
+  },
+  "plugins": [
+    "com.android.library",
+    "kotlin-android",
+    "kotlin-parcelize",
+    "KSP"
+  ],
+  "direct_dependencies": [
+    "androidx.appcompat",
+    "common.kotlin",
+    "common.utilcode",
+    "annotation.annotations",
+    "core.common",
+    "core.projects",
+    "core.resources",
+    "xml.aaptcompiler",
+    "xml.utils"
+  ],
+  "code_generation": "annotation.processorsKsp ViewAdapter registry",
+  "observations": [
+    "ViewAdapter uses AttributeHandlerScope/IView/IViewAdapter/INamespace and upstream parse helpers",
+    "UiWidget metadata references the AndroidIDE resources module; cannot pretend a raw source-only DEX is a complete inflater",
+    "core.projects and resource-table lookups require explicit host/plugin bridges or remotely built independent JVM dependencies",
+    "ViewAdapter source minHeight/minWidth assignments are swapped; native parity checks remain necessary"
+  ],
+  "next": "Reuse the same ABI for original text/selection/rating adapters; full resource/project interfaces and inflater main loop remain pending",
+  "compiled_runtime": [
+    "IViewAdapter handler registration/dispatch (adapted direct SDK scope)",
+    "AttributeHandlerScope",
+    "ViewAdapter",
+    "ViewGroupAdapter",
+    "LinearLayoutAdapter",
+    "FrameLayoutAdapter",
+    "RelativeLayoutAdapter",
+    "ScrollViewAdapter",
+    "HorizontalScrollViewAdapter",
+    "GridLayoutAdapter",
+    "viewParseUtils enums"
+  ],
+  "bridges": [
+    "Fixed SDK registry replaces KSP registry",
+    "Existing host resource/theme expansion supplies literals; dimensions/gravity are explicit ABI callbacks",
+    "Original project ViewImpl wrappers and UiWidget resource metadata are omitted from compile copies",
+    "Original ID/resource-table handlers remain unexposed"
+  ],
+  "remaining": [
+    "Full module resource/project interfaces and inflater main loop",
+    "Original designer metadata and broader widget adapters",
+    "Framework/dependency/qualified resources and custom widget policy"
+  ]
+}

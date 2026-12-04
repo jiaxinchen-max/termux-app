@@ -1,0 +1,74 @@
+{
+  "status": "passed",
+  "gradle_version": "8.7",
+  "host_tests": {
+    "IdeToolingModelTest": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "IdeModuleContextsTest": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "IdeProjectModelStoreTest": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "apk_sha256": "8a9d9a3ca47ca5a8d69140cc517d093e3e88fd1d5f16c6000ceeda9a50496cb5",
+    "tests": {
+      "gradle": {
+        "test": "com.termux.ui.ide.IdeExternalGradleConfigurationTest#termuxToolingRejectsModelAfterAppliedScriptChanges",
+        "seconds": 148.18
+      },
+      "resources": {
+        "test": "com.termux.ui.ide.IdeResourceOwnershipUiTest#sharedLayoutUsesDeclaredLibraryResourcesThemeAndReloadAcrossRecreation",
+        "seconds": 30.397
+      }
+    },
+    "resource_receipt": {
+      "status": "passed",
+      "cached_agp_schema_fixture_not_new_gradle_sync": true,
+      "layout_physically_under_app_owned_by_library_release": true,
+      "original_agp_merger_native_color_and_text": true,
+      "manifest_and_watch_paths_share_declared_owner": true,
+      "recreate_and_values_observer_reload": true,
+      "author_xml_unchanged": true,
+      "new_syncs": 0,
+      "new_gradle_builds": 0
+    },
+    "fixtures_removed_and_prior_job_retained": true
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "8a9d9a3ca47ca5a8d69140cc517d093e3e88fd1d5f16c6000ceeda9a50496cb5",
+    "apk_bytes": 46145585,
+    "dex_count": 17,
+    "defined_classes": 15973,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "previous_apk_sha256": "79e83839dd5d2eb0b132c5babeeab4991c064f5b7fc28fc9cfc250644d3c996d",
+    "size_change_bytes": 0
+  },
+  "cli_probe": {
+    "composite_plugin_custom_source_directory": true,
+    "buildSrc_java_and_resource_trees": true
+  },
+  "configuration_inputs": [
+    "selected external scripts",
+    "included convention-plugin sources",
+    "buildSrc sources and resources",
+    "fileContents provider files"
+  ],
+  "resource_index": "selected AGP project resource layers augment the existing model roots",
+  "new_components": 0
+}

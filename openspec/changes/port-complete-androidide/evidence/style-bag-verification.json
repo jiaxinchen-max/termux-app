@@ -1,0 +1,124 @@
+{
+  "status": "passed",
+  "component": {
+    "bytes": 1497560,
+    "sha256": "07e8f98e254ceb4e5b76ece74137b5384179f85d3a52644c59060538f934605c",
+    "source_zip_bytes": 3231241,
+    "source_zip_sha256": "f329c51ab8cf633970fefee2a857d2d19ae26bf13b32d815db0261b1c8dc9888",
+    "upstream_compiled_files": 106,
+    "resource_dependency_classes": 1011,
+    "resource_dependency_sources": 56,
+    "resource_dependency_compiled_locally": false
+  },
+  "engine": {
+    "status": "passed",
+    "original_style_parents_namespace_alias_and_typed_items": true,
+    "locale_night_selection_and_immutable_bags": true,
+    "explicit_xml_parent_theme_precedence": true,
+    "literal_text_clock_theme_and_include_clones": true,
+    "author_xml_unchanged_and_native_models_released": true
+  },
+  "ui": {
+    "status": "passed",
+    "original_style_bags_and_typed_theme_values": true,
+    "literal_clock_format_and_include_clone": true,
+    "no_aapt_image_archive": true,
+    "source_reload_recreate_and_draft_history": true,
+    "save_keeps_references_and_resource_source": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0
+  },
+  "host_tests": 7,
+  "device_tests": 3,
+  "device_seconds": 28.606,
+  "validation_scope": "2 new ART methods plus directly affected original parser method; no repeated game/language/full widget regression",
+  "reproduction": "style-bag-reproduction.json",
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 197,
+    "assets": [
+      {
+        "name": "designer-drawables-v32-07e8f98e254c.jar",
+        "id": 812623913,
+        "bytes": 1497560,
+        "sha256": "07e8f98e254ceb4e5b76ece74137b5384179f85d3a52644c59060538f934605c",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v32-07e8f98e254c.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v32-07e8f98e254c-sources.zip",
+        "id": 812624081,
+        "bytes": 3231241,
+        "sha256": "f329c51ab8cf633970fefee2a857d2d19ae26bf13b32d815db0261b1c8dc9888",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v32-07e8f98e254c-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v32-07e8f98e254c.properties",
+        "id": 812624238,
+        "bytes": 254,
+        "sha256": "10f6026e77df92a7865869e377d84dace693fc15efaddaf7d11f8363e1dd11f7",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v32-07e8f98e254c.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 200
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "b97f8718daae359202d642bd8d740b921b1630173a976423c876b477abd91b7e",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48898412,
+    "apk_sha256": "b97f8718daae359202d642bd8d740b921b1630173a976423c876b477abd91b7e",
+    "dex_files": 17,
+    "classes": 15728,
+    "optional_xml_processor_embedded": false,
+    "previous_apk_bytes": 48898412,
+    "delta_bytes": 0,
+    "original_style_parser_embedded": false
+  },
+  "source_audit": {
+    "status": "published-source-reproduced-device-verified",
+    "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "runtime": [
+      "Original TableExtractor/Style/Entry selected per original match/isBetterThan; parent inference and resolved item namespace are exported from actual bags",
+      "Host StyleSnapshot consumer replaces DOM-derived definitions; old payload fallback retains legacy parsing only",
+      "LiteralInput/TypedValues carry immutable render-only DOM userData through style parents, themes, prepared include clones and native setters; no source tokens",
+      "Existing remote XmlStringBuilder cooks RawString escapes; independent JVM code is not compiled locally"
+    ],
+    "remaining": [
+      "Original RawString discards enclosing quote metadata: exact quoted whitespace needs a remote compiler metadata extension",
+      "Project/dependency/framework namespace tables, actual linked resource IDs and remaining module interfaces"
+    ],
+    "limits": {
+      "styles": 128,
+      "items_per_style": 64,
+      "total_items": 1024,
+      "text": 4096,
+      "parent_depth": 16
+    }
+  },
+  "initial_findings": [
+    "RawString stores escaped raw text; using existing XmlStringBuilder avoids literal backslashes reaching widgets",
+    "New UI test was authored after first test compilation; rebuilt to include it"
+  ],
+  "next": [
+    "Original RawString discards enclosing quote metadata: exact quoted whitespace needs a remote compiler metadata extension",
+    "Project/dependency/framework namespace tables, actual linked resource IDs and remaining module interfaces"
+  ]
+}

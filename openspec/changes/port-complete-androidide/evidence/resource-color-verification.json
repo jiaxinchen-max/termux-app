@@ -1,0 +1,161 @@
+{
+  "component": "resource-merger-v2-c77d79064f7b.jar",
+  "bytes": 7517326,
+  "sha256": "c77d79064f7b4347a14f523ec42ea0fe051caa2109f768cba2aeeb2b5cd85e76",
+  "source": "resource-merger-v2-c77d79064f7b-sources.zip",
+  "source_bytes": 3935952,
+  "source_sha256": "cb089ab4b3b57eef24a985b6dc197d0a3db6a830922aa297939aae6eaefc2066",
+  "pin": "resource-merger-v2-c77d79064f7b.properties",
+  "pin_bytes": 249,
+  "pin_sha256": "10854aacb8e3d2c3080a6f9d5bbf7feed9409c05356d12d026e1004337e30e8c",
+  "tests": [
+    {
+      "name": "com.termux.ide.resources.ProtocolTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.termux.ide.resources.ResourceSnapshotsTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "job": "/home/builder/ide-component-builder/jobs/resource-merger-v2-1795990156625",
+  "source_zip_offline_reproduction": true,
+  "jar_byte_identical": true,
+  "status": "passed-published-installed",
+  "published": true,
+  "component_tests": 13,
+  "new_component_tests": 3,
+  "host_checks": 8,
+  "host_growth_bytes": 0,
+  "device_sync_job": "c384a4aa-0c57-48ee-847f-db4380397d1d",
+  "full_migration_complete": false,
+  "source_zip_kept_remote": true,
+  "component_packaging_initial_failures": "Python3.6 does not accept subprocess text= or ZIP compresslevel=. Adapted orchestration and packaging; compile/tests were unaffected.",
+  "device_seconds": 224.397,
+  "device": {
+    "native_jvm_merger": true,
+    "profiles": 2,
+    "widgets_per_profile": 4,
+    "strict_native_pixels": true,
+    "source_set_order_and_equal_root_groups": true,
+    "whole_style_override": true,
+    "qualified_main_beats_debug_default": true,
+    "snapshot_files": 9,
+    "native_system_resource_apk_from_actual_merged_sources": true,
+    "state_color_pixel_comparisons": 4,
+    "qualified_main_color_beats_debug_default": true,
+    "real_sync_ms": 197571,
+    "preparation_recreate_retried": true,
+    "native_system_preview_color_from_actual_source_sets": true,
+    "real_gradle_source_sets": true,
+    "history_recreate_editor_undo_save": true,
+    "resource_files_unchanged": 12,
+    "native_task_storage_clean": true
+  },
+  "real_sync_ms_includes_native_prechecks": true,
+  "device_flows": 1,
+  "output_build": {
+    "status": "passed",
+    "agp": "8.6.1",
+    "sdk_platform": 34,
+    "seconds": 6,
+    "actual_device_output_files": 15,
+    "source_sha256": {
+      "src/debug/res/color/ss_state.xml": "7d4de921d74e267f8441054f9c9480d66bc30f8b67da1b4d3b00fa71ba3a76ff",
+      "src/debug/res/drawable/ss_panel.xml": "bef204179aeb071871797e8a8a5be0823922cfd18bbeea44bf50206dcf669d4b",
+      "src/debug/res/layout/ss_part.xml": "242bd8cdc92bd78b800b60962b87dc910014901878532c8d843760a0bf27e7c1",
+      "src/debug/res/values/ss_values.xml": "27844d633380181f5f3b7d1e4c418ce3aadd794b58d7298c1e5d1748ef1b2350",
+      "src/main/AndroidManifest.xml": "f5cb28c118fe87b6bc598042a1c3eadd549c5d91de0f31977736ba29299c0fbe",
+      "src/main/java/test/designer/sourcesets/MainActivity.java": "b12e6794816965e47206e85713ccc219d2991d20319511d97cc1c21f613d60ac",
+      "src/main/res/color/ss_state.xml": "4059cb8ce01f46eb865ea89ab3bbc2fbf5283bd29beb5f7cba793df680bb82c9",
+      "src/main/res/color-land/ss_state.xml": "88f7352d711ca0888794d00faf6089a91ca624563be57e6cde9b330512487731",
+      "src/main/res/drawable/ss_panel.xml": "fe24cb19b491678e348cba487b81d938bed8d3909745d87c00ffe8d6b19a0e8b",
+      "src/main/res/layout/ss_main.xml": "ccda696521627f889a5ff1e7ff1cfda34e29a395b609656c0524408f1f17bbf0",
+      "src/main/res/layout/ss_part.xml": "7555f3794e4bca5a2f496d8d78170477321f0719fde3ff56c37ce35bc559abf8",
+      "src/main/res/layout-land/ss_part.xml": "3ad643cc85c275152f0e37d9e013a4432bf5568b4542915296bd54cf3df970c0",
+      "src/main/res/values/ss_values.xml": "1343f23b2ac2c9c43423ae83a8ca2f140992be7d01f8a2f05effdffcfaf09565",
+      "src/main/res/values-land/ss_values.xml": "33f69fc03be44a1b2ddf604d7777b8117bac1eb85395b705eef8c2b1c76891a3",
+      "src/shared/res/values/ss_shared.xml": "1f77cedb43089a2c7dcaa05f164cf9dfe4d7ec1c8d61ff1dcfa7cb3b89f62d08"
+    },
+    "apk_bytes": 11358,
+    "apk_sha256": "6a082f3bcfe71c8ac17bbed4ea91c0017d874e22ca5a384ae7861f2ad0024e2b",
+    "contains_dex_and_resource_table": true,
+    "installed": false
+  },
+  "host": {
+    "status": "passed",
+    "apk_sha256": "d38999de133e011d3ab83abe304ec9efce81b9698a31db95dc9b03893fb7d224",
+    "apk_bytes": 48891769,
+    "dex_count": 17,
+    "defined_classes": 15668,
+    "missing_classes": [],
+    "errors": []
+  },
+  "publication": {
+    "status": "published-anonymous-verified",
+    "assets": [
+      {
+        "name": "resource-merger-v2-c77d79064f7b.jar",
+        "id": 810112877,
+        "bytes": 7517326,
+        "sha256": "c77d79064f7b4347a14f523ec42ea0fe051caa2109f768cba2aeeb2b5cd85e76",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/resource-merger-v2-c77d79064f7b.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "resource-merger-v2-c77d79064f7b-sources.zip",
+        "id": 810113222,
+        "bytes": 3935952,
+        "sha256": "cb089ab4b3b57eef24a985b6dc197d0a3db6a830922aa297939aae6eaefc2066",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/resource-merger-v2-c77d79064f7b-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "resource-merger-v2-c77d79064f7b.properties",
+        "id": 810113440,
+        "bytes": 249,
+        "sha256": "10854aacb8e3d2c3080a6f9d5bbf7feed9409c05356d12d026e1004337e30e8c",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/resource-merger-v2-c77d79064f7b.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "standing_authorization": true,
+    "overwrites": false,
+    "previous_assets": 101,
+    "release_asset_count": 104,
+    "previous_asset_ids_sizes_timestamps_unchanged": true,
+    "source_zip_streamed_from_remote_without_host_disk_copy": true,
+    "device_network_test_repeated": false
+  },
+  "cleanup": {
+    "status": "passed",
+    "installed_host_sha256": "d38999de133e011d3ab83abe304ec9efce81b9698a31db95dc9b03893fb7d224",
+    "installed_resource_component_sha256": "c77d79064f7b4347a14f523ec42ea0fe051caa2109f768cba2aeeb2b5cd85e76",
+    "installed_component_mode": "600",
+    "projects_unchanged": 6,
+    "models_unchanged": 13,
+    "preferences_unchanged": 8,
+    "game_preserved": true,
+    "original_job_state_unchanged": true,
+    "test_caches_exported_and_removed": true,
+    "inactive_test_sync_job_removed": true,
+    "private_test_payload_and_old_host_backup_removed": true,
+    "full_source_zip_kept_remote": true,
+    "user_data_cleared": false,
+    "remote_duplicate_reproduction_removed": true,
+    "remote_delivery_sources_locks_logs_retained": true,
+    "remote_java_processes_after_reap": []
+  },
+  "remaining": [
+    "Generated/dependency/framework/binary/font resources and merged Manifest/theme association",
+    "Original editable preview state-color rendering remains unresolved; system preview now uses native state colors",
+    "More Android API compatibility and remaining tasks.md scope"
+  ],
+  "next": "Reuse original AGP file-resource handling plus SDK AAPT2/bitmap APIs for bounded image resources"
+}

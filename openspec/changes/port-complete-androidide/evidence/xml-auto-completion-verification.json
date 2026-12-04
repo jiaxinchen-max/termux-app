@@ -1,0 +1,276 @@
+{
+  "status": "Host_And_Device_Verified_With_Geometry_Fixes_And_Runner_Startup_Retry",
+  "date": "2026-11-27",
+  "overall_migration": "InProgress",
+  "upstream": {
+    "commit": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "sources": [
+      {
+        "path": "editor/impl/src/main/java/com/itsaky/androidide/editor/language/treesitter/XMLLanguage.kt",
+        "sha256": "0a60ee33c3225c62ffedb5970a664f99be795a8e28c70ae22c84af599eddc75f",
+        "local_matches_fixed": true
+      },
+      {
+        "path": "xml/lsp/src/main/java/com/itsaky/androidide/lsp/xml/providers/XmlCompletionProvider.kt",
+        "sha256": "74af9371ef3af681c5f14183439874a1fb767fb509ca73d94ae2a4fdf524806e",
+        "local_matches_fixed": true
+      },
+      {
+        "path": "editor/impl/src/main/java/com/itsaky/androidide/editor/ui/EditorCompletionWindow.kt",
+        "sha256": "dc648250666809f0240704f5ae1abcfb376786c1de71ca05b16baa20828a3750",
+        "local_matches_fixed": true
+      }
+    ],
+    "adaptation": "Opt-in host scheduling of existing native XML resource/DOM candidates, same Sora publisher/popup as Java. At least 2000ms idle plus existing 1000ms UI polling; no new component code or artifact."
+  },
+  "scope": [
+    "Manifest and layout/layout-* only; independent default-off XML setting",
+    "real SDK tags, namespaced attributes, bool/flags and resources from inactive unsaved values drafts",
+    "all-open-document text/version/Content/cursor receipt, checked at publication and selection",
+    "component-provided UTF16 edits validate ranges/size/control characters and preserve quotes/suffixes/other flags",
+    "same automatic worker lane and native Java/XML semaphore; cancel on edit/selection/file switch/focus/menu/pause/recreation; no automatic write",
+    "partial inventory/truncation visible in status, bounded explicit details dialog dismissed on recreation"
+  ],
+  "host_tests": {
+    "tests": 193,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "new_tests": 11
+  },
+  "relevant_suites": {
+    "com.termux.ui.ide.IdeCompletionLanguageTest": {
+      "name": "com.termux.ui.ide.IdeCompletionLanguageTest",
+      "tests": "5",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-11-27T09:37:10",
+      "hostname": "FW97X1MQVQ",
+      "time": "0.311"
+    },
+    "com.termux.ui.ide.IdeCompletionAdapterTest": {
+      "name": "com.termux.ui.ide.IdeCompletionAdapterTest",
+      "tests": "2",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-11-27T09:37:07",
+      "hostname": "FW97X1MQVQ",
+      "time": "2.883"
+    },
+    "com.termux.ui.ide.IdeXmlCompletionSnapshotTest": {
+      "name": "com.termux.ui.ide.IdeXmlCompletionSnapshotTest",
+      "tests": "7",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-11-27T09:38:08",
+      "hostname": "FW97X1MQVQ",
+      "time": "0.001"
+    }
+  },
+  "host_iteration_failure": {
+    "log": "xml-auto-completion-row-height-initial-host.log",
+    "suite": "IdeCompletionAdapterTest",
+    "case": "longResourcePathsCannotWrapBeyondAdvertisedPopupRowHeight",
+    "observation": "Fixed 45dp/font-scale estimate failed natural row-height contract under host theme. Final adapter measures actual single-line template; ordinary and 2x font cases pass, original assertion retained."
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "b8c54e66478ba19dff0fdfdd6a5cdd85d4b81ee864518a77ae4c8c6f16c1b56d",
+    "apk_bytes": 51019677,
+    "dex_count": 17,
+    "defined_classes": 15461,
+    "missing_classes": [],
+    "errors": [],
+    "signature_verified": true,
+    "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk"
+  },
+  "components_unchanged": {
+    "java": {
+      "sha256": "7748b4d61d150b04d06fc37dc35c42cdec9b2b43c20f11e972e1364f002cfce1",
+      "size": 7768165
+    },
+    "xml": {
+      "sha256": "91c0a67b3c8413135ae5fdc8ebbf3a80a8f72456f81b96d166ae1ee2a62fcc79",
+      "size": 10077473
+    },
+    "xml_tooling": {
+      "sha256": "983dc4968a5f1800226e391031a1da26a58784f41c681b254c2496f4714b59df",
+      "size": 18168770
+    },
+    "tooling": {
+      "sha256": "13fcba3c560adda681d20568e74e14ce5f58d13da21e6300b3eb3ef3bfec7a1d",
+      "size": 18206372
+    }
+  },
+  "device_runs": [
+    {
+      "log": "xml-auto-completion-device-initial-right-edge.log",
+      "apk_sha256": "f4fb4dba9fd754a2ac81d8aff320b0870aebeb26643bacd50c0df541c1e4f6d4",
+      "test_apk_sha256": "d1d94dff83165a73ca2554bc81639f3920675a70401df3617bcc42960f0e2910",
+      "tests": 1,
+      "passed": false,
+      "seconds": 588.222
+    },
+    {
+      "log": "xml-auto-completion-device-edge-replay.log",
+      "apk_sha256": "3c1f9da31d6e215101a79d94b90be72d91223a9bf018d4d70e1802be21c435be",
+      "test_apk_sha256": "d1d94dff83165a73ca2554bc81639f3920675a70401df3617bcc42960f0e2910",
+      "tests": 1,
+      "passed": false,
+      "seconds": 73.161
+    },
+    {
+      "log": "xml-auto-completion-device-final.log",
+      "apk_sha256": "b8c54e66478ba19dff0fdfdd6a5cdd85d4b81ee864518a77ae4c8c6f16c1b56d",
+      "test_apk_sha256": "d1d94dff83165a73ca2554bc81639f3920675a70401df3617bcc42960f0e2910",
+      "tests": 1,
+      "passed": true,
+      "seconds": 258.513
+    },
+    {
+      "log": "xml-auto-completion-java-regression-retry.log",
+      "apk_sha256": "b8c54e66478ba19dff0fdfdd6a5cdd85d4b81ee864518a77ae4c8c6f16c1b56d",
+      "test_apk_sha256": "d1d94dff83165a73ca2554bc81639f3920675a70401df3617bcc42960f0e2910",
+      "tests": 1,
+      "passed": true,
+      "seconds": 75.824
+    },
+    {
+      "log": "xml-auto-completion-device-regression.log",
+      "apk_sha256": "b8c54e66478ba19dff0fdfdd6a5cdd85d4b81ee864518a77ae4c8c6f16c1b56d",
+      "test_apk_sha256": "d1d94dff83165a73ca2554bc81639f3920675a70401df3617bcc42960f0e2910",
+      "tests": 5,
+      "passed": true,
+      "seconds": 77.345
+    }
+  ],
+  "device_startup_attempt": {
+    "log": "xml-auto-completion-java-regression.log",
+    "test_cases_started": 0,
+    "reason": "ApplicationExitInfo reason=6 ANR: failed to complete startup",
+    "pid": 23701,
+    "trace": "xml-auto-completion-java-startup-anr-detail.log",
+    "main_stack": "AndroidJUnitRunner.onCreate -> RunnerArgs.Builder -> PlatformTestStorageRegistry -> ServiceLoaderWrapper -> ClassLoader.getResources -> ZipFile.Source.initCEN / ZipCoder / StringFactory",
+    "resolution": "No APK or device settings change; same Java case retried, passed in 75.824 seconds. First failed startup is not counted as a passed test."
+  },
+  "device_totals": {
+    "distinct_cases_eventually_passed_on_final_apk": 7,
+    "test_executions": 9,
+    "test_case_failures_before_fixes": 2,
+    "runner_startup_failures_before_case_entry": 1,
+    "instrumentation_invocations": 6
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "avd": "Pixel_Fold_API_35",
+    "api": 35,
+    "project_compile_sdk": 34,
+    "actual_sdk_widget_file": "/data/user/0/com.termux/files/home/android-sdk/platforms/android-34/data/widgets.txt",
+    "fixture": "ui-auto-completion-5f382143-6f85-4159-886c-9dbe88f97f85",
+    "real_sync": {
+      "generated_by_host_apk": "f4fb4dba9fd754a2ac81d8aff320b0870aebeb26643bacd50c0df541c1e4f6d4",
+      "job": "8e46ada2-e8bd-441a-b819-7e629038bcba",
+      "seconds": 382.387,
+      "note": "Real native Gradle sync exported app/code SourceProvider and SDK resources. Valid same-model receipt reused after front-end fixes and for Java, with readForLanguage fingerprint/tool checks before requests. No fabricated model or repeated sync claim."
+    },
+    "xml_metrics": {
+      "first_native_start_after_edit_ms": 3083,
+      "first_xml_popup_after_edit_ms": 38982,
+      "resource_candidate_from_other_unsaved_values_draft": true,
+      "sdk_tag_namespaced_attribute_and_flags_selected": true,
+      "project": "ui-auto-completion-5f382143-6f85-4159-886c-9dbe88f97f85",
+      "real_model_reused": true,
+      "maximum_new_language_task_directories": 1,
+      "observed_native_requests": 9,
+      "warnings_detail_dialog_recreation": true,
+      "drafts_never_saved": true
+    },
+    "java_metrics": {
+      "native_start_after_last_edit_ms": 2584,
+      "semantic_popup_after_last_edit_ms": 4634,
+      "maximum_new_language_task_directories": 1,
+      "observed_native_requests": 4,
+      "other_unsaved_draft_semantic_member_selected": true,
+      "whole_token_replacement_single_undo_redo": true,
+      "drafts_never_saved": true
+    },
+    "cleanup": {
+      "original_projects": [
+        "ImportedProject",
+        "MyApplicationV",
+        "VerifyWelcome"
+      ],
+      "language_task_baseline": [
+        "5f5d9559-47f0-47bf-98b8-38564464bb79"
+      ],
+      "own_project_model_backups_job_and_metrics_removed": true,
+      "installation": [
+        {
+          "package": "com.termux",
+          "sha256": "b8c54e66478ba19dff0fdfdd6a5cdd85d4b81ee864518a77ae4c8c6f16c1b56d",
+          "bytes": 51019677
+        },
+        {
+          "package": "com.termux.test",
+          "sha256": "d1d94dff83165a73ca2554bc81639f3920675a70401df3617bcc42960f0e2910",
+          "bytes": 940108
+        }
+      ],
+      "startup_compatibility": "one runner initialization ANR preserved; unchanged APK retry passed",
+      "normal_entry_result": "Starting: Intent { cmp=com.termux/.app.TermuxActivity }"
+    }
+  },
+  "geometry_fixes": [
+    {
+      "failure": "Component returned 1 candidate but wide-editor cursor-following popup was clipped to zero width at right edge of long horizontally scrolled XML line.",
+      "fix": "Use Sora existing centered mode when remaining right-side width is less than its preferred width; keep AUTO elsewhere. No pinned Sora source change."
+    },
+    {
+      "failure": "Resource path detail wrapped, actual row measured 181 pixels while popup assumed a fixed 45dp item; normal Espresso 90% visibility constraint rejected click.",
+      "fix": "Delegate original Sora row layout/theme/icons, bound label/detail to one line with ellipsis, preserve full accessible description, and use actual theme/font-measured row height for both row and popup."
+    }
+  ],
+  "resource_recovery": {
+    "date": "2026-11-27",
+    "user_reported_disk_reclaimed": true,
+    "ports_checked": [
+      6022,
+      7022
+    ],
+    "shared_pool": true,
+    "initial_6022_sample": {
+      "time": 1795769896.6572216,
+      "available_bytes": 58268073984
+    },
+    "second_6022_sample": {
+      "time": 1795769956.9395742,
+      "available_bytes": 58268053504
+    },
+    "delta_bytes_over_60_seconds": -20480,
+    "disk_human": "492G total, 412G used, 55G available, 89% used",
+    "6022_jdk": "Corretto 17.0.10.7.1",
+    "7022_role": "Termux-packages only; no build started",
+    "no_local_container_started": true,
+    "new_component_builds": 0,
+    "note": "Initial simultaneous SSH handshakes were transiently closed; sequential checks and password control sessions succeeded. No host key change or user known_hosts edit.",
+    "late_sample": {
+      "time": 1795772713.7938514,
+      "available_bytes": 59639074816,
+      "df": "56G available, 89% used"
+    }
+  },
+  "component_builds": 0,
+  "component_publications": 0,
+  "local_containers_started": false,
+  "limits": [
+    "XML remains existing native Manifest/layout subset; other schemas/resources/namespace import/deletion refresh/settings remain",
+    "SDK inventory and process cache not implemented; every request starts a fresh native process. First XML popup sample 38982ms, not 2 seconds, no latency guarantee.",
+    "No physical rotation/process-death/cross-host-process recovery claim; ActivityScenario recreation only",
+    "Unopened sources and external config changes after popup publication are not completely watched",
+    "Java imports/full overloads/actions/generation, layout preview/designer, LogSender runtime logs and other parity gaps remain"
+  ],
+  "git": "No commit/push, preexisting changes and seven dirty X11 submodules preserved"
+}

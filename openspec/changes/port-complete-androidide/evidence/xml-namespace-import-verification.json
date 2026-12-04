@@ -1,0 +1,87 @@
+{
+  "status": "passed",
+  "version": 11,
+  "remote_job": "/home/builder/ide-component-builder/jobs/xml-namespace-import-v11-1796121710",
+  "remote_tests": 13,
+  "host_tests": 8,
+  "source_audit": {
+    "status": "passed",
+    "compiled_original_lookup": true,
+    "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "original_source_sha256": "a8e556bc9f094856e6664b62e97ad908d382ac10873b111f633173f09afae111",
+    "source_zip_sha256": "25fe17e70c0e71a4ddb360b9b7bff1de083420a8abda853976cb6f1bc1aed9b5",
+    "active_java_in_job": []
+  },
+  "reproduction": {
+    "status": "passed",
+    "identical": true,
+    "jar_sha256": "611b11af7228a58897fd32c147f8888cbb43ead368dc54aabd39fa0aa7da9fff",
+    "source_zip_sha256": "25fe17e70c0e71a4ddb360b9b7bff1de083420a8abda853976cb6f1bc1aed9b5",
+    "source_zip_stayed_remote": true,
+    "fresh_extracted_offline_source": true
+  },
+  "device": {
+    "status": "passed",
+    "manual_attribute_added_root_namespace": true,
+    "utf16_caret_and_suffix": true,
+    "single_undo_after_recreation": true,
+    "disk_unchanged": true,
+    "gradle_jobs": 0
+  },
+  "device_seconds": 12.482,
+  "device_install": {
+    "status": "passed",
+    "installed_apk_sha256": "f796c0396602cde01e409a9acea684a095820badfd63978d6cc02c8460a302ed",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preferences_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "apk_bytes": 48927643,
+  "apk_delta_bytes": 0,
+  "apk_sha256": "f796c0396602cde01e409a9acea684a095820badfd63978d6cc02c8460a302ed",
+  "publication": {
+    "status": "passed",
+    "old_assets": 278,
+    "source_zip_stored_remotely": true,
+    "assets": [
+      {
+        "name": "androidide-xml-language-611b11af7228a58897fd32c147f8888cbb43ead368dc54aabd39fa0aa7da9fff.jar",
+        "bytes": 10150084,
+        "sha256": "611b11af7228a58897fd32c147f8888cbb43ead368dc54aabd39fa0aa7da9fff",
+        "id": 816990585,
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-611b11af7228a58897fd32c147f8888cbb43ead368dc54aabd39fa0aa7da9fff.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "androidide-xml-language-source-611b11af7228a58897fd32c147f8888cbb43ead368dc54aabd39fa0aa7da9fff.zip",
+        "bytes": 357384,
+        "sha256": "25fe17e70c0e71a4ddb360b9b7bff1de083420a8abda853976cb6f1bc1aed9b5",
+        "id": 816991430,
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-source-611b11af7228a58897fd32c147f8888cbb43ead368dc54aabd39fa0aa7da9fff.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "xml-language-611b11af7228a58897fd32c147f8888cbb43ead368dc54aabd39fa0aa7da9fff.properties",
+        "bytes": 387,
+        "sha256": "dcf3d1810a757b700ecd700640d00a46b7ff9a562314a766fc009f87742e07b8",
+        "id": 816991571,
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/xml-language-611b11af7228a58897fd32c147f8888cbb43ead368dc54aabd39fa0aa7da9fff.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 281
+  },
+  "remaining_scope": [
+    "Namespace completion for package URI",
+    "Broader XML schemas",
+    "Designer resource registry lifecycle"
+  ]
+}

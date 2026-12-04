@@ -1,0 +1,6 @@
+<resources>
+    <attr name="shapeInk" format="color" /><attr name="shapeStroke" format="dimension" />
+    <color name="shape_blue">#2468ac</color><dimen name="shape_radius">1.5dp</dimen>
+    <style name="ShapeBase" parent=""><item name="shapeInk">@color/shape_blue</item><item name="shapeStroke">1.25dp</item></style>
+    <style name="ShapeRed" parent="ShapeBase"><item name="shapeInk">#ac3424</item><item name="shapeStroke">2dp</item></style>
+</resources>

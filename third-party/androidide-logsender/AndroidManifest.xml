@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.termux.ide.logsender">
+    <uses-sdk android:minSdkVersion="21" />
+    <queries><package android:name="com.termux" /></queries>
+    <application>
+        <receiver android:name="com.termux.ide.logsender.LogSenderTrigger" android:exported="true"
+            android:permission="com.termux.permission.REQUEST_IDE_LOGS" />
+        <provider android:name="com.termux.ide.logsender.LogSenderInstaller"
+            android:authorities="${applicationId}.termux-ide-logsender"
+            android:exported="false" />
+    </application>
+</manifest>

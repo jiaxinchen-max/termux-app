@@ -2,6 +2,7 @@
 set -eu
 operation="$1"
 export REPO_OS_OVERRIDE=linux
+build_tools_versions=(34.0.0 35.0.0)
 check_java() {
   test -x "$JAVA_HOME/bin/java" || { echo 'Missing JDK. Prepare tools or select an installed JDK.'; return 1; }
   local version
@@ -12,22 +13,38 @@ check_java() {
 check_android() {
   check_java || return 1
   test -f "$ANDROID_HOME/platforms/android-34/android.jar" || { echo 'Missing SDK platform android-34'; return 1; }
-  test -f "$ANDROID_HOME/build-tools/34.0.0/package.xml" || { echo 'Missing SDK build-tools 34.0.0'; return 1; }
+  for revision in "${build_tools_versions[@]}"; do
+    test -f "$ANDROID_HOME/build-tools/$revision/package.xml" || { echo "Missing SDK build-tools $revision"; return 1; }
+  done
   test -x "$IDE_AAPT2" || { echo 'Missing native aapt2 (Termux aapt2 package)'; return 1; }
   "$IDE_AAPT2" version
 }
 case "$operation" in
 prepare)
   missing=()
+  sdk_packages=()
+  test -f "$ANDROID_HOME/platforms/android-34/android.jar" || sdk_packages+=('platforms;android-34')
+  if ! test -s "$ANDROID_HOME/sources/android-34/android/app/Activity.java" &&
+     ! test -s "$ANDROID_HOME/sources/android-34.zip"; then
+    sdk_packages+=('sources;android-34')
+  fi
+  for revision in "${build_tools_versions[@]}"; do
+    test -f "$ANDROID_HOME/build-tools/$revision/package.xml" || sdk_packages+=("build-tools;$revision")
+  done
   if ! check_java; then
     test "${IDE_CUSTOM_JAVA:-0}" != 1 || { echo 'The selected custom JDK is incompatible. Change JAVA_HOME in Tool paths.'; exit 1; }
     missing+=(openjdk-17)
   fi
-  for package in aapt2 curl unzip; do
-    case "$package" in aapt2) executable="$IDE_AAPT2";; *) executable="$PREFIX/bin/$package";; esac
+  for package in aapt2 curl unzip xz-utils ctags git openssh clang cmake ninja; do
+    case "$package" in
+      aapt2) executable="$IDE_AAPT2";;
+      openssh) executable="$PREFIX/bin/ssh";;
+      xz-utils) executable="$PREFIX/bin/xz";;
+      *) executable="$PREFIX/bin/$package";;
+    esac
     if ! test -x "$executable"; then missing+=("$package"); fi
   done
-  if test "${#missing[@]}" -gt 0 || ! test -f "$ANDROID_HOME/platforms/android-34/android.jar" || ! test -f "$ANDROID_HOME/build-tools/34.0.0/package.xml"; then
+  if test "${#missing[@]}" -gt 0 || test "${#sdk_packages[@]}" -gt 0; then
     available=$(df -Pk "$HOME" | awk 'END { print $4 }')
     test "$available" -ge 1228800 || { echo 'At least 1.2 GiB free space is required to prepare Android tools.'; exit 1; }
   fi
@@ -37,6 +54,9 @@ prepare)
   else echo 'All required Termux packages already installed; skipping apt downloads.'; fi
   # Verify the native package before spending time downloading SDK components.
   test -x "$IDE_AAPT2" || { echo 'Missing native aapt2 after package installation (Termux aapt2 package).'; exit 1; }
+  for executable in xz ctags git ssh clang clang++ clangd cmake ninja; do
+    test -x "$PREFIX/bin/$executable" || { echo "Missing $executable after package installation."; exit 1; }
+  done
   "$IDE_AAPT2" version
   # Resolve again after installation; existing compatible custom JDKs are retained.
   if ! check_java; then
@@ -50,7 +70,7 @@ prepare)
     export PATH="$JAVA_HOME/bin:$PREFIX/bin:/system/bin"
     check_java
   fi
-  if test -f "$ANDROID_HOME/platforms/android-34/android.jar" && test -f "$ANDROID_HOME/build-tools/34.0.0/package.xml"; then
+  if test "${#sdk_packages[@]}" -eq 0; then
     check_android
     echo 'Existing compatible SDK reused; no SDK download required.'
     exit 0
@@ -78,13 +98,11 @@ prepare)
   fi
   # User explicitly accepts SDK licenses in the preparation dialog.
   yes | bash "$manager" --sdk_root="$ANDROID_HOME" --licenses
-  packages=()
-  test -f "$ANDROID_HOME/platforms/android-34/android.jar" || packages+=('platforms;android-34')
-  test -f "$ANDROID_HOME/build-tools/34.0.0/package.xml" || packages+=('build-tools;34.0.0')
-  if test "${#packages[@]}" -gt 0; then
-    yes | bash "$manager" --sdk_root="$ANDROID_HOME" "${packages[@]}"
-  else echo 'SDK components already installed; skipping SDK downloads.'; fi
+  yes | bash "$manager" --sdk_root="$ANDROID_HOME" "${sdk_packages[@]}"
   check_android
+  test -s "$ANDROID_HOME/sources/android-34/android/app/Activity.java" ||
+    test -s "$ANDROID_HOME/sources/android-34.zip" ||
+    { echo 'Missing SDK sources for android-34'; exit 1; }
   echo 'Android Java tools ready. NDK/externalNativeBuild is not verified.'
   ;;
 check)
@@ -111,14 +129,46 @@ check)
   echo 'Gradle externalNativeBuild/NDK ABI and API compatibility is NOT verified.'
   exit "$result"
   ;;
-build)
+build|gradle)
+  shift
+  test "$#" -ge 1 || { echo 'Select exactly one Gradle task from the synchronized model.'; exit 2; }
+  case "$1" in :?*) ;; *) echo 'Invalid Gradle task path'; exit 2;; esac
+  target="$1"
+  shift
+  gradle_options=(--no-daemon --console=plain --max-workers=2 --no-watch-fs)
+  while test "$#" -gt 0; do
+    case "$1" in
+    --stacktrace|--info|--debug|--scan|--build-cache|--offline)
+      gradle_options+=("$1"); shift ;;
+    --warning-mode)
+      test "${2:-}" = all || { echo 'Invalid Gradle warning mode'; exit 2; }
+      gradle_options+=("$1" "$2"); shift 2 ;;
+    *) echo 'Select exactly one Gradle task and supported Gradle options.'; exit 2 ;;
+    esac
+  done
   check_java
-  test -x "$IDE_AAPT2" || { echo 'Install native aapt2 first (Prepare tools).'; exit 1; }
-  test -d "$ANDROID_HOME/platforms" || { echo 'Android SDK not found.'; exit 1; }
-  test -f gradlew || { echo 'Project has no Gradle Wrapper (gradlew).'; exit 1; }
-  # Project controls its own Wrapper version. Never substitute a global Gradle.
-  bash ./gradlew --no-daemon --console=plain --max-workers=2 --no-watch-fs \
-    "-Pandroid.aapt2FromMavenOverride=$IDE_AAPT2" "-Dorg.gradle.java.home=$JAVA_HOME" assembleDebug
+  if test "$operation" = build; then
+    test -x "$IDE_AAPT2" || { echo 'Install native aapt2 first (Prepare tools).'; exit 1; }
+    test -d "$ANDROID_HOME/platforms" || { echo 'Android SDK not found.'; exit 1; }
+  fi
+  if test -n "${IDE_GRADLE_INSTALLATION:-}"; then
+    gradle_command="$IDE_GRADLE_INSTALLATION/bin/gradle"
+    test -x "$gradle_command" || { echo 'Gradle installation has no executable bin/gradle.'; exit 1; }
+  else
+    gradle_command=./gradlew
+    test -f "$gradle_command" || { echo 'Project has no Gradle Wrapper (gradlew).'; exit 1; }
+  fi
+  # Optional, verified per-job LogSender AAR.
+  if test -n "${IDE_LOGSENDER_INIT:-}"; then
+    test -f "$IDE_LOGSENDER_INIT" || { echo 'LogSender init script missing'; exit 1; }
+    gradle_options+=(--init-script "$IDE_LOGSENDER_INIT")
+  fi
+  if test -n "${IDE_GRADLE_NDK_INIT:-}"; then
+    test -f "$IDE_GRADLE_NDK_INIT" || { echo 'Gradle NDK discovery script missing'; exit 1; }
+    gradle_options+=(--init-script "$IDE_GRADLE_NDK_INIT")
+  fi
+  bash "$gradle_command" "-Pandroid.aapt2FromMavenOverride=$IDE_AAPT2" \
+    "-Dorg.gradle.java.home=$JAVA_HOME" "${gradle_options[@]}" "$target"
   ;;
 *) echo 'Unknown IDE operation'; exit 2 ;;
 esac

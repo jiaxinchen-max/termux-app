@@ -1,0 +1,129 @@
+{
+  "patches": [
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/ApiVersionsParser.kt",
+      "before": "import androidx.collection.mutableIntObjectMapOf\n",
+      "after": ""
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/ApiVersionsParser.kt",
+      "before": "mutableIntObjectMapOf<ApiVersion>()",
+      "after": "mutableMapOf<Int,ApiVersion>()"
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/ApiVersionsParser.kt",
+      "before": "import org.slf4j.LoggerFactory\n",
+      "after": ""
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/ApiVersionsParser.kt",
+      "before": "LoggerFactory.getLogger(ApiVersionsParser::class.java)",
+      "after": "com.termux.ide.apiversions.ApiLog"
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/DefaultApiVersionsRegistry.kt",
+      "before": "import org.slf4j.LoggerFactory\n",
+      "after": ""
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/DefaultApiVersionsRegistry.kt",
+      "before": "LoggerFactory.getLogger(DefaultApiVersionsRegistry::class.java)",
+      "after": "com.termux.ide.apiversions.ApiLog"
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/ApiVersionsParser.kt",
+      "before": "import jaxp.xml.namespace.QName",
+      "after": "import javax.xml.namespace.QName"
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/ApiVersionsParser.kt",
+      "before": "import jaxp.xml.stream.XMLInputFactory",
+      "after": "import javax.xml.stream.XMLInputFactory"
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/ApiVersionsParser.kt",
+      "before": "import jaxp.xml.stream.events.Attribute",
+      "after": "import javax.xml.stream.events.Attribute"
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/ApiVersionsParser.kt",
+      "before": "import jaxp.xml.stream.events.EndElement",
+      "after": "import javax.xml.stream.events.EndElement"
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/ApiVersionsParser.kt",
+      "before": "import jaxp.xml.stream.events.StartElement",
+      "after": "import javax.xml.stream.events.StartElement"
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/ApiVersionsParser.kt",
+      "before": "    val inputFactory = XMLInputFactory.newInstance()",
+      "after": "    val inputFactory = XMLInputFactory.newInstance()\n    inputFactory.setProperty(XMLInputFactory.SUPPORT_DTD, false)\n    inputFactory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false)\n    inputFactory.xmlResolver = javax.xml.stream.XMLResolver { _, _, _, _ -> throw javax.xml.stream.XMLStreamException(\"External XML resolution is disabled\") }"
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/ApiVersionsParser.kt",
+      "before": "    while (reader.hasNext()) {",
+      "after": "    try {\n    var remainingEvents = 2_000_000\n    while (reader.hasNext()) {\n      if (Thread.currentThread().isInterrupted) throw java.io.InterruptedIOException(\"API parsing cancelled\")\n      check(--remainingEvents >= 0) { \"API XML event limit exceeded\" }"
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/ApiVersionsParser.kt",
+      "before": "      val event = reader.nextEvent()",
+      "after": "      val event = reader.nextEvent()\n      if (event.eventType == javax.xml.stream.XMLStreamConstants.DTD) throw javax.xml.stream.XMLStreamException(\"DTD is disabled\")"
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/ApiVersionsParser.kt",
+      "before": "    onFinishParse()\n  }",
+      "after": "    onFinishParse()\n    } finally { reader.close() }\n  }"
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/DefaultApiVersionsRegistry.kt",
+      "before": "import androidx.annotation.VisibleForTesting\n",
+      "after": ""
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/DefaultApiVersionsRegistry.kt",
+      "before": "import com.google.auto.service.AutoService\n",
+      "after": ""
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/DefaultApiVersionsRegistry.kt",
+      "before": "@AutoService(ApiVersionsRegistry::class)\n",
+      "after": ""
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/DefaultApiVersionsRegistry.kt",
+      "before": "@VisibleForTesting\n",
+      "after": ""
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/DefaultApiVersionsRegistry.kt",
+      "before": "versionsFile.inputStream().buffered()",
+      "after": "com.termux.ide.apiversions.ApiStreams.open(versionsFile).buffered()"
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/versions/ApiVersions.kt",
+      "before": "import com.itsaky.androidide.lookup.Lookup\n",
+      "after": ""
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/versions/ApiVersions.kt",
+      "before": "  companion object {\n    @JvmStatic\n    val COMPLETION_LOOKUP_KEY = Lookup.Key<ApiVersions>()\n  }\n",
+      "after": ""
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/versions/ApiVersionsRegistry.kt",
+      "before": "import com.itsaky.androidide.utils.ServiceLoader\n",
+      "after": ""
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/versions/ApiVersionsRegistry.kt",
+      "before": "import com.itsaky.androidide.xml.registry.XmlRegistry\n",
+      "after": "import java.io.File\n"
+    },
+    {
+      "path": "xml/utils/src/main/java/com/itsaky/androidide/xml/versions/ApiVersionsRegistry.kt",
+      "before": "interface ApiVersionsRegistry : XmlRegistry<ApiVersions> {\n\n  companion object {\n\n    private var sInstance: ApiVersionsRegistry? = null\n\n    /** Get the default instance of [ApiVersionsRegistry]. */\n    @JvmStatic\n    fun getInstance(): ApiVersionsRegistry {\n      val klass = ApiVersionsRegistry::class.java\n      return sInstance ?: ServiceLoader.load(klass, klass.classLoader).findFirstOrThrow()\n        .also { sInstance = it }\n    }\n  }\n}\n",
+      "after": "interface ApiVersionsRegistry {\n  var isLoggingEnabled: Boolean\n  fun forPlatformDir(platform: File): ApiVersions?\n  fun clear()\n}\n"
+    }
+  ]
+}

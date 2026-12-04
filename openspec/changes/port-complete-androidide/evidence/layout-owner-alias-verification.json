@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "plugin_version": 45,
+  "plugin_reused": true,
+  "host_tests": {
+    "tests": 14,
+    "skipped": 0,
+    "errors": 0,
+    "failures": 0
+  },
+  "device": {
+    "status": "passed",
+    "serial": "emulator-5556",
+    "test": "com.termux.ui.ide.IdeNativeThemeUiTest#automaticActivityThemeFollowsSelectedLayoutAliases",
+    "seconds": 13.788,
+    "apk_sha256": "eb21eb7f1b5b44011a37f408c98b3b4ad702bc5d5aec03efffa5e64e9dd7cf23",
+    "component_sha256": {
+      "drawables": "b63f012f6d2ec5362a31e44586b6d4563a7c84f1476ae2f18b4c7c6dc1047d08"
+    },
+    "activity_theme_tracks_selected_alias": true,
+    "original_xml_preserved": true
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "eb21eb7f1b5b44011a37f408c98b3b4ad702bc5d5aec03efffa5e64e9dd7cf23",
+    "apk_bytes": 46129201,
+    "dex_count": 17,
+    "defined_classes": 15955,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk"
+  },
+  "coverage": [
+    "Activity content layout alias",
+    "indirect include alias",
+    "selected profile shadows the default include target",
+    "runtime Activity theme at daytime",
+    "application theme at nighttime",
+    "XML and Gradle job state preserved"
+  ]
+}

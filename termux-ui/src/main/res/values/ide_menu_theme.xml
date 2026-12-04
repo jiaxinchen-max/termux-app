@@ -1,0 +1,12 @@
+<resources>
+    <color name="ide_action_popup_surface">#FFFCF7</color>
+    <color name="ide_action_popup_outline">#CCBBA9</color>
+    <style name="ThemeOverlay.TermuxLocalGames.IdePopup" parent="">
+        <item name="popupMenuStyle">@style/Widget.TermuxLocalGames.IdePopup</item>
+        <item name="android:textColorPrimary">@color/local_games_on_surface</item>
+    </style>
+    <style name="Widget.TermuxLocalGames.IdePopup" parent="Widget.AppCompat.PopupMenu">
+        <item name="android:popupBackground">@drawable/ide_bg_action_popup</item>
+        <item name="android:popupElevation">12dp</item>
+    </style>
+</resources>

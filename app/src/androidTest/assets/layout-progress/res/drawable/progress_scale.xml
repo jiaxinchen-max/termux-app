@@ -1,0 +1,1 @@
+<scale xmlns:android="http://schemas.android.com/apk/res/android" android:scaleGravity="end|center_vertical" android:scaleWidth="100%" android:scaleHeight="50%"><shape><solid android:color="?attr/progressInk"/></shape></scale>

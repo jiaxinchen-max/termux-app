@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "serial": "emulator-5556",
+  "seconds": 5.273,
+  "apk_bytes": 46021500,
+  "apk_sha256": "c406efb44cd3701c86a04072afaf6f4db2e18515df8bac381f180e35e16abb2c",
+  "preserved_project_list_and_job": true,
+  "host_tests_passed": 4,
+  "checks": [
+    "Tools page persists Gradle offline setting",
+    "last project confirmation offered after fresh launch",
+    "cancel stays on welcome page",
+    "confirm opens actual workspace",
+    "no new Gradle job"
+  ]
+}

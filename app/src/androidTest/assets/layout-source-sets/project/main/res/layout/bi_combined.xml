@@ -1,0 +1,1 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="300px" android:layout_height="640px" android:orientation="vertical"><include layout="@layout/ss_main"/><include layout="@layout/bi_images"/></LinearLayout>

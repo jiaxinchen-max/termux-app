@@ -1,0 +1,59 @@
+{
+  "status": "passed",
+  "design_plugin_version": 47,
+  "sdk": 34,
+  "component": {
+    "bytes": 1535278,
+    "sha256": "d35444f7780b1c78a134b0a2ae5b191d3a34b8f40abf3ccbce92ae6395934e38",
+    "source_zip_bytes": 3259687,
+    "source_zip_sha256": "94c217d084ce1174014fa3feb50cfa07e5e2e54826398b298c5d6a5b8a87e96e",
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "upstream_compiled_files": 106
+  },
+  "device": {
+    "status": "passed",
+    "serial": "emulator-5556",
+    "tests": [
+      "com.termux.ui.ide.IdeNativeThemeUiTest#automaticActivityThemeFollowsDynamicIncludesPerActivity",
+      "com.termux.ui.ide.IdeNativePackagesEngineTest#themedIncludesFollowAndroidScopesAndRejectInvalidTargets"
+    ],
+    "seconds": 21.958,
+    "apk_sha256": "cf8516da299899c60205588091af4c77c77f8d37d1c7317dc50f8eb76bd41c08",
+    "component_sha256": {
+      "drawables": "d35444f7780b1c78a134b0a2ae5b191d3a34b8f40abf3ccbce92ae6395934e38"
+    },
+    "matches_android_layout_inflater": true,
+    "original_xml_preserved": true
+  },
+  "reproduction": {
+    "status": "passed",
+    "sha256": "d35444f7780b1c78a134b0a2ae5b191d3a34b8f40abf3ccbce92ae6395934e38",
+    "source_zip_sha256": "94c217d084ce1174014fa3feb50cfa07e5e2e54826398b298c5d6a5b8a87e96e"
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "cf8516da299899c60205588091af4c77c77f8d37d1c7317dc50f8eb76bd41c08",
+    "apk_bytes": 46133297,
+    "dex_count": 17,
+    "defined_classes": 15961,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk"
+  },
+  "host_tests": {
+    "tests": 21,
+    "skipped": 0,
+    "errors": 0,
+    "failures": 0,
+    "test_compilation_exclusion": "IdeEditorSearchTest.java uses a stale constructor"
+  },
+  "coverage": [
+    "independent manifest and unconditional runtime themes",
+    "View Binding and setContentView layout roots",
+    "qualified styles and style-provided local overlays",
+    "night configuration changes and recreation",
+    "live reindexing after resource edits and ambiguity fallback",
+    "native widget and system inflater theme parity for dynamic include"
+  ],
+  "publication": "layout-v47-publication.json"
+}

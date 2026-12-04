@@ -26,4 +26,29 @@ public class IdeEditorSessionTest {
         assertTrue(session.dirty()); assertTrue(second.dirty()); assertFalse(first.dirty());
         session.documents.remove("B.java"); assertFalse(session.dirty());
     }
+    @Test public void closingOthersRetainsActiveDraftBufferUndoCursorAndSearch() {
+        IdeEditorSession session = new IdeEditorSession();
+        IdeEditorSession.Document keep = new IdeEditorSession.Document("before", "before");
+        keep.buffer = new IdeEditorBuffer("before"); keep.buffer.replace(0, 6, "after😀");
+        keep.text = keep.buffer.toString(); keep.cursor = 5; keep.scroll = 42; keep.search.query = "after";
+        session.documents.put("keep.txt", keep);
+        session.documents.put("close.txt", new IdeEditorSession.Document("discard", "disk"));
+        session.active = "keep.txt";
+        session.closeDocuments(java.util.Arrays.asList("close.txt", "absent.txt"));
+        assertEquals(1, session.documents.size()); assertSame(keep, session.documents.get(session.active));
+        assertEquals(5, keep.cursor); assertEquals(42, keep.scroll); assertEquals("after", keep.search.query);
+        assertTrue(keep.dirty()); assertTrue(keep.buffer.canUndo()); keep.buffer.undo();
+        assertEquals("before", keep.buffer.toString());
+    }
+    @Test public void closingActiveChoosesRemainingTabAndClosingAllDropsSessionNavigation() {
+        IdeEditorSession session = new IdeEditorSession();
+        session.documents.put("a", new IdeEditorSession.Document("a", "a"));
+        session.documents.put("b", new IdeEditorSession.Document("b", "b")); session.active = "b";
+        session.navigation.recordJump(new IdeNavigationHistory.Location("a", 1, 0), new IdeNavigationHistory.Location("b", 1, 0));
+        session.closeDocuments(java.util.Collections.singletonList("b"));
+        assertEquals("a", session.active); assertNotNull(session.navigation.peekBack());
+        session.closeDocuments(new java.util.ArrayList<>(session.documents.keySet()));
+        assertNull(session.active); assertTrue(session.documents.isEmpty()); assertNull(session.navigation.peekBack());
+        assertNull(session.navigation.peekForward()); assertFalse(session.dirty());
+    }
 }

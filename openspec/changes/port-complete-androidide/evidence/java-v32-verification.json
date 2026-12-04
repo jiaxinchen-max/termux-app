@@ -1,0 +1,79 @@
+{
+  "status": "passed",
+  "java": {
+    "component": "androidide-java-language-6d598ab5b3ce3c4fe197ec22062c4ce8952cd113ab804162535b3f9c8b8e9138.jar",
+    "bytes": 9961294,
+    "sha256": "6d598ab5b3ce3c4fe197ec22062c4ce8952cd113ab804162535b3f9c8b8e9138",
+    "reproduction_jdk": "Amazon Corretto 17.0.10+7",
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+    "source": "androidide-java-language-source-6d598ab5b3ce3c4fe197ec22062c4ce8952cd113ab804162535b3f9c8b8e9138.zip",
+    "source_bytes": 3471507,
+    "source_sha256": "a8819e89cc879f2146aeaca577c2cae4d6e997f698224c564856439dbff9b12b",
+    "pinned_source_files": 751,
+    "version": 32,
+    "pin": "java-language-6d598ab5b3ce3c4fe197ec22062c4ce8952cd113ab804162535b3f9c8b8e9138.properties",
+    "pin_bytes": 308,
+    "pin_sha256": "c6e50000d9fc3ae83ea0da7975af268ecfc8c4f1c16bbc75908c73ddb8cd4e02",
+    "directory": "/home/builder/ide-component-builder/jobs/java-constructor-v32.i1pg6L/reproduction.CLUhzy/delivery",
+    "tests": {
+      "com.termux.ide.java.JavaTriviaDiagnosticsTest": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "com.termux.ide.java.JavaCompilationCacheTest": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "com.termux.ide.java.JavaMethodDiagnosticsTest": {
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "source_reproduction_byte_identical": true
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "79e83839dd5d2eb0b132c5babeeab4991c064f5b7fc28fc9cfc250644d3c996d",
+    "apk_bytes": 46145585,
+    "dex_count": 17,
+    "defined_classes": 15973,
+    "missing_classes": [],
+    "errors": [],
+    "previous_apk_sha256": "d8d02a6c1c35615e7e67d57c87687cc509e38111d10fcf6a54b185db7691444a",
+    "size_change_bytes": 0,
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk"
+  },
+  "device": {
+    "status": "passed",
+    "serial": "emulator-5556",
+    "test": "com.termux.ui.ide.IdeJavaCompilationCacheDeviceTest#reusesExplicitDelegationAndQueriesAnotherMethod",
+    "seconds": 32.416,
+    "apk_sha256": "79e83839dd5d2eb0b132c5babeeab4991c064f5b7fc28fc9cfc250644d3c996d",
+    "component_sha256": {
+      "java": "6d598ab5b3ce3c4fe197ec22062c4ce8952cd113ab804162535b3f9c8b8e9138"
+    },
+    "cold_javac_diagnostics_match": true,
+    "original_project_and_model_preserved": true
+  },
+  "host_tests": {
+    "tests": 21,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0
+  },
+  "sdk_archive_matching": {
+    "host_verified": [
+      "extension-specific ZIP",
+      "same API base ZIP",
+      "optional boot JAR",
+      "other API exclusion"
+    ]
+  },
+  "publication": "java-v32-publication.json"
+}

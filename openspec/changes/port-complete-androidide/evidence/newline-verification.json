@@ -1,0 +1,78 @@
+{
+  "status": "delivered",
+  "plugin_version": 3,
+  "plugin_bytes": 2706488,
+  "plugin_sha256": "07bf5b12daef1e6650d8a9700fb881408abb7f3b62223c1c0ca67ed195f347b3",
+  "source_bytes": 4653240,
+  "source_sha256": "cc407adede1a40818d7ae7328d0c62da8e2e5beb8b2cf255e5c1844f243ddbe1",
+  "compiled_upstream_files": 35,
+  "new_original_sources": [
+    "BaseNewlineHandler",
+    "TSBracketsHandler",
+    "TSCStyleBracketsHandler"
+  ],
+  "engine_test_seconds": 12.126,
+  "ui_test_seconds": 28.084,
+  "host_targeted_tests": 0,
+  "host_sdk_build": "passed; no standalone JVM component built locally",
+  "source_reproduction": "JAR and source ZIP byte-identical in new offline directory; official native AARs reused",
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "3f38198a3d6800e7dc0466fb38a3e130ee6d6bd93fe4c3c739f14170bc8be7aa",
+    "apk_bytes": 48895573,
+    "dex_count": 17,
+    "defined_classes": 15684,
+    "missing_classes": [],
+    "errors": []
+  },
+  "host_apk_delta_from_api_v15": 0,
+  "publication": {
+    "status": "passed",
+    "assets": [
+      {
+        "name": "treesitter-v3-07bf5b12daef.jar",
+        "id": 810560771,
+        "bytes": 2706488,
+        "sha256": "07bf5b12daef1e6650d8a9700fb881408abb7f3b62223c1c0ca67ed195f347b3",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/treesitter-v3-07bf5b12daef.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "treesitter-v3-07bf5b12daef-sources.zip",
+        "id": 810561097,
+        "bytes": 4653240,
+        "sha256": "cc407adede1a40818d7ae7328d0c62da8e2e5beb8b2cf255e5c1844f243ddbe1",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/treesitter-v3-07bf5b12daef-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "treesitter-v3-07bf5b12daef.properties",
+        "id": 810561595,
+        "bytes": 244,
+        "sha256": "30311d209d983fa2f301cab056cf2fdb0c7c31125bc58e5aa6a60d0461c6b68a",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/treesitter-v3-07bf5b12daef.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "standing_user_authorization": true,
+    "overwrites": false,
+    "previous_assets": 119,
+    "release_assets": 122,
+    "old_assets_unchanged": true,
+    "production_download_regression": "not repeated; formal downloader tested with candidate bytes; anonymous production bytes identical"
+  },
+  "verified": [
+    "original Java bracket/parenthesis handlers",
+    "LF/CRLF/CR/EOF and correct caret shift",
+    "tabs/spaces, default string completion=false",
+    "real IME and hardware Enter",
+    "draft/single undo retained across recreation",
+    "settings reload, JSON has no Java rule, disabling clears handlers",
+    "existing completion Language retained; no sync and disk untouched"
+  ],
+  "remaining": [
+    "TreeSitterIndentProvider and original indent queries",
+    "incremental native tree/worker and other language interfaces",
+    "remaining designer/resources/build/Git/template/log functionality; overall migration incomplete"
+  ]
+}

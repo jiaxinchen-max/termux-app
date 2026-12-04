@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_file_open_with">打开方式…</string>
+    <string name="ide_open_with_saved_title">打开磁盘文件</string>
+    <string name="ide_open_with_unsaved">此文件有未保存的修改。外部应用将读取磁盘版本，编辑器草稿继续保留。</string>
+    <string name="ide_open_with_disk">打开磁盘版本</string>
+    <string name="ide_open_with_no_app">没有可打开此文件的应用。</string>
+</resources>

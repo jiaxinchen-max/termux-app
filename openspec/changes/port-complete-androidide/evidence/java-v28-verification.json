@@ -1,0 +1,62 @@
+{
+  "status": "passed",
+  "java": {
+    "component": "androidide-java-language-6093ca5b1bb042cc08023983b76bcaecf2465df192add4c90b3b361b8be6ed4b.jar",
+    "bytes": 9934634,
+    "sha256": "6093ca5b1bb042cc08023983b76bcaecf2465df192add4c90b3b361b8be6ed4b",
+    "reproduction_jdk": "Amazon Corretto 17.0.10+7",
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+    "source": "androidide-java-language-source-6093ca5b1bb042cc08023983b76bcaecf2465df192add4c90b3b361b8be6ed4b.zip",
+    "source_bytes": 3457148,
+    "source_sha256": "0d104ea401a137060a15d2818fce29ada11954f9101004c8e6a586a0a72ce767",
+    "pinned_source_files": 751,
+    "directory": "/home/builder/ide-component-builder/jobs/java-inline-static-kFvwDh/delivery",
+    "version": 28,
+    "source_reproduction_byte_identical": true,
+    "pin": "java-language-6093ca5b1bb042cc08023983b76bcaecf2465df192add4c90b3b361b8be6ed4b.properties",
+    "pin_sha256": "06f7549b50a9d0c0630fd3a816c6678a06e77dfcfcde3476ed29f9055e4cb437",
+    "pin_bytes": 308
+  },
+  "remote_tests_passed": 22,
+  "host_tests": [
+    {
+      "name": "com.termux.ui.ide.IdeCompletionSnapshotTest",
+      "tests": "13",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeModuleContextsTest",
+      "tests": "16",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0"
+    }
+  ],
+  "device": {
+    "status": "passed",
+    "component_sha256": {
+      "java": "6093ca5b1bb042cc08023983b76bcaecf2465df192add4c90b3b361b8be6ed4b"
+    },
+    "apk_sha256": "b8547770cde0d323c4e863b154a1f59fe0e4fee5d2cab7222db1c50af41e217a",
+    "serial": "emulator-5556",
+    "popup_static_method_and_field_single_undo": true,
+    "sdk_platform_source_opens_exact_readonly_member": true,
+    "agp_aar_source_with_missing_srcjar": true,
+    "popup_seconds": 16.366,
+    "agp_seconds": 16.867
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "b8547770cde0d323c4e863b154a1f59fe0e4fee5d2cab7222db1c50af41e217a",
+    "apk_bytes": 46125105,
+    "dex_count": 17,
+    "defined_classes": 15947,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "difference_from_previous_delivery_bytes": 0
+  },
+  "publication": "java-v28-publication.json"
+}

@@ -2,46 +2,203 @@ package com.termux.ui.ide;
 
 import android.content.Context;
 import android.content.res.Configuration;
-import android.graphics.Color;
 import android.graphics.Typeface;
 import android.text.InputType;
-import androidx.core.content.ContextCompat;
-import com.termux.ui.R;
+import android.util.TypedValue;
+import android.view.KeyEvent;
 import io.github.rosemoe.sora.widget.CodeEditor;
-import io.github.rosemoe.sora.widget.schemes.EditorColorScheme;
+import io.github.rosemoe.sora.widget.component.EditorAutoCompletion;
 
 /** Host configuration for the exact Sora editor revision used by AndroidIDE. */
 public final class IdeCodeEditor extends CodeEditor {
-    private Integer pendingScrollY;
-    public IdeCodeEditor(Context context) {
+    private android.graphics.Point pendingScroll;
+    private java.util.ArrayDeque<Runnable> layoutActions;
+    private volatile boolean layoutReady;
+    private boolean released;
+    private boolean softTabs = true;
+    private IdeCompletionLanguage completionLanguage;
+    private boolean deletionHadCompletion;
+    private boolean committingText;
+    private boolean resizing;
+    private boolean commentingLines;
+    private String syntaxEngine = "lexical";
+    public String getSyntaxEngine() { return syntaxEngine; }
+    void setSyntaxEngine(String engine) { syntaxEngine = engine; }
+    boolean usesTabs() { return !softTabs; }
+    void setSyntaxNewlines(io.github.rosemoe.sora.lang.smartEnter.NewlineHandler[] handlers) {
+        completionLanguage.newlines = handlers == null ? new io.github.rosemoe.sora.lang.smartEnter.NewlineHandler[0] : handlers;
+    }
+    void setSyntaxIndentation(com.termux.ide.plugin.api.IndentSyntaxPlugin plugin,String filename) {
+        completionLanguage.indentation=plugin;completionLanguage.indentFilename=filename;
+    }
+    private final android.os.Handler colorHandler=new android.os.Handler(android.os.Looper.getMainLooper());
+    private java.util.concurrent.Future<?> colorLoad;
+    private int colorGeneration;
+    private String appliedColorScheme="";
+    private boolean colorSchemeLoading;
+    private IdeEditorColors.Palette syntaxPalette;
+    IdeEditorColors.Palette getSyntaxPalette(){return syntaxPalette;}
+    private IdeSignatureWindow signatureWindow;
+    private java.util.ArrayDeque<Runnable> pendingEdits;
+    public IdeCodeEditor(Context context) { this(context, null); }
+    public IdeCodeEditor(Context context, String filename) {
         super(context);
-        setTextSize(14);
         setTypefaceText(Typeface.MONOSPACE);
         setLineNumberEnabled(true);
-        setPinLineNumber(true);
-        setTabWidth(4);
-        setWordwrap(false);
         setUndoEnabled(true);
-        setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         // Keep code and identifiers out of keyboard fullscreen/personalized learning.
         getProps().disallowSuggestions = true;
         getProps().allowFullscreen = false;
-        boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-            == Configuration.UI_MODE_NIGHT_YES;
-        setColorScheme(dark ? new io.github.rosemoe.sora.widget.schemes.SchemeDarcula()
-            : new EditorColorScheme());
-        EditorColorScheme colors = getColorScheme();
-        int surface = ContextCompat.getColor(context, R.color.local_games_background);
-        colors.setColor(EditorColorScheme.WHOLE_BACKGROUND, surface);
-        colors.setColor(EditorColorScheme.LINE_NUMBER_BACKGROUND, surface);
-        colors.setColor(EditorColorScheme.LINE_DIVIDER, surface);
-        colors.setColor(EditorColorScheme.TEXT_NORMAL,
-            ContextCompat.getColor(context, R.color.local_games_on_surface));
-        colors.setColor(EditorColorScheme.LINE_NUMBER,
-            ContextCompat.getColor(context, R.color.local_games_on_surface_secondary));
-        colors.setColor(EditorColorScheme.KEYWORD, Color.parseColor(dark ? "#91BFFF" : "#1757A0"));
-        colors.setColor(EditorColorScheme.LITERAL, Color.parseColor(dark ? "#AACD8A" : "#387030"));
+        completionLanguage = new IdeCompletionLanguage(filename != null && filename.endsWith(".java"));
+        setEditorLanguage(completionLanguage);
+        getComponent(io.github.rosemoe.sora.widget.component.EditorAutoCompletion.class).setAdapter(new IdeCompletionAdapter());
+        clearCompletions();
+        reloadSettings();
+    }
+    public void reloadSettings() {
+        IdeEditorSettings settings = IdeEditorSettings.load(getContext());
+        int inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+        if (settings.visiblePasswordInput) inputType |= InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD;
+        if (getInputType() != inputType) setInputType(inputType);
+        Typeface font = IdeEditorFont.load(getContext(), settings.customFont);
+        if (!font.equals(getTypefaceText())) setTypefaceText(font);
+        if (!font.equals(getTypefaceLineNumber())) setTypefaceLineNumber(font);
+        softTabs = settings.softTabs;
+        completionLanguage.softTabs = softTabs;
+        completionLanguage.tabWidth = settings.tabWidth;
+        // Keep code text at its own sp size while the IDE applies an interface-only scale.
+        Context fontContext = getContext();
+        float systemScale = fontContext.getApplicationContext().getResources().getConfiguration().fontScale;
+        if (getResources().getConfiguration().fontScale != systemScale) {
+            Configuration fontConfig = new Configuration();
+            fontConfig.fontScale = systemScale;
+            fontContext = fontContext.createConfigurationContext(fontConfig);
+        }
+        float px = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, settings.fontSize,
+            fontContext.getResources().getDisplayMetrics());
+        if (Math.abs(getTextSizePx() - px) > 0.01f) setTextSizePx(px);
+        if (getTabWidth() != settings.tabWidth) setTabWidth(settings.tabWidth);
+        setWordwrap(settings.wordwrap); setPinLineNumber(settings.pinLineNumbers);
+        getProps().stickyScroll = settings.stickyScroll;
+        setLigatureEnabled(settings.ligatures); setNonPrintablePaintingFlags(settings.whitespace);
+        getComponent(io.github.rosemoe.sora.widget.component.Magnifier.class).setEnabled(settings.magnifier);
+        getProps().useICULibToSelectWords = settings.useIcu;
+        getProps().deleteEmptyLineFast = settings.deleteEmptyLines;
+        getProps().deleteMultiSpaces = settings.deleteTabs ? -1 : 1;
+        reloadColorScheme();
+        invalidate();
+    }
+    public String appliedColorScheme(){return appliedColorScheme;}
+    public boolean isColorSchemeLoading(){return colorSchemeLoading;}
+    public void reloadColorScheme() {
+        int generation=++colorGeneration;if(colorLoad!=null)colorLoad.cancel(true);
+        syntaxPalette=null;setColorScheme(IdeEditorColors.defaults(getContext()));appliedColorScheme="";colorSchemeLoading=false;
+        String key=IdeEditorSettings.load(getContext()).colorScheme;if(key.isEmpty())return;
+        colorSchemeLoading=true;
+        colorLoad=IdeEditorColors.readAsync(getContext(),key,palette->colorHandler.post(()->{
+            if(!released&&generation==colorGeneration){colorSchemeLoading=false;if(palette!=null){syntaxPalette=palette;setColorScheme(palette.create());appliedColorScheme=palette.key;}}
+        }));
+    }
+    public void clearCompletions() {
+        if (getComponent(io.github.rosemoe.sora.widget.component.EditorAutoCompletion.class).isShowing())
+            android.util.Log.d("IdeCompletion", "Cleared popup: editable=" + isEditable() + ", focus=" + hasFocus());
+        if (completionLanguage != null) completionLanguage.clear();
+        getComponent(io.github.rosemoe.sora.widget.component.EditorAutoCompletion.class).setEnabled(false);
+    }
+    public void applyCompletion(IdeCompletionSnapshot.Edit edit) { completionLanguage.apply(this, edit); }
+    public void applyImport(IdeCompletionSnapshot.Edit edit) { completionLanguage.applyImport(this, edit); }
+    public void applyImportAction(IdeImportAction.Plan plan) { completionLanguage.applyImportAction(this, plan); }
+    public boolean isCommittingText() { return committingText; }
+    public boolean isResizing() { return resizing; }
+    @Override public void commitText(CharSequence text, boolean autoIndent) {
+        boolean previous = committingText; committingText = true;
+        try { super.commitText(text, autoIndent); } finally { committingText = previous; }
+    }
+    public boolean isCompletionShowing() {
+        return getComponent(io.github.rosemoe.sora.widget.component.EditorAutoCompletion.class).isShowing();
+    }
+    @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_TAB && event.hasNoModifiers() && isEditable()) {
+            EditorAutoCompletion popup = getComponent(EditorAutoCompletion.class);
+            if (popup.isShowing() && popup.getCurrentPosition() < 0) popup.moveDown();
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+    public void showSignature(CharSequence text) {
+        if (signatureWindow == null) signatureWindow = new IdeSignatureWindow(this);
+        signatureWindow.display(text);
+    }
+    public void hideSignature() { if (signatureWindow != null) signatureWindow.dismiss(); }
+    public boolean isSignatureShowing() { return signatureWindow != null && signatureWindow.isShowing(); }
+    public boolean isApplyingCompletion() { return commentingLines || completionLanguage != null && completionLanguage.applying; }
+    /** AndroidIDE CommentAction/UncommentAction semantics, with atomic capacity rejection. */
+    public boolean commentLines(boolean remove) {
+        if (!isEditable()) return false;
+        io.github.rosemoe.sora.text.Content text = getText();
+        int first = getCursor().getLeftLine(), last = getCursor().getRightLine();
+        if (!remove && text.length() + 2 * (last - first + 1) > IdeEditorBuffer.MAX_LENGTH) return false;
+        commentingLines = true;
+        text.beginBatchEdit();
+        try {
+            for (int line = first; line <= last; line++) {
+                if (!remove) text.insert(line, 0, "//");
+                else {
+                    String value = text.getLineString(line); int column = 0;
+                    while (column < value.length() && (Character.isWhitespace(value.charAt(column))
+                            || Character.isSpaceChar(value.charAt(column)))) column++;
+                    if (value.startsWith("//", column)) text.delete(line, column, line, column + 2);
+                }
+            }
+        } finally { text.endBatchEdit(); commentingLines = false; }
+        return true;
+    }
+    public boolean deletionHadCompletion() { return deletionHadCompletion; }
+    @Override public void afterDelete(io.github.rosemoe.sora.text.Content content, int startLine, int startColumn,
+            int endLine, int endColumn, CharSequence deletedContent) {
+        // Sora's own ContentChangeEvent listener can hide/restart the popup before
+        // the host listener runs. Capture visibility before dispatching that event.
+        boolean previous = deletionHadCompletion;
+        deletionHadCompletion = completionLanguage != null
+            && getComponent(io.github.rosemoe.sora.widget.component.EditorAutoCompletion.class).isShowing();
+        try { super.afterDelete(content, startLine, startColumn, endLine, endColumn, deletedContent); }
+        finally { deletionHadCompletion = previous; }
+    }
+    public void showCompletions(IdeCompletionSnapshot snapshot, java.util.List<IdeCompletionSnapshot.Edit> items,
+            java.util.function.BooleanSupplier current) {
+        clearCompletions();
+        if (items.isEmpty() || !current.getAsBoolean()) return;
+        completionLanguage.offer(snapshot, items, current);
+        io.github.rosemoe.sora.widget.component.EditorAutoCompletion popup =
+            getComponent(io.github.rosemoe.sora.widget.component.EditorAutoCompletion.class);
+        // Pinned Sora clips a wide-screen cursor-following popup to zero width at
+        // the right edge of a horizontally scrolled line. Use its existing centered mode.
+        float dp = getDpUnit();
+        boolean tight = getWidth() >= 500 * dp
+            && updateCursorAnchor() + 20 * dp + Math.min(300 * dp, getWidth() / 2f) > getWidth();
+        popup.setCompletionWndPositionMode(tight
+            ? io.github.rosemoe.sora.widget.component.EditorAutoCompletion.WINDOW_POS_MODE_FULL_WIDTH_ALWAYS
+            : io.github.rosemoe.sora.widget.component.EditorAutoCompletion.WINDOW_POS_MODE_AUTO);
+        popup.setEnabledAnimation(false); popup.setEnabled(true); popup.requireCompletion();
+    }
+    @Override public void indentLines(boolean onlyIfSelected) {
+        if (softTabs) { super.indentLines(onlyIfSelected); return; }
+        if (!isEditable() || onlyIfSelected && !getCursor().isSelected()) return;
+        // Pinned Sora's aligned-indent branch always inserts spaces. Adapt hard tabs here,
+        // retaining its Content batch/undo handling and leaving the pinned source untouched.
+        io.github.rosemoe.sora.text.Content text = getText();
+        int start = getCursor().getLeftLine(), end = getCursor().getRightLine(), width = getTabWidth();
+        text.beginBatchEdit();
+        try {
+            for (int line = start; line <= end; line++) {
+                CharSequence value = text.getLine(line); int column = 0, spaces = 0;
+                while (column < value.length() && (value.charAt(column) == ' ' || value.charAt(column) == '\t')) {
+                    spaces += value.charAt(column) == '\t' ? width : 1; column++;
+                }
+                int next = (spaces / width + 1) * width;
+                text.replace(line, 0, line, column, io.github.rosemoe.sora.text.TextUtils.createIndent(next, width, true));
+            }
+        } finally { text.endBatchEdit(); }
     }
     @Override public android.view.inputmethod.InputConnection onCreateInputConnection(
             android.view.inputmethod.EditorInfo attributes) {
@@ -50,7 +207,42 @@ public final class IdeCodeEditor extends CodeEditor {
         return connection;
     }
     @Override public void setText(CharSequence text) {
+        if (pendingEdits != null) pendingEdits.clear();
+        if (layoutActions != null) layoutActions.clear();
+        pendingScroll = null;
         super.setText(text instanceof IdeEditorBuffer ? text : new IdeEditorBuffer(text));
+    }
+    @Override protected void createLayout(boolean clearWordwrapCache) {
+        // Upstream sets its busy flag on a worker, after callers can already submit edits.
+        layoutReady = false;
+        super.createLayout(clearWordwrapCache);
+    }
+    @Override public boolean isEditable() { return layoutReady && super.isEditable(); }
+    public void whenReady(Runnable action) {
+        if (released) return;
+        if (isEditable()) action.run();
+        else {
+            if (pendingEdits == null) pendingEdits = new java.util.ArrayDeque<>();
+            pendingEdits.add(action);
+        }
+    }
+    public void whenLayoutReady(Runnable action) {
+        if (released) return;
+        if (viewportReady()) {
+            action.run();
+        } else {
+            if (layoutActions == null) layoutActions = new java.util.ArrayDeque<>();
+            layoutActions.add(action);
+        }
+    }
+    @Override public void undo() { whenReady(() -> super.undo()); }
+    @Override public void redo() { whenReady(() -> super.redo()); }
+    @Override public void release() {
+        released = true; colorGeneration++; colorSchemeLoading=false;if(colorLoad!=null)colorLoad.cancel(true);colorHandler.removeCallbacksAndMessages(null);
+        if (signatureWindow != null) { signatureWindow.close(); signatureWindow = null; }
+        if (pendingEdits != null) pendingEdits.clear();
+        if (layoutActions != null) layoutActions.clear();
+        super.release();
     }
     /** UTF16 offsets match document storage and Sora's indexer. */
     public int getSelectionStart() { return getCursor().getLeft(); }
@@ -60,25 +252,50 @@ public final class IdeCodeEditor extends CodeEditor {
             .getCharPosition(Math.max(0, Math.min(offset, length())));
         setSelection(position.line, position.column);
     }
+    public void restoreSelection(int start, int end) {
+        io.github.rosemoe.sora.text.CharPosition left = getText().getIndexer().getCharPosition(Math.max(0, Math.min(start, length())));
+        io.github.rosemoe.sora.text.CharPosition right = getText().getIndexer().getCharPosition(Math.max(left.index, Math.min(end, length())));
+        setSelectionRegion(left.line, left.column, right.line, right.column);
+    }
     public void restoreScroll(int y) {
-        pendingScrollY = y;
+        restoreScroll(getOffsetX(), y);
+    }
+    public void restoreScroll(int x, int y) {
+        pendingScroll = new android.graphics.Point(x, y);
         applyPendingScroll();
     }
+    public int viewportX() { return pendingScroll == null ? getOffsetX() : pendingScroll.x; }
+    public int viewportY() { return pendingScroll == null ? getOffsetY() : pendingScroll.y; }
     @Override protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
-        super.onSizeChanged(width, height, oldWidth, oldHeight);
-        applyPendingScroll();
+        boolean previous = resizing; resizing = true;
+        try { super.onSizeChanged(width, height, oldWidth, oldHeight); applyPendingScroll(); drainLayoutActions(); }
+        finally { resizing = previous; }
     }
     @Override public void setLayoutBusy(boolean busy) {
+        if (busy) layoutReady = false;
         super.setLayoutBusy(busy);
-        if (!busy) applyPendingScroll();
+        if (!busy) {
+            layoutReady = true;
+            applyPendingScroll();
+            drainLayoutActions();
+            while (!released && isEditable() && pendingEdits != null && !pendingEdits.isEmpty()) pendingEdits.remove().run();
+        }
     }
     private void applyPendingScroll() {
-        if (pendingScrollY == null || getHeight() <= 0 || !isEditable()) return;
-        int offset = Math.max(0, Math.min(pendingScrollY, getScrollMaxY()));
-        pendingScrollY = null;
+        if (pendingScroll == null || !viewportReady()) return;
+        int x = Math.max(0, Math.min(pendingScroll.x, getScrollMaxX()));
+        int y = Math.max(0, Math.min(pendingScroll.y, getScrollMaxY()));
+        pendingScroll = null;
         getScroller().forceFinished(true);
-        getScroller().startScroll(getOffsetX(), offset, 0, 0, 0);
+        getScroller().startScroll(x, y, 0, 0, 0);
         getScroller().abortAnimation();
         invalidate();
+    }
+    private boolean viewportReady() {
+        return !released && layoutReady && getWidth() > 0 && getHeight() > 0;
+    }
+    private void drainLayoutActions() {
+        while (viewportReady() && layoutActions != null && !layoutActions.isEmpty())
+            layoutActions.remove().run();
     }
 }

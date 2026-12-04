@@ -1,0 +1,6 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="ring"
+    android:innerRadiusRatio="3" android:thicknessRatio="6" android:useLevel="false">
+    <size android:width="24dp" android:height="24dp"/>
+    <gradient android:type="radial" android:gradientRadius="18dp" android:centerX="0.4"
+        android:centerY="0.6" android:startColor="#ff2288cc" android:endColor="#ffee7744"/>
+</shape>

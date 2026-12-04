@@ -1,0 +1,1 @@
+<navigation xmlns:android='http://schemas.android.com/apk/res/android' xmlns:app='http://schemas.android.com/apk/res-auto' android:id='@+id/screen'><fragment android:id='@+id/main' android:name='test.generated.input.Screen'><deepLink app:uri='https://example.invalid/generated'/></fragment></navigation>

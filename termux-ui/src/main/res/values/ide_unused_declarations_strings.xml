@@ -1,0 +1,8 @@
+<resources>
+    <string name="ide_java_variable_to_statement">Convert unused variable to statement</string>
+    <string name="ide_java_field_to_block">Convert unused field to initializer block</string>
+    <string name="ide_java_remove_method">Remove unused method</string>
+    <string name="ide_java_remove_class">Remove unused class</string>
+    <string name="ide_java_unused_preview">Preview unused declaration change</string>
+    <string name="ide_java_unused_update">Update the Java component for unused declaration actions</string>
+</resources>

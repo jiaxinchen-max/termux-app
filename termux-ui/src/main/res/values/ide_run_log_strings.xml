@@ -1,0 +1,10 @@
+<resources>
+    <item name="ide_run_logs_inject" type="id"/><item name="ide_run_logs_priority" type="id"/><item name="ide_run_logs_filter" type="id"/><item name="ide_run_logs_text" type="id"/><item name="ide_run_logs_status" type="id"/>
+    <string name="ide_run_logs">App runtime logs</string>
+    <string name="ide_run_logs_scope">Rebuild and reinstall the debug APK with injection enabled before starting logs. On Android 12 and later, captures processes that share the selected app UID. Hiding this panel keeps the session; Stop disconnects readers. Live buffer: last 2,000 lines / 256 Ki characters; session ends after 10 minutes or 8 MiB of input.</string>
+    <string name="ide_run_logs_inject">Inject LogSender into future debuggable app builds</string>
+    <string name="ide_run_logs_launch">Select app, receive and launch</string><string name="ide_run_logs_stop">Stop</string><string name="ide_run_logs_clear">Clear</string><string name="ide_run_logs_filter">Filter text</string>
+    <string name="ide_run_logs_active">Receiving %1$s · %2$d readers · %3$d dropped lines</string><string name="ide_run_logs_stopped">Stopped %1$s · %2$d readers · %3$d dropped lines</string>
+    <string name="ide_run_logs_confirm">Start a 10-minute runtime log session for this installed debuggable application, then launch it?\n\n%1$s</string>
+    <string name="ide_run_logs_export">Export filtered logs</string>
+</resources>

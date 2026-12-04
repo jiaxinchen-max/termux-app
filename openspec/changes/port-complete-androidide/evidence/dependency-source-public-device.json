@@ -1,0 +1,79 @@
+{
+  "passed": true,
+  "seconds": 119.937,
+  "components": [
+    {
+      "component": "java-language",
+      "version": 5,
+      "state": "VERIFIED",
+      "bytes": 7796441,
+      "sha256": "20958354a1943d6dbc878b3ba42e9518dcc06c6442e659ce474d5255f6c62bd9",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-20958354a1943d6dbc878b3ba42e9518dcc06c6442e659ce474d5255f6c62bd9.jar",
+      "normal_application_download": true,
+      "initial_private_install_moved": true,
+      "initial_archive_absent": true,
+      "initial_partial_absent": true
+    },
+    {
+      "component": "tooling",
+      "version": 3,
+      "state": "VERIFIED",
+      "bytes": 18206447,
+      "sha256": "b489cef5e343a05dd1629f1bcc8440954bb21651a2b7314c60ac3d1c661962b8",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-tooling-b489cef5e343a05dd1629f1bcc8440954bb21651a2b7314c60ac3d1c661962b8.jar",
+      "normal_application_download": true,
+      "initial_private_install_moved": true,
+      "initial_archive_absent": true,
+      "initial_partial_absent": true
+    }
+  ],
+  "metrics": {
+    "project": "ui-dependency-source-2b69a07f-d6fa-4954-a30f-2757ea750561",
+    "sync_ms": 86267,
+    "synced_at": 1795873849498,
+    "source_attachment": "/data/user/0/com.termux/files/home/projects/ui-dependency-source-2b69a07f-d6fa-4954-a30f-2757ea750561/repo/fixture/api/1.0/api-1.0-sources.jar",
+    "real_source_attachment_and_exact_overload": true,
+    "readonly_recreation_and_search": true,
+    "back_forward_after_tab_close": true,
+    "draft_cursor_undo_redo_preserved": true,
+    "project_and_archive_unchanged": true,
+    "no_extraction": true,
+    "native_tasks_cleaned": true
+  },
+  "installed_apks": [
+    {
+      "package": "com.termux",
+      "bytes": 51031029,
+      "sha256": "af82cebcad933c9c63ade989a8e2e489a0bba5f66e5f478615e2c1bff35a1749",
+      "installed_sha256": "af82cebcad933c9c63ade989a8e2e489a0bba5f66e5f478615e2c1bff35a1749"
+    },
+    {
+      "package": "com.termux.test",
+      "bytes": 940190,
+      "sha256": "aed96f42f61d8c15daac30381fed123b8b58950653ebdde05ab95934828288c3",
+      "installed_sha256": "aed96f42f61d8c15daac30381fed123b8b58950653ebdde05ab95934828288c3"
+    }
+  ],
+  "apks_unchanged": true,
+  "new_apk_build_or_install": false,
+  "public_model_file": "dependency-source-public-model.json",
+  "cleanup": {
+    "fixture_removed": "ui-dependency-source-2b69a07f-d6fa-4954-a30f-2757ea750561",
+    "original_projects_preserved": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome"
+    ],
+    "original_models_preserved": 11,
+    "original_model_sha256_unchanged": true,
+    "original_language_tasks_preserved": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "prior_completed_job_restored": true,
+    "fixture_model_and_job_removed": true,
+    "metrics_removed": true,
+    "private_component_backups_removed": true,
+    "old_local_apk_backup_bytes_removed": 51030561,
+    "normal_download_caches_retained": true
+  }
+}

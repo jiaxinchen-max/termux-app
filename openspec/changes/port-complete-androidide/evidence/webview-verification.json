@@ -1,0 +1,131 @@
+{
+  "status": "passed",
+  "component": {
+    "status": "published-anonymous-verified",
+    "bytes": 835198,
+    "sha256": "54ede16f11f6d4095c07850396ea57fca9ffb6d96a120c569b02af39e693b09a",
+    "source_zip_bytes": 2888776,
+    "source_zip_sha256": "b5acc329a27d435681ebcb5a06a9ad0a51de98b36008f34c819fbbdebb531820",
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "upstream_compiled_files": 74,
+    "widget_adapter_sources": 51,
+    "widget_runtime_sources": 5,
+    "resource_dependency_compiled_locally": false
+  },
+  "reproduction": "webview-reproduction.json",
+  "host_tests": 4,
+  "engine": {
+    "status": "passed",
+    "native_archive_first_provider_initialization": true,
+    "image_array_theme_density_profiles_before_webview": 2,
+    "actual_hardware_window": true,
+    "sdk_webview_no_page_requested": true,
+    "instance_settings_and_navigation_restricted": true,
+    "native_overlay_parent_child_selection_and_drag": true,
+    "sdk_destroy_and_idempotence": true,
+    "editable_partial_construction_disposed": true,
+    "native_partial_inflation_disposed": true,
+    "live_plugin_viewports_at_end": 0,
+    "invalid_manifest_and_dex_rejections": 4,
+    "resource_snapshot_compilations": 2,
+    "extra_manifest_validation_links": 3,
+    "elapsed_ms": 32833
+  },
+  "ui": {
+    "status": "passed",
+    "actual_native_control_tap_selection": true,
+    "refresh_rotation_add_undo_destroy_previous_viewports": true,
+    "system_close_preserves_editable_viewport": true,
+    "apply_and_unchanged_cancel_destroy": true,
+    "scaled_canvas_sdk_screen_transform": true,
+    "palette_add_undo": true,
+    "web_alpha_and_recreation": true,
+    "single_editor_history": true,
+    "web_native_overlay_preserved": true,
+    "disk_unchanged": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0,
+    "elapsed_ms": 17400
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "4ff04465fe7348e982638b785479c59f5b6ed4ecc36246c82e8e99d389e0a035",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true,
+    "unique_probe_and_fixture_removed_by_test": true,
+    "candidate": "SHA-verified locally SDK-built ART JAR; production pin/protocol and read-only DEX loader"
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "4ff04465fe7348e982638b785479c59f5b6ed4ecc36246c82e8e99d389e0a035",
+    "apk_bytes": 48897320,
+    "dex_count": 17,
+    "defined_classes": 15697,
+    "missing_classes": [],
+    "errors": []
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 167,
+    "assets": [
+      {
+        "name": "designer-drawables-v22-54ede16f11f6.jar",
+        "id": 811841951,
+        "bytes": 835198,
+        "sha256": "54ede16f11f6d4095c07850396ea57fca9ffb6d96a120c569b02af39e693b09a",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v22-54ede16f11f6.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v22-54ede16f11f6-sources.zip",
+        "id": 811842128,
+        "bytes": 2888776,
+        "sha256": "b5acc329a27d435681ebcb5a06a9ad0a51de98b36008f34c819fbbdebb531820",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v22-54ede16f11f6-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v22-54ede16f11f6.properties",
+        "id": 811842370,
+        "bytes": 253,
+        "sha256": "dff73e00e27977a80d363221fa2800740d660e5f56d9918a7026e12958a255c1",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v22-54ede16f11f6.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 170
+  },
+  "actual_reuse": [
+    "Unchanged original WebViewAdapter and original AbsoluteLayoutAdapter dispatch",
+    "Real SDK WebView/provider, with per-instance blank preview restrictions; no HTML/browser engine embedded",
+    "Public PackageManager configured Resources API31+ and legacy fallback, known generated archive ApplicationInfo",
+    "SDK binary XML reader restricted by the private root layout assetCookie, plus SDK package/resource ID validation",
+    "Additive WidgetPlugin.release tree ABI; optional SDK plugin owns recursive native destroy and diagnostics; host owns root detach"
+  ],
+  "limits": [
+    "Original adapter has no URL/HTML/JavaScript loader; blank SDK viewport and native overlays only, no project web-page preview claimed",
+    "No HTML pixel comparison or rendering of remote/local pages claimed",
+    "WebView158/API35 existing arm64 emulator only; older/OEM/provider versions not runtime verified",
+    "Diagnostic live count tracks plugin viewports through successful native destroy, not termination of global provider threads/processes",
+    "Resource manifest validator accepts only this internally-generated min26/target34 no-code package; it is not a general APK parser",
+    "All51 original adapters are in the source inventory; runtime exposed attributes remain the verified subset and full original inflater/resource/project/metadata are still incomplete",
+    "Two new device methods only; old language/game regressions were not repeated"
+  ],
+  "iterations": [
+    "Initial engine fixture omitted required existing empty work directory; test corrected without weakening guard",
+    "Initial system UI did not return WebView; manifest lookup by cookie0 could select a shared-library manifest after provider load; root assetCookie now scopes the SDK reader to the private APK",
+    "Initial failure retained in webview-initial-fixture-and-system-failure.log; final same-run engine/UI passed with final component/main APK"
+  ],
+  "next": "Original inflater main loop, view wrappers/resource-project facade and designer metadata; preserve the verified SDK lifecycle bridge"
+}

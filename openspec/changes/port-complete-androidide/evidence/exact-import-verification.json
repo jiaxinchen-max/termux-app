@@ -1,0 +1,110 @@
+{
+  "status": "delivered",
+  "scope": "Explicit Java unresolved-type import, including a single Unicode code point; normal completion prefix threshold unchanged",
+  "component": {
+    "component": "androidide-java-language-20b9d1a4d89e17820cbd08939a5d64500bf9eb09422dae3d01cb9700ccce1fb0.jar",
+    "bytes": 9768987,
+    "sha256": "20b9d1a4d89e17820cbd08939a5d64500bf9eb09422dae3d01cb9700ccce1fb0",
+    "reproduction_jdk": "Amazon Corretto 17.0.10+7",
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+    "source": "androidide-java-language-source-20b9d1a4d89e17820cbd08939a5d64500bf9eb09422dae3d01cb9700ccce1fb0.zip",
+    "source_bytes": 3332646,
+    "source_sha256": "156a42b9219483a8a01001f51eefa445ef4cbf972dc76ca86fd639709cc749b6",
+    "pinned_source_files": 705
+  },
+  "component_tests": 7,
+  "host_tests": 5,
+  "device_seconds": 44.312,
+  "device_metrics": {
+    "elapsed_ms": 43449,
+    "project": "RainbowVulkanSnake",
+    "synced_at": 1795973354254,
+    "new_syncs": 0,
+    "one_letter_exact_import_from_other_unsaved_package": true,
+    "cancel_recreate_apply": true,
+    "selection_crlf_header_single_undo_redo": true,
+    "zero_errors_after_import": true,
+    "disk_unchanged": true
+  },
+  "source_reproduction": {
+    "source_sha256": "156a42b9219483a8a01001f51eefa445ef4cbf972dc76ca86fd639709cc749b6",
+    "expected_sha256": "20b9d1a4d89e17820cbd08939a5d64500bf9eb09422dae3d01cb9700ccce1fb0",
+    "tests_rerun": false,
+    "build_exit": 0,
+    "rebuilt_sha256": "20b9d1a4d89e17820cbd08939a5d64500bf9eb09422dae3d01cb9700ccce1fb0",
+    "identical": true
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 131,
+    "assets": [
+      {
+        "name": "androidide-java-language-20b9d1a4d89e17820cbd08939a5d64500bf9eb09422dae3d01cb9700ccce1fb0.jar",
+        "id": 810811413,
+        "bytes": 9768987,
+        "sha256": "20b9d1a4d89e17820cbd08939a5d64500bf9eb09422dae3d01cb9700ccce1fb0",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-20b9d1a4d89e17820cbd08939a5d64500bf9eb09422dae3d01cb9700ccce1fb0.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "androidide-java-language-source-20b9d1a4d89e17820cbd08939a5d64500bf9eb09422dae3d01cb9700ccce1fb0.zip",
+        "id": 810811888,
+        "bytes": 3332646,
+        "sha256": "156a42b9219483a8a01001f51eefa445ef4cbf972dc76ca86fd639709cc749b6",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-source-20b9d1a4d89e17820cbd08939a5d64500bf9eb09422dae3d01cb9700ccce1fb0.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "java-language-20b9d1a4d89e17820cbd08939a5d64500bf9eb09422dae3d01cb9700ccce1fb0.properties",
+        "id": 810812066,
+        "bytes": 308,
+        "sha256": "60e0f5ab0bb909d66d8c0ffcd7aa1d0319de88d7775c33f49fe5509c750e5057",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/java-language-20b9d1a4d89e17820cbd08939a5d64500bf9eb09422dae3d01cb9700ccce1fb0.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 134,
+    "source_archive_local_disk": false
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "9a6e69923918326db2cfe1964a51b15ecc3c09ddbef16a1e2b9f960e05bd9bb0",
+    "apk_bytes": 48895573,
+    "dex_count": 17,
+    "defined_classes": 15685,
+    "missing_classes": [],
+    "errors": []
+  },
+  "host_apk_delta_bytes": 0,
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "9a6e69923918326db2cfe1964a51b15ecc3c09ddbef16a1e2b9f960e05bd9bb0",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "unique_probe_removed_by_test": true,
+    "candidate": "verified remote JAR in private install directory; protocol/hash revalidated by native client"
+  },
+  "reused": "existing javac diagnostics/AST, JavaImports inventory/accessibility/conflicts/header edit; matches pinned AddImportAction exact public-top-level type search",
+  "new_remote_workspace": "/home/builder/ide-component-builder/jobs/java-exact-import-v16-1796005903",
+  "jvm_source_zip_stored_on_host": false,
+  "initial_failures": [
+    "Clone filtered 7 upstream source paths named build; restored from locked original, source inventory verification passed.",
+    "Stress test used 1100 mismatching public class filenames and exhausted javac diagnostics; fixture filenames corrected.",
+    "Initial UI flow passed import/undo but asserted zero diagnostics rather than zero ERRORs. Actual remaining diagnostic is original SnakeActivity VIBRATOR_SERVICE deprecation warning; corrected severity assertion and reran only affected UI."
+  ],
+  "remaining": [
+    "nested/member type and static imports through diagnostic fix",
+    "batch diagnostic actions, remaining code actions/refactors",
+    "remaining general migration"
+  ],
+  "goal_still_active": true
+}

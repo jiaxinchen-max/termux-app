@@ -1,0 +1,4 @@
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:layout_width="?attr/paramsWidth" android:layout_height="?attr/paramsHeight"
+        android:layout_marginLeft="?attr/paramsGap" android:paddingLeft="?attr/paramsGap" android:text="Merge" />
+</merge>

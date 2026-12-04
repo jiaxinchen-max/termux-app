@@ -1,0 +1,14 @@
+{
+  "candidate_version": 40,
+  "original_module_resource_methods": "Four methods compiled only on6022 in module_graph binary input; original matching/filtering/order and sets retained, one unconditional emptyList return fixed",
+  "sdk_transport": "Explicit PackageCompiler/LinkedPackageCompiler with immutable current/source/external values snapshots; table package ownership validated",
+  "original_runtime": "Original AAPT TableExtractor/ResourceTable/config matching and new original AndroidModule table-selection facet",
+  "lookup_context": "Qualified source/external scalars, arrays and style-parent/item references retain originating package; original parser module facade routes through original type-aware selection; no numeric application/dependency IDs synthesized",
+  "source_dependency_boundary": "Package input raw sources stay in remote XML corresponding source archive; SDK build copies only exact SHA-verified class and records public corresponding-source pin",
+  "not_claimed": [
+    "Whole AndroidModule class",
+    "Independent application/dependency linked binary IDs",
+    "Full resource registry/parser lifecycle",
+    "Arbitrary dependency XML drawable/native binary package ownership"
+  ]
+}

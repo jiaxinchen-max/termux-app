@@ -1,0 +1,55 @@
+{
+  "status": "passed",
+  "design_plugin_version": 45,
+  "sdk": 34,
+  "component": {
+    "bytes": 1532914,
+    "sha256": "b63f012f6d2ec5362a31e44586b6d4563a7c84f1476ae2f18b4c7c6dc1047d08",
+    "source_zip_bytes": 3257845,
+    "source_zip_sha256": "77c61b91691a79d78e99003526cac20c2b9718e4eab74c1365b4534dda37d35f",
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "upstream_compiled_files": 106
+  },
+  "host_tests": {
+    "tests": 9,
+    "skipped": 0,
+    "errors": 0,
+    "failures": 0
+  },
+  "device": {
+    "status": "passed",
+    "serial": "emulator-5556",
+    "test": "com.termux.ui.ide.IdeNativePackagesEngineTest#editableIncludesFollowPlatformLayoutAliasesAndKeepTheOwningPackage",
+    "seconds": 10.002,
+    "apk_sha256": "0edb65a64d7613e93798bc133dd19f4a25af5a94f795ef17b9e95a03d84a0a88",
+    "component_sha256": {
+      "drawables": "b63f012f6d2ec5362a31e44586b6d4563a7c84f1476ae2f18b4c7c6dc1047d08"
+    },
+    "matches_android_layout_inflater": true,
+    "original_xml_preserved": true
+  },
+  "reproduction": {
+    "status": "passed",
+    "sha256": "b63f012f6d2ec5362a31e44586b6d4563a7c84f1476ae2f18b4c7c6dc1047d08",
+    "source_zip_sha256": "77c61b91691a79d78e99003526cac20c2b9718e4eab74c1365b4534dda37d35f"
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "0edb65a64d7613e93798bc133dd19f4a25af5a94f795ef17b9e95a03d84a0a88",
+    "apk_bytes": 46129201,
+    "dex_count": 17,
+    "defined_classes": 15949,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk"
+  },
+  "coverage": [
+    "local-day concrete layout",
+    "night selection of a cross-package alias chain",
+    "local theme and include dimensions",
+    "target package drawable",
+    "cycle rejection",
+    "original author XML"
+  ],
+  "publication": "layout-alias-v45-publication.json"
+}

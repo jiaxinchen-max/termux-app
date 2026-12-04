@@ -194,7 +194,8 @@ public class IdeEditorRestoreTest {
         await(scenario, activity -> click(activity.findViewById(android.R.id.content), label));
     }
     private boolean click(View view, String label) {
-        if (view instanceof TextView && (label.contentEquals(((TextView)view).getText()) || label.contentEquals(view.getContentDescription()))) {
+        if (view instanceof TextView && (label.contentEquals(((TextView)view).getText()) ||
+            (view.getContentDescription() != null && label.contentEquals(view.getContentDescription())))) {
             View target = view;
             while (!target.isClickable() && target.getParent() instanceof View) target = (View)target.getParent();
             return target.performClick();

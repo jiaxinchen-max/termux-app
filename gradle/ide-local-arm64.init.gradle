@@ -1,0 +1,25 @@
+// Optional local SDK verification profile; standalone component tasks remain guarded.
+allprojects { project ->
+    project.tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+        maxParallelForks = 1
+        maxHeapSize = '768m'
+        jvmArgs '-XX:ActiveProcessorCount=2'
+        systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+    }
+    ['com.android.application', 'com.android.library'].each { plugin ->
+        project.plugins.withId(plugin) {
+            project.extensions.getByName('androidComponents').finalizeDsl { android ->
+                android.defaultConfig.ndk.abiFilters.clear()
+                android.defaultConfig.ndk.abiFilters.add('arm64-v8a')
+                if (project.path == ':termux-x11') {
+                    android.defaultConfig.externalNativeBuild.cmake.arguments(
+                        '-DCMAKE_JOB_POOLS=ide_compile=2;ide_link=1',
+                        '-DCMAKE_JOB_POOL_COMPILE=ide_compile',
+                        '-DCMAKE_JOB_POOL_LINK=ide_link')
+                } else if (project.path in [':app', ':terminal-emulator', ':termux-shared']) {
+                    android.defaultConfig.externalNativeBuild.ndkBuild.arguments('-j2')
+                }
+            }
+        }
+    }
+}

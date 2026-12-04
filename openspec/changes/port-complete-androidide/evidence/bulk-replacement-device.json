@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "serial": "emulator-5556",
+  "files": 16,
+  "seconds": 51.557,
+  "apk_sha256": "0dfc40307e1435c097e63057554eeca22341a88d4dc70460cbf0524c9ad815c8",
+  "apk_bytes": 47009103,
+  "preserved_projects_preferences_and_job": true,
+  "checks": [
+    "all 16 files previewed with no disk write",
+    "review-only draft survived Activity recreation",
+    "opening the overflow file allowed per-file undo and redo",
+    "disk conflict stopped saving before writing",
+    "explicit retry saved every file after the conflict was resolved"
+  ]
+}

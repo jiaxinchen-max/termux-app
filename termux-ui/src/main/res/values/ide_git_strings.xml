@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_git_clone">Clone Git repository</string>
+    <string name="ide_git_remote">HTTP(S) or SSH repository address</string>
+    <string name="ide_git_help">Uses Termux Git; installs no tools and runs no project build. SSH requires configured keys and known hosts in Termux. Interactive authentication, recursive submodules and Git LFS are not included.</string>
+    <string name="ide_git_invalid">Check the repository address and an unused project name.</string>
+    <string name="ide_git_missing">Install Git and OpenSSH in Termux first: pkg install git openssh</string>
+    <string name="ide_git_open">Open cloned project</string>
+    <string name="ide_git_no_project">No completed cloned project is available.</string>
+    <string name="ide_git_failed">Git exited with code %1$d. See the task log.</string>
+    <string name="ide_git_timeout">Git clone timed out after 15 minutes.</string>
+    <string name="ide_git_cleanup">Clean up clone data</string>
+    <string name="ide_git_cleanup_needed">Clean up the previous clone data before starting another task.</string>
+    <string name="ide_git_cleanup_pending">Temporary clone data remains: %1$s. Use Clean up clone data or reopen IDE to retry.</string>
+    <item name="ide_git_remote" type="id" />
+    <item name="ide_git_project_name" type="id" />
+</resources>

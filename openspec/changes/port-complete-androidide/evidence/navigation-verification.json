@@ -1,0 +1,35 @@
+{
+  "status": "Host_Verified_UI_Pending",
+  "scope": "Bounded session navigation back/forward for definition/reference/diagnostic locations; remote-only component build workflow",
+  "host_tests": {
+    "tests": 77,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "navigation_tests": 4,
+  "apk": {
+    "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "bytes": 46472279,
+    "sha256": "78632ec5ef7a770c2300671c50f93bff1c935bb64c0bf654b6afae616979f1e0",
+    "min_sdk": 21,
+    "target_sdk": 28,
+    "test_only": false,
+    "abi": "arm64-v8a",
+    "installed_by_agent": false,
+    "build_platform": "macOS",
+    "component_builds_executed_locally": false,
+    "signature_verified": true,
+    "superseded": true,
+    "known_startup_failure": "Guava android artifact lacks required file APIs"
+  },
+  "remote_evidence": "remote-build-verification.json",
+  "limitations": [
+    "Navigation UI validation remains pending; current host APK has been installed and Java/XML formatter recreation/undo verified",
+    "Navigation history survives rotation, not process death; positions clamp after document edits",
+    "Complete AndroidIDE parity remains incomplete"
+  ],
+  "strict_gate": "Unavailable",
+  "original_submodule_diff_hashes_preserved": true,
+  "current_apk_evidence": "host-device-verification.json"
+}

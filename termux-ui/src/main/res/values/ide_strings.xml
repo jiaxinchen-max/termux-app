@@ -1,21 +1,46 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="ide_title">IDE</string>
+    <item name="ide_selection_definition" type="id" />
+    <item name="ide_selection_references" type="id" />
+    <item name="ide_selection_generate" type="id" />
+    <string name="ide_selection_definition">Definition</string>
+    <string name="ide_selection_references">References</string>
+    <string name="ide_selection_generate">Generate</string>
     <string name="settings_advanced">Advanced</string>
-    <string name="settings_advanced_summary">Optional features</string>
-    <string name="settings_ide_enabled">Enable IDE</string>
-    <string name="settings_ide_enabled_summary">Show the IDE tab</string>
-    <string name="settings_ide_on">On</string>
-    <string name="settings_ide_off">Off</string>
+    <string name="settings_advanced_summary">Optional navigation tabs</string>
+    <string name="settings_navigation_tab">%1$s tab</string>
+    <string name="settings_tab_on">On</string>
+    <string name="settings_tab_off">Off</string>
     <string name="ide_projects">Projects</string>
     <string name="ide_new_project">New Android project</string>
-    <string name="ide_open_terminal">Open terminal</string>
+    <string name="ide_terminal">Terminal</string>
     <string name="ide_save">Save</string>
     <string name="ide_name">Name</string>
     <string name="ide_io_error">Unable to read or save this file.</string>
     <string name="ide_unsaved">Discard unsaved changes?</string>
     <string name="ide_saved">Saved</string>
-    <string name="ide_tools">Tools</string>
+    <item name="ide_preferences_up" type="id" />
+    <string name="ide_preferences">Preferences</string>
+    <string name="ide_preferences_appearance">Appearance and editor</string>
+    <string name="ide_preferences_gradle">Gradle</string>
+    <string name="ide_preferences_toolchain">Toolchain</string>
+    <string name="ide_preferences_toolchain_status">Toolchain status</string>
+    <string name="ide_preferences_project">Project</string>
+    <string name="ide_preferences_about">About</string>
+    <string name="ide_gradle_preferences">Gradle settings</string>
+    <string name="ide_gradle_installation">Custom Gradle installation</string>
+    <string name="ide_gradle_use_wrapper">Leave empty to use the project Wrapper</string>
+    <string name="ide_gradle_scan_help">A build scan may send build details to Gradle.</string>
+    <string name="ide_gradle_clear_cache">Clear Gradle cache</string>
+    <string name="ide_gradle_clear_cache_confirmation">Stop Gradle builds in the terminal before clearing ~/.gradle/caches. Future builds may need to download dependencies again.</string>
+    <string name="ide_gradle_cache_cleared">Gradle cache cleared.</string>
+    <string name="ide_gradle_cache_empty">No Gradle cache found.</string>
+    <string name="ide_project_startup_settings">Project startup</string>
+    <string name="ide_reopen_project">Reopen the last project at startup</string>
+    <string name="ide_confirm_reopen_project">Confirm before reopening the project</string>
+    <string name="ide_reopen_project_title">Reopen last project?</string>
+    <string name="ide_reopen_project_unavailable">The last project is unavailable.</string>
     <string name="ide_check_tools">Check tools</string>
     <string name="ide_prepare_tools">Prepare tools</string>
     <string name="ide_accept_prepare">Accept and prepare</string>
@@ -24,17 +49,39 @@
     <string name="ide_build">Build APK</string>
     <string name="ide_task_running">Android development task running</string>
     <string name="ide_import_project">Import project folder</string>
-    <string name="ide_new_file">New file</string>
-    <string name="ide_new_folder">New folder</string>
+    <string name="ide_new_entry">New…</string>
+    <string name="ide_create_folder">Folder</string>
+    <string name="ide_create_file_type">Creation type</string>
+    <string name="ide_create_empty_file">Empty file</string>
+    <string name="ide_create_java_class">Java class</string>
+    <string name="ide_create_java_interface">Java interface</string>
+    <string name="ide_create_java_enum">Java enum</string>
+    <string name="ide_create_java_activity">Java Activity</string>
+    <string name="ide_create_activity_layout">Create a matching layout</string>
+    <string name="ide_create_layout">Layout XML</string>
+    <string name="ide_create_menu">Menu XML</string>
+    <string name="ide_create_drawable">Drawable XML</string>
     <string name="ide_delete_project">Delete project</string>
     <string name="ide_delete_warning">Permanently delete project %1$s and its files?</string>
     <string name="ide_project_name">Project name</string>
     <string name="ide_application_id">Application ID (e.g. com.example.app)</string>
     <string name="ide_text_only">Only UTF-8 text files up to 128 KiB can be edited.</string>
     <string name="ide_build_warning">This runs the project’s Gradle Wrapper and build scripts with Termux app access. Only build projects you trust. Dependencies may be downloaded. Continue?</string>
-    <string name="ide_prepare_warning">Installs missing Termux packages (JDK 17, aapt2, curl, unzip), then Android SDK command-line tools, platform 34 and build-tools 34.0.0. Existing compatible tools are reused. This may download hundreds of MB and requires at least 1.2 GiB free space. By continuing you accept the Android SDK license at https://developer.android.com/studio/terms . NDK support is not included.</string>
-    <string name="ide_ndk_limit">Native Clang/CMake/Ninja detection does not establish Android Gradle NDK or externalNativeBuild compatibility. Use Check tools for actual Java/AAPT2/native C probe results.</string>
+    <string name="ide_prepare_warning">Installs missing Termux tools (JDK, AAPT2, ctags, Git, SSH, Clang, CMake, Ninja, curl, unzip, XZ), Android SDK platform 34, its sources and build-tools, and IDE components for Gradle, Java, XML, resources, Tree-sitter, layout preview, project templates and runtime logs. Existing compatible tools and verified components are reused. Preparing the native tools or SDK may download hundreds of MB and requires at least 1.2 GiB free space. By continuing you accept the Android SDK license at https://developer.android.com/studio/terms .</string>
+    <string name="ide_install_ndk">Install Gradle NDK</string>
+    <string name="ide_install_ndk_description">Installs ARM64 Android NDK %1$s from HomuHomu833/android-ndk-custom in ANDROID_HOME/ndk/%1$s. The download is about 147 MB and the installed NDK uses about 1.5 GB. Use this version in your project’s ndkVersion.</string>
+    <string name="ide_ndk_installed">Gradle NDK: %1$s</string>
+    <string name="ide_ndk_missing">Gradle NDK %1$s is not ready</string>
+    <string name="ide_ndk_arm64">This NDK package requires an ARM64 Android device.</string>
+    <string name="ide_ndk_incompatible">This SDK already has an incompatible NDK at %1$s. Select another SDK directory or move that version before installing.</string>
+    <string name="ide_ndk_space">Free at least %1$d MB for the NDK download.</string>
+    <string name="ide_ndk_expand_space">Free at least %1$d MB in the selected SDK directory for NDK installation.</string>
+    <string name="ide_ndk_unavailable">No pinned Android-hosted package is available for NDK %1$s.</string>
+    <string name="ide_ndk_retry_failed">Gradle module %2$s still cannot use NDK %1$s after installation. Check the task log.</string>
+    <string name="ide_ndk_xz_missing">XZ is missing. Run Prepare tools to install it before installing the NDK.</string>
     <string name="ide_tool_paths">Tool paths (empty = automatic)</string>
+    <string name="ide_pick_installed_jdk">Select installed JDK</string>
+    <string name="ide_jdk_automatic">Automatic JDK</string>
     <string name="ide_already_running">An IDE task is already running. View its log or cancel it first.</string>
     <string name="ide_export_apk">Export APK</string>
     <string name="ide_no_apk">No APK from a successful build is available.</string>

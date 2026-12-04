@@ -1,0 +1,99 @@
+{
+  "status": "passed",
+  "emulator": "emulator-5556",
+  "project": "verfication",
+  "application_id": "com.example.verfication",
+  "remaining_projects": [
+    "verfication"
+  ],
+  "reset": {
+    "deleted_in_ui": [
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759",
+      "ImportedProject",
+      "VerifyWelcome",
+      "MyApplicationV",
+      "RainbowVulkanSnake"
+    ],
+    "archive": "/data/user/0/com.termux/files/ide-verification-backup.hQ7MGx/projects.tar",
+    "archive_sha256": "5dbbb33f4de1eda246b962497220ce4ac00d9360d0f6d87a31eea68ba63e6ef9",
+    "project": "verfication",
+    "created_with_platform_template_in_ui": true,
+    "status": "passed"
+  },
+  "build": {
+    "sync_job": "1a895dc4-a8a8-4be7-9787-5fcdcc1d8f8c",
+    "sync_ms": 227507,
+    "build_job": "71be579f-9a0a-4201-a35d-7832acab5bf0",
+    "build_ms": 155819,
+    "apk": "/data/user/0/com.termux/files/ide-jobs/71be579f-9a0a-4201-a35d-7832acab5bf0/artifacts/0/app-debug.apk",
+    "apk_sha256": "8279f60b8f720d67df55dd669c4cfff113d36ac2bebba79d9f54d8877c86b0ae",
+    "apk_bytes": 95324,
+    "log_opened_during_build": true,
+    "native_library_packaged": true,
+    "status": "passed",
+    "apk_copy": "build/ide-delivery/verfication-debug.apk"
+  },
+  "editor": {
+    "java_completion": true,
+    "go_to_definition_and_back": true,
+    "xml_resource_completion": true,
+    "designer_preview_and_undo": true,
+    "files_unchanged": true,
+    "status": "passed"
+  },
+  "runtime": {
+    "launch_from_ide": true,
+    "java_button": true,
+    "vulkan_device": "SwiftShader Device (LLVM 10.0.0)",
+    "vulkan_frames": 21,
+    "snake_segments": 5,
+    "played_and_paused": true,
+    "save_button_and_settings_dialog": true,
+    "status": "passed",
+    "saved_game": {
+      "version": 1,
+      "segments": 6,
+      "ticks": 5,
+      "score": 10
+    },
+    "screenshot": "build/ide-delivery/verfication-vulkan.png",
+    "screenshot_color_verification": {
+      "segments": 5,
+      "distinct_colors": 5,
+      "matches": [
+        {
+          "segment": 1,
+          "matching_pixels": 1106,
+          "bgr": "2c5cf5"
+        },
+        {
+          "segment": 2,
+          "matching_pixels": 1156,
+          "bgr": "f5362c"
+        },
+        {
+          "segment": 3,
+          "matching_pixels": 1156,
+          "bgr": "2cf571"
+        },
+        {
+          "segment": 4,
+          "matching_pixels": 1156,
+          "bgr": "ac2cf5"
+        },
+        {
+          "segment": 5,
+          "matching_pixels": 1156,
+          "bgr": "f5e62c"
+        }
+      ]
+    }
+  },
+  "installation_via_adb_and_installed_digest_verified": true,
+  "test_seconds": {
+    "reset": 21.263,
+    "sync_and_build": 395.855,
+    "editor": 32.458,
+    "runtime": 13.186
+  }
+}

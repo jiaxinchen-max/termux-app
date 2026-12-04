@@ -1,0 +1,184 @@
+{
+  "status": "passed",
+  "component": {
+    "bytes": 1513987,
+    "sha256": "beccf3e0484601e9beb794c9730677c5c0423023808ef3594874dd4d6f2990ea",
+    "source_zip_bytes": 3239630,
+    "source_zip_sha256": "25e6f3d35445f321d58790733befa9ccac690722ce5f40825d2027b9ba7243d5",
+    "upstream_compiled_files": 106,
+    "resource_dependency_classes": 1016,
+    "resource_dependency_sources": 57,
+    "resource_dependency_compiled_locally": false
+  },
+  "jvm_component": {
+    "status": "passed",
+    "job": "/home/builder/ide-component-builder/jobs/linked-resource-ids-v6",
+    "component": {
+      "component": "androidide-xml-language-60763de5a3575cb256e6431c0ccdf00ccab74107ac13383832d5bd79b4d6273a.jar",
+      "bytes": 10108828,
+      "sha256": "60763de5a3575cb256e6431c0ccdf00ccab74107ac13383832d5bd79b4d6273a",
+      "source": "androidide-xml-language-source-60763de5a3575cb256e6431c0ccdf00ccab74107ac13383832d5bd79b4d6273a.zip",
+      "source_bytes": 325098,
+      "source_sha256": "8ea643f4797b50180460e5806dda99e3e0d5d1a12138598aedd82bb475bd382a",
+      "tooling_sha256": "983dc4968a5f1800226e391031a1da26a58784f41c681b254c2496f4714b59df",
+      "pinned_source_files": 60,
+      "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90"
+    },
+    "component_tests": 10,
+    "offline_jar_byte_identical": true,
+    "offline_source_zip_byte_identical": true,
+    "source_zip_stayed_remote": true,
+    "framework_source_configurations": 209343,
+    "selected_framework_entries": 13014,
+    "selected_framework_configurations": 17428,
+    "selected_framework_192m_heap_passed": true,
+    "full_framework_192m_heap_passed": false,
+    "delivery_status": "published-original-xml-decoder-and-art-framework-consumer-verified"
+  },
+  "remote_tests": 10,
+  "device_tests": 3,
+  "device_seconds": 147.709,
+  "engine": {
+    "status": "passed",
+    "max_heap_bytes": 201326592,
+    "used_heap_bytes": 39779152,
+    "prepare_and_query_ms": 57338,
+    "actual_sdk_four_public_ids": true,
+    "original_framework_attribute_flags_without_callback": true,
+    "qualified_alias_and_nested_array_references": true,
+    "source_only_ids_not_invented": true,
+    "framework_not_embedded_in_apk": true
+  },
+  "ui": {
+    "status": "passed",
+    "actual_framework_table_in_designer_pending_snapshot": true,
+    "framework_scalar_and_nested_array_in_native_widgets": true,
+    "recreation_and_observer_reload": true,
+    "author_references_preserved": true,
+    "new_gradle_jobs": 0
+  },
+  "source_reproduction": "linked-framework-reproduction.json",
+  "source_audit": {
+    "status": "passed",
+    "upstream_compiled_sdk_sources": 106,
+    "original_remote_resource_sources": 57,
+    "selected_remote_classes": 1016,
+    "original_proto_decoder_active": true,
+    "original_config_match_then_original_table_selection": true,
+    "sdk_only_native_aapt_conversion_and_art_binding": true,
+    "jvm_source_zip_kept_remote": true,
+    "selected_framework_table_not_embedded": true,
+    "remaining": [
+      "Full framework theme/style bag lazy consumption",
+      "Application/dependency linked numeric tables and IDs",
+      "More original inflater attributes, metadata and module resource interfaces",
+      "Unsaved/merged Manifest placeholders and other overall migration items"
+    ]
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48898412,
+    "apk_sha256": "bdbff75823c408007f4c975f31affdea27655cf98891abb4a011c654334697c2",
+    "dex_files": 17,
+    "classes": 15738,
+    "optional_table_decoder_embedded": false
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "bdbff75823c408007f4c975f31affdea27655cf98891abb4a011c654334697c2",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "user_projects_unchanged": true,
+    "device_data_not_cleared": true,
+    "ui_test_restores_captured_editor_recent_and_enabled_preferences": true,
+    "preference_entries": {
+      "termux_ide_editor": 19,
+      "termux_ide_recent_projects": 151
+    },
+    "device_logs": [
+      "linked-framework-ui-device.log",
+      "linked-framework-engine-device.log"
+    ],
+    "device_tests": 3,
+    "device_seconds": 147.709
+  },
+  "publication": {
+    "status": "passed",
+    "standing_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 209,
+    "remote_xml_assets": [
+      {
+        "name": "androidide-xml-language-60763de5a3575cb256e6431c0ccdf00ccab74107ac13383832d5bd79b4d6273a.jar",
+        "id": 813090456,
+        "bytes": 10108828,
+        "sha256": "60763de5a3575cb256e6431c0ccdf00ccab74107ac13383832d5bd79b4d6273a",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-60763de5a3575cb256e6431c0ccdf00ccab74107ac13383832d5bd79b4d6273a.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "androidide-xml-language-source-60763de5a3575cb256e6431c0ccdf00ccab74107ac13383832d5bd79b4d6273a.zip",
+        "id": 813091674,
+        "bytes": 325098,
+        "sha256": "8ea643f4797b50180460e5806dda99e3e0d5d1a12138598aedd82bb475bd382a",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-source-60763de5a3575cb256e6431c0ccdf00ccab74107ac13383832d5bd79b4d6273a.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "xml-language-60763de5a3575cb256e6431c0ccdf00ccab74107ac13383832d5bd79b4d6273a.properties",
+        "id": 813092060,
+        "bytes": 386,
+        "sha256": "41c2fb7b87808888991ebd7fc10ae19f287de2b8f591ea3011b408013080ba21",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/xml-language-60763de5a3575cb256e6431c0ccdf00ccab74107ac13383832d5bd79b4d6273a.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "assets": [
+      {
+        "name": "designer-drawables-v35-beccf3e04846.jar",
+        "id": 813092411,
+        "bytes": 1513987,
+        "sha256": "beccf3e0484601e9beb794c9730677c5c0423023808ef3594874dd4d6f2990ea",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v35-beccf3e04846.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v35-beccf3e04846-sources.zip",
+        "id": 813092648,
+        "bytes": 3239630,
+        "sha256": "25e6f3d35445f321d58790733befa9ccac690722ce5f40825d2027b9ba7243d5",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v35-beccf3e04846-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v35-beccf3e04846.properties",
+        "id": 813092949,
+        "bytes": 254,
+        "sha256": "6114e9e56e919b42147507f203df6d3e5acd6b3d05ee2405430d6f73c2cb4777",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v35-beccf3e04846.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "temporary_proxy_closed": true,
+    "old_assets_unchanged": true,
+    "release_assets": 215
+  },
+  "validation_scope": "Only new framework table/ID/parser/widget boundary and one new real UI case; no game/language/full widget regression",
+  "initial_findings": [
+    "Original full table decode exceeds a 192 MiB heap; use original config.match before original decode while retaining every matching variant",
+    "Test fixture initially tried to click an unexpanded nested file; switched to existing openFile boundary",
+    "Plugin create(TextView) is intentionally absent and text is host-owned; native parser check uses production bound TextClock/format24Hour and original gravity with a throwing fallback callback",
+    "One emulator instrumentation process failed to attach under host memory compression; direct retry succeeded without rebuilding components, clearing data or restarting emulator"
+  ],
+  "next": [
+    "Full framework theme/style bag lazy consumption",
+    "Application/dependency linked numeric tables and IDs",
+    "More original inflater attributes, metadata and module resource interfaces",
+    "Unsaved/merged Manifest placeholders and other overall migration items"
+  ]
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_xml_format">格式化 XML</string>
+    <string name="ide_xml_working">正在使用原生组件处理 XML；首次使用会下载组件。</string>
+    <string name="ide_xml_complete">手动补全 XML</string>
+    <string name="ide_xml_partial">XML 结果可能不完整。</string>
+</resources>

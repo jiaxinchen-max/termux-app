@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "base_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/",
+  "assets": [
+    {
+      "name": "androidide-java-language-7748b4d61d150b04d06fc37dc35c42cdec9b2b43c20f11e972e1364f002cfce1.jar",
+      "bytes": 7768165,
+      "sha256": "7748b4d61d150b04d06fc37dc35c42cdec9b2b43c20f11e972e1364f002cfce1"
+    },
+    {
+      "name": "androidide-java-language-source-7748b4d61d150b04d06fc37dc35c42cdec9b2b43c20f11e972e1364f002cfce1.zip",
+      "bytes": 2518916,
+      "sha256": "5f35672885399506594013402539c82620b95ef5f827c2dd75a9e440419e0520"
+    },
+    {
+      "name": "java-language-7748b4d61d150b04d06fc37dc35c42cdec9b2b43c20f11e972e1364f002cfce1.properties",
+      "bytes": 307,
+      "sha256": "fb0041fb0b57a2d5c2efaa7e0ced903e410f5c20a1585dfa1bae6cedea910717"
+    }
+  ]
+}

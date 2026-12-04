@@ -1,0 +1,77 @@
+{
+  "status": "verified",
+  "overall_migration": "InProgress",
+  "feature": "Java comment and uncomment selected lines",
+  "upstream_reference": "line-comments-upstream-provenance.json",
+  "component_changed": false,
+  "component_rebuilt": false,
+  "component_tests_rerun": false,
+  "host": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "filter": "com.termux.ui.ide.IdeLineCommentsTest",
+    "full_regression_rerun": false
+  },
+  "device": {
+    "tests": 1,
+    "passed": true,
+    "seconds": 10.994,
+    "execution_attempts": 1,
+    "metrics": {
+      "project": "ui-line-comments-6d1fb492-85e6-46f6-a79c-970de2461aed",
+      "sync_ms": 0,
+      "component_requests": 0,
+      "inclusive_end_line_zero_column": true,
+      "blank_and_already_commented_lines": true,
+      "crlf_emoji_and_selection": true,
+      "single_undo_redo_recreation": true,
+      "xml_actions_disabled": true,
+      "draft_retained_across_tabs": true,
+      "disk_unchanged": true
+    }
+  },
+  "installed": [
+    {
+      "package": "com.termux",
+      "bytes": 51049010,
+      "sha256": "4adf870451140aabf79c9616d355f68bdefb0d02cb48c2fb68d8f02888ae6831",
+      "installed_sha256": "4adf870451140aabf79c9616d355f68bdefb0d02cb48c2fb68d8f02888ae6831"
+    },
+    {
+      "package": "com.termux.test",
+      "bytes": 940190,
+      "sha256": "003d643f460b26633850ce708cdb867afb378527b8706775b55455a96290e064",
+      "installed_sha256": "003d643f460b26633850ce708cdb867afb378527b8706775b55455a96290e064"
+    }
+  ],
+  "cleanup": {
+    "test_project_removed": "ui-line-comments-6d1fb492-85e6-46f6-a79c-970de2461aed",
+    "projects_preserved": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "model_hashes_preserved": 12,
+    "language_tasks_preserved": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "prior_job_unchanged": true,
+    "preferences_restored": true,
+    "validation_fixture_retained": true,
+    "metrics_removed": true,
+    "obsolete_task_backup_removed_bytes": 51047373
+  },
+  "static_check": "line-comments-static-check.json",
+  "host_apk": "line-comments-host-apk.json",
+  "host_build_log": "line-comments-host-build.log",
+  "full_regression_rerun": false,
+  "limitations": [
+    "Java editable tabs only. Local text operation; no project model is needed.",
+    "Both endpoint lines are included, even when the right endpoint is at column zero.",
+    "Adds one // prefix at column zero per line; removes only one leading // after whitespace. No block-comment or syntax-context analysis.",
+    "128Ki UTF16 limit checked before insertion; exceeding capacity rejects the whole batch."
+  ]
+}

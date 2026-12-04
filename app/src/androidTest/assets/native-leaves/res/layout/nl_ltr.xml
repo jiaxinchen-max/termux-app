@@ -1,0 +1,5 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="400px" android:layout_height="1024px" android:orientation="vertical" android:layoutDirection="ltr">
+<NumberPicker style="@android:style/Widget.Material.NumberPicker" android:layout_width="160px" android:layout_height="160px"/>
+<CalendarView style="@android:style/Widget.Material.CalendarView" android:layout_width="360px" android:layout_height="360px" android:firstDayOfWeek="2" android:minDate="01/01/2020" android:maxDate="12/31/2030"/>
+<CalendarView style="@android:style/Widget.Holo.Light.CalendarView" android:layout_width="360px" android:layout_height="360px" android:firstDayOfWeek="2" android:minDate="01/01/2020" android:maxDate="12/31/2030" android:shownWeekCount="5" android:showWeekNumber="true" android:focusedMonthDateColor="#112233" android:unfocusedMonthDateColor="#556677" android:selectedWeekBackgroundColor="#334455" android:weekNumberColor="#778899" android:weekSeparatorLineColor="#aabbcc"/>
+</LinearLayout>

@@ -1,0 +1,105 @@
+apply plugin: 'java-library'
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+sourceSets.main.java.srcDir 'upstream/java/lsp/src/main/java'
+def adaptedJavaPoet = layout.buildDirectory.dir('generated/javapoet')
+sourceSets.main.java.srcDir adaptedJavaPoet
+def adaptJavaPoet = tasks.register('generateAdaptedSources') {
+    inputs.dir 'upstream/composite-builds/build-deps/javapoet/src/main/java'
+    inputs.file 'source-adaptations.json'
+    outputs.dir adaptedJavaPoet
+    doLast {
+        if (System.getProperty('os.name') != 'Linux' || System.getenv('TERMUX_IDE_REMOTE_BUILD') != '1')
+            throw new GradleException('JavaPoet adaptation runs only on the remote Linux builder')
+        delete adaptedJavaPoet
+        copy { from 'upstream/composite-builds/build-deps/javapoet/src/main/java'; into adaptedJavaPoet }
+        def changes = new groovy.json.JsonSlurper().parse(file('source-adaptations.json'))
+        changes.patches.each { change ->
+            def target = new File(adaptedJavaPoet.get().asFile, change.path)
+            def original = target.getText('UTF-8')
+            def first = original.indexOf(change.before)
+            if (first < 0 || original.indexOf(change.before, first + change.before.length()) >= 0)
+                throw new GradleException('Non-unique JavaPoet adaptation: ' + change.path)
+            target.setText(original.replace(change.before, change.after), 'UTF-8')
+        }
+    }
+}
+tasks.named('compileJava') { dependsOn adaptJavaPoet }
+// Keep the Android-bound original rewrite as a verified reference, not an Android dependency.
+sourceSets.main.java.exclude 'com/itsaky/androidide/lsp/java/rewrite/**', 'com/itsaky/androidide/lsp/java/providers/**', 'com/itsaky/androidide/lsp/java/visitors/FindBiggerRange.java'
+dependencies {
+    compileOnly 'org.jetbrains:annotations:24.0.1'
+    implementation project(':ide-javac')
+    implementation project(':ide-java-format')
+    implementation 'com.google.code.gson:gson:2.10.1'
+    testImplementation 'junit:junit:4.13.2'
+}
+def verifySources = tasks.register('verifyUpstreamSources') {
+    inputs.file 'upstream-lock.json'
+    inputs.dir 'upstream'
+    doLast {
+        def lock = new groovy.json.JsonSlurper().parse(file('upstream-lock.json'))
+        def actual = fileTree('upstream').files.collect {
+            file('upstream').toPath().relativize(it.toPath()).toString().replace('\\', '/')
+        }.toSet()
+        if (actual != lock.files.keySet()) throw new GradleException('AndroidIDE Java service source inventory differs')
+        lock.files.each { path, expected ->
+            def sha = java.security.MessageDigest.getInstance('SHA-256')
+                .digest(file("upstream/$path").bytes).encodeHex().toString()
+            if (sha != expected) throw new GradleException("AndroidIDE Java service source changed: $path")
+        }
+    }
+}
+tasks.named('compileJava') { dependsOn verifySources }
+tasks.withType(Test).configureEach {
+    def sdk = new Properties()
+    if (rootProject.file('local.properties').isFile()) rootProject.file('local.properties').withInputStream { sdk.load(it) }
+    def sdkPath = sdk.getProperty('sdk.dir') ?: System.getenv('ANDROID_HOME') ?: System.getenv('ANDROID_SDK_ROOT')
+    if (sdkPath) systemProperty 'ide.android.jar', "$sdkPath/platforms/android-${rootProject.findProperty('compileSdkVersion') ?: '34'}/android.jar"
+}
+tasks.register('serverJar', Jar) {
+    dependsOn tasks.named('classes'), configurations.runtimeClasspath
+    archiveFileName = 'androidide-java-language.jar'
+    reproducibleFileOrder = true
+    preserveFileTimestamps = false
+    fileMode = 0644
+    dirMode = 0755
+    destinationDirectory = layout.buildDirectory.dir('server')
+    manifest { attributes 'Main-Class': 'com.termux.ide.java.Main', 'Termux-Java-Language-Protocol': '1' }
+    from sourceSets.main.output
+    from('LICENSE') { into 'META-INF/licenses/androidide' }
+    from('licenses') { into 'META-INF/licenses/java-language' }
+    from('source-adaptations.json') { into 'META-INF/termux-ide/java-language' }
+    from('../androidide-javac/licenses') { into 'META-INF/licenses/openjdk' }
+    from('../androidide-java-format/LICENSE') { into 'META-INF/licenses/google-java-format' }
+    from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', 'module-info.class', 'META-INF/versions/**/module-info.class'
+}
+tasks.register('componentBundle', Sync) {
+    dependsOn tasks.named('serverJar')
+    into layout.buildDirectory.dir('component')
+    from(layout.buildDirectory.file('server/androidide-java-language.jar'))
+    from('LICENSE')
+    from('upstream-lock.json')
+    from('../androidide-javac/licenses') { into 'compiler-licenses' }
+    from('../androidide-java-format/LICENSE') { into 'formatter-license' }
+}
+
+dependencies { implementation project(':ide-api-versions') }
+
+// Original documentation converter is compiled from an explicit generated copy.
+def docSources = layout.buildDirectory.dir('generated/signature-docs')
+sourceSets.main.java.srcDir docSources
+sourceSets.main.java.exclude 'com/itsaky/androidide/lsp/java/utils/MarkdownHelper.java'
+def generateDocs = tasks.register('generateSignatureDocSources', Exec) {
+    def original = file('upstream/java/lsp/src/main/java/com/itsaky/androidide/lsp/java/utils/MarkdownHelper.java')
+    inputs.file original; inputs.file 'src/generation/generate-signature-docs.py'
+    outputs.dir docSources
+    workingDir projectDir
+    commandLine 'python3', file('src/generation/generate-signature-docs.py'), original,
+        docSources.get().file('com/termux/ide/java/docs/OriginalMarkdownHelper.java').asFile
+}
+tasks.named('compileJava') { dependsOn generateDocs }

@@ -1,0 +1,181 @@
+{
+  "status": "passed",
+  "component": {
+    "bytes": 1519009,
+    "sha256": "338fbbda374267afeee2952e24e5abfdbb59ab5dd4f7bd382a820891bf75d3e9",
+    "source_zip_bytes": 3243041,
+    "source_zip_sha256": "de5565b7fa15db035fba74ff6a693e019790a04344408d0d0dd4747623e5bd1b",
+    "upstream_compiled_files": 106,
+    "resource_dependency_compiled_locally": false
+  },
+  "cases": {
+    "status": "passed",
+    "distinct_cases": 4,
+    "final_seconds": 14.159,
+    "cases": {
+      "com.termux.ui.ide.IdeNativeTextUiTest#designerRendersNativeAppearanceAndFontsAcrossRecreationAndResourceReload": {
+        "status": 0,
+        "log": "native-text-device.log"
+      },
+      "com.termux.ui.ide.IdeNativeTextDeviceTest#editableAppearanceAndFontsMatchNativeXmlWithScopesAndExplicitOverrides": {
+        "status": 0,
+        "log": "native-text-device.log"
+      },
+      "com.termux.ui.ide.IdeNativeTextDeviceTest#explicitWidgetStylesRetainNativeDefaultsAndScopedAttributePriority": {
+        "status": 0,
+        "log": "native-text-device.log"
+      },
+      "com.termux.ui.ide.IdeNamespaceDeviceTest#originalModulePackageAndNativeArchiveResolveQualifiedResourceGraph": {
+        "status": 0,
+        "log": "native-text-namespace-device.log"
+      }
+    },
+    "scope": "Three directly affected native text/widget/draft cases plus one affected existing namespace/include case. No game, language, or full widget regression.",
+    "initial_findings": [
+      "Post-construction TextAppearance setter reversed native theme/appearance priority",
+      "Original recursive inflater first model binding still applied palette text before host prepare; explicit first-bind native-default capability fixes actual entry"
+    ]
+  },
+  "host_tests": {
+    "status": "passed",
+    "suite": "com.termux.ui.ide.IdeLayoutAppearanceTest",
+    "tests": 7,
+    "seconds": 2.569,
+    "scope": "Existing directly affected legacy fallback appearance cases, run once before native-only first-bind changes; final native paths covered on device"
+  },
+  "engine": {
+    "status": "passed",
+    "native_xml_comparison_texts": 7,
+    "root_local_and_sibling_scopes": true,
+    "framework_appearance_and_project_parent": true,
+    "xml_overrides_appearance": true,
+    "stateful_colors_shadow_features_spacing_caps_font_metrics": true,
+    "direct_and_xml_family_no_system_fallback": true,
+    "foreign_missing_wrong_type_closed_rejected": true,
+    "author_xml_unchanged": true
+  },
+  "widget_engine": {
+    "status": "passed",
+    "framework_and_project_inherited_style": true,
+    "raw_style_attribute_resolved_in_native_scope": true,
+    "widget_default_theme_style_preserved": true,
+    "xml_appearance_widget_style_theme_priority_matches_native": true,
+    "native_container_orientation_padding_and_default_button": true,
+    "original_models_attached_and_released": true,
+    "project_classes_and_uncompiled_attributes_rejected": true
+  },
+  "ui": {
+    "status": "passed",
+    "editable_native_appearance_and_font_resources": true,
+    "root_local_and_sibling_theme_scopes": true,
+    "shadow_features_spacing_and_local_font_metrics": true,
+    "recreation_and_resource_observer_reload": true,
+    "unsaved_style_and_attributes_recompile_native_probes": true,
+    "edited_style_survives_recreation": true,
+    "new_gradle_jobs": 0,
+    "author_xml_unchanged": true
+  },
+  "source_audit": {
+    "status": "passed",
+    "sdk_source": "/Users/chenjiaxin/Library/Android/sdk/sources/android-34/android/widget/TextView.java",
+    "sdk_source_sha256": "0f9cd0a862d050f0b559e915b224aaaaae05d26ee3e4949ad765c372d97f952c",
+    "sdk_native_paths": [
+      "TextView constructor readTextAppearance/applyTextAppearance",
+      "TextView.setTextAppearance(Context,int) uses identical readTextAppearance/applyTextAppearance",
+      "Resources.getFont uses the selected resource table and native font loader"
+    ],
+    "new_parser": false,
+    "existing_runtime": [
+      "Pinned AndroidIDE resource snapshot, models, LayoutInflaterImpl and adapters",
+      "Existing private AAPT2 resource-only archive and native Theme scopes"
+    ],
+    "standalone_jvm_changes": false,
+    "sdk_sources_allowed_locally": true,
+    "remaining": [
+      "Native parent-owned LayoutParams (including complete framework layout style/default semantics)",
+      "Application/dependency linked tables and qualified native View IDs",
+      "Remaining overall migration tasks"
+    ],
+    "native_constructor_attributes": "Actual AAPT2-compiled XmlBlock.Parser from Resources.getXml; public two-argument platform constructors preserve defStyleAttr and theme/explicit style/XML priority; not the four-argument defStyleRes shortcut and not a Java AttributeSet",
+    "attribute_probes": {
+      "resource_limit": 256,
+      "attribute_limit": 64,
+      "value_characters": 4096,
+      "generated_total_bytes": 1048576,
+      "identity": "SHA256 of sorted android attributes and raw style expression",
+      "raw_theme_overlay_excluded_from_probe": "Applied once by existing lexical native scope",
+      "scope": "Source layouts plus current unsaved designer XML; native selectors still choose qualified resources"
+    },
+    "original_models": "Explicit NativeDefaults skips only original palette applyBasic after a real native constructor; original model binding, child insertion, IDs and release stay active",
+    "initial_comparison_finding": {
+      "expected_hint_color": "0x99000000",
+      "actual_hint_color": "0xff124578",
+      "cause": "setTextAppearance after construction overwrites theme defaults that native XML constructors apply after TextAppearance",
+      "repair": "Read real binary XML attributes in actual platform constructors; do not copy SDK TextAppearance setters into the host"
+    },
+    "first_binding_repair": "Original recursive inflater Session.create bound the model before host prepare; explicit LayoutInflaterPlugin.NativeDefaults now selects bindNativeModel at the actual first bind. Host prepare preserves that same model. Palette insertion keeps applyBasic."
+  },
+  "reproduction": "native-text-reproduction.json",
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 218,
+    "assets": [
+      {
+        "name": "designer-drawables-v37-338fbbda3742.jar",
+        "id": 813486994,
+        "bytes": 1519009,
+        "sha256": "338fbbda374267afeee2952e24e5abfdbb59ab5dd4f7bd382a820891bf75d3e9",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v37-338fbbda3742.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v37-338fbbda3742-sources.zip",
+        "id": 813487215,
+        "bytes": 3243041,
+        "sha256": "de5565b7fa15db035fba74ff6a693e019790a04344408d0d0dd4747623e5bd1b",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v37-338fbbda3742-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v37-338fbbda3742.properties",
+        "id": 813487359,
+        "bytes": 254,
+        "sha256": "3c7c53c6556c307fa2b819eb97f5e1ac4887110c9ab7b354b3455c754e4bdd06",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v37-338fbbda3742.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 221
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "9c8ebcddee0f75ff25e35eb4d8150fe92360764e9fa4ca410af46c3bf884baf5",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preferences_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48898412,
+    "apk_sha256": "9c8ebcddee0f75ff25e35eb4d8150fe92360764e9fa4ca410af46c3bf884baf5",
+    "dex_files": 17,
+    "classes": 15746,
+    "optional_table_decoder_embedded": false,
+    "optional_renderer_embedded": false
+  },
+  "remaining": [
+    "Native parent-owned LayoutParams (including complete framework layout style/default semantics)",
+    "Application/dependency linked tables and qualified native View IDs",
+    "Remaining overall migration tasks"
+  ]
+}

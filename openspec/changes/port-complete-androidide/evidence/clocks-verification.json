@@ -1,0 +1,120 @@
+{
+  "status": "passed",
+  "component": {
+    "status": "published-anonymous-verified",
+    "bytes": 822286,
+    "sha256": "a42817a8067eddba215d2af9fe73b761dabe90c054983d67a78482761f359a63",
+    "source_zip_bytes": 2861109,
+    "source_zip_sha256": "3dfc8591a32d568af425802745c915bbc961471668d4175374819a149c13e5f2",
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "upstream_compiled_files": 62,
+    "widget_adapter_sources": 41,
+    "resource_dependency_compiled_locally": false
+  },
+  "reproduction": "clocks-reproduction.json",
+  "host_tests": 2,
+  "engine": {
+    "status": "passed",
+    "strict_native_clock_comparisons": 6,
+    "profiles": 2,
+    "stopped_chronometer_base_equalized_for_pixel_reference": true,
+    "literal_time_pattern_for_deterministic_textclock": true,
+    "native_textclock_explicit_public_refresh_before_measure": true,
+    "digital_clock_detached_native_initial_state": true,
+    "sdk_classes_not_placeholders": true,
+    "format_width_argument_and_unknown_zone_rejections": 6,
+    "new_resource_archives": 0,
+    "elapsed_ms": 210
+  },
+  "ui": {
+    "status": "passed",
+    "attached_digital_clock_has_live_sdk_text": true,
+    "literal_textclock_and_original_chronometer_format": true,
+    "recreation_and_removed_tree_detached": true,
+    "time_zone_picker_and_recreation": true,
+    "single_editor_undo_redo": true,
+    "disk_unchanged": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0,
+    "elapsed_ms": 16817
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "8f6022a7df288bcebfcdda599dc714fe798f2c5528c201c14dbd08d10fd927e5",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true,
+    "unique_probe_and_fixture_removed_by_test": true,
+    "candidate": "SHA-verified locally SDK-built ART JAR; production pin/protocol and read-only DEX loader"
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "8f6022a7df288bcebfcdda599dc714fe798f2c5528c201c14dbd08d10fd927e5",
+    "apk_bytes": 48897320,
+    "dex_count": 17,
+    "defined_classes": 15697,
+    "missing_classes": [],
+    "errors": []
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 152,
+    "assets": [
+      {
+        "name": "designer-drawables-v17-a42817a8067e.jar",
+        "id": 811492661,
+        "bytes": 822286,
+        "sha256": "a42817a8067eddba215d2af9fe73b761dabe90c054983d67a78482761f359a63",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v17-a42817a8067e.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v17-a42817a8067e-sources.zip",
+        "id": 811492838,
+        "bytes": 2861109,
+        "sha256": "3dfc8591a32d568af425802745c915bbc961471668d4175374819a149c13e5f2",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v17-a42817a8067e-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v17-a42817a8067e.properties",
+        "id": 811493134,
+        "bytes": 253,
+        "sha256": "5d9bebbaabeb2a7a2d78baad5ed3a695db910d07680875aca8a1139dd41f4712",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v17-a42817a8067e.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 155
+  },
+  "source_audit": "clocks-source-audit.json",
+  "actual_reuse": [
+    "Pinned Chronometer/TextClock/DigitalClock adapters and inherited TextView handlers",
+    "SDK clock output, patterns, timezone and lifecycle; no custom timer",
+    "Chronometer compile-copy uses unchanged setBase to refresh stopped output after setFormat"
+  ],
+  "verification_limits": [
+    "Profiles are160dpi/LTR and320dpi/RTL, not four combinations",
+    "Chronometer bases equalized to compare stopped SDK output; no ongoing counter started",
+    "TextClock fixed quoted pattern and public reference refresh keep pixel comparison deterministic",
+    "DigitalClock native pixel test covers detached initial state; actual UI asserts live SDK text while attached",
+    "Detached old trees are verified; no per-callback instrumentation of SDK observers/tickers claimed"
+  ],
+  "iteration_notes": [
+    "Detached XML TextClock is not yet refreshed; native reference now calls public refreshTime before measurement",
+    "Direct format probe found SDK setFormat does not update a stopped Chronometer; compile-copy now reapplies unchanged base and UI asserts rendered prefix",
+    "Final full two-test run uses final published JAR and unchanged source reproduction hashes"
+  ],
+  "remaining": "Native leaf widgets, remaining original adapters/inflater/metadata and broader compatibility",
+  "next_source_audit": "native-leaf-controls-source-audit.json"
+}

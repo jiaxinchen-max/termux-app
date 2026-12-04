@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_native_definition">跳转到 C/C++ 定义</string>
+    <string name="ide_native_references">查找 C/C++ 引用</string>
+    <string name="ide_native_working">正在使用 clangd 查找符号…</string>
+    <string name="ide_native_missing_clangd">请从工具链设置中的准备工具链安装 clangd。</string>
+    <string name="ide_native_no_definition">当前工程中未找到定义。</string>
+    <string name="ide_native_no_references">当前工程中未找到引用。</string>
+    <string name="ide_jni_navigation">跳转到 JNI 对应位置</string>
+    <string name="ide_jni_working">正在项目中查找 JNI 符号…</string>
+    <string name="ide_jni_no_results">未找到匹配的 JNI 命名导出或 Java native 声明。</string>
+    <string name="ide_native_missing_ctags">请从工具链设置中的准备工具链安装 ctags。</string>
+    <string name="ide_native_outdated">源码或光标已更改，请重新查询。</string>
+</resources>

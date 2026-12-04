@@ -1,0 +1,50 @@
+// AndroidIDE's relocated compiler; JVM-only until the language component is integrated.
+apply plugin: 'java-library'
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+def compilerRoot = 'upstream/composite-builds/build-deps'
+sourceSets.main.java.srcDirs = ["$compilerRoot/java-compiler/src/main/java", "$compilerRoot/jdk-compiler/src/main/java"]
+sourceSets.main.java.srcDir layout.buildDirectory.dir('generated/properties')
+sourceSets.main.resources.srcDirs = ["$compilerRoot/jdk-compiler/src/main/resources"]
+
+def verifySources = tasks.register('verifyUpstreamSources') {
+    inputs.file 'upstream-lock.json'
+    inputs.dir 'upstream'
+    doLast {
+        def lock = new groovy.json.JsonSlurper().parse(file('upstream-lock.json'))
+        def actual = fileTree('upstream').files.collect {
+            file('upstream').toPath().relativize(it.toPath()).toString().replace('\\', '/')
+        }.toSet()
+        if (actual != lock.files.keySet()) throw new GradleException('AndroidIDE compiler source inventory differs')
+        lock.files.each { path, expected ->
+            def sha = java.security.MessageDigest.getInstance('SHA-256')
+                .digest(file("upstream/$path").bytes).encodeHex().toString()
+            if (sha != expected) throw new GradleException("AndroidIDE compiler source changed: $path")
+        }
+    }
+}
+evaluationDependsOn(':ide-javac-properties')
+def messages = tasks.register('generateCompilerMessages', JavaExec) {
+    dependsOn verifySources, ':ide-javac-properties:classes'
+    classpath = project(':ide-javac-properties').sourceSets.main.runtimeClasspath
+    mainClass = 'com.itsaky.androidide.build.propparser.PropertiesParser'
+    def resources = fileTree("$compilerRoot/jdk-compiler/src/main/resources") { include '**/*.properties' }
+    inputs.files resources
+    outputs.dir layout.buildDirectory.dir('generated/properties')
+    doFirst {
+        def output = layout.buildDirectory.dir('generated/properties').get().asFile
+        delete output
+        output.mkdirs()
+        def arguments = []
+        resources.files.sort().each { resource ->
+            def relative = file("$compilerRoot/jdk-compiler/src/main/resources").toPath().relativize(resource.parentFile.toPath())
+            def directory = new File(output, relative.toString()); directory.mkdirs()
+            arguments.addAll(['-compile', resource.absolutePath, directory.absolutePath])
+        }
+        setArgs(arguments)
+    }
+}
+tasks.named('compileJava') { dependsOn messages }
+dependencies { testImplementation 'junit:junit:4.13.2' }

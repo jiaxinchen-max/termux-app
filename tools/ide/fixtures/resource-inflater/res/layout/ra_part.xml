@@ -1,0 +1,1 @@
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="64px" android:layout_height="60px" android:src="@drawable/ra_ring" android:background="@drawable/ra_radial"/>

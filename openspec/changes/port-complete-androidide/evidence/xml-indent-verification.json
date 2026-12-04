@@ -1,0 +1,156 @@
+{
+  "status": "passed",
+  "component": {
+    "component": "androidide-xml-language-04f6359dd90bc95fa53bdeb2fc08f770b12416279ac82b204f3e7a9a61bf025c.jar",
+    "bytes": 10111014,
+    "sha256": "04f6359dd90bc95fa53bdeb2fc08f770b12416279ac82b204f3e7a9a61bf025c",
+    "source": "androidide-xml-language-source-04f6359dd90bc95fa53bdeb2fc08f770b12416279ac82b204f3e7a9a61bf025c.zip",
+    "source_bytes": 328299,
+    "source_sha256": "d798e833c249a6c5a99133ef75534fa7df53b2a1ca449f5eaa444e14d1042b53",
+    "tooling_sha256": "983dc4968a5f1800226e391031a1da26a58784f41c681b254c2496f4714b59df",
+    "pinned_source_files": 60,
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90"
+  },
+  "source_audit": {
+    "status": "delivered",
+    "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "original_runtime": [
+      "XMLFormatterDocument",
+      "XMLBuilder",
+      "BaseXmlFormattingOptions"
+    ],
+    "compiled_upstream_unchanged": true,
+    "transport": "Validated per-request tab width/space mode to original options and EditorPreferences; ThreadLocal scope reset in finally",
+    "defaults": "Absent RPC fields retain 4/spaces; SDK host sends actual common preferences",
+    "retained_guards": [
+      "mixed content/strings/item",
+      "CDATA/xml:space/comments",
+      "entity/UTF8/size/significant-data checks"
+    ],
+    "remaining": [
+      "Other XML formatting preferences",
+      "Persistent semantic caches and remaining migration tasks"
+    ],
+    "component_tests": 8,
+    "device_seconds": 22.306,
+    "source_zip_stays_remote": true
+  },
+  "remote_tests": {
+    "name": "com.termux.ide.xml.XmlIndentPreferencesTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-01T03:48:54",
+    "hostname": "b49e91b468ec",
+    "time": "0.112"
+  },
+  "fat_jar_smoke": {
+    "status": "passed",
+    "heap_mib": 192,
+    "actual_published_shape_classpath": true,
+    "spaces_tabs_legacy_defaults_and_scope_restore": true,
+    "old_completion_cache_capabilities_retained": true,
+    "shutdown": true
+  },
+  "device_seconds": 22.306,
+  "ui": {
+    "status": "passed",
+    "actual_editor_settings_two_eight_spaces_and_tabs": true,
+    "cancel_does_not_change_preference_or_selection": true,
+    "drafts_recreation_and_single_undo": true,
+    "mixed_string_content_and_disk_unchanged": true,
+    "gradle_jobs": 0,
+    "elapsed_ms": 21881
+  },
+  "reproduction": {
+    "status": "passed",
+    "offline_jar_byte_identical": true,
+    "offline_source_zip_byte_identical": true,
+    "component_tests": {
+      "name": "com.termux.ide.xml.XmlIndentPreferencesTest",
+      "tests": "8",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-01T03:48:54",
+      "hostname": "b49e91b468ec",
+      "time": "0.112"
+    },
+    "component": {
+      "component": "androidide-xml-language-04f6359dd90bc95fa53bdeb2fc08f770b12416279ac82b204f3e7a9a61bf025c.jar",
+      "bytes": 10111014,
+      "sha256": "04f6359dd90bc95fa53bdeb2fc08f770b12416279ac82b204f3e7a9a61bf025c",
+      "source": "androidide-xml-language-source-04f6359dd90bc95fa53bdeb2fc08f770b12416279ac82b204f3e7a9a61bf025c.zip",
+      "source_bytes": 328299,
+      "source_sha256": "d798e833c249a6c5a99133ef75534fa7df53b2a1ca449f5eaa444e14d1042b53",
+      "tooling_sha256": "983dc4968a5f1800226e391031a1da26a58784f41c681b254c2496f4714b59df",
+      "pinned_source_files": 60,
+      "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90"
+    }
+  },
+  "publication": {
+    "status": "passed",
+    "standing_authorization": true,
+    "source_zip_stayed_remote": true,
+    "anonymous_download_via_temporary_loopback_ssh_proxy": true,
+    "old_assets": 236,
+    "assets": [
+      {
+        "name": "androidide-xml-language-04f6359dd90bc95fa53bdeb2fc08f770b12416279ac82b204f3e7a9a61bf025c.jar",
+        "id": 815690609,
+        "bytes": 10111014,
+        "sha256": "04f6359dd90bc95fa53bdeb2fc08f770b12416279ac82b204f3e7a9a61bf025c",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-04f6359dd90bc95fa53bdeb2fc08f770b12416279ac82b204f3e7a9a61bf025c.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "androidide-xml-language-source-04f6359dd90bc95fa53bdeb2fc08f770b12416279ac82b204f3e7a9a61bf025c.zip",
+        "id": 815694274,
+        "bytes": 328299,
+        "sha256": "d798e833c249a6c5a99133ef75534fa7df53b2a1ca449f5eaa444e14d1042b53",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-source-04f6359dd90bc95fa53bdeb2fc08f770b12416279ac82b204f3e7a9a61bf025c.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "xml-language-04f6359dd90bc95fa53bdeb2fc08f770b12416279ac82b204f3e7a9a61bf025c.properties",
+        "id": 815694495,
+        "bytes": 386,
+        "sha256": "47163424fcfcf563874fcd693b53473b11e2d5ad96962f3e88c6dddc7bd8b423",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/xml-language-04f6359dd90bc95fa53bdeb2fc08f770b12416279ac82b204f3e7a9a61bf025c.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 239
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "1ec759c54f5ecb94e947caa4978ba94aac83c3cdd20bfb909ab1bcf95475e3a2",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preferences_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48901796,
+    "apk_sha256": "1ec759c54f5ecb94e947caa4978ba94aac83c3cdd20bfb909ab1bcf95475e3a2",
+    "dex_files": 17,
+    "classes": 15761,
+    "optional_xml_formatter_implementation_embedded": false
+  },
+  "host_apk_growth_bytes": 1100,
+  "source_zip_stays_remote": true,
+  "first_ui_failure": "xml-indent-device-initial.log: Espresso Undo popup text was partially visible after recreation; first actual menu path retained, later history checked through actual editor undo API",
+  "remaining": [
+    "Other XML formatting preferences",
+    "Persistent semantic caches and remaining migration tasks"
+  ]
+}

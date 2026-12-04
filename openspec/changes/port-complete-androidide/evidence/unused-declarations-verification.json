@@ -1,0 +1,73 @@
+{
+  "status": "passed",
+  "date": "2026-12-01",
+  "feature": "original unused declaration diagnostics and four original rewrite actions",
+  "version": 20,
+  "remote_job": "/home/builder/ide-component-builder/jobs/java-unused-v20-1796099575",
+  "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "compiled_original_kotlin": [
+    "DiagnosticVisitor.kt",
+    "DiagnosticsProvider.kt",
+    "DiagnosticCode.kt"
+  ],
+  "compiled_original_rewrites": [
+    "ConvertVariableToStatement",
+    "ConvertFieldToBlock",
+    "RemoveClass",
+    "RemoveMethod"
+  ],
+  "original_rewrite_bodies_modified": false,
+  "adaptations": [
+    "immutable task/model/source/cancellation facades",
+    "generated Java package relocation and removed Android NonNull annotations",
+    "original EditHelper.removeTree and FindHelper.findMethod/isSameMethod extraction",
+    "native tab-expanded column to UTF16 inverse transport; original getPosition bug found and guarded before publication"
+  ],
+  "remote_tests": 9,
+  "host_boundary_tests": 1,
+  "source_reproduction": "unused-declarations-reproduction.json",
+  "clean_build_jar_byte_identical": true,
+  "incremental_candidate_not_published": true,
+  "component": {
+    "component": "androidide-java-language-e4f65099fe00a46f32273b7567fa4cad9101c7624b4febd193853d6a8df41f14.jar",
+    "bytes": 9841683,
+    "sha256": "e4f65099fe00a46f32273b7567fa4cad9101c7624b4febd193853d6a8df41f14",
+    "reproduction_jdk": "Amazon Corretto 17.0.10+7",
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+    "source": "androidide-java-language-source-e4f65099fe00a46f32273b7567fa4cad9101c7624b4febd193853d6a8df41f14.zip",
+    "source_bytes": 3379891,
+    "source_sha256": "f012775156fc4d405e3e4cccc6578837a04362ea2a0d73b2e5989236101cd4da",
+    "pinned_source_files": 717
+  },
+  "actual_final_device_test_seconds": 36.979,
+  "device_ui": {
+    "status": "passed",
+    "original_unused_local_field_method_class_hints": true,
+    "actual_diagnostic_menu_four_actions": true,
+    "initializer_side_effects_kept": true,
+    "reachable_private_method_preserved": true,
+    "preview_cancel_and_recreation": true,
+    "crlf_unicode_selection_and_single_undo": true,
+    "disk_unchanged": true,
+    "gradle_jobs": 0,
+    "synced_at": 1795973354254,
+    "elapsed_ms": 36135
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48906236,
+    "apk_sha256": "7aace326b13f74f3d0d73f704b64eece06af0c4ed3b6cd0a6b2902c1b31ba899",
+    "dex_files": 17,
+    "classes": 15764,
+    "optional_java_formatter_implementation_embedded": false
+  },
+  "host_growth_bytes": 2976,
+  "publication": "unused-declarations-publication.json",
+  "release_assets": 245,
+  "old_assets_unchanged": true,
+  "source_zip_stays_remote": true,
+  "five_projects_and_preferences_preserved": true,
+  "project_gradle_jobs": 0,
+  "limits": "current-file hints capped100, suppressed with compilation errors; original unsupported initializers/multideclarators/constructors fail unchanged; advisory private reachability retains upstream behavior",
+  "remaining": "missing method generation and remaining language/editor/resource scope; full migration remains InProgress"
+}

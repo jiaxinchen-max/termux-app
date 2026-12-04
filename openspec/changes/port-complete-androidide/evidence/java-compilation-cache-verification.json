@@ -1,0 +1,89 @@
+{
+  "status": "passed",
+  "version": 23,
+  "remote_job": "/home/builder/ide-component-builder/jobs/java-compile-cache-v23-1796120300",
+  "original_cache_source": {
+    "status": "passed",
+    "original_source_sha256": "a1cd6011001e2caf9e9b1b0229783cdde8cadcfa20ea9a10cad91257a0125a67",
+    "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "compiled_cache_adapter": true,
+    "source_zip_sha256": "4af102b0f88cd7bd4a6f4d285bdb765d39139e381bfd9c678c5a6726cf233565",
+    "no_credentials_paths_or_private_key_markers": true
+  },
+  "remote_tests_passed": 9,
+  "new_remote_tests": 2,
+  "offline_source_reproduction": {
+    "source_sha256": "4af102b0f88cd7bd4a6f4d285bdb765d39139e381bfd9c678c5a6726cf233565",
+    "expected_sha256": "7620315a07feee664c5f6ad251830829a234149649ef0d65cbc5bdf30441d4c7",
+    "tests_rerun": false,
+    "build_exit": 0,
+    "rebuilt_sha256": "7620315a07feee664c5f6ad251830829a234149649ef0d65cbc5bdf30441d4c7",
+    "identical": true
+  },
+  "runtime_idle_timeout_seconds": 20,
+  "device_seconds": 10.698,
+  "device": {
+    "status": "passed",
+    "real_android_model": true,
+    "diagnostics_and_completion_reused": true,
+    "other_unsaved_document_invalidated": true,
+    "worker_reaped_on_pause": true,
+    "gradle_jobs": 0
+  },
+  "install": {
+    "status": "passed",
+    "installed_apk_sha256": "5d8650968c86c9276d0430f95bdc662a53b98f54e0e1fa8f91de74b5c7e32a38",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preferences_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "apk_bytes": 48927643,
+  "apk_growth_bytes": 0,
+  "apk_sha256": "5d8650968c86c9276d0430f95bdc662a53b98f54e0e1fa8f91de74b5c7e32a38",
+  "optional_compilation_cache_embedded": false,
+  "published": {
+    "status": "passed",
+    "old_assets": 272,
+    "source_zip_stored_remotely": true,
+    "assets": [
+      {
+        "name": "androidide-java-language-7620315a07feee664c5f6ad251830829a234149649ef0d65cbc5bdf30441d4c7.jar",
+        "bytes": 9878915,
+        "sha256": "7620315a07feee664c5f6ad251830829a234149649ef0d65cbc5bdf30441d4c7",
+        "id": 816904485,
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-7620315a07feee664c5f6ad251830829a234149649ef0d65cbc5bdf30441d4c7.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "androidide-java-language-source-7620315a07feee664c5f6ad251830829a234149649ef0d65cbc5bdf30441d4c7.zip",
+        "bytes": 3409157,
+        "sha256": "4af102b0f88cd7bd4a6f4d285bdb765d39139e381bfd9c678c5a6726cf233565",
+        "id": 816905049,
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-source-7620315a07feee664c5f6ad251830829a234149649ef0d65cbc5bdf30441d4c7.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "java-language-7620315a07feee664c5f6ad251830829a234149649ef0d65cbc5bdf30441d4c7.properties",
+        "bytes": 308,
+        "sha256": "555cb7f0694cd5ed0c9a909171308deb0e2b6ae4d77ae6b5ad5fc4717410363f",
+        "id": 816905380,
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/java-language-7620315a07feee664c5f6ad251830829a234149649ef0d65cbc5bdf30441d4c7.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 275
+  },
+  "builder_cleanup": {
+    "status": "passed",
+    "active_java_in_v23_job": []
+  },
+  "scope": "Exact input snapshot reuses a full compilation. Changed compiled inputs rebuild; upstream method-body reparsing is disabled."
+}

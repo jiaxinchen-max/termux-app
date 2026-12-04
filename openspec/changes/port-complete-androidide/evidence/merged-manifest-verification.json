@@ -1,0 +1,69 @@
+{
+  "status": "passed",
+  "source_audit": "merged-manifest-source-audit.json",
+  "host_tests": {
+    "new": 5,
+    "related_existing_manifest_tests": 8,
+    "report": "merged-manifest-host-tests.xml"
+  },
+  "sdk_only": true,
+  "new_component_payloads": false,
+  "existing_components": {
+    "resource_jvm": 5,
+    "designer_art": 13,
+    "tooling": 4
+  },
+  "device": {
+    "sync_ms": 331162,
+    "missing_output_did_not_use_main_theme": true,
+    "build_ms": 246232,
+    "project": "ui-merged-manifest-9a73bc26-98fb-4da7-b61c-055f7b34a252",
+    "real_device_apk_build": true,
+    "syncedAt": 1796013349165,
+    "elapsed_ms": 673511,
+    "variant": "freeDebug",
+    "variant_overrides_main": true,
+    "dependency_activity_and_placeholder": true,
+    "strict_built_apk_theme_pixel_comparisons": 2,
+    "theme_selection_survives_recreation": true,
+    "new_syncs": 1,
+    "apk_bytes": 10513
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "62e4f4b7f0cd67de644cc6e93cbb120d16344ce34182bcf887bc267554da9049",
+    "apk_bytes": 48896248,
+    "dex_count": 17,
+    "defined_classes": 15690,
+    "missing_classes": [],
+    "errors": [],
+    "growth_since_dependency_resources_bytes": 0
+  },
+  "install": {
+    "status": "passed",
+    "installed_apk_sha256": "62e4f4b7f0cd67de644cc6e93cbb120d16344ce34182bcf887bc267554da9049",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true,
+    "unique_fixture_removed_by_test": true
+  },
+  "scope": "Read original selected-variant built SingleArtifact.MERGED_MANIFEST, reuse existing bounded parser/application and activity choices/native theme rendering",
+  "remaining": [
+    "Build again after changing source manifests or placeholders; live input invalidation and unsaved manifest overlays are not implemented",
+    "No automatic layout-to-Activity association",
+    "More AGP/API, namespaces and custom/AppCompat/Material classes",
+    "Complete original editable inflater/resource metadata still in progress"
+  ],
+  "test_harness_repairs": [
+    "Preserved symlink-specific warning while enforcing root boundary",
+    "New XML tests require the same Robolectric XmlPullParser environment as existing tests"
+  ],
+  "ui_dump_probe": "Feature passed first device run; an optional concurrent hierarchy dump returned non-XML after UI teardown, and its temporary file was removed"
+}

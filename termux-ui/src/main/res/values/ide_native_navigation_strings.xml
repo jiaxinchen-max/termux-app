@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_native_definition">Go to C/C++ definition</string>
+    <string name="ide_native_references">Find C/C++ references</string>
+    <string name="ide_native_working">Looking up the symbol with clangd…</string>
+    <string name="ide_native_missing_clangd">Install clangd through Prepare tools in Toolchain settings.</string>
+    <string name="ide_native_no_definition">No definition found in this project.</string>
+    <string name="ide_native_no_references">No references found in this project.</string>
+    <string name="ide_jni_navigation">Go to JNI counterpart</string>
+    <string name="ide_jni_working">Looking up the JNI name in this project…</string>
+    <string name="ide_jni_no_results">No matching named JNI export or Java native declaration found.</string>
+    <string name="ide_native_missing_ctags">Install ctags through Prepare tools in Toolchain settings.</string>
+    <string name="ide_native_outdated">Source or selection changed. Run the lookup again.</string>
+</resources>

@@ -1,0 +1,26 @@
+{
+  "status": "native_host_subset_verified_full_migration_in_progress",
+  "host_tests": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "device": {
+    "distinct_flows": 1,
+    "executions": 4,
+    "final_seconds": 18.229,
+    "first_two_failures": "test used window coordinates for physical input; corrected to getLocationOnScreen",
+    "physical_drag_verified": true,
+    "screenshot_visually_inspected": true
+  },
+  "new_gradle_sync_runs": 0,
+  "project_build_verified": false,
+  "new_distributed_component_builds": 0,
+  "new_public_assets": 0,
+  "java_v14_public_delivery_pending": true,
+  "full_regression_rerun": false,
+  "cleanup": "layout-designer-device-cleanup.json",
+  "install": "layout-designer-install.json",
+  "upstream": "layout-designer-upstream-provenance.json"
+}

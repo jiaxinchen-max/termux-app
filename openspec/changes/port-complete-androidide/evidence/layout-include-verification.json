@@ -1,0 +1,179 @@
+{
+  "status": "default_include_merge_implemented_installed_and_output_android_project_built_full_migration_in_progress",
+  "time": "2026-11-29T19:13:04.382398+08:00",
+  "builder_preflight": {
+    "ssh": "connected",
+    "linux": true,
+    "jdk": "Corretto 17.0.10",
+    "free_gib_approx": 54,
+    "new_component_builds": 0
+  },
+  "sdk_execution": "local macOS; existing SDK34/JDK17, no VM/container or new AVD",
+  "features": [
+    "bounded immutable default res/layout snapshot",
+    "include reference chooser, atomic palette add/cancel and drag add",
+    "Android width/height pair override and id/visibility semantics within native preview subset",
+    "transparent merge children in actual parent including RelativeLayout rules",
+    "included descendants select original include; edits never inline or write referenced files",
+    "expanded-view to original-XML drag boundary mapping",
+    "merge root editing with explicit FrameLayout preview-parent approximation"
+  ],
+  "limits": {
+    "layout_files_scanned": 32,
+    "layout_file_bytes": 65536,
+    "total_layout_bytes": 524288,
+    "expanded_visits": 256,
+    "expanded_depth": 24,
+    "include_depth": 8,
+    "qualified_resources": "not resolved"
+  },
+  "unit_tests": [
+    {
+      "name": "com.termux.ui.ide.IdeLayoutIncludeTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.091"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeRelativeLayoutTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.274"
+    }
+  ],
+  "new_unit_tests": 9,
+  "related_existing_unit_tests": 12,
+  "full_regression_rerun": false,
+  "device": {
+    "status": "passed",
+    "wall_seconds": 13.216,
+    "distinct_flows": 1,
+    "executions": 2,
+    "device": "emulator-5556",
+    "first_failure": "Espresso visibility fraction was based on unscaled view area; switched the test to physical screen-coordinate tap. Product APK unchanged.",
+    "instrumentation_seconds": 12.094
+  },
+  "device_metrics": {
+    "transparent_merge_children": true,
+    "included_text_selects_original_include": true,
+    "layout_reference_picker": true,
+    "include_palette_choose_cancel_add": true,
+    "physical_drag_maps_expanded_to_xml_indices": true,
+    "snapshot_and_selection_survive_recreate": true,
+    "single_editor_undo_redo": true,
+    "referenced_files_unchanged": true,
+    "saved_xml_retains_include_references": true,
+    "gradle_sync_runs": 0
+  },
+  "output_android_project": {
+    "status": "passed",
+    "exit_code": 0,
+    "seconds": 10.677,
+    "inputs": {
+      "main.xml": {
+        "bytes": 470,
+        "sha256": "861a74dbd0bd7ce8fc4209f37aa26badde6e2a356595663f7662c702c4e57c75"
+      },
+      "rows.xml": {
+        "bytes": 278,
+        "sha256": "c7306ddcdbdb8276e74a672238dd7e2cfe0b9852a88737efa0908592d9b292f6"
+      },
+      "panel.xml": {
+        "bytes": 285,
+        "sha256": "7dd87ee9d0578d32806513bd138ac12d2203ba33a67dd37519001854f7d802ab"
+      },
+      "alternate.xml": {
+        "bytes": 160,
+        "sha256": "21c882faef5e592129e68164871ba672304553793bddf11db95febf2a3d906b5"
+      },
+      "values.xml": {
+        "bytes": 65,
+        "sha256": "30863258375bff8fb76c6cf3474b240e3c378155eb377dab9b0b3ee73d524552"
+      }
+    },
+    "actual_saved_device_xml": true,
+    "full_android_gradle_project": true,
+    "agp": "8.6.1",
+    "compile_sdk": 34,
+    "jdk": "/Users/chenjiaxin/Library/Java/JavaVirtualMachines/corretto-17.0.10/Contents/Home",
+    "command": [
+      "/Users/chenjiaxin/StudioProjects/termux-app/gradlew",
+      "-p",
+      "/Users/chenjiaxin/StudioProjects/termux-app/build/ide-layout-output-project",
+      "--offline",
+      "--no-daemon",
+      "--max-workers=2",
+      "assembleDebug"
+    ],
+    "fixture_installed": false,
+    "executions": 2,
+    "first_failure": "Fixture omitted project repositories needed by AGP AAPT2 resolution; fixed fixture only. Actual saved layout/resource inputs unchanged.",
+    "apk": {
+      "bytes": 9539,
+      "sha256": "7212d6ec771315d5a53c189d7bdf2e9bb4afccac26ed046e8ae3ae017780dbe1"
+    }
+  },
+  "main_host_apk_unchanged_after_test_locator_fix": true,
+  "installed": [
+    {
+      "package": "com.termux",
+      "apk": "/Users/chenjiaxin/StudioProjects/termux-app/app/build/outputs/apk/debug/termux-app_apt-android-7-debug_universal.apk",
+      "bytes": 46752674,
+      "sha256": "d8777cda6f02eb10d6bdb42fd09ff13e36b7d68f6ee94d450d305f1e1cc79d07",
+      "certificate_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+      "installed_sha256": "d8777cda6f02eb10d6bdb42fd09ff13e36b7d68f6ee94d450d305f1e1cc79d07"
+    },
+    {
+      "package": "com.termux.test",
+      "apk": "/Users/chenjiaxin/StudioProjects/termux-app/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "bytes": 1186971,
+      "sha256": "d046a13cb7ea7c9e92ac00ab89dcd093939f8a02df84d3c73665c901439ac491",
+      "certificate_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+      "installed_sha256": "d046a13cb7ea7c9e92ac00ab89dcd093939f8a02df84d3c73665c901439ac491"
+    }
+  ],
+  "preserved": {
+    "original_projects": 4,
+    "existing_models": 12,
+    "preferences_unchanged": true,
+    "dirty_x11_submodules": 7
+  },
+  "cleanup": {
+    "test_project_removed": true,
+    "test_cache_removed": true,
+    "native_device_java": "",
+    "disk_free_gib": 57.02
+  },
+  "new_public_assets": 0,
+  "java_v14_and_logsender_public_delivery_pending": true,
+  "remaining": [
+    "project themes/styles",
+    "full widget/attribute and inflater coverage",
+    "custom widgets",
+    "qualified/variant/dependency/drawable resources and includes across source sets",
+    "other host lifecycle and wider project compatibility"
+  ],
+  "source_sha256": {
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutDocument.java": "b621ba08d550011ce31b845a3b86a32ade2f97a5ecf0a0f9ffb960d682eb615b",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutPreview.java": "309fd56cd4aba64a47ce2c5b43855d36f3a6832f7ec1a34de2fc0ea7934eb6c4",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutDesigner.java": "6e5ef3a52b20cd3c24f48e29ff41958528633038a61eb5c72e2ccb8ccea76095",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeRelativeLayoutRules.java": "58fda1342da60a0f7e8e8dcc54af08eb7d00b0910a3f54f053f928e033ccc4e6",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutResources.java": "593d3caea09db4a2b8cca2b8bfb68a1f7fbaecb2fb855402f8a259b9132493a0",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutExpansion.java": "159eb94f4d7b300b814e0750a2664d1897dbd67c9c65e3ee3d806a2f1fd3e60b",
+    "termux-ui/src/main/java/com/termux/ui/activity/IdeActivity.java": "10039f35872793dfddc2c7a9204f14541877458d1073d2f5d48aa1b151117c44",
+    "termux-ui/src/main/res/values/ide_designer_strings.xml": "7a10bb2256b2959065f1c53e9c8cfdc2b1f3a6f560dfaf4aa771cb489f12aaa1",
+    "termux-ui/src/main/res/values-zh-rCN/ide_designer_strings.xml": "4764b4238a120a6af1c42b024b387db6dc8d8bfb8e5a74525402e8db7bf819db",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeLayoutIncludeTest.java": "0f72d56971acfc1c67b0e29bb4c8e4d76f81ea87613267a53cf94abf53171658",
+    "app/src/androidTest/java/com/termux/app/IdeLayoutDesignerUiTest.java": "9acb3db9928e719ff3a04a59781dbef5fd52611bec593c3129ec0a3f0c5b5899",
+    "tools/ide/verify-layout-designer.py": "6968a194c76a9d9a9744c577e412859bbe9b412ba0067bfa05f14b0bc7b3a15d",
+    "tools/ide/fixtures/layout-designer/README.md": "a3d5443782466ab32e72924733f3eca98560ad3972d8a8787889fa4e5d9e3652",
+    "tools/ide/fixtures/layout-designer/build.gradle": "d0f7e37577362cb536a134d8088ed39f556367bd524f4c3d09d7f8352237b4fe",
+    "tools/ide/fixtures/layout-designer/settings.gradle": "a628c9ca4b0c62c42f7f5b1319f9a1b5bdb8ce1cf3ed405e7636a8e4fc340b45",
+    "tools/ide/fixtures/layout-designer/src/main/AndroidManifest.xml": "c9ab373d9fe4ac97983973ad1e8b6ea11615860c86f2dabaf55e35fd52edb950",
+    "tools/ide/fixtures/layout-designer/src/main/java/com/termux/ide/designerfixture/MainActivity.java": "d79e8ee4b9ddf82b90fe3007ef7cd8f8fd06a1546a65047032477487849c14ca"
+  }
+}

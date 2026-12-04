@@ -1,0 +1,19 @@
+{
+  "bytes_original": 53157062,
+  "bytes_delivery": 46025596,
+  "unsigned_payload_entries_verified": 2544,
+  "same_debug_certificate": true,
+  "sha256": "070263b26d7240c1443557e62213a0e89d642825d1ea0fdbbb331dd19ba65c83",
+  "status": "passed",
+  "serial": "emulator-5556",
+  "host_tests": 8,
+  "device_tests": 1,
+  "device_seconds": 2.243,
+  "checks": [
+    "horizontal and vertical viewport across tab switch and Activity recreation",
+    "selection range and original file bytes preserved",
+    "asynchronous layout restoration with read-only editor",
+    "project list preserved",
+    "host DEX and plugin boundary verified"
+  ]
+}

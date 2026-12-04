@@ -1,0 +1,22 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="300px" android:layout_height="600px" android:orientation="vertical">
+    <ViewAnimator android:layout_width="260px" android:layout_height="80px" android:animateFirstView="false" android:measureAllChildren="true">
+        <TextView android:layout_width="120px" android:layout_height="40px" android:text="first" android:textSize="16px" android:textColor="#ffffffff" android:background="#ff285c98"/>
+        <TextView android:layout_width="120px" android:layout_height="40px" android:text="second" android:textSize="16px" android:textColor="#ffffffff" android:background="#ffb86c28"/>
+    </ViewAnimator>
+    <ViewSwitcher android:layout_width="260px" android:layout_height="80px" android:animateFirstView="false" android:measureAllChildren="true">
+        <TextView android:layout_width="120px" android:layout_height="40px" android:text="first" android:textSize="16px" android:textColor="#ffffffff" android:background="#ff285c98"/>
+        <TextView android:layout_width="120px" android:layout_height="40px" android:text="second" android:textSize="16px" android:textColor="#ffffffff" android:background="#ffb86c28"/>
+    </ViewSwitcher>
+    <TextSwitcher android:layout_width="260px" android:layout_height="80px" android:animateFirstView="false" android:measureAllChildren="true">
+        <TextView android:layout_width="120px" android:layout_height="40px" android:text="first" android:textSize="16px" android:textColor="#ffffffff" android:background="#ff285c98"/>
+        <TextView android:layout_width="120px" android:layout_height="40px" android:text="second" android:textSize="16px" android:textColor="#ffffffff" android:background="#ffb86c28"/>
+    </TextSwitcher>
+    <ImageSwitcher android:layout_width="260px" android:layout_height="80px" android:animateFirstView="false" android:measureAllChildren="true">
+        <ImageView android:layout_width="120px" android:layout_height="40px" android:src="@drawable/switcher_first"/>
+        <ImageView android:layout_width="120px" android:layout_height="40px" android:src="@drawable/switcher_second"/>
+    </ImageSwitcher>
+    <ViewFlipper android:layout_width="260px" android:layout_height="80px" android:animateFirstView="false" android:measureAllChildren="true" android:autoStart="false" android:flipInterval="200">
+        <TextView android:layout_width="120px" android:layout_height="40px" android:text="first" android:textSize="16px" android:textColor="#ffffffff" android:background="#ff285c98"/>
+        <TextView android:layout_width="120px" android:layout_height="40px" android:text="second" android:textSize="16px" android:textColor="#ffffffff" android:background="#ffb86c28"/>
+    </ViewFlipper>
+</LinearLayout>

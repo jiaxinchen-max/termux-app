@@ -1,0 +1,48 @@
+{
+  "status": "implemented_verified_public_delivery_pending",
+  "host_tests": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "device": {
+    "distinct_flows": 2,
+    "executions": 5,
+    "passed_flows": [
+      "actual cross-UID logcat, UID spoof rejection, filter, stop/reconnect, recreation/draft",
+      "real native Gradle8.7/AGP8.5.2 debug/release injection boundary"
+    ],
+    "native_injection_final_seconds": 17.318,
+    "native_build_ms": 17131,
+    "initial_failures": [
+      "UI test selected E instead of W",
+      "two native assertions used PackageManager archive debug flags; actual AAPT2 binary Manifest confirmed true"
+    ],
+    "screenshot_visually_inspected": true
+  },
+  "gradle_sync_runs": 0,
+  "full_old_regression_rerun": false,
+  "client_compiled_only_on_6022": true,
+  "corresponding_source_reproduced": true,
+  "client_java_class_major": 52,
+  "new_java_processes_after_remote_builds": [],
+  "double_fork_subreaper_probe_passed": true,
+  "public_delivery_pending": true,
+  "new_asset_names": [
+    "androidide-logsender-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.aar",
+    "androidide-logsender-source-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.zip",
+    "logsender-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.properties"
+  ],
+  "existing_assets_untouched": 59,
+  "java_v14_public_delivery_pending": true,
+  "cleanup": "run-logs-device-cleanup.json",
+  "install": "run-logs-install.json",
+  "limitations": [
+    "main process only",
+    "single unique UID, installed debuggable app required",
+    "AGP/flavor/API expansion pending",
+    "normal public download pending",
+    "in-memory session only; no runtime log export"
+  ]
+}

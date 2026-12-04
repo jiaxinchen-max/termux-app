@@ -1,0 +1,10 @@
+{
+  "url": "https://github.com/octocat/Hello-World.git",
+  "kind": "native Git HTTPS backend probe, independent of UI fixture",
+  "cache_directory": "/data/data/com.termux/cache/ide-git-https-probe-7d1aea396f8c4a76883b7e5052f0428c",
+  "mkdir_exit": 0,
+  "exit": 128,
+  "stdout": "",
+  "stderr": "Cloning into '/data/data/com.termux/cache/ide-git-https-probe-7d1aea396f8c4a76883b7e5052f0428c/repository'...\nfatal: unable to access 'https://github.com/octocat/Hello-World.git/': Could not resolve host: github.com\n",
+  "cleanup_exit": 0
+}

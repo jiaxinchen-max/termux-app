@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/jiaxinchen-max/AndroidIDE",
+  "commit": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "files": {
+    "utilities/shared/src/main/java/com/itsaky/androidide/utils/ClassTrie.kt": "96db9a61d3911e4be2c69050eb1d65ae48fee09ee4b87e4fb0950a77d1931c7c",
+    "core/projects/src/main/java/com/itsaky/androidide/projects/classpath/ClassInfo.kt": "1170c0c45142022b7042baaac9ac3c0edb991fc9e0fa1dc95f6ba91ed2cd275c",
+    "core/projects/src/main/java/com/itsaky/androidide/projects/classpath/IClasspathReader.kt": "3390b52e5169c157e121a50c3e2c6d3a62a7b15bf200ad467adb6c1cf9215aa0",
+    "core/projects/src/main/java/com/itsaky/androidide/projects/classpath/ZipFileClasspathReader.kt": "0b203c6eecf9b55ce78f4d34504d1fe24ea2025519ec71405bfb17ef5a1ea22e"
+  }
+}

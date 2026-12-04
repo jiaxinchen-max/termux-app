@@ -13,25 +13,301 @@
 - [ ] 5. 移植共享接口、事件、动作及 Sora 编辑器
   - [x] 接入原 Sora 内核，支持行号、选择、撤销重做和主题适配
   - [x] 保留独立草稿与撤销历史、UTF16 光标和输入大小限制
-  - [ ] 完成 Sora 宿主滚动及生命周期回归和人工设备验证
-  - [ ] 移植 AndroidIDE 编辑器动作、语言接口、事件与完整设置
-- [ ] 6. 接入 Gradle tooling 与真实项目模型
+  - [x] 真实宿主设备验证 Java/XML 未保存草稿格式化、Activity重建和撤销，磁盘文件不变
+  - [x] Sora 标签与 Activity 重建恢复横纵滚动及选区，导航历史保存双轴位置。8 项宿主与 1 项设备通过，见 evidence/editor-viewport-verification.json。
+  - [ ] 物理旋转中请求取消及其他生命周期设备回归
+  - [x] 上游关闭其他/全部文件动作及标签菜单；目标文件保存/丢弃/取消、草稿撤销保留与失败不关闭设备回归
+  - [x] 编辑器通用设置子集：字号/缩进/换行/行号/连字/放大镜/ICU/退格/五类空白；确认持久化、取消/重建不提交、原位保留草稿和撤销，完整选区跨标签及重建恢复
+  - [x] 移植上游代码键盘选项和默认值，使用 Sora 现有输入连接切换 Android 的可见密码输入模式。7 项宿主测试及设备设置流程通过，覆盖取消、重建恢复、重置、草稿和撤销。见 evidence/editor-code-keyboard-verification.json。
+  - [x] 可选自定义编辑器字体：复用 ~/.termux/font.ttf，代码/行号统一字体，内容寻址的不可变有界缓存、坏字体等宽回退；同路径正常字体替换、设置/标签/重建/选区/撤销及原字体恢复设备验证
+  - [x] Java字符配对：括号/尖括号插入、引号包围选区、每编辑器独立映射及一次撤销；配对光标事务与自动参数提示兼容
+  - [x] Java语法扩大选区、全选与开始长选：固定FindBiggerRange/Range规则，全部草稿与原选区收据、过期/重建取消，不改正文或撤销；7项新组件、3项新宿主和1条14.078秒新设备流程通过，零Gradle同步
+  - [x] 自定义编辑器界面配色：AndroidIDE目录元数据/JSON、设置选择、宿主深浅变体、后台重载及错误回退，保留所选键/草稿/选区/撤销；7项新宿主及1条93.502秒设备流程通过，无组件变更
+  - [x] Java词法代码块粘滞滚动：默认关闭的持久开关、原Sora三层固定行/换行隐藏/选区收起，后台已闭合花括号范围及编辑立即失效；6项新宿主和1条16.369秒设备流程一次通过，草稿/撤销/重建保留，无组件变更
+  - [x] 原Tree-sitter按需DEX/JNI语法插件：Java/XML/JSON/Kotlin/日志，原查询/局部捕获与作用域/跨度及语法块，保留补全Language；2项定向宿主、4.711s引擎/30.447s真实UI/12.152s无候选生产下载通过。三资产新增公开，JAR/ZIP离线复现一致，宿主仅增1988字节；完整语言配色/缩进/增量树仍待。
+  - [x] Tree-sitter v2原语言配色：原LanguageParser/StyleDef/HEX跨度工厂，fg/bg/字体标记/completion/maybeHexColor/local规则及热重载回退；2项宿主、3.556s新引擎/14.454s新UI与3.831s受影响五语言检查通过，源码JAR/ZIP离线字节复现，三资产公开，主APK体积不变。
+  - [x] Tree-sitter v3原Java括号换行：编译BaseNewlineHandler/TSBracketsHandler/TSCStyleBracketsHandler，独立扩展接口保留语义补全Language；空格/Tab、LF/CRLF/CR/EOF、completion=false与正确光标回移。12.126s引擎/28.084s真实IME及硬件Enter、重建后单步撤销、JSON隔离/设置关闭回退通过，零同步；JAR/ZIP新目录离线字节复现，三资产公开且119旧资产保持，主APK体积不变。完整查询缩进/增量树仍待。见evidence/newline-verification.json。
+  - [x] Tree-sitter v4原Java查询缩进：38份原源码/提取面，虚拟换行目标/UTF16与Tab修正、Boolean行标记和有界原生解析；3.997s引擎/23.975s真实Enter/设置关闭/重建单步撤销通过，零同步。JAR2714830字节/源码ZIP4665169字节/pin已公开，128旧资产不变；新目录离线JAR/ZIP一致，APK体积不变。32Ki UTF16/2048行与协作50ms预算，实测暖请求最大56ms，不保证硬实时；其他语言/增量树仍待。见evidence/indent-verification.json。
+  - [x] Tree-sitter v5原TsTextDocument增量树：完整原文档/消息类型编译，原UTF16修改/edited oldTree重解析，按编辑器会话持有并在切换/重建/禁用/退出回收；165组五语言/三分隔符冷解析等价、容量/取消/恢复和真实草稿历史两路径62.571s首次通过，SDK源码JAR/ZIP复现，三资产公开、230旧资产保持，APK不增。查询结果仍全量重建，更多语言缩进/完整worker及语义缓存另行推进，见evidence/incremental-verification.json。
+  - [x] 编辑器更多菜单接入剪切、复制、粘贴，复用 Sora。Java 括号换行与查询缩进可独立开关，普通设置变更复用增量语法树，后台合并待分析版本。12 项宿主测试及模拟器 UI 专项通过，沿用 Tree-sitter v5。见 evidence/editor-input-controls-verification.json。
+  - [x] Tree-sitter v6 接入 XML／JSON 查询缩进，沿用 AndroidIDE 的 `TreeSitterIndentProvider`。Java 缩进开关独立，兼容 Tab、UTF-16 与 LF/CRLF/CR。源码复编和 D8 复打包字节一致，12 项宿主测试与 3 项模拟器专项通过。见 evidence/editor-query-indent-verification.json。
+  - [x] Tree-sitter v7 接入 JSON 空对象和数组的括号换行，复用原 `TSBracketsHandler` 并按当前解析树排除字符串、注释和错配括号。关闭 Java 换行后仍生效，保留行尾和单步撤销。三个公开资产已复现和匿名核验，12 项宿主测试和 3 项模拟器专项通过。见 evidence/editor-json-newline-verification.json。
+  - [x] Tree-sitter v8 增加 Kotlin 缩进和粘滞范围、Kotlin 括号和 XML 配对标签换行。Java、XML、JSON、Kotlin 的查询缩进支持 128 Ki UTF-16／8,192 虚拟行，可复用匹配的 LF 语法树。JSON 同行标量修改复用未变化的高亮查询。12 项宿主与 8 项模拟器测试、源码复现和三个公开资产的匿名校验通过。见 evidence/editor-language-v8-verification.json。
+  - [x] Tree-sitter v9 将高亮查询增量扩展到 Java、Kotlin、XML、JSON 和日志。跨行局部编辑重查受影响行并移动未受影响的缓存行，范围无法证明时走全量。165 组全量对照、2 项设备引擎专项、1 项真实编辑器流程及 12 项宿主测试通过。源码复现及三个公开资产匿名核验通过。见 evidence/editor-incremental-highlights-v9-verification.json。
+  - [x] Java v24 接通小写标识符的类名候选开关，复用固定上游匹配级别和模糊匹配。保留大写标识符查询，以及作用域、接收者成员和 import 的各自规则。22 项远程、21 项宿主、1 项设备验证通过，三资产已公开并核验。
+  - 范围核对：固定上游 autoSave 仅有偏好定义及设置项，未发现关闭/生命周期写入调用；自动保存执行能力记为上游缺口，不作为已实现功能迁移。
+- [x] 6. 接入 Gradle tooling 与真实项目模型
   - [x] 固定十个上游模块源码并纳入宿主可复现构建；JVM 服务作为固定 SHA256 的按需组件，避免进入 ART
   - [x] 接入前台同步入口、stdio 回调、真实模块/源码/依赖查询及有界日志
   - [x] 接入 RPC 取消、shutdown、任务私有进程组清理与超时
   - [x] 原服务与宿主适配器真实两模块项目集成测试通过
   - [x] native 设备真实同步通过，得到两模块及 debug/release 变体；组件缓存复用与取消进程回收通过
-  - [ ] 任务/变体选择界面及更广泛项目回归
-- [ ] 7. 接入项目、平台和资源索引
+  - [x] 基于原模型的任务筛选、模块变体选择重同步及当前应用变体构建入口
+  - [x] 真实设备变体重同步、release APK、普通任务、取消与过期模型拒绝端到端回归
+  - [x] 由原AGP模型导出所选main/flavor/组合flavor/build type/variant的真实Java/Kotlin/res目录；自定义路径与双flavor宿主验证
+  - [x] 旧main-only缓存强制重同步；依赖已解析变体不匹配及test fixtures拒绝静默降级
+  - [x] 新tooling三资产公开交付/未认证下载核对，真实设备两次变体同步与native Java/XML源码资源隔离回归
+  - [x] 资源/Manifest输入支持精确AGP8.5.2与8.6.1：同源ResourceComputer确认、双模块两变体真实SDK导出和6022原合并器语义差分、19项宿主及APK打包通过，体积不增；67.555s新设备同步/原资源任务/原Manifest差分与库草稿主题预览、重建已通过，五工程/偏好保持。见evidence/agp852-resource-verification.json。
+  - [x] 应用／库双模块和两维度 flavor 矩阵。AGP 8.5.2／8.6.1（Gradle 8.7）、AGP 8.10.1（Gradle 8.11.1）及 AGP 8.13.2（Gradle 8.13）均验证两个选中变体的依赖、应用 ID、源码、资源根、Manifest 输入和稳定资源 ID。
+  - [x] Tooling v5 使用 AGP 8.11.1 官方参数接口补齐新版模型请求，并将 Wrapper 安装输出写入任务日志。6022 的 8 项测试及源码 ZIP 字节复现通过，三个公开资产已匿名核验，保留 362 个旧资产。
+  - [x] 基础工具链补齐 Build Tools 35.0.0，避免 AGP 8.10.1／8.13.2 在同步中等待 SDK 下载。17 项宿主工具链测试通过。
+  - [x] AGP 8.6.1、8.10.1 和 8.13.2 的模拟器旋转同步通过。保留同一同步作业、项目依赖和实际变体，外部配置在大小和时间戳不变时改写仍使模型失效。见 evidence/gradle-model-verification.json。
+- [x] 7. 接入项目、平台和资源索引
   - [x] 按规范化项目路径隔离持久化真实模型，原子写入并拒绝错误项目身份/未知缓存协议
   - [x] 从真实 Gradle 模型适配模块源码、传递依赖、类路径、平台与资源目录；7项定向测试通过
-  - [ ] 完成索引、配置失效检测及语言服务消费适配
+  - [x] 接入原始 ClassTrie/JAR 读取器，按模块建立源码、依赖和平台类索引
+  - [x] 本地 Gradle 输入内容指纹及工具路径变化后拒绝旧模型，接通 native Java 消费
+  - [x] 记录 Gradle 用户目录配置和 Gradle 8.7 实际选中的外部本地脚本及复合构建默认版本目录。文件路径、链接目标或内容变化后拒绝语言服务使用旧模型，保留原同步快照。Gradle CLI 与真实 Tooling API 宿主专项通过。
+  - [x] Gradle 8.7 记录复合构建约定插件和 buildSrc 的主源码及资源目录，以及同步时实际读取的 `providers.fileContents` 文件。源码增删、同大小和时间戳改写均使旧模型失效，保存的同步快照可保留。
+  - [x] 将选中变体的 AGP 资源合并任务导出的本模块资源根纳入 XML 索引和模块归属，覆盖模型原先遗漏的自定义生成目录。29 项宿主和两项模拟器专项通过。见 evidence/gradle-inputs-resource-index-verification.json。
+  - [x] 复用 Gradle 配置阶段文件访问事件。跟踪实际读取的文件、路径存在状态和目录清单，保留 Gradle 原监听行为。真实 Gradle 8.7、8.11.1 和 8.13 已验证；底层未发出事件的访问仍需显式声明或手动重新同步。
 - [ ] 8. 接入 Java 语义补全与签名帮助
+  - [x] 补全type/API独立文字与Java v15真实平台元数据：原AndroidIDE七份API解析/注册表/模型在按需JVM组件编译，实际javac二进制归属和原擦除描述符；原候选布局/四种独立颜色、Added/Deprecated/Removed文案及复用清空。11项远程/4项宿主、41.222秒真实Android34 SDK补全/选择/单步撤销通过，零同步；首轮ART启动ANR在dexopt后定向重试通过。源码离线JAR一致，三资产公开且116旧资产保持；主APK仅增1816字节，API引擎未进入宿主。见evidence/completion-api-verification.json。
+  - [x] 固定 javac 与 AST 访问器的 native JVM 适配，接通手动接收者/作用域补全和已解析签名
+  - [x] 可选Java自动补全弹窗：真实native作用域/接收者候选、全草稿/光标收据、Sora候选选择与撤销、切换/重建取消设备验证
+  - [x] 手动方法/构造器重载签名：可访问性/泛型/继承与外层作用域/静态导入、词法遮蔽、varargs和嵌套参数；28项远程测试、源码复现、真实草稿/重建取消及设备回归
+  - [x] 新Java v2三个资产经明确授权公开发布，匿名下载摘要及设备清空本轮安装/下载缓存后的正常下载、格式化/重建/撤销验证
+  - [x] 可见Java候选单列退格更新、连续退格取消/去抖、无弹窗和批量删除不请求；真实草稿候选扩展、选择/撤销及切换/重建设备验证
+  - [x] Java短进程C1及本地化超时提示；保持20/90秒RPC上限，补全/签名/格式化与编辑器9项设备回归通过
+  - [x] 默认关闭的Java自动参数提示：括号/逗号触发、少量参数编辑刷新、重载及参数高亮、未保存草稿、撤销/重建和原生请求取消设备验证
+  - [x] Java import中的包/类型/成员类型/静态成员补全；未导入顶层类型选择后自动加import，跨未保存草稿及单步撤销/重做/重建设备验证
+  - [x] Java v3导入组件三个新资产经明确授权公开交付，匿名下载及移走私有安装副本/确认缓存不存在后的设备正常下载验证
+  - [x] Java v11扩大选区三资产公开交付：源码在6022离线重建字节一致，匿名下载大小/SHA核验通过，50个旧资产未变，无旧下载UI回归
+  - [x] Java v17签名摘要及源码参数名：原MarkdownHelper实际编入外置JVM组件，原DocTrees摘要及精确二进制归属/擦除签名附件匹配；每附件仅一次编译立即关闭、纯字符串缓存，坏/大文档回退不抑制签名。21项远程/7项宿主及27.527s设备原生附件/草稿/手动自动窗口/参数高亮/重建单次撤销通过，零同步，偏好/原工程独立核对恢复。清理增量调试参数差异后源码离线字节一致，三资产公开且137旧资产保持，主APK体积不变。见evidence/signature-documentation-verification.json。
+  - [ ] 更多SDK附件及编辑上下文与兼容性能回归（完整正文/继承文档为固定上游缺口，不计移植缺口）
+  - [x] Java v22原方法引用完成器：实际原selector处理Type::实例/静态、value::实例、方法限定/访问/重载/泛型上界及new关键字；第二冒号接入既有自动完成，普通dot路径不变。7远端/1宿主、干净源码字节复现、192MiB协议及56.458s真实手动/自动窗口/UTF16中间替换/取消重建/单次undo通过，零工程任务；三资产公开，251旧资产保持，APK净增0B。原交集/数组实例/fuzzy及函数目标推断边界另行记录，见evidence/member-reference-verification.json。
+
 - [ ] 9. 接入定义、方法跳转与引用
+  - [x] 源码范围内按真实编译符号解析定义和引用，覆盖跨源码模块重载
+  - [x] 宿主返回/前进历史，保留位置和旋转状态；失败或过期打开不消耗历史，保留未保存缓冲区
+  - [x] Gradle 已提供附件的依赖源码导航：传递 Java sources / Android srcJar、按实际二进制和擦除签名定位重载/构造器/字段/嵌套类；只读标签、搜索/保存隔离、返回/前进、关闭重开、草稿光标撤销及真实 Maven 同步设备验证
+  - [x] 修复真实 AGP 数字库枚举遗漏外部 JAR/AAR/项目类路径；实际模型录制、五种枚举图和原生 Android 外部 JAR 诊断回归
+  - [x] Java v5 / tooling v3 六个新资产公开交付及公开 URL 设备下载验证
+  - [x] Java v26 修复构造器声明、new 和 Type::new 的导航及引用，排除 javac 合成调用。19 项远端测试、1 项设备及匿名资产校验通过，见 evidence/java-constructor-navigation-publication.json。
+  - [x] Java v27 识别带模块或源码集目录前缀的依赖源码 ZIP。真实 Gradle Maven 附件通过精确重载定位、只读打开、重建和返回草稿验证。
+  - [x] Java v28 按编译平台匹配已安装的 Android SDK 源码目录。AGP 未导出 `srcJar` 时，从同坐标 Maven 仓库或唯一 Gradle 缓存附件补齐，对实际编译 JAR 按擦除签名定位。模拟器通过 Android 34 SDK 声明与真实 AGP 8.5.2 AAR 重载跳转。
+  - [x] Java v29 扩展平台优先匹配同名 SDK 源码目录，可回退同 API 基础源码；另覆盖可选 SDK JAR 和有同名源码的预览平台。AGP 的已解析 classifier 与外部测试夹具使用各自的 sources JAR。宿主夹具覆盖 SDK 扩展路径与夹具制品，真实 AGP 8.5.2 设备工程验证 `paidDebug` AAR 和精确重载。
+  - [x] 本地 AGP 项目测试夹具按实际选中变体导出独立源码根和编译类路径。真实 AGP 8.5.2 模拟器工程验证跨模块夹具重载、变体隔离及从夹具跳到主源码。见 evidence/agp-test-fixtures-verification.json。
+  - [x] 官方 SDK 34-ext12 在 AGP 8.5.2 release 与 8.6.1 debug 通过真实模型和本地源码跳转，覆盖可选 boot JAR。SDK 36.1 同版本源码目录经过宿主测试。
+  - [x] 匹配 SDK `sources/android-*.zip`，扩展平台精确匹配优先，可回退到同 API 基础源码。21 项宿主测试通过，包含可选 boot JAR 和其他版本排除。见 evidence/java-v32-verification.json。
+  - [ ] SDK 36.1 与 AGP 8.13+ 的设备验收，以及更多 SDK 扩展组合。
+  - [x] C/C++ 接入 Termux clangd 的定义和引用查询。读取工程的 `compile_commands.json`，按未保存草稿定位并复用前进／返回历史。模拟器通过 C++ 调用跳到 C 实现、从实现查回草稿及进程回收。
+  - [x] clangd 自动选择 AGP 标准 `.cxx/tools/<variant>/<abi>/compile_commands.json`。复用当前同步模型的模块和变体，优先匹配设备 ABI，保留显式数据库的优先级。宿主验证模块、变体、ABI 隔离，模拟器使用真实模型及 AGP 目录夹具通过跨文件定义和引用。
+  - [x] Java `native` 声明与按 JNI 命名规则导出的 C/C++ 函数双向跳转。复用 Ctags 作用域及声明、草稿搜索和编辑器导航历史。设备验证短名、长名重载、UTF-16 光标、草稿和返回。
+  - [x] `RegisterNatives` 源码注册表的 JNI 双向跳转。按类、方法和完整描述符匹配重载，可从 C/C++ 定义或表内函数指针返回 Java。覆盖同一翻译单元内可静态确认的类和函数。7 项宿主与 2 项模拟器专项通过，见 evidence/jni-registrations-verification.json。
+  - [x] JNI 注册表引用其他翻译单元的函数时，复用 clangd 的编译数据库与草稿索引进行双向跳转。模拟器验证 C++ 表引用 C 实现、排除同名 C++ 函数、跳转与返回。8 项宿主与 3 项模拟器专项通过，见 evidence/jni-cross-file-verification.json。
+  - [x] JNI 注册调用、注册表和函数实现可分别位于不同文件。使用 clangd 解析表定义并匹配草稿位置，排除同名表。9 项宿主与 3 项模拟器专项通过，见 evidence/jni-split-table-verification.json。
+  - [x] JNI 表项与数组计数宏。解析同文件中可确认的函数式宏定义，支持显式函数指针、方法名字符串化、AOSP 风格名称拼接和 `sizeof` 计数。11 项宿主与 3 项模拟器专项通过，见 evidence/jni-macro-rows-verification.json。
+  - [x] JNI 注册调用包装宏。支持同文件定义的 C/C++ 转发宏及 C 的 `do…while (0)` 形式，保留调用实参和表定义的位置。13 项宿主与 3 项模拟器专项通过，见 evidence/jni-register-wrapper-verification.json。
+  - [x] JNI 项目头文件宏。由 clangd 定位宏使用处实际生效的定义，支持表项、计数和注册调用包装。模拟器覆盖同名条件分支和跨文件双向跳转，见 evidence/jni-header-macros-verification.json。
+  - [x] JNI 运行时填充固定数组。支持同一代码块内连续完整赋值，按注册数量取前缀，重复写入以最后一次为准。模拟器验证重载、回跳和草稿，见 evidence/jni-runtime-array-verification.json。
+  - [x] JNI 运行时填表支持条件分支、可求值的下标和计数，以及直接辅助函数写入。跨文件辅助函数由 clangd 确认定义，并保留表项来源位置。模拟器在同一流程验证两条分支的候选、双向跳转和回退，见 evidence/jni-runtime-flow-verification.json。
 - [ ] 10. 接入诊断、代码动作、格式化和 API 信息
+  - [x] 手动类型诊断、当前文件标注及固定上游 Java 格式化器，保留未保存文档与撤销
+  - [x] 可选自动Java诊断：停止输入2秒后调度、全部打开草稿收据、当前文件标注、错误状态、串行进程、切换/重建取消及native界面验证
+  - [x] 当前文件Java诊断“添加缺失导入”动作：真实编译器错误/完整标识符校验、类型选择/取消、只加import、选区保持、单步撤销/重做/重建设备验证
+  - [x] Java v27 未解析调用和静态字段的诊断可选择候选并插入 `import static`。重编译检查重载、目标绑定及既有同名引用。实际编辑器通过插入与单步撤销。
+  - [x] Java v28 在表达式输入两个字符后提供静态方法和字段候选。选中时同时替换标识符并插入精确 `import static`，单步撤销。二进制成员索引随类路径失效，草稿变化复用索引。22 项远端、29 项宿主及两条设备专项通过，三资产已公开。见 evidence/java-v28-verification.json。
+  - [x] 固定上游Google整理/移除未使用导入动作：独立于Gradle模型、预览/取消/确认、正文选区/CRLF/注释、单步撤销与重建取消设备验证；48项远程测试及源码离线复现
+  - [x] Java v4三个新资产经明确授权公开发布，匿名下载及设备移走私有副本/无v4缓存后的正常下载与摘要验证
+  - [x] Java 实现继承抽象方法：固定 JavaPoet、泛型/协变/重载/匿名类，菜单及缺失实现诊断入口，预览取消/确认、草稿收据、正文选区及单步撤销/重建；11 项新组件、2 项相关宿主和 1 条设备流程通过
+  - [x] Java v6 三资产公开交付：匿名摘要核验，移走私有副本及确认无v6下载缓存后的应用正常下载冒烟；35个旧资产未改动，无新Gradle同步
+  - [x] 类字段 Getter/Setter：固定上游字段选择/命名参考，勾选实例字段、final仅Getter、已有擦除签名保留，预览取消/应用、草稿/CRLF/选区/单步撤销及重建；7项新组件、1项相关宿主和1条设备流程通过
+  - [x] Java v7 Getter/Setter三资产公开交付：匿名HTTPS大小/摘要验证，38个既有资产未改动；沿用此前设备功能验证，未复跑旧下载UI用例
+  - [x] 类字段构造器：字段勾选/空白final必选、父类无参构造器及checked throws、重复擦除签名/新增错误拒绝、预览及草稿原子撤销；9项新组件、1项新宿主和1条设备流程一次通过，源码离线复现一致
+  - [x] Java v8 构造器三资产公开交付：匿名HTTPS大小和SHA核验通过，41个既有资产未变；沿用此前设备功能验证，未复跑旧下载UI
+  - [x] 按字段生成toString：当前类实例字段选择、final/static/继承处理、已有零参/父类final拒绝、Java拼接/null/数组语义、预览及草稿原子撤销；6项新组件（含实际编译执行输出）、1项新宿主、1条新设备流程通过
+  - [x] Java v9 toString三资产公开交付，匿名大小/SHA核验通过，44个旧资产未变；未复跑旧下载UI
+  - [x] 选择覆盖继承方法：可访问性/泛型替换/边界/重载/协变/varargs/接口默认分发，具体方法委托父级及throws、抽象默认占位，排除final/static/private/本类/Object，预览/草稿/单步撤销/重建；10项新组件、1项新宿主、1条新设备流程通过，真实模型复用且零Gradle同步
+  - [x] Java v10覆盖方法三资产公开交付：匿名HTTPS大小/SHA验证通过，47个旧资产未变；沿用设备功能验证，未复跑旧下载UI
+  - [x] 空白final缺失构造器诊断入口：跳转对应嵌套泛型类，复用必选字段/预览取消与应用、单步撤销重做；1条新设备流程通过，零同步、零组件重建
+  - [x] Java注释行/取消行注释：固定上游端点行包含/逐行规则，保留CRLF/Unicode/选区、原子容量拒绝与单步撤销重做；4项新宿主和1条未同步项目设备流程通过，无组件变更
+  - [x] 未捕获异常“声明抛出异常”：真实javac诊断身份/类型、嵌套方法/显式构造器、全限定throws追加及新错误拒绝，预览取消/重建/确认、跨草稿/选区/单步撤销；8项新组件、2项新宿主及1条15.91秒设备流程一次通过，零Gradle同步
+  - [x] Java v12 throws修复三个新资产经明确授权公开交付，匿名HTTPS大小/SHA核验通过，53个旧资产未改；远程构建、源码离线复现与装机功能验证已完成，未重复旧下载UI
+  - [x] unchecked警告抑制：真实警告身份、方法/显式构造器注解新增与语义合并，保留其他值/常量/注释/尾逗号/CRLF/Tab；8项新组件/2项新宿主及1条15.395秒设备流程一次通过，源码在6022离线复现，零Gradle同步
+  - [x] Java v13 unchecked抑制三资产经本组授权公开交付，匿名HTTPS大小/SHA核验通过，56个旧资产未改，未重复旧下载UI
+  - [x] 未使用throws INFO及移除：显式启用提示/低优先级标记、受检异常类型观察/保守边界、lexer删除token保留注释/其他类型，重新编译拒绝调用方catch冲突；8项新组件/2项新宿主/1条15.225秒设备流程一次通过，源码6022离线复现，零同步
+  - [x] Java v14 unused-throws三个新资产公开交付及匿名大小/SHA核验；按持续授权从远程原件流式新增，未在本地保存源码ZIP，见evidence/component-pending-batch-publication.json
+  - [x] Java v16单字符类型诊断导入：独立精确查询复用库存/访问/冲突/header编辑，重新验证真实诊断及AST；自动补全仍要求2码点。7项远程/5项宿主和44.312s真实另一草稿包名/取消重建/CRLF选区/单步撤销通过，零同步；远程源码离线字节复现、三资产公开且131旧资产保持，APK体积不变。见evidence/exact-import-verification.json。
+  - [x] Java v18原AOSP/Google格式化偏好：原JavaServerSettings两方法原样编译进外置JVM，宿主默认AOSP并持久开关、格式化/导入排序传递及设置变化取消/拒绝旧结果，旧RPC无字段仍Google；6远端/1宿主与23.535s真实草稿/取消/重建/撤销通过，源码离线JAR复现和三资产公开，233旧资产不变，宿主仅增2284B。XML完整设置与语义缓存另行推进，见evidence/java-format-style-verification.json。
+  - [x] Java v19批量修复导入：复用精确类型引擎、同名分组/歧义顺序选择/取消，重新验证选择、组合原header并拒绝新编译错误；7远端、源码JAR离线复现、192MiB真实协议及22.319s真实UI跨草稿单字符/CRLF/选区/重建/单次undo通过，零工程Gradle任务。三资产公开、239旧资产保持，源码ZIP远端；APK仅增1464B。见evidence/auto-imports-verification.json。
+  - [x] Java v20原未使用声明与四动作：完整原visitor/provider/诊断码及变量转语句、字段转初始化块、删除未用方法/类实际编译，精确收据/当前文件上限/错误停用/低优先级HINT、原helper与全部草稿重编译；修复Tab列号传输。9远端/1宿主、源码干净复现和36.979s最终真实四动作/Tab/CRLF/取消重建/单次undo通过；三资产公开，242旧资产保持，APK仅增2976B。缺失方法与其余范围继续，见evidence/unused-declarations-verification.json。
+  - [x] Java v21原缺失方法：实际编译原重写/定位器、完整原缩进与原helper；精确错误重验及全草稿编译，当前文件/跨源草稿预览，复用Plan磁盘/版本preflight、调用方receipt、目标选区与单次undo。7远端/2宿主、干净源码字节复现/192MiB协议/39.458s实际两文件UI通过，零工程任务；三资产公开、245旧资产保持，宿主仅增1508B。原22项动作入口均已接通，语言服务整体仍未完成，见evidence/missing-method-verification.json与java-registered-actions-coverage.json。
+  - [x] Java v23 原编译快照缓存：沿用固定上游 `needsCompilation` 的源码集合判断，按实际草稿内容和类路径失效。诊断、补全等只读请求复用同一界面的按需 JVM，暂停、销毁及空闲后回收。9 项远端定向测试、源码离线复现及 10.698 秒实际设备验证通过，零 Gradle 工程任务，三资产已发布，宿主 APK 体积不变。见 evidence/java-compilation-cache-verification.json。
+  - [x] Java v29 对 token 不变且仅修改词法间隙空白的草稿复用诊断，用 javac 原规则重算 UTF-16 范围、CRLF 行号及 Tab 列号。模拟器对照冷编译一致，语义修改后重新分析并清除旧错误。见 evidence/java-v29-verification.json。
+  - [x] Java v30 对普通方法体内的 token 修改复用 javac 符号，仅重新归因及检查该方法的控制流，重算诊断和提示。对照冷 javac 验证 CRLF、Tab、UTF-16、连续编辑、错误恢复及签名或类路径失效。
+  - [x] Java v31 接通隐式 super 构造器、lambda 和同一组局部类的重新分析。补全和定义可使用无编译错误的编辑方法快照。11 项远程测试、源码离线复现和模拟器专项通过。
+  - [x] Java v32 支持显式构造器委托目标不变时的局部分析、无编号冲突的局部类增删改名、有界语法恢复，以及同类跨方法补全和定义。15 项远端测试、源码离线复现和模拟器专项通过。三个组件资产已公开。见 evidence/java-v32-verification.json。
+  - [ ] 大型项目性能及更多编辑上下文兼容验证。委托目标或匿名类结构发生变化时回退完整 javac。
+  - 范围更正：固定上游GenerateRecordConstructor实际处理普通类空白final字段，不是Java record语法；此前“record缺失构造器”命名不准确，见evidence/missing-constructor-scope-audit.json。
 - [ ] 11. 接入 XML 补全与格式化
-- [ ] 12. 移植布局预览及上游已实现设计器
+  - [x] 固定原 XMLFormatter/XMLFormatterDocument/XMLBuilder/TextEdit，接入 native 薄组件及可撤销手动格式化
+  - [x] 保留资源混合文本/CDATA/xml:space，校验结构及数据不变，拒绝无效 XML 与外部实体
+  - [x] 原资源表/控件模型的手动 Manifest/layout 标签、属性、枚举/flags/bool、资源引用补全及草稿 ID 索引；远程单元与真实 SDK 检查
+  - [x] 新 XML 补全组件 JAR、对应源码 ZIP、固定配置公开发布，未认证下载及摘要核对，保留旧资产
+  - [x] 新 APK 的 XML 手动补全界面链路：真实同步、Manifest布尔候选选择、Activity重建、撤销及磁盘不变
+  - [x] 可选Manifest/layout自动补全：SDK标签/属性/flags与未保存资源候选、Sora弹窗、全草稿/光标收据、警告详情、撤销和切换/重建取消设备验证
+  - [x] SDK磁盘索引：强内容/清单失效、项目草稿隔离、原子发布/损坏回退/有界清理；30项远程测试、12组真实SDK冷/热对照及源码复现通过；C1短进程的冷/热宿主设备用例通过
+  - [x] 新版SDK缓存组件三个资产经明确授权公开发布；JAR/源码ZIP/配置未认证下载大小和摘要均核对通过，不覆盖旧资产
+  - [x] 可见XML候选单列退格更新与连续取消：从tr退回空前缀后选择false、原资源/SDK候选及撤销/生命周期设备验证；实际新建项目并完成真实同步
+  - [x] XML v7共享编辑器缩进：原formatter/builder读取按请求的2/4/6/8空格或Tab，ThreadLocal配置finally恢复，内容/CDATA/xml:space/注释保真不变；8远端、实际双JAR192MiB运行、源码JAR/ZIP离线字节复现及22.306s真实设置/草稿/重建/单次undo通过。三资产公开，236旧资产保持，宿主仅增1100B无新控件。其他XML格式化偏好/缓存仍待，见evidence/xml-indent-verification.json。
+  - [x] XML v10 项目文件级增量缓存。补全复用原 AAPT `values` 解析和布局 ID，按有效文本及模块作用域更新。Java 与 XML 共用一个有界空闲进程槽。11 项远端测试、两项模拟器定向流程、离线复现及三资产发布通过。见 evidence/xml-project-cache-verification.json。
+  - [x] XML v11 补全 Android 和 `res-auto` 属性时自动声明命名空间。沿用上游作用域查询，保留已有别名及局部覆盖，声明和属性作为一次可撤销编辑。13 项远端测试、8 项宿主测试及一项真实界面验收通过，三个新资产已发布。见 evidence/xml-namespace-import-verification.json。
+  - [x] XML v13 按包 URI 隔离源码库和 AAR 的属性、枚举和限定资源引用。复用同步模型及上游 AAR Manifest 包名解析，同名属性与局部命名空间遮蔽已验证。编入上游动画、属性动画、绘图、菜单和转场规则。27 项远端、14 项宿主和两项设备定向通过，三个资产已公开并匿名核验。见 evidence/xml-resource-schemas-verification.json。
+  - [x] XML v14 Manifest 专用值补全。编入上游权限常量和模糊匹配，按宿主组件类型选择 SDK Intent action，读取类别和设备 feature；编辑只替换引号内的值。30 项远端、10 项宿主和一项真实 SDK 设备专项通过，三个资产已公开并匿名核验。见 evidence/xml-manifest-values-verification.json。
+  - [x] XML v15 布局标签接通当前模块的项目源码、依赖类路径和 Java 草稿。使用现有原 ClassTrie/JAR 读取器与原模糊匹配，支持包名、限定类名及 SDK 标签。33 项远端、15 项宿主和设备选择/撤销通过，三个资产公开并匿名核验。见 evidence/xml-layout-class-tags-verification.json。
+  - [x] XML v16 Manifest 权限 API 提示。复用原 SDK api-versions 解析器，按权限字段提供新增、弃用和移除版本，手动与自动候选共享已有 API 展示。36 项远端、11 项宿主及真实 SDK 的 API 33 提示和撤销验证通过。三个资产公开并匿名核验。见 evidence/xml-manifest-permission-api-verification.json。
+  - [x] XML v17 属性值补全接入原资源引用模式和尺寸单位，支持包、类型、条目分步补全，按属性类型推荐资源及带符号小数尺寸。39 项远端、17 项宿主和真实 SDK/AAR 设备专项通过，三个资产公开并匿名核验。见 evidence/xml-attribute-values-verification.json。
+  - [x] XML v19 补全项目及 SDK 主题属性引用和 fraction 类型的 `%`／`%p` 单位。实际编辑器通过值替换、引号保留和单步撤销。
+  - [x] XML v19 对同时支持 dimension 和 fraction 的属性保留两组单位。模拟器验证 `12.5dp` 与 `12.5%p` 同时出现，并通过应用和撤销。Java v27 与 XML v19 共六个新资产已公开且匿名核对。见 evidence/java-xml-priority-verification.json。
+  - [ ] 更广 XML 属性值匹配和性能兼容。XML 定义、引用、签名和诊断属于固定上游缺口。
+  - [x] XML v8原15项格式化偏好：完整原preferences/options/枚举编译，独立设置页11布尔/3整数/空元素枚举、自动属性缩进、持久/取消/非法值与过期结果；显式合并仅放行对应空白规范化，Android字符串/xml:space/原保留标签仍literal。8远端/1宿主、双JAR192MiB、干净JAR/源码ZIP字节复现及42.001s真实设置/实际输出/重建/单次undo通过；三资产公开、248旧资产保持，APK增11816B，零工程任务。语义缓存及其他真实XML范围继续，见evidence/xml-format-options-verification.json。
+
+- [x] 12. 移植布局预览及上游已实现设计器（SDK 34、上游内置控件范围）
+  - [x] 首个按需 ART 插件基础：固定并编译11个上游VectorMaster文件为35,052字节独立DEX JAR；宿主只留ABI/复用下载校验的只读加载器，APK隔离及4类负向打包检查通过。1条专项设备测试覆盖3份同源AAPT原生逐像素对照、9类不支持输入、离线/修复/取消/JVM JAR拒载；尚无生产pin或设计器资源/下载UI接入，不计完整绘图功能完成
+  - [x] 默认res/drawable vector接入：只读有界快照、ImageView.src与背景、控件自身主题/标量引用（含include/merge）、资源选择/@null、scaleType/adjustViewBounds；显式启用按钮才准备独立插件，关闭/重建取消准备，已就绪插件随草稿保留。4项新宿主测试、1条首次10.528秒设备流程与5份同源原生像素对照通过，实际6份输出XML完整工程7秒构建；APK仅增2,526字节，未跑旧全量回归
+  - [x] 原ShapeDrawableParser/IDrawableParser两份Kotlin源码编入外部绘图插件v2，SDK字面值桥接，不打包Kotlin runtime；矩形/椭圆、纯色、分角圆角、实/虚描边、固有尺寸、API29+padding和线性两/三色渐变。按AOSP修正圆角回退/顺序/取整、渐变缺省/停靠点及padding偏移，XML padding覆盖背景默认值。5项宿主测试、1条8.897秒设备流程（6个shape+1个vector原生逐像素/几何对照、14类拒绝输入）通过；实际10份输出XML完整工程7秒构建，主APK仅增16字节
+  - [x] 绘图插件v2三个新资产公开交付：JAR41,280字节、源码ZIP61,740字节、配置250字节；按持续授权发布，匿名HTTPS逐字节及SHA核验，release共62资产，59个旧资产未覆盖；源码离线复现已通过，旧v1交付原件保留。见evidence/layout-shape-publication.json
+  - [x] 当前绘图插件v3生产首次公开下载：移走本轮私有install/代码缓存且无下载候选，真实HTTPS下载45,454字节、SHA/只读DEX/组合渲染通过（3.703秒）；v3替代v2当前pin，未宣称执行旧v2首次下载
+  - [x] 原StateListParser/LayerListParser/InsetDrawableParser编入按需插件v3：引用子绘图/颜色、正负状态与顺序、层叠和四边inset；每控件主题只读可达资源图、循环/深度/容量拒绝、独立子实例。7项宿主及1条8.186秒设备流程通过，4例×4状态原生像素/固有尺寸/padding/几何与编辑/重建/保存一致，实际9份输出XML完整APK6秒构建；主APK48,886,226字节，减少976字节。源码离线复现与三资产公开/匿名/生产下载通过，旧资产保留
+  - [x] 绘图插件v4内联组合：selector/layer-list item及inset内联shape/vector/受支持组合，通过本次私有快照名称继续复用原解析器，不改原XML；多子节点/引用与内联冲突/未知内容拒绝，项目重名隔离。1条13.419秒设备流程通过，4例×4状态，shape像素/尺寸/padding精确，非正方形嵌套vector修正双轴viewport缩放后最大RGB差1级（跨4状态仅16像素样本）、alpha精确；16类拒绝、主题/历史/重建/保存通过。实际9份输出XML完整APK7秒构建，源码离线复现/DEX一致性/三资产公开/匿名核验及2.625秒无私有候选生产下载通过；插件47,136字节，主APK体积不变
+  - [x] 原ClipDrawableParser/ScaleDrawableParser编入按需插件v5（18份上游源/7份Kotlin，无Kotlin runtime），标准background/progress/secondaryProgress层ID、nest/stack paddingMode、引用/内联clip/scale；宿主接入原生ProgressBar/SeekBar及范围/主次进度/模式/绘图引用/tint/尺寸/thumb/tick/offset/splitTrack、11种公开系统命名样式及本地继承。5项新宿主＋10项受影响样式检查、1条27.459秒设备流程通过：6控件配置/几何/View与ProgressBar最小尺寸，4控件×4级别整控件像素精确，静态不定绘图/RTL/层ID/逻辑padding/10类拒绝/历史重建保存通过。9份实际输出XML完整APK6秒构建，源码复现/三资产公开匿名核验及3.931秒无私有候选生产下载通过；插件49,749字节，主APK减少36字节
+  - [x] 原adapter运行子集外置v6：真实编译IViewAdapter注册/分发、AttributeHandlerScope、8个View/容器adapter及原枚举解析，共29份上游源；固定SDK注册表替代KSP/元数据，既有资源/主题展开通过小型ABI传字面值/尺寸。接入通用视图变换/尺寸/方向/裁剪、容器测量/基线/viewport与GridLayout自动行列；修正原min尺寸对调、viewport拼写、动画false及translation/pivot单位。3项新宿主、2条18.725秒新设备流程通过，原生六控件/子树几何和严格像素、13类坏值/容量/无项目代码、真实编辑历史/重建/撤销保存通过；实际2份输出XML完整APK6秒构建，源码ZIP离线复现及三资产公开/匿名核验通过，77旧资产未改。插件660,525字节（含固定Kotlin标准库/对应源码许可），主APK仅增556字节。见evidence/layout-widgets-verification.json
+  - [x] 原文本/选择/评分adapter插件v7：新增12份真实原adapter，共41份上游源/20个adapter；文本行数/行高/省略、Switch文字/尺寸，RadioGroup/ToggleButton/RatingBar进入面板。修正原lineHeight误用、评分步长/标签顺序，剔除私有反射；宿主保留SDK默认文字重力并在RadioGroup接纳前生成预览子项ID。3项新宿主通过，7控件及子树原生几何/文字属性/严格像素、13类坏值与真实UI编辑/历史/重建/一次编辑器撤销/保存通过；原生最终2.616秒，UI首轮通过，修复后只重跑受影响原生用例。实际2份输出XML完整APK6秒构建，源码ZIP离线复现及三资产公开/匿名核验通过，80旧资产未改；插件674,439字节，主APK仅增24字节。见evidence/layout-text-widgets-verification.json
+  - [x] 同一res根限定符选择外置v8：复用原AAPT解析/match/isBetterThan与自然排序，values/style整体配置覆盖、include及drawable按名选择；6022修复locale脚本转写错误并生成XML v4输入（普通XML服务仍v3）。4新宿主/2受影响style/5远程检查、8配置×5原生控件像素及真实UI历史重建保存、20份输出XML完整APK6秒构建、两层离线复现通过。六资产公开/匿名核验，83旧资产未改；插件799,650字节，主APK增612字节。UI当前固定浅色360×640dp，非完整资源合并/变体/依赖/框架资源。见evidence/resource-qualifier-verification.json
+  - [x] 输入/图像原adapter插件v9：新增EditText/AutoCompleteTextView/MultiAutoCompleteTextView/CheckedTextView/ImageView/ImageButton/Space，共48份上游源/27个adapter；自动完成提示/正数阈值/下拉标准尺寸、勾选图标快照、图像基线/裁剪/最大尺寸/字面颜色tint接入，输入预览禁焦点/独立View状态保存。XML threshold=0与公开setter语义不同，明确拒绝并保留XML，不反射。3新宿主、7类原生属性/几何、6类×2状态严格像素、13坏值及实际UI历史/重建/保存通过（设备22.447秒）；实际4份输出XML完整APK7秒构建。源码ZIP离线复现、三资产公开匿名校验通过，89旧资产未改；插件802,407字节，主APK体积不变。见evidence/layout-input-image-verification.json
+  - [x] 原切换容器插件v10：新增ViewAnimator/ViewSwitcher/TextSwitcher/ImageSwitcher/ViewFlipper五份adapter，共53份上游源/32个adapter；原生切换、animateFirstView/measureAllChildren、autoStart与100..60000ms翻页，switcher两直接子项/文字与图像类型约束及非法原XML保留。4新宿主和2条21.956秒设备流程通过，5容器×2显示项严格像素/子树几何一致；真实自动翻页、旧预览detach后700ms停止、属性/历史/重建/一次编辑器撤销/保存通过。实际4份输出XML完整APK6秒构建，源码离线复现/三资产公开匿名校验通过，92旧资产未改；插件803,127字节，主APK体积不变。见evidence/layout-switchers-verification.json
+  - [x] 原AGP ResourceMerger/ResourceSet同模块选定源集资源按需JVM v1：保留真实AGP源集顺序和同源集等优先级多根，style整体覆盖、declare-styleable原合并，私有有界快照/RPC回执/模型及磁盘失效/受控tmp与取消清理；10项远程新检查、真实JAR协议/完整源码ZIP离线复现、6项新宿主+4项直接受影响限定符检查通过。一次真实AGP8.5.2同步及1条264.717秒设备流程通过，三资源根、横竖2配置×4原生控件严格像素/共享资源/历史重建/编辑器撤销保存，实际12份输出完整APK8秒构建。JAR7,517,284字节/源码ZIP3,934,359字节/pin249字节公开且匿名核验，95旧资产保持，11库和对应源码/许可固定；主APK仅增2,919字节。当前仅项目内已选源码集，生成/依赖/框架资源及合并Manifest仍待完成。见evidence/resource-source-sets-verification.json
+  - [x] 设计器只读系统资源预览v11：按需ART插件中设备原生AAPT2编译当前设计草稿，公开Resources API/独立Theme/BootClassLoader/原生LayoutInflater，无DEX资源APK不安装；有界白名单/反射入口拒绝、取消回收与重建清理。2项新宿主、1条10.369秒引擎及1条设计器流程（最终测量绘制26.13秒）通过，6组严格像素；源码离线复现/三资产公开匿名核验，主包只增1,468字节。原可编辑inflater尚未完成。见evidence/system-layout-verification.json
+  - [x] 系统预览多源集color XML与原AGP合并器v2接通：13项远程测试/实际fat JAR/源码离线复现、8项受影响宿主及1条224.397秒真实AGP三根链路通过，2配置×2状态严格像素与实际设计器color引用；15份保存输出完整APK6秒构建，三资产公开且101旧资产保持，主包体积不变。见evidence/resource-color-verification.json
+  - [x] 系统预览有界PNG/JPEG/静态WebP/九宫格及mipmap PNG/自适应图标：原AGP v3原字节选择+ART v12原生SDK编译/解码/渲染，属性图片选择器/当前草稿；18项远程、11项受影响宿主、7.895秒SDK预检和316.3秒真实三根流程首次通过，6份原字节/7控件×2密度4组像素、动画/超限拒绝及历史重建保存，26份实际输出完整APK6秒构建。6资产公开，104旧资产保持，主APK体积不变。见evidence/binary-verification.json
+  - [x] 系统预览本地字体JVM v4 / ART v13：原AGP选择TTF/OTF/字体族XML并保留源集覆盖/限定符，SDK Typeface/AAPT2/Resources渲染，字体属性选择器接通；6项远程/2项宿主、3.047s引擎4组严格像素及9项拒绝、27.456s真实模型RPC/选择/重建/单步撤销/保存通过，零同步。修复TextView在受限Context跳过字体；仅含已校验本地字体档案启用字体查找，provider/反射属性/BootClassLoader限制保留。JVM及SDK离线复现、六资产公开且122旧资产保持，主APK体积不变。下载字体/集合/字体族链及更多兼容仍待。见evidence/fonts-verification.json。
+  - [x] 设计器生成资源tooling v4：按原AGP导出实际main artifact生成目录的等优先级组，位于build type之后/专用variant之前，空组省略/缺失输出不触发构建；旧缓存提示重新同步。7项远程/3项宿主、真实freeDebug同步435.824s/resValue完整APK构建160.542s及2组实际APK严格像素通过；测试清理API误用修正后复用原件22.358s最终宿主重验、零新增同步及新工程清理通过。远程源码离线一致、三资产公开且134旧资产保持，主APK体积不变。见evidence/generated-resource-verification.json。
+  - [x] 设计器依赖资源JVM v5：真实AGP计算资源顺序、同步私有导出、项目及Gradle缓存有界快照、缺输出先构建提示；4项远程/7项新宿主/11项原源集、真实四模块同步294.080s/设备APK构建235.216s/外部AAR include与颜色及重建后3组严格像素通过。远程JAR/ZIP字节复现、三资产公开/140旧资产不变；主APK仅增675B，原工程偏好保留。见evidence/dependency-resource-verification.json。
+  - [x] 所选变体构建产物Manifest主题：原AGP公开MERGED_MANIFEST路径、现有有界解析/application与依赖Activity选择，旧模型兼容/缺输出提示；5项新宿主+8项原Manifest、首轮设备freeDebug同步331.162s/构建246.232s/variant覆盖及依赖占位符/重建后2组实际APK严格像素通过。无新载荷，主APK体积不增。见evidence/merged-manifest-verification.json。
+  - [x] 设计器资源事件失效/重载：有界FileObserver、原子rename/限定符目录重挂接、源/选中merged Manifest与Gradle元数据监听，复用原合并/配置/档案链路；真实values/include/限定符/源Manifest与草稿历史/旋转/保存两条新ART专项通过，主包+1,032字节，无新组件。见resource-reload-verification.json。
+  - [x] 自定义 AGP 生成资源与 Manifest 输入。同步导出 `addGeneratedSourceDirectory` 的注册目录并保留 AGP 层顺序，生成导航和最终 Manifest 保留缺失路径监听。SDK 34、AGP 8.5.2/8.6.1 双模块 `freeDebug` 参考构建及模拟器两种预览通过，含依赖生成资源、空源库 Manifest、导航 JSON、Manifest 转换及产物恢复。高版本 SDK/AGP 暂缓。见 evidence/designer-generated-inputs-verification.json。
+  - [x] 可编辑图片/根主题原生绘图ART v14：复用既有AAPT2/SDK档案，PNG/JPEG/WebP/九宫格/密度/mipmap/adaptive和根主题XML直接SDK渲染；独立实例、取消归属/自动重建加载、图片选择/单次撤销接通。27项受影响宿主、两设备专项/UI17.213s及额外SDK XML8.637s（18组严格像素，含非等比group/stroke/clip vector和ring/radial）通过，零Gradle同步/构建。SDK源码JAR/ZIP一致、三资产公开/143旧资产保持，主APK仅增1056B；局部主题二进制图片显式转系统预览。见evidence/editable-images-verification.json。
+  - [x] 设计器使用的上游项目资源接口已接通。原选表、布局解析、控件表和分包注册表使用所选变体的快照。属性选择补上同一合并快照的可用状态色。见 evidence/designer-aar-completion-verification.json、evidence/module-resource-graph-verification.json 和 evidence/designer-registry-verification.json。
+  - [x] 属性面板复用 XML v19 的 SDK styleable 元数据。添加属性沿用控件及父容器上下文，普通值选择使用 SDK 布尔、枚举及标志值。模拟器验证选择 `showDividers=middle`、撤销和草稿隔离。11 项设计器宿主测试通过，沿用现有组件。见 evidence/designer-property-metadata-verification.json。
+  - [x] `RelativeLayout` 锚点与 `RadioGroup` 选中项候选使用画布实际子控件的链接 ID，涵盖由样式和主题赋给 `<include>` 的 ID，并排除预览生成的 ID、重复项及自身。LTR/RTL 原生锚点专项与属性面板专项通过。见 evidence/designer-property-metadata-verification.json。
+  - [x] 固定设计器入口/历史/拖放/XML输出及LinearLayoutAdapter原字节与许可，APK构建校验；宿主原生白名单预览、层级/属性/简单资源、增删移动、原生拖放与30步历史首版
+  - [x] 设计器暂存、选择及历史跨Activity重建；应用为一次编辑器撤销、不自动写盘，未知XML数据保留，DTD/实体/容量拒绝；7项新宿主测试通过
+  - [x] 1条新增设备流程18.229秒通过：原生资源文本、属性/增删/历史、真实长按拖放排序、旋转、草稿应用及撤销、取消、显式保存重开解析；未做旧全量回归或组件构建
+  - [x] RelativeLayout设计器扩展：控件面板/嵌套容器/属性建议、兄弟锚点/父级对齐/居中/RTL逻辑规则与边距，预览专用RTL Context；重复/缺失/自引用/同轴循环提示且不改XML。6022独立JVM编译与9项测试通过；本地SDK完整APK编译及Pixel Fold真实RTL坐标/重建/撤销验证已完成
+  - [x] RelativeLayout锚点值选择器：限定唯一直接兄弟ID，排除自身/重复/外层/后代，布尔与方向选项；3项新增本地SDK测试及1条9.863秒设备流程首次通过，实际保存XML经AAPT2编译链接（非完整项目构建）
+  - [x] 默认res/layout的include/merge：引用选择/添加/只读展开、尺寸覆盖、原节点选择、展开到XML拖放边界映射及根merge的FrameLayout近似；9项新增/12项相关测试、12.094秒设备流程及实际输出最小Android工程完整APK构建通过
+  - [x] 默认res/values本地样式：style选择、显式/点号继承与XML覆盖、样式化include参数顺序、textStyle及bool/integer资源、有界解析/循环/缺失提示；10项新增/9项相关测试通过，补齐继承缓存顺序回归；最终设备流程9.723秒通过，实际样式引用最小Android工程8.774秒构建通过，不展开写回样式
+  - [x] 本地预览主题选择/清空与?attr解析：命名空间隔离、标量混合链/循环/16步限制、XML/style/widget默认优先级、XML android:theme子树及include/merge覆盖、全局画布颜色；选择跨重建且不改XML/Manifest/历史。7项新主题与19项相关样式/include测试通过，1条10.745秒新设备流程首次通过，设备实际保存XML完整AGP8.6.1/SDK34工程7秒构建通过
+  - [x] 本地textAppearance子集：继承/主题引用/选择器，显式XML/style/widget默认/主题直接属性覆盖文字外观，仅导入文字属性；提示色、系统字体/typeface、大写/字距和字号单位/XML像素取整。7项新测试、17项相关测试通过；同源XML原生三控件对照及编辑/重建/保存流程最终9.841秒通过，设备实际输出完整Android工程7秒构建通过
+  - [x] 同源码集磁盘Manifest主题：默认application、手选Activity及application继承/空主题回退、来源提示；None/手动style/Activity按独立来源跨重建，不改XML/Manifest/历史。不推断布局归属或合并Manifest；8项新/7项相关测试、1条12.059秒设备流程首次通过，设备实际布局和未改写Manifest完整Android工程7秒构建通过
+  - [x] style提供android:theme：继承style、XML/显式@null优先、继承上下文选择一次后新上下文重解析style=?attr；include根主题抑制、merge传递及一次准备，默认widget/textAppearance的theme不创建上下文。7项新/16项相关测试通过；同源XML的9个原生控件颜色/文本与include参数对照、style选择/历史/重建/保存流程首次9.442秒通过，实际输出完整工程7秒构建通过
+  - [x] 父容器主题布局参数子集：widget/layout投影分离，XML>显式style>父主题直接参数，不读widget默认style；style=?attr独立解析，include双尺寸/无效回退、merge真实父上下文、Relative父锚点与widget ID分离，sp/像素取整。7项新/17项相关测试通过；17视图原生几何/边距/内边距/文本/颜色对照及编辑/历史/重建/保存首次8.538秒通过，实际输出完整工程7秒构建通过
+  - [x] 复杂依赖与框架父样式的预览及 XML 输出构建验收。真实外置 AAR 的状态色、带格式列表项、分隔线、下拉背景及前景与 AGP 8.6.1 `freeDebug` APK 对照通过。`<include>` 的样式和显式可见性与 SDK 一致。设备导出的 XML 已在同一 AAR 工程重新构建。见 evidence/designer-aar-completion-verification.json。
+  - [x] 使用 SDK 构造器解析行数、行距、断行及文字/图形状态色，避免适配器重复写入 `singleLine` 时覆盖 `maxLines`。依赖图标由原生资源档案解析。模拟器对照应用样式、依赖父样式及框架样式链的日夜状态，AGP 8.6.1 常规资源合并工程已构建。见 evidence/designer-widget-parity-verification.json。
+  - [x] 可编辑 `RelativeLayout` 使用 SDK 解析后的锚点和 `<include>` ID。样式及局部主题可覆盖 ID，显式 `@null` 保留 SDK 的清除或回退语义。循环、重复及自引用锚点只在预览中移除。两项模拟器原生对照及 28 项宿主检查通过，复用 ART v48。见 evidence/designer-relative-layout-verification.json。
+  - [x] 原TextView余下9个handler：六边compound Drawable/框架图标、autoLink/linksClickable/marqueeRepeatLimit，ART v15按需；3项宿主、28组两密度LTR/RTL严格原生像素与真实编辑器重建/单次撤销重做通过，零项目同步构建。三资产公开/匿名核验、源码字节复现及宿主体积不增；见text-drawables-verification.json。
+  - [x] 原集合控件ART v16：六份原AdapterView/Spinner/ListView/GridView适配源、SDK本地数组、原默认示例行、列表旗标/绘图及Grid列/间距/拉伸/原gravity，集合节点保持XML叶子。2项新宿主、6组严格SDK对照及真实重建/添加撤销/entries单次编辑历史通过；源码复现/三资产公开，宿主仅增16B。见collections-verification.json。
+  - [x] 原SDK时钟ART v17：Chronometer/TextClock/DigitalClock及原格式/countDown/timeZone handler，SDK负责文字和生命周期，停止计时器格式立即刷新且不启动ticker。2项宿主、6组严格SDK对照与真实挂载/重建/时区选择/单次编辑历史通过；源码复现/三资产公开，宿主体积不增。见clocks-verification.json。
+  - [x] 原生生成叶控件ART v18：原NumberPicker/CalendarView与原parseDate函数、7日历/2数字滚轮SDK样式及本地父链，原日期/旧版颜色周数handler、两预览入口只读交互，生成子树不进XML。4项新宿主/原样式、6组严格SDK像素和真实坐标点击/样式/重建/单次编辑历史通过；源包复现及三资产公开，主包体积不增。见native-leaves-verification.json。
+  - [x] 图形/媒体叶控件ART v19：原四adapter、原DesignerTextureView及SHA固定默认图标；实际硬件窗口两入口Surface/Texture创建释放、联系人无启动监听、首次启用框架图片资源需求、Texture物理选择/重建/alpha单步历史通过，4宿主+2设备专项；源码复现/三资产公开，主包不增。见graphics-widgets-verification.json。
+  - [x] 模拟时钟/手势容器ART v20：原AnalogClock API31 tints/BlendModes/timeZone与原GestureOverlay公开handler，SDK只读手势事件/子控件、fadeDuration私有写入排除并提示；3宿主/4组严格SDK像素/2设备流程、源码复现及三资产公开通过，主包不增。旧API/OEM事件兼容仍待。见gesture-clock-verification.json。
+  - [x] 原AbsoluteLayout ART v21：原adapter/SDK容器和公开x/y LayoutParams，两密度/RTL整布局严格像素及子控件bounds、2宿主/2设备专项、真实坐标修改重建/单步历史、源码复现及三资产公开通过；主包不增，拖放自动坐标不宣称。见absolute-layout-verification.json。
+  - [x] 原WebView ART v22：空白SDK视口/原生覆盖子节点、默认release ABI及各关闭/失败路径SDK destroy；已知生成档案元数据/SDK二进制Manifest+assetCookie校验，4宿主/2设备、两密度资源前置、坏包拒绝、源码复现及三资产公开通过；主包不增。51份原adapter编译清单齐备，完整属性/元数据/主循环仍待。见webview-verification.json。
+  - [x] 原模型层ART v23：21份原View/Group/namespace/attribute/factory/immutable/forwarding/strategy源，生产每字段改走原ViewImpl→IViewAdapter namespace dispatch；原高亮资源/Texturehook/required及group策略编回。2条ART模型/真实UI专项、源码复现及三资产公开通过，主包不增。持久树/真实module/file与主循环仍待。见model-core-verification.json。
+  - [x] 原XML处理器ART v24：真实主/include可编辑预览快照走原XmlProcessor/XmlNode；固定JAXP/protobuf远程字节经SDK D8、禁用外实体/有界取消。源码复现、2条ART专项、3新资产公开通过，主包字节数不增；主循环/持久模型树/完整资源桥仍待。见original-xml-verification.json。
+  - [x] 原模型树ART v25：同渲染树原Factory/View/Group/namespace/attribute/adapter复用，原addChild实际插入、源快照身份、无DOM/值回调残留，按owner/子树回收及拒绝WebView清理。源码复现、2ART专项、3新资产公开通过；完整主循环/模块/元数据仍待。见preview-tree-verification.json。
+  - [x] 原LayoutInflaterImpl ART v26：8份原SDK输入/原WidgetParser字节，真实主循环递归、原后序事件及模型挂接；宿主仅单节点回调，显式snapshot facade/每实例IDTable。源码复现、3ART专项、3新资产公开通过，主包不增；原始资源/项目/属性全量语义仍待。见original-inflater-verification.json。
+  - [x] 原include/merge ART v27：保留选中资源边界、只读processor/reference facade、原include跳转/IncludeView替换及merge挂接；空/单节点merge、重入/失败与协议0兼容。源码复现、2ART专项（含9节点原生UI对照）和3新资产公开通过，主包不增；ID/原始模块/属性接口仍待。见original-include-verification.json。
+  - [x] 原ID/规则ART v28：原IDTable/parseId/parseResourceReference和原ViewAdapter实际赋值生成预览ID及已校验规则；原checkedButton及include引用选择器/保存，IncludeView移除身份修复。源码复现、2ART专项和3新资产公开通过，主包不增；链接R.id/原始项目/完整资源接口仍待。见original-ids-verification.json。
+  - [x] 原UiWidget/palette ART v29：43适配器/44模板、43固定图标与原标签、5份applyBasic实际运行；横纵LinearLayout、临时View/Web回收、单步添加历史/重建/保存，源码复现、2ART专项及3新资产公开核验通过，主包字节数不增。见original-palette-verification.json。
+  - [x] 原AAPT values表ART v30：原TableExtractor/ResourceTable/类型值与原配置选择进入源/合并预览，转义/字面引用、locale/night和原字符串数组实际生效；Spinner/ListView无需图形档案。源码字节复现、2新ART专项、3资产公开匿名核验通过，主包不增；完整AbstractParser/style-bag/module/框架仍待。见original-values-verification.json。
+  - [x] 原AbstractParser/lookup ART v31：106原SDK源，原基类与基础解析/真实表查找进入原生setter，实例借用/重置；raw资源引用、signed/hex/decimal、数组、null tint及desugar边界修复。SDK源码复现、2新ART+44模板专项、3资产公开匿名核验通过，主包不增；完整style-bag/module namespace/框架与链接ID仍待。见abstract-parser-verification.json。
+  - [x] 原Style/Entry样式表ART v32：真实选中bag父链/推断/namespace key/typed Item接通主题、默认样式、layout参数及include克隆；literal元数据不写作者XML。7项主题宿主、3条ART专项28.606s、源码JAR/ZIP复现与三资产公开核验通过，197旧资产未改、release200项，主包体积不增。RawString引号空白、项目/框架namespace及链接ID仍待。见style-bag-verification.json。
+  - [x] 原RawString cooked元数据XML v5/ART v33：6022原TableExtractor保留原flatten结果、clone传递，raw/equality/flatten不变；SDK删除二次解析。5项远程、双JAR/ZIP离线字节复现、2条ART9.495s及相同raw XML设备AAPT2文字/hint/clock对照通过，六资产公开、200旧资产未改、release206项；主包不增，JVM源码ZIP始终远端，临时网络转发已回收。见raw-style-verification.json。
+  - [x] 布局资源根实际归属：按原模型直接selectedSourceSets/generated roots选择模块，排除传递依赖、取最深根并拒绝等深歧义；资源合并/Manifest/监听及XML native请求一致。3项宿主+1条14.401s界面/原AGP合并器/重建刷新通过，缓存AGP结构fixture、零新同步/构建，主包体积不增，无新资产。见resource-ownership-verification.json。
+  - [x] 未保存资源草稿：不可变receipt中仅dirty/可编辑/项目内XML覆盖既有values/include/drawable读取与单/多根快照，原AGP/AAPT继续解析，干净标签保留磁盘监听刷新；UTF8/大小/符号链接与外部缓存边界保留。3项宿主+1条22.324s双场景实际编辑器/可编辑与原生预览/重建/撤销显式保存通过，零同步/构建、无新载荷、APK不增。源Manifest/占位符仍待。见resource-draft-verification.json。
+  - [x] 原模块namespace ART v34：取实际资源归属模块的原metadata.namespace，绑定真实ResourceTablePackage；原限定名标量/父样式/主题属性/include/数组/绘图图接通，literal保真。AAPT2保留表namespace、仅Manifest重命名私有包并校验metadata/cookie；2宿主+5条ART30.935s含未知包拒绝/同宿主包名与双档案隔离/合并重建刷新及旧无namespace路径通过。源码JAR/ZIP复现、三资产公开、206旧资产未改、release209项，APK不增。独立框架/依赖表与真实链接/qualified ID仍待。见namespace-verification.json。
+  - 固定上游缺口/可选增强：TextView无资源fontFamily handler，parseColorStateList仅单色包装；资源字体/多状态颜色不计原迁移阻塞。既有系统预览增强保留，证据text-drawable-handlers-source-audit.json。
+  - [x] 真实SDK框架PB接入原AAPT配置筛选/表/lookup，保留同名不同type/entry链接身份、显式零ID及匹配配置冲突校验；原framework flags、scalar/array/alias进入实际设计器，XML v6/ART v35外置六资产已交付（10远端/3设备，源码复现，无APK增长）。完整框架theme/父样式、应用/依赖链接表和native ID语义仍待完成。见evidence/linked-framework-verification.json。
+
+  - [x] 可编辑预览复用私有AAPT档案的原生Theme/Context、framework父主题与局部overlay，状态文字颜色、局部复杂ring及直接framework图形、默认Button与兄弟隔离已接通；ART v36外置三资产交付（7宿主/4设备路径、SDK源码复现，无APK增长）。完整widget显式style/textAppearance、应用/依赖链接及其余资源语义仍待完成。见evidence/native-theme-verification.json。
+
+  - [x] 原生控件style/textAppearance/字体通过真实二进制AttributeSet接入平台构造器；原Inflater首次模型绑定保留原生默认值，草稿style/属性自动重编译及重建/刷新、局部主题/显式优先级均通过。ART v37外置三资产公开与源码复现、7宿主/4设备路径，未增APK体积。父容器LayoutParams和完整依赖/链接ID另行推进，见evidence/native-text-verification.json。
+
+  - [x] 原可编辑树的父容器LayoutParams复用实际SDK generateLayoutParams，父主题/子overlay隔离、RTL/Linear权重/Frame重力/Grid行列跨距权重、include回退及merge虚拟根闭合；2设备路径含4原生树对照和真实草稿重建/刷新，ART v38三资产公开并源码复现，APK不增。完整依赖/链接ID及其他类型继续，见evidence/native-params-verification.json。
+
+  - [x] 直接source-set Manifest未保存主题进入同一editor receipt，application/Activity原生主题选择与重建、不隐式保存、撤销/重做及显式保存通过；修复主题scope失效档案未自动重建。9宿主/1设备专项，沿用v38无新增载荷。AGP完整源/依赖/placeholder仍推进，见evidence/manifest-draft-verification.json。
+
+  - [x] 原AGP8.6.1 Manifest源/overlay/实际依赖变体/placeholder合并：完整原ManifestHelper进入外置JVM v6，真实任务完整XML语义对照及64.404s原生草稿/主题/取消恢复/重建/监听通过；7远端、13宿主、源码JAR/ZIP复现，三资产公开且224旧资产不变，APK不增。仍需已生成binary/navigation输入，其他AGP/自动归属/完整链接表另行推进，见evidence/manifest-source-verification.json。
+
+  - [x] 私有AAPT档案真实local/模块限定/framework ID进入原IDTable及原规则handler，原生同名隔离/include覆盖/style ID/单选组、两密度树对照、循环规则准入及真实草稿历史通过；ART v39源码复现与三资产公开，227旧资产不变，APK不增。独立依赖表/任意依赖包和更多默认style/API另行推进，见evidence/native-ids-verification.json。
+
+  - [x] 独立项目/AAR values表XML v9/ART v40：四原AndroidModule选表方法与原tooling Manifest包名提取，修上游空结果返回；实际模型/变体/源码草稿/只读AAR分包快照、原合并/原parser的qualified标量和数组、输入重检/监听接通。9远端/3宿主、源码JAR/ZIP复现、两条43.79s设备（真实设计器40.49s、1同步+1参考任务/预览零任务）及六新资产公开通过，257旧资产不改、release263，APK不增，五工程/偏好保持。完整模块registry、链接ID及任意依赖XML/native档案另行推进；导出依赖style bag的宿主准入仍待，见evidence/module-resource-graph-verification.json。
+
+  - [x] 实际依赖Style/Entry bag的宿主父链/主题准入：已声明qualified样式参与app/source/AAR继承、控件默认值、局部overlay与布局参数，literal/显式XML优先级和跨包循环保护；2新宿主/1实际原生树专项通过，复用v40、零新资产/工程任务、APK不增，五工程/偏好保持。二进制依赖包与完整资源生命周期继续，见evidence/dependency-styles-verification.json。
+
+  - [x] ART v41 原生独立资源包：AAPT2 链接项目和 AAR 的公开 values，SDK 保留包身份并加载临时资源档案。可编辑及系统预览、真实工程草稿与重建撤销通过，源码复现及三资产已发布。见 evidence/native-packages-verification.json。
+  - [x] ART v42 依赖包资源文件：项目依赖与文件 AAR 的布局、绘图及其包归属接入可编辑和系统预览。原生引擎专项和真实 AGP 8.5.2 工程通过，预览期间零 Gradle 工程任务。宿主 APK 体积不变，源码离线复现，三个新资产已发布并匿名核对摘要。见 evidence/native-package-files-ui.json 和 evidence/native-package-files-publication.json。
+  - [x] ART v43 应用真实链接资源 ID。导出选中 AGP 应用变体的 `stableIds.txt`，监测产物变化并用 AAPT2 `--stable-ids` 给主预览档案保留 ID。真实 8.5.2 工程的应用 ID 与 namespace 不同，已验证两种预览、带点样式名、重建及草稿 ID 无碰撞。8.6.1 未构建变体路径导出通过。三资产发布并匿名核验，宿主 APK 体积不变。见 evidence/linked-resource-ids-verification.json。
+  - [x] ART v44 设计器资源注册生命周期。可编辑画布按项目、同步模型、变体和包归属复用原 AAPT 表，更新后替换变化的包并剔除已删除包，失败保留上一次完整集合，关闭时释放。16 项宿主检查、2 项模拟器流程和离线复现通过，三个新资产发布，宿主 APK 体积不变。见 evidence/designer-registry-verification.json。
+  - [x] ART v45 可编辑画布沿 AAPT2 和 Android Resources 解析 `<include>` 的静态布局别名。日夜配置可在同名布局文件和依赖包别名间切换，保留源包、局部主题、尺寸和原 XML。设备对照系统 LayoutInflater，并验证循环别名拒绝。见 evidence/layout-alias-v45-verification.json。
+  - [x] Activity 自动主题关联使用同一原生资源表解析 `setContentView(R.layout.*)` 与间接 include 的静态别名。模拟器实际切换日夜配置后，当前布局按所选目标应用 Activity 或应用主题。见 evidence/layout-owner-alias-verification.json。
+  - [x] ART v46 在可编辑画布和系统预览支持 `<include layout="?attr/…">`。Android 资源表按当前配置和局部主题选中布局，支持别名及跨包嵌套，原 XML 保留。系统预览创建控件前检查所选布局的类型、归属、循环、深度和展开节点数。动态引用参与 Activity 反向关联仍待。见 evidence/layout-include-v46-verification.json。
+  - [x] ART v47 按 Activity 的 Manifest 或 runtime 主题反查动态 include，支持 `setContentView` 和 View Binding 根布局。不同 Activity 独立查表，日夜切换重算，共享目标时回到应用主题。可编辑画布使用同一 SDK 二进制属性解析元素的局部主题。21 项宿主和两项设备流程通过。见 evidence/layout-v47-verification.json。
+  - [x] ART v48 将 LTR/RTL 预览方向传入两种预览的原生根容器。RTL 横向拖放按 XML 节点顺序处理展开的 include。XML 输出用只读 Sora 查看、语法着色及原样复制。设备验证四组原生几何、真实拖放与撤销、剪贴板、动态归属，15 项宿主检查通过。见 evidence/layout-v48-verification.json。
+
+  - 范围更正：固定原LayoutInflaterImpl第183行仍TODO库控件支持，缺失类型进入ErrorView/ErrorLayout；AppCompat/Material/自定义View类渲染不计已实现上游移植缺口，依赖资源表/父样式仍需完成。README明确无官方NDK，Kotlin语言服务未勾选；XML/JSON固定查询仍与原缩进provider捕获不匹配，保持基础回退。此为范围审计，不是新增功能完成。见evidence/remaining-scope-correction.json。
+
 - [ ] 13. 完善模板、文件树、搜索、克隆和设置
+  - [x] 八种模板在选择列表显示上游原始缩略图。缩略图按需下载，真机验证空缓存首次下载、八个预览、切换和重建。见 evidence/template-gallery-public-download.json。
+  - [x] 原8种工程模板与参数引擎按需插件化：NoActivity/Empty/Basic/NavigationDrawer/BottomNavigation/Tabbed/NoAndroidX/Compose；75份原Kotlin/原权限模型及AndroidUtils纯函数实际编译，五参数向导/Compose Kotlin-only/重建与取消/校验后暂存发布接通。5远端覆盖30组生成、3宿主、32.001s真实设备、JAR/源码ZIP离线字节复现、Java与Compose原输出SDK构建通过；三资产公开，254旧资产不改、release257，APK仅增8083B。ADB恢复后Java/Compose示例APK均安装启动并核验真实文字，临时包回收；见evidence/templates-verification.json。
+  - [x] 原Sora文件内查找/大小写/全字/逐项及全部替换，草稿、撤销和重建保留
+  - [x] 原Sora文件内正则匹配、非法表达式提示及字面替换；多行/大小写/UTF16/选项恢复宿主回归
+  - [x] 文件内正则真实设备回归：多行/大小写/非法表达式恢复/零长度/选项重建/字面替换撤销及不写盘
+  - [x] 可选捕获组替换：数字/命名/可选组/转义、后台区间校验、输出上限、取消与单步撤销宿主回归
+  - [x] 捕获组单次/全部替换、重建、取消及错误恢复真实设备界面回归
+  - [x] 有界项目文本搜索、未保存缓冲区覆盖、结果跳转/返回及过期内容拒绝
+  - [x] 项目正则匹配、多行/大小写选项、非法表达式提示及零长度跳过；保留草稿、边界和扫描限制
+  - [x] 项目正则真实设备回归：草稿/多行/大小写/错误恢复/零长度/UTF16定位/跨文件返回/失效结果拒绝
+  - [x] 项目字面/正则/捕获组批量替换预览与草稿提交，整批冲突/容量校验及逐文件撤销宿主回归
+  - [x] 跨文件替换预览取消/提交/重建/撤销/保存与磁盘冲突真实设备回归
+  - [x] 项目内文件/目录重命名、删除及双路径复制；草稿/撤销/导航路径迁移、异步操作跨Activity重建与宿主回归
+  - [x] 文件树真实设备界面回归：重命名跨Activity重建保留草稿/撤销，双路径复制、删除取消及选择性关闭标签
+  - [x] 项目根目录重命名：草稿/撤销/选区/导航/最近路径迁移、进行中跨重建、保存至新路径、旧/新模型身份失效；活动任务及等待锁后复检、冲突/同名不操作；7项新宿主和1条19.189秒新设备流程通过，无组件变更
+  - [x] 文件树打开方式：固定OpenWithAction参考，真实系统选择器/所选磁盘文件只读URI，未保存确认取消/重建、草稿撤销保留；4项新宿主、1条9.14秒跨UID设备流程通过，写入/相邻文件拒绝，无组件变更
+  - [x] Git克隆入口、地址/参数校验、隐藏暂存发布、前台日志/取消/超时及中断清理宿主接入
+  - [x] 真实Termux Git HTTP克隆、重建、失败/取消和进程组清理，以及公开GitHub HTTPS设备回归
+  - [x] Android 35 模拟器在 Termux 配置公钥认证与已知主机后，从 IDE 界面克隆 OpenSSH 私有仓库。核对提交与文件内容，从克隆结果页打开项目并在编辑器读取文件；无密钥连接被拒绝，克隆暂存和进程已清理。见 evidence/git-ssh-private-verification.json。
+  - [ ] 更多私有仓库托管环境兼容验证。
+  - [x] 超过 12 标签的项目批量替换及草稿审阅，延迟建立 Sora 逐文件撤销。显式保存检查冲突并保留部分成功的基线。16 文件真实设备流程通过，Java v25 和 XML v18 均读到第 17 份草稿。
+  - [x] 最近一批项目替换可整批撤销。任一目标草稿变更会阻止撤销全部目标。15 文件设备流程通过，覆盖保存、界面重建、未打开草稿的逐文件重做及再次保存。见 evidence/project-batch-undo-device.json。
+  - [x] 长按目录可新建 Java 类、接口、枚举、Activity 及布局、菜单、绘图 XML。沿用同源集布局及三个上游 XML 原模板，处理路径冲突及失败回滚。4 项宿主测试和 ARM64 APK 组装通过。
+  - [x] 文件树新建模板通过 6.109 秒设备流程。验证 Activity 与同源集布局、从 res 根创建菜单、编辑器打开和零新 Gradle 任务。见 evidence/file-creation-device.json。
+  - [x] Gradle 参数、自定义安装目录、确认清理 Gradle 缓存和项目启动重开设置已接入。宿主专项覆盖参数传入、路径、缓存隔离及最近项目选择。
+  - [x] 从实际工具页保存 Gradle 离线选项及确认/取消重开项目，设备 5.273 秒通过。见 evidence/project-startup-settings-device.json。
+  - [x] 工具路径页选择已安装 JDK 或恢复自动检测，实际运行环境变量及配置保存经模拟器验证。见 evidence/jdk-picker-device.json。
+  - [ ] 剩余文件树/设置
+  - 范围核对：固定上游仅接入基础Git克隆/进度/取消，未发现交互认证界面、递归子模块或LFS专门集成；这三项不计移植缺口。
 - [ ] 14. 移植运行日志及手动安装后启动
+  - [x] 按真实已选变体应用ID选择/确认启动；API33系统IntentSender设备链路、旧平台宿主分支、配置/模型失效及未保存草稿保留回归
+  - [x] 已结束构建任务轮转日志快照导出、容量/链接/生命周期边界与真实ContentResolver提供器回归
+  - [x] LogSender首版：可选debuggable应用build type注入固定远程AAR，com.termux目标包名/唯一UID与Binder PID校验、私有管道、主进程logcat、限时/限量内存日志及筛选/清空/停止/同进程重连
+  - [x] 4项新增宿主检查、真实跨UID日志/拒绝伪造/旋转草稿保留，以及真实AGP8.5.2调试注入/发布排除设备验证；无新增模型同步，不重跑旧全量回归
+  - [x] LogSender AAR/源码ZIP/固定配置三个新资产公开发布，匿名HTTPS大小/SHA核验通过；远程构建与源码ZIP干净复现已通过，release合计68资产且旧资产未覆盖
+  - [x] LogSender公开生产下载入口：全新隔离私有目录、不预置候选，经实际IdeLogInjection.prepare下载18,304字节公开AAR并校验SHA/协议/VERIFIED任务，3.323秒设备专项通过；用户组件缓存不变。见evidence/logsender-public-metrics.json。
+  - [x] 运行日志筛选快照导出：固定会话/正文/筛选元信息、只读有界私有快照、SAF选择器旋转恢复和忙状态排队、取消/失败清理、file URI拒绝；4项新宿主及1条8.203秒设备流程通过，保留草稿/选区/撤销，无新组件
+  - [x] LogSender v2 在 Android 12 起接收同一应用 UID 的多个进程。API 35 的 Activity 和后台服务实际双 PID 及其他 UID 排除通过，6022 源码复现与三个资产匿名核验通过。见 evidence/logsender-v2-device.json。
+  - [ ] 更多 AGP、flavor、API 兼容与其余上游交互
+  - [ ] 系统文件选择器中的实体旋转/返回、更多设备及API30–32启动兼容回归
 - [ ] 15. 完成能力对照、兼容与设备回归
 - [ ] 16. 代码审查、交付、用户验收及产品文档一致性确认
+  - [x] 固定 AndroidIDE 提交的 58 个模块均记录了处置类型，已验证的功能按范围关联证据。完整能力验收另见各功能项。
+- [x] 当前优先验收：Java+C/C++ Vulkan彩色贪吃蛇（2026-11-30用户指定）
+  - [x] 现有arm64模拟器声明Vulkan1.3，设备端clang/clang++与约19GiB空间可用；本地SDK/NDK作为参考构建环境可用
+  - [x] 独立示例：C游戏逻辑、C++ Vulkan Surface渲染、每节彩色身体、Java界面/输入/暂停/存档/设置/分数/重开；本地参考包24项通过，设备IDE构建另行验收
+  - [x] 设备Gradle执行clang/clang++项目recipe，从IDE同步并经真实界面选择:app debug构建APK：同步7m22s、构建3m31s，专项UI流程715.485秒通过；固定上游明确无官方NDK支持，通用NDK/CMake属于可选扩展而非原功能移植阻塞
+  - [x] 本轮设备APK52,644字节保留数据安装，24项运行+14项进程重启检查通过：SwiftShader Vulkan1.2真实帧、6节6色、移动/食物/增长/碰撞/穿边界、Java界面/滑动/暂停/存档/设置持久化
+  - [x] 精简宿主再次从 IDE 界面构建、安装和启动。产物与完整玩法验收的 APK 和 native 库字节一致，见 evidence/vulkan-snake-delivery-recheck.json。
+  - [x] 交付宿主再次从实际 IDE 构建、安装和启动。游戏二进制与完整验收字节一致。见 evidence/vulkan-snake-final-delivery.json。
+  - [x] 源码及README、IDE构建日志/摘要、运行截图与交互证据已保留：evidence/vulkan-snake-acceptance.json；验收通过后继续其余移植任务，完整AndroidIDE移植仍InProgress

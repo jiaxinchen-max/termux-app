@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="@dimen/vector_size" android:height="@dimen/vector_size"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <!-- Theme resolution belongs to the referencing widget, not its LayoutParams parent. -->
+    <group android:translateX="2" android:translateY="2">
+        <path android:fillColor="?attr/vectorInk" android:pathData="M0,0h20v20H0z" />
+    </group>
+</vector>

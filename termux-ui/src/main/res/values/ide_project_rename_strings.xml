@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_project_rename_summary">Renaming the project folder keeps drafts and undo history. Synchronize Gradle again before using language or build targets.</string>
+    <string name="ide_project_rename_resync">Project renamed. Synchronize Gradle again.</string>
+</resources>

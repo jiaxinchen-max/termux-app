@@ -1,0 +1,13 @@
+{
+  "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "files": {
+    "core/resources/src/main/res/drawable/ic_android.xml": {
+      "path": "widget-resources/ic_android.xml",
+      "sha256": "57a34910a2552ca94642c65ece40bb48cbe9cf52d95ed8dc26545cc91c159936"
+    },
+    "core/resources/src/main/res/drawable/bg_designer_view.xml": {
+      "path": "widget-resources/bg_designer_view.xml",
+      "sha256": "9515686c0653fb1663373968815b5e2a87672802dbf5e6f09076965913b1b94f"
+    }
+  }
+}

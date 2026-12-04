@@ -1,0 +1,33 @@
+{
+  "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "compiled_original_sdk_inputs": 106,
+  "new_original_sources": [
+    "AbstractParser.kt",
+    "internal/utils/lookup.kt"
+  ],
+  "actual_runtime": "Original AbstractParser methods are the live base of IViewAdapter via a binding-only AdapterValues. Original basicParseUtils bodies and lookup bodies compile into instance containers BasicParserRuntime/BasicParseLookup, querying actual original ResourceTable interfaces.",
+  "explicit_sdk_adaptations": [
+    "No global Lookup/ProjectManager/module; SelectedValuesModule borrows current Values.snapshot and exposes only that real selected table",
+    "Original exact default-config findValue replaced by the established original match/isBetterThan selection from OriginalValues",
+    "Resource aliases and array item references use bounded selected-table traversal; arrays128/items4096/reference16",
+    "Raw refs reach original base setters after resolved validation; original model stores refs for matching native type paths; legacy enum/cross-type paths keep existing literal compatibility",
+    "Signed/hex int and signed/leading-decimal dimension branches repaired; zero/wrap/match and SDK pixel-size rounding preserved",
+    "Explicit empty strings remain empty; typed literal-reference strings resolve once; null ColorStateList aliases clear native tint",
+    "Legacy Values dimension callbacks preserved unless the host opts into nativeLiterals; new host uses native AAPT/SDK dimension conversion",
+    "ID generation remains the existing scoped original IDTable callback; drawables remain verified snapshot callbacks, no FileReference path is opened",
+    "Gravity uses original attr parser when a selected attr exists, otherwise the established SDK flags callback; no fabricated framework table",
+    "Borrowed values replaced with NO_VALUES after dispatch, including exceptions; helper/module objects retain no Context or snapshot independently",
+    "Shared top-level original date/reference/unknown/default helpers preserved; Kotlin package getters bridged through public Java JVM entries",
+    "Only original-widget-owned attributes are deferred to raw parsing; host ProgressBar/include/layout parameters retain their established preparation",
+    "SDK NO_VALUES explicitly implements all callback methods rather than inheriting host-desugared default methods; old rawValues capability calls tolerate AbstractMethodError",
+    "AAPT makeNull returns a nameless Reference with no numeric id; selected alias traversal preserves it as @null instead of treating it as a missing resource",
+    "StyleSnapshot exports original Style/Entry parents, namespace keys and typed items. RawString cooked metadata is supplied by the remote original TableExtractor/XmlStringBuilder before raw quote stripping and preserved by clone. The SDK does not reparse RawString. Explicit TypedValues/LiteralInput carry render-only type through style/theme/include/native dispatch.",
+    "SelectedValuesModule exposes the actual package identity from ModuleSnapshot; original qualified lookup finds that real package. No dependency/framework namespace or linked numeric ID is invented."
+  ],
+  "remaining": [
+    "Separate dependency/framework resource tables and remaining original module interfaces",
+    "Actual linked application/framework resource IDs and qualified ID metadata",
+    "Further API/AGP/project compatibility"
+  ],
+  "standalone_jvm_compiled_locally": false
+}

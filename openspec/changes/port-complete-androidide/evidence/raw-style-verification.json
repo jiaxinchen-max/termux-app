@@ -1,0 +1,165 @@
+{
+  "status": "passed",
+  "component": {
+    "bytes": 1497713,
+    "sha256": "220a81a98a55f9bd58ef69688df251653df72fecebb84da8b3b8c87b1ae4b84b",
+    "source_zip_bytes": 3232088,
+    "source_zip_sha256": "e07ca38061c02fa1f0e96f5b594034b93379b2f5e39350deb95873a8e1c544b4",
+    "resource_dependency_classes": 1011,
+    "resource_dependency_sources": 56,
+    "resource_dependency_compiled_locally": false
+  },
+  "remote": {
+    "status": "passed",
+    "job": "/home/builder/ide-component-builder/jobs/style-raw-string-v5",
+    "component": {
+      "component": "androidide-xml-language-60cfda9e4c4a8dd4173e0b1d02e70021e8b116a2af7a5675706dee09566ff351.jar",
+      "bytes": 10104399,
+      "sha256": "60cfda9e4c4a8dd4173e0b1d02e70021e8b116a2af7a5675706dee09566ff351",
+      "source": "androidide-xml-language-source-60cfda9e4c4a8dd4173e0b1d02e70021e8b116a2af7a5675706dee09566ff351.zip",
+      "source_bytes": 320821,
+      "source_sha256": "b6a6234177ad6dadf829061f0143ede606deb10e5ecdaa556d06d5ffb40367b4",
+      "tooling_sha256": "983dc4968a5f1800226e391031a1da26a58784f41c681b254c2496f4714b59df",
+      "pinned_source_files": 60,
+      "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90"
+    },
+    "tests": [
+      {
+        "class": "com.termux.ide.xml.OriginalResourceTableTest",
+        "tests": 1
+      },
+      {
+        "class": "com.termux.ide.xml.StyleRawStringTest",
+        "tests": 4
+      }
+    ],
+    "remote_linux": true,
+    "source_zip_stayed_remote": true,
+    "offline_jar_byte_identical": true,
+    "offline_source_zip_byte_identical": true,
+    "reproduction_root": "/home/builder/ide-component-builder/jobs/style-raw-string-v5/reproduction"
+  },
+  "sdk_reproduction": "raw-style-reproduction.json",
+  "engine": {
+    "status": "passed",
+    "original_cooked_metadata_not_reparsed": true,
+    "native_aapt_text_hint_clock_match": true,
+    "quoted_spaces_unicode_quotes_newline_and_reference_literals": true,
+    "include_clone_and_author_xml_preserved": true,
+    "native_reference_archive_not_installed_no_gradle_build": true
+  },
+  "device_tests": 2,
+  "device_seconds": 9.495,
+  "validation_scope": "New direct-device-AAPT2 native comparison plus affected selected-style core; no repeated game/language/whole UI regression",
+  "publication": {
+    "status": "passed",
+    "standing_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 200,
+    "remote_xml_assets": [
+      {
+        "name": "androidide-xml-language-60cfda9e4c4a8dd4173e0b1d02e70021e8b116a2af7a5675706dee09566ff351.jar",
+        "id": 812671262,
+        "bytes": 10104399,
+        "sha256": "60cfda9e4c4a8dd4173e0b1d02e70021e8b116a2af7a5675706dee09566ff351",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-60cfda9e4c4a8dd4173e0b1d02e70021e8b116a2af7a5675706dee09566ff351.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "androidide-xml-language-source-60cfda9e4c4a8dd4173e0b1d02e70021e8b116a2af7a5675706dee09566ff351.zip",
+        "id": 812686389,
+        "bytes": 320821,
+        "sha256": "b6a6234177ad6dadf829061f0143ede606deb10e5ecdaa556d06d5ffb40367b4",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-source-60cfda9e4c4a8dd4173e0b1d02e70021e8b116a2af7a5675706dee09566ff351.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "xml-language-60cfda9e4c4a8dd4173e0b1d02e70021e8b116a2af7a5675706dee09566ff351.properties",
+        "id": 812686513,
+        "bytes": 386,
+        "sha256": "ac916e55dd0b7ed5b95a6d6b375f558b2a2233928e62d11eeea111ff7394c952",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/xml-language-60cfda9e4c4a8dd4173e0b1d02e70021e8b116a2af7a5675706dee09566ff351.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "assets": [
+      {
+        "name": "designer-drawables-v33-220a81a98a55.jar",
+        "id": 812686979,
+        "bytes": 1497713,
+        "sha256": "220a81a98a55f9bd58ef69688df251653df72fecebb84da8b3b8c87b1ae4b84b",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v33-220a81a98a55.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v33-220a81a98a55-sources.zip",
+        "id": 812688690,
+        "bytes": 3232088,
+        "sha256": "e07ca38061c02fa1f0e96f5b594034b93379b2f5e39350deb95873a8e1c544b4",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v33-220a81a98a55-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v33-220a81a98a55.properties",
+        "id": 812688955,
+        "bytes": 254,
+        "sha256": "af18e0b8ded7a9850d2b102ace35efad3325644921e6a8dc3d800b29f08f5e32",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v33-220a81a98a55.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 206
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "78aecc8c40d1124bc29286ee92ac3d78c360dc614f4ff980443205094f12e2dd",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48898412,
+    "apk_sha256": "78aecc8c40d1124bc29286ee92ac3d78c360dc614f4ff980443205094f12e2dd",
+    "dex_files": 17,
+    "classes": 15728,
+    "optional_xml_processor_embedded": false,
+    "previous_apk_bytes": 48898412,
+    "delta_bytes": 0,
+    "original_style_implementation_embedded": false
+  },
+  "source_audit": {
+    "status": "published-source-reproduced-device-verified",
+    "original_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "remote_adaptations": [
+      "Original RawString gains nullable cookedString metadata; value/equality/flattening unchanged",
+      "Original RawString.clone copies metadata",
+      "Original TableExtractor stores existing flattenXmlSubTree.styleString.str before raw enclosing quote stripping"
+    ],
+    "sdk_change": "Consumes exact cookedString metadata; removes v32 second XmlStringBuilder parse",
+    "remote_corresponding_source_zip_stayed_remote": true,
+    "binary_selection": "raw-style-binary-selection.json",
+    "remaining": [
+      "Full project/dependency/framework namespaces and style/module linking",
+      "Actual linked resource IDs and remaining module interfaces"
+    ]
+  },
+  "initial_findings": [
+    "Original style attribute values are RawString until attribute linking, not assumed numeric BinaryPrimitive; test corrected without changing original typing",
+    "Designer replaces contentDescription for node selection; native literal question-mark comparison uses TextClock.hint instead",
+    "Gradle values merging normalizes whitespace before AAPT2; final reference directly compiles the identical raw XML through existing device AAPT2 plugin",
+    "Remote anonymous release downloads timed out; verification ran remotely through a temporary loopback SSH SOCKS relay. Relay cancellation and listener removal were verified."
+  ],
+  "next": [
+    "Actual layout resource-root module ownership",
+    "Project/dependency/framework namespaces and linked IDs"
+  ]
+}

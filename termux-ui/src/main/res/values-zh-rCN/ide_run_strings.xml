@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_launch_installed_app">启动已安装应用</string>
+    <string name="ide_launch_app">启动</string>
+    <string name="ide_launch_confirm">启动此模块当前变体对应的已安装应用？\n\n%1$s\n\n请先手动安装对应 APK；此操作不会构建或安装应用。</string>
+    <string name="ide_launch_no_apps">没有已选中的应用模块，请先同步 Android 应用工程。</string>
+    <string name="ide_launch_missing_id">所选变体缺少有效应用 ID，请重新同步工程。</string>
+    <string name="ide_launch_unavailable">无法启动应用，请先安装对应 APK，并确认应用具有已启用的启动入口。</string>
+    <string name="ide_export_build_log">导出构建任务日志</string>
+    <string name="ide_log_export_running">请在任务结束后导出日志。</string>
+    <string name="ide_log_export_unavailable">没有可导出的已结束任务日志，请重新选择导出。</string>
+    <string name="ide_log_export_capacity">待处理的日志导出过多，请取消其他导出或等待缓存快照过期后重试。</string>
+</resources>

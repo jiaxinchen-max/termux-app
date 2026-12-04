@@ -1,0 +1,5 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="320px" android:layout_height="192px" android:orientation="vertical" android:layoutDirection="rtl">
+<Chronometer android:layout_width="280px" android:layout_height="64px" android:textSize="16px" android:textColor="#123456" android:countDown="true" android:format="@string/ck_format"/>
+<TextClock android:layout_width="280px" android:layout_height="64px" android:textSize="16px" android:textColor="#345678" android:format12Hour="&apos;12:34&apos;" android:format24Hour="&apos;12:34&apos;" android:timeZone="Asia/Shanghai"/>
+<DigitalClock android:layout_width="280px" android:layout_height="64px" android:textSize="16px" android:textColor="#56789a"/>
+</LinearLayout>

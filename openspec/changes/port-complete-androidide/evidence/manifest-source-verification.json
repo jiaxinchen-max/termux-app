@@ -1,0 +1,133 @@
+{
+  "status": "passed",
+  "component": {
+    "component": "resource-merger-v6-6e4c72b31cd6.jar",
+    "bytes": 8567809,
+    "sha256": "6e4c72b31cd604ed8f4b7d293aae3b8023177559d34ceb52a98b028caeb96905",
+    "source": "resource-merger-v6-6e4c72b31cd6-sources.zip",
+    "source_bytes": 8043789,
+    "source_sha256": "a25c38a3096d9fc2edeb6ce497e8502694abe321242c2dc10e1207c0b3cbc916",
+    "pin": "resource-merger-v6-6e4c72b31cd6.properties",
+    "pin_bytes": 249,
+    "pin_sha256": "db6cc54566d4cfe903437b3c4ecfaa15b443f6d04652790cb46e1f809ab5590c"
+  },
+  "source_audit": "manifest-source-source-audit.json",
+  "remote_component_tests": 7,
+  "host_tests": {
+    "source_projection": 4,
+    "manifest_receipt": 9
+  },
+  "actual_device_syncs": 1,
+  "actual_device_reference_resource_tasks": 1,
+  "ui_test_seconds": 64.404,
+  "ui": {
+    "complete_semantic_tree_matches_actual_agp_task": true,
+    "original_helper_native_rpc": true,
+    "namespace_differs_from_application_id": true,
+    "status": "passed",
+    "variant_and_project_library_editor_drafts": true,
+    "application_placeholders_resolve_library_draft": true,
+    "editable_native_themes_and_activity_picker": true,
+    "clean_source_manifest_observer_without_rebuild": true,
+    "drafts_and_selection_survive_recreation": true,
+    "no_implicit_save": true,
+    "initial_syncs": 0,
+    "reference_resource_tasks": 0,
+    "gradle_jobs_during_draft_preview": 0
+  },
+  "reproduction": {
+    "status": "passed",
+    "offline_jar_byte_identical": true,
+    "offline_source_zip_byte_identical": true,
+    "fresh_source_directory": "/home/builder/ide-component-builder/jobs/manifest-drafts-v6-1796057022/source-reproduction",
+    "component": {
+      "component": "resource-merger-v6-6e4c72b31cd6.jar",
+      "bytes": 8567809,
+      "sha256": "6e4c72b31cd604ed8f4b7d293aae3b8023177559d34ceb52a98b028caeb96905",
+      "source": "resource-merger-v6-6e4c72b31cd6-sources.zip",
+      "source_bytes": 8043789,
+      "source_sha256": "a25c38a3096d9fc2edeb6ce497e8502694abe321242c2dc10e1207c0b3cbc916",
+      "pin": "resource-merger-v6-6e4c72b31cd6.properties",
+      "pin_bytes": 249,
+      "pin_sha256": "db6cc54566d4cfe903437b3c4ecfaa15b443f6d04652790cb46e1f809ab5590c"
+    }
+  },
+  "fat_jar_smoke": {
+    "status": "passed",
+    "metadata": true,
+    "original_manifest_helper_from_fat_jar": true,
+    "existing_original_resource_merge": true,
+    "shutdown": true,
+    "heap_mib": 192,
+    "jar_sha256": "6e4c72b31cd604ed8f4b7d293aae3b8023177559d34ceb52a98b028caeb96905"
+  },
+  "publication": {
+    "status": "passed",
+    "standing_authorization": true,
+    "source_zip_stayed_remote": true,
+    "anonymous_download_via_temporary_loopback_ssh_proxy": true,
+    "old_assets": 224,
+    "assets": [
+      {
+        "name": "resource-merger-v6-6e4c72b31cd6.jar",
+        "id": 815501206,
+        "bytes": 8567809,
+        "sha256": "6e4c72b31cd604ed8f4b7d293aae3b8023177559d34ceb52a98b028caeb96905",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/resource-merger-v6-6e4c72b31cd6.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "resource-merger-v6-6e4c72b31cd6-sources.zip",
+        "id": 815501653,
+        "bytes": 8043789,
+        "sha256": "a25c38a3096d9fc2edeb6ce497e8502694abe321242c2dc10e1207c0b3cbc916",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/resource-merger-v6-6e4c72b31cd6-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "resource-merger-v6-6e4c72b31cd6.properties",
+        "id": 815502134,
+        "bytes": 249,
+        "sha256": "db6cc54566d4cfe903437b3c4ecfaa15b443f6d04652790cb46e1f809ab5590c",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/resource-merger-v6-6e4c72b31cd6.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 227
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "1e452e95a51c8bc6f1d69ecf929636b06d915b1ab22f4c0e92836ab16c2cac8f",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preferences_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48898412,
+    "apk_sha256": "1e452e95a51c8bc6f1d69ecf929636b06d915b1ab22f4c0e92836ab16c2cac8f",
+    "dex_files": 17,
+    "classes": 15750,
+    "optional_table_decoder_embedded": false
+  },
+  "first_ui_failures": [
+    "manifest-source-device-initial.log",
+    "manifest-source-device-cancelled-plugin.log"
+  ],
+  "fixed": "Cancel superseded theme preparation and retain explicit plugin activation across cancellation/recreation",
+  "remaining": [
+    "AGP input exporter fixed to verified 8.6.1",
+    "Missing binary dependency/navigation outputs still require selected variant resource preparation",
+    "Mismatched project dependency variants reject drafts until actual consumed variant is synchronized",
+    "No layout-to-Activity ownership inference; theme chosen explicitly",
+    "Full application/dependency linked tables/IDs and other open migration tasks"
+  ]
+}

@@ -13,8 +13,10 @@ public final class IdeProjectModelStore {
     private static final Object LOCK = new Object();
     private static final int LIMIT = 16 * 1024 * 1024;
     private final File root;
+    private final File gradleUserHome;
     public IdeProjectModelStore(File filesDirectory) {
         root = new File(filesDirectory, "ide-project-models");
+        gradleUserHome = IdeGradleConfiguration.userHome(filesDirectory);
     }
     public void write(File project, JSONObject model) throws Exception {
         synchronized (LOCK) { writeSnapshot(project, model); }
@@ -37,6 +39,43 @@ public final class IdeProjectModelStore {
     public JSONObject read(File project) throws Exception {
         synchronized (LOCK) { return readSnapshot(project); }
     }
+    /** Invalidate both path identities before the move; failed moves may also require a resync. */
+    public IdeFileActions.Result renameProject(IdeFileActions.Plan plan,String name)throws Exception {
+        return renameProject(plan,name,()->{});
+    }
+    public IdeFileActions.Result renameProject(IdeFileActions.Plan plan,String name,IdeFileMutation.Guard guard)throws Exception {
+        synchronized(LOCK) {
+            guard.check();
+            File target=IdeFileActions.projectRenameTarget(plan,name);
+            if(target.equals(plan.source))return IdeFileActions.rename(plan,name);
+            invalidate(plan.source);invalidate(target);
+            return IdeFileActions.rename(plan,name);
+        }
+    }
+    private void invalidate(File project)throws Exception {
+        AtomicFile cached=file(project.getCanonicalPath());cached.delete();File base=cached.getBaseFile();
+        if(base.exists()||new File(base.getPath()+".bak").exists()||new File(base.getPath()+".new").exists())
+            throw new IOException("Cannot invalidate the project model");
+    }
+    /** Only validated snapshots may feed indexing or language requests. Old snapshots require a sync. */
+    public JSONObject readForLanguage(File project, String toolchain) throws Exception {
+        JSONObject model = read(project);
+        if (model == null || !model.optString("configurationFingerprint").equals(IdeModelFingerprint.capture(project))
+                || !model.optString("toolchainIdentity").equals(toolchain))
+            throw new StaleModelException();
+        if (model.has("externalConfigurationInputs")
+                && !IdeGradleConfiguration.isCurrent(model.optJSONObject("externalConfigurationInputs"), gradleUserHome))
+            throw new StaleModelException();
+        org.json.JSONArray modules = model.getJSONArray("modules");
+        for (int i = 0; i < modules.length(); i++) {
+            JSONObject module = modules.optJSONObject(i);
+            if (module == null || !"Android".equals(module.optString("type"))) continue;
+            org.json.JSONArray providers = module.optJSONArray("selectedSourceSets");
+            if (providers == null || providers.length() == 0) throw new StaleModelException();
+        }
+        return model;
+    }
+    public static final class StaleModelException extends IOException { }
     private JSONObject readSnapshot(File project) throws Exception {
         String path = project.getCanonicalPath();
         byte[] buffer = new byte[8192];

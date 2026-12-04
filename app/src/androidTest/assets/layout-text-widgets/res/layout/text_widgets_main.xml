@@ -1,0 +1,23 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="300px" android:layout_height="600px" android:orientation="vertical">
+    <TextView android:layout_width="240px" android:layout_height="62px" android:padding="0px"
+        android:text="First line and second line" android:textSize="14sp" android:fontFamily="sans-serif" android:textColor="#202020"
+        android:minLines="2" android:maxLines="2" android:lineHeight="28px" android:drawablePadding="3px"/>
+    <TextView android:layout_width="240px" android:layout_height="70px" android:padding="0px"
+        android:text="Three lines" android:textSize="14sp" android:fontFamily="sans-serif" android:lines="3" android:lineHeight="22px"/>
+    <TextView android:layout_width="240px" android:layout_height="45px" android:padding="0px"
+        android:text="A longer single line with ellipsis at its beginning" android:textSize="14sp" android:fontFamily="sans-serif"
+        android:singleLine="true" android:ellipsize="start"/>
+    <ToggleButton android:layout_width="240px" android:layout_height="45px" android:padding="0px"
+        android:textOn="ENABLED" android:textOff="DISABLED" android:checked="true" android:textAllCaps="false"
+        android:textSize="14sp" android:fontFamily="sans-serif"/>
+    <Switch android:layout_width="240px" android:layout_height="55px" android:padding="0px" android:text="Power"
+        android:textSize="14sp" android:fontFamily="sans-serif" android:checked="true" android:showText="true"
+        android:splitTrack="false" android:textOn="Y" android:textOff="N" android:switchMinWidth="88px"
+        android:switchPadding="3px" android:thumbTextPadding="2px"/>
+    <RadioGroup android:layout_width="240px" android:layout_height="72px" android:padding="0px" android:orientation="horizontal">
+        <RadioButton android:layout_width="110px" android:layout_height="72px" android:padding="0px" android:text="One" android:textSize="14sp" android:fontFamily="sans-serif"/>
+        <RadioButton android:layout_width="110px" android:layout_height="72px" android:padding="0px" android:text="Two" android:textSize="14sp" android:fontFamily="sans-serif" android:checked="true"/>
+    </RadioGroup>
+    <RatingBar android:layout_width="240px" android:layout_height="55px" android:padding="0px"
+        android:numStars="7" android:stepSize="0.25" android:rating="1.25" android:isIndicator="true"/>
+</LinearLayout>

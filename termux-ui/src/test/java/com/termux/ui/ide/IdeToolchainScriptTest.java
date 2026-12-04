@@ -22,21 +22,42 @@ public class IdeToolchainScriptTest {
         executable(new File(prefix, "bin/aapt2"), "echo native-aapt2\n");
         executable(new File(prefix, "bin/curl"), "echo network-unexpected >&2; exit 97\n");
         executable(new File(prefix, "bin/unzip"), "exit 97\n");
+        for (String tool : Arrays.asList("xz", "ctags", "git", "ssh", "clang", "clang++", "clangd", "cmake", "ninja")) {
+            executable(new File(prefix, "bin/" + tool), "exit 0\n");
+        }
         executable(new File(prefix, "bin/apt-get"), "echo apt-unexpected >&2; exit 98\n");
+        // Orchestration tests must not depend on the host's fluctuating free disk space.
+        executable(new File(prefix, "bin/df"), "echo 'testfs 9999999 1 9999998 1% /'\n");
         File platform = new File(sdk, "platforms/android-34"); assertTrue(platform.mkdirs()); assertTrue(new File(platform, "android.jar").createNewFile());
-        File buildTools = new File(sdk, "build-tools/34.0.0"); assertTrue(buildTools.mkdirs()); assertTrue(new File(buildTools, "package.xml").createNewFile());
+        Path activitySource = new File(sdk, "sources/android-34/android/app/Activity.java").toPath();
+        Files.createDirectories(activitySource.getParent());
+        Files.write(activitySource, "class Activity {}".getBytes(StandardCharsets.UTF_8));
+        for (String version : Arrays.asList("34.0.0", "35.0.0")) {
+            File buildTools = new File(sdk, "build-tools/" + version);
+            assertTrue(buildTools.mkdirs());
+            assertTrue(new File(buildTools, "package.xml").createNewFile());
+        }
         executable(new File(project, "gradlew"), "printf '%s\\n' \"$@\" > \"$IDE_CALLS\"\nexit \"${IDE_TEST_EXIT:-0}\"\n");
     }
     private void executable(File file, String contents) throws Exception {
         file.getParentFile().mkdirs(); Files.write(file.toPath(), ("#!/bin/bash\n" + contents).getBytes(StandardCharsets.UTF_8)); assertTrue(file.setExecutable(true));
     }
     private int run(String operation, String code) throws Exception {
-        ProcessBuilder builder = new ProcessBuilder("bash", script.getPath(), operation).directory(project).redirectErrorStream(true);
+        return runTarget(operation, code, ":app:assembleDebug");
+    }
+    private int runTarget(String operation, String code, String... targets) throws Exception {
+        return runTargetWithInstallation(operation, code, null, targets);
+    }
+    private int runTargetWithInstallation(String operation, String code, File installation, String... targets) throws Exception {
+        List<String> command = new ArrayList<>(Arrays.asList("bash", script.getPath(), operation));
+        command.addAll(Arrays.asList(targets));
+        ProcessBuilder builder = new ProcessBuilder(command).directory(project).redirectErrorStream(true);
         Map<String,String> env = builder.environment();
         env.put("HOME", home.getPath()); env.put("PREFIX", prefix.getPath()); env.put("JAVA_HOME", jdk.getPath());
         env.put("ANDROID_HOME", sdk.getPath()); env.put("IDE_AAPT2", new File(prefix, "bin/aapt2").getPath());
         env.put("PATH", prefix + "/bin:/usr/bin:/bin"); env.put("TMPDIR", temp.getRoot().getPath());
         env.put("IDE_CALLS", calls.getPath()); env.put("IDE_TEST_EXIT", code);
+        if (installation != null) env.put("IDE_GRADLE_INSTALLATION", installation.getPath());
         Process process = builder.start();
         ByteArrayOutputStream bytes = new ByteArrayOutputStream(); byte[] b = new byte[4096]; int n;
         while ((n = process.getInputStream().read(b)) != -1) bytes.write(b, 0, n);
@@ -49,6 +70,35 @@ public class IdeToolchainScriptTest {
     @Test public void reusingCompleteToolsDoesNotRequireAdditionalDownloadSpace() throws Exception {
         executable(new File(prefix, "bin/df"), "echo unexpected-disk-check >&2; exit 99\n");
         assertEquals(0, run("prepare", "0"));
+    }
+    @Test public void preparesMissingBuildToolsForNewerAgpOnly() throws Exception {
+        assertTrue(new File(sdk, "build-tools/35.0.0/package.xml").delete());
+        File manager = new File(sdk, "cmdline-tools/latest/bin/sdkmanager");
+        assertTrue(manager.getParentFile().mkdirs());
+        executable(manager, "case \"$2\" in\n"
+            + "  --licenses) exit 0 ;;\n"
+            + "  'build-tools;35.0.0') test \"$#\" -eq 2 && touch \"$ANDROID_HOME/build-tools/35.0.0/package.xml\" ;;\n"
+            + "  *) exit 2 ;;\nesac\n");
+        assertEquals(output, 0, run("prepare", "0"));
+        assertTrue(new File(sdk, "build-tools/35.0.0/package.xml").isFile());
+    }
+    @Test public void preparesSourcesWhenThePlatformIsAlreadyInstalled() throws Exception {
+        Path activitySource = new File(sdk, "sources/android-34/android/app/Activity.java").toPath();
+        Files.delete(activitySource);
+        File manager = new File(sdk, "cmdline-tools/latest/bin/sdkmanager");
+        executable(manager, "case \"$2\" in\n"
+            + "  --licenses) exit 0 ;;\n"
+            + "  'sources;android-34') test \"$#\" -eq 2 && echo 'class Activity {}' > \"$ANDROID_HOME/sources/android-34/android/app/Activity.java\" ;;\n"
+            + "  *) exit 2 ;;\nesac\n");
+        assertEquals(output, 0, run("prepare", "0"));
+        assertTrue(Files.size(activitySource) > 0);
+    }
+    @Test public void incompleteToolsRefuseDownloadsWhenDiskSpaceIsInsufficient() throws Exception {
+        assertTrue(new File(sdk, "platforms/android-34/android.jar").delete());
+        executable(new File(prefix, "bin/df"), "echo 'testfs 9999999 9999998 1 100% /'\n");
+        assertNotEquals(0, run("prepare", "0"));
+        assertTrue(output, output.contains("1.2 GiB free space"));
+        assertFalse(output, output.contains("network-unexpected"));
     }
     @Test public void prepareFindsJdkInstalledIntoModernTermuxLayout() throws Exception {
         File installed = new File(prefix, "lib/jvm/java-17-openjdk/bin/java");
@@ -73,6 +123,16 @@ public class IdeToolchainScriptTest {
         assertTrue(installed.toString(), installed.contains("aapt2"));
         assertFalse(installed.toString(), installed.contains("aapt"));
     }
+    @Test public void preparationInstallsMissingOutlineAndNativeToolsInOnePackageOperation() throws Exception {
+        for (String tool : Arrays.asList("ctags", "cmake", "ninja")) assertTrue(new File(prefix, "bin/" + tool).delete());
+        executable(new File(prefix, "bin/apt-get"),
+            "if test \"$1\" = install; then\n" +
+            "printf '%s\\n' \"$@\" > \"$IDE_CALLS\"\n" +
+            "for name in \"$@\"; do case \"$name\" in ctags|cmake|ninja) cp \"$PREFIX/bin/git\" \"$PREFIX/bin/$name\";; esac; done\nfi\n");
+        assertEquals(output, 0, run("prepare", "0"));
+        assertEquals(Arrays.asList("install", "-y", "--no-install-recommends", "ctags", "cmake", "ninja"),
+            Files.readAllLines(calls.toPath()));
+    }
     @Test public void failedAapt2InstallStopsBeforeSdkDownload() throws Exception {
         assertTrue(new File(prefix, "bin/aapt2").delete());
         assertTrue(new File(sdk, "platforms/android-34/android.jar").delete());
@@ -93,9 +153,38 @@ public class IdeToolchainScriptTest {
     @Test public void buildUsesProjectsWrapperAndNativeAaptWithSeparatedArguments() throws Exception {
         assertEquals(output, 0, run("build", "0"));
         List<String> args = Files.readAllLines(calls.toPath());
-        assertTrue(args.contains("--no-daemon")); assertTrue(args.contains("assembleDebug"));
+        assertTrue(args.contains("--no-daemon")); assertTrue(args.contains(":app:assembleDebug"));
         assertTrue(args.contains("-Pandroid.aapt2FromMavenOverride=" + prefix + "/bin/aapt2"));
         assertTrue(args.contains("-Dorg.gradle.java.home=" + jdk));
+    }
+    @Test public void selectedTaskIsOneArgumentAndNeverEvaluatedByShell() throws Exception {
+        String target = ":module with spaces:report;$(touch SHOULD_NOT_EXIST)";
+        assertEquals(0, runTarget("gradle", "0", target));
+        List<String> args = Files.readAllLines(calls.toPath());
+        assertEquals(target, args.get(args.size() - 1));
+        assertFalse(new File(project, "SHOULD_NOT_EXIST").exists());
+    }
+    @Test public void customDistributionRunsTheSameTaskWithExplicitOptions() throws Exception {
+        File installation = temp.newFolder("custom Gradle with spaces");
+        Files.move(new File(project, "gradlew").toPath(), new File(project, "old-wrapper").toPath());
+        executable(new File(installation, "bin/gradle"), "printf '%s\\n' \"$@\" > \"$IDE_CALLS\"\n");
+        assertEquals(0, runTargetWithInstallation("gradle", "0", installation, ":lib:test",
+            "--stacktrace", "--offline", "--warning-mode", "all", "--build-cache"));
+        List<String> args = Files.readAllLines(calls.toPath());
+        assertEquals(Arrays.asList("--stacktrace", "--offline", "--warning-mode", "all", "--build-cache", ":lib:test"),
+            args.subList(args.size() - 6, args.size()));
+    }
+    @Test public void ordinaryJavaTaskDoesNotRequireAndroidTools() throws Exception {
+        assertTrue(new File(prefix, "bin/aapt2").delete());
+        assertTrue(new File(sdk, "platforms/android-34/android.jar").delete());
+        assertEquals(0, runTarget("gradle", "0", ":library:classes"));
+    }
+    @Test public void missingOrOptionArgumentsAreRejectedBeforeWrapperExecution() throws Exception {
+        for (String[] args : new String[][] {{}, {"--init-script=evil"}, {":one", ":two"},
+                {":one", "--warning-mode", "fail"}, {":one", "--init-script=evil"}}) {
+            assertEquals(2, runTarget("gradle", "0", args));
+            assertEquals(0, calls.length());
+        }
     }
     @Test public void gradleFailureIsNotConvertedToSuccess() throws Exception { assertEquals(23, run("build", "23")); }
     @Test public void incompatibleJdkStopsBeforeRunningProject() throws Exception {

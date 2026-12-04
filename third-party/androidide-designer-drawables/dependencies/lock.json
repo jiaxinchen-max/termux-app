@@ -1,0 +1,37 @@
+{
+  "kotlin-stdlib-1.9.24-sources.jar": {
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.9.24/kotlin-stdlib-1.9.24-sources.jar",
+    "bytes": 605562,
+    "sha256": "e749e084569407e41085f51aa917ecc1b8185730ff49eb01986062753c45cf53"
+  },
+  "kotlin-LICENSE.txt": {
+    "url": "https://raw.githubusercontent.com/JetBrains/kotlin/v1.9.24/license/LICENSE.txt",
+    "bytes": 11358,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "kotlin-NOTICE.txt": {
+    "url": "https://raw.githubusercontent.com/JetBrains/kotlin/v1.9.24/license/NOTICE.txt",
+    "bytes": 482,
+    "sha256": "ea7099352103ade6a6918bc7efb00f8bcd43db0e76b2da2e83237c0bc0ff1b19"
+  },
+  "guava-32.1.3-jre-sources.jar": {
+    "url": "https://repo.maven.apache.org/maven2/com/google/guava/guava/32.1.3-jre/guava-32.1.3-jre-sources.jar",
+    "bytes": 1862386,
+    "sha256": "9f6f333b2deaf36644d14ddeed7e6b31151b0c244bab1e4d58ee443ade9a09f3"
+  },
+  "collection-jvm-1.4.0-sources.jar": {
+    "url": "https://dl.google.com/dl/android/maven2/androidx/collection/collection-jvm/1.4.0/collection-jvm-1.4.0-sources.jar",
+    "bytes": 233353,
+    "sha256": "4d2d1ff5a41f29817d379ad2982f0e51a55bae102ed7b6d1b45d5a4ff64fc40b"
+  },
+  "error_prone_annotations-2.21.1-sources.jar": {
+    "url": "https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.21.1/error_prone_annotations-2.21.1-sources.jar",
+    "bytes": 36146,
+    "sha256": "29012a51bb8d7d7bdd7db882f46dec8cccb36b40f34b6e5de2ec7dd647b372ca"
+  },
+  "guava-LICENSE.txt": {
+    "url": "guava-32.1.3-jre-sources.jar!/META-INF/LICENSE",
+    "bytes": 11358,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  }
+}

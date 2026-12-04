@@ -1,0 +1,146 @@
+{
+  "status": "passed",
+  "component": {
+    "bytes": 1520300,
+    "sha256": "ec257d772f9ee998a4f2c6a3c174df9af5a586e46fb8718099e43b2a3c127ba5",
+    "source_zip_bytes": 3244630,
+    "source_zip_sha256": "ee74ce982f102d18c713186ee2119809ce7442f4c11feba15238e947bbbc1a3d",
+    "upstream_compiled_files": 106,
+    "resource_dependency_compiled_locally": false
+  },
+  "cases": {
+    "status": "passed",
+    "distinct_cases": 3,
+    "engine_final": {
+      "log": "native-ids-device.log",
+      "test_seconds": 6.135,
+      "native_tree_comparisons": 2,
+      "linked_cycle_self_duplicate_guard": true
+    },
+    "ui_and_generated_compatibility": {
+      "log": "native-ids-before-include-fix-device.log",
+      "test_seconds_total_with_initial_include_failure": 53.207,
+      "passed_cases": [
+        "qualifiedRadioChoicesSurviveUnsavedEditRecreationAndSingleHistory",
+        "originalIdsAssignNativeRulesCheckedButtonAndRemoveIncludeWrapper"
+      ],
+      "host_apk": "native-ids-before-include-fix-host-apk.json",
+      "subsequent_fix_scope": "Only host effective include-ID precedence; unchanged plugin/real radio UI/fallback implementation"
+    },
+    "no_full_regression": true
+  },
+  "engine": {
+    "status": "passed",
+    "native_tree_comparisons": 2,
+    "actual_resource_ids_and_qualified_aliases": true,
+    "framework_and_same_name_local_ids_distinct": true,
+    "relative_forward_anchors_include_override_and_style_ids": true,
+    "qualified_checked_button_and_framework_radio": true,
+    "two_live_trees_and_original_models_released": true,
+    "foreign_type_path_and_closed_archive_rejected": true,
+    "generated_only_api_remains_restricted": true,
+    "source_xml_unchanged": true
+  },
+  "ui": {
+    "status": "passed",
+    "framework_and_local_picker_choices_distinct": true,
+    "actual_native_checked_ids_after_unsaved_change": true,
+    "recreation_and_designer_history": true,
+    "single_editor_undo_and_no_implicit_save": true,
+    "gradle_jobs": 0
+  },
+  "source_audit": {
+    "status": "passed",
+    "sdk_plugin_version": 39,
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "native_lookup": "Android Resources.getIdentifier on the same AAPT-linked private archive used by actual SDK widget constructors; namespace ownership enforced; no package alias guessing",
+    "original_runtime_reuse": [
+      "Original IDTable",
+      "Original parseId/parseResourceReference",
+      "Original ViewAdapter id and RelativeLayout/RadioGroup handlers"
+    ],
+    "transport": "Explicit ResourceIdentifiers and LinkedIds capabilities; original generated-only binding still rejects native IDs",
+    "host_projection": "Canonical resource integer identity into original scoped table names only; sibling duplicate/self/cycle validation preserved; author XML and original models unchanged",
+    "native_parameter_guard": "Clear SDK binary RelativeLayout anchors before the existing acceptance checks reapply original handlers; otherwise newly linked native cycle anchors would bypass the existing guard",
+    "host_tests": {
+      "suite": "IdeRelativeLayoutTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0
+    },
+    "remaining": [
+      "Separate application/dependency linked tables and arbitrary dependency package ownership",
+      "Additional project/widget/AGP and API compatibility"
+    ],
+    "native_style_identity": "Actual binary AttributeSet + Android TypedArray id lookup, retaining XML/explicit-style/theme resolution without inventing style parsing",
+    "fallback_fix": "Source RadioButtons with no authored checked attribute clear palette-only default before insertion; palette templates retain their explicit checked attribute",
+    "new_native_guard_case": "AAPT-linked circular/self/duplicate RelativeLayout identities are tested after SDK parameter generation",
+    "fixed_device_defects": [
+      "Style-provided ID overwritten by generated ID",
+      "Include explicit ID must outrank the included root binary attributes",
+      "Palette-only RadioButton default affected source nodes"
+    ],
+    "effective_style_id_default_limit": "Binary AttributeSet XML/explicit-style/theme ID resolution; arbitrary widget-specific default-style id compatibility is not claimed"
+  },
+  "reproduction": "native-ids-reproduction.json",
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 227,
+    "assets": [
+      {
+        "name": "designer-drawables-v39-ec257d772f9e.jar",
+        "id": 815545359,
+        "bytes": 1520300,
+        "sha256": "ec257d772f9ee998a4f2c6a3c174df9af5a586e46fb8718099e43b2a3c127ba5",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v39-ec257d772f9e.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v39-ec257d772f9e-sources.zip",
+        "id": 815545588,
+        "bytes": 3244630,
+        "sha256": "ee74ce982f102d18c713186ee2119809ce7442f4c11feba15238e947bbbc1a3d",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v39-ec257d772f9e-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v39-ec257d772f9e.properties",
+        "id": 815545888,
+        "bytes": 254,
+        "sha256": "ef436bb86e26d761960548f1ddfc0094f21239bb4253baed395608274c838269",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v39-ec257d772f9e.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 230
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "5a73f84ca945aca3f00de6fab1c9c109255080a84e077d6a60df027b6f8aedbe",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preferences_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48898412,
+    "apk_sha256": "5a73f84ca945aca3f00de6fab1c9c109255080a84e077d6a60df027b6f8aedbe",
+    "dex_files": 17,
+    "classes": 15757,
+    "optional_table_decoder_embedded": false
+  },
+  "remaining": [
+    "Separate application/dependency linked tables and arbitrary dependency package ownership",
+    "Additional project/widget/AGP and API compatibility"
+  ]
+}

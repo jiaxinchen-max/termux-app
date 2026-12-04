@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.termux.ui.R;
 import com.termux.ui.platform.IdePreference;
+import java.util.function.IntPredicate;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import static org.junit.Assert.*;
@@ -24,18 +25,19 @@ public class IdeNavigationTest {
             RootNavigationView navigation = root.findViewById(R.id.local_games_navigation);
             // Landscape inflation must not create an unused Material menu or label views.
             assertEquals(0, navigation.getMenu().size());
-            navigation.prepareMenu(false, R.id.local_games_navigation_library);
+            IntPredicate withoutIde = id -> id != R.id.local_games_navigation_ide;
+            navigation.prepareMenu(withoutIde, R.id.local_games_navigation_library);
             assertEquals(6, navigation.getMenu().size());
             assertFalse(navigation.getMenu().findItem(R.id.local_games_navigation_ide).isVisible());
-            navigation.prepareMenu(true, R.id.local_games_navigation_ide);
+            navigation.prepareMenu(id -> true, R.id.local_games_navigation_ide);
             navigation.measure(View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(72, View.MeasureSpec.EXACTLY));
             navigation.layout(0, 0, 360, 72);
             assertEquals(R.id.local_games_navigation_ide, navigation.getSelectedItemId());
             View item = navigation.findViewById(R.id.local_games_navigation_ide);
-            navigation.prepareMenu(true, R.id.local_games_navigation_ide);
+            navigation.prepareMenu(id -> true, R.id.local_games_navigation_ide);
             assertSame(item, navigation.findViewById(R.id.local_games_navigation_ide));
-            navigation.prepareMenu(false, R.id.local_games_navigation_settings);
+            navigation.prepareMenu(withoutIde, R.id.local_games_navigation_settings);
             assertFalse(navigation.getMenu().findItem(R.id.local_games_navigation_ide).isVisible());
             navigation.measure(View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(72, View.MeasureSpec.EXACTLY));

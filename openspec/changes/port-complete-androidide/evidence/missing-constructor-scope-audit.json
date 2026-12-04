@@ -1,0 +1,23 @@
+{
+  "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "files": [
+    {
+      "path": "java/lsp/src/main/java/com/itsaky/androidide/lsp/java/actions/generators/GenerateMissingConstructorAction.kt",
+      "sha256": "ee2f8b0d8552f32f5fbaab4d6f6994bc3eb1cf646275d78455f0c245ca22f3d0"
+    },
+    {
+      "path": "java/lsp/src/main/java/com/itsaky/androidide/lsp/java/rewrite/GenerateRecordConstructor.java",
+      "sha256": "8e8121f29d054564f0ac0e39dd75cdea38e8b4497a2e91eac6412224b06aca94"
+    },
+    {
+      "path": "java/lsp/src/main/java/com/itsaky/androidide/lsp/java/models/DiagnosticCode.kt",
+      "sha256": "bd6a493ea6a8105ee565147a4d62faaf53eace10c1c91d937decdc1b3a62ed04"
+    }
+  ],
+  "diagnostic": "compiler.err.var.not.initialized.in.default.constructor",
+  "actual_scope": "Generate a constructor initializing uninitialized non-static final fields in an ordinary class; no Java record syntax handling in this rewrite",
+  "backlog_correction": "Missing-constructor diagnostic action for blank final fields, not Java record constructor support",
+  "implemented": true,
+  "implementation": "Host diagnostic entry reuses fields-v1 constructor selector and generation; no component changes",
+  "verification": "missing-constructor-verification.json"
+}

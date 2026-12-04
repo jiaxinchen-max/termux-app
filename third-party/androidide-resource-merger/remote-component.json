@@ -1,0 +1,23 @@
+{
+  "status": "built-tested-source-reproduced-private",
+  "job": "/home/builder/ide-component-builder/jobs/resource-merger-891f20838a774302a47950d8ce1f981a",
+  "component": "resource-merger-v1-e9bf20d7329b.jar",
+  "bytes": 7517284,
+  "sha256": "e9bf20d7329b8faa73e92bd1e8537060a0d3666d599b32703261fe8c7940b95c",
+  "source": "resource-merger-v1-e9bf20d7329b-sources.zip",
+  "source_bytes": 3934359,
+  "source_sha256": "a1600d9f3bc7a2d9ab112d9f66fad191ade03e1d2816ee084ed979215b04f2ba",
+  "pin": "resource-merger-v1-e9bf20d7329b.properties",
+  "pin_bytes": 249,
+  "pin_sha256": "e590ee49e3e1702129ba9250311eb72585c96851f7d664c68003ae7d6f68529c",
+  "remote_linux": true,
+  "sdk_required": false,
+  "tests": 10,
+  "fat_jar_smoke": true,
+  "source_zip_offline_reproduction": true,
+  "jar_byte_identical": true,
+  "reproduction_root": "/home/builder/ide-component-builder/jobs/resource-merger-891f20838a774302a47950d8ce1f981a/source-reproduction-viftiwhx",
+  "runtime_artifacts": 11,
+  "corresponding_source_artifacts": 11,
+  "published": false
+}

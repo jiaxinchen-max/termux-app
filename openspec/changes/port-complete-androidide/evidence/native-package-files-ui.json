@@ -1,0 +1,17 @@
+{
+  "native_binary_dependency_packages": true,
+  "system_preview_dependency_packages": true,
+  "dependency_layout_draft_and_aar_drawable": true,
+  "status": "passed",
+  "real_project_and_file_aar_models": true,
+  "original_manifest_namespace_rpc": true,
+  "project_resource_draft_preserved_under_qualified_alias": true,
+  "external_package_color_distinct_from_app": true,
+  "source_package_array_items_keep_origin": true,
+  "recreation_and_cancel_and_single_editor_undo": true,
+  "disk_sources_unchanged": true,
+  "syncs": 1,
+  "reference_resource_tasks": 1,
+  "gradle_jobs_during_preview": 0,
+  "elapsed_ms": 252910
+}

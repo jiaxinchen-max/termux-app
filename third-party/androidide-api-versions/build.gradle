@@ -1,0 +1,59 @@
+apply plugin: 'org.jetbrains.kotlin.jvm'
+java { sourceCompatibility=JavaVersion.VERSION_17; targetCompatibility=JavaVersion.VERSION_17 }
+dependencies { testImplementation 'junit:junit:4.13.2' }
+def generatedApiVersions=layout.buildDirectory.dir('generated/api-versions')
+sourceSets.main.kotlin.srcDir generatedApiVersions
+def verify=tasks.register('verifyUpstreamSources') {
+    inputs.file 'upstream-lock.json'; inputs.dir 'upstream'
+    doLast {
+        def lock=new groovy.json.JsonSlurper().parse(file('upstream-lock.json'))
+        def actual=fileTree('upstream').files.collect { file('upstream').toPath().relativize(it.toPath()).toString().replace('\\','/') }.toSet()
+        if(actual!=lock.files.keySet())throw new GradleException('API source inventory changed')
+        lock.files.each { name,expected ->
+            def sha=java.security.MessageDigest.getInstance('SHA-256').digest(file('upstream/'+name).bytes).encodeHex().toString()
+            if(sha!=expected)throw new GradleException('API upstream changed: '+name)
+        }
+    }
+}
+def generate=tasks.register('generateAdaptedSources') {
+    dependsOn verify
+    inputs.file 'source-adaptations.json';inputs.dir 'upstream';outputs.dir generatedApiVersions
+    doLast {
+        if(System.getProperty('os.name')!='Linux'||System.getenv('TERMUX_IDE_REMOTE_BUILD')!='1')throw new GradleException('API component builds only on the remote Linux builder')
+        delete generatedApiVersions
+        def patches=new groovy.json.JsonSlurper().parse(file('source-adaptations.json')).patches
+        def lock=new groovy.json.JsonSlurper().parse(file('upstream-lock.json'))
+        lock.files.keySet().each { name ->
+            def text=file('upstream/'+name).getText('UTF-8')
+            patches.findAll { it.path==name }.each { p ->
+                def index=text.indexOf(p.before)
+                if(index<0||text.indexOf(p.before,index+p.before.length())>=0)throw new GradleException('Non-unique API adaptation: '+name)
+                text=text.replace(p.before,p.after)
+            }
+            def target=new File(generatedApiVersions.get().asFile,name.substring('xml/utils/src/main/java/'.length()))
+            target.parentFile.mkdirs();target.setText(text,'UTF-8')
+        }
+    }
+}
+tasks.named('compileKotlin') { dependsOn generate }
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach { kotlinOptions.jvmTarget='17' }
+tasks.withType(Jar).configureEach { reproducibleFileOrder=true;preserveFileTimestamps=false;fileMode=0644;dirMode=0755 }
+tasks.named('jar') { from('LICENSE') { into 'META-INF/licenses/api-versions' };from('source-adaptations.json') { into 'META-INF/termux-ide/api-versions' } }
+
+tasks.named('jar') { from('licenses') { into 'META-INF/licenses/api-versions' }; from('dependency-lock.json') { into 'META-INF/termux-ide/api-versions' } }
+tasks.register('verifyRuntimeDependencies') {
+ inputs.file 'dependency-lock.json';inputs.dir 'dependency-sources';inputs.dir 'licenses'
+ doLast {
+  def entries=new groovy.json.JsonSlurper().parse(file('dependency-lock.json')).files
+  entries.findAll { it.path }.each { e ->
+   def actual=java.security.MessageDigest.getInstance('SHA-256').digest(file(e.path).bytes).encodeHex().toString()
+   if(actual!=e.sha256)throw new GradleException('API dependency source/license changed: '+e.path)
+  }
+  configurations.runtimeClasspath.resolvedConfiguration.resolvedArtifacts.each { a ->
+   def coordinate=a.moduleVersion.id.toString();def pinned=entries.find { it.coordinate==coordinate && it.filename==a.file.name }
+   def actual=java.security.MessageDigest.getInstance('SHA-256').digest(a.file.bytes).encodeHex().toString()
+   if(pinned==null||actual!=pinned.sha256)throw new GradleException('API runtime dependency not pinned: '+coordinate+' '+actual)
+  }
+ }
+}
+tasks.named('compileKotlin') { dependsOn tasks.named('verifyRuntimeDependencies') }

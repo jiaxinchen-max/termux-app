@@ -32,6 +32,7 @@ public final class IdeToolingModel {
                 module.put("variant", variant).put("variants", server.call("android/getVariants", null))
                     .put("bootClasspaths", server.call("android/getBootClasspaths", null))
                     .put("sources", server.call("android/getMainSourceSet", null))
+                    .put("selectedSourceSets", server.call("android/getSelectedSourceSets", null))
                     .put("libraries", server.call("android/getLibraryMap", null))
                     .put("artifact", server.call("android/getVariant", new JSONObject().put("value", variant)));
             } else if ("Java".equals(type)) {

@@ -1,0 +1,68 @@
+{
+  "status": "passed",
+  "component": "Reuses public ART v29 a2636d1fb5d0; no new component/release/JVM build",
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48898412,
+    "apk_sha256": "3eed2e2e77e509ad921813a4f8ea9edcd51071016018f0b7bdeca325ec8218a4",
+    "dex_files": 17,
+    "classes": 15719,
+    "optional_xml_processor_embedded": false,
+    "previous_apk_bytes": 48897380,
+    "delta_bytes": 1032,
+    "optional_uiwidget_and_palette_implementation_embedded": false
+  },
+  "engine": {
+    "status": "passed",
+    "atomic_rename_and_manifest_events": true,
+    "new_folder_rearming": true,
+    "unrelated_files_ignored": true,
+    "close_stops_callbacks": true,
+    "symlink_roots_rejected": true
+  },
+  "ui": {
+    "status": "passed",
+    "values_and_include_file_events": true,
+    "new_and_removed_qualified_directory": true,
+    "source_manifest_application_theme_reloaded": true,
+    "draft_history_and_recreate_preserved": true,
+    "manual_refresh_uses_existing_plugin": true,
+    "single_editor_history_and_save": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "3eed2e2e77e509ad921813a4f8ea9edcd51071016018f0b7bdeca325ec8218a4",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "implementation": {
+    "file_events": "Android FileObserver, 250ms coalescing; close-write/create/delete/rename/self events; unrelated names ignored",
+    "roots": "Selected source-set roots including existing dependency/generated resource roots; same-source Manifest and validated selected merged Manifest path; ancestor Gradle metadata names",
+    "reload": "fresh existing prepare/AGP source-set merger/selector/image archive, no new engine; an interrupted preparation cannot replace the current preview; last pending event retries",
+    "ownership": "Bounded to 256 directories; recreated when folders change, stopped on dismiss; no project writes or observer symlink traversal; no automatic plugin download",
+    "history": "Draft XML/model/editor receipt and history unchanged by refresh; explicit source Manifest theme choices re-resolved",
+    "manual": "Refresh resources remains visible with loaded plugin; existing payload reused",
+    "source_sha256": {
+      "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutDesigner.java": "7957245cff0f1e64c0d4906915d230e8fecab188433e34c1a0ffbfa4d6622d8b",
+      "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutResourceWatch.java": "8e3cac3a08474359d3cc9c7d61bf2391f7da5073735462a3c9069666d342f445",
+      "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutSourceSets.java": "f234516ef7ca22cfd737bc7883816facdc009b4b6f827281460b096faab10a2a",
+      "termux-ui/src/main/java/com/termux/ui/ide/IdeMergedManifest.java": "4e11c6147016a2578ee6d01060a8a596d762de11f36a3fde163b399da9947695"
+    }
+  },
+  "limits": [
+    "Device coverage is source Manifest, values/include edits and new/removed SDK qualifier directory on existing API35 emulator; generated/merged/dependency paths are wired but their wider AGP cases remain pending.",
+    "Unbuilt generated resources and unsaved other-editor files are not synthesized; layout/module ownership and full original AbstractParser/linked IDs remain pending.",
+    "Directory watch overflow/unavailability warns and retains manual refresh; configuration-dependent large projects remain bounded."
+  ],
+  "validation_scope": "2 new ART methods only; no old game/language/all-widget regression"
+}

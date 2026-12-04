@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "date": "2026-12-01",
+  "feature": "original missing method generation in current or other source draft",
+  "version": 21,
+  "remote_job": "/home/builder/ide-component-builder/jobs/java-missing-method-v21-1796100559",
+  "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "compiled_original_runtime_classes": [
+    "com/termux/ide/java/rewrite/CreateMissingMethod.class",
+    "com/itsaky/androidide/lsp/java/visitors/FindMethodCallAt.class",
+    "com/itsaky/androidide/preferences/utils/EditorUtilKt.class"
+  ],
+  "host_optional_classes_embedded": false,
+  "adaptations": [
+    "package relocation, Android NonNull and SLF4J-only lines removed from original rewrite",
+    "full unmodified original FindMethodCallAt and editorUtil",
+    "original EditHelper type/indent/insertion methods extracted",
+    "immutable compiler/task/source and request-scoped editor preferences",
+    "original Range Tab inverse and target CRLF transport"
+  ],
+  "strict_exact_current_diagnostic_and_full_compile": true,
+  "selected_error_must_disappear": true,
+  "remote_tests": 7,
+  "host_boundary_and_cross_file_transaction_tests": 2,
+  "fat_jar": "missing-method-fat-jar-smoke.json",
+  "source_reproduction": "missing-method-reproduction.json",
+  "actual_device_test_seconds": 39.458,
+  "device_ui": {
+    "status": "passed",
+    "original_current_and_other_source_generation": true,
+    "actual_diagnostic_menu": true,
+    "other_unsaved_source_fields_preserved": true,
+    "preview_cancel_and_recreation_do_not_apply": true,
+    "changed_caller_receipt_rejects_other_file_edit": true,
+    "crlf_tabs_unicode_selection_and_single_undo": true,
+    "recreation_keeps_other_file_history": true,
+    "disk_unchanged": true,
+    "gradle_jobs": 0,
+    "synced_at": 1795973354254,
+    "elapsed_ms": 37669
+  },
+  "component": {
+    "component": "androidide-java-language-c22abf22211af4fc39cb5ab047af951a5ede2c0fc5e9d580440a27c2089e400f.jar",
+    "bytes": 9859339,
+    "sha256": "c22abf22211af4fc39cb5ab047af951a5ede2c0fc5e9d580440a27c2089e400f",
+    "reproduction_jdk": "Amazon Corretto 17.0.10+7",
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+    "source": "androidide-java-language-source-c22abf22211af4fc39cb5ab047af951a5ede2c0fc5e9d580440a27c2089e400f.zip",
+    "source_bytes": 3392209,
+    "source_sha256": "9dde66c0b5f3f98857d51e17db181a140d5c27495f23c808cd2fc4d0473c28c4",
+    "pinned_source_files": 721
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48907744,
+    "apk_sha256": "aa7722c386a02936e8041bc3e39eb10c0c159ea4d345c660fc2d1ff0114fa2d8",
+    "dex_files": 17,
+    "classes": 15769,
+    "optional_java_formatter_implementation_embedded": false
+  },
+  "host_growth_bytes": 1508,
+  "publication": "missing-method-publication.json",
+  "release_assets": 248,
+  "old_assets_unchanged": true,
+  "source_zip_stays_remote": true,
+  "five_projects_and_preferences_preserved": true,
+  "project_gradle_jobs": 0,
+  "scope_limits": "Original member-call static inference retained; unsupported original contexts/duplicate guessed parameters/missing imports/insertion locations fail unchanged; existing-source targets only. No invented generator or rename refactoring.",
+  "remaining": "original registered 22 Java menu actions now connected; complete language cache/performance, XML settings/resources and remaining editor/tooling compatibility still InProgress"
+}

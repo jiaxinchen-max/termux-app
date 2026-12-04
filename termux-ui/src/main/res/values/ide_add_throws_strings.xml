@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_java_add_throws">Declare thrown exception</string>
+    <string name="ide_java_add_throws_description">Add the reported exception to the enclosing method or constructor using its qualified name. Changes that introduce new compiler errors are rejected. Apply changes to the draft only.</string>
+</resources>

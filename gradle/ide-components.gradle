@@ -1,0 +1,16 @@
+// Android host tasks use the local SDK; standalone component builds stay on 6013.
+def remoteComponentProjects = [
+    ':ide-tooling', ':ide-jaxp', ':ide-javac', ':ide-javac-properties',
+    ':ide-java-language', ':ide-java-format', ':ide-api-versions', ':ide-xml-language'
+] as Set
+def localMaintenanceTasks = ['clean', 'help', 'tasks', 'properties', 'dependencies',
+                             'dependencyInsight', 'verifyUpstreamSources'] as Set
+gradle.taskGraph.whenReady { graph ->
+    def protectedTasks = graph.allTasks.findAll { task ->
+        (remoteComponentProjects.contains(task.project.path) && !localMaintenanceTasks.contains(task.name)) ||
+            task.path == ':termux-api:generateApiCli'
+    }
+    if (protectedTasks && (System.getProperty('os.name') != 'Linux' || System.getenv('TERMUX_IDE_REMOTE_BUILD') != '1'))
+        throw new GradleException('Component builds/tests require the remote Linux builder (6013): ' +
+            protectedTasks.collect { it.path }.join(', '))
+}

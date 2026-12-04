@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_template_kind">Project template</string>
+    <string name="ide_template_language">Language</string>
+    <string name="ide_template_min_sdk">Minimum SDK</string>
+    <string name="ide_template_kts">Use Kotlin DSL for Gradle</string>
+    <string name="ide_template_profile">Gradle 8.7 · AGP 8.5.2 · SDK 34 · Kotlin 1.9.24</string>
+    <string name="ide_template_none">No Activity</string>
+    <string name="ide_template_empty">Empty Activity</string>
+    <string name="ide_template_basic">Basic Activity</string>
+    <string name="ide_template_drawer">Navigation Drawer Activity</string>
+    <string name="ide_template_bottom">Bottom Navigation Activity</string>
+    <string name="ide_template_tabs">Tabbed Activity</string>
+    <string name="ide_template_platform">Activity without AndroidX</string>
+    <string name="ide_template_compose">Compose Activity (Kotlin)</string>
+    <string name="ide_template_busy">Wait for the current operation</string>
+    <string name="ide_template_exists">Project already exists</string>
+    <string name="ide_template_loading">Preparing the original template engine…</string>
+    <item name="ide_template_kind" type="id"/>
+    <item name="ide_template_name" type="id"/>
+    <item name="ide_template_package" type="id"/>
+    <item name="ide_template_language" type="id"/>
+    <item name="ide_template_min_sdk" type="id"/>
+    <item name="ide_template_kts" type="id"/>
+    <item name="ide_template_error" type="id"/>
+</resources>

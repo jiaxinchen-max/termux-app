@@ -14,10 +14,19 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 26)
 public class IdeSoraEditorTest {
-    @Test public void releasingAndReopeningDocumentPreservesUndoAndUtf16Selection() {
+    private static void awaitReady(IdeCodeEditor editor) throws Exception {
+        for (int i = 0; i < 300; i++) {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            if (editor.isEditable()) return;
+            Thread.sleep(10);
+        }
+        fail("Sora layout did not finish");
+    }
+    @Test public void releasingAndReopeningDocumentPreservesUndoAndUtf16Selection() throws Exception {
         Context context = RuntimeEnvironment.getApplication();
         IdeCodeEditor first = new IdeCodeEditor(context);
         first.setText("// \uD83D\uDE00\nclass A {}\n");
+        awaitReady(first);
         Content buffer = first.getText();
         int offset = buffer.toString().indexOf("A");
         first.setSelection(offset);
@@ -31,26 +40,51 @@ public class IdeSoraEditorTest {
             assertSame(buffer, reopened.getText());
             assertTrue(reopened.canUndo());
             reopened.undo();
+            awaitReady(reopened);
             assertEquals("// \uD83D\uDE00\nclass A {}\n", reopened.getText().toString());
             reopened.redo();
             assertTrue(reopened.getText().toString().contains("int field;"));
         } finally { reopened.release(); }
     }
+    @Test public void editsQueuedDuringLayoutAreOrderedAndFormattingRemainsOneUndoStep() throws Exception {
+        IdeCodeEditor editor = new IdeCodeEditor(RuntimeEnvironment.getApplication());
+        String original = "class Demo{int n=1;}";
+        String formatted = "class Demo {\n  int n = 1;\n}\n";
+        try {
+            editor.setText(original);
+            editor.whenReady(() -> editor.getText().replace(0, editor.length(), formatted));
+            editor.undo();
+            awaitReady(editor);
+            assertEquals(original, editor.getText().toString());
+            editor.redo(); assertEquals(formatted, editor.getText().toString());
+        } finally { editor.release(); }
+    }
     @Test public void scrollRestorationWaitsForViewSizeAndAsyncLayout() throws Exception {
         IdeCodeEditor editor = new IdeCodeEditor(RuntimeEnvironment.getApplication());
         try {
             StringBuilder text = new StringBuilder();
-            for (int i = 0; i < 200; i++) text.append("line ").append(i).append('\n');
+            for (int i = 0; i < 200; i++) {
+                text.append("line ").append(i);
+                if (i == 0) for (int column = 0; column < 240; column++) text.append('x');
+                text.append('\n');
+            }
             editor.setText(text);
-            editor.restoreScroll(320);
-            int width = android.view.View.MeasureSpec.makeMeasureSpec(800, android.view.View.MeasureSpec.EXACTLY);
+            editor.setEditable(false);
+            editor.restoreScroll(160, 320);
+            int width = android.view.View.MeasureSpec.makeMeasureSpec(160, android.view.View.MeasureSpec.EXACTLY);
             int height = android.view.View.MeasureSpec.makeMeasureSpec(400, android.view.View.MeasureSpec.EXACTLY);
-            editor.measure(width, height); editor.layout(0, 0, 800, 400);
+            java.util.concurrent.atomic.AtomicBoolean layoutFinished = new java.util.concurrent.atomic.AtomicBoolean();
+            editor.whenLayoutReady(() -> layoutFinished.set(true));
+            assertFalse(layoutFinished.get());
+            editor.measure(width, height); editor.layout(0, 0, 160, 400);
             for (int i = 0; i < 100; i++) {
                 Thread.sleep(10);
                 org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
-                if (editor.isEditable() && editor.getOffsetY() == 320) break;
+                if (layoutFinished.get()) break;
             }
+            assertTrue(layoutFinished.get());
+            assertFalse(editor.isEditable());
+            assertEquals(Math.min(160, editor.getScrollMaxX()), editor.getOffsetX());
             assertEquals(320, editor.getOffsetY());
         } finally { editor.release(); }
     }

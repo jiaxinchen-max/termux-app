@@ -1,0 +1,1 @@
+<resources><color name="inline_layer">#182838</color><attr name="inlineInk" format="color"/><color name="inline_blue">#2468ac</color><style name="InlineBase" parent=""><item name="inlineInk">@color/inline_blue</item></style><style name="InlineRed" parent="InlineBase"><item name="inlineInk">#ac3424</item></style></resources>

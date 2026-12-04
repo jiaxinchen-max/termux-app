@@ -1,0 +1,9 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="320px" android:layout_height="448px" android:orientation="vertical" android:layoutDirection="ltr">
+<TextView android:layout_width="320px" android:layout_height="64px" android:text="Sample 0" android:textSize="14px" android:drawablePadding="3px" android:drawableLeft="@drawable/bi_png" android:drawableTop="@drawable/ei_vector" android:drawableRight="@drawable/bi_webp" android:drawableBottom="@drawable/bi_stretch"/>
+<TextView android:layout_width="320px" android:layout_height="64px" android:text="Sample 1" android:textSize="14px" android:drawablePadding="3px" android:drawableStart="@drawable/bi_png" android:drawableEnd="@mipmap/bi_icon"/>
+<TextView android:layout_width="320px" android:layout_height="64px" android:text="Sample 2" android:textSize="14px" android:drawablePadding="3px" android:drawableLeft="@drawable/bi_png" android:drawableRight="@drawable/bi_webp" android:drawableStart="@mipmap/bi_icon"/>
+<TextView android:layout_width="320px" android:layout_height="64px" android:text="Sample 3" android:textSize="14px" android:drawablePadding="3px" android:drawableStart="@android:drawable/ic_menu_add"/>
+<TextView android:layout_width="320px" android:layout_height="64px" android:text="Sample 4" android:textSize="14px" android:drawablePadding="3px" android:drawableLeft="@drawable/bi_png" android:drawableStart="@null"/>
+<TextView android:layout_width="320px" android:layout_height="64px" android:text="https://example.com hi@example.com" android:textSize="14px" android:drawablePadding="3px" android:autoLink="web|email" android:linksClickable="false"/>
+<TextView android:layout_width="320px" android:layout_height="64px" android:text="Sample 6" android:textSize="14px" android:drawablePadding="3px" android:ellipsize="marquee" android:singleLine="true" android:marqueeRepeatLimit="marquee_forever"/>
+</LinearLayout>

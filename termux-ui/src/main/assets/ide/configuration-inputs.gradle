@@ -1,0 +1,225 @@
+// Observe selected scripts and Gradle's configuration input events.
+def invocation = gradle
+while (invocation.parent != null) invocation = invocation.parent
+def shared = invocation.extensions.extraProperties
+def collectorKey = 'termuxIdeConfigurationTreeObserver'
+if (gradle != invocation) {
+    if (shared.has(collectorKey)) {
+        def observeTree = shared.get(collectorKey)
+        gradle.projectsEvaluated { build ->
+            def roots = new LinkedHashSet<File>()
+            build.rootProject.allprojects.each { module ->
+                if (module.pluginManager.hasPlugin('java-gradle-plugin') || build.rootProject.projectDir.name == 'buildSrc') {
+                    def main = module.extensions.findByType(org.gradle.api.tasks.SourceSetContainer)?.findByName('main')
+                    if (main != null) {
+                        def output = module.layout.buildDirectory.get().asFile.canonicalFile.toPath()
+                        roots.addAll(main.allSource.srcDirs.findAll { !it.canonicalFile.toPath().startsWith(output) })
+                    }
+                }
+            }
+            roots.each { observeTree(it.path) }
+        }
+    }
+    return
+}
+
+def load = { name ->
+    try { this.class.classLoader.loadClass(name) }
+    catch (ClassNotFoundException ignored) { null }
+}
+def listeners = load('org.gradle.internal.operations.BuildOperationListenerManager')
+def listenerType = load('org.gradle.internal.operations.BuildOperationListener')
+def settingsType = load('org.gradle.initialization.EvaluateSettingsBuildOperationType$Details')
+def scriptType = load('org.gradle.configuration.ApplyScriptPluginBuildOperationType$Details')
+def projectsType = load('org.gradle.initialization.LoadProjectsBuildOperationType$Result')
+if ([listeners, listenerType, settingsType, scriptType, projectsType].contains(null)) return
+
+def project = new File(@@PROJECT@@).canonicalFile.toPath()
+def destination = new File(@@OUTPUT@@)
+def job = destination.parentFile.canonicalFile.toPath()
+def files = [:]
+boolean invalid = false
+long bytes = 0
+int entries = 0
+def observing = new ThreadLocal<Boolean>()
+def excluded = ['caches', 'daemon', 'wrapper', 'native', 'jdks', 'workers', 'notifications'].collect {
+    new File(gradle.gradleUserHomeDir, it).canonicalFile.toPath()
+}
+if (gradle.gradleHomeDir != null) excluded.add(gradle.gradleHomeDir.canonicalFile.toPath())
+
+def hashFile = { File actual ->
+    if (!actual.isFile()) return '-'
+    def hash = java.security.MessageDigest.getInstance('SHA-256')
+    java.nio.file.Files.newInputStream(actual.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS).withCloseable { input ->
+        byte[] buffer = new byte[8192]
+        int count
+        while ((count = input.read(buffer)) != -1) {
+            bytes += count
+            if (bytes > 32L * 1024 * 1024) throw new IOException('Gradle input size limit')
+            hash.update(buffer, 0, count)
+        }
+    }
+    hash.digest().encodeHex().toString()
+}
+
+def frame = { hash, String value ->
+    byte[] data = value.getBytes('UTF-8')
+    hash.update(java.nio.ByteBuffer.allocate(4).putInt(data.length).array())
+    hash.update(data)
+}
+def hashTree = { File root ->
+    if (!root.exists()) return '-'
+    if (!root.isDirectory()) throw new IOException('Build logic source root is not a directory')
+    def hash = java.security.MessageDigest.getInstance('SHA-256')
+    def pending = new ArrayDeque<File>()
+    pending.add(root)
+    while (!pending.isEmpty()) {
+        def entry = pending.removeFirst()
+        if (++entries > 8192 || entry != entry.canonicalFile)
+            throw new IOException('Cannot inventory build logic source tree')
+        frame(hash, root.toPath().relativize(entry.toPath()).toString())
+        if (entry.isDirectory()) {
+            frame(hash, 'directory')
+            def children = entry.listFiles()
+            if (children == null || children.length > 8192 - entries - pending.size())
+                throw new IOException('Build logic source inventory limit')
+            pending.addAll(children.sort { it.name })
+        } else if (entry.isFile()) {
+            frame(hash, hashFile(entry))
+        } else {
+            throw new IOException('Unsupported build logic source entry')
+        }
+    }
+    hash.digest().encodeHex().toString()
+}
+def entryKind = { File path -> path.isFile() ? 'file' : path.isDirectory() ? 'directory' : path.exists() ? 'other' : '-' }
+def hashDirectory = { File root ->
+    if (!root.isDirectory()) return entryKind(root)
+    def names = root.list()
+    if (names == null || names.length > 8192 - entries) throw new IOException('Gradle directory inventory limit')
+    entries += names.length
+    def hash = java.security.MessageDigest.getInstance('SHA-256')
+    names.sort().each { frame(hash, it) }
+    hash.digest().encodeHex().toString()
+}
+
+def observe = { String name, boolean includeLocal = false, String kind = 'file' ->
+    if (!name || observing.get()) return
+    synchronized (files) {
+        if (invalid) return
+        observing.set(true)
+        try {
+            def path = new File(name).toPath().toAbsolutePath().normalize()
+            def actual = path.toFile().canonicalFile
+            if (actual.toPath().startsWith(job) || excluded.any { actual.toPath().startsWith(it) }
+                || (!includeLocal && actual.toPath().startsWith(project))) return
+            if (path.toString().length() > 4096 || actual.path.length() > 4096
+                || (files.size() == 512 && !files.containsKey(path.toString()))) {
+                invalid = true
+                return
+            }
+            String key = path.toString()
+            def previous = files[key]
+            String priorKind = previous?.kind ?: 'file'
+            if (previous != null && (previous.real != actual.path
+                    || (kind == 'entry' && priorKind != 'entry' && previous.entryKind != entryKind(actual)))) {
+                invalid = true
+                return
+            }
+            if (previous != null && (priorKind == 'tree' && kind != 'tree'
+                    || priorKind != 'entry' && kind == 'entry')) return
+            def identity = [real: actual.path, entryKind: entryKind(actual)]
+            switch (kind) {
+                case 'entry': identity.sha256 = identity.entryKind; break
+                case 'directory': identity.sha256 = hashDirectory(actual); break
+                case 'tree': identity.sha256 = hashTree(actual); break
+                default: identity.sha256 = hashFile(actual)
+            }
+            if (kind != 'file') identity.kind = kind
+            if (previous != null && priorKind == kind && previous != identity) invalid = true
+            else if (previous != null && previous.entryKind != identity.entryKind) invalid = true
+            else if (priorKind != 'directory' || kind != 'file') files[key] = identity
+        } catch (IOException ignored) {
+            invalid = true
+        } finally {
+            observing.remove()
+        }
+    }
+}
+shared.set(collectorKey, { String name -> observe(name, true, 'tree') })
+
+def instrumented = load('org.gradle.internal.configuration.inputs.InstrumentedInputs')
+def inputsType = load('org.gradle.internal.configuration.inputs.InstrumentedInputsListener')
+def originalInputs = null
+def inputListener = null
+if (instrumented != null && inputsType != null) {
+    originalInputs = instrumented.listener()
+    def methods = [fileOpened: 'file', fileObserved: 'file', fileSystemEntryObserved: 'entry',
+        directoryContentObserved: 'directory']
+    def handler = { proxy, method, arguments ->
+        if (observing.get() && method.returnType == Void.TYPE) return null
+        String kind = methods[method.name]
+        if (kind != null && arguments[0] instanceof File) {
+            String consumer = arguments[1] ?: ''
+            // Tooling's own reads, such as AGP parsing a Manifest, do not make it a build script input.
+            if (!['org.gradle.', 'com.android.', 'configuration_inputs_', 'resource_inputs_', 'ndk_requirements_']
+                    .any { consumer.startsWith(it) })
+                observe(arguments[0].path, true, kind)
+        }
+        try { method.invoke(originalInputs, arguments) }
+        catch (java.lang.reflect.InvocationTargetException error) { throw error.cause }
+    } as java.lang.reflect.InvocationHandler
+    inputListener = java.lang.reflect.Proxy.newProxyInstance(inputsType.classLoader, [inputsType] as Class[], handler)
+    instrumented.setListener(inputListener)
+}
+
+def factoryType = load('org.gradle.api.internal.provider.ValueSourceProviderFactory')
+def valueType = load('org.gradle.api.internal.provider.ValueSourceProviderFactory$ValueListener')
+def contentType = load('org.gradle.api.internal.provider.sources.FileContentValueSource$Parameters')
+def factory = factoryType == null || valueType == null || contentType == null
+    ? null : gradle.services.get(factoryType)
+def valueListener = null
+if (factory != null) {
+    valueListener = [valueObtained: { result, source ->
+        def parameters = result.valueSourceParameters
+        if (contentType.isInstance(parameters)) observe(parameters.file.orNull?.asFile?.path, true)
+    }].asType(valueType)
+    factory.addValueListener(valueListener)
+}
+
+def recordProjects = { root ->
+    def pending = new ArrayDeque()
+    pending.add(root)
+    int count = 0
+    while (!pending.isEmpty() && ++count <= 4096) {
+        def candidate = pending.removeFirst()
+        observe(candidate.buildFile)
+        pending.addAll(candidate.children)
+    }
+    if (!pending.isEmpty()) synchronized (files) { invalid = true }
+}
+def manager = gradle.services.get(listeners)
+def listener = [started: { operation, event ->
+    def details = operation.details
+    if (settingsType.isInstance(details)) {
+        observe(details.settingsFile)
+        observe(new File(details.settingsDir, 'gradle.properties').path)
+        observe(new File(details.settingsDir, 'gradle/libs.versions.toml').path)
+    } else if (scriptType.isInstance(details)) {
+        observe(details.file)
+    }
+}, progress: { identifier, event ->
+}, finished: { operation, event ->
+    if (projectsType.isInstance(event.result)) recordProjects(event.result.rootProject)
+}].asType(listenerType)
+manager.addListener(listener)
+gradle.buildFinished {
+    manager.removeListener(listener)
+    if (factory != null) factory.removeValueListener(valueListener)
+    if (inputListener != null && instrumented.listener().is(inputListener)) instrumented.setListener(originalInputs)
+    synchronized (files) {
+        def result = [schemaVersion: 1, project: project.toString(), invalid: invalid, files: files,
+            gradleVersion: gradle.gradleVersion, fileAccessObserved: inputListener != null]
+        destination.setText(groovy.json.JsonOutput.toJson(result), 'UTF-8')
+    }
+}

@@ -1,0 +1,165 @@
+{
+  "component": {
+    "component": "androidide-xml-language-cfbd5f96e67822478c0fcb1a939923de2bacb8421356f6915684c751bc618596.jar",
+    "bytes": 10168925,
+    "sha256": "cfbd5f96e67822478c0fcb1a939923de2bacb8421356f6915684c751bc618596",
+    "source": "androidide-xml-language-source-cfbd5f96e67822478c0fcb1a939923de2bacb8421356f6915684c751bc618596.zip",
+    "source_bytes": 364517,
+    "source_sha256": "07a119cf08fc0cfe0ec83afd5d796be70e089c2809c311010356f2a0c9317568",
+    "tooling_sha256": "983dc4968a5f1800226e391031a1da26a58784f41c681b254c2496f4714b59df",
+    "pinned_source_files": 67,
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90"
+  },
+  "source_audit": {
+    "status": "passed",
+    "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "source_zip_sha256": "07a119cf08fc0cfe0ec83afd5d796be70e089c2809c311010356f2a0c9317568",
+    "upstream_lock_files": 67,
+    "upstream_transforms_in_component": [
+      "AnimTagTransformer",
+      "AnimatorTagTransformer",
+      "DrawableTagTransformer",
+      "MenuTagTransformer",
+      "TransitionTagTransformer",
+      "InheritingAttrsKt"
+    ],
+    "tests": {
+      "ModuleResourceNamespacesTest": 4,
+      "NamespaceImportTest": 2,
+      "OriginalModuleResourcesTest": 5,
+      "PackageUriCompletionTest": 3,
+      "ProjectResourceCacheTest": 2,
+      "ResourceSchemaCompletionTest": 3,
+      "XmlCompletionTest": 8
+    },
+    "test_count": 27,
+    "license_and_notices_present": true,
+    "tooling_input_verified": true,
+    "source_zip_stayed_remote": true
+  },
+  "host_tests": {
+    "status": "passed",
+    "tests": 14,
+    "suites": {
+      "IdeResourcePackageInputsTest": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "IdeXmlCompletionSnapshotTest": {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "IdeXmlComponentPinTest": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "arm64_boundary": {
+    "status": "passed",
+    "apk_sha256": "b5155bf762c8599f466c2ea19e691ba03899ff4495f1ba5af02e9e51c5d71fac",
+    "apk_bytes": 46986810,
+    "dex_count": 17,
+    "defined_classes": 15811,
+    "missing_classes": [],
+    "errors": []
+  },
+  "reproduction": {
+    "status": "passed",
+    "identical": true,
+    "jar_sha256": "cfbd5f96e67822478c0fcb1a939923de2bacb8421356f6915684c751bc618596",
+    "source_zip_sha256": "07a119cf08fc0cfe0ec83afd5d796be70e089c2809c311010356f2a0c9317568",
+    "source_zip_stayed_remote": true,
+    "fresh_extracted_offline_source": true
+  },
+  "publication": {
+    "status": "passed",
+    "old_assets": 284,
+    "source_zip_stored_remotely": true,
+    "assets": [
+      {
+        "name": "androidide-xml-language-cfbd5f96e67822478c0fcb1a939923de2bacb8421356f6915684c751bc618596.jar",
+        "bytes": 10168925,
+        "sha256": "cfbd5f96e67822478c0fcb1a939923de2bacb8421356f6915684c751bc618596",
+        "id": 817139309,
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-cfbd5f96e67822478c0fcb1a939923de2bacb8421356f6915684c751bc618596.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "androidide-xml-language-source-cfbd5f96e67822478c0fcb1a939923de2bacb8421356f6915684c751bc618596.zip",
+        "bytes": 364517,
+        "sha256": "07a119cf08fc0cfe0ec83afd5d796be70e089c2809c311010356f2a0c9317568",
+        "id": 817140141,
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-source-cfbd5f96e67822478c0fcb1a939923de2bacb8421356f6915684c751bc618596.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "xml-language-cfbd5f96e67822478c0fcb1a939923de2bacb8421356f6915684c751bc618596.properties",
+        "bytes": 387,
+        "sha256": "79236fb186483d6dc50e22baa3014741b57658e6192c4f3f0436c71c52db6a3d",
+        "id": 817140295,
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/xml-language-cfbd5f96e67822478c0fcb1a939923de2bacb8421356f6915684c751bc618596.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 287
+  },
+  "install": {
+    "status": "passed",
+    "installed_apk_sha256": "b5155bf762c8599f466c2ea19e691ba03899ff4495f1ba5af02e9e51c5d71fac",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759",
+      "ui-xml-package-92602195-f0e2-41bc-b611-bb8899baffc9",
+      "ui-xml-package-f5216060-8d51-4716-8e82-7e5b03a6b6e3"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preferences_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "device_cleanup": {
+    "status": "passed",
+    "removed_test_fixtures": 2,
+    "original_projects_verified": 5,
+    "editor_and_recent_preferences_match_original": true,
+    "active_test_job": false
+  },
+  "device_result": {
+    "status": "passed",
+    "actual_platform_candidates": {
+      "anim": "a:fromAlpha",
+      "animator-v21": "a:propertyName",
+      "drawable-night": "a:startColor",
+      "menu": "a:checkable",
+      "transition": "a:duration"
+    },
+    "gradle_jobs": 0,
+    "disk_writes": 0
+  },
+  "status": "passed",
+  "version": 13,
+  "package_uri_device": {
+    "status": "passed",
+    "real_project_and_aar_model": true,
+    "captured_model_rebased": true,
+    "isolated_same_named_attribute_and_draft": true,
+    "unknown_package_has_no_candidates": true,
+    "ui_accept_and_undo": true,
+    "disk_sources_unchanged": true,
+    "syncs": 0,
+    "builds": 0
+  },
+  "device_seconds": 131.399,
+  "new_fixture_sync": "two attempts timed out before completion",
+  "source_job": "/home/builder/ide-component-builder/jobs/xml-resource-schemas-v13"
+}

@@ -13,13 +13,20 @@ tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
 
 def modules = ['tooling/api', 'tooling/model', 'tooling/events', 'tooling/impl',
                'tooling/builder-model-impl', 'utilities/shared', 'logging/logger', 'xml/dom']
-sourceSets.main.java.srcDirs = modules.collect { "upstream/$it/src/main/java" }
+def adaptedSources = layout.buildDirectory.dir('generated/adapted-upstream')
+sourceSets.main.java.srcDirs = modules.collect { adaptedSources.get().dir("$it/src/main/java").asFile }
 sourceSets.main.java.srcDir layout.buildDirectory.dir('generated/build-info')
+sourceSets.main.java.srcDir 'src/main/java'
 
 def verifySources = tasks.register('verifyUpstreamSources') {
     inputs.file 'upstream-lock.json'
     inputs.dir 'upstream'
+    inputs.file 'src/main/java/com/android/builder/model/v2/models/ModelBuilderParameter.kt'
     doLast {
+        def parameter = file('src/main/java/com/android/builder/model/v2/models/ModelBuilderParameter.kt')
+        def parameterSha = java.security.MessageDigest.getInstance('SHA-256').digest(parameter.bytes).encodeHex().toString()
+        if (parameterSha != 'cf7fb91838162bfb7fd3b81e691b7fecee4eeb3668b96d0d57dbcd3ce38a698a')
+            throw new GradleException('AGP model parameter source changed')
         def lock = new groovy.json.JsonSlurper().parse(file('upstream-lock.json'))
         def actual = fileTree('upstream').files.collect { file('upstream').toPath().relativize(it.toPath()).toString() }.toSet()
         if (actual != lock.files.keySet()) throw new GradleException('AndroidIDE source inventory differs')
@@ -29,6 +36,30 @@ def verifySources = tasks.register('verifyUpstreamSources') {
         }
     }
 }
+def adaptSources = tasks.register('generateAdaptedSources') {
+    dependsOn verifySources
+    inputs.dir 'upstream'
+    inputs.file 'source-adaptations.json'
+    outputs.dir adaptedSources
+    doLast {
+        if (!System.getProperty('os.name').toLowerCase().contains('linux'))
+            throw new GradleException('Tooling sources must be generated on the remote Linux builder')
+        delete adaptedSources
+        copy { from 'upstream'; into adaptedSources }
+        def changes = new groovy.json.JsonSlurper().parse(file('source-adaptations.json'))
+        changes.patches.each { change ->
+            def target = new File(adaptedSources.get().asFile, change.path)
+            def source = target.getText('UTF-8')
+            def first = source.indexOf(change.before)
+            if (first < 0 || source.indexOf(change.before, first + change.before.length()) >= 0)
+                throw new GradleException('Non-unique tooling source adaptation: ' + change.path)
+            target.setText(source.replace(change.before, change.after), 'UTF-8')
+        }
+    }
+}
+tasks.named('compileKotlin') { dependsOn adaptSources }
+tasks.named('compileJava') { dependsOn adaptSources }
+tasks.matching { it.name.startsWith('kapt') }.configureEach { dependsOn adaptSources }
 def generateInfo = tasks.register('generateBuildInfo') {
     dependsOn verifySources
     def template = file('upstream/utilities/build-info/src/main/java/com/itsaky/androidide/buildinfo/BuildInfo.java.in')
@@ -81,10 +112,34 @@ dependencies {
     compileOnly files("${sdkPath}/platforms/android-${rootProject.property('compileSdkVersion')}/android.jar")
     implementation 'com.google.auto.service:auto-service-annotations:1.1.1'
     kapt 'com.google.auto.service:auto-service:1.1.1'
+    // Keep the processor's Guava version fixed, matching the already used JVM dependency.
+    kapt 'com.google.guava:guava:32.1.3-jre'
+    testImplementation 'junit:junit:4.13.2'
 }
 
+def runtimeNotices = tasks.register('collectRuntimeNotices') {
+    inputs.files configurations.runtimeClasspath
+    def output = layout.buildDirectory.dir('runtime-notices')
+    outputs.dir output
+    doLast {
+        if (!System.getProperty('os.name').toLowerCase().contains('linux'))
+            throw new GradleException('Tooling component assembly must run on the remote Linux builder')
+        delete output
+        configurations.runtimeClasspath.files.sort().findAll { it.isFile() && it.name.endsWith('.jar') }.each { dependency ->
+            new java.util.zip.ZipFile(dependency).withCloseable { archive ->
+                archive.entries().each { entry ->
+                    if (!entry.directory && entry.name.matches('(?i)(.*/)?(license|notice|copying)([._-].*)?')) {
+                        def target = new File(output.get().asFile, dependency.name + '/' + entry.name.replace('/', '_'))
+                        target.parentFile.mkdirs()
+                        archive.getInputStream(entry).withCloseable { input -> target.bytes = input.bytes }
+                    }
+                }
+            }
+        }
+    }
+}
 tasks.register('serverJar', Jar) {
-    dependsOn tasks.named('classes'), configurations.runtimeClasspath
+    dependsOn tasks.named('classes'), configurations.runtimeClasspath, runtimeNotices
     archiveFileName = 'androidide-tooling.jar'
     reproducibleFileOrder = true
     preserveFileTimestamps = false
@@ -94,6 +149,15 @@ tasks.register('serverJar', Jar) {
     from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', 'module-info.class', 'META-INF/versions/**/module-info.class'
+    // The runtime is JDK17; do not ship logback's Java21 virtual-thread implementation.
+    exclude 'META-INF/versions/21/**'
+    from('LICENSE') { into 'META-INF/licenses/androidide' }
+    from('licenses/Apache-2.0.txt') {
+        into 'META-INF/licenses/agp-builder-model'
+        fileMode = 0644
+    }
+    from('source-adaptations.json') { into 'META-INF/termux-ide' }
+    from(layout.buildDirectory.dir('runtime-notices')) { into 'META-INF/licenses/runtime' }
 }
 
 // Publishing is explicit. Ordinary APK assembly only consumes the small pinned manifest.

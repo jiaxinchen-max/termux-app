@@ -1,0 +1,68 @@
+{
+  "status": "passed",
+  "host_tests": 3,
+  "host_test_seconds": 1.542,
+  "device_tests": 1,
+  "device_cases": 2,
+  "device_seconds": 22.324,
+  "ui": {
+    "status": "passed",
+    "single_root_without_model": true,
+    "two_same_priority_roots_original_agp_merge": true,
+    "values_include_drawable_unsaved_editor_tabs": true,
+    "editable_and_native_text_hint_color_background_match": true,
+    "clean_open_resource_keeps_disk_observer_refresh": true,
+    "recreate_keeps_drafts_and_no_implicit_save": true,
+    "resource_undo_redo_then_existing_explicit_save_all_drafts": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0
+  },
+  "device_fixture": "Real editor tabs, unsynchronized single root plus cached AGP-schema two equal-priority source roots; actual original AGP merger and device AAPT2/SDK native preview, no new Gradle sync/build",
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "8e3b441806def7568e3000ad13f4868e4f74936fabaf3461581a7bd152dd0ef0",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48898412,
+    "apk_sha256": "8e3b441806def7568e3000ad13f4868e4f74936fabaf3461581a7bd152dd0ef0",
+    "dex_files": 17,
+    "classes": 15729,
+    "optional_xml_processor_embedded": false,
+    "previous_apk_bytes": 48898412,
+    "delta_bytes": 0,
+    "new_component": false,
+    "unchanged_optional_plugin": "ART v33"
+  },
+  "source_audit": {
+    "status": "implemented-device-verified",
+    "source_change": [
+      "Immutable diagnostics receipt records which captured editor documents are unsaved, separately from ordinary language-service source receipts",
+      "Small host InputStream adapter feeds existing resource admission/compiler/merger paths; no resource parser or engine added",
+      "Single-root values/include/drawable reads and grouped/native snapshots use the same captured draft text",
+      "Only editable project-local XML drafts overlay admitted physical files; external cache/dependency archive data and binaries stay on disk",
+      "Clean open resource tabs do not mask external disk updates; original aggregate/per-file/UTF8/symlink/cancellation guards remain"
+    ],
+    "remaining": [
+      "New never-created resource files are not invented from tabs",
+      "Unsaved source Manifest and resolved placeholder/merged artifact semantics remain separate pending scope",
+      "Full resource namespace/framework/link ID module interface"
+    ]
+  },
+  "new_component_or_publication": false,
+  "initial_findings": [
+    "Only unsaved resources should overlay disk: clean captured editor documents must allow filesystem observer refresh",
+    "Drawing test fixture originally omitted Android namespace on solid color; fixed XML before native comparison",
+    "Existing Save action saves all dirty drafts; test expectations corrected, production save behavior unchanged"
+  ]
+}

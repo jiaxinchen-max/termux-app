@@ -1,0 +1,5 @@
+<resources>
+    <string name="ide_java_create_missing_method">Create missing method</string>
+    <string name="ide_java_method_created">Created method in source draft</string>
+    <string name="ide_java_missing_method_update">Update the Java component to create missing methods</string>
+</resources>

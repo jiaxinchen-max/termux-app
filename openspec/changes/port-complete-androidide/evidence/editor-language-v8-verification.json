@@ -1,0 +1,91 @@
+{
+  "status": "passed",
+  "tree_sitter_version": 8,
+  "component_sha256": "03aae6bce377beabe51ad7a58912e56cae8e67822a7083586697f7f048dcf711",
+  "component_bytes": 2731639,
+  "reproduction": {
+    "bytecode_compiler": "Linux builder port 6022, Corretto 17.0.10, Python 3.8, Kotlin 1.9.24",
+    "bytecode_sha256": "baa0c7a4c3b78bcff3c0061d24980b5fea988ddf689913eae46da982e39efcf6",
+    "source_archive_clean_directory_byte_match": true,
+    "android_34_local_d8_byte_match": true
+  },
+  "public_release": {
+    "previous_assets_preserved": 353,
+    "total_assets": 356,
+    "anonymous_downloads": [
+      {
+        "name": "treesitter-v8-03aae6bce377-sources.zip",
+        "bytes": 4681890,
+        "sha256": "a863db65443049399843ea7f432f97e17e6f5de80e5a2a749dc0aa8a86576794",
+        "asset_id": 826109921
+      },
+      {
+        "name": "treesitter-v8-03aae6bce377.jar",
+        "bytes": 2731639,
+        "sha256": "03aae6bce377beabe51ad7a58912e56cae8e67822a7083586697f7f048dcf711",
+        "asset_id": 826109919
+      },
+      {
+        "name": "treesitter-v8-03aae6bce377.properties",
+        "bytes": 244,
+        "sha256": "1a57f3a38a6f9adaec7df4834db1475318be533ff078e79f59fd1147efed94b2",
+        "asset_id": 826109920
+      }
+    ]
+  },
+  "host_tests": {
+    "IdeEditorSettingsTest": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "IdeSoraEditorTest": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "engine": {
+      "tests_passed": 7,
+      "seconds": 48.402
+    },
+    "editor": {
+      "tests_passed": 1,
+      "seconds": 7.48
+    },
+    "cold_style_and_block_comparisons": 165,
+    "installed_apk_sha256": "3babdce3cf6252383306f871e355d007bed60b69519fa3a58480d021d4ee1dd4",
+    "app_data_retained": true
+  },
+  "coverage": [
+    "Kotlin query indentation and actual smart Enter in Kotlin, XML and JSON with Java options off",
+    "Kotlin fold-derived sticky scopes and CR-only block coordinates",
+    "Large Java, Kotlin, XML and JSON indentation from an exact LF worker snapshot, keeping enclosing scopes",
+    "Bounded Kotlin and XML parsed pair handling including mismatches, quoted text, comments and newline separators",
+    "JSON scalar edit reuses untouched highlight query rows and matches a fresh analysis; structural and malformed edits recompute",
+    "Editor IME and hardware Enter, cursor placement, one undo, and original saved contents"
+  ],
+  "limits": {
+    "query_indent_utf16_units": 131072,
+    "query_indent_virtual_lines": 8192,
+    "native_parser_timeout_ms": 20,
+    "smart_enter_pair_utf16_units": 32768,
+    "incremental_highlights": "JSON same-line scalar edit without structural change",
+    "indent_tree_reuse": "Exact LF snapshot"
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "3babdce3cf6252383306f871e355d007bed60b69519fa3a58480d021d4ee1dd4",
+    "apk_bytes": 46145585,
+    "dex_count": 17,
+    "defined_classes": 15973,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "change_bytes": 0
+  }
+}

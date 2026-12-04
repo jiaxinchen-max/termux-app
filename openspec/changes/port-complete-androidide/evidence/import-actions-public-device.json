@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "seconds": 36.395,
+  "host_apk_sha256": "c7a367f14eff8932cd1031aaa99d74a6be39182da0537462beb78d9a4c6bc946",
+  "test_apk_sha256": "16115560f07cc74b7a573850e7daeed211db636e746e50924a0ed902a38381b9",
+  "initial_private_install_moved": true,
+  "initial_v4_archive_and_partial_absent": true,
+  "normal_application_download": true,
+  "downloaded_bytes": 7787165,
+  "download_state": "VERIFIED",
+  "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238.jar",
+  "installed_sha256": "36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238",
+  "downloaded_sha256": "36fbb811bc80b01d239d6166d041a24c23292aaa38672a4fd4c0f62ab9824238",
+  "metrics": {
+    "project": "ui-import-actions-3feb7c29-46a9-423f-8c33-28f748cfcc6f",
+    "project_synchronized": false,
+    "sort_preview_cancel_and_apply": true,
+    "unused_preview_apply": true,
+    "crlf_license_body_and_selection_preserved": true,
+    "single_undo_redo_and_recreation": true,
+    "preview_recreation_does_not_apply": true,
+    "request_group_cancelled_on_recreation": true,
+    "disk_unchanged": true,
+    "maximum_new_language_task_directories": 1,
+    "native_requests_observed": 5
+  },
+  "cleanup": {
+    "fixture_removed": "ui-import-actions-3feb7c29-46a9-423f-8c33-28f748cfcc6f",
+    "model_files_unchanged": true,
+    "baseline_preserved": true,
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome"
+    ],
+    "language_tasks": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "metrics_removed": true,
+    "private_component_backup_removed": true,
+    "old_local_apk_backup_bytes_removed": 51027269,
+    "no_active_build": true,
+    "normal_entry_command": "Starting: Intent { cmp=com.termux/.app.TermuxActivity }"
+  }
+}

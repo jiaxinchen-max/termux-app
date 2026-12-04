@@ -1,0 +1,106 @@
+{
+  "status": "verified-and-published",
+  "overall_migration": "InProgress",
+  "feature": "Java AST selection expansion; local select-all and long-select actions",
+  "component": {
+    "component": "java",
+    "source_sha256": "e4083f05753b95e3ea93bed3d1800822c2eaeae07502b77902215e7c30208462",
+    "jar_sha256": "1fd08a23c3459d7d2944660a44f97031a3355e017795c24fe3c2e65e1d89a522",
+    "jar_bytes": 7958337,
+    "job": "/home/builder/ide-component-builder/jobs/a81be289417e4893aefcf076463737a4",
+    "builder": "builder@120.24.191.156:6022",
+    "jdk": "openjdk version \"17.0.10\" 2024-01-16 LTS\nOpenJDK Runtime Environment Corretto-17.0.10.7.1 (build 17.0.10+7-LTS)\nOpenJDK 64-Bit Server VM Corretto-17.0.10.7.1 (build 17.0.10+7-LTS, mixed mode, sharing)",
+    "tests": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "source_reproduction": {
+    "source_sha256": "3168f04867f004cb59221c645e1669d061ed1df04593f2b56ed3e6e01a57a408",
+    "expected_sha256": "1fd08a23c3459d7d2944660a44f97031a3355e017795c24fe3c2e65e1d89a522",
+    "tests_rerun": false,
+    "build_exit": 0,
+    "rebuilt_sha256": "1fd08a23c3459d7d2944660a44f97031a3355e017795c24fe3c2e65e1d89a522",
+    "identical": true
+  },
+  "host": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "filters": [
+      "IdeJavaSelectionTest",
+      "IdeSelectionSnapshotTest"
+    ],
+    "full_regression_rerun": false
+  },
+  "device": {
+    "tests": 1,
+    "passed": true,
+    "seconds": 14.078,
+    "execution_attempts": 1,
+    "metrics": {
+      "project": "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759",
+      "file": "/data/user/0/com.termux/files/home/projects/ui-to-string-3dffee38-7028-4340-be02-31eb707dd759/src/main/java/Demo.java",
+      "synced_at": 1795880869134,
+      "reused_real_model": true,
+      "sync_ms": 0,
+      "literal_expression_and_method": true,
+      "unsaved_crlf_utf16": true,
+      "stale_cursor_rejected": true,
+      "recreation_cancels_request": true,
+      "select_all": true,
+      "long_select_real_tap": true,
+      "no_undo_entries_from_selection": true,
+      "disk_unchanged": true
+    }
+  },
+  "installed": [
+    {
+      "package": "com.termux",
+      "bytes": 51049946,
+      "sha256": "23f7698235b58e99bd08ed2c2a3e5c859f8677756d5b476e72b42c028a0570a0",
+      "installed_sha256": "23f7698235b58e99bd08ed2c2a3e5c859f8677756d5b476e72b42c028a0570a0"
+    },
+    {
+      "package": "com.termux.test",
+      "bytes": 1143612,
+      "sha256": "6d0dae3c8f1b0da7a698fc8ecabbee440ea094fe9443934ee30ecbdb7e10ee2f",
+      "installed_sha256": "6d0dae3c8f1b0da7a698fc8ecabbee440ea094fe9443934ee30ecbdb7e10ee2f"
+    }
+  ],
+  "cleanup": {
+    "projects_preserved": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "model_hashes_preserved": 12,
+    "language_tasks_preserved": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "prior_job_unchanged": true,
+    "preferences_restored": true,
+    "validation_fixture_retained": true,
+    "source_disk_unchanged": true,
+    "metrics_removed": true,
+    "obsolete_task_backup_removed_bytes": 51049010
+  },
+  "static_check": "selection-expansion-static-check.json",
+  "host_apk_report": "selection-expansion-host-apk.json",
+  "upstream_reference": "selection-expansion-upstream-provenance.json",
+  "full_regression_rerun": false,
+  "public_upload_performed": true,
+  "public_download_verified": true,
+  "published_report": "selection-expansion-published.json",
+  "public_download_report": "selection-expansion-public-download.json",
+  "device_public_download_rerun": false,
+  "limitations": [
+    "AST expansion requires a valid synchronized Java module and editable project tab. No shrink-selection history or XML expansion.",
+    "Preserves upstream postorder, method/try/finally special cases and strict line containment; may skip mixed-boundary ranges. Compilation-unit range need not contain trailing comments/whitespace.",
+    "Select-all is local and permits read-only tabs. Long-select is local and editable-only; its transient mode is reset on view recreation."
+  ]
+}

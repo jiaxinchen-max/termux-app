@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-01",
+  "status": "host-and-device-passed",
+  "gradle_cli": {
+    "version": "8.7",
+    "observed": [
+      "applied external local script",
+      "build script for external subproject",
+      "settings and build script for included build",
+      "included build gradle.properties and default version catalog",
+      "user init.d script"
+    ]
+  },
+  "host": {
+    "tests_passed": 7,
+    "gradle_tooling_api": "real model action, Gradle configuration cache enabled in project",
+    "apk_bytes": 50708451,
+    "apk_sha256": "d8280ffb49838709cf42bdd92f08f94fed92ecd98711a25e6bb45fa4bdaaa81a",
+    "abi": "arm64-v8a",
+    "dex_boundary_verified": true,
+    "installed_sha256_verified": true
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "fixture": "repository-free java-library, Gradle Wrapper 8.7, one local external apply-from script",
+    "sync_deadline_seconds": 180,
+    "attempts": [
+      {
+        "instrumentation_seconds": 184.735,
+        "adb_exit_code": 0,
+        "instrumentation_code": -1,
+        "daemon_execute_build_seconds_after_job_start": 85.921,
+        "last_daemon_event": "The daemon has started executing the build."
+      },
+      {
+        "instrumentation_seconds": 183.479,
+        "adb_exit_code": 0,
+        "instrumentation_code": -1,
+        "last_tooling_event": "Using tooling provider classpath for cached Gradle 8.7 distribution",
+        "new_daemon_log_found": false
+      },
+      {
+        "instrumentation_seconds": 182.167,
+        "adb_exit_code": 0,
+        "instrumentation_code": -1,
+        "daemon_execute_build_seconds_after_job_start": 120.732,
+        "last_daemon_event": "The daemon has started executing the build.",
+        "tooling_client_thread_dump_collected": false
+      },
+      {
+        "sync_deadline_seconds": 480,
+        "instrumentation_seconds": 495.633,
+        "adb_exit_code": 0,
+        "instrumentation_code": -1,
+        "tested_host_apk_sha256": "12db54624b5d02813fd8807be5b00d03992a192be4791e6063715ff94acc9d26",
+        "project_connection_reported_ms": 64,
+        "last_tooling_event": "Using tooling provider classpath for cached Gradle 8.7 distribution",
+        "daemon_server_started_seconds_after_job_start": 267.606,
+        "daemon_received_build_seconds_after_job_start": 317.438,
+        "daemon_execute_build_seconds_after_job_start": 333.201,
+        "daemon_last_recorded_build_stage": "The daemon has started executing the build.",
+        "previous_projects_and_job_receipt_preserved": true,
+        "model_invalidation_assertion_reached": false,
+        "permanent_timeout_change": false
+      }
+    ],
+    "previous_projects_and_job_receipt_preserved": true,
+    "test_adb_and_gradle_processes_reaped": true,
+    "model_invalidation_assertion_reached": true,
+    "successful_retry": {
+      "instrumentation_seconds": 14.157,
+      "host_apk_sha256": "853bfbce8e879ac7f222176e703441fb06fe5f593f9e49414355b0727822cd3c",
+      "observed_external_script_in_device_gradle_model": true,
+      "same_size_and_timestamp_change_rejected_cached_model": true,
+      "previous_model_remained_readable": true,
+      "thread_sampler_enabled": true,
+      "thread_sampler_triggered": false
+    },
+    "thread_dump_collected": false
+  },
+  "isolated_device_gradle_cli": {
+    "task": "help",
+    "project": "repository-free java-library with separate Gradle user home for each run",
+    "configuration": "--offline --no-daemon --no-watch-fs --max-workers=2",
+    "normal": { "wall_seconds": 122, "gradle_reported_seconds": 113, "exit_code": 0 },
+    "tiered_stop_at_level_1": { "wall_seconds": 103, "gradle_reported_seconds": 98, "exit_code": 0 },
+    "temporary_homes_removed": true,
+    "gradle_processes_reaped": true,
+    "production_jvm_flags_changed": false
+  },
+  "components_rebuilt_or_published": false
+}

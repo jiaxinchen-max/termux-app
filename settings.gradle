@@ -16,3 +16,20 @@ project(':ide-editor').projectDir = file('third-party/sora-editor')
 include ':ide-tooling', ':ide-jaxp'
 project(':ide-tooling').projectDir = file('third-party/androidide-tooling')
 project(':ide-jaxp').projectDir = file('third-party/androidide-tooling/jaxp')
+
+include ':ide-index'
+project(':ide-index').projectDir = file('third-party/androidide-index')
+
+include ':ide-javac', ':ide-javac-properties'
+project(':ide-javac').projectDir = file('third-party/androidide-javac')
+project(':ide-javac-properties').projectDir = file('third-party/androidide-javac/properties-generator')
+
+include ':ide-java-language'
+project(':ide-java-language').projectDir = file('third-party/androidide-java-language')
+include ':ide-java-format'
+project(':ide-java-format').projectDir = file('third-party/androidide-java-format')
+include ':ide-api-versions'
+project(':ide-api-versions').projectDir = file('third-party/androidide-api-versions')
+
+include ':ide-xml-language'
+project(':ide-xml-language').projectDir = file('third-party/androidide-xml-language')

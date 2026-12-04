@@ -1,0 +1,203 @@
+{
+  "status": "local_text_appearance_subset_implemented_installed_native_parity_and_output_build_passed_full_migration_in_progress",
+  "time": "2026-11-29T20:47:07.991730+08:00",
+  "builder_preflight": {
+    "ssh": "connected",
+    "linux": true,
+    "jdk": "Corretto 17.0.10+7 via configured absolute path",
+    "free_gib_approx": 54,
+    "new_component_builds": 0
+  },
+  "execution": "SDK-dependent host implementation/build/tests/device local; no VM/container/new AVD; no standalone component builds",
+  "features": [
+    "Local textAppearance references from XML, explicit style, widget default style or theme; inherited raw styles resolve under each subtree theme",
+    "XML > explicit style > widget style > direct theme text values > textAppearance > textColorPrimary fallback; non-text appearance items ignored with warning",
+    "Native hint color, system family/typeface, textAllCaps and letterSpacing; explicit false/zero preserved",
+    "sp/dp/dip/px text sizes use the proper scale and XML pixel rounding including minimum positive pixel",
+    "Property suggestions, appearance style picker, all-caps/typeface value choices; preview copies only, references and atomic editor undo preserved"
+  ],
+  "limits": {
+    "text_appearance_attributes": [
+      "android:textColor",
+      "android:textColorHint",
+      "android:textSize",
+      "android:textStyle",
+      "android:fontFamily",
+      "android:typeface",
+      "android:textAllCaps",
+      "android:letterSpacing"
+    ],
+    "letter_spacing_em": [
+      -1,
+      2
+    ],
+    "maximum_text_size": {
+      "sp_dp": 128,
+      "px": 512
+    },
+    "system_family": "simple system font name, max 64 characters; project @font resources unsupported",
+    "resources": "default local res/values snapshots; framework/dependency style parents and state-list colors unresolved"
+  },
+  "host_tests": {
+    "tests": [
+      {
+        "name": "com.termux.ui.ide.IdeLayoutAppearanceTest",
+        "tests": "7",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "2.029"
+      },
+      {
+        "name": "com.termux.ui.ide.IdeLayoutStyleTest",
+        "tests": "10",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.495"
+      },
+      {
+        "name": "com.termux.ui.ide.IdeLayoutThemeTest",
+        "tests": "7",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.348"
+      }
+    ],
+    "new_tests": 7,
+    "related_tests": 17,
+    "full_regression_rerun": false,
+    "repeat_reason": "Native Android comparison found fractional-density textSize XML pixel rounding; repeated only the 7 appearance tests after correction."
+  },
+  "apk_build": {
+    "status": "passed",
+    "initial_gradle_seconds_as_reported": 24,
+    "final_pixel_rounding_build_seconds_as_reported": 23,
+    "host_boundary": {
+      "status": "passed",
+      "apk_sha256": "bc377066d77fbad0d68a6ee7e587814ae9f7413a9a9aa3ee4973fc8e1d36190f",
+      "apk_bytes": 52616532,
+      "dex_count": 17,
+      "defined_classes": 15630,
+      "missing_classes": [],
+      "errors": []
+    }
+  },
+  "device": {
+    "status": "passed",
+    "device": "emulator-5556",
+    "distinct_flows": 1,
+    "executions": 3,
+    "instrumentation_seconds": 9.841,
+    "metrics": {
+      "native_android_parity_nodes": 3,
+      "native_android_color_size_typeface_hint_caps_spacing": true,
+      "xml_style_widget_theme_over_appearance": true,
+      "inherited_appearance_picker": true,
+      "appearance_does_not_supply_layout_params": true,
+      "explicit_override_remove_and_designer_history": true,
+      "theme_and_appearance_survive_recreate": true,
+      "single_editor_undo_redo": true,
+      "resource_file_unchanged": true,
+      "references_preserved_on_save": true,
+      "gradle_sync_runs": 0
+    },
+    "native_parity_scope": "Three native Android TextViews inflated from the exact same XML compiled into test resources, with a fresh theme containing only the selected local theme values; no framework parent semantics claimed",
+    "initial_fixture_failure": {
+      "seconds": 4.783,
+      "reason": "Native fixture inherited extra Material theme textColorHint outside the supported local snapshot scope; corrected native fixture to use a fresh local-only Resources.Theme",
+      "evidence": "layout-appearance-device-initial-framework-theme.log"
+    },
+    "real_product_failure_and_fix": {
+      "seconds": 4.472,
+      "expected_pixels": 53,
+      "actual_before_fix": 52.5,
+      "cause": "XML textSize uses integer getDimensionPixelSize, but runtime SP setter retained fractions",
+      "fix": "Proper unit conversion, pixel rounding and minimum positive pixel; new fractional-density unit test",
+      "evidence": "layout-appearance-device-before-pixel-rounding.log"
+    }
+  },
+  "output_android_project": {
+    "actual_saved_device_xml": true,
+    "inputs": {
+      "layout/main.xml": {
+        "bytes": 890,
+        "sha256": "bcb220755ce2376275cac1f6e3aaecd91b7fb13ee39486eae451075d38775e7d"
+      },
+      "values/appearance.xml": {
+        "bytes": 1842,
+        "sha256": "fd64ae8125eb9fb98b1c496e38155b8cc685f80aafe449d0328602580857a45b"
+      }
+    },
+    "fixture_manifest_theme": "@style/AppearanceProbeTheme",
+    "status": "passed",
+    "gradle_seconds_as_reported": 7,
+    "agp": "8.6.1",
+    "compile_sdk": 34,
+    "full_android_gradle_project": true,
+    "apk": {
+      "bytes": 9294,
+      "sha256": "5ce98128c8b6cc5c9632d1e677da4749008e48dbf63b87fcae474e22369b9159"
+    },
+    "fixture_installed": false
+  },
+  "installed": [
+    {
+      "package": "com.termux",
+      "apk": "/Users/chenjiaxin/StudioProjects/termux-app/app/build/outputs/apk/debug/termux-app_apt-android-7-debug_universal.apk",
+      "bytes": 52616532,
+      "sha256": "bc377066d77fbad0d68a6ee7e587814ae9f7413a9a9aa3ee4973fc8e1d36190f",
+      "certificate_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "installed_sha256": "bc377066d77fbad0d68a6ee7e587814ae9f7413a9a9aa3ee4973fc8e1d36190f"
+    },
+    {
+      "package": "com.termux.test",
+      "apk": "/Users/chenjiaxin/StudioProjects/termux-app/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "bytes": 1199033,
+      "sha256": "25f4be7027b560f56fbacd4c0af26fdfa399382fb83c7c8913ee8d2ec955536f",
+      "certificate_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+      "abis": [],
+      "installed_sha256": "25f4be7027b560f56fbacd4c0af26fdfa399382fb83c7c8913ee8d2ec955536f"
+    }
+  ],
+  "visual_inspection": {
+    "path": "layout-appearance-preview.png",
+    "sha256": "096097cf5f78f192263c87a47ec0816217384d2a40e09a114f0bf40e01b2d48d",
+    "inspected": true,
+    "observed": "Serif italic mixed-case selection, monospace italic uppercase siblings, explicit-style blue and direct-theme brown text, ignored non-text appearance-item warnings and visible dialog controls."
+  },
+  "preserved": {
+    "original_projects": 4,
+    "existing_models": 12,
+    "preferences_unchanged": true,
+    "dirty_x11_submodules": 7,
+    "test_project_and_cache_removed": true,
+    "native_device_java": "",
+    "disk_free_gib": 60.5
+  },
+  "new_public_assets": 0,
+  "java_v14_and_logsender_public_delivery_pending": true,
+  "remaining": [
+    "Manifest application/activity theme inference and variant association",
+    "Framework/dependency style parents, style-provided android:theme and full theme/resource semantics",
+    "Remaining textAppearance/widget attributes, state-list colors, project font resources and font weight/variation",
+    "Qualified/variant/dependency/drawable resources, custom widgets, complete inflater and wider compatibility"
+  ],
+  "source_sha256": {
+    "app/build.gradle": "d81d91030d993b02e878f3949e679dc861d03ce24179ffbbf704f581c0e837ed",
+    "app/src/androidTest/java/com/termux/app/IdeLayoutDesignerUiTest.java": "5a09471e90b2504b7db3385d77ae89217136af8027b42c6ad8a585e0a3ebc61c",
+    "app/src/androidTest/assets/layout-appearance/res/values/appearance.xml": "fd64ae8125eb9fb98b1c496e38155b8cc685f80aafe449d0328602580857a45b",
+    "app/src/androidTest/assets/layout-appearance/res/layout/appearance_probe.xml": "604a6087bdd8d3b9b959f68dc2cc5dabf84e04847784e904a902c8ec4f38944f",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeLayoutAppearanceTest.java": "83b076dce58d1fddea39bb6e8a315d2f754eee783a65599a05000f9f8ec6abd4",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutStyles.java": "a2dac4433880eccf5d5ff8fce61736379fdbe053dddde8a4bdde2aab1d731a0b",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutPreview.java": "1c132307257da76782720cb5c7bba71d6840b226556a79d8e86e1f3ec173e92d",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutDesigner.java": "81f6f11b4ef416e9b8d5744125a25a32ef038d7e2cc99e1eb0c8341cfe7b6703",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutDocument.java": "d212d600d0967a29902d7e3505ebb0bc6e8d2714f9be6413dd1dac8f850972a8",
+    "termux-ui/src/main/res/values/ide_designer_strings.xml": "c91a40bd8bc0f208dc3472cc213214e49987aa7bd122560a47807580fdbc2507",
+    "termux-ui/src/main/res/values-zh-rCN/ide_designer_strings.xml": "4f6fc1ad3f0301d1aa0f78e9f3fe5a85d35bf895f2980fd85723835800155481"
+  }
+}

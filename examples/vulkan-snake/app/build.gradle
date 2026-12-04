@@ -1,0 +1,46 @@
+apply plugin: 'com.android.application'
+
+def mobile = (System.getenv('PREFIX') ?: '').startsWith('/data/')
+android {
+    namespace 'com.termux.examples.vulkansnake'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.termux.examples.vulkansnake'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        testInstrumentationRunner 'com.termux.examples.vulkansnake.SnakeAcceptance'
+        ndk { abiFilters 'arm64-v8a' }
+        if (!mobile) externalNativeBuild { cmake { arguments '-DANDROID_STL=none' } }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    if (!mobile) {
+        ndkVersion '25.1.8937393'
+        externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt'; version '3.22.1' } }
+    } else {
+        sourceSets.main.jniLibs.srcDir layout.buildDirectory.dir('termux-jni')
+        packagingOptions { jniLibs { keepDebugSymbols += ['**/*.so'] } }
+    }
+    buildTypes { release { minifyEnabled false } }
+    if (project.hasProperty('snake.signingStore')) {
+        signingConfigs.debug {
+            storeFile file(project.property('snake.signingStore'))
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+}
+
+// Android-hosted Gradle uses the installed Android/Bionic compiler. Desktop builds use NDK/CMake.
+// No desktop NDK executable or Termux-private Vulkan loader is packaged into the application.
+if (mobile) {
+    def compileNative = tasks.register('compileTermuxNative', Exec) {
+        inputs.dir 'src/main/cpp'
+        inputs.file rootProject.file('tools/termux-native.sh')
+        outputs.file layout.buildDirectory.file('termux-jni/arm64-v8a/libsnake.so')
+        commandLine System.getenv('PREFIX') + '/bin/bash', rootProject.file('tools/termux-native.sh'), layout.buildDirectory.get().asFile
+    }
+    tasks.named('preBuild').configure { dependsOn compileNative }
+}

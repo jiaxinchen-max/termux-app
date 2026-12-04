@@ -1,0 +1,55 @@
+{
+  "description": "Selected main-artifact source providers from the original AGP v2 model. Original upstream bytes stay unchanged; these explicit adaptations are applied only to the generated compile view.",
+  "patches": [
+    {
+      "path": "tooling/model/src/main/java/com/itsaky/androidide/tooling/api/IAndroidProject.kt",
+      "before": "import com.itsaky.androidide.builder.model.DefaultSourceSetContainer",
+      "after": "import com.itsaky.androidide.builder.model.DefaultSourceSetContainer\nimport com.itsaky.androidide.builder.model.DefaultSourceProvider"
+    },
+    {
+      "path": "tooling/model/src/main/java/com/itsaky/androidide/tooling/api/IAndroidProject.kt",
+      "before": "  fun getMainSourceSet(): CompletableFuture<DefaultSourceSetContainer?>",
+      "after": "  fun getMainSourceSet(): CompletableFuture<DefaultSourceSetContainer?>\n\n  /** Main-artifact providers for the configured variant, in increasing overlay priority. */\n  @JsonRequest\n  fun getSelectedSourceSets(): CompletableFuture<List<DefaultSourceProvider>>"
+    },
+    {
+      "path": "tooling/impl/src/main/java/com/itsaky/androidide/tooling/impl/internal/AndroidProjectImpl.kt",
+      "before": "import com.itsaky.androidide.builder.model.DefaultSourceSetContainer",
+      "after": "import com.itsaky.androidide.builder.model.DefaultSourceSetContainer\nimport com.itsaky.androidide.builder.model.DefaultSourceProvider"
+    },
+    {
+      "path": "tooling/impl/src/main/java/com/itsaky/androidide/tooling/impl/internal/AndroidProjectImpl.kt",
+      "before": "  override fun getLintCheckJars(): CompletableFuture<List<File>> {",
+      "after": "  override fun getSelectedSourceSets(): CompletableFuture<List<DefaultSourceProvider>> {\n    return CompletableFuture.supplyAsync {\n      val selected = basicAndroidProject.variants.single { it.name == configuredVariant }\n      val providers = mutableListOf<com.android.builder.model.v2.ide.SourceProvider>()\n      basicAndroidProject.mainSourceSet?.sourceProvider?.let(providers::add)\n      // AGP orders flavor dimensions by descending priority. Exclude every test artifact.\n      selected.productFlavors.asReversed().forEach { flavor ->\n        basicAndroidProject.productFlavorSourceSets.singleOrNull { it.sourceProvider.name == flavor }\n          ?.sourceProvider?.let(providers::add)\n      }\n      selected.mainArtifact.multiFlavorSourceProvider?.let(providers::add)\n      basicAndroidProject.buildTypeSourceSets.singleOrNull { it.sourceProvider.name == selected.buildType }\n        ?.sourceProvider?.let(providers::add)\n      selected.mainArtifact.variantSourceProvider?.let(providers::add)\n      val result = providers.map { AndroidModulePropertyCopier.copy(it)!! }.toMutableList()\n      // AGP groups generated/extra-generated folders together after build type,\n      // before the dedicated variant source provider (which may have the same name).\n      val generated = androidProject.variants.single { it.name == configuredVariant }\n        .mainArtifact.generatedResourceFolders.distinct()\n      if (generated.isNotEmpty()) {\n        val source = DefaultSourceProvider().apply {\n          name = \"__ide_generated_resources\"\n          resDirectories = generated\n          ideGeneratedResources = true\n        }\n        val index = if (selected.mainArtifact.variantSourceProvider != null) result.lastIndex else result.size\n        result.add(index, source)\n      }\n      result\n    }\n  }\n\n  override fun getLintCheckJars(): CompletableFuture<List<File>> {"
+    },
+    {
+      "path": "tooling/impl/src/main/java/com/itsaky/androidide/tooling/impl/internal/forwarding/ForwardingProject.kt",
+      "before": "import com.itsaky.androidide.builder.model.DefaultSourceSetContainer",
+      "after": "import com.itsaky.androidide.builder.model.DefaultSourceSetContainer\nimport com.itsaky.androidide.builder.model.DefaultSourceProvider"
+    },
+    {
+      "path": "tooling/impl/src/main/java/com/itsaky/androidide/tooling/impl/internal/forwarding/ForwardingProject.kt",
+      "before": "  override fun getLintCheckJars(): CompletableFuture<List<File>> {",
+      "after": "  override fun getSelectedSourceSets(): CompletableFuture<List<DefaultSourceProvider>> {\n    return this.androidProject?.getSelectedSourceSets() ?: CompletableFuture.failedFuture(\n      UnsupportedOperationException())\n  }\n\n  override fun getLintCheckJars(): CompletableFuture<List<File>> {"
+    },
+    {
+      "path": "tooling/model/src/main/java/com/itsaky/androidide/tooling/api/util/AndroidModulePropertyCopier.kt",
+      "before": "      this.artifact = value.artifact",
+      "after": "      this.artifact = value.artifact\n      this.srcJar = value.srcJar"
+    },
+    {
+      "path": "tooling/builder-model-impl/src/main/java/com/itsaky/androidide/builder/model/DefaultSourceProvider.kt",
+      "before": "  override var name: String = \"\"",
+      "after": "  override var name: String = \"\"\n  /** Synthetic equal-priority generated main-artifact resource group, not a Java source set. */\n  var ideGeneratedResources: Boolean = false"
+    },
+    {
+      "path": "tooling/impl/src/main/java/com/itsaky/androidide/tooling/impl/Main.java",
+      "before": "    LOG.debug(\"Starting Tooling API server...\");\r\n    final var project = new ProjectImpl();\r\n    final var server = new ToolingApiServerImpl(project);\r\n    final var launcher =\r\n        ToolingApiLauncher.newServerLauncher(server, project, System.in, System.out);",
+      "after": "    final var protocolOutput = System.out;\r\n    // Gradle can print Wrapper installation diagnostics directly to System.out.\r\n    System.setOut(System.err);\r\n    LOG.debug(\"Starting Tooling API server...\");\r\n    final var project = new ProjectImpl();\r\n    final var server = new ToolingApiServerImpl(project);\r\n    final var launcher =\r\n        ToolingApiLauncher.newServerLauncher(server, project, System.in, protocolOutput);"
+    },
+    {
+      "path": "tooling/impl/src/main/java/com/itsaky/androidide/tooling/impl/sync/AndroidProjectModelBuilder.kt",
+      "before": "      it.dontBuildScreenshotTestRuntimeClasspath = true\n",
+      "after": "      it.dontBuildScreenshotTestRuntimeClasspath = true\n      // Newer AGP requires an explicit value. Keep the existing main variant dependency model.\n      it.additionalArtifactsInModel = false\n"
+    }
+  ]
+}

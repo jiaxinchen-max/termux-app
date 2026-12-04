@@ -1,0 +1,122 @@
+{
+  "status": "passed",
+  "component": {
+    "status": "published-anonymous-verified",
+    "bytes": 831660,
+    "sha256": "59029dc3e7f18d97276a78872912a066172b5f3a23f85ac69dab29e7f320cbc6",
+    "source_zip_bytes": 2883414,
+    "source_zip_sha256": "364ed4db48919987317c4dd92e593001c29c675eefc498f06c981d45d9bce9a8",
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "upstream_compiled_files": 72,
+    "widget_adapter_sources": 49,
+    "resource_dependency_compiled_locally": false
+  },
+  "reproduction": "gesture-clock-reproduction.json",
+  "host_tests": 3,
+  "engine": {
+    "status": "passed",
+    "strict_sdk_pixel_comparisons": 4,
+    "profiles": 2,
+    "transparent_hands_keep_clock_oracle_time_independent": true,
+    "original_clock_tints_blend_modes_timezone": true,
+    "gesture_public_fields_and_scalar_width": true,
+    "gesture_parent_child_selection_drag_no_capture_or_events": true,
+    "native_system_gesture_also_no_capture": true,
+    "private_fade_duration_excluded_xml_warned": true,
+    "invalid_gesture_values_rejected": 5,
+    "resource_archive_compilations": 1,
+    "elapsed_ms": 4323
+  },
+  "ui": {
+    "status": "passed",
+    "actual_native_control_tap_selection": true,
+    "scaled_canvas_sdk_screen_transform": true,
+    "palette_add_undo": true,
+    "gesture_fade_offset_and_recreation": true,
+    "single_editor_history": true,
+    "gesture_xml_child_preserved": true,
+    "disk_unchanged": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0,
+    "elapsed_ms": 18505
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "69e82acb2aa7897684475682795e6484bbb912590b3bdf93ecda9b6b61cbf470",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true,
+    "unique_probe_and_fixture_removed_by_test": true,
+    "candidate": "SHA-verified locally SDK-built ART JAR; production pin/protocol and read-only DEX loader"
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "69e82acb2aa7897684475682795e6484bbb912590b3bdf93ecda9b6b61cbf470",
+    "apk_bytes": 48897320,
+    "dex_count": 17,
+    "defined_classes": 15697,
+    "missing_classes": [],
+    "errors": []
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 161,
+    "assets": [
+      {
+        "name": "designer-drawables-v20-59029dc3e7f1.jar",
+        "id": 811704313,
+        "bytes": 831660,
+        "sha256": "59029dc3e7f18d97276a78872912a066172b5f3a23f85ac69dab29e7f320cbc6",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v20-59029dc3e7f1.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v20-59029dc3e7f1-sources.zip",
+        "id": 811704448,
+        "bytes": 2883414,
+        "sha256": "364ed4db48919987317c4dd92e593001c29c675eefc498f06c981d45d9bce9a8",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v20-59029dc3e7f1-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v20-59029dc3e7f1.properties",
+        "id": 811704627,
+        "bytes": 253,
+        "sha256": "f64ecd5dd9f22b84261613aac59244b04cf5b66dd568748266aa54f760624a09",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v20-59029dc3e7f1.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 164
+  },
+  "verification_execution": [
+    "UI passed in initial combined run; engine then failed due RTL test point outside child",
+    "Only engine reran using actual SDK child bounds for coordinates; identical main APK and plugin, test-only change",
+    "UI status and metrics retained in gesture-clock-ui-passed-engine-coordinate-failure.log; engine final log OK(1 test)"
+  ],
+  "actual_reuse": [
+    "Original AnalogClockAdapter and GestureOverlayViewAdapter public handler bodies",
+    "SDK AnalogClock clock/receiver/ticker/drawing, minimum API31 for original specific handlers",
+    "SDK GestureOverlayView/FrameLayout child drawing and event dispatch, with a small preview isEnabled-gate subclass",
+    "Original scalar float gestureStrokeWidth, matching audited SDK constructor; no dimension rewrite"
+  ],
+  "limits": [
+    "Editable fadeDuration private-field handler explicitly excluded; source preserved and unsupported attribute warned. SDK archive constructor may still parse its own original attribute.",
+    "Analog clock pixel oracle uses transparent hand tints to avoid time races; dial pixels and public tint/BlendMode/timeZone properties compared. Moving hand orientation/timing pixel parity not claimed.",
+    "Existing API35 emulator only. Generic older clock path is guarded in registry and no-plugin host tested API28; actual plugin loading on older devices and OEM event routing remain pending.",
+    "Gesture public isEnabled dispatch dependency is audited against SDK source and tested with child/parent selection, drag and zero capture/listener events; no private reflection used.",
+    "One engine resource archive plus real UI; zero project Gradle sync/build.",
+    "Full original inflater/metadata and two remaining original adapters not completed."
+  ],
+  "next": "AbsoluteLayout coordinates/container plus original WebView with explicit plugin lifecycle cleanup"
+}

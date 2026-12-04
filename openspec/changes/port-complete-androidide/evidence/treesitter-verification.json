@@ -1,0 +1,39 @@
+{
+  "status": "delivered",
+  "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "plugin_version": 1,
+  "plugin_bytes": 2694196,
+  "plugin_sha256": "97585db55fba3c3337e34ea6849ea196159258a6a28ff337e8af0e29293a5f9c",
+  "languages": [
+    "java",
+    "xml",
+    "json",
+    "kt",
+    "kts",
+    "log"
+  ],
+  "engine_test_seconds": 4.711,
+  "ui_test_seconds": 30.447,
+  "public_download_test_seconds": 12.152,
+  "host_targeted_tests": 2,
+  "source_reproduction": "SDK adapter and complete JAR/ZIP byte-identical; official locked native AARs reused, not rebuilt",
+  "apk_bytes": 48893757,
+  "apk_delta_bytes": 1988,
+  "native_and_implementation_embedded": false,
+  "remaining": [
+    "full language/custom capture palettes",
+    "language indent/newline and incremental trees",
+    "remaining editor actions and settings",
+    "other migration tasks remain active"
+  ],
+  "evidence": [
+    "treesitter-build.json",
+    "treesitter-reproduction.json",
+    "treesitter-plugin-metrics.json",
+    "treesitter-ui-metrics.json",
+    "treesitter-publication.json",
+    "treesitter-public-device-metrics.json",
+    "treesitter-host-apk.json",
+    "treesitter-editor.png"
+  ]
+}

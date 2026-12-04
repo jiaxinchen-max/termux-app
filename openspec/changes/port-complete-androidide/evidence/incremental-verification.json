@@ -1,0 +1,131 @@
+{
+  "status": "passed",
+  "component": {
+    "bytes": 2720104,
+    "sha256": "3e5edf4d865b214db554e996b928a327548c1d30460739a63da9252e59e50bec",
+    "source_bytes": 4670293,
+    "source_sha256": "193608c15f668e0e8f4781e61464b96a37c3d97f63ffca449cb6a98c21f12c23",
+    "compiled_upstream_files": 40,
+    "native_libraries_rebuilt": false,
+    "host_embedded": false
+  },
+  "source_audit": {
+    "status": "delivered",
+    "plugin_version": 5,
+    "repository": "https://github.com/jiaxinchen-max/AndroidIDE",
+    "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "new_whole_compiled_source": "editor/treesitter/src/main/java/io/github/rosemoe/sora/editor/ts/TsTextDocument.kt",
+    "source_sha256": "fe5a5df9112d0cf75952a5e1fdf86e614a951c077499dc9e710de006f4d5d423",
+    "already_compiled": [
+      "TsLanguageSpec",
+      "TsScopedVariables",
+      "LineSpansGenerator",
+      "original predicates/span factory",
+      "TsAnalyzeWorker.updateCodeBlocks"
+    ],
+    "new_extracted_surface": "Original TextInit/TextMod/Message classes from already pinned TsAnalyzeWorker.kt",
+    "reuse": "Original TsTextDocument.doInit/doMod/reparse manages the actual UTF16String, parser and previous TSTree; TSInputEdit/TSTree.edit/TSParser.parseString(oldTree, text) are the original fixed native binding",
+    "adapter_plan": "Bounded per-editor session; contiguous snapshot delta split into original delete/insert messages; UTF16 byte positions, LF-based native points, surrogate/CRLF boundary expansion; only detached Sora spans escape",
+    "lifecycle_plan": "Serial session ownership in existing editor worker, queued close on disable/detach/failure; native handles remain plugin-private",
+    "jvm_components_built_locally": false,
+    "remaining": [
+      "Full original coroutine worker/event queue and incremental query-result updates",
+      "Other-language newline/indentation and larger-file Java query indentation",
+      "Java/XML semantic-service incremental caches and remaining migration tasks"
+    ],
+    "new_whole_source_adaptations": [],
+    "compiled_upstream_surfaces": 40,
+    "source_zip_reproduced_byte_identical": true,
+    "native_input_libraries_rebuilt": false,
+    "device_cold_style_and_block_comparisons": 165,
+    "device_test_seconds": 62.571,
+    "host_apk_bytes": 48898412
+  },
+  "engine": {
+    "status": "passed",
+    "cold_style_and_block_comparisons": 165,
+    "languages": 5,
+    "lf_crlf_cr_surrogate_and_whole_replacements": true,
+    "original_old_tree_parse_reused": true,
+    "same_text_palette_reuses_tree": true,
+    "session_capacity_cancel_close_and_recovery": true,
+    "native_libraries_rebuilt": false,
+    "elapsed_ms": 36292
+  },
+  "ui": {
+    "status": "passed",
+    "same_editor_original_tree_reused": true,
+    "session_released_on_tab_recreate_disable_and_detach": true,
+    "draft_selection_and_single_undo_preserved": true,
+    "completion_language_preserved": true,
+    "gradle_jobs": 0,
+    "elapsed_ms": 24816
+  },
+  "device_total_seconds": 62.571,
+  "reproduction": "incremental-reproduction.json",
+  "publication": {
+    "status": "passed",
+    "assets": [
+      {
+        "name": "treesitter-v5-3e5edf4d865b.jar",
+        "id": 815578603,
+        "bytes": 2720104,
+        "sha256": "3e5edf4d865b214db554e996b928a327548c1d30460739a63da9252e59e50bec",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/treesitter-v5-3e5edf4d865b.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "treesitter-v5-3e5edf4d865b-sources.zip",
+        "id": 815581907,
+        "bytes": 4670293,
+        "sha256": "193608c15f668e0e8f4781e61464b96a37c3d97f63ffca449cb6a98c21f12c23",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/treesitter-v5-3e5edf4d865b-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "treesitter-v5-3e5edf4d865b.properties",
+        "id": 815582260,
+        "bytes": 244,
+        "sha256": "d99951ec5bc79aa4582998759b543e03983cae6cfeef189cd05fffdd6ca91a39",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/treesitter-v5-3e5edf4d865b.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "standing_user_authorization": true,
+    "overwrites": false,
+    "previous_assets": 230,
+    "old_assets_unchanged": true,
+    "release_assets": 233,
+    "retry_snapshot_assets": 231,
+    "resumed_existing_assets": 1,
+    "publication_retry_note": "First upload succeeded before JSON report-serialization failure; retry retained that identical asset. Final count accounts for the already uploaded JAR; all three anonymous byte checks passed.",
+    "production_download_regression": "Not repeated; private verified production pin path and anonymous exact production bytes verified"
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "d03efdb09e7666f91a19a349a3d4573de10bae0f4c62065f16e23ef5b12190e5",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preferences_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48898412,
+    "apk_sha256": "d03efdb09e7666f91a19a349a3d4573de10bae0f4c62065f16e23ef5b12190e5",
+    "dex_files": 17,
+    "classes": 15760,
+    "optional_syntax_implementation_embedded": false
+  },
+  "remaining": [
+    "Full original coroutine worker/event queue and incremental query-result updates",
+    "Other-language newline/indentation and larger-file Java query indentation",
+    "Java/XML semantic-service incremental caches and remaining migration tasks"
+  ]
+}

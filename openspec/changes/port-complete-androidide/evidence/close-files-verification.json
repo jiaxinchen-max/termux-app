@@ -1,0 +1,113 @@
+{
+  "status": "Host_And_Device_Verified",
+  "date": "2026-11-27",
+  "overall_migration": "InProgress",
+  "upstream": {
+    "commit": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "sources": [
+      "core/app/src/main/java/com/itsaky/androidide/actions/file/CloseAllFilesAction.kt",
+      "core/app/src/main/java/com/itsaky/androidide/actions/file/CloseOtherFilesAction.kt",
+      "core/app/src/main/java/com/itsaky/androidide/activities/editor/EditorHandlerActivity.kt"
+    ],
+    "adaptation": "Upstream closeOthers prompts all dirty editors and uses saveAllAsync. Host intentionally limits prompt/save/discard to closing targets, preserving the kept draft, cursor, search and undo history."
+  },
+  "scope": [
+    "close others / close all from workspace and long-press tab menus",
+    "single-tab close shares save/discard/cancel flow",
+    "targeted unsaved paths prompt",
+    "save error keeps every target tab and draft",
+    "unconfirmed close canceled on Activity destruction",
+    "close all clears session navigation"
+  ],
+  "host_tests": {
+    "tests": 141,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "session_suite": {
+    "name": "com.termux.ui.ide.IdeEditorSessionTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-27T03:07:19",
+    "hostname": "FW97X1MQVQ",
+    "time": "0.004"
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "a542380aeb3f9095bf1e1d19b01147fd5666ebd3b808d221a2efc3525c1e4457",
+    "apk_bytes": 50993553,
+    "dex_count": 17,
+    "defined_classes": 15393,
+    "missing_classes": [],
+    "errors": [],
+    "signature_verified": true,
+    "installed_base_sha256": "a542380aeb3f9095bf1e1d19b01147fd5666ebd3b808d221a2efc3525c1e4457",
+    "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk"
+  },
+  "installation": {
+    "preserved_data": true,
+    "test_apk_sha256": "d961beaa13228a0f0e3d2c15daa5b0324524f8080d885c4edab76178977e0b1f",
+    "installed_test_sha256": "d961beaa13228a0f0e3d2c15daa5b0324524f8080d885c4edab76178977e0b1f"
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "avd": "Pixel_Fold_API_35",
+    "api": 35,
+    "tests": 6,
+    "failures": 0,
+    "close_tests": {
+      "tests": 2,
+      "seconds": 22.395,
+      "log": "close-files-device.log",
+      "coverage": [
+        "long-press menu and workspace menu",
+        "two target drafts saved, active draft not written",
+        "cancel keeps all tabs",
+        "active undo/redo retained",
+        "Activity recreation retains draft and cancels unconfirmed close",
+        "discard leaves disk unchanged",
+        "clean close has no prompt",
+        "save fails after first disk write: all tabs and drafts retained; repair and retry saves successfully"
+      ]
+    },
+    "regression": {
+      "tests": 4,
+      "seconds": 23.53,
+      "log": "close-files-device-regression.log",
+      "coverage": [
+        "real Application startup",
+        "file rename/recreate/undo/copy/delete",
+        "native Java formatting/recreate/undo",
+        "native XML mixed-content formatting/recreate/undo"
+      ]
+    },
+    "original_projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome"
+    ],
+    "test_projects_cleaned": true,
+    "normal_launcher_command_succeeded": true
+  },
+  "limitations": [
+    "Save remains sequential per-file atomic writes, not a multi-file transaction; earlier writes can succeed before a later failure. No tabs close on failure.",
+    "Pending close is canceled on Activity destruction; no automatic close after recreation.",
+    "Other editor actions/settings and remaining parity-matrix tasks are unfinished."
+  ],
+  "runtime_components": {
+    "changed": false,
+    "compiled_locally": false,
+    "published": false,
+    "local_component_build_tasks": [],
+    "builder_probe": "6022 Linux / Corretto 17.0.10.7.1 verified after renewing authorized SSH authentication; temporary private authentication channel removed"
+  },
+  "environment": {
+    "avd_restarted": false,
+    "persistent_avd_settings_changed": false,
+    "local_containers_started": false
+  },
+  "workspace": "No commit or push; prior dirty files and X11 submodules retained"
+}

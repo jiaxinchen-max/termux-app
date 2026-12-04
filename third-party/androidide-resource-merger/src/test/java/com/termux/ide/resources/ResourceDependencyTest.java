@@ -1,0 +1,10 @@
+package com.termux.ide.resources;
+import com.google.gson.*;import org.junit.Test;import static org.junit.Assert.*;
+public class ResourceDependencyTest {
+ private JsonObject input(String... values){JsonObject[] roots=new JsonObject[values.length];for(int i=0;i<values.length;i++)roots[i]=ResourceSnapshotsTest.root("values/v.xml","<resources><string name='priority'>"+values[i]+"</string></resources>");return ResourceSnapshotsTest.input(roots);}
+ private void dependency(JsonObject in,int i,boolean value){in.getAsJsonArray("groups").get(i).getAsJsonObject().addProperty("dependency",value);}
+ @Test public void agpDependencyOrderIsPreservedWithoutSorting()throws Exception{JsonObject in=input("shared","second","first","app");for(int i=0;i<3;i++)dependency(in,i,true);dependency(in,3,false);assertTrue(ResourceSnapshots.merge(in).getAsJsonObject("files").get("values/merged.xml").getAsString().contains(">app<"));in.getAsJsonArray("groups").remove(3);assertTrue(ResourceSnapshots.merge(in).getAsJsonObject("files").get("values/merged.xml").getAsString().contains(">first<"));}
+ @Test public void dependencyMarkerMustBeAnActualBoolean()throws Exception{for(String value:new String[]{"\"true\"","1","null","{}","[]"}){JsonObject in=input("a");in.getAsJsonArray("groups").get(0).getAsJsonObject().add("dependency",JsonParser.parseString(value));try{ResourceSnapshots.merge(in);fail(value);}catch(java.io.IOException expected){assertTrue(expected.getMessage().contains("boolean"));}}}
+ @Test public void samePriorityDependencyRootsStillRejectDuplicateValues()throws Exception{JsonObject in=input("a");dependency(in,0,true);in.getAsJsonArray("groups").get(0).getAsJsonObject().getAsJsonArray("roots").add(ResourceSnapshotsTest.root("values/other.xml","<resources><string name='priority'>b</string></resources>"));try{ResourceSnapshots.merge(in);fail();}catch(com.android.ide.common.resources.MergingException expected){}}
+ @Test public void legacyGroupWithoutMarkerRetainsExistingBehavior()throws Exception{assertTrue(ResourceSnapshots.merge(input("low","high")).getAsJsonObject("files").get("values/merged.xml").getAsString().contains(">high<"));}
+}

@@ -1,0 +1,219 @@
+{
+  "status": "passed",
+  "gradle_model_matrix": [
+    {
+      "agp": "8.5.2",
+      "gradle": "8.7"
+    },
+    {
+      "agp": "8.6.1",
+      "gradle": "8.7"
+    },
+    {
+      "agp": "8.10.1",
+      "gradle": "8.11.1"
+    },
+    {
+      "agp": "8.13.2",
+      "gradle": "8.13"
+    }
+  ],
+  "model_fields": [
+    "modules",
+    "multi-dimension flavors",
+    "debug and release",
+    "resolved project dependencies",
+    "source sets",
+    "application IDs",
+    "selected generated resources",
+    "Manifest inputs",
+    "stable IDs"
+  ],
+  "configuration_inputs": [
+    "external scripts",
+    "buildSrc",
+    "included convention builds",
+    "fileContents providers",
+    "Gradle-reported file reads",
+    "filesystem entry states",
+    "directory listings"
+  ],
+  "host_tests": {
+    "initial_focused_suites": {
+      "com.termux.ui.ide.IdeDependencyResourcesTest": {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "com.termux.ui.ide.IdeModuleContextsTest": {
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "com.termux.ui.ide.IdeProjectModelStoreTest": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "com.termux.ui.ide.IdeToolingModelTest": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "agp_8_10_1": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "gradle_8_13_configuration_inputs": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "tooling_v5_agp_8_5_2": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "tooling_v5_agp_8_13_2_and_existing_models": {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "prepare_sdk_35": {
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "tooling": {
+    "component": "androidide-tooling-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.jar",
+    "bytes": 18212255,
+    "sha256": "85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17",
+    "configuration": "tooling-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.properties",
+    "source": "androidide-tooling-source-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.zip",
+    "source_bytes": 7593101,
+    "source_sha256": "3c634f00d4c133802312a939649cd8ab0ddd441157e25af7ff1ea285594d2955",
+    "pinned_source_files": 2316,
+    "source_adaptations_sha256": "a9f839222ae4adc6df08c0cdcada6daaf8647b8f248e82af4b1a55532fb64046",
+    "jdk": "Corretto17.0.10+7",
+    "gradle": "8.7",
+    "required_sdk": "Android SDK platform 34; set ANDROID_HOME"
+  },
+  "component_reproduction": {
+    "offline_byte_identical": true,
+    "sha256": "85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17",
+    "tests": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "component_publication": {
+    "status": "passed",
+    "release": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/ide-components",
+    "old_assets": 362,
+    "release_assets": 365,
+    "old_assets_unchanged": true,
+    "assets": [
+      {
+        "name": "androidide-tooling-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.jar",
+        "bytes": 18212255,
+        "sha256": "85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-tooling-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.jar",
+        "id": "RA_kwDOTpYqhs4xerJo"
+      },
+      {
+        "name": "androidide-tooling-source-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.zip",
+        "bytes": 7593101,
+        "sha256": "3c634f00d4c133802312a939649cd8ab0ddd441157e25af7ff1ea285594d2955",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-tooling-source-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.zip",
+        "id": "RA_kwDOTpYqhs4xerbe"
+      },
+      {
+        "name": "tooling-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.properties",
+        "bytes": 302,
+        "sha256": "c2f854cbaf5d08a0d24afd7566d14bf3fc572e90865394e9b000cc054c9bae2d",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/tooling-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.properties",
+        "id": "RA_kwDOTpYqhs4xerkK"
+      }
+    ]
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "model_matrix": {
+      "8.6.1": {
+        "agp": "8.6.1",
+        "gradle": "8.7",
+        "appVariant": "freeLegacyDebug",
+        "physical_rotation_during_sync": true,
+        "direct_input_invalidated_model": true,
+        "elapsed_ms": 115769,
+        "seconds": 117.901,
+        "apk_sha256": "d7e6c798f755bea960ef5daddd9dcd8c5eadc68f89e21ed12aaf842210152a57"
+      },
+      "8.10.1": {
+        "agp": "8.10.1",
+        "gradle": "8.11.1",
+        "appVariant": "freeLegacyDebug",
+        "physical_rotation_during_sync": true,
+        "direct_input_invalidated_model": true,
+        "elapsed_ms": 194248,
+        "uses_private_test_maven_repository": true,
+        "seconds": 196.366,
+        "apk_sha256": "8640e55207dd0ee8117653ccfd6d4c7b05151938b5fac5670670e01d1a2edd85"
+      },
+      "8.13.2": {
+        "agp": "8.13.2",
+        "gradle": "8.13",
+        "appVariant": "freeLegacyDebug",
+        "physical_rotation_during_sync": true,
+        "direct_input_invalidated_model": true,
+        "elapsed_ms": 341253,
+        "uses_private_test_maven_repository": true,
+        "seconds": 342.702,
+        "apk_sha256": "8640e55207dd0ee8117653ccfd6d4c7b05151938b5fac5670670e01d1a2edd85"
+      }
+    },
+    "integrity": {
+      "installed_apk_sha256": "8640e55207dd0ee8117653ccfd6d4c7b05151938b5fac5670670e01d1a2edd85",
+      "installed_tooling_sha256": "85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17",
+      "saved_sdk_build_tools": "35.0.0",
+      "installed_gradle_wrappers": [
+        "8.11.1",
+        "8.13"
+      ],
+      "test_fixtures_removed": true,
+      "active_ide_job": false
+    }
+  },
+  "first_device_attempt": {
+    "failure": "IDE test exceeded its model wait while AGP was installing missing SDK Build Tools 35.0.0",
+    "cold_wrapper_completed": "8.11.1",
+    "sdk_correction": "Prepare Tools now installs Build Tools 35.0.0 alongside 34.0.0",
+    "android_sdk_archive_sha1": "2cfaa0bbb2336e9ec18ed3ecea84fa2e2af607bc"
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "8640e55207dd0ee8117653ccfd6d4c7b05151938b5fac5670670e01d1a2edd85",
+    "apk_bytes": 46223493,
+    "dex_count": 17,
+    "defined_classes": 16085,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "previous_apk_sha256": "e3c2d9031c7aedd001fb6b86dbb4c01896ed781d6fe211ad86ae18bc06a356c9",
+    "size_change_bytes": 0
+  }
+}

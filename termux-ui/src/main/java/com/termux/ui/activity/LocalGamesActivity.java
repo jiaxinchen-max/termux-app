@@ -51,6 +51,7 @@ import com.termux.ui.databinding.ItemLocalGameImportBinding;
 import com.termux.ui.domain.ComponentTask;
 import com.termux.ui.domain.CustomRuntimeComponent;
 import com.termux.ui.platform.OrientationPreference;
+import com.termux.ui.platform.RootTabPreference;
 import com.termux.ui.runtime.RuntimeBackupSharedStorage;
 import com.termux.ui.wine.activity.GameRuntimeOptionsView;
 import com.termux.ui.wine.activity.RuntimeBackupFlow;
@@ -321,6 +322,7 @@ public final class LocalGamesActivity extends AppUiActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (selectedTab == TAB_LIBRARY && !RootTabPreference.WINE.isEnabled(this)) showPage(TAB_SETTINGS);
         // A reset runs behind RuntimeSetupConsoleDialog and control returns here once it
         // finishes -- re-check both environments so the Settings entries show the new state.
         renderRuntimeStatus();
@@ -362,7 +364,8 @@ public final class LocalGamesActivity extends AppUiActivity {
 
     private void showPage(int tab) {
         resetExitConfirmation();
-        selectedTab = tab == TAB_SETTINGS ? TAB_SETTINGS : TAB_LIBRARY;
+        selectedTab = tab == TAB_SETTINGS || !RootTabPreference.WINE.isEnabled(this)
+            ? TAB_SETTINGS : TAB_LIBRARY;
         if (selectedTab == TAB_LIBRARY) settingsPage = SettingsPage.ROOT;
         boolean showSettings = selectedTab == TAB_SETTINGS;
         binding.localGamesLibraryPage.setVisibility(showSettings ? View.GONE : View.VISIBLE);
@@ -1280,6 +1283,7 @@ public final class LocalGamesActivity extends AppUiActivity {
                 goBackInSettings();
                 return true;
             case SHOW_LIBRARY:
+                if (!RootTabPreference.WINE.isEnabled(this)) return false;
                 showPage(TAB_LIBRARY);
                 return true;
             default:
@@ -1310,13 +1314,15 @@ public final class LocalGamesActivity extends AppUiActivity {
         }
         switch (settingsPage) {
             case ADVANCED:
-                menu.choice(getString(R.string.settings_ide_enabled),
-                    new String[] {getString(R.string.settings_ide_off), getString(R.string.settings_ide_on)},
-                    com.termux.ui.platform.IdePreference.isEnabled(this) ? 1 : 0, which -> {
-                        com.termux.ui.platform.IdePreference.setEnabled(this, which == 1);
+                String[] tabChoices = {getString(R.string.settings_tab_off), getString(R.string.settings_tab_on)};
+                for (RootTabPreference tab : RootTabPreference.values()) {
+                    menu.choice(getString(R.string.settings_navigation_tab, getString(tab.label)),
+                        tabChoices, tab.isEnabled(this) ? 1 : 0, which -> {
+                        tab.setEnabled(this, which == 1);
                         navigation.refreshOptionalDestinations();
                         renderSettingsMenu();
                     });
+                }
                 break;
             case CORE_COMPONENTS:
                 menu.row(getString(R.string.collection_mode_native),

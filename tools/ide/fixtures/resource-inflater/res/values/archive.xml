@@ -1,0 +1,5 @@
+<resources>
+    <string name="ra_title">archive-portrait</string>
+    <style name="ArchiveTheme" parent="android:style/Theme.Material.Light.NoActionBar"><item name="android:colorAccent">#ff118855</item></style>
+    <style name="ArchiveText"><item name="android:textSize">19px</item><item name="android:textColor">@color/ra_text</item></style>
+</resources>

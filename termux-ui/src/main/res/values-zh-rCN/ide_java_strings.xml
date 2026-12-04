@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_java_complete">手动补全 Java</string>
+    <string name="ide_java_format">格式化 Java</string>
+    <string name="ide_java_signature">Java 签名帮助</string>
+    <string name="ide_java_parameter">第 %1$d 个参数</string>
+    <string name="ide_java_resolved_signature">已解析：%1$s</string>
+    <string name="ide_java_definition">跳转到 Java 定义</string>
+    <string name="ide_java_references">查找 Java 引用</string>
+    <string name="ide_java_diagnostics">检查 Java 诊断</string>
+    <string name="ide_java_diagnostic_actions">Java 诊断操作</string>
+    <string name="ide_java_go_to_problem">跳转到问题</string>
+    <string name="ide_java_add_import">添加缺失导入</string>
+    <string name="ide_java_add_static_import">添加静态导入</string>
+    <string name="ide_java_static_import_update">请更新 Java 组件以添加静态导入。</string>
+    <string name="ide_java_analysis">Java 分析</string>
+    <string name="ide_java_working">正在分析当前模块，首次使用会下载 Java 语言组件。</string>
+    <string name="ide_java_outdated">文档已变化，请重新执行 操作。</string>
+    <string name="ide_java_no_results">没有匹配结果。</string>
+    <string name="ide_java_no_diagnostics">未发现 Java 诊断。</string>
+    <string name="ide_operation_timeout">操作响应超时。</string>
+</resources>

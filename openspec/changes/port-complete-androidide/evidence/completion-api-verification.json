@@ -1,0 +1,87 @@
+{
+  "status": "delivered",
+  "java_component_version": 15,
+  "component": {
+    "component": "androidide-java-language-7bd1a8b242bc94fa940ca4be623dcd75e273eeaf891b0cb4d115013247c43116.jar",
+    "bytes": 9766679,
+    "sha256": "7bd1a8b242bc94fa940ca4be623dcd75e273eeaf891b0cb4d115013247c43116",
+    "reproduction_jdk": "Amazon Corretto 17.0.10+7",
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+    "source": "androidide-java-language-source-7bd1a8b242bc94fa940ca4be623dcd75e273eeaf891b0cb4d115013247c43116.zip",
+    "source_bytes": 3329659,
+    "source_sha256": "4e809628e7916e5d895073083c8bbafcec6a9facf001e22d14382cd8c4907a50",
+    "pinned_source_files": 705
+  },
+  "compiled_original_api_sources": 7,
+  "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "remote_targeted_tests": 11,
+  "host_targeted_tests": 4,
+  "device_test_seconds": 41.222,
+  "device_metrics": {
+    "popup_ms": 36434,
+    "elapsed_ms": 38392,
+    "real_android34_api_database": true,
+    "selected_android_jar_symbols": true,
+    "foreground_api23_focusable_int_api26_boolean_no_extra_metadata": true,
+    "four_independent_text_colors": true,
+    "recycled_row_clears_api": true,
+    "actual_popup_selection_and_single_undo": true,
+    "disk_unchanged": true,
+    "new_syncs": 0,
+    "project": "RainbowVulkanSnake",
+    "synced_at": 1795973354254
+  },
+  "first_attempt": "pre-test ART startup ANR; captured exit-info, dexopt existing packages, targeted retry passed",
+  "source_reproduction": "new directory offline JAR byte-identical; no component source archive stored on host",
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "4969ff05099134145cf9110175ad97f0ae2d5fa5bdc72ebdc2ba6162530f2ec0",
+    "apk_bytes": 48895573,
+    "dex_count": 17,
+    "defined_classes": 15683,
+    "missing_classes": [],
+    "errors": []
+  },
+  "host_apk_delta_from_palette": 1816,
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 116,
+    "assets": [
+      {
+        "name": "androidide-java-language-7bd1a8b242bc94fa940ca4be623dcd75e273eeaf891b0cb4d115013247c43116.jar",
+        "id": 810529681,
+        "bytes": 9766679,
+        "sha256": "7bd1a8b242bc94fa940ca4be623dcd75e273eeaf891b0cb4d115013247c43116",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-7bd1a8b242bc94fa940ca4be623dcd75e273eeaf891b0cb4d115013247c43116.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "androidide-java-language-source-7bd1a8b242bc94fa940ca4be623dcd75e273eeaf891b0cb4d115013247c43116.zip",
+        "id": 810530103,
+        "bytes": 3329659,
+        "sha256": "4e809628e7916e5d895073083c8bbafcec6a9facf001e22d14382cd8c4907a50",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-source-7bd1a8b242bc94fa940ca4be623dcd75e273eeaf891b0cb4d115013247c43116.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "java-language-7bd1a8b242bc94fa940ca4be623dcd75e273eeaf891b0cb4d115013247c43116.properties",
+        "id": 810530273,
+        "bytes": 308,
+        "sha256": "6dcf26bfef889c52247a1318a2ff01c5c1bc163ef4cde892d1239b69c82c9701",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/java-language-7bd1a8b242bc94fa940ca4be623dcd75e273eeaf891b0cb4d115013247c43116.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 119,
+    "source_archive_local_disk": false
+  },
+  "candidate_delivery": "SHA verified private candidate; production native client validates size/SHA/protocol",
+  "remaining": [
+    "full language/Java/XML migration",
+    "API XML table reparsed per native request; persistent cache not added",
+    "incremental language service, indentation/newline and other migration tasks"
+  ]
+}

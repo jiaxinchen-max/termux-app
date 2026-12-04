@@ -1,0 +1,64 @@
+{
+  "status": "passed",
+  "java": {
+    "component": "androidide-java-language-597f0a5e19440aba1b540c1026a67a808c01a8cafa5a166f834214e647bd7801.jar",
+    "bytes": 9953539,
+    "sha256": "597f0a5e19440aba1b540c1026a67a808c01a8cafa5a166f834214e647bd7801",
+    "reproduction_jdk": "Amazon Corretto 17.0.10+7",
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+    "source": "androidide-java-language-source-597f0a5e19440aba1b540c1026a67a808c01a8cafa5a166f834214e647bd7801.zip",
+    "source_bytes": 3467023,
+    "source_sha256": "5d2e9c94e568e36f34d4b923a6de5f8f70134c21f140130f790936f09f660404",
+    "pinned_source_files": 751,
+    "version": 30,
+    "directory": "/home/builder/ide-component-builder/jobs/java-method-analysis-TorOvo/delivery-clean",
+    "pin": "java-language-597f0a5e19440aba1b540c1026a67a808c01a8cafa5a166f834214e647bd7801.properties",
+    "pin_sha256": "33e3aae5efc1075a50956f19b3eab4e1b9acfaa6aee39fba06ce17c5245b1475",
+    "pin_bytes": 308,
+    "tests": {
+      "com.termux.ide.java.JavaTriviaDiagnosticsTest": {
+        "tests": 2,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0
+      },
+      "com.termux.ide.java.JavaCompilationCacheTest": {
+        "tests": 2,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0
+      },
+      "com.termux.ide.java.JavaMethodDiagnosticsTest": {
+        "tests": 4,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0
+      }
+    },
+    "source_reproduction_byte_identical": true
+  },
+  "scope": "diagnostics for token edits confined to one ordinary method body",
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "4e03e1db867e88e214db21ecdebe1e28a255d81737352fd3a9b9ae04cd7c6cc1",
+    "apk_bytes": 46129201,
+    "dex_count": 17,
+    "defined_classes": 15948,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk"
+  },
+  "device": {
+    "status": "passed",
+    "serial": "emulator-5556",
+    "test": "com.termux.ui.ide.IdeJavaCompilationCacheDeviceTest#editsOneMethodBodyAndMatchesColdJavac",
+    "seconds": 2.758,
+    "apk_sha256": "4e03e1db867e88e214db21ecdebe1e28a255d81737352fd3a9b9ae04cd7c6cc1",
+    "component_sha256": {
+      "java": "597f0a5e19440aba1b540c1026a67a808c01a8cafa5a166f834214e647bd7801"
+    },
+    "cold_javac_diagnostics_match": true,
+    "original_project_and_model_preserved": true
+  },
+  "publication": "java-v30-publication.json"
+}

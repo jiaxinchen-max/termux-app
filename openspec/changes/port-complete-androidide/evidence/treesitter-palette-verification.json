@@ -1,0 +1,44 @@
+{
+  "status": "delivered",
+  "version": 2,
+  "plugin_bytes": 2704637,
+  "plugin_sha256": "c8470cfc607e4e935871722c8ca46c3657ac5c66282bc2b596f851d9feb16f42",
+  "source_bytes": 4648088,
+  "source_sha256": "2932bfd1d07e638c911b5a3827f443d5e15ebb4bb5b9d037bb3bddf8436cad25",
+  "compiled_upstream_files": 32,
+  "host_targeted_tests": 2,
+  "engine_test_seconds": 3.556,
+  "ui_test_seconds": 14.454,
+  "affected_five_language_regression_seconds": 3.831,
+  "sdk_source_reproduction": "complete JAR and source ZIP byte-identical in new offline directory; pinned native AARs reused",
+  "host_apk_bytes": 48893757,
+  "host_apk_delta_from_v1": 0,
+  "host_apk_sha256": "cc603e36df03ac0a2de1d4b909732cc19e8bacfd884e868661d2870b22bc370b",
+  "host_classes": 15680,
+  "installed_apk_independent_digest": true,
+  "published_assets": 3,
+  "old_release_assets_unchanged": 113,
+  "release_assets": 116,
+  "production_download_regression": "not repeated; v1 flow verified, v2 anonymous published bytes equal tested formal-downloader candidate",
+  "original_sources": [
+    "LanguageParser",
+    "LanguageScheme/StyleDef",
+    "parseColorValue/parseStyleDef",
+    "TreeSitterSpanFactory",
+    "ColorUtil"
+  ],
+  "verified": [
+    "foreground/background IDs and style bits",
+    "UTF16 HEX foreground/background constant resolvers",
+    "custom local rules and omitted local rules",
+    "Kotlin last any-of and eq regex predicates",
+    "Sora stable concrete factory ABI",
+    "same-path reload/bad-scheme fallback/recovery",
+    "draft/selection/recreation/single undo/disk untouched"
+  ],
+  "remaining": [
+    "completion API/type text widgets and API metadata",
+    "language indentation/newline/incremental parsing",
+    "other editor actions/settings and general migration tasks"
+  ]
+}

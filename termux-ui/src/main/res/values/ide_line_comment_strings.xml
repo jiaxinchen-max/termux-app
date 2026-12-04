@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_java_comment_lines">Comment lines</string>
+    <string name="ide_java_uncomment_lines">Uncomment lines</string>
+    <string name="ide_java_comment_capacity">Commenting would exceed the editor limit. No lines were changed.</string>
+</resources>

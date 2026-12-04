@@ -1,0 +1,31 @@
+{
+  "repository": "jiaxinchen-max/termux-app-packages",
+  "release": "ide-components",
+  "release_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/ide-components",
+  "uploaded": [
+    {
+      "name": "androidide-java-language-19807de970c071420c1a89cab6c8732387fe597df42d98bddffd80fd575d12a1.jar",
+      "bytes": 7941578,
+      "sha256": "19807de970c071420c1a89cab6c8732387fe597df42d98bddffd80fd575d12a1",
+      "asset_id": "RA_kwDOTpYqhs4v_P-G",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-19807de970c071420c1a89cab6c8732387fe597df42d98bddffd80fd575d12a1.jar"
+    },
+    {
+      "name": "androidide-java-language-source-19807de970c071420c1a89cab6c8732387fe597df42d98bddffd80fd575d12a1.zip",
+      "bytes": 2644160,
+      "sha256": "bd58e504f4bc08d448637146963032792b3ad5c841bb2dd8960a92e4e68372e3",
+      "asset_id": "RA_kwDOTpYqhs4v_P-A",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-source-19807de970c071420c1a89cab6c8732387fe597df42d98bddffd80fd575d12a1.zip"
+    },
+    {
+      "name": "java-language-19807de970c071420c1a89cab6c8732387fe597df42d98bddffd80fd575d12a1.properties",
+      "bytes": 307,
+      "sha256": "7749aaf9b5d3e027719e758e0695823f0aec6f32ff4cc4a14943f6d7b64fcdfd",
+      "asset_id": "RA_kwDOTpYqhs4v_P-E",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/java-language-19807de970c071420c1a89cab6c8732387fe597df42d98bddffd80fd575d12a1.properties"
+    }
+  ],
+  "old_assets_unchanged": 44,
+  "user_approved": true,
+  "no_clobber": true
+}

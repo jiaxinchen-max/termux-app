@@ -1,0 +1,175 @@
+{
+  "status": "Host_And_Device_Verified",
+  "date": "2026-11-27",
+  "overall_migration": "InProgress",
+  "upstream": {
+    "commit": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "sources": [
+      {
+        "path": "utilities/preferences/src/main/java/com/itsaky/androidide/preferences/internal/EditorPreferences.kt",
+        "sha256": "148f6f325bd4c29085794207a7204588673022654891fb80e023195725b257b0",
+        "local_matches_fixed": true
+      },
+      {
+        "path": "core/app/src/main/java/com/itsaky/androidide/preferences/editorPrefExts.kt",
+        "sha256": "767810022f5b77f7dbce67c2483761b912991b80aa50b799c2a6ae6dbce1a136",
+        "local_matches_fixed": true
+      },
+      {
+        "path": "core/app/src/main/java/com/itsaky/androidide/ui/CodeEditorView.kt",
+        "sha256": "76a16a3872d0f99cc49e97893250391e6d191fd1f12b96b93c4f136e31a2be94",
+        "local_matches_fixed": true
+      },
+      {
+        "path": "editor/impl/src/main/java/com/itsaky/androidide/editor/language/IDELanguage.kt",
+        "sha256": "8c7597a8a00333d278b998d7881fad84019eeccf6dbdf793597a3cd635a72958",
+        "local_matches_fixed": true
+      }
+    ],
+    "scope": "subset of common editor preferences; not a complete settings or language migration",
+    "pinned_sora_code_editor_sha256": "83e914cb6245ee357ca1e8da2a02867ca98c7ee57b7879a59f1d7ee004d1a943",
+    "pinned_sora_source_unchanged": true
+  },
+  "settings": [
+    "integer text size 6..32 sp",
+    "tab/indent width 2/4/6/8",
+    "soft spaces or hard tabs",
+    "word wrapping",
+    "pinned line numbers",
+    "font ligatures",
+    "selection magnifier",
+    "ICU word selection with upstream pre-API24 fallback",
+    "backspace empty-line indentation",
+    "backspace indentation width",
+    "leading/inner/trailing/empty-line whitespace and line separators"
+  ],
+  "behavior": [
+    "workspace More and Tools entries",
+    "dialog changes staged until OK; reset explicitly commits defaults",
+    "cancel or Activity destruction does not apply dialog changes",
+    "current editor updates without replacing Content or adding undo entries",
+    "later tabs/recreated editors load persisted preferences",
+    "UTF16 selection range retained across tab changes, rename session objects and Activity recreation",
+    "explicit navigation and project replacement collapse selection to target cursor",
+    "malformed preference types/ranges safely default"
+  ],
+  "hard_tab_adaptation": {
+    "reason": "Pinned Sora indentLines computes requiredSpaces=tabWidth-(spaces%tabWidth), so the aligned branch still inserts spaces despite language.useTab().",
+    "host_change": "Only hard-tab leading indentation is overridden; normalize selected leading whitespace to next tab stop through original Content batch edits, preserving one-step undo. Soft indentation and inline tab insertion remain upstream paths.",
+    "covered": [
+      "single line hard tab and undo",
+      "multi-line mixed indentation, emoji, undo/redo",
+      "actual soft/hard tab and single/multi-space backspace on API35 device"
+    ]
+  },
+  "host_tests": {
+    "tests": 145,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "settings_suite": {
+    "name": "com.termux.ui.ide.IdeEditorSettingsTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-27T03:23:56",
+    "hostname": "FW97X1MQVQ",
+    "time": "0.24"
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "a69442c3ff4b924ca9a9eae263674c3a1c2da8aeee283351b112f71ec52e4629",
+    "apk_bytes": 51002001,
+    "dex_count": 17,
+    "defined_classes": 15412,
+    "missing_classes": [],
+    "errors": [],
+    "signature_verified": true,
+    "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk"
+  },
+  "installation": [
+    {
+      "package": "com.termux",
+      "expected_sha256": "a69442c3ff4b924ca9a9eae263674c3a1c2da8aeee283351b112f71ec52e4629",
+      "installed_sha256": "a69442c3ff4b924ca9a9eae263674c3a1c2da8aeee283351b112f71ec52e4629",
+      "install_exit": 0
+    },
+    {
+      "package": "com.termux.test",
+      "expected_sha256": "b4623b3b49ba21ff5dd536e825d8bfce914ef06e25a0c13f570bceabf7f67411",
+      "installed_sha256": "b4623b3b49ba21ff5dd536e825d8bfce914ef06e25a0c13f570bceabf7f67411",
+      "install_exit": 0
+    }
+  ],
+  "device": {
+    "original_projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome"
+    ],
+    "test_projects_cleaned": true,
+    "normal_launcher_command_succeeded": true,
+    "serial": "emulator-5556",
+    "avd": "Pixel_Fold_API_35",
+    "api": 35,
+    "tests": 11,
+    "failures": 0,
+    "runs": [
+      {
+        "log": "editor-settings-device.log",
+        "tests": 1,
+        "seconds": 15.869,
+        "failures": 0
+      },
+      {
+        "log": "editor-settings-device-regression.log",
+        "tests": 10,
+        "seconds": 84.846,
+        "failures": 0
+      }
+    ],
+    "scope": [
+      "settings apply/cancel/reset",
+      "dialog canceled by recreation",
+      "persisted settings, draft, selection and undo across tab changes and recreation",
+      "no project file writes from settings/edits until explicit save",
+      "hard-tab and default-space indentation; one-space and indentation-width native backspace",
+      "2 close-files cases",
+      "4 search/regex/capture/project-navigation cases",
+      "file rename/recreate/copy/delete",
+      "native Java/XML formatting/recreate/undo",
+      "real Application startup"
+    ],
+    "user_editor_preferences_restored_by_test": true,
+    "data_preserved": true
+  },
+  "initial_device_failure": {
+    "log": "editor-settings-device-initial-spinner-focus.log",
+    "reason": "Spinner choice used default Espresso root, selecting a nonfocused base window. Explicit dropdown mode and platform-popup matcher fixed test targeting.",
+    "final_result": "1 new device case and 10 regression cases passed on final installed APK"
+  },
+  "runtime_components": {
+    "changed": false,
+    "compiled_locally": false,
+    "published": false,
+    "local_component_build_tasks": [],
+    "builder_probe": "6022 SSH reachable; Corretto 17.0.10.7.1 checked at /home/builder/ide-component-builder/tools/jdk-17.0.10-corretto; java absent only from non-login PATH"
+  },
+  "environment": {
+    "avd_restarted": false,
+    "persistent_avd_settings_changed": false,
+    "local_containers_started": false
+  },
+  "remaining": [
+    "custom fonts and color schemes",
+    "auto-save and sticky scope UI",
+    "remaining editor actions and language completion/format settings",
+    "automatic semantic interactions and code actions",
+    "layout preview/designer and runtime logs",
+    "remaining parity-matrix integration/compatibility checks"
+  ],
+  "scope_correction": "XML definition/reference/signature/diagnostics are fixed-upstream gaps per existing design, not migration requirements. Removed contradictory XML-diagnostics task/product gap wording.",
+  "workspace": "No commit or push; previous dirty files and X11 submodules retained"
+}

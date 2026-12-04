@@ -1,0 +1,15 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+    <!-- keep style-selected theme references -->
+    <LinearLayout style="@style/OverlayWrap.Child" android:layout_width="match_parent" android:layout_height="48dp">
+        <TextView android:layout_width="240dp" android:layout_height="48dp" android:text="Blue subtree" />
+    </LinearLayout>
+    <TextView style="@style/OverlayItem" android:theme="@style/OverlayGreen" android:text="XML green" />
+    <TextView style="@style/OverlayItem" android:theme="@null" android:text="Explicit null" />
+    <TextView style="?attr/overlayPanelStyle" android:layout_width="240dp" android:layout_height="40dp" />
+    <include layout="@layout/style_theme_panel" style="@style/OverlaySlot" />
+    <include layout="@layout/style_theme_panel" />
+    <include layout="@layout/style_theme_rows" style="@style/OverlaySlot" />
+    <TextView android:layout_width="240dp" android:layout_height="40dp" android:text="Widget default theme ignored" />
+    <TextView android:layout_width="240dp" android:layout_height="40dp" android:textAppearance="@style/OverlayAppearance" android:text="Appearance theme ignored" />
+</LinearLayout>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="ide_xml_completion_status" type="id" />
+    <string name="ide_xml_completion_enable">Automatically show XML completions</string>
+    <string name="ide_xml_completion_summary">Requests suggestions after a pause of at least 2 seconds when editing the manifest or supported resource XML. Requires a synced project and native JDK. Tap a suggestion or press Tab to accept the first or highlighted one.</string>
+    <string name="ide_xml_completion_waiting">XML completion: waiting for edits to settle</string>
+    <string name="ide_xml_completion_working">Loading XML completions…</string>
+    <string name="ide_xml_completion_paused">Automatic XML completion paused</string>
+    <string name="ide_xml_completion_ready">XML completion: %1$d candidates</string>
+    <string name="ide_xml_completion_partial">XML completion: %1$d candidates, possibly incomplete · tap for details</string>
+    <string name="ide_xml_completion_failed">Automatic XML completion unavailable: %1$s</string>
+</resources>

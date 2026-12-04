@@ -1,0 +1,120 @@
+{
+  "component": {
+    "component": "androidide-xml-language-0aa035388cbf0fb288833e92d1ba689ac8d1b254258f9aa47deb246a1ee9e572.jar",
+    "bytes": 10272481,
+    "sha256": "0aa035388cbf0fb288833e92d1ba689ac8d1b254258f9aa47deb246a1ee9e572",
+    "source": "androidide-xml-language-source-0aa035388cbf0fb288833e92d1ba689ac8d1b254258f9aa47deb246a1ee9e572.zip",
+    "source_bytes": 419762,
+    "source_sha256": "2eb267d9b83ea8b4f8cd4a4abb8f49a63c30466a5650e43c3e9498f544d7d630",
+    "tooling_sha256": "983dc4968a5f1800226e391031a1da26a58784f41c681b254c2496f4714b59df",
+    "pinned_source_files": 102,
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90"
+  },
+  "source_audit": {
+    "status": "passed",
+    "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "source_zip_sha256": "2eb267d9b83ea8b4f8cd4a4abb8f49a63c30466a5650e43c3e9498f544d7d630",
+    "upstream_lock_files": 102,
+    "upstream_sdk_api_parser_compiled": true,
+    "tests": {
+      "LayoutClassTagsTest": 3,
+      "ManifestPermissionApiTest": 3,
+      "ManifestValueCompletionTest": 3,
+      "ModuleResourceNamespacesTest": 4,
+      "NamespaceImportTest": 2,
+      "OriginalModuleResourcesTest": 5,
+      "PackageUriCompletionTest": 3,
+      "ProjectResourceCacheTest": 2,
+      "ResourceSchemaCompletionTest": 3,
+      "XmlCompletionTest": 8
+    },
+    "test_count": 36,
+    "license_and_notices_present": true,
+    "tooling_input_verified": true
+  },
+  "host_tests": {
+    "status": "passed",
+    "tests": 11,
+    "suites": {
+      "IdeXmlCompletionSnapshotTest": 10,
+      "IdeXmlComponentPinTest": 1
+    }
+  },
+  "reproduction": {
+    "status": "passed",
+    "identical": true,
+    "jar_sha256": "0aa035388cbf0fb288833e92d1ba689ac8d1b254258f9aa47deb246a1ee9e572",
+    "source_zip_sha256": "2eb267d9b83ea8b4f8cd4a4abb8f49a63c30466a5650e43c3e9498f544d7d630",
+    "source_zip_stayed_remote": true,
+    "fresh_extracted_offline_source": true
+  },
+  "publication": {
+    "status": "passed",
+    "old_assets": 293,
+    "source_zip_stored_remotely": true,
+    "assets": [
+      {
+        "name": "androidide-xml-language-0aa035388cbf0fb288833e92d1ba689ac8d1b254258f9aa47deb246a1ee9e572.jar",
+        "bytes": 10272481,
+        "sha256": "0aa035388cbf0fb288833e92d1ba689ac8d1b254258f9aa47deb246a1ee9e572",
+        "id": 817264718,
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-0aa035388cbf0fb288833e92d1ba689ac8d1b254258f9aa47deb246a1ee9e572.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "androidide-xml-language-source-0aa035388cbf0fb288833e92d1ba689ac8d1b254258f9aa47deb246a1ee9e572.zip",
+        "bytes": 419762,
+        "sha256": "2eb267d9b83ea8b4f8cd4a4abb8f49a63c30466a5650e43c3e9498f544d7d630",
+        "id": 817265192,
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-source-0aa035388cbf0fb288833e92d1ba689ac8d1b254258f9aa47deb246a1ee9e572.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "xml-language-0aa035388cbf0fb288833e92d1ba689ac8d1b254258f9aa47deb246a1ee9e572.properties",
+        "bytes": 387,
+        "sha256": "ca507d1bf752d72563ae830454ad739a62f9c14969de824ac411c28c870bb274",
+        "id": 817265296,
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/xml-language-0aa035388cbf0fb288833e92d1ba689ac8d1b254258f9aa47deb246a1ee9e572.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 296
+  },
+  "device_result": {
+    "status": "passed",
+    "platform_permission": "android.permission.POST_NOTIFICATIONS",
+    "since": 33,
+    "manual_hint_visible": "Added in API 33",
+    "undo_restored_draft": true,
+    "disk_unchanged": true,
+    "gradle_jobs": 0
+  },
+  "install": {
+    "status": "passed",
+    "installed_apk_sha256": "465cebcef2fc4301ee7cf06ec46318be94cf2644eb34cc9d38c31aba19a84c4a",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preferences_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "arm64_boundary": {
+    "status": "passed",
+    "apk_sha256": "465cebcef2fc4301ee7cf06ec46318be94cf2644eb34cc9d38c31aba19a84c4a",
+    "apk_bytes": 46986806,
+    "dex_count": 17,
+    "defined_classes": 15817,
+    "missing_classes": [],
+    "errors": []
+  },
+  "status": "passed",
+  "version": 16,
+  "device_seconds": 27.013,
+  "source_job": "/home/builder/ide-component-builder/jobs/xml-manifest-permission-api-v16"
+}

@@ -1,0 +1,117 @@
+{
+  "status": "passed",
+  "component": {
+    "bytes": 1399784,
+    "sha256": "07dd16e51f5158a68838b974513bad10f08b4c3d8bb6f2a674c25350b46acd73",
+    "source_zip_bytes": 3094812,
+    "source_zip_sha256": "2e901a3f9daeb2104c0643dd3e0b7545ef21f8a4d622f96b45aa9cfbeedc12ce",
+    "resource_dependency_classes": 905,
+    "resource_dependency_sources": 51,
+    "resource_dependency_compiled_locally": false
+  },
+  "reproduction": "original-xml-reproduction.json",
+  "engine": {
+    "status": "passed",
+    "engine": "original AndroidIDE/AAPT XmlProcessor + XmlNode on ART",
+    "production_preview_parse_calls": 2,
+    "aliases_and_foreign_namespace": true,
+    "fresh_document": true,
+    "invalid_entity_size_depth_node_and_cancel_rejected": true,
+    "editor_xml_unchanged": true,
+    "elapsed_ms": 4262
+  },
+  "ui": {
+    "status": "passed",
+    "actual_native_control_tap_selection": true,
+    "refresh_rotation_add_undo_destroy_previous_viewports": true,
+    "system_close_preserves_editable_viewport": true,
+    "apply_and_unchanged_cancel_destroy": true,
+    "scaled_canvas_sdk_screen_transform": true,
+    "palette_add_undo": true,
+    "web_alpha_and_recreation": true,
+    "single_editor_history": true,
+    "web_native_overlay_preserved": true,
+    "disk_unchanged": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0,
+    "elapsed_ms": 23587
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "9c8d74d2b7eb44dbed4fe4f944f19536d8ef80a692b109a232383e2f2ccc4a22",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48897320,
+    "apk_sha256": "9c8d74d2b7eb44dbed4fe4f944f19536d8ef80a692b109a232383e2f2ccc4a22",
+    "dex_files": 17,
+    "classes": 15698,
+    "optional_xml_processor_embedded": false
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 173,
+    "assets": [
+      {
+        "name": "designer-drawables-v24-07dd16e51f51.jar",
+        "id": 811996222,
+        "bytes": 1399784,
+        "sha256": "07dd16e51f5158a68838b974513bad10f08b4c3d8bb6f2a674c25350b46acd73",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v24-07dd16e51f51.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v24-07dd16e51f51-sources.zip",
+        "id": 811996588,
+        "bytes": 3094812,
+        "sha256": "2e901a3f9daeb2104c0643dd3e0b7545ef21f8a4d622f96b45aa9cfbeedc12ce",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v24-07dd16e51f51-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v24-07dd16e51f51.properties",
+        "id": 811996964,
+        "bytes": 254,
+        "sha256": "fce968647389885612518d3045e867dd17dc7917bda30e819d33deccdf854cb1",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v24-07dd16e51f51.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 176
+  },
+  "actual_reuse": [
+    "Unchanged original AndroidIDE/AAPT XmlProcessor, XmlResourceBuilder, protobuf XmlNode and relocated JAXP/StAX from two SHA/size pinned remotely built inputs; SDK D8 only",
+    "Real editable preview root and included layout snapshots consume original XmlNode-derived DOM when optional plugin is loaded",
+    "Original Kotlin-internal factory accessed through its public JVM getter by a small SDK adapter; factory configuration and parse serialized on its monitor",
+    "Render-only namespace/attribute/text transfer through shared platform DOM ABI; original editor source/serialization/history unchanged"
+  ],
+  "boundary": [
+    "DTD and external entities disabled on original factory, resolver rejects; no sourcePath IO",
+    "SDK pull preflight only enforces complete-document size/event/node/depth/attribute/cancellation bounds before original recursive processor; not counted as a newly implemented parser",
+    "1Mi UTF16 source/32768 token events/4096 element nodes/64 depth/128 attributes; cancellation checked before/during preflight and output transfer",
+    "19 fixed SHA-locked relocated JAXP property bundles plus fixed reflection-loaded Xerces message bundle family; host accepts only the expected JAXP resource paths after whole-payload SHA validation",
+    "51 preserved AAPT/resources source inputs and existing remote corresponding source archive URLs/digests in the SDK source package; no JVM source archive downloaded locally"
+  ],
+  "limits": [
+    "Original LayoutInflaterImpl main loop, persistent view model trees, selected project/module resource facade and palette/applyBasic metadata remain pending.",
+    "Editor DOM parser remains responsible for editable text, source formatting and history; plugin XML parser is render-only and optional; older plugin API returns null and retains existing path.",
+    "Original aapt:attr outlining executes but multi-resource output is explicitly rejected until the full inline resource/inflater bridge is wired; no silent loss of inline resource content.",
+    "Include source identities are resource snapshot names; primary source identity uses selected source file path without opening it in plugin.",
+    "Existing API35 emulator only; older/OEM ART not validated this round.",
+    "Two directly affected engine/UI methods only; no language, game or whole-widget regression repeated."
+  ],
+  "next": "Original persistent model tree and LayoutInflaterImpl integration; see original-inflater-next-stage-audit.json"
+}

@@ -1,0 +1,76 @@
+{
+  "status": "passed",
+  "design_plugin_version": 48,
+  "sdk": 34,
+  "component": {
+    "bytes": 1535404,
+    "sha256": "0937f4f5599df931c934fffca17b2cdfcc4cf7bce01ae4281032330202831256",
+    "source_zip_bytes": 3259764,
+    "source_zip_sha256": "b70350d33839a73acfa77f8f7b47d02eb92dfe5553fa6d8f91f1de3f673667b3",
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "upstream_compiled_files": 106
+  },
+  "device": {
+    "status": "passed",
+    "serial": "emulator-5556",
+    "tests": [
+      "com.termux.app.IdeLayoutDesignerUiTest#rtlPreviewReordersHorizontalChildrenAtAuthoredIncludeBoundaries",
+      "com.termux.ui.ide.IdeNativeThemeUiTest#automaticActivityThemeFollowsDynamicIncludesPerActivity"
+    ],
+    "seconds": 26.414,
+    "apk_sha256": "e0473eb3f79bb0f69838d55691cb3f449cc725e39cb15f53be3fac31009b6827",
+    "component_sha256": {
+      "drawables": "0937f4f5599df931c934fffca17b2cdfcc4cf7bce01ae4281032330202831256"
+    },
+    "matches_android_layout_inflater": true,
+    "original_xml_preserved": true,
+    "read_only_sora_xml_and_copy": true
+  },
+  "rtl_geometry_device": {
+    "status": "passed",
+    "serial": "emulator-5556",
+    "tests": [
+      "com.termux.app.IdeLayoutDesignerUiTest#rtlPreviewReordersHorizontalChildrenAtAuthoredIncludeBoundaries",
+      "com.termux.ui.ide.IdeNativeLayoutParamsDeviceTest#actualParentParametersMatchNativeGridWeightsRtlIncludesAndRootMerge"
+    ],
+    "seconds": 14.496,
+    "apk_sha256": "ede969b94bb6476b0aa0795110628fd0abdcac3406ba5f6b8647ab3b4486a771",
+    "component_sha256": {
+      "drawables": "0937f4f5599df931c934fffca17b2cdfcc4cf7bce01ae4281032330202831256"
+    },
+    "matches_android_layout_inflater": true,
+    "original_xml_preserved": true
+  },
+  "reproduction": {
+    "status": "passed",
+    "sha256": "0937f4f5599df931c934fffca17b2cdfcc4cf7bce01ae4281032330202831256",
+    "source_zip_sha256": "b70350d33839a73acfa77f8f7b47d02eb92dfe5553fa6d8f91f1de3f673667b3"
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "e0473eb3f79bb0f69838d55691cb3f449cc725e39cb15f53be3fac31009b6827",
+    "apk_bytes": 46137393,
+    "dex_count": 17,
+    "defined_classes": 15963,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk"
+  },
+  "host_tests": {
+    "tests": 15,
+    "skipped": 0,
+    "errors": 0,
+    "failures": 0,
+    "suite": "IdeLayoutManifestTest",
+    "test_compilation_exclusion": "IdeEditorSearchTest.java uses a stale constructor"
+  },
+  "coverage": [
+    "editable and system previews apply the configured LTR or RTL root direction",
+    "native margin, gravity, grid and merge geometry across four configurations",
+    "physical RTL horizontal drag uses authored include boundaries and supports undo",
+    "read-only Sora XML view copies the exact draft",
+    "dynamic include Activity association and direct View Binding coexist"
+  ],
+  "publication": "layout-v48-publication.json",
+  "previous_theme_engine_verification": "layout-v47-verification.json"
+}

@@ -1,6 +1,9 @@
 package com.termux.ui.ide;
 
 import android.content.Context;
+import android.system.ErrnoException;
+import android.system.Os;
+import android.system.StructStat;
 import android.util.AtomicFile;
 import java.io.*;
 import java.util.*;
@@ -37,16 +40,57 @@ public final class IdeJobStore {
     public static boolean active(Properties state) {
         return Arrays.asList("queued", "running", "cancelling").contains(state.getProperty("state"));
     }
+    public static final class LogPosition {
+        private final String jobId;
+        private final long device, inode, offset;
+
+        private LogPosition(String jobId, long device, long inode, long offset) {
+            this.jobId = jobId;
+            this.device = device;
+            this.inode = inode;
+            this.offset = offset;
+        }
+
+        public boolean belongsTo(Properties task) {
+            return jobId.equals(task.getProperty("id"));
+        }
+    }
+
+    public static final class LogTail {
+        public final String text;
+        public final LogPosition end;
+
+        private LogTail(String text, LogPosition end) {
+            this.text = text;
+            this.end = end;
+        }
+    }
+
     public String log(Properties state) throws IOException {
+        return tail(state, null).text;
+    }
+
+    public LogTail tail(Properties state, LogPosition after) throws IOException {
         String id = state.getProperty("id");
-        if (id == null) return "";
+        if (id == null) return new LogTail("", null);
         File log = new File(directory(id), "output.log");
-        if (!log.isFile()) return "";
         try (RandomAccessFile in = new RandomAccessFile(log, "r")) {
-            long start = Math.max(0, in.length() - 65536);
+            StructStat file = Os.fstat(in.getFD());
+            long end = file.st_size;
+            // Rotation changes the inode. In that case the replacement starts with new output.
+            long cleared = after != null && after.belongsTo(state) && after.device == file.st_dev && after.inode == file.st_ino
+                ? Math.min(after.offset, end) : 0;
+            long start = Math.max(cleared, end - 65536);
             in.seek(start);
-            byte[] data = new byte[(int)(in.length() - start)]; in.readFully(data);
-            return (start == 0 ? "" : "…\n") + new String(data, java.nio.charset.StandardCharsets.UTF_8);
+            byte[] data = new byte[(int) (end - start)];
+            in.readFully(data);
+            String text = (start > cleared ? "…\n" : "") + new String(data, java.nio.charset.StandardCharsets.UTF_8);
+            return new LogTail(text, new LogPosition(id, file.st_dev, file.st_ino, end));
+        } catch (FileNotFoundException missing) {
+            if (!log.isFile()) return new LogTail("", new LogPosition(id, -1, -1, 0));
+            throw missing;
+        } catch (ErrnoException error) {
+            throw new IOException(error);
         }
     }
     /** Stale output is moved away before each build, never inferred from mtime alone. */

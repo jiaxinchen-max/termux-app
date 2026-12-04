@@ -1,0 +1,62 @@
+{
+  "status": "passed",
+  "design_plugin_version": 46,
+  "sdk": 34,
+  "component": {
+    "bytes": 1534192,
+    "sha256": "38e2cc8181db5cd63d01226518e5929779ea823e6965a7315791f7c3ecbaa343",
+    "source_zip_bytes": 3259049,
+    "source_zip_sha256": "9cd636635c240a01b0e262336b3cf9d7a2faa02c9e7cee53855b73638ab6f0b6",
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "upstream_compiled_files": 106
+  },
+  "device": {
+    "status": "passed",
+    "serial": "emulator-5556",
+    "test": "com.termux.ui.ide.IdeNativePackagesEngineTest#themedIncludesFollowAndroidScopesAndRejectInvalidTargets",
+    "seconds": 10.079,
+    "apk_sha256": "b4b718525a63d95e09445d72f83c7d95ee7009f13108f1c1e0d9f8bd0dcbb9ea",
+    "component_sha256": {
+      "drawables": "38e2cc8181db5cd63d01226518e5929779ea823e6965a7315791f7c3ecbaa343"
+    },
+    "matches_android_layout_inflater": true,
+    "original_xml_preserved": true
+  },
+  "reproduction": {
+    "status": "passed",
+    "sha256": "38e2cc8181db5cd63d01226518e5929779ea823e6965a7315791f7c3ecbaa343",
+    "source_zip_sha256": "9cd636635c240a01b0e262336b3cf9d7a2faa02c9e7cee53855b73638ab6f0b6"
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "b4b718525a63d95e09445d72f83c7d95ee7009f13108f1c1e0d9f8bd0dcbb9ea",
+    "apk_bytes": 46129201,
+    "dex_count": 17,
+    "defined_classes": 15956,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk"
+  },
+  "coverage": [
+    "theme attribute indirection and shorthand syntax",
+    "day/night style qualifiers",
+    "alias to a private layout",
+    "include overlay precedence over target root theme",
+    "merge and nested cross-package include",
+    "parent-view scope and sibling isolation",
+    "include dimensions and original author XML",
+    "undefined attribute, non-layout resource, framework layout and cycle rejection"
+  ],
+  "publication": "layout-include-v46-publication.json",
+  "host_tests": {
+    "tests": 16,
+    "skipped": 0,
+    "errors": 0,
+    "failures": 0,
+    "suites": [
+      "IdeLayoutIncludeTest",
+      "IdeLayoutThemeTest"
+    ],
+    "test_compilation_exclusion": "IdeEditorSearchTest.java uses a stale constructor"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "candidate_version": 41,
+  "scope": "Explicit package-owned values snapshots with native SDK AAPT2 and public PackageManager split Resources loading",
+  "reference_order": "Existing original TableExtractor/ResourceTable Reference values; no replacement XML/reference parser",
+  "visibility": "Native AAPT2 authoritative, private cross-package references rejected",
+  "identity": "Actual temporary table package IDs and per-resource asset cookie, private manifest namespace metadata and SHA receipt; no project R values",
+  "bounded": "32 packages, 8MiB value input, 4MiB per APK, 16MiB total output, 64KiB receipt; original per-file and XML limits retained",
+  "not_claimed": [
+    "Arbitrary dependency XML drawable/layout/font transport",
+    "Original full resource registry lifecycle",
+    "Application or dependency installed R ID compatibility",
+    "Broader Android API/OEM compatibility"
+  ]
+}

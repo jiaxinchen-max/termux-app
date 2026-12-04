@@ -1,0 +1,127 @@
+{
+  "status": "passed",
+  "component": {
+    "bytes": 1483634,
+    "sha256": "a791bf36160114cc0a140465f3a9be991a54a839620fb3222804a35649c29708",
+    "source_zip_bytes": 3217882,
+    "source_zip_sha256": "181b82a1abd6c52c2d6283455022f9264d09970f23110b5568a99dc8b2d0c000",
+    "upstream_compiled_files": 104,
+    "resource_dependency_classes": 1011,
+    "resource_dependency_sources": 56,
+    "resource_dependency_compiled_locally": false
+  },
+  "reproduction": "original-values-reproduction.json",
+  "engine": {
+    "status": "passed",
+    "original_table_extractor_and_resource_table": true,
+    "locale_night_per_name_config_selection": true,
+    "strings_escapes_aliases_and_literal_reference_text": true,
+    "integer_hex_negative_bool_color_dimension": true,
+    "arrays_native_spinner_and_list_without_archive": true,
+    "immutable_snapshot_and_fresh_arrays": true,
+    "malformed_dtd_duplicate_and_cancel_guards": true,
+    "foreign_namespace_not_guessed": true
+  },
+  "ui": {
+    "status": "passed",
+    "original_compiled_text_escapes_color_and_array_rows": true,
+    "literal_reference_text_not_resolved_twice": true,
+    "no_aapt_image_archive": true,
+    "source_reload_recreate_and_draft_history": true,
+    "save_keeps_references_and_resource_source": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "7f94ba00f67d1875b5f89573675b8ab58e8a5450504fbdb035ebadd0e496c1d5",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48898412,
+    "apk_sha256": "7f94ba00f67d1875b5f89573675b8ab58e8a5450504fbdb035ebadd0e496c1d5",
+    "dex_files": 17,
+    "classes": 15722,
+    "optional_xml_processor_embedded": false,
+    "previous_apk_bytes": 48898412,
+    "delta_bytes": 0,
+    "optional_table_extractor_and_resource_table_embedded": false
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 191,
+    "assets": [
+      {
+        "name": "designer-drawables-v30-a791bf361601.jar",
+        "id": 812422167,
+        "bytes": 1483634,
+        "sha256": "a791bf36160114cc0a140465f3a9be991a54a839620fb3222804a35649c29708",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v30-a791bf361601.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v30-a791bf361601-sources.zip",
+        "id": 812422317,
+        "bytes": 3217882,
+        "sha256": "181b82a1abd6c52c2d6283455022f9264d09970f23110b5568a99dc8b2d0c000",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v30-a791bf361601-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v30-a791bf361601.properties",
+        "id": 812422549,
+        "bytes": 254,
+        "sha256": "af84e09ebd7e54f27d13a12f7f078dd73e7e608c6402c8e9df0a3e80cc41b7dd",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v30-a791bf361601.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 194
+  },
+  "source_audit": {
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "actual_reuse": "Unchanged remotely compiled AAPT TableExtractor/ResourceTable/ResourceEntry/ResourceValues, through ResourcePlugin.Snapshot in actual source and merged preview values path",
+    "sdk_adapters": [
+      "OriginalValues bounds/preflight and immutable no-Context snapshot",
+      "OriginalResourceSelector configuration projection reused for original match/isBetterThan per-name selection",
+      "Public JVM getters for existing ConfigDescription/reference parser module metadata",
+      "Original TableExtractor consumes shared JAXP XML factory under same monitor as existing XmlProcessor; external entities/DTD disabled",
+      "Host theme keeps typed string references until final native setter to avoid escaped literal references being resolved again",
+      "Original string-array values directly feed original widget handlers and native Spinner/ListView adapters, without an aapt image archive"
+    ],
+    "limits": [
+      "Selected unqualified resource snapshots only; no guessed project/framework ownership or linked resource IDs",
+      "Style/theme item merging still uses existing bounded host parser; full original style-bag/AbstractParser/module interfaces remain pending",
+      "Styled strings return original plain ref.value text, matching existing upstream string resolver; no new span rendering claim",
+      "Invalid original values compilation is surfaced as a warning with existing bounded legacy fallback; older payload compile() defaults to null",
+      "32 files/64KiB per file/512KiB aggregate/512 named entries; array128 items/text4096; reference16; cancellation and XML structural guards"
+    ],
+    "platform_classes_not_repackaged": [
+      "org/w3c/dom/TypeInfo.class",
+      "org/xml/sax/ErrorHandler.class",
+      "org/xml/sax/Locator.class",
+      "org/xml/sax/SAXException.class",
+      "org/xml/sax/SAXParseException.class"
+    ],
+    "resource_classes": 1011,
+    "resource_sources": 56,
+    "standalone_jvm_compiled_locally": false,
+    "status": "published-source-reproduced-device-verified",
+    "sdk_upstream_compiled_sources": 104
+  },
+  "validation_scope": "2 new directly affected ART methods; no old game/language/all-widget regression",
+  "next": "Original AbstractParser/basicParseUtils instance/scoped bindings and original style-bag/project namespace/framework resource integration"
+}

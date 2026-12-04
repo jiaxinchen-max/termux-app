@@ -1,0 +1,95 @@
+{
+  "status": "published-and-public-download-verified",
+  "overall_migration": "InProgress",
+  "feature": "Implement inherited abstract methods",
+  "component": {
+    "component": "java",
+    "source_sha256": "503b34701a9c4a32793df8d103e206fcee1f8b94ec1e4e3b35425d9893d489ac",
+    "jar_sha256": "44d791f5bedec0271fa37b1ec37524d148d0d29ae0de82b3e28cc849190b92d6",
+    "jar_bytes": 7914854,
+    "job": "/home/builder/ide-component-builder/jobs/490147cb9fa947aaa1629e4638b0040d",
+    "tests": {
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "builder": "builder@120.24.191.156:6022",
+    "transfer_recovered_using_legacy_scp": true,
+    "result_zip_sha256": "842491702673c78f9b02a85e04d87589a4301eda75a7d4737637cf1d50f87b5a"
+  },
+  "source_reproduction": {
+    "source_sha256": "79903da6d407d4f34f8a3b75846e73435e4c7bcf432169e5a560f5512f076c55",
+    "expected_sha256": "44d791f5bedec0271fa37b1ec37524d148d0d29ae0de82b3e28cc849190b92d6",
+    "tests_rerun": false,
+    "build_exit": 0,
+    "rebuilt_sha256": "44d791f5bedec0271fa37b1ec37524d148d0d29ae0de82b3e28cc849190b92d6",
+    "identical": true
+  },
+  "host": {
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "filter": "com.termux.ui.ide.IdeJavaCodeGenerationTest",
+    "full_regression_rerun": false
+  },
+  "device": {
+    "passed": true,
+    "seconds": 104.772,
+    "metrics": {
+      "project": "ui-implement-methods-08a60cc1-54a5-46ad-aff4-f068b417e076",
+      "job_id": "158c5726-f087-496c-8d82-f30634392b27",
+      "sync_ms": 80353,
+      "synced_at": 1795876760498,
+      "uses_unsaved_interface": true,
+      "generated_methods": 2,
+      "preview_cancel_apply": true,
+      "single_undo_redo_recreation": true,
+      "diagnostic_action": true,
+      "generated_code_compiles": true,
+      "disk_unchanged": true
+    }
+  },
+  "cleanup": {
+    "project_removed": "ui-implement-methods-08a60cc1-54a5-46ad-aff4-f068b417e076",
+    "model_and_job_removed": true,
+    "prior_completed_job_restored": true,
+    "original_projects_preserved": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome"
+    ],
+    "original_model_hashes_preserved": 11,
+    "original_language_tasks_preserved": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "installed_apks_unchanged": true,
+    "private_component_retained_pending_publication": false
+  },
+  "installed": [
+    {
+      "package": "com.termux",
+      "bytes": 51033169,
+      "sha256": "4980cc2fd07362514908f3fb752ee15fc111e8223997ccff84bc84004de03185",
+      "installed_sha256": "4980cc2fd07362514908f3fb752ee15fc111e8223997ccff84bc84004de03185"
+    },
+    {
+      "package": "com.termux.test",
+      "bytes": 940190,
+      "sha256": "0283d9eec573a3d38c4396885c6ee378acf737805c82deaf9a744c22261e33be",
+      "installed_sha256": "0283d9eec573a3d38c4396885c6ee378acf737805c82deaf9a744c22261e33be"
+    }
+  ],
+  "regression_scope": "11 new component tests + 2 related host tests + 1 new device flow; no old full-suite rerun",
+  "public_upload_performed": true,
+  "limitations": [
+    "Class and anonymous-class inherited methods only; interface/enum/record and converting own abstract declarations are not implemented.",
+    "Generated public methods throw UnsupportedOperationException placeholders; method bodies must be filled in.",
+    "Other generators and refactorings remain unfinished."
+  ],
+  "public_download_report": "implement-methods-public-download.json",
+  "public_device_report": "implement-methods-public-device.json",
+  "public_device_seconds": 31.531,
+  "public_device_scope": "Existing import action smoke only; no Gradle sync, no generator full-flow rerun"
+}

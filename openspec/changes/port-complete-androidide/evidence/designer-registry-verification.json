@@ -1,0 +1,89 @@
+{
+  "status": "passed",
+  "version": 44,
+  "host_tests": 16,
+  "device_tests": 2,
+  "device_seconds": 45.349,
+  "device_engine": {
+    "status": "passed",
+    "original_table_identity_reused": true,
+    "configuration_selection_isolated": true,
+    "changed_and_removed_packages_invalidated": true,
+    "failed_refresh_kept_registry": true,
+    "project_and_variant_isolated": true,
+    "close_disables_registry_keeps_existing_snapshot": true
+  },
+  "device_ui": {
+    "status": "passed",
+    "values_and_include_file_events": true,
+    "new_and_removed_qualified_directory": true,
+    "source_manifest_application_theme_reloaded": true,
+    "draft_history_and_recreate_preserved": true,
+    "designer_registry_recreated_and_previous_closed": true,
+    "manual_refresh_uses_existing_plugin": true,
+    "single_editor_history_and_save": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0
+  },
+  "install": {
+    "status": "passed",
+    "installed_apk_sha256": "9a09657ff8af415593de4cb0aafa37965fc78062d8e073defb5363270d9509bc",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preferences_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "reproduction": {
+    "status": "passed",
+    "fresh_sdk_source_jar_identical": true,
+    "fresh_source_zip_identical": true,
+    "jar_sha256": "290276aaaceb8ee00268d46b7c47e82e95fc8c88c4a89922481dc917130eac0c",
+    "source_zip_sha256": "fee7a4228c54cb0243b60548247e7ba55e53333e9c1bca136bd4fd10efd05428",
+    "standalone_jvm_components_built_locally": false
+  },
+  "apk_bytes": 48927643,
+  "apk_delta_bytes": 0,
+  "apk_sha256": "9a09657ff8af415593de4cb0aafa37965fc78062d8e073defb5363270d9509bc",
+  "optional_registry_embedded": false,
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 281,
+    "assets": [
+      {
+        "name": "designer-drawables-v44-290276aaaceb.jar",
+        "id": 817022440,
+        "bytes": 1532333,
+        "sha256": "290276aaaceb8ee00268d46b7c47e82e95fc8c88c4a89922481dc917130eac0c",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v44-290276aaaceb.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v44-290276aaaceb-sources.zip",
+        "id": 817022688,
+        "bytes": 3257117,
+        "sha256": "fee7a4228c54cb0243b60548247e7ba55e53333e9c1bca136bd4fd10efd05428",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v44-290276aaaceb-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v44-290276aaaceb.properties",
+        "id": 817023027,
+        "bytes": 254,
+        "sha256": "924a8fcd64791c0638a2472d177700d9c168a860f92b2489146b19679134762d",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v44-290276aaaceb.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 284
+  },
+  "scope": "Editable designer package tables. System layout binary archives keep their existing independent AAPT2 build."
+}

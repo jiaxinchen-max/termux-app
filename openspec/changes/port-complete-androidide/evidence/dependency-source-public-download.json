@@ -1,0 +1,80 @@
+{
+  "verified": true,
+  "anonymous": true,
+  "authorization_header_sent": false,
+  "assets": [
+    {
+      "component": "java",
+      "name": "androidide-java-language-20958354a1943d6dbc878b3ba42e9518dcc06c6442e659ce474d5255f6c62bd9.jar",
+      "bytes": 7796441,
+      "sha256": "20958354a1943d6dbc878b3ba42e9518dcc06c6442e659ce474d5255f6c62bd9",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-20958354a1943d6dbc878b3ba42e9518dcc06c6442e659ce474d5255f6c62bd9.jar",
+      "anonymous": true,
+      "verified": true,
+      "response_host": "release-assets.githubusercontent.com",
+      "observed_bytes": 7796441,
+      "observed_sha256": "20958354a1943d6dbc878b3ba42e9518dcc06c6442e659ce474d5255f6c62bd9"
+    },
+    {
+      "component": "java",
+      "name": "androidide-java-language-source-20958354a1943d6dbc878b3ba42e9518dcc06c6442e659ce474d5255f6c62bd9.zip",
+      "bytes": 2542158,
+      "sha256": "0e12f7d8aa8c00a3b10f3af9a7827f76a44a6eedf99c2ec583d66b2f0291dd1e",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-source-20958354a1943d6dbc878b3ba42e9518dcc06c6442e659ce474d5255f6c62bd9.zip",
+      "anonymous": true,
+      "verified": true,
+      "response_host": "release-assets.githubusercontent.com",
+      "observed_bytes": 2542158,
+      "observed_sha256": "0e12f7d8aa8c00a3b10f3af9a7827f76a44a6eedf99c2ec583d66b2f0291dd1e"
+    },
+    {
+      "component": "java",
+      "name": "java-language-20958354a1943d6dbc878b3ba42e9518dcc06c6442e659ce474d5255f6c62bd9.properties",
+      "bytes": 307,
+      "sha256": "aa166cf751767ebdbdeadf0fd17d9fe25afb0799002136552b38de3391c5da49",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/java-language-20958354a1943d6dbc878b3ba42e9518dcc06c6442e659ce474d5255f6c62bd9.properties",
+      "anonymous": true,
+      "verified": true,
+      "response_host": "release-assets.githubusercontent.com",
+      "observed_bytes": 307,
+      "observed_sha256": "aa166cf751767ebdbdeadf0fd17d9fe25afb0799002136552b38de3391c5da49"
+    },
+    {
+      "component": "tooling",
+      "name": "androidide-tooling-b489cef5e343a05dd1629f1bcc8440954bb21651a2b7314c60ac3d1c661962b8.jar",
+      "bytes": 18206447,
+      "sha256": "b489cef5e343a05dd1629f1bcc8440954bb21651a2b7314c60ac3d1c661962b8",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-tooling-b489cef5e343a05dd1629f1bcc8440954bb21651a2b7314c60ac3d1c661962b8.jar",
+      "anonymous": true,
+      "verified": true,
+      "response_host": "release-assets.githubusercontent.com",
+      "observed_bytes": 18206447,
+      "observed_sha256": "b489cef5e343a05dd1629f1bcc8440954bb21651a2b7314c60ac3d1c661962b8"
+    },
+    {
+      "component": "tooling",
+      "name": "androidide-tooling-source-b489cef5e343a05dd1629f1bcc8440954bb21651a2b7314c60ac3d1c661962b8.zip",
+      "bytes": 7584355,
+      "sha256": "0287441196b6e66f75dfec56544098a7fc7dbce62889d6785013443007e2d75b",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-tooling-source-b489cef5e343a05dd1629f1bcc8440954bb21651a2b7314c60ac3d1c661962b8.zip",
+      "anonymous": true,
+      "verified": true,
+      "response_host": "release-assets.githubusercontent.com",
+      "observed_bytes": 7584355,
+      "observed_sha256": "0287441196b6e66f75dfec56544098a7fc7dbce62889d6785013443007e2d75b"
+    },
+    {
+      "component": "tooling",
+      "name": "tooling-b489cef5e343a05dd1629f1bcc8440954bb21651a2b7314c60ac3d1c661962b8.properties",
+      "bytes": 302,
+      "sha256": "a9afe551c44880f41b32ecf60516cdc6f390ec82c8fdddb2b24402c7c5e3f968",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/tooling-b489cef5e343a05dd1629f1bcc8440954bb21651a2b7314c60ac3d1c661962b8.properties",
+      "anonymous": true,
+      "verified": true,
+      "response_host": "release-assets.githubusercontent.com",
+      "observed_bytes": 302,
+      "observed_sha256": "a9afe551c44880f41b32ecf60516cdc6f390ec82c8fdddb2b24402c7c5e3f968"
+    }
+  ],
+  "release_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/ide-components"
+}

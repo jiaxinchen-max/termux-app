@@ -1,0 +1,136 @@
+{
+  "status": "delivered",
+  "scope": "Signature source parameter names and compiler summary, including exact binary source attachments; manual and automatic windows",
+  "component": {
+    "component": "androidide-java-language-3d197094b58e8e4cfe5d5680683b2e82a9dc4032793a0f565b20d86b94e2b4fe.jar",
+    "bytes": 9782153,
+    "sha256": "3d197094b58e8e4cfe5d5680683b2e82a9dc4032793a0f565b20d86b94e2b4fe",
+    "reproduction_jdk": "Amazon Corretto 17.0.10+7",
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+    "source": "androidide-java-language-source-3d197094b58e8e4cfe5d5680683b2e82a9dc4032793a0f565b20d86b94e2b4fe.zip",
+    "source_bytes": 3343243,
+    "source_sha256": "a1167a05526e9ea03970e69b41bce21b4009f41e66207a4b15d1574f2ae8391c",
+    "pinned_source_files": 706
+  },
+  "compiled_original_surface": "Pinned AndroidIDE MarkdownHelper asMarkdown and its helpers, generated package/class adapter; unused MarkupContent factory omitted",
+  "remote_targeted_tests": 21,
+  "host_targeted_tests": 7,
+  "device_seconds": 27.527,
+  "device_metrics": {
+    "real_termux_jvm_attached_binary_docs_and_names": true,
+    "binary_owner_overloads_generic_substitution": true,
+    "engine_inputs": "actual Snake module plus explicit test-only binary/source attachment; stored Gradle model unchanged",
+    "native_process_exited": true,
+    "elapsed_ms": 26718,
+    "project": "RainbowVulkanSnake",
+    "synced_at": 1795973354254,
+    "new_syncs": 0,
+    "other_unsaved_source_names_and_summary": true,
+    "manual_and_automatic_windows": true,
+    "vararg_name_and_type_highlight": true,
+    "recreation_closes_popup_single_undo": true,
+    "disk_unchanged": true
+  },
+  "source_reproduction": {
+    "source_sha256": "a1167a05526e9ea03970e69b41bce21b4009f41e66207a4b15d1574f2ae8391c",
+    "expected_sha256": "3d197094b58e8e4cfe5d5680683b2e82a9dc4032793a0f565b20d86b94e2b4fe",
+    "tests_rerun": false,
+    "build_exit": 0,
+    "rebuilt_sha256": "3d197094b58e8e4cfe5d5680683b2e82a9dc4032793a0f565b20d86b94e2b4fe",
+    "identical": true
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 137,
+    "assets": [
+      {
+        "name": "androidide-java-language-3d197094b58e8e4cfe5d5680683b2e82a9dc4032793a0f565b20d86b94e2b4fe.jar",
+        "id": 810960516,
+        "bytes": 9782153,
+        "sha256": "3d197094b58e8e4cfe5d5680683b2e82a9dc4032793a0f565b20d86b94e2b4fe",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-3d197094b58e8e4cfe5d5680683b2e82a9dc4032793a0f565b20d86b94e2b4fe.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "androidide-java-language-source-3d197094b58e8e4cfe5d5680683b2e82a9dc4032793a0f565b20d86b94e2b4fe.zip",
+        "id": 810960902,
+        "bytes": 3343243,
+        "sha256": "a1167a05526e9ea03970e69b41bce21b4009f41e66207a4b15d1574f2ae8391c",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-source-3d197094b58e8e4cfe5d5680683b2e82a9dc4032793a0f565b20d86b94e2b4fe.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "java-language-3d197094b58e8e4cfe5d5680683b2e82a9dc4032793a0f565b20d86b94e2b4fe.properties",
+        "id": 810961177,
+        "bytes": 308,
+        "sha256": "48b02d9d3efced598e0a4b858a21c0759adf06c01cb4172ae0d3870babe939d0",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/java-language-3d197094b58e8e4cfe5d5680683b2e82a9dc4032793a0f565b20d86b94e2b4fe.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 140,
+    "source_archive_local_disk": false
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "20178fb81b2eda6bcff05879f022c3134374a0fee796eca1f7a5b56dcbc282c0",
+    "apk_bytes": 48895573,
+    "dex_count": 17,
+    "defined_classes": 15687,
+    "missing_classes": [],
+    "errors": []
+  },
+  "host_apk_delta_bytes": 0,
+  "optional_jvm_jar_delta_bytes": 13166,
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "20178fb81b2eda6bcff05879f022c3134374a0fee796eca1f7a5b56dcbc282c0",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true,
+    "unique_probe_and_fixture_removed_by_test": true,
+    "candidate": "verified remote JAR in private install directory; protocol/hash revalidated by native client"
+  },
+  "source_zip_on_host": false,
+  "remote_job": "/home/builder/ide-component-builder/jobs/java-signature-docs-v17-1796008316",
+  "release_directory": "delivery-final",
+  "binary_attachment_device_inputs": "actual Snake module inputs plus explicit test-only binary/source fixture; stored Gradle model unchanged, not a new AGP dependency sync claim",
+  "metadata_fallbacks": [
+    "missing/bad/mismatching binary attachment keeps original typed signatures",
+    "malformed/long summaries do not suppress signatures",
+    "source names are optional; host falls back to types when total names exceed display budget",
+    "summary uses remaining display space with resolved overload priority; all valid labels retained"
+  ],
+  "limits": {
+    "summary_utf16": 4096,
+    "brace_depth": 16,
+    "first_sentence_nodes": 256,
+    "attached_files_per_request": 16,
+    "methods_per_attached_file": 1024,
+    "summary_utf16_per_attached_file": 32768,
+    "host_display_utf16": 65536
+  },
+  "initial_findings": [
+    "Pinned DocTrees segments punctuation immediately after inline tags differently; retain compiler summary semantics, no new sentence splitter.",
+    "Original converter could loop on a stray closing brace; bounded admission plus generated-copy rejection prevents it.",
+    "Incremental/fresh JAR differed only in anonymous constructor LocalVariableTable inherited parameter name arg0 versus task. Clean language compilation restored byte-identical fresh source reproduction; no digest check relaxed."
+  ],
+  "remaining": [
+    "more SDK source attachment availability and broader language/AGP compatibility",
+    "persistent/incremental compiler caches and remaining IDE migration"
+  ],
+  "goal_still_active": true,
+  "upstream_gaps_not_counted_as_migration_blockers": [
+    "Original SignatureProvider/MarkdownHelper only requests compiler first sentence and does not traverse inherited documentation."
+  ]
+}

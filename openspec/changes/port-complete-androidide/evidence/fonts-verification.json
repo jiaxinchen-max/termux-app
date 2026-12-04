@@ -1,0 +1,123 @@
+{
+  "status": "delivered",
+  "scope": "selected-source-set local TTF/OTF and direct local binary font-family XML; font picker and read-only system preview",
+  "jvm_component": {
+    "component": "resource-merger-v4-56217b271ec1.jar",
+    "bytes": 7518322,
+    "sha256": "56217b271ec168a4275a312ba92f6ebe41bd2fb7ae86b09e37b4fe5a417eb157",
+    "source": "resource-merger-v4-56217b271ec1-sources.zip",
+    "source_bytes": 3938340,
+    "source_sha256": "660d0a066489c5f57f6c8bbb5ba5e60c315279b6e6f8f3a0aa375b11af8762fa",
+    "pin": "resource-merger-v4-56217b271ec1.properties",
+    "pin_bytes": 249,
+    "pin_sha256": "fe1d3eec311e3e6391d69e6380fa4ab5ab6968d162cd6e15339cfbe731fe5270",
+    "job": "/home/builder/ide-component-builder/jobs/resource-fonts-v4-1796001207116",
+    "jar_byte_identical": true,
+    "source_zip_offline_reproduction": true,
+    "targeted_tests": 6
+  },
+  "sdk_plugin": {
+    "bytes": 812439,
+    "sha256": "127a4eeb4ca8e9126b04db6b95f0b8f1de7926ae310401aeeab1228f083b7cb4",
+    "source_zip_bytes": 2842914,
+    "source_zip_sha256": "e61770c958f4562d890fac70056895bf4f083d339e649475422553c427732458"
+  },
+  "remote_targeted_tests": 6,
+  "host_targeted_tests": 2,
+  "engine_device_seconds": 3.047,
+  "designer_device_seconds": 27.456,
+  "strict_font_pixel_comparisons": 4,
+  "rejected_inputs": 9,
+  "native_sdk_reuse": [
+    "Typeface.Builder",
+    "AAPT2",
+    "Resources/FontResourcesParser",
+    "LayoutInflater/TextView"
+  ],
+  "original_resource_merger": "com.android.tools:sdk-common:31.6.1 ResourceSet/ResourceMerger file item FONT",
+  "first_failures": [
+    "New JVM test needed to accept original SAXParseException for malformed XML.",
+    "First SDK engine comparison exposed TextView skipping fonts in restricted Context; fixed only for validated local-font archives with prior whitelist/provider/active-attribute guards retained.",
+    "First UI run asserted disk immediately after async save; test wait fixed, only UI case rerun."
+  ],
+  "jvm_source_zip_stored_on_host": false,
+  "sdk_reproduction": "JAR and source ZIP byte-identical in new offline directory",
+  "jvm_reproduction": "JAR byte-identical in new remote offline directory",
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "79319a864c1a56d5d467bccd4795faeb8fc7d1c638e7d5ae4b0d80c5676f1c5b",
+    "apk_bytes": 48895573,
+    "dex_count": 17,
+    "defined_classes": 15684,
+    "missing_classes": [],
+    "errors": []
+  },
+  "host_apk_delta_from_newline_v3": 0,
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "overwrites": false,
+    "old_assets": 122,
+    "assets": [
+      {
+        "id": 810630938,
+        "name": "resource-merger-v4-56217b271ec1.jar",
+        "bytes": 7518322,
+        "sha256": "56217b271ec168a4275a312ba92f6ebe41bd2fb7ae86b09e37b4fe5a417eb157",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/resource-merger-v4-56217b271ec1.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "id": 810631354,
+        "name": "resource-merger-v4-56217b271ec1-sources.zip",
+        "bytes": 3938340,
+        "sha256": "660d0a066489c5f57f6c8bbb5ba5e60c315279b6e6f8f3a0aa375b11af8762fa",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/resource-merger-v4-56217b271ec1-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "id": 810631618,
+        "name": "resource-merger-v4-56217b271ec1.properties",
+        "bytes": 249,
+        "sha256": "fe1d3eec311e3e6391d69e6380fa4ab5ab6968d162cd6e15339cfbe731fe5270",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/resource-merger-v4-56217b271ec1.properties",
+        "anonymous_https_verified": true
+      },
+      {
+        "id": 810631734,
+        "name": "designer-drawables-v13-127a4eeb4ca8.jar",
+        "bytes": 812439,
+        "sha256": "127a4eeb4ca8e9126b04db6b95f0b8f1de7926ae310401aeeab1228f083b7cb4",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v13-127a4eeb4ca8.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "id": 810631866,
+        "name": "designer-drawables-v13-127a4eeb4ca8-sources.zip",
+        "bytes": 2842914,
+        "sha256": "e61770c958f4562d890fac70056895bf4f083d339e649475422553c427732458",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v13-127a4eeb4ca8-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "id": 810632096,
+        "name": "designer-drawables-v13-127a4eeb4ca8.properties",
+        "bytes": 253,
+        "sha256": "12931cfd5a10ee1759b9a15f5a7fe58d3e01419509275933178bb74a1dd220b7",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v13-127a4eeb4ca8.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "release_assets": 128,
+    "old_assets_unchanged": true,
+    "jvm_source_zip_never_written_to_host": true
+  },
+  "device_fixture": "pinned SIL OFL Abel TrueType bytes tested under TTF/OTF paths and direct local family; no CFF/variable/TTC claim",
+  "new_gradle_syncs": 0,
+  "real_model_synced_at": 1795973354254,
+  "remaining": [
+    "downloadable providers, TTC/WOFF, family-to-family/alias chains and more font/API compatibility",
+    "font resources in original editable inflater (system read-only preview works)",
+    "generated/dependency resources, merged Manifest/themes and remaining general migration"
+  ]
+}

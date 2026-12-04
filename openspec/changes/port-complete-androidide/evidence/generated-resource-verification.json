@@ -1,0 +1,129 @@
+{
+  "status": "delivered",
+  "scope": "Model-exported selected-main-artifact generated resource roots, including actual Gradle resValue; same group priority before dedicated variant source provider",
+  "component": {
+    "component": "androidide-tooling-3bccc87fe85aef95dc96f717718127d1057086529ac42f9f066b9eb5959d822f.jar",
+    "bytes": 18207501,
+    "sha256": "3bccc87fe85aef95dc96f717718127d1057086529ac42f9f066b9eb5959d822f",
+    "configuration": "tooling-3bccc87fe85aef95dc96f717718127d1057086529ac42f9f066b9eb5959d822f.properties",
+    "source": "androidide-tooling-source-3bccc87fe85aef95dc96f717718127d1057086529ac42f9f066b9eb5959d822f.zip",
+    "source_bytes": 7586646,
+    "source_sha256": "c5cb1a37e8eb39992aa4c8b197978a66ef8ffc3bee3b00dca2678d50fdc36b7f",
+    "pinned_source_files": 2316,
+    "source_adaptations_sha256": "79bbd841ad6185ece71bbc2643d8e93d985d7c6424ccd5503b82bd9a36b8e850",
+    "jdk": "Corretto17.0.10+7",
+    "gradle": "8.7",
+    "required_sdk": "Android SDK platform 34; set ANDROID_HOME"
+  },
+  "compiled_reuse": "Original DefaultSourceProvider/AndroidProjectImpl/AGP v2 model in optional JVM tooling; existing original ResourceSet/ResourceMerger and SDK AAPT2/LayoutInflater renderer",
+  "remote_tests": 7,
+  "host_tests": 3,
+  "actual_agp": "8.6.1",
+  "actual_variant": "freeDebug",
+  "actual_sync_ms": 435824,
+  "actual_project_read_ms": 413595,
+  "actual_build_ms": 160542,
+  "actual_generated_apk_bytes": 10597,
+  "initial_feature_assertions": "All passed, then fixture job-directory cleanup incorrectly used workspace-only delete API and failed path guard. Preserved logs/model/build/pixel metrics; corrected cleanup scope and nested preference restore.",
+  "final_device_seconds": 22.358,
+  "final_device_metrics": {
+    "verified_prior_sync_ms": 435824,
+    "verified_prior_build_ms": 160542,
+    "real_generation_reused": true,
+    "elapsed_ms": 21969,
+    "project": "ui-generated-750ee1c5-4511-4275-94d7-33e6eaffd536",
+    "variant": "freeDebug",
+    "generated_provider_index": 3,
+    "dedicated_variant_index": 4,
+    "real_resValue_generation_and_apk_build": true,
+    "original_merger_matches_actual_agp_overlay_order": true,
+    "strict_built_apk_pixel_comparisons": 2,
+    "actual_designer_preview_after_recreation": true,
+    "layout_unchanged": true,
+    "apk_bytes": 10597,
+    "new_syncs": 0
+  },
+  "source_reproduction": {
+    "source_sha256": "c5cb1a37e8eb39992aa4c8b197978a66ef8ffc3bee3b00dca2678d50fdc36b7f",
+    "expected_sha256": "3bccc87fe85aef95dc96f717718127d1057086529ac42f9f066b9eb5959d822f",
+    "tests_rerun": false,
+    "build_exit": 0,
+    "rebuilt_sha256": "3bccc87fe85aef95dc96f717718127d1057086529ac42f9f066b9eb5959d822f",
+    "identical": true
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 134,
+    "assets": [
+      {
+        "name": "androidide-tooling-3bccc87fe85aef95dc96f717718127d1057086529ac42f9f066b9eb5959d822f.jar",
+        "id": 810883903,
+        "bytes": 18207501,
+        "sha256": "3bccc87fe85aef95dc96f717718127d1057086529ac42f9f066b9eb5959d822f",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-tooling-3bccc87fe85aef95dc96f717718127d1057086529ac42f9f066b9eb5959d822f.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "androidide-tooling-source-3bccc87fe85aef95dc96f717718127d1057086529ac42f9f066b9eb5959d822f.zip",
+        "id": 810885161,
+        "bytes": 7586646,
+        "sha256": "c5cb1a37e8eb39992aa4c8b197978a66ef8ffc3bee3b00dca2678d50fdc36b7f",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-tooling-source-3bccc87fe85aef95dc96f717718127d1057086529ac42f9f066b9eb5959d822f.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "tooling-3bccc87fe85aef95dc96f717718127d1057086529ac42f9f066b9eb5959d822f.properties",
+        "id": 810885535,
+        "bytes": 302,
+        "sha256": "09a8a715ed9b6cd273281eccf700c3cef8d7bb254f01c582c665796d9c9ec446",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/tooling-3bccc87fe85aef95dc96f717718127d1057086529ac42f9f066b9eb5959d822f.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 137,
+    "source_archive_local_disk": false
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "36b03e292f159bd2453520ebf59baebfd8a69d6bc38ccc3b6dc68c6e0db9de5c",
+    "apk_bytes": 48895573,
+    "dex_count": 17,
+    "defined_classes": 15685,
+    "missing_classes": [],
+    "errors": []
+  },
+  "host_apk_delta_bytes": 0,
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "36b03e292f159bd2453520ebf59baebfd8a69d6bc38ccc3b6dc68c6e0db9de5c",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "only_new_fixture_removed_by_test": true,
+    "candidate": "verified remote JAR in private install directory; protocol/hash revalidated by native client"
+  },
+  "strict_built_apk_pixel_comparisons": 2,
+  "jvm_source_zip_stored_on_host": false,
+  "builder_cleanup": {
+    "owned_workspace_java_processes": [],
+    "disk_free": 57360932864,
+    "delivery_originals_preserved": true
+  },
+  "cache_upgrade": "Designer requires resync if a legacy model advertises generated folders without the explicit grouped provider; localized existing stale-model message. Language model source data is retained.",
+  "remaining": [
+    "dependency and framework resources",
+    "merged Manifest/themes and original editable inflater resource closure",
+    "additional AGP/API versions and non-model-exported generation outputs",
+    "remaining general IDE migration"
+  ],
+  "goal_still_active": true,
+  "production_download_ui": "Not repeated; public anonymous artifact bytes verified against the device-tested candidate and existing downloader/protocol/SHA checks retained."
+}

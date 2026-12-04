@@ -1,0 +1,114 @@
+{
+  "status": "verified",
+  "overall_migration": "InProgress",
+  "feature": "Custom AndroidIDE editor UI palettes, selection, dark variants and reload",
+  "component_changed": false,
+  "component_rebuilt": false,
+  "host": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "filter": "com.termux.ui.ide.IdeEditorColorsTest",
+    "full_regression_rerun": false
+  },
+  "device": {
+    "tests": 1,
+    "passed": true,
+    "seconds": 93.502,
+    "execution_attempts": 2,
+    "initial_failure": "Direct setLocalNightMode was restored by AppUiActivity appearance preference. Test now uses actual UiThemePreference and restores its original key; production APK unchanged.",
+    "initial_log": "editor-colors-device-initial-theme-toggle.log",
+    "metrics": {
+      "project": "ui-colors-7f1e6ad2-5069-4522-a1c0-0640d3944c63",
+      "scheme": "ui-colors-2c160441-3ce7-4902-b90b-7eedd2b2af4d",
+      "staged_cancel_and_recreate": true,
+      "palette_applied": true,
+      "same_path_reload": true,
+      "invalid_fallback_and_repair": true,
+      "local_night_variant": true,
+      "tabs_draft_selection_undo": true,
+      "disk_unchanged": true,
+      "sync_ms": 0,
+      "component_requests": 0
+    }
+  },
+  "upstream_reference": "editor-colors-upstream-provenance.json",
+  "installed": [
+    {
+      "package": "com.termux",
+      "bytes": 51060774,
+      "sha256": "58129589ff1d96e10f1fa143f93fcca570056498e3209935448880d9192e3209",
+      "installed_sha256": "58129589ff1d96e10f1fa143f93fcca570056498e3209935448880d9192e3209"
+    },
+    {
+      "package": "com.termux.test",
+      "bytes": 940190,
+      "sha256": "6d2bb60d6bddf5acc5c995f31fcd2a4154bcb0e346b6a886ee844b0835a771bf",
+      "installed_sha256": "6d2bb60d6bddf5acc5c995f31fcd2a4154bcb0e346b6a886ee844b0835a771bf"
+    }
+  ],
+  "cleanup": {
+    "temporary_project_removed": "ui-colors-7f1e6ad2-5069-4522-a1c0-0640d3944c63",
+    "temporary_schemes_removed": [
+      "ui-colors-2c160441-3ce7-4902-b90b-7eedd2b2af4d",
+      "ui-colors-2c160441-3ce7-4902-b90b-7eedd2b2af4d-dark"
+    ],
+    "original_theme_directory_entries_preserved": {
+      "existed": false,
+      "names": []
+    },
+    "projects_preserved": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "model_hashes_preserved": 12,
+    "language_tasks_preserved": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "prior_job_unchanged": true,
+    "editor_preferences_restored": true,
+    "recent_preferences_restored": true,
+    "appearance_theme_preference_restored": true,
+    "validation_fixture_retained": true,
+    "metrics_and_device_screenshots_removed": true,
+    "obsolete_task_backup_removed_bytes": 51053806
+  },
+  "host_apk": "editor-colors-host-apk.json",
+  "dirty_x11_diffs_preserved": [
+    "libepoxy",
+    "libx11",
+    "libxkbfile",
+    "libxtrans",
+    "pixman",
+    "xkbcomp",
+    "xserver"
+  ],
+  "component_pins_and_notice_verified": true,
+  "full_regression_rerun": false,
+  "screenshots": [
+    "editor-colors-light.png",
+    "editor-colors-dark.png"
+  ],
+  "limitations": [
+    "Editor UI palette subset only. Tree-sitter language capture foreground/background/font flags and local-scope definitions are not applied. Lexical syntax colors retain the base scheme.",
+    "35 upstream editor keys parsed; two API/type completion-text roles have no host widgets and are validated but unused. Other completion roles map to Sora defaults.",
+    "64 directory entries scanned, metadata <=4KiB, each JSON <=64KiB, definitions <=256, JSON nesting <=32. File references must stay inside their scheme directory.",
+    "HEX #RGB/#RRGGBB/#AARRGGBB and direct @definition references; definition alias chains and other HEX lengths are rejected.",
+    "Schemes reload on settings confirmation, opening a tab or explicit reload; no file watcher. Invalid data falls back to app defaults while retaining the selected key."
+  ],
+  "screenshot_visual_review": {
+    "passed": true,
+    "observations": "Light and dark editor backgrounds, text, line numbers and selection remain distinguishable; no new clipping or overlap visible."
+  },
+  "documentation": [
+    "docs/product/android-development.md",
+    "docs/examples/ide-schemes/",
+    "third-party/androidide-editor-actions/README.md",
+    "openspec/changes/port-complete-androidide/tasks.md",
+    "openspec/changes/port-complete-androidide/parity-matrix.md",
+    "openspec/changes/port-complete-androidide/progress.md"
+  ]
+}

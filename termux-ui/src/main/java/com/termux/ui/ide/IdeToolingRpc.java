@@ -42,6 +42,10 @@ public final class IdeToolingRpc implements Closeable {
             throw new IOException("Tooling request failed", cause);
         } finally { pending.remove(id); }
     }
+    public void notifyServer(String method, Object params) throws IOException, JSONException {
+        send(new JSONObject().put("jsonrpc", "2.0").put("method", method)
+            .put("params", nullToJson(params)));
+    }
     private synchronized void send(JSONObject message) throws IOException {
         if (closed) throw new EOFException("Tooling connection closed");
         byte[] bytes = message.toString().getBytes(StandardCharsets.UTF_8);

@@ -1,0 +1,123 @@
+{
+  "status": "relative_layout_and_contextual_values_installed_device_verified_full_migration_in_progress",
+  "time": "2026-11-29T17:41:51.326721+08:00",
+  "execution_policy": "SDK-dependent Android work local; standalone components on 6022; stop on builder connection failure",
+  "builder_preflight": {
+    "connected": true,
+    "jdk": "Corretto 17.0.10",
+    "free_gib": 53.78,
+    "new_component_builds": 0
+  },
+  "new_feature": "Contextual property values: unique direct-sibling IDs for relative anchors, true/false for relative flags, layout directions; namespace and parent checks; no resource fallback for an empty anchor list.",
+  "unit_tests": {
+    "new_tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.747,
+    "old_suite_rerun": false
+  },
+  "device": {
+    "status": "passed",
+    "wall_seconds": 10.782,
+    "distinct_flows": 1,
+    "executions": 1,
+    "serial": "emulator-5556",
+    "gradle_sync_expected": 0,
+    "sdk_work_local": true,
+    "instrumentation_seconds": 9.863
+  },
+  "resource_output": {
+    "status": "passed",
+    "source_sha256": "e41b69ee8e0333ae05d370ef5999c3a2253a8c6aa5e93a35ec7180db007b723f",
+    "source_from_actual_saved_device_file": true,
+    "aapt2_compile_and_link": true,
+    "full_gradle_project_build": false,
+    "commands": [
+      [
+        "/Users/chenjiaxin/Library/Android/sdk/build-tools/34.0.0/aapt2",
+        "compile",
+        "--dir",
+        "/Users/chenjiaxin/StudioProjects/termux-app/build/ide-relative-resource-check/res",
+        "-o",
+        "/Users/chenjiaxin/StudioProjects/termux-app/build/ide-relative-resource-check/compiled.zip"
+      ],
+      [
+        "/Users/chenjiaxin/Library/Android/sdk/build-tools/34.0.0/aapt2",
+        "link",
+        "-I",
+        "/Users/chenjiaxin/Library/Android/sdk/platforms/android-34/android.jar",
+        "--manifest",
+        "/Users/chenjiaxin/StudioProjects/termux-app/build/ide-relative-resource-check/AndroidManifest.xml",
+        "-o",
+        "/Users/chenjiaxin/StudioProjects/termux-app/build/ide-relative-resource-check/resources.ap_",
+        "/Users/chenjiaxin/StudioProjects/termux-app/build/ide-relative-resource-check/compiled.zip"
+      ]
+    ],
+    "audit_note": "Initial auxiliary check incorrectly required a CRLF to remain outside the root element. Android XML serialization removed that whitespace; corrected to reject bare LF and verify retained comment/data. No product code was changed for this audit correction."
+  },
+  "artifacts": [
+    {
+      "package": "com.termux",
+      "apk": "/Users/chenjiaxin/StudioProjects/termux-app/app/build/outputs/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+      "bytes": 49101188,
+      "sha256": "cd1eed5b661f94720c356c48ccba7150b8b10a458a426e62ecb62e526a2b254d",
+      "certificate_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1"
+    },
+    {
+      "package": "com.termux.test",
+      "apk": "/Users/chenjiaxin/StudioProjects/termux-app/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "bytes": 1185206,
+      "sha256": "e80a48dda3a658e01f679df146fe937ebd858541cd9808f5c2d81ff58f0173d3",
+      "certificate_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1"
+    }
+  ],
+  "data_preservation": {
+    "original_projects": 4,
+    "existing_models": 12,
+    "project_model_preference_digests_unchanged": true,
+    "dirty_x11_submodules_preserved": 7
+  },
+  "build_limits": {
+    "abi": "arm64-v8a",
+    "gradle_workers": 2,
+    "native_compile_pool": 2,
+    "native_link_pool": 1,
+    "ndk_make_jobs": 2
+  },
+  "cleanup": {
+    "unused_generated_apk_bytes_removed": 101574893,
+    "test_project_and_cache_files_removed": true,
+    "remaining_disk_gib": 60.16
+  },
+  "public_assets_uploaded": 0,
+  "java_v14_and_logsender_public_delivery_still_pending": true,
+  "auto_review": {
+    "action": "Download installed APKs as local rollback backups",
+    "decision": "rejected",
+    "reason": "Local SDK authorization did not explicitly authorize existing APK downloads",
+    "executed": false,
+    "alternative": "Read installed hashes, verify locally built signatures/DEX/ABI, preserve-data install; no old APK was downloaded."
+  },
+  "remaining_designer_scope": [
+    "project themes/styles",
+    "include/merge",
+    "custom widgets",
+    "variant/configuration/drawable/dependency resources",
+    "full Gradle project build acceptance of designer output"
+  ],
+  "source_sha256": {
+    "AGENTS.md": "e437022ce9b5bb31fafca19e49bb07c34f4251a48ce62e76dc4fb9aba8a0db67",
+    "gradlew": "1e82f1a2e3f843f815a7333c98984b65e678422af36a1af265f21b6c9118550e",
+    "settings.gradle": "35fe533ff294cfecc9eb7d1b19c53a7e6e536de24839c5884b9610a85431c6f4",
+    "gradle/ide-components.gradle": "a2089ad9928c8dddd0d5387ba8838489d0fe277650b28e634da340549b65a5ce",
+    "gradle/ide-local-arm64.init.gradle": "dd4e202a7f96db2ee158b98b910406c2fbe7a853980c0432610d81bfd6e239d7",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutDocument.java": "a7703cb3074a9f2ec41b0bf8347b1232c526de635b4b60c8bb9edab9ec4991e9",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutDesigner.java": "488b5cad652a771457252aa437e26810ee1e0994513d362df118e188f9a6d2ef",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutPreview.java": "c0499c9856d852121eb193568abc02a7bd4cb7589db6343b4b3c714a74bf7edf",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeRelativeLayoutRules.java": "58fda1342da60a0f7e8e8dcc54af08eb7d00b0910a3f54f053f928e033ccc4e6",
+    "termux-ui/src/main/res/values/ide_designer_strings.xml": "6713d1d8efca264df99ed356a086542aea202ecebafadd362a1370aaea4d3645",
+    "termux-ui/src/main/res/values-zh-rCN/ide_designer_strings.xml": "d5459c78c210288f8078afed764392380afaa5f72625c8195c2583e493c86854",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeRelativeLayoutTest.java": "3b8fd3916ffee226f7c9e4d66234ae4ab0757832e4f1ee0680e9a0c7fd5ec694",
+    "app/src/androidTest/java/com/termux/app/IdeLayoutDesignerUiTest.java": "56e4f9ff64bcdc44a89e07294062dd88e64649f68a8c6e952ea2167a2fd3b18a"
+  }
+}

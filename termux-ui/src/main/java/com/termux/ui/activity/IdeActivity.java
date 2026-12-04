@@ -1,20 +1,25 @@
 package com.termux.ui.activity;
 
 import android.content.*;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.*;
 import android.graphics.Typeface;
 import android.text.InputType;
-import android.util.AtomicFile;
 import android.view.*;
 import android.widget.*;
 import androidx.annotation.Nullable;
 import androidx.activity.OnBackPressedCallback;
 import androidx.documentfile.provider.DocumentFile;
 import com.termux.ui.R;
+import com.termux.ui.activity.IdeWorkspaceToolbar.Action;
 import com.termux.ui.api.LocalGames;
 import com.termux.ui.platform.IdePreference;
 import com.termux.ui.ide.*;
+import io.github.rosemoe.sora.event.ContentChangeEvent;
+import io.github.rosemoe.sora.event.SelectionChangeEvent;
+import io.github.rosemoe.sora.widget.component.EditorTextActionWindow;
+import io.github.rosemoe.sora.event.ScrollEvent;
 import java.io.*;
 import java.nio.ByteBuffer;
 import java.nio.charset.*;
@@ -22,37 +27,143 @@ import java.util.*;
 import java.util.concurrent.*;
 
 /** Native Android project workspace, editor, supervised Gradle tasks and explicit APK export. */
-public final class IdeActivity extends AppUiActivity {
-    private static final int MAX_EDITOR_SIZE = IdeEditorBuffer.MAX_LENGTH, IMPORT = 301, EXPORT = 302;
+public final class IdeActivity extends AppUiActivity implements IdeTemplateWizard.Listener {
+    private static final int MAX_EDITOR_SIZE = IdeEditorBuffer.MAX_LENGTH, IMPORT = 301, EXPORT = 302, EXPORT_LOG = 303, EXPORT_RUN_LOG = 304;
+    private static final String UI_FONT_PERCENT = "ui_font_percent";
+    private static final int MIN_UI_FONT_PERCENT = 50, MAX_UI_FONT_PERCENT = 150;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private IdeWorkspace workspace;
     private File directory, editing, exportFile;
+    private String exportRunLog;
+    private Uri exportRunLogDestination;
+    private IdeRunLogExport.Pending preparingRunLogExport;
+    private String exportLog;
+    private Uri exportLogDestination;
+    private IdeTaskLogExport.Pending preparingLogExport;
     private LinearLayout content, toolbar;
     private TextView title, status, logView;
+    private TextView automaticDiagnosticStatus;
+    private IdeAutoDiagnostics<IdeDiagnosticsSnapshot, org.json.JSONObject> automaticDiagnostics;
+    private boolean automaticResumed, nativeBuildActive, automaticOwnsMarkers;
+    private int automaticDiagnosticCount;
+    private Exception automaticDiagnosticError;
+    private IdeAutoDiagnostics<IdeCompletionSnapshot, org.json.JSONObject> automaticCompletion;
+    private TextView automaticCompletionStatus;
+    private boolean automaticCompletionRequested;
+    private boolean automaticCompletionDeleting;
+    private int automaticCompletionCount;
+    private Exception automaticCompletionError;
+    private String automaticCompletionWarning;
+    private IdeAutoDiagnostics<IdeSignatureSnapshot, org.json.JSONObject> automaticSignature;
+    private TextView automaticSignatureStatus;
+    private boolean automaticSignatureRequested;
+    private int automaticSignatureCount;
+    private Exception automaticSignatureError;
+    private IdeSignatureSnapshot automaticSignatureReceipt;
+    private CharSequence automaticSignatureText;
+    private Button cloneOpen, cloneCleanup;
     private IdeCodeEditor editor;
     private IdeSyntax syntax;
+    private IdeLayoutDesigner layoutDesigner;
+    private IdeRunLogPanel runLogWindow;
+    private IdeEditorSearch editorSearch;
+    private LinearLayout searchPanel;
+    private IdeProjectSearchPanel projectSearch;
+    private IdeNativeLanguageClient languageClient;
+    private final IdeNativeLanguageClient.LanguageSession languageSession = new IdeNativeLanguageClient.LanguageSession();
+    private IdeTemplateClient templateClient;
+    private androidx.appcompat.app.AlertDialog templateProgress;
+    private androidx.appcompat.app.AlertDialog languageProgress, closeFilesDialog, settingsDialog, launchDialog, completionDetailsDialog, codeActionsDialog;
     private String savedText;
+    private Runnable afterSave;
     private boolean busy, refreshingTask;
     private FrameLayout pageHost, editorHost;
     private ScrollView pageScroll, treeScroll, logScroll;
     private LinearLayout workbench, treeRows, tabs, logPanel;
+    private IdeLogDock logDock;
+    private IdeTerminalPanel projectTerminal;
+    private LinearLayout statusBar;
+    private Button toggleSidebar, toggleBottomPane;
+    private EditText buildLogFilter;
+    private String buildLogQuery = "", buildLogOutput = "";
+    private IdeJobStore.LogPosition buildLogEnd;
+    private boolean logFiltersExpanded, restoredLogMaximized;
+    private float restoredLogHeight;
+    private IdeWorkspaceToolbar workspaceToolbar;
+    private IdeEditorToolbar editorToolbar;
+    private UiNavigation navigation;
+    private View sidebarDivider, searchOverlay;
+    private boolean editorFullscreen, fullscreenApplied, editorActionsExpanded, sidebarHidden, sidebarPinned;
+    private int previousSystemBarsBehavior;
+    private static final long SIDEBAR_HIDE_MS = 4000;
+    private final Runnable hideIdleSidebar = this::hideIdleSidebar;
     private IdeEditorSession session = new IdeEditorSession();
     private boolean inWorkspace;
+    private boolean offerLastProject;
+    private androidx.appcompat.app.AlertDialog reopenProjectDialog;
+    private enum ProjectPane {
+        SHORTCUTS(R.string.ide_customize_sidebar), TOOLS(R.string.ide_preferences), SEARCH(R.string.ide_project_search),
+        INDEX(R.string.ide_project_index), TASKS(R.string.ide_gradle_tasks), VARIANTS(R.string.ide_gradle_variants),
+        BUILD(R.string.ide_build), OUTLINE(R.string.ide_symbol_outline);
+        final int title;
+        ProjectPane(int title) { this.title = title; }
+    }
+    private final EnumMap<ProjectPane, View> projectPanes = new EnumMap<>(ProjectPane.class);
+    private ProjectPane activePane;
+    private IdeSymbolOutlinePanel symbolOutline;
+    private Runnable cancelCodeNavigation;
+    private enum PreferenceCategory {
+        APPEARANCE(R.string.ide_preferences_appearance), GRADLE(R.string.ide_preferences_gradle),
+        TOOLCHAIN(R.string.ide_preferences_toolchain), PROJECT(R.string.ide_preferences_project),
+        ABOUT(R.string.ide_preferences_about);
+
+        final int title;
+        PreferenceCategory(int title) { this.title = title; }
+    }
+    private PreferenceCategory preferenceCategory;
+    private LinearLayout preferenceRows;
+    private enum BottomPane { BUILD, RUN, TERMINAL }
+    private BottomPane activeBottomPane, lastBottomPane = BottomPane.TERMINAL;
+    private FrameLayout projectPanelHost;
+    private LinearLayout projectPanel;
+    private TextView projectPanelTitle;
+    private File toolProject;
     private enum Page { DIRECTORY, TOOLS, TASK }
     private Page page = Page.DIRECTORY;
     private int treeGeneration, treeLimit = 500;
     private final Runnable poll = new Runnable() {
-        @Override public void run() { refreshTask(); handler.postDelayed(this, 1000); }
+        @Override public void run() { finishFileMutation(); finishDocumentSave(); copyPendingLogExport(); copyPendingRunLogExport(); tickAutomaticCompletion(); tickAutomaticSignature(); tickAutomaticDiagnostics(); refreshTask(); handler.postDelayed(this, 1000); }
     };
+
+    @Override protected void attachBaseContext(Context base) {
+        int percent = uiFontPercent(base);
+        if (percent != 100) {
+            Configuration font = new Configuration();
+            font.fontScale = base.getResources().getConfiguration().fontScale * (percent / 100f);
+            base = base.createConfigurationContext(font);
+        }
+        super.attachBaseContext(base);
+    }
+
+    private static int uiFontPercent(Context context) {
+        Object saved = context.getSharedPreferences("termux_ide", MODE_PRIVATE).getAll().get(UI_FONT_PERCENT);
+        int percent = saved instanceof Integer ? (int) saved : 100;
+        return percent >= MIN_UI_FONT_PERCENT && percent <= MAX_UI_FONT_PERCENT ? percent : 100;
+    }
 
     @Override protected void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
+        offerLastProject = state == null || state.getBoolean("offerLastProject");
+        editorFullscreen = state != null && state.getBoolean("editorFullscreen");
+        editorActionsExpanded = state != null && state.getBoolean("editorActionsExpanded");
+        sidebarHidden = state != null && state.getBoolean("sidebarHidden");
+        sidebarPinned = getSharedPreferences("termux_ide", MODE_PRIVATE).getBoolean("workspace_sidebar_pinned", true);
         try {
             workspace = new IdeWorkspace(new File(getFilesDir(), "home/projects"));
             directory = workspace.root;
             io.execute(() -> {
-                try { IdeBuildService.recover(getApplicationContext()); }
+                try { IdeBuildService.recover(getApplicationContext()); IdeBuildService.cleanupClone(getApplicationContext()); }
                 catch (IOException e) { handler.post(() -> { if (!isFinishing() && !isDestroyed()) fail(e); }); }
             });
             if (state != null) {
@@ -60,10 +171,43 @@ public final class IdeActivity extends AppUiActivity {
                 if (saved != null && workspace.checked(new File(saved)).isDirectory()) directory = new File(saved);
                 String export = state.getString("export");
                 if (export != null) exportFile = checkedArtifact(export);
+                String runtimeLog = state.getString("exportRunLog");
+                if (runtimeLog != null) {
+                    try {
+                        exportRunLog = new IdeRunLogExport(getCacheDir()).checked(runtimeLog).getPath();
+                        exportRunLogDestination = state.getParcelable("exportRunLogDestination");
+                    } catch (IOException ignored) { }
+                }
+                String log = state.getString("exportLog");
+                if (log != null) {
+                    try {
+                        exportLog = new IdeTaskLogExport(getCacheDir()).checked(log).getPath();
+                        exportLogDestination = state.getParcelable("exportLogDestination");
+                    }
+                    catch (IOException ignored) { }
+                }
             }
         } catch (IOException e) { fail(e); finish(); return; }
         Object retained = getLastCustomNonConfigurationInstance();
         if (retained instanceof IdeEditorSession) session = (IdeEditorSession) retained;
+        if (state != null) {
+            String category = state.getString("preferenceCategory");
+            if (category != null) preferenceCategory = PreferenceCategory.valueOf(category);
+            String sidebarPane = state.getString("activePane");
+            String bottomPane = state.getString("activeBottomPane", state.getString("activeLog"));
+            if ("TERMINAL".equals(sidebarPane)) {
+                if (bottomPane == null) bottomPane = BottomPane.TERMINAL.name();
+            } else restoreProjectPane(sidebarPane);
+            if (bottomPane != null) activeBottomPane = BottomPane.valueOf(bottomPane);
+            lastBottomPane = BottomPane.valueOf(state.getString("lastBottomPane",
+                activeBottomPane == null ? BottomPane.TERMINAL.name() : activeBottomPane.name()));
+            logFiltersExpanded = state.getBoolean("logFiltersExpanded");
+            restoredLogMaximized = state.getBoolean("logMaximized");
+            restoredLogHeight = state.getFloat("logHeight");
+            buildLogQuery = state.getString("buildLogQuery", "");
+        }
+        if (session.fileMutation != null) { busy = true; directory = session.fileMutation.plan.project; }
+        if (session.pendingSave != null) busy = true;
         LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundResource(R.color.local_games_background);
         title = text(16); title.setSingleLine(); title.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE); root.addView(title);
@@ -76,17 +220,44 @@ public final class IdeActivity extends AppUiActivity {
         pageHost.addView(pageScroll);
         root.addView(pageHost, new LinearLayout.LayoutParams(-1, 0, 1));
         status = text(12); status.setSingleLine(); status.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        status.setOnClickListener(v -> showTask()); root.addView(status);
+        status.setOnClickListener(v -> {
+            if (inWorkspace && activeBottomPane == BottomPane.BUILD) showBottomPane(null);
+            else showTask();
+        });
+        statusBar = new LinearLayout(this);
+        statusBar.setGravity(Gravity.CENTER_VERTICAL);
+        statusBar.addView(status, new LinearLayout.LayoutParams(0, -2, 1));
+        toggleSidebar = panelToggle(R.id.ide_reveal_sidebar, R.string.ide_hide_sidebar, R.drawable.ide_ic_sidebar, () -> {
+            boolean hidden = !sidebarHidden;
+            if (!hidden) session.treeVisible = true;
+            setSidebarHidden(hidden);
+        });
+        toggleBottomPane = panelToggle(R.id.ide_toggle_bottom_panel, R.string.ide_show_bottom_panel, R.drawable.ide_ic_bottom_panel,
+            () -> showBottomPane(activeBottomPane == null ? lastBottomPane : null));
+        root.addView(statusBar);
         setContentView(root);
-        UiNavigation.install(this, R.id.local_games_navigation_ide, destination -> {
+        initializeAutomaticDiagnostics();
+        initializeAutomaticCompletion();
+        initializeAutomaticSignature();
+        navigation = UiNavigation.install(this, R.id.local_games_navigation_ide, destination -> {
             if (destination != R.id.local_games_navigation_ide) afterDiscard(() -> UiNavigation.openDestination(this, destination));
             return false;
         });
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
                 if (busy) return;
+                if (editorSearch != null && editorSearch.hide()) return;
+                if (editorFullscreen) { toggleEditorFullscreen(); return; }
+                if (preferenceCategory != null && (page == Page.TOOLS || inWorkspace && activePane == ProjectPane.TOOLS)) {
+                    selectPreferenceCategory(null);
+                    return;
+                }
                 if (page != Page.DIRECTORY) { showDirectory(); return; }
-                if (inWorkspace && session.logVisible) { setLogVisible(false); return; }
+                if (inWorkspace && activeBottomPane != null) {
+                    if (!logDock.restoreHeight()) showBottomPane(null);
+                    return;
+                }
+                if (inWorkspace && activePane != null) { showFileTree(); return; }
                 if (inWorkspace && treeScroll.getVisibility() == View.VISIBLE
                     && getResources().getConfiguration().screenWidthDp < 600) { toggleTree(); return; }
                 afterDiscard(() -> {
@@ -97,37 +268,140 @@ public final class IdeActivity extends AppUiActivity {
                 });
             }
         });
-        if (state != null && Page.TOOLS.name().equals(state.getString("page"))) {
-            showTools();
+        if (session.fileMutation != null || session.pendingSave != null) {
+            showWorkspace();
+        } else if (state != null && Page.TOOLS.name().equals(state.getString("page"))) {
+            showPreferences();
         } else if (state != null && Page.TASK.name().equals(state.getString("page"))) {
             showTask();
         } else if (state != null && state.getString("editing") != null) {
-            openFile(new File(state.getString("editing")), state.getString("text"), state.getString("saved"));
+            restoreEditor(state);
         } else showDirectory();
     }
+
+    private void restoreEditor(Bundle state) {
+        File file = new File(state.getString("editing"));
+        NavigationCommit restorePosition = (origin, target) -> {
+            target.cursor = state.getInt("editorCursor", target.cursor);
+            target.selectionEnd = state.getInt("editorSelectionEnd", target.selectionEnd);
+            target.scrollX = state.getInt("editorScrollX", target.scrollX);
+            target.scroll = state.getInt("editorScrollY", target.scroll);
+            return true;
+        };
+        String archive = state.getString("dependencyArchive");
+        if (archive == null || session.documents.containsKey(file.getPath())) {
+            openDocument(file, state.getString("text"), state.getString("saved"), null, restorePosition, null);
+            return;
+        }
+        background(() -> IdeDependencySource.restore(archive, state.getString("dependencyEntry"), getFilesDir(), file),
+            source -> openDocument(file, null, null, null, restorePosition, source), error -> {
+                showDirectory();
+                fail(error);
+            });
+    }
+
     @Override public Object onRetainCustomNonConfigurationInstance() { captureDocument(); return session; }
 
     @Override protected void onResume() {
+        languageSession.setPaused(false);
         super.onResume();
         if (!IdePreference.isEnabled(this)) { UiNavigation.openDestination(this, R.id.local_games_navigation_library); finish(); return; }
+        automaticResumed = true; configureAutomaticDiagnostics(); configureAutomaticCompletion(); configureAutomaticSignature();
         handler.post(poll);
+        scheduleSidebarHide();
+        if (runLogWindow != null) runLogWindow.setVisible(inWorkspace && !editorFullscreen && activeBottomPane == BottomPane.RUN);
     }
-    @Override protected void onPause() { handler.removeCallbacks(poll); super.onPause(); }
-    @Override protected void onDestroy() { handler.removeCallbacksAndMessages(null); releaseEditor(); io.shutdownNow(); super.onDestroy(); }
+    @Override protected void onPause() {
+        languageSession.setPaused(true);
+        automaticResumed = false;
+        if (editor != null) editor.getComponent(EditorTextActionWindow.class).dismiss();
+        cancelAutomaticCompletion();
+        cancelAutomaticSignature();
+        if (automaticDiagnostics != null) automaticDiagnostics.paused(true);
+        handler.removeCallbacks(poll);
+        if (runLogWindow != null) runLogWindow.setVisible(false);
+        handler.removeCallbacks(hideIdleSidebar);
+        super.onPause();
+    }
+    @Override protected void onDestroy() {
+        if (automaticCompletion != null) automaticCompletion.close();
+        if (automaticSignature != null) automaticSignature.close();
+        if (automaticDiagnostics != null) automaticDiagnostics.close();
+        if (projectSearch != null) projectSearch.close();
+        if (symbolOutline != null) symbolOutline.close();
+        if (cancelCodeNavigation != null) cancelCodeNavigation.run();
+        if (languageClient != null) languageClient.cancel();
+        languageSession.close();
+        if (templateClient != null) templateClient.cancel();
+        if (templateProgress != null) templateProgress.dismiss();
+        if (languageProgress != null) languageProgress.dismiss();
+        if (closeFilesDialog != null) closeFilesDialog.dismiss();
+        if (settingsDialog != null) settingsDialog.dismiss();
+        if (launchDialog != null) launchDialog.dismiss();
+        if (reopenProjectDialog != null) reopenProjectDialog.dismiss();
+        if (completionDetailsDialog != null) completionDetailsDialog.dismiss();
+        if (codeActionsDialog != null) codeActionsDialog.dismiss();
+        if (layoutDesigner != null) {layoutDesigner.dismiss();layoutDesigner=null;}
+        if (runLogWindow != null) runLogWindow.close();
+        if (isChangingConfigurations()) session.terminals.detachViews();
+        else session.terminals.clear();
+        if(isFinishing()){session.layoutDesign=null;IdeRunLogs.stop();}
+        if (preparingRunLogExport != null) preparingRunLogExport.cancel();
+        if (isFinishing()) clearRunLogExport();
+        if (preparingLogExport != null) preparingLogExport.cancel();
+        if (isFinishing()) clearLogExport();
+        handler.removeCallbacksAndMessages(null); releaseEditor(); io.shutdownNow(); super.onDestroy();
+    }
     @Override protected void onSaveInstanceState(Bundle state) {
         captureDocument();
         state.putString("page", page.name());
+        state.putBoolean("offerLastProject", offerLastProject);
+        state.putBoolean("editorFullscreen", editorFullscreen);
+        state.putBoolean("editorActionsExpanded", editorActionsExpanded);
+        state.putBoolean("sidebarHidden", sidebarHidden);
+        if (activePane != null) state.putString("activePane", activePane.name());
+        if (preferenceCategory != null) state.putString("preferenceCategory", preferenceCategory.name());
+        if (activeBottomPane != null) state.putString("activeBottomPane", activeBottomPane.name());
+        state.putString("lastBottomPane", lastBottomPane.name());
+        state.putBoolean("logFiltersExpanded", logFiltersExpanded);
+        state.putBoolean("logMaximized", logDock == null ? restoredLogMaximized : logDock.isMaximized());
+        state.putFloat("logHeight", logDock == null ? restoredLogHeight : logDock.savedHeight());
+        state.putString("buildLogQuery", buildLogQuery);
         if (directory != null) state.putString("directory", directory.getPath());
         if (editing != null && editor != null) {
-            state.putString("editing", editing.getPath()); state.putString("text", editor.getText().toString()); state.putString("saved", savedText);
+            state.putString("editing", editing.getPath());
+            state.putInt("editorCursor", editor.getSelectionStart());
+            state.putInt("editorSelectionEnd", editor.getCursor().getRight());
+            state.putInt("editorScrollX", editor.viewportX());
+            state.putInt("editorScrollY", editor.viewportY());
+            IdeEditorSession.Document active = session.documents.get(editing.getAbsolutePath());
+            if (active != null && active.dependencySource != null) {
+                state.putString("dependencyArchive", active.dependencySource.archive);
+                state.putString("dependencyEntry", active.dependencySource.entry);
+            } else {
+                state.putString("text", editor.getText().toString()); state.putString("saved", savedText);
+            }
         }
         if (exportFile != null) state.putString("export", exportFile.getPath());
+        if (exportRunLog != null) state.putString("exportRunLog", exportRunLog);
+        if (exportRunLogDestination != null) state.putParcelable("exportRunLogDestination", exportRunLogDestination);
+        if (exportLog != null) state.putString("exportLog", exportLog);
+        if (exportLogDestination != null) state.putParcelable("exportLogDestination", exportLogDestination);
         super.onSaveInstanceState(state);
     }
     private void reset(String heading) {
+        cloneOpen = null; cloneCleanup = null;
         captureDocument(); inWorkspace = false; treeGeneration++;
+        clearProjectPanes();
+        if (editorFullscreen) {
+            editorFullscreen = false;
+            applyFullscreen();
+        }
+        handler.removeCallbacks(hideIdleSidebar);
         if (workbench != null) workbench.setVisibility(View.GONE);
         pageScroll.setVisibility(View.VISIBLE);
+        statusBar.setVisibility(View.VISIBLE);
+        updatePanelToggles();
         releaseEditor();
         editor = null; editing = null; logView = null;
         content.removeAllViews(); toolbar.removeAllViews(); title.setText(heading);
@@ -135,17 +409,19 @@ public final class IdeActivity extends AppUiActivity {
         title.setVisibility(View.VISIBLE); ((View) toolbar.getParent()).setVisibility(View.VISIBLE);
     }
     private File currentProject() throws IOException { return workspace.owner(directory); }
-    private void action(int label, Runnable run) {
+    private Button action(int label, Runnable run) {
         Button button = new Button(this); button.setText(label); button.setTextSize(12);
         button.setAllCaps(false); button.setMinWidth(0); button.setMinimumWidth(0);
         button.setPadding(dp(12), 0, dp(12), 0);
-        button.setOnClickListener(v -> { if (!busy) run.run(); }); toolbar.addView(button);
+        button.setOnClickListener(v -> { if (!busy) run.run(); }); toolbar.addView(button); return button;
     }
     private void showDirectory() {
         page = Page.DIRECTORY;
         if (!directory.equals(workspace.root)) { showWorkspace(); return; }
+        preferenceCategory = null;
         reset(getString(R.string.ide_projects));
-        session.documents.clear(); session.active = null; session.expanded.clear(); treeLimit = 500;
+        session.closeDocuments(new ArrayList<>(session.documents.keySet()));
+        session.expanded.clear(); treeLimit = 500;
         title.setVisibility(View.GONE); ((View) toolbar.getParent()).setVisibility(View.GONE);
         content.setPadding(0, 0, 0, 0);
         IdeWelcomeView welcome = new IdeWelcomeView(this, new IdeWelcomeView.Actions() {
@@ -155,8 +431,9 @@ public final class IdeActivity extends AppUiActivity {
                 else if (label == R.string.ide_open_project || label == R.string.ide_all_projects) chooseProject();
                 else if (label == R.string.ide_import_project) startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), IMPORT);
-                else if (label == R.string.ide_tools) showTools();
-                else if (label == R.string.ide_open_terminal) LocalGames.requireHost(IdeActivity.this).openTerminal();
+                else if (label == R.string.ide_git_clone) cloneProject();
+                else if (label == R.string.ide_preferences) showPreferences();
+                else if (label == R.string.ide_terminal) LocalGames.requireHost(IdeActivity.this).openTerminal();
                 else if (label == R.string.ide_task) showTask();
             }
             @Override public void onProject(File project) {
@@ -165,8 +442,41 @@ public final class IdeActivity extends AppUiActivity {
         });
         content.addView(welcome, new LinearLayout.LayoutParams(-1, -2));
         background(this::recentProjects, projects -> {
-            if (welcome.getParent() == content) welcome.setProjects(projects);
+            if (welcome.getParent() == content) {
+                welcome.setProjects(projects);
+                offerLastProject(projects);
+            }
         });
+    }
+    private void offerLastProject(List<File> projects) {
+        if (!offerLastProject || reopenProjectDialog != null) return;
+        IdeProjectStartup startup = IdeProjectStartup.load(this);
+        File project = startup.lastOpened(this, projects);
+        if (project == null) {
+            offerLastProject = false;
+            return;
+        }
+        if (!startup.confirm) {
+            reopenProject(project);
+            return;
+        }
+        reopenProjectDialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(R.string.ide_reopen_project_title).setMessage(project.getPath())
+            .setPositiveButton(R.string.ide_open_project, (dialog, which) -> reopenProject(project))
+            .setNegativeButton(android.R.string.cancel, (dialog, which) -> offerLastProject = false).show();
+        reopenProjectDialog.setOnCancelListener(dialog -> offerLastProject = false);
+        reopenProjectDialog.setOnDismissListener(dialog -> reopenProjectDialog = null);
+    }
+    private void reopenProject(File project) {
+        offerLastProject = false;
+        try {
+            if (!project.equals(workspace.owner(project)) || !project.isDirectory())
+                throw new IOException(getString(R.string.ide_reopen_project_unavailable));
+            directory = project;
+            showDirectory();
+        } catch (IOException error) {
+            fail(error);
+        }
     }
     private List<File> recentProjects() throws IOException {
         List<File> projects = workspace.projects();
@@ -186,30 +496,131 @@ public final class IdeActivity extends AppUiActivity {
         });
     }
     private void createProject() {
+        if (Build.VERSION.SDK_INT < 26) { fail(new IOException(getString(R.string.ide_android_version))); return; }
+        IdeTemplateClient client = new IdeTemplateClient();
+        templateWork(client, () -> client.list(getApplicationContext()), metadata ->
+            IdeTemplateWizard.create(metadata).show(getSupportFragmentManager(), "ide-template-wizard"));
+    }
+    @Override public void createFromTemplate(String id, org.json.JSONObject parameters) throws Exception {
+        if (busy) throw new IOException(getString(R.string.ide_template_busy));
+        if (workspace.project(parameters.getString("project_app_name")).exists()) throw new IOException(getString(R.string.ide_template_exists));
+        IdeTemplateClient client = new IdeTemplateClient();
+        templateWork(client, () -> client.create(getApplicationContext(), workspace, id, parameters), project -> { directory = project; showDirectory(); });
+    }
+    private <T> void templateWork(IdeTemplateClient client, Work<T> work, Done<T> done) {
+        if (busy) return;
+        busy = true; templateClient = client;
+        androidx.appcompat.app.AlertDialog progress = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(R.string.ide_new_project).setMessage(R.string.ide_template_loading)
+            .setNegativeButton(android.R.string.cancel, (d, w) -> client.cancel()).create();
+        templateProgress = progress; progress.setOnCancelListener(d -> client.cancel()); progress.show();
+        io.execute(() -> {
+            try {
+                T result = work.run();
+                handler.post(() -> { busy = false; if (!isFinishing() && !isDestroyed()) done.accept(result); });
+            } catch (Exception e) {
+                handler.post(() -> { busy = false; if (!isFinishing() && !isDestroyed() && !(e instanceof java.io.InterruptedIOException) && !(e instanceof InterruptedException)) fail(e); });
+            } finally {
+                handler.post(() -> { progress.dismiss(); if (templateClient == client) { templateClient = null; templateProgress = null; } });
+            }
+        });
+    }
+    private void cloneProject() {
+        if (Build.VERSION.SDK_INT < 26) { fail(new IOException(getString(R.string.ide_android_version))); return; }
         LinearLayout fields = new LinearLayout(this); fields.setOrientation(LinearLayout.VERTICAL);
-        EditText name = input(getString(R.string.ide_project_name), "MyApplication");
-        EditText appId = input(getString(R.string.ide_application_id), "com.example.myapplication"); fields.addView(name); fields.addView(appId);
-        new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_new_project).setView(fields)
-            .setPositiveButton(android.R.string.ok, (dialog, which) -> background(() -> {
-                try (InputStream wrapper = getAssets().open("ide/gradle/wrapper/gradle-wrapper.jar");
-                     InputStream license = getAssets().open("ide/GRADLE-LICENSE.txt")) {
-                    return IdeTemplate.create(workspace, name.getText().toString().trim(), appId.getText().toString().trim(), wrapper, license);
+        EditText remote = input(getString(R.string.ide_git_remote), ""); remote.setId(R.id.ide_git_remote);
+        remote.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        remote.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(2048)});
+        EditText name = input(getString(R.string.ide_project_name), "ClonedProject"); name.setId(R.id.ide_git_project_name);
+        name.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(80)});
+        fields.addView(remote); fields.addView(name);
+        androidx.appcompat.app.AlertDialog dialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(R.string.ide_git_clone).setMessage(R.string.ide_git_help).setView(fields)
+            .setPositiveButton(R.string.ide_git_clone, null).setNegativeButton(android.R.string.cancel, null).create();
+        dialog.show(); dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener(view -> {
+            try {
+                String address = IdeGitClone.remote(remote.getText().toString().trim()), project = name.getText().toString().trim();
+                IdeGitClone.target(workspace, project); dialog.dismiss();
+                IdeBuildService.cloneProject(this, project, address); showTask();
+            } catch (IOException error) { fail(new IOException(getString(R.string.ide_git_invalid) + "\n" + error.getMessage())); }
+        });
+    }
+    private void openClonedProject() {
+        background(() -> {
+            Properties state = new IdeJobStore(this).read();
+            if (!"clone".equals(state.getProperty("operation")) || !"succeeded".equals(state.getProperty("state")))
+                throw new IOException(getString(R.string.ide_git_no_project));
+            String name = state.getProperty("project"); File project = workspace.project(name);
+            if (!project.equals(new File(workspace.root, name)) || !project.isDirectory()) throw new IOException(getString(R.string.ide_git_no_project));
+            return project;
+        }, project -> { directory = project; showDirectory(); });
+    }
+    private void showFileCreation(File project, File parent) {
+        List<IdeFileCreation.Kind> choices = new ArrayList<>(Build.VERSION.SDK_INT >= 26
+            ? IdeFileCreation.choices(project, parent) : Collections.singletonList(IdeFileCreation.Kind.EMPTY));
+        choices.add(IdeFileCreation.Kind.FOLDER);
+        LinearLayout fields = new LinearLayout(this);
+        fields.setOrientation(LinearLayout.VERTICAL);
+        fields.setPadding(dp(16), 0, dp(16), 0);
+        Spinner type = new Spinner(this, Spinner.MODE_DROPDOWN);
+        type.setContentDescription(getString(R.string.ide_create_file_type));
+        List<String> labels = new ArrayList<>();
+        for (IdeFileCreation.Kind choice : choices) labels.add(getString(choice.label));
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, labels);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        type.setAdapter(adapter);
+        fields.addView(type);
+        EditText name = input(getString(R.string.ide_name), "");
+        fields.addView(name);
+        CheckBox layout = new CheckBox(this);
+        layout.setText(R.string.ide_create_activity_layout);
+        layout.setVisibility(View.GONE);
+        if (choices.contains(IdeFileCreation.Kind.ACTIVITY)) {
+            fields.addView(layout);
+            type.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override public void onItemSelected(AdapterView<?> list, View row, int position, long id) {
+                    layout.setVisibility(choices.get(position) == IdeFileCreation.Kind.ACTIVITY ? View.VISIBLE : View.GONE);
                 }
-            }, project -> { directory = project; showDirectory(); }))
+                @Override public void onNothingSelected(AdapterView<?> list) { layout.setVisibility(View.GONE); }
+            });
+        }
+        new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(R.string.ide_new_entry).setMessage(parent.getPath()).setView(fields)
+            .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                IdeFileCreation.Kind selected = choices.get(Math.max(0, type.getSelectedItemPosition()));
+                boolean folder = selected == IdeFileCreation.Kind.FOLDER;
+                String value = name.getText().toString().trim();
+                boolean activityLayout = layout.isChecked();
+                IdeEditorSettings settings = IdeEditorSettings.load(this);
+                String indent = settings.softTabs ? "        ".substring(0, settings.tabWidth) : "\t";
+                Set<String> openPaths = new HashSet<>(session.documents.keySet());
+                background(() -> {
+                    if (Build.VERSION.SDK_INT < 26) return createLegacyEntry(project, parent, value, folder);
+                    return IdeFileCreation.create(workspace, project, parent, selected, value, activityLayout, indent, openPaths, path -> {
+                        try (InputStream input = getAssets().open(path); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                            byte[] bytes = new byte[1024];
+                            int count;
+                            while ((count = input.read(bytes)) != -1) output.write(bytes, 0, count);
+                            return output.toString("UTF-8");
+                        }
+                    });
+                }, file -> fileCreated(project, file, folder));
+            })
             .setNegativeButton(android.R.string.cancel, null).show();
     }
-    private void createEntry(boolean folder) {
-        EditText name = input(getString(R.string.ide_name), "");
-        new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
-            .setTitle(folder ? R.string.ide_new_folder : R.string.ide_new_file).setView(name)
-            .setPositiveButton(android.R.string.ok, (d, w) -> background(() -> {
-                String value = name.getText().toString().trim();
-                if (value.isEmpty() || value.equals(".") || value.equals("..") || value.contains("/") || value.contains("\\")) throw new IOException("Invalid file name");
-                File file = workspace.checked(new File(directory, value));
-                if (folder ? !file.mkdir() : !file.createNewFile()) throw new IOException("Already exists or cannot create");
-                return file;
-            }, file -> { if (folder) showDirectory(); else openFile(file, null, null); }))
-            .setNegativeButton(android.R.string.cancel, null).show();
+    private File createLegacyEntry(File project, File parent, String name, boolean folder) throws IOException {
+        if (name.isEmpty() || name.equals(".") || name.equals("..") || name.contains("/") || name.contains("\\"))
+            throw new IOException("Invalid file name");
+        File file = workspace.checked(new File(parent, name));
+        if (!project.equals(workspace.owner(file))) throw new IOException("Path leaves project");
+        if (folder ? !file.mkdir() : !file.createNewFile()) throw new IOException("Already exists or cannot create");
+        return file;
+    }
+    private void fileCreated(File project, File file, boolean folder) {
+        for (File parent = file.getParentFile(); parent != null && !parent.equals(project); parent = parent.getParentFile())
+            session.expanded.add(parent.getAbsolutePath());
+        renderTree(project);
+        if (!folder) openFile(file, null, null);
     }
     private void deleteProject() {
         try {
@@ -225,11 +636,30 @@ public final class IdeActivity extends AppUiActivity {
         } catch (IOException e) { fail(e); }
     }
     private void openFile(File file, @Nullable String restored, @Nullable String saved) {
-        if (!session.documents.containsKey(file.getAbsolutePath()) && session.documents.size() >= 12) {
+        openFile(file, restored, saved, null);
+    }
+    private void openFile(File file, @Nullable String restored, @Nullable String saved, @Nullable Integer cursor) {
+        openFile(file, restored, saved, cursor, null);
+    }
+    private interface NavigationCommit {
+        boolean apply(IdeNavigationHistory.Location origin, IdeEditorSession.Document target);
+    }
+    private void openFile(File file, @Nullable String restored, @Nullable String saved, @Nullable Integer cursor,
+                          @Nullable NavigationCommit commit) {
+        openDocument(file, restored, saved, cursor, commit, null);
+    }
+    private void openDocument(File file, @Nullable String restored, @Nullable String saved, @Nullable Integer cursor,
+                              @Nullable NavigationCommit commit, @Nullable IdeDependencySource source) {
+        if (!session.documents.containsKey(file.getAbsolutePath()) && session.tabCount() >= IdeEditorSession.MAX_DOCUMENTS) {
             Toast.makeText(this, R.string.ide_tab_limit, Toast.LENGTH_LONG).show(); return;
         }
+        final IdeEditorSession.Document existing = session.documents.get(file.getAbsolutePath());
+        final IdeDependencySource dependency = source != null ? source : existing == null ? null : existing.dependencySource;
+        final boolean alreadyOpen = existing != null;
         background(() -> {
+            if (dependency != null) return dependency.text;
             File checked = workspace.checked(file);
+            if (alreadyOpen) return null; // Reuse unsaved buffers, including files removed externally.
             if (!checked.isFile() || checked.length() > MAX_EDITOR_SIZE) throw new IOException(getString(R.string.ide_text_only));
             byte[] bytes = new byte[(int)checked.length()];
             try (DataInputStream in = new DataInputStream(new FileInputStream(checked))) { in.readFully(bytes); }
@@ -238,19 +668,53 @@ public final class IdeActivity extends AppUiActivity {
         }, value -> {
             captureDocument();
             String path = file.getAbsolutePath();
-            if (!session.documents.containsKey(path)) session.documents.put(path,
-                new IdeEditorSession.Document(restored == null ? value : restored, saved == null ? value : saved));
-            session.active = path;
-            directory = file.getParentFile();
+            IdeNavigationHistory.Location origin = currentLocation();
+            IdeEditorSession.Document target = session.documents.get(path);
+            if (target == null) target = new IdeEditorSession.Document(restored == null ? value : restored, saved == null ? value : saved, dependency);
+            if (commit != null && !commit.apply(origin, target)) return;
+            // showWorkspace/displayDocument capture the old editor themselves.
+            // Release it after the snapshot, before changing a same-file cursor.
+            releaseEditor(); editing = null;
+            if (cursor != null) {
+                target.cursor = Math.min(Math.max(0, cursor), target.text.length());
+                target.selectionEnd = target.cursor;
+                if (commit == null) {
+                    session.navigation.recordJump(origin, new IdeNavigationHistory.Location(path, target.cursor, 0, target.dependencySource));
+                    target.revealCursor = true; // Retained until asynchronous Sora layout completes.
+                }
+            }
+            session.selectDocument(path, target);
+            if (dependency == null) directory = file.getParentFile();
             showWorkspace();
         });
+    }
+    private IdeNavigationHistory.Location currentLocation() {
+        if (editing == null || editor == null) return null;
+        IdeEditorSession.Document active = session.documents.get(editing.getAbsolutePath());
+        return new IdeNavigationHistory.Location(editing.getAbsolutePath(), editor.getSelectionStart(),
+            editor.viewportX(), editor.viewportY(),
+            active == null ? null : active.dependencySource);
+    }
+    private void navigateHistory(boolean forward) {
+        IdeNavigationHistory.Location location = forward ? session.navigation.peekForward() : session.navigation.peekBack();
+        if (location == null) return;
+        openDocument(new File(location.path), null, null, location.cursor, (origin, target) -> {
+            boolean moved = forward ? session.navigation.commitForward(location, origin) : session.navigation.commitBack(location, origin);
+            if (moved) { target.scrollX = location.scrollX; target.scroll = location.scroll; target.revealCursor = false; }
+            return moved;
+        }, location.dependencySource);
     }
     private void captureDocument() {
         if (editing == null || editor == null) return;
         IdeEditorSession.Document document = session.documents.get(editing.getAbsolutePath());
         if (document == null) return;
-        document.text = editor.getText().toString(); document.saved = savedText;
-        document.cursor = editor.getSelectionStart(); document.scroll = editor.getOffsetY();
+        if (document.dependencySource == null) {
+            document.text = editor.getText().toString();
+            document.saved = savedText;
+        }
+        document.cursor = editor.getSelectionStart();
+        document.scrollX = editor.viewportX(); document.scroll = editor.viewportY();
+        document.selectionEnd = editor.getCursor().getRight();
         document.buffer = editor.getText();
     }
     private void displayDocument(String path) {
@@ -260,20 +724,94 @@ public final class IdeActivity extends AppUiActivity {
         releaseEditor();
         editing = new File(path); savedText = document.saved; session.active = path;
         editorHost.removeAllViews();
-        editor = new IdeCodeEditor(this);
-        editor.setText(document.buffer == null ? document.text : document.buffer);
-        editor.setSelection(document.cursor);
+        editor = new IdeCodeEditor(this, editing.getName());
+        IdeCodeEditor target = editor;
+        target.replaceComponent(EditorTextActionWindow.class, new IdeSelectionActionWindow(target,
+            action -> automaticResumed && !busy && editor == target && canRunWorkspaceAction(action),
+            this::runSelectionAction));
+        editor.setId(R.id.ide_workspace_editor);
+        if (session.fileMutation != null || session.pendingSave != null || document.dependencySource != null) editor.setEditable(false);
+        editor.setText(document.editorText());
+        editor.restoreSelection(document.cursor, Math.max(document.cursor, document.selectionEnd));
         editorHost.addView(editor, new FrameLayout.LayoutParams(-1, -1));
         syntax = new IdeSyntax(editor, editing.getName());
-        IdeCodeEditor target = editor;
-        target.post(() -> { if (editor == target) target.restoreScroll(document.scroll); });
+        editorSearch = new IdeEditorSearch(editor, searchPanel, searchOverlay, document.search);
+        final int cursor = document.cursor;
+        final boolean reveal = document.revealCursor;
+        if (!reveal) target.restoreScroll(document.scrollX, document.scroll);
+        target.post(() -> {
+            if (editor != target) return;
+            if (reveal) target.whenLayoutReady(() -> {
+                if (editor == target) { target.setSelection(cursor); document.revealCursor = false; }
+            });
+            target.whenLayoutReady(() -> {
+                if (editor == target) refreshWorkspaceActions();
+            });
+            target.whenReady(()->{if(editor==target&&session.layoutDesign!=null)showLayoutDesigner();});
+        });
         editor.subscribeEvent(io.github.rosemoe.sora.event.ContentChangeEvent.class, (event, unsubscribe) -> {
+            document.version++;
+            target.setDiagnostics(null);
+            automaticOwnsMarkers = false; automaticDiagnosticError = null;
             boolean wasDirty = document.dirty(); document.text = target.getText().toString();
+            if (activePane == ProjectPane.OUTLINE && symbolOutline != null && !sidebarHidden && !editorFullscreen)
+                symbolOutline.update(editing, document.text);
+            // Pinned Sora refreshes a visible popup on a single-column deletion.
+            // Keep that session through our asynchronous native refresh so another
+            // backspace cancels the old request and queries the newest prefix.
+            boolean refreshDeletion = target.deletionHadCompletion()
+                || automaticCompletionDeleting && automaticCompletionBusy();
+            cancelAutomaticCompletion();
+            if (!event.isCausedByUndoManager() && !target.isApplyingCompletion()
+                    && (event.getAction() == ContentChangeEvent.ACTION_INSERT
+                        || event.getAction() == ContentChangeEvent.ACTION_DELETE && refreshDeletion && !target.hasComposingText()
+                            && event.getChangeEnd().column - event.getChangeStart().column == 1)
+                    && event.getChangeStart().line == event.getChangeEnd().line
+                    && IdeCompletionSnapshot.canComplete(editing, document.text, target.getSelectionStart())) {
+                automaticCompletionDeleting = event.getAction() == ContentChangeEvent.ACTION_DELETE;
+                automaticCompletionRequested = true; configureAutomaticCompletion();
+                if (automaticCompletionBusy() && automaticDiagnostics != null) automaticDiagnostics.paused(true);
+            }
+            if (automaticDiagnostics != null) automaticDiagnostics.changed();
+            boolean signatureSession = automaticSignatureRequested;
+            cancelAutomaticSignature();
+            if (!event.isCausedByUndoManager() && !target.isApplyingCompletion()
+                    && event.getChangeStart().line == event.getChangeEnd().line
+                    && event.getChangedText().length() > 0 && event.getChangedText().length() <= 2
+                    && (event.getAction() == ContentChangeEvent.ACTION_INSERT
+                        && (signatureSession || IdeSignatureSnapshot.trigger(event.getChangedText()))
+                        || event.getAction() == ContentChangeEvent.ACTION_DELETE && signatureSession)) {
+                automaticSignatureRequested = true; configureAutomaticSignature();
+                if (automaticSignatureBusy() && automaticDiagnostics != null) automaticDiagnostics.paused(true);
+            }
             if (wasDirty != document.dirty()) renderTabs();
+            else refreshWorkspaceActions();
+        });
+        editor.subscribeEvent(io.github.rosemoe.sora.event.SelectionChangeEvent.class, (event, unsubscribe) -> {
+            if (event.isSelected() || event.getCause() != SelectionChangeEvent.CAUSE_TEXT_MODIFICATION)
+                cancelAutomaticCompletion();
+            if (event.isSelected() || event.getCause() != SelectionChangeEvent.CAUSE_TEXT_MODIFICATION && !target.isCommittingText())
+                cancelAutomaticSignature();
+        });
+        editor.subscribeEvent(io.github.rosemoe.sora.event.EditorFocusChangeEvent.class, (event, unsubscribe) -> {
+            if (!event.isGainFocus()) { cancelAutomaticCompletion(); cancelAutomaticSignature(); }
+        });
+        editor.subscribeEvent(ScrollEvent.class, (event, unsubscribe) -> {
+            if (!target.isResizing() && event.getCause() != ScrollEvent.CAUSE_MAKE_POSITION_VISIBLE
+                    && (event.getStartX() != event.getEndX() || event.getStartY() != event.getEndY())) cancelAutomaticSignature();
         });
         renderTabs();
+        configureAutomaticDiagnostics();
+        configureAutomaticCompletion();
+        configureAutomaticSignature();
+        updateSymbolOutline();
     }
     private void releaseEditor() {
+        cancelAutomaticCompletion();
+        cancelAutomaticSignature();
+        if (automaticDiagnostics != null) automaticDiagnostics.enabled(false);
+        automaticOwnsMarkers = false; automaticDiagnosticError = null; automaticDiagnosticCount = 0;
+        if (editorSearch != null) { editorSearch.close(); editorSearch = null; }
         if (syntax != null) { syntax.detach(); syntax = null; }
         if (editor != null) { editor.release(); editor = null; }
     }
@@ -284,86 +822,1277 @@ public final class IdeActivity extends AppUiActivity {
         catch (IOException e) { fail(e); return; }
         if (!inWorkspace) getSharedPreferences("termux_ide_recent_projects", MODE_PRIVATE).edit()
             .putLong(project.getAbsolutePath(), System.currentTimeMillis()).apply();
+        if (toolProject != null && !toolProject.equals(project)) clearProjectPanes();
+        toolProject = project;
         inWorkspace = true; pageScroll.setVisibility(View.GONE);
-        title.setVisibility(View.VISIBLE); ((View) toolbar.getParent()).setVisibility(View.VISIBLE);
-        title.setText(project.getName()); title.setContentDescription(project.getPath()); toolbar.removeAllViews();
-        action(R.string.ide_files, this::toggleTree);
-        action(R.string.ide_save, () -> save(null));
-        action(R.string.ide_build, () -> save(this::build));
-        action(R.string.ide_task, () -> setLogVisible(!session.logVisible));
-        action(R.string.ide_more, this::workspaceMenu);
+        title.setVisibility(View.GONE);
+        ((View) toolbar.getParent()).setVisibility(View.GONE);
+        toolbar.removeAllViews();
         if (workbench == null) {
-            workbench = new LinearLayout(this); workbench.setOrientation(LinearLayout.VERTICAL);
+            workbench = new LinearLayout(this);
+            workspaceToolbar = new IdeWorkspaceToolbar(this, this::canRunWorkspaceAction,
+                this::isWorkspaceActionSelected, this::runWorkspaceAction, this::toggleSidebarPin, this::workspaceMenu);
+            workspaceToolbar.setSidebarPinned(sidebarPinned);
+            workbench.addView(workspaceToolbar, new LinearLayout.LayoutParams(dp(IdeWorkspaceToolbar.RAIL_WIDTH_DP), -1));
+            sidebarDivider = new View(this);
+            sidebarDivider.setBackgroundResource(R.color.local_games_outline);
+            workbench.addView(sidebarDivider, new LinearLayout.LayoutParams(dp(1), -1));
+            LinearLayout surface = new LinearLayout(this);
+            surface.setOrientation(LinearLayout.VERTICAL);
+            workbench.addView(surface, new LinearLayout.LayoutParams(0, -1, 1));
             LinearLayout body = new LinearLayout(this);
-            treeScroll = new ScrollView(this); treeScroll.setFillViewport(true);
+            treeScroll = new ScrollView(this); treeScroll.setId(R.id.ide_file_tree); treeScroll.setFillViewport(true);
             treeScroll.setBackgroundResource(R.color.local_games_surface);
             treeRows = new LinearLayout(this); treeRows.setOrientation(LinearLayout.VERTICAL); treeScroll.addView(treeRows);
-            int width = Math.min(260, Math.max(150, getResources().getConfiguration().screenWidthDp * 2 / 5));
-            body.addView(treeScroll, new LinearLayout.LayoutParams(dp(width), -1));
+            int screen = getResources().getConfiguration().screenWidthDp;
+            int width = Math.min(Math.min(184, Math.max(96, screen * 3 / 10)), Math.max(0, screen - 144));
+            projectPanel = new LinearLayout(this);
+            projectPanel.setOrientation(LinearLayout.VERTICAL);
+            projectPanel.setBackgroundResource(R.color.local_games_surface);
+            projectPanelTitle = text(14);
+            projectPanelTitle.setSingleLine();
+            projectPanelTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            projectPanelTitle.setTypeface(null, Typeface.BOLD);
+            projectPanel.addView(projectPanelTitle);
+            projectPanelHost = new FrameLayout(this);
+            projectPanelHost.setId(R.id.ide_workspace_tool_host);
+            projectPanelHost.addView(treeScroll, new FrameLayout.LayoutParams(-1, -1));
+            projectPanel.addView(projectPanelHost, new LinearLayout.LayoutParams(-1, 0, 1));
+            body.addView(projectPanel, new LinearLayout.LayoutParams(dp(width), -1));
             LinearLayout center = new LinearLayout(this); center.setOrientation(LinearLayout.VERTICAL);
             HorizontalScrollView tabScroll = new HorizontalScrollView(this); tabScroll.setHorizontalScrollBarEnabled(false);
+            tabScroll.setId(R.id.ide_editor_tabs);
             tabs = new LinearLayout(this); tabs.setBackgroundResource(R.color.local_games_surface);
-            tabScroll.addView(tabs); center.addView(tabScroll);
-            editorHost = new FrameLayout(this); center.addView(editorHost, new LinearLayout.LayoutParams(-1, 0, 1));
+            tabScroll.addView(tabs);
+            editorToolbar = new IdeEditorToolbar(this, tabScroll, this::runWorkspaceAction,
+                this::toggleEditorFullscreen, this::editorMenu);
+            center.addView(editorToolbar, new LinearLayout.LayoutParams(-1, -2));
+            automaticDiagnosticStatus = text(12); automaticDiagnosticStatus.setId(R.id.ide_java_auto_status);
+            automaticDiagnosticStatus.setMaxLines(2); automaticDiagnosticStatus.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            automaticDiagnosticStatus.setVisibility(View.GONE);
+            automaticDiagnosticStatus.setOnClickListener(v -> {
+                if (busy) return;
+                if (automaticDiagnosticError != null) fail(automaticDiagnosticError); else runLanguage("diagnostics");
+            });
+            center.addView(automaticDiagnosticStatus);
+            automaticCompletionStatus = text(12); automaticCompletionStatus.setId(R.id.ide_java_completion_status);
+            automaticCompletionStatus.setMaxLines(2); automaticCompletionStatus.setVisibility(View.GONE);
+            automaticCompletionStatus.setOnClickListener(v -> {
+                if (busy) return;
+                if (automaticCompletionError != null) fail(automaticCompletionError);
+                else if (automaticCompletionWarning != null) {
+                    String warning = automaticCompletionWarning; cancelAutomaticCompletion();
+                    completionDetailsDialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                        .setTitle(R.string.ide_xml_complete).setMessage(warning)
+                        .setPositiveButton(android.R.string.ok, null).show();
+                }
+            });
+            center.addView(automaticCompletionStatus);
+            automaticSignatureStatus = text(12); automaticSignatureStatus.setId(R.id.ide_java_signature_status);
+            automaticSignatureStatus.setMaxLines(2); automaticSignatureStatus.setVisibility(View.GONE);
+            automaticSignatureStatus.setOnClickListener(v -> {
+                if (!busy && automaticSignatureError != null) fail(automaticSignatureError);
+            });
+            center.addView(automaticSignatureStatus);
+            FrameLayout documentArea = new FrameLayout(this);
+            editorHost = new FrameLayout(this);
+            documentArea.addView(editorHost, new FrameLayout.LayoutParams(-1, -1));
+            ScrollView overlay = new ScrollView(this) {
+                @Override protected void onMeasure(int width, int height) {
+                    super.onMeasure(MeasureSpec.makeMeasureSpec(Math.min(MeasureSpec.getSize(width), dp(432)),
+                        MeasureSpec.EXACTLY), height);
+                }
+            };
+            overlay.setId(R.id.ide_editor_search_overlay);
+            overlay.setVisibility(View.GONE);
+            overlay.setBackgroundResource(R.drawable.local_games_bg_dialog);
+            overlay.setElevation(dp(6));
+            overlay.setPadding(dp(8), dp(4), dp(8), dp(4));
+            searchPanel = new LinearLayout(this);
+            overlay.addView(searchPanel);
+            searchOverlay = overlay;
+            documentArea.addView(overlay, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP | Gravity.END));
+            center.addView(documentArea, new LinearLayout.LayoutParams(-1, 0, 1));
             body.addView(center, new LinearLayout.LayoutParams(0, -1, 1));
-            workbench.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
+            surface.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
+            logDock = new IdeLogDock(this, body, this::toggleLogFilters, this::clearLogOutput);
+            logDock.restore(restoredLogHeight, restoredLogMaximized);
+            surface.addView(logDock, new LinearLayout.LayoutParams(-1, 0, 0.5f));
             logPanel = new LinearLayout(this); logPanel.setOrientation(LinearLayout.VERTICAL);
             logPanel.setBackgroundResource(R.color.local_games_surface);
-            LinearLayout logActions = new LinearLayout(this);
-            panelButton(logActions, R.string.ide_hide_log, () -> setLogVisible(false));
-            panelButton(logActions, android.R.string.cancel, () -> IdeBuildService.start(this, "cancel", null));
-            panelButton(logActions, R.string.ide_export_apk, this::chooseArtifact);
-            HorizontalScrollView logButtons = new HorizontalScrollView(this); logButtons.addView(logActions); logPanel.addView(logButtons);
+            buildLogFilter = input(getString(R.string.ide_run_logs_filter), buildLogQuery);
+            buildLogFilter.setId(R.id.ide_build_log_filter);
+            buildLogFilter.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(120)});
+            buildLogFilter.addTextChangedListener(new android.text.TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence value, int start, int count, int after) { }
+                @Override public void onTextChanged(CharSequence value, int start, int before, int count) {
+                    buildLogQuery = value.toString();
+                    renderBuildLog();
+                }
+                @Override public void afterTextChanged(android.text.Editable value) { }
+            });
+            logPanel.addView(buildLogFilter);
             logScroll = new ScrollView(this); logPanel.addView(logScroll, new LinearLayout.LayoutParams(-1, 0, 1));
-            int height = Math.max(120, Math.min(240, getResources().getConfiguration().screenHeightDp / 3));
-            workbench.addView(logPanel, new LinearLayout.LayoutParams(-1, dp(height)));
+            logScroll.setId(R.id.ide_build_log_output);
+            TextView output = text(12);
+            output.setTypeface(Typeface.MONOSPACE);
+            output.setTextIsSelectable(true);
+            logScroll.addView(output);
+            logPanel.setId(R.id.ide_build_log_panel);
+            logDock.content.addView(logPanel, new FrameLayout.LayoutParams(-1, -1));
             pageHost.addView(workbench);
         }
         workbench.setVisibility(View.VISIBLE);
-        treeScroll.setVisibility(session.treeVisible ? View.VISIBLE : View.GONE);
         session.expanded.add(project.getAbsolutePath()); renderTree(project);
-        if (session.active != null && session.documents.containsKey(session.active)) displayDocument(session.active);
+        if (session.fileMutation != null) {
+            releaseEditor(); editing = null; editorHost.removeAllViews();
+            TextView progress = text(14); progress.setText(R.string.ide_file_working); editorHost.addView(progress); renderTabs();
+        } else if (session.active != null && session.documents.containsKey(session.active)) displayDocument(session.active);
         else { editorHost.removeAllViews(); TextView hint = text(14); hint.setText(R.string.ide_select_file); editorHost.addView(hint); renderTabs(); }
-        setLogVisible(session.logVisible);
-    }
-    private void panelButton(LinearLayout row, int label, Runnable run) {
-        Button button = new Button(this); button.setText(label); button.setTextSize(11); button.setAllCaps(false);
-        button.setOnClickListener(v -> { if (!busy) run.run(); }); row.addView(button);
+        if (editor == null) {
+            editorFullscreen = false;
+        }
+        applyFullscreen();
+        displayProjectPane();
+        restoreVisibleProjectPane();
+        scheduleSidebarHide();
     }
     private void workspaceMenu() {
-        int[] labels = {R.string.ide_projects, R.string.ide_new_file, R.string.ide_new_folder,
-            R.string.ide_close_tab, R.string.ide_tools, R.string.ide_open_terminal, R.string.ide_delete_project, R.string.ide_undo, R.string.ide_redo, R.string.ide_sync_project};
-        PopupMenu popup = new PopupMenu(this, toolbar.getChildAt(toolbar.getChildCount() - 1));
-        for (int i = 0; i < labels.length; i++) popup.getMenu().add(0, i, i, labels[i]);
-        popup.getMenu().findItem(7).setEnabled(editor != null && editor.canUndo());
-        popup.getMenu().findItem(8).setEnabled(editor != null && editor.canRedo());
-        popup.setOnMenuItemClickListener(item -> {
-            switch (item.getItemId()) {
-                case 9: save(() -> {
-                    try { File project = currentProject(); if (project != null) startTask("sync", project.getName()); }
-                    catch (IOException e) { fail(e); }
-                }); break;
-                case 7: if (editor != null) editor.undo(); break;
-                case 8: if (editor != null) editor.redo(); break;
-                case 0: afterDiscard(() -> { directory = workspace.root; showDirectory(); }); break;
-                case 1: createEntry(false); break;
-                case 2: createEntry(true); break;
-                case 3: closeDocument(); break;
-                case 4: showTools(); break;
-                case 5: LocalGames.requireHost(this).openTerminal(); break;
-                case 6: afterDiscard(this::deleteProject); break;
-            }
-            return true;
-        }); popup.show();
+        if (busy) return;
+        androidx.appcompat.widget.PopupMenu popup = makeActionMenu(workspaceToolbar.overflowAnchor());
+        Menu menu = popup.getMenu();
+        menu.add(0, View.NO_ID, 0, R.string.ide_customize_sidebar).setIcon(IdeWorkspaceToolbar.actionIcon(this, R.drawable.local_games_ic_settings))
+            .setOnMenuItemClickListener(item -> { openTool(ProjectPane.SHORTCUTS); return true; });
+        if (editor != null) menu.add(0, View.NO_ID, 2, R.string.ide_hide_sidebar).setIcon(IdeWorkspaceToolbar.actionIcon(this, R.drawable.ide_ic_sidebar))
+            .setOnMenuItemClickListener(item -> { setSidebarHidden(true); return true; });
+        if (nativeBuildActive) menu.add(0, View.NO_ID, 3, R.string.ide_cancel_task)
+            .setIcon(IdeWorkspaceToolbar.actionIcon(this, R.drawable.ide_ic_close))
+            .setOnMenuItemClickListener(item -> { IdeBuildService.start(this, "cancel", null); return true; });
+        addActions(menu, true);
+        popup.show();
     }
-    private void toggleTree() { session.treeVisible = !session.treeVisible; treeScroll.setVisibility(session.treeVisible ? View.VISIBLE : View.GONE); }
+
+    private void editorMenu(View anchor) {
+        if (busy) return;
+        androidx.appcompat.widget.PopupMenu popup = makeActionMenu(anchor);
+        Menu menu = popup.getMenu();
+        if (editor != null) {
+            menu.add(0, View.NO_ID, 0, editorActionsExpanded ? R.string.ide_hide_editor_shortcuts : R.string.ide_show_editor_shortcuts)
+                .setIcon(IdeWorkspaceToolbar.actionIcon(this, R.drawable.ide_ic_tools))
+                .setOnMenuItemClickListener(item -> {
+                    editorActionsExpanded = !editorActionsExpanded;
+                    refreshWorkspaceActions();
+                    return true;
+                });
+            if (!editorFullscreen) menu.add(0, View.NO_ID, 1, R.string.ide_editor_fullscreen)
+                .setIcon(IdeWorkspaceToolbar.actionIcon(this, R.drawable.ide_ic_fullscreen))
+                .setOnMenuItemClickListener(item -> { toggleEditorFullscreen(); return true; });
+        }
+        menu.add(0, View.NO_ID, 2, R.string.ide_ui_font_size)
+            .setIcon(IdeWorkspaceToolbar.actionIcon(this, R.drawable.local_games_ic_settings))
+            .setOnMenuItemClickListener(item -> { showUiFontSettings(); return true; });
+        addActions(menu, false);
+        popup.show();
+    }
+
+    private androidx.appcompat.widget.PopupMenu makeActionMenu(View anchor) {
+        cancelAutomaticCompletion();
+        cancelAutomaticSignature();
+        Context popupContext = new androidx.appcompat.view.ContextThemeWrapper(this, R.style.ThemeOverlay_TermuxLocalGames_IdePopup);
+        androidx.appcompat.widget.PopupMenu popup = new androidx.appcompat.widget.PopupMenu(popupContext, anchor);
+        popup.setForceShowIcon(true);
+        androidx.core.view.MenuCompat.setGroupDividerEnabled(popup.getMenu(), true);
+        return popup;
+    }
+
+    private void addActions(Menu menu, boolean project) {
+        boolean layoutEditor = !project && layoutFile(editing);
+        for (Action action : Action.values()) {
+            if (action == Action.SYNC || action.project != project || project && workspaceToolbar.isPinned(action)) continue;
+            if (action == Action.UNDO_REPLACEMENT && !session.hasProjectReplacementUndo()) continue;
+            boolean enabled = canRunWorkspaceAction(action);
+            boolean nativeNavigation = action == Action.NATIVE_DEFINITION || action == Action.NATIVE_REFERENCES
+                || action == Action.JNI_NAVIGATION;
+            if (!enabled && (layoutEditor || nativeNavigation)) continue;
+            android.graphics.drawable.Drawable icon = IdeWorkspaceToolbar.actionIcon(this, action.icon);
+            if (!enabled) icon.setAlpha(110);
+            int order = layoutEditor && action == Action.DESIGNER || nativeNavigation ? 3 : action.ordinal() + 4;
+            menu.add(1, action.ordinal(), order, action.title).setIcon(icon)
+                .setEnabled(enabled)
+                .setOnMenuItemClickListener(item -> { runWorkspaceAction(action); return true; });
+        }
+    }
+
+    private void restoreProjectPane(String name) {
+        if (name == null) return;
+        try { activePane = ProjectPane.valueOf(name); }
+        catch (IllegalArgumentException ignored) { /* A removed pane falls back to the file tree. */ }
+    }
+
+    private void restoreVisibleProjectPane() {
+        if (!sidebarHidden && !editorFullscreen && activePane != null && projectPanes.get(activePane) == null)
+            openTool(activePane);
+    }
+
+    private void openTool(ProjectPane pane) {
+        if (!inWorkspace || busy) return;
+        View existing = projectPanes.get(pane);
+        if (existing != null) {
+            showTool(pane, existing);
+            if (pane == ProjectPane.SEARCH) projectSearch.refresh();
+            if (pane == ProjectPane.OUTLINE) symbolOutline.toolInstalled();
+            return;
+        }
+        switch (pane) {
+            case SHORTCUTS: showTool(pane, workspaceToolbar.createShortcutPicker()); break;
+            case TOOLS: showWorkspacePreferences(); break;
+            case SEARCH: showProjectSearch(); break;
+            case INDEX: showProjectIndex(); break;
+            case OUTLINE: showSymbolOutline(); break;
+            case TASKS: chooseGradleTarget(false, false); break;
+            case VARIANTS: chooseGradleTarget(false, true); break;
+            case BUILD: chooseGradleTarget(true, false); break;
+        }
+    }
+
+    private void showTool(ProjectPane pane, View content) {
+        projectPanes.put(pane, content);
+        activePane = pane;
+        session.treeVisible = true;
+        sidebarHidden = false;
+        applySidebarVisibility();
+        displayProjectPane();
+        scheduleSidebarHide();
+    }
+
+    private void showFileTree() {
+        activePane = null;
+        session.treeVisible = true;
+        displayProjectPane();
+        applySidebarVisibility();
+        scheduleSidebarHide();
+    }
+
+    private void displayProjectPane() {
+        if (projectPanelHost == null) return;
+        View chosen = activePane == null ? null : projectPanes.get(activePane);
+        View previous = projectPanelHost.getChildAt(1);
+        if (previous != chosen) {
+            if (previous != null) projectPanelHost.removeView(previous);
+            if (chosen != null) projectPanelHost.addView(chosen, new FrameLayout.LayoutParams(-1, -1));
+        }
+        treeScroll.setVisibility(chosen == null ? View.VISIBLE : View.GONE);
+        projectPanelTitle.setVisibility(chosen == null ? View.GONE : View.VISIBLE);
+        if (chosen != null) projectPanelTitle.setText(activePane == ProjectPane.TOOLS ? preferenceTitle() : activePane.title);
+        updateSymbolOutline();
+    }
+
+    private void closeTool(ProjectPane pane) {
+        if (pane == ProjectPane.SEARCH && projectSearch != null) {
+            projectSearch.close();
+            projectSearch = null;
+        }
+        projectPanes.remove(pane);
+        if (activePane == pane) showFileTree();
+    }
+
+    private void clearProjectPanes() {
+        preferenceRows = null;
+        if (projectSearch != null) projectSearch.close();
+        if (symbolOutline != null) { symbolOutline.close(); symbolOutline = null; }
+        if (runLogWindow != null) {
+            runLogWindow.close();
+            logDock.content.removeView(runLogWindow.view());
+        }
+        projectSearch = null;
+        runLogWindow = null;
+        if (projectTerminal != null) {
+            projectTerminal.show(false);
+            logDock.content.removeView(projectTerminal);
+            logDock.setTerminalTabs(null);
+            projectTerminal = null;
+        }
+        session.terminals.clear();
+        projectPanes.clear();
+        activePane = null;
+        activeBottomPane = null;
+        lastBottomPane = BottomPane.TERMINAL;
+        toolProject = null;
+        displayProjectPane();
+        if (logDock != null) {
+            logDock.restoreHeight();
+            applyBottomPane();
+        }
+    }
+
+    private Button panelToggle(int id, int label, int icon, Runnable toggle) {
+        Button button = IdeWorkspaceToolbar.iconButton(this, label, icon);
+        button.setId(id);
+        button.setPadding(dp(9), 0, dp(9), 0);
+        button.setVisibility(View.GONE);
+        button.setOnClickListener(view -> toggle.run());
+        statusBar.addView(button, new LinearLayout.LayoutParams(dp(42), dp(36)));
+        return button;
+    }
+
+    private void updatePanelToggles() {
+        int visibility = inWorkspace ? View.VISIBLE : View.GONE;
+        toggleSidebar.setVisibility(visibility);
+        toggleBottomPane.setVisibility(visibility);
+        toggleSidebar.setSelected(!sidebarHidden);
+        toggleBottomPane.setSelected(activeBottomPane != null);
+        IdeWorkspaceToolbar.describeButton(toggleSidebar, sidebarHidden ? R.string.ide_show_sidebar : R.string.ide_hide_sidebar);
+        IdeWorkspaceToolbar.describeButton(toggleBottomPane,
+            activeBottomPane == null ? R.string.ide_show_bottom_panel : R.string.ide_hide_bottom_panel);
+    }
+
+    private void refreshWorkspaceActions() {
+        workspaceToolbar.refresh();
+        editorToolbar.refresh(this::canRunWorkspaceAction, editor != null, editorFullscreen, editorActionsExpanded);
+    }
+
+    private void toggleEditorFullscreen() {
+        if (!editorFullscreen && (busy || editor == null)) return;
+        editorFullscreen = !editorFullscreen;
+        applyFullscreen();
+        restoreVisibleProjectPane();
+        scheduleSidebarHide();
+    }
+
+    private void applyFullscreen() {
+        if (fullscreenApplied != editorFullscreen) {
+            fullscreenApplied = editorFullscreen;
+            navigation.setVisible(!editorFullscreen);
+            androidx.core.view.WindowInsetsControllerCompat bars = androidx.core.view.WindowCompat.getInsetsController(
+                getWindow(), getWindow().getDecorView());
+            if (editorFullscreen) {
+                previousSystemBarsBehavior = bars.getSystemBarsBehavior();
+                bars.setSystemBarsBehavior(androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                bars.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            } else {
+                bars.setSystemBarsBehavior(previousSystemBarsBehavior);
+                bars.show(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            }
+        }
+        if (!inWorkspace) return;
+        statusBar.setVisibility(editorFullscreen ? View.GONE : View.VISIBLE);
+        applyBottomPane();
+        applySidebarVisibility();
+    }
+
+    private void applySidebarVisibility() {
+        int visibility = editorFullscreen || sidebarHidden ? View.GONE : View.VISIBLE;
+        workspaceToolbar.setVisibility(visibility);
+        sidebarDivider.setVisibility(visibility);
+        projectPanel.setVisibility(visibility == View.VISIBLE && session.treeVisible ? View.VISIBLE : View.GONE);
+        updatePanelToggles();
+        refreshWorkspaceActions();
+        updateSymbolOutline();
+    }
+
+    private void setSidebarHidden(boolean hidden) {
+        sidebarHidden = hidden;
+        applySidebarVisibility();
+        restoreVisibleProjectPane();
+        scheduleSidebarHide();
+    }
+
+    private void toggleSidebarPin() {
+        sidebarPinned = !sidebarPinned;
+        getSharedPreferences("termux_ide", MODE_PRIVATE).edit().putBoolean("workspace_sidebar_pinned", sidebarPinned).apply();
+        workspaceToolbar.setSidebarPinned(sidebarPinned);
+        scheduleSidebarHide();
+    }
+
+    private void hideIdleSidebar() {
+        if (busy) { scheduleSidebarHide(); return; }
+        if (inWorkspace && editor != null && !editorFullscreen && !sidebarPinned && activePane == null && hasWindowFocus()) {
+            setSidebarHidden(true);
+        }
+    }
+
+    private void scheduleSidebarHide() {
+        handler.removeCallbacks(hideIdleSidebar);
+        if (inWorkspace && editor != null && !editorFullscreen && !sidebarPinned && !sidebarHidden && activePane == null && hasWindowFocus()) {
+            handler.postDelayed(hideIdleSidebar, SIDEBAR_HIDE_MS);
+        }
+    }
+
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        scheduleSidebarHide();
+    }
+
+    @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        if (inWorkspace && !sidebarPinned && !sidebarHidden
+                && (touches(event, workspaceToolbar) || touches(event, projectPanel))) scheduleSidebarHide();
+        return super.dispatchTouchEvent(event);
+    }
+
+    private boolean touches(MotionEvent event, View view) {
+        if (!view.isShown()) return false;
+        android.graphics.Rect bounds = new android.graphics.Rect();
+        return view.getGlobalVisibleRect(bounds) && bounds.contains((int) event.getRawX(), (int) event.getRawY());
+    }
+
+    private boolean isWorkspaceActionSelected(Action action) {
+        switch (action) {
+            case FILES: return activePane == null && session.treeVisible;
+            case BUILD: return activePane == ProjectPane.BUILD;
+            case BUILD_LOG: return activeBottomPane == BottomPane.BUILD;
+            case PROJECT_SEARCH: return activePane == ProjectPane.SEARCH;
+            case PROJECT_INDEX: return activePane == ProjectPane.INDEX;
+            case OUTLINE: return activePane == ProjectPane.OUTLINE;
+            case TOOLS: return activePane == ProjectPane.TOOLS;
+            case GRADLE_TASKS: return activePane == ProjectPane.TASKS;
+            case GRADLE_VARIANTS: return activePane == ProjectPane.VARIANTS;
+            case RUN_LOGS: return activeBottomPane == BottomPane.RUN;
+            case TERMINAL: return activeBottomPane == BottomPane.TERMINAL;
+            default: return false;
+        }
+    }
+
+    private boolean canRunWorkspaceAction(Action action) {
+        boolean hasEditor = editor != null;
+        boolean editable = hasEditor && editor.isEditable();
+        boolean nativeSupported = Build.VERSION.SDK_INT >= 26;
+        switch (action) {
+            case SAVE: case LONG_SELECT: case PASTE:
+                return editable;
+            case COPY:
+                return hasEditor && editor.getCursor().isSelected();
+            case CUT:
+                return editable && editor.getCursor().isSelected();
+            case UNDO:
+                return editable && editor.canUndo();
+            case REDO:
+                return editable && editor.canRedo();
+            case CLOSE_TAB:
+                return session.active != null;
+            case CLOSE_OTHERS:
+                return session.active != null && session.documents.size() > 1;
+            case CLOSE_ALL:
+                return !session.documents.isEmpty();
+            case UNDO_REPLACEMENT:
+                return session.hasProjectReplacementUndo();
+            case PROJECT_INDEX: case OUTLINE: case LAUNCH_APP: case GRADLE_TASKS: case GRADLE_VARIANTS: case PROJECT_SEARCH:
+                return nativeSupported;
+            case NATIVE_DEFINITION: case NATIVE_REFERENCES:
+                return nativeSupported && hasEditor && IdeClangdNavigation.supports(editing);
+            case JNI_NAVIGATION:
+                return nativeSupported && hasEditor && IdeJniNavigation.supports(editing);
+            case JAVA_COMPLETE: case JAVA_DEFINITION: case JAVA_REFERENCES: case JAVA_DIAGNOSTICS:
+            case JAVA_SIGNATURE: case JAVA_FORMAT: case SORT_IMPORTS: case REMOVE_IMPORTS:
+            case IMPLEMENT_METHODS: case GENERATE_ACCESSORS: case GENERATE_CONSTRUCTOR: case GENERATE_TO_STRING:
+            case OVERRIDE_METHODS: case EXPAND_SELECTION: case AUTO_IMPORTS:
+                return nativeSupported && editable && editing != null && editing.getName().endsWith(".java");
+            case COMMENT_LINES: case UNCOMMENT_LINES:
+                return editable && editing != null && editing.getName().endsWith(".java");
+            case FORMAT:
+                return nativeSupported && editable && editing != null
+                    && (editing.getName().endsWith(".java") || editing.getName().endsWith(".xml"));
+            case XML_FORMAT: case XML_COMPLETE:
+                return nativeSupported && editable && editing != null && editing.getName().endsWith(".xml");
+            case BACK:
+                return hasEditor && session.navigation.peekBack() != null;
+            case FORWARD:
+                return hasEditor && session.navigation.peekForward() != null;
+            case FIND: case FIND_REPLACE: case SELECT_ALL: case RELOAD_COLORS:
+                return hasEditor;
+            case DESIGNER:
+                return nativeSupported && editable && layoutFile(editing);
+            default:
+                return true;
+        }
+    }
+
+    private void runWorkspaceAction(Action action) {
+        if (busy || !canRunWorkspaceAction(action)) return;
+        switch (action) {
+            case FILES: toggleTree(); break;
+            case SAVE: save(null); break;
+            case BUILD: build(); break;
+            case BUILD_LOG: showBottomPane(activeBottomPane == BottomPane.BUILD ? null : BottomPane.BUILD); break;
+            case UNDO_REPLACEMENT: undoProjectReplacement(); break;
+            case DESIGNER: openLayoutDesigner(); break;
+            case RUN_LOGS: showRunLogs(); break;
+            case AUTO_IMPORTS: runLanguage("auto-imports"); break;
+            case XML_OPTIONS: showXmlFormattingSettings(); break;
+            case RELOAD_COLORS: editor.reloadColorScheme(); break;
+            case EXPAND_SELECTION: runLanguage("expand-selection"); break;
+            case SELECT_ALL: editor.selectAll(); break;
+            case CUT: editor.cutText(); break;
+            case COPY: editor.copyText(); break;
+            case PASTE: editor.pasteText(); break;
+            case LONG_SELECT: editor.beginLongSelect(); break;
+            case COMMENT_LINES: commentJavaLines(false); break;
+            case UNCOMMENT_LINES: commentJavaLines(true); break;
+            case OVERRIDE_METHODS: runLanguage("overridable-methods"); break;
+            case GENERATE_TO_STRING: runLanguage("to-string-fields"); break;
+            case GENERATE_CONSTRUCTOR: runLanguage("constructor-fields"); break;
+            case GENERATE_ACCESSORS: runLanguage("accessor-fields"); break;
+            case IMPLEMENT_METHODS: runLanguage("implement-methods"); break;
+            case SORT_IMPORTS: runLanguage("sort-imports"); break;
+            case REMOVE_IMPORTS: runLanguage("remove-unused-imports"); break;
+            case LAUNCH_APP: launchInstalledApp(); break;
+            case EXPORT_APK: chooseArtifact(); break;
+            case EXPORT_LOG: exportBuildLog(); break;
+            case EDITOR_SETTINGS: showEditorSettings(); break;
+            case CLOSE_OTHERS: closeOtherDocuments(); break;
+            case CLOSE_ALL: closeDocuments(new ArrayList<>(session.documents.keySet())); break;
+            case XML_COMPLETE: runLanguage("xml-complete"); break;
+            case PROJECT_SEARCH: openTool(ProjectPane.SEARCH); break;
+            case FIND: editorSearch.show(false); break;
+            case FIND_REPLACE: editorSearch.show(true); break;
+            case FORMAT: runLanguage(editing.getName().endsWith(".java") ? "format" : "xml-format"); break;
+            case GRADLE_TASKS: chooseGradleTarget(false, false); break;
+            case GRADLE_VARIANTS: chooseGradleTarget(false, true); break;
+            case JAVA_COMPLETE: runLanguage("complete"); break;
+            case JAVA_DEFINITION: runLanguage("definition"); break;
+            case NATIVE_DEFINITION: runNativeNavigation(IdeClangdNavigation.Query.DEFINITION); break;
+            case NATIVE_REFERENCES: runNativeNavigation(IdeClangdNavigation.Query.REFERENCES); break;
+            case JNI_NAVIGATION: runJniNavigation(); break;
+            case JAVA_REFERENCES: runLanguage("references"); break;
+            case JAVA_DIAGNOSTICS: runLanguage("diagnostics"); break;
+            case JAVA_SIGNATURE: runLanguage("signature"); break;
+            case JAVA_FORMAT: runLanguage("format"); break;
+            case XML_FORMAT: runLanguage("xml-format"); break;
+            case BACK: navigateHistory(false); break;
+            case FORWARD: navigateHistory(true); break;
+            case PROJECT_INDEX: openTool(ProjectPane.INDEX); break;
+            case OUTLINE: openTool(ProjectPane.OUTLINE); break;
+            case SYNC: save(() -> {
+                try { File project = currentProject(); if (project != null) startTask("sync", project.getName()); }
+                catch (IOException e) { fail(e); }
+            }); break;
+            case UNDO: editor.undo(); break;
+            case REDO: editor.redo(); break;
+            case PROJECTS: afterDiscard(() -> { directory = workspace.root; showDirectory(); }); break;
+            case CLOSE_TAB: closeDocument(); break;
+            case TOOLS: showPreferences(); break;
+            case TERMINAL: showBottomPane(activeBottomPane == BottomPane.TERMINAL ? null : BottomPane.TERMINAL); break;
+            case DELETE_PROJECT: afterDiscard(this::deleteProject); break;
+        }
+    }
+    private void commentJavaLines(boolean remove) {
+        if (busy || editor == null || !editor.isEditable() || editing == null || !editing.getName().endsWith(".java")) return;
+        if (!editor.commentLines(remove)) Toast.makeText(this, R.string.ide_java_comment_capacity, Toast.LENGTH_LONG).show();
+    }
+    private void showProjectIndex() {
+        captureDocument();
+        final File project;
+        try { project = currentProject(); if (project == null) return; }
+        catch (IOException e) { fail(e); return; }
+        background(() -> IdeLanguageWorkspace.index(getFilesDir(), project, new IdeToolchain(this).identity()), index -> {
+            showTool(ProjectPane.INDEX, IdeIndexPanel.create(this, index, file -> openFile(file, null, null)));
+        });
+    }
+    private void showSymbolOutline() {
+        symbolOutline = new IdeSymbolOutlinePanel(this, () -> {
+            if (busy) return;
+            openTool(ProjectPane.TOOLS);
+            selectPreferenceCategory(PreferenceCategory.TOOLCHAIN);
+        }, this::jumpToSymbol);
+        showTool(ProjectPane.OUTLINE, symbolOutline.view());
+    }
+
+    private void updateSymbolOutline() {
+        if (symbolOutline == null) return;
+        if (activePane == ProjectPane.OUTLINE && !sidebarHidden && !editorFullscreen && session.treeVisible && editor != null)
+            symbolOutline.update(editing, editor.getText().toString());
+        else symbolOutline.stop();
+    }
+
+    private void jumpToSymbol(File file, String snapshot, int offset) {
+        IdeCodeEditor target = editor;
+        if (target == null || !file.equals(editing)) return;
+        target.whenLayoutReady(() -> {
+            if (editor != target || !snapshot.contentEquals(target.getText())) return;
+            IdeNavigationHistory.Location origin = currentLocation();
+            session.navigation.recordJump(origin, new IdeNavigationHistory.Location(origin.path, offset, 0, origin.dependencySource));
+            target.setSelection(offset);
+            refreshWorkspaceActions();
+        });
+    }
+
+    private void runNativeNavigation(IdeClangdNavigation.Query query) {
+        boolean references = query == IdeClangdNavigation.Query.REFERENCES;
+        IdeClangdNavigation client = new IdeClangdNavigation();
+        runCodeNavigation(references ? R.string.ide_native_references : R.string.ide_native_definition,
+            R.string.ide_native_working, references ? R.string.ide_native_no_references : R.string.ide_native_no_definition,
+            references, (context, receipt, caret) -> client.find(context, receipt, caret, query), client::cancel, client::isCancelled);
+    }
+
+    private void runJniNavigation() {
+        IdeJniNavigation client = new IdeJniNavigation();
+        runCodeNavigation(R.string.ide_jni_navigation, R.string.ide_jni_working, R.string.ide_jni_no_results,
+            false, client::find, client::cancel, client::isCancelled);
+    }
+
+    private interface CodeNavigation {
+        List<IdeClangdNavigation.Location> find(Context context, IdeDiagnosticsSnapshot receipt, int caret) throws Exception;
+    }
+
+    private void runCodeNavigation(int title, int working, int noResults, boolean alwaysList, CodeNavigation lookup,
+                                   Runnable cancel, java.util.function.BooleanSupplier cancelled) {
+        if (busy || editor == null) return;
+        captureDocument();
+        IdeDiagnosticsSnapshot receipt;
+        try {
+            File project = currentProject();
+            if (project == null) return;
+            receipt = new IdeDiagnosticsSnapshot(project, editing, session);
+        } catch (IOException error) { fail(error); return; }
+        IdeCodeEditor source = editor;
+        int caret = source.getSelectionStart();
+        cancelCodeNavigation = cancel;
+        androidx.appcompat.app.AlertDialog progress = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(title).setMessage(working)
+            .setNegativeButton(android.R.string.cancel, (dialog, which) -> cancel.run()).create();
+        progress.setOnCancelListener(dialog -> cancel.run());
+        languageProgress = progress;
+        progress.show();
+        Context application = getApplicationContext();
+        background(() -> {
+            try { return lookup.find(application, receipt, caret); }
+            catch (Exception error) { if (cancelled.getAsBoolean()) return Collections.<IdeClangdNavigation.Location>emptyList(); throw error; }
+            finally {
+                handler.post(() -> {
+                    if (cancelCodeNavigation == cancel) cancelCodeNavigation = null;
+                    if (languageProgress == progress) languageProgress = null;
+                    progress.dismiss();
+                });
+            }
+        }, locations -> {
+            if (cancelled.getAsBoolean()) return;
+            if (locations.isEmpty()) {
+                Toast.makeText(this, noResults, Toast.LENGTH_SHORT).show();
+            } else if (!alwaysList && locations.size() == 1) {
+                openNativeLocation(source, receipt, caret, locations.get(0));
+            } else {
+                String[] names = locations.stream().map(location -> receipt.project.toPath().relativize(location.file.toPath())
+                    + ":" + (location.line + 1)).toArray(String[]::new);
+                codeActionsDialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                    .setTitle(title).setItems(names, (dialog, which) ->
+                        openNativeLocation(source, receipt, caret, locations.get(which)))
+                    .setNegativeButton(android.R.string.cancel, null).show();
+            }
+        });
+    }
+
+    private void openNativeLocation(IdeCodeEditor source, IdeDiagnosticsSnapshot receipt, int caret,
+                                     IdeClangdNavigation.Location location) {
+        if (editor != source || source.getSelectionStart() != caret || !receipt.matches(editing, session)) {
+            Toast.makeText(this, R.string.ide_native_outdated, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        openFile(location.file, null, null, location.offset, (origin, target) -> {
+            if (editor != source || source.getSelectionStart() != caret || !receipt.matches(editing, session)
+                    || !location.snapshot.equals(target.text)) {
+                Toast.makeText(this, R.string.ide_native_outdated, Toast.LENGTH_SHORT).show();
+                return false;
+            }
+            session.navigation.recordJump(origin, new IdeNavigationHistory.Location(location.file.getAbsolutePath(), location.offset, 0));
+            target.revealCursor = true;
+            return true;
+        });
+    }
+    private void showProjectSearch() {
+        captureDocument();
+        try {
+            File project = currentProject(); if (project == null) return;
+            projectSearch = new IdeProjectSearchPanel(this, project, () -> {
+                captureDocument();
+                return session.replacementDrafts();
+            }, match ->
+                openFile(match.file, null, null, match.start, (origin, target) -> {
+                    if (!match.accepts(target.text)) {
+                        Toast.makeText(this, R.string.ide_project_search_changed, Toast.LENGTH_LONG).show(); return false;
+                    }
+                    session.navigation.recordJump(origin, new IdeNavigationHistory.Location(match.file.getAbsolutePath(), match.start, 0));
+                    target.revealCursor = true; return true;
+                }), plan -> {
+                    showFileTree();
+                    applyProjectReplacement(plan);
+                });
+            showTool(ProjectPane.SEARCH, projectSearch.view());
+        } catch (IOException e) { fail(e); }
+    }
+    private void applyProjectReplacement(IdeProjectReplacement.Plan plan) {
+        applyProjectReplacement(plan,null);
+    }
+    private void applyProjectReplacement(IdeProjectReplacement.Plan plan,IdeDiagnosticsSnapshot sourceReceipt) {
+        if (busy) return;
+        captureDocument();
+        if(sourceReceipt!=null&&!sourceReceipt.matches(editing,session)){Toast.makeText(this,R.string.ide_java_outdated,Toast.LENGTH_LONG).show();return;}
+        try { session.requireProjectReplacement(plan); }
+        catch (Exception error) { fail(new IOException(IdeProjectSearchPanel.replacementError(this, error))); return; }
+        background(() -> {
+            try {
+                if (IdeJobStore.active(new IdeJobStore(getApplicationContext()).read()))
+                    throw new IOException("Wait for the active task or cancel it first.");
+                plan.validateFiles(); return plan;
+            } catch (Exception error) { throw new IOException(IdeProjectSearchPanel.replacementError(this, error)); }
+        }, checked -> {
+            captureDocument();
+            if(sourceReceipt!=null&&!sourceReceipt.matches(editing,session)){Toast.makeText(this,R.string.ide_java_outdated,Toast.LENGTH_LONG).show();return;}
+            try {
+                session.requireProjectReplacement(checked);
+                Map<String,int[]> mapped=new LinkedHashMap<>();
+                if(sourceReceipt!=null)for(IdeProjectReplacement.Entry entry:checked.entries) {
+                    IdeEditorSession.Document document=session.documents.get(entry.file.getPath());
+                    if(document!=null){IdeImportAction.Plan edit=IdeImportAction.plan(entry.before,entry.after);mapped.put(entry.file.getPath(),new int[]{edit.map(document.cursor),document.selectionEnd<0?-1:edit.map(document.selectionEnd)});}
+                }
+                releaseEditor(); editing = null;
+                if (sourceReceipt == null) session.applyProjectReplacement(checked);
+                else session.applySourceEdit(checked);
+                for(Map.Entry<String,int[]> entry:mapped.entrySet()){IdeEditorSession.Document document=session.documents.get(entry.getKey());document.cursor=entry.getValue()[0];document.selectionEnd=entry.getValue()[1];}
+                showWorkspace();
+                Toast.makeText(this, sourceReceipt==null?R.string.ide_project_replace_applied:R.string.ide_java_method_created, Toast.LENGTH_LONG).show();
+            } catch (Exception error) {
+                if (editor == null) showWorkspace();
+                fail(new IOException(IdeProjectSearchPanel.replacementError(this, error)));
+            }
+        });
+    }
+    private void undoProjectReplacement() {
+        if (busy || !session.hasProjectReplacementUndo()) return;
+        captureDocument();
+        try {
+            session.requireProjectReplacementUndo();
+            releaseEditor();
+            editing = null;
+            int files = session.undoProjectReplacement();
+            showWorkspace();
+            Toast.makeText(this, getString(R.string.ide_project_replace_undone, files), Toast.LENGTH_SHORT).show();
+        } catch (IdeProjectReplacement.ChangedException changed) {
+            if (editor == null) showWorkspace();
+            Toast.makeText(this, R.string.ide_project_replace_undo_changed, Toast.LENGTH_LONG).show();
+        }
+    }
+    private static boolean layoutFile(File file){return file!=null&&file.getName().endsWith(".xml")&&file.getParentFile()!=null&&file.getParentFile().getName().matches("layout(?:-[A-Za-z0-9_+.-]+)?");}
+    private void openLayoutDesigner(){
+        if(busy||editor==null||!editor.isEditable()||!layoutFile(editing)||Build.VERSION.SDK_INT<26)return;
+        captureDocument();
+        try {
+            File project=currentProject(),file=editing;if(project==null)return;
+            if(!file.getCanonicalPath().startsWith(project.getCanonicalPath()+File.separator)||!file.getCanonicalFile().equals(file.getAbsoluteFile()))throw new IOException("Layout is outside the project");
+            IdeDiagnosticsSnapshot receipt=new IdeDiagnosticsSnapshot(project,file,session);IdeCodeEditor target=editor;
+            background(()->IdeLayoutDesigner.prepare(getApplicationContext(),receipt),pending->{
+                if(editor!=target||!receipt.matches(editing,session)){Toast.makeText(this,R.string.ide_java_outdated,Toast.LENGTH_LONG).show();return;}
+                session.layoutDesign=pending;showLayoutDesigner();
+            });
+        }catch(Exception error){fail(error);}
+    }
+    private void closeLayoutDesigner(){if(layoutDesigner!=null){layoutDesigner.dismiss();layoutDesigner=null;}session.layoutDesign=null;if(automaticDiagnostics!=null)automaticDiagnostics.paused(false);}
+    private void showLayoutDesigner(){
+        if(layoutDesigner!=null||session.layoutDesign==null||editor==null||isFinishing()||isDestroyed())return;
+        IdeLayoutDesigner.Pending pending=session.layoutDesign;captureDocument();
+        if(!pending.receipt.matches(editing,session)){closeLayoutDesigner();return;}
+        if(automaticDiagnostics!=null)automaticDiagnostics.paused(true);
+        layoutDesigner=new IdeLayoutDesigner(this,pending,after->{
+            captureDocument();if(editor==null||!editor.isEditable()||!pending.receipt.matches(editing,session)){Toast.makeText(this,R.string.ide_java_outdated,Toast.LENGTH_LONG).show();return;}
+            try {IdeImportAction.Plan plan=IdeImportAction.plan(pending.receipt.text,after);IdeCodeEditor target=editor;
+                target.whenReady(()->{if(editor==target&&pending.receipt.matches(editing,session)){target.applyImportAction(plan);closeLayoutDesigner();}});
+            }catch(Exception error){fail(error);}
+        },this::closeLayoutDesigner,languageSession);
+    }
+    private void runLanguage(String operation) { runLanguage(operation, null); }
+    private void runLanguage(String operation, IdeImportFix importFix) {
+        runLanguage(operation,importFix,null);
+    }
+    private void runLanguage(String operation, IdeImportFix importFix, org.json.JSONArray selectedFields) {
+        runLanguage(operation,importFix,selectedFields,null);
+    }
+    private void runLanguage(String operation, IdeImportFix importFix, org.json.JSONArray selectedFields, org.json.JSONObject diagnosticProblem) {
+        runLanguage(operation, importFix, selectedFields, diagnosticProblem, false);
+    }
+    private void runSelectionAction(Action action) {
+        if (action == Action.JAVA_DEFINITION) runLanguage("definition", null, null, null, true);
+        else runWorkspaceAction(action);
+    }
+    private void runLanguage(String operation, IdeImportFix importFix, org.json.JSONArray selectedFields,
+                             org.json.JSONObject diagnosticProblem, boolean jumpToSingleDefinition) {
+        if (busy) return;
+        if (codeActionsDialog != null) { codeActionsDialog.dismiss(); codeActionsDialog = null; }
+        cancelAutomaticCompletion();
+        cancelAutomaticSignature();
+        boolean xml = operation.startsWith("xml-");
+        if (editor == null || !editor.isEditable() || editing == null || !editing.getName().endsWith(xml ? ".xml" : ".java")) return;
+        if (automaticDiagnostics != null) automaticDiagnostics.paused(true);
+        captureDocument();
+        final File project, file = editing;
+        final IdeCodeEditor target = editor;
+        final IdeEditorSession.Document document = session.documents.get(file.getAbsolutePath());
+        final String snapshot = target.getText().toString(); final long version = document.version;
+        final int cursorLeft = target.getSelectionStart(), cursorRight = target.getCursor().getRight();
+        final int offset = importFix == null ? cursorLeft : importFix.end;
+        final org.json.JSONArray documents;
+        final IdeDiagnosticsSnapshot sourcesReceipt;
+        final IdeCompletionSnapshot completionReceipt;
+        final IdeSelectionSnapshot selectionReceipt;
+        try {
+            project = currentProject(); if (project == null) return;
+            if (importFix != null && !importFix.matches(snapshot)) throw new IOException(getString(R.string.ide_java_outdated));
+            completionReceipt = operation.equals("complete") || operation.equals("xml-complete") || importFix != null
+                ? new IdeCompletionSnapshot(project, file, session, offset, false) : null;
+            sourcesReceipt = completionReceipt == null ? new IdeDiagnosticsSnapshot(project, file, session) : completionReceipt.sources;
+            selectionReceipt=operation.equals("expand-selection")?new IdeSelectionSnapshot(sourcesReceipt,cursorLeft,cursorRight):null;
+            documents = sourcesReceipt.documents();
+        } catch (Exception e) { fail(e); return; }
+        IdeNativeLanguageClient client = new IdeNativeLanguageClient(languageSession); languageClient = client;
+        androidx.appcompat.app.AlertDialog progress = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(operation.equals("xml-complete") ? R.string.ide_xml_complete : xml ? R.string.ide_xml_format : R.string.ide_java_analysis)
+            .setMessage(xml ? R.string.ide_xml_working : R.string.ide_java_working)
+            .setView(new ProgressBar(this)).setNegativeButton(android.R.string.cancel, (d, which) -> client.cancel()).create();
+        languageProgress = progress; progress.setOnCancelListener(dialog -> client.cancel()); progress.show();
+        Context application = getApplicationContext();
+        background(() -> {
+            try { return importFix!=null?client.diagnosticFix(application,project,file,snapshot,version,offset,documents,importFix.operation(),importFix.diagnostic())
+                :diagnosticProblem!=null?client.diagnosticFix(application,project,file,snapshot,version,offset,documents,operation,diagnosticProblem)
+                :selectionReceipt!=null?client.expandSelection(application,project,file,snapshot,version,cursorLeft,cursorRight,documents)
+                :client.request(application, project, file, snapshot, version, offset, documents, operation, selectedFields); }
+            catch (Exception e) { if (client.isCancelled()) return null; throw e; }
+            finally { handler.post(() -> { progress.dismiss(); if (languageClient == client) { languageClient = null; languageProgress = null; } }); }
+        }, result -> {
+            if (result == null || client.isCancelled()) return;
+            boolean current = editor == target && sourcesReceipt.matches(editing, session);
+            if (!current) { Toast.makeText(this, R.string.ide_java_outdated, Toast.LENGTH_LONG).show(); return; }
+            try {
+                if(selectionReceipt!=null) {
+                    int[] range=selectionReceipt.expanded(result);
+                    if(selectionReceipt.matches(editing,session,target.getSelectionStart(),target.getCursor().getRight()))target.whenReady(()->{
+                        if(editor==target&&selectionReceipt.matches(editing,session,target.getSelectionStart(),target.getCursor().getRight()))target.restoreSelection(range[0],range[1]);
+                    });
+                    else Toast.makeText(this,R.string.ide_java_outdated,Toast.LENGTH_LONG).show();
+                }
+                else if (importFix != null) showImportFixes(importFix, result, target, completionReceipt, cursorLeft, cursorRight);
+                else {
+                    if (jumpToSingleDefinition && (target.getSelectionStart() != cursorLeft || target.getCursor().getRight() != cursorRight)) {
+                        Toast.makeText(this, R.string.ide_java_outdated, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    showLanguageResult(operation, result, file, target, snapshot, version, offset,
+                        completionReceipt, sourcesReceipt, jumpToSingleDefinition);
+                }
+            }
+            catch (Exception e) { fail(e); }
+        });
+    }
+    private void showLanguageResult(String operation, org.json.JSONObject result, File file, IdeCodeEditor target,
+                                String snapshot, long version, int offset, IdeCompletionSnapshot completionReceipt,
+                                IdeDiagnosticsSnapshot sourcesReceipt, boolean jumpToSingleDefinition) throws Exception {
+        if(operation.equals("create-missing-method")){showCreatedMethod(result,target,sourcesReceipt);return;}
+        if(operation.equals("variable-to-statement")||operation.equals("field-to-block")||operation.equals("remove-method")||operation.equals("remove-class")) {
+            showJavaEditPreview(result.getString("formatted"),target,sourcesReceipt,9);return;
+        }
+        if(operation.equals("auto-imports")) {
+            org.json.JSONArray groups=result.getJSONArray("groups");
+            if(groups.length()>128)throw new IOException("Too many import groups");
+            if(groups.length()==0){Toast.makeText(this,R.string.ide_java_no_results,Toast.LENGTH_LONG).show();return;}
+            showAutoImportChoices(groups,0,new org.json.JSONArray(),target,sourcesReceipt);return;
+        }
+        if(operation.equals("apply-auto-imports")){showJavaEditPreview(result.getString("formatted"),target,sourcesReceipt,0);return;}
+        if(operation.equals("add-throws")){showJavaEditPreview(result.getString("formatted"),target,sourcesReceipt,6);return;}
+        if(operation.equals("suppress-unchecked")){showJavaEditPreview(result.getString("formatted"),target,sourcesReceipt,7);return;}
+        if(operation.equals("remove-unused-throws")){showJavaEditPreview(result.getString("formatted"),target,sourcesReceipt,8);return;}
+        if(operation.equals("overridable-methods")){showOverrideMethods(result,target,sourcesReceipt,offset);return;}
+        if(operation.equals("accessor-fields")||operation.equals("constructor-fields")||operation.equals("to-string-fields")) {
+            showFieldGenerationFields(result,target,sourcesReceipt,offset,operation.equals("constructor-fields")?1:operation.equals("to-string-fields")?2:0);return;
+        }
+        if (IdeImportAction.supports(operation) || operation.equals("implement-methods") || operation.equals("generate-accessors") || operation.equals("generate-constructor") || operation.equals("generate-to-string") || operation.equals("generate-overrides")) {
+            showJavaEditPreview(result.getString("formatted"), target, sourcesReceipt, operation.equals("implement-methods")?1:operation.equals("generate-accessors")?2:operation.equals("generate-constructor")?3:operation.equals("generate-to-string")?4:operation.equals("generate-overrides")?5:0); return;
+        }
+        if (operation.equals("format") || operation.equals("xml-format")) {
+            String formatted = result.getString("formatted");
+            if (formatted.length() > MAX_EDITOR_SIZE) throw new IOException(getString(R.string.ide_text_only));
+            if (!formatted.equals(snapshot)) {
+                target.whenReady(() -> {
+                    if (editor == target && target.getText().toString().equals(snapshot)) {
+                        target.getText().replace(0, target.length(), formatted);
+                        target.setSelection(Math.min(offset, formatted.length()));
+                    }
+                });
+            }
+            return;
+        }
+        boolean complete = operation.equals("complete") || operation.equals("xml-complete");
+        if (complete && completionReceipt == null) throw new IOException("Missing completion receipt");
+        org.json.JSONArray values = result.getJSONArray(operation.equals("signature") ? "signatures" : complete ? "completions"
+            : operation.equals("diagnostics") ? "diagnostics" : "locations");
+        if (jumpToSingleDefinition && values.length() == 1) {
+            openJavaLocation(values.getJSONObject(0));
+            return;
+        }
+        final java.util.List<IdeCompletionSnapshot.Edit> completionChoices = completionReceipt == null ? null : completionReceipt.edits(result);
+        ArrayList<String> labels = new ArrayList<>();
+        if (completionChoices != null) for (IdeCompletionSnapshot.Edit choice : completionChoices) {
+            String label = choice.name + "\n" + choice.detail;
+            if (operation.equals("xml-complete") && choice.api != null) {
+                String versions = choice.api.text(this);
+                if (!versions.isEmpty()) label += "\n" + versions;
+            }
+            labels.add(label);
+        }
+        else if (operation.equals("diagnostics")) {
+            for (int i = 0; i < values.length(); i++) {
+                org.json.JSONObject problem = values.getJSONObject(i);
+                labels.add(new File(problem.getString("file")).getName() + ":" + problem.getLong("line")
+                    + ":" + problem.getLong("column") + "\n" + problem.getString("message"));
+            }
+            IdeDiagnosticRegions regions = new IdeDiagnosticRegions(values, file.getCanonicalPath(), snapshot.length());
+            target.setDiagnostics(regions.regions); automaticOwnsMarkers = false;
+        } else if (operation.equals("signature")) labels.addAll(IdeSignatureHelp.labels(this, values));
+        else for (int i = 0; i < values.length(); i++) {
+            org.json.JSONObject value = values.getJSONObject(i);
+            labels.add(value.getString("file") + ":" + value.getLong("start"));
+        }
+        if (operation.equals("xml-complete")) {
+            org.json.JSONObject inventory = result.optJSONObject("inventory");
+            org.json.JSONArray warnings = inventory == null ? null : inventory.optJSONArray("warnings");
+            if (result.optBoolean("incomplete") || warnings != null && warnings.length() > 0) {
+                StringBuilder warning = new StringBuilder(getString(R.string.ide_xml_partial));
+                if (warnings != null) for (int i = 0; i < Math.min(3, warnings.length()); i++) warning.append("\n").append(warnings.getString(i));
+                Toast.makeText(this, warning.toString(), Toast.LENGTH_LONG).show();
+            }
+        }
+        if (labels.isEmpty()) { Toast.makeText(this, operation.equals("diagnostics")
+            ? R.string.ide_java_no_diagnostics : R.string.ide_java_no_results, Toast.LENGTH_LONG).show(); return; }
+        int title = operation.equals("signature") ? R.string.ide_java_signature : operation.equals("xml-complete") ? R.string.ide_xml_complete : complete ? R.string.ide_java_complete : operation.equals("diagnostics")
+            ? R.string.ide_java_diagnostics : operation.equals("definition") ? R.string.ide_java_definition : R.string.ide_java_references;
+        new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(title)
+            .setItems(labels.toArray(new String[0]), (dialog, which) -> {
+                try {
+                    if (operation.equals("signature")) return;
+                    IdeEditorSession.Document current = session.documents.get(file.getAbsolutePath());
+                    if (editor != target || current == null || current.version != version) {
+                        Toast.makeText(this, R.string.ide_java_outdated, Toast.LENGTH_LONG).show(); return;
+                    }
+                    if (completionChoices != null) {
+                        if (!completionReceipt.matches(file, session, target.getSelectionStart(), target.getCursor().getRight()))
+                            throw new IOException(getString(R.string.ide_java_outdated));
+                        IdeCompletionSnapshot.Edit choice = completionChoices.get(which);
+                        target.whenReady(() -> {
+                            if (editor == target && completionReceipt.matches(file, session, target.getSelectionStart(), target.getCursor().getRight()))
+                                target.applyCompletion(choice);
+                        });
+                        return;
+                    }
+                    org.json.JSONObject value = values.getJSONObject(which);
+                    if (operation.equals("diagnostics")) {
+                        showDiagnosticActions(value, target, sourcesReceipt); return;
+                    }
+                    openJavaLocation(value);
+                } catch (Exception e) { fail(e); }
+            }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+    private void openJavaLocation(org.json.JSONObject value) throws Exception {
+        String path = value.getString("file");
+        long start = value.optLong("start", -1);
+        if (path.isEmpty() || start < 0 || start > Integer.MAX_VALUE) return;
+        if (value.isNull("source")) openFile(new File(path), null, null, (int) start);
+        else {
+            IdeDependencySource source = new IdeDependencySource(value.getJSONObject("source"));
+            if (start > source.text.length()) throw new IOException("Invalid dependency source position");
+            openDocument(source.virtualFile(getFilesDir()), null, null, (int) start, null, source);
+        }
+    }
+    private void showOverrideMethods(org.json.JSONObject result,IdeCodeEditor target,IdeDiagnosticsSnapshot receipt,int offset)throws Exception {
+        org.json.JSONArray methods=result.getJSONArray("methods");
+        if(methods.length()==0){Toast.makeText(this,R.string.ide_java_no_overridable_methods,Toast.LENGTH_LONG).show();return;}
+        if(methods.length()>1000)throw new IOException("Too many override candidates");
+        String[] labels=new String[methods.length()];boolean[] checked=new boolean[methods.length()];
+        for(int i=0;i<labels.length;i++) {
+            org.json.JSONObject method=methods.getJSONObject(i);
+            labels[i]=method.getString("label")+"\n"+method.getString("declaringType")+"\n"+getString(method.getBoolean("abstractMethod")?R.string.ide_java_override_placeholder:R.string.ide_java_override_delegate);
+        }
+        codeActionsDialog=new FrostedDialogBuilder(this,R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(R.string.ide_java_select_override_methods).setMultiChoiceItems(labels,checked,(dialog,which,value)->checked[which]=value)
+            .setPositiveButton(R.string.ide_java_preview_accessors,(dialog,which)->{
+                if(editor!=target||!receipt.matches(editing,session)||target.getSelectionStart()!=offset){Toast.makeText(this,R.string.ide_java_outdated,Toast.LENGTH_LONG).show();return;}
+                org.json.JSONArray selected=new org.json.JSONArray();
+                try{for(int i=0;i<checked.length;i++)if(checked[i])selected.put(methods.getJSONObject(i).getString("id"));}
+                catch(org.json.JSONException error){fail(error);return;}
+                if(selected.length()==0){Toast.makeText(this,R.string.ide_java_no_methods_selected,Toast.LENGTH_LONG).show();return;}
+                runLanguage("generate-overrides",null,selected);
+            }).setNegativeButton(android.R.string.cancel,null).show();
+    }
+    private void showFieldGenerationFields(org.json.JSONObject result,IdeCodeEditor target,IdeDiagnosticsSnapshot receipt,int offset,int kind)throws Exception {
+        boolean constructor=kind==1,toString=kind==2;
+        org.json.JSONArray fields=result.getJSONArray("fields");
+        if(fields.length()==0){Toast.makeText(this,constructor?R.string.ide_java_no_constructor_fields:toString?R.string.ide_java_no_to_string_fields:R.string.ide_java_no_accessor_fields,Toast.LENGTH_LONG).show();return;}
+        if(fields.length()>100)throw new IOException("Too many accessor fields");
+        String[] labels=new String[fields.length()];boolean[] checked=new boolean[fields.length()],required=new boolean[fields.length()];
+        for(int i=0;i<labels.length;i++) {
+            org.json.JSONObject field=fields.getJSONObject(i);
+            required[i]=constructor&&field.getBoolean("required");checked[i]=required[i];
+            labels[i]=field.getString("name")+": "+field.getString("type")+(toString?"":constructor
+                ?required[i]?"\n"+getString(R.string.ide_java_constructor_required):""
+                :"\n"+getString(field.getBoolean("getter")?field.getBoolean("setter")?R.string.ide_java_getter_setter:R.string.ide_java_getter_only:R.string.ide_java_setter_only));
+        }
+        codeActionsDialog=new FrostedDialogBuilder(this,R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(constructor?R.string.ide_java_select_constructor_fields:toString?R.string.ide_java_select_to_string_fields:R.string.ide_java_select_accessor_fields).setMultiChoiceItems(labels,checked,(dialog,which,value)->{
+                checked[which]=required[which]||value;
+                if(required[which]&&!value) {
+                    ((androidx.appcompat.app.AlertDialog)dialog).getListView().setItemChecked(which,true);
+                    Toast.makeText(this,R.string.ide_java_constructor_required,Toast.LENGTH_LONG).show();
+                }
+            })
+            .setPositiveButton(R.string.ide_java_preview_accessors,(dialog,which)->{
+                if(editor!=target||!receipt.matches(editing,session)||target.getSelectionStart()!=offset) {
+                    Toast.makeText(this,R.string.ide_java_outdated,Toast.LENGTH_LONG).show();return;
+                }
+                org.json.JSONArray selected=new org.json.JSONArray();
+                try {for(int i=0;i<checked.length;i++)if(checked[i])selected.put(fields.getJSONObject(i).getString("name"));}
+                catch(org.json.JSONException error){fail(error);return;}
+                if(selected.length()==0){Toast.makeText(this,R.string.ide_java_no_fields_selected,Toast.LENGTH_LONG).show();return;}
+                runLanguage(constructor?"generate-constructor":toString?"generate-to-string":"generate-accessors",null,selected);
+            }).setNegativeButton(android.R.string.cancel,null).show();
+    }
+    private void showXmlFormattingSettings() {
+        if(busy)return;
+        try {
+            org.json.JSONObject values=IdeXmlFormattingSettings.load(this).json();
+            LinearLayout body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);int pad=Math.round(16*getResources().getDisplayMetrics().density);body.setPadding(pad,pad,pad,pad);
+            TextView hint=text(13);hint.setText(R.string.ide_xml_options_content);body.addView(hint);
+            int[] labels={R.string.ide_xml_trim_final,R.string.ide_xml_insert_final,R.string.ide_xml_split_attributes,R.string.ide_xml_join_cdata,R.string.ide_xml_join_comments,R.string.ide_xml_join_content,R.string.ide_xml_empty_space,R.string.ide_xml_preserve_empty,R.string.ide_xml_preserve_attributes,R.string.ide_xml_close_new_line,R.string.ide_xml_trim_trailing};
+            ArrayList<CheckBox> checks=new ArrayList<>();
+            for(int i=0;i<labels.length;i++){CheckBox box=new CheckBox(this);box.setText(labels[i]);box.setChecked(values.getBoolean(IdeXmlFormattingSettings.BOOLEANS.get(i)));body.addView(box);checks.add(box);}
+            String[] numbers={"maxLineWidth","preservedNewLines","splitAttributesIndentSize"};int[] numericLabels={R.string.ide_xml_line_width,R.string.ide_xml_preserved_lines,R.string.ide_xml_attribute_indent};int[] ids={R.id.ide_xml_line_width,R.id.ide_xml_preserved_lines,R.id.ide_xml_attribute_indent};ArrayList<EditText> inputs=new ArrayList<>();
+            for(int i=0;i<numbers.length;i++){TextView label=text(14);label.setText(numericLabels[i]);body.addView(label);EditText input=new EditText(this);input.setId(ids[i]);input.setSingleLine(true);input.setInputType(InputType.TYPE_CLASS_NUMBER);if(values.has(numbers[i]))input.setText(Integer.toString(values.getInt(numbers[i])));else input.setHint(R.string.ide_xml_attribute_indent_auto);body.addView(input);inputs.add(input);}
+            TextView modeLabel=text(14);modeLabel.setText(R.string.ide_xml_empty_mode);body.addView(modeLabel);Spinner mode=new Spinner(this);mode.setId(R.id.ide_xml_empty_mode);mode.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{getString(R.string.ide_xml_empty_collapse),getString(R.string.ide_xml_empty_expand),getString(R.string.ide_xml_empty_ignore)}));mode.setSelection(IdeXmlFormattingSettings.MODES.indexOf(values.getString("emptyElementsBehavior")));body.addView(mode);
+            ScrollView scroll=new ScrollView(this);scroll.addView(body);
+            settingsDialog=new FrostedDialogBuilder(this,R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_xml_options).setView(scroll).setPositiveButton(android.R.string.ok,null).setNegativeButton(android.R.string.cancel,null).show();
+            androidx.appcompat.app.AlertDialog dialog=settingsDialog;
+            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener(view->{
+                try {
+                    org.json.JSONObject selected=new org.json.JSONObject();for(int i=0;i<checks.size();i++)selected.put(IdeXmlFormattingSettings.BOOLEANS.get(i),checks.get(i).isChecked());
+                    for(int i=0;i<numbers.length;i++){String raw=inputs.get(i).getText().toString().trim();if(i==2&&raw.isEmpty())continue;selected.put(numbers[i],Integer.parseInt(raw));}
+                    selected.put("emptyElementsBehavior",IdeXmlFormattingSettings.MODES.get(mode.getSelectedItemPosition()));IdeXmlFormattingSettings settings=IdeXmlFormattingSettings.parse(selected);
+                    try{settings.save(this);}catch(IOException saveError){fail(saveError);return;}
+                    if(languageClient!=null)languageClient.cancel();dialog.dismiss();
+                }catch(Exception invalid){Toast.makeText(this,R.string.ide_xml_options_invalid,Toast.LENGTH_LONG).show();}
+            });
+        }catch(Exception error){fail(error);}
+    }
+    private void showAutoImportChoices(org.json.JSONArray groups,int index,org.json.JSONArray selected,
+                                       IdeCodeEditor target,IdeDiagnosticsSnapshot receipt) throws Exception {
+        if(editor!=target||!receipt.matches(editing,session)) {
+            Toast.makeText(this,R.string.ide_java_outdated,Toast.LENGTH_LONG).show();return;
+        }
+        while(index<groups.length()) {
+            org.json.JSONObject group=groups.getJSONObject(index);
+            String name=group.getString("name");org.json.JSONArray choices=group.getJSONArray("choices");
+            if(name.isEmpty()||choices.length()==0||choices.length()>10000)throw new IOException("Invalid import choices");
+            if(choices.length()==1) {
+                selected.put(new org.json.JSONObject().put("name",name).put("qualified",choices.getString(0)));index++;continue;
+            }
+            String[] labels=new String[choices.length()];for(int i=0;i<labels.length;i++)labels[i]=choices.getString(i);
+            final int next=index+1;
+            codeActionsDialog=new FrostedDialogBuilder(this,R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                .setTitle(getString(R.string.ide_java_auto_imports_choose,name))
+                .setItems(labels,(dialog,which)->{
+                    try {
+                        selected.put(new org.json.JSONObject().put("name",name).put("qualified",labels[which]));
+                        showAutoImportChoices(groups,next,selected,target,receipt);
+                    }catch(Exception error){fail(error);}
+                }).setNegativeButton(android.R.string.cancel,null).show();return;
+        }
+        runLanguage("apply-auto-imports",null,selected);
+    }
+    private void showCreatedMethod(org.json.JSONObject result,IdeCodeEditor target,IdeDiagnosticsSnapshot receipt)throws Exception {
+        File file=new File(result.getString("targetFile"));String before=result.getString("targetBefore"),after=result.getString("formatted");
+        if(!file.getAbsoluteFile().equals(file.getCanonicalFile()))throw new IOException("Invalid generated method target");
+        if(file.equals(receipt.file)) {
+            if(!before.equals(receipt.text))throw new IOException(getString(R.string.ide_java_outdated));
+            showJavaEditPreview(after,target,receipt,10);return;
+        }
+        Map<File,IdeProjectReplacement.Draft> drafts=session.replacementDrafts();
+        background(()->IdeProjectReplacement.prepareSourceEdit(receipt.project,file,before,after,drafts),plan->{
+            if(editor!=target||!receipt.matches(editing,session)){Toast.makeText(this,R.string.ide_java_outdated,Toast.LENGTH_LONG).show();return;}
+            try {
+                IdeImportAction.Plan preview=IdeImportAction.plan(before,after);
+                LinearLayout body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);
+                for(int i=0;i<2;i++) {TextView label=text(14);label.setText(i==0?R.string.ide_import_action_before:R.string.ide_import_action_after);body.addView(label);TextView code=text(12);code.setTypeface(Typeface.MONOSPACE);code.setId(i==0?R.id.ide_import_action_before:R.id.ide_import_action_after);code.setText(i==0?preview.previewBefore:preview.previewAfter);body.addView(code);}
+                ScrollView scroll=new ScrollView(this);scroll.setId(R.id.ide_import_action_preview);scroll.addView(body);
+                codeActionsDialog=new FrostedDialogBuilder(this,R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                    .setTitle(R.string.ide_java_create_missing_method).setMessage(plan.entries.get(0).relative).setView(scroll)
+                    .setPositiveButton(R.string.ide_import_action_apply,(d,which)->applyProjectReplacement(plan,receipt))
+                    .setNegativeButton(android.R.string.cancel,null).show();
+            }catch(Exception error){fail(error);}
+        });
+    }
+    private void showJavaEditPreview(String after, IdeCodeEditor target, IdeDiagnosticsSnapshot receipt, int generation) throws IOException {
+        IdeImportAction.Plan plan = IdeImportAction.plan(receipt.text, after);
+        if (!plan.changed()) { Toast.makeText(this, generation==1 ? R.string.ide_java_no_abstract_methods : R.string.ide_import_action_unchanged, Toast.LENGTH_LONG).show(); return; }
+        LinearLayout body = new LinearLayout(this); body.setOrientation(LinearLayout.VERTICAL);
+        for (int i = 0; i < 2; i++) {
+            TextView label = text(14); label.setText(i == 0 ? R.string.ide_import_action_before : R.string.ide_import_action_after); body.addView(label);
+            TextView code = text(12); code.setTypeface(Typeface.MONOSPACE);
+            code.setId(i == 0 ? R.id.ide_import_action_before : R.id.ide_import_action_after);
+            code.setText(i == 0 ? plan.previewBefore : plan.previewAfter); body.addView(code);
+        }
+        ScrollView scroll = new ScrollView(this); scroll.setId(R.id.ide_import_action_preview); scroll.addView(body);
+        codeActionsDialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(generation==10?R.string.ide_java_create_missing_method:generation==9?R.string.ide_java_unused_preview:generation==8?R.string.ide_java_remove_unused_throws:generation==7?R.string.ide_java_suppress_unchecked:generation==6?R.string.ide_java_add_throws:generation!=0 ? R.string.ide_java_implement_preview : R.string.ide_import_action_preview)
+            .setMessage(generation==1 ? getString(R.string.ide_java_implement_description) : generation==2?getString(R.string.ide_java_accessors_description):generation==3?getString(R.string.ide_java_constructor_description):generation==4?getString(R.string.ide_java_to_string_description):generation==5?getString(R.string.ide_java_override_description):generation==6?getString(R.string.ide_java_add_throws_description):generation==7?getString(R.string.ide_java_suppress_unchecked_description):generation==8?getString(R.string.ide_java_remove_unused_throws_description):null).setView(scroll)
+            .setPositiveButton(R.string.ide_import_action_apply, (dialog, which) -> {
+                if (editor != target || !receipt.matches(editing, session)) {
+                    Toast.makeText(this, R.string.ide_java_outdated, Toast.LENGTH_LONG).show(); return;
+                }
+                target.whenReady(() -> {
+                    if (editor == target && receipt.matches(editing, session)) target.applyImportAction(plan);
+                });
+            }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+    private void showDiagnosticActions(org.json.JSONObject problem, IdeCodeEditor target, IdeDiagnosticsSnapshot receipt) throws Exception {
+        if (editor != target || !receipt.matches(editing, session)) {
+            Toast.makeText(this, R.string.ide_java_outdated, Toast.LENGTH_LONG).show(); return;
+        }
+        Runnable navigate = () -> {
+            String path = problem.optString("file"); long start = problem.optLong("start", -1);
+            if (!path.isEmpty() && start >= 0 && start <= Integer.MAX_VALUE) openFile(new File(path), null, null, (int)start);
+        };
+        org.json.JSONObject missingMethod=IdeMissingMethodFix.forDiagnostic(problem,receipt.file,receipt.text);
+        IdeImportFix staticFix = IdeImportFix.forStaticDiagnostic(problem, receipt.file, receipt.text);
+        if(missingMethod!=null) {
+            ArrayList<String> actions = new ArrayList<>();
+            actions.add(getString(R.string.ide_java_go_to_problem));
+            actions.add(getString(R.string.ide_java_create_missing_method));
+            if (staticFix != null) actions.add(getString(R.string.ide_java_add_static_import));
+            codeActionsDialog=new FrostedDialogBuilder(this,R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                .setTitle(R.string.ide_java_diagnostic_actions)
+                .setItems(actions.toArray(new String[0]),(dialog,which)->{
+                    if(editor!=target||!receipt.matches(editing,session)){Toast.makeText(this,R.string.ide_java_outdated,Toast.LENGTH_LONG).show();return;}
+                    if (which == 0) navigate.run();
+                    else if (which == 1) runLanguage("create-missing-method", null, null, missingMethod);
+                    else runLanguage(staticFix.operation(), staticFix);
+                }).setNegativeButton(android.R.string.cancel,null).show();return;
+        }
+        org.json.JSONObject unusedDeclaration=IdeUnusedDeclarationFix.forDiagnostic(problem,receipt.file,receipt.text);
+        if(unusedDeclaration!=null) {
+            String action=IdeUnusedDeclarationFix.operation(unusedDeclaration.getString("code"));
+            int title=action.equals("variable-to-statement")?R.string.ide_java_variable_to_statement:action.equals("field-to-block")?R.string.ide_java_field_to_block:action.equals("remove-method")?R.string.ide_java_remove_method:R.string.ide_java_remove_class;
+            codeActionsDialog=new FrostedDialogBuilder(this,R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                .setTitle(R.string.ide_java_diagnostic_actions)
+                .setItems(new String[]{getString(R.string.ide_java_go_to_problem),getString(title)},(dialog,which)->{
+                    if(editor!=target||!receipt.matches(editing,session)){Toast.makeText(this,R.string.ide_java_outdated,Toast.LENGTH_LONG).show();return;}
+                    if(which==0)navigate.run();else runLanguage(action,null,null,unusedDeclaration);
+                }).setNegativeButton(android.R.string.cancel,null).show();return;
+        }
+        long actionStart=problem.optLong("start",-1);
+        org.json.JSONObject unusedThrowsProblem=IdeUnusedThrowsFix.forDiagnostic(problem,receipt.file,receipt.text);
+        if(unusedThrowsProblem!=null) {
+            codeActionsDialog=new FrostedDialogBuilder(this,R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                .setTitle(R.string.ide_java_diagnostic_actions)
+                .setItems(new String[]{getString(R.string.ide_java_go_to_problem),getString(R.string.ide_java_remove_unused_throws)},(dialog,which)->{
+                    if(editor!=target||!receipt.matches(editing,session)){Toast.makeText(this,R.string.ide_java_outdated,Toast.LENGTH_LONG).show();return;}
+                    if(which==0)navigate.run();else runLanguage("remove-unused-throws",null,null,unusedThrowsProblem);
+                }).setNegativeButton(android.R.string.cancel,null).show();
+            return;
+        }
+        org.json.JSONObject warningProblem=IdeUncheckedFix.forDiagnostic(problem,receipt.file,receipt.text);
+        if(warningProblem!=null) {
+            codeActionsDialog=new FrostedDialogBuilder(this,R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                .setTitle(R.string.ide_java_diagnostic_actions)
+                .setItems(new String[]{getString(R.string.ide_java_go_to_problem),getString(R.string.ide_java_suppress_unchecked)},(dialog,which)->{
+                    if(editor!=target||!receipt.matches(editing,session)){Toast.makeText(this,R.string.ide_java_outdated,Toast.LENGTH_LONG).show();return;}
+                    if(which==0)navigate.run();else runLanguage("suppress-unchecked",null,null,warningProblem);
+                }).setNegativeButton(android.R.string.cancel,null).show();
+            return;
+        }
+        org.json.JSONObject diagnosticProblem=IdeExceptionFix.forDiagnostic(problem,receipt.file,receipt.text);
+        if(diagnosticProblem!=null) {
+            codeActionsDialog=new FrostedDialogBuilder(this,R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                .setTitle(R.string.ide_java_diagnostic_actions)
+                .setItems(new String[]{getString(R.string.ide_java_go_to_problem),getString(R.string.ide_java_add_throws)},(dialog,which)->{
+                    if(editor!=target||!receipt.matches(editing,session)){Toast.makeText(this,R.string.ide_java_outdated,Toast.LENGTH_LONG).show();return;}
+                    if(which==0)navigate.run();else runLanguage("add-throws",null,null,diagnosticProblem);
+                }).setNegativeButton(android.R.string.cancel,null).show();
+            return;
+        }
+        boolean missingConstructor="compiler.err.var.not.initialized.in.default.constructor".equals(problem.optString("code"));
+        if ((missingConstructor || "compiler.err.does.not.override.abstract".equals(problem.optString("code")))
+                && receipt.file.getCanonicalPath().equals(problem.optString("file")) && actionStart>=0 && actionStart<receipt.text.length()) {
+            codeActionsDialog=new FrostedDialogBuilder(this,R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                .setTitle(R.string.ide_java_diagnostic_actions)
+                .setItems(new String[]{getString(R.string.ide_java_go_to_problem),getString(missingConstructor?R.string.ide_java_generate_constructor:R.string.ide_java_implement_methods)},(dialog,which)->{
+                    if(editor!=target||!receipt.matches(editing,session)){Toast.makeText(this,R.string.ide_java_outdated,Toast.LENGTH_LONG).show();return;}
+                    if(which==0)navigate.run();else target.whenReady(()->{
+                        if(editor==target&&receipt.matches(editing,session)){target.setSelection((int)actionStart);runLanguage(missingConstructor?"constructor-fields":"implement-methods");}
+                    });
+                }).setNegativeButton(android.R.string.cancel,null).show();
+            return;
+        }
+        IdeImportFix fix = IdeImportFix.forDiagnostic(problem, receipt.file, receipt.text);
+        if (fix == null) { navigate.run(); return; }
+        codeActionsDialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(R.string.ide_java_diagnostic_actions)
+            .setItems(new String[]{getString(R.string.ide_java_go_to_problem), getString(R.string.ide_java_add_import),
+                getString(R.string.ide_java_add_static_import)}, (dialog, which) -> {
+                if (editor != target || !receipt.matches(editing, session)) {
+                    Toast.makeText(this, R.string.ide_java_outdated, Toast.LENGTH_LONG).show(); return;
+                }
+                if (which == 0) navigate.run();
+                else if (which == 1) runLanguage(fix.operation(), fix);
+                else runLanguage(staticFix.operation(), staticFix);
+            }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+    private boolean importFixCurrent(IdeCodeEditor target, IdeCompletionSnapshot receipt, int left, int right) {
+        return automaticResumed && !isFinishing() && !isDestroyed() && editor == target && receipt.sources.matches(editing, session)
+            && target.getSelectionStart() == left && target.getCursor().getRight() == right;
+    }
+    private void showImportFixes(IdeImportFix fix, org.json.JSONObject result, IdeCodeEditor target,
+                                IdeCompletionSnapshot receipt, int left, int right) throws Exception {
+        if (!importFixCurrent(target, receipt, left, right)) {
+            Toast.makeText(this, R.string.ide_java_outdated, Toast.LENGTH_LONG).show(); return;
+        }
+        java.util.List<IdeCompletionSnapshot.Edit> choices = fix.choices(receipt, result);
+        if (choices.isEmpty()) { Toast.makeText(this, R.string.ide_java_no_results, Toast.LENGTH_LONG).show(); return; }
+        ArrayList<String> labels = new ArrayList<>();
+        for (IdeCompletionSnapshot.Edit choice : choices) labels.add(choice.detail);
+        codeActionsDialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(fix.staticImport ? R.string.ide_java_add_static_import : R.string.ide_java_add_import)
+            .setItems(labels.toArray(new String[0]), (dialog, which) -> {
+                if (!importFixCurrent(target, receipt, left, right)) {
+                    Toast.makeText(this, R.string.ide_java_outdated, Toast.LENGTH_LONG).show(); return;
+                }
+                target.whenReady(() -> {
+                    if (importFixCurrent(target, receipt, left, right)) target.applyImport(choices.get(which));
+                });
+            }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+    private void toggleTree() {
+        if (activePane != null) showFileTree();
+        else {
+            session.treeVisible = !session.treeVisible;
+            applySidebarVisibility();
+        }
+    }
     private void renderTabs() {
         if (tabs == null) return;
+        refreshWorkspaceActions();
         tabs.removeAllViews();
+        List<String> pending = session.reviewPaths();
+        if (!pending.isEmpty()) {
+            Button review = new Button(this);
+            review.setId(R.id.ide_project_replace_review);
+            review.setAllCaps(false);
+            review.setTextSize(12);
+            String label = getString(R.string.ide_project_replace_review, pending.size());
+            review.setText(pending.contains(session.active)
+                ? getString(R.string.ide_project_replace_reviewing, new File(session.active).getName()) : label);
+            review.setContentDescription(label);
+            review.setOnClickListener(view -> { if (!busy) showReplacementDrafts(); });
+            tabs.addView(review, new LinearLayout.LayoutParams(-2, dp(44)));
+        }
         for (Map.Entry<String, IdeEditorSession.Document> entry : session.documents.entrySet()) {
+            if (entry.getValue().isReviewOnly()) continue;
             String path = entry.getKey(); TextView tab = text(13);
-            tab.setText(new File(path).getName() + (entry.getValue().dirty() ? " •" : ""));
-            tab.setContentDescription(path); tab.setSingleLine(); tab.setMaxWidth(dp(220));
+            IdeDependencySource dependency = entry.getValue().dependencySource;
+            tab.setText((dependency == null ? new File(path).getName() : getString(R.string.ide_dependency_source_tab, new File(path).getName()))
+                + (entry.getValue().dirty() ? " •" : ""));
+            tab.setContentDescription(dependency == null ? path : dependency.label()); tab.setSingleLine(); tab.setMaxWidth(dp(220));
             tab.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
             if (path.equals(session.active)) {
                 tab.setTypeface(null, Typeface.BOLD); tab.setBackgroundResource(R.color.local_games_selected_surface);
@@ -371,7 +2100,7 @@ public final class IdeActivity extends AppUiActivity {
             }
             tab.setAlpha(path.equals(session.active) ? 1f : 0.65f);
             tab.setOnClickListener(v -> { if (!busy) displayDocument(path); });
-            tab.setOnLongClickListener(v -> { if (!busy) { displayDocument(path); closeDocument(); } return true; });
+            tab.setOnLongClickListener(v -> { if (!busy) { displayDocument(path); fileTabMenu(tabs); } return true; });
             LinearLayout tabItem = new LinearLayout(this); tabItem.setGravity(Gravity.CENTER_VERTICAL);
             tabItem.setBackgroundResource(path.equals(session.active) ? R.color.local_games_selected_surface : R.color.local_games_surface);
             tabItem.addView(tab, new LinearLayout.LayoutParams(-2, dp(44)));
@@ -382,18 +2111,68 @@ public final class IdeActivity extends AppUiActivity {
             tabs.addView(tabItem);
         }
     }
+    private void showReplacementDrafts() {
+        try {
+            File project = currentProject();
+            if (project == null) return;
+            List<String> paths = session.reviewPaths();
+            String[] labels = new String[paths.size()];
+            for (int i = 0; i < paths.size(); i++) {
+                String path = paths.get(i);
+                labels[i] = project.toPath().relativize(new File(path).toPath()).toString()
+                    + (session.documents.get(path).dirty() ? " •" : "");
+            }
+            new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                .setTitle(R.string.ide_project_replace_review_title)
+                .setItems(labels, (dialog, which) -> { if (!busy) displayDocument(paths.get(which)); })
+                .setNegativeButton(android.R.string.cancel, null).show();
+        } catch (IOException error) { fail(error); }
+    }
     private void closeDocument() {
-        captureDocument(); final String path = session.active;
-        if (path == null) return;
+        if (session.active != null) closeDocuments(Collections.singletonList(session.active));
+    }
+    private void fileTabMenu(View anchor) {
+        PopupMenu popup = new PopupMenu(this, anchor);
+        popup.getMenu().add(0, 0, 0, R.string.ide_close_tab);
+        popup.getMenu().add(0, 1, 1, R.string.ide_close_other_files).setEnabled(session.documents.size() > 1);
+        popup.getMenu().add(0, 2, 2, R.string.ide_close_all_files);
+        popup.setOnMenuItemClickListener(item -> {
+            if (busy) return true;
+            if (item.getItemId() == 0) closeDocument();
+            else if (item.getItemId() == 1) closeOtherDocuments();
+            else closeDocuments(new ArrayList<>(session.documents.keySet()));
+            return true;
+        });
+        popup.show();
+    }
+    private void closeOtherDocuments() {
+        if (session.active == null) return;
+        List<String> paths = new ArrayList<>(session.documents.keySet()); paths.remove(session.active);
+        closeDocuments(paths);
+    }
+    private void closeDocuments(Collection<String> requested) {
+        if (busy || isFinishing() || isDestroyed()) return;
+        captureDocument();
+        final List<String> paths = new ArrayList<>();
+        List<String> unsaved = new ArrayList<>();
+        for (String path : requested) {
+            IdeEditorSession.Document document = session.documents.get(path);
+            if (document == null) continue;
+            paths.add(path); if (document.dirty()) unsaved.add(path);
+        }
+        if (paths.isEmpty()) return;
         Runnable close = () -> {
-            releaseEditor();
-            editor = null; editing = null; session.documents.remove(path);
-            session.active = session.documents.isEmpty() ? null : session.documents.keySet().iterator().next(); showWorkspace();
+            if (busy || isFinishing() || isDestroyed()) return;
+            captureDocument(); releaseEditor(); editing = null;
+            session.closeDocuments(paths); showWorkspace();
         };
-        if (session.documents.get(path).dirty()) new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
-            .setMessage(R.string.ide_unsaved).setPositiveButton(android.R.string.ok, (d, w) -> close.run())
+        if (unsaved.isEmpty()) close.run();
+        else closeFilesDialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(R.string.ide_close_unsaved_title)
+            .setMessage(getString(R.string.ide_close_unsaved, unsaved.size(), android.text.TextUtils.join("\n", unsaved)))
+            .setPositiveButton(R.string.ide_save_and_close, (d, w) -> saveDocuments(paths, () -> closeDocuments(paths)))
+            .setNeutralButton(R.string.ide_discard_and_close, (d, w) -> close.run())
             .setNegativeButton(android.R.string.cancel, null).show();
-        else close.run();
     }
     private void renderTree(File project) {
         final int generation = ++treeGeneration, limit = treeLimit;
@@ -416,7 +2195,9 @@ public final class IdeActivity extends AppUiActivity {
                         if (busy) return;
                         if (folder) { directory = file; if (!session.expanded.remove(file.getAbsolutePath())) session.expanded.add(file.getAbsolutePath()); renderTree(project); }
                         else { if (getResources().getConfiguration().screenWidthDp < 600) { session.treeVisible = false; treeScroll.setVisibility(View.GONE); } openFile(file, null, null); }
-                    }); treeRows.addView(row);
+                    });
+                    row.setOnLongClickListener(v -> { if (!busy) showFileActions(project, file, v); return true; });
+                    treeRows.addView(row);
                 }
                 if (files.size() >= limit) {
                     TextView more = text(12); more.setText(R.string.ide_more_files);
@@ -435,59 +2216,478 @@ public final class IdeActivity extends AppUiActivity {
         Arrays.sort(children, (a, b) -> a.isDirectory() != b.isDirectory() ? (a.isDirectory() ? -1 : 1) : a.getName().compareToIgnoreCase(b.getName()));
         for (File child : children) { try { workspace.checked(child); } catch (IOException ignored) { continue; } collectTree(child, boundary, limit, depth + 1, expanded, files, depths, visited); }
     }
-    private void setLogVisible(boolean visible) {
-        session.logVisible = visible; logPanel.setVisibility(visible ? View.VISIBLE : View.GONE);
-        if (visible) {
-            if (logScroll.getChildCount() == 0) {
-                logView = text(12); logView.setTypeface(Typeface.MONOSPACE); logView.setTextIsSelectable(true); logScroll.addView(logView);
-            } else logView = (TextView) logScroll.getChildAt(0);
+    private void showFileActions(File project, File file, View anchor) {
+        PopupMenu menu = new PopupMenu(this, anchor);
+        if (file.isDirectory()) menu.getMenu().add(0, 5, 0, R.string.ide_new_entry);
+        menu.getMenu().add(0, 0, 1, R.string.ide_file_rename).setEnabled(Build.VERSION.SDK_INT >= 26);
+        menu.getMenu().add(0, 1, 2, R.string.ide_file_delete).setEnabled(Build.VERSION.SDK_INT >= 26 && !file.equals(project));
+        menu.getMenu().add(0, 2, 3, R.string.ide_file_copy_path);
+        menu.getMenu().add(0, 3, 4, R.string.ide_file_copy_relative_path);
+        menu.getMenu().add(0, 4, 5, R.string.ide_file_open_with).setEnabled(file.isFile());
+        menu.setOnMenuItemClickListener(item -> {
+            try {
+                if (item.getItemId() == 5) showFileCreation(project, file);
+                else if(item.getItemId()==4)openWith(project,file);
+                else if (item.getItemId() >= 2) {
+                    workspace.checked(file);
+                    String path = file.getAbsolutePath(), root = project.getAbsolutePath();
+                    if (!path.equals(root) && !path.startsWith(root + File.separator)) throw new IOException("Path leaves project");
+                    if (item.getItemId() == 3) path = path.equals(root) ? "." : path.substring(root.length() + 1);
+                    ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText(file.getName(), path));
+                    Toast.makeText(this, R.string.ide_file_path_copied, Toast.LENGTH_SHORT).show();
+                } else if (Build.VERSION.SDK_INT >= 26) {
+                    captureDocument();
+                    IdeFileActions.Plan plan = file.equals(project)?IdeFileActions.inspectProject(workspace,project):IdeFileActions.inspect(workspace, project, file);
+                    if (item.getItemId() == 0) {
+                        EditText name = input(getString(R.string.ide_name), file.getName());
+                        new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                            .setTitle(R.string.ide_file_rename).setMessage(file.getPath()+(plan.projectRoot?"\n\n"+getString(R.string.ide_project_rename_summary):"")).setView(name)
+                            .setPositiveButton(android.R.string.ok, (d, w) -> startFileMutation(plan, name.getText().toString().trim()))
+                            .setNegativeButton(android.R.string.cancel, null).show();
+                    } else {
+                        new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                            .setTitle(R.string.ide_file_delete)
+                            .setMessage(getString(R.string.ide_file_delete_confirm, file.getPath(), session.dirtyWithin(plan)))
+                            .setPositiveButton(android.R.string.ok, (d, w) -> startFileMutation(plan, null))
+                            .setNegativeButton(android.R.string.cancel, null).show();
+                    }
+                }
+            } catch (Exception e) { fail(e); }
+            return true;
+        });
+        menu.show();
+    }
+    private void openWith(File project,File file)throws IOException {
+        captureDocument();
+        File selected=IdeOpenWith.checked(workspace,project,file);
+        IdeEditorSession.Document document=session.documents.get(selected.getPath());
+        if(document!=null&&document.dirty()) {
+            codeActionsDialog=new FrostedDialogBuilder(this,R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                .setTitle(R.string.ide_open_with_saved_title).setMessage(R.string.ide_open_with_unsaved)
+                .setPositiveButton(R.string.ide_open_with_disk,(dialog,which)->launchOpenWith(project,selected))
+                .setNegativeButton(android.R.string.cancel,null).show();
+        } else launchOpenWith(project,selected);
+    }
+    private void launchOpenWith(File project,File file) {
+        if(busy||isFinishing()||isDestroyed())return;
+        try {startActivity(IdeOpenWith.chooser(this,workspace,project,file,getString(R.string.ide_file_open_with)));}
+        catch(ActivityNotFoundException error){Toast.makeText(this,R.string.ide_open_with_no_app,Toast.LENGTH_LONG).show();}
+        catch(Exception error){fail(error);}
+    }
+    private void startFileMutation(IdeFileActions.Plan plan, String name) {
+        if (busy) return;
+        try {
+            captureDocument();
+            if (name != null) session.requireRenameAvailable(plan, name);
+            if (projectPanes.containsKey(ProjectPane.SEARCH)) closeTool(ProjectPane.SEARCH);
+            final IdeFileMutation operation = new IdeFileMutation(plan, directory, name);
+            final IdeWorkspace files = workspace;
+            final Context application = getApplicationContext();
+            session.fileMutation = operation; busy = true;
+            releaseEditor(); editing = null; editorHost.removeAllViews();
+            TextView progress = text(14); progress.setText(R.string.ide_file_working); editorHost.addView(progress);
+            // The retained receipt is consumed by the resumed Activity's poll, including after rotation.
+            new Thread(() -> operation.execute(files, () -> {
+                if (IdeJobStore.active(new IdeJobStore(application).read()))
+                    throw new IOException("Wait for the active task or cancel it first.");
+            },application.getFilesDir()), "ide-file-operation").start();
+        } catch (Exception e) { fail(e); }
+    }
+    private void finishFileMutation() {
+        IdeFileMutation operation = session.fileMutation;
+        if (operation == null || !operation.done) return;
+        captureDocument(); releaseEditor(); editing = null;
+        session.fileMutation = null; busy = false;
+        if (operation.result != null) {
+            session.applyFileMutation(operation.result);
+            if(operation.result.plan.projectRoot&&!operation.result.target.equals(operation.result.plan.source)) {
+                SharedPreferences recent=getSharedPreferences("termux_ide_recent_projects",MODE_PRIVATE);
+                Object stamp=recent.getAll().get(operation.result.plan.source.getPath());
+                recent.edit().remove(operation.result.plan.source.getPath()).putLong(operation.result.target.getPath(),stamp instanceof Long?(Long)stamp:System.currentTimeMillis()).apply();
+                Toast.makeText(this,R.string.ide_project_rename_resync,Toast.LENGTH_LONG).show();
+            }
+            String next = operation.result.map(operation.directory.getPath());
+            directory = next == null ? operation.plan.source.getParentFile() : new File(next);
+        } else directory = operation.directory;
+        showWorkspace();
+        if (operation.failure != null) fail(operation.failure);
+        if (operation.result != null && operation.result.cleanupFailure != null) {
+            final File remaining = operation.result.cleanup;
+            new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                .setMessage(getString(R.string.ide_file_cleanup_pending, remaining.getPath()))
+                .setPositiveButton(R.string.ide_file_retry_cleanup, (d, w) -> background(() -> {
+                    IdeFileActions.cleanup(workspace, remaining); return true;
+                }, ignored -> Toast.makeText(this, R.string.ide_file_deleted, Toast.LENGTH_SHORT).show()))
+                .setNegativeButton(android.R.string.cancel, null).show();
+        }
+    }
+    private void showBottomPane(@Nullable BottomPane pane) {
+        if (!inWorkspace) return;
+        if (pane == null) logDock.restoreHeight();
+        else lastBottomPane = pane;
+        activeBottomPane = pane;
+        applyBottomPane();
+        refreshWorkspaceActions();
+    }
+
+    private void applyBottomPane() {
+        boolean visible = inWorkspace && !editorFullscreen && activeBottomPane != null;
+        boolean build = visible && activeBottomPane == BottomPane.BUILD;
+        boolean runtime = visible && activeBottomPane == BottomPane.RUN;
+        boolean terminal = visible && activeBottomPane == BottomPane.TERMINAL;
+        if (runtime && runLogWindow == null) {
+            runLogWindow = new IdeRunLogPanel(this, session.runLogState,
+                () -> launchInstalledApp(true), this::exportRuntimeLog, () -> showBottomPane(null));
+            logDock.content.addView(runLogWindow.view(), new FrameLayout.LayoutParams(-1, -1));
+        }
+        if (runLogWindow != null) {
+            runLogWindow.view().setVisibility(runtime ? View.VISIBLE : View.GONE);
+            runLogWindow.setVisible(runtime && automaticResumed);
+        }
+        if (terminal && projectTerminal == null) {
+            projectTerminal = new IdeTerminalPanel(this, toolProject, session.terminals);
+            logDock.setTerminalTabs(projectTerminal.header);
+            logDock.content.addView(projectTerminal, new FrameLayout.LayoutParams(-1, -1));
+        }
+        if (projectTerminal != null) projectTerminal.show(terminal);
+        logDock.show(visible, runtime, build || runtime, terminal);
+        updatePanelToggles();
+        logPanel.setVisibility(build ? View.VISIBLE : View.GONE);
+        logView = build ? (TextView) logScroll.getChildAt(0) : null;
+        logDock.clear.setEnabled(runtime || buildLogEnd != null);
+        applyLogFilters();
+        if (build) refreshTask();
+    }
+
+    private void toggleLogFilters() {
+        logFiltersExpanded = !logFiltersExpanded;
+        if (!logFiltersExpanded) {
+            View filter = activeBottomPane == BottomPane.RUN ? runLogWindow.filterInput() : buildLogFilter;
+            if (filter.hasFocus()) {
+                ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE))
+                    .hideSoftInputFromWindow(filter.getWindowToken(), 0);
+                filter.clearFocus();
+            }
+        }
+        applyLogFilters();
+    }
+
+    private void applyLogFilters() {
+        buildLogFilter.setVisibility(logFiltersExpanded && activeBottomPane == BottomPane.BUILD ? View.VISIBLE : View.GONE);
+        if (runLogWindow != null) runLogWindow.showFilters(logFiltersExpanded && activeBottomPane == BottomPane.RUN);
+        logDock.filter.setSelected(logFiltersExpanded);
+    }
+
+    private void clearLogOutput() {
+        if (activeBottomPane == BottomPane.RUN) runLogWindow.clear();
+        else if (buildLogEnd != null) {
+            session.clearedBuildLog = buildLogEnd;
+            buildLogOutput = "";
+            renderBuildLog();
             refreshTask();
-        } else logView = null;
+        }
+    }
+
+    private void renderBuildLog() {
+        if (logView == null || logView.getParent() != logScroll) return;
+        String query = buildLogQuery.trim().toLowerCase(Locale.ROOT);
+        String display = buildLogOutput;
+        if (!query.isEmpty()) {
+            StringBuilder matches = new StringBuilder();
+            for (String line : display.split("\n", -1)) {
+                if (line.toLowerCase(Locale.ROOT).contains(query)) matches.append(line).append('\n');
+            }
+            display = matches.toString();
+        }
+        TextView target = logView;
+        if (display.contentEquals(target.getText())) return;
+        target.setText(display);
+        androidx.core.view.OneShotPreDrawListener.add(logScroll, () -> {
+            if (logView == target && logScroll.isShown()) logScroll.scrollTo(0, target.getBottom());
+        });
     }
 
     private void save(@Nullable Runnable after) {
+        saveDocuments(new ArrayList<>(session.documents.keySet()), after);
+    }
+    private void saveDocuments(Collection<String> paths, @Nullable Runnable after) {
+        if (busy || isFinishing() || isDestroyed()) return;
         captureDocument();
-        Map<String, String> changes = new LinkedHashMap<>();
-        for (Map.Entry<String, IdeEditorSession.Document> entry : session.documents.entrySet())
-            if (entry.getValue().dirty()) changes.put(entry.getKey(), entry.getValue().text);
-        if (changes.isEmpty()) { if (after != null) after.run(); return; }
-        background(() -> {
-            for (Map.Entry<String, String> entry : changes.entrySet()) {
-                AtomicFile target = new AtomicFile(workspace.checked(new File(entry.getKey()))); FileOutputStream output = null;
-                try { output = target.startWrite(); output.write(entry.getValue().getBytes(StandardCharsets.UTF_8)); target.finishWrite(output); }
-                catch (IOException e) { target.failWrite(output); throw e; }
-            }
-            return changes;
-        }, saved -> {
-            for (Map.Entry<String, String> entry : saved.entrySet()) session.documents.get(entry.getKey()).saved = entry.getValue();
-            if (editing != null) savedText = session.documents.get(editing.getAbsolutePath()).saved;
-            renderTabs(); Toast.makeText(this, R.string.ide_saved, Toast.LENGTH_SHORT).show(); if (after != null) after.run();
-        });
+        try {
+            File project = currentProject();
+            if (project == null) return;
+            IdeDocumentSave operation = new IdeDocumentSave(project, session, paths);
+            if (operation.isEmpty()) { if (after != null) after.run(); return; }
+            afterSave = after;
+            cancelAutomaticCompletion();
+            cancelAutomaticSignature();
+            session.pendingSave = operation;
+            busy = true;
+            if (editor != null) editor.setEditable(false);
+            IdeWorkspace files = workspace;
+            new Thread(() -> operation.execute(files), "ide-document-save").start();
+        } catch (IOException error) { fail(error); }
+    }
+    private void finishDocumentSave() {
+        IdeDocumentSave operation = session.pendingSave;
+        if (operation == null || !operation.done) return;
+        operation.applyTo(session);
+        session.pendingSave = null;
+        busy = false;
+        if (editing != null && editor != null) {
+            IdeEditorSession.Document document = session.documents.get(editing.getAbsolutePath());
+            savedText = document.saved;
+            editor.setEditable(document.dependencySource == null);
+        }
+        renderTabs();
+        Runnable after = afterSave;
+        afterSave = null;
+        if (operation.failure instanceof IdeProjectReplacement.ChangedException)
+            Toast.makeText(this, R.string.ide_project_replace_save_changed, Toast.LENGTH_LONG).show();
+        else if (operation.failure != null) fail(operation.failure);
+        else {
+            Toast.makeText(this, R.string.ide_saved, Toast.LENGTH_SHORT).show();
+            if (after != null) after.run();
+        }
     }
     private void build() {
+        chooseGradleTarget(true, false);
+    }
+    private void chooseGradleTarget(boolean apk, boolean variants) {
+        final File project;
+        try { project = currentProject(); if (project == null) return; }
+        catch (IOException e) { fail(e); return; }
+        ProjectPane pane = variants ? ProjectPane.VARIANTS : apk ? ProjectPane.BUILD : ProjectPane.TASKS;
+        TextView loading = text(13);
+        loading.setText(R.string.ide_loading_gradle_targets);
+        showTool(pane, loading);
+        background(() -> {
+            try {
+                IdeGradleTargets targets = new IdeGradleTargets(new IdeProjectModelStore(getFilesDir())
+                    .readForLanguage(project, new IdeToolchain(this).identity()));
+                return android.util.Pair.<IdeGradleTargets, Exception>create(targets, null);
+            } catch (Exception error) {
+                return android.util.Pair.<IdeGradleTargets, Exception>create(null, error);
+            }
+        }, result -> {
+            if (result.second != null) {
+                loading.setText(failureMessage(result.second));
+                return;
+            }
+            IdeGradleTargets targets = result.first;
+            List<Object> choices = new ArrayList<>();
+            if (variants) choices.addAll(targets.variants);
+            else if (apk) {
+                for (IdeGradleTargets.Variant variant : targets.variants)
+                    if (variant.selected && variant.apk) choices.add(variant);
+            } else choices.addAll(targets.tasks);
+            if (choices.isEmpty()) {
+                loading.setText(R.string.ide_gradle_no_targets);
+                return;
+            }
+            LinearLayout layout = new LinearLayout(this);
+            layout.setOrientation(LinearLayout.VERTICAL);
+            ListView list = new ListView(this);
+            list.setId(R.id.ide_gradle_target_list);
+            list.setItemsCanFocus(true);
+            list.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+            int actionLabel = variants ? R.string.ide_sync_project : apk ? R.string.ide_build : R.string.ide_gradle_run;
+            int actionIcon = variants ? R.drawable.local_games_ic_refresh : R.drawable.local_games_ic_play;
+            ArrayAdapter<Object> adapter = new ArrayAdapter<Object>(this, android.R.layout.simple_list_item_1, choices) {
+                @Override public View getView(int position, View recycled, ViewGroup parent) {
+                    LinearLayout row = (LinearLayout) recycled;
+                    if (row == null) {
+                        row = new LinearLayout(IdeActivity.this);
+                        row.setGravity(Gravity.CENTER_VERTICAL);
+                        TextView label = text(13);
+                        label.setPadding(dp(12), dp(8), 0, dp(8));
+                        label.setMaxLines(2);
+                        label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                        row.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
+                        Button execute = IdeWorkspaceToolbar.iconButton(IdeActivity.this, actionLabel, actionIcon);
+                        execute.setId(R.id.ide_gradle_execute);
+                        row.addView(execute, new LinearLayout.LayoutParams(dp(48), dp(48)));
+                    }
+                    Object choice = getItem(position);
+                    String name = choice.toString();
+                    TextView label = (TextView) row.getChildAt(0);
+                    label.setText(name);
+                    String description = choice instanceof IdeGradleTargets.Task ? ((IdeGradleTargets.Task) choice).description : "";
+                    androidx.appcompat.widget.TooltipCompat.setTooltipText(label,
+                        description.isEmpty() ? name : name + "\n" + description);
+                    Button execute = (Button) row.getChildAt(1);
+                    execute.setContentDescription(getString(actionLabel) + " · " + name);
+                    execute.setOnClickListener(button -> runGradleTarget(pane, project, targets, choice));
+                    return row;
+                }
+            };
+            list.setAdapter(adapter);
+            if (choices.size() > 1) {
+                EditText filter = input(getString(R.string.ide_gradle_filter_targets), "");
+                filter.setId(R.id.ide_gradle_target_filter);
+                filter.addTextChangedListener(new android.text.TextWatcher() {
+                    @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+                    @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                        adapter.getFilter().filter(s);
+                    }
+                    @Override public void afterTextChanged(android.text.Editable s) { }
+                });
+                layout.addView(filter);
+            }
+            layout.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
+            showTool(pane, layout);
+        });
+    }
+    private void runGradleTarget(ProjectPane pane, File project, IdeGradleTargets targets, Object choice) {
+        if (busy) return;
+        if (pane == ProjectPane.TASKS) {
+            String task = ((IdeGradleTargets.Task) choice).path;
+            save(() -> startTask("gradle", project.getName(), task, null, targets.syncedAt));
+            return;
+        }
+        IdeGradleTargets.Variant variant = (IdeGradleTargets.Variant) choice;
+        if (pane == ProjectPane.BUILD) {
+            save(() -> startTask("build", project.getName(), variant.task, null, targets.syncedAt));
+            return;
+        }
         try {
-            File project = currentProject(); if (project == null) return;
-            new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_build)
-                .setMessage(R.string.ide_build_warning).setPositiveButton(R.string.ide_build, (d, w) -> startTask("build", project.getName()))
-                .setNegativeButton(android.R.string.cancel, null).show();
-        } catch (IOException e) { fail(e); }
+            String selections = targets.selections().put(variant.module, variant.name).toString();
+            save(() -> startTask("sync", project.getName(), null, selections, targets.syncedAt));
+        } catch (org.json.JSONException error) { fail(error); }
     }
     private void startTask(String operation, String project) {
+        startTask(operation, project, null, null, 0);
+    }
+    private void startTask(String operation, String project, String task, String variants, long syncedAt) {
+        cancelAutomaticCompletion();
+        cancelAutomaticSignature();
         try {
             if (Build.VERSION.SDK_INT < 26) throw new IOException(getString(R.string.ide_android_version));
             if (!LocalGames.requireHost(this).isRuntimeAvailable()) throw new IOException(getString(R.string.ide_runtime_missing));
             if (IdeJobStore.active(new IdeJobStore(this).read())) { Toast.makeText(this, R.string.ide_already_running, Toast.LENGTH_LONG).show(); showTask(); return; }
-            IdeBuildService.start(this, operation, project); showTask();
+            IdeBuildService.start(this, operation, project, task, variants, syncedAt); showTask();
         } catch (Exception e) { fail(e); }
     }
-    private void showTools() {
-        reset(getString(R.string.ide_tools));
+    private void showPreferences() {
+        if (inWorkspace) { openTool(ProjectPane.TOOLS); return; }
+        reset(getString(R.string.ide_preferences));
         page = Page.TOOLS;
         action(R.string.ide_files, this::showDirectory);
-        action(R.string.ide_check_tools, () -> startTask("check", null));
-        action(R.string.ide_editor_license, () -> background(() -> {
+        preferenceRows = content;
+        renderPreferences();
+    }
+
+    private void showWorkspacePreferences() {
+        ScrollView scroll = new ScrollView(this);
+        preferenceRows = new LinearLayout(this);
+        preferenceRows.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(preferenceRows);
+        showTool(ProjectPane.TOOLS, scroll);
+        renderPreferences();
+    }
+
+    private int preferenceTitle() {
+        return preferenceCategory == null ? R.string.ide_preferences : preferenceCategory.title;
+    }
+
+    private void selectPreferenceCategory(@Nullable PreferenceCategory category) {
+        preferenceCategory = category;
+        renderPreferences();
+        ScrollView scroll = inWorkspace ? (ScrollView) preferenceRows.getParent() : pageScroll;
+        scroll.scrollTo(0, 0);
+    }
+
+    private void renderPreferences() {
+        TextView heading = inWorkspace ? projectPanelTitle : title;
+        heading.setText(preferenceTitle());
+        preferenceRows.removeAllViews();
+        if (preferenceCategory == null) {
+            for (PreferenceCategory category : PreferenceCategory.values()) {
+                preferenceRow(category.title, () -> selectPreferenceCategory(category))
+                    .setCompoundDrawablesRelative(null, null,
+                        IdeWorkspaceToolbar.icon(this, R.drawable.local_games_ic_chevron_right, 16), null);
+            }
+            return;
+        }
+        TextView up = preferenceRow(R.string.ide_preferences, () -> selectPreferenceCategory(null));
+        up.setId(R.id.ide_preferences_up);
+        up.setCompoundDrawablesRelative(IdeWorkspaceToolbar.icon(this, R.drawable.local_games_ic_back, 16), null, null, null);
+        View divider = new View(this);
+        divider.setBackgroundResource(R.color.local_games_outline);
+        preferenceRows.addView(divider, new LinearLayout.LayoutParams(-1, dp(1)));
+        switch (preferenceCategory) {
+            case APPEARANCE:
+                preferenceRow(R.string.ide_ui_font_size, this::showUiFontSettings);
+                preferenceRow(R.string.ide_editor_settings, this::showEditorSettings);
+                break;
+            case GRADLE:
+                preferenceRow(R.string.ide_gradle_preferences, this::showGradlePreferences);
+                if (Build.VERSION.SDK_INT >= 26) preferenceRow(R.string.ide_gradle_clear_cache, this::confirmGradleCacheClear);
+                break;
+            case TOOLCHAIN:
+                preferenceRow(R.string.ide_tool_paths, () -> background(() -> new IdeToolchain(this).installedJavaHomes(), this::editPaths));
+                preferenceRow(R.string.ide_preferences_toolchain_status, this::showToolchainStatus);
+                preferenceRow(R.string.ide_check_tools, () -> startTask("check", null));
+                preferenceRow(R.string.ide_prepare_tools, this::confirmPrepareTools);
+                preferenceRow(R.string.ide_install_ndk, this::confirmInstallNdk);
+                break;
+            case PROJECT:
+                preferenceRow(R.string.ide_project_startup_settings, this::showProjectStartupSettings);
+                break;
+            case ABOUT:
+                preferenceRow(R.string.ide_editor_license, this::showIdeLicenses);
+                break;
+        }
+    }
+
+    private TextView preferenceRow(int label, Runnable open) {
+        TextView row = text(13);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinHeight(dp(48));
+        row.setText(label);
+        row.setCompoundDrawablePadding(dp(6));
+        row.setBackgroundResource(R.drawable.ide_bg_sidebar_button);
+        row.setFocusable(true);
+        row.setOnClickListener(view -> { if (!busy) open.run(); });
+        preferenceRows.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        return row;
+    }
+
+    private void showToolchainStatus() {
+        background(() -> {
+            IdeToolchain tools = new IdeToolchain(this);
+            return tools.describe() + "\n" + IdeNdk.status(this, tools.sdk);
+        }, description ->
+            new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                .setTitle(R.string.ide_preferences_toolchain_status)
+                .setMessage(description)
+                .setPositiveButton(android.R.string.ok, null).show());
+    }
+
+    private void confirmPrepareTools() {
+        new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(R.string.ide_prepare_tools).setMessage(R.string.ide_prepare_warning)
+            .setPositiveButton(R.string.ide_accept_prepare, (d, w) -> startTask("prepare", null))
+            .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void confirmInstallNdk() {
+        if (!IdeNdk.supportsDevice()) {
+            fail(new IOException(getString(R.string.ide_ndk_arm64)));
+            return;
+        }
+        new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(R.string.ide_install_ndk)
+            .setMessage(getString(R.string.ide_install_ndk_description, IdeNdk.VERSION))
+            .setPositiveButton(android.R.string.ok, (d, w) -> startTask("install-ndk", null))
+            .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void showIdeLicenses() {
+        background(() -> {
             StringBuilder licenses = new StringBuilder();
-            for (String path : new String[] {"ide/licenses/sora-editor.txt", "ide/tooling/LICENSE.txt"}) {
+            for (String path : new String[] {"ide/licenses/sora-editor.txt", "ide/tooling/LICENSE.txt", "ide/index/LICENSE.txt",
+                    "ide/java/LICENSE.txt", "ide/java/compiler/OPENJDK-GPL2-CLASSPATH.txt", "ide/editor-actions/NOTICE.txt", "ide/editor-actions/LICENSE.txt"}) {
                 licenses.append(path).append("\n\n");
                 try (InputStream input = getAssets().open(path); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
                     byte[] bytes = new byte[4096]; int count;
@@ -498,46 +2698,452 @@ public final class IdeActivity extends AppUiActivity {
             return licenses.toString();
         }, license -> new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
             .setTitle(R.string.ide_editor_license).setMessage(license)
-            .setPositiveButton(android.R.string.ok, null).show()));
-        action(R.string.ide_prepare_tools, () -> new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
-            .setTitle(R.string.ide_prepare_tools).setMessage(R.string.ide_prepare_warning)
-            .setPositiveButton(R.string.ide_accept_prepare, (d, w) -> startTask("prepare", null))
-            .setNegativeButton(android.R.string.cancel, null).show());
-        background(() -> {
-            IdeToolchain tools = new IdeToolchain(this);
-            return android.util.Pair.create(tools, tools.describe());
-        }, result -> {
-            TextView description = text(13); description.setText(result.second + "\n\n" + getString(R.string.ide_ndk_limit)); content.addView(description);
-            Button paths = new Button(this); paths.setText(R.string.ide_tool_paths); paths.setOnClickListener(v -> editPaths(result.first)); content.addView(paths);
+            .setPositiveButton(android.R.string.ok, null).show());
+    }
+    @androidx.annotation.RequiresApi(26)
+    private void confirmGradleCacheClear() {
+        new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(R.string.ide_gradle_clear_cache).setMessage(R.string.ide_gradle_clear_cache_confirmation)
+            .setPositiveButton(R.string.ide_gradle_clear_cache, (dialog, which) ->
+                background(() -> IdeBuildService.clearGradleCache(getApplicationContext()), cleared ->
+                    Toast.makeText(this, cleared ? R.string.ide_gradle_cache_cleared : R.string.ide_gradle_cache_empty,
+                        Toast.LENGTH_LONG).show()))
+            .setNegativeButton(android.R.string.cancel, null).show();
+    }
+    private void showProjectStartupSettings() {
+        IdeProjectStartup startup = IdeProjectStartup.load(this);
+        LinearLayout fields = new LinearLayout(this);
+        fields.setOrientation(LinearLayout.VERTICAL);
+        fields.setPadding(dp(16), dp(8), dp(16), dp(8));
+        CheckBox reopen = new CheckBox(this);
+        reopen.setText(R.string.ide_reopen_project);
+        reopen.setChecked(startup.autoOpen);
+        fields.addView(reopen);
+        CheckBox confirm = new CheckBox(this);
+        confirm.setText(R.string.ide_confirm_reopen_project);
+        confirm.setChecked(startup.confirm);
+        confirm.setEnabled(startup.autoOpen);
+        fields.addView(confirm);
+        reopen.setOnCheckedChangeListener((view, checked) -> confirm.setEnabled(checked));
+        new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(R.string.ide_project_startup_settings).setView(fields)
+            .setPositiveButton(android.R.string.ok, (dialog, which) -> IdeProjectStartup.save(this, reopen.isChecked(), confirm.isChecked()))
+            .setNegativeButton(android.R.string.cancel, null).show();
+    }
+    private void showGradlePreferences() {
+        IdeGradlePreferences preferences = IdeGradlePreferences.load(this);
+        LinearLayout fields = new LinearLayout(this);
+        fields.setOrientation(LinearLayout.VERTICAL);
+        fields.setPadding(dp(16), dp(8), dp(16), dp(8));
+        TextView pathLabel = text(13);
+        pathLabel.setText(R.string.ide_gradle_installation);
+        fields.addView(pathLabel);
+        EditText path = input(getString(R.string.ide_gradle_use_wrapper), preferences.installationPath);
+        path.setId(View.generateViewId());
+        pathLabel.setLabelFor(path.getId());
+        fields.addView(path);
+        boolean[] enabled = new boolean[IdeGradlePreferences.Option.values().length];
+        for (IdeGradlePreferences.Option option : IdeGradlePreferences.Option.values()) {
+            int index = option.ordinal();
+            enabled[index] = preferences.enabled(option);
+            CheckBox check = new CheckBox(this);
+            check.setText(option.label());
+            check.setChecked(enabled[index]);
+            check.setOnCheckedChangeListener((view, checked) -> enabled[index] = checked);
+            fields.addView(check);
+            if (option == IdeGradlePreferences.Option.SCAN) {
+                TextView scanHelp = text(12);
+                scanHelp.setText(R.string.ide_gradle_scan_help);
+                fields.addView(scanHelp);
+            }
+        }
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(fields);
+        androidx.appcompat.app.AlertDialog dialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(R.string.ide_gradle_preferences).setView(scroll)
+            .setPositiveButton(android.R.string.ok, null).setNegativeButton(android.R.string.cancel, null).show();
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(view -> {
+            try {
+                IdeGradlePreferences.save(this, enabled, path.getText().toString());
+                dialog.dismiss();
+            } catch (IOException error) {
+                path.setError(error.getMessage());
+                path.requestFocus();
+            }
         });
     }
-    private void editPaths(IdeToolchain tools) {
+    private void showUiFontSettings() {
+        int current = uiFontPercent(this);
+        LinearLayout fields = new LinearLayout(this);
+        fields.setOrientation(LinearLayout.VERTICAL);
+        fields.setPadding(dp(12), 0, dp(12), dp(8));
+        TextView value = text(16);
+        value.setGravity(Gravity.CENTER);
+        value.setText(getString(R.string.ide_ui_font_percent, current));
+        fields.addView(value);
+        SeekBar scale = new SeekBar(this);
+        scale.setId(R.id.ide_ui_font_scale);
+        scale.setMax(MAX_UI_FONT_PERCENT - MIN_UI_FONT_PERCENT);
+        scale.setProgress(current - MIN_UI_FONT_PERCENT);
+        scale.setContentDescription(value.getText());
+        fields.addView(scale, new LinearLayout.LayoutParams(-1, -2));
+        scale.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                value.setText(getString(R.string.ide_ui_font_percent, MIN_UI_FONT_PERCENT + progress));
+                bar.setContentDescription(value.getText());
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) { }
+            @Override public void onStopTrackingTouch(SeekBar bar) { }
+        });
+        LinearLayout limits = new LinearLayout(this);
+        TextView minimum = text(12), maximum = text(12);
+        minimum.setText(getString(R.string.ide_ui_font_percent, MIN_UI_FONT_PERCENT));
+        maximum.setText(getString(R.string.ide_ui_font_percent, MAX_UI_FONT_PERCENT));
+        maximum.setGravity(Gravity.END);
+        limits.addView(minimum, new LinearLayout.LayoutParams(0, -2, 1));
+        limits.addView(maximum, new LinearLayout.LayoutParams(0, -2, 1));
+        fields.addView(limits);
+        settingsDialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(R.string.ide_ui_font_size)
+            .setView(fields)
+            .setPositiveButton(android.R.string.ok, (dialog, button) -> {
+                int percent = MIN_UI_FONT_PERCENT + scale.getProgress();
+                if (percent == current) return;
+                getSharedPreferences("termux_ide", MODE_PRIVATE).edit().putInt(UI_FONT_PERCENT, percent).apply();
+                recreate();
+            })
+            .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void showEditorSettings() {
+        background(()->IdeEditorColors.list(getApplicationContext()),choices->settingsDialog = IdeEditorSettingsDialog.show(this, choices,() -> {
+            if (editor != null && !isFinishing() && !isDestroyed()) {
+                if(languageClient!=null)languageClient.cancel();
+                editor.reloadSettings(); cancelAutomaticCompletion(); cancelAutomaticSignature();
+                configureAutomaticDiagnostics(); configureAutomaticCompletion(); configureAutomaticSignature();
+                if (syntax != null) syntax.reloadSettings();
+            }
+        }));
+    }
+    private void initializeAutomaticDiagnostics() {
+        automaticDiagnostics = new IdeAutoDiagnostics<>(android.os.SystemClock::uptimeMillis,
+            new IdeAutoDiagnostics.View<IdeDiagnosticsSnapshot, org.json.JSONObject>() {
+                @Override public IdeDiagnosticsSnapshot capture() throws Exception {
+                    if (!automaticDiagnosticsAllowed()) return null;
+                    captureDocument(); File project = currentProject();
+                    return project == null ? null : new IdeDiagnosticsSnapshot(project, editing, session);
+                }
+                @Override public IdeAutoDiagnostics.Task<org.json.JSONObject> task(IdeDiagnosticsSnapshot input) {
+                    return new IdeJavaDiagnosticsTask(getApplicationContext(), input, languageSession);
+                }
+                @Override public boolean current(IdeDiagnosticsSnapshot input) {
+                    return automaticDiagnosticsAllowed() && input.matches(editing, session);
+                }
+                @Override public void complete(IdeDiagnosticsSnapshot input, org.json.JSONObject result, Exception error) {
+                    automaticDiagnosticError = error; automaticDiagnosticCount = 0;
+                    if (error == null) try {
+                        IdeDiagnosticRegions regions = new IdeDiagnosticRegions(result.getJSONArray("diagnostics"),
+                            input.file.getCanonicalPath(), input.text.length());
+                        editor.setDiagnostics(regions.regions); automaticDiagnosticCount = regions.count;
+                        automaticOwnsMarkers = true;
+                    } catch (Exception failure) { automaticDiagnosticError = failure; }
+                    if (automaticDiagnosticError != null && automaticOwnsMarkers && editor != null) {
+                        editor.setDiagnostics(null); automaticOwnsMarkers = false;
+                    }
+                }
+                @Override public void state(IdeAutoDiagnostics.State state) {
+                    if (state == IdeAutoDiagnostics.State.WORKING || state == IdeAutoDiagnostics.State.WAITING)
+                        automaticDiagnosticError = null;
+                    renderAutomaticDiagnosticStatus(state);
+                }
+            });
+    }
+    private boolean automaticDiagnosticsAllowed() {
+        return automaticResumed && !busy && !nativeBuildActive && !automaticCompletionBusy() && !automaticSignatureBusy() && inWorkspace && page == Page.DIRECTORY
+            && editor != null && editor.isEditable() && editing != null && editing.getName().endsWith(".java");
+    }
+    private void configureAutomaticDiagnostics() {
+        if (automaticDiagnostics == null) return;
+        boolean enabled = Build.VERSION.SDK_INT >= 26 && editor != null && editor.isEditable() && editing != null && editing.getName().endsWith(".java")
+            && IdeEditorSettings.load(this).automaticJavaDiagnostics;
+        if (!enabled && automaticOwnsMarkers && editor != null) { editor.setDiagnostics(null); automaticOwnsMarkers = false; }
+        automaticDiagnostics.enabled(enabled); automaticDiagnostics.paused(!automaticDiagnosticsAllowed());
+        renderAutomaticDiagnosticStatus(automaticDiagnostics.state());
+    }
+    private void tickAutomaticDiagnostics() {
+        if (automaticDiagnostics == null) return;
+        automaticDiagnostics.paused(!automaticDiagnosticsAllowed()); automaticDiagnostics.tick();
+    }
+    private void renderAutomaticDiagnosticStatus(IdeAutoDiagnostics.State state) {
+        if (automaticDiagnosticStatus == null) return;
+        automaticDiagnosticStatus.setVisibility(state == IdeAutoDiagnostics.State.DISABLED ? View.GONE : View.VISIBLE);
+        if (state == IdeAutoDiagnostics.State.DISABLED) return;
+        String text;
+        if (automaticDiagnosticError != null && (state == IdeAutoDiagnostics.State.FAILED || state == IdeAutoDiagnostics.State.READY)) {
+            String message = failureMessage(automaticDiagnosticError);
+            text = getString(R.string.ide_java_auto_failed, message.substring(0, Math.min(message.length(), 240)));
+        } else text = state == IdeAutoDiagnostics.State.READY ? getString(R.string.ide_java_auto_ready, automaticDiagnosticCount)
+            : getString(state == IdeAutoDiagnostics.State.PAUSED ? R.string.ide_java_auto_paused
+                : state == IdeAutoDiagnostics.State.WORKING ? R.string.ide_java_auto_working : R.string.ide_java_auto_waiting);
+        automaticDiagnosticStatus.setText(text);
+    }
+    private void initializeAutomaticSignature() {
+        automaticSignature = new IdeAutoDiagnostics<>(android.os.SystemClock::uptimeMillis,
+            new IdeAutoDiagnostics.View<IdeSignatureSnapshot, org.json.JSONObject>() {
+                @Override public IdeSignatureSnapshot capture() throws Exception {
+                    if (!automaticSignatureAllowed() || editor.hasComposingText()) return null;
+                    captureDocument(); File project = currentProject();
+                    return project == null ? null : new IdeSignatureSnapshot(project, editing, session, editor.getSelectionStart());
+                }
+                @Override public IdeAutoDiagnostics.Task<org.json.JSONObject> task(IdeSignatureSnapshot input) {
+                    return new IdeNativeSignatureTask(getApplicationContext(), input, languageSession);
+                }
+                @Override public boolean current(IdeSignatureSnapshot input) { return signatureCurrent(input); }
+                @Override public void complete(IdeSignatureSnapshot input, org.json.JSONObject result, Exception error) {
+                    automaticSignatureError = error; automaticSignatureCount = 0;
+                    automaticSignatureText = null; automaticSignatureReceipt = null;
+                    if (error == null) try {
+                        org.json.JSONArray signatures = result.getJSONArray("signatures");
+                        automaticSignatureText = IdeSignatureHelp.display(IdeActivity.this, signatures);
+                        automaticSignatureCount = signatures.length(); automaticSignatureReceipt = input;
+                        if (automaticSignatureCount == 0) automaticSignatureRequested = false;
+                    } catch (Exception failure) { automaticSignatureError = failure; }
+                }
+                @Override public void state(IdeAutoDiagnostics.State state) {
+                    if (state == IdeAutoDiagnostics.State.WAITING || state == IdeAutoDiagnostics.State.WORKING) automaticSignatureError = null;
+                    renderAutomaticSignatureStatus(state);
+                }
+            });
+    }
+    private boolean automaticSignatureAllowed() {
+        return automaticResumed && automaticSignatureRequested && !busy && !nativeBuildActive && !automaticCompletionBusy()
+            && inWorkspace && page == Page.DIRECTORY && editor != null && editor.isEditable() && editor.hasFocus()
+            && !editor.getCursor().isSelected() && editing != null && editing.getName().endsWith(".java");
+    }
+    private boolean signatureCurrent(IdeSignatureSnapshot input) {
+        return input != null && automaticSignatureAllowed() && !editor.hasComposingText()
+            && input.matches(editing, session, editor.getSelectionStart(), editor.getCursor().getRight());
+    }
+    private boolean automaticSignatureBusy() {
+        if (automaticSignature == null) return false;
+        IdeAutoDiagnostics.State state = automaticSignature.state();
+        return state == IdeAutoDiagnostics.State.WAITING || state == IdeAutoDiagnostics.State.WORKING;
+    }
+    private void configureAutomaticSignature() {
+        if (automaticSignature == null) return;
+        boolean enabled = Build.VERSION.SDK_INT >= 26 && IdeEditorSettings.load(this).automaticJavaSignature;
+        if (!enabled) { cancelAutomaticSignature(); return; }
+        automaticSignature.enabled(automaticSignatureRequested);
+        automaticSignature.paused(!automaticSignatureAllowed());
+        renderAutomaticSignatureStatus(automaticSignature.state());
+    }
+    private void cancelAutomaticSignature() {
+        automaticSignatureRequested = false; automaticSignatureError = null; automaticSignatureCount = 0;
+        automaticSignatureReceipt = null; automaticSignatureText = null;
+        if (editor != null) editor.hideSignature();
+        if (automaticSignature != null) automaticSignature.enabled(false);
+        if (automaticSignatureStatus != null) automaticSignatureStatus.setVisibility(View.GONE);
+    }
+    private void tickAutomaticSignature() {
+        if (automaticSignature == null) return;
+        configureAutomaticSignature(); automaticSignature.tick();
+        if (!automaticSignatureRequested) automaticSignature.enabled(false);
+        if (editor == null) return;
+        if (automaticSignature.state() == IdeAutoDiagnostics.State.READY && automaticSignatureText != null
+                && signatureCurrent(automaticSignatureReceipt) && !editor.isCompletionShowing()) {
+            if (!editor.isSignatureShowing()) editor.showSignature(automaticSignatureText);
+        } else editor.hideSignature();
+    }
+    private void renderAutomaticSignatureStatus(IdeAutoDiagnostics.State state) {
+        if (automaticSignatureStatus == null) return;
+        automaticSignatureStatus.setVisibility(state == IdeAutoDiagnostics.State.DISABLED || !automaticSignatureRequested ? View.GONE : View.VISIBLE);
+        if (state == IdeAutoDiagnostics.State.DISABLED || !automaticSignatureRequested) return;
+        String label;
+        if (automaticSignatureError != null) {
+            String message = failureMessage(automaticSignatureError);
+            label = getString(R.string.ide_java_signature_failed, message.substring(0, Math.min(message.length(), 240)));
+        } else label = state == IdeAutoDiagnostics.State.READY ? getString(R.string.ide_java_signature_ready, automaticSignatureCount)
+            : getString(state == IdeAutoDiagnostics.State.WORKING ? R.string.ide_java_signature_working
+                : state == IdeAutoDiagnostics.State.PAUSED ? R.string.ide_java_signature_paused : R.string.ide_java_signature_waiting);
+        automaticSignatureStatus.setText(label);
+    }
+    private void initializeAutomaticCompletion() {
+        automaticCompletion = new IdeAutoDiagnostics<>(android.os.SystemClock::uptimeMillis,
+            new IdeAutoDiagnostics.View<IdeCompletionSnapshot, org.json.JSONObject>() {
+                @Override public IdeCompletionSnapshot capture() throws Exception {
+                    if (!automaticCompletionAllowed() || editor.hasComposingText()) return null;
+                    captureDocument(); File project = currentProject();
+                    return project == null ? null : new IdeCompletionSnapshot(project, editing, session, editor.getSelectionStart());
+                }
+                @Override public IdeAutoDiagnostics.Task<org.json.JSONObject> task(IdeCompletionSnapshot input) {
+                    return new IdeNativeCompletionTask(getApplicationContext(), input, languageSession);
+                }
+                @Override public boolean current(IdeCompletionSnapshot input) { return completionCurrent(input); }
+                @Override public void complete(IdeCompletionSnapshot input, org.json.JSONObject result, Exception error) {
+                    automaticCompletionError = error; automaticCompletionCount = 0; automaticCompletionWarning = null;
+                    if (error == null) try {
+                        java.util.List<IdeCompletionSnapshot.Edit> items = input.edits(result);
+                        automaticCompletionCount = items.size();
+                        if (input.xml) {
+                            org.json.JSONObject inventory = result.optJSONObject("inventory");
+                            org.json.JSONArray warnings = inventory == null ? null : inventory.optJSONArray("warnings");
+                            if (result.optBoolean("incomplete") || warnings != null && warnings.length() > 0) {
+                                StringBuilder message = new StringBuilder(getString(R.string.ide_xml_partial));
+                                if (warnings != null) for (int i = 0; i < Math.min(3, warnings.length()); i++) {
+                                    String warning = warnings.getString(i);
+                                    message.append("\n").append(warning.substring(0, Math.min(warning.length(), 240)));
+                                }
+                                automaticCompletionWarning = message.toString();
+                            }
+                        }
+                        editor.showCompletions(input, items, () -> completionCurrent(input));
+                    } catch (Exception failure) { automaticCompletionError = failure; }
+                }
+                @Override public void state(IdeAutoDiagnostics.State state) { renderAutomaticCompletionStatus(state); }
+            });
+    }
+    private boolean automaticCompletionAllowed() {
+        return automaticResumed && automaticCompletionRequested && !busy && !nativeBuildActive
+            && inWorkspace && page == Page.DIRECTORY && editor != null && editor.isEditable()
+            && editor.hasFocus() && !editor.getCursor().isSelected() && IdeCompletionSnapshot.supports(editing);
+    }
+    private boolean completionCurrent(IdeCompletionSnapshot input) {
+        return automaticCompletionAllowed() && !editor.hasComposingText()
+            && input.matches(editing, session, editor.getSelectionStart(), editor.getCursor().getRight());
+    }
+    private boolean automaticCompletionBusy() {
+        if (automaticCompletion == null) return false;
+        IdeAutoDiagnostics.State state = automaticCompletion.state();
+        return state == IdeAutoDiagnostics.State.WAITING || state == IdeAutoDiagnostics.State.WORKING;
+    }
+    private void configureAutomaticCompletion() {
+        if (automaticCompletion == null) return;
+        IdeEditorSettings settings = IdeEditorSettings.load(this);
+        boolean enabled = Build.VERSION.SDK_INT >= 26 && automaticCompletionRequested && IdeCompletionSnapshot.supports(editing)
+            && (IdeCompletionSnapshot.isXml(editing) ? settings.automaticXmlCompletion : settings.automaticJavaCompletion);
+        automaticCompletion.enabled(enabled); automaticCompletion.paused(!automaticCompletionAllowed());
+        renderAutomaticCompletionStatus(automaticCompletion.state());
+    }
+    private void cancelAutomaticCompletion() {
+        automaticCompletionDeleting = false;
+        automaticCompletionRequested = false; automaticCompletionError = null; automaticCompletionCount = 0; automaticCompletionWarning = null;
+        if (editor != null) editor.clearCompletions();
+        if (automaticCompletion != null) automaticCompletion.enabled(false);
+    }
+    private void tickAutomaticCompletion() {
+        if (automaticCompletion == null) return;
+        boolean allowed = automaticCompletionAllowed();
+        if (!allowed && editor != null) editor.clearCompletions();
+        automaticCompletion.paused(!allowed); automaticCompletion.tick();
+    }
+    private void renderAutomaticCompletionStatus(IdeAutoDiagnostics.State state) {
+        if (automaticCompletionStatus == null) return;
+        boolean xml = IdeCompletionSnapshot.isXml(editing);
+        automaticCompletionStatus.setId(xml ? R.id.ide_xml_completion_status : R.id.ide_java_completion_status);
+        automaticCompletionStatus.setVisibility(state == IdeAutoDiagnostics.State.DISABLED ? View.GONE : View.VISIBLE);
+        if (state == IdeAutoDiagnostics.State.DISABLED) return;
+        String text;
+        if (automaticCompletionError != null) {
+            String message = failureMessage(automaticCompletionError);
+            text = getString(xml ? R.string.ide_xml_completion_failed : R.string.ide_java_completion_failed,
+                message.substring(0, Math.min(message.length(), 240)));
+        } else {
+            int resource;
+            switch (state) {
+                case READY:
+                    resource = xml ? (automaticCompletionWarning == null ? R.string.ide_xml_completion_ready : R.string.ide_xml_completion_partial)
+                        : R.string.ide_java_completion_ready; break;
+                case PAUSED: resource = xml ? R.string.ide_xml_completion_paused : R.string.ide_java_completion_paused; break;
+                case WORKING: resource = xml ? R.string.ide_xml_completion_working : R.string.ide_java_completion_working; break;
+                default: resource = xml ? R.string.ide_xml_completion_waiting : R.string.ide_java_completion_waiting;
+            }
+            text = state == IdeAutoDiagnostics.State.READY ? getString(resource, automaticCompletionCount) : getString(resource);
+        }
+        automaticCompletionStatus.setText(text);
+    }
+    private void showRunLogs() {
+        if (Build.VERSION.SDK_INT >= 26) showBottomPane(activeBottomPane == BottomPane.RUN ? null : BottomPane.RUN);
+    }
+
+    private void launchInstalledApp(){launchInstalledApp(false);}
+    private void launchInstalledApp(boolean logs) {
+        if (Build.VERSION.SDK_INT < 26) return;
+        final File project;
+        try { project = currentProject(); if (project == null) return; }
+        catch (IOException error) { fail(error); return; }
+        background(() -> new IdeLaunchTargets(new IdeProjectModelStore(getFilesDir())
+            .readForLanguage(project, new IdeToolchain(this).identity())), targets -> {
+            if (targets.applications.isEmpty()) {
+                Toast.makeText(this, R.string.ide_launch_no_apps, Toast.LENGTH_LONG).show(); return;
+            }
+            String[] labels = new String[targets.applications.size()];
+            for (int i = 0; i < labels.length; i++) labels[i] = targets.applications.get(i).toString();
+            launchDialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                .setTitle(R.string.ide_launch_installed_app).setItems(labels, (d, which) -> {
+                    IdeLaunchTargets.Target choice = targets.applications.get(which);
+                    launchDialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                        .setTitle(R.string.ide_launch_installed_app).setMessage(getString(logs?R.string.ide_run_logs_confirm:R.string.ide_launch_confirm, choice.toString()))
+                        .setPositiveButton(R.string.ide_launch_app, (dialog, button) -> background(() -> {
+                            new IdeLaunchTargets(new IdeProjectModelStore(getFilesDir()).readForLanguage(project,
+                                new IdeToolchain(this).identity())).require(choice, targets.syncedAt);
+                            return choice;
+                        }, target -> { try { if(logs)IdeRunLogs.start(this,target.applicationId);IdeInstalledApp.launch(this, target);if(logs)IdeRunLogs.request(this,target.applicationId); } catch (Exception error) { if(logs)IdeRunLogs.stop();fail(error); } }))
+                        .setNegativeButton(android.R.string.cancel, null).show();
+                }).setNegativeButton(android.R.string.cancel, null).show();
+        });
+    }
+    private void editPaths(List<File> installedJdks) {
         LinearLayout fields = new LinearLayout(this); fields.setOrientation(LinearLayout.VERTICAL);
-        EditText java = input("JAVA_HOME", tools.javaHome.getPath()), sdk = input("ANDROID_HOME", tools.sdk.getPath());
-        fields.addView(java); fields.addView(sdk);
+        SharedPreferences paths = getSharedPreferences("termux_ide", MODE_PRIVATE);
+        EditText java = input("JAVA_HOME", paths.getString("java_home", ""));
+        EditText sdk = input("ANDROID_HOME", paths.getString("sdk_home", ""));
+        fields.addView(java);
+        Button jdk = new Button(this);
+        jdk.setText(R.string.ide_pick_installed_jdk);
+        jdk.setOnClickListener(view -> {
+            String[] choices = new String[installedJdks.size() + 1];
+            choices[0] = getString(R.string.ide_jdk_automatic);
+            for (int i = 0; i < installedJdks.size(); i++) choices[i + 1] = installedJdks.get(i).getPath();
+            new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                .setTitle(R.string.ide_pick_installed_jdk)
+                .setItems(choices, (dialog, which) -> java.setText(which == 0 ? "" : choices[which]))
+                .setNegativeButton(android.R.string.cancel, null).show();
+        });
+        fields.addView(jdk);
+        fields.addView(sdk);
         new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_tool_paths).setView(fields)
             .setPositiveButton(android.R.string.ok, (d, w) -> {
-                getSharedPreferences("termux_ide", MODE_PRIVATE).edit().putString("java_home", java.getText().toString().trim())
-                    .putString("sdk_home", sdk.getText().toString().trim()).apply(); showTools();
+                paths.edit().putString("java_home", java.getText().toString().trim())
+                    .putString("sdk_home", sdk.getText().toString().trim()).apply();
             }).setNegativeButton(android.R.string.cancel, null).show();
     }
     private void showTask() {
-        if (inWorkspace) { setLogVisible(true); return; }
+        if (inWorkspace) { showBottomPane(BottomPane.BUILD); return; }
         reset(getString(R.string.ide_task)); action(R.string.ide_files, this::showDirectory);
         page = Page.TASK;
         action(android.R.string.cancel, () -> IdeBuildService.start(this, "cancel", null));
         action(R.string.ide_export_apk, this::chooseArtifact);
+        action(R.string.ide_export_build_log, this::exportBuildLog);
+        cloneOpen = action(R.string.ide_git_open, this::openClonedProject); cloneOpen.setEnabled(false);
+        cloneCleanup = action(R.string.ide_git_cleanup, () -> background(() -> {
+            IdeBuildService.cleanupClone(getApplicationContext()); return true;
+        }, ignored -> refreshTask())); cloneCleanup.setEnabled(false);
         logView = text(12); logView.setTypeface(Typeface.MONOSPACE); logView.setTextIsSelectable(true); content.addView(logView); refreshTask();
     }
     private void refreshTask() {
         if (status == null || refreshingTask || io.isShutdown()) return;
         refreshingTask = true;
         TextView targetLog = logView;
+        boolean buildDock = targetLog != null && targetLog.getParent() == logScroll;
+        IdeJobStore.LogPosition clear = buildDock ? session.clearedBuildLog : null;
+        Button targetClone = cloneOpen, targetCleanup = cloneCleanup;
         io.execute(() -> {
             try {
                 IdeJobStore store = new IdeJobStore(this); Properties task = store.read();
-                String log = targetLog == null ? "" : store.log(task);
-                if (targetLog != null) {
+                IdeJobStore.LogTail tail = targetLog == null ? null : store.tail(task, clear);
+                boolean cleared = clear != null && clear.belongsTo(task);
+                String log = tail == null ? "" : tail.text;
+                if (tail != null && !cleared) {
                     int count = Integer.parseInt(task.getProperty("apk.count", "0"));
                     for (int i = 0; i < count; i++) {
                         File apk = checkedArtifact(task.getProperty("apk." + i));
@@ -549,12 +3155,27 @@ public final class IdeActivity extends AppUiActivity {
                 handler.post(() -> {
                     refreshingTask = false;
                     if (isFinishing() || isDestroyed()) return;
+                    nativeBuildActive = IdeJobStore.active(task);
+                    if (symbolOutline != null && activePane == ProjectPane.OUTLINE && !sidebarHidden && !editorFullscreen)
+                        symbolOutline.toolInstalled();
+                    if (nativeBuildActive && automaticDiagnostics != null) automaticDiagnostics.paused(true);
+                    if (targetClone != null && cloneOpen == targetClone) targetClone.setEnabled("clone".equals(task.getProperty("operation")) && "succeeded".equals(task.getProperty("state")));
+                    if (targetCleanup != null && cloneCleanup == targetCleanup) targetCleanup.setEnabled(!IdeJobStore.active(task) && task.containsKey("cloneCleanup"));
                     String summary = getString(taskStateLabel(task.getProperty("state", "idle")))
-                        + " · " + task.getProperty("project", "");
+                        + " · " + task.getProperty("project", "")
+                        + (task.containsKey("gradleTask") ? " · " + task.getProperty("gradleTask") : "");
                     if (!summary.contentEquals(status.getText())) status.setText(summary);
                     if (targetLog != null && logView == targetLog) {
-                        String display = summary + "\n" + task.getProperty("message", "") + "\n" + output;
-                        if (!display.contentEquals(targetLog.getText())) targetLog.setText(display);
+                        String display = cleared ? output : summary + "\n" + task.getProperty("message", "") + "\n" + output;
+                        if (buildDock) {
+                            if (clear != session.clearedBuildLog) return;
+                            buildLogEnd = tail.end;
+                            logDock.clear.setEnabled(buildLogEnd != null);
+                            buildLogOutput = display;
+                            renderBuildLog();
+                        } else if (!display.contentEquals(targetLog.getText())) {
+                            targetLog.setText(display);
+                        }
                     }
                 });
             } catch (Exception e) {
@@ -593,6 +3214,108 @@ public final class IdeActivity extends AppUiActivity {
                 }).show();
         } catch (Exception e) { fail(e); }
     }
+    private void clearRunLogExport() {
+        new IdeRunLogExport(getCacheDir()).remove(exportRunLog);
+        exportRunLog = null; exportRunLogDestination = null;
+    }
+    private void exportRuntimeLog(IdeRunLogs.Snapshot snapshot) {
+        if (busy || isFinishing() || isDestroyed()) return;
+        clearRunLogExport();
+        IdeRunLogExport exports = new IdeRunLogExport(getCacheDir());
+        IdeRunLogExport.Pending pending = new IdeRunLogExport.Pending(exports);
+        preparingRunLogExport = pending; busy = true;
+        io.execute(() -> {
+            try {
+                pending.complete(exports.create(snapshot));
+                handler.post(() -> {
+                    busy = false; preparingRunLogExport = null;
+                    if (isFinishing() || isDestroyed()) { pending.cancel(); return; }
+                    File file = pending.take(); if (file == null) return;
+                    exportRunLog = file.getPath();
+                    try {
+                        startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("text/plain")
+                            .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, "ide-runtime-" + file.getName()), EXPORT_RUN_LOG);
+                    } catch (RuntimeException error) { clearRunLogExport(); fail(error); }
+                });
+            } catch (Exception error) {
+                pending.cancel(); handler.post(() -> {
+                    busy = false; preparingRunLogExport = null;
+                    if (!isFinishing() && !isDestroyed()) fail(error);
+                });
+            }
+        });
+    }
+    private void copyPendingRunLogExport() {
+        if (busy || isFinishing() || isDestroyed() || exportRunLog == null || exportRunLogDestination == null) return;
+        String path = exportRunLog; Uri destination = exportRunLogDestination;
+        exportRunLogDestination = null; busy = true;
+        IdeRunLogExport exports = new IdeRunLogExport(getCacheDir());
+        io.execute(() -> {
+            Exception failure = null;
+            try (InputStream input = new FileInputStream(exports.checked(path));
+                 OutputStream output = getContentResolver().openOutputStream(destination, "wt")) {
+                if (output == null) throw new IOException("Cannot open runtime log destination");
+                copy(input, output, new long[]{0}, IdeRunLogExport.LIMIT);
+            } catch (Exception error) { failure = error; }
+            finally { exports.remove(path); }
+            Exception result = failure;
+            handler.post(() -> {
+                busy = false;
+                if (path.equals(exportRunLog)) { exportRunLog = null; exportRunLogDestination = null; }
+                if (isFinishing() || isDestroyed()) return;
+                if (result == null) Toast.makeText(this, R.string.ide_exported, Toast.LENGTH_LONG).show(); else fail(result);
+            });
+        });
+    }
+    private void clearLogExport() {
+        new IdeTaskLogExport(getCacheDir()).remove(exportLog); exportLog = null; exportLogDestination = null;
+    }
+    private void copyPendingLogExport() {
+        if (busy || isFinishing() || isDestroyed() || exportLog == null || exportLogDestination == null) return;
+        final String pending = exportLog; final Uri destination = exportLogDestination;
+        exportLogDestination = null;
+        background(() -> {
+            File source = new IdeTaskLogExport(getCacheDir()).checked(pending);
+            try (InputStream in = new FileInputStream(source); OutputStream out = getContentResolver().openOutputStream(destination, "wt")) {
+                if (out == null) throw new IOException("Cannot open export destination");
+                copy(in, out, new long[]{0}, IdeTaskLogExport.SNAPSHOT_LIMIT);
+            }
+            return pending;
+        }, saved -> {
+            new IdeTaskLogExport(getCacheDir()).remove(saved);
+            if (saved.equals(exportLog)) exportLog = null;
+            Toast.makeText(this, R.string.ide_exported, Toast.LENGTH_LONG).show();
+        });
+    }
+    private void exportBuildLog() {
+        if (busy || isFinishing() || isDestroyed()) return;
+        clearLogExport();
+        IdeTaskLogExport exports = new IdeTaskLogExport(getCacheDir());
+        IdeTaskLogExport.Pending pending = new IdeTaskLogExport.Pending(exports); preparingLogExport = pending;
+        Context application = getApplicationContext(); busy = true;
+        io.execute(() -> {
+            try {
+                IdeJobStore jobs = new IdeJobStore(application);
+                pending.complete(exports.create(jobs.root(), jobs.read()));
+                handler.post(() -> {
+                    busy = false; preparingLogExport = null;
+                    if (isFinishing() || isDestroyed()) { pending.cancel(); return; }
+                    File snapshot = pending.take(); if (snapshot == null) return;
+                    exportLog = snapshot.getPath();
+                    try {
+                        startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("text/plain")
+                            .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, "ide-task-" + snapshot.getName()), EXPORT_LOG);
+                    } catch (RuntimeException error) { clearLogExport(); fail(error); }
+                });
+            } catch (Exception error) {
+                pending.cancel();
+                handler.post(() -> {
+                    busy = false; preparingLogExport = null;
+                    if (!isFinishing() && !isDestroyed()) fail(error);
+                });
+            }
+        });
+    }
     private File checkedArtifact(String path) throws IOException {
         if (path == null) throw new IOException("Missing APK");
         File file = new File(path).getCanonicalFile();
@@ -602,6 +3325,19 @@ public final class IdeActivity extends AppUiActivity {
     }
     @Override protected void onActivityResult(int request, int result, @Nullable Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == EXPORT_RUN_LOG) {
+            if (result != RESULT_OK || data == null || data.getData() == null) { clearRunLogExport(); return; }
+            if (exportRunLog == null) { fail(new IOException("Runtime log snapshot is unavailable")); return; }
+            if (!"content".equals(data.getData().getScheme())) { clearRunLogExport(); fail(new IOException("Choose a document-provider destination")); return; }
+            exportRunLogDestination = data.getData(); copyPendingRunLogExport();
+            return;
+        }
+        if (request == EXPORT_LOG) {
+            if (result != RESULT_OK || data == null || data.getData() == null) { clearLogExport(); return; }
+            if (exportLog == null) { fail(new IdeTaskLogExport.UnavailableException()); return; }
+            exportLogDestination = data.getData(); copyPendingLogExport();
+            return;
+        }
         if (result != RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
         if (request == IMPORT) {
@@ -668,21 +3404,39 @@ public final class IdeActivity extends AppUiActivity {
         captureDocument();
         if (session.dirty()) {
             new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog).setMessage(R.string.ide_unsaved)
-                .setPositiveButton(android.R.string.ok, (d, w) -> { session.discard(); if (editor != null) editor.setText(savedText); action.run(); })
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    session.discard();
+                    IdeEditorSession.Document active = session.documents.get(session.active);
+                    if (editor != null && active != null && active.dependencySource == null) editor.setText(savedText);
+                    action.run();
+                })
                 .setNegativeButton(android.R.string.cancel, null).show();
         } else action.run();
     }
     private interface Work<T> { T run() throws Exception; }
     private interface Done<T> { void accept(T result); }
     private <T> void background(Work<T> task, Done<T> done) {
+        background(task, done, this::fail);
+    }
+    private <T> void background(Work<T> task, Done<T> done, Done<Exception> failed) {
+        cancelAutomaticCompletion();
+        cancelAutomaticSignature();
         if (busy) return; busy = true;
         io.execute(() -> {
             try { T result = task.run(); handler.post(() -> { busy = false; if (!isFinishing() && !isDestroyed()) done.accept(result); }); }
-            catch (Exception e) { handler.post(() -> { busy = false; if (!isFinishing() && !isDestroyed()) fail(e); }); }
+            catch (Exception e) { handler.post(() -> { busy = false; if (!isFinishing() && !isDestroyed()) failed.accept(e); }); }
         });
     }
     private EditText input(String hint, String value) { EditText input = new EditText(this); input.setSingleLine(); input.setHint(hint); input.setText(value); return input; }
     private TextView text(int sp) { TextView view = new TextView(this); view.setTextSize(sp); view.setPadding(dp(12), dp(8), dp(12), dp(8)); view.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.local_games_on_surface)); return view; }
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
-    private void fail(Exception e) { Toast.makeText(this, e.getMessage() == null ? getString(R.string.ide_io_error) : e.getMessage(), Toast.LENGTH_LONG).show(); }
+    private String failureMessage(Exception e) { return e instanceof IdeProjectModelStore.StaleModelException ? getString(R.string.ide_model_stale)
+        : e instanceof java.util.concurrent.TimeoutException ? getString(R.string.ide_operation_timeout)
+        : e instanceof IdeLaunchTargets.MissingApplicationIdException ? getString(R.string.ide_launch_missing_id)
+        : e instanceof IdeInstalledApp.UnavailableException ? getString(R.string.ide_launch_unavailable)
+        : e instanceof IdeTaskLogExport.RunningException ? getString(R.string.ide_log_export_running)
+        : e instanceof IdeTaskLogExport.UnavailableException ? getString(R.string.ide_log_export_unavailable)
+        : e instanceof IdeTaskLogExport.CapacityException ? getString(R.string.ide_log_export_capacity)
+        : e.getMessage() == null ? getString(R.string.ide_io_error) : e.getMessage(); }
+    private void fail(Exception e) { Toast.makeText(this, failureMessage(e), Toast.LENGTH_LONG).show(); }
 }

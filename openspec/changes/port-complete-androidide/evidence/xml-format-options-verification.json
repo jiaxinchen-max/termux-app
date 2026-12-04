@@ -1,0 +1,68 @@
+{
+  "status": "passed",
+  "date": "2026-12-01",
+  "feature": "all15 original XML formatting preferences",
+  "version": 8,
+  "remote_job": "/home/builder/ide-component-builder/jobs/xml-format-options-v8-1796101596",
+  "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "compiled_original_runtime_classes": [
+    "com/itsaky/androidide/preferences/internal/XmlPreferences.class",
+    "com/itsaky/androidide/lsp/xml/models/XMLFormattingOptions.class",
+    "com/itsaky/androidide/lsp/xml/providers/format/FormatElementCategory.class"
+  ],
+  "original_method_bodies_modified": false,
+  "adaptations": [
+    "immutable request-scoped prefManager facade",
+    "Kotlin EditorPreferences object ABI for original tab-size default",
+    "old native absent-profile joinCommentLines/preserveAttributeLineBreaks remain false",
+    "explicit category joins permit whitespace-only signature normalization; other structure/value checks unchanged",
+    "Android string/item, xml:space and original preserve-space tags stay literal"
+  ],
+  "options_count": 15,
+  "remote_tests": 8,
+  "host_settings_test": 1,
+  "fat_jar": "xml-format-options-fat-jar-smoke.json",
+  "source_reproduction": "xml-format-options-reproduction.json",
+  "offline_jar_and_source_zip_byte_identical": true,
+  "actual_device_test_seconds": 42.001,
+  "device_ui": {
+    "status": "passed",
+    "actual_settings_dialog_boolean_three_numbers_and_empty_modes": true,
+    "cancel_keeps_profile_draft_and_selection": true,
+    "invalid_values_do_not_commit_or_dismiss": true,
+    "original_native_join_and_expand_collapse_space_output": true,
+    "settings_and_single_undo_survive_recreation": true,
+    "android_mixed_string_content_preserved": true,
+    "source_disk_unchanged": true,
+    "gradle_jobs": 0,
+    "elapsed_ms": 41297
+  },
+  "component": {
+    "component": "androidide-xml-language-1dd5beb6c24613f705f8ff882829d6c7b95be9815f21268491176ec2507cc845.jar",
+    "bytes": 10124454,
+    "sha256": "1dd5beb6c24613f705f8ff882829d6c7b95be9815f21268491176ec2507cc845",
+    "source": "androidide-xml-language-source-1dd5beb6c24613f705f8ff882829d6c7b95be9815f21268491176ec2507cc845.zip",
+    "source_bytes": 337517,
+    "source_sha256": "b6643cdb8166be2ee5e53b7a7e869ebf2182e375dd0715eb71d15ad4e695a2bc",
+    "tooling_sha256": "983dc4968a5f1800226e391031a1da26a58784f41c681b254c2496f4714b59df",
+    "pinned_source_files": 63,
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90"
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48919560,
+    "apk_sha256": "6c87a87d3f033d90d15ff2fec68cc0cd851bb2e175ab12b443c3d1536b5dc30c",
+    "dex_files": 17,
+    "classes": 15771,
+    "optional_xml_formatter_implementation_embedded": false
+  },
+  "host_growth_bytes": 11816,
+  "optional_original_classes_in_host": false,
+  "publication": "xml-format-options-publication.json",
+  "release_assets": 251,
+  "old_assets_unchanged": true,
+  "source_zip_stays_remote": true,
+  "five_projects_and_preferences_preserved": true,
+  "project_gradle_jobs": 0,
+  "remaining": "semantic cache/performance, method-reference completion contexts, resource dependency tables/interfaces and remaining actual editor/tooling parity; full migration InProgress"
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_symbol_outline">符号大纲</string>
+    <string name="ide_outline_choose_file">打开 Java、C 或 C++ 源文件。</string>
+    <string name="ide_outline_missing">请通过准备工具链安装符号大纲所需的 Universal Ctags。</string>
+    <string name="ide_outline_install">打开工具链</string>
+    <string name="ide_outline_loading">正在读取符号…</string>
+    <string name="ide_outline_empty">此文件没有可显示的符号。</string>
+    <string name="ide_outline_error">无法读取符号。</string>
+    <string name="ide_outline_retry">重试</string>
+</resources>

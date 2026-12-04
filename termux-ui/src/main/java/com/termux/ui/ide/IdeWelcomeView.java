@@ -50,8 +50,9 @@ public final class IdeWelcomeView extends LinearLayout {
         addAction(operations, R.string.ide_new_project, R.drawable.local_games_ic_add, true);
         addAction(operations, R.string.ide_open_project, R.drawable.local_games_ic_folder, false);
         addAction(operations, R.string.ide_import_project, R.drawable.local_games_ic_download, false);
-        addAction(operations, R.string.ide_tools, R.drawable.local_games_ic_settings, false);
-        addAction(operations, R.string.ide_open_terminal, R.drawable.local_games_ic_terminal, false);
+        addAction(operations, R.string.ide_git_clone, R.drawable.local_games_ic_download, false);
+        addAction(operations, R.string.ide_preferences, R.drawable.local_games_ic_settings, false);
+        addAction(operations, R.string.ide_terminal, R.drawable.local_games_ic_terminal, false);
         addAction(operations, R.string.ide_task, R.drawable.local_games_ic_file, false);
 
         LinearLayout projectSection = column();

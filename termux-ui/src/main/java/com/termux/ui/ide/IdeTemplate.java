@@ -5,6 +5,64 @@ import java.io.*;
 /** Small Java/Android project; Gradle Wrapper and AGP versions are deliberately paired. */
 public final class IdeTemplate {
     public static final String GRADLE_SHA256 = "544c35d6bd849ae8a5ed0bcea39ba677dc40f49df7d1835561582da2009b961d";
+    /** Called only after the native recipe process has exited. Existing projects are never replaced. */
+    static synchronized File publish(IdeWorkspace ws, String name, File generated, org.json.JSONArray manifest) throws Exception {
+        File target = ws.project(name);
+        if (target.exists()) throw new IOException("Project already exists");
+        if (!generated.isDirectory() || !generated.getAbsoluteFile().equals(generated.getCanonicalFile())) throw new IOException("Invalid template root");
+        if (manifest.length() < 1 || manifest.length() > 1024) throw new IOException("Invalid template inventory");
+        java.util.Map<String, org.json.JSONObject> expected = new java.util.HashMap<>();
+        long total = 0;
+        for (int i = 0; i < manifest.length(); i++) {
+            org.json.JSONObject item = manifest.getJSONObject(i);
+            String path = item.getString("path"); long size = item.getLong("size");
+            if (path.startsWith("/") || path.length() > 512 || path.indexOf('\\') >= 0
+                    || java.util.Arrays.asList(path.split("/", -1)).stream().anyMatch(p -> p.isEmpty() || p.equals("..") || p.equals("."))
+                    || size < 0 || size > 2 * 1024 * 1024 || (total += size) > 8 * 1024 * 1024
+                    || !item.getString("sha256").matches("[0-9a-f]{64}") || expected.put(path, item) != null)
+                throw new IOException("Invalid template inventory entry");
+        }
+        File staging = new File(ws.root, ".create-" + java.util.UUID.randomUUID());
+        if (!staging.mkdir()) throw new IOException("Cannot create template staging");
+        try {
+            copyGenerated(generated, generated, staging, expected);
+            if (!expected.isEmpty()) throw new IOException("Template output is incomplete");
+            File wrapper = new File(staging, "gradle/wrapper/gradle-wrapper.jar");
+            if (!"cb0da6751c2b753a16ac168bb354870ebb1e162e9083f116729cec9c781156b8".equals(sha256(java.nio.file.Files.readAllBytes(wrapper.toPath()))))
+                throw new IOException("Untrusted template wrapper");
+            java.util.Properties properties = new java.util.Properties();
+            try (InputStream input = new FileInputStream(new File(staging, "gradle/wrapper/gradle-wrapper.properties"))) { properties.load(input); }
+            if (!GRADLE_SHA256.equals(properties.getProperty("distributionSha256Sum"))
+                    || !"https://services.gradle.org/distributions/gradle-8.7-bin.zip".equals(properties.getProperty("distributionUrl")))
+                throw new IOException("Untrusted template distribution");
+            File launcher = new File(staging, "gradlew");
+            if (!launcher.isFile() || !launcher.setExecutable(true, true)) throw new IOException("Template wrapper launcher is missing");
+            ws.markCreated(staging);
+            java.nio.file.Files.move(staging.toPath(), target.toPath());
+            return target;
+        } finally { if (staging.exists()) ws.deleteTree(staging); }
+    }
+    private static void copyGenerated(File root, File source, File dest, java.util.Map<String, org.json.JSONObject> expected) throws Exception {
+        if (!source.getAbsoluteFile().equals(source.getCanonicalFile())) throw new IOException("Template links are not allowed");
+        if (source.isDirectory()) {
+            File[] children = source.listFiles(); if (children == null) throw new IOException("Cannot read template output");
+            // Empty directories carry no recipe data and are intentionally omitted.
+            for (File child : children) copyGenerated(root, child, new File(dest, child.getName()), expected);
+        } else {
+            String relative = root.toPath().relativize(source.toPath()).toString();
+            org.json.JSONObject item = expected.remove(relative);
+            if (item == null || !source.isFile() || source.length() != item.getLong("size")) throw new IOException("Unexpected template output");
+            byte[] bytes = java.nio.file.Files.readAllBytes(source.toPath());
+            if (!sha256(bytes).equals(item.getString("sha256"))) throw new IOException("Template checksum mismatch");
+            if (!dest.getParentFile().isDirectory() && !dest.getParentFile().mkdirs()) throw new IOException("Cannot create template directory");
+            try (OutputStream out = new FileOutputStream(dest)) { out.write(bytes); }
+        }
+    }
+    private static String sha256(byte[] bytes) throws Exception {
+        StringBuilder sha = new StringBuilder();
+        for (byte b : java.security.MessageDigest.getInstance("SHA-256").digest(bytes)) sha.append(String.format(java.util.Locale.ROOT, "%02x", b & 255));
+        return sha.toString();
+    }
     public static File create(IdeWorkspace ws, String name, String applicationId, InputStream wrapper, InputStream license) throws IOException {
         if (!applicationId.matches("[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+")) throw new IOException("Invalid application ID");
         for (String part : applicationId.split("\\."))

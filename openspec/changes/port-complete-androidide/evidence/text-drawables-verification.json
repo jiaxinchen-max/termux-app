@@ -1,0 +1,123 @@
+{
+  "status": "passed",
+  "component": {
+    "status": "published-anonymous-verified",
+    "bytes": 813883,
+    "sha256": "bc5eb2d0a5cd13b7047287c2ae3d3c2dfe543afbff911b1bfb2bb0806c674a85",
+    "source_zip_bytes": 2846129,
+    "source_zip_sha256": "60c3437f49885ca33645e7f4199bfefa6738dc73812f7d4c113ba98177aec3f5",
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "upstream_compiled_files": 53,
+    "resource_dependency_compiled_locally": false
+  },
+  "source_reproduction": "text-drawables-reproduction.json",
+  "host_tests": 3,
+  "engine": {
+    "status": "passed",
+    "strict_native_textview_comparisons": 28,
+    "densities": 2,
+    "directions": 2,
+    "absolute_relative_mixed_and_null": true,
+    "framework_icon": true,
+    "link_spans_without_preview_focus": true,
+    "marquee_forever": true,
+    "independent_drawables": true,
+    "invalid_values_rejected": 6,
+    "elapsed_ms": 16925
+  },
+  "ui": {
+    "status": "passed",
+    "framework_only_first_load": true,
+    "recreation_auto_reload": true,
+    "compound_edit_single_undo_redo": true,
+    "disk_unchanged": true,
+    "archive_cleanup": true,
+    "new_gradle_builds": 0,
+    "new_syncs": 0,
+    "elapsed_ms": 83665
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "387a7711a6d0f621daaa41ac2f9fda460e5ac175631b9eca0d031c6a6705460c",
+    "apk_bytes": 48897304,
+    "dex_count": 17,
+    "defined_classes": 15696,
+    "missing_classes": [],
+    "errors": []
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 146,
+    "assets": [
+      {
+        "name": "designer-drawables-v15-bc5eb2d0a5cd.jar",
+        "id": 811384807,
+        "bytes": 813883,
+        "sha256": "bc5eb2d0a5cd13b7047287c2ae3d3c2dfe543afbff911b1bfb2bb0806c674a85",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v15-bc5eb2d0a5cd.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v15-bc5eb2d0a5cd-sources.zip",
+        "id": 811384948,
+        "bytes": 2846129,
+        "sha256": "60c3437f49885ca33645e7f4199bfefa6738dc73812f7d4c113ba98177aec3f5",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v15-bc5eb2d0a5cd-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v15-bc5eb2d0a5cd.properties",
+        "id": 811385107,
+        "bytes": 253,
+        "sha256": "edde7915d1190b446e99b388ed1bc06cf81fe557ac0ce97e4fbfba66d4dae9eb",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v15-bc5eb2d0a5cd.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 149
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "387a7711a6d0f621daaa41ac2f9fda460e5ac175631b9eca0d031c6a6705460c",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true,
+    "unique_probe_and_fixture_removed_by_test": true,
+    "candidate": "SHA-verified locally SDK-built ART JAR; production pin/protocol and read-only DEX loader"
+  },
+  "adaptations": [
+    "Original TextView six drawable handlers with SDK intrinsic/relative setters",
+    "Deterministic physical-then-relative group, per audited SDK RTL-aware XML replacement semantics",
+    "Resolved inherited preview direction before detached widget dispatch",
+    "Original autoLink runs last and reapplies text; preview focus disabled",
+    "Original marquee_forever maps to SDK -1",
+    "Retained resource demand survives Dialog.onShow callback ordering on recreation",
+    "Resource load failures remain visible for retry"
+  ],
+  "verification_boundaries": [
+    "Link spans/flags and disabled preview focus checked; no claim of external link activity observation",
+    "No new project Gradle sync/build; existing Vulkan Snake acceptance not repeated",
+    "No additional platform/API coverage claimed"
+  ],
+  "iteration_notes": [
+    "Initial independent native reference incorrectly inherited disabled RTL flag; corrected to match the existing RTL-enabled preview wrapper, with explicit direction assertions",
+    "SDK source audit replaced an incorrect physical fallback assumption; old failed logs retained",
+    "Framework-only recreation caught a posted Dialog.onShow race; retained demand fixes it"
+  ],
+  "remaining": [
+    "Other original AdapterView controls/inflater/metadata",
+    "Local theme binary resources and optional editable resource font/state-color enhancements",
+    "Broader AGP/API/theme/project coverage"
+  ],
+  "next_source_audit": "adapter-collections-source-audit.json"
+}

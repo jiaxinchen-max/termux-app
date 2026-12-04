@@ -1,0 +1,36 @@
+{
+  "description": "Qualified generated types must not be shadowed by user declarations. Original upstream bytes remain pinned; adapt only the generated JavaPoet compile view.",
+  "patches": [
+    {
+      "path": "com/squareup/javapoet/ClassName.java",
+      "before": "if (printQualifiedNames && !\"java.lang.\".equals(packageName))",
+      "after": "if (printQualifiedNames)"
+    },
+    {
+      "path": "com/squareup/javapoet/ImportCollectingCodeWriter.java",
+      "before": "    methodSpec.emit(this, \"Constructor\", Collections.emptySet());\r\n  }",
+      "after": "    methodSpec.emit(this, \"Constructor\", Collections.emptySet());\r\n  }\r\n\r\n  public void emitConstructor(@NotNull MethodSpec methodSpec, @NotNull String name) throws IOException {\r\n    methodSpec.emit(this, name, Collections.emptySet());\r\n  }"
+    }
+  ],
+  "signature_documentation": {
+    "original": "java/lsp/src/main/java/com/itsaky/androidide/lsp/java/utils/MarkdownHelper.java",
+    "sha256": "953050e0b71b848c4763448cb27bdbd6722a32c8f839d78a11c7dd8f6e086a6b",
+    "generator": "src/generation/generate-signature-docs.py",
+    "compiled_class": "com.termux.ide.java.docs.OriginalMarkdownHelper",
+    "adaptations": [
+      "package/class rename; omit unused MarkupContent factory/model coupling",
+      "JDK XML disables DTD/entities/external schema/stylesheet and parser stderr",
+      "reject stray top-level closing brace instead of original non-consuming loop"
+    ],
+    "scope": "compiler-provided first sentence; brace/length/depth preflight and malformed-summary fallback preserve signatures",
+    "limits": {
+      "documentation_utf16": 4096,
+      "brace_depth": 16,
+      "first_sentence_nodes": 256,
+      "attached_files": 16,
+      "methods_per_attached_file": 1024,
+      "documentation_per_attached_file": 32768
+    },
+    "source_binding": "same original binary-owner/erased-key ZIP reader as definition navigation; pure-string metadata cache; source compiler closed immediately"
+  }
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_close_other_files">关闭其他文件</string>
+    <string name="ide_close_all_files">关闭全部文件</string>
+    <string name="ide_close_unsaved_title">文件尚未保存</string>
+    <string name="ide_close_unsaved">%1$d 个文件有未保存的修改：\n\n%2$s</string>
+    <string name="ide_save_and_close">保存并关闭</string>
+    <string name="ide_discard_and_close">丢弃并关闭</string>
+    <string name="ide_file_rename">重命名</string>
+    <string name="ide_file_delete">删除</string>
+    <string name="ide_file_copy_path">复制绝对路径</string>
+    <string name="ide_file_copy_relative_path">复制项目相对路径</string>
+    <string name="ide_file_path_copied">路径已复制</string>
+    <string name="ide_file_delete_confirm">永久删除 %1$s？\n\n将丢弃其中 %2$d 个已打开文档的未保存修改。</string>
+    <string name="ide_file_working">正在处理项目文件…</string>
+    <string name="ide_file_cleanup_pending">已从项目移除，但剩余数据清理失败：\n%1$s</string>
+    <string name="ide_file_retry_cleanup">重试清理</string>
+    <string name="ide_file_deleted">已删除</string>
+</resources>

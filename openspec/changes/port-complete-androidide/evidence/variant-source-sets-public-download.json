@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "authentication": "none",
+  "base_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/",
+  "existing_assets_preserved": 14,
+  "assets": [
+    {
+      "name": "androidide-tooling-13fcba3c560adda681d20568e74e14ce5f58d13da21e6300b3eb3ef3bfec7a1d.jar",
+      "bytes": 18206372,
+      "sha256": "13fcba3c560adda681d20568e74e14ce5f58d13da21e6300b3eb3ef3bfec7a1d",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-tooling-13fcba3c560adda681d20568e74e14ce5f58d13da21e6300b3eb3ef3bfec7a1d.jar",
+      "asset_id": "RA_kwDOTpYqhs4vdRP0"
+    },
+    {
+      "name": "androidide-tooling-source-13fcba3c560adda681d20568e74e14ce5f58d13da21e6300b3eb3ef3bfec7a1d.zip",
+      "bytes": 7583546,
+      "sha256": "438f17a41e7dbead2b5c8b5b3bb5620923470cc6529748c39d49193302279d95",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-tooling-source-13fcba3c560adda681d20568e74e14ce5f58d13da21e6300b3eb3ef3bfec7a1d.zip",
+      "asset_id": "RA_kwDOTpYqhs4vdRP2"
+    },
+    {
+      "name": "tooling-13fcba3c560adda681d20568e74e14ce5f58d13da21e6300b3eb3ef3bfec7a1d.properties",
+      "bytes": 302,
+      "sha256": "ccf08607d1d6be9d654d3fe106d120a9c51aacf4fddb8dded491dbed8612fed6",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/tooling-13fcba3c560adda681d20568e74e14ce5f58d13da21e6300b3eb3ef3bfec7a1d.properties",
+      "asset_id": "RA_kwDOTpYqhs4vdRP1"
+    }
+  ]
+}

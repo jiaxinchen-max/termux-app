@@ -1,0 +1,172 @@
+apply plugin: 'java-library'
+apply plugin: 'org.jetbrains.kotlin.jvm'
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach { kotlinOptions.jvmTarget = '17' }
+def upstreamModules = ['xml/lsp', 'core/lsp-models', 'xml/resources-api', 'xml/aaptcompiler',
+    'composite-builds/build-deps/layoutlib-api', 'xml/utils']
+def adaptedSources = layout.buildDirectory.dir('generated/adapted-upstream')
+sourceSets.main.java.srcDirs += upstreamModules.collect { adaptedSources.get().dir("$it/src/main/java").asFile }
+repositories {
+    maven { url 'https://maven.aliyun.com/repository/google/' }
+    google()
+}
+configurations { resourceProtoc }
+def generatedProto = layout.buildDirectory.dir('generated/resources-proto')
+sourceSets.main.java.srcDir generatedProto
+def resourceProto = tasks.register('generateResourceProto') {
+    inputs.dir 'upstream/xml/resources-api/src/main/proto'
+    outputs.dir generatedProto
+    doLast {
+        if (!System.getProperty('os.name').toLowerCase().contains('linux'))
+            throw new GradleException('Resource components must be generated and compiled on the remote Linux builder')
+        def compiler = configurations.resourceProtoc.singleFile
+        if (!compiler.setExecutable(true)) throw new GradleException('Cannot execute resource protoc')
+        def output = generatedProto.get().asFile
+        delete output
+        output.mkdirs()
+        def protoRoot = file('upstream/xml/resources-api/src/main/proto')
+        exec {
+            commandLine([compiler.path, '-I' + protoRoot.path, '--java_out=lite:' + output.path] +
+                fileTree(protoRoot).matching { include '**/*.proto' }.files.sort().collect { it.path })
+        }
+    }
+}
+tasks.named('compileKotlin') { dependsOn resourceProto }
+tasks.named('compileJava') { dependsOn resourceProto }
+def toolingPin = new Properties()
+file('tooling-component.properties').withInputStream { toolingPin.load(it) }
+def toolingDependency = findProject(':ide-tooling')
+if (toolingDependency == null) {
+    // Standalone corresponding source builds against the separately published,
+    // unchanged tooling component. Its corresponding sources remain public too.
+    def toolingJar = layout.buildDirectory.file('dependencies/androidide-tooling.jar')
+    def fetch = tasks.register('prepareTooling') {
+        inputs.file 'tooling-component.properties'
+        // Dependency cache, not a generated output: Gradle's stale-output
+        // cleanup would remove a verified JAR seeded for an offline build.
+        doLast {
+            def target = toolingJar.get().asFile
+            def valid = { File candidate ->
+                candidate.isFile() && candidate.length() == toolingPin.getProperty('size').toLong() &&
+                    java.security.MessageDigest.getInstance('SHA-256').digest(candidate.bytes).encodeHex().toString() == toolingPin.getProperty('sha256')
+            }
+            if (valid(target)) return
+            if (gradle.startParameter.offline) throw new GradleException('Missing verified tooling dependency; build once online')
+            target.parentFile.mkdirs()
+            def temporary = new File(target.parentFile, target.name + '.tmp')
+            try {
+                def connection = new URL(toolingPin.getProperty('url')).openConnection()
+                connection.connectTimeout = 30000; connection.readTimeout = 30000
+                connection.inputStream.withCloseable { input ->
+                    temporary.withOutputStream { output ->
+                        byte[] buffer = new byte[32768]; int n; long count = 0
+                        while ((n = input.read(buffer)) != -1) {
+                            count += n
+                            if (count > toolingPin.getProperty('size').toLong()) throw new GradleException('Tooling dependency exceeds pinned size')
+                            output.write(buffer, 0, n)
+                        }
+                    }
+                }
+                if (!valid(temporary)) throw new GradleException('Tooling dependency checksum mismatch')
+                java.nio.file.Files.move(temporary.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            } finally { temporary.delete() }
+        }
+    }
+    toolingDependency = files(toolingJar).builtBy(fetch)
+}
+dependencies {
+    resourceProtoc 'com.google.protobuf:protoc:4.27.0:linux-x86_64@exe'
+    implementation 'com.google.protobuf:protobuf-javalite:3.25.3'
+    implementation 'com.android.tools:common:31.4.1'
+    implementation 'com.google.guava:guava:32.1.3-jre'
+    compileOnly toolingDependency
+    compileOnly 'org.slf4j:slf4j-api:2.0.12'
+    compileOnly 'com.google.code.gson:gson:2.10.1'
+    testImplementation toolingDependency
+    testImplementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+    testImplementation 'com.google.code.gson:gson:2.10.1'
+    testImplementation 'junit:junit:4.13.2'
+}
+tasks.register('verifyUpstreamSources') {
+    inputs.file 'upstream-lock.json'
+    inputs.dir 'upstream'
+    doLast {
+        def lock = new groovy.json.JsonSlurper().parse(file('upstream-lock.json'))
+        def actual = fileTree('upstream').files.collect {
+            file('upstream').toPath().relativize(it.toPath()).toString().replace('\\', '/')
+        }.toSet()
+        if (actual != lock.files.keySet()) throw new GradleException('AndroidIDE XML source inventory differs')
+        lock.files.each { path, expected ->
+            def sha = java.security.MessageDigest.getInstance('SHA-256')
+                .digest(file("upstream/$path").bytes).encodeHex().toString()
+            if (sha != expected) throw new GradleException("AndroidIDE XML source changed: $path")
+        }
+    }
+}
+def adaptSources = tasks.register('generateAdaptedSources') {
+    dependsOn 'verifyUpstreamSources'
+    inputs.dir 'upstream'
+    inputs.file 'source-adaptations.json'
+    outputs.dir adaptedSources
+    doLast {
+        if (!System.getProperty('os.name').toLowerCase().contains('linux'))
+            throw new GradleException('XML dependency sources must be generated on the remote Linux builder')
+        delete adaptedSources
+        copy { from 'upstream'; into adaptedSources }
+        def changes = new groovy.json.JsonSlurper().parse(file('source-adaptations.json'))
+        changes.patches.each { change ->
+            def target = new File(adaptedSources.get().asFile, change.path)
+            def source = target.getText('UTF-8')
+            def first = source.indexOf(change.before)
+            if (first < 0 || source.indexOf(change.before, first + change.before.length()) >= 0)
+                throw new GradleException('Non-unique XML source adaptation: ' + change.path)
+            target.setText(source.replace(change.before, change.after), 'UTF-8')
+        }
+    }
+}
+tasks.named('compileKotlin') { dependsOn adaptSources }
+tasks.named('compileJava') { dependsOn adaptSources }
+def runtimeNotices = tasks.register('collectRuntimeNotices') {
+    inputs.files configurations.runtimeClasspath
+    def output = layout.buildDirectory.dir('runtime-notices')
+    outputs.dir output
+    doLast {
+        if (!System.getProperty('os.name').toLowerCase().contains('linux'))
+            throw new GradleException('Component notice assembly must run on the remote Linux builder')
+        delete output
+        configurations.runtimeClasspath.files.sort().each { dependency ->
+            new java.util.zip.ZipFile(dependency).withCloseable { archive ->
+                archive.entries().each { entry ->
+                    if (!entry.directory && entry.name.matches('(?i)(.*/)?(license|notice|copying)([._-].*)?')) {
+                        def target = new File(output.get().asFile, dependency.name + '/' + entry.name.replace('/', '_'))
+                        target.parentFile.mkdirs()
+                        archive.getInputStream(entry).withCloseable { input -> target.bytes = input.bytes }
+                    }
+                }
+            }
+        }
+    }
+}
+tasks.register('serverJar', Jar) {
+    dependsOn tasks.named('classes'), configurations.runtimeClasspath, runtimeNotices
+    archiveFileName = 'androidide-xml-language.jar'
+    reproducibleFileOrder = true
+    preserveFileTimestamps = false
+    fileMode = 0644
+    dirMode = 0755
+    destinationDirectory = layout.buildDirectory.dir('server')
+    manifest { attributes 'Main-Class': 'com.termux.ide.xml.Main', 'Termux-XML-Language-Protocol': '1' }
+    inputs.file 'tooling-component.properties'
+    manifest { attributes 'Termux-Tooling-SHA256': toolingPin.sha256 }
+    from sourceSets.main.output
+    from('source-adaptations.json') { into 'META-INF/termux-ide' }
+    from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', 'module-info.class', 'META-INF/versions/**/module-info.class'
+    from('LICENSE') { into 'META-INF/licenses/androidide' }
+    from('licenses') { into 'META-INF/licenses' }
+    from(layout.buildDirectory.dir('runtime-notices')) { into 'META-INF/licenses/runtime' }
+}

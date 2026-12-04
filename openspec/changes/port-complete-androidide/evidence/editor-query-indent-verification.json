@@ -1,0 +1,74 @@
+{
+  "status": "passed",
+  "tree_sitter_version": 6,
+  "component_sha256": "dad87fc3c49a440b0ba56c749aa1a77b7b5cfd802c440437d8b062839a1312f5",
+  "component_bytes": 2720524,
+  "compiled_upstream_files": 40,
+  "reproduction": {
+    "bytecode_compiler": "Linux builder port 6022, Corretto 17.0.10, Python 3.8, Kotlin 1.9.24",
+    "bytecode_sha256": "cd5f729be1f9f7516ff801ebf248de519b7eba46a66ed8b9734d2513db686b52",
+    "source_archive_clean_directory_byte_match": true,
+    "android_34_local_d8_byte_match": true
+  },
+  "public_release": {
+    "previous_assets_preserved": 347,
+    "total_assets": 350,
+    "anonymous_downloads": [
+      {
+        "name": "treesitter-v6-dad87fc3c49a-sources.zip",
+        "bytes": 4671212,
+        "sha256": "9659e45124096dd6ad949744b85defe8029ebf4cda93961afc13e9c30060142b",
+        "asset_id": 825858348
+      },
+      {
+        "name": "treesitter-v6-dad87fc3c49a.jar",
+        "bytes": 2720524,
+        "sha256": "dad87fc3c49a440b0ba56c749aa1a77b7b5cfd802c440437d8b062839a1312f5",
+        "asset_id": 825858350
+      },
+      {
+        "name": "treesitter-v6-dad87fc3c49a.properties",
+        "bytes": 244,
+        "sha256": "d148475944bdcd7c184ab763268fdb4d716b2b7fa26530ed9ab48707759da2c1",
+        "asset_id": 825858355
+      }
+    ]
+  },
+  "host_tests": {
+    "IdeEditorSettingsTest": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "IdeSoraEditorTest": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "component_tests": [
+      "IdeSyntaxPluginDeviceTest#xmlAndJsonQueryIndentsUseTheOriginalProvider",
+      "IdeSyntaxPluginDeviceTest#originalJavaIndentQueriesUseVirtualTargetUtf16TabsAndBoundedFallback"
+    ],
+    "editor_test": "IdeIndentUiTest#xmlAndJsonEnterUseQueryIndentWithJavaOptionsOff",
+    "engine_tests_seconds": 1.081,
+    "editor_test_seconds": 17.403,
+    "installed_apk_sha256": "8a739faf9040251370ab541507c84d1d6bdbe325983fb9efdff49e3eac6a94f0",
+    "app_data_retained": true
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "8a739faf9040251370ab541507c84d1d6bdbe325983fb9efdff49e3eac6a94f0",
+    "apk_bytes": 46149681,
+    "dex_count": 17,
+    "defined_classes": 15973,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "change_bytes": 0
+  }
+}

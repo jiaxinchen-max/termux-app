@@ -1,0 +1,212 @@
+{
+  "status": "Host_And_Device_Verified_With_Unchanged_APK_UI_Retry",
+  "date": "2026-11-27",
+  "overall_migration": "InProgress",
+  "upstream": {
+    "commit": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "sources": [
+      {
+        "path": "utilities/preferences/src/main/java/com/itsaky/androidide/preferences/internal/JavaPreferences.kt",
+        "sha256": "d0037da4384d7e7981fe81c7dc688945d3b92d646e2614e73e42426c58a980b3",
+        "local_matches_fixed": true
+      },
+      {
+        "path": "java/lsp/src/main/java/com/itsaky/androidide/lsp/java/JavaLanguageServer.kt",
+        "sha256": "884b0267b919c4ae44a1b7cbb6b05a9379ba89f2e34cd6d5563f5935a466c861",
+        "local_matches_fixed": true
+      },
+      {
+        "path": "java/lsp/src/main/java/com/itsaky/androidide/lsp/java/utils/AnalyzeTimer.java",
+        "sha256": "cd06033823e6ab09341e6059252969f1eeb8f049177f44fbb43bc551da0ac121",
+        "local_matches_fixed": true
+      },
+      {
+        "path": "editor/impl/src/main/java/com/itsaky/androidide/editor/ui/IDEEditor.kt",
+        "sha256": "fff83124a7d0570b7a24d6124835b6a8de4d13153236a30e942f4d866b07582b",
+        "local_matches_fixed": true
+      }
+    ],
+    "original_behavior": "JavaLanguageServer resets AnalyzeTimer on open/change and publishes compiler diagnostics; default timer 400ms and diagnostics preference enabled.",
+    "adaptation": "Opt-in host scheduling of existing verified native diagnostics component; 2000ms idle threshold plus existing 1000ms UI polling, disabled by default. Each request still uses a fresh compiler process; not the full original incremental JavaLanguageServer."
+  },
+  "scope": [
+    "automatic current-Java-file markers and status, without source writes or automatic modal windows",
+    "immutable text/version/open-document-set receipt, including retained Content consistency",
+    "edit/pause/file switch/recreation/disable cancel stale work; result generation checked before publication",
+    "single auto worker drains canceled work before latest snapshot",
+    "manual/automatic Java/XML native requests share a cancellable fair semaphore within one host process",
+    "foreground task state pauses auto work at polling granularity; no claim of atomic exclusion with Gradle startup",
+    "worker tasks retain only Application context and independent source receipt, not Activity/View/Document/Content callbacks",
+    "manual diagnostic mapping reused, UTF16 range validation/clamping",
+    "failed automatic checks report status and stop until edit/activity recovery"
+  ],
+  "host_tests": {
+    "tests": 173,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "new_suites": {
+    "IdeAutoDiagnosticsTest": {
+      "name": "com.termux.ui.ide.IdeAutoDiagnosticsTest",
+      "tests": "8",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-11-27T04:25:18",
+      "hostname": "FW97X1MQVQ",
+      "time": "0.005"
+    },
+    "IdeDiagnosticsSnapshotTest": {
+      "name": "com.termux.ui.ide.IdeDiagnosticsSnapshotTest",
+      "tests": "3",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-11-27T04:25:18",
+      "hostname": "FW97X1MQVQ",
+      "time": "0.006"
+    },
+    "IdeDiagnosticRegionsTest": {
+      "name": "com.termux.ui.ide.IdeDiagnosticRegionsTest",
+      "tests": "2",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-11-27T04:25:18",
+      "hostname": "FW97X1MQVQ",
+      "time": "0.005"
+    },
+    "IdeLanguageRequestSlotTest": {
+      "name": "com.termux.ui.ide.IdeLanguageRequestSlotTest",
+      "tests": "1",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-11-27T04:25:24",
+      "hostname": "FW97X1MQVQ",
+      "time": "0.002"
+    }
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "90722e100ee7185b50800b304be2bfd2b65b5c6b2b07ee163fc7db475b2dffc2",
+    "apk_bytes": 51011321,
+    "dex_count": 17,
+    "defined_classes": 15448,
+    "missing_classes": [],
+    "errors": [],
+    "signature_verified": true,
+    "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk"
+  },
+  "installation": [
+    {
+      "package": "com.termux",
+      "expected_sha256": "90722e100ee7185b50800b304be2bfd2b65b5c6b2b07ee163fc7db475b2dffc2",
+      "installed_sha256": "90722e100ee7185b50800b304be2bfd2b65b5c6b2b07ee163fc7db475b2dffc2",
+      "install_exit": 0
+    },
+    {
+      "package": "com.termux.test",
+      "expected_sha256": "731c6453d3a337ac573f584b498bcd422ad075ffba13ab38cbfbde6572f54d14",
+      "installed_sha256": "731c6453d3a337ac573f584b498bcd422ad075ffba13ab38cbfbde6572f54d14",
+      "install_exit": 0
+    }
+  ],
+  "device": {
+    "original_projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome"
+    ],
+    "test_project_removed": true,
+    "test_model_and_job_directory_removed_by_test": true,
+    "new_language_task_directories_removed": true,
+    "preexisting_language_task_directory_preserved": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "metrics_cache_removed": true,
+    "test_components_absent_from_main_apk": true,
+    "installed_host_sha256": "90722e100ee7185b50800b304be2bfd2b65b5c6b2b07ee163fc7db475b2dffc2",
+    "normal_launcher_command_succeeded": true,
+    "serial": "emulator-5556",
+    "avd": "Pixel_Fold_API_35",
+    "api": 35,
+    "distinct_test_cases_eventually_passed": 10,
+    "test_executions": 11,
+    "initial_transient_failures": 1,
+    "automatic_case": {
+      "tests": 1,
+      "failures": 0,
+      "seconds": 411.084,
+      "log": "auto-diagnostics-device.log",
+      "coverage": [
+        "real Android Gradle synchronization with exported custom app/code SourceProvider",
+        "default-off editing does not start automatic language requests",
+        "real javac type mismatch in unsaved draft and UTF16 literal region after emoji",
+        "correction clears old markers and yields zero current-file diagnostics",
+        "file switch and Activity recreation cancel live identity-checked private native groups",
+        "retained draft undo/redo after recreation",
+        "manual native Java formatting interoperates with automatic work and serial request lane",
+        "disable stops new automatic requests and source disk file remains original",
+        "configuration mutation produces stale-model status without creating a language task directory",
+        "maximum one new language task directory, seven observed directories including manual formatting"
+      ]
+    },
+    "regression": {
+      "distinct_cases": 9,
+      "initial_run_tests": 9,
+      "initial_failures": 1,
+      "initial_seconds": 69.21,
+      "initial_log": "auto-diagnostics-device-regression-initial-visibility.log",
+      "other_cases_passed": 8,
+      "failure": "Espresso could not click Redo because the popup title failed its 90% visible constraint; the action was not executed.",
+      "retry_tests": 1,
+      "retry_failures": 0,
+      "retry_seconds": 19.905,
+      "retry_log": "auto-diagnostics-close-retry.log",
+      "apk_changed_before_retry": false,
+      "coverage": [
+        "manual native Java/XML formatting and undo",
+        "settings persistence/reset/recreation",
+        "close files save/failure/cancel/discard",
+        "file rename/copy/delete and recreation",
+        "captured-regex draft replacement and undo",
+        "task-log busy result delivery through ContentResolver",
+        "real Application startup"
+      ]
+    }
+  },
+  "metrics": {
+    "first_native_start_after_last_edit_ms": 3012,
+    "bad_draft_diagnostic_after_last_edit_ms": 4028,
+    "clean_draft_diagnostic_latency_ms": 19469,
+    "manual_formatter_cancels_auto_and_uses_serial_native_lane": true,
+    "maximum_new_language_task_directories": 1,
+    "observed_native_requests": 7,
+    "draft_never_saved": true,
+    "module": ":app",
+    "source_provider_custom_code_directory": true,
+    "interpretation": "Single sample project measurements, not latency guarantees. Observed directories include canceled requests and one manual formatter; the directory metric is not a system-wide process census."
+  },
+  "verification_limits": [
+    "No incremental compiler/service cache; measured bad result about 4.0s and clean result about 19.5s after edits, so automatic mode remains opt-in/default-off.",
+    "No physical-device or physical-orientation rotation claim; ActivityScenario recreation is tested.",
+    "Same-host-process native serialization does not establish crash/force-stop/restart recovery across host processes; one pre-existing task directory baseline was preserved.",
+    "Unopened sources or external dependency/configuration inputs are not fully watched; existing model validation scope remains.",
+    "Full JavaLanguageServer, automatic completion/imports/code actions, XML automatic language interactions and layout designer remain unfinished."
+  ],
+  "runtime_components": {
+    "changed": false,
+    "compiled_locally": false,
+    "published": false,
+    "local_component_build_tasks": [],
+    "builder_probe": "6022 SSH authentication renewed through the authorized non-echo SSH terminal after control connection expiry; Linux / Corretto17.0.10.7.1 verified; no password stored in files/scripts/log output"
+  },
+  "environment": {
+    "avd_restarted": false,
+    "persistent_avd_settings_changed": false,
+    "local_containers_started": false
+  },
+  "workspace": "No commit or push; previous dirty files and X11 submodules retained"
+}

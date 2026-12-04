@@ -1,0 +1,135 @@
+{
+  "status": "completed-runtime-subset",
+  "migration_complete": false,
+  "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "upstream_compiled_files": 29,
+  "sdk_widget_adapters": 8,
+  "runtime_reused": "original handler registration, inheritance and dispatch; adapted direct SDK scope",
+  "host_bridge_only": true,
+  "feature": [
+    "GridLayout automatic cells and row/column options",
+    "View transforms, minimum dimensions, clipping and direction",
+    "Container clipping, focus, measurement, baseline, weightSum and viewport"
+  ],
+  "corrected_upstream_behavior": [
+    "minimum dimensions were swapped",
+    "fillViewport XML spelling",
+    "animateLayoutChanges false branch",
+    "translation/pivot are dimensions, not unitless floats"
+  ],
+  "checks": {
+    "new_host_tests": 3,
+    "host_seconds": 1.647,
+    "new_device_flows": 2,
+    "device_seconds": 18.725,
+    "native_pixel_widgets": 6,
+    "native_view_subtree_geometry_and_attributes": true,
+    "invalid_values_rejected": 13,
+    "grid_overflow_warns_preserving_xml": true,
+    "actual_ui_history_recreate_editor_undo_save": true,
+    "actual_saved_xml_apk_build_seconds": 6,
+    "xml_files": 2,
+    "source_archive_only_offline_reproduction": true,
+    "jar_and_source_zip_byte_identical": true,
+    "anonymous_public_asset_byte_identity": true,
+    "prior_release_assets_unchanged": 77,
+    "release_assets": 80,
+    "old_full_regression_repeated": false,
+    "device_network_download_repeated": false
+  },
+  "plugin": {
+    "bytes": 660525,
+    "sha256": "96838648d120bbf176692cda234dae7402372a7fd0d6ad7007d46a755b043355",
+    "kotlin_stdlib": "1.9.24 with corresponding sources, license, NOTICE and hashes",
+    "host_embedded": false
+  },
+  "host": {
+    "status": "passed",
+    "apk_sha256": "0969046c1d150697148dba9e18ed4cb004e527cdab0fa1cc720135b397b961b5",
+    "apk_bytes": 48886746,
+    "dex_count": 17,
+    "defined_classes": 15650,
+    "missing_classes": [],
+    "errors": []
+  },
+  "host_growth_bytes": 556,
+  "installed_data": {
+    "status": "passed",
+    "installed_host_sha256": "0969046c1d150697148dba9e18ed4cb004e527cdab0fa1cc720135b397b961b5",
+    "public_plugin_sha256": "96838648d120bbf176692cda234dae7402372a7fd0d6ad7007d46a755b043355",
+    "code_cache_mode": "400",
+    "project_directories_unchanged": 6,
+    "model_files_unchanged": 13,
+    "preferences_unchanged": 8,
+    "game_project_preserved": true,
+    "previous_public_plugins_preserved": true,
+    "superseded_private_plugin_removed": "9d3373fdfa681c903ef4ef7bde271773e9341894dc1a3f279902fae4012a22e0",
+    "temporary_test_exports_removed": true,
+    "superseded_local_candidates_removed": [
+      {
+        "path": "build/ide-plugins/designer-drawables-v6/delivery/designer-drawables-v6-874fae882c9d.jar",
+        "bytes": 660421,
+        "sha256": "874fae882c9d1d7e72e091872ca7614574add4c878464e7366f04fc69b0728b0"
+      },
+      {
+        "path": "build/ide-plugins/designer-drawables-v6/delivery/designer-drawables-v6-874fae882c9d-sources.zip",
+        "bytes": 672901,
+        "sha256": "9bbfe10180e5e8c8ffadad476b57a6f4fce1ea0c67b22d11821a969429299e63"
+      },
+      {
+        "path": "build/ide-plugins/designer-drawables-v6/delivery/designer-drawables-v6-aec053a6339d.jar",
+        "bytes": 655927,
+        "sha256": "aec053a6339d00ee6b926c567b487753c179ad446eab8d6f4f52a43663a2c576"
+      },
+      {
+        "path": "build/ide-plugins/designer-drawables-v6/delivery/designer-drawables-v6-aec053a6339d-sources.zip",
+        "bytes": 101971,
+        "sha256": "923d4c51d626b93c38ac521116c3a0008c9784cf6b5ffb9bb4207d435cfa3be2"
+      },
+      {
+        "path": "build/ide-plugins/designer-drawables-v6/delivery/designer-drawables-v6-9d3373fdfa68-sources.zip",
+        "bytes": 671893,
+        "sha256": "577d44a2432c11b475545fd364a131b0e1ed7c5ea53e46aad24f8abad8268fcc"
+      },
+      {
+        "path": "build/ide-plugins/designer-drawables-v6/delivery/designer-drawables-v6-aec053a6339d.properties",
+        "bytes": 251,
+        "sha256": "9667023ad81ef1e70face0f035cc1c6a832d595091a3aa5adf028b96c0c2cf8f"
+      },
+      {
+        "path": "build/ide-plugins/designer-drawables-v6/delivery/designer-drawables-v6-874fae882c9d.properties",
+        "bytes": 251,
+        "sha256": "3f79a738fbbca9fef395ce766f9f742a23a68bf115eed40fbaf17a86c7fb3037"
+      },
+      {
+        "path": "build/ide-plugins/designer-drawables-v6/delivery/designer-drawables-v6-9d3373fdfa68.properties",
+        "bytes": 251,
+        "sha256": "f3f206e334b83f832e919b1f1dc7c43487666d54a5e67689d3bf5eecc732443b"
+      },
+      {
+        "path": "build/ide-plugins/designer-drawables-v6/delivery/designer-drawables-v6-9d3373fdfa68.jar",
+        "bytes": 660367,
+        "sha256": "9d3373fdfa681c903ef4ef7bde271773e9341894dc1a3f279902fae4012a22e0"
+      }
+    ],
+    "reproduction_temporary_directories_removed": true
+  },
+  "evidence": [
+    "layout-widgets-device.log",
+    "layout-widgets-host-tests.xml",
+    "layout-widgets-provenance.json",
+    "layout-widgets-reproduction.json",
+    "layout-widgets-publication.json",
+    "layout-widgets-output.tar",
+    "layout-widgets-output-build.log",
+    "layout-widgets.png"
+  ],
+  "remaining": [
+    "full inflater/resource/project interfaces and original designer metadata",
+    "remaining original widget adapters",
+    "explicit Grid child row/column/span/weight",
+    "qualified/dependency/framework resources and themes",
+    "remaining global tasks.md scope"
+  ],
+  "next": "Original TextView/selection/rating adapters through this same optional runtime"
+}

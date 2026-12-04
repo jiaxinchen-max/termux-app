@@ -1,0 +1,10 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+    <!-- appearance references must remain references -->
+    <TextView style="@style/AppearanceDirect" android:textAppearance="@style/AppearanceBase.Warm"
+        android:layout_width="240dp" android:layout_height="64dp" android:text="Mixed case"
+        android:hint="Hint sample" android:textColor="#105030" android:textSize="20sp" android:textAllCaps="false" />
+    <TextView style="@style/AppearanceDirect" android:textAppearance="?attr/appearanceChoice"
+        android:layout_width="240dp" android:layout_height="64dp" android:text="Style defaults" android:hint="Hint sample" />
+    <TextView android:layout_width="240dp" android:layout_height="64dp" android:text="Theme defaults" android:hint="Hint sample" />
+</LinearLayout>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_file_open_with">Open with…</string>
+    <string name="ide_open_with_saved_title">Open saved file</string>
+    <string name="ide_open_with_unsaved">This file has unsaved changes. The external app will read the disk version. Your draft will be kept.</string>
+    <string name="ide_open_with_disk">Open disk version</string>
+    <string name="ide_open_with_no_app">No application can open this file.</string>
+</resources>

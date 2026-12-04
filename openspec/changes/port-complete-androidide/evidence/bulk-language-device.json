@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "serial": "emulator-5556",
+  "seconds": 27.961,
+  "apk_sha256": "5d6aa167990c9b5464f382868a69636f64c4b1062b671eb02aa6f46d40ad0fd4",
+  "apk_bytes": 47009105,
+  "preserved_projects_preferences_and_job": true,
+  "new_gradle_jobs": 0,
+  "java_drafts": 17,
+  "xml_drafts": 17,
+  "component_sha256": {
+    "java": "b8a30006c4c49df871b75a6df0696a261136f85fe4cb26c610725534fc30281a",
+    "xml": "06bedd1909ec56ee3487206fe2fb4604a5a43991cf9b934fc1284cbc0fac008c"
+  },
+  "checks": [
+    "Javac reads the seventeenth unsaved Java file and reports errors when its type changes",
+    "XML completion returns a value from the seventeenth unsaved values file",
+    "existing synchronized model and user project remain unchanged"
+  ]
+}

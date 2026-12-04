@@ -1,0 +1,4 @@
+AndroidIDE LogSender adaptation; original LogSenderInstaller/LogSender/LogReader, receiver, Gradle injection and LogLine references by Akash Yadav.
+Fixed revision 77ee1a315f34b9ed74a9da94f94a0dc276f72ff6.
+GPL-3.0-or-later; see LICENSE. Original references are uncompiled.
+Host adaptation replaces the fixed AndroidIDE package and unauthenticated socket transport with selected-UID Binder authorization, private per-reader pipes, bounded buffering and explicit sessions. No original AndroidIDE foreground service or TCP listener is used.

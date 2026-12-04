@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_customize_sidebar">自定义侧栏</string>
+    <string name="ide_sidebar_shortcut_limit">最多固定 %1$d 个工具，请先取消一项。</string>
+    <string name="ide_pin_sidebar">固定项目侧栏</string>
+    <string name="ide_unpin_sidebar">自动隐藏项目侧栏</string>
+    <string name="ide_hide_sidebar">隐藏项目侧栏</string>
+    <string name="ide_show_sidebar">显示项目侧栏</string>
+    <string name="ide_show_bottom_panel">展开底部面板</string>
+    <string name="ide_hide_bottom_panel">折叠底部面板</string>
+    <string name="ide_terminal_add">新建终端会话</string>
+    <string name="ide_terminal_tab">终端 %1$d</string>
+    <string name="ide_terminal_close">关闭%1$s</string>
+    <string name="ide_terminal_empty">暂无终端会话</string>
+    <string name="ide_terminal_limit">最多 4 个终端会话，请关闭一个后再新建。</string>
+    <string name="ide_editor_actions">编辑器操作</string>
+    <string name="ide_show_editor_shortcuts">展开编辑器快捷按钮</string>
+    <string name="ide_hide_editor_shortcuts">收起编辑器快捷按钮</string>
+    <string name="ide_cancel_task">取消正在运行的任务</string>
+    <string name="ide_log_resize">拖动调整底部面板高度</string>
+    <string name="ide_log_filter">筛选日志</string>
+    <string name="ide_log_clear">清除输出</string>
+    <string name="ide_log_maximize">最大化底部面板</string>
+    <string name="ide_log_restore">恢复面板高度</string>
+    <string name="ide_find_file">在文件中查找</string>
+    <string name="ide_format_file">格式化文件</string>
+    <string name="ide_editor_fullscreen">编辑器全屏</string>
+    <string name="ide_editor_exit_fullscreen">退出编辑器全屏</string>
+    <string name="ide_search_show_replacement">展开替换</string>
+    <string name="ide_search_hide_replacement">收起替换</string>
+</resources>

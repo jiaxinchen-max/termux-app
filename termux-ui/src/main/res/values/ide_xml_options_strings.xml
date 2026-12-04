@@ -1,0 +1,30 @@
+<resources>
+    <item name="ide_xml_line_width" type="id" />
+    <item name="ide_xml_preserved_lines" type="id" />
+    <item name="ide_xml_attribute_indent" type="id" />
+    <item name="ide_xml_empty_mode" type="id" />
+    <string name="ide_xml_options">XML formatting settings</string>
+    <string name="ide_xml_options_content">String resources, xml:space="preserve" and whitespace-preserving tags keep their content.</string>
+    <string name="ide_xml_trim_final">Trim final blank lines</string>
+    <string name="ide_xml_insert_final">Insert final newline</string>
+    <string name="ide_xml_split_attributes">Split attributes onto lines</string>
+    <string name="ide_xml_join_cdata">Join CDATA lines</string>
+    <string name="ide_xml_join_comments">Join comment lines</string>
+    <string name="ide_xml_join_content">Join text lines</string>
+    <string name="ide_xml_empty_space">Space before empty tag close</string>
+    <string name="ide_xml_preserve_empty">Preserve empty element whitespace</string>
+    <string name="ide_xml_preserve_attributes">Preserve attribute line breaks</string>
+    <string name="ide_xml_close_new_line">Closing bracket on a new line</string>
+    <string name="ide_xml_trim_trailing">Trim trailing whitespace</string>
+    <string name="ide_xml_line_width">Maximum line width (20–500)</string>
+    <string name="ide_xml_preserved_lines">Preserved blank lines (0–10)</string>
+    <string name="ide_xml_attribute_indent">Extra attribute indent (0–16)</string>
+    <string name="ide_xml_attribute_indent_auto">Automatic: half the editor indent width</string>
+    <string name="ide_xml_empty_mode">Empty elements</string>
+    <string name="ide_xml_empty_collapse">Collapse</string>
+    <string name="ide_xml_empty_expand">Expand</string>
+    <string name="ide_xml_empty_ignore">Keep original form</string>
+    <string name="ide_xml_options_invalid">Use width 20–500, blank lines 0–10, and attribute indent 0–16 or empty.</string>
+    <string name="ide_xml_options_update">Update the XML component for formatting settings</string>
+    <string name="ide_xml_options_changed">XML formatting settings changed; discarded the previous result</string>
+</resources>

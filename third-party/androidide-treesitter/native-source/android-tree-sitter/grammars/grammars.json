@@ -1,0 +1,48 @@
+[
+  {
+    "name": "c",
+    "src.extra": []
+  },
+  {
+    "name": "cpp",
+    "src.extra": [
+      "src/scanner.c"
+    ]
+  },
+  {
+    "name": "aidl",
+    "src.extra": []
+  },
+  {
+    "name": "java",
+    "src.extra": []
+  },
+  {
+    "name": "json",
+    "src.extra": []
+  },
+  {
+    "name": "kotlin",
+    "src.extra": [
+      "src/scanner.c"
+    ]
+  },
+  {
+    "name": "log",
+    "src.extra": []
+  },
+  {
+    "name": "properties",
+    "src.extra": []
+  },
+  {
+    "name": "python",
+    "src.extra": [
+      "src/scanner.c"
+    ]
+  },
+  {
+    "name": "xml",
+    "src.extra": []
+  }
+]

@@ -1,0 +1,159 @@
+{
+  "status": "passed",
+  "component": {
+    "component": "resource-merger-v5-6e01d7078b38.jar",
+    "bytes": 7518514,
+    "sha256": "6e01d7078b380d52cf5d1facd2027edc9f7e1e850a21793cac52bb9aa04c1672",
+    "source": "resource-merger-v5-6e01d7078b38-sources.zip",
+    "source_bytes": 3939820,
+    "source_sha256": "adf6b53bede6288ddcf09b9e6368fba99d202870d758502ef69ed258f2ecb5e8",
+    "pin": "resource-merger-v5-6e01d7078b38.properties",
+    "pin_bytes": 249,
+    "pin_sha256": "babdf60a7a7193ea490ef9d30d0db8046d7b1a6795a2d8457cae456e24e3f6da",
+    "job": "/home/builder/ide-component-builder/jobs/resource-dependencies-v5-1796010833",
+    "component_tests": {
+      "name": "com.termux.ide.resources.ResourceDependencyTest",
+      "tests": "4",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-11-30T03:53:57",
+      "hostname": "b49e91b468ec",
+      "time": "0.13"
+    },
+    "jar_byte_identical": true,
+    "source_zip_offline_reproduction": true,
+    "source_zip_byte_identical": true,
+    "sdk_required": false
+  },
+  "host_tests": {
+    "new": 7,
+    "prior_source_set_tests_passed": 11,
+    "initial_new_fixture_failure": "selectedSourceSets omitted; corrected before final seven tests",
+    "reports": [
+      "dependency-resource-host-tests.xml",
+      "dependency-resource-host-initial.log"
+    ]
+  },
+  "device": {
+    "sync_ms": 294080,
+    "missing_library_requires_build": true,
+    "build_ms": 235216,
+    "project": "ui-dependency-res-631810a3-3eaf-47b9-8ff6-25f206e4af28",
+    "real_device_apk_build": true,
+    "syncedAt": 1796012349828,
+    "elapsed_ms": 553703,
+    "variant": "debug",
+    "dependency_order": [
+      ":shared",
+      ":second",
+      ":first",
+      "dependency-resources.aar"
+    ],
+    "external_aar_cache_root": true,
+    "strict_built_apk_pixel_comparisons": 3,
+    "external_include_and_color": true,
+    "actual_designer_after_recreation": true,
+    "layout_unchanged": true,
+    "apk_bytes": 11796,
+    "new_syncs": 1
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 140,
+    "assets": [
+      {
+        "name": "resource-merger-v5-6e01d7078b38.jar",
+        "id": 811097816,
+        "bytes": 7518514,
+        "sha256": "6e01d7078b380d52cf5d1facd2027edc9f7e1e850a21793cac52bb9aa04c1672",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/resource-merger-v5-6e01d7078b38.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "resource-merger-v5-6e01d7078b38-sources.zip",
+        "id": 811098226,
+        "bytes": 3939820,
+        "sha256": "adf6b53bede6288ddcf09b9e6368fba99d202870d758502ef69ed258f2ecb5e8",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/resource-merger-v5-6e01d7078b38-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "resource-merger-v5-6e01d7078b38.properties",
+        "id": 811098446,
+        "bytes": 249,
+        "sha256": "babdf60a7a7193ea490ef9d30d0db8046d7b1a6795a2d8457cae456e24e3f6da",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/resource-merger-v5-6e01d7078b38.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 143,
+    "source_archive_local_disk": false
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "dd55cff8f653aae70b3dce03f6ae0cb9aa7e95b0df648f2159055b2a3c986d07",
+    "apk_bytes": 48896248,
+    "dex_count": 17,
+    "defined_classes": 15689,
+    "missing_classes": [],
+    "errors": [],
+    "growth_bytes": 675
+  },
+  "install": {
+    "status": "passed",
+    "installed_apk_sha256": "dd55cff8f653aae70b3dce03f6ae0cb9aa7e95b0df648f2159055b2a3c986d07",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true,
+    "unique_probe_and_fixture_removed_by_test": true,
+    "candidate": "verified remote JAR in private install directory; protocol/hash revalidated by native client"
+  },
+  "source_archive_local_disk": false,
+  "cleanup": {
+    "remote": {
+      "remote_reproduction_removed": "/home/builder/ide-component-builder/jobs/resource-dependencies-v5-1796010833/reproduction",
+      "bytes": 23458437,
+      "owned_java_processes": [],
+      "published_delivery_originals_verified_and_preserved": true
+    },
+    "local_superseded_caches": [
+      {
+        "path": "build/ide-components/resources-3f5389eb37cd85da5b20fea18d4e295bbcce02900fd34320d2bf3780c074198d.jar",
+        "bytes": 7518253,
+        "public_asset": "resource-merger-v3-3f5389eb37cd.jar"
+      },
+      {
+        "path": "build/ide-components/resources-56217b271ec168a4275a312ba92f6ebe41bd2fb7ae86b09e37b4fe5a417eb157.jar",
+        "bytes": 7518322,
+        "public_asset": "resource-merger-v4-56217b271ec1.jar"
+      }
+    ],
+    "only_own_completed_device_jobs_removed": [
+      "942536f7-206a-4890-ba49-fb7a02d530b2",
+      "7ade5dc6-dad1-4199-9ba3-aba0330cab7d",
+      "9b385110-6c48-4f5c-9925-426bc27a86c1"
+    ],
+    "user_current_job_and_five_projects_preserved": true
+  },
+  "initial_failures": [
+    "Android JSONObject.quote emitted slash escapes invalid in Groovy; replaced with single-quoted Groovy literals and added path test",
+    "Test libraries accidentally minSdk24 while template app minSdk21; unified to21; reused unique project"
+  ],
+  "remaining": [
+    "Other AGP versions and larger snapshots",
+    "Dependency namespaces, complex style-bag/parent-theme behavior, AppCompat/Material and custom classes",
+    "Merged Manifest/theme task is separate and in progress; not counted as accepted here",
+    "Complete original editable inflater/metadata and remaining migration scope"
+  ]
+}

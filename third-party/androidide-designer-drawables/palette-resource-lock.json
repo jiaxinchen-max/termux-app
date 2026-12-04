@@ -1,0 +1,589 @@
+{
+  "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "files": {
+    "core/resources/src/main/res/drawable/ic_widget_analog_clock.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_analog_clock.xml",
+      "sha256": "97f565d12497bc5ace432df3f89a0fedf00244ce980e1584919d9952c5f2c9f2",
+      "bytes": 1528,
+      "git_blob": "1ad0ede9dd18310f413457d13cbcf182dfc3d935"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_auto_complete_textview.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_auto_complete_textview.xml",
+      "sha256": "d7d3ab09576c5481d5c810c2a50af2963ba7eb0f9756357af407f4dcf1038f50",
+      "bytes": 1721,
+      "git_blob": "6d691158ec98425e105ef71bf7f2c8e4b9292124"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_button.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_button.xml",
+      "sha256": "c7e246ccb727d51f9b010d1681711e1f088e93a768bca906628d825a029a64b3",
+      "bytes": 1086,
+      "git_blob": "2d9538a7f4a757e9702e2737db25ba997cac4f50"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_calendar_view.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_calendar_view.xml",
+      "sha256": "40d37e0a4dae6cd44534975642803fd32f6a3de94889050a2918026cbf2398ab",
+      "bytes": 1183,
+      "git_blob": "e0bcc29c952c3506e0906839ed87dcd21b632d09"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_checkbox.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_checkbox.xml",
+      "sha256": "bdfddf5fa61645b01569a5b00035963791178f04963a1e4caeca94bac24c392c",
+      "bytes": 1066,
+      "git_blob": "287a1a7c3d3a927607004a6e695766f4f30edac3"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_checked_textview.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_checked_textview.xml",
+      "sha256": "ca1ae9a049018f44b02bd859340b784e3eb9800d0ce7dca7cfb1a72e7bfeeaf4",
+      "bytes": 463,
+      "git_blob": "8951b4b7121f1e475805cf7192bd7486f8a2f7e9"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_chronometer.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_chronometer.xml",
+      "sha256": "6dbf29b365f3eb0c1b9fa1b0f3020b3179ad97db9c7198e153ae4e5da6b4f4c8",
+      "bytes": 1295,
+      "git_blob": "7cc7038db8c8ab27b599c28f889b5234b602beca"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_edittext.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_edittext.xml",
+      "sha256": "0b4eb5e7b005693d65dd448caf931c35fff10d5fe3a0f8dbd32deee1b648228d",
+      "bytes": 1668,
+      "git_blob": "3543b63d2199cc6b17481077aa653adba5b7cbc7"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_frame_layout.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_frame_layout.xml",
+      "sha256": "983f3d2e7854cfe139e27fb0a095c87f06c92154e6bf5678a0416d0b72910e93",
+      "bytes": 1189,
+      "git_blob": "a3140dbde66d496d1a5115fdbcd1b286dacdea45"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_grid_layout.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_grid_layout.xml",
+      "sha256": "e79f91f12b63db7d0c966d0ef815bd582e898926114c78c4e2461b091f549e83",
+      "bytes": 353,
+      "git_blob": "7ca3a7013434dba518605533ea752ffe6cab3ac6"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_grid_view.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_grid_view.xml",
+      "sha256": "35d0aca59db9a670d3f5325bd2932f36b3384fe9c152fbf19ddda89a9883723d",
+      "bytes": 1109,
+      "git_blob": "2c060a7da0b591f4b8d18e5edd9d9008bd612875"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_horizontal_scroll_view.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_horizontal_scroll_view.xml",
+      "sha256": "511902eba83f51a6c2e0ffcc01e3eeae5dc61e923d7c8b9d0e9f1ae39f46b8f2",
+      "bytes": 1130,
+      "git_blob": "c269fcfb12fa2d80426cb51ee850bfff8dd1fb92"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_imagebutton.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_imagebutton.xml",
+      "sha256": "a887ec657dd2a796230d3e487c34a1df184f5930b93977c3622cdf3acbd705e4",
+      "bytes": 1166,
+      "git_blob": "b4978c6802b4bea97a90d5d90cd43c28fccc4dfc"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_imageswitcher.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_imageswitcher.xml",
+      "sha256": "86963bb622b00e09758dd5eb15b94fda213cebf698e911a9a28a5f3acadf42d2",
+      "bytes": 1235,
+      "git_blob": "7a3e78759cebffbd2cdc535f5afd8b5ba69564d6"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_imageview.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_imageview.xml",
+      "sha256": "4ec1ab3cd69eb0818e524b4d3b6980151c8c6299c6055377b05680790a2795fc",
+      "bytes": 1136,
+      "git_blob": "48d82e90ef4657ce40cd6858f470c73c6aa18851"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_linear_layout_horz.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_linear_layout_horz.xml",
+      "sha256": "eda03f449548de54d663752c66fe7bdc356fb220da9be6bba1fca29b2c183e20",
+      "bytes": 1108,
+      "git_blob": "fb47f806c7ddbaeeab1352d31b939004239d0bb2"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_linear_layout_vert.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_linear_layout_vert.xml",
+      "sha256": "47a74ee288bb02f0c41bb6533e2756def521e43d2e8cb6f8aa8286b443685cfd",
+      "bytes": 1087,
+      "git_blob": "182d9a5a1907d19962741f5de2165d83fe7b666c"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_list_view.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_list_view.xml",
+      "sha256": "e813a4666ba7b74b561c58086d70491b4029806ad9061dc88e6b15c6af71f81a",
+      "bytes": 1084,
+      "git_blob": "9c5f88ef3525746f582b02863ffe4c642b2c84b3"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_multi_auto_complete_textview.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_multi_auto_complete_textview.xml",
+      "sha256": "026ef461c35f1f5852fec7a513950ed94e5c57bd48da7734ab92ee39e4d87a72",
+      "bytes": 1119,
+      "git_blob": "8b0ba81b250161d9a9d02107c5da2133ac4450b4"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_number_picker.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_number_picker.xml",
+      "sha256": "6b30e6a8e057bc30ff309d70ce5dfc506491d1d8c6219f1b2bef0079338c4918",
+      "bytes": 1286,
+      "git_blob": "e0b82ff622880d71676e5a16d398c8aad276ed91"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_progress_bar.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_progress_bar.xml",
+      "sha256": "464b240617a20a8ba9e1e26bcf07c5b1a66f5b1f70dad56e9ad9865a1aae414c",
+      "bytes": 1051,
+      "git_blob": "3a6bf2c63e7937cf01afc9c93914ca8d67ab49d3"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_quick_contact_badge.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_quick_contact_badge.xml",
+      "sha256": "fff0d2f2da4f04d763ea7b24c32c3bd6224f75767a423f4bdb813f4effa6bffb",
+      "bytes": 1267,
+      "git_blob": "804cb948322d12951ff27ada450c306dfce2ddb0"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_radio_button.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_radio_button.xml",
+      "sha256": "e30e5be91e61e5a6e3446474e0dceaedcdbe0caada2f6959615df1395e2c3e83",
+      "bytes": 1256,
+      "git_blob": "4c1b683bbab6e35e8305406c0f2cca2c80ea8899"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_radio_group.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_radio_group.xml",
+      "sha256": "28585b8db899d94890861c9bc350af73e9b853495959a40709e67a8c78970d19",
+      "bytes": 1212,
+      "git_blob": "156949e6cfedc9a836337fee2dbb4336aa1ede3d"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_rating_bar.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_rating_bar.xml",
+      "sha256": "c40aeaaf5878051c9f4c7e241f6a21c0896122ec0401265b9aaae477fd9c1a4c",
+      "bytes": 1126,
+      "git_blob": "cc01732e55b947d285851dac4785bc0b8846c8a6"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_relative_layout.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_relative_layout.xml",
+      "sha256": "35134dec25e2b2f3a38a4196f976b3d3cd177a98770444973937e7548e736dbc",
+      "bytes": 1025,
+      "git_blob": "85d3a7f4f208151b4f6a607158ab5ecf04689372"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_scroll_view.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_scroll_view.xml",
+      "sha256": "8ce68e7240262abdcba4c26ad4759812cdec7774de6ec82df1f9e50fbec49c85",
+      "bytes": 1130,
+      "git_blob": "64630715ac78ce3e4ecc74748ce53b607f849cb8"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_seek_bar.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_seek_bar.xml",
+      "sha256": "92b249b5c32b0862bd4d0b2fa0f8e32a1d4e8be7a048d6af325e2e50aa650aee",
+      "bytes": 1133,
+      "git_blob": "d8d93ec50255b303a57965847a8094603191cd5f"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_space.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_space.xml",
+      "sha256": "a983a4b71b96a91922fb1041105e4d99199aab3557835fcab48b17457272a649",
+      "bytes": 1345,
+      "git_blob": "540e309bd9e846a6df5c295aa5107904bc76b66e"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_spinner.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_spinner.xml",
+      "sha256": "99d1883cdb18ddc363c81da10f5dc3998c27d5f42bde10f146870e21e2282481",
+      "bytes": 1043,
+      "git_blob": "0fb87a0d313119aa952e92592afa009223aeff80"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_surface_view.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_surface_view.xml",
+      "sha256": "885c0fc5c7f50d0c34ecfcdcb653d85a55d24dc373f2c52294f0d91536b26520",
+      "bytes": 1179,
+      "git_blob": "75ad6c9b5d41d2c39f0bfcde63abfed78a065efd"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_switch.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_switch.xml",
+      "sha256": "b2fe5b99bbc8627703ba8d113736f40c849470c83f184e74399565bc53bd5774",
+      "bytes": 1207,
+      "git_blob": "7e82a2d09b45e2c308ff62d75d6f1b977119ef42"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_text_clock.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_text_clock.xml",
+      "sha256": "f59b5935ca8aff77793f0cd5655936a44708246abf052bda585429d7d6a649e5",
+      "bytes": 1416,
+      "git_blob": "ab3fee251d188b504b4c2f317b475e53a35aaf5c"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_textswitcher.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_textswitcher.xml",
+      "sha256": "6e6fb241350cf6d0bc5f6184268a0d69398d6e2955bd61f270201888e5ae45fe",
+      "bytes": 1308,
+      "git_blob": "9ca768bf35809fe26e0a61818b6ef9ac085a7114"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_textureview.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_textureview.xml",
+      "sha256": "c4f1b05edb0b0b8c6a2d5229fddf5324ee1f76055ef79414e44348fa7bf6836a",
+      "bytes": 1077,
+      "git_blob": "a2ce3c32cd4147821d74df4c9656b9e6ea59c1b8"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_textview.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_textview.xml",
+      "sha256": "17038c7c37fa045b4f56b6fa57bbe98112ab984e396202ca79b06fd7fa2dca7e",
+      "bytes": 1658,
+      "git_blob": "764c5a2947f64edaaf69b40bdf2480dde4fe0fc3"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_toggle_button.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_toggle_button.xml",
+      "sha256": "4d403c2507e7cd0e0ddefb79100b60056794d27ffdc64ee4e7da601465bb5551",
+      "bytes": 1152,
+      "git_blob": "8dcfffdf9b0c7938da9cb8cbfac9ca36a0d9a7c8"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_videoview.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_videoview.xml",
+      "sha256": "3b47193d59634402f8624d5ef1366901a8278521ed6bef9890012d9f03dadf1f",
+      "bytes": 1141,
+      "git_blob": "105a5d4fe9f410003a8ea7d2cf5e238f71482117"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_view.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_view.xml",
+      "sha256": "f7cce684be3588747e6e60d6e7f3cc8b60afedb4dd522c115b3fd294edc73f47",
+      "bytes": 306,
+      "git_blob": "0aaba9b67c9d102ae873ad5fded682822d4cba4c"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_viewanimator.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_viewanimator.xml",
+      "sha256": "8ec86e62a5e3d00cc15cfd42b54daa550331b0f649d81a4c533517bfc8c710f3",
+      "bytes": 1218,
+      "git_blob": "b2e0107921a2c8f69f0bfa0d96db4761b3e6884f"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_viewflipper.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_viewflipper.xml",
+      "sha256": "a7d0d0238998b7833518bc2b2aeb752b1037666e7a2651c4471632a56a4ad6e6",
+      "bytes": 1065,
+      "git_blob": "06da21a4f6506d4a2e791520d98f5f4b52170887"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_viewswitcher.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_viewswitcher.xml",
+      "sha256": "cd728103f025aa6c94f496e1b6f5f397dbd6131bf92e7082c36d0e32ce1590ab",
+      "bytes": 1214,
+      "git_blob": "5fd6e7c8ea948dbc619724c427a5ae207f25a97f"
+    },
+    "core/resources/src/main/res/drawable/ic_widget_webview.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/drawable/ic_widget_webview.xml",
+      "sha256": "a026881a647df29889c13cec376d08eedb77b761514543d327c53522d7b3e6f2",
+      "bytes": 1549,
+      "git_blob": "50db583364bfa32b47e18710daa41d767cbaa021"
+    },
+    "core/resources/src/main/res/values/strings.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/values/strings.xml",
+      "sha256": "6a109001ee7d0253a2268a9fcc8cfd435215c7015a8be4081c7dcd288d30c9ce",
+      "bytes": 42160,
+      "git_blob": "32957ac127f5004fe1eebee108488c54b650cb64"
+    },
+    "core/resources/src/main/res/values-zh-rCN/strings.xml": {
+      "path": "palette-resources/upstream/core/resources/src/main/res/values-zh-rCN/strings.xml",
+      "sha256": "ebcde961a2b8bcebece09289bfe2d869664bce195a8de0706aa823691dbe9574",
+      "bytes": 36605,
+      "git_blob": "dca9c9482fc42ce11cdd0e25dcf349cba9e2b97b"
+    },
+    "annotation/annotations/src/main/java/com/itsaky/androidide/annotations/uidesigner/IncludeInDesigner.kt": {
+      "path": "palette-resources/upstream/annotation/annotations/src/main/java/com/itsaky/androidide/annotations/uidesigner/IncludeInDesigner.kt",
+      "sha256": "2facd98e07757e0e72d41832e736da5979026fc8ab59c8d68c7b0c0fb7517687",
+      "bytes": 1301,
+      "git_blob": "e5299e3b2d39671662e1aa07de3b84a1dcd034c6"
+    }
+  },
+  "labels": [
+    "widget_analog_clock",
+    "widget_auto_complete_textview",
+    "widget_button",
+    "widget_calendar_view",
+    "widget_checkbox",
+    "widget_checked_textview",
+    "widget_chronometer",
+    "widget_digital_clock",
+    "widget_edittext",
+    "widget_frame_layout",
+    "widget_grid_layout",
+    "widget_grid_view",
+    "widget_horizontal_scrollview",
+    "widget_image_button",
+    "widget_image_view",
+    "widget_imageswitcher",
+    "widget_linear_layout_horz",
+    "widget_linear_layout_vert",
+    "widget_listview",
+    "widget_multi_auto_complete_textview",
+    "widget_number_picker",
+    "widget_progressbar",
+    "widget_quick_contact_badge",
+    "widget_radio_button",
+    "widget_radio_group",
+    "widget_rating_bar",
+    "widget_relative_layout",
+    "widget_scrollview",
+    "widget_seekbar",
+    "widget_space",
+    "widget_spinner",
+    "widget_surfaceview",
+    "widget_switch",
+    "widget_text_clock",
+    "widget_textswitcher",
+    "widget_textureview",
+    "widget_textview",
+    "widget_togglebutton",
+    "widget_videoview",
+    "widget_view",
+    "widget_viewanimator",
+    "widget_viewflipper",
+    "widget_viewswitcher",
+    "widget_webview"
+  ],
+  "icons": [
+    "ic_widget_analog_clock",
+    "ic_widget_auto_complete_textview",
+    "ic_widget_button",
+    "ic_widget_calendar_view",
+    "ic_widget_checkbox",
+    "ic_widget_checked_textview",
+    "ic_widget_chronometer",
+    "ic_widget_edittext",
+    "ic_widget_frame_layout",
+    "ic_widget_grid_layout",
+    "ic_widget_grid_view",
+    "ic_widget_horizontal_scroll_view",
+    "ic_widget_imagebutton",
+    "ic_widget_imageswitcher",
+    "ic_widget_imageview",
+    "ic_widget_linear_layout_horz",
+    "ic_widget_linear_layout_vert",
+    "ic_widget_list_view",
+    "ic_widget_multi_auto_complete_textview",
+    "ic_widget_number_picker",
+    "ic_widget_progress_bar",
+    "ic_widget_quick_contact_badge",
+    "ic_widget_radio_button",
+    "ic_widget_radio_group",
+    "ic_widget_rating_bar",
+    "ic_widget_relative_layout",
+    "ic_widget_scroll_view",
+    "ic_widget_seek_bar",
+    "ic_widget_space",
+    "ic_widget_spinner",
+    "ic_widget_surface_view",
+    "ic_widget_switch",
+    "ic_widget_text_clock",
+    "ic_widget_textswitcher",
+    "ic_widget_textureview",
+    "ic_widget_textview",
+    "ic_widget_toggle_button",
+    "ic_widget_videoview",
+    "ic_widget_view",
+    "ic_widget_viewanimator",
+    "ic_widget_viewflipper",
+    "ic_widget_viewswitcher",
+    "ic_widget_webview"
+  ],
+  "providers": [
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ImageSwitcherAdapter.kt",
+      "tag": "ImageSwitcher",
+      "group": "LAYOUTS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/TextClockAdapter.kt",
+      "tag": "TextClock",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/GridViewAdapter.kt",
+      "tag": "GridView",
+      "group": "LAYOUTS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/VideoViewAdapter.kt",
+      "tag": "VideoView",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/FrameLayoutAdapter.kt",
+      "tag": "FrameLayout",
+      "group": "LAYOUTS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/SurfaceViewAdapter.kt",
+      "tag": "SurfaceView",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ButtonAdapter.kt",
+      "tag": "Button",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/EditTextAdapter.kt",
+      "tag": "EditText",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/MultiAutoCompleteTextViewAdapter.kt",
+      "tag": "MultiAutoCompleteTextView",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/AutoCompleteTextViewAdapter.kt",
+      "tag": "AutoCompleteTextView",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ScrollViewAdapter.kt",
+      "tag": "ScrollView",
+      "group": "LAYOUTS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/SwitchAdapter.kt",
+      "tag": "Switch",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/TextViewAdapter.kt",
+      "tag": "TextView",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ImageButtonAdapter.kt",
+      "tag": "ImageButton",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ListViewAdapter.kt",
+      "tag": "ListView",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/AnalogClockAdapter.kt",
+      "tag": "AnalogClock",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/HorizontalScrollViewAdapter.kt",
+      "tag": "HorizontalScrollView",
+      "group": "LAYOUTS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/WebViewAdapter.kt",
+      "tag": "WebView",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/TextureViewAdapter.kt",
+      "tag": "TextureView",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/RadioButtonAdapter.kt",
+      "tag": "RadioButton",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/LinearLayoutAdapter.kt",
+      "tag": "LinearLayout",
+      "group": "LAYOUTS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/RadioGroupAdapter.kt",
+      "tag": "RadioGroup",
+      "group": "LAYOUTS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/DigitalClockAdapter.kt",
+      "tag": "DigitalClock",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ViewSwitcherAdapter.kt",
+      "tag": "ViewSwitcher",
+      "group": "LAYOUTS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/SeekBarAdapter.kt",
+      "tag": "SeekBar",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ChronometerAdapter.kt",
+      "tag": "Chronometer",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/GridLayoutAdapter.kt",
+      "tag": "GridLayout",
+      "group": "LAYOUTS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/CheckBoxAdapter.kt",
+      "tag": "CheckBox",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/RatingBarAdapter.kt",
+      "tag": "RatingBar",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ProgressBarAdapter.kt",
+      "tag": "ProgressBar",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/TextSwitcherAdapter.kt",
+      "tag": "TextSwitcher",
+      "group": "LAYOUTS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/SpinnerAdapter.kt",
+      "tag": "Spinner",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/CheckedTextViewAdapter.kt",
+      "tag": "CheckedTextView",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/QuickContactBadgeAdapter.kt",
+      "tag": "QuickContactBadge",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ViewAdapter.kt",
+      "tag": "View",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ViewFlipperAdapter.kt",
+      "tag": "ViewFlipper",
+      "group": "LAYOUTS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ToggleButtonAdapter.kt",
+      "tag": "ToggleButton",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/SpaceAdapter.kt",
+      "tag": "Space",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/CalendarViewAdapter.kt",
+      "tag": "CalendarView",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ViewAnimatorAdapter.kt",
+      "tag": "ViewAnimator",
+      "group": "LAYOUTS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/NumberPickerAdapter.kt",
+      "tag": "NumberPicker",
+      "group": "WIDGETS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/RelativeLayoutAdapter.kt",
+      "tag": "RelativeLayout",
+      "group": "LAYOUTS"
+    },
+    {
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ImageViewAdapter.kt",
+      "tag": "ImageView",
+      "group": "WIDGETS"
+    }
+  ]
+}

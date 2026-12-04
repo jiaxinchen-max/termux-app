@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "host_tests": 2,
+  "device_tests": 1,
+  "device_total_seconds_including_independent_native_package_probe": 3.737,
+  "component_reused": {
+    "xml": 9,
+    "art": 40
+  },
+  "new_assets": 0,
+  "apk_bytes": 48927643,
+  "apk_growth_bytes": 0,
+  "installed_apk_sha256": "1c9bc2ca50e8027e7f1cb29a2b6a2d7b7bbbd65ab8a5f8a52eaa0064c22c3508",
+  "original_package_bags_drive_actual_editable_tree": true,
+  "local_source_external_parent_chains": true,
+  "qualified_themes_widget_defaults_and_sibling_isolation": true,
+  "explicit_xml_literal_flags_layout_params_and_cycle_rejection": true,
+  "no_project_sync_or_gradle_task": true,
+  "five_projects_and_preferences_preserved": true,
+  "remaining": [
+    "Native dependency package archives, binary IDs and arbitrary dependency XML drawables",
+    "Full module/resource registry lifecycle",
+    "Dependency custom attr key/package context"
+  ],
+  "verification": [
+    "dependency-styles.json",
+    "dependency-styles-install.json",
+    "dependency-styles-device.log",
+    "native-package-probe.json",
+    "dependency-native-link-sdk-probe.json"
+  ],
+  "test_expectation_note": "Initial floating and truncation expectations corrected to existing TextView XML getDimensionPixelSize rounding; production dimension behavior unchanged"
+}

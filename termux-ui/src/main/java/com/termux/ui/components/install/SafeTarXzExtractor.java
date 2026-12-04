@@ -20,7 +20,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-final class SafeTarXzExtractor {
+public final class SafeTarXzExtractor {
+
+    /** Extract an already decompressed TAR stream. The caller owns and closes the stream. */
+    public static void extractTar(InputStream input, File staging, DownloadControl control,
+                                  ArchiveFileOperations operations, int maxEntries, long maxBytes) throws IOException {
+        new SafeTarXzExtractor(operations, maxEntries, maxBytes).extractTar(input, staging, control);
+    }
 
     static final class Result {
         final int entries;
@@ -59,14 +65,24 @@ final class SafeTarXzExtractor {
     }
 
     Result extract(File archive, File destination, DownloadControl control) throws IOException {
+        try (BufferedInputStream fileInput = new BufferedInputStream(new FileInputStream(archive));
+             InputStream payload = openPayload(fileInput)) {
+            return extractTar(payload, destination, control);
+        } catch (ComponentInstallException e) {
+            throw e;
+        } catch (IOException e) {
+            throw new ComponentInstallException("extract_failed", "Unable to extract component", e);
+        }
+    }
+
+    private Result extractTar(InputStream payload, File destination, DownloadControl control) throws IOException {
         String root = destination.getCanonicalPath() + File.separator;
         int entries = 0;
         long totalBytes = 0;
         Set<String> seenPaths = new HashSet<>();
         List<DirectoryMode> directoryModes = new ArrayList<>();
-        try (BufferedInputStream fileInput = new BufferedInputStream(new FileInputStream(archive));
-             InputStream payloadInput = openPayload(fileInput);
-             TarArchiveInputStream tarInput = new TarArchiveInputStream(payloadInput)) {
+        try {
+            TarArchiveInputStream tarInput = new TarArchiveInputStream(payload);
             TarArchiveEntry entry;
             byte[] buffer = new byte[32 * 1024];
             while ((entry = tarInput.getNextTarEntry()) != null) {

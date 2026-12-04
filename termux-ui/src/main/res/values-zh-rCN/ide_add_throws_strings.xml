@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_java_add_throws">声明抛出异常</string>
+    <string name="ide_java_add_throws_description">将诊断中的异常以全限定名加入所在方法或构造器的 throws。若引入新的编译错误则拒绝；确认后只修改草稿。</string>
+</resources>

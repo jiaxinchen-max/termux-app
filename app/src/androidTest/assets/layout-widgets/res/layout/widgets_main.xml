@@ -1,0 +1,37 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="300px" android:layout_height="400px" android:orientation="vertical"
+    android:clipChildren="false" android:clipToPadding="false" android:layoutMode="opticalBounds"
+    android:descendantFocusability="blocksDescendants" android:animateLayoutChanges="false">
+    <FrameLayout android:layout_width="240px" android:layout_height="45px"
+        android:background="#2468ac" android:alpha="0.75" android:minWidth="143px" android:minHeight="31px"
+        android:elevation="3.25px" android:translationX="1.5px" android:translationY="-2.25px"
+        android:translationZ="0.5px" android:rotation="0" android:rotationX="0" android:rotationY="0"
+        android:scaleX="1" android:scaleY="1" android:transformPivotX="13.5px" android:transformPivotY="14.25px"
+        android:clipToOutline="true" android:measureAllChildren="true"
+        android:contextClickable="true" android:defaultFocusHighlightEnabled="false"
+        android:duplicateParentState="true" android:filterTouchesWhenObscured="true"
+        android:drawingCacheQuality="high" android:textAlignment="viewEnd" android:textDirection="firstStrongRtl"/>
+    <LinearLayout android:layout_width="240px" android:layout_height="40px" android:orientation="horizontal"
+        android:baselineAligned="false" android:baselineAlignedChildIndex="1" android:weightSum="3"
+        android:measureWithLargestChild="true">
+        <View android:layout_width="12px" android:layout_height="10px" android:minWidth="0.1px" android:minHeight="1.5px" android:background="#ff2233"/>
+        <View android:layout_width="14px" android:layout_height="12px" android:background="#22ee44"/>
+    </LinearLayout>
+    <ScrollView android:layout_width="240px" android:layout_height="40px" android:fillViewport="true"
+        android:measureAllChildren="true" android:fadeScrollbars="false">
+        <View android:layout_width="match_parent" android:layout_height="12px" android:background="#33aadd"/>
+    </ScrollView>
+    <HorizontalScrollView android:layout_width="240px" android:layout_height="40px" android:fillViewport="true"
+        android:measureAllChildren="true"><View android:layout_width="12px" android:layout_height="12px" android:background="#ffaa22"/></HorizontalScrollView>
+    <RelativeLayout android:layout_width="240px" android:layout_height="40px" android:clipChildren="false">
+        <View android:layout_width="12px" android:layout_height="12px" android:background="#bb44ee"/>
+    </RelativeLayout>
+    <GridLayout android:layout_width="240px" android:layout_height="70px" android:columnCount="2" android:rowCount="2"
+        android:orientation="horizontal" android:alignmentMode="alignBounds" android:useDefaultMargins="false"
+        android:columnOrderPreserved="false" android:rowOrderPreserved="false">
+        <View android:layout_width="12px" android:layout_height="12px" android:background="#ff2233"/>
+        <View android:layout_width="14px" android:layout_height="12px" android:background="#22ee44"/>
+        <View android:layout_width="12px" android:layout_height="14px" android:background="#33aadd"/>
+        <View android:layout_width="14px" android:layout_height="14px" android:background="#ffaa22"/>
+    </GridLayout>
+</LinearLayout>

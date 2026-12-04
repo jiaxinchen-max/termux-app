@@ -1,0 +1,7 @@
+{
+  "remote_job": "/home/builder/ide-component-builder/app-migration/fd1569572bba4869937e5293ec53560b",
+  "source_files": 13657,
+  "transfer": "streaming tar; no local archive retained",
+  "existing_accepted_sdk_licenses_transferred": true,
+  "local_build_or_test": false
+}

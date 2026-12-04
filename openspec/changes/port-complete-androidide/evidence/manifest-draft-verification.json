@@ -1,0 +1,45 @@
+{
+  "status": "passed",
+  "scope": "Direct source-set Manifest captured with editor receipt; AGP source/library/placeholder merging remains in progress",
+  "host_tests": 9,
+  "host_seconds": 2.43,
+  "device_tests": 1,
+  "device_seconds": 84.06,
+  "device": {
+    "status": "passed",
+    "source_manifest_editor_receipt_over_disk": true,
+    "application_and_activity_native_theme_picker": true,
+    "selected_activity_and_manifest_draft_survive_recreation": true,
+    "no_implicit_manifest_save": true,
+    "undo_redo_and_explicit_save": true,
+    "scope": "Direct source-set Manifest without cached AGP model; original merged source inputs/placeholders are the next component task",
+    "new_gradle_jobs": 0,
+    "author_xml_unchanged": true
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "1a4b8e547fb4a66539ecfa20017f5dccddf2dd86d053e43365f9be1f26976ae0",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preferences_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48898412,
+    "apk_sha256": "1a4b8e547fb4a66539ecfa20017f5dccddf2dd86d053e43365f9be1f26976ae0",
+    "dex_files": 17,
+    "classes": 15747,
+    "optional_table_decoder_embedded": false
+  },
+  "sdk_component_unchanged": "designer-drawables-v38-63d6f0ea5a08",
+  "new_optional_assets": 0,
+  "implementation": "Existing IdeResourceInputs overlays immutable dirty Manifest text after unchanged physical path/size admission; same bounded theme extractor parses source or future original-merge output",
+  "initial_finding": "Application theme used the draft correctly; changing Activity theme invalidated the native archive without re-preparing it. Scope/config invalidation now schedules the same existing resource worker. Failed log retained; only failed UI case repeated."
+}

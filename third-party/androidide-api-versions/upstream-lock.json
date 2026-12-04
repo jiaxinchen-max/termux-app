@@ -1,0 +1,14 @@
+{
+  "repository": "https://github.com/jiaxinchen-max/AndroidIDE",
+  "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "license_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+  "files": {
+    "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/ApiVersionsParser.kt": "7428f2dd5c726e2e02afe9fb9e3b54e0ebe37020db8e9f73e1824987e089b409",
+    "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/DefaultApiVersions.kt": "0fa1a89ef959f987db2e4cec3b140309356e5299b130d781e08127e61d414d8b",
+    "xml/utils/src/main/java/com/itsaky/androidide/xml/internal/versions/DefaultApiVersionsRegistry.kt": "320090f10de49dd4cbade0fcf681b82c10d8f9cac55cf9a11ab61b70e93f7ec0",
+    "xml/utils/src/main/java/com/itsaky/androidide/xml/versions/ApiVersion.kt": "4966089b3667800a5cb13000b4b76c5923b76b960e2e4d184028a5972f093a93",
+    "xml/utils/src/main/java/com/itsaky/androidide/xml/versions/ApiVersions.kt": "96f3dde0f12ee49dd61ab069ad67499c8e165fd71260f9c25d7b29da0fc94170",
+    "xml/utils/src/main/java/com/itsaky/androidide/xml/versions/ApiVersionsRegistry.kt": "379fe01d82361de4b7fdd5d9e1a5acb20cb3b02d9474b5adb6854a23a0b16d5a",
+    "xml/utils/src/main/java/com/itsaky/androidide/xml/versions/Info.kt": "e0b213dec7ca2f7d9ded06e54a49cd9e6e777086b6dcb63a27ab65ff1e6dce9c"
+  }
+}

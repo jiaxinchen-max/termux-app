@@ -1,0 +1,73 @@
+{
+  "status": "passed",
+  "version": 41,
+  "sdk_art_sha256": "5e71c2cb7dd11d7d362dae7ad0b4a915ed96eed8ca0dd63d6a0402ea3c146671",
+  "source_zip_sha256": "f05dfc7375b1739a352c38ff003ace3e58a43c3c8a98118541a759f5a05d1159",
+  "apk_bytes": 48927643,
+  "apk_sha256": "27afa5a5dd47757431043b045f66f94f5a28ca3b112963a239a44e0c34a755d5",
+  "host_growth_bytes": 0,
+  "published_assets": [
+    {
+      "name": "designer-drawables-v41-5e71c2cb7dd1.jar",
+      "sha256": "5e71c2cb7dd11d7d362dae7ad0b4a915ed96eed8ca0dd63d6a0402ea3c146671",
+      "bytes": 1527656,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v41-5e71c2cb7dd1.jar"
+    },
+    {
+      "name": "designer-drawables-v41-5e71c2cb7dd1-sources.zip",
+      "sha256": "f05dfc7375b1739a352c38ff003ace3e58a43c3c8a98118541a759f5a05d1159",
+      "bytes": 3252159,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v41-5e71c2cb7dd1-sources.zip"
+    },
+    {
+      "name": "designer-drawables-v41-5e71c2cb7dd1.properties",
+      "sha256": "d69400379d8860458bf00b24c88acf0fb63b3b5c5677d178c68d3068061c9b20",
+      "bytes": 254,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v41-5e71c2cb7dd1.properties"
+    }
+  ],
+  "old_assets_unchanged": true,
+  "total_release_assets": 266,
+  "device": {
+    "native_binary_dependency_packages": true,
+    "system_preview_dependency_packages": true,
+    "status": "passed",
+    "real_project_and_file_aar_models": true,
+    "original_manifest_namespace_rpc": true,
+    "project_resource_draft_preserved_under_qualified_alias": true,
+    "external_package_color_distinct_from_app": true,
+    "source_package_array_items_keep_origin": true,
+    "recreation_and_cancel_and_single_editor_undo": true,
+    "disk_sources_unchanged": true,
+    "syncs": 1,
+    "reference_resource_tasks": 1,
+    "gradle_jobs_during_preview": 0,
+    "elapsed_ms": 311821
+  },
+  "timing_seconds": {
+    "instrumentation": 312.693,
+    "before_first_ui_action": 280.184,
+    "gradle_tooling_project_connection": 150.477,
+    "idea_project_model": 87.073,
+    "gradle_reference_task": 99,
+    "first_ui_action_through_test_finished": 32.439
+  },
+  "adb_diagnosis": {
+    "current_slow_run_waiting_stack": "read_and_dump_protocol -> ShellProtocol::Read -> ReadFdExactly -> read",
+    "device_tcp_connection_established_no_backlog": true,
+    "current_slow_run_device_test_completed": true,
+    "intermittent_simple_shell_timeout_root_cause": "unresolved",
+    "device_timeout_probe_seconds": 5.15,
+    "probe_process_reaped": true
+  },
+  "fixture_cleanup": {
+    "status": "passed",
+    "temporary_fixtures_removed": 2,
+    "original_project_count": 5
+  },
+  "remaining": [
+    "Installed application R IDs",
+    "Arbitrary dependency drawable, layout and font files",
+    "Full resource registry lifecycle"
+  ]
+}

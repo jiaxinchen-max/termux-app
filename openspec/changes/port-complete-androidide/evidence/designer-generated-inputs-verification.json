@@ -1,0 +1,69 @@
+{
+  "status": "passed",
+  "sdk": 34,
+  "host_tests": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "test_compilation_exclusion": "IdeEditorSearchTest.java uses a stale constructor"
+  },
+  "sdk_reference": {
+    "8.5.2": {
+      "variant": "freeDebug",
+      "library_variant": "debug",
+      "clean_generated_metadata": true,
+      "sdk_assemble": true,
+      "custom_generated_title": true,
+      "library_generated_color": true,
+      "original_manifest_navigation": true,
+      "transformed_manifest_theme": true
+    },
+    "8.6.1": {
+      "variant": "freeDebug",
+      "library_variant": "debug",
+      "clean_generated_metadata": true,
+      "sdk_assemble": true,
+      "custom_generated_title": true,
+      "library_generated_color": true,
+      "original_manifest_navigation": true,
+      "transformed_manifest_theme": true
+    }
+  },
+  "device": {
+    "status": "passed",
+    "serial": "emulator-5556",
+    "test": "com.termux.ui.ide.IdeGeneratedInputsUiTest#customGeneratedResourcesAndFinalManifestFollowTheBuiltVariant",
+    "seconds": 430.816,
+    "apk_sha256": "a773836d7898f074dfbb284595c0ca880547d700d9a566a67b83d5c38d27e7ae",
+    "component_sha256": {
+      "drawables": "0937f4f5599df931c934fffca17b2cdfcc4cf7bce01ae4281032330202831256"
+    },
+    "device_metrics": {
+      "sync_ms": 238484,
+      "build_ms": 115307,
+      "status": "passed",
+      "variant": "freeDebug",
+      "library_variant": "debug",
+      "custom_resources_and_library_res_value": true,
+      "generated_library_manifest": true,
+      "navigation_matches_actual_agp_manifest": true,
+      "transformed_manifest_artifact": true,
+      "editable_and_system_theme": true,
+      "reloads_recreated_manifest_output": true
+    }
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "a773836d7898f074dfbb284595c0ca880547d700d9a566a67b83d5c38d27e7ae",
+    "apk_bytes": 46141489,
+    "dex_count": 17,
+    "defined_classes": 15963,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk"
+  },
+  "apk_growth_bytes": 4096,
+  "new_optional_components": 0,
+  "fixture_cleanup_verified": true
+}

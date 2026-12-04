@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "standing_user_authorization": true,
+  "no_overwrites": true,
+  "old_assets": 266,
+  "assets": [
+    {
+      "name": "designer-drawables-v42-f80f9c51eb28.jar",
+      "id": 816778328,
+      "bytes": 1528515,
+      "sha256": "f80f9c51eb288f3d0de610d2ea05289b81f7a2828156b475fe5e33bea12fb970",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v42-f80f9c51eb28.jar",
+      "anonymous_https_verified": true
+    },
+    {
+      "name": "designer-drawables-v42-f80f9c51eb28-sources.zip",
+      "id": 816778639,
+      "bytes": 3254961,
+      "sha256": "bcdf8ea3a58cc7594a21fbf5d8c474a27eea7c7f8563b2318f0c976ab86672d7",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v42-f80f9c51eb28-sources.zip",
+      "anonymous_https_verified": true
+    },
+    {
+      "name": "designer-drawables-v42-f80f9c51eb28.properties",
+      "id": 816778922,
+      "bytes": 254,
+      "sha256": "164af0dac472a4592d367cc18963fd298806216777350f5b0f54837339257699",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v42-f80f9c51eb28.properties",
+      "anonymous_https_verified": true
+    }
+  ],
+  "old_assets_unchanged": true,
+  "release_assets": 269
+}

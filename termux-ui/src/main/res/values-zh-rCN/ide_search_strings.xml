@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_find_replace">文件内查找 / 替换</string>
+    <string name="ide_project_search">项目搜索</string>
+    <string name="ide_project_search_summary">%1$d 处匹配 · %2$d 个文本文件 · 跳过 %3$d 个</string>
+    <string name="ide_project_search_limited">已达到搜索限制，结果不完整。</string>
+    <string name="ide_project_search_changed">文件已变化，请重新搜索后再跳转。</string>
+    <string name="ide_project_search_regex_hint">支持多行正则，忽略零长度匹配。</string>
+    <string name="ide_project_replace_preview">预览项目替换</string>
+    <string name="ide_project_replace_confirm">将 %1$d 处匹配替换到 %2$d 个未保存文档？\n\n已跳过 %3$d 个文件。点击“保存”才会写盘。可在工作区菜单撤销上次项目替换。</string>
+    <string name="ide_project_replace_apply">应用到草稿</string>
+    <string name="ide_project_replace_ready">预览已就绪：%2$d 个文件，%1$d 处匹配</string>
+    <string name="ide_project_replace_applied">已更新草稿，请检查后点击“保存”写入文件。</string>
+    <string name="ide_project_replace_undo">撤销上次项目替换</string>
+    <string name="ide_project_replace_undone">已恢复 %1$d 个文件的草稿。</string>
+    <string name="ide_project_replace_undo_changed">批次中有文件已编辑或关闭，请使用各文件的撤销历史。</string>
+    <string name="ide_project_replace_changed">文件或草稿已变化，或文件无法读取。请先处理冲突再重新预览；未应用替换。</string>
+    <string name="ide_project_replace_capacity">替换超出草稿容量，请缩小搜索范围或关闭已审阅草稿。</string>
+    <string name="ide_project_replace_review">审阅草稿（%1$d）</string>
+    <string name="ide_project_replace_reviewing">正在审阅 %1$s</string>
+    <string name="ide_project_replace_review_title">替换草稿</string>
+    <string name="ide_project_replace_save_changed">替换文件已在磁盘上发生变化，请处理冲突后再保存。</string>
+    <string name="ide_project_replace_limited">搜索结果不完整，请缩小范围后再替换。</string>
+    <string name="ide_search_query">查找文本</string>
+    <string name="ide_search_replacement">替换为纯文本</string>
+    <string name="ide_search_case">区分大小写</string>
+    <string name="ide_search_word">全字匹配</string>
+    <string name="ide_search_regex">正则表达式</string>
+    <string name="ide_search_regex_hint">支持多行正则，忽略零长度匹配；开启捕获组可展开替换内容。</string>
+    <string name="ide_search_groups">捕获组</string>
+    <string name="ide_search_groups_requires_26">捕获组（Android 8+）</string>
+    <string name="ide_search_groups_hint">支持 $0、$1 和 ${name}；反斜杠转义其后的字符。</string>
+    <string name="ide_search_group_replacement">使用捕获组替换</string>
+    <string name="ide_search_invalid_replacement">替换表达式无效，请检查组引用和转义；未修改内容。</string>
+    <string name="ide_search_replacement_changed">匹配结果已变化，请重新搜索后再替换。</string>
+    <string name="ide_search_replacing">正在计算替换结果…</string>
+    <string name="ide_search_invalid_regex">无效正则表达式：%1$s</string>
+    <string name="ide_search_previous">上一个匹配</string>
+    <string name="ide_search_next">下一个匹配</string>
+    <string name="ide_search_replace">替换当前匹配</string>
+    <string name="ide_search_replace_all">全部替换</string>
+    <string name="ide_search_close">关闭查找</string>
+    <string name="ide_search_working">正在查找…</string>
+    <string name="ide_search_count">%1$d / %2$d</string>
+    <string name="ide_search_too_large">替换结果超出文档大小限制，未修改内容。</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_template_kind">工程模板</string>
+    <string name="ide_template_language">编程语言</string>
+    <string name="ide_template_min_sdk">最低 SDK</string>
+    <string name="ide_template_kts">使用 Kotlin DSL 编写 Gradle</string>
+    <string name="ide_template_profile">Gradle 8.7 · AGP 8.5.2 · SDK 34 · Kotlin 1.9.24</string>
+    <string name="ide_template_none">无 Activity</string>
+    <string name="ide_template_empty">空 Activity</string>
+    <string name="ide_template_basic">基础 Activity</string>
+    <string name="ide_template_drawer">导航抽屉 Activity</string>
+    <string name="ide_template_bottom">底部导航 Activity</string>
+    <string name="ide_template_tabs">分页 Activity</string>
+    <string name="ide_template_platform">不使用 AndroidX 的 Activity</string>
+    <string name="ide_template_compose">Compose Activity（Kotlin）</string>
+    <string name="ide_template_busy">请等待当前操作完成</string>
+    <string name="ide_template_exists">工程已存在</string>
+    <string name="ide_template_loading">正在准备原版模板引擎…</string>
+</resources>

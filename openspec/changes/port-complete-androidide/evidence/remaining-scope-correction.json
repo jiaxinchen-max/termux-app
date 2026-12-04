@@ -1,0 +1,42 @@
+{
+  "status": "fixed-upstream-scope-correction",
+  "repository": "jiaxinchen-max/AndroidIDE",
+  "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "not_new_function_delivery": true,
+  "gaps": [
+    {
+      "feature": "Library/custom widget inflation, including AppCompat/Material widget classes",
+      "source": "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/LayoutInflaterImpl.kt",
+      "sha256": "6b48b1cda4036c0434a3b3f0defcb4ec58378c1cbdce6c28bf710b1724d1922e",
+      "line": 183,
+      "quote": "// TODO(itsaky): Handle views from libraries",
+      "behavior": "Only platform WidgetTable matches enter onCreatePlatformView; missing types create ErrorView/ErrorLayout",
+      "scope": "Do not count arbitrary library/custom View rendering as a missing fixed-upstream feature. Dependency resource tables/parent styles remain a real separate port gap."
+    },
+    {
+      "feature": "Official Android NDK/toolchain/CMake installation",
+      "source": "README.md",
+      "sha256": "0ef5b69c9165be0846993c0ed67ba29313fee14ebed86439ab3b73c8252be899",
+      "line": 87,
+      "quote": "No official NDK support because we haven't built the NDK for Android.",
+      "scope": "Generic NDK setup is an optional extension; user Java+C/C++ Vulkan Snake acceptance already passed through the device IDE project recipe."
+    },
+    {
+      "feature": "Kotlin language-server support",
+      "source": "README.md",
+      "line": 48,
+      "quote": "- [ ] Kotlin",
+      "scope": "Do not add Kotlin semantic LSP as a required fixed-upstream feature; already delivered Kotlin syntax highlighting remains supported."
+    },
+    {
+      "feature": "XML/JSON query-based indentation with this fixed provider",
+      "sources": {
+        "editor/impl/src/main/java/com/itsaky/androidide/editor/language/treesitter/TreeSitterIndentProvider.kt": "cddcc6a0014c485619595dec16b0f1f3bdb3e8234d00dddab4a1185c4a022fd9",
+        "editor/impl/src/main/assets/editor/treesitter/xml/indents.scm": "8c0aed1cc4a42dd0f5bbfa135919e44d75f8e2dcabbe274d1e4196f3de073806",
+        "editor/impl/src/main/assets/editor/treesitter/json/indents.scm": "6e1aa8b6809c59d4b31e75c62350473df550570513c01eb9bf4e9be0e3d3f378"
+      },
+      "observation": "Provider accepts indent.auto/begin/end/dedent/branch/ignore/align/zero; fixed XML/JSON queries still emit @indent/@outdent and are skipped as unknown captures",
+      "scope": "Keep the existing base indentation fallback; new working query semantics would fix an upstream defect, rather than simply port implemented behavior."
+    }
+  ]
+}

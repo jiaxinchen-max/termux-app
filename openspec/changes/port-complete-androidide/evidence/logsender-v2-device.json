@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "serial": "emulator-5556",
+  "component_sha256": "d9f77ffe831fcd8a88a324654d9353c075b0f4bd0ceda066aab31794ae84d68d",
+  "apk_sha256": "8a2fcb99819f942655c5a316738ea2a9703ed788920b9b46c5d66834114dc19d",
+  "apk_bytes": 46025596,
+  "seconds": 0.443,
+  "preserved_project_list_and_job": true,
+  "checks": [
+    "distinct real PIDs from the selected debug app UID through one binder reader",
+    "host UID marker excluded",
+    "foreground Activity and background service",
+    "Android 12 flag verified in AOSP, Android 11 has no logcat UID switch"
+  ]
+}

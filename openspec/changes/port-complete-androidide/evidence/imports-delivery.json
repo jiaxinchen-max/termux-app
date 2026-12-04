@@ -1,0 +1,26 @@
+{
+  "assets": [
+    {
+      "name": "androidide-java-language-c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8.jar",
+      "bytes": 7786881,
+      "sha256": "c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8"
+    },
+    {
+      "name": "androidide-java-language-source-c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8.zip",
+      "bytes": 2533655,
+      "sha256": "14fc71399d7ac8efd139f7c6273152e22d9f14e98d64edf806703ed361c6a1ec"
+    },
+    {
+      "name": "java-language-c0c09b2acb9ba0bffeb2bc523e41639bdb064a6b41ae0d46740d430446204be8.properties",
+      "bytes": 307,
+      "sha256": "a6f114ec1fc412b49b20523e4d4680aa161ee4f62949b46f3edbc050e3f783fe"
+    }
+  ],
+  "target": "jiaxinchen-max/termux-app-packages",
+  "release": "ide-components",
+  "published": true,
+  "overwrites": false,
+  "approval_for_new_assets_pending": false,
+  "approval": "User explicitly approved this three-asset group on 2026-11-27",
+  "anonymous_download_verified": true
+}

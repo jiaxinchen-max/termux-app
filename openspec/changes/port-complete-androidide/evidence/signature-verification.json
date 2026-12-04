@@ -1,0 +1,243 @@
+{
+  "status": "Manual_Overload_Signature_Passed_Public_Delivery_Verified",
+  "date": "2026-11-27",
+  "overall_migration": "InProgress",
+  "upstream": {
+    "commit": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "reference_sources": [
+      {
+        "path": "java/lsp/src/main/java/com/itsaky/androidide/lsp/java/providers/SignatureProvider.java",
+        "sha256": "91bad1fe03ac5c5498516d37053ef7eb6d533045ac20e443438e673d879702f1"
+      },
+      {
+        "path": "java/lsp/src/main/java/com/itsaky/androidide/lsp/java/visitors/FindInvocationAt.java",
+        "sha256": "ba1c4883fb310d1795972db3c1938ecb33944146b1e0702f597d5d375a6d123c"
+      },
+      {
+        "path": "java/lsp/src/main/java/com/itsaky/androidide/lsp/java/utils/ScopeHelper.java",
+        "sha256": "60d728f0f2d36bbd57a3178e2945306c770f9c6e385cd84ef2a12f8aa91190cc"
+      }
+    ],
+    "adaptation": "Native javac lexer + attributed AST + scope/accessibility/asMemberOf. No AndroidIDE Application or original persistent language-server initialization."
+  },
+  "remote": {
+    "component": "java",
+    "source_sha256": "b5120390f9fa44017683576b4ace84479dc088c6817cbb9136794e53c679124e",
+    "jar_sha256": "42a3efcc0982a5d636c8bfc90a9d698dcb3f305c9b91ae1dd482c1d58ef56c00",
+    "jar_bytes": 7776497,
+    "job": "/home/builder/ide-component-builder/jobs/d6b5208cd0724620b94aa40f06765567",
+    "builder": "builder@120.24.191.156:6022",
+    "jdk": "openjdk version \"17.0.10\" 2024-01-16 LTS\nOpenJDK Runtime Environment Corretto-17.0.10.7.1 (build 17.0.10+7-LTS)\nOpenJDK 64-Bit Server VM Corretto-17.0.10.7.1 (build 17.0.10+7-LTS, mixed mode, sharing)",
+    "tests": {
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "source_reproduction": {
+    "source_sha256": "86fd215be081b951817482ca8c9ae9a9aa945cd793ef855d0a5a900c453fd289",
+    "expected_sha256": "42a3efcc0982a5d636c8bfc90a9d698dcb3f305c9b91ae1dd482c1d58ef56c00",
+    "build_exit": 0,
+    "rebuilt_sha256": "42a3efcc0982a5d636c8bfc90a9d698dcb3f305c9b91ae1dd482c1d58ef56c00",
+    "identical": true,
+    "offline": true,
+    "dependency_cache_warmed_after_initial_offline_miss": true
+  },
+  "host_tests": {
+    "tests": 199,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "install": {
+    "installed": [
+      {
+        "package": "com.termux",
+        "bytes": 51021393,
+        "sha256": "43fb99086d5b6f11003b72e1a28ac6ecf12423749c4a324df4d2383d1de7c5e1",
+        "installed_sha256": "43fb99086d5b6f11003b72e1a28ac6ecf12423749c4a324df4d2383d1de7c5e1"
+      },
+      {
+        "package": "com.termux.test",
+        "bytes": 940108,
+        "sha256": "b5cab6c90f6dbc62794537c61409b88c203b630919080318128241a3d003e6a7",
+        "installed_sha256": "b5cab6c90f6dbc62794537c61409b88c203b630919080318128241a3d003e6a7"
+      }
+    ],
+    "component_sha256": "42a3efcc0982a5d636c8bfc90a9d698dcb3f305c9b91ae1dd482c1d58ef56c00",
+    "component_seeded_privately": true,
+    "data_preserved": true,
+    "component_seed_note": "Initial signature/regression runs used the verified private seed. Public-delivery regression subsequently removed that seed and downloaded v2 through the normal application URL, verifying the installed/downloaded SHA."
+  },
+  "device_signature": {
+    "passed": true,
+    "seconds": 29.485,
+    "metrics": {
+      "synced_at": 1795782631261,
+      "first_signature_ms": 2487,
+      "project": "ui-signature-5c03a3f1-09eb-4330-891e-f7bdb98d12bc",
+      "real_model_reused": true,
+      "maximum_new_task_directories": 1,
+      "native_requests_observed": 6,
+      "other_unsaved_draft_overload": true,
+      "constructors_varargs_and_nested_parameter": true,
+      "drafts_not_saved_and_undo_preserved": true,
+      "native_group_cancelled_on_recreation": true
+    }
+  },
+  "fixture": {
+    "real_synced_model": {
+      "project": "/data/user/0/com.termux/files/home/projects/ui-signature-5c03a3f1-09eb-4330-891e-f7bdb98d12bc",
+      "syncedAt": 1795782631261,
+      "configurationFingerprint": "66675d6605caddef14c33ba1088d78d82a5cbbe40ca7e31f2004fc18ebae40df",
+      "toolchainIdentity": "/data/data/com.termux/files/usr/lib/jvm/java-17-openjdk\n/data/data/com.termux/files/home/android-sdk\n/data/data/com.termux/files/usr/bin/aapt2",
+      "languageContexts": [
+        {
+          "path": ":",
+          "type": "Java",
+          "variant": "",
+          "projectDir": "/data/user/0/com.termux/files/home/projects/ui-signature-5c03a3f1-09eb-4330-891e-f7bdb98d12bc",
+          "sourceVersion": "17",
+          "sources": [],
+          "classpaths": [],
+          "bootClasspaths": [],
+          "resources": [],
+          "dependencies": []
+        },
+        {
+          "path": ":app",
+          "type": "Android",
+          "variant": "debug",
+          "projectDir": "/data/user/0/com.termux/files/home/projects/ui-signature-5c03a3f1-09eb-4330-891e-f7bdb98d12bc/app",
+          "sourceVersion": "1.8",
+          "sources": [
+            "/data/user/0/com.termux/files/home/projects/ui-signature-5c03a3f1-09eb-4330-891e-f7bdb98d12bc/app/src/main/java",
+            "/data/user/0/com.termux/files/home/projects/ui-signature-5c03a3f1-09eb-4330-891e-f7bdb98d12bc/app/code",
+            "/data/user/0/com.termux/files/home/projects/ui-signature-5c03a3f1-09eb-4330-891e-f7bdb98d12bc/app/src/main/kotlin",
+            "/data/user/0/com.termux/files/home/projects/ui-signature-5c03a3f1-09eb-4330-891e-f7bdb98d12bc/app/src/debug/java",
+            "/data/user/0/com.termux/files/home/projects/ui-signature-5c03a3f1-09eb-4330-891e-f7bdb98d12bc/app/src/debug/kotlin",
+            "/data/user/0/com.termux/files/home/projects/ui-signature-5c03a3f1-09eb-4330-891e-f7bdb98d12bc/app/build/generated/ap_generated_sources/debug/out"
+          ],
+          "classpaths": [
+            "/data/user/0/com.termux/files/home/projects/ui-signature-5c03a3f1-09eb-4330-891e-f7bdb98d12bc/app/build/intermediates/compile_library_classes_jar/debug/classes.jar",
+            "/data/user/0/com.termux/files/home/projects/ui-signature-5c03a3f1-09eb-4330-891e-f7bdb98d12bc/app/build/intermediates/compile_and_runtime_not_namespaced_r_class_jar/debug/processDebugResources/R.jar"
+          ],
+          "bootClasspaths": [
+            "/data/data/com.termux/files/home/android-sdk/platforms/android-34/android.jar"
+          ],
+          "resources": [
+            "/data/user/0/com.termux/files/home/projects/ui-signature-5c03a3f1-09eb-4330-891e-f7bdb98d12bc/app/src/main/res",
+            "/data/user/0/com.termux/files/home/projects/ui-signature-5c03a3f1-09eb-4330-891e-f7bdb98d12bc/app/src/debug/res",
+            "/data/user/0/com.termux/files/home/projects/ui-signature-5c03a3f1-09eb-4330-891e-f7bdb98d12bc/app/build/generated/res/resValues/debug"
+          ],
+          "dependencies": []
+        }
+      ],
+      "read_from_device": true,
+      "c1_sync_request_started": 1795782451743,
+      "model_received_after_start_ms": 179518
+    },
+    "first_default_jvm_sync_exceeded_600_seconds": true,
+    "isolated_project_gradle_c1": true,
+    "production_gradle_jvm_flags_changed": false,
+    "sync_timeout_unchanged": true,
+    "model_received_ms": 179518
+  },
+  "prior_device_failures": [
+    {
+      "log": "signature-device-initial-sync-timeout.log",
+      "phase": "real sync setup exceeded 600 seconds; no signature assertions reached"
+    },
+    {
+      "log": "signature-device-launcher-anr.log",
+      "phase": "real sync completed; Pixel Launcher system ANR stole window focus before first signature query",
+      "screenshot": "signature-launcher-anr.png",
+      "recovery": "Observed Close app button tapped; no AVD settings changed"
+    }
+  ],
+  "scope": [
+    "Manual method/constructor overload dialog; current compiler binding first",
+    "Generic member substitutions and method bounds, inherited/enclosing scope methods, lexical-name shadowing and static imports",
+    "new/this/super constructors, vararg clamp, empty/no-parameter display, array clone fallback",
+    "Pinned compiler token and argument AST spans for nested/string/text-block/comment/generic/lambda/Unicode commas",
+    "Known erroneous or ambiguous calls do not claim a resolved overload",
+    "At most 256 overloads and 8192 characters per label; bounds fail explicitly"
+  ],
+  "remaining": [
+    "Signature documentation and dependency source names",
+    "Automatic signature triggers and original popup behavior",
+    "Other unfinished migration work in tasks.md"
+  ],
+  "public_release": {
+    "published": true,
+    "target": "jiaxinchen-max/termux-app-packages",
+    "release": "ide-components",
+    "assets": 3,
+    "overwrites": false,
+    "explicit_user_authorization": true,
+    "anonymous_https_verification": "signature-public-download.json",
+    "device_public_redownload": {
+      "passed": true,
+      "tests": 1,
+      "installed_seed_temporarily_removed": true,
+      "new_version_archive_absent_before": true,
+      "downloaded_archive_sha256": "42a3efcc0982a5d636c8bfc90a9d698dcb3f305c9b91ae1dd482c1d58ef56c00",
+      "installed_sha256": "42a3efcc0982a5d636c8bfc90a9d698dcb3f305c9b91ae1dd482c1d58ef56c00",
+      "source": "public pinned release URL via normal application component preparation",
+      "original_projects_preserved": true,
+      "seconds": 42.718,
+      "log": "signature-public-device.log",
+      "backup_removed": true,
+      "baseline_language_tasks_preserved": true,
+      "normal_entry_invoked": true,
+      "final_foreground": "com.termux/.ui.activity.LocalGamesActivity",
+      "final_entry_note": "TermuxActivity routes Games mode to LocalGamesActivity (onCreate/onNewIntent). am start -W initially timed out while ExternalStoragePermissionActivity was reported; later read-only window focus confirmed LocalGamesActivity. No permission or preference was modified."
+    },
+    "unique_device_tests_unchanged_by_redownload_regression": true
+  },
+  "device_editor_regression": {
+    "passed": true,
+    "tests": 7,
+    "seconds": 116.41,
+    "log": "signature-editor-regression.log",
+    "includes": [
+      "Java auto completion",
+      "editor settings and custom font (2)",
+      "close files (2)",
+      "Java/XML native formatting (2)"
+    ]
+  },
+  "device_unique_tests_passed": 8,
+  "cleanup": {
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome"
+    ],
+    "language_tasks": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "test_project_and_models_removed": true,
+    "metrics_removed": true,
+    "intermediate_component_removed": true,
+    "original_font_baseline_preserved": true,
+    "normal_entry_restored": true,
+    "post_public_redownload": {
+      "backup_removed": true,
+      "original_projects_preserved": true,
+      "baseline_language_tasks_preserved": true,
+      "normal_entry_invoked": true,
+      "final_foreground": "com.termux/.ui.activity.LocalGamesActivity",
+      "entry_wait_note": "TermuxActivity routes Games mode to LocalGamesActivity (onCreate/onNewIntent). am start -W initially timed out while ExternalStoragePermissionActivity was reported; later read-only window focus confirmed LocalGamesActivity. No permission or preference was modified."
+    }
+  },
+  "environment": {
+    "remote_builder_checked": true,
+    "remote_free_gib_approx": 56,
+    "local_free_gib_approx": 62,
+    "local_component_build": false,
+    "local_container_started": false,
+    "port_7022_repurposed": false
+  }
+}

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="ide_workspace_tool_host" type="id" />
+    <item name="ide_workspace_editor" type="id" />
+    <item name="ide_project_search_panel" type="id" />
+    <item name="ide_index_panel" type="id" />
+    <item name="ide_runtime_log_panel" type="id" />
+    <item name="ide_build_log_panel" type="id" />
+    <item name="ide_build_log_output" type="id" />
+    <item name="ide_log_dock" type="id" />
+    <item name="ide_log_resize" type="id" />
+    <item name="ide_log_filter_toggle" type="id" />
+    <item name="ide_log_clear" type="id" />
+    <item name="ide_log_maximize" type="id" />
+    <item name="ide_build_log_filter" type="id" />
+    <string name="ide_log_resize">Drag to resize bottom panel</string>
+    <string name="ide_log_filter">Filter logs</string>
+    <string name="ide_log_clear">Clear output</string>
+    <string name="ide_log_maximize">Maximize bottom panel</string>
+    <string name="ide_log_restore">Restore panel height</string>
+    <item name="ide_gradle_target_list" type="id" />
+    <item name="ide_gradle_target_filter" type="id" />
+    <item name="ide_gradle_execute" type="id" />
+    <item name="ide_project_terminal" type="id" />
+    <item name="ide_terminal_tabs" type="id" />
+    <item name="ide_terminal_add" type="id" />
+    <string name="ide_terminal_add">New terminal session</string>
+    <string name="ide_terminal_tab">Terminal %1$d</string>
+    <string name="ide_terminal_close">Close %1$s</string>
+    <string name="ide_terminal_empty">No terminal sessions</string>
+    <string name="ide_terminal_limit">Up to 4 terminal sessions. Close one to open another.</string>
+    <item name="ide_workspace_toolbar" type="id" />
+    <item name="ide_workspace_shortcuts" type="id" />
+    <item name="ide_workspace_overflow" type="id" />
+    <item name="ide_workspace_sidebar_pin" type="id" />
+    <item name="ide_workspace_shortcut_picker" type="id" />
+    <string name="ide_customize_sidebar">Customize sidebar</string>
+    <string name="ide_sidebar_shortcut_limit">Up to %1$d shortcuts. Uncheck one to add another.</string>
+    <string name="ide_pin_sidebar">Keep project sidebar visible</string>
+    <string name="ide_unpin_sidebar">Auto-hide project sidebar</string>
+    <string name="ide_hide_sidebar">Hide project sidebar</string>
+    <string name="ide_show_sidebar">Show project sidebar</string>
+    <string name="ide_editor_actions">Editor actions</string>
+    <string name="ide_show_editor_shortcuts">Show editor shortcuts</string>
+    <string name="ide_hide_editor_shortcuts">Hide editor shortcuts</string>
+    <string name="ide_cancel_task">Cancel running task</string>
+    <string name="ide_find_file">Find in file</string>
+    <string name="ide_format_file">Format file</string>
+    <string name="ide_editor_fullscreen">Full-screen editor</string>
+    <string name="ide_editor_exit_fullscreen">Exit full-screen editor</string>
+    <string name="ide_search_show_replacement">Show replacement</string>
+    <string name="ide_search_hide_replacement">Hide replacement</string>
+    <item name="ide_editor_toolbar" type="id" />
+    <item name="ide_editor_tabs" type="id" />
+    <item name="ide_editor_overflow" type="id" />
+    <item name="ide_editor_sync" type="id" />
+    <item name="ide_editor_find" type="id" />
+    <item name="ide_editor_fullscreen" type="id" />
+    <item name="ide_editor_exit_fullscreen" type="id" />
+    <item name="ide_reveal_sidebar" type="id" />
+    <item name="ide_toggle_bottom_panel" type="id" />
+    <string name="ide_show_bottom_panel">Show bottom panel</string>
+    <string name="ide_hide_bottom_panel">Hide bottom panel</string>
+    <item name="ide_editor_search_overlay" type="id" />
+    <item name="ide_search_toggle_replacement" type="id" />
+</resources>

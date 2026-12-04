@@ -1,0 +1,31 @@
+{
+  "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "actual_reuse": "Remote AAPT TableExtractor/ResourceTable/ResourceValues now drive scalar/array plus selected Style/Entry snapshots; remote RawString cookedString metadata preserves original flattening",
+  "sdk_adapters": [
+    "OriginalValues bounds/preflight and immutable no-Context snapshot",
+    "OriginalResourceSelector configuration projection reused for original match/isBetterThan per-name selection",
+    "Public JVM getters for existing ConfigDescription/reference parser module metadata",
+    "Original TableExtractor consumes shared JAXP XML factory under same monitor as existing XmlProcessor; external entities/DTD disabled",
+    "Host theme keeps typed string references until final native setter to avoid escaped literal references being resolved again",
+    "Original string-array values directly feed original widget handlers and native Spinner/ListView adapters, without an aapt image archive",
+    "Selected style bags/parents/inference/namespaces/types plus original cooked RawString metadata; no second SDK parser",
+    "Actual original table package is bound only to selected verified module namespace; original qualified lookup/configuration remains active. Native AAPT2 resource namespace and private Manifest package are separated explicitly."
+  ],
+  "limits": [
+    "Selected module namespace only; foreign/framework namespaces do not alias current resources. Dependency/framework tables and real linked application resource IDs remain pending.",
+    "Selected original style/theme bags are active; complete project/dependency/framework namespace/module interfaces and linked IDs remain pending",
+    "Styled strings return original plain ref.value text, matching existing upstream string resolver; no new span rendering claim",
+    "Invalid original values compilation is surfaced as a warning with existing bounded legacy fallback; older payload compile() defaults to null",
+    "32 files/64KiB per file/512KiB aggregate/512 named entries; array128 items/text4096; reference16; cancellation and XML structural guards"
+  ],
+  "platform_classes_not_repackaged": [
+    "org/w3c/dom/TypeInfo.class",
+    "org/xml/sax/ErrorHandler.class",
+    "org/xml/sax/Locator.class",
+    "org/xml/sax/SAXException.class",
+    "org/xml/sax/SAXParseException.class"
+  ],
+  "resource_classes": 1011,
+  "resource_sources": 56,
+  "standalone_jvm_compiled_locally": false
+}

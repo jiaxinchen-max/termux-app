@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_java_suppress_unchecked">抑制 unchecked 警告</string>
+    <string name="ide_java_suppress_unchecked_description">抑制所在方法或构造器的 unchecked 警告；合并已有 java.lang.SuppressWarnings，保留其他配置。确认后只修改草稿。</string>
+</resources>

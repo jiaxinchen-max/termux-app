@@ -1,0 +1,131 @@
+{
+  "status": "passed",
+  "component": {
+    "status": "published-anonymous-verified",
+    "bytes": 825963,
+    "sha256": "f2bd70fd6a574d8bd3a756ddc59c982a8115a9bed04140446123f69ac8db15df",
+    "source_zip_bytes": 2870208,
+    "source_zip_sha256": "cb7a6996b16a2d82fdb790b732d13e165ca0adadde4be8ec4f65f15dd12b8299",
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "upstream_compiled_files": 65,
+    "widget_adapter_sources": 43,
+    "resource_dependency_compiled_locally": false
+  },
+  "reproduction": "native-leaves-reproduction.json",
+  "host_tests": 4,
+  "related_styles_regression": "IdeLayoutStylesTest included in successful host-final build invocation",
+  "engine": {
+    "status": "passed",
+    "strict_native_widget_comparisons": 6,
+    "profiles": 2,
+    "native_calendar_oracle_attached_to_real_window": true,
+    "material_and_legacy_calendar_styles": true,
+    "all_original_legacy_colors_week_and_date_fields": true,
+    "original_parse_date_literals_and_epoch": true,
+    "numberpicker_state_set_via_public_sdk_for_oracle_only": true,
+    "numberpicker_min_max_xml_handlers_not_claimed": true,
+    "selection_drag_without_native_value_date_or_ime": true,
+    "read_only_system_frontend": true,
+    "invalid_values_and_styles_rejected": 8,
+    "resource_archive_compilations": 1,
+    "elapsed_ms": 1272
+  },
+  "ui": {
+    "status": "passed",
+    "actual_native_control_tap_selection": true,
+    "scaled_canvas_sdk_screen_transform": true,
+    "palette_add_undo": true,
+    "sdk_style_picker_and_recreation": true,
+    "first_day_picker_and_single_editor_history": true,
+    "generated_children_not_xml": true,
+    "disk_unchanged": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0,
+    "elapsed_ms": 26779
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "e6a301ca86b42763fee6702108ca1d3753560369290f9b1dc98ff3fa3d06abc5",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true,
+    "unique_probe_and_fixture_removed_by_test": true,
+    "candidate": "SHA-verified locally SDK-built ART JAR; production pin/protocol and read-only DEX loader"
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "e6a301ca86b42763fee6702108ca1d3753560369290f9b1dc98ff3fa3d06abc5",
+    "apk_bytes": 48897320,
+    "dex_count": 17,
+    "defined_classes": 15697,
+    "missing_classes": [],
+    "errors": []
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 155,
+    "assets": [
+      {
+        "name": "designer-drawables-v18-f2bd70fd6a57.jar",
+        "id": 811603258,
+        "bytes": 825963,
+        "sha256": "f2bd70fd6a574d8bd3a756ddc59c982a8115a9bed04140446123f69ac8db15df",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v18-f2bd70fd6a57.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v18-f2bd70fd6a57-sources.zip",
+        "id": 811603385,
+        "bytes": 2870208,
+        "sha256": "cb7a6996b16a2d82fdb790b732d13e165ca0adadde4be8ec4f65f15dd12b8299",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v18-f2bd70fd6a57-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v18-f2bd70fd6a57.properties",
+        "id": 811603559,
+        "bytes": 253,
+        "sha256": "f539e0a29649a3af9d3ce16fb588b4a8b2e4da951b58e36f1fe690a2a6d0b659",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v18-f2bd70fd6a57.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 158
+  },
+  "actual_reuse": [
+    "Unchanged original NumberPickerAdapter/CalendarViewAdapter",
+    "Original parseDate function, not the entire basicParseUtils module",
+    "Original style expansion with plugin-provided SDK constructor metadata; local parent chain supported",
+    "SDK constructors/private layouts/drawing/measurement and read-only native subclasses"
+  ],
+  "verification_execution": [
+    "Engine passed in combined run; explicit per-method status and metrics retained in native-leaves-engine-passed-ui-coordinate-failure.log",
+    "UI alone reran after test-only screen-coordinate correction, using identical main APK and JAR",
+    "UI final run is native-leaves-device.log, OK(1 test); engine/UI together prove two distinct passed methods"
+  ],
+  "verification_limits": [
+    "Profiles are160dpi/LTR and320dpi/RTL, not four combinations",
+    "Native reference is attached to a real window because Material Calendar requires its pager populated",
+    "NumberPicker min/max/value are set via public SDK in the pixel oracle only; not claimed as upstream XML handlers",
+    "Actual physical canvas tap verifies NumberPicker selection; date/value/key/generic-motion/drag checks also dispatch through native widgets",
+    "Focus/input event interception checked; no separate global IME-window trace claimed",
+    "One SDK resource-only archive, zero project Gradle sync/build",
+    "More API/OEM/date-locale coverage and arbitrary SDK parents remain pending"
+  ],
+  "iteration_notes": [
+    "Detached Material Calendar reference failed before attachment; corrected test environment, production rendering already attached",
+    "Scaled view failed Espresso90% area constraint; real tap now uses public transformMatrixToGlobal and asserts selected XML node",
+    "Window-relative visible rectangle caused a test injection offset; SDK screen transform corrected it without relaxing pixel assertions"
+  ],
+  "next": "Remaining original graphics/media/gesture adapters and full inflater/metadata"
+}

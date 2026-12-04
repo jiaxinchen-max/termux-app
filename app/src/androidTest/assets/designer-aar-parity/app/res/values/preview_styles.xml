@@ -1,0 +1,9 @@
+<resources>
+    <attr name="panelColor" format="color|reference" />
+    <style name="PreviewScope" parent="">
+        <item name="panelColor">@color/aar_palette</item>
+    </style>
+    <style name="PreviewSpinner" parent="@style/AarSpinner">
+        <item name="android:gravity">end</item>
+    </style>
+</resources>

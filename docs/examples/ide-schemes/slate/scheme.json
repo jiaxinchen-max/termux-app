@@ -1,0 +1,11 @@
+{
+  "definitions": {
+    "surface": "#e8f0fa",
+    "foreground": "#172b4d",
+    "cursor": "#ba3427"
+  },
+  "editor": "@editor.json",
+  "languages": [
+    "@java.json"
+  ]
+}

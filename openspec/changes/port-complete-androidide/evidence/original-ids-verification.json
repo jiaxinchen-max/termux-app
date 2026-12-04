@@ -1,0 +1,118 @@
+{
+  "status": "passed",
+  "component": {
+    "bytes": 1417689,
+    "sha256": "7153254785b64dfef74eaccad3d13efb7e524477c866d2c9b11df4faba8f6c4c",
+    "source_zip_bytes": 3128912,
+    "source_zip_sha256": "20ca28d51ba07f10d4d5ec1419e1b41340a8f908196d543a9f33db40cfce009b",
+    "upstream_compiled_files": 103,
+    "resource_dependency_compiled_locally": false
+  },
+  "reproduction": "original-ids-reproduction.json",
+  "engine": {
+    "status": "passed",
+    "original_id_table_and_reference_resolution": true,
+    "native_generated_ids_and_original_relative_rules": true,
+    "forward_include_anchor_and_measured_geometry": true,
+    "checkedButton_post_children_precedence_and_clear": true,
+    "duplicate_cycle_self_missing_guards_preserved": true,
+    "include_wrapper_remove_native_and_model_identity": true,
+    "two_live_tree_id_isolation_and_release": true,
+    "linked_and_foreign_ids_rejected": true,
+    "source_references_unchanged": true,
+    "elapsed_ms": 6116
+  },
+  "ui": {
+    "status": "passed",
+    "original_checkedButton_overrides_child_default": true,
+    "picker_contains_included_radio_id": true,
+    "preview_undo_redo_recreate": true,
+    "single_editor_history_and_save_reference": true,
+    "included_resource_unchanged": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "c01b834efe5d8c64143029c082947954f1776a5b6876ab1946fe8b69362ee514",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48897380,
+    "apk_sha256": "c01b834efe5d8c64143029c082947954f1776a5b6876ab1946fe8b69362ee514",
+    "dex_files": 17,
+    "classes": 15712,
+    "optional_xml_processor_embedded": false,
+    "previous_apk_bytes": 48897380,
+    "delta_bytes": 0
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 185,
+    "assets": [
+      {
+        "name": "designer-drawables-v28-7153254785b6.jar",
+        "id": 812237523,
+        "bytes": 1417689,
+        "sha256": "7153254785b64dfef74eaccad3d13efb7e524477c866d2c9b11df4faba8f6c4c",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v28-7153254785b6.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v28-7153254785b6-sources.zip",
+        "id": 812237651,
+        "bytes": 3128912,
+        "sha256": "20ca28d51ba07f10d4d5ec1419e1b41340a8f908196d543a9f33db40cfce009b",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v28-7153254785b6-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v28-7153254785b6.properties",
+        "id": 812237861,
+        "bytes": 254,
+        "sha256": "9426782b6435ef787cc70a1f7a2195d3fb3f947c736959cd8b21902086aa31ec",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v28-7153254785b6.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 188
+  },
+  "source_audit": "original-ids-source-audit.json",
+  "actual_reuse": [
+    "Original IDTable.set/get stores generated native identities; original parseId and original parseResourceReference resolve actual native assignment/rule targets",
+    "Original ViewAdapter id handler sets native View.id and its relative layout handler methods set accepted native rules/flags",
+    "Original RadioGroupAdapter.checkedButton runs after native child attachment and can clear through @null",
+    "Original IncludeView compilation copy removes the wrapper held by the parent; repeated removal is harmless"
+  ],
+  "sdk_adaptations": [
+    "Original parseId receives explicit IDTable rather than singleton and honors fallback when parseResourceReference returns null",
+    "Original parseResourceReference function extracted alongside parseDate; public Java facade calls unchanged remote ResourceUtilsKt.tryParseReference because Kotlin module metadata is absent from selected dependency packaging",
+    "Generated IDs are scoped per render declaration and sibling group; repeated/duplicate source names cannot create native RelativeLayout dependency cycles; scopes are opaque strings, never project paths or R.id values",
+    "Existing host duplicate/missing/self/cycle validation chooses accepted rules, which then execute through original ViewAdapter. Alias/namespace/source strings remain unchanged in model/editor snapshots",
+    "ID callbacks are borrowed for dispatch and reset to NO_VALUES; IDTable clears when the final owned native model tree releases",
+    "IncludeView.removeFromParent calls parent.removeChild(this), matching original parent.children wrapper identity"
+  ],
+  "limits": [
+    "These are generated preview IDs, not linked project/framework R.id constants. Foreign/package-qualified ID references remain rejected rather than borrowed from another resource namespace",
+    "Original LayoutInflaterImpl per-file exported-symbol table remains separate from the actual validated render identity table; full raw project/AbstractParser lookup is still pending",
+    "RadioGroup.checkedButton is limited to one unambiguous direct native RadioButton in the current selected/expanded source. Missing/duplicate/non-radio targets warn and retain existing child state",
+    "Original relative rule setters run, but host graph/admission/theme/parameter validation and drag policy remain; full palette/applyBasic/project-resource metadata remains pending",
+    "Actual ID integer values are private, generated render identities; editor/model authored ID references remain strings and are not replaced with these integers or internal declaration aliases.",
+    "checkedButton picker uses the existing selected expansion to enumerate unique direct RadioButton IDs including includes, and offers @null. UI changes/save preserve resource references and one editor history step.",
+    "Two directly affected ART methods only; no old language/game/all-widget regression. Existing API35 emulator only."
+  ],
+  "next": "Restore original applyBasic/palette metadata and complete AbstractParser/project resource/module identity and invalidation paths"
+}

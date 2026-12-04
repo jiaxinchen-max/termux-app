@@ -1,0 +1,21 @@
+{
+  "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "compiled_original_sources": [
+    "models/UiWidget.kt",
+    "IViewAdapter.kt",
+    "43 concrete adapters with createUiWidgets",
+    "5 original applyBasic implementations"
+  ],
+  "resource_handles": "UiWidget label/icon and LinearLayoutWidget title/icon become String resource keys; generated Java embeds only pinned widget labels and vectors, never fake Android R IDs",
+  "catalog": "original createUiWidgets providers including unannotated ProgressBar/ToggleButton; IncludeInDesigner groups where declared, otherwise WIDGETS",
+  "factory": "SnapshotViewFactory public SDK constructors; DefaultComponentFactory per temporary model; explicit instance adapter/factory in place of global Lookup",
+  "icon_color": "original primaryIconColor reference normalized to context textColorPrimary via SDK; vector geometry and labels unchanged",
+  "defaults": "original applyBasic on bound previews before source application and original UiWidget.createView for atomic template attributes; native text/checked/padding snapshotted to XML; existing surface/collection sizing preserved; original uniform group inset exported as one android:padding attribute",
+  "ownership": "template native tree released in finally, including WebView; failed UiWidget applyBasic releases constructed view; no global Context/View catalog",
+  "limits": [
+    "compiled preview models/resources, not original project AndroidModule",
+    "generated preview IDs, not linked project/framework resource IDs",
+    "host fallback remains for AbsoluteLayout/include and old plugins"
+  ],
+  "labels": "Original simplified-Chinese resource file contains no widget_* translations, so labels use pinned English fallback; no invented translations"
+}

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_find_replace">Find / replace in file</string>
+    <string name="ide_project_search">Project search</string>
+    <string name="ide_project_search_summary">%1$d matches · %2$d text files · %3$d skipped</string>
+    <string name="ide_project_search_limited">Search limit reached; results are incomplete.</string>
+    <string name="ide_project_search_changed">This file changed. Search again before jumping.</string>
+    <string name="ide_project_search_regex_hint">Multiline regex; zero-length matches are skipped.</string>
+    <string name="ide_project_replace_preview">Preview project replacement</string>
+    <string name="ide_project_replace_confirm">Replace %1$d matches in %2$d files with unsaved drafts?\n\n%3$d files were skipped. Save writes the drafts to disk. Undo the last project replacement from the workspace menu.</string>
+    <string name="ide_project_replace_apply">Apply to drafts</string>
+    <string name="ide_project_replace_ready">Preview ready: %1$d matches in %2$d files</string>
+    <string name="ide_project_replace_applied">Drafts updated. Review, then Save to write the files.</string>
+    <string name="ide_project_replace_undo">Undo last project replacement</string>
+    <string name="ide_project_replace_undone">Restored drafts in %1$d files.</string>
+    <string name="ide_project_replace_undo_changed">A file in the batch was edited or closed. Use each file’s undo history.</string>
+    <string name="ide_project_replace_changed">A file or draft changed, or a file cannot be read. Resolve the conflict and preview again. No replacement was applied.</string>
+    <string name="ide_project_replace_capacity">The replacement exceeds the draft capacity. Narrow the search or close reviewed drafts.</string>
+    <string name="ide_project_replace_review">Review drafts (%1$d)</string>
+    <string name="ide_project_replace_reviewing">Reviewing %1$s</string>
+    <string name="ide_project_replace_review_title">Replacement drafts</string>
+    <string name="ide_project_replace_save_changed">A replacement file changed on disk. Review the conflict before saving.</string>
+    <string name="ide_project_replace_limited">Search results are incomplete. Narrow the search before replacing.</string>
+    <string name="ide_search_query">Find text</string>
+    <string name="ide_search_replacement">Replace with literal text</string>
+    <string name="ide_search_case">Match case</string>
+    <string name="ide_search_word">Whole word</string>
+    <string name="ide_search_regex">Regex</string>
+    <string name="ide_search_regex_hint">Multiline regex; zero-length matches are skipped. Enable capture groups to expand replacements.</string>
+    <string name="ide_search_groups">Capture groups</string>
+    <string name="ide_search_groups_requires_26">Capture groups (Android 8+)</string>
+    <string name="ide_search_groups_hint">Use $0, $1 or ${name}. A backslash escapes the next character.</string>
+    <string name="ide_search_group_replacement">Replacement with capture groups</string>
+    <string name="ide_search_invalid_replacement">Invalid replacement: check group references and escaping. Nothing was changed.</string>
+    <string name="ide_search_replacement_changed">Search matches changed. Search again before replacing.</string>
+    <string name="ide_search_replacing">Computing replacement…</string>
+    <string name="ide_search_invalid_regex">Invalid regex: %1$s</string>
+    <string name="ide_search_previous">Previous match</string>
+    <string name="ide_search_next">Next match</string>
+    <string name="ide_search_replace">Replace match</string>
+    <string name="ide_search_replace_all">Replace all</string>
+    <string name="ide_search_close">Close search</string>
+    <string name="ide_search_working">Searching…</string>
+    <string name="ide_search_count">%1$d / %2$d</string>
+    <string name="ide_search_too_large">Replacement exceeds the document size limit. Nothing was changed.</string>
+    <item name="ide_search_query" type="id"/>
+    <item name="ide_search_replacement" type="id"/>
+    <item name="ide_search_case" type="id"/>
+    <item name="ide_search_word" type="id"/>
+    <item name="ide_search_regex" type="id"/>
+    <item name="ide_search_groups" type="id"/>
+    <item name="ide_search_previous" type="id"/>
+    <item name="ide_search_next" type="id"/>
+    <item name="ide_search_replace" type="id"/>
+    <item name="ide_search_replace_all" type="id"/>
+    <item name="ide_search_close" type="id"/>
+    <item name="ide_search_count" type="id"/>
+    <item name="ide_project_search_query" type="id"/>
+    <item name="ide_project_search_status" type="id"/>
+    <item name="ide_project_search_results" type="id"/>
+    <item name="ide_project_search_case" type="id"/>
+    <item name="ide_project_search_regex" type="id"/>
+    <item name="ide_project_replace_text" type="id"/>
+    <item name="ide_project_replace_groups" type="id"/>
+    <item name="ide_project_replace_preview" type="id"/>
+    <item name="ide_project_replace_files" type="id"/>
+    <item name="ide_project_replace_review" type="id"/>
+</resources>

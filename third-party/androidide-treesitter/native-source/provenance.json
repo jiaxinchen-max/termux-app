@@ -1,0 +1,38 @@
+[
+  {
+    "name": "tree-sitter-lib",
+    "repository": "tree-sitter/tree-sitter",
+    "revision": "ca7d15add61bf77391d387d26441599b96c0eb9c",
+    "archive_sha256": "cf2b0dc6bc81839a519420b9ec6e78913db90e199d4b32468149d137ec7ef9c0"
+  },
+  {
+    "name": "java",
+    "repository": "AndroidIDEOfficial/tree-sitter-java",
+    "revision": "b882ba058034c200be5c392d1275941fe64fe216",
+    "archive_sha256": "27925c2672c1afec6dda5f9e6e3db2b0b4d95e93e522b7f51be3d01e627853a7"
+  },
+  {
+    "name": "json",
+    "repository": "tree-sitter/tree-sitter-json",
+    "revision": "3b129203f4b72d532f58e72c5310c0a7db3b8e6d",
+    "archive_sha256": "45e87321f626af23d974252406f0cad42920094217fcb7995131719d1a5ab82b"
+  },
+  {
+    "name": "kotlin",
+    "repository": "AndroidIDEOfficial/tree-sitter-kotlin",
+    "revision": "6590e9ba746f3042a5c23611a266a934c3d3289b",
+    "archive_sha256": "7c7172578900027a08ed54bd928b2783a26e2f0a86093b86df2b2cfebcffa409"
+  },
+  {
+    "name": "log",
+    "repository": "AndroidIDEOfficial/tree-sitter-log",
+    "revision": "268e9eba2a27f0429b998216d07394913c231672",
+    "archive_sha256": "87a9d63212b6a286bf7c0b0548b1e84587ec9beefbcb35ce94c68938834f0de2"
+  },
+  {
+    "name": "xml",
+    "repository": "AndroidIDEOfficial/tree-sitter-xml",
+    "revision": "a1e5891a40ad79ca476d48ad687a3f304f8ee735",
+    "archive_sha256": "01ba9251006c94c057d40ebb4409b254e44cf027ea59be28b429f985d51a7327"
+  }
+]

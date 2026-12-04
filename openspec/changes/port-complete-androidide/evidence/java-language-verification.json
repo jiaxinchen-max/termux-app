@@ -1,0 +1,86 @@
+{
+  "status": "Host_And_Native_Component_Verified_UI_Pending",
+  "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "scope": "Fixed compiler, three original AST visitors, formatter and module class index; not the complete original JavaLanguageServer",
+  "component": {
+    "component": "androidide-java-language-7748b4d61d150b04d06fc37dc35c42cdec9b2b43c20f11e972e1364f002cfce1.jar",
+    "bytes": 7768165,
+    "sha256": "7748b4d61d150b04d06fc37dc35c42cdec9b2b43c20f11e972e1364f002cfce1",
+    "reproduction_jdk": "Amazon Corretto 17.0.10+7",
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+    "source": "androidide-java-language-source-7748b4d61d150b04d06fc37dc35c42cdec9b2b43c20f11e972e1364f002cfce1.zip",
+    "source_bytes": 2518916,
+    "source_sha256": "5f35672885399506594013402539c82620b95ef5f827c2dd75a9e440419e0520",
+    "pinned_source_files": 659
+  },
+  "host_tests": {
+    "tests": 70,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "skip_reason": "Linux-only process-group integration test on macOS",
+    "commands": [
+      ":termux-ui:testDebugUnitTest --tests com.termux.ui.ide.*",
+      ":termux-ui:testDebugUnitTest --tests com.termux.ui.data.SettingsPageTest"
+    ]
+  },
+  "java_component_tests": {
+    "tests": 11,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "platform": "macOS/Corretto17.0.10; Linux/Corretto17.0.10 and Linux/Temurin17.0.21"
+  },
+  "native_device": "java-native-device.json",
+  "native_cancellation": "java-native-cancellation.json",
+  "apk": {
+    "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "bytes": 46561651,
+    "sha256": "89c1cae9a0831bd1d506f37cdd478973bff27bb3b554920b4d85660faadfb4ee",
+    "min_sdk": 21,
+    "target_sdk": 28,
+    "test_only": false,
+    "abi": "arm64-v8a",
+    "installed_by_agent": false,
+    "build_platform": "macOS",
+    "command": ":app:assembleDebug -Pandroid.injected.build.abi=arm64-v8a -Pandroid.injected.testOnly=false",
+    "linux_components_rebuilt_during_apk": false,
+    "native_compiler_in_assets_or_dex": false,
+    "signature_verified": true
+  },
+  "source_reproduction": {
+    "build_exit": 0,
+    "image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+    "source_sha256": "5f35672885399506594013402539c82620b95ef5f827c2dd75a9e440419e0520",
+    "expected_sha256": "7748b4d61d150b04d06fc37dc35c42cdec9b2b43c20f11e972e1364f002cfce1",
+    "rebuilt_sha256": "7748b4d61d150b04d06fc37dc35c42cdec9b2b43c20f11e972e1364f002cfce1",
+    "identical": true,
+    "macos_identical": true,
+    "newer_jdk": "Temurin17.0.21 passed all 11 tests but produces different bytecode; exact reproduction uses the pinned Corretto image"
+  },
+  "publication": {
+    "status": "Published_And_Public_Download_Verified",
+    "target": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/ide-components",
+    "evidence": "java-public-download.json",
+    "overwrites_existing_assets": false
+  },
+  "preserved_user_changes": [
+    ".vscode/",
+    "seven dirty X11 submodules: status and diff hashes unchanged"
+  ],
+  "limitations": [
+    "Host UI end-to-end needs manual APK installation",
+    "Manual Java operations only; no automatic completion/diagnostics/import/code actions",
+    "No dependency source navigation or complete overload/constructor handling",
+    "Local Gradle configuration fingerprint does not cover all external scripts/composite builds",
+    "XML language/formatting, resources, designer and complete AndroidIDE parity remain incomplete"
+  ],
+  "strict_gate": "Unavailable",
+  "upstream_files_verified": 663,
+  "upstream_files_ignored_by_git": 0,
+  "remote_builders": {
+    "6022": "SSH handshake closed, later connect timeout; no authentication",
+    "7022": "SSH handshake closed; no authentication",
+    "fallback": "Existing local Colima Linux; isolated offline Docker build"
+  }
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_xml_format">Format XML</string>
+    <string name="ide_xml_working">Processing XML with the native component. Components are downloaded on first use.</string>
+    <string name="ide_xml_complete">Manual XML completion</string>
+    <string name="ide_xml_partial">XML results may be incomplete.</string>
+</resources>

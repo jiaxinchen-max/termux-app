@@ -1,0 +1,124 @@
+{
+  "status": "passed",
+  "component": {
+    "bytes": 1415173,
+    "sha256": "804e62fdac79222e2a1255392ff57442332968cd33ccc85869ba7d8993bd2952",
+    "source_zip_bytes": 3125026,
+    "source_zip_sha256": "7772a18158274ce157f743a0334daf4d2e85f4b71149c73a22834430ad0e1692",
+    "upstream_compiled_files": 103,
+    "resource_dependency_compiled_locally": false
+  },
+  "reproduction": "original-include-reproduction.json",
+  "engine": {
+    "status": "passed",
+    "original_include_stack_view_creations": 15,
+    "original_merge_stack_view_creations": 6,
+    "original_include_wrappers_and_raw_attributes": true,
+    "repeated_nested_and_main_merge": true,
+    "empty_and_single_merge_not_wrapped": true,
+    "complete_and_partial_include_params": true,
+    "radio_checked_replacement": true,
+    "protocol_zero_flattened_compatibility": true,
+    "cycle_and_included_failure_cleanup": true,
+    "nonexistent_source_paths_no_file_io": true,
+    "elapsed_ms": 6733
+  },
+  "ui": {
+    "original_include_model_wrappers": true,
+    "native_android_parity_nodes": 9,
+    "style_inherited_overlay_and_xml_precedence": true,
+    "explicit_null_blocks_style_overlay": true,
+    "theme_selected_once_style_re_resolved": true,
+    "include_root_suppression_and_merge_propagation": true,
+    "native_include_params": true,
+    "widget_defaults_and_appearance_do_not_select_overlay": true,
+    "style_picker_history_and_recreate": true,
+    "single_editor_undo_redo": true,
+    "resources_and_manifest_unchanged": true,
+    "references_preserved_on_save": true,
+    "gradle_sync_runs": 0
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "6217659aa5ff029adda0d410f7a8ce513fd2721c5ea2d4ca41e3dc5a1ceb4d4a",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48897380,
+    "apk_sha256": "6217659aa5ff029adda0d410f7a8ce513fd2721c5ea2d4ca41e3dc5a1ceb4d4a",
+    "dex_files": 17,
+    "classes": 15706,
+    "optional_xml_processor_embedded": false,
+    "previous_apk_bytes": 48897380,
+    "delta_bytes": 0
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 182,
+    "assets": [
+      {
+        "name": "designer-drawables-v27-804e62fdac79.jar",
+        "id": 812157606,
+        "bytes": 1415173,
+        "sha256": "804e62fdac79222e2a1255392ff57442332968cd33ccc85869ba7d8993bd2952",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v27-804e62fdac79.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v27-804e62fdac79-sources.zip",
+        "id": 812157788,
+        "bytes": 3125026,
+        "sha256": "7772a18158274ce157f743a0334daf4d2e85f4b71149c73a22834430ad0e1692",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v27-804e62fdac79-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v27-804e62fdac79.properties",
+        "id": 812158123,
+        "bytes": 254,
+        "sha256": "e3829ce9f50d6e8130a6ef1f6b4648800dcd1335a726c805ac81343643afc7b4",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v27-804e62fdac79.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 185
+  },
+  "source_audit": "original-include-source-audit.json",
+  "actual_reuse": [
+    "Original onCreateIncludedView resolves exact selected SnapshotModule references, runs separate original XmlProcessor and doInflate results, restores caller layout context and replaces the parent model child with original IncludeView",
+    "Original onCreateMergedView attaches merge children and namespace declarations directly, including empty/main/single-result merges",
+    "Original componentFactory builds IncludeView attributes from authored snapshot metadata; effective property callbacks are not applied twice",
+    "Host resource/theme/parameter preparation is retained alongside structural boundaries; ordinary visible child list is unchanged for legacy policy/history/drag paths"
+  ],
+  "sdk_adaptations": [
+    "Source LayoutFile follows the current resource Source path instead of always primaryInflatingFile",
+    "Original include early return additionally recognizes merge resources, avoiding a wrapper/attribute override for a single merged result",
+    "SDK applyAttributes override retains authored include attributes with apply=false while preserving already prepared native property/layout results",
+    "SnapshotModule copies exact per-occurrence reference/processor tables; generated aliases are internal and source paths are never opened",
+    "resourcesProtocol default0 keeps older engines on flat snapshots, protocol1 enables include/merge boundaries",
+    "768 total structural nodes/256 actual views/48 structural depth/8 include depth/257 resource documents/2MiB serialized resource bytes; existing source/visible expansion limits remain"
+  ],
+  "limits": [
+    "Effective include overrides and styles are still prepared by the host before the original control path; full original raw AbstractParser/project module lookup remains pending",
+    "Original IDTable is active inside original resource processing but actual native ID/rule assignments still use existing host maps",
+    "Original IncludeView.removeFromParent delegates to embedded.removeFromParent while parent children hold the wrapper; audit/fix this model API before moving source editing/removal to that API. Current production delete/history/teardown use existing host/owner paths and do not call it.",
+    "Palette/applyBasic metadata and further module/resource invalidation/ownership work remain pending",
+    "Only selected resource snapshots are exposed to the original control path; this is not the original global project manager or unbounded filesystem resolver.",
+    "UI test enables the real plugin explicitly, checks IncludeView versus single-merge model classes and compares nine native Android nodes including theme/color/text and include dimensions; edit/picker/recreate/undo/redo/save preserves references and other fixture resources.",
+    "Two directly affected ART methods only; old language/game or all-widget regressions not repeated. Existing API35 emulator only."
+  ],
+  "next": "Connect original ID resolution to native assignments and original handlers, audit/fix wrapper model removal, then complete project/resource/AbstractParser and palette metadata"
+}

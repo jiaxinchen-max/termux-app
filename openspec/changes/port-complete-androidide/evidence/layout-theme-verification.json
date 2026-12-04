@@ -1,0 +1,179 @@
+{
+  "status": "local_preview_theme_subset_implemented_installed_and_output_project_built_full_migration_in_progress",
+  "time": "2026-11-29T20:34:04.487634+08:00",
+  "builder_preflight": {
+    "ssh": "connected",
+    "linux": true,
+    "jdk": "Corretto 17.0.10+7 via configured absolute path; non-interactive PATH has no java",
+    "free_gib_approx": 54,
+    "new_component_builds": 0
+  },
+  "execution": "SDK-dependent host implementation, tests, APK assembly, existing-device validation local; no VM/container/AVD started; no standalone components built",
+  "features": [
+    "Manual local preview theme picker; explicit None and selected theme survive Activity recreation without editing XML, Manifest or undo history",
+    "Local/framework attribute namespaces and shorthand; mixed scalar/theme references, cycle/missing/depth reporting",
+    "Explicit XML > explicit style > supported widget default style > base text defaults; local inherited raw style cache shared without resolving theme values globally",
+    "XML android:theme overlays isolated by subtree; include overlay takes precedence over included root and propagates through merge",
+    "Prepared include roots never reapply widget defaults after whole-layout-param replacement",
+    "Selected preview theme color windowBackground; subtree windowBackground does not replace the canvas",
+    "Theme attribute property suggestions and local style picker"
+  ],
+  "limits": {
+    "theme_reference_steps": 16,
+    "style_parent_depth": 16,
+    "scope": "default local res/values and res/layout snapshots",
+    "widget_default_styles": [
+      "android:textViewStyle",
+      "android:buttonStyle",
+      "android:editTextStyle",
+      "android:checkboxStyle",
+      "android:radioButtonStyle",
+      "android:switchStyle"
+    ],
+    "base_text_defaults": [
+      "android:textColor or android:textColorPrimary",
+      "android:textSize",
+      "android:textStyle"
+    ],
+    "window_background": "color only"
+  },
+  "host_tests": {
+    "new_theme_tests": {
+      "name": "com.termux.ui.ide.IdeLayoutThemeTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.25"
+    },
+    "related_tests": {
+      "styles": 10,
+      "includes": 9,
+      "passed": true,
+      "evidence": "layout-theme-unit-build.log"
+    },
+    "initial_failure": "One new test used android:text with only xmlns:a declared; corrected the fixture to a:text. No product failure.",
+    "full_regression_rerun": false
+  },
+  "apk_build": {
+    "status": "passed",
+    "gradle_seconds_as_reported": 30,
+    "host_boundary": {
+      "status": "passed",
+      "apk_sha256": "f5a70435c37b1acca0a90f8b064a08885e9f2d3335f47f372666cc3ceb4141e6",
+      "apk_bytes": 48882696,
+      "dex_count": 17,
+      "defined_classes": 15630,
+      "missing_classes": [],
+      "errors": []
+    }
+  },
+  "device": {
+    "status": "passed",
+    "distinct_flows": 1,
+    "executions": 1,
+    "instrumentation_seconds": 10.745,
+    "device": "emulator-5556",
+    "metrics": {
+      "preview_theme_picker": true,
+      "theme_attributes_and_widget_style": true,
+      "subtree_overlay_isolation": true,
+      "include_theme_overrides_root": true,
+      "include_layout_params": true,
+      "selected_window_background_only": true,
+      "selection_and_none_survive_recreate": true,
+      "theme_selection_does_not_edit_xml_or_history": true,
+      "single_editor_undo_redo": true,
+      "resource_files_unchanged": true,
+      "references_preserved_on_save": true,
+      "gradle_sync_runs": 0
+    }
+  },
+  "output_android_project": {
+    "actual_saved_device_xml": true,
+    "inputs": {
+      "main.xml": {
+        "bytes": 669,
+        "sha256": "cc3371712ece17310be09cf6fe456cc451d8b18724b802329a3be4a479fa592d"
+      },
+      "panel.xml": {
+        "bytes": 155,
+        "sha256": "f3afa59fba04b5ad9b3643a164a896d790abd88e697c505f426cd520286d3c9e"
+      },
+      "styles.xml": {
+        "bytes": 863,
+        "sha256": "938a6964928051a06d7fe1e543e790e361aa7d5feb833fe6c82e752dbfeb5242"
+      }
+    },
+    "fixture_manifest_theme": "@style/PreviewBlue",
+    "status": "passed",
+    "gradle_seconds_as_reported": 7,
+    "agp": "8.6.1",
+    "compile_sdk": 34,
+    "full_android_gradle_project": true,
+    "apk": {
+      "bytes": 9160,
+      "sha256": "b64c974eee5562934ba03cbf55199a830e378461dc0c5b4682d46907eba1ee83"
+    },
+    "fixture_installed": false
+  },
+  "installed": [
+    {
+      "package": "com.termux",
+      "apk": "/Users/chenjiaxin/StudioProjects/termux-app/app/build/outputs/apk/debug/termux-app_apt-android-7-debug_universal.apk",
+      "bytes": 48882696,
+      "sha256": "f5a70435c37b1acca0a90f8b064a08885e9f2d3335f47f372666cc3ceb4141e6",
+      "certificate_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "installed_sha256": "f5a70435c37b1acca0a90f8b064a08885e9f2d3335f47f372666cc3ceb4141e6"
+    },
+    {
+      "package": "com.termux.test",
+      "apk": "/Users/chenjiaxin/StudioProjects/termux-app/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "bytes": 1194670,
+      "sha256": "4b9cc601efc60ac72f8af06eb15661a1531774b50aefcc0f1d6d2f1a2daa8006",
+      "certificate_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+      "abis": [],
+      "installed_sha256": "4b9cc601efc60ac72f8af06eb15661a1531774b50aefcc0f1d6d2f1a2daa8006"
+    }
+  ],
+  "visual_inspection": {
+    "path": "layout-theme-preview.png",
+    "sha256": "de6b9beec369f780b23d558c2ae5092a3c60e39965c5fd3708903da0a5c00755",
+    "inspected": true,
+    "observed": "Blue selected-theme text, green subtree and included text, pale selected-theme canvas, included root margin override and selection outline visible; all controls visible."
+  },
+  "preserved": {
+    "original_projects": 4,
+    "existing_models": 12,
+    "preferences_unchanged": true,
+    "dirty_x11_submodules": 7,
+    "test_project_and_cache_removed": true,
+    "native_device_java": "",
+    "disk_free_gib": 59.72
+  },
+  "new_public_assets": 0,
+  "java_v14_and_logsender_public_delivery_pending": true,
+  "remaining": [
+    "Manifest application/activity theme inference and merged/variant theme association",
+    "Framework/dependency style parents and full resource/attribute semantics",
+    "Style-provided android:theme, textAppearance and remaining widget attributes",
+    "Qualified, variant, dependency and drawable resources; cross-resource-set include",
+    "Custom widgets, complete inflater coverage and wider project/platform compatibility"
+  ],
+  "source_sha256": {
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutTheme.java": "1c587fd36422c1ab32718ce2c5d3177b32c46b4cf5c59f238fc422144f02935c",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutStyles.java": "58c7a72cfa3cc03a3074a4b6c20c97a394204f500f24c7266e9c44d438ea28b4",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutExpansion.java": "875d1549321f773ed0135a1c93b2dc3e0c82183baf02c74e421f5ce7a6ff87f6",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutPreview.java": "e2da0a1659d3d861ef0454bf7ecfbc6e7b803275e01bb81eee30d671ba627d1f",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutDesigner.java": "510c08887df288fcfde11656b4d9b08aea452fd4d4dd1177a370d5996598dd5d",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutDocument.java": "ae21b48b7ee7e399b0451ac4b793e8cfa9a58f9caae2f1d58ac66644db336980",
+    "termux-ui/src/main/res/values/ide_designer_strings.xml": "e0db497c6cb18a65486f88179d5f93d272cf46a70f8b5e877381f8473ed5331e",
+    "termux-ui/src/main/res/values-zh-rCN/ide_designer_strings.xml": "b30f8dc5380327b9c65217db6e8fca028f67ae7f179d51c499fec2596e2473b1",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeLayoutThemeTest.java": "f8652fc292ddc390abc55d4d3d9975285025eb6f716ec4786b40720dfe0df081",
+    "app/src/androidTest/java/com/termux/app/IdeLayoutDesignerUiTest.java": "f931c15396f66fb089c1d947dacccebcbcd4da3545ff8310335c13dbfede1071",
+    "tools/ide/verify-layout-designer.py": "a09b574fcfcb2a8ab7391fde119bdc9d3a55d92719865b3aa0df76263206c217"
+  }
+}

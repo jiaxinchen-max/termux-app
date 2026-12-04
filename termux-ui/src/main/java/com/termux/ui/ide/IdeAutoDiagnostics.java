@@ -1,0 +1,106 @@
+package com.termux.ui.ide;
+
+import java.io.IOException;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.LongSupplier;
+
+/** UI-thread state machine. Worker receipts never retain callbacks, editors or activities. */
+public final class IdeAutoDiagnostics<S, R> implements AutoCloseable {
+    public static final long IDLE_MILLIS = 2000;
+    public enum State { DISABLED, PAUSED, WAITING, WORKING, READY, FAILED }
+    public interface Task<R> { R run() throws Exception; void cancel(); }
+    public interface View<S, R> {
+        S capture() throws Exception;
+        Task<R> task(S snapshot);
+        boolean current(S snapshot);
+        void complete(S snapshot, R result, Exception error);
+        void state(State state);
+    }
+    private static final ThreadPoolExecutor LANE = new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS,
+        new LinkedBlockingQueue<>(), run -> { Thread thread = new Thread(run, "ide-auto-diagnostics"); thread.setDaemon(true); return thread; });
+    private final Executor executor;
+    private final LongSupplier clock;
+    private View<S, R> view;
+    private Job<S, R> job;
+    private boolean enabled, paused = true, wanted, closed;
+    private long generation, due;
+    private State state = State.DISABLED;
+
+    public IdeAutoDiagnostics(LongSupplier clock, View<S, R> view) { this(clock, view, LANE); }
+    public IdeAutoDiagnostics(LongSupplier clock, View<S, R> view, Executor executor) {
+        this.clock = clock; this.view = view; this.executor = executor;
+    }
+    public void enabled(boolean value) {
+        if (closed || enabled == value) return;
+        enabled = value; changed();
+    }
+    public void paused(boolean value) {
+        if (closed || paused == value) return;
+        paused = value; changed();
+    }
+    public void changed() {
+        if (closed) return;
+        generation++; wanted = enabled; due = clock.getAsLong() + IDLE_MILLIS;
+        if (job != null) job.cancel();
+        status(!enabled ? State.DISABLED : paused ? State.PAUSED : State.WAITING);
+    }
+    public State state() { return state; }
+    public void tick() {
+        if (closed) return;
+        if (job != null && job.finished) {
+            Job<S, R> done = job; job = null;
+            if (enabled && !paused && !done.cancelled.get() && done.generation == generation) {
+                if (view.current(done.snapshot)) {
+                    view.complete(done.snapshot, done.result, done.error);
+                    status(done.error == null ? State.READY : State.FAILED);
+                } else changed();
+            }
+        }
+        if (job != null || !enabled || paused || !wanted || clock.getAsLong() < due) return;
+        try {
+            S snapshot = view.capture();
+            if (snapshot == null) return; // Busy view retries on the next tick, without a queued worker.
+            Job<S, R> next = new Job<>(generation, snapshot, view.task(snapshot), executor);
+            job = next; wanted = false; status(State.WORKING); executor.execute(next);
+        } catch (Exception error) {
+            job = null; wanted = false; view.complete(null, null, error); status(State.FAILED);
+        }
+    }
+    private void status(State next) {
+        if (state != next) { state = next; view.state(next); }
+    }
+    @Override public void close() {
+        if (closed) return;
+        closed = true; generation++;
+        if (job != null) job.cancel();
+        job = null; view = null;
+    }
+    private static final class Job<S, R> implements Runnable {
+        final long generation;
+        final S snapshot;
+        final Task<R> task;
+        final Executor executor;
+        final AtomicBoolean cancelled = new AtomicBoolean();
+        volatile boolean finished;
+        R result;
+        Exception error;
+        Job(long generation, S snapshot, Task<R> task, Executor executor) {
+            this.generation = generation; this.snapshot = snapshot; this.task = task; this.executor = executor;
+        }
+        void cancel() {
+            if (!cancelled.compareAndSet(false, true)) return;
+            task.cancel();
+            if (executor instanceof ThreadPoolExecutor && ((ThreadPoolExecutor)executor).remove(this)) finished = true;
+        }
+        @Override public void run() {
+            try {
+                if (!cancelled.get()) {
+                    result = task.run();
+                    if (result == null) error = new IOException("Empty automatic diagnostics response");
+                }
+            } catch (Exception failure) { error = failure; }
+            finally { finished = true; }
+        }
+    }
+}

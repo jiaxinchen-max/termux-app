@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_java_remove_unused_throws">Remove unused throws</string>
+    <string name="ide_java_remove_unused_throws_description">Remove the selected unused checked exception declaration. Keep other types and comments. Recompile the analyzed sources and reject any new errors before previewing this draft edit.</string>
+</resources>

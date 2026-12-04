@@ -1,0 +1,27 @@
+{
+  "repository": "https://github.com/AndroidIDEOfficial/AndroidIDE",
+  "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "files": {
+    "core/app/src/main/java/com/itsaky/androidide/services/log/LogReceiverImpl.kt": "d1ad810fc1de03ae3791b67e92ac32c875d5c7bd72fa8238975e8162d6df0ed9",
+    "core/app/src/main/java/com/itsaky/androidide/services/log/LogReceiverService.kt": "3bdc30e588171310548bbea2ef823e99907d6296df6db940a5b6e37de1feccbb",
+    "core/app/src/main/java/com/itsaky/androidide/services/log/LogSenderHandler.kt": "777c4aa99cd0d683e0bfb5bbe2aea59bddc969e7bdee91bfb04332ebf8d4e26b",
+    "logging/logsender/src/main/AndroidManifest.xml": "a8bfd89ee30e1ed50f92d4522634f04e1a33d1643ecb867b82dc303865f5b4fd",
+    "logging/logsender/src/main/aidl/com/itsaky/androidide/logsender/ILogReceiver.aidl": "69f12f85fac8c65f0903f9eef77d358db181f8281925286925df2139d24d0f99",
+    "logging/logsender/src/main/aidl/com/itsaky/androidide/logsender/ILogSender.aidl": "b0e77b31786597b43b70d3c9babc63c5681dc54a775b76fceb037c1fc61c572d",
+    "logging/logsender/src/main/java/com/itsaky/androidide/logsender/LogSender.java": "5abe625feadd271e65ed33ffdb9f8c693f62bb70b3c3dc9d95d063e026e50dbe",
+    "logging/logsender/src/main/java/com/itsaky/androidide/logsender/LogSenderService.java": "2de22788f10fd799e39c5d7f0ca9457eb3b62405ff4e239489cfb32d54a6fec3",
+    "logging/logsender/src/main/java/com/itsaky/androidide/logsender/socket/AbstractSocketCommand.java": "14a29a326ccd52de93f93451c38dad0254d6ab0836d766a6f36af3b542e27583",
+    "logging/logsender/src/main/java/com/itsaky/androidide/logsender/socket/ISocketCommand.java": "1c46f5601eea400ad42ce3f9f43b473056d2380f848f5fdd800120827ae35e47",
+    "logging/logsender/src/main/java/com/itsaky/androidide/logsender/socket/SenderInfoCommand.java": "62cbccebdcf35ced326aa0adb3a5362e3ae5b9348669184f00be694da5adaf3f",
+    "logging/logsender/src/main/java/com/itsaky/androidide/logsender/socket/SignalCommand.java": "b02a632be7513ae0a5bc3d33a6f1b6e9b4050865ea4f4d8327c55037cc2ecdb7",
+    "logging/logsender/src/main/java/com/itsaky/androidide/logsender/socket/SocketCommandParser.java": "2049b5b1e5b977dd35eb5e027cacf9381b384f5187afb432ee433826adbd4551",
+    "logging/logsender/src/main/java/com/itsaky/androidide/logsender/utils/LogReader.java": "efe47430ac74211899839526d3107ecb80176982f80c52bc59a593a4ab53971c",
+    "logging/logsender/src/main/java/com/itsaky/androidide/logsender/utils/LogSenderInstaller.java": "621a08cba1e10bf1c6aee37146eaf681855deea9f8fb025068c811feec29d86a",
+    "logging/logsender/src/main/java/com/itsaky/androidide/logsender/utils/Logger.java": "16eff398f27de9c3197113d9ad1eb5a155719921ee6046e784e34b785c0aa1cd",
+    "logging/logsender/src/main/res/drawable/ic_androidide_log.xml": "5f79845d396e874aad73051ae3df1ac08da5ff694d6e900deba3978a03840f68",
+    "logging/logsender/src/main/res/values/bools.xml": "5f1e6b3b26b91a18a8d0e3c08d11619a5c819167265e86186d1e3b07c9aa6d4a",
+    "logging/logsender/src/main/res/values/strings.xml": "ea457b28e01d09a0ab3f426fcce9b843fb6b8055721ef022293a890902381978",
+    "tooling/plugin/src/main/java/com/itsaky/androidide/gradle/LogSenderPlugin.kt": "d16395906866ad82fdd12200be0a93db6c2cf91dd953f34aba74599e9878e881",
+    "utilities/shared/src/main/java/com/itsaky/androidide/models/LogLine.kt": "9e5cb7f29e00ac7cddc16c6a0fa979ab888e05e823441232d37322642874f399"
+  }
+}

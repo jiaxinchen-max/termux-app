@@ -1,0 +1,79 @@
+{
+  "status": "Host_And_Native_Component_Verified_UI_Pending",
+  "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "scope": "Original XMLFormatter/XMLFormatterDocument/XMLBuilder/TextEdit with native host settings and content-preservation adapter; not complete XMLLanguageServer",
+  "component": {
+    "component": "androidide-xml-language-375f90b62f5e308dbb6b129277f15c5d5dbdbec4a675fdc27e43ebcf27dfaed4.jar",
+    "bytes": 49585,
+    "sha256": "375f90b62f5e308dbb6b129277f15c5d5dbdbec4a675fdc27e43ebcf27dfaed4",
+    "source": "androidide-xml-language-source-375f90b62f5e308dbb6b129277f15c5d5dbdbec4a675fdc27e43ebcf27dfaed4.zip",
+    "source_bytes": 98357,
+    "source_sha256": "1854ca1ec2ff619bbf83bf88b2760611d687db28f3b1bf80271141955aa7f805",
+    "tooling_sha256": "983dc4968a5f1800226e391031a1da26a58784f41c681b254c2496f4714b59df",
+    "pinned_source_files": 4,
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90"
+  },
+  "host_tests": {
+    "tests": 73,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "command": ":termux-ui:testDebugUnitTest --tests com.termux.ui.ide.* --tests com.termux.ui.data.SettingsPageTest",
+    "final_pin_and_rpc_tests": 2,
+    "final_pin_and_rpc_failures": 0
+  },
+  "xml_component_tests": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "source_reproduction": {
+    "build_exit": 0,
+    "image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+    "source_sha256": "1854ca1ec2ff619bbf83bf88b2760611d687db28f3b1bf80271141955aa7f805",
+    "expected_sha256": "375f90b62f5e308dbb6b129277f15c5d5dbdbec4a675fdc27e43ebcf27dfaed4",
+    "rebuilt_sha256": "375f90b62f5e308dbb6b129277f15c5d5dbdbec4a675fdc27e43ebcf27dfaed4",
+    "identical": true
+  },
+  "first_online_source_build": {
+    "source_sha256": "1854ca1ec2ff619bbf83bf88b2760611d687db28f3b1bf80271141955aa7f805",
+    "expected_sha256": "375f90b62f5e308dbb6b129277f15c5d5dbdbec4a675fdc27e43ebcf27dfaed4",
+    "build_exit": 0,
+    "rebuilt_sha256": "375f90b62f5e308dbb6b129277f15c5d5dbdbec4a675fdc27e43ebcf27dfaed4",
+    "identical": true
+  },
+  "apk": {
+    "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "bytes": 48786849,
+    "sha256": "a08a25096344a46001d55c59094f4c00025f8168f94af9f8c5442c6501f56c09",
+    "testOnly": false,
+    "minSdk": 21,
+    "targetSdk": 28,
+    "abi": "arm64-v8a",
+    "installed_by_agent": false,
+    "native_services_in_art": false,
+    "signature_verified": true
+  },
+  "publication": {
+    "status": "Published_And_Public_Download_Verified",
+    "target": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/ide-components",
+    "evidence": "xml-public-download.json",
+    "overwrites_existing_assets": false
+  },
+  "device_evidence": [
+    "xml-native-device.json",
+    "xml-native-cancellation.json"
+  ],
+  "preserved_user_changes": [
+    ".vscode/",
+    "Seven dirty X11 submodules: identical status and diff hashes"
+  ],
+  "limitations": [
+    "Manual APK install required before full host menu/download/rotation/undo UI regression",
+    "Fixed whole-document formatting defaults only; full XML settings not ported",
+    "XML semantic completion, resources and designer remain incomplete",
+    "DTD/DOCTYPE documents intentionally unsupported"
+  ],
+  "strict_gate": "Unavailable"
+}

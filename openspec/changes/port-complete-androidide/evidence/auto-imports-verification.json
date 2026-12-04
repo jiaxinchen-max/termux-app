@@ -1,0 +1,52 @@
+{
+  "status": "passed",
+  "date": "2026-12-01",
+  "feature": "batch Java diagnostic import fixes",
+  "java_component_version": 19,
+  "remote_job": "/home/builder/ide-component-builder/jobs/java-auto-imports-v19-1796098966",
+  "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "reuse": "existing compiled relocated javac and exact JavaImports; AutoFixImportsAction is a pinned interaction reference, not newly compiled",
+  "component": {
+    "component": "androidide-java-language-4d3a23250b108cc3a20067ab807b2ce09417fc38edd83e6ad42ba87c01479f22.jar",
+    "bytes": 9787083,
+    "sha256": "4d3a23250b108cc3a20067ab807b2ce09417fc38edd83e6ad42ba87c01479f22",
+    "reproduction_jdk": "Amazon Corretto 17.0.10+7",
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+    "source": "androidide-java-language-source-4d3a23250b108cc3a20067ab807b2ce09417fc38edd83e6ad42ba87c01479f22.zip",
+    "source_bytes": 3355800,
+    "source_sha256": "efc9e6b36c1d76fd76934c957f36cec98cf050a6c054096f393243a2afef0aec",
+    "pinned_source_files": 709
+  },
+  "remote_tests": 7,
+  "source_reproduction": "auto-imports-reproduction.json",
+  "fat_jar_protocol": "auto-imports-fat-jar-smoke.json",
+  "device_test_seconds": 22.319,
+  "device_ui": {
+    "status": "passed",
+    "ambiguity_chooser_and_cancel": true,
+    "batch_single_character_and_other_unsaved_source": true,
+    "preview_cancel_and_recreation_do_not_apply": true,
+    "crlf_license_body_and_selection": true,
+    "single_undo_after_recreation": true,
+    "disk_unchanged": true,
+    "gradle_jobs": 0,
+    "synced_at": 1795973354254,
+    "elapsed_ms": 21646
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48903260,
+    "apk_sha256": "bd1f21201d9ebfc42d8b22602aea25e7d695d4566b9fcb40e3b71b4c16a3a8a0",
+    "dex_files": 17,
+    "classes": 15762,
+    "optional_java_formatter_implementation_embedded": false
+  },
+  "host_apk_growth_bytes": 1464,
+  "publication": "auto-imports-publication.json",
+  "release_assets": 242,
+  "old_assets_unchanged": true,
+  "source_zip_stays_remote": true,
+  "five_projects_and_preferences_preserved": true,
+  "no_gradle_project_jobs": true,
+  "remaining": "unused declaration diagnostics/conversions/removals, missing method creation, resource and editor/language scope; full migration still InProgress"
+}

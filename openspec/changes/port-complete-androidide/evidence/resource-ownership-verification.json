@@ -1,0 +1,61 @@
+{
+  "status": "passed",
+  "host_tests": 3,
+  "host_test_seconds": 1.61,
+  "device_tests": 1,
+  "device_seconds": 14.401,
+  "ui": {
+    "status": "passed",
+    "cached_agp_schema_fixture_not_new_gradle_sync": true,
+    "layout_physically_under_app_owned_by_library_release": true,
+    "original_agp_merger_native_color_and_text": true,
+    "manifest_and_watch_paths_share_declared_owner": true,
+    "recreate_and_values_observer_reload": true,
+    "author_xml_unchanged": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0
+  },
+  "device_fixture": "Cached AGP-schema fixture with shared layout physically below app but declared by library/release; not a new live Gradle sync",
+  "original_resource_merger_used": true,
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "489a479fe5fac87ed4d726237b5e454bb124dd4f79db0f3014a9af236c370fb9",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48898412,
+    "apk_sha256": "489a479fe5fac87ed4d726237b5e454bb124dd4f79db0f3014a9af236c370fb9",
+    "dex_files": 17,
+    "classes": 15728,
+    "optional_xml_processor_embedded": false,
+    "previous_apk_bytes": 48898412,
+    "delta_bytes": 0,
+    "new_component": false,
+    "unchanged_optional_plugin": "ART v33"
+  },
+  "source_audit": {
+    "status": "implemented-device-verified",
+    "actual_change": [
+      "Module keeps direct selectedSourceSets and generatedResourceFolders separately from transitive resources",
+      "forResourceFile selects deepest declared root; equal-depth claims by distinct modules fail explicitly",
+      "Source-set selection, merged Manifest, Manifest watch paths and XML/resources native-client module context use the same resource owner",
+      "Java source ownership and explicit inactive layout directory fallback retain their existing paths"
+    ],
+    "remaining": [
+      "Shared-root ambiguity has no module chooser; it reports a clear error",
+      "Additional real AGP versions/custom generated root device projects",
+      "Unsaved resource/Manifest drafts, namespace/framework tables and linked IDs"
+    ]
+  },
+  "new_component_or_publication": false
+}

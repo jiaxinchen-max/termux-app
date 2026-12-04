@@ -1,0 +1,19 @@
+{
+  "job": "e1062cf0-a235-43e4-9ccc-d0242dea9d18",
+  "commit": "0c7b1603de83f6a9814c5710a3aa236205d71bc4",
+  "publickeyAccepted": true,
+  "unauthenticatedRejected": true,
+  "openedInEditor": true,
+  "cloneStageAndProcessGroupReaped": true,
+  "addressType": "ssh URL with OpenSSH host alias",
+  "status": "passed",
+  "device": "emulator-5556",
+  "androidApi": 35,
+  "installedApkSha256": "e423a28f47dd1ce0295e6e50ca27e7badd0968eafe3bc584e9e5e82264fad0f2",
+  "fixture": "OpenSSH 10.6p2 bound to 127.0.0.1; public-key-only read-only Git upload-pack",
+  "hostKeyChecking": "strict with a fixture-specific known_hosts record",
+  "test": "com.termux.app.IdeGitSshVerification#clonePrivateRepositoryUsingConfiguredTermuxSshKey",
+  "seconds": 20.408,
+  "fixtureAndConfigRemoved": true,
+  "originalAuthorizedKeysPreserved": true
+}

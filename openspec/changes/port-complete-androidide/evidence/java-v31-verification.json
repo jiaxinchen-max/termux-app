@@ -1,0 +1,86 @@
+{
+  "status": "passed",
+  "java": {
+    "component": "androidide-java-language-3c2219108a4c89d2fd926134123d21214464c910ad4452361d79cd13bcb7fe03.jar",
+    "bytes": 9955713,
+    "sha256": "3c2219108a4c89d2fd926134123d21214464c910ad4452361d79cd13bcb7fe03",
+    "reproduction_jdk": "Amazon Corretto 17.0.10+7",
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+    "source": "androidide-java-language-source-3c2219108a4c89d2fd926134123d21214464c910ad4452361d79cd13bcb7fe03.zip",
+    "source_bytes": 3469334,
+    "source_sha256": "13e4055238555e6b4441cc8e13ca37d3a981d444c484f7e96408c5038c7dfd6a",
+    "pinned_source_files": 751,
+    "version": 31,
+    "directory": "/home/builder/ide-component-builder/jobs/java-method-expansion-AFxsot/delivery",
+    "pin": "java-language-3c2219108a4c89d2fd926134123d21214464c910ad4452361d79cd13bcb7fe03.properties",
+    "pin_sha256": "774e361a4ac52d128287a5d50189998adc81672d294f1886a3935e7807bac160",
+    "pin_bytes": 308,
+    "tests": {
+      "com.termux.ide.java.JavaTriviaDiagnosticsTest": {
+        "tests": 2,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0
+      },
+      "com.termux.ide.java.JavaCompilationCacheTest": {
+        "tests": 2,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0
+      },
+      "com.termux.ide.java.JavaMethodDiagnosticsTest": {
+        "tests": 7,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0
+      }
+    },
+    "source_reproduction_byte_identical": true
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "6e7a86b2bebaf7f6087cbe852e3dbb5cffcf5c22df635ee2c64679fbf761e3a8",
+    "apk_bytes": 46129201,
+    "dex_count": 17,
+    "defined_classes": 15948,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk"
+  },
+  "device": {
+    "status": "passed",
+    "serial": "emulator-5556",
+    "test": "com.termux.ui.ide.IdeJavaCompilationCacheDeviceTest#reusesConstructorLambdaAndLocalClassAnalysisForEditorQueries",
+    "seconds": 4.277,
+    "apk_sha256": "6e7a86b2bebaf7f6087cbe852e3dbb5cffcf5c22df635ee2c64679fbf761e3a8",
+    "component_sha256": {
+      "java": "3c2219108a4c89d2fd926134123d21214464c910ad4452361d79cd13bcb7fe03"
+    },
+    "cold_javac_diagnostics_match": true,
+    "original_project_and_model_preserved": true
+  },
+  "host_tests": {
+    "tests": 20,
+    "skipped": 0,
+    "errors": 0,
+    "failures": 0
+  },
+  "sdk_navigation": {
+    "platform": "android-34-ext12",
+    "catalog": "https://dl.google.com/android/repository/repository2-3.xml",
+    "platform_sha1": "ba80ccbcc29b29f25ac926a08c0b2777f0bce842",
+    "published_java_version_used": 30,
+    "agp_variants": {
+      "8.5.2": "release",
+      "8.6.1": "debug"
+    },
+    "attachment_checks": [
+      "platform android.jar",
+      "optional android.test.mock.jar",
+      "same-API fallback to android-34 sources"
+    ],
+    "exact_definition": "android.util.Log.isLoggable(String,int)",
+    "minor_sdk_36_1_path_unit_test": true
+  },
+  "publication": "java-v31-publication.json"
+}

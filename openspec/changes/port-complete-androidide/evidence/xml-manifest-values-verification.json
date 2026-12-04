@@ -1,0 +1,142 @@
+{
+  "component": {
+    "component": "androidide-xml-language-d3f2051dc214300002f86d138dfda5cd7fb6628aa7cd9659d4444d515d218c36.jar",
+    "bytes": 10236979,
+    "sha256": "d3f2051dc214300002f86d138dfda5cd7fb6628aa7cd9659d4444d515d218c36",
+    "source": "androidide-xml-language-source-d3f2051dc214300002f86d138dfda5cd7fb6628aa7cd9659d4444d515d218c36.zip",
+    "source_bytes": 403138,
+    "source_sha256": "2e38555c2f286d31d2f9ce8802537fc6fffcf349b9f406dcdcd7aace64f79b36",
+    "tooling_sha256": "983dc4968a5f1800226e391031a1da26a58784f41c681b254c2496f4714b59df",
+    "pinned_source_files": 95,
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90"
+  },
+  "source_audit": {
+    "status": "passed",
+    "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "source_zip_sha256": "2e38555c2f286d31d2f9ce8802537fc6fffcf349b9f406dcdcd7aace64f79b36",
+    "upstream_lock_files": 95,
+    "upstream_permission_and_matcher_compiled": [
+      "xml/permissions/Permission",
+      "xml/permissions/ManifestPermissionConstants",
+      "fuzzysearch/FuzzySearch"
+    ],
+    "tests": {
+      "ManifestValueCompletionTest": 3,
+      "ModuleResourceNamespacesTest": 4,
+      "NamespaceImportTest": 2,
+      "OriginalModuleResourcesTest": 5,
+      "PackageUriCompletionTest": 3,
+      "ProjectResourceCacheTest": 2,
+      "ResourceSchemaCompletionTest": 3,
+      "XmlCompletionTest": 8
+    },
+    "test_count": 30,
+    "license_and_notices_present": true,
+    "tooling_input_verified": true
+  },
+  "host_tests": {
+    "status": "passed",
+    "tests": 10,
+    "suites": {
+      "IdeXmlCompletionSnapshotTest": 9,
+      "IdeXmlComponentPinTest": 1
+    }
+  },
+  "reproduction": {
+    "status": "passed",
+    "identical": true,
+    "jar_sha256": "d3f2051dc214300002f86d138dfda5cd7fb6628aa7cd9659d4444d515d218c36",
+    "source_zip_sha256": "2e38555c2f286d31d2f9ce8802537fc6fffcf349b9f406dcdcd7aace64f79b36",
+    "source_zip_stayed_remote": true,
+    "fresh_extracted_offline_source": true
+  },
+  "publication": {
+    "status": "passed",
+    "old_assets": 287,
+    "source_zip_stored_remotely": true,
+    "assets": [
+      {
+        "name": "androidide-xml-language-d3f2051dc214300002f86d138dfda5cd7fb6628aa7cd9659d4444d515d218c36.jar",
+        "bytes": 10236979,
+        "sha256": "d3f2051dc214300002f86d138dfda5cd7fb6628aa7cd9659d4444d515d218c36",
+        "id": 817176269,
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-d3f2051dc214300002f86d138dfda5cd7fb6628aa7cd9659d4444d515d218c36.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "androidide-xml-language-source-d3f2051dc214300002f86d138dfda5cd7fb6628aa7cd9659d4444d515d218c36.zip",
+        "bytes": 403138,
+        "sha256": "2e38555c2f286d31d2f9ce8802537fc6fffcf349b9f406dcdcd7aace64f79b36",
+        "id": 817177124,
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-source-d3f2051dc214300002f86d138dfda5cd7fb6628aa7cd9659d4444d515d218c36.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "xml-language-d3f2051dc214300002f86d138dfda5cd7fb6628aa7cd9659d4444d515d218c36.properties",
+        "bytes": 387,
+        "sha256": "993af0d1ee792e9126124707969cda3f436266617f6d459d2c6e426e12aa4a52",
+        "id": 817177306,
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/xml-language-d3f2051dc214300002f86d138dfda5cd7fb6628aa7cd9659d4444d515d218c36.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 290
+  },
+  "device_result": {
+    "status": "passed",
+    "actual_platform_values": [
+      "android.permission.CAMERA",
+      "android.hardware.camera",
+      "android.intent.action.VIEW",
+      "android.intent.action.BOOT_COMPLETED",
+      "android.intent.action.LOAD_DATA",
+      "android.intent.category.LAUNCHER"
+    ],
+    "foreign_namespace_isolated": true,
+    "fuzzy_permission_insertion_preserves_quote": true,
+    "gradle_jobs": 0,
+    "disk_writes": 0
+  },
+  "install": {
+    "status": "passed",
+    "installed_apk_sha256": "217ef390a3cac8b6b66f04522b59cd0848a350663d037a40f543047e5e45cedb",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preferences_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "clean_package": {
+    "status": "passed",
+    "identical_payload_entries": 2540,
+    "apk_sha256": "0a0f1900908034bde546316d0c4f167bc2d15596d0f119e1e4f1fc9268b8fd6d",
+    "apk_bytes": 46986801,
+    "incremental_zip_padding_removed": 1999590,
+    "verified_device_apk_sha256": "217ef390a3cac8b6b66f04522b59cd0848a350663d037a40f543047e5e45cedb"
+  },
+  "final_boundary": {
+    "status": "passed",
+    "apk_sha256": "0a0f1900908034bde546316d0c4f167bc2d15596d0f119e1e4f1fc9268b8fd6d",
+    "apk_bytes": 46986801,
+    "dex_count": 17,
+    "defined_classes": 15811,
+    "missing_classes": [],
+    "errors": []
+  },
+  "final_install": {
+    "status": "passed",
+    "installed_apk_sha256": "0a0f1900908034bde546316d0c4f167bc2d15596d0f119e1e4f1fc9268b8fd6d",
+    "projects": 5,
+    "verified_identical_payload": true
+  },
+  "status": "passed",
+  "version": 14,
+  "device_seconds": 33.35,
+  "source_job": "/home/builder/ide-component-builder/jobs/xml-manifest-values-v14"
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:pathData="M4,12H20 M12,10V3.5 M8.75,6.75L12,3.5L15.25,6.75 M12,14V20.5 M8.75,17.25L12,20.5L15.25,17.25"
+        android:strokeColor="@color/local_games_on_surface"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.25" />
+</vector>

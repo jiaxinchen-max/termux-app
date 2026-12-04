@@ -2,7 +2,7 @@
 
 Android API 的 Java/IPC 宿主仍在主 APK；配套 CLI、脚本、deb 和 UPower 由组件资产库独立分发，APK 只保留 runtime-api-components.json 的可信固定目录。
 
-Linux 下随 App 执行 generateApiCli，用相同 NDK 和固定源码构建四种 ABI，产物在 termux-api/build/outputs/apiComponents，不进入 Android assets。目录与重新构建不一致则构建失败；有意修改配套协议时先更新规划、重新生成目录并发布匹配版本。
+APK 可在 macOS 或 Linux 构建，preBuild 仅通过 verifyApiComponentCatalog 校验固定目录的协议、ABI、URL、大小、摘要和文件清单。组件发布时在 Linux 显式执行 `./gradlew :termux-api:generateApiCli`，用相同 NDK 和固定源码构建四种 ABI，产物在 termux-api/build/outputs/apiComponents，不进入 Android assets。目录与重新构建不一致则组件构建失败；有意修改配套协议时先更新规划、重新生成目录并发布匹配版本。
 
 ```sh
 python3 tools/embedded-termux-api/build.py --ndk /path/to/android-ndk --output termux-api/build/outputs/apiComponents

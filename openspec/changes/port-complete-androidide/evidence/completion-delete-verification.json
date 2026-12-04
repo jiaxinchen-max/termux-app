@@ -1,0 +1,429 @@
+{
+  "status": "Deletion_Refresh_And_C1_Host_Device_Verified",
+  "overall_migration": "InProgress",
+  "date": "2026-11-27",
+  "scope": [
+    "Java/XML visible completion popup single-column deletion refresh",
+    "Deletion-only continuation while waiting/working, cancel old native request and debounce latest prefix",
+    "Capture visibility before Sora ContentChangeEvent dispatch; no pinned Sora modifications",
+    "Hidden popup, multi-column/cross-line deletion, undo/redo and composing deletion do not initiate deletion refresh"
+  ],
+  "upstream": {
+    "commit": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "sora_revision": "ce8de8e1af88abacf807068ecedf7b9b2521aa15",
+    "reference": "third-party/sora-editor/src/main/java/io/github/rosemoe/sora/widget/component/EditorAutoCompletion.java",
+    "sha256": "6d8419a29aa8e15f0500934f5fbfe304bd7b5255854c6f36120b8fd6573eaa67",
+    "lines": [
+      141,
+      173
+    ],
+    "behavior": "Single-column same-line deletion refreshes an already visible completion popup; undo, setText and bulk deletion hide it. Host preserves deletion-only continuation during its asynchronous native refresh.",
+    "matches_fixed_lock": true
+  },
+  "host_tests": {
+    "tests": 201,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "39828f3480755a33b61040a0e293a171c48549da1a6bfb9a89f95ddb57143920",
+    "apk_bytes": 51021865,
+    "dex_count": 17,
+    "defined_classes": 15465,
+    "missing_classes": [],
+    "errors": []
+  },
+  "install": {
+    "installed": [
+      {
+        "package": "com.termux",
+        "bytes": 51021865,
+        "sha256": "39828f3480755a33b61040a0e293a171c48549da1a6bfb9a89f95ddb57143920",
+        "installed_sha256": "39828f3480755a33b61040a0e293a171c48549da1a6bfb9a89f95ddb57143920"
+      },
+      {
+        "package": "com.termux.test",
+        "bytes": 940108,
+        "sha256": "73fa91aa3834db8b3f668b119c99069e445038873b80db9614f5f145dfce95c3",
+        "installed_sha256": "73fa91aa3834db8b3f668b119c99069e445038873b80db9614f5f145dfce95c3"
+      }
+    ],
+    "data_preserved": true,
+    "components_reused_from_published_pins": true
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "avd": "Pixel_Fold_API_35",
+    "production_jvm_options_changed": false,
+    "fixture_c1": true,
+    "sync_timeout_seconds": 600,
+    "real_sync_succeeded": true,
+    "real_model": "completion-delete-real-model.json",
+    "first_ui_failure": {
+      "log": "completion-delete-java-popup-error.log",
+      "seconds": 696.156,
+      "line": 141,
+      "phase": "Subsequent ordinary Java completion before bulk-delete assertion",
+      "earlier_assertions_passed": [
+        "initial narrow semantic candidate set",
+        "two single-column deletions widen to drawOnly",
+        "cancel first native deletion refresh on second deletion",
+        "choose draftOnly and undo/redo",
+        "hidden-popup deletion does not request"
+      ],
+      "exact_exception_not_retained_by_original_test": true
+    },
+    "thread_sample_note": "jcmd raced with completed Gradle daemon exit and returned No such process; not used to diagnose synchronization.",
+    "latest_diagnostic_test_install": {
+      "package": "com.termux.test",
+      "sha256": "23d1c611e6b85f930f199ea5da5765a3ffb32529453a21b0cc23cfd895d420e5",
+      "installed_sha256": "23d1c611e6b85f930f199ea5da5765a3ffb32529453a21b0cc23cfd895d420e5",
+      "bytes": 940108,
+      "main_apk_unchanged_sha256": "bb43a8e77dfad44a13903c0bb033da7d9aabb6bfc887a62f1893342517de9ed7",
+      "change": "Only failure diagnostics; functional assertions and timeouts unchanged",
+      "after_existing_emulator_android_reboot": true
+    },
+    "recovery": {
+      "reason": "Two startup ANRs, subsequent ordinary completion error and test-package installation stuck waiting for system services",
+      "old_boot_id": "06ea4b4e-fe56-4dc9-8363-f95342bfd33e",
+      "active_build_before_reboot": false,
+      "only_current_emulator_android_reboot": true,
+      "avd_configuration_changed": false,
+      "data_wipe": false,
+      "pending_owned_install_group_stopped": 38304,
+      "new_boot_id": "2e62a86f-e609-4993-b5f6-8c59380d156d",
+      "existing_qemu_pid_preserved": 99282,
+      "projects": [
+        "ImportedProject",
+        "MyApplicationV",
+        "VerifyWelcome",
+        "ui-auto-completion-a7b76122-86b2-4aee-b295-3d5dcc7732f1"
+      ],
+      "normal_entry_result": "Starting: Intent { cmp=com.termux/.app.TermuxActivity }\nStatus: timeout\nLaunchState: UNKNOWN (-1)\nActivity: com.termux/.app.TermuxActivity\nWaitTime: 23058\nComplete"
+    },
+    "post_reboot_startup_anr": {
+      "pid": 2164,
+      "log": "completion-delete-java-device-post-reboot-startup-crash.log",
+      "exit_info": "completion-delete-post-reboot-exit-info.log",
+      "functional_test_status_emitted": false
+    },
+    "post_dexopt_focus_failure": {
+      "log": "completion-delete-java-project-focus-failure.log",
+      "seconds": 55.569,
+      "phase": "open project dialog before completion assertions",
+      "actual_focus": "Application Not Responding: com.android.systemui",
+      "screenshot": "completion-delete-systemui-anr.png",
+      "recovery": "Tapped observed Close app row at (850,922); functional assertions unchanged"
+    },
+    "android_dexopt": {
+      "mode": "speed",
+      "apk_contents_changed": false,
+      "independent_component_build": false,
+      "packages": [
+        {
+          "package": "com.termux",
+          "exit": 0,
+          "seconds": 22.727,
+          "output": "Success"
+        },
+        {
+          "package": "com.termux.test",
+          "exit": 0,
+          "seconds": 6.093,
+          "output": "Success"
+        }
+      ]
+    },
+    "confirmed_rpc_timeout": {
+      "log": "completion-delete-java-default-jit-timeout.log",
+      "seconds": 208.645,
+      "exception": "java.util.concurrent.TimeoutException",
+      "location": "IdeNativeLanguageClient.execute:93 (90-second language request)",
+      "phase": "Initial ordinary completion before deletion assertions",
+      "diagnostic_test_sha256": "23d1c611e6b85f930f199ea5da5765a3ffb32529453a21b0cc23cfd895d420e5"
+    },
+    "java": {
+      "passed": true,
+      "tests": 1,
+      "seconds": 57.92,
+      "log": "completion-delete-java-device.log",
+      "metrics": {
+        "native_start_after_last_edit_ms": 3069,
+        "semantic_popup_after_last_edit_ms": 4117,
+        "deletion_expands_semantic_candidates": true,
+        "second_backspace_cancels_native_refresh": true,
+        "native_c1_verified_on_live_group": true,
+        "hidden_popup_and_bulk_delete_do_not_request": true,
+        "maximum_new_language_task_directories": 1,
+        "observed_native_requests": 7,
+        "other_unsaved_draft_semantic_member_selected": true,
+        "whole_token_replacement_single_undo_redo": true,
+        "drafts_never_saved": true
+      },
+      "real_model_reused": true
+    },
+    "xml": {
+      "passed": true,
+      "tests": 1,
+      "seconds": 532.34,
+      "log": "completion-delete-xml-device.log",
+      "metrics": {
+        "sdk_indexes_before_first_request": 1,
+        "first_native_start_after_edit_ms": 2373,
+        "first_xml_popup_after_edit_ms": 27467,
+        "deletion_expands_bool_candidates": true,
+        "second_backspace_cancels_native_refresh": true,
+        "native_c1_verified_on_live_group": true,
+        "warm_xml_popup_after_edit_ms": 4964,
+        "resource_candidate_from_other_unsaved_values_draft": true,
+        "sdk_tag_namespaced_attribute_and_flags_selected": true,
+        "sdk_cache_reused_across_native_processes": true,
+        "project": "ui-auto-completion-00f8f7ad-5222-4441-86d8-e5e09f60afe4",
+        "real_model_reused": false,
+        "maximum_new_language_task_directories": 1,
+        "observed_native_requests": 11,
+        "warnings_detail_dialog_recreation": true,
+        "drafts_never_saved": true
+      },
+      "fresh_sync_included": true,
+      "real_model_reused": false,
+      "argument_mistake_corrected_in_record": true,
+      "actual_model": "completion-delete-xml-real-model.json"
+    },
+    "signature_startup_failure": {
+      "log": "completion-delete-signature-startup-attach-failure.log",
+      "pid": 8199,
+      "message": "failed to attach before status"
+    },
+    "signature": {
+      "passed": true,
+      "tests": 1,
+      "seconds": 27.501,
+      "log": "completion-delete-signature-device.log",
+      "metrics": {
+        "synced_at": 1795785769895,
+        "first_signature_ms": 2350,
+        "project": "ui-auto-completion-a7b76122-86b2-4aee-b295-3d5dcc7732f1",
+        "real_model_reused": true,
+        "maximum_new_task_directories": 1,
+        "native_requests_observed": 6,
+        "other_unsaved_draft_overload": true,
+        "constructors_varargs_and_nested_parameter": true,
+        "drafts_not_saved_and_undo_preserved": true,
+        "native_group_cancelled_on_recreation": true
+      },
+      "real_model_reused": true
+    },
+    "regression": {
+      "passed": true,
+      "tests": 6,
+      "seconds": 71.114,
+      "log": "completion-delete-regression-device.log"
+    },
+    "unique_tests_passed": 9,
+    "java_signature_fixture": "ui-auto-completion-a7b76122-86b2-4aee-b295-3d5dcc7732f1",
+    "initial_java_sync_id": "fdc81815-264e-4cc1-a17b-1a2fe113f277",
+    "initial_java_sync_ms": 390095,
+    "real_models": {
+      "java_signature": {
+        "file": "completion-delete-real-model.json",
+        "project": "/data/user/0/com.termux/files/home/projects/ui-auto-completion-a7b76122-86b2-4aee-b295-3d5dcc7732f1",
+        "syncedAt": 1795785769895,
+        "read_directly_from_device": true
+      },
+      "xml": {
+        "file": "completion-delete-xml-real-model.json",
+        "project": "/data/user/0/com.termux/files/home/projects/ui-auto-completion-00f8f7ad-5222-4441-86d8-e5e09f60afe4",
+        "syncedAt": 1795790635639,
+        "read_directly_from_device": true
+      }
+    },
+    "fresh_xml_sync_used_fixture_default_gradle_parameters": true
+  },
+  "startup_failures": "completion-delete-startup-failure.json",
+  "independent_components_built": false,
+  "new_public_assets": false,
+  "local_containers_started": false,
+  "apk_before_c1": {
+    "status": "passed",
+    "apk_sha256": "bb43a8e77dfad44a13903c0bb033da7d9aabb6bfc887a62f1893342517de9ed7",
+    "apk_bytes": 51021393,
+    "dex_count": 17,
+    "defined_classes": 15465,
+    "missing_classes": [],
+    "errors": []
+  },
+  "install_before_c1": {
+    "installed": [
+      {
+        "package": "com.termux",
+        "bytes": 51021393,
+        "sha256": "bb43a8e77dfad44a13903c0bb033da7d9aabb6bfc887a62f1893342517de9ed7",
+        "installed_sha256": "bb43a8e77dfad44a13903c0bb033da7d9aabb6bfc887a62f1893342517de9ed7"
+      },
+      {
+        "package": "com.termux.test",
+        "bytes": 940108,
+        "sha256": "ef339d74609afb6a276d014797fa24017ea7d60c556cf67751bd7368f40933f2",
+        "installed_sha256": "ef339d74609afb6a276d014797fa24017ea7d60c556cf67751bd7368f40933f2"
+      }
+    ],
+    "data_preserved": true,
+    "components_reused_from_published_pins": true
+  },
+  "runtime_change": {
+    "java_c1_added": true,
+    "xml_c1_unchanged": true,
+    "heap_mebibytes": 512,
+    "rpc_timeout_seconds": 90,
+    "metadata_timeout_seconds": 20,
+    "production_gradle_jvm_options_changed": false,
+    "timeout_exception_now_has_localized_message": true
+  },
+  "cleanup": {
+    "original_projects_preserved": true,
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome"
+    ],
+    "baseline_language_tasks_preserved": true,
+    "language_tasks": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "owned_test_projects_and_models_removed": true,
+    "removed_test_projects": [
+      "ui-auto-completion-a7b76122-86b2-4aee-b295-3d5dcc7732f1",
+      "ui-auto-completion-00f8f7ad-5222-4441-86d8-e5e09f60afe4"
+    ],
+    "metrics_exported_then_removed": true,
+    "normal_entry_invoked": true,
+    "normal_entry_log": "completion-delete-normal-entry.log",
+    "normal_entry_foreground_observed": "com.termux/.ui.activity.LocalGamesActivity"
+  },
+  "host_gui_probe": {
+    "failed_after_seconds": 1795.925,
+    "result": "unknown or expired node_repl continuation",
+    "activation_unverified": true,
+    "no_further_gui_probe_attempted": true
+  },
+  "failed_instrumentation_runs": [
+    {
+      "log": "completion-delete-java-device-startup-crash.log",
+      "phase": "startup ANR before status",
+      "pid": 2075,
+      "apk": "before-c1",
+      "test_apk": "ef339d74609afb6a276d014797fa24017ea7d60c556cf67751bd7368f40933f2"
+    },
+    {
+      "log": "completion-delete-java-device-startup-retry-crash.log",
+      "phase": "startup ANR before status",
+      "pid": 2455,
+      "apk": "before-c1",
+      "test_apk": "ef339d74609afb6a276d014797fa24017ea7d60c556cf67751bd7368f40933f2"
+    },
+    {
+      "log": "completion-delete-java-popup-error.log",
+      "phase": "new deletion assertions passed; subsequent ordinary completion failed before bulk-delete assertion",
+      "seconds": 696.156,
+      "exact_exception_not_retained": true,
+      "apk": "before-c1",
+      "test_apk": "ef339d74609afb6a276d014797fa24017ea7d60c556cf67751bd7368f40933f2"
+    },
+    {
+      "log": "completion-delete-java-device-post-reboot-startup-crash.log",
+      "phase": "startup ANR before status",
+      "pid": 2164,
+      "apk": "before-c1",
+      "test_apk": "23d1c611e6b85f930f199ea5da5765a3ffb32529453a21b0cc23cfd895d420e5"
+    },
+    {
+      "log": "completion-delete-java-project-focus-failure.log",
+      "phase": "System UI ANR window stole focus from project dialog before completion assertions",
+      "seconds": 55.569,
+      "apk": "before-c1",
+      "test_apk": "23d1c611e6b85f930f199ea5da5765a3ffb32529453a21b0cc23cfd895d420e5"
+    },
+    {
+      "log": "completion-delete-java-default-jit-timeout.log",
+      "phase": "initial ordinary Java request exceeded 90-second language RPC",
+      "seconds": 208.645,
+      "apk": "before-c1",
+      "test_apk": "23d1c611e6b85f930f199ea5da5765a3ffb32529453a21b0cc23cfd895d420e5"
+    },
+    {
+      "log": "completion-delete-c1-startup-crash.log",
+      "phase": "startup ANR before status",
+      "pid": 6055,
+      "apk": "final C1",
+      "test_apk": "73fa91aa3834db8b3f668b119c99069e445038873b80db9614f5f145dfce95c3"
+    },
+    {
+      "log": "completion-delete-signature-startup-attach-failure.log",
+      "phase": "runner failed to attach before status",
+      "pid": 8199,
+      "apk": "final C1",
+      "test_apk": "73fa91aa3834db8b3f668b119c99069e445038873b80db9614f5f145dfce95c3"
+    }
+  ],
+  "validation_limits": [
+    "API35 arm64 emulator; system startup/focus failures and APK ART speed optimization recorded; no default cold-start latency guarantee",
+    "Java/signature reused the first real synchronized model; XML performed another real synchronization due a runner argument-name error",
+    "One JVM per native request; no persistent Java process or incremental analysis cache",
+    "Single-column deletion only, matching pinned Sora; other editing contexts remain unfinished"
+  ],
+  "remaining": [
+    "Java imports, code actions/generation/refactoring and dependency source navigation",
+    "Signature documentation and automatic popup",
+    "Remaining XML schemas/namespace imports and language settings",
+    "Remaining editor actions/settings and scope blocks",
+    "Layout preview/designer",
+    "LogSender runtime logs and caller/session validation",
+    "Broader AGP/ABI/device/lifecycle coverage and final review/delivery"
+  ],
+  "final_installed_verification": [
+    {
+      "package": "com.termux",
+      "sha256": "39828f3480755a33b61040a0e293a171c48549da1a6bfb9a89f95ddb57143920",
+      "installed_sha256": "39828f3480755a33b61040a0e293a171c48549da1a6bfb9a89f95ddb57143920",
+      "bytes": 51021865
+    },
+    {
+      "package": "com.termux.test",
+      "sha256": "73fa91aa3834db8b3f668b119c99069e445038873b80db9614f5f145dfce95c3",
+      "installed_sha256": "73fa91aa3834db8b3f668b119c99069e445038873b80db9614f5f145dfce95c3",
+      "bytes": 940108
+    }
+  ],
+  "environment": {
+    "builder": "builder@120.24.191.156:6022",
+    "checked_linux_jdk17": true,
+    "last_remote_free_gib_approx": 56,
+    "local_component_build": false,
+    "new_component_publication": false,
+    "local_container_started": false,
+    "new_avd_created": false,
+    "existing_android_emulator_rebooted": true,
+    "port_7022_repurposed": false,
+    "host_emulator_scheduling_policy_modified": false,
+    "final_local_free_gib_approx": 62
+  },
+  "source_hashes": "completion-delete-source-state.json",
+  "instrumentation_commands": {
+    "failed_before_final_passes": 8,
+    "successful_final_commands": 4,
+    "unique_final_device_tests": 9,
+    "original_functional_assertions_not_relaxed": true
+  },
+  "existing_dirty_x11_submodules_preserved": [
+    "termux-x11/src/main/cpp/libepoxy",
+    "termux-x11/src/main/cpp/libx11",
+    "termux-x11/src/main/cpp/libxkbfile",
+    "termux-x11/src/main/cpp/libxtrans",
+    "termux-x11/src/main/cpp/pixman",
+    "termux-x11/src/main/cpp/xkbcomp",
+    "termux-x11/src/main/cpp/xserver"
+  ]
+}

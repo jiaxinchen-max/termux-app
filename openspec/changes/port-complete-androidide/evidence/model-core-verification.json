@@ -1,0 +1,133 @@
+{
+  "status": "passed",
+  "component": {
+    "status": "published-anonymous-verified",
+    "bytes": 853428,
+    "sha256": "620b8a1bfa6a75720ab9cc1d1463aae108528157711a19b8feddba58f694eea6",
+    "source_zip_bytes": 2920894,
+    "source_zip_sha256": "0db88845eb9026df1940a80d173b83a7cfa74e6b1b3fe5e3c582dfb7a2fed5d6",
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "upstream_compiled_files": 95,
+    "widget_adapter_sources": 51,
+    "widget_runtime_sources": 26,
+    "widget_resource_files": 2,
+    "resource_dependency_compiled_locally": false
+  },
+  "reproduction": "model-core-reproduction.json",
+  "engine": {
+    "status": "passed",
+    "original_factory_and_view_models": true,
+    "actual_add_apply_namespace_dispatch_to_sdk": true,
+    "namespace_alias_and_wrong_uri_retention": true,
+    "attribute_duplicate_update_remove_reset_and_listeners": true,
+    "original_immutable_guards": true,
+    "factory_bound_attribute_copy": true,
+    "native_hierarchy_and_listener_order": true,
+    "namespace_inheritance_and_override": true,
+    "native_bounds_nearest_child_and_strategy": true,
+    "scroll_radio_grid_admission": true,
+    "pinned_original_highlight_shape_restore": true,
+    "original_texture_creation_hook": true,
+    "new_resource_compilations": 0,
+    "elapsed_ms": 826
+  },
+  "ui": {
+    "status": "passed",
+    "actual_native_control_tap_selection": true,
+    "refresh_rotation_add_undo_destroy_previous_viewports": true,
+    "system_close_preserves_editable_viewport": true,
+    "apply_and_unchanged_cancel_destroy": true,
+    "scaled_canvas_sdk_screen_transform": true,
+    "palette_add_undo": true,
+    "web_alpha_and_recreation": true,
+    "single_editor_history": true,
+    "web_native_overlay_preserved": true,
+    "disk_unchanged": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0,
+    "elapsed_ms": 23298
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "ea3b0e9d601231d2f47aedf9757176f5fd6e4f89fbc870101e354941dfbe4c9b",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true,
+    "unique_probe_and_fixture_removed_by_test": true,
+    "candidate": "SHA-verified locally SDK-built ART JAR; production pin/protocol and read-only DEX loader"
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "ea3b0e9d601231d2f47aedf9757176f5fd6e4f89fbc870101e354941dfbe4c9b",
+    "apk_bytes": 48897320,
+    "dex_count": 17,
+    "defined_classes": 15697,
+    "missing_classes": [],
+    "errors": []
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 170,
+    "assets": [
+      {
+        "name": "designer-drawables-v23-620b8a1bfa6a.jar",
+        "id": 811952549,
+        "bytes": 853428,
+        "sha256": "620b8a1bfa6a75720ab9cc1d1463aae108528157711a19b8feddba58f694eea6",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v23-620b8a1bfa6a.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v23-620b8a1bfa6a-sources.zip",
+        "id": 811952724,
+        "bytes": 2920894,
+        "sha256": "0db88845eb9026df1940a80d173b83a7cfa74e6b1b3fe5e3c582dfb7a2fed5d6",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v23-620b8a1bfa6a-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v23-620b8a1bfa6a.properties",
+        "id": 811952960,
+        "bytes": 253,
+        "sha256": "bfc7744afb37bd9fb2bb1bc7c23ab1cf734a1f74285f2db9e5609ae8fac16e4b",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v23-620b8a1bfa6a.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 173
+  },
+  "actual_reuse": [
+    "21 further original SDK model/factory/namespace/attribute/immutable/forwarding/strategy source inputs, raw bytes preserved",
+    "Original ViewImpl.addAttribute/applyAttribute -> IViewAdapter.apply/doApply namespace scope -> existing original handlers is now the production per-field path",
+    "Original IViewGroupAdapter strategies/child admission and adapter required-attribute methods compile; TextureView creation hook restored",
+    "Original DefaultComponentFactory and newAttribute overloads with explicit per-model adapter/factory binding",
+    "Original bg_designer_view shape XML via existing original shape engine, with its two fixed resource/theme values resolved by SDK"
+  ],
+  "adaptations": [
+    "Global Lookup companion key omitted; per-model factory/adapter references instead",
+    "Original SDK namespace constants inlined; logging-only SLF4J dependencies removed",
+    "NamespaceImpl Parcelable/Parcelize excluded because SDK models do not cross host ABI",
+    "IViewAdapter still uses existing literal/resource callback base, not complete AbstractParser/project lookup; palette/applyBasic bodies not restored by this change",
+    "Model direct path uses private preview LayoutFile; last original adapter Boolean result observed for existing ABI",
+    "Only original newAttribute overloads extracted from inflaterUtils; original file/project processing remains pending"
+  ],
+  "limits": [
+    "Current editable structure remains the validated host frontend; original persistent model trees/module/file/resource identity and LayoutInflaterImpl main loop are still pending.",
+    "Group model policies/strategies are exercised directly; current designer drop ordering still uses its existing host path, not claimed as migrated original drag strategy.",
+    "Immutable wrappers preserve original listed guards; delegated SDK View/parent/application members are not a security boundary.",
+    "Directly affected real WebView/alpha/history lifecycle case reused; no old language/game or all-widget regression run.",
+    "No new host-code tests added: host API/integration unchanged apart from pin; two actual ART methods validate changed optional engine.",
+    "Existing API35 emulator only; older/OEM and broad widget/API combinations pending."
+  ],
+  "next": "Original XmlProcessor/XmlNode ART dependency packaging, explicit project/resource facade and original LayoutInflaterImpl loop"
+}

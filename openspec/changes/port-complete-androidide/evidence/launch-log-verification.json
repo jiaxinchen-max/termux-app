@@ -1,0 +1,250 @@
+{
+  "status": "Host_And_Device_Verified",
+  "date": "2026-11-27",
+  "overall_migration": "InProgress",
+  "upstream": {
+    "commit": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "sources": [
+      {
+        "path": "core/app/src/main/java/com/itsaky/androidide/actions/etc/LaunchAppAction.kt",
+        "sha256": "030ba2c896a0f1441235b15b3af47a8c5a4605c59c884d83bfa1bd6ce58f9df7",
+        "local_matches_fixed": true
+      },
+      {
+        "path": "core/app/src/main/java/com/itsaky/androidide/utils/IntentUtils.kt",
+        "sha256": "b8c0effcc5f1a89dd70d37c85a654c24d1aabc9bd4b39567d4f4f831c85693a8",
+        "local_matches_fixed": true
+      },
+      {
+        "path": "core/app/src/main/java/com/itsaky/androidide/ui/EditorBottomSheet.kt",
+        "sha256": "b5e59876827679d42dc9bac252e5e4cdcc94cab137fb708a5ae0ac635d93e660",
+        "local_matches_fixed": true
+      },
+      {
+        "path": "core/app/src/main/java/com/itsaky/androidide/fragments/output/ShareableOutputFragment.kt",
+        "sha256": "c26a223d7128b0dee5f9fefd29e7f9041c01a9558e3991d788e5ef662e32beb1",
+        "local_matches_fixed": true
+      },
+      {
+        "path": "tooling/plugin/src/main/java/com/itsaky/androidide/gradle/LogSenderPlugin.kt",
+        "sha256": "d16395906866ad82fdd12200be0a93db6c2cf91dd953f34aba74599e9878e881",
+        "local_matches_fixed": true
+      },
+      {
+        "path": "logging/logsender/src/main/java/com/itsaky/androidide/logsender/LogSender.java",
+        "sha256": "5abe625feadd271e65ed33ffdb9f8c693f62bb70b3c3dc9d95d063e026e50dbe",
+        "local_matches_fixed": true
+      }
+    ],
+    "adaptation": "Original selected-variant applicationId and API33 IntentSender / older launcher split. Original output sharing is adapted to SAF document export of bounded completed-task logs."
+  },
+  "scope": [
+    "launch manually installed application selected from synchronized application modules",
+    "configuration/toolchain/syncedAt/module/variant/applicationId checked again at confirmation",
+    "no namespace guessing, draft save, automatic build or installation",
+    "completed-task log snapshot export through ACTION_CREATE_DOCUMENT/ContentResolver",
+    "two rotation segments concatenated before UTF8 decoding",
+    "private read-only snapshot remains bound to original task while current task changes",
+    "preparation canceled and cleaned on Activity destruction in both completion races",
+    "picker snapshot and queued destination retained in Bundle; busy result waits until UI can start copy"
+  ],
+  "host_tests": {
+    "tests": 159,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "new_suites": {
+    "IdeLaunchTargetsTest": {
+      "name": "com.termux.ui.ide.IdeLaunchTargetsTest",
+      "tests": "4",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-11-27T03:44:06",
+      "hostname": "FW97X1MQVQ",
+      "time": "0.002"
+    },
+    "IdeInstalledAppTest": {
+      "name": "com.termux.ui.ide.IdeInstalledAppTest",
+      "tests": "2",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-11-27T03:44:06",
+      "hostname": "FW97X1MQVQ",
+      "time": "0.06"
+    },
+    "IdeTaskLogExportTest": {
+      "name": "com.termux.ui.ide.IdeTaskLogExportTest",
+      "tests": "8",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-11-27T03:44:08",
+      "hostname": "FW97X1MQVQ",
+      "time": "0.05"
+    }
+  },
+  "native_model_evidence": "launch-log-native-model.json",
+  "native_device_assertions": [
+    "actual native Gradle debug and release synchronization",
+    "debug applicationId com.termux.test.debug from real model rejected as uninstalled",
+    "release applicationId com.termux.test from real model launches actual test APK through API35 PackageManager IntentSender",
+    "chooser cancellation and unconfirmed Activity recreation do not launch",
+    "configuration edit after confirmation shown prevents launch",
+    "unsaved draft survives actual cross-UID app launch and original disk file is unchanged",
+    "host UID 10217 and test application UID 10200"
+  ],
+  "log_export_device_assertions": [
+    "rotated prefix beyond displayed 64KiB tail is exported",
+    "UTF8 emoji split across rotation segments is preserved",
+    "current-task change while picker is requested does not change selected snapshot",
+    "cancel and success remove snapshot",
+    "draft/recreation/disk unchanged",
+    "real ContentResolver IPC writes/reads a separate-UID test provider",
+    "fault-injected busy Activity receives and queues picker result rather than dropping it"
+  ],
+  "device": {
+    "original_projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome"
+    ],
+    "test_projects_removed": true,
+    "log_snapshots_removed": true,
+    "provider_output_files_removed": true,
+    "deleted_test_project_model_cache_removed": true,
+    "main_apk_has_no_test_fixture_components": true,
+    "installed_host_sha256": "5e966ad2dc4d6989d155c22d5dab07ebcb9b46c9b05cbf58cb9c00f2457a2a6a",
+    "normal_launcher_command_succeeded": true,
+    "serial": "emulator-5556",
+    "avd": "Pixel_Fold_API_35",
+    "api": 35,
+    "total_test_executions": 12,
+    "distinct_test_cases": 10,
+    "failures": 0,
+    "runs": [
+      {
+        "log": "launch-log-device.log",
+        "tests": 2,
+        "failures": 0,
+        "seconds": 532.836,
+        "host_apk_sha256": "466e111f8dbc8026069559a8dbd6dfb69f59005dab6f40bb0d20837f2599d6ea"
+      },
+      {
+        "log": "launch-log-device-regression.log",
+        "tests": 9,
+        "failures": 0,
+        "seconds": 89.327,
+        "host_apk_sha256": "5e966ad2dc4d6989d155c22d5dab07ebcb9b46c9b05cbf58cb9c00f2457a2a6a"
+      },
+      {
+        "log": "launch-log-provider-device.log",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 17.224,
+        "host_apk_sha256": "5e966ad2dc4d6989d155c22d5dab07ebcb9b46c9b05cbf58cb9c00f2457a2a6a"
+      }
+    ]
+  },
+  "artifact_provenance": {
+    "native_workflow_apk": {
+      "status": "passed",
+      "apk_sha256": "466e111f8dbc8026069559a8dbd6dfb69f59005dab6f40bb0d20837f2599d6ea",
+      "apk_bytes": 51007549,
+      "dex_count": 17,
+      "defined_classes": 15435,
+      "missing_classes": [],
+      "errors": []
+    },
+    "native_installation": [
+      {
+        "package": "com.termux",
+        "expected_sha256": "466e111f8dbc8026069559a8dbd6dfb69f59005dab6f40bb0d20837f2599d6ea",
+        "installed_sha256": "466e111f8dbc8026069559a8dbd6dfb69f59005dab6f40bb0d20837f2599d6ea",
+        "install_exit": 0
+      },
+      {
+        "package": "com.termux.test",
+        "expected_sha256": "d231d5fa93bddc969ff251ec95a09b9ff0aa3d4edf20d15344ff863473d4810b",
+        "installed_sha256": "d231d5fa93bddc969ff251ec95a09b9ff0aa3d4edf20d15344ff863473d4810b",
+        "install_exit": 0
+      }
+    ],
+    "final_apk": {
+      "status": "passed",
+      "apk_sha256": "5e966ad2dc4d6989d155c22d5dab07ebcb9b46c9b05cbf58cb9c00f2457a2a6a",
+      "apk_bytes": 51007549,
+      "dex_count": 17,
+      "defined_classes": 15435,
+      "missing_classes": [],
+      "errors": [],
+      "signature_verified": true,
+      "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk"
+    },
+    "final_installation_before_test_provider_hardening": [
+      {
+        "package": "com.termux",
+        "expected_sha256": "5e966ad2dc4d6989d155c22d5dab07ebcb9b46c9b05cbf58cb9c00f2457a2a6a",
+        "installed_sha256": "5e966ad2dc4d6989d155c22d5dab07ebcb9b46c9b05cbf58cb9c00f2457a2a6a",
+        "install_exit": 0
+      },
+      {
+        "package": "com.termux.test",
+        "expected_sha256": "9ba58c0c2eb0fb2b86ba653cceff26987945c364b9e6ba7fa81d0c39689865e7",
+        "installed_sha256": "9ba58c0c2eb0fb2b86ba653cceff26987945c364b9e6ba7fa81d0c39689865e7",
+        "install_exit": 0
+      }
+    ],
+    "latest_test_package": {
+      "package": "com.termux.test",
+      "expected_sha256": "9a20dee1ec0792645a021ca3ba150636f2b617b5c03e9e73b35699c9d8a20701",
+      "installed_sha256": "9a20dee1ec0792645a021ca3ba150636f2b617b5c03e9e73b35699c9d8a20701",
+      "install_exit": 0
+    },
+    "delta_after_native_workflow": "Only log-picker destination queuing / missing-cache feedback was added to the host after the full native launch run. The selected-variant launch implementation did not change. Final-host regression covers busy export plus settings, close, file actions, startup, Java/XML formatting and search. Final test-only provider hardening adds one more export run; main APK unchanged."
+  },
+  "test_fixture_isolation": {
+    "not_in_main_apk": true,
+    "provider_accepts_only_host_or_self_uid": true,
+    "unrelated_shell_uid_rejected": true,
+    "negative_log": "launch-log-provider-denied.log"
+  },
+  "bounds": {
+    "source_log_bytes_each": 2097152,
+    "snapshot_bytes": 4202496,
+    "pending_snapshots": 8,
+    "snapshot_ttl_hours": 24,
+    "export_running_task": false,
+    "header_characters_per_field": 128
+  },
+  "verification_limits": [
+    "System document-picker UI is intercepted by an Instrumentation ActivityMonitor; a real cross-UID ContentProvider and native descriptors perform output IO. Actual system-picker rotation/selection remains to be tested.",
+    "Busy picker-result delivery is explicitly fault-injected; physical rotation during a system picker is not claimed.",
+    "Log copying itself is not guaranteed to resume across Activity destruction; failed copy can leave a partial destination.",
+    "Actual device launch uses API35. Pre-API33 launch uses Robolectric API26, with API30–32 device compatibility still pending.",
+    "Launching by applicationId does not verify installed version/signature matches the built APK.",
+    "Native launch is tied to the pre-queue-fix host SHA; final APK device regression validates the log queue delta, as recorded per run."
+  ],
+  "runtime_components": {
+    "changed": false,
+    "compiled_locally": false,
+    "published": false,
+    "local_component_build_tasks": [],
+    "builder_probe": "6022 SSH / Linux / Corretto 17.0.10.7.1 verified at configured absolute JDK path"
+  },
+  "environment": {
+    "avd_restarted": false,
+    "persistent_avd_settings_changed": false,
+    "local_containers_started": false
+  },
+  "remaining": [
+    "LogSender debug-APK injection and Termux receiver package / caller / session adaptation",
+    "application runtime log display/filter/lifecycle",
+    "automatic language interactions and code actions",
+    "layout preview/designer",
+    "remaining editor settings and parity-matrix compatibility work"
+  ],
+  "workspace": "No commit or push; previous dirty files and X11 submodules retained"
+}

@@ -23,6 +23,8 @@ dependencies {
 }
 
 tasks.register('generateApiCli', Exec) {
+    group = 'distribution'
+    description = 'Rebuild and verify the separately distributed API components (Linux only).'
     inputs.dir rootProject.file('tools/embedded-termux-api')
     inputs.dir rootProject.file('distribution/embedded-termux-api')
     inputs.file file('src/main/assets/runtime-api-components.json')
@@ -30,4 +32,38 @@ tasks.register('generateApiCli', Exec) {
     commandLine 'python3', rootProject.file('tools/embedded-termux-api/build.py'), '--ndk',
         new File(android.sdkDirectory, 'ndk/25.1.8937393'), '--output', layout.buildDirectory.dir('outputs/apiComponents').get().asFile
 }
-tasks.named('preBuild').configure { dependsOn 'generateApiCli' }
+
+// APKs consume only the pinned catalog. Rebuilding the downloadable payloads is
+// an explicit distribution operation and must not require Linux on APK hosts.
+tasks.register('verifyApiComponentCatalog') {
+    inputs.file file('src/main/assets/runtime-api-components.json')
+    doLast {
+        def catalog = new groovy.json.JsonSlurper().parse(file('src/main/assets/runtime-api-components.json'))
+        def abis = ['arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64'] as Set
+        if (catalog.schema != 1 || catalog.contract != 'embedded-v1' || catalog.components.keySet() != abis) {
+            throw new GradleException('Invalid API component catalog schema, contract or ABIs')
+        }
+        def validDigest = { it instanceof String && it ==~ /[0-9a-f]{64}/ }
+        def validSize = { it instanceof Number && it.longValue() > 0 }
+        catalog.components.each { abi, component ->
+            def asset = "termux-api-companion-${abi}-embedded-v1.zip"
+            def url = "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/${catalog.release}/${asset}"
+            if (component.abi != abi || component.contract != catalog.contract || component.asset != asset ||
+                component.url != url || !(catalog.release ==~ /embedded-termux-api-[a-zA-Z0-9.-]+/) ||
+                !validDigest(component.sha256) || !validSize(component.size) || !component.files) {
+                throw new GradleException("Invalid API component pin: $abi")
+            }
+            if (!component.files.keySet().containsAll(['libexec/termux-api', 'libexec/termux-callback', 'share/embedded-api/termux-api.deb'])) {
+                throw new GradleException("Incomplete API component file inventory: $abi")
+            }
+            component.files.each { path, entry ->
+                if (!(path ==~ /(?:bin|libexec|share\/embedded-api)\/[a-zA-Z0-9_.-]+/) ||
+                    path.tokenize('/').contains('..') || !validDigest(entry.sha256) || !validSize(entry.size) ||
+                    entry.executable != (path.startsWith('bin/') || path.startsWith('libexec/'))) {
+                    throw new GradleException("Invalid API component file pin: $abi/$path")
+                }
+            }
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn 'verifyApiComponentCatalog' }

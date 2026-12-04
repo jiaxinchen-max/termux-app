@@ -1,0 +1,7 @@
+apply plugin: 'java-library'
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+sourceSets.main.java.srcDirs = ['../upstream/composite-builds/build-logic/properties-parser/src/main/java']
+tasks.named('compileJava') { dependsOn ':ide-javac:verifyUpstreamSources' }

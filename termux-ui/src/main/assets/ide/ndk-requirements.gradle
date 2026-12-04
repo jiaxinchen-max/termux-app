@@ -1,0 +1,62 @@
+import groovy.json.JsonOutput
+
+def request = new File(@@REQUEST@@)
+
+// Hooks run after convention plugins and finalizeDsl have supplied the effective DSL values.
+gradle.beforeProject { project ->
+    ['com.android.application', 'com.android.library', 'com.android.dynamic-feature', 'com.android.test'].each { id ->
+        project.pluginManager.withPlugin(id) {
+            def components = project.extensions.findByName('androidComponents')
+            if (components == null) return
+            boolean checked = false
+            components.beforeVariants(components.selector().all()) {
+                if (checked) return
+                checked = true
+                def android = project.extensions.getByName('android')
+                // AGP also supplies an NDK version to projects that have no native build.
+                if (!android.externalNativeBuild.cmake.path && !android.externalNativeBuild.ndkBuild.path) return
+                String version = android.ndkVersion?.toString()?.trim()
+                if (android.ndkPath) return
+                File properties = project.rootProject.file('local.properties')
+                if (properties.isFile()) {
+                    def locations = new Properties()
+                    properties.withInputStream { locations.load(it) }
+                    if (locations.getProperty('ndk.dir')) return
+                }
+                if (!version) {
+                    try {
+                        version = components.class.classLoader.loadClass('com.android.SdkConstants')
+                            .getField('NDK_DEFAULT_VERSION').get(null)?.toString()
+                    } catch (ReflectiveOperationException ignored) {
+                        // Leave default selection to AGP when this release does not expose the constant.
+                        return
+                    }
+                }
+                if (version == null || !(version ==~ /[0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9]+)?/)) return
+                File sdk = components.sdkComponents.sdkDirectory.get().asFile.canonicalFile
+                File installed = new File(sdk, "ndk/${version}")
+                File metadata = new File(installed, 'source.properties')
+                File bin = new File(installed, 'toolchains/llvm/prebuilt/linux-aarch64/bin')
+                File clang = new File(bin, 'clang')
+                if (metadata.isFile() && metadata.length() <= 8192 && clang.canExecute()
+                        && new File(bin, 'clang++').canExecute()
+                        && new File(installed, 'build/cmake/android.toolchain.cmake').isFile()) {
+                    def revision = new Properties()
+                    metadata.withInputStream { revision.load(it) }
+                    if (revision.getProperty('Pkg.Revision') == version && clang.length() >= 20) {
+                        boolean arm64 = clang.withInputStream { stream ->
+                            byte[] header = new byte[20]
+                            new DataInputStream(stream).readFully(header)
+                            header[0] == 127 && header[1] == 69 && header[2] == 76 && header[3] == 70 &&
+                                header[4] == 2 && header[5] == 1 && (header[18] & 255) == 183 && header[19] == 0
+                        }
+                        if (arm64) return
+                    }
+                }
+                if (request.createNewFile())
+                    request.setText(JsonOutput.toJson([version: version, sdk: sdk.path, module: project.path]), 'UTF-8')
+                throw new GradleException("Termux IDE requires Android-hosted NDK ${version} for ${project.path}")
+            }
+        }
+    }
+}

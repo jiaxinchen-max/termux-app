@@ -1,0 +1,19 @@
+{
+  "status": "device-rebuild-install-launch-passed",
+  "host_apk_sha256": "c406efb44cd3701c86a04072afaf6f4db2e18515df8bac381f180e35e16abb2c",
+  "seconds": 14.617,
+  "game_apk_sha256": "d40c646139cadca1274406d774cb42d95bf4fac5c92b14c871e931b728d4dd3a",
+  "game_apk_bytes": 52644,
+  "native_sha256": "3d21b6c6327bda4eef077dc2ced7d9712186c641bd4a16b39c5187857ac97a5b",
+  "matches_previous_device_apk": true,
+  "same_native_binary": true,
+  "existing_projects_and_previous_job_preserved": true,
+  "build": {
+    "sync_job": null,
+    "synchronized_model_reused": true,
+    "build_job": "8d6695e1-6fbf-439a-be61-e3d71ab3bb86",
+    "gradleTask": ":app:assembleDebug"
+  },
+  "installed_sha256_verified": true,
+  "activity_started": true
+}

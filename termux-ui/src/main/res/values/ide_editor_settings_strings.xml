@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="ide_editor_font_size" type="id" />
+    <item name="ide_ui_font_scale" type="id" />
+    <item name="ide_editor_tab_width" type="id" />
+    <string name="ide_editor_settings">Editor settings</string>
+    <string name="ide_ui_font_size">IDE interface font size</string>
+    <string name="ide_ui_font_percent">%1$d%%</string>
+    <string name="ide_editor_font_size">Text size: %1$d sp</string>
+    <string name="ide_editor_tab_width">Tab width</string>
+    <string name="ide_editor_soft_tabs">Use spaces for indentation</string>
+    <string name="ide_editor_wordwrap">Wrap long lines</string>
+    <string name="ide_editor_pin_lines">Pin line numbers</string>
+    <string name="ide_editor_ligatures">Font ligatures</string>
+    <string name="ide_editor_custom_font">Use custom editor font</string>
+    <string name="ide_editor_custom_font_summary">Use ~/.termux/font.ttf for code and line numbers. Missing, invalid or larger than 8 MiB fonts use the default monospace font. Reopen the file or apply settings to reload.</string>
+    <string name="ide_editor_magnifier">Selection magnifier</string>
+    <string name="ide_editor_code_keyboard">Code keyboard mode</string>
+    <string name="ide_editor_code_keyboard_summary">Request Android’s visible-password input mode when editing code.</string>
+    <string name="ide_editor_icu">Use ICU word selection</string>
+    <string name="ide_editor_delete_empty">Delete empty line indentation on backspace</string>
+    <string name="ide_editor_delete_tabs">Delete one indentation width on backspace</string>
+    <string name="ide_editor_whitespace">Show whitespace</string>
+    <string name="ide_editor_ws_leading">Leading spaces</string>
+    <string name="ide_editor_ws_inner">Inner spaces</string>
+    <string name="ide_editor_ws_trailing">Trailing spaces</string>
+    <string name="ide_editor_ws_empty">Whitespace on empty lines (requires leading spaces)</string>
+    <string name="ide_editor_ws_newline">Line separators</string>
+    <string name="ide_editor_reset">Reset to defaults</string>
+</resources>

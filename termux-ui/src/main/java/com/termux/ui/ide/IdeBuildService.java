@@ -7,8 +7,13 @@ import android.system.Os;
 import android.system.OsConstants;
 import com.termux.ui.R;
 import com.termux.ui.activity.IdeActivity;
+import com.termux.ui.components.DownloadControl;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -26,8 +31,18 @@ public final class IdeBuildService extends Service {
     private volatile IdeToolingRpc toolingRpc;
 
     public static void start(Context context, String operation, String project) {
+        start(context, operation, project, null, null, 0);
+    }
+    public static void start(Context context, String operation, String project, String task, String variants, long syncedAt) {
         Intent intent = new Intent(context, IdeBuildService.class).putExtra("operation", operation)
-            .putExtra("project", project);
+            .putExtra("project", project).putExtra("gradleTask", task).putExtra("variants", variants).putExtra("syncedAt", syncedAt);
+        dispatch(context, intent);
+    }
+    public static void cloneProject(Context context, String project, String remote) {
+        dispatch(context, new Intent(context, IdeBuildService.class).putExtra("operation", "clone")
+            .putExtra("project", project).putExtra("cloneRemote", remote));
+    }
+    private static void dispatch(Context context, Intent intent) {
         if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent); else context.startService(intent);
     }
     public static void recover(Context context) throws IOException {
@@ -39,9 +54,66 @@ public final class IdeBuildService extends Service {
                 killGroup(store.directory(state.getProperty("id")));
                 state.setProperty("state", "interrupted");
                 state.setProperty("message", "The app process stopped before this task completed. Run again.");
+                if ("clone".equals(state.getProperty("operation")) && state.containsKey("cloneStage"))
+                    state.setProperty("cloneCleanup", state.getProperty("cloneStage"));
                 store.write(state);
             }
         }
+    }
+    /** Run off the UI thread. Pending cleanup prevents another job from replacing its receipt. */
+    public static void cleanupClone(Context context) throws IOException {
+        IdeJobStore store = new IdeJobStore(context); Properties state;
+        synchronized (JOB_LOCK) {
+            if (owned) return; state = store.read();
+            if (IdeJobStore.active(state) || !state.containsKey("cloneCleanup")) return;
+        }
+        String stage = state.getProperty("cloneCleanup");
+        IdeGitClone.discard(new IdeWorkspace(new File(context.getFilesDir(), "home/projects")), stage);
+        synchronized (JOB_LOCK) {
+            Properties current = store.read();
+            if (!owned && Objects.equals(state.getProperty("id"), current.getProperty("id"))
+                && stage.equals(current.getProperty("cloneCleanup"))) {
+                current.remove("cloneCleanup");
+                String message = current.getProperty("message", "");
+                if (message.equals(context.getString(R.string.ide_git_cleanup_needed))) current.remove("message");
+                else current.setProperty("message", message.replace("\n" + context.getString(R.string.ide_git_cleanup_pending, stage), ""));
+                store.write(current);
+            }
+        }
+    }
+    /** Detach only Gradle's cache while the IDE is idle, then remove it off the UI thread. */
+    @androidx.annotation.RequiresApi(26)
+    public static synchronized boolean clearGradleCache(Context context) throws IOException {
+        File home = new File(context.getFilesDir(), "home").getCanonicalFile();
+        File gradle = new File(home, ".gradle");
+        synchronized (JOB_LOCK) {
+            if (owned || IdeJobStore.active(new IdeJobStore(context).read()))
+                throw new IOException(context.getString(R.string.ide_already_running));
+            detachGradleCache(home);
+        }
+        if (!Files.exists(gradle.toPath(), LinkOption.NOFOLLOW_LINKS)) return false;
+        if (!Files.isDirectory(gradle.toPath(), LinkOption.NOFOLLOW_LINKS))
+            throw new IOException("Gradle user home is not a private directory.");
+        File[] detached = gradle.listFiles(file -> file.getName().matches(
+            "\\.termux-ide-cache-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"));
+        if (detached == null) throw new IOException("Cannot enumerate detached Gradle caches.");
+        for (File cache : detached) deletePrivate(cache);
+        return detached.length != 0;
+    }
+
+    @androidx.annotation.RequiresApi(26)
+    static File detachGradleCache(File home) throws IOException {
+        Path gradle = home.toPath().resolve(".gradle");
+        if (!Files.exists(gradle, LinkOption.NOFOLLOW_LINKS)) return null;
+        if (!Files.isDirectory(gradle, LinkOption.NOFOLLOW_LINKS))
+            throw new IOException("Gradle user home is not a private directory.");
+        Path cache = gradle.resolve("caches");
+        if (!Files.exists(cache, LinkOption.NOFOLLOW_LINKS)) return null;
+        if (!Files.isDirectory(cache, LinkOption.NOFOLLOW_LINKS))
+            throw new IOException("Gradle cache is not a private directory.");
+        Path detached = gradle.resolve(".termux-ide-cache-" + UUID.randomUUID());
+        Files.move(cache, detached, StandardCopyOption.ATOMIC_MOVE);
+        return detached.toFile();
     }
     @Override public void onCreate() {
         super.onCreate();
@@ -60,11 +132,13 @@ public final class IdeBuildService extends Service {
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         String operation = intent == null ? "" : intent.getStringExtra("operation");
         if ("cancel".equals(operation)) {
-            cancelled = true;
-            try {
-                Properties state = store.read();
-                if (IdeJobStore.active(state)) { state.setProperty("state", "cancelling"); store.write(state); }
-            } catch (IOException ignored) { }
+            synchronized (JOB_LOCK) {
+                cancelled = true;
+                try {
+                    Properties state = store.read();
+                    if (IdeJobStore.active(state)) { state.setProperty("state", "cancelling"); store.write(state); }
+                } catch (IOException ignored) { }
+            }
             if (owned) new Thread(() -> {
                 try {
                     IdeToolingRpc rpc = toolingRpc;
@@ -77,28 +151,37 @@ public final class IdeBuildService extends Service {
         }
         synchronized (JOB_LOCK) {
             if (owned) return START_NOT_STICKY;
-            if (!Arrays.asList("check", "prepare", "build", "sync").contains(operation)) { stopSelf(); return START_NOT_STICKY; }
-            try { recover(this); } catch (IOException e) { stopSelf(); return START_NOT_STICKY; }
+            if (!Arrays.asList("check", "prepare", "install-ndk", "build", "gradle", "sync", "clone").contains(operation)) { stopSelf(); return START_NOT_STICKY; }
+            try {
+                recover(this); Properties previous = store.read();
+                if (previous.containsKey("cloneCleanup")) {
+                    previous.setProperty("message", getString(R.string.ide_git_cleanup_needed)); store.write(previous); stopSelf(); return START_NOT_STICKY;
+                }
+            } catch (IOException e) { stopSelf(); return START_NOT_STICKY; }
             owned = true;
             cancelled = false;
         }
         String project = intent.getStringExtra("project");
+        String task = intent.getStringExtra("gradleTask"), variants = intent.getStringExtra("variants");
+        String remote = intent.getStringExtra("cloneRemote");
+        long syncedAt = intent.getLongExtra("syncedAt", 0);
         Properties state = new Properties();
         state.setProperty("id", UUID.randomUUID().toString());
         state.setProperty("operation", operation);
         state.setProperty("project", project == null ? "" : project);
         state.setProperty("state", "queued");
+        if (task != null) state.setProperty("gradleTask", task);
         try { store.write(state); }
         catch (IOException e) { synchronized (JOB_LOCK) { owned = false; } stopSelf(); return START_NOT_STICKY; }
         worker.execute(() -> {
-            try { execute(operation, project, state); }
+            try { execute(operation, project, task, variants, syncedAt, remote, state); }
             finally { new Handler(Looper.getMainLooper()).post(() -> {
                 synchronized (JOB_LOCK) { owned = false; stopSelf(); }
             }); }
         });
         return START_NOT_STICKY;
     }
-    private void execute(String operation, String projectName, Properties state) {
+    private void execute(String operation, String projectName, String task, String variants, long syncedAt, String remote, Properties state) {
         state.setProperty("state", "running");
         state.setProperty("started", Long.toString(System.currentTimeMillis()));
         try {
@@ -108,16 +191,51 @@ public final class IdeBuildService extends Service {
             store.write(state);
             if (Build.VERSION.SDK_INT < 26) throw new IOException("Native Android development tools require Android 8 or later.");
             IdeWorkspace workspace = new IdeWorkspace(new File(getFilesDir(), "home/projects"));
-            File project = ("build".equals(operation) || "sync".equals(operation)) ? workspace.project(projectName) : new File(getFilesDir(), "home");
+            if ("clone".equals(operation)) { cloneRepository(workspace, projectName, remote, state); return; }
+            boolean gradle = "build".equals(operation) || "gradle".equals(operation);
+            boolean sync = "sync".equals(operation);
+            File project = (gradle || sync) ? workspace.project(projectName) : new File(getFilesDir(), "home");
             if (!project.isDirectory()) throw new IOException("Project does not exist");
-            if ("sync".equals(operation)) {
-                synchronizeProject(project);
+            IdeToolchain tools = new IdeToolchain(this);
+            if ("install-ndk".equals(operation)) {
+                try (IdeToolingLog log = new IdeToolingLog(taskDirectory)) {
+                    prepareComponent(log, "NDK " + IdeNdk.VERSION,
+                        (control, progress) -> IdeNdk.install(this, tools, tools.sdk, IdeNdk.VERSION, log, control, progress));
+                }
+                state.setProperty("state", "succeeded");
+                return;
+            }
+            File gradleInstallation = gradle || sync ? tools.gradlePreferences.installation() : null;
+            IdeGradleNdk ndk = gradle || sync ? IdeGradleNdk.prepare(this, taskDirectory) : null;
+            Set<String> ndkAttempts = new HashSet<>();
+            org.json.JSONObject selections = null;
+            if (gradle || variants != null) {
+                IdeGradleTargets targets = new IdeGradleTargets(new IdeProjectModelStore(getFilesDir())
+                    .readForLanguage(project, tools.identity()));
+                if (targets.syncedAt != syncedAt) throw new IOException("Gradle model changed. Select the target again.");
+                if (gradle) targets.requireTask(task, "build".equals(operation));
+                if (variants != null) { selections = new org.json.JSONObject(variants); targets.requireSelections(selections); }
+            }
+            if (sync) {
+                if (selections == null) {
+                    org.json.JSONObject previous = new IdeProjectModelStore(getFilesDir()).read(project);
+                    selections = previous == null ? new org.json.JSONObject() : new IdeGradleTargets(previous).selections();
+                }
+                while (true) {
+                    if (ndk != null) ndk.reset();
+                    try {
+                        synchronizeProject(project, selections, variants != null, tools, gradleInstallation, ndk);
+                        break;
+                    } catch (Exception failure) {
+                        if (!installMissingNdk(ndk, tools, ndkAttempts)) throw failure;
+                    }
+                }
                 if (cancelled) throw new InterruptedException();
                 state.setProperty("state", "succeeded");
                 return;
             }
             // Move all previous APK outputs outside the project before starting. Failure cannot expose them as a new result.
-            if ("build".equals(operation)) {
+            if (gradle) {
                 IdeJobStore.isolatePreviousApks(project, workspace, new File(taskDirectory, "previous-apks"));
             }
             File script = new File(taskDirectory, "toolchain.sh");
@@ -126,42 +244,40 @@ public final class IdeBuildService extends Service {
             try (OutputStream out = new FileOutputStream(runner)) {
                 out.write(IdeProcessIdentity.RUNNER_SCRIPT.getBytes(StandardCharsets.UTF_8));
             }
-            IdeToolchain tools = new IdeToolchain(this);
             File setsid = new File(tools.prefix, "bin/setsid");
             if (!setsid.canExecute()) setsid = new File("/system/bin/setsid");
             if (!setsid.canExecute()) throw new IOException("Missing setsid. Install the Termux util-linux package first.");
             ProcessBuilder builder = new ProcessBuilder(setsid.getPath(), new File(tools.prefix, "bin/bash").getPath(), runner.getPath(), operation);
+            if (gradle) {
+                builder.command().add(task);
+                builder.command().addAll(tools.gradlePreferences.arguments());
+            }
             builder.directory(project).redirectErrorStream(true);
             builder.environment().clear(); builder.environment().putAll(tools.environment(this));
             builder.environment().put("IDE_JOB_DIR", taskDirectory.getPath());
-            if (cancelled) throw new InterruptedException();
-            process = builder.start();
-            process.getOutputStream().close();
-            if (cancelled) killWhenReady();
-            try (InputStream input = process.getInputStream()) {
-                File log = new File(taskDirectory, "output.log");
-                OutputStream output = new FileOutputStream(log);
-                try {
-                    byte[] buffer = new byte[8192]; int n; long size = 0;
-                    while ((n = input.read(buffer)) != -1) {
-                        if (size + n > 2 * 1024 * 1024) {
-                            output.close();
-                            File previous = new File(taskDirectory, "output.previous.log");
-                            if (previous.exists() && !previous.delete()) throw new IOException("Cannot rotate log");
-                            if (!log.renameTo(previous)) throw new IOException("Cannot rotate log");
-                            output = new FileOutputStream(log); size = 0;
-                        }
-                        output.write(buffer, 0, n); output.flush(); size += n;
-                    }
-                } finally { output.close(); }
+            if (gradleInstallation != null) builder.environment().put("IDE_GRADLE_INSTALLATION", gradleInstallation.getPath());
+            if (ndk != null) builder.environment().put("IDE_GRADLE_NDK_INIT", ndk.init.getPath());
+            if (gradle && IdeLogInjection.enabled(this)) {
+                File injection=IdeLogInjection.prepare(this,taskDirectory,
+                    ()->cancelled?com.termux.ui.components.DownloadControl.Decision.CANCEL:com.termux.ui.components.DownloadControl.Decision.CONTINUE,
+                    (downloaded,total)->{});
+                builder.environment().put("IDE_LOGSENDER_INIT",injection.getPath());
+                state.setProperty("logsenderInjected","debuggable-build-types");store.write(state);
             }
-            int code = process.waitFor();
+            int code;
+            do {
+                if (ndk != null) ndk.reset();
+                code = runTaskProcess(builder);
+            } while (code != 0 && installMissingNdk(ndk, tools, ndkAttempts));
             state.setProperty("exit", Integer.toString(code));
             if (cancelled) state.setProperty("state", "cancelled");
             else if (code != 0) state.setProperty("state", "failed");
-            else if ("build".equals(operation)) {
+            else if ("prepare".equals(operation)) {
+                prepareIdeComponents();
+                state.setProperty("state", cancelled ? "cancelled" : "succeeded");
+            } else if (gradle) {
                 List<File> apks = IdeJobStore.apks(project, workspace);
-                if (apks.isEmpty()) throw new IOException("Gradle returned success but produced no APK.");
+                if (apks.isEmpty() && "build".equals(operation)) throw new IOException("Gradle returned success but produced no APK.");
                 File artifacts = new File(taskDirectory, "artifacts");
                 if (!artifacts.mkdir()) throw new IOException("Cannot save APK artifacts");
                 for (int i = 0; i < apks.size(); i++) {
@@ -179,24 +295,169 @@ public final class IdeBuildService extends Service {
             } else state.setProperty("state", "succeeded");
         } catch (Exception e) {
             state.setProperty("state", cancelled ? "cancelled" : "failed");
-            state.setProperty("message", e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+            state.setProperty("message", cancelled ? getString(R.string.ide_state_cancelled)
+                : e instanceof IdeProjectModelStore.StaleModelException ? getString(com.termux.ui.R.string.ide_model_stale)
+                : e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
         } finally {
             if (taskDirectory != null) killGroup(taskDirectory);
             if (process != null) process.destroy();
             process = null;
             state.setProperty("finished", Long.toString(System.currentTimeMillis()));
+            if (state.containsKey("cloneCleanup")) state.setProperty("message", state.getProperty("message", "")
+                + "\n" + getString(R.string.ide_git_cleanup_pending, state.getProperty("cloneCleanup")));
             try { store.write(state); } catch (IOException ignored) { }
             taskDirectory = null;
         }
     }
-    /** Uses the project's own Wrapper and native JDK. Never invokes bootstrap/install. */
-    private void synchronizeProject(File project) throws Exception {
-        IdeToolchain tools = new IdeToolchain(this);
+
+    private int runTaskProcess(ProcessBuilder builder) throws Exception {
+        if (cancelled) throw new InterruptedException();
+        process = builder.start();
+        process.getOutputStream().close();
+        if (cancelled) killWhenReady();
+        try (InputStream input = process.getInputStream(); IdeToolingLog log = new IdeToolingLog(taskDirectory)) {
+            byte[] buffer = new byte[8192];
+            for (int count; (count = input.read(buffer)) != -1;) log.write(buffer, count);
+        }
+        return process.waitFor();
+    }
+
+    private boolean installMissingNdk(IdeGradleNdk ndk, IdeToolchain tools, Set<String> attempts) throws Exception {
+        if (ndk == null || cancelled) return false;
+        IdeGradleNdk.Request request = ndk.missing();
+        if (request == null) return false;
+        if (!attempts.add(request.sdk.getPath() + "\n" + request.version))
+            throw new IOException(getString(R.string.ide_ndk_retry_failed, request.version, request.module));
+        killGroup(taskDirectory);
+        if (process != null) {
+            process.destroyForcibly();
+            process.waitFor(5, TimeUnit.SECONDS);
+            process = null;
+        }
+        Files.deleteIfExists(new File(taskDirectory, "pid").toPath());
+        try (IdeToolingLog log = new IdeToolingLog(taskDirectory)) {
+            writeToolingLog(log, "Gradle module " + request.module + " requires NDK " + request.version);
+            prepareComponent(log, "NDK " + request.version,
+                (control, progress) -> IdeNdk.install(this, tools, request.sdk, request.version, log, control, progress));
+            writeToolingLog(log, "Retrying Gradle with NDK " + request.version);
+        }
+        return true;
+    }
+
+    private void prepareIdeComponents() throws Exception {
+        try (IdeToolingLog log = new IdeToolingLog(taskDirectory)) {
+            prepareComponent(log, "Gradle Tooling", (control, progress) -> IdeToolingRuntime.prepare(this, control, progress));
+            prepareComponent(log, "Java language", (control, progress) -> IdeToolingRuntime.prepareJava(this, control, progress));
+            prepareComponent(log, "XML language", (control, progress) -> IdeToolingRuntime.prepareXml(this, control, progress));
+            prepareComponent(log, "Android resources", (control, progress) -> IdeToolingRuntime.prepareResources(this, control, progress));
+            prepareComponent(log, "Tree-sitter", (control, progress) ->
+                IdeToolingRuntime.prepareArchive(this, IdeSyntaxPlugins.pin(this), control, progress));
+            prepareComponent(log, "Layout preview", (control, progress) ->
+                IdeToolingRuntime.prepareArchive(this, IdeDrawablePlugins.pin(this), control, progress));
+            prepareComponent(log, "Project templates", (control, progress) -> IdeToolingRuntime.prepareTemplates(this, control, progress));
+            prepareComponent(log, "Template gallery", (control, progress) -> IdeToolingRuntime.prepareTemplateGallery(this, control, progress));
+            prepareComponent(log, "Runtime logs", (control, progress) -> IdeToolingRuntime.prepareLogSender(this, control, progress));
+        }
+    }
+
+    private interface ComponentPreparation {
+        void run(DownloadControl control, IdeToolingRuntime.Progress progress) throws Exception;
+    }
+
+    private void prepareComponent(IdeToolingLog log, String name, ComponentPreparation preparation) throws Exception {
+        if (cancelled) throw new InterruptedException();
+        writeToolingLog(log, "Preparing " + name);
+        long[] lastProgress = {-1, -1};
+        try {
+            preparation.run(() -> cancelled ? DownloadControl.Decision.CANCEL : DownloadControl.Decision.CONTINUE,
+                (done, total) -> {
+                    long percent = done * 100 / total;
+                    long mark = percent / 10;
+                    if (lastProgress[0] == total && lastProgress[1] == mark) return;
+                    lastProgress[0] = total;
+                    lastProgress[1] = mark;
+                    writeToolingLog(log, name + ": " + percent + "% (" + done + "/" + total + " bytes)");
+                });
+        } catch (InterruptedException interrupted) {
+            throw interrupted;
+        } catch (Exception failure) {
+            throw new IOException("Cannot prepare " + name + ": " + failure.getMessage(), failure);
+        }
+        if (cancelled) throw new InterruptedException();
+        writeToolingLog(log, name + " ready");
+    }
+
+    private static void writeToolingLog(IdeToolingLog log, String text) throws IOException {
+        byte[] bytes = (text + "\n").getBytes(StandardCharsets.UTF_8);
+        log.write(bytes, bytes.length);
+    }
+
+    private void cloneRepository(IdeWorkspace workspace, String name, String remote, Properties state) throws Exception {
+        IdeToolchain tools = new IdeToolchain(this); File git = new File(tools.prefix, "bin/git");
+        if (!git.canExecute()) throw new IOException(getString(R.string.ide_git_missing));
+        String address = IdeGitClone.remote(remote);
+        String resolution = null;
+        if (address.startsWith("http://") || address.startsWith("https://")) {
+            try { resolution = IdeGitClone.curlResolve(address, java.net.InetAddress.getAllByName(new java.net.URI(address).getHost())); }
+            catch (java.net.UnknownHostException unavailable) { /* Let native Git report its own resolver failure. */ }
+        }
+        if (cancelled) throw new InterruptedException();
+        if ((address.startsWith("ssh://") || !address.contains("://")) && !new File(tools.prefix, "bin/ssh").canExecute())
+            throw new IOException(getString(R.string.ide_git_missing));
+        IdeGitClone.Plan plan = IdeGitClone.begin(workspace, name, address);
+        ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor(r -> { Thread t = new Thread(r, "ide-clone-timeout"); t.setDaemon(true); return t; });
+        java.util.concurrent.atomic.AtomicBoolean expired = new java.util.concurrent.atomic.AtomicBoolean();
+        final File ownedTask = taskDirectory;
+        try {
+            state.setProperty("cloneStage", plan.staging.getName()); store.write(state);
+            File template = new File(taskDirectory, "empty-template"); if (!template.mkdir()) throw new IOException("Cannot create Git template directory");
+            File runner = new File(taskDirectory, "runner.sh"), script = new File(taskDirectory, "toolchain.sh");
+            try (OutputStream output = new FileOutputStream(runner)) { output.write(IdeProcessIdentity.RUNNER_SCRIPT.getBytes(StandardCharsets.UTF_8)); }
+            try (OutputStream output = new FileOutputStream(script)) { output.write(IdeGitClone.script(git).getBytes(StandardCharsets.UTF_8)); }
+            File setsid = new File(tools.prefix, "bin/setsid"); if (!setsid.canExecute()) setsid = new File("/system/bin/setsid");
+            if (!setsid.canExecute()) throw new IOException("Missing setsid. Install Termux util-linux.");
+            List<String> command = new ArrayList<>(Arrays.asList(setsid.getPath(), new File(tools.prefix, "bin/bash").getPath(), runner.getPath()));
+            List<String> arguments = new ArrayList<>(plan.command(git, template));
+            if (resolution != null) { arguments.add(1, "-c"); arguments.add(2, "http.curloptResolve=" + resolution); }
+            command.addAll(arguments.subList(1, arguments.size()));
+            ProcessBuilder builder = new ProcessBuilder(command).directory(workspace.root).redirectErrorStream(true);
+            builder.environment().clear(); builder.environment().putAll(tools.environment(this));
+            IdeGitClone.environment(builder.environment(), new File(tools.prefix, "bin/ssh"));
+            builder.environment().put("IDE_JOB_DIR", taskDirectory.getPath());
+            if (cancelled) throw new InterruptedException(); process = builder.start(); process.getOutputStream().close();
+            timer.schedule(() -> { expired.set(true); killGroup(ownedTask); }, 15, TimeUnit.MINUTES);
+            if (cancelled) killWhenReady();
+            try (IdeToolingLog log = new IdeToolingLog(taskDirectory); InputStream input = process.getInputStream()) {
+                byte[] bytes = new byte[8192]; int count;
+                while ((count = input.read(bytes)) != -1) log.write(bytes, count);
+            }
+            int code = process.waitFor(); state.setProperty("exit", Integer.toString(code));
+            if (cancelled) throw new InterruptedException();
+            if (expired.get()) throw new IOException(getString(R.string.ide_git_timeout));
+            if (code != 0) throw new IOException(getString(R.string.ide_git_failed, code));
+            synchronized (JOB_LOCK) {
+                if (cancelled) throw new InterruptedException();
+                plan.publish(); state.setProperty("state", "succeeded");
+            }
+        } finally {
+            timer.shutdownNow(); killGroup(ownedTask);
+            if (process != null) { process.destroy(); try { process.waitFor(5, TimeUnit.SECONDS); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); } }
+            try { plan.cleanup(); } catch (IOException cleanup) { state.setProperty("cloneCleanup", plan.staging.getName()); }
+        }
+    }
+    /** Resolves the selected Gradle distribution with the native JDK. */
+    private void synchronizeProject(File project, org.json.JSONObject selections, boolean explicitSelection,
+                                    IdeToolchain tools, File gradleInstallation, IdeGradleNdk ndk) throws Exception {
         File java = new File(tools.javaHome, "bin/java");
         if (!java.canExecute()) throw new IOException("Missing native JDK. Prepare tools first.");
-        if (!new File(project, "gradle/wrapper/gradle-wrapper.properties").isFile()
-            || !new File(project, "gradle/wrapper/gradle-wrapper.jar").isFile())
+        if (gradleInstallation == null && (!new File(project, "gradle/wrapper/gradle-wrapper.properties").isFile()
+            || !new File(project, "gradle/wrapper/gradle-wrapper.jar").isFile()))
             throw new IOException("Project Gradle Wrapper is incomplete.");
+        String configurationFingerprint = IdeModelFingerprint.capture(project);
+        File gradleUserHome = IdeGradleConfiguration.userHome(getFilesDir());
+        String userHomeFingerprint = IdeGradleConfiguration.fingerprintUserHome(gradleUserHome);
+        File configurationInit = IdeGradleConfiguration.prepare(this, taskDirectory, project);
+        File resourceInit = IdeGradleResourceInputs.prepare(this, taskDirectory, project, selections);
         File jar;
         try (IdeToolingLog preparation = new IdeToolingLog(taskDirectory)) {
             final long[] lastPercent = {-1};
@@ -240,10 +501,17 @@ public final class IdeBuildService extends Service {
                 @Override public Object request(String method, Object params) throws Exception {
                     if (method.equals("client/checkGradleWrapperAvailability"))
                         return new org.json.JSONObject().put("isAvailable", true);
-                    if (method.equals("client/getBuildArguments")) return new org.json.JSONArray()
-                        .put("--console=plain").put("--max-workers=2").put("--no-watch-fs")
-                        .put("-Pandroid.aapt2FromMavenOverride=" + tools.aapt2.getPath())
-                        .put("-Dorg.gradle.java.home=" + tools.javaHome.getPath());
+                    if (method.equals("client/getBuildArguments")) {
+                        org.json.JSONArray arguments = new org.json.JSONArray()
+                            .put("--console=plain").put("--max-workers=2").put("--no-watch-fs")
+                            .put("--init-script").put(configurationInit.getPath())
+                            .put("--init-script").put(resourceInit.getPath())
+                            .put("-Pandroid.aapt2FromMavenOverride=" + tools.aapt2.getPath())
+                            .put("-Dorg.gradle.java.home=" + tools.javaHome.getPath());
+                        if (ndk != null) arguments.put("--init-script").put(ndk.init.getPath());
+                        for (String argument : tools.gradlePreferences.arguments()) arguments.put(argument);
+                        return arguments;
+                    }
                     throw new IOException("Unsupported tooling callback: " + method);
                 }
                 @Override public void notification(String method, Object params) {
@@ -257,9 +525,12 @@ public final class IdeBuildService extends Service {
                 try {
                     if (cancelled) throw new InterruptedException();
                     rpc.call("server/metadata", null, 30);
+                    org.json.JSONObject distribution = new org.json.JSONObject()
+                        .put("type", gradleInstallation == null ? "GRADLE_WRAPPER" : "GRADLE_INSTALLATION")
+                        .put("value", gradleInstallation == null ? "" : gradleInstallation.getPath());
                     org.json.JSONObject params = new org.json.JSONObject().put("directory", project.getCanonicalPath())
-                        .put("gradleDistribution", new org.json.JSONObject().put("type", "GRADLE_WRAPPER").put("value", ""))
-                        .put("androidParams", new org.json.JSONObject().put("variantSelections", new org.json.JSONObject()));
+                        .put("gradleDistribution", distribution)
+                        .put("androidParams", new org.json.JSONObject().put("variantSelections", selections));
                     Object initialized = rpc.call("server/initialize", params, 900);
                     if (!(initialized instanceof org.json.JSONObject) || !((org.json.JSONObject) initialized).optBoolean("isSuccessful"))
                         throw new IOException("Gradle synchronization failed: " + initialized);
@@ -267,7 +538,24 @@ public final class IdeBuildService extends Service {
                         if (cancelled) throw new InterruptedException();
                         return rpc.call(method, arguments, 90);
                     }, project.getCanonicalPath());
+                    IdeGradleResourceInputs.attach(model, taskDirectory);
+                    if (explicitSelection) {
+                        org.json.JSONObject actual = new IdeGradleTargets(model).selections();
+                        Iterator<String> selectedModules = selections.keys();
+                        while (selectedModules.hasNext()) {
+                            String module = selectedModules.next();
+                            if (!selections.getString(module).equals(actual.optString(module)))
+                                throw new IOException("Gradle did not initialize the selected variant for " + module);
+                        }
+                    }
                     if (cancelled) throw new InterruptedException();
+                    org.json.JSONObject external = IdeGradleConfiguration.observed(taskDirectory, project, userHomeFingerprint);
+                    if (!configurationFingerprint.equals(IdeModelFingerprint.capture(project))
+                            || !IdeGradleConfiguration.isCurrent(external, gradleUserHome))
+                        throw new IOException("Gradle inputs changed during synchronization. Sync the project again.");
+                    model.put("configurationFingerprint", configurationFingerprint)
+                        .put("externalConfigurationInputs", external)
+                        .put("toolchainIdentity", tools.identity());
                     model.put("languageContexts", new IdeModuleContexts(model).toJson());
                     FileOutputStream output = null;
                     android.util.AtomicFile file = new android.util.AtomicFile(new File(taskDirectory, "project-model.json"));

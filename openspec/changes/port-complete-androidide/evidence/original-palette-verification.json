@@ -1,0 +1,119 @@
+{
+  "status": "passed",
+  "component": {
+    "bytes": 1433925,
+    "sha256": "a2636d1fb5d0b92b751f4858f7e985c64ba10a756ce5ce6c677a4f0535cece86",
+    "source_zip_bytes": 3204789,
+    "source_zip_sha256": "f71d97c2f367b848e19a0827894f540f1d76063b917ff840901409dbb99f8c57",
+    "upstream_compiled_files": 104,
+    "resource_dependency_compiled_locally": false
+  },
+  "reproduction": "original-palette-reproduction.json",
+  "engine": {
+    "status": "passed",
+    "original_uiwidgets": 44,
+    "original_icons": 43,
+    "english_and_upstream_chinese_fallback": true,
+    "all_templates_constructed_and_released": true,
+    "original_applyBasic_live_models": true,
+    "horizontal_vertical_variants": true,
+    "atomic_undo_redo": true,
+    "temporary_webviews_and_models_released": true
+  },
+  "ui": {
+    "status": "passed",
+    "original_labels_and_icons_in_real_spinner": true,
+    "horizontal_and_checked_text_template": true,
+    "one_undo_per_add": true,
+    "undo_redo_recreate_and_save": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "133a0067caab8914c80b878bfc2b1a2b332bde39698723810925146584532d07",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48897380,
+    "apk_sha256": "133a0067caab8914c80b878bfc2b1a2b332bde39698723810925146584532d07",
+    "dex_files": 17,
+    "classes": 15714,
+    "optional_xml_processor_embedded": false,
+    "previous_apk_bytes": 48897380,
+    "delta_bytes": 0,
+    "optional_uiwidget_and_palette_implementation_embedded": false
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 188,
+    "assets": [
+      {
+        "name": "designer-drawables-v29-a2636d1fb5d0.jar",
+        "id": 812324191,
+        "bytes": 1433925,
+        "sha256": "a2636d1fb5d0b92b751f4858f7e985c64ba10a756ce5ce6c677a4f0535cece86",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v29-a2636d1fb5d0.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v29-a2636d1fb5d0-sources.zip",
+        "id": 812324417,
+        "bytes": 3204789,
+        "sha256": "f71d97c2f367b848e19a0827894f540f1d76063b917ff840901409dbb99f8c57",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v29-a2636d1fb5d0-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v29-a2636d1fb5d0.properties",
+        "id": 812324685,
+        "bytes": 254,
+        "sha256": "20a9edbc6bc86afb42d0b295540da058719b7e1a70e728c804760d916d8dc079",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v29-a2636d1fb5d0.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 191
+  },
+  "source_audit": {
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "compiled_original_sources": [
+      "models/UiWidget.kt",
+      "IViewAdapter.kt",
+      "43 concrete adapters with createUiWidgets",
+      "5 original applyBasic implementations"
+    ],
+    "resource_handles": "UiWidget label/icon and LinearLayoutWidget title/icon become String resource keys; generated Java embeds only pinned widget labels and vectors, never fake Android R IDs",
+    "catalog": "original createUiWidgets providers including unannotated ProgressBar/ToggleButton; IncludeInDesigner groups where declared, otherwise WIDGETS",
+    "factory": "SnapshotViewFactory public SDK constructors; DefaultComponentFactory per temporary model; explicit instance adapter/factory in place of global Lookup",
+    "icon_color": "original primaryIconColor reference normalized to context textColorPrimary via SDK; vector geometry and labels unchanged",
+    "defaults": "original applyBasic on bound previews before source application and original UiWidget.createView for atomic template attributes; native text/checked/padding snapshotted to XML; existing surface/collection sizing preserved; original uniform group inset exported as one android:padding attribute",
+    "ownership": "template native tree released in finally, including WebView; failed UiWidget applyBasic releases constructed view; no global Context/View catalog",
+    "limits": [
+      "compiled preview models/resources, not original project AndroidModule",
+      "generated preview IDs, not linked project/framework resource IDs",
+      "host fallback remains for AbsoluteLayout/include and old plugins"
+    ],
+    "labels": "Original simplified-Chinese resource file contains no widget_* translations, so labels use pinned English fallback; no invented translations",
+    "status": "published-source-reproduced-device-verified",
+    "resource_inputs": 46,
+    "icons": 43,
+    "uiwidgets": 44,
+    "compiled_upstream_sources": 104
+  },
+  "validation_scope": "2 new ART methods only; no language/game/all-widget regression",
+  "next": "Complete resource/Manifest invalidation and original AbstractParser/project resource/module identity paths"
+}

@@ -18,9 +18,12 @@ public final class IdeWorkspace {
         return canonical;
     }
     public File project(String name) throws IOException {
+        requireProjectName(name);
+        return checked(new File(root, name));
+    }
+    static void requireProjectName(String name)throws IOException {
         if (!name.matches("[\\p{L}\\p{N}][\\p{L}\\p{N} _.-]{0,79}") || name.equals(".."))
             throw new IOException("Invalid project name");
-        return checked(new File(root, name));
     }
     public File owner(File file) throws IOException {
         File cursor = checked(file);

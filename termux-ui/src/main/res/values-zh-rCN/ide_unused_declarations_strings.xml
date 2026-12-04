@@ -1,0 +1,8 @@
+<resources>
+    <string name="ide_java_variable_to_statement">将未使用变量转为语句</string>
+    <string name="ide_java_field_to_block">将未使用字段转为初始化块</string>
+    <string name="ide_java_remove_method">删除未使用方法</string>
+    <string name="ide_java_remove_class">删除未使用类</string>
+    <string name="ide_java_unused_preview">预览未使用声明修改</string>
+    <string name="ide_java_unused_update">请更新 Java 组件以处理未使用声明</string>
+</resources>

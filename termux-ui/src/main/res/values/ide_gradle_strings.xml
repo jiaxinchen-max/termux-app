@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_gradle_tasks">Gradle tasks</string>
+    <string name="ide_gradle_variants">Build variants</string>
+    <string name="ide_gradle_no_targets">No matching targets. Synchronize the project first.</string>
+    <string name="ide_loading_gradle_targets">Loading Gradle targets…</string>
+    <string name="ide_gradle_run">Run task</string>
+    <string name="ide_gradle_filter_targets">Filter targets</string>
+    <string name="ide_gradle_confirm">Save open files and execute %1$s using this project’s Gradle Wrapper?</string>
+    <string name="ide_gradle_variant_confirm">Synchronize with %1$s? Source sets, dependencies and language analysis will switch only after synchronization succeeds.</string>
+</resources>

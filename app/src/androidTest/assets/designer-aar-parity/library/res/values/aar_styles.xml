@@ -1,0 +1,12 @@
+<resources>
+    <style name="AarSpinner" parent="@android:style/Widget.Material.Spinner">
+        <item name="android:backgroundTint">@color/aar_palette</item>
+    </style>
+    <style name="AarList" parent="@android:style/Widget.Material.ListView">
+        <item name="android:cacheColorHint">@android:color/transparent</item>
+    </style>
+    <string-array name="aar_rows">
+        <item><b>Bold</b> row</item>
+        <item><i>Italic</i> row</item>
+    </string-array>
+</resources>

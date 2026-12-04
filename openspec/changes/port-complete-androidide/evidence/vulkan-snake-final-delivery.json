@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "serial": "emulator-5556",
+  "host_apk_sha256": "9d7338f68781a332711c12b553aba25ed047d4b98d1e846f72b00ec3868dee02",
+  "host_apk_bytes": 46029777,
+  "game_apk_sha256": "d40c646139cadca1274406d774cb42d95bf4fac5c92b14c871e931b728d4dd3a",
+  "game_apk_bytes": 52644,
+  "native_sha256": "3d21b6c6327bda4eef077dc2ced7d9712186c641bd4a16b39c5187857ac97a5b",
+  "seconds": 13.512,
+  "matches_full_gameplay_accepted_apk": true,
+  "installed_and_launched": true,
+  "user_projects_and_previous_job_preserved": true,
+  "build": {
+    "sync_job": null,
+    "synchronized_model_reused": true,
+    "build_job": "2ac5bacb-35ab-4999-abc0-886669b39003",
+    "gradleTask": ":app:assembleDebug"
+  }
+}

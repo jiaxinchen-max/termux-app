@@ -1,0 +1,139 @@
+{
+  "status": "passed",
+  "component": {
+    "bytes": 1414014,
+    "sha256": "ccb841dff5e41d7638981161f58c9ce0a989885065b497ca1e7806103aaa005f",
+    "source_zip_bytes": 3122715,
+    "source_zip_sha256": "415701bfe6b3293e72cdcd296851ce6559cf8618ac9ff5641e36e7e2aadff892",
+    "upstream_compiled_files": 103,
+    "widget_adapter_sources": 51,
+    "resource_dependency_classes": 911,
+    "resource_dependency_compiled_locally": false
+  },
+  "reproduction": "original-inflater-reproduction.json",
+  "engine": {
+    "status": "passed",
+    "actual_original_onCreateView_stack_calls": 12,
+    "original_postorder_events": true,
+    "failure_before_and_after_attach_releases_web_models": true,
+    "cancel_and_repeated_node_rejected": true,
+    "original_native_hierarchy": true,
+    "primary_and_include_source_identity": true,
+    "same_model_and_attribute_reused": true,
+    "foreign_namespace_preserved": true,
+    "resolver_scope_released": true,
+    "owner_release_without_plugin_argument": true,
+    "rejected_web_model_released": true,
+    "editor_xml_unchanged": true,
+    "elapsed_ms": 4701
+  },
+  "nesting": {
+    "status": "passed",
+    "original_loop_calls": 11,
+    "radio_checked_hierarchy": true,
+    "relative_ids_and_measured_position": true,
+    "grid_rejected_web_released": true,
+    "opaque_number_picker_children_not_inflated": true,
+    "elapsed_ms": 3286
+  },
+  "ui": {
+    "status": "passed",
+    "actual_native_control_tap_selection": true,
+    "refresh_rotation_add_undo_destroy_previous_viewports": true,
+    "system_close_preserves_editable_viewport": true,
+    "apply_and_unchanged_cancel_destroy": true,
+    "scaled_canvas_sdk_screen_transform": true,
+    "palette_add_undo": true,
+    "web_alpha_and_recreation": true,
+    "single_editor_history": true,
+    "web_native_overlay_preserved": true,
+    "disk_unchanged": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0,
+    "elapsed_ms": 22638
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "e7d3d3d64b7099867572b20f5599710e25e742e66df0b07c82e2b89adfa9f33e",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48897380,
+    "apk_sha256": "e7d3d3d64b7099867572b20f5599710e25e742e66df0b07c82e2b89adfa9f33e",
+    "dex_files": 17,
+    "classes": 15703,
+    "optional_xml_processor_embedded": false,
+    "optional_original_inflater_and_models_embedded": false,
+    "previous_apk_bytes": 48897380,
+    "delta_bytes": 0
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 179,
+    "assets": [
+      {
+        "name": "designer-drawables-v26-ccb841dff5e4.jar",
+        "id": 812100542,
+        "bytes": 1414014,
+        "sha256": "ccb841dff5e41d7638981161f58c9ce0a989885065b497ca1e7806103aaa005f",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v26-ccb841dff5e4.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v26-ccb841dff5e4-sources.zip",
+        "id": 812100708,
+        "bytes": 3122715,
+        "sha256": "415701bfe6b3293e72cdcd296851ce6559cf8618ac9ff5641e36e7e2aadff892",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v26-ccb841dff5e4-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v26-ccb841dff5e4.properties",
+        "id": 812100888,
+        "bytes": 254,
+        "sha256": "5e7ace3aeda985c91fbac7168aa14d443f7afec987d4bd4a83ff2b60f43d0788",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v26-ccb841dff5e4.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 182
+  },
+  "source_audit": "original-inflater-source-audit.json",
+  "actual_reuse": [
+    "LayoutInflaterImpl.inflate/startInflation/doInflate processor primary selection",
+    "Original onCreateView widget lookup, namespace setup and recursive child traversal",
+    "Original OnInflateViewEvent postorder listener path, start/finish events",
+    "Original ViewImpl/ViewGroupImpl/factory hierarchy and stable attribute dispatch"
+  ],
+  "explicit_sdk_overrides": [
+    "AndroidModule replaced by named selected SnapshotModule; no fabricated original project manager",
+    "Global Lookup and startParse/endParse removed; original IDTable instantiated per inflater and cleared on close",
+    "Subclass creates SDK views through existing host constructors, overrides applyAttributes to borrow existing bounded host property/parameter callbacks; original full AbstractParser/applyBasic not claimed",
+    "Unsupported-view hook made protected/open; callback retains existing safe placeholder and SDK child offsets preserve label ordering",
+    "Base private reflection ViewFactory references replaced with public SDK constructors/params; original ViewFactory not claimed compiled"
+  ],
+  "connected_host_path": "IdeLayoutPreview.inflate uses the optional engine and single-node callbacks; recursive build remains only a compatible path when engine is absent",
+  "input_scope": "Host-selected resource/theme/include/merge expansion is serialized as one bounded snapshot and parsed by existing original XmlProcessor. This does not claim original raw project module/include/merge source semantics are active.",
+  "limits": [
+    "Original raw file/include processing remains behind the explicit snapshot facade and does not open project files",
+    "Primary and included original models preserve their source snapshot metadata, but original ID allocation operates on the expanded primary snapshot; actual layout/resource IDs retain existing host mapping",
+    "Host resource/theme/style/parameter/admission and drag policy callbacks remain, original applyBasic/palette resource metadata pending",
+    "Eight original SDK inputs added; existing remote WidgetParser/DefaultWidget/WidgetType binary inputs reused with pinned source metadata, no JVM component rebuilt locally",
+    "Existing API35 emulator only; no language/game or all-widget regression. Three direct ART methods cover engine ownership, actual UI and attachment-order-sensitive native nesting.",
+    "The first unpublished candidate test failed before loading the engine because a mutable local output path raced another SDK packaging job; exact delivery inputs are now used. Only that own invalid candidate cache was replaced and an initial targeted engine probe passed. See original-inflater-cache-repair.json."
+  ],
+  "next": "Original resource/project facade and raw include/merge/ID semantics; restore applyBasic/palette metadata without adding engine bytes to host"
+}

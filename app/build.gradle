@@ -4,6 +4,14 @@ plugins {
 }
 configurations {
     all*.exclude group: 'com.google.guava', module: 'listenablefuture'
+    all {
+        resolutionStrategy.componentSelection.all { selection ->
+            if (selection.candidate.group == 'com.google.guava' && selection.candidate.module == 'guava'
+                && selection.candidate.version.endsWith('-android')) {
+                selection.reject('Termux FileUtils requires MoreFiles/RecursiveDeleteOption from the Guava jre artifact')
+            }
+        }
+    }
 }
 android.buildFeatures.buildConfig true
 ext {
@@ -130,6 +138,45 @@ android {
     }
 
 
+    // Compile the same XML fixtures that the designer opens as project text.
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/layout-appearance/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/layout-style-theme/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/layout-params-theme/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/drawable-plugin/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/layout-vector/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/layout-shape/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/layout-composite/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/layout-composite-inline/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/layout-progress/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/layout-widgets/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/layout-text-widgets/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/layout-qualified/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/layout-input-image/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/layout-switchers/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/layout-source-sets/expected/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/editable-images/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/text-drawables/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/collections/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/clocks/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/native-leaves/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/gesture-clock/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/absolute-layout/res')
+    sourceSets.androidTest.res.srcDir('src/androidTest/assets/webview/res')
+    sourceSets.androidTest.res.srcDir('../tools/ide/fixtures/resource-inflater/res')
+    if (project.hasProperty('ideResourceApkTestAssets')) {
+        sourceSets.androidTest.assets.srcDir(project.property('ideResourceApkTestAssets'))
+    }
+    // Explicit test-only plugin payload; never a main asset or host runtime dependency.
+    if (project.hasProperty('ideResourceMergerTestAssets')) {
+        sourceSets.androidTest.assets.srcDir(project.property('ideResourceMergerTestAssets'))
+    }
+    if (project.hasProperty('ideDrawablePluginTestAssets')) {
+        sourceSets.androidTest.assets.srcDir(project.property('ideDrawablePluginTestAssets'))
+    }
+    if (project.hasProperty('ideSyntaxPluginTestAssets')) {
+        sourceSets.androidTest.assets.srcDir(project.property('ideSyntaxPluginTestAssets'))
+    }
+
     testOptions {
         unitTests {
             includeAndroidResources = true
@@ -181,6 +228,8 @@ dependencies {
     androidTestImplementation "androidx.test.ext:junit:1.1.5"
     androidTestImplementation "androidx.test:core:1.5.0"
     androidTestImplementation "androidx.test:runner:1.5.2"
+    androidTestImplementation "androidx.test.espresso:espresso-core:3.5.1"
+    androidTestImplementation project(':ide-editor')
     coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:1.1.5"
 }
 
@@ -302,3 +351,18 @@ task listDependenciesFiles {
         }
     }
 }
+
+// Cross-UID instrumentation fixture consumes the SHA-pinned remote client, never its sources.
+def ideLogPin = new Properties()
+rootProject.file('termux-ui/src/main/assets/ide/logsender/component.properties').withInputStream { ideLogPin.load(it) }
+def ideLogAar = rootProject.file("build/ide-components/logsender-${ideLogPin.sha256}.aar")
+dependencies { androidTestImplementation files(ideLogAar) }
+def verifyLogTestAar = tasks.register('verifyIdeLogSenderTestAar') {
+    inputs.file ideLogAar
+    doLast {
+        if (!ideLogAar.isFile() || ideLogAar.length() != ideLogPin.size.toLong() ||
+            java.security.MessageDigest.getInstance('SHA-256').digest(ideLogAar.bytes).encodeHex().toString() != ideLogPin.sha256)
+            throw new GradleException('Fetch the SHA-verified remote LogSender AAR before assembling instrumentation tests')
+    }
+}
+tasks.matching { it.name == 'preDebugAndroidTestBuild' }.configureEach { dependsOn verifyLogTestAar }

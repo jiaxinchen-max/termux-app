@@ -52,6 +52,7 @@ android {
 
 dependencies {
     implementation project(':ide-editor')
+    implementation project(':ide-index')
     implementation project(':termux-shared')
     implementation project(':termux-usb')
     implementation project(':termux-x11')
@@ -85,12 +86,125 @@ def toolingAssets = tasks.register('generateIdeToolingAssets', Sync) {
     into layout.buildDirectory.dir('generated/ide-tooling-assets/ide/tooling')
     rename { 'LICENSE.txt' }
 }
+def indexAssets = tasks.register('generateIdeIndexAssets', Sync) {
+    from rootProject.file('third-party/androidide-index/LICENSE')
+    into layout.buildDirectory.dir('generated/ide-index-assets/ide/index')
+    rename { 'LICENSE.txt' }
+}
+def javaAssets = tasks.register('generateIdeJavaAssets', Sync) {
+    from(rootProject.file('third-party/androidide-java-language/LICENSE')) { rename { 'LICENSE.txt' } }
+    from(rootProject.file('third-party/androidide-javac/licenses')) { into 'compiler' }
+    into layout.buildDirectory.dir('generated/ide-java-assets/ide/java')
+}
+def xmlAssets = tasks.register('generateIdeXmlAssets', Sync) {
+    from(rootProject.file('third-party/androidide-xml-language/LICENSE')) { rename { 'LICENSE.txt' } }
+    from(rootProject.file('third-party/androidide-xml-language/licenses'))
+    into layout.buildDirectory.dir('generated/ide-xml-assets/ide/xml')
+}
+def drawableAssets = tasks.register('generateIdeDrawableAssets', Sync) {
+    from(rootProject.file('third-party/androidide-designer-drawables')) {
+        include 'LICENSE', 'NOTICE.txt'; rename 'LICENSE', 'LICENSE.txt'
+    }
+    into layout.buildDirectory.dir('generated/ide-drawable-assets/ide/drawables')
+}
+android.sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/ide-drawable-assets')
+def editorActionReferences = rootProject.file('third-party/androidide-editor-actions')
+android.sourceSets.main.assets.srcDir new File(editorActionReferences, 'upstream/core/app/src/main/assets')
+def verifyEditorActions = tasks.register('verifyIdeEditorActionSources') {
+    inputs.dir editorActionReferences
+    doLast {
+        def lock = new groovy.json.JsonSlurper().parse(new File(editorActionReferences, 'upstream-lock.json'))
+        def upstream = new File(editorActionReferences, 'upstream')
+        def actual = fileTree(upstream).files.collect { upstream.toPath().relativize(it.toPath()).toString().replace('\\', '/') }.toSet()
+        if (actual != lock.files.keySet()) throw new GradleException('AndroidIDE editor action reference inventory differs')
+        def expected = new LinkedHashMap(lock.files)
+        expected['../LICENSE'] = lock.license_sha256
+        expected.each { path, sha ->
+            def digest = java.security.MessageDigest.getInstance('SHA-256').digest(new File(upstream, path).bytes).encodeHex().toString()
+            if (digest != sha) throw new GradleException("AndroidIDE editor action reference changed: $path")
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn verifyEditorActions }
+def completionLayoutResources = layout.buildDirectory.dir('generated/ide-completion-res')
+def generateCompletionLayout = tasks.register('generateIdeCompletionLayout') {
+    dependsOn verifyEditorActions
+    def source = new File(editorActionReferences, 'upstream/editor/impl/src/main/res/layout/layout_completion_item.xml')
+    inputs.file source
+    outputs.dir completionLayoutResources
+    doLast {
+        def text = source.getText('UTF-8')
+        // Preserve the original hierarchy/constraints. Host binds colors and uses its own theme.
+        ['relativeLayout2':'ide_completion_root', 'completion_label':'result_item_label',
+         'completion_detail':'result_item_desc', 'completion_type':'ide_completion_type',
+         'completion_api_info':'ide_completion_api', 'completion_iconText':'ide_completion_icon'].each { before, after ->
+            text = text.replace(before, after)
+        }
+        text = text.readLines().findAll { line ->
+            !line.contains('android:textAppearance=') && !line.contains('android:textColor=') && !line.contains('android:backgroundTint=')
+        }.join('\n') + '\n'
+        def target = new File(completionLayoutResources.get().asFile, 'layout/ide_completion_item.xml')
+        target.parentFile.mkdirs(); target.setText(text, 'UTF-8')
+    }
+}
+android.sourceSets.main.res.srcDir completionLayoutResources
+tasks.named('preBuild').configure { dependsOn generateCompletionLayout }
+def editorActionAssets = tasks.register('generateIdeEditorActionAssets', Sync) {
+    from(editorActionReferences) { include 'LICENSE', 'NOTICE.txt'; rename 'LICENSE', 'LICENSE.txt' }
+    into layout.buildDirectory.dir('generated/ide-editor-action-assets/ide/editor-actions')
+}
 android.sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/ide-tooling-assets')
+android.sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/ide-index-assets')
+android.sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/ide-java-assets')
+android.sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/ide-xml-assets')
+android.sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/ide-editor-action-assets')
 tasks.configureEach {
-    if (name.matches('(merge|package).*Assets') || name.matches('generate.*Lint.*Model')) dependsOn toolingAssets
+    if (name.matches('(merge|package).*Assets') || name.matches('generate.*Lint.*Model')) dependsOn toolingAssets, indexAssets, javaAssets, xmlAssets, editorActionAssets, drawableAssets
 }
 tasks.withType(Test).configureEach {
-    dependsOn ':ide-tooling:serverJar'
-    systemProperty 'ide.tooling.jar', project(':ide-tooling').layout.buildDirectory.file('server/androidide-tooling.jar').get().asFile.path
+    ['tooling': 'tooling/component.properties', 'java': 'java/component.properties',
+     'xml': 'xml/component.properties', 'xml.tooling': 'tooling/component.properties'].each { name, asset ->
+        def pin = new Properties()
+        file("src/main/assets/ide/$asset").withInputStream { pin.load(it) }
+        def cacheName = name == 'xml.tooling' ? 'tooling' : name
+        def artifact = rootProject.layout.buildDirectory.file("ide-components/${cacheName}-${pin.getProperty('sha256')}.jar").get().asFile
+        inputs.files artifact
+        systemProperty "ide.${name}.jar", artifact.path
+        doFirst {
+            if (!artifact.isFile() || artifact.length() != pin.getProperty('size').toLong() ||
+                java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString() != pin.getProperty('sha256')) {
+                throw new GradleException("Missing or invalid prebuilt IDE $name component. Run python3 tools/ide/fetch-components.py; do not build it locally.")
+            }
+        }
+    }
     systemProperty 'ide.tooling.gradle', gradle.gradleHomeDir.path
+    systemProperty 'ide.android.sdk', android.sdkDirectory.path
+    ['agp', 'gradle', 'userHome'].each { name ->
+        String key = 'ide.tooling.matrix.' + name
+        if (System.getProperty(key) != null) systemProperty key, System.getProperty(key)
+    }
 }
+
+// The injected Android client is compiled remotely; only notices and the pin ship in the host.
+def logSenderReferences = rootProject.file('third-party/androidide-logsender')
+def verifyLogSenderReferences = tasks.register('verifyIdeLogSenderSources') {
+    inputs.dir new File(logSenderReferences, 'upstream')
+    inputs.file new File(logSenderReferences, 'upstream-lock.json')
+    doLast {
+        def lock = new groovy.json.JsonSlurper().parse(new File(logSenderReferences, 'upstream-lock.json'))
+        def source = new File(logSenderReferences, 'upstream')
+        def actual = fileTree(source).files.collect { source.toPath().relativize(it.toPath()).toString() }.toSet()
+        if (actual != lock.files.keySet()) throw new GradleException('LogSender reference inventory differs')
+        lock.files.each { path, sha ->
+            if (java.security.MessageDigest.getInstance('SHA-256').digest(new File(source, path).bytes).encodeHex().toString() != sha)
+                throw new GradleException('LogSender reference changed: ' + path)
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn verifyLogSenderReferences }
+def logSenderAssets = tasks.register('generateIdeLogSenderAssets', Sync) {
+    from(logSenderReferences) { include 'LICENSE', 'NOTICE.txt'; rename 'LICENSE', 'LICENSE.txt' }
+    into layout.buildDirectory.dir('generated/ide-logsender-assets/ide/logsender')
+}
+android.sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/ide-logsender-assets')
+tasks.configureEach { if (name.matches('(merge|package).*Assets') || name.matches('generate.*Lint.*Model')) dependsOn logSenderAssets }

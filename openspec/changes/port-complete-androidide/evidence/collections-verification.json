@@ -1,0 +1,123 @@
+{
+  "status": "passed",
+  "component": {
+    "status": "published-anonymous-verified",
+    "bytes": 820554,
+    "sha256": "e4e9214530ad911467b5d21aaff1617584bd234be018f4fee2295309c4edfb3a",
+    "source_zip_bytes": 2856381,
+    "source_zip_sha256": "4a27d4141a5758987d21c45eb16ba24eecec28bf5c12a290e27a2355c0d5cbe5",
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "upstream_compiled_files": 59,
+    "widget_adapter_sources": 38,
+    "resource_dependency_compiled_locally": false
+  },
+  "reproduction": "collections-reproduction.json",
+  "host_tests": 2,
+  "engine": {
+    "status": "passed",
+    "strict_native_widget_comparisons": 6,
+    "profiles": 2,
+    "sdk_native_reference_with_original_spinner_row_layout": true,
+    "localized_array_and_string_references": true,
+    "empty_array_and_65_entry_rejection": true,
+    "sdk_default_grid_samples": 3,
+    "adapter_focus_and_state_disabled": true,
+    "invalid_values_rejected": 6,
+    "elapsed_ms": 5097
+  },
+  "ui": {
+    "status": "passed",
+    "array_only_initial_load_and_recreation": true,
+    "palette_grid_add_undo": true,
+    "sdk_generated_children_absent_from_xml": true,
+    "entries_change_and_single_editor_undo_redo": true,
+    "disk_unchanged": true,
+    "archive_cleanup": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0,
+    "elapsed_ms": 14928
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "c9429aab8e5ae3cc8faf14a1ba662b0070b389c0a279084c0dc4f56146be20e0",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true,
+    "unique_probe_and_fixture_removed_by_test": true,
+    "candidate": "SHA-verified locally SDK-built ART JAR; production pin/protocol and read-only DEX loader"
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_sha256": "c9429aab8e5ae3cc8faf14a1ba662b0070b389c0a279084c0dc4f56146be20e0",
+    "apk_bytes": 48897320,
+    "dex_count": 17,
+    "defined_classes": 15697,
+    "missing_classes": [],
+    "errors": []
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 149,
+    "assets": [
+      {
+        "name": "designer-drawables-v16-e4e9214530ad.jar",
+        "id": 811430254,
+        "bytes": 820554,
+        "sha256": "e4e9214530ad911467b5d21aaff1617584bd234be018f4fee2295309c4edfb3a",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v16-e4e9214530ad.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v16-e4e9214530ad-sources.zip",
+        "id": 811430371,
+        "bytes": 2856381,
+        "sha256": "4a27d4141a5758987d21c45eb16ba24eecec28bf5c12a290e27a2355c0d5cbe5",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v16-e4e9214530ad-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v16-e4e9214530ad.properties",
+        "id": 811430696,
+        "bytes": 253,
+        "sha256": "fd8c76769b610c50866c500cd163aac19c2eaafaaef973fc5438ffcc8f09459c",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v16-e4e9214530ad.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 152
+  },
+  "reused_sources": [
+    "AdapterViewAdapter",
+    "AbsSpinnerAdapter",
+    "SpinnerAdapter",
+    "AbsListViewAdapter",
+    "ListViewAdapter",
+    "GridViewAdapter"
+  ],
+  "source_audit": "adapter-collections-source-audit.json",
+  "adapters": [
+    "Original default three Item rows and ArrayAdapter(simple_list_item_1)",
+    "Original entries handlers use bounded SDK Resources.getStringArray, no new array parser",
+    "SDK-only row inflater avoids Activity/AppCompat factories",
+    "Native AdapterView background padding preserved; gravity dispatch restored; divider height after drawable",
+    "AdapterView nodes remain XML leaves; generated row Views never enter editable hierarchy"
+  ],
+  "verification_limits": [
+    "Spinner native reference deliberately uses ORIGINAL simple_list_item_1 rows, not the distinct SDK XML Spinner default row style",
+    "Profiles are en/160dpi/LTR and zh/320dpi/RTL, not a Cartesian product",
+    "No project Adapter or RecyclerView runtime; GridView has original default sample rows only",
+    "Local theme arrays require system preview; no spinnerMode handler exists in the pinned original"
+  ],
+  "iteration_note": "Initial SDK comparison caught RTL background padding being reset by generic host padding; fixed without changing pixel tolerance. Initial log retained.",
+  "next_inventory": "remaining-widget-adapters-source-inventory.json"
+}

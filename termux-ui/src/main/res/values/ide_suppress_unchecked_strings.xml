@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_java_suppress_unchecked">Suppress unchecked warning</string>
+    <string name="ide_java_suppress_unchecked_description">Suppress unchecked warnings for this method or constructor. Merge an existing java.lang.SuppressWarnings annotation while retaining its other values. Apply changes to the draft only.</string>
+</resources>

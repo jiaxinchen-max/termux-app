@@ -1,0 +1,83 @@
+{
+  "host_initial_compile_log": "open-with-host-initial-compile.log",
+  "host_harness_notes": [
+    "Rebuilt Robolectric FileProvider with real manifest ProviderInfo and reset static path cache between per-method temporary data directories."
+  ],
+  "status": "verified",
+  "overall_migration": "InProgress",
+  "feature": "File tree open with external applications",
+  "upstream_reference": "open-with-upstream-provenance.json",
+  "component_changed": false,
+  "component_rebuilt": false,
+  "component_tests_rerun": false,
+  "host": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "filter": "com.termux.ui.ide.IdeOpenWithTest",
+    "full_regression_rerun": false
+  },
+  "device": {
+    "tests": 1,
+    "passed": true,
+    "seconds": 9.14,
+    "execution_attempts": 1,
+    "metrics": {
+      "project": "ui-open-with-ca998038-3bc4-4569-b3f6-de3e94dc2fd4",
+      "real_system_chooser": true,
+      "external_uid": 10200,
+      "host_uid": 10217,
+      "saved_bytes_and_special_filename": true,
+      "write_and_sibling_denied": true,
+      "dirty_cancel_and_recreate": true,
+      "draft_undo_preserved": true,
+      "directories_disabled": true,
+      "disk_unchanged": true,
+      "sync_ms": 0,
+      "component_requests": 0
+    }
+  },
+  "installed": [
+    {
+      "package": "com.termux",
+      "bytes": 51052614,
+      "sha256": "836b4a421fbca1153b6adf5f4fb8f85952bee1dab44b9c01b5fc2a14e3254da4",
+      "installed_sha256": "836b4a421fbca1153b6adf5f4fb8f85952bee1dab44b9c01b5fc2a14e3254da4"
+    },
+    {
+      "package": "com.termux.test",
+      "bytes": 940190,
+      "sha256": "59eed7da20be985fa0ec236ff34a563f4540542aa9cd6dcf2cd94e18c8afd45a",
+      "installed_sha256": "59eed7da20be985fa0ec236ff34a563f4540542aa9cd6dcf2cd94e18c8afd45a"
+    }
+  ],
+  "cleanup": {
+    "test_project_removed": "ui-open-with-ca998038-3bc4-4569-b3f6-de3e94dc2fd4",
+    "projects_preserved": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "model_hashes_preserved": 12,
+    "language_tasks_preserved": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "prior_job_unchanged": true,
+    "preferences_restored": true,
+    "validation_fixture_retained": true,
+    "metrics_removed": true,
+    "obsolete_task_backup_removed_bytes": 51049946
+  },
+  "static_check": "open-with-static-check.json",
+  "host_apk": "open-with-host-apk.json",
+  "host_build_log": "open-with-host-build.log",
+  "full_regression_rerun": false,
+  "limitations": [
+    "Saved readable project files only; directories and paths outside the selected project are rejected.",
+    "Uses upstream ACTION_VIEW */* system chooser; an installed application must support the file.",
+    "External application receives current disk content, never unsaved editor buffers. Explicit disk-version confirmation is shown for a dirty selected file.",
+    "Read-only exact URI grant, without write/prefix/persistable flags; no cached copy or external-edit roundtrip."
+  ]
+}

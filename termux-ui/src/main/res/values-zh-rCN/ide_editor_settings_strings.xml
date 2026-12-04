@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_editor_settings">编辑器设置</string>
+    <string name="ide_editor_font_size">字号：%1$d sp</string>
+    <string name="ide_editor_tab_width">缩进宽度</string>
+    <string name="ide_editor_soft_tabs">使用空格缩进</string>
+    <string name="ide_editor_wordwrap">长行自动折行</string>
+    <string name="ide_ui_font_size">IDE 界面字号</string>
+    <string name="ide_editor_pin_lines">固定行号</string>
+    <string name="ide_editor_ligatures">字体连字</string>
+    <string name="ide_editor_custom_font">使用自定义编辑器字体</string>
+    <string name="ide_editor_custom_font_summary">代码和行号使用 ~/.termux/font.ttf。文件缺失、无效或超过 8 MiB 时使用默认等宽字体。重新打开文件或应用设置后刷新。</string>
+    <string name="ide_editor_magnifier">选择放大镜</string>
+    <string name="ide_editor_code_keyboard">代码键盘模式</string>
+    <string name="ide_editor_code_keyboard_summary">编辑代码时，向输入法请求可见密码输入模式。</string>
+    <string name="ide_editor_icu">使用 ICU 分词选择</string>
+    <string name="ide_editor_delete_empty">退格时删除空行缩进</string>
+    <string name="ide_editor_delete_tabs">退格时删除一个缩进宽度</string>
+    <string name="ide_editor_whitespace">显示空白字符</string>
+    <string name="ide_editor_ws_leading">行首空格</string>
+    <string name="ide_editor_ws_inner">行内空格</string>
+    <string name="ide_editor_ws_trailing">行尾空格</string>
+    <string name="ide_editor_ws_empty">空行空白（需启用行首空格）</string>
+    <string name="ide_editor_ws_newline">换行符</string>
+    <string name="ide_editor_reset">恢复默认值</string>
+</resources>

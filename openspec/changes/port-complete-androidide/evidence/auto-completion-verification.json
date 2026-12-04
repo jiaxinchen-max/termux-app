@@ -1,0 +1,271 @@
+{
+  "status": "Host_And_Device_Verified_With_Documented_UI_Click_Fixes",
+  "date": "2026-11-27",
+  "overall_migration": "InProgress",
+  "upstream": {
+    "commit": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "sources": [
+      {
+        "path": "editor/impl/src/main/java/com/itsaky/androidide/editor/language/IDELanguage.kt",
+        "sha256": "8c7597a8a00333d278b998d7881fad84019eeccf6dbdf793597a3cd635a72958",
+        "local_matches_fixed": true
+      },
+      {
+        "path": "editor/impl/src/main/java/com/itsaky/androidide/editor/language/CommonCompletionProvider.kt",
+        "sha256": "04fe81d7b130d8696df5fcc1f0a74e462aa4ea7e30abd044621e50bbf2b2a511",
+        "local_matches_fixed": true
+      }
+    ],
+    "adaptation": "Published native semantic Java component; opt-in host scheduling at least 2000ms idle plus 1000ms UI polling. Native work completes before Sora short publisher thread starts; Sora EditorAutoCompletion shows/selects candidates. Each request still starts a fresh compiler process."
+  },
+  "scope": [
+    "Java receiver/scope automatic candidates using all unsaved open drafts",
+    "UI-thread snapshot and selection-time checks of open set, text, versions, retained buffers, current file and collapsed UTF16 cursor",
+    "whole identifier replacement including suffix, supplementary identifier ranges, bounded semantic edits, original Content and one undo step",
+    "cancel on edit/selection/file switch/menu/focus loss/pause/recreation, no replay until another edit after recreation",
+    "worker retains only Application and immutable sources/cursor; shared auto lane and native request semaphore",
+    "automatic diagnostics paused while completion is waiting/working; foreground build pause at polling granularity",
+    "explicit default-off setting, status/error feedback, no automatic source writes"
+  ],
+  "host_tests": {
+    "tests": 182,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "new_suites": {
+    "com.termux.ui.ide.IdeCompletionLanguageTest": {
+      "name": "com.termux.ui.ide.IdeCompletionLanguageTest",
+      "tests": "3",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-11-27T06:32:47",
+      "hostname": "FW97X1MQVQ",
+      "time": "2.194"
+    },
+    "com.termux.ui.ide.IdeCompletionSnapshotTest": {
+      "name": "com.termux.ui.ide.IdeCompletionSnapshotTest",
+      "tests": "6",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-11-27T06:32:50",
+      "hostname": "FW97X1MQVQ",
+      "time": "0.005"
+    }
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "fb3090fe37a90ce029112adae02fd434304bcc303f5b9de85f033f7116a17e15",
+    "apk_bytes": 51015229,
+    "dex_count": 17,
+    "defined_classes": 15458,
+    "missing_classes": [],
+    "errors": [],
+    "signature_verified": true,
+    "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk"
+  },
+  "installation": [
+    {
+      "package": "com.termux",
+      "expected_sha256": "fb3090fe37a90ce029112adae02fd434304bcc303f5b9de85f033f7116a17e15",
+      "installed_sha256": "fb3090fe37a90ce029112adae02fd434304bcc303f5b9de85f033f7116a17e15"
+    },
+    {
+      "package": "com.termux.test",
+      "expected_sha256": "e99a0478b736858c1a9b043d89bd6fc78c69fa3a4e55cc67ca8e0874ea1fb674",
+      "installed_sha256": "e99a0478b736858c1a9b043d89bd6fc78c69fa3a4e55cc67ca8e0874ea1fb674"
+    }
+  ],
+  "automatic_case_runs": [
+    {
+      "log": "auto-completion-device-initial.log",
+      "apk_sha256": "30d94a14b50b4396c13f1ff98d25227e4e16ce7eb8933c2b1b4b858052caeecd",
+      "test_apk_sha256": "1eb5963a1bc1f749bfecd9ab0d0e3644e3de953f51e3f3f53da54bf488041fb6",
+      "reuses_verified_real_sync_fixture": false,
+      "tests": 1,
+      "passed": true,
+      "seconds": 471.775
+    },
+    {
+      "log": "auto-completion-device-initial-selection-failure.log",
+      "apk_sha256": "209bae6f51053b6b79088673d5c974c39aaf451733e0d3a7c397058b838ce3f3",
+      "test_apk_sha256": "1eb5963a1bc1f749bfecd9ab0d0e3644e3de953f51e3f3f53da54bf488041fb6",
+      "reuses_verified_real_sync_fixture": false,
+      "tests": 1,
+      "passed": false,
+      "seconds": 475.327
+    },
+    {
+      "log": "auto-completion-device-selection-diagnose.log",
+      "apk_sha256": "fb3090fe37a90ce029112adae02fd434304bcc303f5b9de85f033f7116a17e15",
+      "test_apk_sha256": "c63c8ba015e225841d00dfafdad2010b6a0defb673a33a133114f0b2368e04aa",
+      "reuses_verified_real_sync_fixture": false,
+      "tests": 1,
+      "passed": false,
+      "seconds": 418.67
+    },
+    {
+      "log": "auto-completion-device-row-replay.log",
+      "apk_sha256": "fb3090fe37a90ce029112adae02fd434304bcc303f5b9de85f033f7116a17e15",
+      "test_apk_sha256": "bb01c2210a0b80f1720be909279b6936fac90708e8dbad517da5bccce3dda0a1",
+      "reuses_verified_real_sync_fixture": true,
+      "tests": 1,
+      "passed": true,
+      "seconds": 56.007
+    },
+    {
+      "log": "auto-completion-device-row-replay-2.log",
+      "apk_sha256": "fb3090fe37a90ce029112adae02fd434304bcc303f5b9de85f033f7116a17e15",
+      "test_apk_sha256": "bb01c2210a0b80f1720be909279b6936fac90708e8dbad517da5bccce3dda0a1",
+      "reuses_verified_real_sync_fixture": true,
+      "tests": 1,
+      "passed": true,
+      "seconds": 55.669
+    },
+    {
+      "log": "auto-completion-device-row-replay-3.log",
+      "apk_sha256": "fb3090fe37a90ce029112adae02fd434304bcc303f5b9de85f033f7116a17e15",
+      "test_apk_sha256": "bb01c2210a0b80f1720be909279b6936fac90708e8dbad517da5bccce3dda0a1",
+      "reuses_verified_real_sync_fixture": true,
+      "tests": 1,
+      "passed": true,
+      "seconds": 41.445
+    }
+  ],
+  "final_log_alias": "auto-completion-device.log aliases row-replay-3, not an extra execution",
+  "click_failure": {
+    "observed": "Two synthetic taps on the label reached the editor, producing CAUSE_TAP with unchanged draft and cursor moved to offset 62. Candidate insertion callback was not reached.",
+    "evidence": "auto-completion-selection-events.log",
+    "resolution": "Device test locates CompletionItem in the actual Adapter and taps its row; no insertion guard or semantic assertion relaxed. Same host APK fb3090fe passed all three row replays.",
+    "real_sync_fixture": "ui-auto-completion-1b082f1b-7441-4fe1-a2fe-062fd789731e was synchronized by final host APK before replay; readForLanguage validates stored fingerprint/tool identity on every reuse. Final replay uses normal cleanup."
+  },
+  "metrics_initial": {
+    "native_start_after_last_edit_ms": 2132,
+    "semantic_popup_after_last_edit_ms": 3256,
+    "maximum_new_language_task_directories": 1,
+    "observed_native_requests": 4,
+    "other_unsaved_draft_semantic_member_selected": true,
+    "whole_token_replacement_single_undo_redo": true,
+    "drafts_never_saved": true
+  },
+  "metrics_final": {
+    "native_start_after_last_edit_ms": 2561,
+    "semantic_popup_after_last_edit_ms": 3625,
+    "maximum_new_language_task_directories": 1,
+    "observed_native_requests": 4,
+    "other_unsaved_draft_semantic_member_selected": true,
+    "whole_token_replacement_single_undo_redo": true,
+    "drafts_never_saved": true
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "avd": "Pixel_Fold_API_35",
+    "api": 35,
+    "original_projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome"
+    ],
+    "preexisting_language_task_directory": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "regression": {
+      "initial": {
+        "log": "auto-completion-device-regression.log",
+        "tests": 7,
+        "passed": 6,
+        "failures": 1,
+        "seconds": 489.066,
+        "test_apk_sha256": "bb01c2210a0b80f1720be909279b6936fac90708e8dbad517da5bccce3dda0a1"
+      },
+      "row_only_attempt": {
+        "log": "auto-completion-close-row-regression.log",
+        "tests": 2,
+        "passed": 1,
+        "failures": 1,
+        "seconds": 27.959,
+        "test_apk_sha256": null,
+        "note": "Intermediate test bundle digest was not recorded before rebuilding. Product APK remained fb3090fe; only CloseFiles choosePopup row targeting changed."
+      },
+      "final_centered_menu_rows": {
+        "log": "auto-completion-close-center-regression.log",
+        "tests": 2,
+        "passed": 2,
+        "failures": 0,
+        "seconds": 35.248,
+        "test_apk_sha256": "e99a0478b736858c1a9b043d89bd6fc78c69fa3a4e55cc67ca8e0874ea1fb674"
+      },
+      "resolution": "Existing CloseFiles Redo target (both title and row) was clipped below the original 90% visibility constraint. Test now centers the matched MenuItem row in its ListView, waits for layout, then uses the unchanged standard Espresso click and functional assertions. Host APK did not change. Other six passed cases were not repeated.",
+      "cases": [
+        "automatic Java diagnostics with native sync, edits, cancellation and manual format",
+        "close others/save targets/close all/cancel/recreation",
+        "save failure preserves all tabs and drafts",
+        "Java native format/recreation/undo",
+        "XML native format/mixed content/recreation/undo",
+        "build log export identity/cancel/cleanup",
+        "editor settings/selection/persistence/cancel/undo"
+      ]
+    },
+    "distinct_cases_eventually_passed": 8,
+    "test_executions": 17,
+    "successful_executions": 13,
+    "documented_initial_ui_failures": 4,
+    "cleanup": {
+      "projects": [
+        "ImportedProject",
+        "MyApplicationV",
+        "VerifyWelcome"
+      ],
+      "language_task_baseline": [
+        "5f5d9559-47f0-47bf-98b8-38564464bb79"
+      ],
+      "own_projects_models_jobs_and_metrics_removed": true,
+      "normal_launch_command_succeeded": true,
+      "installation": [
+        {
+          "package": "com.termux",
+          "expected_sha256": "fb3090fe37a90ce029112adae02fd434304bcc303f5b9de85f033f7116a17e15",
+          "installed_sha256": "fb3090fe37a90ce029112adae02fd434304bcc303f5b9de85f033f7116a17e15"
+        },
+        {
+          "package": "com.termux.test",
+          "expected_sha256": "e99a0478b736858c1a9b043d89bd6fc78c69fa3a4e55cc67ca8e0874ea1fb674",
+          "installed_sha256": "e99a0478b736858c1a9b043d89bd6fc78c69fa3a4e55cc67ca8e0874ea1fb674"
+        }
+      ]
+    },
+    "automatic_diagnostics_regression_metrics": {
+      "first_native_start_after_last_edit_ms": 2345,
+      "bad_draft_diagnostic_after_last_edit_ms": 3364,
+      "clean_draft_diagnostic_latency_ms": 27353,
+      "manual_formatter_cancels_auto_and_uses_serial_native_lane": true,
+      "maximum_new_language_task_directories": 1,
+      "observed_native_requests": 7,
+      "draft_never_saved": true,
+      "module": ":app",
+      "source_provider_custom_code_directory": true
+    }
+  },
+  "remote": {
+    "port": 6022,
+    "ssh": "authenticated via private control socket",
+    "os": "Linux",
+    "jdk": "Corretto 17.0.10.7.1",
+    "disk": "overlay 492G total, 467G used, 0 available, 100% usage",
+    "component_builds": 0,
+    "component_publications": 0,
+    "local_container_started": false,
+    "note": "Remote service and JDK available; no space for new component builds. Host APK/tests only consume fixed prebuilt components."
+  },
+  "limits": [
+    "Java subset only; imports/snippets/code actions/API data/full overloads and XML automatic interaction remain",
+    "no incremental compiler cache or latency guarantee; no deletion/undo/open-file completion trigger",
+    "unopened source and external configuration changes after popup display not fully watched",
+    "ActivityScenario recreation only, no physical rotation/process-death/cross-host-process recovery claim",
+    "layout preview/designer, LogSender runtime logs and other parity gaps remain",
+    "Synthetic label-only taps were unreliable on this API35 emulator; actual Adapter row taps passed three times. Broader pointer/IME/device compatibility remains pending."
+  ],
+  "git": "No commit or push; preexisting changes and seven dirty X11 submodules preserved"
+}

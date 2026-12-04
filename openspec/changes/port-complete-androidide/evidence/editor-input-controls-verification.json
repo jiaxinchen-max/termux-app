@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "sdk": 34,
+  "tree_sitter_version": 5,
+  "host_tests": {
+    "IdeEditorSettingsTest": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "IdeSoraEditorTest": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "device": {
+    "status": "passed",
+    "serial": "emulator-5556",
+    "test": "com.termux.app.IdeIndentUiTest#actualEnterUsesQueryIndentThenSettingsAndRecreationKeepOneUndo",
+    "seconds": 46.513,
+    "apk_sha256": "6815d5c56fee7dbda2575e0b602b808f9ed6ff57f818ee8cca8a5d0b873dbf20",
+    "component_sha256": {
+      "treesitter": "3e5edf4d865b214db554e996b928a327548c1d30460739a63da9252e59e50bec"
+    },
+    "tests_passed": 1
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "6815d5c56fee7dbda2575e0b602b808f9ed6ff57f818ee8cca8a5d0b873dbf20",
+    "apk_bytes": 46149681,
+    "dex_count": 17,
+    "defined_classes": 15973,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "change_bytes": 4096
+  },
+  "coverage": [
+    "cut, copy and paste dispatched from the editor overflow using the original Sora commands",
+    "Java bracket newlines and query-based indentation can be switched independently",
+    "IME and hardware Enter with selection, hard tabs and single-step undo after recreation",
+    "same incremental native document after settings changes, disposed after disabling Tree-sitter",
+    "no disk saves or new Gradle jobs in the test workspace"
+  ],
+  "new_optional_components": 0
+}

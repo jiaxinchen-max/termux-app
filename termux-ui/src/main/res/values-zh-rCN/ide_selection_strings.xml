@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_java_expand_selection">扩大 Java 选区</string>
+    <string name="ide_begin_long_select">开始长选</string>
+</resources>

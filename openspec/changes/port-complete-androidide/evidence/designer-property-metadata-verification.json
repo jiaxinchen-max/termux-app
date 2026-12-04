@@ -1,0 +1,62 @@
+{
+  "status": "passed",
+  "sdk": 34,
+  "xml_component_version": 19,
+  "host_tests": {
+    "IdeLayoutDesignerTest": {
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "IdeEditorSearchTest": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "IdeRelativeLayoutTest": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "host_test_exclusions": [],
+  "device": {
+    "status": "passed",
+    "serial": "emulator-5556",
+    "seconds": 21.768,
+    "apk_sha256": "3477cb82c80a4714fe59139502e6f82f4daba9afa91a3295034f6a19e15e0f3a",
+    "component_sha256": {
+      "drawables": "0937f4f5599df931c934fffca17b2cdfcc4cf7bce01ae4281032330202831256",
+      "xml": "484f93a4d81ae7299b1f15342ad7ca59cb192a308bb42beedb2a92465aa672c7"
+    },
+    "tests_passed": 2,
+    "tests": [
+      "com.termux.app.IdeLayoutDesignerUiTest#designerSuggestsActualAndroidAttributeValuesAndKeepsUndo",
+      "com.termux.ui.ide.IdeNativeLayoutParamsDeviceTest#relativeRulesKeepSdkIdsAndStylePrecedence"
+    ]
+  },
+  "coverage": [
+    "attribute names from SDK widget and parent styleable metadata",
+    "normal value picker uses SDK flag choices",
+    "existing typed value completion still works",
+    "suggestions do not mutate the document or history before confirmation",
+    "single-step undo restores original XML and disk layout is retained",
+    "reuses saved project model and does not start Gradle jobs",
+    "linked anchor candidates include a themed include ID and exclude duplicate and selected IDs in LTR and RTL"
+  ],
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "3477cb82c80a4714fe59139502e6f82f4daba9afa91a3295034f6a19e15e0f3a",
+    "apk_bytes": 46145585,
+    "dex_count": 17,
+    "defined_classes": 15969,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "change_bytes": 4096
+  },
+  "new_optional_components": 0
+}

@@ -1,0 +1,244 @@
+{
+  "status": "passed-published-installed",
+  "scope": "same-resource-root-qualifier-selection-subset",
+  "plugin": {
+    "status": "published-anonymous-verified",
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "upstream_compiled_files": 41,
+    "adapted_compilation_copies": {
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/vectormaster/VectorMasterDrawable.java": "e216a46d9c7d07bccef01da7922484ca04d1dd08fb6eb4fd3dd26c87174917ba",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/vectormaster/utilities/legacyparser/PathParser.java": "bae4512a1bd64bb43d99feaa0b675cd2f939d9e40ceb667686b5547939751012",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/drawable/IDrawableParser.kt": "5f181a10ea0b57fd09884dd0807dc6ee12379a5f09366682c5816e451aeaffef",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/drawable/ShapeDrawableParser.kt": "a820ffa3cacb8f5512d78d37d412ccb7ad0b47a40821f25ab0e44afc6887370b",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/drawable/StateListParser.kt": "be2e764d4f86e066b8b7495727e25705a5ff5f59797517b728c4f7be17029e57",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/drawable/LayerListParser.kt": "d640e2525f89782ed2f1707f0b2a62a44b1eae3a07198b179faf4693e71c8961",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/drawable/InsetDrawableParser.kt": "cdb01d3e0f98ab7233440489b85f114da1d3624cc5377ded5e3426ce40f14fe9",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/drawable/ClipDrawableParser.kt": "f40508d5355b7c68c411443cae68831522c189d8656f68459e5144335f645fc3",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/drawable/ScaleDrawableParser.kt": "e753d4d44a94755afe38ca4842005737ef18c7780959659ebacdc2ba7eeacb48",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/IViewAdapter.kt": "72acaf54d707543366a3932a808e68655dd8abc5374f65c539cd4286c763f60c",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/AttributeHandlerScope.kt": "060b49c31ac12502e52daad1f14ced7f7ae6f4db2b945284ed8d7848529c7ba4",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ViewAdapter.kt": "c2daddfce33e281070c10a6fb93a1580bfce1dd9325826fcb48357842497c4fe",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ViewGroupAdapter.kt": "443b36bee1dfa2a13bc5004b6a219e36135889aedcb3a56f7686a126c7cacda2",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/FrameLayoutAdapter.kt": "3e39072eeccd5291beee7590dd47794bbe6133cc671fdd956906735e0032f3ac",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/LinearLayoutAdapter.kt": "9ef0a0a56ac2e7f3aa47e7fb2922cecbd3dae0556cbb86d2f7d8775bf7be74b0",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/RelativeLayoutAdapter.kt": "5aa014e631ac085e2c57836e533e3ecd61f3d447ed0b233d1deeebd6b6e1b6f6",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ScrollViewAdapter.kt": "6bdadf3ac2a032cc51e6256ac3a52e94decdae5f2a6869b1cd6922617fd7d7d6",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/HorizontalScrollViewAdapter.kt": "bdf0b0d27e98c7907fe10518ffd00975c73beda8c1499bcf8ec1171a9a141e1b",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/GridLayoutAdapter.kt": "ffeca6847560fc957673b732f31437ea9fd3ef8ad14ebd8e6c7af47878df7cc1",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/utils/viewParseUtils.kt": "b5f16e71a32356330699a9792ad0150be79f9c22db37145083d8479021009c29",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ButtonAdapter.kt": "055490a4d110e5e357f9200b4b3c7cc2c47dd414a420d5b60311e6490240c247",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/SwitchAdapter.kt": "44e4cbd86aec64ba6d0f0e64f65f7ee6d3d6de384e77d19acf2834238760a9e9",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/CompoundButtonAdapter.kt": "406b7abe6b1f4e5723e3c274e04481691febc7a6a7fd0d865c526b86c6182fe5",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/RadioButtonAdapter.kt": "b616826d234fc86f984ce294687c21eac23e001daf6bc0bb9b5317e3800a2566",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/RadioGroupAdapter.kt": "d7d34b6a81c569793dce5b8611631342495d0a285d9416b2dd658c534c7a24e0",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/SeekBarAdapter.kt": "9e82dc8d27c67ee761283d7f5d9c0ea793bcf5fd6e1ba07a00476a8129ea9d48",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/CheckBoxAdapter.kt": "fd2bfabde0332606a7423777c5f4b4a86658f3f6b597ea557928bc80454528ea",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/RatingBarAdapter.kt": "889e3d7f71921982cf55676d0fe331613bc83451f8a0714af8eac385a5bbf796",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ToggleButtonAdapter.kt": "4cc9bbc3d52a84fda3b2ec5c992503b651a8ebb59c03ad1fb020041505a5f0f1",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/TextViewAdapter.kt": "1e149a07538d041b4716835d69f614a01f95d9bc99cabf9c574190b691ad28fd",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/internal/adapters/ProgressBarAdapter.kt": "2b658021d05deafb03a4945786469edc8720b99de9b68af65f6add63e8b68473"
+    },
+    "api_sha256": "fdd9ed33b6fc909fd29b0f786053b9d451f7887e3c40f594ca0d7798783c5867",
+    "widget_api_sha256": "98bda326e67d67ee90dbf63fa8072c63c33fd26e7bef8e75abf0206fe2ffdb9f",
+    "resource_api_sha256": "ba98c644137737628a002dbdce287424c0df18a72a5322481b1352d932fcad05",
+    "artifact": "/Users/chenjiaxin/StudioProjects/termux-app/build/ide-plugins/designer-drawables-v8/device-assets/designer-drawables.jar",
+    "bytes": 799650,
+    "sha256": "dae2004ab65b632c9cf10c9acad226e3c8eb95eb11b18713230a708f7946b89f",
+    "host_runtime_dependency": false,
+    "host_payload_embedded": false,
+    "source_zip": "/Users/chenjiaxin/StudioProjects/termux-app/build/ide-plugins/designer-drawables-v8/delivery/designer-drawables-v8-dae2004ab65b-sources.zip",
+    "source_zip_bytes": 2816224,
+    "source_zip_sha256": "ab850e0dd8bbccf4ffc6fcee55bea83668995d029edd6b9207005913f25e9bb1",
+    "kotlin_compiler": "1.9.24",
+    "drawable_kotlin_runtime_code_references": [],
+    "kotlin_runtime_bundled": true,
+    "widget_adapter_sources": 20,
+    "widget_runtime_sources": 3,
+    "resource_dependency_classes": 132,
+    "resource_dependency_sources": 11,
+    "resource_remote_input_pins": {
+      "xml": {
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-68fb99417c121ef42a969de3b51148dd5c2080adcb75d88ee79cab9630e28b8d.jar",
+        "sha256": "68fb99417c121ef42a969de3b51148dd5c2080adcb75d88ee79cab9630e28b8d",
+        "bytes": 10103940
+      },
+      "tooling": {
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-tooling-983dc4968a5f1800226e391031a1da26a58784f41c681b254c2496f4714b59df.jar",
+        "sha256": "983dc4968a5f1800226e391031a1da26a58784f41c681b254c2496f4714b59df",
+        "bytes": 18168770
+      }
+    },
+    "resource_dependency_compiled_locally": false,
+    "generated_source_newlines": "LF",
+    "java": "javac 17.0.10",
+    "sdk_platform": 34,
+    "build_tools": "34.0.0"
+  },
+  "publication": {
+    "status": "published-anonymous-verified",
+    "assets": [
+      {
+        "name": "androidide-xml-language-68fb99417c121ef42a969de3b51148dd5c2080adcb75d88ee79cab9630e28b8d.jar",
+        "id": 809754152,
+        "bytes": 10103940,
+        "sha256": "68fb99417c121ef42a969de3b51148dd5c2080adcb75d88ee79cab9630e28b8d",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-68fb99417c121ef42a969de3b51148dd5c2080adcb75d88ee79cab9630e28b8d.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "androidide-xml-language-source-68fb99417c121ef42a969de3b51148dd5c2080adcb75d88ee79cab9630e28b8d.zip",
+        "id": 809754787,
+        "bytes": 316641,
+        "sha256": "f7e599f0bfc5666b6a8a79950403fdd56ca46ca3affbe59a77f2fc7ad87e303b",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-source-68fb99417c121ef42a969de3b51148dd5c2080adcb75d88ee79cab9630e28b8d.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "xml-language-68fb99417c121ef42a969de3b51148dd5c2080adcb75d88ee79cab9630e28b8d.properties",
+        "id": 809754984,
+        "bytes": 386,
+        "sha256": "182fd7bf2851ec38b32d3c53f36a9984fc6f5d0660e95a22c7bc8be71d4094a4",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/xml-language-68fb99417c121ef42a969de3b51148dd5c2080adcb75d88ee79cab9630e28b8d.properties",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v8-dae2004ab65b.jar",
+        "id": 809755202,
+        "bytes": 799650,
+        "sha256": "dae2004ab65b632c9cf10c9acad226e3c8eb95eb11b18713230a708f7946b89f",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v8-dae2004ab65b.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v8-dae2004ab65b-sources.zip",
+        "id": 809755436,
+        "bytes": 2816224,
+        "sha256": "ab850e0dd8bbccf4ffc6fcee55bea83668995d029edd6b9207005913f25e9bb1",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v8-dae2004ab65b-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v8-dae2004ab65b.properties",
+        "id": 809755698,
+        "bytes": 251,
+        "sha256": "2f076f10d6111d892adfe601dab307bc1a9f8d3192a21dacbcc3bc85dcabc6fc",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v8-dae2004ab65b.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "standing_authorization": true,
+    "overwrites": false,
+    "previous_assets": 83,
+    "release_asset_count": 89,
+    "previous_asset_ids_sizes_timestamps_unchanged": true,
+    "device_network_test_repeated": false
+  },
+  "host": {
+    "status": "passed",
+    "apk_sha256": "52150f275a255ffe073c602e4378c202558ab4d3dda95be7ebd38d3b3fed1c6d",
+    "apk_bytes": 48887382,
+    "dex_count": 17,
+    "defined_classes": 15653,
+    "missing_classes": [],
+    "errors": []
+  },
+  "cleanup": {
+    "status": "passed",
+    "installed_host_sha256": "52150f275a255ffe073c602e4378c202558ab4d3dda95be7ebd38d3b3fed1c6d",
+    "public_plugin_sha256": "dae2004ab65b632c9cf10c9acad226e3c8eb95eb11b18713230a708f7946b89f",
+    "code_cache_mode": "400",
+    "project_directories_unchanged": 6,
+    "model_files_unchanged": 13,
+    "preferences_unchanged": 8,
+    "game_project_preserved": true,
+    "temporary_test_exports_removed": true,
+    "user_data_cleared": false,
+    "superseded_temporary_outputs_removed": [
+      "/private/tmp/ide-qualifier-fixed-reproduction-0nq8gp7n",
+      "/private/tmp/ide-qualifier-source-reproduction-wnhvc3gz",
+      "/private/tmp/ide-resource-qualifier-output-build",
+      {
+        "path": "build/ide-plugins/designer-drawables-v8/delivery/designer-drawables-v8-65f10bb1d325.jar",
+        "bytes": 798892,
+        "sha256": "65f10bb1d32500075da60fd60eec1b1dcef8d7e74499224d6cef2e957d82d69f"
+      },
+      {
+        "path": "build/ide-plugins/designer-drawables-v8/delivery/designer-drawables-v8-c1907d1a66a2-sources.zip",
+        "bytes": 2796069,
+        "sha256": "2fa36b842600c575a951c8632de4949108f82af15bd8edc4bb13a0c153779def"
+      },
+      {
+        "path": "build/ide-plugins/designer-drawables-v8/delivery/designer-drawables-v8-65f10bb1d325-sources.zip",
+        "bytes": 2801202,
+        "sha256": "bbb8af013674d23453031a2cd400fc0c8aa8cbb47b29c4fe1354ed15d258a78e"
+      },
+      {
+        "path": "build/ide-plugins/designer-drawables-v8/delivery/designer-drawables-v8-c1907d1a66a2.jar",
+        "bytes": 798290,
+        "sha256": "c1907d1a66a23cb3e133eedc4f3059a722dd198cda1849e7642c826f9b6a08a4"
+      },
+      {
+        "path": "build/ide-plugins/designer-drawables-v8/delivery/designer-drawables-v8-c1907d1a66a2.properties",
+        "bytes": 251,
+        "sha256": "f4af8659a96f4446f8a2996ed5535472e7b1f8e027902e45555fb710ac329d77"
+      },
+      {
+        "path": "build/ide-plugins/designer-drawables-v8/delivery/designer-drawables-v8-65f10bb1d325.properties",
+        "bytes": 251,
+        "sha256": "4cf7ab990dbfae619a2248568208bb8bcb148d56bb3ac448907ff515b310db72"
+      }
+    ]
+  },
+  "device": {
+    "profiles": 8,
+    "native_pixel_widgets_per_profile": 5,
+    "native_strings_colors_styles_include_drawable": true,
+    "original_aapt_match_and_better_than": true,
+    "invalid_qualifiers": 3,
+    "source_unchanged": true,
+    "no_gradle_sync": true
+  },
+  "ui": {
+    "original_resource_plugin_preparation": true,
+    "qualified_title_matches_native_profile": true,
+    "resource_files_unchanged": 18,
+    "history_recreate_editor_undo_save": true,
+    "fixed_light_phone_profile": true,
+    "gradle_sync_runs": 0
+  },
+  "sdk_source_reproduction": {
+    "status": "passed",
+    "archive_only": true,
+    "network_used": false,
+    "sdk_task": true,
+    "verified_remote_binary_inputs": true,
+    "resource_dependencies_recompiled_locally": false,
+    "plugin_sha256": "dae2004ab65b632c9cf10c9acad226e3c8eb95eb11b18713230a708f7946b89f",
+    "source_zip_sha256": "ab850e0dd8bbccf4ffc6fcee55bea83668995d029edd6b9207005913f25e9bb1",
+    "jar_byte_identical": true,
+    "source_zip_byte_identical": true,
+    "reproduction_root": "/private/tmp/ide-qualifier-fixed-reproduction-0nq8gp7n"
+  },
+  "linux_source_reproduction": {
+    "status": "passed",
+    "remote_linux": true,
+    "archive_only": true,
+    "offline": true,
+    "jar_byte_identical": true,
+    "jar_sha256": "68fb99417c121ef42a969de3b51148dd5c2080adcb75d88ee79cab9630e28b8d",
+    "tests": 5,
+    "reproduction_root": "/home/builder/ide-component-builder/jobs/3ebfb9c225c44d3da290b7e3ed1a3846/source-reproduction-r_zozlje",
+    "log": "/home/builder/ide-component-builder/jobs/3ebfb9c225c44d3da290b7e3ed1a3846/source-reproduction.log"
+  },
+  "host_tests": 4,
+  "affected_style_tests": 2,
+  "output_xml_files": 20,
+  "output_apk_build_seconds": 6,
+  "ordinary_xml_service_pin_changed": false,
+  "remaining": [
+    "Manual preview configuration",
+    "Source sets/variants/dependencies/framework resources",
+    "Complete inflater/designer"
+  ],
+  "full_migration_complete": false
+}

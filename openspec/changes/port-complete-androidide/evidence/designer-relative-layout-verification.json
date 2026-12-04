@@ -1,0 +1,52 @@
+{
+  "status": "passed",
+  "sdk": 34,
+  "designer_plugin_version": 48,
+  "baseline": {
+    "status": "reproduced",
+    "expected_include_id": 2130837508,
+    "preview_include_id": 2130837507
+  },
+  "host_tests": {
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "test_compilation_exclusion": "IdeEditorSearchTest.java uses a stale constructor"
+  },
+  "device": {
+    "status": "passed",
+    "serial": "emulator-5556",
+    "test": "com.termux.ui.ide.IdeNativeLayoutParamsDeviceTest",
+    "seconds": 15.394,
+    "apk_sha256": "0a489aed128bab981ec891d6ad7f2672664d2325b9e0d2544d94db6d85ff7bf2",
+    "component_sha256": {
+      "drawables": "0937f4f5599df931c934fffca17b2cdfcc4cf7bce01ae4281032330202831256"
+    },
+    "configurations": [
+      "LTR",
+      "RTL"
+    ],
+    "tests_passed": 2
+  },
+  "coverage": [
+    "styled include ID resolved under the include theme",
+    "explicit null include ID retains the included root ID",
+    "native inherited and package-qualified anchors, explicit null override, and fallback for missing siblings",
+    "horizontal and vertical cycles, duplicate and self anchors are removed from the preview",
+    "valid cross-axis anchors and original XML are preserved",
+    "SDK layout parameter parity for RTL, weights, grid spans, and root merge"
+  ],
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "0a489aed128bab981ec891d6ad7f2672664d2325b9e0d2544d94db6d85ff7bf2",
+    "apk_bytes": 46141489,
+    "dex_count": 17,
+    "defined_classes": 15964,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "change_bytes": 0
+  },
+  "new_optional_components": 0
+}

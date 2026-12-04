@@ -1,0 +1,131 @@
+{
+  "status": "passed",
+  "component": {
+    "bytes": 1519928,
+    "sha256": "63d6f0ea5a0864b171104548a747cc81f8691a9837fa207ae41b94ec6c1977ca",
+    "source_zip_bytes": 3243862,
+    "source_zip_sha256": "fca998ae30c746d725313a19d39e9f65be1a8c7f1bed2763695203213d745d76",
+    "upstream_compiled_files": 106,
+    "resource_dependency_compiled_locally": false
+  },
+  "cases": {
+    "status": "passed",
+    "cases": {
+      "com.termux.ui.ide.IdeNativeLayoutParamsUiTest#designerRetainsParentParametersAndEditedGridSpanAcrossRecreationAndReload": {
+        "status": 0
+      },
+      "com.termux.ui.ide.IdeNativeLayoutParamsDeviceTest#actualParentParametersMatchNativeGridWeightsRtlIncludesAndRootMerge": {
+        "status": 0
+      }
+    },
+    "distinct_cases": 2,
+    "seconds": 102.102,
+    "native_tree_comparisons": 4,
+    "scope": "Only two new parent-layout engine/UI cases; no game/language/full palette regression"
+  },
+  "engine": {
+    "status": "passed",
+    "native_xml_tree_comparisons": 4,
+    "densities": [
+      160,
+      240
+    ],
+    "ltr_and_rtl_geometry_and_margins": true,
+    "parent_theme_not_child_overlay_controls_layout_params": true,
+    "linear_weight_frame_gravity_grid_specs_weights_spans": true,
+    "include_primary_and_platform_fallback": true,
+    "root_merge_virtual_parent_and_original_models": true,
+    "relative_anchor_ids_remapped_through_original_engine": true,
+    "foreign_parent_resource_archive_rejected": true,
+    "author_xml_unchanged": true
+  },
+  "ui": {
+    "status": "passed",
+    "native_parent_owned_layout_parameters": true,
+    "grid_span_weights_and_contextual_attribute_hint": true,
+    "resource_observer_changes_parent_dimension": true,
+    "unsaved_grid_span_recompiles_actual_binary_attributes": true,
+    "recreation_preserves_span_draft": true,
+    "new_gradle_jobs": 0,
+    "author_xml_unchanged": true
+  },
+  "source_audit": {
+    "status": "audited",
+    "sdk_layout_inflater_sha256": "c447dfe586a81a444debcb4faef17e2cbbb3a602ce49a8cb33d576b15f68945c",
+    "sdk_view_group_sha256": "4e315267bb6ebec9d7bc40d4f6617ef346e3e154164cf0c9aa34bb91a72865b8",
+    "original_native_path": "LayoutInflater delegates to actual parent.generateLayoutParams(attrs); include catches RuntimeException for include attrs then uses childAttrs",
+    "adapter": "Actual binary attributes from private resources, native parent Context, no hand-written GridLayout.Spec or LayoutParams resolver",
+    "include_style_theme": "Raw style expressions remain in binary XML and resolve against actual parent theme, independent of child theme overlay",
+    "existing_original_id_engine": "RelativeLayout native anchor IDs are remapped by the same original preview identity callbacks",
+    "merge_virtual_root": "Empty immutable attributes and an explicit empty binary probe for the synthetic preview FrameLayout",
+    "bounded_surface": "Existing native widget grid/rating and text-size guards shared with the new constructor/parameter entry; TypedArray attribute IDs sorted as required by Android",
+    "standalone_jvm_changes": false,
+    "new_alternate_resource_or_layout_parser": false,
+    "remaining": [
+      "Application/dependency linked tables and qualified native IDs",
+      "Remaining Manifest/module/editor/language and overall compatibility tasks"
+    ]
+  },
+  "reproduction": "native-params-reproduction.json",
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 221,
+    "assets": [
+      {
+        "name": "designer-drawables-v38-63d6f0ea5a08.jar",
+        "id": 813534910,
+        "bytes": 1519928,
+        "sha256": "63d6f0ea5a0864b171104548a747cc81f8691a9837fa207ae41b94ec6c1977ca",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v38-63d6f0ea5a08.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v38-63d6f0ea5a08-sources.zip",
+        "id": 813535135,
+        "bytes": 3243862,
+        "sha256": "fca998ae30c746d725313a19d39e9f65be1a8c7f1bed2763695203213d745d76",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v38-63d6f0ea5a08-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v38-63d6f0ea5a08.properties",
+        "id": 813535354,
+        "bytes": 254,
+        "sha256": "bd92f392512e31f5ab8100eb05dce1b3ac2c69a616a833ecf5fecfe1e883641f",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v38-63d6f0ea5a08.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 224
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "3435d0a128f2e994c6907e8bd2fa90b471a5b76e42dcb6acf04732966667aeb2",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preferences_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48898412,
+    "apk_sha256": "3435d0a128f2e994c6907e8bd2fa90b471a5b76e42dcb6acf04732966667aeb2",
+    "dex_files": 17,
+    "classes": 15747,
+    "optional_table_decoder_embedded": false,
+    "optional_renderer_embedded": false
+  },
+  "remaining": [
+    "Application/dependency linked tables and qualified native IDs",
+    "Remaining Manifest/module/editor/language and overall compatibility tasks"
+  ]
+}

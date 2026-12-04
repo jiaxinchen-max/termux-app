@@ -1,0 +1,131 @@
+{
+  "status": "passed-published-installed",
+  "full_migration_complete": false,
+  "component": {
+    "status": "published-tested-source-reproduced",
+    "job": "/home/builder/ide-component-builder/jobs/resource-merger-891f20838a774302a47950d8ce1f981a",
+    "component": "resource-merger-v1-e9bf20d7329b.jar",
+    "bytes": 7517284,
+    "sha256": "e9bf20d7329b8faa73e92bd1e8537060a0d3666d599b32703261fe8c7940b95c",
+    "source": "resource-merger-v1-e9bf20d7329b-sources.zip",
+    "source_bytes": 3934359,
+    "source_sha256": "a1600d9f3bc7a2d9ab112d9f66fad191ade03e1d2816ee084ed979215b04f2ba",
+    "pin": "resource-merger-v1-e9bf20d7329b.properties",
+    "pin_bytes": 249,
+    "pin_sha256": "e590ee49e3e1702129ba9250311eb72585c96851f7d664c68003ae7d6f68529c",
+    "remote_linux": true,
+    "sdk_required": false,
+    "tests": 10,
+    "fat_jar_smoke": true,
+    "source_zip_offline_reproduction": true,
+    "jar_byte_identical": true,
+    "reproduction_root": "/home/builder/ide-component-builder/jobs/resource-merger-891f20838a774302a47950d8ce1f981a/source-reproduction-viftiwhx",
+    "runtime_artifacts": 11,
+    "corresponding_source_artifacts": 11,
+    "published": true
+  },
+  "publication": {
+    "status": "published-anonymous-verified",
+    "assets": [
+      {
+        "name": "resource-merger-v1-e9bf20d7329b.jar",
+        "id": 809977506,
+        "bytes": 7517284,
+        "sha256": "e9bf20d7329b8faa73e92bd1e8537060a0d3666d599b32703261fe8c7940b95c",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/resource-merger-v1-e9bf20d7329b.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "resource-merger-v1-e9bf20d7329b-sources.zip",
+        "id": 809977782,
+        "bytes": 3934359,
+        "sha256": "a1600d9f3bc7a2d9ab112d9f66fad191ade03e1d2816ee084ed979215b04f2ba",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/resource-merger-v1-e9bf20d7329b-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "resource-merger-v1-e9bf20d7329b.properties",
+        "id": 809977995,
+        "bytes": 249,
+        "sha256": "e590ee49e3e1702129ba9250311eb72585c96851f7d664c68003ae7d6f68529c",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/resource-merger-v1-e9bf20d7329b.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "standing_authorization": true,
+    "overwrites": false,
+    "previous_assets": 95,
+    "release_asset_count": 98,
+    "previous_asset_ids_sizes_timestamps_unchanged": true,
+    "device_network_test_repeated": false
+  },
+  "host": {
+    "status": "passed",
+    "apk_sha256": "38003e2aae9f4fe2e75f0380e2fd2e6a449526f26ecbd6f6616e0c3c113e5759",
+    "apk_bytes": 48890301,
+    "dex_count": 17,
+    "defined_classes": 15658,
+    "missing_classes": [],
+    "errors": []
+  },
+  "acceptance_host": {
+    "status": "passed",
+    "apk_sha256": "11d3b4a87523e206c9c8d7a53946d16f93257aa3fe842485bb5ef389e7e4fa2a",
+    "apk_bytes": 48889805,
+    "dex_count": 17,
+    "defined_classes": 15657,
+    "missing_classes": [],
+    "errors": []
+  },
+  "host_apk_growth_bytes": 2919,
+  "sdk_only_post_acceptance_change": "Preparation phase label; rebuilt/signed/installed without repeating sync",
+  "component_tests": 10,
+  "new_host_tests": 6,
+  "directly_affected_qualifier_tests": 4,
+  "device_flows": 1,
+  "device_seconds": 264.717,
+  "device": {
+    "native_jvm_merger": true,
+    "profiles": 2,
+    "widgets_per_profile": 4,
+    "strict_native_pixels": true,
+    "source_set_order_and_equal_root_groups": true,
+    "whole_style_override": true,
+    "qualified_main_beats_debug_default": true,
+    "snapshot_files": 7,
+    "real_sync_ms": 236399,
+    "preparation_recreate_retried": true,
+    "real_gradle_source_sets": true,
+    "history_recreate_editor_undo_save": true,
+    "resource_files_unchanged": 9,
+    "native_task_storage_clean": true
+  },
+  "output_files": 12,
+  "output_apk_build_seconds": 8,
+  "final_cold_art_plugin_download_seconds": 5.308,
+  "cleanup": {
+    "status": "passed",
+    "installed_host_sha256": "38003e2aae9f4fe2e75f0380e2fd2e6a449526f26ecbd6f6616e0c3c113e5759",
+    "installed_resource_component_sha256": "e9bf20d7329b8faa73e92bd1e8537060a0d3666d599b32703261fe8c7940b95c",
+    "installed_resource_component_mode": "600",
+    "art_plugin_sha256": "cdc88492d8462339780a92c69406d8a6bc75737d66e659d7312334cfc5ab1f74",
+    "art_code_cache_mode": "400",
+    "package_update_cold_code_cache_recreated_by_real_production_download": true,
+    "project_directories_unchanged": 6,
+    "model_files_unchanged": 13,
+    "preferences_unchanged": 8,
+    "game_project_preserved": true,
+    "previous_job_state_restored_by_device_test": true,
+    "user_data_cleared": false,
+    "temporary_cleanup_pending_publication": false,
+    "exported_test_caches_and_inactive_sync_job_removed": true,
+    "remote_duplicate_source_reproduction_removed": true,
+    "published_delivery_source_and_logs_retained": true
+  },
+  "remaining": [
+    "Generated/dependency/framework/binary resources",
+    "External source roots and shared layout ownership",
+    "Merged manifest/theme association",
+    "Full inflater and remaining original features"
+  ]
+}

@@ -6,7 +6,20 @@ import io.github.rosemoe.sora.text.Content;
 public final class IdeEditorBuffer extends Content {
     public static final int MAX_LENGTH = 128 * 1024;
 
-    public IdeEditorBuffer(CharSequence text) { super(text); }
+    public IdeEditorBuffer(CharSequence text) { this(text, false); }
+
+    static IdeEditorBuffer forReadonlySource(CharSequence text) {
+        return new IdeEditorBuffer(text, true);
+    }
+
+    private IdeEditorBuffer(CharSequence text, boolean readonlySource) {
+        // Content's text constructor dispatches to our capped insert method.
+        super(readonlySource ? null : text);
+        if (!readonlySource) return;
+        setUndoEnabled(false);
+        super.insert(0, 0, text);
+        setUndoEnabled(true);
+    }
 
     @Override public void insert(int line, int column, CharSequence text) {
         super.insert(line, column, fit(text, MAX_LENGTH - length()));

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_project_index">Project structure and index</string>
+    <string name="ide_index_summary">%1$d modules · %2$d issues. Source files, dependency and platform classes from the last Gradle sync. Up to 200 matches.</string>
+    <string name="ide_index_query">Search qualified name</string>
+    <string name="ide_index_source">Source file</string>
+    <string name="ide_index_dependency">Dependency class</string>
+    <string name="ide_index_platform">Platform class</string>
+    <string name="ide_index_empty">No matches</string>
+    <string name="ide_index_binary_only">Source navigation for compiled classes is not available yet.</string>
+    <string name="ide_index_issues">Index issues</string>
+    <string name="ide_index_no_issues">No index issues.</string>
+    <string name="ide_model_stale">Sync the Gradle project before using its index. Project configuration or tool paths may have changed.</string>
+</resources>

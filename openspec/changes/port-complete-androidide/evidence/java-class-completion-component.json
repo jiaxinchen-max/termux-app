@@ -1,0 +1,54 @@
+{
+  "job": "/home/builder/ide-component-builder/jobs/java-class-completion-v24-1796130828",
+  "status": "passed",
+  "version": 24,
+  "component": {
+    "component": "androidide-java-language-58d89eb23afe772bf59f42f103d40e79491186077e184d0d2201c963e732867b.jar",
+    "bytes": 9917930,
+    "sha256": "58d89eb23afe772bf59f42f103d40e79491186077e184d0d2201c963e732867b",
+    "reproduction_jdk": "Amazon Corretto 17.0.10+7",
+    "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+    "source": "androidide-java-language-source-58d89eb23afe772bf59f42f103d40e79491186077e184d0d2201c963e732867b.zip",
+    "source_bytes": 3445800,
+    "source_sha256": "ad507412c86e8c269853cdf5675df044beab0a523bdcb7573c3a3165018125ba",
+    "pinned_source_files": 751
+  },
+  "reproduction": {
+    "source_sha256": "ad507412c86e8c269853cdf5675df044beab0a523bdcb7573c3a3165018125ba",
+    "expected_sha256": "58d89eb23afe772bf59f42f103d40e79491186077e184d0d2201c963e732867b",
+    "tests_rerun": false,
+    "build_exit": 0,
+    "rebuilt_sha256": "58d89eb23afe772bf59f42f103d40e79491186077e184d0d2201c963e732867b",
+    "identical": true
+  },
+  "source_audit": {
+    "status": "passed",
+    "tests": [
+      {
+        "name": "com.termux.ide.java.JavaClassCompletionPreferenceTest",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "com.termux.ide.java.JavaExactImportsTest",
+        "tests": "7",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "com.termux.ide.java.JavaImportsTest",
+        "tests": "12",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      }
+    ],
+    "original_match_method_compiled": true,
+    "original_fuzzy_engine_compiled": true,
+    "license": "GPL-3.0-or-later",
+    "source_sha256": "ad507412c86e8c269853cdf5675df044beab0a523bdcb7573c3a3165018125ba"
+  }
+}

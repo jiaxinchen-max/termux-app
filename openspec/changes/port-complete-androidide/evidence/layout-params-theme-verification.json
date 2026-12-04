@@ -1,0 +1,214 @@
+{
+  "status": "parent_context_layout_parameter_subset_implemented_installed_native_geometry_parity_and_output_build_passed_full_migration_in_progress",
+  "time": "2026-11-29T23:06:04.220294+08:00",
+  "builder_preflight": {
+    "ssh": "connected via existing authorized control connection",
+    "linux": true,
+    "jdk": "Corretto 17.0.10+7",
+    "free_gib_approx": 54,
+    "new_component_builds": 0
+  },
+  "execution": "SDK-dependent host implementation/build/tests/existing-device validation local; no standalone components, VM/container/new AVD or 7022 fallback",
+  "features": [
+    "Separate render-only widget attributes and layout parameter elements; preserve source DOM and editor history",
+    "Resolve supported layout_* from XML then explicit style then direct parent theme, without widget default style",
+    "Resolve style=?attr independently under widget context and actual parent context",
+    "Include dimensions/margins use actual parent context; partial/unresolved sizes fall back as a complete set to included root parameters",
+    "Merge inflater context remains independent of the actual parent Context; ordinary descendants use their newly created container context",
+    "RelativeLayout anchor parameters resolve under parent theme while sibling IDs retain widget-context resolution",
+    "SP dimensions use font scaling, positive dimensions round to minimum one pixel; supported numeric layout constants and integer resources render as pixels"
+  ],
+  "host_tests": {
+    "tests": [
+      {
+        "name": "com.termux.ui.ide.IdeLayoutParamsThemeTest",
+        "tests": "7",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.174"
+      },
+      {
+        "name": "com.termux.ui.ide.IdeLayoutIncludeTest",
+        "tests": "9",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "2.063"
+      },
+      {
+        "name": "com.termux.ui.ide.IdeLayoutThemeTest",
+        "tests": "7",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.481"
+      },
+      {
+        "name": "com.termux.ui.ide.IdeLayoutStyleTest",
+        "tests": "1",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.024"
+      }
+    ],
+    "new_tests": 7,
+    "related_tests": 17,
+    "full_regression_rerun": false,
+    "corrected_old_fixture": "Old include theme fixture supplied root sizes via textViewStyle, which native LayoutParams do not read; moved those root sizes/margin to explicit root XML."
+  },
+  "apk_build": {
+    "status": "passed",
+    "gradle_seconds_as_reported": 17,
+    "host_boundary": {
+      "status": "passed",
+      "apk_sha256": "981a899c6a61ae114e27a8c5af6724fd57085941d718e36c8449d2b3d56d7955",
+      "apk_bytes": 48884660,
+      "dex_count": 17,
+      "defined_classes": 15631,
+      "missing_classes": [],
+      "errors": []
+    },
+    "initial_fixture_build_failure": {
+      "seconds": 20,
+      "task": ":app:dataBindingGenBaseClassesDebugAndroidTest",
+      "reason": "View Binding cannot generate a static field for android:id=?attr/paramsViewId",
+      "fix": "tools:viewBindingIgnore=true on this native-inflater-only test layout; no product binding changes",
+      "evidence": "layout-params-theme-apk-build-initial-viewbinding-failure.log"
+    }
+  },
+  "device": {
+    "status": "passed",
+    "device": "emulator-5556",
+    "distinct_flows": 1,
+    "executions": 1,
+    "instrumentation_seconds": 8.538,
+    "metrics": {
+      "native_android_parity_views": 17,
+      "native_geometry_margins_padding_text_color": true,
+      "separate_view_and_parent_layout_contexts": true,
+      "dynamic_style_separate_resolution": true,
+      "include_override_partial_and_unresolved_fallback": true,
+      "merge_actual_parent_context": true,
+      "nested_linear_frame_gravity_relative_anchor": true,
+      "direct_theme_defaults_ignore_widget_layout_defaults": true,
+      "edit_history_recreate_single_editor_undo": true,
+      "resource_and_manifest_bytes_unchanged": true,
+      "references_preserved_on_save": true,
+      "gradle_sync_runs": 0
+    },
+    "native_parity_scope": "Same XML compiled into test resources and opened as project text; compare 17 framework views recursively for width/height/left/top, layout width/height/all margins, left padding, text/color; check RelativeLayout anchor rule matches the generated sibling ID",
+    "native_containers": [
+      "LinearLayout",
+      "FrameLayout",
+      "RelativeLayout"
+    ],
+    "native_cases": [
+      "Different parent/view dimensions and padding",
+      "Dynamic style uses Before for layout and After for widget",
+      "Include root/explicit override/partial/unresolved dimension fallback",
+      "Merge actual parent context",
+      "Nested parent overlay",
+      "Frame gravity",
+      "Relative anchor versus widget ID resolution",
+      "Direct parent theme layout defaults take precedence over irrelevant widget layout defaults"
+    ]
+  },
+  "output_android_project": {
+    "actual_saved_device_xml": true,
+    "original_manifest_and_references_unchanged": true,
+    "manifest_rewritten_for_fixture": false,
+    "inputs": {
+      "res/layout/main.xml": {
+        "bytes": 2929,
+        "sha256": "a65e92a1f727411715df27491bdeffbe3f29e1b953cee5996c8d3017fb371dda"
+      },
+      "res/layout/params_theme_panel.xml": {
+        "bytes": 302,
+        "sha256": "8c71cb5b243e82d7e6990108ad4c177353067656115d6cf760876f5eceb5726c"
+      },
+      "res/layout/params_theme_rows.xml": {
+        "bytes": 288,
+        "sha256": "5b715d7e8d6f0691d140550634fbdc716fb700906a200d3117e149c2d701a43d"
+      },
+      "res/values/params_theme.xml": {
+        "bytes": 2966,
+        "sha256": "cc3ce4abca77a182c65f9747e58ce3cfd2455657db7b2a4c325d60faaaf5a2a7"
+      },
+      "AndroidManifest.xml": {
+        "bytes": 241,
+        "sha256": "434d53ba38f232d8a269ba278e8119fd0344176006a7b8521b9b929dd9f5af02"
+      }
+    },
+    "status": "passed",
+    "gradle_seconds_as_reported": 7,
+    "agp": "8.6.1",
+    "compile_sdk": 34,
+    "full_android_gradle_project": true,
+    "apk": {
+      "bytes": 11643,
+      "sha256": "d67d745f55c0d30c238ec784bf4d09921f7bad7d98752b9cc4d49fbf03b8f91a"
+    },
+    "fixture_installed": false
+  },
+  "installed": [
+    {
+      "package": "com.termux",
+      "apk": "/Users/chenjiaxin/StudioProjects/termux-app/app/build/outputs/apk/debug/termux-app_apt-android-7-debug_universal.apk",
+      "bytes": 48884660,
+      "sha256": "981a899c6a61ae114e27a8c5af6724fd57085941d718e36c8449d2b3d56d7955",
+      "certificate_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "installed_sha256": "981a899c6a61ae114e27a8c5af6724fd57085941d718e36c8449d2b3d56d7955"
+    },
+    {
+      "package": "com.termux.test",
+      "apk": "/Users/chenjiaxin/StudioProjects/termux-app/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "bytes": 1215179,
+      "sha256": "735589b2487526ba33e80339819311e21d034e51eb1eed96b287b8f51c7c666c",
+      "certificate_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+      "abis": [],
+      "installed_sha256": "735589b2487526ba33e80339819311e21d034e51eb1eed96b287b8f51c7c666c"
+    }
+  ],
+  "visual_inspection": {
+    "path": "layout-params-theme-preview.png",
+    "sha256": "22a13f67b8d0b30684436566ef604e7c83a1e4a14d2f3c5901d3a9b20a924236",
+    "inspected": true,
+    "observed": "Edited first width outlined; distinct green/red themed panels, nested parent, right/bottom frame child and relative anchor visible. Warnings identify the intentional unresolved include dimension and preserved tools metadata. Some fixture text is clipped by intentional fixed dimensions, matching the measured native layout."
+  },
+  "preserved": {
+    "original_projects": 4,
+    "existing_models": 12,
+    "preferences_unchanged": true,
+    "dirty_x11_submodules": 7,
+    "test_project_and_cache_removed": true,
+    "native_device_java": "",
+    "disk_free_gib": 61.69
+  },
+  "new_public_assets": 0,
+  "java_v14_and_logsender_public_delivery_pending": true,
+  "remaining": [
+    "Other layout attributes/types/containers, negative margins, complete enum/typed-resource and RTL/API compatibility",
+    "Framework/dependency styles, AppCompat/Material themes and full theme/resource semantics",
+    "Merged/variant/library Manifest and resource association, actual layout ownership, namespace/placeholders and unsaved referenced resources",
+    "Remaining widget/textAppearance attributes, state-list colors, font/drawable/qualified/dependency resources, custom widgets and full inflater coverage"
+  ],
+  "source_sha256": {
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutTheme.java": "e6bddfbcf7618ed265ba859da6262761c34a20d1f84d5412cc39376b727fe771",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutStyles.java": "43382cabb6c1bab9a2b7fcc9be67e68fde43f2197db60a9396751b3aae46948d",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutExpansion.java": "1808b25f28f4a432dcaaec5a024d7b6ce32f0ea0543fd0fad4d5412a1c2133d0",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutPreview.java": "22a9ef0be6ac1a150330ecdd46a21bdaed5d8722ca770eda7c1452b941301608",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeLayoutParamsThemeTest.java": "b1416269a1b7ffe506f9161f7676a41709a69e2103268b1d6be19a8504e506d3",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeLayoutThemeTest.java": "736b7ce1ec816d51fa3202a39889559e9e8530991c3bf15c3b4f0fc8092d6630",
+    "app/build.gradle": "a3ad00478e45b111a242914d5d808e126306fed4b4063a1f42f260c7526057fa",
+    "app/src/androidTest/java/com/termux/app/IdeLayoutDesignerUiTest.java": "dd43de419e7216f865d4df00d3b8ce04120449cf1d8680fabd6212b7b83194cb",
+    "app/src/androidTest/assets/layout-params-theme/res/layout/params_theme_panel.xml": "8c71cb5b243e82d7e6990108ad4c177353067656115d6cf760876f5eceb5726c",
+    "app/src/androidTest/assets/layout-params-theme/res/layout/params_theme_probe.xml": "251b154f162fae54620904d9c20309ccaa66013e7a903bd1a28d118215f5bed1",
+    "app/src/androidTest/assets/layout-params-theme/res/layout/params_theme_rows.xml": "5b715d7e8d6f0691d140550634fbdc716fb700906a200d3117e149c2d701a43d",
+    "app/src/androidTest/assets/layout-params-theme/res/values/params_theme.xml": "cc3ce4abca77a182c65f9747e58ce3cfd2455657db7b2a4c325d60faaaf5a2a7"
+  }
+}

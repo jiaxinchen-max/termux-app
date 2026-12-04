@@ -1,0 +1,10 @@
+AndroidIDE editor actions
+Adapted from CommentAction.kt, UncommentAction.kt, SelectAllAction.kt, LongSelectAction.kt, OpenWithAction.kt and RenameAction.kt by Akash Yadav.
+AndroidIDEOfficial/AndroidIDE revision 77ee1a315f34b9ed74a9da94f94a0dc276f72ff6
+https://github.com/AndroidIDEOfficial/AndroidIDE
+Licensed under GNU GPL version 3 or later; see LICENSE.txt.
+The original references and host adaptation are kept separately in the source tree.
+AndroidIDE color scheme provider/parser and reload action references by Akash Yadav are retained for the host editor-palette adapter. Language capture styles are not implemented by this adapter.
+AndroidIDE sticky-scroll preferences, CodeEditorView, incremental brace-region algorithm and Java Tree-sitter block queries by Akash Yadav are retained as uncompiled references. The host uses lexical Java brace regions, not Tree-sitter analysis.
+AndroidIDE layout preview action, designer drag/history/XML serialization and LinearLayout adapter references are retained as uncompiled GPLv3-or-later source references. The host implements a bounded native widget subset; the complete upstream designer/inflater/resource engine is not included.
+AndroidIDE ShareableOutputFragment and EditorBottomSheet output sharing references by Akash Yadav are retained uncompiled for the host runtime-log SAF export adaptation.

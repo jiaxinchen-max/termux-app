@@ -1,0 +1,1 @@
+<clip xmlns:android="http://schemas.android.com/apk/res/android" android:gravity="bottom|center_horizontal" android:clipOrientation="vertical"><shape><solid android:color="?attr/progressInk"/></shape></clip>

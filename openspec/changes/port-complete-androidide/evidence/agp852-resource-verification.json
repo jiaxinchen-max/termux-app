@@ -1,0 +1,53 @@
+{
+  "status": "passed",
+  "versions": [
+    "8.5.2",
+    "8.6.1"
+  ],
+  "old_behavior": "IllegalStateException: Resource inputs require verified AGP 8.6.1",
+  "exact_version_allowlist_not_minor_wildcard": true,
+  "actual_sdk_exports": {
+    "debug": {
+      "resource_layers": {
+        ":app": 4,
+        ":library": 3
+      },
+      "source_manifests_ok": true,
+      "original_empty_library_manifest_generated": true,
+      "actual_project_provider_variant_retained": true
+    },
+    "release": {
+      "resource_layers": {
+        ":app": 4,
+        ":library": 3
+      },
+      "source_manifests_ok": true,
+      "original_empty_library_manifest_generated": true,
+      "actual_project_provider_variant_retained": true
+    }
+  },
+  "remote_manifest_differential": "agp852-resource-remote-manifests.json",
+  "host_tests": {
+    "IdeDependencyResourcesTest": 8,
+    "IdeManifestSourcesTest": 5,
+    "IdeMergedManifestTest": 6
+  },
+  "host_tests_total": 19,
+  "sdk_build_passed": true,
+  "apk_bytes": 48927643,
+  "apk_sha256": "63980191fb0d258d9bc4845b0fcc12da7cff68eb68acc5ae751209f1cfc6cd9d",
+  "dex_files": 17,
+  "classes": 15790,
+  "apk_growth_bytes": 0,
+  "new_components": 0,
+  "optional_agp_implementation_embedded": false,
+  "device_install": "agp852-resource-install.json",
+  "remaining": [
+    "App/dependency separate linked resource tables and original module interfaces",
+    "More AGP versions remain rejected"
+  ],
+  "device_ui": "agp852-resource-ui.json",
+  "device_test_seconds": 67.555,
+  "native_syncs": 1,
+  "native_reference_resource_tasks": 1
+}

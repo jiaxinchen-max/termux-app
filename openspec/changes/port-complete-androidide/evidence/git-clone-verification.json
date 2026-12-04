@@ -1,0 +1,146 @@
+{
+  "status": "Host_And_Http_Https_Device_Verified",
+  "date": "2026-11-27",
+  "scope": "Welcome Git clone into new project; native foreground process, private staging, cancel/failure cleanup and opening completed checkout",
+  "host_tests": {
+    "tests": 139,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "git_suites": {
+    "com.termux.ui.ide.IdeGitCloneRecoveryTest": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "com.termux.ui.ide.IdeGitCloneTest": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "c94e22d5a5a48a6861c2b7a2a3fbec09fd35f9c5cec6f2e2e0140ec1fddd40b7",
+    "apk_bytes": 50990737,
+    "dex_count": 17,
+    "defined_classes": 15390,
+    "missing_classes": [],
+    "errors": [],
+    "signature_verified": true,
+    "installed_by_agent": true,
+    "installed_base_sha256": "c94e22d5a5a48a6861c2b7a2a3fbec09fd35f9c5cec6f2e2e0140ec1fddd40b7",
+    "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk"
+  },
+  "installation": [
+    {
+      "package": "com.termux",
+      "expected_sha256": "c94e22d5a5a48a6861c2b7a2a3fbec09fd35f9c5cec6f2e2e0140ec1fddd40b7",
+      "install_exit": 0,
+      "installed_sha256": "c94e22d5a5a48a6861c2b7a2a3fbec09fd35f9c5cec6f2e2e0140ec1fddd40b7"
+    },
+    {
+      "package": "com.termux.test",
+      "expected_sha256": "d1b9c4c31e947374dcbe2ab11f76eeb734b5d42adae15437cdb372f3e1b0925c",
+      "install_exit": 0,
+      "installed_sha256": "d1b9c4c31e947374dcbe2ab11f76eeb734b5d42adae15437cdb372f3e1b0925c"
+    }
+  ],
+  "device": {
+    "serial": "emulator-5556",
+    "avd": "Pixel_Fold_API_35",
+    "api": 35,
+    "tests": 3,
+    "failures": 0,
+    "seconds": 55.736,
+    "log": "git-clone-device-success.log",
+    "classes": [
+      "com.termux.app.IdeGitCloneUiTest",
+      "com.termux.app.IdeGitHttpsTest"
+    ],
+    "scope": [
+      "real Termux Git clones loopback dumb-HTTP repository",
+      "foreground task survives Activity recreation while transfer paused",
+      "actual cloned commit ID and UTF8 file checked",
+      "completed checkout opens through task UI",
+      "failure and cancellation remove staging and do not publish a project",
+      "four completed task process groups checked for residual members",
+      "localized cancellation message",
+      "public github.com/octocat/Hello-World.git HTTPS clone with normal certificate verification"
+    ],
+    "data_preserved": true,
+    "original_projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome"
+    ],
+    "test_projects_and_cache_removed": true,
+    "clone_staging_removed": true,
+    "normal_launcher_command_succeeded": true
+  },
+  "dns": {
+    "initial_probe": "git-clone-dns-initial.json",
+    "initial_result": "native Git could not resolve github.com with Termux resolv.conf 8.8.8.8/8.8.4.4; Android system ping resolved and reached the host",
+    "adaptation": "per-process http.curloptResolve from Android InetAddress, maximum 8 IPv4/IPv6 addresses, actual URL port",
+    "url_host_sni_changed": false,
+    "tls_verification_disabled": false,
+    "global_resolver_files_modified": false,
+    "ssh_aliases_changed": false
+  },
+  "clone_policy": {
+    "accepted": [
+      "http",
+      "https",
+      "ssh",
+      "SCP-style SSH relative path"
+    ],
+    "credentials_in_url": false,
+    "interactive_prompts": false,
+    "git_global_and_system_config": "isolated for clone process",
+    "hooks": false,
+    "recursive_submodules": false,
+    "lfs_downloads": false,
+    "overwrite_existing_target": false,
+    "timeout_minutes": 15,
+    "log_files": 2,
+    "max_log_file_bytes": 2097152,
+    "recovery": "recorded staging cleanup only; never remove a published target; cleanup failure receipt survives and can be retried"
+  },
+  "runtime_components": {
+    "changed": false,
+    "compiled_locally": false,
+    "published": false,
+    "builder_probe": "6022 Linux / Corretto 17.0.10.7.1 verified after renewing expired authentication; temporary authentication channel removed"
+  },
+  "environment": {
+    "avd_restarted": false,
+    "persistent_avd_settings_changed": false,
+    "local_containers_started": false
+  },
+  "limitations": [
+    "SSH URI/argv policy verified, but configured SSH authentication not exercised on device",
+    "Target clone policy: no interactive authentication, recursive submodules or LFS downloads; optional extensions outside verified upstream integration",
+    "Process-death recovery covered by host filesystem tests; physical process-death/end-to-end recovery still needs broader testing",
+    "Full AndroidIDE migration remains InProgress"
+  ],
+  "workspace": "No commit or push; prior dirty files and X11 submodules retained",
+  "upstream_scope_audit": {
+    "commit": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "source": "core/app/src/main/java/com/itsaky/androidide/fragments/MainFragment.kt",
+    "implemented": [
+      "repository URL input",
+      "JGit cloneRepository URI/directory/progress monitor",
+      "progress, cancellation and success/error UI"
+    ],
+    "not_found_in_fixed_source": [
+      "interactive credentials UI/provider registration",
+      "recursive submodule clone integration",
+      "Git LFS integration"
+    ],
+    "method": "git show fixed commit clone flow and git grep fixed tree Kotlin/Java/Gradle/TOML sources for CredentialsProvider, UsernamePassword, setCloneSubmodules, Submodule(Add|Update|Init|Walk), LfsFactory, jgit.lfs and git.?lfs; no matches",
+    "interpretation": "Absence of IDE integration, not a claim that underlying JGit has no authentication/submodule capabilities. These three extras are optional extensions, not migration gaps."
+  }
+}

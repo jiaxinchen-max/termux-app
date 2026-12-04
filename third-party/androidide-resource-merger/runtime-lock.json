@@ -1,0 +1,68 @@
+[
+    {
+        "coordinate": "com.android.tools.layoutlib:layoutlib-api:31.6.1",
+        "name": "layoutlib-api-31.6.1.jar",
+        "bytes": 121732,
+        "sha256": "98bae36ff051e114dd4eef5effa80fbe5e552944f4233ce892160da2cd9eeaed"
+    },
+    {
+        "coordinate": "com.android.tools:common:31.6.1",
+        "name": "common-31.6.1.jar",
+        "bytes": 568565,
+        "sha256": "4921a6610bf28f02911eb7d6e1ba498db98884e5f233e55272619a0841bd4c79"
+    },
+    {
+        "coordinate": "com.android.tools:sdk-common:31.6.1",
+        "name": "sdk-common-31.6.1.jar",
+        "bytes": 1486501,
+        "sha256": "ad66eec685eebe2e6ae4303e70c89f72317fa7d8cc2b39e36fdfa8645a2260fd"
+    },
+    {
+        "coordinate": "com.google.code.findbugs:jsr305:3.0.2",
+        "name": "jsr305-3.0.2.jar",
+        "bytes": 19936,
+        "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+    },
+    {
+        "coordinate": "com.google.code.gson:gson:2.10.1",
+        "name": "gson-2.10.1.jar",
+        "bytes": 283367,
+        "sha256": "4241c14a7727c34feea6507ec801318a3d4a90f070e4525681079fb94ee4c593"
+    },
+    {
+        "coordinate": "com.google.errorprone:error_prone_annotations:2.21.1",
+        "name": "error_prone_annotations-2.21.1.jar",
+        "bytes": 16830,
+        "sha256": "d1f3c66aa91ac52549e00ae3b208ba4b9af7d72d68f230643553beb38e6118ac"
+    },
+    {
+        "coordinate": "com.google.guava:failureaccess:1.0.1",
+        "name": "failureaccess-1.0.1.jar",
+        "bytes": 4617,
+        "sha256": "a171ee4c734dd2da837e4b16be9df4661afab72a41adaf31eb84dfdaf936ca26"
+    },
+    {
+        "coordinate": "com.google.guava:guava:32.1.3-jre",
+        "name": "guava-32.1.3-jre.jar",
+        "bytes": 3043932,
+        "sha256": "6d4e2b5a118aab62e6e5e29d185a0224eed82c85c40ac3d33cf04a270c3b3744"
+    },
+    {
+        "coordinate": "net.sf.kxml:kxml2:2.3.0",
+        "name": "kxml2-2.3.0.jar",
+        "bytes": 43858,
+        "sha256": "f264dd9f79a1fde10ce5ecc53221eff24be4c9331c830b7d52f2f08a7b633de2"
+    },
+    {
+        "coordinate": "org.checkerframework:checker-qual:3.37.0",
+        "name": "checker-qual-3.37.0.jar",
+        "bytes": 224460,
+        "sha256": "e4ce1376cc2735e1dde220b62ad0913f51297704daad155a33f386bc5db0d9f7"
+    },
+    {
+        "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:1.9.24",
+        "name": "kotlin-stdlib-1.9.24.jar",
+        "bytes": 1718956,
+        "sha256": "858b902696da9cf585ab9d98ffc1c2712269828354dfe9107e3711b084a36468"
+    }
+]

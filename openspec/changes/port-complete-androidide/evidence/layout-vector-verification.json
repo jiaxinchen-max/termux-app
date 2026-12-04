@@ -1,0 +1,135 @@
+{
+  "status": "verified-private-candidate-publication-pending",
+  "date": "2026-11-30",
+  "scope": [
+    "default drawable XML vectors for ImageView.src and View background",
+    "widget-scoped scalar theme/resource references including include/merge",
+    "explicit enable/download/cancel UI and retained ready plugin",
+    "ImageView scaleType/adjustViewBounds, drawable picker and @null",
+    "existing draft, history, recreate and explicit save behavior"
+  ],
+  "builder_gate": {
+    "ssh": "password-authenticated",
+    "port": 6022,
+    "os": "Linux",
+    "jdk": "Corretto 17.0.10+7",
+    "available_kib": 56376380
+  },
+  "sdk_builds_local": true,
+  "standalone_jvm_components_built": false,
+  "plugin": {
+    "status": "built-private-not-published",
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "upstream_compiled_files": 11,
+    "adapted_compilation_copies": {
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/vectormaster/VectorMasterDrawable.java": "5b3d1501beebabb0f0630e8fe1df78c487bfdbfc4b70e9fced02e85d23ff5f93",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/vectormaster/utilities/legacyparser/PathParser.java": "bae4512a1bd64bb43d99feaa0b675cd2f939d9e40ceb667686b5547939751012"
+    },
+    "api_sha256": "b62cd989506a9eb346a3a8d688f3c57272c03c5ec76b3812add9219fd1ec2679",
+    "artifact": "/Users/chenjiaxin/StudioProjects/termux-app/build/ide-plugins/designer-drawables/device-assets/designer-drawables.jar",
+    "bytes": 35065,
+    "sha256": "f9dbdab3e1a1ad1290f832c690f257530a5c98e1abdfe2f713a4a1d520afd9cc",
+    "host_runtime_dependency": false,
+    "host_payload_embedded": false,
+    "source_zip": "/Users/chenjiaxin/StudioProjects/termux-app/build/ide-plugins/designer-drawables/delivery/designer-drawables-v1-f9dbdab3e1a1-sources.zip",
+    "source_zip_bytes": 50097,
+    "source_zip_sha256": "47adf55d498b695dd4129f14133067a80727e89cc99bdaf68374291ab955795b",
+    "java": "javac 17.0.10",
+    "sdk_platform": 34,
+    "build_tools": "34.0.0"
+  },
+  "host": {
+    "status": "passed",
+    "apk_sha256": "e422f077af1f45c55b12b8b06d2964358d1a703a038bdb64218cc4608a946c93",
+    "apk_bytes": 48887186,
+    "dex_count": 17,
+    "defined_classes": 15641,
+    "missing_classes": [],
+    "errors": [],
+    "previous_apk_bytes": 48884660,
+    "apk_growth_bytes": 2526,
+    "previous_defined_classes": 15633
+  },
+  "host_tests": {
+    "tests": 4,
+    "failures": 0,
+    "skips": 0,
+    "seconds": 1.864,
+    "initial_fix": "adjustViewBounds before explicit scaleType, matching framework inflation"
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "api": 35,
+    "new_ui_flows": 1,
+    "seconds": 10.528,
+    "first_run_passed": true,
+    "native_pixel_instances": 5,
+    "private_verified_cache_used": true,
+    "real_public_download_verified": false,
+    "older_full_regression_run": false
+  },
+  "output_build": {
+    "actual_device_exported_xml_files": 6,
+    "agp": "8.6.1",
+    "sdk": 34,
+    "seconds": 7,
+    "full_apk_build": "passed",
+    "installed": false,
+    "manifest_edited_for_build": false,
+    "xml_sha256": {
+      "AndroidManifest.xml": "162cebe89c1e22adf60530520545ad05c59fef0b02bd092499e3efb7c4d543f7",
+      "res/drawable/vector_icon.xml": "cdf15478fcd7d7e0eab8dbfbd2230d4fe414c896919c86ed913e1efdd0bcd087",
+      "res/drawable/vector_shape.xml": "f5ef0607bee8e56ef701f74d5f281a81d328f0409a4497dcd54281ca52ecfadd",
+      "res/layout/vector_main.xml": "ce59bba25bfa8def861be22ef5c5458de5daaef3bf45ee421afb991ba6840b0d",
+      "res/layout/vector_rows.xml": "f6eacf2a6d732c02c86380d7e708e883e76264516f39023685216e4ae44b5609",
+      "res/values/vector_theme.xml": "a4160f592ef518b7986810b7e28beaf5abcb8fd8c9a2fc449f847f0913878d5c"
+    }
+  },
+  "latest_test_apk": {
+    "bytes": 1222908,
+    "sha256": "20e58f81f0aa8dcee99a03f8c814dc7a38c59c1ad9613d3269108aabf399c8cf",
+    "note": "After UI pass only the older isolated loader test was changed to skip/preserve an already installed plugin; same product APK and UI test flow"
+  },
+  "cleanup": {
+    "status": "passed",
+    "projects_unchanged": true,
+    "model_files_unchanged": 12,
+    "preferences_unchanged": true,
+    "installed_apk_sha256": "e422f077af1f45c55b12b8b06d2964358d1a703a038bdb64218cc4608a946c93",
+    "candidate_plugin_sha256": "f9dbdab3e1a1ad1290f832c690f257530a5c98e1abdfe2f713a4a1d520afd9cc",
+    "candidate_plugin_kept_installed": true,
+    "code_cache_readonly_mode": "400",
+    "download_archive_removed": true,
+    "test_export_metrics_screenshot_removed": true,
+    "public_download_verified": false
+  },
+  "delivery": {
+    "repository": "jiaxinchen-max/termux-app-packages",
+    "release": "ide-components",
+    "existing_asset_count": 59,
+    "name_collisions": [],
+    "assets": {
+      "designer-drawables-v1-f9dbdab3e1a1-sources.zip": {
+        "bytes": 50097,
+        "sha256": "47adf55d498b695dd4129f14133067a80727e89cc99bdaf68374291ab955795b"
+      },
+      "designer-drawables-v1-f9dbdab3e1a1.jar": {
+        "bytes": 35065,
+        "sha256": "f9dbdab3e1a1ad1290f832c690f257530a5c98e1abdfe2f713a4a1d520afd9cc"
+      },
+      "designer-drawables-v1-f9dbdab3e1a1.properties": {
+        "bytes": 250,
+        "sha256": "aba5dbc1da6ea97df04595ae0350b9e2f1cbd60c34df6bb2fdca1a4f14f424cf"
+      }
+    },
+    "published": false,
+    "source_publication_authorized": false
+  },
+  "remaining": [
+    "Public publication and anonymous first download",
+    "Real network cancellation/error/recreate during pending download",
+    "Qualified/dependency/framework drawables, shape/selector/bitmap/tint/clip-path/custom widgets",
+    "Full AndroidIDE inflater and wider designer migration"
+  ],
+  "committed_or_pushed": false
+}

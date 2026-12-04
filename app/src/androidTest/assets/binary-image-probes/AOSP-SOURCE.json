@@ -1,0 +1,13 @@
+{
+  "repository": "https://android.googlesource.com/platform/cts",
+  "revision": "1daba777fa1cc472226da4104041849ccbc65b80",
+  "path": "tests/tests/graphics/res/drawable/animated_webp.webp",
+  "bytes": 24754,
+  "sha256": "00a108b42a6877076e96c3cde6d75e03c6eb80639489e05ddcf509867669f666",
+  "source_url": "https://android.googlesource.com/platform/cts/+/1daba777fa1cc472226da4104041849ccbc65b80/tests/tests/graphics/res/drawable/animated_webp.webp?format=TEXT",
+  "license": "Apache-2.0",
+  "license_inheritance_url": "https://android.googlesource.com/platform/cts/+/1daba777fa1cc472226da4104041849ccbc65b80/tests/tests/graphics/Android.bp?format=TEXT",
+  "license_inheritance_file_sha256": "00c43b54cd4abfdf270bbd9a733a068c97b7792dc45326d70c1159f597376abf",
+  "license_text": "AOSP-LICENSE.txt",
+  "purpose": "Valid animated WebP negative test fixture"
+}

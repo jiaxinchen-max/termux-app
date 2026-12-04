@@ -1,0 +1,99 @@
+{
+  "exit_code": 0,
+  "timed_out": false,
+  "apk_build_started": false,
+  "source_sha256": {
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutDocument.java": "025d689524520139b31294e447c5dfea35643d9817e0bda3e33b7ab0c6963089",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutPreview.java": "c0499c9856d852121eb193568abc02a7bd4cb7589db6343b4b3c714a74bf7edf",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeRelativeLayoutRules.java": "58fda1342da60a0f7e8e8dcc54af08eb7d00b0910a3f54f053f928e033ccc4e6",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutDesigner.java": "3253674b6530490fede7faa5ca460ad386f1ade3e7a01901418238b2ecba231e",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeRelativeLayoutTest.java": "8db6ec26b5df605c58f5178222832add7c57b082fd04abefd1cd775a8ff23d92",
+    "tools/ide/verify-layout-designer.py": "7d443d4cfe54b8f2e1572d06b617682605af03733c6d4a92eec07f13050938ee"
+  },
+  "tests": [
+    {
+      "name": "com.termux.ui.ide.IdeRelativeLayoutTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "3.208"
+    }
+  ],
+  "status": "relative_layout_implemented_remote_jvm_verified_apk_device_pending",
+  "builder": "builder@120.24.191.156:6022",
+  "time": "2026-11-29T17:22:46.401105+08:00",
+  "compiled_production_sources": [
+    "IdeLayoutDocument.java",
+    "IdeLayoutPreview.java",
+    "IdeRelativeLayoutRules.java"
+  ],
+  "designer_binding_change": "Uses the compiled model's suggestedAttributes method; full host APK compilation has not been performed.",
+  "scope": [
+    "RelativeLayout palette/add/move/history",
+    "sibling and parent rules, centering, logical start/end and margins",
+    "RTL preview isolated from host supportsRtl=false",
+    "per-container IDs, duplicate/missing/self/cyclic reference handling"
+  ],
+  "distinct_new_tests": 9,
+  "actual_functional_test_executions": 2,
+  "attempts": [
+    {
+      "phase": "initial",
+      "tests": 9,
+      "failures": 1,
+      "reason": "RTL preview inherited host compatibility mode"
+    },
+    {
+      "phase": "rerun_setup",
+      "tests": 0,
+      "reason": "read-only extracted AAR classes.jar; fixed setup and stale-report handling"
+    },
+    {
+      "phase": "final",
+      "tests": 9,
+      "failures": 0,
+      "seconds": 3.208
+    }
+  ],
+  "runtime": "JDK 17.0.10 Corretto, Gradle 8.7, Robolectric 4.11.1, Android JVM API 28",
+  "device_validation_performed": false,
+  "full_regression_rerun": false,
+  "published_assets": 0,
+  "downloaded_binaries_to_local": false,
+  "toolchain_scope": "Only existing Android API JAR and JVM test dependencies; no SDK tools/NDK/CMake installation.",
+  "timeout_cleanup_probe": {
+    "expected_timeout_exit": 124,
+    "actual_exit": 124,
+    "timed_out": true,
+    "tests": [],
+    "active_java": [],
+    "java_zombies": 48,
+    "baseline_after_preflight": 48,
+    "no_new_zombies": true
+  },
+  "preflight_supervision_error": {
+    "new_zombie_pid": 15016,
+    "java_zombies_before": 47,
+    "java_zombies_after": 48,
+    "active_java_after": [],
+    "pid1_untouched": true
+  },
+  "removed_own_partial_archives": [
+    {
+      "name": "gradle_download8469978040094881005bin",
+      "bytes": 11976623
+    },
+    {
+      "name": "gradle_download12861288292039137745bin",
+      "bytes": 85519361
+    }
+  ],
+  "remaining": [
+    "APK/device integration of new RelativeLayout behavior",
+    "project themes/styles",
+    "include/merge and custom widgets",
+    "variant/configuration/drawable resources",
+    "designer output project build validation"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "status": "host-passed-device-package-service-unavailable",
+  "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "host_tests_passed": 4,
+  "upstream_xml_assets": {
+    "byte_identical": 3,
+    "uncompressed_bytes": 1974,
+    "compressed_bytes": 811
+  },
+  "apk": {
+    "abi": "arm64-v8a",
+    "bytes": 50741402,
+    "sha256": "ce3883c5f8186a520b88b486f00bc2a030e963f4fca89b607aecea8660e7aec3",
+    "dex_and_plugin_boundary_verified": true,
+    "installed_sha256_verified": true
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "host_install_returned_timeout_before_sha256_confirmation": true,
+    "test_install_error": "cmd: Failure calling service package: Broken pipe (32)",
+    "followup": "cmd: Can't find service: package",
+    "ui_test_started": false
+  }
+}

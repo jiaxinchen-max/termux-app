@@ -1,0 +1,74 @@
+{
+  "status": "passed-plugin-foundation-feature-not-connected",
+  "date": "2026-11-29",
+  "remote_gate": {
+    "port": 6022,
+    "ssh": "password-authenticated",
+    "os": "Linux",
+    "jdk": "Corretto 17.0.10+7",
+    "available_kib": 56376532
+  },
+  "build_location": "local Android SDK 34 + D8 34.0.0; no standalone JVM component work",
+  "plugin": {
+    "status": "built-private-not-published",
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "upstream_compiled_files": 11,
+    "adapted_compilation_copies": {
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/vectormaster/VectorMasterDrawable.java": "5b3d1501beebabb0f0630e8fe1df78c487bfdbfc4b70e9fced02e85d23ff5f93",
+      "utilities/xml-inflater/src/main/java/com/itsaky/androidide/inflater/vectormaster/utilities/legacyparser/PathParser.java": "bae4512a1bd64bb43d99feaa0b675cd2f939d9e40ceb667686b5547939751012"
+    },
+    "api_sha256": "b62cd989506a9eb346a3a8d688f3c57272c03c5ec76b3812add9219fd1ec2679",
+    "artifact": "/Users/chenjiaxin/StudioProjects/termux-app/build/ide-plugins/designer-drawables/device-assets/designer-drawables.jar",
+    "bytes": 35052,
+    "sha256": "7bad2d82dda0bcb6b9f3459544570d1081f1697e4ef53c6a8ab230a8f7172a09",
+    "host_runtime_dependency": false,
+    "host_payload_embedded": false,
+    "feature_ui_connected": false,
+    "java": "javac 17.0.10",
+    "sdk_platform": 34,
+    "build_tools": "34.0.0"
+  },
+  "host": {
+    "status": "passed",
+    "apk_sha256": "852a95cb0286affa58e321eef0afd623c493ec0ca56111141a78baef084bfb4a",
+    "apk_bytes": 48884660,
+    "dex_count": 17,
+    "defined_classes": 15633,
+    "missing_classes": [],
+    "errors": [],
+    "previous_apk_bytes": 48884660,
+    "apk_byte_delta": 0,
+    "previous_defined_classes": 15631,
+    "added_classes": 2
+  },
+  "test_apk": {
+    "bytes": 1215908,
+    "sha256": "6fce3b0d2c15be9e2ccb8ee6f6d8ebe4692f2345f3d85212323ed07a6b714823",
+    "certificate_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+    "payload_in_test_apk_only": true
+  },
+  "device": {
+    "serial": "emulator-5556",
+    "api": 35,
+    "tests": 1,
+    "seconds": 0.127,
+    "native_same_source_aapt_pixel_samples": 3,
+    "unsupported_cases": 9,
+    "old_full_regression_run": false
+  },
+  "initial_fixes": [
+    "Use compiled same-source resource instead of raw XmlPullParser for native VectorDrawable",
+    "Accept trailing IGNORABLE_WHITESPACE in plugin adapter"
+  ],
+  "release_api_keep_rule_added": true,
+  "release_apk_assembled": false,
+  "host_production_pin_added": false,
+  "published": false,
+  "feature_ui_connected": false,
+  "remaining": [
+    "Designer drawable resource snapshot and theme resolution",
+    "On-demand plugin download UI and production pin",
+    "Additional drawable types and complete renderer compatibility",
+    "Further optional IDE extraction; existing editor/designer UI stays in host"
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "status": "verified",
+  "overall_migration": "InProgress",
+  "feature": "Blank final fields missing-constructor diagnostic action",
+  "diagnostic": "compiler.err.var.not.initialized.in.default.constructor",
+  "operation": "constructor-fields -> generate-constructor",
+  "component_sha256": "806343fc84d81272e6f370e69a3e97f5b29add5f06f01c6f928919c09801e6d0",
+  "component_rebuilt": false,
+  "component_tests_rerun": false,
+  "old_host_or_device_regression_rerun": false,
+  "device": {
+    "tests": 1,
+    "passed": true,
+    "seconds": 14.405,
+    "execution_attempts": 2,
+    "initial_failure": "Test CRLF assertion included the pre-existing LF prefix; corrected to check only the appended block. Product APK and component unchanged.",
+    "initial_log": "missing-constructor-device-initial-assertion.log",
+    "metrics": {
+      "project": "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759",
+      "file": "/data/user/0/com.termux/files/home/projects/ui-to-string-3dffee38-7028-4340-be02-31eb707dd759/src/main/java/Demo.java",
+      "synced_at": 1795880869134,
+      "sync_ms": 0,
+      "reused_real_model": true,
+      "diagnostic": "compiler.err.var.not.initialized.in.default.constructor",
+      "diagnostic_entry": true,
+      "nested_generic_target": true,
+      "required_finals_preselected": true,
+      "preview_cancel_apply": true,
+      "single_undo_redo": true,
+      "generated_code_compiles": true,
+      "disk_unchanged": true
+    }
+  },
+  "installed": [
+    {
+      "package": "com.termux",
+      "bytes": 51047373,
+      "sha256": "8d6fa46b344365e4b77b66d47840bfcb0c8c1af6b33070c13e136ccb848865d0",
+      "installed_sha256": "8d6fa46b344365e4b77b66d47840bfcb0c8c1af6b33070c13e136ccb848865d0"
+    },
+    {
+      "package": "com.termux.test",
+      "bytes": 940190,
+      "sha256": "972e6ed69b86331c294d1301cf6c8f3f570f35ed2d02ce3ffe69d9110f74bc4d",
+      "installed_sha256": "972e6ed69b86331c294d1301cf6c8f3f570f35ed2d02ce3ffe69d9110f74bc4d"
+    }
+  ],
+  "cleanup": {
+    "projects_preserved": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "model_hashes_preserved": 12,
+    "language_tasks_preserved": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "prior_job_unchanged": true,
+    "preferences_restored": true,
+    "fixture_retained": true,
+    "source_disk_unchanged": true,
+    "obsolete_task_apk_backups_removed": [
+      {
+        "file": "build/ide-backups/before-override-methods.apk",
+        "bytes": 51043397
+      },
+      {
+        "file": "build/ide-backups/before-missing-constructor.apk",
+        "bytes": 51047373
+      }
+    ]
+  },
+  "upstream_scope": "missing-constructor-scope-audit.json",
+  "limitations": [
+    "Uses existing constructor field selector; blank finals mandatory, optional instance fields may also be selected.",
+    "Existing constructor generation restrictions apply; no Java record syntax support."
+  ],
+  "v10_publication": "override-methods-public-download.json",
+  "host_build": {
+    "passed": true,
+    "apk_assembled_on": "macOS",
+    "log": "missing-constructor-host-build.log",
+    "test_assertion_rebuild_log": "missing-constructor-test-rebuild.log",
+    "component_build_tasks_executed": false
+  },
+  "host_apk_report": "missing-constructor-host-apk.json"
+}

@@ -9,7 +9,7 @@ import com.termux.ui.components.install.ArchiveFileOperations;
 import java.io.File;
 import java.io.IOException;
 
-final class AndroidArchiveFileOperations implements ArchiveFileOperations {
+public final class AndroidArchiveFileOperations implements ArchiveFileOperations {
 
     @Override
     public void createSymbolicLink(String target, File link) throws IOException {

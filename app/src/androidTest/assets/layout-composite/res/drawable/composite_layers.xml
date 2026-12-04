@@ -1,0 +1,1 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@color/composite_layer"/><item android:drawable="@drawable/composite_inset" android:left="1.25dp" android:top="2.75dp" android:right="3.25dp" android:bottom="4.75px"/></layer-list>

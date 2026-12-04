@@ -1,0 +1,132 @@
+{
+  "status": "verified",
+  "overall_migration": "InProgress",
+  "feature": "Opt-in unused checked throws INFO diagnostics and validated removal",
+  "component_changed": true,
+  "component_rebuilt_on": "6022 Linux only",
+  "component_tests": {
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "source_reproduction": {
+    "source_sha256": "e45fa695c56e7586411d47d895e05ac9ad3ecbf21bbe441449bc264a4961f56d",
+    "expected_sha256": "856b8c56088f42f5eae3676e66bcd80075ab6c24c57fe2d0a081b020313111c1",
+    "tests_rerun": false,
+    "build_exit": 0,
+    "rebuilt_sha256": "856b8c56088f42f5eae3676e66bcd80075ab6c24c57fe2d0a081b020313111c1",
+    "identical": true
+  },
+  "host": {
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "filter": "com.termux.ui.ide.IdeUnusedThrowsTest",
+    "full_regression_rerun": false
+  },
+  "device": {
+    "tests": 1,
+    "passed": true,
+    "seconds": 15.225,
+    "execution_attempts": 1,
+    "metrics": {
+      "project": "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759",
+      "helper": "UnusedThrowsHelper969c83f869b54d5da8d17d22c55eec02.java",
+      "synced_at": 1795880869134,
+      "sync_ms": 0,
+      "other_unsaved_source_preserves_required_exception": true,
+      "diagnostic_targets_nested_method_not_cursor": true,
+      "preview_cancel_recreate_apply": true,
+      "required_throws_comments_crlf_and_selection_retained": true,
+      "single_undo_redo_recreation": true,
+      "zero_diagnostics_after_fix": true,
+      "disk_unchanged": true
+    }
+  },
+  "upstream_reference": "unused-throws-upstream-provenance.json",
+  "installed": [
+    {
+      "package": "com.termux",
+      "bytes": 46671141,
+      "sha256": "da90f04981e1f83fde939b6e07060bb7ef258b6a5e37809558004fefb097d108",
+      "installed_sha256": "da90f04981e1f83fde939b6e07060bb7ef258b6a5e37809558004fefb097d108"
+    },
+    {
+      "package": "com.termux.test",
+      "bytes": 1103003,
+      "sha256": "323adaaddda2fecfba10350c19ac7de1d6a965b56eb6798b334e7e1e9756e299",
+      "installed_sha256": "323adaaddda2fecfba10350c19ac7de1d6a965b56eb6798b334e7e1e9756e299"
+    }
+  ],
+  "cleanup": {
+    "temporary_helper_removed": "UnusedThrowsHelper969c83f869b54d5da8d17d22c55eec02.java",
+    "original_project_preserved": "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759",
+    "projects_preserved": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "model_hashes_preserved": 12,
+    "language_tasks_preserved": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "prior_job_unchanged": true,
+    "editor_and_recent_preferences_restored": true,
+    "appearance_preferences_unchanged": true,
+    "validation_fixture_retained": true,
+    "device_metrics_removed": true,
+    "non_target_build_apks_removed": [
+      {
+        "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_armeabi-v7a.apk",
+        "bytes": 43473600
+      },
+      {
+        "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_x86.apk",
+        "bytes": 46407260
+      },
+      {
+        "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_x86_64.apk",
+        "bytes": 47916325
+      },
+      {
+        "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_universal.apk",
+        "bytes": 139275942
+      }
+    ],
+    "local_bytes_reclaimed": 277073127
+  },
+  "host_apk": "unused-throws-host-apk.json",
+  "dirty_x11_diffs_preserved": [
+    "libepoxy",
+    "libx11",
+    "libxkbfile",
+    "libxtrans",
+    "pixman",
+    "xkbcomp",
+    "xserver"
+  ],
+  "component_pins_verified": true,
+  "full_regression_rerun": false,
+  "public_delivery_pending": true,
+  "development_notes": [
+    "Eight new component cases, two new host cases and the one new device flow passed without retries.",
+    "Raw diagnostics API remains unchanged unless includeUnusedThrows=true. Host opts in only when metadata advertises checked-v1. INFO maps to Sora low-priority severity."
+  ],
+  "limitations": [
+    "At most 100 optional hints, only when the analysis has no ERROR. Declared checked exceptions in source methods/explicit constructors with bodies; abstract/native, type variables and RuntimeException/Error are omitted.",
+    "Conservative typed observation of throws, method calls and constructors. Related subtype/supertype observations remain used, caught exceptions also count as observed. Unknown types, resources, local/anonymous construction skip suggestions. Deferred lambdas/classes do not count as enclosing-method throws.",
+    "Exact file/start/end/code/message candidate receipt, compiler lexer token removal preserves comments/spacing. Recompilation must reduce the selected hint and introduce no new errors; invalid caller catch blocks are rejected.",
+    "Validation covers analyzed source/draft scope only, not arbitrary external callers. No method-body or caller rewrite, no auto-save; source receipts, current selection and one-step undo retained."
+  ],
+  "corresponding_source_files_matched": 745,
+  "documentation": [
+    "docs/product/android-development.md",
+    "third-party/androidide-java-language/README.md",
+    "openspec/changes/port-complete-androidide/tasks.md",
+    "openspec/changes/port-complete-androidide/parity-matrix.md",
+    "openspec/changes/port-complete-androidide/progress.md"
+  ]
+}

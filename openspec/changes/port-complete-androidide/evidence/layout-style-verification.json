@@ -1,0 +1,187 @@
+{
+  "status": "default_local_styles_inheritance_implemented_installed_and_output_project_built_full_migration_in_progress",
+  "time": "2026-11-29T19:38:52.779087+08:00",
+  "builder_preflight": {
+    "ssh": "connected",
+    "linux": true,
+    "jdk": "Corretto 17.0.10",
+    "free_gib_approx": 54,
+    "new_component_builds": 0
+  },
+  "execution": "SDK-dependent implementation/build/tests local; no new VM/container/AVD or component compilation",
+  "features": [
+    "default res/values style snapshot and style chooser",
+    "explicit and dotted implicit local inheritance; explicit empty parent",
+    "explicit XML attributes override child style then parent style",
+    "render-only expansion preserving style references and atomic editor undo",
+    "styled include resolves root style before whole-layout-param override; merge wrapper style ignored",
+    "textStyle native rendering and bool/integer scalar resources"
+  ],
+  "limits": {
+    "values_files": 32,
+    "values_file_bytes": 65536,
+    "values_total_bytes": 524288,
+    "scalar_values": 256,
+    "style_definitions": 128,
+    "items_per_style": 64,
+    "total_style_items": 1024,
+    "parent_depth": 16,
+    "resolved_items_per_style": 256
+  },
+  "unit_tests": [
+    {
+      "name": "com.termux.ui.ide.IdeLayoutStyleTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.579"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeLayoutIncludeTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.346"
+    }
+  ],
+  "new_unit_tests": 10,
+  "related_include_tests": 9,
+  "full_regression_rerun": false,
+  "device": {
+    "status": "passed",
+    "wall_seconds": 10.852,
+    "distinct_flows": 1,
+    "executions": 2,
+    "device": "emulator-5556",
+    "reason_for_repeat": "Style parent-depth cache order fix; first device flow passed before this edge-case correction.",
+    "instrumentation_seconds": 9.723
+  },
+  "device_metrics": {
+    "local_style_inheritance": true,
+    "explicit_xml_overrides_style": true,
+    "style_reference_picker": true,
+    "remove_override_reveals_parent_style": true,
+    "styled_include_layout_params": true,
+    "text_color_size_weight_padding": true,
+    "snapshot_survives_recreate": true,
+    "single_editor_undo_redo": true,
+    "style_and_layout_references_not_flattened": true,
+    "resource_files_unchanged": true,
+    "gradle_sync_runs": 0
+  },
+  "output_android_project": {
+    "status": "passed",
+    "exit_code": 0,
+    "seconds": 8.774,
+    "inputs": {
+      "main.xml": {
+        "bytes": 421,
+        "sha256": "a0422585d33af3715f0b67187019c678fed871da6b1f215fb541460e6b4590d3"
+      },
+      "panel.xml": {
+        "bytes": 95,
+        "sha256": "a1adb5bd251b5cb4f1dcafa6d034d03dc63578af57ae31e8ab36b3a2da376357"
+      },
+      "styles.xml": {
+        "bytes": 819,
+        "sha256": "7b5767bdd716da87470ff11e6474a3196381d3fcf70993af84c40eba9e330267"
+      }
+    },
+    "actual_saved_device_xml": true,
+    "full_android_gradle_project": true,
+    "agp": "8.6.1",
+    "compile_sdk": 34,
+    "command": [
+      "/Users/chenjiaxin/StudioProjects/termux-app/gradlew",
+      "-p",
+      "/Users/chenjiaxin/StudioProjects/termux-app/build/ide-layout-style-output-project",
+      "--offline",
+      "--no-daemon",
+      "--max-workers=2",
+      "assembleDebug"
+    ],
+    "fixture_installed": false,
+    "apk": {
+      "bytes": 9372,
+      "sha256": "37a72f588ff8f277557e6258c81044793f0f25899040ca72004e08f3eb8ed236"
+    },
+    "inputs_revalidated_after_depth_cache_fix": true,
+    "repeat_build_needed": false
+  },
+  "host_apk_boundary_check": {
+    "status": "passed",
+    "apk_sha256": "9c05317e6766f2d6c3d9948a09da50e1c03db86ea6f019fc8c2c97b15abd1b62",
+    "apk_bytes": 49105060,
+    "dex_count": 17,
+    "defined_classes": 15627,
+    "missing_classes": [],
+    "errors": []
+  },
+  "installed": [
+    {
+      "package": "com.termux",
+      "apk": "/Users/chenjiaxin/StudioProjects/termux-app/app/build/outputs/apk/debug/termux-app_apt-android-7-debug_universal.apk",
+      "bytes": 49105060,
+      "sha256": "9c05317e6766f2d6c3d9948a09da50e1c03db86ea6f019fc8c2c97b15abd1b62",
+      "certificate_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+      "installed_sha256": "9c05317e6766f2d6c3d9948a09da50e1c03db86ea6f019fc8c2c97b15abd1b62"
+    },
+    {
+      "package": "com.termux.test",
+      "apk": "/Users/chenjiaxin/StudioProjects/termux-app/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "bytes": 1191579,
+      "sha256": "ef3f2fb38c1f97d35eba4b318cc8fba3f44b199b19434bb6d6fce11898702252",
+      "certificate_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+      "installed_sha256": "ef3f2fb38c1f97d35eba4b318cc8fba3f44b199b19434bb6d6fce11898702252"
+    }
+  ],
+  "visual_inspection": {
+    "path": "layout-style-preview.png",
+    "sha256": "00d58337858e8b057915d93bb99c46d8153ee707b1603306b6186c9c8573282e",
+    "inspected": true,
+    "observed": "Inherited warm text color and italic style, padding, include spacing and selection outline visible; dialog controls visible."
+  },
+  "preserved": {
+    "original_projects": 4,
+    "existing_models": 12,
+    "preferences_unchanged": true,
+    "dirty_x11_submodules": 7,
+    "test_project_and_cache_removed": true,
+    "native_device_java": "",
+    "disk_free_gib": 60.24
+  },
+  "new_public_assets": 0,
+  "java_v14_and_logsender_public_delivery_pending": true,
+  "remaining": [
+    "application/activity themes and theme attributes",
+    "framework/dependency style parents",
+    "textAppearance and remaining native widget attributes",
+    "qualified/variant/dependency/drawable resources",
+    "custom widgets and complete inflater coverage",
+    "wider project/platform compatibility"
+  ],
+  "source_sha256": {
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutStyles.java": "1bf4e2bcaf02fc5e0f005bd759c8cbf20d73a0d90d01a328c9d411c1367ca1c0",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutResources.java": "80db1c4a10d713cb05cd041622d4a0e5288febf7f65503f02c5e06663dca5a51",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutExpansion.java": "8567d86f1e59e57ee45f0e23785c2bd17c1d7669d66284a28873bcbfaddb2af7",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutPreview.java": "ee24bdeadc93706d81532dfbfedad3fb7e51d45ee4785d6c8106231f481db57d",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutDocument.java": "01654c7595ca606f3deb3d20e8475663de179e62938f7871e5cd538f1174fdac",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutDesigner.java": "a98cb1fe377af787e9332ac2a9029ac842779af758b28e3c085e34c8381f2b9e",
+    "termux-ui/src/main/res/values/ide_designer_strings.xml": "3e92e09442032ccfed18bcba92f63dae73c2fbd996c466db30d2c5f718691092",
+    "termux-ui/src/main/res/values-zh-rCN/ide_designer_strings.xml": "a9be04abce04a239c50ca8e197b68a3308375ba62b2bfbd8016192ce850c2f7e",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeLayoutStyleTest.java": "ca8a3f0f0b5cfaa44f1e02cd05ac50895b2d68555d09fc9c47534628ee9ec165",
+    "app/src/androidTest/java/com/termux/app/IdeLayoutDesignerUiTest.java": "486ba7f147b71acfab5b45cc2cfa1268d70d1c3dee145660d89380d35a8b8c0b",
+    "tools/ide/verify-layout-designer.py": "d0e11e9f1adfd0b26f7330a94516ceb2a04b36c1b177f164b0ef27788939df99"
+  },
+  "cache_depth_regression": {
+    "reproduced_before_fix": true,
+    "before_fix_tests": 1,
+    "before_fix_failures": 1,
+    "fix": "Cache intrinsic chain depth, recheck remaining depth on cache hits, and avoid caching context-dependent failures. Shallow styles remain usable after a deep-chain failure.",
+    "final_style_tests": 10,
+    "final_style_failures": 0,
+    "related_include_repeat_after_fix": false
+  }
+}

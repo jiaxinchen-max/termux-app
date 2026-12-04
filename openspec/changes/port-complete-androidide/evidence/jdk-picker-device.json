@@ -1,0 +1,13 @@
+{
+  "bytes_original": 53158155,
+  "bytes_delivery": 46029777,
+  "unsigned_payload_entries_verified": 2545,
+  "same_debug_certificate": true,
+  "sha256": "9d7338f68781a332711c12b553aba25ed047d4b98d1e846f72b00ec3868dee02",
+  "status": "passed",
+  "serial": "emulator-5556",
+  "seconds": 4.301,
+  "selected_native_jdk": true,
+  "automatic_java_detection_restored": true,
+  "actual_tool_environment_verified": true
+}

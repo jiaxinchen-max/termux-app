@@ -1,0 +1,68 @@
+[
+    {
+        "coordinate": "com.android.tools.layoutlib:layoutlib-api:31.6.1",
+        "path": "com.android.tools.layoutlib/layoutlib-api/31.6.1/layoutlib-api-31.6.1-sources.jar",
+        "bytes": 117048,
+        "sha256": "778906ed916d684ee2c1a08ff49d5273a1b970e9a31e40174c16488614209b71"
+    },
+    {
+        "coordinate": "com.android.tools:common:31.6.1",
+        "path": "com.android.tools/common/31.6.1/common-31.6.1-sources.jar",
+        "bytes": 277310,
+        "sha256": "bd34c891b1c5691a0f91bc8eccd27a8bd445e92aeab47033538c78722c5a2390"
+    },
+    {
+        "coordinate": "com.android.tools:sdk-common:31.6.1",
+        "path": "com.android.tools/sdk-common/31.6.1/sdk-common-31.6.1-sources.jar",
+        "bytes": 699460,
+        "sha256": "50c0f0b4a26666836836bd873e511a0e86d7350240678bcfd564233085b461d5"
+    },
+    {
+        "coordinate": "com.google.code.findbugs:jsr305:3.0.2",
+        "path": "com.google.code.findbugs/jsr305/3.0.2/jsr305-3.0.2-sources.jar",
+        "bytes": 18102,
+        "sha256": "1c9e85e272d0708c6a591dc74828c71603053b48cc75ae83cce56912a2aa063b"
+    },
+    {
+        "coordinate": "com.google.code.gson:gson:2.10.1",
+        "path": "com.google.code.gson/gson/2.10.1/gson-2.10.1-sources.jar",
+        "bytes": 181840,
+        "sha256": "eee1cc5c1f4267ee194cc245777e68084738ef390acd763354ce0ff6bfb7bcc1"
+    },
+    {
+        "coordinate": "com.google.errorprone:error_prone_annotations:2.21.1",
+        "path": "com.google.errorprone/error_prone_annotations/2.21.1/error_prone_annotations-2.21.1-sources.jar",
+        "bytes": 36146,
+        "sha256": "29012a51bb8d7d7bdd7db882f46dec8cccb36b40f34b6e5de2ec7dd647b372ca"
+    },
+    {
+        "coordinate": "com.google.guava:failureaccess:1.0.1",
+        "path": "com.google.guava/failureaccess/1.0.1/failureaccess-1.0.1-sources.jar",
+        "bytes": 3493,
+        "sha256": "092346eebbb1657b51aa7485a246bf602bb464cc0b0e2e1c7e7201fadce1e98f"
+    },
+    {
+        "coordinate": "com.google.guava:guava:32.1.3-jre",
+        "path": "com.google.guava/guava/32.1.3-jre/guava-32.1.3-jre-sources.jar",
+        "bytes": 1862386,
+        "sha256": "9f6f333b2deaf36644d14ddeed7e6b31151b0c244bab1e4d58ee443ade9a09f3"
+    },
+    {
+        "coordinate": "net.sf.kxml:kxml2:2.3.0",
+        "path": "net.sf.kxml/kxml2/2.3.0/kxml2-2.3.0-sources.jar",
+        "bytes": 44383,
+        "sha256": "85495366666158b58961e8911ced0f6f3bc92f1ebee865518b493fdb90760250"
+    },
+    {
+        "coordinate": "org.checkerframework:checker-qual:3.37.0",
+        "path": "org.checkerframework/checker-qual/3.37.0/checker-qual-3.37.0-sources.jar",
+        "bytes": 255444,
+        "sha256": "2ca31c7e959ad82fe270b2baac11a59c570f8778191233c54927e94adab7b640"
+    },
+    {
+        "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:1.9.24",
+        "path": "org.jetbrains.kotlin/kotlin-stdlib/1.9.24/kotlin-stdlib-1.9.24-sources.jar",
+        "bytes": 605562,
+        "sha256": "e749e084569407e41085f51aa917ecc1b8185730ff49eb01986062753c45cf53"
+    }
+]

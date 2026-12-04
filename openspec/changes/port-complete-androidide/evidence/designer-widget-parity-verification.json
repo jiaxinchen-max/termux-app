@@ -1,0 +1,61 @@
+{
+  "status": "passed",
+  "sdk": 34,
+  "reproduced_baseline_max_lines": 2147483647,
+  "expected_max_lines": 2,
+  "host_tests": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "test_compilation_exclusion": "IdeEditorSearchTest.java uses a stale constructor"
+  },
+  "device": {
+    "status": "passed",
+    "serial": "emulator-5556",
+    "test": "com.termux.ui.ide.IdeNativePackagesEngineTest#nativeTextAndTintsKeepDependencyAndFrameworkStylePrecedence",
+    "seconds": 157.271,
+    "apk_sha256": "c16059d079312a2fc7237023423e57fddc09e31984e1228761a2b4bcee0806fe",
+    "component_sha256": {
+      "drawables": "0937f4f5599df931c934fffca17b2cdfcc4cf7bce01ae4281032330202831256"
+    },
+    "configurations": [
+      "day",
+      "night"
+    ],
+    "selection_states": [
+      "default",
+      "selected"
+    ]
+  },
+  "coverage": [
+    "application style inherits a dependency style which inherits a framework style",
+    "local theme selects the style and stateful tint by attribute",
+    "native singleLine and maxLines precedence",
+    "qualified image source emits no fallback warning",
+    "text, compound drawable, image, and checkmark state colors",
+    "author XML retained"
+  ],
+  "sdk_reference": {
+    "status": "passed",
+    "agp": "8.6.1",
+    "variant": "debug",
+    "modules": [
+      ":app",
+      ":library"
+    ],
+    "resource_references": "unqualified references under AGP resource merging",
+    "reference_apk_sha256": "9656114b88b0c28270283be12377ee2778cfe4d451a93091456ff3dcb2ab0998"
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "c16059d079312a2fc7237023423e57fddc09e31984e1228761a2b4bcee0806fe",
+    "apk_bytes": 46141489,
+    "dex_count": 17,
+    "defined_classes": 15963,
+    "missing_classes": [],
+    "errors": [],
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk"
+  },
+  "new_optional_components": 0
+}

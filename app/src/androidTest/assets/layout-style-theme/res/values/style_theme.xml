@@ -1,0 +1,45 @@
+<resources>
+    <attr name="overlayTone" format="color" />
+    <attr name="overlayPanelStyle" format="reference" />
+    <style name="OverlayProbeTheme" parent="">
+        <item name="overlayTone">#b03030</item>
+        <item name="overlayPanelStyle">@style/OverlayBefore</item>
+        <item name="android:textViewStyle">@style/OverlayDefaultWidget</item>
+    </style>
+    <style name="OverlayBlue" parent="">
+        <item name="overlayTone">#2468ac</item>
+        <item name="overlayPanelStyle">@style/OverlayAfter</item>
+    </style>
+    <style name="OverlayGreen" parent=""><item name="overlayTone">#287038</item></style>
+    <style name="OverlayMagenta" parent=""><item name="overlayTone">#ff00ff</item></style>
+    <style name="OverlayDefaultWidget" parent="">
+        <item name="android:theme">@style/OverlayMagenta</item>
+        <item name="android:textColor">?attr/overlayTone</item>
+    </style>
+    <style name="OverlayWrap" parent=""><item name="android:theme">@style/OverlayBlue</item></style>
+    <style name="OverlayWrap.Child" />
+    <style name="OverlayWrapGreen" parent=""><item name="android:theme">@style/OverlayGreen</item></style>
+    <style name="OverlayItem" parent="">
+        <item name="android:theme">@style/OverlayBlue</item>
+        <item name="android:layout_width">180dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_marginLeft">9dp</item>
+    </style>
+    <style name="OverlayBefore" parent="">
+        <item name="android:theme">@style/OverlayBlue</item>
+        <item name="android:text">before</item>
+    </style>
+    <style name="OverlayAfter" parent="">
+        <item name="android:theme">@style/OverlayGreen</item>
+        <item name="android:text">after</item>
+    </style>
+    <style name="OverlaySlot" parent="">
+        <item name="android:theme">@style/OverlayGreen</item>
+        <item name="android:layout_width">160dp</item>
+        <item name="android:layout_height">40dp</item>
+    </style>
+    <style name="OverlayAppearance" parent="">
+        <item name="android:theme">@style/OverlayMagenta</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+</resources>

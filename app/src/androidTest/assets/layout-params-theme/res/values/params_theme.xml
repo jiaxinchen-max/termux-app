@@ -1,0 +1,38 @@
+<resources>
+    <attr name="paramsWidth" format="dimension" /><attr name="paramsHeight" format="dimension" />
+    <attr name="paramsGap" format="dimension" /><attr name="paramsMissing" format="dimension" />
+    <attr name="paramsStyle" format="reference" /><attr name="paramsTone" format="color" />
+    <attr name="paramsAnchor" format="reference" /><attr name="paramsViewId" format="reference" />
+    <attr name="paramsGravity"><flag name="left" value="3" /><flag name="right" value="5" /><flag name="top" value="48" /><flag name="bottom" value="80" /><flag name="center" value="17" /></attr>
+    <item name="params_anchor" type="id" /><item name="params_target" type="id" /><item name="params_other" type="id" />
+    <style name="ParamsProbeTheme" parent="">
+        <item name="paramsWidth">96dp</item><item name="paramsHeight">28dp</item><item name="paramsGap">5dp</item>
+        <item name="paramsTone">#2468ac</item><item name="paramsStyle">@style/ParamsBefore</item>
+        <item name="paramsGravity">left|top</item><item name="paramsAnchor">@id/params_other</item><item name="paramsViewId">@id/params_other</item>
+        <item name="android:textViewStyle">@style/ParamsWidget</item>
+    </style>
+    <style name="ParamsChild" parent="">
+        <item name="paramsWidth">156dp</item><item name="paramsHeight">40dp</item><item name="paramsGap">17dp</item>
+        <item name="paramsTone">#287038</item><item name="paramsStyle">@style/ParamsAfter</item>
+        <item name="paramsGravity">right|bottom</item><item name="paramsAnchor">@id/params_anchor</item>
+    </style>
+    <style name="ParamsInclude" parent="">
+        <item name="paramsWidth">130dp</item><item name="paramsHeight">34dp</item><item name="paramsGap">11dp</item>
+        <item name="paramsTone">#b02030</item><item name="paramsGravity">center</item>
+        <item name="paramsAnchor">@id/params_other</item><item name="paramsViewId">@id/params_target</item>
+    </style>
+    <style name="ParamsDirect" parent="">
+        <item name="android:layout_width">72dp</item><item name="android:layout_height">18dp</item><item name="android:layout_marginLeft">3dp</item>
+        <item name="paramsTone">#654321</item>
+    </style>
+    <style name="ParamsWidget" parent="">
+        <item name="android:layout_width">777dp</item><item name="android:layout_height">99dp</item><item name="android:layout_marginLeft">55dp</item>
+        <item name="android:textColor">?attr/paramsTone</item>
+    </style>
+    <style name="ParamsBefore" parent="">
+        <item name="android:layout_width">88dp</item><item name="android:layout_height">24dp</item><item name="android:layout_marginLeft">4dp</item><item name="android:text">before</item>
+    </style>
+    <style name="ParamsAfter" parent="">
+        <item name="android:layout_width">156dp</item><item name="android:layout_height">40dp</item><item name="android:layout_marginLeft">17dp</item><item name="android:text">after</item>
+    </style>
+</resources>

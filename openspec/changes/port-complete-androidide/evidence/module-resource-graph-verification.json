@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "component_versions": {
+    "xml": 9,
+    "art": 40
+  },
+  "remote_jvm_source_zip_stayed_remote": true,
+  "remote_tests": 9,
+  "host_tests": 3,
+  "device_tests": 2,
+  "device_total_seconds": 43.79,
+  "real_designer_ui_ms": 40490,
+  "project_syncs": 1,
+  "reference_resource_tasks": 1,
+  "gradle_tasks_during_preview": 0,
+  "old_assets_unchanged": 257,
+  "release_assets": 263,
+  "host_apk_bytes": 48927643,
+  "host_apk_growth_bytes": 0,
+  "optional_engines_embedded": false,
+  "installed_apk_sha256": "956155664f59622eadd66a7be859fc12b394dd87da1bdae84de3b56fac80907e",
+  "evidence": [
+    "module-resource-graph-xml-reproduction.json",
+    "module-resource-graph-sdk-reproduction.json",
+    "module-resource-graph-xml-publication.json",
+    "module-resource-graph-art-publication.json",
+    "module-resource-graph-install.json",
+    "module-resource-graph-host-apk.json",
+    "module-resources-engine.json",
+    "resource-packages-ui.json"
+  ],
+  "remaining": [
+    "Whole AndroidModule and resource registry/parser lifecycle",
+    "Application/dependency linked binary IDs",
+    "Arbitrary dependency XML drawable/native binary package ownership",
+    "Host admission of qualified dependency style parents/themes"
+  ],
+  "new_original_surface": "Four AndroidModule table-selection methods; final unconditional emptyList return fixed only",
+  "module_source_provenance": "fb6140e38110109e74110c7747eda466d110307a0b99226c504b41861e8a1315",
+  "data_preserved": true
+}

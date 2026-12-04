@@ -5,8 +5,27 @@
     <uses-sdk tools:overrideLibrary="com.termux.x11" />
 
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <permission android:name="${applicationId}.permission.REQUEST_IDE_LOGS" android:protectionLevel="signature" />
+    <uses-permission android:name="${applicationId}.permission.REQUEST_IDE_LOGS" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.INFO" />
+        </intent>
+    </queries>
 
     <application>
+        <provider android:name="com.termux.ui.ide.IdeOpenFileProvider"
+            android:authorities="${applicationId}.ide-open"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/ide_open_paths" />
+        </provider>
+        <service android:name="com.termux.ui.ide.IdeLogReceiverService" android:exported="true" />
         <service android:name="com.termux.ui.ide.IdeBuildService" android:exported="false" />
         <activity android:name="com.termux.ui.activity.IdeActivity"
             android:exported="false"

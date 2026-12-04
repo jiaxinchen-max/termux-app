@@ -1,0 +1,8 @@
+<resources>
+    <attr name="vectorInk" format="color" /><attr name="vectorDrawable" format="reference" />
+    <color name="vector_blue">#2468ac</color><dimen name="vector_size">24dp</dimen>
+    <style name="VectorBase" parent="">
+        <item name="vectorInk">@color/vector_blue</item><item name="vectorDrawable">@drawable/vector_icon</item>
+    </style>
+    <style name="VectorRed" parent="VectorBase"><item name="vectorInk">#ac3424</item></style>
+</resources>

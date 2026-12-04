@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "serial": "emulator-5556",
+  "seconds": 7.461,
+  "apk_bytes": 53157062,
+  "apk_sha256": "9263ca37c433a6bbaada2b829b9120bcbd8338cb18f208ae1d421ec294004a8c",
+  "preserved_project_list_and_job": true,
+  "host_tests_passed": 10,
+  "checks": [
+    "XML language service supplies SDK attribute values",
+    "candidate changes only the property field",
+    "applying and undo restore the layout draft",
+    "existing Gradle model and job preserved"
+  ]
+}

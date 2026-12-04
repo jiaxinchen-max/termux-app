@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "cases": {
+    "com.termux.ui.ide.IdeNamespaceDeviceTest#originalModulePackageAndNativeArchiveResolveQualifiedResourceGraph": {
+      "initial_status": 0,
+      "initial_apk_sha256": "defe2a24a84b8f21ba7571d1e806e04e5cbcb60c8ec611692052e09efc56b4f0",
+      "final_status": 0
+    },
+    "com.termux.ui.ide.IdeNativeThemeDeviceTest#editableNativeThemeScopesMatchPlatformForSelectorsComplexImagesAndDefaults": {
+      "initial_status": -2,
+      "initial_apk_sha256": "defe2a24a84b8f21ba7571d1e806e04e5cbcb60c8ec611692052e09efc56b4f0",
+      "final_status": 0,
+      "final_apk_sha256": "c24473a5ad3b0c6c20eb57c079434afa74196faceba91d8357e098b38e3286a0",
+      "final_retest": "native-theme-device-final.log"
+    },
+    "com.termux.ui.ide.IdeNativeThemeDeviceTest#themeScopesRejectForeignReferencesDepthAndClosedFacade": {
+      "initial_status": 0,
+      "initial_apk_sha256": "defe2a24a84b8f21ba7571d1e806e04e5cbcb60c8ec611692052e09efc56b4f0",
+      "final_status": 0
+    },
+    "com.termux.ui.ide.IdeNativeThemeUiTest#designerPreparesNativeThemeAndRetainsLocalScopesAcrossRecreationAndReload": {
+      "initial_status": 0,
+      "initial_apk_sha256": "defe2a24a84b8f21ba7571d1e806e04e5cbcb60c8ec611692052e09efc56b4f0",
+      "final_status": 0
+    }
+  },
+  "total_distinct_cases": 4,
+  "initial_seconds": 87.034,
+  "affected_case_retest_seconds": 31.142,
+  "retest_scope": "Only the failed false-warning case; SDK payload unchanged, no game/language/full widget rerun"
+}

@@ -1,0 +1,32 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:theme="@style/PreviewScope"
+    android:foreground="@android:color/transparent"
+    android:foregroundGravity="fill"
+    android:divider="@drawable/aar_separator"
+    android:dividerPadding="5dp"
+    android:showDividers="middle">
+
+    <Spinner
+        style="@style/PreviewSpinner"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:entries="@array/aar_rows"
+        android:popupBackground="@drawable/aar_separator" />
+
+    <ListView
+        style="@style/AarList"
+        android:layout_width="match_parent"
+        android:layout_height="100dp"
+        android:entries="@array/aar_rows"
+        android:divider="@drawable/aar_separator"
+        android:dividerHeight="3dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:text="AAR palette"
+        android:textColor="?attr/panelColor" />
+</LinearLayout>

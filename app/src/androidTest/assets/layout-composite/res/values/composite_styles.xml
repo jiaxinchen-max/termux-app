@@ -1,0 +1,1 @@
+<resources><color name="composite_layer">#182838</color><attr name="compositeInk" format="color"/><color name="composite_blue">#2468ac</color><style name="CompositeBase" parent=""><item name="compositeInk">@color/composite_blue</item></style><style name="CompositeRed" parent="CompositeBase"><item name="compositeInk">#ac3424</item></style></resources>

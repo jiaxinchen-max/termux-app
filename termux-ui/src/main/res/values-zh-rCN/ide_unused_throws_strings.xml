@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_java_remove_unused_throws">移除未使用 throws</string>
+    <string name="ide_java_remove_unused_throws_description">移除选中的未使用受检异常声明，保留其他类型和注释。先重新编译当前分析范围，拒绝新增错误，再预览本次草稿修改。</string>
+</resources>

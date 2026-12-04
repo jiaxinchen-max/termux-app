@@ -1,0 +1,14 @@
+AndroidIDE Tree-sitter syntax plugin
+AndroidIDE source: 77ee1a315f34b9ed74a9da94f94a0dc276f72ff6
+Sora Tree-sitter sources: Rosemoe, LGPL-2.1-or-later; AndroidIDE modifications/predicates/queries: GPL-3.0-or-later, original notices retained.
+Android tree-sitter 4.3.1 Android bindings/JNI: fb827ceac87a675284eb72c03251524f6ebdd34a, LGPL-2.1-or-later.
+Native and grammar AAR inputs are official Maven Central artifacts pinned individually. They are not claimed to have been rebuilt locally from C/C++ sources.
+Kotlin 1.9.24, AndroidX collection 1.4.0 and Sora are shared with the host; not bundled.
+Snapshot adapter, cancellation limits, unpooled binding adaptation, predicate/column fixes and extracted code-block method are documented in build-syntax-plugin.py.
+Grammar source licenses retained individually: tree-sitter core/Java/JSON/Kotlin/XML MIT notices are in native-source and licenses/ in the runtime JAR; log grammar declares GPL-3.0-or-later in its pinned package.json and is covered by LICENSE.txt.
+Default capture configurations are the original AndroidIDE per-language JSON files. Optional palettes compile the original LanguageParser, LanguageScheme/StyleDef, color parsing functions and TreeSitterSpanFactory. Detailed scope and validation are in README.md.
+Source reproduction rebuilds the Android/Kotlin adapter and DEX, assembling the unchanged SHA-locked official AAR native libraries. It does not claim to regenerate/recompile upstream native AAR binaries.
+v3 compiles original BaseNewlineHandler/TSBracketsHandler/TSCStyleBracketsHandler. Generated copies detach TreeSitterLanguage to an immutable tab-style function and preserve LF/CRLF/CR with correct cursor shift. No indentation parser is added to the host.
+v4 compiles original Java TreeSitterIndentProvider and content/node helpers. Generated copies inject scoped tree/query ownership and budgets, use shared Sora IntPair/SDK trimmedLength, and correct UTF16/tab byte arithmetic and Lua boolean row markers. The target-line adapter creates a virtual newline; legacy XML/JSON indent captures are not claimed supported.
+
+Tree-sitter v5 compiles the complete fixed TsTextDocument.kt and original TextInit/TextMod messages. Per-editor snapshot transport feeds original UTF16 edits and reparses using the edited original TSTree; detached spans/blocks and native library bytes retain their prior provenance.

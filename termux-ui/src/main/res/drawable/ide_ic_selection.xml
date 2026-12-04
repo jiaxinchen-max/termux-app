@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="@color/local_games_on_surface" android:fillType="evenOdd"
+        android:pathData="M3,3h5v2H5v3H3zM16,3h5v5h-2V5h-3zM3,16h2v3h3v2H3zM19,16h2v5h-5v-2h3zM7,7h10v10H7z" />
+</vector>

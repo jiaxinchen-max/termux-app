@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "serial": "emulator-5556",
+  "seconds": 6.109,
+  "apk_bytes": 53156094,
+  "apk_sha256": "f495473f7a88b1c70e5a460d650b687f71a21835cd3a0bbe89eba163cc09ab05",
+  "preserved_project_list_and_job": true,
+  "host_tests_passed": 4,
+  "upstream_templates_byte_identical": 3,
+  "checks": [
+    "directory context action",
+    "Java Activity and matching layout in debug source set",
+    "menu XML from resource root",
+    "created files opened in editor",
+    "no project Gradle job"
+  ]
+}

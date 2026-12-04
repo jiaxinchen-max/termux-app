@@ -1,0 +1,1 @@
+<resources><string name="ss_title">main-title</string><color name="ss_fill">#ffeecccc</color><style name="SourceSetCard"><item name="android:textSize">15px</item><item name="android:textColor">#ffaa3344</item></style><string name="onClick">plain-resource-name</string></resources>

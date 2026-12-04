@@ -1,0 +1,64 @@
+{
+  "status": "published-anonymous-verified",
+  "authorization": "standing user authorization in AGENTS.md",
+  "old_assets": 62,
+  "assets": [
+    {
+      "name": "androidide-java-language-856b8c56088f42f5eae3676e66bcd80075ab6c24c57fe2d0a081b020313111c1.jar",
+      "bytes": 7980810,
+      "sha256": "856b8c56088f42f5eae3676e66bcd80075ab6c24c57fe2d0a081b020313111c1",
+      "group": "Java v14",
+      "id": 809241358,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-856b8c56088f42f5eae3676e66bcd80075ab6c24c57fe2d0a081b020313111c1.jar",
+      "anonymous_https_verified": true
+    },
+    {
+      "name": "androidide-java-language-source-856b8c56088f42f5eae3676e66bcd80075ab6c24c57fe2d0a081b020313111c1.zip",
+      "bytes": 2712247,
+      "sha256": "e45fa695c56e7586411d47d895e05ac9ad3ecbf21bbe441449bc264a4961f56d",
+      "group": "Java v14",
+      "id": 809241695,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-source-856b8c56088f42f5eae3676e66bcd80075ab6c24c57fe2d0a081b020313111c1.zip",
+      "anonymous_https_verified": true
+    },
+    {
+      "name": "java-language-856b8c56088f42f5eae3676e66bcd80075ab6c24c57fe2d0a081b020313111c1.properties",
+      "bytes": 308,
+      "sha256": "6ed8cd7e40020a8f4a844f113978033f46af0ae6fb6fb2a9b988677913f2b7d8",
+      "group": "Java v14",
+      "id": 809241791,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/java-language-856b8c56088f42f5eae3676e66bcd80075ab6c24c57fe2d0a081b020313111c1.properties",
+      "anonymous_https_verified": true
+    },
+    {
+      "name": "androidide-logsender-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.aar",
+      "bytes": 18304,
+      "sha256": "85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a",
+      "group": "LogSender v1",
+      "id": 809241857,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-logsender-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.aar",
+      "anonymous_https_verified": true
+    },
+    {
+      "name": "androidide-logsender-source-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.zip",
+      "bytes": 54310,
+      "sha256": "ba6c96fb30ec9154982a726ebb380b1fbfd697f1392a4b31f448e65dd87e20be",
+      "group": "LogSender v1",
+      "id": 809241917,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-logsender-source-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.zip",
+      "anonymous_https_verified": true
+    },
+    {
+      "name": "logsender-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.properties",
+      "bytes": 301,
+      "sha256": "8dad39affb98aabe66cda94a3d2cc932ec06fcfc4a9fcb63978b98fba1a79086",
+      "group": "LogSender v1",
+      "id": 809241982,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/logsender-85560079609ed01ab8bfeca26db41962b475ccc5aa1aa3de5d497a259a026f3a.properties",
+      "anonymous_https_verified": true
+    }
+  ],
+  "overwrites": false,
+  "source_archives_saved_locally": false,
+  "release_asset_count": 68
+}

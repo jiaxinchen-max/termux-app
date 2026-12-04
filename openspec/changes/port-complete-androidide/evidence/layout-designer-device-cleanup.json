@@ -1,0 +1,29 @@
+{
+  "projects_unchanged": true,
+  "language_tasks_unchanged": true,
+  "model_files_unchanged": true,
+  "all_model_sha256_unchanged": true,
+  "preferences_restored": true,
+  "prior_job_unchanged": true,
+  "seven_dirty_x11_diffs_unchanged": true,
+  "existing_java_v14_jar_unchanged": true,
+  "temporary_projects_and_metrics_removed": true,
+  "non_target_apks_removed": [
+    {
+      "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_x86_64.apk",
+      "bytes": 47957524
+    },
+    {
+      "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_universal.apk",
+      "bytes": 139317133
+    },
+    {
+      "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_x86.apk",
+      "bytes": 46448448
+    },
+    {
+      "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_armeabi-v7a.apk",
+      "bytes": 43514794
+    }
+  ]
+}

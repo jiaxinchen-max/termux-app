@@ -1,0 +1,138 @@
+{
+  "status": "verified",
+  "overall_migration": "InProgress",
+  "feature": "Java unreported exception throws declaration quick fix",
+  "component_changed": true,
+  "component_rebuilt_on": "6022 Linux only",
+  "component_tests": {
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "source_reproduction": {
+    "source_sha256": "e67823ff5dd849774e7b47111813610ab82505e54c599bb32f2ee22a410ec370",
+    "expected_sha256": "3fc28ea147f76c8616d9d82b20b0e2bebead572c9b7f0decefc0542b642bed3a",
+    "tests_rerun": false,
+    "build_exit": 0,
+    "rebuilt_sha256": "3fc28ea147f76c8616d9d82b20b0e2bebead572c9b7f0decefc0542b642bed3a",
+    "identical": true
+  },
+  "host": {
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "filter": "com.termux.ui.ide.IdeJavaThrowsTest",
+    "full_regression_rerun": false
+  },
+  "device": {
+    "tests": 1,
+    "passed": true,
+    "seconds": 15.91,
+    "execution_attempts": 1,
+    "metrics": {
+      "project": "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759",
+      "helper": "ThrowsHelper329d00a765284b209b47a4b073e01e14.java",
+      "synced_at": 1795880869134,
+      "sync_ms": 0,
+      "other_unsaved_source_exception": true,
+      "diagnostic_targets_nested_method_not_cursor": true,
+      "preview_cancel_recreate_apply": true,
+      "qualified_type_keeps_comment_crlf_and_selection": true,
+      "single_undo_redo_recreation": true,
+      "zero_diagnostics_after_fix": true,
+      "disk_unchanged": true
+    }
+  },
+  "upstream_reference": "add-throws-upstream-provenance.json",
+  "installed": [
+    {
+      "package": "com.termux",
+      "bytes": 46668613,
+      "sha256": "7059be0b5c1ed6675eef589f82b30805973494c90c8b70eef54c151eb528160d",
+      "installed_sha256": "7059be0b5c1ed6675eef589f82b30805973494c90c8b70eef54c151eb528160d"
+    },
+    {
+      "package": "com.termux.test",
+      "bytes": 1097030,
+      "sha256": "c0fc06d4ad4f317555aff8541e2094edfb8cfd5977cc8d92a4fac2caaae27f58",
+      "installed_sha256": "c0fc06d4ad4f317555aff8541e2094edfb8cfd5977cc8d92a4fac2caaae27f58"
+    }
+  ],
+  "cleanup": {
+    "temporary_helper_removed": "ThrowsHelper329d00a765284b209b47a4b073e01e14.java",
+    "original_project_preserved": "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759",
+    "projects_preserved": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "model_hashes_preserved": 12,
+    "language_tasks_preserved": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "prior_job_unchanged": true,
+    "editor_and_recent_preferences_restored": true,
+    "appearance_preferences_unchanged": true,
+    "validation_fixture_retained": true,
+    "device_metrics_removed": true,
+    "non_target_build_apks_removed": [
+      {
+        "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_armeabi-v7a.apk",
+        "bytes": 43471069
+      },
+      {
+        "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_x86.apk",
+        "bytes": 46404728
+      },
+      {
+        "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_x86_64.apk",
+        "bytes": 47913804
+      },
+      {
+        "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_universal.apk",
+        "bytes": 139273417
+      }
+    ],
+    "local_bytes_reclaimed": 277063018
+  },
+  "host_apk": "add-throws-host-apk.json",
+  "dirty_x11_diffs_preserved": [
+    "libepoxy",
+    "libx11",
+    "libxkbfile",
+    "libxtrans",
+    "pixman",
+    "xkbcomp",
+    "xserver"
+  ],
+  "component_pins_verified": true,
+  "full_regression_rerun": false,
+  "public_delivery_pending": false,
+  "development_notes": [
+    "Initial unrelated-error test used an unresolved method, preventing javac flow diagnostics. A later definite-assignment error was newly exposed after fixing the exception and correctly rejected by the unchanged verifier. Final sample uses two exception diagnostics visible in the same compiler phase. No production checks were weakened."
+  ],
+  "limitations": [
+    "Only compiler.err.unreported.exception.need.to.catch.or.throw, matching file/start/end/code/message in a fresh pass. Exception type is from javac diagnostic arguments, not parsed UI text.",
+    "Resolved declared Throwable subtypes only; type variables/capture, implicit-close-specific diagnostic, lambda/initializer and implicit constructor flows are not supported.",
+    "Qualified throws declaration only; does not add imports, catch blocks or propagate to callers. Changes producing new or newly exposed errors (including override/caller errors) are rejected.",
+    "128Ki UTF16 capacity; retains existing throws types/comments/CRLF, source receipts and current selection with one-step undo."
+  ],
+  "documentation": [
+    "docs/product/android-development.md",
+    "third-party/androidide-java-language/README.md",
+    "openspec/changes/port-complete-androidide/tasks.md",
+    "openspec/changes/port-complete-androidide/parity-matrix.md",
+    "openspec/changes/port-complete-androidide/progress.md"
+  ],
+  "public_assets_verified": true,
+  "publication": {
+    "published": "add-throws-published.json",
+    "anonymous_download": "add-throws-public-download.json",
+    "old_assets_unchanged": 53,
+    "corresponding_source_files_matched": 735,
+    "old_download_ui_rerun": false
+  }
+}

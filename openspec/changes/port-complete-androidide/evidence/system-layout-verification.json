@@ -1,0 +1,130 @@
+{
+  "status": "passed-published-installed",
+  "full_migration_complete": false,
+  "feature": "Read-only designer draft system resource preview through native AAPT2 + public PackageManager Resources + platform LayoutInflater",
+  "component": {
+    "version": 11,
+    "bytes": 809241,
+    "sha256": "b5cd63c1a616583873e9e84dd39150f46b6503e19375f9745790feb410eeb437",
+    "original_sources_compiled": 53,
+    "original_adapters": 32,
+    "source_zip_bytes": 2839555,
+    "source_zip_sha256": "57a8f3c494af3ca066774303d1ec6c879480a39cf89c77af873934e071a459bf",
+    "final_dex_identical_to_engine_test_candidate": true,
+    "dex_sha256": "43df15e185f07232e33570c3818e1d4c87c0d05ca8f5077761b95dd6ea052384"
+  },
+  "host": {
+    "status": "passed",
+    "apk_sha256": "80653e7d94a1d5547954e1c4edba3def76d8995d5677ec08f9cecd953c880ed1",
+    "apk_bytes": 48891769,
+    "dex_count": 17,
+    "defined_classes": 15668,
+    "missing_classes": [],
+    "errors": []
+  },
+  "host_growth_bytes": 1468,
+  "new_host_checks": 2,
+  "same_class_checks_run": 5,
+  "device_engine_seconds": 10.369,
+  "device_engine": {
+    "plugin_version": 11,
+    "native_device_aapt2_compile_link_ms": 3295,
+    "native_resource_apk_bytes": 5001,
+    "external_dex_engine": true,
+    "strict_pixel_comparisons": 6,
+    "profiles": 3,
+    "rejected_source_cases": 9,
+    "interrupted_compile_rejected": true,
+    "host_resources_unchanged": true,
+    "archive_installed": false,
+    "project_code_loaded": false
+  },
+  "device_ui_first_tree_only_seconds": 22.91,
+  "device_ui_measured_frame_seconds": 26.13,
+  "device_ui": {
+    "designer_unsaved_draft_in_native_preview": true,
+    "resources_unchanged": 7,
+    "recreate_closes_and_cleans_native_preview": true,
+    "reopen_uses_retained_draft": true,
+    "designer_history_and_editor_single_undo": true,
+    "gradle_sync_runs": 0
+  },
+  "ui_repeat_reason": "First screenshot captured preparation frame before layout traversal. Added positive native child dimensions and waitForIdleSync; final screenshot visually verified.",
+  "source_reproduction": {
+    "status": "passed",
+    "sdk_only": true,
+    "fresh_source_zip_extraction": "/private/tmp/ide-system-layout-source-repro-i3ui7y_s",
+    "offline_pinned_tools": true,
+    "plugin_sha256": "b5cd63c1a616583873e9e84dd39150f46b6503e19375f9745790feb410eeb437",
+    "source_zip_sha256": "57a8f3c494af3ca066774303d1ec6c879480a39cf89c77af873934e071a459bf",
+    "jar_byte_identical": true,
+    "source_zip_byte_identical": true
+  },
+  "publication": {
+    "status": "published-anonymous-verified",
+    "assets": [
+      {
+        "name": "designer-drawables-v11-b5cd63c1a616.jar",
+        "id": "RA_kwDOTpYqhs4wSIh7",
+        "bytes": 809241,
+        "sha256": "b5cd63c1a616583873e9e84dd39150f46b6503e19375f9745790feb410eeb437",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v11-b5cd63c1a616.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v11-b5cd63c1a616-sources.zip",
+        "id": "RA_kwDOTpYqhs4wSIho",
+        "bytes": 2839555,
+        "sha256": "57a8f3c494af3ca066774303d1ec6c879480a39cf89c77af873934e071a459bf",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v11-b5cd63c1a616-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v11-b5cd63c1a616.properties",
+        "id": "RA_kwDOTpYqhs4wSIhk",
+        "bytes": 253,
+        "sha256": "59bb6d6a74b9f9b0cd1dd113dcfb3318070576d636498579525fc3c753fd395f",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v11-b5cd63c1a616.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "standing_authorization": true,
+    "overwrites": false,
+    "previous_assets": 98,
+    "release_asset_count": 101,
+    "previous_asset_ids_sizes_timestamps_unchanged": true,
+    "device_network_test_repeated": false
+  },
+  "cleanup": {
+    "status": "passed",
+    "installed_host_sha256": "80653e7d94a1d5547954e1c4edba3def76d8995d5677ec08f9cecd953c880ed1",
+    "art_plugin_sha256": "b5cd63c1a616583873e9e84dd39150f46b6503e19375f9745790feb410eeb437",
+    "installed_plugin_mode": "600",
+    "art_code_cache_mode": "400",
+    "projects_unchanged": 6,
+    "models_unchanged": 13,
+    "preferences_unchanged": 8,
+    "previous_job_state_unchanged": true,
+    "game_preserved": true,
+    "user_data_cleared": false,
+    "test_caches_and_private_candidate_removed": true,
+    "native_resource_task_storage_removed": true,
+    "old_host_apk_backup_removed": true,
+    "duplicate_source_reproduction_removed": true,
+    "final_delivery_and_logs_retained": true,
+    "temporary_cleanup_pending_publication": false
+  },
+  "builder_6022_online": true,
+  "standalone_jvm_component_built_locally": false,
+  "sdk_tasks_local": true,
+  "runtime_resource_apk_installed": false,
+  "project_files_modified_by_preview": false,
+  "project_classes_loaded": false,
+  "remaining": [
+    "System preview multi-source-set color XML collection (AGP merger v1 accepts only values/layout/drawable)",
+    "Generated/dependency/binary/font resources and merged Manifest/theme mapping",
+    "Additional Android API/device compatibility; existing emulator is API35",
+    "Original editable inflater/project interfaces/metadata and other tasks.md migration scope"
+  ],
+  "next": "Extend original AGP resource merger source-only color XML transport remotely and verify the combined source-set-to-native-preview path"
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_java_complete">Manual Java completion</string>
+    <string name="ide_java_format">Format Java</string>
+    <string name="ide_java_signature">Java signature help</string>
+    <string name="ide_java_parameter">Parameter %1$d</string>
+    <string name="ide_java_resolved_signature">Resolved: %1$s</string>
+    <string name="ide_java_definition">Go to Java definition</string>
+    <string name="ide_java_references">Find Java references</string>
+    <string name="ide_java_diagnostics">Check Java diagnostics</string>
+    <string name="ide_java_diagnostic_actions">Java diagnostic actions</string>
+    <string name="ide_java_go_to_problem">Go to problem</string>
+    <string name="ide_java_add_import">Add missing import</string>
+    <string name="ide_java_add_static_import">Add static import</string>
+    <string name="ide_java_static_import_update">Update the Java component to add static imports.</string>
+    <string name="ide_java_analysis">Java analysis</string>
+    <string name="ide_java_working">Analyzing this module. The Java component is downloaded on first use.</string>
+    <string name="ide_java_outdated">The document changed. Run the action again.</string>
+    <string name="ide_java_no_results">No matching results.</string>
+    <string name="ide_java_no_diagnostics">No Java diagnostics found.</string>
+    <string name="ide_operation_timeout">Operation timed out.</string>
+</resources>

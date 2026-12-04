@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="ide_symbol_outline_panel" type="id" />
+    <item name="ide_symbol_outline_list" type="id" />
+    <string name="ide_symbol_outline">Symbol Outline</string>
+    <string name="ide_outline_choose_file">Open a Java, C, or C++ source file.</string>
+    <string name="ide_outline_missing">Prepare the toolchain to install Universal Ctags for Symbol Outline.</string>
+    <string name="ide_outline_install">Open Toolchain</string>
+    <string name="ide_outline_loading">Reading symbols…</string>
+    <string name="ide_outline_empty">No symbols found in this file.</string>
+    <string name="ide_outline_error">Could not read symbols.</string>
+    <string name="ide_outline_retry">Retry</string>
+</resources>

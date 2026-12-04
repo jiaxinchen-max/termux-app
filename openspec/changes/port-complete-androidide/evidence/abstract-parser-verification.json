@@ -1,0 +1,144 @@
+{
+  "status": "passed",
+  "component": {
+    "bytes": 1496313,
+    "sha256": "3a3891fd4345126f07252828ce5466e1bf01e9967d65e247beac48f9deb5e375",
+    "source_zip_bytes": 3228719,
+    "source_zip_sha256": "4b94ed990d14c2c13a33fa35792e0299b6ae7b21f20efd21132e500e5fb31c4c",
+    "upstream_compiled_files": 106,
+    "resource_dependency_classes": 1011,
+    "resource_dependency_sources": 56,
+    "resource_dependency_compiled_locally": false
+  },
+  "reproduction": "abstract-parser-reproduction.json",
+  "engine": {
+    "status": "passed",
+    "original_abstract_base_declares_live_parsers": true,
+    "original_lookup_and_selected_table_native_fields": true,
+    "hex_negative_integer_signed_decimal_dimensions": true,
+    "float_long_bool_color_array_id_and_drawable_boundary": true,
+    "raw_resource_references_remain_in_original_model": true,
+    "literal_reference_clock_text_and_array_items": true,
+    "borrowed_snapshot_reset_and_native_tree_release": true
+  },
+  "ui": {
+    "status": "passed",
+    "original_parser_native_fields_and_scoped_arrays": true,
+    "literal_clock_format_and_generated_radio_ids": true,
+    "no_aapt_image_archive": true,
+    "source_reload_recreate_and_draft_history": true,
+    "save_keeps_references_and_resource_source": true,
+    "new_syncs": 0,
+    "new_gradle_builds": 0
+  },
+  "template_regression": {
+    "status": "passed",
+    "original_uiwidgets": 44,
+    "original_icons": 43,
+    "english_and_upstream_chinese_fallback": true,
+    "all_templates_constructed_and_released": true,
+    "original_applyBasic_live_models": true,
+    "horizontal_vertical_variants": true,
+    "atomic_undo_redo": true,
+    "temporary_webviews_and_models_released": true
+  },
+  "installation": {
+    "status": "passed",
+    "installed_apk_sha256": "51a3dc41e117de4a89c997e0842948fda16e9fe52814a9ca3f9a73b597203c18",
+    "projects": [
+      "ImportedProject",
+      "MyApplicationV",
+      "RainbowVulkanSnake",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "data_preserved": true,
+    "editor_and_recent_preference_values_unchanged": true,
+    "ide_enabled_value_unchanged": true
+  },
+  "host_apk": {
+    "status": "passed",
+    "apk_bytes": 48898412,
+    "apk_sha256": "51a3dc41e117de4a89c997e0842948fda16e9fe52814a9ca3f9a73b597203c18",
+    "dex_files": 17,
+    "classes": 15723,
+    "optional_xml_processor_embedded": false,
+    "previous_apk_bytes": 48898412,
+    "delta_bytes": 0,
+    "optional_original_abstract_and_basic_parsers_embedded": false
+  },
+  "publication": {
+    "status": "passed",
+    "standing_user_authorization": true,
+    "no_overwrites": true,
+    "old_assets": 194,
+    "assets": [
+      {
+        "name": "designer-drawables-v31-3a3891fd4345.jar",
+        "id": 812569210,
+        "bytes": 1496313,
+        "sha256": "3a3891fd4345126f07252828ce5466e1bf01e9967d65e247beac48f9deb5e375",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v31-3a3891fd4345.jar",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v31-3a3891fd4345-sources.zip",
+        "id": 812569385,
+        "bytes": 3228719,
+        "sha256": "4b94ed990d14c2c13a33fa35792e0299b6ae7b21f20efd21132e500e5fb31c4c",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v31-3a3891fd4345-sources.zip",
+        "anonymous_https_verified": true
+      },
+      {
+        "name": "designer-drawables-v31-3a3891fd4345.properties",
+        "id": 812569624,
+        "bytes": 254,
+        "sha256": "d3679299ecb52e1957c652eb6e8a218ccdb2f8ba82e6f79c36a9c1e0d68e3bef",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/designer-drawables-v31-3a3891fd4345.properties",
+        "anonymous_https_verified": true
+      }
+    ],
+    "old_assets_unchanged": true,
+    "release_assets": 197
+  },
+  "source_audit": {
+    "upstream_revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+    "compiled_original_sdk_inputs": 106,
+    "new_original_sources": [
+      "AbstractParser.kt",
+      "internal/utils/lookup.kt"
+    ],
+    "actual_runtime": "Original AbstractParser methods are the live base of IViewAdapter via a binding-only AdapterValues. Original basicParseUtils bodies and lookup bodies compile into instance containers BasicParserRuntime/BasicParseLookup, querying actual original ResourceTable interfaces.",
+    "explicit_sdk_adaptations": [
+      "No global Lookup/ProjectManager/module; SelectedValuesModule borrows current Values.snapshot and exposes only that real selected table",
+      "Original exact default-config findValue replaced by the established original match/isBetterThan selection from OriginalValues",
+      "Resource aliases and array item references use bounded selected-table traversal; arrays128/items4096/reference16",
+      "Raw refs reach original base setters after resolved validation; original model stores refs for matching native type paths; legacy enum/cross-type paths keep existing literal compatibility",
+      "Signed/hex int and signed/leading-decimal dimension branches repaired; zero/wrap/match and SDK pixel-size rounding preserved",
+      "Explicit empty strings remain empty; typed literal-reference strings resolve once; null ColorStateList aliases clear native tint",
+      "Legacy Values dimension callbacks preserved unless the host opts into nativeLiterals; new host uses native AAPT/SDK dimension conversion",
+      "ID generation remains the existing scoped original IDTable callback; drawables remain verified snapshot callbacks, no FileReference path is opened",
+      "Gravity uses original attr parser when a selected attr exists, otherwise the established SDK flags callback; no fabricated framework table",
+      "Borrowed values replaced with NO_VALUES after dispatch, including exceptions; helper/module objects retain no Context or snapshot independently",
+      "Shared top-level original date/reference/unknown/default helpers preserved; Kotlin package getters bridged through public Java JVM entries",
+      "Only original-widget-owned attributes are deferred to raw parsing; host ProgressBar/include/layout parameters retain their established preparation",
+      "SDK NO_VALUES explicitly implements all callback methods rather than inheriting host-desugared default methods; old rawValues capability calls tolerate AbstractMethodError",
+      "AAPT makeNull returns a nameless Reference with no numeric id; selected alias traversal preserves it as @null instead of treating it as a missing resource"
+    ],
+    "remaining": [
+      "Full style-bag/theme module resource interface",
+      "Actual project namespace/qualified dependency and framework resource tables",
+      "Linked project/framework resource IDs and further API/AGP compatibility"
+    ],
+    "standalone_jvm_compiled_locally": false,
+    "status": "published-source-reproduced-device-verified"
+  },
+  "validation_scope": "2 new ART methods plus 1 directly affected 44-template core method; no old game/language/all-widget golden regression",
+  "initial_findings": [
+    "Test queried TextView.getMinWidth rather than the View.minimumWidth property used by the original ViewAdapter; corrected to getMinimumWidth.",
+    "UI fixture declares a: prefix, so editing android:padding was correctly rejected; corrected test to a:padding.",
+    "SDK sentinel inherited host-desugared callback defaults and triggered AbstractMethodError; all sentinel callbacks are now explicit. Optional rawValues/compile capability guards handle missing legacy methods.",
+    "AAPT makeNull() is a nameless Reference, not a missing named resource; alias traversal now preserves it so nullable color tint can clear."
+  ],
+  "next": "Original style bags/typed style items, project namespace/framework resource/module interfaces and linked IDs"
+}

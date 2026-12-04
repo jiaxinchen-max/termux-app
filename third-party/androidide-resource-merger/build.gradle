@@ -1,0 +1,53 @@
+plugins { id 'java' }
+repositories { maven { url 'https://maven.aliyun.com/repository/google/' }; maven { url 'https://maven.aliyun.com/repository/public/' }; mavenCentral(); google() }
+dependencies {
+ implementation('com.android.tools:sdk-common:31.6.1') { transitive=false }
+ implementation('com.android.tools:common:31.6.1') { transitive=false }
+ implementation('com.android.tools.layoutlib:layoutlib-api:31.6.1') { transitive=false }
+ implementation 'com.google.code.gson:gson:2.10.1'
+ implementation('com.google.guava:guava:32.1.3-jre') { exclude group:'com.google.guava',module:'listenablefuture' }
+ implementation('org.jetbrains.kotlin:kotlin-stdlib:1.9.24') { transitive=false }
+ implementation('net.sf.kxml:kxml2:2.3.0') { transitive=false }
+ testImplementation 'junit:junit:4.13.2'
+}
+java { sourceCompatibility=JavaVersion.VERSION_17; targetCompatibility=JavaVersion.VERSION_17 }
+test { maxHeapSize='512m'; maxParallelForks=1 }
+tasks.register('serverJar', Jar) {
+ dependsOn classes; archiveFileName='androidide-resource-merger.jar'; destinationDirectory=layout.buildDirectory.dir('server')
+ reproducibleFileOrder=true; preserveFileTimestamps=false; fileMode=0644; dirMode=0755; duplicatesStrategy=DuplicatesStrategy.EXCLUDE
+ manifest { attributes 'Main-Class':'com.termux.ide.resources.Main','Termux-Resources-Protocol':'1' }
+ from sourceSets.main.output
+ from { configurations.runtimeClasspath.collect { it.isDirectory()?it:zipTree(it) } }
+ exclude 'META-INF/*.SF','META-INF/*.RSA','META-INF/*.DSA','module-info.class','META-INF/versions/**/module-info.class'
+}
+tasks.register('inputInventory') { doLast {
+ def records=configurations.runtimeClasspath.resolvedConfiguration.resolvedArtifacts.collect { a -> [coordinate:a.moduleVersion.id.toString(),name:a.file.name,bytes:a.file.length(),sha256:java.security.MessageDigest.getInstance('SHA-256').digest(a.file.bytes).encodeHex().toString()] }.sort { it.coordinate }
+ file('build/runtime-inputs.json').text=groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(records))+'\n'
+} }
+
+tasks.withType(JavaCompile).configureEach { doFirst { if (!System.getProperty('os.name').toLowerCase().contains('linux')) throw new GradleException('Standalone JVM components must build on the Linux builder') } }
+tasks.withType(Test).configureEach { doFirst { if (!System.getProperty('os.name').toLowerCase().contains('linux')) throw new GradleException('Component tests run on the Linux builder') } }
+tasks.register('prepareCorrespondingSources') {
+ doLast {
+  def lockFile=file('corresponding-sources/lock.json')
+  def locked=lockFile.isFile()?new groovy.json.JsonSlurper().parse(lockFile):[]
+  def records=[]
+  configurations.runtimeClasspath.resolvedConfiguration.resolvedArtifacts.each { a ->
+   def id=a.moduleVersion.id;def record=locked.find { it.coordinate==id.toString() };File source
+   if(record!=null){source=file('corresponding-sources/'+record.path);if(!source.isFile()||source.length()!=record.bytes||java.security.MessageDigest.getInstance('SHA-256').digest(source.bytes).encodeHex().toString()!=record.sha256)throw new GradleException('Corresponding-source SHA mismatch: '+id)}
+   else {def dependency=dependencies.create("${id.group}:${id.name}:${id.version}:sources");def config=configurations.detachedConfiguration(dependency);config.transitive=false;def fetched=config.singleFile;def relative="${id.group}/${id.name}/${id.version}/${fetched.name}";source=file('corresponding-sources/'+relative);source.parentFile.mkdirs();source.bytes=fetched.bytes;record=[coordinate:id.toString(),path:relative,bytes:source.length(),sha256:java.security.MessageDigest.getInstance('SHA-256').digest(source.bytes).encodeHex().toString()]}
+   records.add(record)
+   [a.file,source].each { archive ->new java.util.zip.ZipFile(archive).withCloseable { zip ->zip.entries().each { entry ->def name=entry.name.toLowerCase();if(!entry.directory&&entry.size<262144&&(name.contains('license')||name.contains('notice')||name.contains('copying'))){def target=file('licenses/'+id.toString().replace(':','_')+'/'+archive.name+'_'+entry.name.replace('/','_'));target.parentFile.mkdirs();target.bytes=zip.getInputStream(entry).bytes}}}}
+  }
+  lockFile.parentFile.mkdirs();lockFile.text=groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(records.sort { it.coordinate }))+'\n'
+ }
+}
+tasks.named('serverJar') { from('LICENSE') { into 'META-INF/licenses/termux-resource-merger' }; from('licenses') { into 'META-INF/licenses' } }
+
+tasks.register('verifyRuntimeInputs') { doLast {
+ def expected=new groovy.json.JsonSlurper().parse(file('runtime-lock.json'))
+ def actual=configurations.runtimeClasspath.resolvedConfiguration.resolvedArtifacts.collect { a ->[coordinate:a.moduleVersion.id.toString(),name:a.file.name,bytes:a.file.length(),sha256:java.security.MessageDigest.getInstance('SHA-256').digest(a.file.bytes).encodeHex().toString()] }.sort { it.coordinate }
+ if(expected!=actual)throw new GradleException('Resource merger runtime dependencies changed')
+} }
+tasks.named('compileJava') { dependsOn 'verifyRuntimeInputs' }
+tasks.named('serverJar') { dependsOn 'prepareCorrespondingSources','verifyRuntimeInputs' }

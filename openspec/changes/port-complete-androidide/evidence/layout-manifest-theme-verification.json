@@ -1,0 +1,175 @@
+{
+  "status": "same_source_set_manifest_theme_sources_implemented_installed_and_output_build_passed_full_migration_in_progress",
+  "time": "2026-11-29T22:23:08.383424+08:00",
+  "builder_preflight": {
+    "ssh": "connected with authorized password; control connection established",
+    "linux": true,
+    "jdk": "Corretto 17.0.10+7",
+    "free_gib_approx": 54,
+    "new_component_builds": 0,
+    "previous_block": "Earlier BatchMode checks did not attempt the supplied password; current preflight authenticated normally without host-key bypass"
+  },
+  "execution": "SDK-dependent host implementation/build/tests/existing-device validation local; no standalone components, VM/container/new AVD or port 7022 fallback",
+  "features": [
+    "Bounded immutable disk snapshot of AndroidManifest.xml next to the selected resource directory, within the project",
+    "Automatic application preview theme; explicit Activity theme choices with application fallback for missing/@null Activity themes",
+    "Source identity retained independently from resolved style reference; manual style/Activity/application/None survive Activity recreation without resetting None",
+    "Visible selected theme source caption; no inferred layout owner or automatic Activity association",
+    "Alias namespace support, package-qualified Activity display names when package is known, duplicate equivalent/invalid Activity rejection",
+    "Manifest/style references remain untouched; preview selection does not edit XML, Manifest or undo history"
+  ],
+  "limits": {
+    "manifest_bytes": 65536,
+    "activities": 64,
+    "xml_nodes": 256,
+    "xml_depth": 24,
+    "attributes_per_element": 64,
+    "attribute_value_characters": 4096,
+    "manifest_selection": "Only the sibling disk Manifest; no parent/variant/library merge, placeholders, manifest drafts, AGP namespace inference or tools:context layout owner inference",
+    "resources": "Default local styles only; framework/dependency style resolution remains incomplete",
+    "activity_alias": "Not used as an Activity theme source"
+  },
+  "host_tests": {
+    "tests": [
+      {
+        "name": "com.termux.ui.ide.IdeLayoutManifestTest",
+        "tests": "8",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "1.926"
+      },
+      {
+        "name": "com.termux.ui.ide.IdeLayoutThemeTest",
+        "tests": "7",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.583"
+      }
+    ],
+    "new_tests": 8,
+    "related_tests": 7,
+    "full_regression_rerun": false
+  },
+  "apk_build": {
+    "status": "passed",
+    "gradle_seconds_as_reported": 26,
+    "host_boundary": {
+      "status": "passed",
+      "apk_sha256": "7fba18a23e47b273a57ed5be5995ab8ba44a34b1cdd7499726d6153a2c0e0d58",
+      "apk_bytes": 48884648,
+      "dex_count": 17,
+      "defined_classes": 15631,
+      "missing_classes": [],
+      "errors": []
+    }
+  },
+  "device": {
+    "status": "passed",
+    "device": "emulator-5556",
+    "distinct_flows": 1,
+    "executions": 1,
+    "instrumentation_seconds": 12.059,
+    "metrics": {
+      "automatic_application_theme": true,
+      "manual_activity_theme_and_application_fallback": true,
+      "manual_style_and_activity_source_distinct": true,
+      "source_caption": true,
+      "none_and_sources_survive_recreate": true,
+      "choices_do_not_modify_xml_or_undo": true,
+      "manifest_and_styles_unchanged": true,
+      "single_editor_undo_redo": true,
+      "saved_references_preserved": true,
+      "gradle_sync_runs": 0
+    }
+  },
+  "output_android_project": {
+    "actual_saved_device_xml": true,
+    "original_device_manifest_unchanged": true,
+    "manifest_rewritten_for_fixture": false,
+    "inputs": {
+      "res/layout/main.xml": {
+        "bytes": 339,
+        "sha256": "69fd7bb258d9a0146e3882377716ab5889d2a9d86ea9f8f94dc35cae8c61e9dd"
+      },
+      "res/values/styles.xml": {
+        "bytes": 779,
+        "sha256": "71d86232357c20c8c9144b78a4a3faec568779b824900a7a24d788f3482cc0f9"
+      },
+      "AndroidManifest.xml": {
+        "bytes": 367,
+        "sha256": "44b4aeece05b2686605862e275465f9770a65d3f66cf17762898744c743a77a8"
+      }
+    },
+    "status": "passed",
+    "gradle_seconds_as_reported": 7,
+    "agp": "8.6.1",
+    "compile_sdk": 34,
+    "full_android_gradle_project": true,
+    "apk": {
+      "bytes": 8414,
+      "sha256": "97b3abdfd4763d1d0260d21dad600985544ad531ddf88c3eb8355190d52c793c"
+    },
+    "fixture_installed": false
+  },
+  "installed": [
+    {
+      "package": "com.termux",
+      "apk": "/Users/chenjiaxin/StudioProjects/termux-app/app/build/outputs/apk/debug/termux-app_apt-android-7-debug_universal.apk",
+      "bytes": 48884648,
+      "sha256": "7fba18a23e47b273a57ed5be5995ab8ba44a34b1cdd7499726d6153a2c0e0d58",
+      "certificate_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "installed_sha256": "7fba18a23e47b273a57ed5be5995ab8ba44a34b1cdd7499726d6153a2c0e0d58"
+    },
+    {
+      "package": "com.termux.test",
+      "apk": "/Users/chenjiaxin/StudioProjects/termux-app/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "bytes": 1204209,
+      "sha256": "d0b48b04c2f226f5ffdc2048f0c9cf44b30dd1050571edba2dd67f523209b087",
+      "certificate_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+      "abis": [],
+      "installed_sha256": "d0b48b04c2f226f5ffdc2048f0c9cf44b30dd1050571edba2dd67f523209b087"
+    }
+  ],
+  "visual_inspection": {
+    "path": "layout-manifest-theme-preview.png",
+    "sha256": "fa30bcc78045c21f283ebe014be010a50cb2c0665e9286558d13e714a685bbcd",
+    "inspected": true,
+    "observed": "Application source caption @style/AppTheme visible; blue theme-derived text and pale canvas rendered, XML edit selection outlined, controls visible."
+  },
+  "preserved": {
+    "original_projects": 4,
+    "existing_models": 12,
+    "preferences_unchanged": true,
+    "dirty_x11_submodules": 7,
+    "test_project_and_cache_removed": true,
+    "native_device_java": "",
+    "disk_free_gib": 61.9
+  },
+  "new_public_assets": 0,
+  "java_v14_and_logsender_public_delivery_pending": true,
+  "remaining": [
+    "Merged/variant/library Manifest and resource association, namespace/placeholders, unsaved referenced resources and actual layout-to-Activity inference",
+    "Framework/dependency style parents, style-provided android:theme and full theme semantics",
+    "Remaining textAppearance/widget attributes, state-list colors, project font resources, drawable/qualified/variant/dependency resources",
+    "Custom widgets, complete inflater coverage and wider project/platform compatibility"
+  ],
+  "source_sha256": {
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutManifest.java": "b5d10664ae6ca1709b03c9cade9f8f9fc8f1146e9fac4acb699b6a7957232b83",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutResources.java": "8031f591991227a844d8910968af5eab858f7255dac3e7136a62d82b75712741",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutDesigner.java": "7d3aa643a1fcc782eb43114ab85d3a646a72158bdd8e9a9ff18bab4c0b764e94",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutPreview.java": "d6fadfe0c74fe760414ce11dd5f9cfe7f7455d16d98684839815420ae08d24f5",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutTheme.java": "1c587fd36422c1ab32718ce2c5d3177b32c46b4cf5c59f238fc422144f02935c",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutStyles.java": "a2dac4433880eccf5d5ff8fce61736379fdbe053dddde8a4bdde2aab1d731a0b",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLayoutExpansion.java": "875d1549321f773ed0135a1c93b2dc3e0c82183baf02c74e421f5ce7a6ff87f6",
+    "termux-ui/src/main/res/values/ide_designer_strings.xml": "c82540b31aa99a208021bf894978576af49fa90577caf8b4775eecf1f3d5da8d",
+    "termux-ui/src/main/res/values-zh-rCN/ide_designer_strings.xml": "491eb55e7eae46df2f3767152d0ebb903243e0cce6d3091d762a68237fc2d0ed",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeLayoutManifestTest.java": "59946d631072af9a136a3df1558e16be9e91ff7ecfb8eb16ab459ea147a9c1e8",
+    "app/src/androidTest/java/com/termux/app/IdeLayoutDesignerUiTest.java": "16d926ed92d29a29995d5163f60ee693600f19f446d03ab9a5f354cf71c41cd0",
+    "tools/ide/verify-layout-designer.py": "1a94ea15eb97cf6d3e159dd8dd7826d4c6f3822c5e0f6d5ada76cd8243431a4a"
+  }
+}

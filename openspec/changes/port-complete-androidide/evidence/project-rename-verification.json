@@ -1,0 +1,93 @@
+{
+  "status": "verified",
+  "overall_migration": "InProgress",
+  "feature": "Project root folder rename",
+  "upstream_reference": "project-rename-upstream-provenance.json",
+  "component_changed": false,
+  "component_rebuilt": false,
+  "host": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "filter": "com.termux.ui.ide.IdeProjectRenameTest",
+    "full_regression_rerun": false
+  },
+  "host_development_notes": [
+    "Initial test-only Files.readString compile error corrected for Android compile classpath.",
+    "Initial 6 new host tests passed; added recheck after acquiring model lock and a seventh concurrent-task test, then reran only this new test class."
+  ],
+  "device": {
+    "tests": 1,
+    "passed": true,
+    "seconds": 19.189,
+    "execution_attempts": 1,
+    "metrics": {
+      "original_project": "ui-project-rename-ab04e445-1160-4756-90ed-c27d05dfa91f",
+      "renamed_project": "ui-project-moved-be6adc8d-259c-4716-91b0-f0aa75a28115",
+      "in_flight_recreation": true,
+      "rename_cancel": true,
+      "draft_selection_undo_redo_preserved": true,
+      "saved_only_at_new_path": true,
+      "gradle_name_unchanged": true,
+      "recent_project_path_moved": true,
+      "sync_ms": 0,
+      "component_requests": 0
+    }
+  },
+  "model_validation_scope": "Host persistence fixtures validate old/destination model-key eviction; device project intentionally unsynchronized. Original 12 real model files remain byte-identical.",
+  "installed": [
+    {
+      "package": "com.termux",
+      "bytes": 51053806,
+      "sha256": "5c1265d21c6af9f52ffe5984ead619be9d10ec66c49a3161a58385bb11d54e06",
+      "installed_sha256": "5c1265d21c6af9f52ffe5984ead619be9d10ec66c49a3161a58385bb11d54e06"
+    },
+    {
+      "package": "com.termux.test",
+      "bytes": 940190,
+      "sha256": "990e9ff7459c8daacb04a0d958cc74dfa984e57f043912e5d5eb82df623ced51",
+      "installed_sha256": "990e9ff7459c8daacb04a0d958cc74dfa984e57f043912e5d5eb82df623ced51"
+    }
+  ],
+  "cleanup": {
+    "temporary_project_paths_removed": [
+      "ui-project-rename-ab04e445-1160-4756-90ed-c27d05dfa91f",
+      "ui-project-moved-be6adc8d-259c-4716-91b0-f0aa75a28115"
+    ],
+    "projects_preserved": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome",
+      "ui-to-string-3dffee38-7028-4340-be02-31eb707dd759"
+    ],
+    "model_hashes_preserved": 12,
+    "language_tasks_preserved": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "prior_job_unchanged": true,
+    "editor_preferences_restored": true,
+    "recent_preferences_restored": true,
+    "validation_fixture_retained": true,
+    "metrics_removed": true,
+    "obsolete_task_backup_removed_bytes": 51052614
+  },
+  "host_apk": "project-rename-host-apk.json",
+  "dirty_x11_diffs_preserved": [
+    "libepoxy",
+    "libx11",
+    "libxkbfile",
+    "libxtrans",
+    "pixman",
+    "xkbcomp",
+    "xserver"
+  ],
+  "component_pins_and_notice_verified": true,
+  "full_regression_rerun": false,
+  "limitations": [
+    "API26+; host project-name rules apply. Existing destinations and orphan draft collisions are rejected.",
+    "Renames folder and maps project document/navigation/recent paths only; no Gradle rootProject.name, package/source literals, external references or historical task rewrites.",
+    "Both model cache identities are invalidated before moving. A subsequent move failure can also require resync while the old directory remains. Same-name no-op keeps the model.",
+    "Project roots cannot use entry deletion; the existing project-delete action remains separate."
+  ]
+}

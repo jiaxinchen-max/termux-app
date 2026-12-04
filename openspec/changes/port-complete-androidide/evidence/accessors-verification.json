@@ -1,0 +1,101 @@
+{
+  "status": "published-anonymous-download-verified",
+  "overall_migration": "InProgress",
+  "feature": "Generate selected field getters/setters",
+  "component": {
+    "component": "java",
+    "source_sha256": "8fd39eba7b72f4970129c58064b01b4af7e4bdc625c8b31764228082d2f722e1",
+    "jar_sha256": "91b5e27181c5aae91b45f0763d3175839feb9444dcd4bbefb53dc61536cc18b4",
+    "jar_bytes": 7923531,
+    "job": "/home/builder/ide-component-builder/jobs/a04fff27a8da4499966b45a257c91669",
+    "builder": "builder@120.24.191.156:6022",
+    "jdk": "openjdk version \"17.0.10\" 2024-01-16 LTS\nOpenJDK Runtime Environment Corretto-17.0.10.7.1 (build 17.0.10+7-LTS)\nOpenJDK 64-Bit Server VM Corretto-17.0.10.7.1 (build 17.0.10+7-LTS, mixed mode, sharing)",
+    "tests": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "source_reproduction": {
+    "source_sha256": "8ba182c689aba6f3903b439ee7009163d437549c81a5d5ab9c9d124c090881ea",
+    "expected_sha256": "91b5e27181c5aae91b45f0763d3175839feb9444dcd4bbefb53dc61536cc18b4",
+    "tests_rerun": false,
+    "build_exit": 0,
+    "rebuilt_sha256": "91b5e27181c5aae91b45f0763d3175839feb9444dcd4bbefb53dc61536cc18b4",
+    "identical": true
+  },
+  "host": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "filter": "com.termux.ui.ide.IdeJavaAccessorsTest",
+    "full_regression_rerun": false
+  },
+  "device": {
+    "passed": true,
+    "seconds": 276.455,
+    "metrics": {
+      "project": "ui-accessors-2824b76f-295a-4df5-8309-ffc7074fdef6",
+      "job_id": "390e8d1a-b0e8-4202-901f-ac91f41a4446",
+      "sync_ms": 220855,
+      "synced_at": 1795878369481,
+      "draft_field_selected": true,
+      "generated_methods": 5,
+      "final_static_unselected_respected": true,
+      "field_and_preview_cancel": true,
+      "single_undo_redo_recreation": true,
+      "field_selector_recreation_cancel": true,
+      "crlf_and_selection_preserved": true,
+      "generated_code_compiles": true,
+      "disk_unchanged": true
+    }
+  },
+  "cleanup": {
+    "project_removed": "ui-accessors-2824b76f-295a-4df5-8309-ffc7074fdef6",
+    "model_and_job_removed": true,
+    "prior_completed_job_restored": true,
+    "original_projects_preserved": [
+      "ImportedProject",
+      "MyApplicationV",
+      "VerifyWelcome"
+    ],
+    "original_model_hashes_preserved": 11,
+    "original_language_tasks_preserved": [
+      "5f5d9559-47f0-47bf-98b8-38564464bb79"
+    ],
+    "installed_apks_unchanged": true,
+    "private_component_retained_pending_publication": false,
+    "private_component_retained": true,
+    "old_apk_backup_removed_after_public_asset_verification": true
+  },
+  "installed": [
+    {
+      "package": "com.termux",
+      "bytes": 51037817,
+      "sha256": "31f6230c78230651da4c7296f58a64e067c6d5faf9c442675387bd00002e1d4b",
+      "installed_sha256": "31f6230c78230651da4c7296f58a64e067c6d5faf9c442675387bd00002e1d4b"
+    },
+    {
+      "package": "com.termux.test",
+      "bytes": 940190,
+      "sha256": "0e6d5e48b20c01dfc93bdf52d3d0de58eca419f43ae02fa45aa950f92c6a1a62",
+      "installed_sha256": "0e6d5e48b20c01dfc93bdf52d3d0de58eca419f43ae02fa45aa950f92c6a1a62"
+    }
+  ],
+  "regression_scope": "7 new component tests + 1 related host test + 1 new device flow; no old full-suite rerun",
+  "public_upload_performed": true,
+  "limitations": [
+    "Declared instance fields only; static/inherited fields and interface/enum/record are excluded.",
+    "Uses upstream getX/setX naming including boolean, with no custom prefixes or fluent setters.",
+    "Existing erased signatures are preserved. Other generators and refactorings remain unfinished."
+  ],
+  "device_execution_attempts": 2,
+  "initial_device_attempt": "System startup ANR before fixture creation; main/test APK DEX optimization succeeded, same unchanged APK and test passed on second execution",
+  "public_release_preflight": "accessors-release-preflight.json",
+  "full_regression_rerun": false,
+  "public_download_report": "accessors-public-download.json",
+  "public_device_rerun": false,
+  "public_device_rerun_reason": "No downloader change; user requested fewer regressions. Kept prior private-component feature verification; anonymous assets re-read only."
+}

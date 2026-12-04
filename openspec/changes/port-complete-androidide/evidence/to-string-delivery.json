@@ -1,0 +1,24 @@
+{
+  "repository": "jiaxinchen-max/termux-app-packages",
+  "release": "ide-components",
+  "version": 9,
+  "assets": [
+    {
+      "name": "androidide-java-language-19807de970c071420c1a89cab6c8732387fe597df42d98bddffd80fd575d12a1.jar",
+      "bytes": 7941578,
+      "sha256": "19807de970c071420c1a89cab6c8732387fe597df42d98bddffd80fd575d12a1"
+    },
+    {
+      "name": "androidide-java-language-source-19807de970c071420c1a89cab6c8732387fe597df42d98bddffd80fd575d12a1.zip",
+      "bytes": 2644160,
+      "sha256": "bd58e504f4bc08d448637146963032792b3ad5c841bb2dd8960a92e4e68372e3"
+    },
+    {
+      "name": "java-language-19807de970c071420c1a89cab6c8732387fe597df42d98bddffd80fd575d12a1.properties",
+      "bytes": 307,
+      "sha256": "7749aaf9b5d3e027719e758e0695823f0aec6f32ff4cc4a14943f6d7b64fcdfd"
+    }
+  ],
+  "public_upload_pending": false,
+  "public_download_verified": true
+}

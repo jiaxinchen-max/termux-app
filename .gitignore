@@ -40,3 +40,9 @@ Thumbs.db
 /usr/
 /winlator/
 /.harness/
+
+# Pinned upstream includes Java package paths named "build".
+!third-party/androidide-javac/upstream/**
+
+# Tiny source-navigation test repository, reproducibly generated on the remote builder.
+!app/src/androidTest/assets/ide/dependency-navigation.zip

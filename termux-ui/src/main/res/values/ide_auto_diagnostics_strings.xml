@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="ide_java_auto_status" type="id" />
+    <string name="ide_java_auto_enable">Automatically check Java diagnostics</string>
+    <string name="ide_java_auto_summary">Checks after 2 seconds without edits. Requires a synchronized project and native JDK; uses a fresh compiler process. Disabled by default.</string>
+    <string name="ide_java_auto_waiting">Java diagnostics: waiting for edits to settle</string>
+    <string name="ide_java_auto_working">Checking Java diagnostics…</string>
+    <string name="ide_java_auto_paused">Automatic Java diagnostics paused</string>
+    <string name="ide_java_auto_ready">Current Java file: %1$d diagnostics · tap to check details</string>
+    <string name="ide_java_auto_failed">Automatic Java diagnostics unavailable: %1$s</string>
+</resources>

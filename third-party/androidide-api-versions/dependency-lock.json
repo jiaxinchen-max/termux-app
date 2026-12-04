@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "licenses/kotlin/LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/JetBrains/kotlin/v1.9.24/license/LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "licenses/kotlin/NOTICE.txt",
+      "url": "https://raw.githubusercontent.com/JetBrains/kotlin/v1.9.24/license/NOTICE.txt",
+      "sha256": "ea7099352103ade6a6918bc7efb00f8bcd43db0e76b2da2e83237c0bc0ff1b19"
+    },
+    {
+      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:1.9.24",
+      "filename": "kotlin-stdlib-1.9.24.jar",
+      "sha256": "858b902696da9cf585ab9d98ffc1c2712269828354dfe9107e3711b084a36468",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.9.24/kotlin-stdlib-1.9.24.jar"
+    },
+    {
+      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:1.9.24",
+      "filename": "kotlin-stdlib-1.9.24-sources.jar",
+      "sha256": "e749e084569407e41085f51aa917ecc1b8185730ff49eb01986062753c45cf53",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.9.24/kotlin-stdlib-1.9.24-sources.jar",
+      "path": "dependency-sources/kotlin-stdlib-1.9.24-sources.jar"
+    },
+    {
+      "coordinate": "org.jetbrains:annotations:13.0",
+      "filename": "annotations-13.0.jar",
+      "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0.jar"
+    },
+    {
+      "coordinate": "org.jetbrains:annotations:13.0",
+      "filename": "annotations-13.0-sources.jar",
+      "path": "dependency-sources/annotations-13.0-sources.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0-sources.jar",
+      "sha256": "42a5e144b8e81d50d6913d1007b695e62e614705268d8cf9f13dbdc478c2c68e"
+    },
+    {
+      "path": "licenses/annotations/NOTICE.txt",
+      "source": "dependency-sources/annotations-13.0-sources.jar!/org/jetbrains/annotations/NotNull.java",
+      "sha256": "d219939b70cab167febe42e0150756f1eccc9874b5ead961fb17704d71bb7e57"
+    }
+  ]
+}

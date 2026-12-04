@@ -20,6 +20,7 @@ import androidx.lifecycle.LifecycleOwner;
 
 import com.termux.ui.R;
 import com.termux.ui.platform.IdePreference;
+import com.termux.ui.platform.RootTabPreference;
 import com.termux.ui.api.LocalGames;
 import com.termux.ui.databinding.ViewUiNavigationBinding;
 
@@ -184,12 +185,16 @@ public final class UiNavigation {
     }
 
     public void refreshOptionalDestinations() {
-        boolean enabled = IdePreference.isEnabled(activity);
         updating = true;
         try {
             // Landscape uses the top tabs. Do not inflate/update an invisible Material menu.
-            if (!isLandscape()) binding.localGamesNavigation.prepareMenu(enabled, selected);
-            binding.localGamesTopTabIde.setVisibility(enabled ? View.VISIBLE : View.GONE);
+            if (!isLandscape()) binding.localGamesNavigation.prepareMenu(
+                destination -> RootTabPreference.isVisible(activity, destination), selected);
+            int[] ids = destinations();
+            View[] tabs = topTabs();
+            for (int index = 0; index < ids.length; index++) {
+                tabs[index].setVisibility(RootTabPreference.isVisible(activity, ids[index]) ? View.VISIBLE : View.GONE);
+            }
         } finally {
             updating = false;
         }

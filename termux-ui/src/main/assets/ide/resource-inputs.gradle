@@ -1,0 +1,272 @@
+// Thin SDK adapter. Original AGP owns dependency order, generated roots and grouping.
+def request = new groovy.json.JsonSlurper().parse(new File(@@REQUEST@@))
+def destination = new File(@@OUTPUT@@)
+def variants = [:]
+def failures = [:]
+def variantObjects = [:]
+// These are verified AGP task members; AGP computes the actual source-set order.
+def supportedAgp = [@@SUPPORTED_AGP@@]
+def privateCall = { target, name, Object... arguments ->
+    Class owner = target.class
+    while (owner != null) {
+        def method = owner.declaredMethods.find { it.name == name && it.parameterCount == arguments.length }
+        if (method != null) { method.accessible = true; return method.invoke(target, arguments) }
+        owner = owner.superclass
+    }
+    throw new IllegalStateException('Missing verified AGP Manifest method: ' + name)
+}
+def privateField = { target, name ->
+    Class owner = target.class
+    while (owner != null) {
+        def field = owner.declaredFields.find { it.name == name }
+        if (field != null) { field.accessible = true; return field.get(target) }
+        owner = owner.superclass
+    }
+    throw new IllegalStateException('Missing verified AGP Manifest field: ' + name)
+}
+def asFile = { value -> value instanceof File ? value : value.asFile }
+def resEntries = { variant -> variant.sources.res?.getVariantSources()?.collectMany { it.directoryEntries } ?: [] }
+def registeredResourceDirectory = { project, entry ->
+    if (!entry.name.startsWith('res-')) throw new IllegalStateException('Unknown generated resource source')
+    def name = entry.name.substring(4)
+    def path = project.layout.buildDirectory.dir('generated/res/' + name).get().asFile
+    if (!project.tasks.named(name).get().outputs.files.files.contains(path))
+        throw new IllegalStateException('Generated resource output differs from its AGP registration: ' + name)
+    path
+}
+def resourceLayers = { project, task, variant ->
+    def computer = task.resourcesComputer
+    def custom = resEntries(variant).findAll { it.isUserAdded && it.isGenerated }
+    if (custom.isEmpty()) return computer.compute(false, null, task.renderscriptGeneratedResDir)
+
+    // Gradle rejects resolving a mapped custom producer before it runs. Use the
+    // AGP-registered directory and verify it against the producer's own outputs.
+    def paths = custom.collect { registeredResourceDirectory(project, it) }
+    def layers = []
+    privateCall(computer, 'addLibraryResources', computer.libraries.orNull, layers, false, null)
+    def ordered = computer.resources.get().collectEntries { name, input -> [(name): input.sourceDirectories] }
+    layers.addAll(privateCall(computer, 'getResSet', ordered, null))
+    def generated = layers.find { it.configName == 'generated' && !it.isFromDependency() }
+    if (generated == null) throw new IllegalStateException('AGP generated resource set unavailable')
+    if (task.renderscriptGeneratedResDir.isPresent()) generated.addSource(task.renderscriptGeneratedResDir.get().asFile)
+    generated.addSources(computer.generatedResOutputDir.files)
+    generated.addSources(paths)
+    generated.addSources(computer.microApkResDirectory.files)
+    if (computer.generatedLocaleConfig.isPresent()) generated.addSource(computer.generatedLocaleConfig.get().asFile)
+    layers
+}
+def navigationFolders = { project, producer, selected, cap ->
+    try {
+        return producer.navFilesFolders.get().collect { it.asFile }
+    } catch (RuntimeException blocked) {
+        if (!(blocked instanceof org.gradle.api.InvalidUserCodeException)
+            && !(blocked.cause instanceof org.gradle.api.InvalidUserCodeException)) throw blocked
+        def variant = variantObjects[project.path]?.get(selected)
+        if (variant == null) throw blocked
+        def computer = project.tasks.named('merge' + cap + 'Resources').get().resourcesComputer
+        def provider = project.provider { project.layout.projectDirectory }
+        return resEntries(variant).collectMany { entry ->
+            if (entry.isGenerated && entry.isUserAdded) return [registeredResourceDirectory(project, entry)]
+            if (entry.isGenerated && entry.name == 'generated_res') return computer.generatedResOutputDir.files.toList()
+            entry.asFiles(provider).get().collect { it.asFile }
+        }.collect { new File(it, 'navigation') }
+    }
+}
+def navigationSources = { project, plugin, selected, libraries, outputs ->
+    def sources = [:]
+    if (outputs.isEmpty()) return sources
+    def extract = plugin.class.classLoader.loadClass('com.android.build.gradle.tasks.ExtractDeepLinksTask')
+    def candidates = [[projectPath: project.path, variant: selected]] + libraries.findAll { it.projectPath }
+    candidates.unique { [it.projectPath, it.variant] }.each { candidate ->
+        def variant = candidate.variant
+        def cap = variant.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + variant.substring(1)
+        def producerProject = project.rootProject.findProject(candidate.projectPath)
+        def producer = producerProject?.tasks?.findByName('extractDeepLinks' + cap)
+        if (!extract.isInstance(producer)) return
+        def output = producer.navigationJson.get().asFile.absolutePath
+        if (!outputs.contains(output)) return
+        try {
+            def folders = navigationFolders(producerProject, producer, variant, cap).collect { it.absolutePath }.unique()
+            if (folders.size() <= 32) sources[output] = folders
+        } catch (Exception ignored) {
+            // A task-provided navigation source can still require an actual build.
+        }
+    }
+    sources
+}
+def testFixturesInputs = { plugin, variant ->
+    def type = plugin.class.classLoader.loadClass('com.android.build.api.variant.HasTestFixtures')
+    def fixture = type.isInstance(variant) ? variant.testFixtures : null
+    if (fixture == null) return null
+    def roots = [fixture.sources.java, fixture.sources.kotlin].findAll { it != null }
+        .collectMany { it.all.get().collect { dir -> dir.asFile.absolutePath } }.unique()
+    if (roots.size() > 64) throw new IllegalStateException('Test fixtures source root limit')
+    def result = [status: 'ok', variant: variant.name, component: fixture.name,
+        buildType: fixture.buildType, productFlavors: fixture.productFlavors.collectEntries { [(it.first): it.second] },
+        sources: roots]
+    try {
+        def classpath = fixture.compileClasspath.files.collect { it.absolutePath }
+        if (classpath.size() > 1024) throw new IllegalStateException('Test fixtures classpath limit')
+        result.classpath = classpath
+    } catch (Exception error) {
+        result.classpathError = (error.class.simpleName + ': ' + error.message).take(512)
+    }
+    result
+}
+def manifestSources = { p, plugin, selected ->
+    def cap = selected.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + selected.substring(1)
+    boolean application = p.plugins.hasPlugin('com.android.application')
+    def task = p.tasks.named('process' + cap + (application ? 'MainManifest' : 'Manifest')).get()
+    def namespace = task.namespace.get()
+    def mainFile = asFile(task.mainManifest.get())
+    def main
+    if (mainFile.isFile()) main = [path: mainFile.absolutePath]
+    else if (!application) {
+        // Reuse the same original SDK function as ProcessLibraryManifest, in an owned temp dir.
+        def dir = java.nio.file.Files.createTempDirectory('termux-ide-manifest-').toFile()
+        File generated = null
+        try {
+            def helper = plugin.class.classLoader.loadClass('com.android.build.gradle.tasks.ProcessLibraryManifestKt')
+            generated = helper.getMethod('createTempLibraryManifest', File, String).invoke(null, dir, namespace)
+            if (generated.length() > 65536) throw new IllegalStateException('Generated library Manifest limit')
+            main = [generated: true, sourcePath: mainFile.absolutePath, text: generated.getText('UTF-8')]
+        } finally { if (generated != null) generated.delete(); dir.delete() }
+    } else throw new IllegalStateException('Main Manifest source missing')
+    def options = [packageOverride: application ? task.packageOverride.get() : namespace,
+        profileable: application ? task.profileable.get() : false,
+        testOnly: application ? task.testOnly.get() : false,
+        makeAaptSafe: !application && task.aaptFriendlyManifestOutputDirectory.isPresent(),
+        checkMainPackage: true,
+        features: application ? task.optionalFeatures.get().collect { it.name() } :
+            (privateField(task, 'isNamespaced') ? ['FULLY_NAMESPACE_LOCAL_RESOURCES'] : [])]
+    ['minSdkVersion', 'targetSdkVersion', 'maxSdkVersion'].each { key ->
+        def value = task.getProperty(key).orNull
+        if (value != null) options[key] = value
+    }
+    def libraries = [], navigation = [], navSources = [:]
+    if (application) {
+        ['versionCode', 'versionName', 'compileSdk', 'featureName'].each { key ->
+            def value = task.getProperty(key).orNull
+            if (value != null) options[key] = value
+        }
+        options.extractNativeLibs = task.jniLibsUseLegacyPackaging.get()
+        options.dependencyFeatureNames = privateCall(task, 'getDependencyFeatureNames')
+        if (task.addLocaleConfigAttribute.get()) {
+            def configName = plugin.class.classLoader.loadClass('com.android.build.gradle.tasks.GenerateLocaleConfigTaskKt').getField('LOCALE_CONFIG_FILE_NAME').get(null)
+            def utility = plugin.class.classLoader.loadClass('com.android.ide.common.resources.LocaleConfigGeneratorKt')
+            options.localeConfigAttribute = utility.getMethod('generateLocaleConfigManifestAttribute', String).invoke(null, configName)
+        }
+        def producers = [:]
+        def variantAttribute = plugin.class.classLoader.loadClass('com.android.build.gradle.internal.attributes.VariantAttr').getField('ATTRIBUTE').get(null)
+        ['manifests', 'featureManifests'].each { field ->
+            def collection = privateField(task, field)
+            if (collection != null) collection.artifacts.each { artifact ->
+                def id = artifact.id.componentIdentifier
+                if (id instanceof org.gradle.api.artifacts.component.ProjectComponentIdentifier && id.build.isCurrentBuild()) {
+                    def resolvedVariant = artifact.variant.attributes.getAttribute(variantAttribute)
+                    if (resolvedVariant == null) throw new IllegalStateException('Missing original Manifest producer variant')
+                    producers[artifact.file.absolutePath] = [projectPath: id.projectPath, variant: resolvedVariant.name]
+                }
+            }
+        }
+        libraries = privateCall(task, 'computeFullProviderList').collect { provider ->
+            def item = [name: provider.name, path: provider.manifest.absolutePath]
+            if (producers.containsKey(item.path)) item.putAll(producers[item.path])
+            item
+        }
+        navigation = task.navigationJsons?.files?.collect { it.absolutePath } ?: []
+        if (navigation.size() <= 32) navSources = navigationSources(p, plugin, selected, libraries, navigation)
+    }
+    def overlays = task.manifestOverlayFilePaths.get().findAll { it.isFile() }.collect { it.absolutePath }
+    def placeholders = task.manifestPlaceholders.get()
+    if (overlays.size() > 32 || libraries.size() > 64 || navigation.size() > 32 || placeholders.size() > 128)
+        throw new IllegalStateException('Manifest input collection limit')
+    [status: 'ok', engine: 'AGP ManifestProcessorTask.inputs', schemaVersion: 1,
+        variant: selected, type: application ? 'APPLICATION' : 'LIBRARY', namespace: namespace,
+        main: main, overlays: overlays, libraries: libraries, navigation: navigation, navigationSources: navSources,
+        referencePath: asFile((application ? task.mergedManifest : task.manifestOutputFile).get()).absolutePath,
+        placeholders: placeholders, options: options]
+}
+gradle.beforeProject { p ->
+    ['com.android.application', 'com.android.library'].each { id ->
+        p.pluginManager.withPlugin(id) {
+            def names = []
+            variants[p.path] = names
+            variantObjects[p.path] = [:]
+            try {
+                def components = p.extensions.getByName('androidComponents')
+                components.onVariants(components.selector().all(), { v -> names.add(v.name); variantObjects[p.path][v.name] = v } as org.gradle.api.Action)
+            } catch (Exception error) { failures[p.path] = error.class.simpleName + ': ' + error.message }
+        }
+    }
+}
+gradle.projectsEvaluated {
+    if (gradle.rootProject.projectDir.canonicalPath != request.project) return
+    def modules = [:]
+    if (variants.size() > 128) return
+    variants.each { path, names ->
+        def result = [status: 'unavailable']
+        modules[path] = result
+        try {
+            def p = gradle.rootProject.project(path)
+            if (failures[path]) throw new IllegalStateException(failures[path])
+            def plugin = p.plugins.findPlugin('com.android.application') ?: p.plugins.findPlugin('com.android.library')
+            def version = plugin.class.classLoader.loadClass('com.android.Version').getField('ANDROID_GRADLE_PLUGIN_VERSION').get(null)
+            result.agp = version
+            if (!(version in supportedAgp)) throw new IllegalStateException('Resource inputs require AGP ' + supportedAgp.join(', '))
+            def selected = request.selections[path]
+            if (!names.contains(selected)) selected = names ? names.first() : null
+            if (selected == null) throw new IllegalStateException('No Android main variant')
+            result.variant = selected
+            try {
+                def fixture = testFixturesInputs(plugin, variantObjects[path][selected])
+                if (fixture != null) result.testFixtures = fixture
+            } catch (Exception error) {
+                result.testFixtures = [status: 'unavailable', message: (error.class.simpleName + ': ' + error.message).take(512)]
+            }
+            def task = p.tasks.named('merge' + selected.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + selected.substring(1) + 'Resources').get()
+            def layers = resourceLayers(p, task, variantObjects[path][selected])
+            if (layers.size() > 16) throw new IllegalStateException('Resource layer limit')
+            int count = 0
+            result.layers = layers.collect { layer ->
+                def roots = layer.sourceFiles.collect { it.absolutePath }
+                count += roots.size()
+                if (roots.size() > 16 || count > 64) throw new IllegalStateException('Resource root limit')
+                [name: layer.configName, dependency: layer.isFromDependency(), roots: roots]
+            }
+            result.status = 'ok'
+            try {
+                def type = plugin.class.classLoader.loadClass('com.android.build.api.artifact.SingleArtifact$MERGED_MANIFEST').getField('INSTANCE').get(null)
+                def manifest = variantObjects[path][selected].artifacts.get(type).get().asFile
+                result.manifestInput = [status: 'ok', engine: 'AGP SingleArtifact.MERGED_MANIFEST', variant: selected, path: manifest.absolutePath]
+            } catch (Exception error) {
+                result.manifestInput = [status: 'unavailable', message: (error.class.simpleName + ': ' + error.message).take(512)]
+            }
+            if (p.plugins.hasPlugin('com.android.application')) {
+                try {
+                    def variant = variantObjects[path][selected]
+                    def cap = selected.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + selected.substring(1)
+                    def link = p.tasks.named('process' + cap + 'Resources').get()
+                    result.linkedResourceIds = [variant: selected, applicationId: variant.applicationId.get(),
+                        path: link.stableIdsOutputFileProperty.get().asFile.absolutePath]
+                } catch (Exception ignored) {
+                    // Some application variants do not run the standard AGP link task.
+                }
+            }
+            try {
+                result.manifestSources = manifestSources(p, plugin, selected)
+            } catch (Exception error) {
+                result.manifestSources = [status: 'unavailable', engine: 'AGP ManifestProcessorTask.inputs',
+                    schemaVersion: 1, variant: selected,
+                    message: (error.class.simpleName + ': ' + error.message).take(512)]
+            }
+        } catch (Exception error) {
+            result.remove('layers')
+            result.message = (error.class.simpleName + ': ' + error.message).take(512)
+        }
+    }
+    def text = groovy.json.JsonOutput.toJson([schemaVersion: 1, project: request.project,
+        engine: 'AGP DependencyResourcesComputer.compute', modules: modules])
+    if (text.getBytes('UTF-8').length > 1048576) return
+    destination.setText(text, 'UTF-8')
+}

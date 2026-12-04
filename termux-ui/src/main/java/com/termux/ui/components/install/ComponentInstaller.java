@@ -476,7 +476,7 @@ public final class ComponentInstaller {
         return value;
     }
 
-    private static String sha256(File file) throws IOException {
+    public static String sha256(File file) throws IOException {
         MessageDigest digest;
         try {
             digest = MessageDigest.getInstance("SHA-256");

@@ -17,6 +17,8 @@ ext {
     compileSdkVersion = compileSdkVersion
 }
 
+apply from: 'gradle/ide-components.gradle'
+
 allprojects {
     repositories {
         maven { url 'https://maven.aliyun.com/repository/public/' }
