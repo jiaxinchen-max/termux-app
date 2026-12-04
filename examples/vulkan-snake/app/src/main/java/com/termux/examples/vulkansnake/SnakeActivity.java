@@ -4,6 +4,7 @@ import android.app.*;
 import android.os.*;
 import android.content.*;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.media.*;
 import android.view.*;
 import android.widget.*;
@@ -33,7 +34,7 @@ public final class SnakeActivity extends Activity {
         super.onCreate(state);getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);preferences=getSharedPreferences("rainbow_snake",MODE_PRIVATE);readSettings();
         if(!loadGame(false))GameNative.reset((int)System.nanoTime(),wrap,grid);
         try{tone=new ToneGenerator(AudioManager.STREAM_MUSIC,25);}catch(RuntimeException ignored){}
-        LinearLayout root=column();root.setBackgroundColor(0xff08101e);TextView title=label("彩虹贪吃蛇",25);title.setTypeface(null,1);root.addView(title);
+        LinearLayout root=column();root.setBackgroundColor(0xff08101e);TextView title=label("彩虹贪吃蛇",25);title.setTypeface(null,Typeface.BOLD);root.addView(title);
         score=label("",16);score.setId(ID_SCORE);root.addView(score);graphics=label("正在初始化 Vulkan…",12);graphics.setSingleLine(true);graphics.setEllipsize(android.text.TextUtils.TruncateAt.END);root.addView(graphics);
         TextView hint=label("每节身体独立颜色 · 点击开始，滑动棋盘或使用方向键",12);hint.setTextColor(0xff9bb1cb);root.addView(hint);
         surface=new GameSurface();surface.setId(ID_SURFACE);root.addView(surface,new LinearLayout.LayoutParams(-1,0,1));
