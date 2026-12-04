@@ -41,7 +41,7 @@
     <string name="ide_accept_prepare">同意并准备</string>
     <string name="ide_files">文件</string>
     <string name="ide_task">任务日志</string>
-    <string name="ide_build">构建 APK</string>
+    <string name="ide_build">构建</string>
     <string name="ide_task_running">Android 开发任务进行中</string>
     <string name="ide_import_project">导入项目文件夹</string>
     <string name="ide_new_entry">新建…</string>

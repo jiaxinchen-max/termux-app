@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ide_build_actions">构建操作</string>
     <string name="ide_build_scope_project">整个项目（Project）</string>
     <string name="ide_build_scope_module">选择模块（Module）</string>
     <string name="ide_clean_project">清理项目（Clean Project）</string>
@@ -11,6 +10,5 @@
     <string name="ide_make_module">增量编译模块（Make Module）</string>
     <string name="ide_build_module">构建模块（Build Module）</string>
     <string name="ide_rebuild_module">重建模块（Rebuild Module）</string>
-    <string name="ide_build_actions_help">Clean 清理构建产物；Make 增量组装 Android 当前变体；Build 执行 Gradle build，包含已配置的检查；Rebuild 先清理再构建。项目操作覆盖支持该操作的已同步模块，模块依赖也可能参与执行。导出 APK 请使用“构建 APK”。</string>
     <string name="ide_build_action_unavailable">同步模型中缺少此操作所需的任务。</string>
 </resources>

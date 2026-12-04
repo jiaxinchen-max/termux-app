@@ -34,7 +34,6 @@ final class IdeWorkspaceToolbar extends LinearLayout {
         OUTLINE(R.string.ide_symbol_outline, R.drawable.ide_ic_symbol_outline, true),
         PROJECT_INDEX(R.string.ide_project_index, R.drawable.local_games_ic_library, true),
         BUILD(R.string.ide_build, R.drawable.ide_ic_build, true),
-        BUILD_ACTIONS(R.string.ide_build_actions, R.drawable.ide_ic_build, true),
         GRADLE_TASKS(R.string.ide_gradle_tasks, R.drawable.ide_ic_gradle, true),
         TERMINAL(R.string.ide_terminal, R.drawable.local_games_ic_terminal, true),
         BUILD_LOG(R.string.ide_task, R.drawable.ide_ic_log, true),
@@ -148,16 +147,28 @@ final class IdeWorkspaceToolbar extends LinearLayout {
         addView(overflow, new LayoutParams(-1, dp(RAIL_WIDTH_DP)));
 
         String stored = preferences.getString(KEY, DEFAULT_SHORTCUTS);
+        boolean migratedBuild = false;
         for (String name : stored.split(",")) {
             if (pinned.size() == LIMIT) break;
             if (name.isEmpty()) continue;
+            if ("BUILD_ACTIONS".equals(name)) { name = "BUILD"; migratedBuild = true; }
             try {
                 Action action = Action.valueOf(name);
                 if (action.canPin()) pinned.add(action);
             }
             catch (IllegalArgumentException ignored) { /* A previously pinned action may have been removed. */ }
         }
+        if (migratedBuild) saveShortcuts();
         renderShortcuts();
+    }
+
+    private void saveShortcuts() {
+        StringBuilder value = new StringBuilder();
+        for (Action item : pinned) {
+            if (value.length() != 0) value.append(',');
+            value.append(item.name());
+        }
+        preferences.edit().putString(KEY, value.toString()).apply();
     }
 
     boolean isPinned(Action action) { return pinned.contains(action); }
@@ -226,12 +237,7 @@ final class IdeWorkspaceToolbar extends LinearLayout {
                 }
                 pinned.add(action);
             }
-            StringBuilder value = new StringBuilder();
-            for (Action item : pinned) {
-                if (value.length() != 0) value.append(',');
-                value.append(item.name());
-            }
-            preferences.edit().putString(KEY, value.toString()).apply();
+            saveShortcuts();
             renderShortcuts();
         });
         for (int i = 0; i < candidates.length; i++) list.setItemChecked(i, pinned.contains(candidates[i]));

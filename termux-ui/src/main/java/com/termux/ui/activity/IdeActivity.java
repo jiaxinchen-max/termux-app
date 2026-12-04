@@ -105,7 +105,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     private enum ProjectPane {
         SHORTCUTS(R.string.ide_customize_sidebar), TOOLS(R.string.ide_preferences), SEARCH(R.string.ide_project_search),
         INDEX(R.string.ide_project_index), TASKS(R.string.ide_gradle_tasks), VARIANTS(R.string.ide_gradle_variants),
-        BUILD(R.string.ide_build), BUILD_ACTIONS(R.string.ide_build_actions), OUTLINE(R.string.ide_symbol_outline);
+        BUILD(R.string.ide_build), OUTLINE(R.string.ide_symbol_outline);
         final int title;
         ProjectPane(int title) { this.title = title; }
     }
@@ -1038,7 +1038,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
 
     private void restoreProjectPane(String name) {
         if (name == null) return;
-        try { activePane = ProjectPane.valueOf(name); }
+        try { activePane = ProjectPane.valueOf("BUILD_ACTIONS".equals(name) ? "BUILD" : name); }
         catch (IllegalArgumentException ignored) { /* A removed pane falls back to the file tree. */ }
     }
 
@@ -1062,10 +1062,9 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             case SEARCH: showProjectSearch(); break;
             case INDEX: showProjectIndex(); break;
             case OUTLINE: showSymbolOutline(); break;
-            case TASKS: chooseGradleTarget(false, false); break;
-            case VARIANTS: chooseGradleTarget(false, true); break;
-            case BUILD: chooseGradleTarget(true, false); break;
-            case BUILD_ACTIONS: showBuildActions(); break;
+            case TASKS: chooseGradleTarget(false); break;
+            case VARIANTS: chooseGradleTarget(true); break;
+            case BUILD: build(); break;
         }
     }
 
@@ -1253,7 +1252,6 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         switch (action) {
             case FILES: return activePane == null && session.treeVisible;
             case BUILD: return activePane == ProjectPane.BUILD;
-            case BUILD_ACTIONS: return activePane == ProjectPane.BUILD_ACTIONS;
             case BUILD_LOG: return activeBottomPane == BottomPane.BUILD;
             case PROJECT_SEARCH: return activePane == ProjectPane.SEARCH;
             case PROJECT_INDEX: return activePane == ProjectPane.INDEX;
@@ -1290,7 +1288,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                 return !session.documents.isEmpty();
             case UNDO_REPLACEMENT:
                 return session.hasProjectReplacementUndo();
-            case BUILD_ACTIONS: case PROJECT_INDEX: case OUTLINE: case LAUNCH_APP: case GRADLE_TASKS: case GRADLE_VARIANTS: case PROJECT_SEARCH:
+            case BUILD: case PROJECT_INDEX: case OUTLINE: case LAUNCH_APP: case GRADLE_TASKS: case GRADLE_VARIANTS: case PROJECT_SEARCH:
                 return nativeSupported;
             case NATIVE_DEFINITION: case NATIVE_REFERENCES:
                 return nativeSupported && hasEditor && IdeClangdNavigation.supports(editing);
@@ -1327,7 +1325,6 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             case FILES: toggleTree(); break;
             case SAVE: save(null); break;
             case BUILD: build(); break;
-            case BUILD_ACTIONS: showBuildActions(); break;
             case BUILD_LOG: showBottomPane(activeBottomPane == BottomPane.BUILD ? null : BottomPane.BUILD); break;
             case UNDO_REPLACEMENT: undoProjectReplacement(); break;
             case DESIGNER: openLayoutDesigner(); break;
@@ -1361,8 +1358,8 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             case FIND: editorSearch.show(false); break;
             case FIND_REPLACE: editorSearch.show(true); break;
             case FORMAT: runLanguage(editing.getName().endsWith(".java") ? "format" : "xml-format"); break;
-            case GRADLE_TASKS: chooseGradleTarget(false, false); break;
-            case GRADLE_VARIANTS: chooseGradleTarget(false, true); break;
+            case GRADLE_TASKS: chooseGradleTarget(false); break;
+            case GRADLE_VARIANTS: chooseGradleTarget(true); break;
             case JAVA_COMPLETE: runLanguage("complete"); break;
             case JAVA_DEFINITION: runLanguage("definition"); break;
             case NATIVE_DEFINITION: runNativeNavigation(IdeClangdNavigation.Query.DEFINITION); break;
@@ -2467,15 +2464,12 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         }
     }
     private void build() {
-        chooseGradleTarget(true, false);
-    }
-    private void showBuildActions() {
         final File project;
         try { project = currentProject(); if (project == null) return; }
         catch (IOException error) { fail(error); return; }
         TextView loading = text(13);
         loading.setText(R.string.ide_loading_gradle_targets);
-        showTool(ProjectPane.BUILD_ACTIONS, loading);
+        showTool(ProjectPane.BUILD, loading);
         background(() -> {
             try {
                 return android.util.Pair.<IdeGradleBuildPlan, Exception>create(new IdeGradleBuildPlan(
@@ -2484,7 +2478,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         }, result -> {
             if (result.second != null) { loading.setText(failureMessage(result.second)); return; }
             IdeGradleBuildPlan targets = result.first;
-            showTool(ProjectPane.BUILD_ACTIONS, new IdeBuildActionsPanel(this, targets, plan -> {
+            showTool(ProjectPane.BUILD, new IdeBuildActionsPanel(this, targets, plan -> {
                 if (busy) return;
                 save(() -> {
                     if (canStartTask()) {
@@ -2497,11 +2491,11 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             }));
         });
     }
-    private void chooseGradleTarget(boolean apk, boolean variants) {
+    private void chooseGradleTarget(boolean variants) {
         final File project;
         try { project = currentProject(); if (project == null) return; }
         catch (IOException e) { fail(e); return; }
-        ProjectPane pane = variants ? ProjectPane.VARIANTS : apk ? ProjectPane.BUILD : ProjectPane.TASKS;
+        ProjectPane pane = variants ? ProjectPane.VARIANTS : ProjectPane.TASKS;
         TextView loading = text(13);
         loading.setText(R.string.ide_loading_gradle_targets);
         showTool(pane, loading);
@@ -2521,27 +2515,18 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             IdeGradleTargets targets = result.first;
             List<Object> choices = new ArrayList<>();
             if (variants) choices.addAll(targets.variants);
-            else if (apk) {
-                for (IdeGradleTargets.Variant variant : targets.variants)
-                    if (variant.selected && variant.apk) choices.add(variant);
-            } else choices.addAll(targets.tasks);
+            else choices.addAll(targets.tasks);
             if (choices.isEmpty()) {
                 loading.setText(R.string.ide_gradle_no_targets);
                 return;
             }
             LinearLayout layout = new LinearLayout(this);
             layout.setOrientation(LinearLayout.VERTICAL);
-            if (apk) {
-                Button actions = new Button(this);
-                actions.setText(R.string.ide_build_actions);
-                actions.setOnClickListener(view -> showBuildActions());
-                layout.addView(actions);
-            }
             ListView list = new ListView(this);
             list.setId(R.id.ide_gradle_target_list);
             list.setItemsCanFocus(true);
             list.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
-            int actionLabel = variants ? R.string.ide_sync_project : apk ? R.string.ide_build : R.string.ide_gradle_run;
+            int actionLabel = variants ? R.string.ide_sync_project : R.string.ide_gradle_run;
             int actionIcon = variants ? R.drawable.local_games_ic_refresh : R.drawable.local_games_ic_play;
             ArrayAdapter<Object> adapter = new ArrayAdapter<Object>(this, android.R.layout.simple_list_item_1, choices) {
                 @Override public View getView(int position, View recycled, ViewGroup parent) {
@@ -2596,10 +2581,6 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             return;
         }
         IdeGradleTargets.Variant variant = (IdeGradleTargets.Variant) choice;
-        if (pane == ProjectPane.BUILD) {
-            save(() -> startTask("build", project.getName(), variant.task, null, targets.syncedAt));
-            return;
-        }
         try {
             String selections = targets.selections().put(variant.module, variant.name).toString();
             save(() -> startTask("sync", project.getName(), null, selections, targets.syncedAt));

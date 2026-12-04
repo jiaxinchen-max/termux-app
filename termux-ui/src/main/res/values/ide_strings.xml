@@ -46,7 +46,7 @@
     <string name="ide_accept_prepare">Accept and prepare</string>
     <string name="ide_files">Files</string>
     <string name="ide_task">Build log</string>
-    <string name="ide_build">Build APK</string>
+    <string name="ide_build">Build</string>
     <string name="ide_task_running">Android development task running</string>
     <string name="ide_import_project">Import project folder</string>
     <string name="ide_new_entry">New…</string>

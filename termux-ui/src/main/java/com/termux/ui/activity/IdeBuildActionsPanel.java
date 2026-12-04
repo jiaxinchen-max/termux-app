@@ -1,6 +1,7 @@
 package com.termux.ui.activity;
 
 import android.content.Context;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
 import com.termux.ui.R;
@@ -8,7 +9,7 @@ import com.termux.ui.ide.IdeGradleBuildPlan;
 import java.io.IOException;
 import java.util.function.Consumer;
 
-/** Project and selected-module build operations, with their exact synchronized targets. */
+/** Project and selected-module operations in the workspace's compact build-row format. */
 final class IdeBuildActionsPanel extends ScrollView {
     private static final int[] PROJECT_LABELS = { R.string.ide_clean_project, R.string.ide_make_project,
         R.string.ide_build_project, R.string.ide_rebuild_project };
@@ -22,10 +23,7 @@ final class IdeBuildActionsPanel extends ScrollView {
     IdeBuildActionsPanel(Context context, IdeGradleBuildPlan targets, Consumer<IdeGradleBuildPlan.Plan> execute) {
         super(context);
         LinearLayout body = column();
-        int padding = Math.round(8 * getResources().getDisplayMetrics().density);
-        body.setPadding(padding, padding, padding, padding);
         addView(body);
-        label(body, context.getString(R.string.ide_build_actions_help));
         label(body, context.getString(R.string.ide_build_scope_project));
         actions(body, targets, null, execute, PROJECT_LABELS, PROJECT_IDS);
         label(body, context.getString(R.string.ide_build_scope_module));
@@ -55,21 +53,36 @@ final class IdeBuildActionsPanel extends ScrollView {
     }
     private void label(LinearLayout body, String text) {
         TextView label = new TextView(getContext()); label.setText(text);
+        label.setTextSize(13);
+        label.setPadding(dp(12), dp(8), dp(12), dp(8));
+        label.setTextColor(androidx.core.content.ContextCompat.getColor(getContext(), R.color.local_games_on_surface));
         body.addView(label, new LinearLayout.LayoutParams(-1, -2));
     }
+    private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
     private void actions(LinearLayout body, IdeGradleBuildPlan targets, String module,
                          Consumer<IdeGradleBuildPlan.Plan> execute, int[] labels, int[] ids) {
         for (IdeGradleBuildPlan.Action action : IdeGradleBuildPlan.Action.values()) {
-            Button button = new Button(getContext());
-            button.setId(ids[action.ordinal()]); button.setText(labels[action.ordinal()]); button.setAllCaps(false);
-            body.addView(button, new LinearLayout.LayoutParams(-1, -2));
+            LinearLayout row = new LinearLayout(getContext());
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            TextView title = new TextView(getContext());
+            title.setText(labels[action.ordinal()]); title.setTextSize(13);
+            title.setTextColor(androidx.core.content.ContextCompat.getColor(getContext(), R.color.local_games_on_surface));
+            title.setPadding(dp(12), dp(8), 0, dp(8));
+            title.setMaxLines(2); title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            row.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+            Button button = IdeWorkspaceToolbar.iconButton(getContext(), labels[action.ordinal()], R.drawable.local_games_ic_play);
+            button.setId(ids[action.ordinal()]);
+            if (module != null) button.setContentDescription(getContext().getString(labels[action.ordinal()]) + " · " + module);
+            row.addView(button, new LinearLayout.LayoutParams(dp(48), dp(48)));
+            body.addView(row, new LinearLayout.LayoutParams(-1, -2));
             try {
                 IdeGradleBuildPlan.Plan plan = targets.plan(action, module);
-                label(body, plan.summary());
                 button.setOnClickListener(view -> execute.accept(plan));
             } catch (IOException unavailable) {
                 button.setEnabled(false);
-                label(body, getContext().getString(R.string.ide_build_action_unavailable));
+                row.setAlpha(0.4f);
+                androidx.appcompat.widget.TooltipCompat.setTooltipText(title,
+                    getContext().getString(R.string.ide_build_action_unavailable));
             }
         }
     }
