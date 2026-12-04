@@ -187,6 +187,22 @@ public class IdeToolchainScriptTest {
         }
     }
     @Test public void gradleFailureIsNotConvertedToSuccess() throws Exception { assertEquals(23, run("build", "23")); }
+    @Test public void batchRunsMultipleExactTargetsWithSupportedOptions() throws Exception {
+        String unusual = ":module with spaces:report;$(touch SHOULD_NOT_EXIST)";
+        assertEquals(0, runTarget("gradle-batch", "0", ":app:build", unusual, "--offline", "--warning-mode", "all"));
+        List<String> args = Files.readAllLines(calls.toPath());
+        assertEquals(Arrays.asList("--offline", "--warning-mode", "all", ":app:build", unusual), args.subList(args.size() - 5, args.size()));
+        assertFalse(new File(project, "SHOULD_NOT_EXIST").exists());
+    }
+    @Test public void batchRefusesMissingTargetsOrAdditionalOptions() throws Exception {
+        for (String[] args : new String[][] {{}, {"--offline"}, {":app:build", "--init-script=evil"}, {":app:build", "--offline", ":other:build"}}) {
+            assertEquals(2, runTarget("gradle-batch", "0", args));
+            assertEquals(0, calls.length());
+        }
+    }
+    @Test public void batchFailureIsNotConvertedToSuccess() throws Exception {
+        assertEquals(23, runTarget("gradle-batch", "23", ":app:build", ":lib:build"));
+    }
     @Test public void incompatibleJdkStopsBeforeRunningProject() throws Exception {
         executable(new File(jdk, "bin/java"), "echo 'openjdk version \"25.0.1\"' >&2\n");
         assertNotEquals(0, run("build", "0")); assertEquals(0, calls.length()); assertTrue(output.contains("JDK 17–21"));

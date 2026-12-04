@@ -34,6 +34,7 @@ final class IdeWorkspaceToolbar extends LinearLayout {
         OUTLINE(R.string.ide_symbol_outline, R.drawable.ide_ic_symbol_outline, true),
         PROJECT_INDEX(R.string.ide_project_index, R.drawable.local_games_ic_library, true),
         BUILD(R.string.ide_build, R.drawable.ide_ic_build, true),
+        BUILD_ACTIONS(R.string.ide_build_actions, R.drawable.ide_ic_build, true),
         GRADLE_TASKS(R.string.ide_gradle_tasks, R.drawable.ide_ic_gradle, true),
         TERMINAL(R.string.ide_terminal, R.drawable.local_games_ic_terminal, true),
         BUILD_LOG(R.string.ide_task, R.drawable.ide_ic_log, true),

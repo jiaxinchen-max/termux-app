@@ -129,12 +129,20 @@ check)
   echo 'Gradle externalNativeBuild/NDK ABI and API compatibility is NOT verified.'
   exit "$result"
   ;;
-build|gradle)
+build|gradle|gradle-batch)
   shift
-  test "$#" -ge 1 || { echo 'Select exactly one Gradle task from the synchronized model.'; exit 2; }
-  case "$1" in :?*) ;; *) echo 'Invalid Gradle task path'; exit 2;; esac
-  target="$1"
-  shift
+  targets=()
+  if test "$operation" = gradle-batch; then
+    while test "$#" -gt 0; do
+      case "$1" in :?*) targets+=("$1"); shift ;; *) break ;; esac
+    done
+    test "${#targets[@]}" -gt 0 || { echo 'Select synchronized Gradle targets.'; exit 2; }
+  else
+    test "$#" -ge 1 || { echo 'Select exactly one Gradle task from the synchronized model.'; exit 2; }
+    case "$1" in :?*) ;; *) echo 'Invalid Gradle task path'; exit 2;; esac
+    targets+=("$1")
+    shift
+  fi
   gradle_options=(--no-daemon --console=plain --max-workers=2 --no-watch-fs)
   while test "$#" -gt 0; do
     case "$1" in
@@ -168,7 +176,7 @@ build|gradle)
     gradle_options+=(--init-script "$IDE_GRADLE_NDK_INIT")
   fi
   bash "$gradle_command" "-Pandroid.aapt2FromMavenOverride=$IDE_AAPT2" \
-    "-Dorg.gradle.java.home=$JAVA_HOME" "${gradle_options[@]}" "$target"
+    "-Dorg.gradle.java.home=$JAVA_HOME" "${gradle_options[@]}" "${targets[@]}"
   ;;
 *) echo 'Unknown IDE operation'; exit 2 ;;
 esac

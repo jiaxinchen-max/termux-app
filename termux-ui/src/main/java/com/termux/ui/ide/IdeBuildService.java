@@ -42,6 +42,10 @@ public final class IdeBuildService extends Service {
         dispatch(context, new Intent(context, IdeBuildService.class).putExtra("operation", "clone")
             .putExtra("project", project).putExtra("cloneRemote", remote));
     }
+    public static void startBuildAction(Context context, String project, String action, String module, long syncedAt) {
+        dispatch(context, new Intent(context, IdeBuildService.class).putExtra("operation", "build-action")
+            .putExtra("project", project).putExtra("buildAction", action).putExtra("buildModule", module).putExtra("syncedAt", syncedAt));
+    }
     private static void dispatch(Context context, Intent intent) {
         if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent); else context.startService(intent);
     }
@@ -151,7 +155,7 @@ public final class IdeBuildService extends Service {
         }
         synchronized (JOB_LOCK) {
             if (owned) return START_NOT_STICKY;
-            if (!Arrays.asList("check", "prepare", "install-ndk", "build", "gradle", "sync", "clone").contains(operation)) { stopSelf(); return START_NOT_STICKY; }
+            if (!Arrays.asList("check", "prepare", "install-ndk", "build", "gradle", "build-action", "sync", "clone").contains(operation)) { stopSelf(); return START_NOT_STICKY; }
             try {
                 recover(this); Properties previous = store.read();
                 if (previous.containsKey("cloneCleanup")) {
@@ -164,6 +168,7 @@ public final class IdeBuildService extends Service {
         String project = intent.getStringExtra("project");
         String task = intent.getStringExtra("gradleTask"), variants = intent.getStringExtra("variants");
         String remote = intent.getStringExtra("cloneRemote");
+        String buildAction = intent.getStringExtra("buildAction"), buildModule = intent.getStringExtra("buildModule");
         long syncedAt = intent.getLongExtra("syncedAt", 0);
         Properties state = new Properties();
         state.setProperty("id", UUID.randomUUID().toString());
@@ -171,17 +176,20 @@ public final class IdeBuildService extends Service {
         state.setProperty("project", project == null ? "" : project);
         state.setProperty("state", "queued");
         if (task != null) state.setProperty("gradleTask", task);
+        if (buildAction != null) state.setProperty("buildAction", buildAction);
+        if (buildModule != null) state.setProperty("buildModule", buildModule);
         try { store.write(state); }
         catch (IOException e) { synchronized (JOB_LOCK) { owned = false; } stopSelf(); return START_NOT_STICKY; }
         worker.execute(() -> {
-            try { execute(operation, project, task, variants, syncedAt, remote, state); }
+            try { execute(operation, project, task, variants, syncedAt, remote, buildAction, buildModule, state); }
             finally { new Handler(Looper.getMainLooper()).post(() -> {
                 synchronized (JOB_LOCK) { owned = false; stopSelf(); }
             }); }
         });
         return START_NOT_STICKY;
     }
-    private void execute(String operation, String projectName, String task, String variants, long syncedAt, String remote, Properties state) {
+    private void execute(String operation, String projectName, String task, String variants, long syncedAt, String remote,
+                         String buildAction, String buildModule, Properties state) {
         state.setProperty("state", "running");
         state.setProperty("started", Long.toString(System.currentTimeMillis()));
         try {
@@ -192,7 +200,8 @@ public final class IdeBuildService extends Service {
             if (Build.VERSION.SDK_INT < 26) throw new IOException("Native Android development tools require Android 8 or later.");
             IdeWorkspace workspace = new IdeWorkspace(new File(getFilesDir(), "home/projects"));
             if ("clone".equals(operation)) { cloneRepository(workspace, projectName, remote, state); return; }
-            boolean gradle = "build".equals(operation) || "gradle".equals(operation);
+            boolean actionBuild = "build-action".equals(operation);
+            boolean gradle = "build".equals(operation) || "gradle".equals(operation) || actionBuild;
             boolean sync = "sync".equals(operation);
             File project = (gradle || sync) ? workspace.project(projectName) : new File(getFilesDir(), "home");
             if (!project.isDirectory()) throw new IOException("Project does not exist");
@@ -209,11 +218,16 @@ public final class IdeBuildService extends Service {
             IdeGradleNdk ndk = gradle || sync ? IdeGradleNdk.prepare(this, taskDirectory) : null;
             Set<String> ndkAttempts = new HashSet<>();
             org.json.JSONObject selections = null;
+            IdeGradleBuildPlan.Plan buildPlan = null;
             if (gradle || variants != null) {
-                IdeGradleTargets targets = new IdeGradleTargets(new IdeProjectModelStore(getFilesDir())
-                    .readForLanguage(project, tools.identity()));
+                org.json.JSONObject model = new IdeProjectModelStore(getFilesDir()).readForLanguage(project, tools.identity());
+                IdeGradleTargets targets = new IdeGradleTargets(model);
                 if (targets.syncedAt != syncedAt) throw new IOException("Gradle model changed. Select the target again.");
-                if (gradle) targets.requireTask(task, "build".equals(operation));
+                if (actionBuild) {
+                    buildPlan = new IdeGradleBuildPlan(model).require(buildAction, buildModule, syncedAt);
+                    state.setProperty("gradleTask", buildPlan.summary());
+                    store.write(state);
+                } else if (gradle) targets.requireTask(task, "build".equals(operation));
                 if (variants != null) { selections = new org.json.JSONObject(variants); targets.requireSelections(selections); }
             }
             if (sync) {
@@ -235,7 +249,7 @@ public final class IdeBuildService extends Service {
                 return;
             }
             // Move all previous APK outputs outside the project before starting. Failure cannot expose them as a new result.
-            if (gradle) {
+            if (gradle && !actionBuild) {
                 IdeJobStore.isolatePreviousApks(project, workspace, new File(taskDirectory, "previous-apks"));
             }
             File script = new File(taskDirectory, "toolchain.sh");
@@ -247,8 +261,8 @@ public final class IdeBuildService extends Service {
             File setsid = new File(tools.prefix, "bin/setsid");
             if (!setsid.canExecute()) setsid = new File("/system/bin/setsid");
             if (!setsid.canExecute()) throw new IOException("Missing setsid. Install the Termux util-linux package first.");
-            ProcessBuilder builder = new ProcessBuilder(setsid.getPath(), new File(tools.prefix, "bin/bash").getPath(), runner.getPath(), operation);
-            if (gradle) {
+            ProcessBuilder builder = new ProcessBuilder(setsid.getPath(), new File(tools.prefix, "bin/bash").getPath(), runner.getPath(), actionBuild ? "gradle-batch" : operation);
+            if (gradle && !actionBuild) {
                 builder.command().add(task);
                 builder.command().addAll(tools.gradlePreferences.arguments());
             }
@@ -265,17 +279,22 @@ public final class IdeBuildService extends Service {
                 state.setProperty("logsenderInjected","debuggable-build-types");store.write(state);
             }
             int code;
-            do {
-                if (ndk != null) ndk.reset();
-                code = runTaskProcess(builder);
-            } while (code != 0 && installMissingNdk(ndk, tools, ndkAttempts));
+            if (actionBuild) {
+                List<String> command = new ArrayList<>(builder.command());
+                code = buildPlan.execute(phase -> {
+                    List<String> arguments = new ArrayList<>(command);
+                    arguments.addAll(phase); arguments.addAll(tools.gradlePreferences.arguments());
+                    builder.command(arguments);
+                    return runWithNdkRetry(builder, ndk, tools, ndkAttempts);
+                }, () -> cancelled);
+            } else code = runWithNdkRetry(builder, ndk, tools, ndkAttempts);
             state.setProperty("exit", Integer.toString(code));
             if (cancelled) state.setProperty("state", "cancelled");
             else if (code != 0) state.setProperty("state", "failed");
             else if ("prepare".equals(operation)) {
                 prepareIdeComponents();
                 state.setProperty("state", cancelled ? "cancelled" : "succeeded");
-            } else if (gradle) {
+            } else if (gradle && !actionBuild) {
                 List<File> apks = IdeJobStore.apks(project, workspace);
                 if (apks.isEmpty() && "build".equals(operation)) throw new IOException("Gradle returned success but produced no APK.");
                 File artifacts = new File(taskDirectory, "artifacts");
@@ -310,8 +329,19 @@ public final class IdeBuildService extends Service {
         }
     }
 
+    private int runWithNdkRetry(ProcessBuilder builder, IdeGradleNdk ndk, IdeToolchain tools, Set<String> attempts) throws Exception {
+        int code;
+        do {
+            if (ndk != null) ndk.reset();
+            code = runTaskProcess(builder);
+        } while (code != 0 && !cancelled && installMissingNdk(ndk, tools, attempts));
+        return code;
+    }
+
     private int runTaskProcess(ProcessBuilder builder) throws Exception {
         if (cancelled) throw new InterruptedException();
+        // A later Rebuild phase must not let cancellation mistake the previous phase's PID for its own.
+        Files.deleteIfExists(new File(taskDirectory, "pid").toPath());
         process = builder.start();
         process.getOutputStream().close();
         if (cancelled) killWhenReady();
@@ -515,10 +545,8 @@ public final class IdeBuildService extends Service {
                     throw new IOException("Unsupported tooling callback: " + method);
                 }
                 @Override public void notification(String method, Object params) {
-                    if (method.equals("client/logOutput") || method.equals("client/logMessage")) {
-                        try { byte[] bytes = (String.valueOf(params) + "\n").getBytes(StandardCharsets.UTF_8); log.write(bytes, bytes.length); }
-                        catch (IOException e) { child.destroy(); }
-                    }
+                    try { log.notification(method, params); }
+                    catch (IOException e) { child.destroy(); }
                 }
             })) {
                 toolingRpc = rpc;

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_build_actions">Build actions</string>
+    <string name="ide_build_scope_project">Project</string>
+    <string name="ide_build_scope_module">Module</string>
+    <string name="ide_clean_project">Clean Project</string>
+    <string name="ide_make_project">Make Project</string>
+    <string name="ide_build_project">Build Project</string>
+    <string name="ide_rebuild_project">Rebuild Project</string>
+    <string name="ide_clean_module">Clean Module</string>
+    <string name="ide_make_module">Make Module</string>
+    <string name="ide_build_module">Build Module</string>
+    <string name="ide_rebuild_module">Rebuild Module</string>
+    <string name="ide_build_actions_help">Clean removes build outputs. Make incrementally assembles the selected Android variants. Build runs Gradle build, including configured checks. Rebuild cleans first, then builds. Project actions include supported synchronized modules; module dependencies may also run. Use Build APK for APK export.</string>
+    <string name="ide_build_action_unavailable">The synchronized model does not provide all required tasks.</string>
+    <item name="ide_clean_project" type="id" />
+    <item name="ide_make_project" type="id" />
+    <item name="ide_build_project" type="id" />
+    <item name="ide_rebuild_project" type="id" />
+    <item name="ide_clean_module" type="id" />
+    <item name="ide_make_module" type="id" />
+    <item name="ide_build_module" type="id" />
+    <item name="ide_rebuild_module" type="id" />
+    <item name="ide_build_module_selector" type="id" />
+</resources>
