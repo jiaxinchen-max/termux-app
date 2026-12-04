@@ -62,6 +62,8 @@
     <string name="ide_create_menu">Menu XML</string>
     <string name="ide_create_drawable">Drawable XML</string>
     <string name="ide_delete_project">Delete project</string>
+    <string name="ide_remove_from_workspace">Remove from workspace</string>
+    <string name="ide_project_actions">Actions for project %1$s</string>
     <string name="ide_delete_warning">Permanently delete project %1$s and its files?</string>
     <string name="ide_project_name">Project name</string>
     <string name="ide_application_id">Application ID (e.g. com.example.app)</string>

@@ -10,6 +10,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.core.content.ContextCompat;
+import androidx.appcompat.widget.PopupMenu;
 import com.google.android.material.button.MaterialButton;
 import com.termux.ui.R;
 import java.io.File;
@@ -20,6 +21,7 @@ public final class IdeWelcomeView extends LinearLayout {
     public interface Actions {
         void onAction(int label);
         void onProject(File project);
+        void onProjectAction(File project, int label);
     }
     private final Actions actions;
     private final LinearLayout recent;
@@ -52,8 +54,6 @@ public final class IdeWelcomeView extends LinearLayout {
         addAction(operations, R.string.ide_import_project, R.drawable.local_games_ic_download, false);
         addAction(operations, R.string.ide_git_clone, R.drawable.local_games_ic_download, false);
         addAction(operations, R.string.ide_preferences, R.drawable.local_games_ic_settings, false);
-        addAction(operations, R.string.ide_terminal, R.drawable.local_games_ic_terminal, false);
-        addAction(operations, R.string.ide_task, R.drawable.local_games_ic_file, false);
 
         LinearLayout projectSection = column();
         projectSection.setPadding(0, dp(24), 0, 0);
@@ -81,7 +81,26 @@ public final class IdeWelcomeView extends LinearLayout {
             MaterialButton row = button(project.getName(), R.drawable.local_games_ic_folder, false);
             row.setContentDescription(project.getName());
             row.setOnClickListener(v -> actions.onProject(project));
-            recent.addView(row, spacedParams());
+            LinearLayout projectRow = new LinearLayout(getContext());
+            projectRow.setGravity(Gravity.CENTER_VERTICAL);
+            projectRow.addView(row, new LayoutParams(0, -1, 1));
+            MaterialButton more = button("", R.drawable.local_games_ic_more_actions, false);
+            more.setContentDescription(getContext().getString(R.string.ide_project_actions, project.getName()));
+            more.setPaddingRelative(dp(13), 0, dp(13), 0);
+            more.setMinWidth(0); more.setMinimumWidth(0); more.setIconPadding(0);
+            more.setOnClickListener(v -> {
+                PopupMenu menu = new PopupMenu(getContext(), more);
+                menu.getMenu().add(0, R.string.ide_remove_from_workspace, 0, R.string.ide_remove_from_workspace);
+                menu.getMenu().add(0, R.string.ide_delete_project, 1, R.string.ide_file_delete);
+                menu.setOnMenuItemClickListener(item -> {
+                    actions.onProjectAction(project, item.getItemId());
+                    return true;
+                });
+                menu.show();
+            });
+            LayoutParams moreParams = new LayoutParams(dp(48), -1); moreParams.setMarginStart(dp(6));
+            projectRow.addView(more, moreParams);
+            recent.addView(projectRow, spacedParams());
         }
         if (projects.size() > 5) addAction(recent, R.string.ide_all_projects, R.drawable.local_games_ic_more_actions, false);
     }

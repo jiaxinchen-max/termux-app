@@ -97,7 +97,7 @@ public class IdeVerificationProjectUiTest {
             for (File file : old) {
                 openProject(scenario, file);
                 projectMenu(scenario, R.string.ide_delete_project);
-                onView(withText(app.getString(R.string.ide_delete_warning, file.getName())))
+                onView(withText(app.getString(R.string.ide_delete_warning, file.getName()) + "\n\n" + file.getAbsolutePath()))
                     .inRoot(isDialog()).check(matches(isDisplayed()));
                 onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());
                 await(scenario, a -> !file.exists() && hasControl(a, R.string.ide_new_project));

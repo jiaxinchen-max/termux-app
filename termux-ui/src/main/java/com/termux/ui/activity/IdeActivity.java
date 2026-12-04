@@ -74,7 +74,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     private final IdeNativeLanguageClient.LanguageSession languageSession = new IdeNativeLanguageClient.LanguageSession();
     private IdeTemplateClient templateClient;
     private androidx.appcompat.app.AlertDialog templateProgress;
-    private androidx.appcompat.app.AlertDialog languageProgress, closeFilesDialog, settingsDialog, launchDialog, completionDetailsDialog, codeActionsDialog;
+    private androidx.appcompat.app.AlertDialog languageProgress, closeFilesDialog, settingsDialog, launchDialog, completionDetailsDialog, codeActionsDialog, deleteProjectDialog;
     private String savedText;
     private Runnable afterSave;
     private boolean busy, refreshingTask;
@@ -341,6 +341,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         if (reopenProjectDialog != null) reopenProjectDialog.dismiss();
         if (completionDetailsDialog != null) completionDetailsDialog.dismiss();
         if (codeActionsDialog != null) codeActionsDialog.dismiss();
+        if (deleteProjectDialog != null) deleteProjectDialog.dismiss();
         if (layoutDesigner != null) {layoutDesigner.dismiss();layoutDesigner=null;}
         if (runLogWindow != null) runLogWindow.close();
         if (isChangingConfigurations()) session.terminals.detachViews();
@@ -433,11 +434,16 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), IMPORT);
                 else if (label == R.string.ide_git_clone) cloneProject();
                 else if (label == R.string.ide_preferences) showPreferences();
-                else if (label == R.string.ide_terminal) LocalGames.requireHost(IdeActivity.this).openTerminal();
-                else if (label == R.string.ide_task) showTask();
             }
             @Override public void onProject(File project) {
                 if (!busy) { directory = project; showDirectory(); }
+            }
+            @Override public void onProjectAction(File project, int label) {
+                if (busy) return;
+                if (label == R.string.ide_remove_from_workspace) {
+                    background(() -> { new IdeRecentProjects(IdeActivity.this, workspace).remove(project); return true; },
+                        done -> showDirectory());
+                } else if (label == R.string.ide_delete_project) deleteProject(project);
             }
         });
         content.addView(welcome, new LinearLayout.LayoutParams(-1, -2));
@@ -479,14 +485,10 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         }
     }
     private List<File> recentProjects() throws IOException {
-        List<File> projects = workspace.projects();
-        SharedPreferences history = getSharedPreferences("termux_ide_recent_projects", MODE_PRIVATE);
-        // Stable sort retains creation order for projects that have never been opened.
-        projects.sort((a, b) -> Long.compare(history.getLong(b.getAbsolutePath(), 0), history.getLong(a.getAbsolutePath(), 0)));
-        return projects;
+        return new IdeRecentProjects(this, workspace).projects(false);
     }
     private void chooseProject() {
-        background(this::recentProjects, projects -> {
+        background(() -> new IdeRecentProjects(this, workspace).projects(true), projects -> {
             if (projects.isEmpty()) { Toast.makeText(this, R.string.ide_no_projects, Toast.LENGTH_LONG).show(); return; }
             String[] names = new String[projects.size()];
             for (int i = 0; i < names.length; i++) names[i] = projects.get(i).getName();
@@ -626,14 +628,23 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         try {
             File project = currentProject();
             if (project == null) return;
-            new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
-                .setTitle(R.string.ide_delete_project).setMessage(getString(R.string.ide_delete_warning, project.getName()))
-                .setPositiveButton(android.R.string.ok, (d, w) -> background(() -> {
-                    if (IdeJobStore.active(new IdeJobStore(this).read())) throw new IOException("Wait for the active task or cancel it first.");
-                    workspace.deleteProject(project); return true;
-                }, done -> { directory = workspace.root; showDirectory(); }))
-                .setNegativeButton(android.R.string.cancel, null).show();
+            deleteProject(project);
         } catch (IOException e) { fail(e); }
+    }
+    private void deleteProject(File project) {
+        if (deleteProjectDialog != null) return;
+        deleteProjectDialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(R.string.ide_delete_project)
+            .setMessage(getString(R.string.ide_delete_warning, project.getName()) + "\n\n" + project.getAbsolutePath())
+            .setPositiveButton(R.string.ide_file_delete, (d, w) -> background(() -> {
+                new IdeRecentProjects(this, workspace).delete(project, () -> {
+                    if (IdeJobStore.active(new IdeJobStore(this).read()))
+                        throw new IOException("Wait for the active task or cancel it first.");
+                });
+                return true;
+            }, done -> { directory = workspace.root; showDirectory(); }))
+            .setNegativeButton(android.R.string.cancel, null).show();
+        deleteProjectDialog.setOnDismissListener(dialog -> deleteProjectDialog = null);
     }
     private void openFile(File file, @Nullable String restored, @Nullable String saved) {
         openFile(file, restored, saved, null);
@@ -820,8 +831,10 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         final File project;
         try { project = currentProject(); if (project == null) return; }
         catch (IOException e) { fail(e); return; }
-        if (!inWorkspace) getSharedPreferences("termux_ide_recent_projects", MODE_PRIVATE).edit()
-            .putLong(project.getAbsolutePath(), System.currentTimeMillis()).apply();
+        if (!inWorkspace) {
+            try { new IdeRecentProjects(this, workspace).opened(project); }
+            catch (IOException e) { fail(e); return; }
+        }
         if (toolProject != null && !toolProject.equals(project)) clearProjectPanes();
         toolProject = project;
         inWorkspace = true; pageScroll.setVisibility(View.GONE);
