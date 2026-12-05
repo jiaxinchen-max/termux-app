@@ -84,7 +84,7 @@ public final class IdeWelcomeView extends LinearLayout {
             LinearLayout projectRow = new LinearLayout(getContext());
             projectRow.setGravity(Gravity.CENTER_VERTICAL);
             projectRow.addView(row, new LayoutParams(0, -1, 1));
-            MaterialButton more = button("", R.drawable.local_games_ic_more_actions, false);
+            MaterialButton more = button("", R.drawable.local_games_ic_overflow, false);
             more.setContentDescription(getContext().getString(R.string.ide_project_actions, project.getName()));
             more.setPaddingRelative(dp(13), 0, dp(13), 0);
             more.setMinWidth(0); more.setMinimumWidth(0); more.setIconPadding(0);
