@@ -1,0 +1,11 @@
+stage: verification
+status: AwaitingInstalledApkVerification
+implementation: Complete
+code_review: APPROVED_DirectSelfReview
+focused_tests: Passed_40
+host_pty: Passed_5
+device_pty: Passed_5
+installed_apk_verification: Pending_UserBuildAndInstall
+product_consistency: Pending
+acceptance: Pending
+strict_gate: Unavailable_MissingScriptAndOpenSpecCLI

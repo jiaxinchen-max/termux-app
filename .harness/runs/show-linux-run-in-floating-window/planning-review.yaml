@@ -1,0 +1,8 @@
+schema: review_findings_v1
+review_type: planning_direct_self_review
+change_id: show-linux-run-in-floating-window
+status: APPROVED
+scope: proposal_design_specs_tasks_and_run_ledger
+independent_review: false
+strict_gate: Unavailable
+findings: []

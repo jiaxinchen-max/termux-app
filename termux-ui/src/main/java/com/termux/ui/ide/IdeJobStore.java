@@ -38,7 +38,7 @@ public final class IdeJobStore {
         }
     }
     public static boolean active(Properties state) {
-        return Arrays.asList("queued", "running", "cancelling").contains(state.getProperty("state"));
+        return Arrays.asList("queued", "running", "cancelling", "cleaning", "cleanup-pending").contains(state.getProperty("state"));
     }
     public static final class LogPosition {
         private final String jobId;

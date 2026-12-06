@@ -1,0 +1,37 @@
+change_id: add-linux-console-run
+stage: verification
+status: AwaitingInstalledApkVerification
+approval:
+  planning: Approved_User_嗯可以_AcceptedDualRunProposal
+  implementation: Approved_User_嗯可以
+  git_operations: Approved_User_推送代码
+  deployment: NotAuthorizedForThisChange
+api_docs:
+  status: N/A
+  reason: 仅增加本地Termux控制台运行方式，无HTTP契约变化
+product_docs:
+  status: Required
+  documents: [docs/product/android-development.md]
+  planned_knowledge: 控制台与图形运行方式、终端浮窗输入输出、隐藏停止及结果保留边界
+  consistency:
+    status: Pending
+    evidence: .harness/runs/add-linux-console-run/product-consistency-evidence.json
+    findings: .harness/runs/add-linux-console-run/product-consistency-findings.yaml
+protected_paths:
+  status: NoNewSharedRuntimeOrManifestChangesPlanned
+  impact: 复用上一轮已确认的运行浮窗，仅增加IDE控制台分支与模板
+  rollback: 还原本次控制台模式和模板，不删除用户项目
+  verification: PTY交互与生命周期测试，图形请求回归
+strict_gate: Unavailable_MissingScriptAndOpenSpecCLI
+acceptance: Pending
+archive: NotAuthorized
+
+planning_review: APPROVED_DirectSelfReview
+implementation: Complete
+installed_apk_verification: Pending_UserBuildAndInstall
+code_review: APPROVED_DirectSelfReview
+focused_tests: Passed_40
+host_pty_integration: Passed_5
+device_pty_integration: Passed_5
+full_lint: Failed_ExistingUi490_X116
+modified_scope_lint_errors: 0

@@ -1,0 +1,13 @@
+{
+  "openspec/changes/guide-linux-project-types-and-own-run-resources/.openspec.yaml": "e6fa2dcd000729a78245914df8023b8e237a26043c0d06b4d82e7e1a92cabe4b",
+  "openspec/changes/guide-linux-project-types-and-own-run-resources/design.md": "a991c1e05e5c82bed84c5e98db536bc430c857bb678e9c11bcccb5447f35c4de",
+  "openspec/changes/guide-linux-project-types-and-own-run-resources/proposal.md": "dbde5751f71de66743f1106c620d4256ad7be0242a9690ca6a1a4dd28bc4c2ea",
+  "openspec/changes/guide-linux-project-types-and-own-run-resources/tasks.md": "c6544e55f50aa225bb1f66509285f4ff694695c6d9a822d50e4752ce6c013721",
+  "openspec/changes/guide-linux-project-types-and-own-run-resources/specs/linux-project-profiles/spec.md": "2e5a4527f4914c2343a2cb4027f7890b3924e61628f04403cb71c387d140d8fc",
+  "openspec/changes/guide-linux-project-types-and-own-run-resources/specs/linux-resource-lifecycle/spec.md": "ceabecbd836871bf2d0d43d48bebddb1a3c480c7b7acb426254fda128b7e3e7a",
+  ".harness/runs/guide-linux-project-types-and-own-run-resources/change_manifest.yaml": "24e74ee0be47afb411df07d88af7adecfcb63389ad1c762ca4b8b7c7a52fb5e6",
+  ".harness/runs/guide-linux-project-types-and-own-run-resources/planning-findings.yaml": "ebf24767684bd6155c35cb2e4666f5661276c5395ed8c7c603de192cf1eb4147",
+  ".harness/runs/guide-linux-project-types-and-own-run-resources/run_state.yaml": "c8d6eec1983ee26af37fc2d42255328841d96fb713d3c152f56a5172b6557be4",
+  ".harness/runs/guide-linux-project-types-and-own-run-resources/summary.md": "f8b41126c67bd0fa5cf5c8eba71a8d7c0f44f222517c9da1c6e88d6f17b51dd8",
+  ".harness/runs/guide-linux-project-types-and-own-run-resources/planning-review.md": "2d34b677fc8d44b2ba27a9cbe66de8c0f46e587f876854b3f3ebb82213d63276"
+}

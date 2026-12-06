@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Dedicated dialog host: X11 never owns this window's system bars or IME policy. -->
+    <style name="Theme.TermuxLocalGames.LinuxRun" parent="Theme.TermuxLocalGames.DayNight.Base">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowCloseOnTouchOutside">false</item>
+        <item name="android:windowSoftInputMode">adjustNothing</item>
+    </style>
     <!-- Warm frosted-matte theme. All colours come from values/colors.xml (light) and
          values-night/colors.xml (dark), selected by the UI's Auto / Light / Dark preference. -->
     <style name="Theme.TermuxLocalGames.DayNight.Base" parent="Theme.MaterialComponents.DayNight.NoActionBar">

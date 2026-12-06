@@ -10,19 +10,29 @@ public final class IdeLinuxProject {
     public static final String MARKER = ".termux-ide-linux.json";
     public final File root, build;
     public final String framework;
+    public final IdeLinuxProfile profile;
     public IdeLinuxProject(File directory) throws Exception {
         root = directory.getCanonicalFile();
-        if (!root.isDirectory() || !new File(root, "CMakeLists.txt").isFile())
-            throw new IOException("Select a CMake project root containing CMakeLists.txt.");
-        build = inside(root, new File(root, "build/termux-native"));
+        if (!root.isDirectory()) throw new IOException("Linux project root is missing.");
         File marker = new File(root, MARKER);
         if (marker.exists()) {
             JSONObject value = json(inside(root, marker));
-            framework = value.getString("framework");
-            if (value.getInt("version") != 1 || !"termux-native".equals(value.getString("environment"))
-                    || !Arrays.asList("gtk3", "qt6").contains(framework))
-                throw new IOException("Unsupported Linux project configuration.");
-        } else framework = "cmake";
+            if (!"termux-native".equals(value.getString("environment"))) throw new IOException("Unsupported Linux environment.");
+            int version=value.getInt("version");
+            if(version==2) {
+                profile=IdeLinuxProfile.require(value.getString("type"));framework=profile.framework;
+            } else if(version==1) {
+                framework=value.getString("framework");
+                if(!Arrays.asList("gtk3","qt6","console").contains(framework))throw new IOException("Unsupported Linux framework.");
+                profile="gtk3".equals(framework)?IdeLinuxProfile.GTK:"qt6".equals(framework)?IdeLinuxProfile.QT:IdeLinuxProfile.C;
+            } else throw new IOException("Unsupported Linux project version.");
+        } else {framework="cmake";profile=IdeLinuxProfile.C;}
+        if(profile==IdeLinuxProfile.JAVA) {
+            for(String file:Arrays.asList("gradlew","settings.gradle","build.gradle"))
+                if(!inside(root,new File(root,file)).isFile())throw new IOException("Java application project is missing "+file+".");
+        } else if(!inside(root,new File(root,"CMakeLists.txt")).isFile())
+            throw new IOException("Select a CMake project root containing CMakeLists.txt.");
+        build=inside(root,new File(root,profile==IdeLinuxProfile.JAVA?"build":"build/termux-native"));
     }
     public static boolean isLinux(File project) {
         return project != null && (new File(project, MARKER).exists()
@@ -47,6 +57,8 @@ public final class IdeLinuxProject {
         try (OutputStream ignored = new FileOutputStream(query)) { }
     }
     public List<Target> targets() throws Exception {
+        if(profile==IdeLinuxProfile.JAVA)return Collections.singletonList(new Target("application",
+            inside(build,new File(build,"install/termux-app/bin/termux-app"))));
         File reply = inside(build, new File(build, ".cmake/api/v1/reply"));
         File[] indexes = reply.listFiles(f -> f.getName().startsWith("index-") && f.getName().endsWith(".json"));
         if (indexes == null || indexes.length == 0) return Collections.emptyList();

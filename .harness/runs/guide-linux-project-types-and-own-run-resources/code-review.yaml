@@ -1,0 +1,19 @@
+schema: review_findings_v1
+change_id: guide-linux-project-types-and-own-run-resources
+review_type: implementation
+reviewer: PrimaryAgent_DirectSelfReview
+decision: APPROVED_LocalImplementation
+findings: []
+fixed_during_review:
+  - 主进程单次TERM宽限，避免打断图形EXIT收尾。
+  - 日志读取不再等待后代继承的管道EOF，并补充两项回归测试。
+  - 面板重建只解除终端视图绑定；工程删除按resourceProject等待终端清理。
+evidence:
+  - /home/user/workspace/artifacts/linux-project-profiles-20261206/code-review.md
+  - /home/user/workspace/artifacts/linux-project-profiles-20261206/verification.log
+  - /home/user/workspace/artifacts/linux-project-profiles-20261206/host-supervisor-final.log
+  - /home/user/workspace/artifacts/linux-project-profiles-20261206/device-supervisor-final.log
+limitations:
+  - 主代理直接自审，未使用独立代理。
+  - 新APK的完整向导、导航、GTK/Qt、IME及FD线程Surface资源计数待用户装机后验收。
+  - 全量Lint仍有未修改范围错误，严格Harness工具缺失，不能宣称完整门禁通过。

@@ -9,6 +9,10 @@ public final class IdeProcessIdentity {
     public static final String LINUX_RUNNER_SCRIPT = "set -u\nprintf '%s' \"$$\" > \"$IDE_JOB_DIR/pid\"\n"
         + "cancelled=0\ntrap 'cancelled=1' TERM INT HUP\nbash \"$IDE_JOB_DIR/toolchain.sh\" \"$@\" &\nchild=$!\ncode=0\n"
         + "while true; do wait \"$child\"; code=$?; kill -0 \"$child\" 2>/dev/null || break; done\nif [ \"$cancelled\" = 1 ]; then sleep 3; fi\nexit \"$code\"\n";
+    /** PTY already supplies setsid and a controlling terminal; keep the program in its foreground group. */
+    public static final String CONSOLE_RUNNER_SCRIPT = "set -u\nprintf '%s' \"$$\" > \"$IDE_JOB_DIR/pid\"\n"
+        + "cancelled=0\ntrap 'cancelled=1' TERM HUP\ntrap ':' INT\n\"$@\"\ncode=$?\n"
+        + "if [ \"$cancelled\" = 1 ]; then sleep 3; fi\nexit \"$code\"\n";
     public static boolean isTaskLeader(int pid, String command, String stat, File runner) {
         if (pid <= 1) return false;
         try {

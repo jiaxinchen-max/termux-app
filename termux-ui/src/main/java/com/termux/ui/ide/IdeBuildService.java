@@ -17,7 +17,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.concurrent.*;
 
-/** Owns native build/install processes. No dependency on an Activity or terminal session. */
+/** Owns native build/install/run tasks independently of Activity lifecycles. */
 public final class IdeBuildService extends Service {
     private static final String CHANNEL = "termux_ide_build";
     private static final int NOTIFICATION = 24101;
@@ -27,6 +27,7 @@ public final class IdeBuildService extends Service {
     private volatile boolean cancelled;
     private volatile File taskDirectory;
     private volatile java.lang.Process process;
+    private volatile boolean supervisedConsoleStarted;
     private IdeJobStore store;
     private volatile IdeToolingRpc toolingRpc;
 
@@ -47,9 +48,12 @@ public final class IdeBuildService extends Service {
             .putExtra("project", project).putExtra("buildAction", action).putExtra("buildModule", module).putExtra("syncedAt", syncedAt));
     }
     public static void startLinux(Context context, String project, String action, String target, String request) {
+        startLinux(context,project,action,target,request,IdeLinuxRunMode.GRAPHICS);
+    }
+    public static void startLinux(Context context, String project, String action, String target, String request, String mode) {
         dispatch(context, new Intent(context, IdeBuildService.class).putExtra("operation", "linux")
             .putExtra("project", project).putExtra("linuxAction", action).putExtra("linuxTarget", target)
-            .putExtra("linuxRequest", request));
+            .putExtra("linuxRequest", request).putExtra("linuxRunMode",mode));
     }
     public static void stopLinux(Context context, String request) {
         if (request == null) return;
@@ -66,7 +70,16 @@ public final class IdeBuildService extends Service {
             IdeJobStore store = new IdeJobStore(context);
             Properties state = store.read();
             if (IdeJobStore.active(state)) {
-                killGroup(store.directory(state.getProperty("id")));
+                File directory=store.directory(state.getProperty("id"));
+                killGroup(directory);
+                if(new File(directory,"linux-supervised").isFile()&&new File(directory,"supervisor.properties").isFile()) {
+                    try {
+                        if(!IdeSupervisor.complete(directory))throw new IOException("Previous Linux process cleanup is pending. Stop and retry cleanup.");
+                        IdeLinuxDisplayCleanup.finish(directory,new File(com.termux.shared.termux.TermuxConstants.TERMUX_PREFIX_DIR_PATH));
+                    } catch(IOException error){throw error;}
+                    catch(Exception error){throw new IOException("Cannot finish previous Linux process cleanup.",error);}
+                    IdeLinuxSession.release(state.getProperty("linuxRequest"));
+                }
                 state.setProperty("state", "interrupted");
                 state.setProperty("message", "The app process stopped before this task completed. Run again.");
                 if ("clone".equals(state.getProperty("operation")) && state.containsKey("cloneStage"))
@@ -74,6 +87,20 @@ public final class IdeBuildService extends Service {
                 store.write(state);
             }
         }
+    }
+    /** Off-main-thread workspace boundary: do not drop ownership while a native owner is alive. */
+    public static void finishWorkspace(Context context,String project) throws Exception {
+        Properties state=new IdeJobStore(context).read();
+        if(!IdeJobStore.active(state)||!"linux".equals(state.getProperty("operation"))||!project.equals(state.getProperty("project")))return;
+        String id=state.getProperty("id"),request=state.getProperty("linuxRequest");
+        if(request!=null)stopLinux(context,request);else start(context,"cancel",null);
+        long until=SystemClock.elapsedRealtime()+15000;
+        while(SystemClock.elapsedRealtime()<until) {
+            Thread.sleep(50);state=new IdeJobStore(context).read();
+            if(!id.equals(state.getProperty("id"))||!IdeJobStore.active(state))return;
+            synchronized(JOB_LOCK){if(!owned)try{recover(context);}catch(IOException pending){/* Keep waiting on the original receipt. */}}
+        }
+        throw new IOException("Workspace process cleanup is still pending. Stop and retry before leaving.");
     }
     /** Run off the UI thread. Pending cleanup prevents another job from replacing its receipt. */
     public static void cleanupClone(Context context) throws IOException {
@@ -201,6 +228,7 @@ public final class IdeBuildService extends Service {
             if (action != null) state.setProperty("linuxAction", action);
             if (target != null) state.setProperty("linuxTarget", target);
             if (request != null) state.setProperty("linuxRequest", request);
+            state.setProperty("linuxRunMode",intent.getStringExtra("linuxRunMode")==null?IdeLinuxRunMode.GRAPHICS:intent.getStringExtra("linuxRunMode"));
             if (request != null && getSharedPreferences("ide_linux_requests", 0).getBoolean("cancel:" + request, false)) cancelled = true;
             state.setProperty("gradleTask", "CMake · " + action + (target == null ? "" : " · " + target));
         }
@@ -356,14 +384,26 @@ public final class IdeBuildService extends Service {
                 : e instanceof IdeProjectModelStore.StaleModelException ? getString(com.termux.ui.R.string.ide_model_stale)
                 : e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
         } finally {
-            if (taskDirectory != null) killGroup(taskDirectory);
-            if (process != null) process.destroy();
+            boolean cleanupConfirmed=true;
+            if(taskDirectory!=null&&new File(taskDirectory,"linux-supervised").isFile()
+                    &&(new File(taskDirectory,"supervisor.properties").isFile()||supervisedConsoleStarted||process!=null&&process.isAlive())) {
+                String terminalState=state.getProperty("state");state.setProperty("state","cleaning");
+                try {store.write(state);cleanupConfirmed=IdeSupervisor.awaitCleanup(taskDirectory,10000);}
+                catch(Exception cleanupError){cleanupConfirmed=false;}
+                if(cleanupConfirmed)try {
+                    IdeLinuxDisplayCleanup.finish(taskDirectory,new File(com.termux.shared.termux.TermuxConstants.TERMUX_PREFIX_DIR_PATH));
+                }catch(Exception displayError){cleanupConfirmed=false;}
+                state.setProperty("state",cleanupConfirmed?terminalState:"cleanup-pending");
+                if(!cleanupConfirmed)state.setProperty("message","Process cleanup is pending. Stop or retry cleanup before another task.");
+            } else if(taskDirectory!=null)killGroup(taskDirectory);
+            if (cleanupConfirmed && process != null) process.destroy();
             process = null;
+            supervisedConsoleStarted=false;
             state.setProperty("finished", Long.toString(System.currentTimeMillis()));
             if (state.containsKey("cloneCleanup")) state.setProperty("message", state.getProperty("message", "")
                 + "\n" + getString(R.string.ide_git_cleanup_pending, state.getProperty("cloneCleanup")));
             try { store.write(state); } catch (IOException ignored) { }
-            if ("linux".equals(operation)) IdeLinuxSession.release(state.getProperty("linuxRequest"));
+            if ("linux".equals(operation)&&cleanupConfirmed) IdeLinuxSession.release(state.getProperty("linuxRequest"));
             taskDirectory = null;
         }
     }
@@ -374,38 +414,61 @@ public final class IdeBuildService extends Service {
         IdeToolchain tools = new IdeToolchain(this);
         String action = state.getProperty("linuxAction", ""), target = state.getProperty("linuxTarget");
         String request = state.getProperty("linuxRequest");
-        if ("run".equals(action)) IdeLinuxSession.acquire(this, request);
-        for (String tool : Arrays.asList("cmake", "ninja", "clang", "clang++"))
-            if (!new File(tools.prefix, "bin/" + tool).canExecute())
-                throw new IOException("Missing " + tool + ". " + getString(R.string.ide_linux_dependencies));
-        try (IdeToolingLog log = new IdeToolingLog(taskDirectory)) {
-            writeToolingLog(log, getString(R.string.ide_linux_dependencies));
-        }
-        File runner = new File(taskDirectory, "runner.sh"), script = new File(taskDirectory, "toolchain.sh");
-        Files.write(runner.toPath(), IdeProcessIdentity.LINUX_RUNNER_SCRIPT.getBytes(StandardCharsets.UTF_8));
-        Files.write(script.toPath(), "set -eu\nexec \"$@\"\n".getBytes(StandardCharsets.UTF_8));
-        new File(taskDirectory, "linux-native").createNewFile();
-        File setsid = new File(tools.prefix, "bin/setsid");
-        if (!setsid.canExecute()) setsid = new File("/system/bin/setsid");
-        if (!setsid.canExecute()) throw new IOException("Install Termux util-linux first (setsid).");
-        final File sessionLauncher = setsid;
-        IdeLinuxBuild.Runner commands = arguments -> {
-            List<String> command = new ArrayList<>(Arrays.asList(sessionLauncher.getPath(), new File(tools.prefix, "bin/bash").getPath(), runner.getPath()));
-            command.addAll(arguments);
-            ProcessBuilder builder = new ProcessBuilder(command).directory(project.root).redirectErrorStream(true);
-            builder.environment().clear(); builder.environment().putAll(tools.environment(this));
-            builder.environment().put("IDE_JOB_DIR", taskDirectory.getPath());
-            builder.environment().put("IDE_X_SERVER", com.termux.ui.runtime.XServerBackendSelection.read(
+        String mode=IdeLinuxRunMode.read(this,project,target);
+        boolean console=IdeLinuxRunMode.CONSOLE.equals(mode);
+        if ("run".equals(action) && !console) IdeLinuxSession.acquire(this, request);
+        new File(taskDirectory,"linux-supervised").createNewFile();
+        IdeSupervisor.executable(this); // Fail before building when this APK lacks its ABI helper.
+        List<String> required=project.profile==IdeLinuxProfile.JAVA?Arrays.asList("bash")
+            :Arrays.asList("cmake","ninja",project.profile==IdeLinuxProfile.C||project.profile==IdeLinuxProfile.GTK?"clang":"clang++");
+        for(String tool:required)if(!new File(tools.prefix,"bin/"+tool).canExecute())throw new IOException("Missing "+tool+" for "+project.profile.summary());
+        if(project.profile==IdeLinuxProfile.JAVA)IdeLinuxJavaBuild.requireJdk(tools.javaHome);
+        state.setProperty("linuxProfile",project.profile.type);
+        state.setProperty("linuxRunMode",mode); // Intent cannot override the creation-time profile.
+        state.setProperty("gradleTask",project.profile.buildSystem+" · "+action);store.write(state);
+        File script=new File(taskDirectory,"toolchain.sh");
+        IdeLinuxBuild.Runner commands=arguments->{
+            synchronized(JOB_LOCK){if(cancelled)throw new InterruptedException();state.setProperty("state","running");store.write(state);}
+            ProcessBuilder builder=new ProcessBuilder(IdeSupervisor.command(this,taskDirectory,arguments))
+                .directory(project.root).redirectErrorStream(true);
+            builder.environment().clear();builder.environment().putAll(tools.environment(this));
+            if(project.profile==IdeLinuxProfile.JAVA) {
+                builder.environment().remove("ANDROID_HOME");builder.environment().remove("ANDROID_SDK_ROOT");builder.environment().remove("IDE_AAPT2");
+            }
+            builder.environment().put("IDE_JOB_DIR",taskDirectory.getPath());
+            builder.environment().put("IDE_LINUX_DISPLAY",IdeLinuxWindow.DEFAULT_SIZE);
+            builder.environment().put("IDE_X_SERVER",com.termux.ui.runtime.XServerBackendSelection.read(
                 new com.termux.ui.data.GameStoragePaths(getFilesDir())).getStorageValue());
-            return runTaskProcess(builder);
+            int code=runTaskProcess(builder);
+            if(!IdeSupervisor.complete(taskDirectory))throw new IOException("Process cleanup was not confirmed. See task log.");
+            return code;
         };
-        IdeLinuxProject.Target built = IdeLinuxBuild.execute(project, new File(tools.prefix, "bin/cmake"), action, target, commands, () -> cancelled);
+        IdeLinuxProject.Target built=project.profile==IdeLinuxProfile.JAVA
+            ?IdeLinuxJavaBuild.execute(project,new File(tools.prefix,"bin/bash"),tools.gradlePreferences.installation(),tools.gradlePreferences.arguments(),action,commands,()->cancelled)
+            :IdeLinuxBuild.execute(project,new File(tools.prefix,"bin/cmake"),action,target,commands,()->cancelled);
         if ("run".equals(action)) {
             if (cancelled) throw new InterruptedException();
+            if(console) {
+                state.setProperty("linuxPhase","running");state.setProperty("linuxTarget",built.name);store.write(state);
+                int code=runConsole(project,tools,request,built);
+                state.setProperty("exit",Integer.toString(code));
+                if(cancelled)throw new InterruptedException();
+                if(code!=0)throw new IOException("Console program exited with code "+code+".");
+                state.setProperty("state","succeeded");
+                return;
+            }
+            File windowSource = new File(taskDirectory, "linux-window.c");
+            try (InputStream input = getAssets().open("ide/linux-window.c")) {
+                Files.copy(input, windowSource.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
+            int adapterCode = commands.run(Arrays.asList(new File(tools.prefix, "bin/clang").getPath(),
+                "-std=c11", "-O2", windowSource.getPath(), "-lX11", "-o", new File(taskDirectory, "linux-window").getPath()));
+            if (cancelled) throw new InterruptedException();
+            if (adapterCode != 0) throw new IOException("Cannot prepare Linux window adapter. Check Clang and libx11 development files. See task log.");
             // Only a successful build in this request can reach the launch phase.
             state.setProperty("linuxPhase", "running"); state.setProperty("linuxTarget", built.name); store.write(state);
             try (InputStream input = getAssets().open("ide/linux-run.sh")) { Files.copy(input, script.toPath(), StandardCopyOption.REPLACE_EXISTING); }
-            int code = commands.run(Collections.singletonList(project.requireTarget(built.name, true).executable.getPath()));
+            int code = commands.run(Arrays.asList(new File(tools.prefix,"bin/bash").getPath(),script.getPath(),project.requireTarget(built.name,true).executable.getPath()));
             state.setProperty("exit", Integer.toString(code));
             if (cancelled) throw new InterruptedException();
             if (code != 0) throw new IOException("Linux program exited with code " + code + ". See task log.");
@@ -413,6 +476,40 @@ public final class IdeBuildService extends Service {
         state.setProperty("state", "succeeded");
     }
 
+    @androidx.annotation.RequiresApi(26)
+    private int runConsole(IdeLinuxProject project,IdeToolchain tools,String request,IdeLinuxProject.Target target) throws Exception {
+        File directory=taskDirectory;
+        Map<String,String> environment=new HashMap<>(tools.environment(this));
+        environment.put("IDE_JOB_DIR",directory.getPath());environment.put("TERM","xterm-256color");
+        environment.remove("DISPLAY");environment.remove("WAYLAND_DISPLAY");
+        if(project.profile==IdeLinuxProfile.JAVA){environment.remove("ANDROID_HOME");environment.remove("ANDROID_SDK_ROOT");environment.remove("IDE_AAPT2");}
+        File executable=project.requireTarget(target.name,true).executable;
+        List<String> program=project.profile==IdeLinuxProfile.JAVA?Arrays.asList(new File(tools.prefix,"bin/bash").getPath(),executable.getPath()):Collections.singletonList(executable.getPath());
+        List<String> command=IdeSupervisor.command(this,directory,program);
+        CompletableFuture<IdeLinuxConsole.Session> started=new CompletableFuture<>();
+        new Handler(Looper.getMainLooper()).post(()-> {
+            try {
+                if(cancelled)throw new InterruptedException();
+                started.complete(IdeLinuxConsole.start(getApplicationContext(),request,new File(command.get(0)),project.root,
+                    command.toArray(new String[0]),environment));
+            } catch(Exception | LinkageError error) {started.completeExceptionally(error);}
+        });
+        IdeLinuxConsole.Session session=started.get();
+        supervisedConsoleStarted=true;
+        if(cancelled)killWhenReady();
+        IdeLinuxConsole.Result result;
+        while(true)try {result=session.completion.get(200,TimeUnit.MILLISECONDS);break;}
+        catch(TimeoutException waiting) {
+            if(new File(directory,"supervisor.phase").isFile()) {
+                Properties current=store.read();current.setProperty("state","cleaning");store.write(current);
+            }
+        }
+        IdeLinuxConsole.save(directory,result.output);
+        if(!IdeSupervisor.complete(directory))throw new IOException("Console process cleanup was not confirmed.");
+        return result.exit;
+    }
+
+    @androidx.annotation.RequiresApi(26)
     private int runWithNdkRetry(ProcessBuilder builder, IdeGradleNdk ndk, IdeToolchain tools, Set<String> attempts) throws Exception {
         int code;
         do {
@@ -422,6 +519,7 @@ public final class IdeBuildService extends Service {
         return code;
     }
 
+    @androidx.annotation.RequiresApi(26)
     private int runTaskProcess(ProcessBuilder builder) throws Exception {
         if (cancelled) throw new InterruptedException();
         // A later Rebuild phase must not let cancellation mistake the previous phase's PID for its own.
@@ -429,11 +527,46 @@ public final class IdeBuildService extends Service {
         process = builder.start();
         process.getOutputStream().close();
         if (cancelled) killWhenReady();
+        if(new File(taskDirectory,"linux-supervised").isFile()) {
+            final File directory=taskDirectory;
+            final boolean[] cleaning={false};
+            return collectSupervisedOutput(process,directory,()->{
+                if(!cleaning[0]&&new File(directory,"supervisor.phase").isFile()) {
+                    cleaning[0]=true;Properties current=store.read();current.setProperty("state","cleaning");store.write(current);
+                }
+            });
+        }
         try (InputStream input = process.getInputStream(); IdeToolingLog log = new IdeToolingLog(taskDirectory)) {
             byte[] buffer = new byte[8192];
             for (int count; (count = input.read(buffer)) != -1;) log.write(buffer, count);
         }
         return process.waitFor();
+    }
+
+    interface PhaseMonitor {void check() throws IOException;}
+    @androidx.annotation.RequiresApi(26)
+    static int collectSupervisedOutput(java.lang.Process running,File directory,PhaseMonitor monitor) throws Exception {
+        try(InputStream input=running.getInputStream();IdeToolingLog log=new IdeToolingLog(directory)) {
+            byte[] buffer=new byte[8192];
+            for(;;) {
+                drainAvailable(input,log,buffer,65536);
+                monitor.check();
+                if(running.waitFor(25,TimeUnit.MILLISECONDS)) {
+                    // An abnormally killed supervisor may leave a descendant holding
+                    // this pipe. Drain queued output, never wait for inherited EOF.
+                    drainAvailable(input,log,buffer,input.available());
+                    return running.exitValue();
+                }
+            }
+        }
+    }
+    private static void drainAvailable(InputStream input,IdeToolingLog log,byte[] buffer,int budget) throws IOException {
+        while(budget>0) {
+            int available=input.available();if(available<=0)return;
+            int count=input.read(buffer,0,Math.min(Math.min(available,buffer.length),budget));
+            if(count<0)return;
+            log.write(buffer,count);budget-=count;
+        }
     }
 
     private boolean installMissingNdk(IdeGradleNdk ndk, IdeToolchain tools, Set<String> attempts) throws Exception {
@@ -687,13 +820,15 @@ public final class IdeBuildService extends Service {
     private void killWhenReady() throws InterruptedException {
         for (int i = 0; i < 100; i++) {
             File directory = taskDirectory;
-            if (directory != null && new File(directory, "pid").isFile()) { killGroup(directory); return; }
+            if(directory!=null&&new File(directory,"linux-supervised").isFile()){IdeSupervisor.stop(directory);return;}
+            if (directory != null && (new File(directory, "pid").isFile() || new File(directory,"supervisor.properties").isFile())) { killGroup(directory); return; }
             if (!owned) return;
             Thread.sleep(25);
         }
     }
     /** Validate this task's session leader before signalling its private process group. */
     private static void killGroup(File task) {
+        if(new File(task,"linux-supervised").isFile()){IdeSupervisor.stop(task);return;}
         signalGroup(task, new File(task, "linux-native").isFile() ? OsConstants.SIGTERM : OsConstants.SIGKILL);
         if (new File(task, "linux-native").isFile()) {
             new Handler(Looper.getMainLooper()).postDelayed(() -> signalGroup(task, OsConstants.SIGKILL), 2000);

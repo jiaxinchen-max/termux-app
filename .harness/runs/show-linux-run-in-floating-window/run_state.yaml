@@ -1,0 +1,14 @@
+change_id: show-linux-run-in-floating-window
+stage: verification
+status: AwaitingInstalledApkVerification
+planning_artifacts: Complete
+human_planning_confirmation: Approved_User_对就这么设计
+implementation: Complete
+code_review: APPROVED_DirectSelfReview
+focused_tests: Passed_33
+x11_geometry_integration: Passed
+device_native_compile: Passed
+installed_apk_verification: Pending_UserBuildAndInstall
+product_consistency: Pending
+acceptance: Pending
+strict_gate: Unavailable_MissingScriptAndOpenSpecCLI

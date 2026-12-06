@@ -426,6 +426,7 @@ final class X11WindowModeController {
     private final LorieViewRuntimeApi.LorieHost mHost;
     private boolean mManageHostOrientation = true;
     private boolean mImmersive = false;
+    private boolean mManageHostWindow = true;
 
     X11WindowModeController(@NonNull LorieViewRuntimeApi.LorieHost host) {
         mHost = host;
@@ -440,12 +441,26 @@ final class X11WindowModeController {
         mImmersive = immersive;
     }
 
+    void setManageHostWindow(boolean manage) {
+        mManageHostWindow = manage;
+    }
+
     void applyWindowPreferences(boolean hasFocus) {
         Activity activity = mHost.getActivity();
         Prefs prefs = mHost.getX11Prefs();
 
         KeyInterceptor.recheck();
         prefs.recheckStoringSecondaryDisplayPreferences();
+
+        // Dialog hosts own their insets, IME and system bars. Never change shared preferences
+        // to embed a session: the next desktop/game host must keep its original window policy.
+        if (!mManageHostWindow) {
+            if (hasFocus) {
+                mHost.getLorieView().regenerate();
+                mHost.getLorieView().requestLayout();
+            }
+            return;
+        }
 
         Window window = activity.getWindow();
         View decorView = window.getDecorView();

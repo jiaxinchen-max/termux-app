@@ -30,6 +30,15 @@ public class IdeLinuxTemplateTest {
         }
         assertEquals(2,workspace.projects().size());
     }
+    @Test public void consoleTemplateHasInputAndOutputWithoutGuiDependencies()throws Exception {
+        IdeWorkspace workspace=new IdeWorkspace(temporary.newFolder("projects"));
+        File root=IdeLinuxTemplate.create(workspace,"Console project","console",path->getClass().getClassLoader().getResourceAsStream(path));
+        assertEquals("console",new IdeLinuxProject(root).framework);assertFalse(new File(root,"main.ui").exists());
+        String source=new String(Files.readAllBytes(new File(root,"main.c").toPath()),java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(source.contains("fgets("));
+        String cmake=new String(Files.readAllBytes(new File(root,"CMakeLists.txt").toPath()),java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(cmake.contains("add_executable(hello main.c)"));assertFalse(cmake.contains("find_package"));
+    }
     @Test public void failedRecipePublishesNothingAndCleansStaging()throws Exception {
         IdeWorkspace workspace=new IdeWorkspace(temporary.newFolder("projects"));
         assertThrows(IOException.class,()->IdeLinuxTemplate.create(workspace,"Broken","gtk3",path->{throw new IOException("missing asset");}));

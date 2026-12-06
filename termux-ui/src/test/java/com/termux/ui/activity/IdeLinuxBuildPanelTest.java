@@ -48,6 +48,20 @@ public class IdeLinuxBuildPanelTest {
             click(panel,activity.getString(R.string.ide_linux_stop));assertEquals("stop:two",calls.get(1));
         }
     }
+    @Test public void projectProfileIsReadOnlyAndDoesNotOfferModeSwitching()throws Exception {
+        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+            IdeLinuxProject project=project();
+            IdeLinuxBuildPanel panel=new IdeLinuxBuildPanel(activity,project,Arrays.asList(target("app",project)),(action,name)->{});
+            assertFalse(hasModeControl(panel,activity.getString(R.string.ide_linux_run_mode)));
+            assertEquals("console",IdeLinuxRunMode.read(activity,project,"app"));
+        }
+    }
+    private boolean hasModeControl(View view,String label) {
+        if(label.contentEquals(view.getContentDescription()==null?"":view.getContentDescription()))return true;
+        if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++)if(hasModeControl(((ViewGroup)view).getChildAt(i),label))return true;
+        return false;
+    }
     @Test public void unconfiguredProjectCanConfigureAndStaleTargetIsNotReused()throws Exception {
         try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);

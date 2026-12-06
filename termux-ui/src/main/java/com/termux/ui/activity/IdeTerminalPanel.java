@@ -80,6 +80,7 @@ final class IdeTerminalPanel extends FrameLayout {
 
     private void open(boolean userInitiated) {
         Context context = getContext();
+        if(android.os.Build.VERSION.SDK_INT<26){Toast.makeText(context,R.string.ide_android_version,Toast.LENGTH_LONG).show();return;}
         if (sessions.isFull()) {
             Toast.makeText(context, R.string.ide_terminal_limit, Toast.LENGTH_SHORT).show();
             return;
@@ -96,7 +97,8 @@ final class IdeTerminalPanel extends FrameLayout {
         env.put("TERM", "xterm-256color");
         env.put("PWD", project.getPath());
         String[] environment = env.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue()).toArray(String[]::new);
-        sessions.open(shell.getPath(), project.getPath(), shellArguments(shell), environment);
+        try {sessions.open(context,shell.getPath(), project.getPath(), shellArguments(shell), environment);}
+        catch(Exception error){Toast.makeText(context,error.getMessage(),Toast.LENGTH_LONG).show();return;}
         render();
     }
 
@@ -130,7 +132,8 @@ final class IdeTerminalPanel extends FrameLayout {
     private void render() {
         Context context = getContext();
         Tab selected = sessions.selected();
-        TerminalView next = selected == null ? null : views.computeIfAbsent(selected, this::createTerminal);
+        views.keySet().removeIf(tab->tab.shell==null||!sessions.tabs().contains(tab));
+        TerminalView next = selected == null || selected.shell==null ? null : views.computeIfAbsent(selected, this::createTerminal);
         if (next != active) {
             if (active != null) {
                 releaseInput();
@@ -140,7 +143,8 @@ final class IdeTerminalPanel extends FrameLayout {
             if (active != null) addView(active, new LayoutParams(-1, -1));
         }
         empty.setVisibility(active == null ? VISIBLE : GONE);
-        empty.setText(R.string.ide_terminal_empty);
+        empty.setText(selected!=null&&selected.shell==null?selected.output+"\n\n"+context.getString(R.string.ide_linux_exit_code,selected.exit):context.getString(R.string.ide_terminal_empty));
+        empty.setTextIsSelectable(true);
         add.setAlpha(sessions.isFull() ? .55f : 1f);
         IdeWorkspaceToolbar.describeButton(add, sessions.isFull() ? R.string.ide_terminal_limit : R.string.ide_terminal_add);
 
@@ -173,9 +177,10 @@ final class IdeTerminalPanel extends FrameLayout {
             close.setCompoundDrawablesRelative(IdeWorkspaceToolbar.icon(context, R.drawable.ide_ic_close, 16), null, null, null);
             close.setPadding(dp(10), 0, dp(10), 0);
             close.setOnClickListener(view -> {
-                sessions.close(tab);
-                views.remove(tab);
-                render();
+                sessions.close(tab).whenComplete((done,error)->post(()->{
+                    if(error!=null)Toast.makeText(context,error.getMessage(),Toast.LENGTH_LONG).show();
+                    views.remove(tab);render();
+                }));
             });
             chip.addView(close, new LinearLayout.LayoutParams(dp(36), -1));
             tabs.addView(chip, new LinearLayout.LayoutParams(-2, -1));
@@ -223,11 +228,12 @@ final class IdeTerminalPanel extends FrameLayout {
                 keyboard.showSoftInput(terminal, InputMethodManager.SHOW_IMPLICIT);
             }
         });
-        tab.shell.updateTerminalSessionClient(new TermuxTerminalSessionClientBase() {
+        tab.attach(new TermuxTerminalSessionClientBase() {
             @Override public void onTextChanged(TerminalSession changed) {
                 terminal.onScreenUpdated(!terminal.isShown());
             }
             @Override public void onColorsChanged(TerminalSession changed) { terminal.invalidate(); }
+            @Override public void onSessionFinished(TerminalSession changed) {views.remove(tab);render();}
             @Override public void onCopyTextToClipboard(TerminalSession changed, String text) {
                 clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.ide_terminal), text));
             }

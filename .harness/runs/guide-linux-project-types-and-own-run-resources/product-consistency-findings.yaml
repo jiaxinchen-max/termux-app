@@ -1,0 +1,9 @@
+schema: review_findings_v1
+change_id: guide-linux-project-types-and-own-run-resources
+review_type: product_consistency
+reviewer: PrimaryAgent
+decision: PENDING
+findings: []
+notes:
+  - 空findings仅表示尚未执行最终一致性审计，不代表已Verified。
+  - 用户装机验收后才最终更新产品文档、同步基线并按授权归档。

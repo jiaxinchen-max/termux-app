@@ -1,0 +1,58 @@
+change_id: guide-linux-project-types-and-own-run-resources
+stage: implementation_verification
+status: AwaitingInstalledVerification
+approval:
+  requirements_intent: UserRequested_CreationWizard_FixedProfiles_ResourceCleanup
+  planning: Approved_User_批准
+  implementation: Approved_User_批准
+  git_operations: Approved_User_推送代码
+  deployment: NotAuthorizedForThisChange
+api_docs:
+  status: N/A
+  reason: 本轮仅修改设备本地工程创建、构建运行及资源生命周期，不新增或修改HTTP契约。
+product_docs:
+  status: Required
+  documents:
+    - docs/product/android-development.md
+  planned_knowledge: Linux固定工程类型向导、Java和本机运行路由、旧工程兼容、隐藏停止语义及资源回收边界；用户最终验收后更新。
+  consistency:
+    status: Pending
+    evidence: .harness/runs/guide-linux-project-types-and-own-run-resources/product-consistency-evidence.json
+    findings: .harness/runs/guide-linux-project-types-and-own-run-resources/product-consistency-findings.yaml
+supersedes:
+  - change_id: add-linux-console-run
+    scope: 目标级可变控制台图形选择器被固定类型取代；保留PTY交互与浮窗。
+    status: Implemented_NewRequestsUseFixedProfiles
+  - change_id: show-linux-run-in-floating-window
+    scope: 保留图形浮窗；补强任务后代、图形资源和租约的清理完成条件。
+    status: Extended_LocalVerificationComplete_InstalledUIVerificationPending
+protected_paths:
+  status: Approved_User_批准
+  paths:
+    - termux-ui/build.gradle
+    - termux-ui/src/main/java/com/termux/ui/ide/IdeBuildService.java
+    - termux-ui/src/main/java/com/termux/ui/ide/IdeTerminalSessions.java
+    - termux-ui/src/main/assets/ide/linux-run.sh
+    - termux-ui/src/main/cpp/ide-supervisor.c
+    - termux-ui/src/main/java/com/termux/ui/ide/IdeSupervisor.java
+  impact: 新增按ABI打包的原生进程监督资产并改变IDE任务及终端清理顺序；不计划修改共享terminal-emulator JNI、权限或签名发布配置。
+  rollback: 完成新任务回收后恢复旧启动适配；保留所有用户项目和v2文件，旧实现不支持的类型明确提示，不误识别为Android。
+  verification: ABI打包与自举构建验证、真实PTY及后代回收、宿主死亡、无关进程显示保护、FD线程资源回落和修改范围编译Lint。
+  human_approval: Approved_User_批准
+planning_review: APPROVED_DirectSelfReview_UserConfirmed_批准
+implementation: Complete_Local
+code_review: APPROVED_DirectSelfReview_NoOpenMustFix
+verification: FocusedTests55Passed_Host11Passed_DevicePackaged8Passed_DeviceNativeClang8Passed_FullLintFailedOutsideModifiedScope
+verification_evidence: /home/user/workspace/artifacts/linux-project-profiles-20261206/report.md
+installed_verification: Pending_UserBuildAndInstall
+strict_gate: Unavailable_MissingScriptAndOpenSpecCLI
+tooling_limitations:
+  - 缺少.harness/agents/application-owner.md
+  - 缺少.harness/workflows/HARNESS_WORKFLOW.md
+  - 缺少.harness/rules/agent-rules.md
+  - 缺少.codex/skills/codex-owner/SKILL.md
+  - 缺少.harness/scripts/verify.sh
+  - 缺少OpenSpec CLI和openspec/specs基线
+  - 缺少docs/product/README.md
+acceptance: Pending
+archive: NotAuthorized

@@ -1,0 +1,7 @@
+schema: review_findings_v1
+review_type: implementation_direct_self_review
+change_id: show-linux-run-in-floating-window
+status: APPROVED
+independent_review: false
+findings: []
+installed_apk_verification: Pending_UserBuildAndInstall

@@ -26,12 +26,14 @@ public class IdeLinuxRunScriptTest {
             +"s=socket.socket(socket.AF_UNIX);s.bind(os.environ['PREFIX']+'/tmp/.X11-unix/X85')\n"
             +"signal.signal(signal.SIGTERM,lambda *_:sys.exit(0))\ntime.sleep(60)\n");
         executable(new File(prefix,"bin/dbus-run-session"),"#!/bin/bash\nshift\nexec \"$@\"\n");
+        executable(new File(job,"linux-window"),"#!/bin/bash\ntouch \"$1.ready\"\nexec sleep 60\n");
     }
     void write(File file,String value)throws Exception {file.getParentFile().mkdirs();Files.write(file.toPath(),value.getBytes(StandardCharsets.UTF_8));}
     void executable(File file,String value)throws Exception {write(file,value);assertTrue(file.setExecutable(true));}
     void start()throws Exception {
         ProcessBuilder builder=new ProcessBuilder("setsid","bash",new File(job,"runner.sh").getPath(),binary.getPath());
         Map<String,String> env=builder.environment();env.put("IDE_JOB_DIR",job.getPath());env.put("PREFIX",prefix.getPath());
+        env.put("IDE_LINUX_DISPLAY",IdeLinuxWindow.DEFAULT_SIZE);
         env.put("HOME",home.getPath());env.put("PATH",new File(prefix,"bin").getPath()+":/usr/bin:/bin");
         builder.redirectErrorStream(true).redirectOutput(new File(job,"output"));process=builder.start();process.getOutputStream().close();
     }
@@ -57,6 +59,11 @@ public class IdeLinuxRunScriptTest {
     @Test public void programExitIsPreservedAndOwnedSocketIsRemoved()throws Exception {
         start();assertTrue(process.waitFor(8,TimeUnit.SECONDS));
         assertEquals(output(),7,process.exitValue());assertTrue(output().contains("program-started"));assertFalse(socket.exists());
+    }
+    @Test public void failedWindowAdapterDoesNotLaunchTheProgramAndReleasesOnlyOwnedDisplay()throws Exception {
+        executable(new File(job,"linux-window"),"#!/bin/bash\nexit 12\n");
+        start();assertTrue(process.waitFor(8,TimeUnit.SECONDS));
+        assertEquals(output(),70,process.exitValue());assertFalse(output().contains("program-started"));assertFalse(socket.exists());
     }
     @Test public void stoppingPrivateGroupCleansSocketWithoutTouchingAnUnrelatedProcess()throws Exception {
         executable(binary,"#!/bin/bash\necho program-started\nsleep 60\n");

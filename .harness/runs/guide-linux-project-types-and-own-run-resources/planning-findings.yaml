@@ -1,0 +1,10 @@
+schema: review_findings_v1
+change_id: guide-linux-project-types-and-own-run-resources
+review_type: planning
+reviewer: PrimaryAgent_DirectSelfReview
+result: APPROVED
+findings: []
+notes:
+  - 通过仅表示规划无开放MUST_FIX，不能替代用户Stage1/2确认。
+  - 业务代码未修改，未执行本轮功能测试和安装。
+  - 工具缺失已明确记录，不宣称OpenSpec CLI或严格Harness门禁通过。

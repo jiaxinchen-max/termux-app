@@ -1,0 +1,10 @@
+{
+  "change_id": "guide-linux-project-types-and-own-run-resources",
+  "status": "Pending",
+  "reason": "实施及本地验证已经完成，等待用户编译安装新版进行完整交互验收；尚未最终更新产品知识或执行归档一致性审计。",
+  "document": "docs/product/android-development.md",
+  "implementation_evidence_directory": "/home/user/workspace/artifacts/linux-project-profiles-20261206",
+  "acceptance": "Pending",
+  "gitnexus_force_analysis": "NotRun",
+  "claim_mapping": "Pending_FinalAcceptance"
+}

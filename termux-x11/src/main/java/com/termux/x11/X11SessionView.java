@@ -79,6 +79,7 @@ public final class X11SessionView extends FrameLayout {
     @Nullable private HostAdapter hostAdapter;
     @Nullable private DialogPalette.Provider dialogPaletteProvider;
     private boolean immersive = false;
+    private boolean manageHostWindow = true;
     @NonNull private Listener listener = new Listener() { };
     private TermuxScreenView displayView;
 
@@ -144,6 +145,7 @@ public final class X11SessionView extends FrameLayout {
         runtime = new LorieViewRuntimeController(hostAdapter, PREFERENCE_NAMESPACE);
         runtime.setX11ActivityIntegration(hostAdapter);
         runtime.setManageHostOrientation(false);
+        runtime.setManageHostWindow(manageHostWindow);
         runtime.setImmersive(immersive);
         runtime.setTerminalToolbarEnabled(false);
         runtime.setExplicitRefreshRate(refreshRate);
@@ -198,6 +200,12 @@ public final class X11SessionView extends FrameLayout {
     public void setImmersive(boolean immersive) {
         this.immersive = immersive;
         if (runtime != null) runtime.setImmersive(immersive);
+    }
+
+    /** False leaves the embedding Activity's dialog, insets and IME policy untouched. */
+    public void setManageHostWindow(boolean manage) {
+        manageHostWindow = manage;
+        if (runtime != null) runtime.setManageHostWindow(manage);
     }
 
     public void onHostWindowFocusChanged(boolean hasFocus) {

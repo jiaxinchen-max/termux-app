@@ -1,0 +1,60 @@
+change_id: show-linux-run-in-floating-window
+baseline_commit: 581eed7949cf07f47c1142e22e99c200fc2dc381
+stage: verification
+status: AwaitingInstalledApkVerification
+approval:
+  planning: Approved_User_对就这么设计
+  implementation: Approved_ConfirmedFloatingWindowPlan
+  git_operations: Approved_User_推送代码
+  deployment: NotAuthorizedForThisChange
+api_docs:
+  status: N/A
+  reason: 仅修改本地Linux图形运行呈现及生命周期交互，不涉及HTTP契约
+product_docs:
+  status: Required
+  documents: [docs/product/android-development.md]
+  planned_knowledge: Linux原生运行弹窗、隐藏与停止、显示适配和兼容范围
+  consistency:
+    status: Pending
+    evidence: .harness/runs/show-linux-run-in-floating-window/product-consistency-evidence.json
+    findings: .harness/runs/show-linux-run-in-floating-window/product-consistency-findings.yaml
+protected_paths:
+  status: InventoryUnavailable_ConfirmedPlannedScope
+  registered: []
+  potential_paths:
+    - termux-ui/src/main/AndroidManifest.xml
+    - termux-x11/src/main/java/com/termux/x11/
+  impact: 预计涉及运行宿主主题声明及按宿主隔离的显示窗口策略，已按确认范围修改
+  rollback: 恢复原独立运行页和原尺寸策略，保留工程与依赖
+  verification: GTK与Qt浮窗及共享显示宿主回归，具体改动实施前记录
+planning_review: APPROVED_DirectSelfReview
+implementation: Complete
+strict_gate: Unavailable_MissingScriptAndOpenSpecCLI
+tooling_limitations:
+  - openspec CLI缺失，未执行new/status/instructions/validate
+  - .harness/scripts/verify.sh缺失，未执行严格门禁
+  - 权威Harness引导文件与仓库内codex-owner技能缺失
+  - openspec/specs基线与docs/product/README.md缺失，参照现有change-local规格与能力文档
+acceptance: Pending
+archive: NotAuthorized
+
+implementation_impact:
+  authorization: 用户已确认浮窗方案，覆盖专用Activity主题声明与按宿主隔离的显示窗口策略
+  manifest: 仅给未导出的运行Activity指定浮窗主题，不新增权限或导出入口
+  shared_x11: 增加默认关闭的宿主窗口管理开关，本次Run关闭该管理，其他宿主维持原行为
+  window_adapter: 私有显示内观察主窗口与临时窗口几何、定位及焦点，不引入桌面或通用窗口管理器
+  rollback: 还原本次主题与窗口策略、私有几何辅助程序和脚本参数，保留用户项目和共享依赖
+  verification: 生命周期与尺寸聚焦测试、真实X服务器几何集成、GTK和Qt授权设备验证
+
+code_review: APPROVED_DirectSelfReview
+verification:
+  focused_tests: Passed_33
+  java_manifest_resources_compile: Passed
+  x11_geometry_integration: Passed_RealXlibAndXvfb
+  device_native_compile: Passed_TermuxClang21_LibX11
+  modified_scope_lint_errors: 0
+  full_lint: Failed_UI490_X116
+  strict_harness: Unavailable_MissingScriptAndCLI
+  installed_apk: Pending_UserBuildAndInstall
+  evidence: /home/user/workspace/artifacts/linux-run-floating-window-20261206/report.md
+  code_review: .harness/runs/show-linux-run-in-floating-window/code-review.md

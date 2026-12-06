@@ -1,0 +1,15 @@
+change_id: guide-linux-project-types-and-own-run-resources
+stage: implementation_verification
+status: AwaitingInstalledVerification
+planning_artifacts: Complete
+planning_review: APPROVED_DirectSelfReview
+planning_confirmation: Approved_User_批准
+implementation: Complete_Local
+tests: Passed_55Focused_11Host_8DevicePackaged_8DeviceNativeClang
+lint: FullFailed_488UI_6X11_ModifiedScopeErrors0
+code_review: APPROVED_DirectSelfReview
+installed_verification: Pending_UserBuildAndInstall
+product_consistency: Pending
+acceptance: Pending
+strict_gate: Unavailable_MissingScriptAndOpenSpecCLI
+next_action: 等待用户编译安装新版APK后验证五种工程、向导、浮窗、IME、导航及FD线程Surface回收；最终验收前保持产品一致性Pending。本轮提交与推送已由用户“推送代码”授权；APK安装及归档未授权。

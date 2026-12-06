@@ -284,6 +284,10 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
         mX11WindowModeController.setManageHostOrientation(manageHostOrientation);
     }
 
+    public void setManageHostWindow(boolean manage) {
+        mX11WindowModeController.setManageHostWindow(manage);
+    }
+
     /**
      * Lets an embedded host run immersive (system bars hidden, content under the display cutout)
      * whatever the stored X11 fullscreen/hide-cutout preferences say.

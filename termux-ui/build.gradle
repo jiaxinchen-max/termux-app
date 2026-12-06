@@ -8,6 +8,7 @@ configurations {
 
 android {
     namespace 'com.termux.ui'
+    ndkVersion '25.1.8937393'
     compileSdk project.properties.compileSdkVersion.toInteger()
 
     defaultConfig {
@@ -49,6 +50,47 @@ android {
         test.resources.srcDir 'src/main/assets'
     }
 }
+
+// A tiny PIE is an asset, not a JNI library: modern APK packaging need not
+// extract .so files. Termux self-builds use their native Clang for the device ABI.
+def supervisorAssets = layout.buildDirectory.dir('generated/ide-supervisor-assets')
+def supervisorSource = file('src/main/cpp/ide-supervisor.c')
+def generateSupervisor = tasks.register('generateIdeSupervisorAssets') {
+    inputs.file supervisorSource
+    inputs.property('nativeHost', System.getProperty('os.arch'))
+    outputs.dir supervisorAssets
+    doLast {
+        def output = supervisorAssets.get().asFile
+        delete output
+        def nativeAndroid = new File('/system/bin/getprop').isFile()
+        def triples = ['arm64-v8a':'aarch64-linux-android26', 'armeabi-v7a':'armv7a-linux-androideabi26',
+                       'x86':'i686-linux-android26', 'x86_64':'x86_64-linux-android26']
+        def nativeAbi = ['aarch64':'arm64-v8a','arm64':'arm64-v8a','armv7l':'armeabi-v7a',
+                         'arm':'armeabi-v7a','i686':'x86','x86_64':'x86_64','amd64':'x86_64'][System.getProperty('os.arch')]
+        def prebuilt = new File(android.sdkDirectory, 'ndk/25.1.8937393/toolchains/llvm/prebuilt')
+        triples.each { abi, triple ->
+            if (!nativeAndroid || abi == nativeAbi) {
+                def destination = new File(output, "ide/native/${abi}/supervisor")
+                destination.parentFile.mkdirs()
+                def compiler
+                if (nativeAndroid) {
+                    compiler = new File(System.getenv('PREFIX') ?: '/data/data/com.termux/files/usr', 'bin/clang').path
+                } else {
+                    def candidates = (prebuilt.listFiles() ?: []).collect { new File(it, "bin/${triple}-clang") }
+                    compiler = candidates.find { it.canExecute() }?.path
+                    if (!compiler) throw new GradleException("NDK 25.1.8937393 compiler missing for ${abi}")
+                }
+                exec { commandLine compiler, '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror',
+                    '-fPIE', '-pie', '-Wl,-z,relro,-z,now', supervisorSource.path, '-o', destination.path }
+                def hash = java.security.MessageDigest.getInstance('SHA-256').digest(destination.bytes).encodeHex().toString()
+                new File(destination.parentFile, 'supervisor.sha256').setText(hash + '\n', 'UTF-8')
+            }
+        }
+        if (!fileTree(output).files.any { it.name == 'supervisor' }) throw new GradleException('Unsupported supervisor build ABI')
+    }
+}
+android.sourceSets.main.assets.srcDir supervisorAssets
+tasks.named('preBuild').configure { dependsOn generateSupervisor }
 
 dependencies {
     implementation project(':ide-editor')
