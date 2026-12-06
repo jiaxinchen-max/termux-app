@@ -46,6 +46,17 @@ public final class IdeBuildService extends Service {
         dispatch(context, new Intent(context, IdeBuildService.class).putExtra("operation", "build-action")
             .putExtra("project", project).putExtra("buildAction", action).putExtra("buildModule", module).putExtra("syncedAt", syncedAt));
     }
+    public static void startLinux(Context context, String project, String action, String target, String request) {
+        dispatch(context, new Intent(context, IdeBuildService.class).putExtra("operation", "linux")
+            .putExtra("project", project).putExtra("linuxAction", action).putExtra("linuxTarget", target)
+            .putExtra("linuxRequest", request));
+    }
+    public static void stopLinux(Context context, String request) {
+        if (request == null) return;
+        context.getSharedPreferences("ide_linux_requests", 0).edit().putBoolean("cancel:" + request, true).commit();
+        dispatch(context, new Intent(context, IdeBuildService.class).putExtra("operation", "cancel")
+            .putExtra("linuxRequest", request));
+    }
     private static void dispatch(Context context, Intent intent) {
         if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent); else context.startService(intent);
     }
@@ -137,6 +148,11 @@ public final class IdeBuildService extends Service {
         String operation = intent == null ? "" : intent.getStringExtra("operation");
         if ("cancel".equals(operation)) {
             synchronized (JOB_LOCK) {
+                String request = intent.getStringExtra("linuxRequest");
+                if (request != null) {
+                    try { if (!request.equals(store.read().getProperty("linuxRequest"))) { if (!owned) stopSelf(); return START_NOT_STICKY; } }
+                    catch (IOException error) { if (!owned) stopSelf(); return START_NOT_STICKY; }
+                }
                 cancelled = true;
                 try {
                     Properties state = store.read();
@@ -154,14 +170,19 @@ public final class IdeBuildService extends Service {
             return START_NOT_STICKY;
         }
         synchronized (JOB_LOCK) {
-            if (owned) return START_NOT_STICKY;
-            if (!Arrays.asList("check", "prepare", "install-ndk", "build", "gradle", "build-action", "sync", "clone").contains(operation)) { stopSelf(); return START_NOT_STICKY; }
+            if (owned) {
+                String request = intent == null ? null : intent.getStringExtra("linuxRequest");
+                try { if (request != null && !request.equals(store.read().getProperty("linuxRequest"))) rejectLinux(intent, getString(R.string.ide_already_running)); }
+                catch (IOException ignored) { }
+                return START_NOT_STICKY;
+            }
+            if (!Arrays.asList("check", "prepare", "install-ndk", "build", "gradle", "build-action", "sync", "clone", "linux").contains(operation)) { stopSelf(); return START_NOT_STICKY; }
             try {
                 recover(this); Properties previous = store.read();
                 if (previous.containsKey("cloneCleanup")) {
-                    previous.setProperty("message", getString(R.string.ide_git_cleanup_needed)); store.write(previous); stopSelf(); return START_NOT_STICKY;
+                    previous.setProperty("message", getString(R.string.ide_git_cleanup_needed)); store.write(previous); rejectLinux(intent, getString(R.string.ide_git_cleanup_needed)); stopSelf(); return START_NOT_STICKY;
                 }
-            } catch (IOException e) { stopSelf(); return START_NOT_STICKY; }
+            } catch (IOException e) { rejectLinux(intent, e.getMessage()); stopSelf(); return START_NOT_STICKY; }
             owned = true;
             cancelled = false;
         }
@@ -175,11 +196,19 @@ public final class IdeBuildService extends Service {
         state.setProperty("operation", operation);
         state.setProperty("project", project == null ? "" : project);
         state.setProperty("state", "queued");
+        if ("linux".equals(operation)) {
+            String action = intent.getStringExtra("linuxAction"), target = intent.getStringExtra("linuxTarget"), request = intent.getStringExtra("linuxRequest");
+            if (action != null) state.setProperty("linuxAction", action);
+            if (target != null) state.setProperty("linuxTarget", target);
+            if (request != null) state.setProperty("linuxRequest", request);
+            if (request != null && getSharedPreferences("ide_linux_requests", 0).getBoolean("cancel:" + request, false)) cancelled = true;
+            state.setProperty("gradleTask", "CMake · " + action + (target == null ? "" : " · " + target));
+        }
         if (task != null) state.setProperty("gradleTask", task);
         if (buildAction != null) state.setProperty("buildAction", buildAction);
         if (buildModule != null) state.setProperty("buildModule", buildModule);
         try { store.write(state); }
-        catch (IOException e) { synchronized (JOB_LOCK) { owned = false; } stopSelf(); return START_NOT_STICKY; }
+        catch (IOException e) { rejectLinux(intent, e.getMessage()); synchronized (JOB_LOCK) { owned = false; } stopSelf(); return START_NOT_STICKY; }
         worker.execute(() -> {
             try { execute(operation, project, task, variants, syncedAt, remote, buildAction, buildModule, state); }
             finally { new Handler(Looper.getMainLooper()).post(() -> {
@@ -187,6 +216,14 @@ public final class IdeBuildService extends Service {
             }); }
         });
         return START_NOT_STICKY;
+    }
+    private void rejectLinux(Intent intent, String message) {
+        if (intent == null || !"linux".equals(intent.getStringExtra("operation"))) return;
+        String request = intent.getStringExtra("linuxRequest");
+        if (request == null) return;
+        getSharedPreferences("ide_linux_requests", 0).edit()
+            .putString("error:" + request, message == null ? "Cannot start Linux task." : message).commit();
+        IdeLinuxSession.release(request);
     }
     private void execute(String operation, String projectName, String task, String variants, long syncedAt, String remote,
                          String buildAction, String buildModule, Properties state) {
@@ -199,6 +236,7 @@ public final class IdeBuildService extends Service {
             store.write(state);
             if (Build.VERSION.SDK_INT < 26) throw new IOException("Native Android development tools require Android 8 or later.");
             IdeWorkspace workspace = new IdeWorkspace(new File(getFilesDir(), "home/projects"));
+            if ("linux".equals(operation)) { executeLinux(workspace, projectName, state); return; }
             if ("clone".equals(operation)) { cloneRepository(workspace, projectName, remote, state); return; }
             boolean actionBuild = "build-action".equals(operation);
             boolean gradle = "build".equals(operation) || "gradle".equals(operation) || actionBuild;
@@ -325,8 +363,54 @@ public final class IdeBuildService extends Service {
             if (state.containsKey("cloneCleanup")) state.setProperty("message", state.getProperty("message", "")
                 + "\n" + getString(R.string.ide_git_cleanup_pending, state.getProperty("cloneCleanup")));
             try { store.write(state); } catch (IOException ignored) { }
+            if ("linux".equals(operation)) IdeLinuxSession.release(state.getProperty("linuxRequest"));
             taskDirectory = null;
         }
+    }
+
+    @androidx.annotation.RequiresApi(26)
+    private void executeLinux(IdeWorkspace workspace, String name, Properties state) throws Exception {
+        IdeLinuxProject project = new IdeLinuxProject(workspace.project(name));
+        IdeToolchain tools = new IdeToolchain(this);
+        String action = state.getProperty("linuxAction", ""), target = state.getProperty("linuxTarget");
+        String request = state.getProperty("linuxRequest");
+        if ("run".equals(action)) IdeLinuxSession.acquire(this, request);
+        for (String tool : Arrays.asList("cmake", "ninja", "clang", "clang++"))
+            if (!new File(tools.prefix, "bin/" + tool).canExecute())
+                throw new IOException("Missing " + tool + ". " + getString(R.string.ide_linux_dependencies));
+        try (IdeToolingLog log = new IdeToolingLog(taskDirectory)) {
+            writeToolingLog(log, getString(R.string.ide_linux_dependencies));
+        }
+        File runner = new File(taskDirectory, "runner.sh"), script = new File(taskDirectory, "toolchain.sh");
+        Files.write(runner.toPath(), IdeProcessIdentity.LINUX_RUNNER_SCRIPT.getBytes(StandardCharsets.UTF_8));
+        Files.write(script.toPath(), "set -eu\nexec \"$@\"\n".getBytes(StandardCharsets.UTF_8));
+        new File(taskDirectory, "linux-native").createNewFile();
+        File setsid = new File(tools.prefix, "bin/setsid");
+        if (!setsid.canExecute()) setsid = new File("/system/bin/setsid");
+        if (!setsid.canExecute()) throw new IOException("Install Termux util-linux first (setsid).");
+        final File sessionLauncher = setsid;
+        IdeLinuxBuild.Runner commands = arguments -> {
+            List<String> command = new ArrayList<>(Arrays.asList(sessionLauncher.getPath(), new File(tools.prefix, "bin/bash").getPath(), runner.getPath()));
+            command.addAll(arguments);
+            ProcessBuilder builder = new ProcessBuilder(command).directory(project.root).redirectErrorStream(true);
+            builder.environment().clear(); builder.environment().putAll(tools.environment(this));
+            builder.environment().put("IDE_JOB_DIR", taskDirectory.getPath());
+            builder.environment().put("IDE_X_SERVER", com.termux.ui.runtime.XServerBackendSelection.read(
+                new com.termux.ui.data.GameStoragePaths(getFilesDir())).getStorageValue());
+            return runTaskProcess(builder);
+        };
+        IdeLinuxProject.Target built = IdeLinuxBuild.execute(project, new File(tools.prefix, "bin/cmake"), action, target, commands, () -> cancelled);
+        if ("run".equals(action)) {
+            if (cancelled) throw new InterruptedException();
+            // Only a successful build in this request can reach the launch phase.
+            state.setProperty("linuxPhase", "running"); state.setProperty("linuxTarget", built.name); store.write(state);
+            try (InputStream input = getAssets().open("ide/linux-run.sh")) { Files.copy(input, script.toPath(), StandardCopyOption.REPLACE_EXISTING); }
+            int code = commands.run(Collections.singletonList(project.requireTarget(built.name, true).executable.getPath()));
+            state.setProperty("exit", Integer.toString(code));
+            if (cancelled) throw new InterruptedException();
+            if (code != 0) throw new IOException("Linux program exited with code " + code + ". See task log.");
+        } else state.setProperty("exit", "0");
+        state.setProperty("state", "succeeded");
     }
 
     private int runWithNdkRetry(ProcessBuilder builder, IdeGradleNdk ndk, IdeToolchain tools, Set<String> attempts) throws Exception {
@@ -610,13 +694,19 @@ public final class IdeBuildService extends Service {
     }
     /** Validate this task's session leader before signalling its private process group. */
     private static void killGroup(File task) {
+        signalGroup(task, new File(task, "linux-native").isFile() ? OsConstants.SIGTERM : OsConstants.SIGKILL);
+        if (new File(task, "linux-native").isFile()) {
+            new Handler(Looper.getMainLooper()).postDelayed(() -> signalGroup(task, OsConstants.SIGKILL), 2000);
+        }
+    }
+    private static void signalGroup(File task, int signal) {
         try {
             int pid = Integer.parseInt(readSmall(new File(task, "pid")).trim());
             if (pid <= 1) return;
             String command = readSmall(new File("/proc/" + pid + "/cmdline"));
             String stat = readSmall(new File("/proc/" + pid + "/stat"));
             if (IdeProcessIdentity.isTaskLeader(pid, command, stat, new File(task, "runner.sh")))
-                Os.kill(-pid, OsConstants.SIGKILL);
+                Os.kill(-pid, signal);
         } catch (Exception ignored) { }
     }
     private static String readSmall(File file) throws IOException {

@@ -1,0 +1,117 @@
+package com.termux.ui.ide;
+
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import org.json.*;
+
+/** Versioned Termux-native project identity and CMake's actual executable targets. */
+public final class IdeLinuxProject {
+    public static final String MARKER = ".termux-ide-linux.json";
+    public final File root, build;
+    public final String framework;
+    public IdeLinuxProject(File directory) throws Exception {
+        root = directory.getCanonicalFile();
+        if (!root.isDirectory() || !new File(root, "CMakeLists.txt").isFile())
+            throw new IOException("Select a CMake project root containing CMakeLists.txt.");
+        build = inside(root, new File(root, "build/termux-native"));
+        File marker = new File(root, MARKER);
+        if (marker.exists()) {
+            JSONObject value = json(inside(root, marker));
+            framework = value.getString("framework");
+            if (value.getInt("version") != 1 || !"termux-native".equals(value.getString("environment"))
+                    || !Arrays.asList("gtk3", "qt6").contains(framework))
+                throw new IOException("Unsupported Linux project configuration.");
+        } else framework = "cmake";
+    }
+    public static boolean isLinux(File project) {
+        return project != null && (new File(project, MARKER).exists()
+            || new File(project, "CMakeLists.txt").isFile() && !new File(project, "gradlew").isFile()
+                && !new File(project, "settings.gradle").isFile() && !new File(project, "settings.gradle.kts").isFile());
+    }
+    public static void validateRoot(File project) throws Exception {
+        if (isLinux(project)) { new IdeLinuxProject(project); return; }
+        if (!new File(project, "gradlew").isFile() || !(new File(project, "settings.gradle").isFile()
+                || new File(project, "settings.gradle.kts").isFile()))
+            throw new IOException("Select an Android Gradle or Linux CMake project root.");
+    }
+    public static final class Target {
+        public final String name;
+        public final File executable;
+        Target(String name, File executable) { this.name = name; this.executable = executable; }
+        @Override public String toString() { return name; }
+    }
+    public void query() throws IOException {
+        File query = inside(build, new File(build, ".cmake/api/v1/query/client-termux-ide/codemodel-v2"));
+        if (!query.getParentFile().isDirectory() && !query.getParentFile().mkdirs()) throw new IOException("Cannot prepare CMake query.");
+        try (OutputStream ignored = new FileOutputStream(query)) { }
+    }
+    public List<Target> targets() throws Exception {
+        File reply = inside(build, new File(build, ".cmake/api/v1/reply"));
+        File[] indexes = reply.listFiles(f -> f.getName().startsWith("index-") && f.getName().endsWith(".json"));
+        if (indexes == null || indexes.length == 0) return Collections.emptyList();
+        Arrays.sort(indexes, Comparator.comparingLong(File::lastModified).thenComparing(File::getName).reversed());
+        JSONArray objects = json(inside(reply, indexes[0])).getJSONArray("objects");
+        JSONObject model = null;
+        for (int i = 0; i < objects.length(); i++) {
+            JSONObject object = objects.getJSONObject(i);
+            if ("codemodel".equals(object.optString("kind")) && object.getJSONObject("version").getInt("major") == 2)
+                model = json(inside(reply, new File(reply, object.getString("jsonFile"))));
+        }
+        if (model == null) throw new IOException("CMake did not publish its executable targets. Configure again.");
+        JSONObject paths = model.getJSONObject("paths");
+        if (!root.equals(new File(paths.getString("source")).getCanonicalFile())
+                || !build.equals(new File(paths.getString("build")).getCanonicalFile()))
+            throw new IOException("CMake targets belong to a different project. Configure again.");
+        JSONArray configurations = model.getJSONArray("configurations");
+        if (configurations.length() != 1) throw new IOException("Select a single-config Ninja project.");
+        JSONArray references = configurations.getJSONObject(0).getJSONArray("targets");
+        if (references.length() > 1000) throw new IOException("Too many CMake targets.");
+        SortedMap<String, Target> result = new TreeMap<>();
+        for (int i = 0; i < references.length(); i++) {
+            JSONObject target = json(inside(reply, new File(reply, references.getJSONObject(i).getString("jsonFile"))));
+            if (!"EXECUTABLE".equals(target.optString("type"))) continue;
+            String name = target.getString("name"); validateTarget(name);
+            JSONArray artifacts = target.optJSONArray("artifacts");
+            if (artifacts == null || artifacts.length() != 1) continue;
+            String path = artifacts.getJSONObject(0).getString("path");
+            File binary = new File(path);
+            binary = inside(build, binary.isAbsolute() ? binary : new File(build, path));
+            if (result.put(name, new Target(name, binary)) != null) throw new IOException("Duplicate CMake target.");
+        }
+        return new ArrayList<>(result.values());
+    }
+    public Target requireTarget(String name, boolean runnable) throws Exception {
+        validateTarget(name);
+        for (Target target : targets()) if (target.name.equals(name)) {
+            if (runnable && (!target.executable.isFile() || !target.executable.canExecute()))
+                throw new IOException("The selected build produced no executable.");
+            return target;
+        }
+        throw new IOException("The selected CMake target changed. Configure and select it again.");
+    }
+    public static void validateTarget(String name) throws IOException {
+        if (name == null || !name.matches("[A-Za-z0-9_][A-Za-z0-9_.+\\-]{0,127}"))
+            throw new IOException("Select a valid CMake executable target.");
+    }
+    static File inside(File boundary, File path) throws IOException {
+        File resolved = path.getCanonicalFile();
+        if (!resolved.getPath().startsWith(boundary.getCanonicalPath() + File.separator))
+            throw new IOException("Linux project path leaves its boundary.");
+        return resolved;
+    }
+    static String read(File file, int limit) throws IOException {
+        try (InputStream input = new FileInputStream(file); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            for (int count; (count = input.read(buffer)) != -1;) {
+                if (output.size() + count > limit) throw new IOException("Linux metadata exceeds its size limit.");
+                output.write(buffer, 0, count);
+            }
+            return new String(output.toByteArray(), StandardCharsets.UTF_8);
+        }
+    }
+    private static JSONObject json(File path) throws Exception {
+        if (!path.isFile() || path.length() > 4 * 1024 * 1024) throw new IOException("Invalid CMake/project metadata.");
+        return new JSONObject(read(path, 4 * 1024 * 1024));
+    }
+}

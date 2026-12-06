@@ -10,7 +10,7 @@
     <string name="settings_tab_on">开启</string>
     <string name="settings_tab_off">关闭</string>
     <string name="ide_projects">项目</string>
-    <string name="ide_new_project">新建 Android 项目</string>
+    <string name="ide_new_project">新建项目</string>
     <string name="ide_terminal">终端</string>
     <string name="ide_save">保存</string>
     <string name="ide_name">名称</string>
@@ -42,7 +42,7 @@
     <string name="ide_files">文件</string>
     <string name="ide_task">任务日志</string>
     <string name="ide_build">构建</string>
-    <string name="ide_task_running">Android 开发任务进行中</string>
+    <string name="ide_task_running">开发任务进行中</string>
     <string name="ide_import_project">导入项目文件夹</string>
     <string name="ide_new_entry">新建…</string>
     <string name="ide_create_folder">文件夹</string>
@@ -102,7 +102,7 @@
     <string name="ide_more_files">显示更多文件</string>
     <string name="ide_welcome">IDE 欢迎页</string>
     <string name="ide_brand">Termux IDE</string>
-    <string name="ide_welcome_subtitle">你的 Android 开发工作区</string>
+    <string name="ide_welcome_subtitle">你的 Android 与 Linux 开发工作区</string>
     <string name="ide_get_started">开始使用</string>
     <string name="ide_open_project">打开已有项目</string>
     <string name="ide_recent_projects">最近项目</string>

@@ -27,6 +27,8 @@
         </provider>
         <service android:name="com.termux.ui.ide.IdeLogReceiverService" android:exported="true" />
         <service android:name="com.termux.ui.ide.IdeBuildService" android:exported="false" />
+        <activity android:name="com.termux.ui.activity.IdeLinuxRunActivity" android:exported="false"
+            android:launchMode="singleTop" android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar" />
         <activity android:name="com.termux.ui.activity.IdeActivity"
             android:exported="false"
             android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar" />

@@ -1,0 +1,28 @@
+<resources>
+    <string name="ide_linux_ui_design">Design</string>
+    <string name="ide_linux_ui_approximate">Long press a control or + to drag. Native preview approximates GTK/Qt; run to check the final appearance.</string>
+    <string name="ide_linux_ui_source">UI XML source</string>
+    <string name="ide_linux_ui_drop">Add controls or drop them here</string>
+    <string name="ide_linux_ui_unsupported">%1$s · source editing</string>
+    <string name="ide_linux_ui_source_only">This control is preserved. Edit it in Source.</string>
+    <string name="ide_linux_ui_move_up">Move earlier</string>
+    <string name="ide_linux_ui_move_down">Move later</string>
+    <string name="ide_linux_ui_move_to">Move to container…</string>
+    <string name="ide_linux_ui_delete">Delete control</string>
+    <string name="ide_linux_ui_discard">Discard designer changes?</string>
+    <string name="ide_linux_ui_property_name">Object name</string>
+    <string name="ide_linux_ui_property_text">Text / window title</string>
+    <string name="ide_linux_ui_property_width">Width (minimum for child controls)</string>
+    <string name="ide_linux_ui_property_height">Height (minimum for child controls)</string>
+    <string name="ide_linux_ui_property_spacing">Spacing</string>
+    <string name="ide_linux_ui_property_margin">Margin</string>
+    <string name="ide_linux_ui_property_orientation">Orientation</string>
+    <string name="ide_linux_ui_property_alignment">Alignment (Qt flag / GTK 0…1)</string>
+    <string name="ide_linux_ui_property_enabled">Enabled</string>
+    <string name="ide_linux_ui_property_checked">Checked</string>
+    <string name="ide_linux_ui_property_value">Value (Qt 0…100 / GTK 0…1)</string>
+    <string name="ide_linux_ui_property_placeholder">Placeholder text</string>
+    <string name="ide_linux_ui_palette">Controls</string>
+    <string name="ide_linux_ui_property_items">Items (one per line)</string>
+    <string name="ide_linux_ui_too_large">UI source is limited to 256K characters. The oversized edit was rejected.</string>
+</resources>

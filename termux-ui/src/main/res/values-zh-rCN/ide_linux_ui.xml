@@ -1,0 +1,28 @@
+<resources>
+    <string name="ide_linux_ui_design">设计</string>
+    <string name="ide_linux_ui_approximate">长按控件或“+”拖动。原生预览近似 GTK/Qt，最终外观请运行确认。</string>
+    <string name="ide_linux_ui_source">UI XML 源码</string>
+    <string name="ide_linux_ui_drop">添加控件或将控件拖到此处</string>
+    <string name="ide_linux_ui_unsupported">%1$s · 请用源码编辑</string>
+    <string name="ide_linux_ui_source_only">已保留此控件，请在源码中编辑。</string>
+    <string name="ide_linux_ui_move_up">向前移动</string>
+    <string name="ide_linux_ui_move_down">向后移动</string>
+    <string name="ide_linux_ui_move_to">移动到容器…</string>
+    <string name="ide_linux_ui_delete">删除控件</string>
+    <string name="ide_linux_ui_discard">放弃设计器中的修改？</string>
+    <string name="ide_linux_ui_property_name">对象名称</string>
+    <string name="ide_linux_ui_property_text">文字／窗口标题</string>
+    <string name="ide_linux_ui_property_width">宽度（子控件为最小宽度）</string>
+    <string name="ide_linux_ui_property_height">高度（子控件为最小高度）</string>
+    <string name="ide_linux_ui_property_spacing">间距</string>
+    <string name="ide_linux_ui_property_margin">边距</string>
+    <string name="ide_linux_ui_property_orientation">布局方向</string>
+    <string name="ide_linux_ui_property_alignment">对齐（Qt 标记／GTK 0…1）</string>
+    <string name="ide_linux_ui_property_enabled">启用</string>
+    <string name="ide_linux_ui_property_checked">选中</string>
+    <string name="ide_linux_ui_property_value">数值（Qt 0…100／GTK 0…1）</string>
+    <string name="ide_linux_ui_property_placeholder">输入提示</string>
+    <string name="ide_linux_ui_palette">控件</string>
+    <string name="ide_linux_ui_property_items">选项（每行一项）</string>
+    <string name="ide_linux_ui_too_large">UI 源码最多 256K 字符，已拒绝超出限制的修改。</string>
+</resources>

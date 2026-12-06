@@ -13,7 +13,7 @@
     <string name="settings_tab_on">On</string>
     <string name="settings_tab_off">Off</string>
     <string name="ide_projects">Projects</string>
-    <string name="ide_new_project">New Android project</string>
+    <string name="ide_new_project">New project</string>
     <string name="ide_terminal">Terminal</string>
     <string name="ide_save">Save</string>
     <string name="ide_name">Name</string>
@@ -47,7 +47,7 @@
     <string name="ide_files">Files</string>
     <string name="ide_task">Build log</string>
     <string name="ide_build">Build</string>
-    <string name="ide_task_running">Android development task running</string>
+    <string name="ide_task_running">Development task running</string>
     <string name="ide_import_project">Import project folder</string>
     <string name="ide_new_entry">New…</string>
     <string name="ide_create_folder">Folder</string>
@@ -107,7 +107,7 @@
     <string name="ide_more_files">Show more files</string>
     <string name="ide_welcome">IDE welcome</string>
     <string name="ide_brand">Termux IDE</string>
-    <string name="ide_welcome_subtitle">Your Android development workspace.</string>
+    <string name="ide_welcome_subtitle">Your Android and Linux development workspace.</string>
     <string name="ide_get_started">Get started</string>
     <string name="ide_open_project">Open existing project</string>
     <string name="ide_recent_projects">Recent projects</string>

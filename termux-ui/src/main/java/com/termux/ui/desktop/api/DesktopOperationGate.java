@@ -6,11 +6,20 @@ import java.io.IOException;
 public final class DesktopOperationGate {
     public static final Object LOCK = new Object();
     private static boolean archive;
+    private static boolean ideRun;
     private DesktopOperationGate() {}
 
     public static void requireAvailable() throws IOException {
         if (archive) throw new IOException("desktop_archive_busy");
+        if (ideRun) throw new IOException("Stop the IDE Linux program before starting a desktop.");
     }
+
+    public static void reserveIdeRun() throws IOException {
+        requireAvailable();
+        ideRun = true;
+    }
+
+    public static void releaseIdeRun() { ideRun = false; }
 
     public static void reserveArchive() throws IOException {
         requireAvailable();

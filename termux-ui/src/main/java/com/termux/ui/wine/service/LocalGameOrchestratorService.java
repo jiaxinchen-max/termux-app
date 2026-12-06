@@ -221,9 +221,12 @@ public final class LocalGameOrchestratorService extends Service {
                 RuntimeEditingStop.requireNotCancelled(getFilesDir(), taskId);
                 if (com.termux.ui.wine.api.ActiveWineInstallation.find(getFilesDir(), task.getGameId()) != null)
                     throw new IOException("runtime_installation_busy");
-            host.startLaunch(new LaunchRequest(taskId, script.getCanonicalPath(),
-                specFile.getCanonicalPath(), paths.getRuntimeDirectory().getCanonicalPath(),
-                spec.getLaunchExecutionMode()));
+            synchronized (com.termux.ui.desktop.api.DesktopOperationGate.LOCK) {
+                com.termux.ui.desktop.api.DesktopOperationGate.requireAvailable();
+                host.startLaunch(new LaunchRequest(taskId, script.getCanonicalPath(),
+                    specFile.getCanonicalPath(), paths.getRuntimeDirectory().getCanonicalPath(),
+                    spec.getLaunchExecutionMode()));
+            }
             }
             submitted.add(taskId);
             publish(task);

@@ -128,6 +128,7 @@ public final class IdeEditorSession {
     public IdeFileMutation fileMutation;
     public IdeDocumentSave pendingSave;
     public IdeLayoutDesigner.Pending layoutDesign;
+    public IdeLinuxUiDesigner.Pending linuxUiDesign;
     public final IdeTerminalSessions terminals = new IdeTerminalSessions();
     public final IdeRunLogPanel.State runLogState = new IdeRunLogPanel.State();
     public IdeJobStore.LogPosition clearedBuildLog;

@@ -34,6 +34,8 @@ final class IdeWorkspaceToolbar extends LinearLayout {
         OUTLINE(R.string.ide_symbol_outline, R.drawable.ide_ic_symbol_outline, true),
         PROJECT_INDEX(R.string.ide_project_index, R.drawable.local_games_ic_library, true),
         BUILD(R.string.ide_build, R.drawable.ide_ic_build, true),
+        RUN(R.string.ide_linux_run, R.drawable.local_games_ic_play, true),
+        STOP(R.string.ide_linux_stop, R.drawable.ide_ic_close, true),
         GRADLE_TASKS(R.string.ide_gradle_tasks, R.drawable.ide_ic_gradle, true),
         TERMINAL(R.string.ide_terminal, R.drawable.local_games_ic_terminal, true),
         BUILD_LOG(R.string.ide_task, R.drawable.ide_ic_log, true),
@@ -97,7 +99,7 @@ final class IdeWorkspaceToolbar extends LinearLayout {
         Action(int title, int icon, boolean project) {
             this.title = title; this.icon = icon; this.project = project;
         }
-        boolean canPin() { return project && this != SYNC; }
+        boolean canPin() { return project && this != SYNC && this != RUN && this != STOP; }
     }
 
     private static final int LIMIT = 8;
@@ -109,6 +111,7 @@ final class IdeWorkspaceToolbar extends LinearLayout {
     private final EnumMap<Action, Button> buttons = new EnumMap<>(Action.class);
     private final LinearLayout shortcuts;
     private final Button pin, overflow;
+    private boolean linuxProject;
     private final Predicate<Action> enabled, selected;
     private final Consumer<Action> run;
 
@@ -171,7 +174,12 @@ final class IdeWorkspaceToolbar extends LinearLayout {
         preferences.edit().putString(KEY, value.toString()).apply();
     }
 
-    boolean isPinned(Action action) { return pinned.contains(action); }
+    boolean isPinned(Action action) { return buttons.containsKey(action); }
+    void setLinuxProject(boolean linux) {
+        if (linuxProject == linux) return;
+        linuxProject = linux;
+        renderShortcuts();
+    }
     View overflowAnchor() { return overflow; }
 
     void setSidebarPinned(boolean pinned) {
@@ -195,7 +203,13 @@ final class IdeWorkspaceToolbar extends LinearLayout {
     private void renderShortcuts() {
         shortcuts.removeAllViews();
         buttons.clear();
-        for (Action action : pinned) {
+        EnumSet<Action> visible = pinned.clone();
+        if (linuxProject) {
+            visible.removeAll(EnumSet.of(Action.GRADLE_TASKS, Action.GRADLE_VARIANTS, Action.SYNC,
+                Action.LAUNCH_APP, Action.EXPORT_APK, Action.PROJECT_INDEX, Action.RUN_LOGS));
+            visible.add(Action.RUN); visible.add(Action.STOP);
+        } else visible.removeAll(EnumSet.of(Action.RUN, Action.STOP));
+        for (Action action : visible) {
             Button button = railButton(action.title, action.icon);
             button.setOnClickListener(view -> run.accept(action));
             buttons.put(action, button);
@@ -212,7 +226,10 @@ final class IdeWorkspaceToolbar extends LinearLayout {
 
     View createShortcutPicker() {
         Context context = getContext();
-        Action[] candidates = java.util.Arrays.stream(Action.values()).filter(Action::canPin).toArray(Action[]::new);
+        Action[] candidates = java.util.Arrays.stream(Action.values()).filter(Action::canPin)
+            .filter(action -> !linuxProject || !EnumSet.of(Action.GRADLE_TASKS, Action.GRADLE_VARIANTS,
+                Action.LAUNCH_APP, Action.EXPORT_APK, Action.PROJECT_INDEX, Action.RUN_LOGS).contains(action))
+            .toArray(Action[]::new);
         ArrayAdapter<Action> rows = new ArrayAdapter<Action>(context, android.R.layout.simple_list_item_multiple_choice, candidates) {
             @Override public View getView(int position, View convertView, ViewGroup parent) {
                 CheckedTextView row = (CheckedTextView) super.getView(position, convertView, parent);

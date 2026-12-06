@@ -5,6 +5,10 @@ import java.io.File;
 /** Checks /proc identity before signalling a negative (process-group) PID. */
 public final class IdeProcessIdentity {
     public static final String RUNNER_SCRIPT = "set -eu\nprintf '%s' \"$$\" > \"$IDE_JOB_DIR/pid\"\nbash \"$IDE_JOB_DIR/toolchain.sh\" \"$@\"\n";
+    /** Keep the group leader alive while a Linux child's TERM cleanup runs, allowing a checked KILL fallback. */
+    public static final String LINUX_RUNNER_SCRIPT = "set -u\nprintf '%s' \"$$\" > \"$IDE_JOB_DIR/pid\"\n"
+        + "cancelled=0\ntrap 'cancelled=1' TERM INT HUP\nbash \"$IDE_JOB_DIR/toolchain.sh\" \"$@\" &\nchild=$!\ncode=0\n"
+        + "while true; do wait \"$child\"; code=$?; kill -0 \"$child\" 2>/dev/null || break; done\nif [ \"$cancelled\" = 1 ]; then sleep 3; fi\nexit \"$code\"\n";
     public static boolean isTaskLeader(int pid, String command, String stat, File runner) {
         if (pid <= 1) return false;
         try {

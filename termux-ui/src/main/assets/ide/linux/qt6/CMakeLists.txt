@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(TermuxQtApp LANGUAGES CXX)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_AUTOUIC ON)
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+add_executable(app main.cpp main.ui)
+target_link_libraries(app PRIVATE Qt6::Widgets)
+target_compile_features(app PRIVATE cxx_std_17)

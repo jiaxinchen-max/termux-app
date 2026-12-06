@@ -159,7 +159,7 @@ android.sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/ide-j
 android.sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/ide-xml-assets')
 android.sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/ide-editor-action-assets')
 tasks.configureEach {
-    if (name.matches('(merge|package).*Assets') || name.matches('generate.*Lint.*Model')) dependsOn toolingAssets, indexAssets, javaAssets, xmlAssets, editorActionAssets, drawableAssets
+    if (name.matches('(merge|package).*Assets') || name.matches('generate.*Lint.*Model') || name.startsWith('lintAnalyze')) dependsOn toolingAssets, indexAssets, javaAssets, xmlAssets, editorActionAssets, drawableAssets
 }
 tasks.withType(Test).configureEach {
     ['tooling': 'tooling/component.properties', 'java': 'java/component.properties',
@@ -207,4 +207,4 @@ def logSenderAssets = tasks.register('generateIdeLogSenderAssets', Sync) {
     into layout.buildDirectory.dir('generated/ide-logsender-assets/ide/logsender')
 }
 android.sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/ide-logsender-assets')
-tasks.configureEach { if (name.matches('(merge|package).*Assets') || name.matches('generate.*Lint.*Model')) dependsOn logSenderAssets }
+tasks.configureEach { if (name.matches('(merge|package).*Assets') || name.matches('generate.*Lint.*Model') || name.startsWith('lintAnalyze')) dependsOn logSenderAssets }

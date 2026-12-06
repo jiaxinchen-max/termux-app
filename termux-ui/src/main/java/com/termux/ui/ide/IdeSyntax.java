@@ -33,7 +33,7 @@ public final class IdeSyntax {
         this.editor = editor;
         filename = name;
         String normalized = name.toLowerCase(java.util.Locale.ROOT);
-        xml = normalized.endsWith(".xml");
+        xml = normalized.endsWith(".xml") || normalized.endsWith(".ui");
         javaScopes = normalized.endsWith(".java");
         settings = IdeEditorSettings.load(editor.getContext());
         if (xml || name.endsWith(".java") || name.endsWith(".gradle") || supported(name)) {

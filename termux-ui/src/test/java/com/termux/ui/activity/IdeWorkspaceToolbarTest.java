@@ -19,6 +19,25 @@ import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class) @Config(sdk=26)
 public class IdeWorkspaceToolbarTest {
+    @Test public void linuxGetsRunAndStopWithoutOverwritingAndroidShortcuts() {
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+            SharedPreferences preferences=activity.getSharedPreferences("termux_ide",0);
+            preferences.edit().clear().putString("workspace_shortcuts","FILES,BUILD,GRADLE_TASKS,RUN_LOGS").commit();
+            List<IdeWorkspaceToolbar.Action> calls=new ArrayList<>();
+            IdeWorkspaceToolbar toolbar=new IdeWorkspaceToolbar(activity,action->true,action->false,calls::add,()->{},()->{});
+            assertFalse(toolbar.isPinned(IdeWorkspaceToolbar.Action.RUN));
+            toolbar.setLinuxProject(true);
+            assertTrue(toolbar.isPinned(IdeWorkspaceToolbar.Action.RUN));assertTrue(toolbar.isPinned(IdeWorkspaceToolbar.Action.STOP));
+            assertFalse(toolbar.isPinned(IdeWorkspaceToolbar.Action.GRADLE_TASKS));
+            ViewGroup shortcuts=(ViewGroup)((ScrollView)toolbar.findViewById(R.id.ide_workspace_shortcuts)).getChildAt(0);
+            for(int i=0;i<shortcuts.getChildCount();i++)if(activity.getString(R.string.ide_linux_run).contentEquals(shortcuts.getChildAt(i).getContentDescription()))shortcuts.getChildAt(i).performClick();
+            assertEquals(Arrays.asList(IdeWorkspaceToolbar.Action.RUN),calls);
+            toolbar.setLinuxProject(false);
+            assertTrue(toolbar.isPinned(IdeWorkspaceToolbar.Action.GRADLE_TASKS));assertFalse(toolbar.isPinned(IdeWorkspaceToolbar.Action.RUN));
+            assertEquals("FILES,BUILD,GRADLE_TASKS,RUN_LOGS",preferences.getString("workspace_shortcuts",""));
+        }
+    }
     @Test public void legacyBuildPinsBecomeOneUsableBuildShortcutWithoutLosingOtherPins() {
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();

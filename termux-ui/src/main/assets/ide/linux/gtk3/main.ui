@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+ <requires lib="gtk+" version="3.20"/>
+ <object class="GtkWindow" id="window">
+  <property name="title">Termux IDE - GTK</property>
+  <property name="default-width">640</property>
+  <property name="default-height">480</property>
+  <child>
+   <object class="GtkBox" id="layout">
+    <property name="visible">True</property>
+    <property name="orientation">vertical</property>
+    <property name="spacing">8</property>
+    <property name="margin">12</property>
+    <child><object class="GtkLabel" id="label"><property name="visible">True</property><property name="label">Design this window in main.ui</property></object></child>
+    <child><object class="GtkButton" id="button"><property name="visible">True</property><property name="label">Click me</property></object></child>
+   </object>
+  </child>
+ </object>
+</interface>
