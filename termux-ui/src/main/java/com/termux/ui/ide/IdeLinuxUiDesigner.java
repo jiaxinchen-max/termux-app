@@ -3,10 +3,14 @@ package com.termux.ui.ide;
 import android.content.*;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.content.res.ColorStateList;
+import android.text.TextUtils;
 import android.view.*;
 import android.widget.*;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.PopupMenu;
+import androidx.appcompat.widget.TooltipCompat;
 import com.termux.ui.R;
 import com.termux.ui.activity.FrostedDialogBuilder;
 import java.util.*;
@@ -21,6 +25,7 @@ public final class IdeLinuxUiDesigner {
         public final IdeLinuxUiDocument model;
         public String sourceDraft;
         public int tab;
+        public boolean showHierarchy;
         public String propertyPath;
         public Map<String,String> propertyDraft;
         public Pending(IdeDiagnosticsSnapshot receipt)throws Exception {
@@ -37,39 +42,62 @@ public final class IdeLinuxUiDesigner {
     private final IdeLinuxUiDocument model;
     private final Consumer<String> apply;
     private final Runnable cancel;
-    private final LinearLayout page,body;
+    private final LinearLayout page,body,previewPane,modes;
+    private final FrameLayout preview;
+    private final ScrollView tree;
+    private final View paneDivider,toolbarSpace;
+    private final Map<Integer,Button> modeButtons=new LinkedHashMap<>();
     private final TextView status,selection;
-    private final ImageButton undo,redo;
+    private final ImageButton undo,redo,hierarchyButton;
     private final Spinner palette;
     private final AlertDialog dialog;
     private AlertDialog child;
+    private PopupMenu optionsMenu;
     private EditText source;
-    private boolean dismissed;
+    private boolean dismissed,updatingSource;
+    private final android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable validateSource=this::validateSource;
+    private void validateSource(){
+        if(dismissed||pending.tab!=2||pending.sourceDraft==null)return;
+        try{model.replace(pending.sourceDraft);pending.sourceDraft=null;refreshPreview();}
+        catch(Exception error){status.setText(error.getMessage());}
+    }
 
     public IdeLinuxUiDesigner(Context context,Pending pending,Consumer<String> apply,Runnable cancel){
         this.context=context;this.pending=pending;model=pending.model;this.apply=apply;this.cancel=cancel;
         body=column();body.setBackgroundColor(color(R.color.local_games_dialog_surface));
         LinearLayout toolbar=row();
-        icon(toolbar,android.R.string.cancel,R.drawable.ide_ic_close,this::close);
-        undo=icon(toolbar,R.string.ide_undo,R.drawable.ide_ic_undo,()->run(model::undo));
+        icon(toolbar,android.R.string.cancel,R.drawable.ide_ic_close,this::close).setId(android.R.id.button2);
+        modes=row();toolbar.addView(modes,new LinearLayout.LayoutParams(0,-1,1));
+        mode(1,R.string.ide_designer_code_mode);mode(2,R.string.ide_designer_split_mode);mode(0,R.string.ide_designer_preview_mode);
+        toolbarSpace=new View(context);toolbar.addView(toolbarSpace,new LinearLayout.LayoutParams(0,1,1));
+        undo=icon(toolbar,R.string.ide_undo,R.drawable.ide_ic_undo,this::undo);
         redo=icon(toolbar,R.string.ide_redo,R.drawable.ide_ic_redo,()->run(model::redo));
-        TextView title=label(model.framework==IdeLinuxUiDocument.Framework.QT?"Qt Widgets":"GTK 3");toolbar.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         ImageButton more=icon(toolbar,R.string.ide_designer_options,R.drawable.ide_ic_more_horizontal,null);more.setOnClickListener(this::options);
-        icon(toolbar,R.string.ide_designer_apply,R.drawable.local_games_ic_check,this::apply);
-        body.addView(toolbar);
-        LinearLayout tabs=row();
-        button(tabs,R.string.ide_linux_ui_design,()->tab(0));button(tabs,R.string.ide_designer_code_mode,()->tab(1));button(tabs,R.string.ide_designer_hierarchy,()->tab(2));
-        body.addView(tabs);
-        LinearLayout tools=row();palette=new Spinner(context);palette.setContentDescription(context.getString(R.string.ide_linux_ui_palette));
+        icon(toolbar,R.string.ide_designer_apply,R.drawable.local_games_ic_check,this::apply).setId(android.R.id.button1);
+        body.addView(toolbar,new LinearLayout.LayoutParams(-1,dp(42)));body.addView(rule(),new LinearLayout.LayoutParams(-1,dp(1)));
+        page=column();source=sourceEditor();page.addView(source);
+        paneDivider=rule();page.addView(paneDivider);
+        previewPane=column();LinearLayout tools=row();
+        hierarchyButton=icon(tools,R.string.ide_designer_hierarchy,R.drawable.local_games_ic_view_list,()->{
+            pending.showHierarchy=!pending.showHierarchy;updateHierarchy();
+        });
+        icon(tools,R.string.ide_designer_properties,R.drawable.local_games_ic_edit,this::properties);
+        palette=new Spinner(context);palette.setContentDescription(context.getString(R.string.ide_linux_ui_palette));
         palette.setAdapter(new ArrayAdapter<>(context,android.R.layout.simple_spinner_dropdown_item,IdeLinuxUiDocument.PALETTE));
-        tools.addView(palette,new LinearLayout.LayoutParams(0,dp(48),1));
+        tools.addView(palette,new LinearLayout.LayoutParams(0,dp(40),1));
         ImageButton add=icon(tools,R.string.ide_designer_add,R.drawable.local_games_ic_add,()->run(()->add(String.valueOf(palette.getSelectedItem()),parentForAdd(),Integer.MAX_VALUE)));
         add.setOnLongClickListener(v->{drag(v,new Drag(String.valueOf(palette.getSelectedItem()),null));return true;});
-        icon(tools,R.string.ide_designer_properties,R.drawable.local_games_ic_edit,this::properties);
-        body.addView(tools);
-        selection=label("");selection.setTextSize(12);selection.setOnClickListener(v->properties());body.addView(selection);
-        page=column();body.addView(page,new LinearLayout.LayoutParams(-1,0,1));
-        status=label(context.getString(R.string.ide_linux_ui_approximate));status.setTextSize(11);status.setMaxLines(3);body.addView(status);
+        previewPane.addView(tools,new LinearLayout.LayoutParams(-1,dp(40)));previewPane.addView(rule(),new LinearLayout.LayoutParams(-1,dp(1)));
+        LinearLayout previewBody=row();tree=new ScrollView(context);tree.setBackgroundColor(color(R.color.local_games_surface));
+        previewBody.addView(tree,new LinearLayout.LayoutParams(dp(120),-1));
+        preview=new FrameLayout(context);previewBody.addView(preview,new LinearLayout.LayoutParams(0,-1,1));
+        previewPane.addView(previewBody,new LinearLayout.LayoutParams(-1,0,1));
+        selection=label("");selection.setTextSize(11);selection.setSingleLine();selection.setEllipsize(TextUtils.TruncateAt.END);selection.setOnClickListener(v->properties());previewPane.addView(selection);
+        page.addView(previewPane);body.addView(page,new LinearLayout.LayoutParams(-1,0,1));
+        status=label(context.getString(R.string.ide_linux_ui_approximate));status.setTextSize(11);status.setSingleLine();status.setEllipsize(TextUtils.TruncateAt.END);
+        status.setTextColor(color(R.color.local_games_on_surface_secondary));status.setOnClickListener(v->child=builder().setMessage(status.getText()).setPositiveButton(android.R.string.ok,null).show());body.addView(status);
+        page.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{if(r-l!=or-ol)layoutPanes(r-l);});
         dialog=builder().create();dialog.setCancelable(false);
         dialog.setOnKeyListener((d,key,event)->{if(key==KeyEvent.KEYCODE_BACK){if(event.getAction()==KeyEvent.ACTION_UP)close();return true;}return false;});
         dialog.setOnShowListener(d->{
@@ -85,12 +113,39 @@ public final class IdeLinuxUiDesigner {
     private TextView label(String text){TextView view=new TextView(context);view.setText(text);view.setTextColor(color(R.color.local_games_on_surface));view.setPadding(dp(8),dp(4),dp(8),dp(4));return view;}
     private ImageButton icon(LinearLayout row,int description,int drawable,Runnable action){
         ImageButton button=new ImageButton(context);button.setImageResource(drawable);button.setContentDescription(context.getString(description));
-        button.setImageTintList(android.content.res.ColorStateList.valueOf(color(R.color.local_games_on_surface)));button.setBackgroundColor(Color.TRANSPARENT);
-        if(action!=null)button.setOnClickListener(v->action.run());row.addView(button,new LinearLayout.LayoutParams(dp(48),dp(48)));return button;
+        TooltipCompat.setTooltipText(button,context.getString(description));
+        button.setImageTintList(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[0]},new int[]{color(R.color.local_games_outline),color(R.color.local_games_on_surface)}));
+        button.setScaleType(ImageView.ScaleType.CENTER_INSIDE);button.setPadding(dp(10),dp(10),dp(10),dp(10));button.setBackground(controlBackground(false));
+        if(action!=null)button.setOnClickListener(v->action.run());row.addView(button,new LinearLayout.LayoutParams(dp(40),-1));return button;
     }
-    private void button(LinearLayout row,int text,Runnable action){Button button=new Button(context);button.setText(text);button.setTextSize(12);button.setOnClickListener(v->action.run());row.addView(button,new LinearLayout.LayoutParams(0,dp(48),1));}
+    private RippleDrawable controlBackground(boolean selected){
+        GradientDrawable surface=new GradientDrawable();surface.setCornerRadius(dp(6));surface.setColor(selected?color(R.color.local_games_selected_surface):Color.TRANSPARENT);
+        GradientDrawable mask=new GradientDrawable();mask.setCornerRadius(dp(6));mask.setColor(Color.WHITE);
+        return new RippleDrawable(ColorStateList.valueOf(color(R.color.local_games_surface_pressed)),surface,mask);
+    }
+    private View rule(){View rule=new View(context);rule.setBackgroundColor(color(R.color.local_games_outline));return rule;}
+    private void mode(int tab,int title){
+        Button button=new Button(context,null,android.R.attr.borderlessButtonStyle);button.setText(title);button.setContentDescription(context.getString(title));button.setTextSize(12);button.setAllCaps(false);
+        button.setSingleLine();button.setEllipsize(TextUtils.TruncateAt.END);button.setMinWidth(0);button.setMinimumWidth(0);button.setMinHeight(0);button.setMinimumHeight(0);button.setPadding(dp(2),0,dp(2),0);
+        button.setOnClickListener(v->tab(tab));modes.addView(button,new LinearLayout.LayoutParams(0,dp(34),1));modeButtons.put(tab,button);
+    }
+    private void layoutPanes(int width){
+        boolean wide=width>=dp(620),split=pending.tab==2;page.setOrientation(wide?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);
+        source.setVisibility(pending.tab==0?View.GONE:View.VISIBLE);previewPane.setVisibility(pending.tab==1?View.GONE:View.VISIBLE);
+        paneDivider.setVisibility(split?View.VISIBLE:View.GONE);paneDivider.setLayoutParams(new LinearLayout.LayoutParams(wide?dp(1):-1,wide?-1:dp(1)));
+        source.setLayoutParams(paneSize(wide,split));previewPane.setLayoutParams(paneSize(wide,split));
+        undo.setVisibility(width>=dp(424)?View.VISIBLE:View.GONE);redo.setVisibility(undo.getVisibility());
+        modes.setLayoutParams(wide?new LinearLayout.LayoutParams(dp(180),-1):new LinearLayout.LayoutParams(0,-1,1));toolbarSpace.setVisibility(wide?View.VISIBLE:View.GONE);
+        modeButtons.forEach((tab,button)->{boolean selected=pending.tab==tab;button.setSelected(selected);button.setTextColor(color(selected?R.color.local_games_primary_text:R.color.local_games_on_surface_secondary));button.setBackground(controlBackground(selected));});
+        updateHierarchy();
+    }
+    private LinearLayout.LayoutParams paneSize(boolean wide,boolean split){return split?new LinearLayout.LayoutParams(wide?0:-1,wide?-1:0,1):new LinearLayout.LayoutParams(-1,-1);}
+    private void updateHierarchy(){tree.setVisibility(pending.showHierarchy?View.VISIBLE:View.GONE);hierarchyButton.setSelected(pending.showHierarchy);hierarchyButton.setBackground(controlBackground(pending.showHierarchy));}
     private void options(View anchor){
-        PopupMenu menu=new PopupMenu(context,anchor);
+        if(optionsMenu!=null)optionsMenu.dismiss();
+        PopupMenu menu=new PopupMenu(context,anchor);optionsMenu=menu;
+        menu.getMenu().add(R.string.ide_undo).setEnabled(model.canUndo()||pending.sourceDraft!=null).setOnMenuItemClickListener(i->{undo();return true;});
+        menu.getMenu().add(R.string.ide_redo).setEnabled(model.canRedo()&&pending.sourceDraft==null).setOnMenuItemClickListener(i->{run(model::redo);return true;});
         menu.getMenu().add(R.string.ide_linux_ui_move_up).setOnMenuItemClickListener(i->{run(()->model.reorder(model.selected(),-1));return true;});
         menu.getMenu().add(R.string.ide_linux_ui_move_down).setOnMenuItemClickListener(i->{run(()->model.reorder(model.selected(),1));return true;});
         menu.getMenu().add(R.string.ide_linux_ui_move_to).setOnMenuItemClickListener(i->{moveTo();return true;});
@@ -106,41 +161,60 @@ public final class IdeLinuxUiDesigner {
         if(tab!=1&&!acceptSource())return;
         pending.tab=tab;refresh();
     }
+    private void undo(){
+        if(!acceptSource()){pending.sourceDraft=null;refresh();}
+        else run(model::undo);
+    }
     private void run(Work work){
         if(!acceptSource())return;
         try{work.run();refresh();}catch(Exception error){error(error);}
     }
     private void error(Exception error){String message=error.getMessage();status.setText(message==null?error.getClass().getSimpleName():message);Toast.makeText(context,status.getText(),Toast.LENGTH_LONG).show();}
+    private EditText sourceEditor(){
+        EditText editor=new EditText(context);editor.setContentDescription(context.getString(R.string.ide_linux_ui_source));editor.setGravity(Gravity.TOP|Gravity.START);editor.setTextSize(12);editor.setTypeface(android.graphics.Typeface.MONOSPACE);
+        editor.setTextColor(color(R.color.local_games_on_surface));editor.setBackgroundColor(color(R.color.local_games_dialog_surface));
+        editor.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        editor.setHorizontallyScrolling(true);
+        editor.setFilters(new android.text.InputFilter[]{(input,start,end,dest,dstart,dend)->{
+            if(dest.length()-(dend-dstart)+(end-start)<=IdeLinuxUiDocument.LIMIT)return null;
+            status.setText(R.string.ide_linux_ui_too_large);Toast.makeText(context,R.string.ide_linux_ui_too_large,Toast.LENGTH_LONG).show();
+            return dest.subSequence(dstart,dend);
+        }});
+        editor.addTextChangedListener(new android.text.TextWatcher(){
+            public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+            public void onTextChanged(CharSequence s,int start,int before,int count){
+                if(updatingSource)return;
+                pending.sourceDraft=s.toString();handler.removeCallbacks(validateSource);
+                undo.setEnabled(true);redo.setEnabled(false);
+                if(pending.tab==2)handler.postDelayed(validateSource,300);
+            }
+            public void afterTextChanged(android.text.Editable value){}
+        });return editor;
+    }
     private void refresh(){
-        if(dismissed)return;page.removeAllViews();source=null;
-        undo.setEnabled(model.canUndo());redo.setEnabled(model.canRedo());
-        selection.setText(model.type(model.selected())+" · "+model.name(model.selected()));
+        if(dismissed)return;handler.removeCallbacks(validateSource);
+        String text=pending.sourceDraft==null?model.xml():pending.sourceDraft;
+        if(!text.contentEquals(source.getText())){
+            int cursor=source.getSelectionStart();updatingSource=true;
+            try{source.setText(text);source.setSelection(Math.max(0,Math.min(cursor,text.length())));}finally{updatingSource=false;}
+        }
+        refreshPreview();layoutPanes(page.getWidth()>0?page.getWidth():dp(context.getResources().getConfiguration().screenWidthDp));
+        if(pending.tab==0){source.clearFocus();android.view.inputmethod.InputMethodManager keyboard=context.getSystemService(android.view.inputmethod.InputMethodManager.class);if(keyboard!=null)keyboard.hideSoftInputFromWindow(source.getWindowToken(),0);}
+    }
+    private void refreshPreview(){
+        undo.setEnabled(model.canUndo()||pending.sourceDraft!=null);redo.setEnabled(model.canRedo()&&pending.sourceDraft==null);
+        selection.setText((model.framework==IdeLinuxUiDocument.Framework.QT?"Qt Widgets":"GTK 3")+" · "+model.type(model.selected())+" · "+model.name(model.selected()));
         status.setText(R.string.ide_linux_ui_approximate);
-        if(pending.tab==1){
-            source=new EditText(context);source.setContentDescription(context.getString(R.string.ide_linux_ui_source));source.setGravity(Gravity.TOP|Gravity.START);source.setTextSize(12);source.setTypeface(android.graphics.Typeface.MONOSPACE);
-            source.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-            source.setHorizontallyScrolling(true);
-            source.setFilters(new android.text.InputFilter[]{(input,start,end,dest,dstart,dend)->{
-                if(dest.length()-(dend-dstart)+(end-start)<=IdeLinuxUiDocument.LIMIT)return null;
-                status.setText(R.string.ide_linux_ui_too_large);Toast.makeText(context,R.string.ide_linux_ui_too_large,Toast.LENGTH_LONG).show();
-                return dest.subSequence(dstart,dend);
-            }});
-            source.setText(pending.sourceDraft==null?model.xml():pending.sourceDraft);
-            source.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){pending.sourceDraft=s.toString();}public void afterTextChanged(android.text.Editable value){}});
-            page.addView(source,new LinearLayout.LayoutParams(-1,-1));return;
-        }
-        if(pending.tab==2){
-            ScrollView scroll=new ScrollView(context);LinearLayout tree=column();
-            for(IdeLinuxUiDocument.Item item:model.items()){
-                TextView row=label(indent(item.depth)+item.type+" · "+item.name+(item.supported?"":" ⚠"));row.setMinHeight(dp(48));row.setSelected(item.path.equals(model.selected()));
-                if(row.isSelected())row.setBackgroundColor(color(R.color.local_games_surface));
-                row.setOnClickListener(v->{model.select(item.path);refresh();});row.setOnLongClickListener(v->{drag(v,new Drag(null,item.path));return true;});drop(row,item.path);tree.addView(row);
-            }scroll.addView(tree);page.addView(scroll,new LinearLayout.LayoutParams(-1,-1));return;
-        }
-        HorizontalScrollView horizontal=new HorizontalScrollView(context);ScrollView vertical=new ScrollView(context);
+        tree.removeAllViews();LinearLayout hierarchy=column();
+        for(IdeLinuxUiDocument.Item item:model.items()){
+            TextView row=label(indent(item.depth)+item.type+" · "+item.name+(item.supported?"":" ⚠"));row.setMinHeight(dp(36));row.setSingleLine();row.setEllipsize(TextUtils.TruncateAt.END);row.setTextSize(11);row.setSelected(item.path.equals(model.selected()));
+            row.setContentDescription(item.type+" · "+item.name);TooltipCompat.setTooltipText(row,row.getContentDescription());row.setBackground(controlBackground(row.isSelected()));
+            row.setOnClickListener(v->select(item.path));row.setOnLongClickListener(v->{drag(v,new Drag(null,item.path));return true;});drop(row,item.path);hierarchy.addView(row);
+        }tree.addView(hierarchy);
+        preview.removeAllViews();HorizontalScrollView horizontal=new HorizontalScrollView(context);ScrollView vertical=new ScrollView(context);
         FrameLayout canvas=new FrameLayout(context);canvas.setPadding(dp(12),dp(12),dp(12),dp(12));canvas.setBackgroundColor(0xffe6e6e6);
         View form=render("");int rootHeight=number(model.properties("").get("height"),0);if(rootHeight>0)form.setMinimumHeight(dp(Math.min(rootHeight,900)));int width=number(model.properties("").get("width"),360);width=width<=0?360:Math.min(width,900);
-        canvas.addView(form,new FrameLayout.LayoutParams(dp(width),-2));vertical.addView(canvas);horizontal.addView(vertical);page.addView(horizontal,new LinearLayout.LayoutParams(-1,-1));
+        canvas.addView(form,new FrameLayout.LayoutParams(dp(width),-2));vertical.addView(canvas);horizontal.addView(vertical);preview.addView(horizontal,new FrameLayout.LayoutParams(-1,-1));
     }
     private String indent(int depth){StringBuilder text=new StringBuilder();for(int i=0;i<depth;i++)text.append("  ");return text.toString();}
     private View render(String path){
@@ -180,7 +254,11 @@ public final class IdeLinuxUiDesigner {
     private TextView previewLabel(String text){TextView label=label(text);label.setTextColor(Color.BLACK);return label;}
     private int number(String value,int fallback){try{return Integer.parseInt(value);}catch(Exception ignored){return fallback;}}
     private static int clamp(int n,int min,int max){return Math.max(min,Math.min(n,max));}
-    private void select(String path){model.select(path);refresh();}
+    private void select(String path){
+        // In split mode the source may have changed the tree since this preview was drawn.
+        if(pending.sourceDraft!=null){if(acceptSource())refresh();return;}
+        run(()->model.select(path));
+    }
     private void drag(View view,Drag data){view.startDragAndDrop(ClipData.newPlainText("Linux UI",""),new View.DragShadowBuilder(view),data,0);}
     private void drop(View view,String path){view.setOnDragListener((v,event)->{
         if(!(event.getLocalState() instanceof Drag))return false;
@@ -263,5 +341,5 @@ public final class IdeLinuxUiDesigner {
         else cancel.run();
     }
     /** Detach Views only; the retained Pending owns the draft and history across recreation. */
-    public void dismiss(){if(dismissed)return;dismissed=true;if(child!=null)child.dismiss();dialog.dismiss();}
+    public void dismiss(){if(dismissed)return;dismissed=true;handler.removeCallbacksAndMessages(null);if(optionsMenu!=null)optionsMenu.dismiss();if(child!=null)child.dismiss();dialog.dismiss();}
 }

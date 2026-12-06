@@ -1,0 +1,57 @@
+package com.termux.ui.activity;
+
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import com.termux.ui.R;
+import com.termux.ui.ide.IdeJobStore;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.*;
+import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
+import java.util.*;
+import java.util.concurrent.*;
+import static org.junit.Assert.*;
+
+/** Exercises the actual task polling callback, without launching the full IDE/toolchain. */
+@RunWith(RobolectricTestRunner.class) @Config(sdk=26)
+public class IdeTaskActionRefreshTest {
+    private View described(View view,String description){
+        if(view.getContentDescription()!=null&&description.contentEquals(view.getContentDescription()))return view;
+        if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++){
+            View found=described(((ViewGroup)view).getChildAt(i),description);if(found!=null)return found;
+        }return null;
+    }
+    private void poll(IdeActivity activity,ExecutorService io)throws Exception {
+        ReflectionHelpers.callInstanceMethod(activity,"refreshTask");
+        io.submit(()->{}).get(5,TimeUnit.SECONDS);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+    }
+    @Test public void pollingEnablesStopOnStartAndDisablesItForEveryTerminalState()throws Exception {
+        IdeActivity activity=Robolectric.buildActivity(IdeActivity.class).get();
+        activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+        ExecutorService io=ReflectionHelpers.getField(activity,"io");
+        try{
+            ReflectionHelpers.setField(activity,"linuxWorkspace",true);
+            ReflectionHelpers.setField(activity,"status",new TextView(activity));
+            List<IdeWorkspaceToolbar.Action> calls=new ArrayList<>();
+            IdeWorkspaceToolbar toolbar=new IdeWorkspaceToolbar(activity,
+                action->ReflectionHelpers.callInstanceMethod(activity,"canRunWorkspaceAction",ReflectionHelpers.ClassParameter.from(IdeWorkspaceToolbar.Action.class,action)),
+                action->false,calls::add,()->{},()->{});
+            ReflectionHelpers.setField(activity,"workspaceToolbar",toolbar);
+            ReflectionHelpers.setField(activity,"editorToolbar",new IdeEditorToolbar(activity,new LinearLayout(activity),action->{},()->{},v->{}));
+            toolbar.setLinuxProject(true);
+            View stop=described(toolbar,activity.getString(R.string.ide_linux_stop));assertNotNull(stop);assertFalse(stop.isEnabled());
+            IdeJobStore store=new IdeJobStore(activity);Properties task=new Properties();
+            task.setProperty("operation","linux");task.setProperty("linuxAction","run");task.setProperty("project","Example");
+            for(String terminal:Arrays.asList("succeeded","failed","cancelled","interrupted")){
+                task.setProperty("state","running");store.write(task);poll(activity,io);assertTrue(stop.isEnabled());
+                stop.performClick();assertEquals(IdeWorkspaceToolbar.Action.STOP,calls.get(calls.size()-1));
+                task.setProperty("state",terminal);store.write(task);poll(activity,io);assertFalse(terminal,stop.isEnabled());
+            }
+        }finally{io.shutdownNow();}
+    }
+}

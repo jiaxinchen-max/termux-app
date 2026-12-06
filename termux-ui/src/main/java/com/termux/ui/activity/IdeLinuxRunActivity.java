@@ -15,11 +15,13 @@ import java.util.concurrent.*;
 
 /** A reattachable display; only the foreground task owns the program, not this Activity. */
 public final class IdeLinuxRunActivity extends AppCompatActivity {
+    private static final String SAVED_REQUEST = "ide.linux.run.request";
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final ExecutorService io=Executors.newSingleThreadExecutor();
     private X11SessionView display;
     private TextView status;
     private String project,target,request;
+    private Bundle pendingLaunch;
     private boolean active,submitted,closed;
     private long dispatchTime;
     private final Runnable poll=this::poll;
@@ -38,7 +40,13 @@ public final class IdeLinuxRunActivity extends AppCompatActivity {
     }
     @Override protected void onCreate(@Nullable Bundle saved) {
         super.onCreate(saved);
-        project=getIntent().getStringExtra("project"); target=getIntent().getStringExtra("target"); request=getIntent().getStringExtra("request");
+        // The X11 connector replaces the Activity Intent with its binder connection Intent.
+        // Keep our launch identity separately so configuration changes can reattach safely.
+        Bundle launch=saved==null?null:saved.getBundle(SAVED_REQUEST);
+        if (launch==null && isRunIntent(getIntent())) launch=getIntent().getExtras();
+        project=launch==null?null:launch.getString("project");
+        target=launch==null?null:launch.getString("target");
+        request=launch==null?null:launch.getString("request");
         if (project==null || request==null || !request.matches("[0-9a-f-]{36}")) { finish(); return; }
         submitted=getSharedPreferences("ide_linux_requests",0).getBoolean(request,false);
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
@@ -94,7 +102,19 @@ public final class IdeLinuxRunActivity extends AppCompatActivity {
     }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (!Objects.equals(request,intent.getStringExtra("request"))) {setIntent(intent);recreate();}
+        if (isRunIntent(intent) && !Objects.equals(request,intent.getStringExtra("request"))) {
+            pendingLaunch=new Bundle(intent.getExtras());setIntent(intent);recreate();
+        }
+    }
+    private static boolean isRunIntent(Intent intent) {
+        String request=intent==null?null:intent.getStringExtra("request");
+        return intent!=null && intent.getStringExtra("project")!=null && request!=null && request.matches("[0-9a-f-]{36}");
+    }
+    @Override protected void onSaveInstanceState(Bundle saved) {
+        Bundle launch=new Bundle();
+        launch.putString("project",project);launch.putString("target",target);launch.putString("request",request);
+        saved.putBundle(SAVED_REQUEST,pendingLaunch==null?launch:pendingLaunch);
+        super.onSaveInstanceState(saved);
     }
     private void poll() {
         if(closed)return;

@@ -54,8 +54,8 @@ public class IdeLinuxUiDesignerTest {
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);pending=pending("qt6");open(activity,pending);
             click(activity,R.string.ide_designer_code_mode);EditText code=(EditText)described(root(),activity.getString(R.string.ide_linux_ui_source));code.setText("<ui>");
             click(activity,R.string.ide_designer_apply);assertTrue(applied.isEmpty());assertEquals("<ui>",pending.sourceDraft);
-            click(activity,R.string.ide_linux_ui_design);assertEquals(1,pending.tab);assertNotNull(described(root(),activity.getString(R.string.ide_linux_ui_source)));
-            code.setText(pending.model.xml().replace("Click me","Edited source"));click(activity,R.string.ide_linux_ui_design);assertEquals(0,pending.tab);
+            click(activity,R.string.ide_designer_preview_mode);assertEquals(1,pending.tab);assertNotNull(described(root(),activity.getString(R.string.ide_linux_ui_source)));
+            code.setText(pending.model.xml().replace("Click me","Edited source"));click(activity,R.string.ide_designer_preview_mode);assertEquals(0,pending.tab);
             click(activity,R.string.ide_designer_apply);assertTrue(applied.get(0).contains("Edited source"));
         }
     }
@@ -65,7 +65,7 @@ public class IdeLinuxUiDesignerTest {
             pending.model.properties(IdeLinuxUiDocumentTest.path(pending.model,"button"),Collections.singletonMap("text","Retained"));
             click(activity,R.string.ide_designer_code_mode);((EditText)described(root(),activity.getString(R.string.ide_linux_ui_source))).setText("<unfinished");
             designer.dismiss();open(activity,pending);assertEquals("<unfinished",((EditText)described(root(),activity.getString(R.string.ide_linux_ui_source))).getText().toString());assertTrue(pending.model.canUndo());
-            ((EditText)described(root(),activity.getString(R.string.ide_linux_ui_source))).setText(pending.model.xml());click(activity,R.string.ide_linux_ui_design);click(activity,R.string.ide_undo);
+            ((EditText)described(root(),activity.getString(R.string.ide_linux_ui_source))).setText(pending.model.xml());click(activity,R.string.ide_designer_preview_mode);click(activity,R.string.ide_undo);
             assertEquals("Click me",pending.model.properties(IdeLinuxUiDocumentTest.path(pending.model,"button")).get("text"));
         }
     }
@@ -117,6 +117,53 @@ public class IdeLinuxUiDesignerTest {
     @Test public void closeWithoutChangesCancelsAndNeverApplies()throws Exception {
         try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()){
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);open(activity,pending("qt6"));click(activity,android.R.string.cancel);assertTrue(cancelled);assertTrue(applied.isEmpty());
+        }
+    }
+    @Test public void splitAndCollapsibleHierarchySurviveRebindingAndAdaptToWidth()throws Exception {
+        for(String framework:Arrays.asList("gtk3","qt6"))try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()){
+            Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);pending=pending(framework);open(activity,pending);
+            click(activity,R.string.ide_designer_split_mode);assertEquals(2,pending.tab);
+            LinearLayout panes=ReflectionHelpers.getField(designer,"page");
+            View preview=ReflectionHelpers.getField(designer,"previewPane");
+            View source=described(root(),activity.getString(R.string.ide_linux_ui_source));
+            ScrollView tree=ReflectionHelpers.getField(designer,"tree");
+            assertEquals(View.VISIBLE,source.getVisibility());assertEquals(View.VISIBLE,preview.getVisibility());assertEquals(View.GONE,tree.getVisibility());
+            click(activity,R.string.ide_designer_hierarchy);assertTrue(pending.showHierarchy);assertEquals(View.VISIBLE,tree.getVisibility());
+            int narrow=Math.round(360*activity.getResources().getDisplayMetrics().density),wide=Math.round(800*activity.getResources().getDisplayMetrics().density);
+            ReflectionHelpers.callInstanceMethod(designer,"layoutPanes",ReflectionHelpers.ClassParameter.from(int.class,narrow));assertEquals(LinearLayout.VERTICAL,panes.getOrientation());
+            ReflectionHelpers.callInstanceMethod(designer,"layoutPanes",ReflectionHelpers.ClassParameter.from(int.class,wide));assertEquals(LinearLayout.HORIZONTAL,panes.getOrientation());
+            designer.dismiss();open(activity,pending);assertEquals(2,pending.tab);assertTrue(pending.showHierarchy);
+            tree=ReflectionHelpers.getField(designer,"tree");assertEquals(View.VISIBLE,tree.getVisibility());
+            click(activity,R.string.ide_designer_code_mode);preview=ReflectionHelpers.getField(designer,"previewPane");assertEquals(View.GONE,preview.getVisibility());
+            click(activity,R.string.ide_designer_preview_mode);assertEquals(View.VISIBLE,preview.getVisibility());assertEquals(View.GONE,described(root(),activity.getString(R.string.ide_linux_ui_source)).getVisibility());designer.dismiss();
+        }
+    }
+    @Test public void splitSourceUpdatesPreviewAndInvalidDraftCannotBeDiscardedByModeChanges()throws Exception {
+        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()){
+            Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);pending=pending("qt6");open(activity,pending);
+            click(activity,R.string.ide_designer_split_mode);EditText source=(EditText)described(root(),activity.getString(R.string.ide_linux_ui_source));
+            source.setText(pending.model.xml().replace("Click me","Split edit"));Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(350,java.util.concurrent.TimeUnit.MILLISECONDS);
+            assertEquals("Split edit",pending.model.properties(IdeLinuxUiDocumentTest.path(pending.model,"button")).get("text"));
+            source.setText("<unfinished");Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(350,java.util.concurrent.TimeUnit.MILLISECONDS);
+            click(activity,R.string.ide_designer_preview_mode);assertEquals(2,pending.tab);assertEquals("<unfinished",pending.sourceDraft);assertTrue(applied.isEmpty());
+            click(activity,R.string.ide_designer_code_mode);assertEquals(1,pending.tab);designer.dismiss();open(activity,pending);
+            assertEquals("<unfinished",((EditText)described(root(),activity.getString(R.string.ide_linux_ui_source))).getText().toString());
+            click(activity,R.string.ide_undo);assertNull(pending.sourceDraft);
+            assertTrue(((EditText)described(root(),activity.getString(R.string.ide_linux_ui_source))).getText().toString().contains("Split edit"));
+        }
+    }
+    @Test public void narrowToolbarKeepsUndoAndRedoAvailableInTheOverflow()throws Exception {
+        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()){
+            Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);pending=pending("gtk3");open(activity,pending);
+            int narrow=Math.round(360*activity.getResources().getDisplayMetrics().density);
+            ReflectionHelpers.callInstanceMethod(designer,"layoutPanes",ReflectionHelpers.ClassParameter.from(int.class,narrow));
+            assertEquals(View.GONE,described(root(),activity.getString(R.string.ide_undo)).getVisibility());
+            pending.model.select(IdeLinuxUiDocumentTest.path(pending.model,"layout"));click(activity,R.string.ide_designer_add);assertEquals(5,pending.model.items().size());
+            click(activity,R.string.ide_designer_options);androidx.appcompat.widget.PopupMenu menu=ReflectionHelpers.getField(designer,"optionsMenu");
+            assertEquals(activity.getString(R.string.ide_undo),menu.getMenu().getItem(0).getTitle());assertTrue(menu.getMenu().getItem(0).isEnabled());
+            ((androidx.appcompat.view.menu.MenuBuilder)menu.getMenu()).performItemAction(menu.getMenu().getItem(0),0);assertEquals(4,pending.model.items().size());
+            click(activity,R.string.ide_designer_options);menu=ReflectionHelpers.getField(designer,"optionsMenu");assertTrue(menu.getMenu().getItem(1).isEnabled());
+            ((androidx.appcompat.view.menu.MenuBuilder)menu.getMenu()).performItemAction(menu.getMenu().getItem(1),0);assertEquals(5,pending.model.items().size());
         }
     }
 }

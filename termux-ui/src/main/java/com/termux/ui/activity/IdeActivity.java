@@ -3309,8 +3309,11 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                 handler.post(() -> {
                     refreshingTask = false;
                     if (isFinishing() || isDestroyed()) return;
-                    boolean justFinished = nativeBuildActive && !IdeJobStore.active(task);
-                    nativeBuildActive = IdeJobStore.active(task);
+                    boolean taskActive = IdeJobStore.active(task);
+                    boolean justFinished = nativeBuildActive && !taskActive;
+                    boolean activeChanged = nativeBuildActive != taskActive;
+                    nativeBuildActive = taskActive;
+                    if (activeChanged && workspaceToolbar != null) refreshWorkspaceActions();
                     if (justFinished && linuxWorkspace && activePane == ProjectPane.BUILD && !busy) build();
                     if (symbolOutline != null && activePane == ProjectPane.OUTLINE && !sidebarHidden && !editorFullscreen)
                         symbolOutline.toolInstalled();
