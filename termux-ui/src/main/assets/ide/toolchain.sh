@@ -10,6 +10,19 @@ check_java() {
   echo "$version"
   [[ "$version" =~ version\ \"(17|18|19|20|21)\. ]] || { echo 'This Gradle 8.7 template needs JDK 17–21. Select a compatible JDK.'; return 1; }
 }
+check_debug_java() {
+  check_java || return 1
+  test -x "$JAVA_HOME/bin/javac" || { echo 'Missing javac. Debugging requires a full JDK 17–21; prepare tools or repair the selected JDK.'; return 1; }
+  "$JAVA_HOME/bin/javac" -version || { echo 'Cannot run javac from the selected JDK.'; return 1; }
+  "$JAVA_HOME/bin/java" --add-modules jdk.jdi -version || { echo 'Missing or unusable jdk.jdi. Debugging requires a full JDK 17–21.'; return 1; }
+}
+check_debug_tools() {
+  local executable
+  for executable in gdb bash mkfifo; do
+    test -x "$PREFIX/bin/$executable" || { echo "Missing $executable. Prepare tools to install debug dependencies (gdb, bash, coreutils)."; return 1; }
+    "$PREFIX/bin/$executable" --version >/dev/null || { echo "Cannot run $executable. Repair the debug dependencies (gdb, bash, coreutils)."; return 1; }
+  done
+}
 check_android() {
   check_java || return 1
   test -f "$ANDROID_HOME/platforms/android-34/android.jar" || { echo 'Missing SDK platform android-34'; return 1; }
@@ -31,15 +44,16 @@ prepare)
   for revision in "${build_tools_versions[@]}"; do
     test -f "$ANDROID_HOME/build-tools/$revision/package.xml" || sdk_packages+=("build-tools;$revision")
   done
-  if ! check_java; then
-    test "${IDE_CUSTOM_JAVA:-0}" != 1 || { echo 'The selected custom JDK is incompatible. Change JAVA_HOME in Tool paths.'; exit 1; }
+  if ! check_debug_java; then
+    test "${IDE_CUSTOM_JAVA:-0}" != 1 || { echo 'The selected custom JDK is incompatible or incomplete for debugging. Repair it or change JAVA_HOME in Tool paths.'; exit 1; }
     missing+=(openjdk-17)
   fi
-  for package in aapt2 curl unzip xz-utils ctags git openssh clang cmake ninja; do
+  for package in aapt2 curl unzip xz-utils ctags git openssh clang cmake ninja gdb bash coreutils; do
     case "$package" in
       aapt2) executable="$IDE_AAPT2";;
       openssh) executable="$PREFIX/bin/ssh";;
       xz-utils) executable="$PREFIX/bin/xz";;
+      coreutils) executable="$PREFIX/bin/mkfifo";;
       *) executable="$PREFIX/bin/$package";;
     esac
     if ! test -x "$executable"; then missing+=("$package"); fi
@@ -58,17 +72,23 @@ prepare)
     test -x "$PREFIX/bin/$executable" || { echo "Missing $executable after package installation."; exit 1; }
   done
   "$IDE_AAPT2" version
+  check_debug_tools
   # Resolve again after installation; existing compatible custom JDKs are retained.
-  if ! check_java; then
+  if ! check_debug_java; then
+    test "${IDE_CUSTOM_JAVA:-0}" != 1 || { echo 'The selected custom JDK is incomplete for debugging. Repair it or change JAVA_HOME in Tool paths.'; exit 1; }
+    resolved_jdk=''
     for jdk in "$PREFIX/lib/jvm/java-17-openjdk" "$PREFIX/lib/jvm/java-21-openjdk" "$PREFIX/opt/openjdk-17" "$PREFIX/opt/openjdk"; do
-      if test -x "$jdk/bin/java"; then export JAVA_HOME="$jdk"; break; fi
+      if (export JAVA_HOME="$jdk"; check_debug_java); then resolved_jdk="$jdk"; break; fi
     done
-    if ! test -x "$JAVA_HOME/bin/java" && test -x "$PREFIX/bin/java"; then
+    if test -z "$resolved_jdk" && test -x "$PREFIX/bin/java"; then
       java_binary=$(readlink -f "$PREFIX/bin/java")
-      export JAVA_HOME="$(dirname "$(dirname "$java_binary")")"
+      jdk=$(dirname "$(dirname "$java_binary")")
+      if (export JAVA_HOME="$jdk"; check_debug_java); then resolved_jdk="$jdk"; fi
     fi
+    test -n "$resolved_jdk" || { echo 'No usable full JDK 17–21 with javac and jdk.jdi after package installation.'; exit 1; }
+    export JAVA_HOME="$resolved_jdk"
     export PATH="$JAVA_HOME/bin:$PREFIX/bin:/system/bin"
-    check_java
+    check_debug_java
   fi
   if test "${#sdk_packages[@]}" -eq 0; then
     check_android
@@ -108,6 +128,8 @@ prepare)
 check)
   result=0
   check_android || result=1
+  check_debug_java || result=1
+  check_debug_tools || result=1
   if command -v clang >/dev/null; then
     probe=$(mktemp -d "$TMPDIR/ide-native.XXXXXXXX")
     trap 'rm -rf -- "$probe"' EXIT

@@ -64,7 +64,7 @@
     <string name="ide_application_id">应用包名（例如 com.example.app）</string>
     <string name="ide_text_only">仅支持编辑不超过 128 KiB 的 UTF-8 文本文件。</string>
     <string name="ide_build_warning">将以 Termux 应用权限运行项目的 Gradle Wrapper 和构建脚本。请只构建信任的项目；过程可能下载依赖。是否继续？</string>
-    <string name="ide_prepare_warning">将安装缺失的 Termux 工具（JDK、AAPT2、ctags、Git、SSH、Clang、CMake、Ninja、curl、unzip、XZ）、Android SDK 平台 34、对应源码和 build-tools，以及 Gradle、Java、XML、资源处理、Tree-sitter、布局预览、项目模板和运行日志组件。已有兼容工具和已校验组件会复用。准备原生工具或 SDK 可能下载数百 MB，至少需要 1.2 GiB 可用空间。继续即表示同意 Android SDK 许可：https://developer.android.com/studio/terms 。</string>
+    <string name="ide_prepare_warning">将安装缺失的 Termux 工具（JDK、AAPT2、ctags、Git、SSH、Clang、CMake、Ninja、GDB、Bash、提供 mkfifo 的 coreutils、curl、unzip、XZ）、Android SDK 平台 34、对应源码和 build-tools，以及 Gradle、Java、XML、资源处理、Tree-sitter、布局预览、项目模板和运行日志组件。将检查 JDK 17–21 是否具备 javac 和 jdk.jdi 调试模块。已有兼容工具和已校验组件会复用。准备原生工具或 SDK 可能下载数百 MB，至少需要 1.2 GiB 可用空间。继续即表示同意 Android SDK 许可：https://developer.android.com/studio/terms 。</string>
     <string name="ide_install_ndk">安装 Gradle NDK</string>
     <string name="ide_install_ndk_description">从 HomuHomu833/android-ndk-custom 下载 ARM64 Android NDK %1$s，安装到 ANDROID_HOME/ndk/%1$s。下载约 147 MB，安装后约占 1.5 GB。项目可通过 ndkVersion 选择此版本。</string>
     <string name="ide_ndk_installed">Gradle NDK：%1$s</string>

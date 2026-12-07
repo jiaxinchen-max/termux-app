@@ -13,16 +13,19 @@ public class IdeToolchainScriptTest {
     @Rule public TemporaryFolder temp = new TemporaryFolder();
     private File script, project, home, prefix, sdk, jdk, calls;
     private String output;
+    private boolean customJava;
     @Before public void setup() throws Exception {
         script = temp.newFile("toolchain.sh");
         try (InputStream in = getClass().getClassLoader().getResourceAsStream("ide/toolchain.sh")) { Files.copy(in, script.toPath(), StandardCopyOption.REPLACE_EXISTING); }
         project = temp.newFolder("project with spaces"); home = temp.newFolder("home"); prefix = temp.newFolder("usr");
         sdk = temp.newFolder("sdk"); jdk = temp.newFolder("jdk"); calls = temp.newFile("calls");
         executable(new File(jdk, "bin/java"), "echo 'openjdk version \"17.0.12\"' >&2\n");
+        executable(new File(jdk, "bin/javac"), "echo 'javac 17.0.12' >&2\n");
+        executable(new File(prefix, "bin/bash"), "exec /bin/bash \"$@\"\n");
         executable(new File(prefix, "bin/aapt2"), "echo native-aapt2\n");
         executable(new File(prefix, "bin/curl"), "echo network-unexpected >&2; exit 97\n");
         executable(new File(prefix, "bin/unzip"), "exit 97\n");
-        for (String tool : Arrays.asList("xz", "ctags", "git", "ssh", "clang", "clang++", "clangd", "cmake", "ninja")) {
+        for (String tool : Arrays.asList("xz", "ctags", "git", "ssh", "clang", "clang++", "clangd", "cmake", "ninja", "gdb", "mkfifo")) {
             executable(new File(prefix, "bin/" + tool), "exit 0\n");
         }
         executable(new File(prefix, "bin/apt-get"), "echo apt-unexpected >&2; exit 98\n");
@@ -42,6 +45,28 @@ public class IdeToolchainScriptTest {
     private void executable(File file, String contents) throws Exception {
         file.getParentFile().mkdirs(); Files.write(file.toPath(), ("#!/bin/bash\n" + contents).getBytes(StandardCharsets.UTF_8)); assertTrue(file.setExecutable(true));
     }
+    private void fullJdk(File directory) throws Exception {
+        executable(new File(directory, "bin/java"), "echo 'openjdk version \"17.0.12\"' >&2\n");
+        executable(new File(directory, "bin/javac"), "echo 'javac 17.0.12' >&2\n");
+    }
+    private void installJdkAt(String relativeDirectory) throws Exception {
+        fullJdk(new File(prefix, "jdk-package"));
+        executable(new File(prefix, "bin/apt-get"),
+            "printf '%s\\n' \"$@\" >> \"$IDE_CALLS\"\n" +
+            "if test \"$1\" = install; then\n" +
+            "mkdir -p \"$PREFIX/" + relativeDirectory + "\"\n" +
+            "cp -R \"$PREFIX/jdk-package/.\" \"$PREFIX/" + relativeDirectory + "\"\nfi\n");
+    }
+    private void successfulNativeProbes() throws Exception {
+        String compiler = "while test \"$1\" != -o; do shift; done\nshift\nprintf '#!/bin/sh\\nexit 0\\n' > \"$1\"\nchmod +x \"$1\"\n";
+        executable(new File(prefix, "bin/clang"), compiler);
+        executable(new File(prefix, "bin/clang++"), compiler);
+    }
+    private void assertNotPrepared() {
+        assertFalse(output, output.contains("Existing compatible SDK reused"));
+        assertFalse(output, output.contains("Android Java tools ready"));
+        assertFalse(output, output.contains("network-unexpected"));
+    }
     private int run(String operation, String code) throws Exception {
         return runTarget(operation, code, ":app:assembleDebug");
     }
@@ -57,6 +82,7 @@ public class IdeToolchainScriptTest {
         env.put("ANDROID_HOME", sdk.getPath()); env.put("IDE_AAPT2", new File(prefix, "bin/aapt2").getPath());
         env.put("PATH", prefix + "/bin:/usr/bin:/bin"); env.put("TMPDIR", temp.getRoot().getPath());
         env.put("IDE_CALLS", calls.getPath()); env.put("IDE_TEST_EXIT", code);
+        env.put("IDE_CUSTOM_JAVA", customJava ? "1" : "0");
         if (installation != null) env.put("IDE_GRADLE_INSTALLATION", installation.getPath());
         Process process = builder.start();
         ByteArrayOutputStream bytes = new ByteArrayOutputStream(); byte[] b = new byte[4096]; int n;
@@ -107,6 +133,7 @@ public class IdeToolchainScriptTest {
         executable(new File(prefix, "bin/apt-get"),
             "if test \"$1\" = install; then\n" +
             "cp \"$PREFIX/java-package\" \"$PREFIX/lib/jvm/java-17-openjdk/bin/java\"\n" +
+            "cp \"$JAVA_HOME/bin/javac\" \"$PREFIX/lib/jvm/java-17-openjdk/bin/javac\"\n" +
             "chmod +x \"$PREFIX/lib/jvm/java-17-openjdk/bin/java\"\nfi\n");
         assertEquals(output, 0, run("prepare", "0"));
         assertTrue(output, output.contains("Existing compatible SDK reused"));
@@ -123,15 +150,23 @@ public class IdeToolchainScriptTest {
         assertTrue(installed.toString(), installed.contains("aapt2"));
         assertFalse(installed.toString(), installed.contains("aapt"));
     }
-    @Test public void preparationInstallsMissingOutlineAndNativeToolsInOnePackageOperation() throws Exception {
-        for (String tool : Arrays.asList("ctags", "cmake", "ninja")) assertTrue(new File(prefix, "bin/" + tool).delete());
+    @Test public void preparationInstallsMissingOutlineNativeAndDebugToolsOnceAndIsIdempotent() throws Exception {
+        Files.copy(new File(prefix, "bin/bash").toPath(), new File(prefix, "bash-package").toPath());
+        for (String tool : Arrays.asList("ctags", "cmake", "ninja", "gdb", "bash", "mkfifo")) assertTrue(new File(prefix, "bin/" + tool).delete());
         executable(new File(prefix, "bin/apt-get"),
+            "printf '%s\\n' \"$@\" >> \"$IDE_CALLS\"\n" +
             "if test \"$1\" = install; then\n" +
-            "printf '%s\\n' \"$@\" > \"$IDE_CALLS\"\n" +
-            "for name in \"$@\"; do case \"$name\" in ctags|cmake|ninja) cp \"$PREFIX/bin/git\" \"$PREFIX/bin/$name\";; esac; done\nfi\n");
+            "for name in \"$@\"; do case \"$name\" in\n" +
+            "ctags|cmake|ninja|gdb) cp \"$PREFIX/bin/git\" \"$PREFIX/bin/$name\";;\n" +
+            "bash) cp \"$PREFIX/bash-package\" \"$PREFIX/bin/bash\";;\n" +
+            "coreutils) cp \"$PREFIX/bin/git\" \"$PREFIX/bin/mkfifo\";;\nesac; done\nfi\n");
         assertEquals(output, 0, run("prepare", "0"));
-        assertEquals(Arrays.asList("install", "-y", "--no-install-recommends", "ctags", "cmake", "ninja"),
+        assertEquals(Arrays.asList("update", "install", "-y", "--no-install-recommends", "ctags", "cmake", "ninja", "gdb", "bash", "coreutils"),
             Files.readAllLines(calls.toPath()));
+        List<String> firstInstall = Files.readAllLines(calls.toPath());
+        executable(new File(prefix, "bin/df"), "echo unexpected-disk-check >&2; exit 99\n");
+        assertEquals(output, 0, run("prepare", "0"));
+        assertEquals(firstInstall, Files.readAllLines(calls.toPath()));
     }
     @Test public void failedAapt2InstallStopsBeforeSdkDownload() throws Exception {
         assertTrue(new File(prefix, "bin/aapt2").delete());
@@ -141,11 +176,146 @@ public class IdeToolchainScriptTest {
         assertTrue(output, output.contains("Missing native aapt2 after package installation"));
         assertFalse(output, output.contains("network-unexpected"));
     }
+    @Test public void failedDebugPackageUpdateOrInstallStopsPreparation() throws Exception {
+        assertTrue(new File(prefix, "bin/gdb").delete());
+        assertTrue(new File(sdk, "platforms/android-34/android.jar").delete());
+        executable(new File(prefix, "bin/apt-get"), "exit 41\n");
+        assertEquals(41, run("prepare", "0"));
+        assertNotPrepared();
+        executable(new File(prefix, "bin/apt-get"), "if test \"$1\" = install; then exit 42; fi\n");
+        assertEquals(42, run("prepare", "0"));
+        assertNotPrepared();
+    }
+    @Test public void successfulAptWithoutDebugToolsCannotReportExistingSdkReady() throws Exception {
+        executable(new File(prefix, "bin/apt-get"), "exit 0\n");
+        for (String tool : Arrays.asList("gdb", "bash", "mkfifo")) {
+            File binary = new File(prefix, "bin/" + tool);
+            byte[] saved = Files.readAllBytes(binary.toPath());
+            assertTrue(binary.delete());
+            assertNotEquals(0, run("prepare", "0"));
+            assertTrue(output, output.contains("Missing " + tool));
+            assertNotPrepared();
+            Files.write(binary.toPath(), saved);
+            assertTrue(binary.setExecutable(true));
+        }
+    }
+    @Test public void debugToolLoadFailuresCannotReportPreparationOrCheckSuccess() throws Exception {
+        successfulNativeProbes();
+        for (String tool : Arrays.asList("gdb", "bash", "mkfifo")) {
+            File binary = new File(prefix, "bin/" + tool);
+            byte[] saved = Files.readAllBytes(binary.toPath());
+            executable(binary, "exit 42\n");
+            assertNotEquals(0, run("prepare", "0"));
+            assertTrue(output, output.contains("Cannot run " + tool));
+            assertNotPrepared();
+            assertNotEquals(0, run("check", "0"));
+            assertTrue(output, output.contains("Cannot run " + tool));
+            Files.write(binary.toPath(), saved);
+        }
+    }
+    @Test public void checkRejectsMissingDebugToolsWithoutInstalling() throws Exception {
+        successfulNativeProbes();
+        for (String tool : Arrays.asList("gdb", "bash", "mkfifo")) {
+            File binary = new File(prefix, "bin/" + tool);
+            byte[] saved = Files.readAllBytes(binary.toPath());
+            assertTrue(binary.delete());
+            assertNotEquals(0, run("check", "0"));
+            assertTrue(output, output.contains("Missing " + tool));
+            assertFalse(output, output.contains("apt-unexpected"));
+            Files.write(binary.toPath(), saved);
+            assertTrue(binary.setExecutable(true));
+        }
+    }
+    @Test public void prepareReplacesAutomaticJdkMissingJavac() throws Exception {
+        assertTrue(new File(jdk, "bin/javac").delete());
+        installJdkAt("lib/jvm/java-17-openjdk");
+        assertEquals(0, run("prepare", "0"));
+        assertEquals(Arrays.asList("update", "install", "-y", "--no-install-recommends", "openjdk-17"),
+            Files.readAllLines(calls.toPath()));
+        assertTrue(output, output.contains("Existing compatible SDK reused"));
+    }
+    @Test public void prepareReplacesAutomaticJdkMissingJdiAndSkipsIncompleteCandidate() throws Exception {
+        executable(new File(jdk, "bin/java"),
+            "if test \"${1:-}\" = --add-modules; then echo 'module jdk.jdi not found' >&2; exit 1; fi\n" +
+            "echo 'openjdk version \"17.0.12\"' >&2\n");
+        // An executable java in the first candidate must not prevent trying a full JDK later.
+        executable(new File(prefix, "lib/jvm/java-17-openjdk/bin/java"), "echo 'openjdk version \"17.0.12\"' >&2\n");
+        installJdkAt("lib/jvm/java-21-openjdk");
+        assertEquals(0, run("prepare", "0"));
+        assertTrue(Files.readAllLines(calls.toPath()).contains("openjdk-17"));
+        assertTrue(output, output.contains("Existing compatible SDK reused"));
+    }
+    @Test public void prepareCanResolveInstalledJdkThroughJavaSymlink() throws Exception {
+        assertTrue(new File(jdk, "bin/javac").delete());
+        installJdkAt("unusual-jdk");
+        Files.createSymbolicLink(new File(prefix, "bin/java").toPath(),
+            new File(prefix, "unusual-jdk/bin/java").toPath());
+        assertEquals(0, run("prepare", "0"));
+        assertTrue(output, output.contains("Existing compatible SDK reused"));
+    }
+    @Test public void prepareRejectsIncompleteJdkAfterSuccessfulInstallation() throws Exception {
+        assertTrue(new File(jdk, "bin/javac").delete());
+        executable(new File(prefix, "lib/jvm/java-17-openjdk/bin/java"), "echo 'openjdk version \"17.0.12\"' >&2\n");
+        executable(new File(prefix, "bin/apt-get"), "exit 0\n");
+        assertNotEquals(0, run("prepare", "0"));
+        assertTrue(output, output.contains("No usable full JDK"));
+        assertNotPrepared();
+    }
+    @Test public void incompleteCustomJdkIsRejectedWithoutInstallingOrSwitching() throws Exception {
+        customJava = true;
+        fullJdk(new File(prefix, "lib/jvm/java-17-openjdk"));
+        assertTrue(new File(jdk, "bin/javac").delete());
+        assertNotEquals(0, run("prepare", "0"));
+        assertTrue(output, output.contains("selected custom JDK is incompatible or incomplete"));
+        assertFalse(output, output.contains("apt-unexpected"));
+        assertNotPrepared();
+        fullJdk(jdk);
+        executable(new File(jdk, "bin/java"),
+            "if test \"${1:-}\" = --add-modules; then exit 1; fi\necho 'openjdk version \"17.0.12\"' >&2\n");
+        assertNotEquals(0, run("prepare", "0"));
+        assertTrue(output, output.contains("jdk.jdi"));
+        assertFalse(output, output.contains("apt-unexpected"));
+        assertNotPrepared();
+    }
+    @Test public void completeCustomJdkIsRetainedWithoutPackageDownloads() throws Exception {
+        customJava = true;
+        executable(new File(jdk, "bin/java"),
+            "echo \"$*\" >> \"$IDE_CALLS\"\necho 'openjdk version \"21.0.3\"' >&2\n");
+        assertEquals(0, run("prepare", "0"));
+        assertTrue(Files.readAllLines(calls.toPath()).contains("--add-modules jdk.jdi -version"));
+    }
+    @Test public void checkRejectsMissingJavacOrJdiWithoutInstalling() throws Exception {
+        successfulNativeProbes();
+        assertTrue(new File(jdk, "bin/javac").delete());
+        assertNotEquals(0, run("check", "0"));
+        assertTrue(output, output.contains("Missing javac"));
+        assertFalse(output, output.contains("apt-unexpected"));
+        fullJdk(jdk);
+        executable(new File(jdk, "bin/java"),
+            "if test \"${1:-}\" = --add-modules; then exit 1; fi\necho 'openjdk version \"17.0.12\"' >&2\n");
+        assertNotEquals(0, run("check", "0"));
+        assertTrue(output, output.contains("Missing or unusable jdk.jdi"));
+        assertFalse(output, output.contains("apt-unexpected"));
+    }
+    @Test public void checkRejectsUnusableJavac() throws Exception {
+        successfulNativeProbes();
+        executable(new File(jdk, "bin/javac"), "exit 42\n");
+        assertNotEquals(0, run("check", "0"));
+        assertTrue(output, output.contains("Cannot run javac"));
+    }
+    @Test public void ordinaryBuildAndGradleDoNotRequireDebugToolsOrJdi() throws Exception {
+        for (String tool : Arrays.asList("gdb", "mkfifo")) assertTrue(new File(prefix, "bin/" + tool).delete());
+        assertTrue(new File(jdk, "bin/javac").delete());
+        executable(new File(jdk, "bin/java"),
+            "if test \"${1:-}\" = --add-modules; then exit 42; fi\necho 'openjdk version \"17.0.12\"' >&2\n");
+        for (String operation : Arrays.asList("build", "gradle", "gradle-batch")) {
+            assertEquals(0, run(operation, "0"));
+            assertTrue(Files.readAllLines(calls.toPath()).contains(":app:assembleDebug"));
+        }
+    }
     @Test public void checkCannotMaskJavaFailureWithSuccessfulAapt() throws Exception {
         // Native probes succeed, so Java is the only failure.
-        String compiler = "while test \"$1\" != -o; do shift; done\nshift\nprintf '#!/bin/sh\\nexit 0\\n' > \"$1\"\nchmod +x \"$1\"\n";
-        executable(new File(prefix, "bin/clang"), compiler);
-        executable(new File(prefix, "bin/clang++"), compiler);
+        successfulNativeProbes();
         assertEquals(0, run("check", "0"));
         executable(new File(jdk, "bin/java"), "echo 'openjdk version \"25.0.1\"' >&2\n");
         assertNotEquals(0, run("check", "0"));
