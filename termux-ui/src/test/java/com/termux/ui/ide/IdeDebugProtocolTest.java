@@ -41,6 +41,21 @@ public class IdeDebugProtocolTest {
         assertEquals("hello\n中文\\\"",IdeMi.parse("~\"hello\\n\\344\\270\\255\\346\\226\\207\\\\\\\"\"").text);
         String path="/a \"b\"/中文\n\\c.c";assertEquals(path,IdeMi.parse("@"+IdeMi.quote(path)).text);
     }
+    @Test public void gdb18StyledStartupAcceptsGnuEscapeAndSubsequentResults()throws Exception {
+        // Captured from Termux GDB 18.1 before the MI command loop starts.
+        String[] records={
+            "~\"\\e[32;49;22;23;24;27mhttp://www.gnu.org/software/gdb/documentation/\\e[m.\\n\"",
+            "~\"For help, type \\\"\\e[39;49;1;23;24;27mhelp\\e[m\\\".\\n\"",
+            "~\"Type \\\"\\e[39;49;1;23;24;27mapropos word\\e[m\\\" to search for commands related to \\\"word\\\".\\n\""
+        };
+        String esc="\u001b";
+        String[] decoded={esc+"[32;49;22;23;24;27mhttp://www.gnu.org/software/gdb/documentation/"+esc+"[m.\n",
+            "For help, type \""+esc+"[39;49;1;23;24;27mhelp"+esc+"[m\".\n",
+            "Type \""+esc+"[39;49;1;23;24;27mapropos word"+esc+"[m\" to search for commands related to \"word\".\n"};
+        for(int n=0;n<records.length;n++)assertEquals(decoded[n],IdeMi.parse(records[n]).text);
+        assertEquals("done",IdeMi.parse("1^done").kind);
+        assertEquals("breakpoint-hit",IdeMi.text(IdeMi.parse("*stopped,reason=\"breakpoint-hit\"").values,"reason"));
+    }
     @Test public void malformedOrExcessivelyNestedMiFailsClosed() {
         for(String bad:Arrays.asList("^done,a=\"unterminated","^done,a=\"x\",a=\"y\"","^done,a=[{x=\"v\"}","^done,a=\"\\q\"","^done,a="+String.join("",Collections.nCopies(40,"["))+"\"v\""+String.join("",Collections.nCopies(40,"]"))))
             assertThrows(bad,IOException.class,()->IdeMi.parse(bad));

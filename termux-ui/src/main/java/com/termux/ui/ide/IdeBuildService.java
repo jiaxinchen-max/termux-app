@@ -429,10 +429,10 @@ public final class IdeBuildService extends Service {
         if(debugging&&project.profile!=IdeLinuxProfile.JAVA&&!new File(tools.prefix,"bin/gdb").canExecute())throw new IOException("Debug requires Termux gdb. Install it before debugging.");
         state.setProperty("linuxProfile",project.profile.type);
         state.setProperty("linuxRunMode",mode); // Intent cannot override the creation-time profile.
-        state.setProperty("gradleTask",project.profile.buildSystem+" · "+action);store.write(state);
+        state.setProperty("gradleTask",project.profile.buildSystem+" · "+action);resumeLinuxTask(state);
         File script=new File(taskDirectory,"toolchain.sh");
         IdeLinuxBuild.Runner commands=arguments->{
-            synchronized(JOB_LOCK){if(cancelled)throw new InterruptedException();state.setProperty("state","running");store.write(state);}
+            resumeLinuxTask(state);
             ProcessBuilder builder=new ProcessBuilder(IdeSupervisor.command(this,taskDirectory,arguments))
                 .directory(project.root).redirectErrorStream(true);
             builder.environment().clear();builder.environment().putAll(tools.environment(this));
@@ -445,6 +445,8 @@ public final class IdeBuildService extends Service {
                 new com.termux.ui.data.GameStoragePaths(getFilesDir())).getStorageValue());
             int code=runTaskProcess(builder);
             if(!IdeSupervisor.complete(taskDirectory))throw new IOException("Process cleanup was not confirmed. See task log.");
+            // The child phase has finished cleaning, but this foreground job still owns the next phase.
+            resumeLinuxTask(state);
             return code;
         };
         if(debugging&&project.profile==IdeLinuxProfile.JAVA&&commands.run(Arrays.asList(new File(tools.javaHome,"bin/java").getPath(),"--add-modules","jdk.jdi","-version"))!=0)throw new IOException("Debug requires a JDK with jdk.jdi");
@@ -458,7 +460,7 @@ public final class IdeBuildService extends Service {
             :IdeLinuxBuild.execute(project,new File(tools.prefix,"bin/cmake"),action,target,commands,()->cancelled);
         if(debugging) {
             if(cancelled)throw new InterruptedException();
-            state.setProperty("linuxPhase","debugging");state.setProperty("linuxTarget",built.name);store.write(state);
+            state.setProperty("linuxPhase","debugging");state.setProperty("linuxTarget",built.name);resumeLinuxTask(state);
             int code=IdeDebugTask.linux(this,project,tools,request,taskDirectory,built,commands,debugSources,()->cancelled,()->supervisedConsoleStarted=true);
             state.setProperty("exit",Integer.toString(code));if(cancelled)throw new InterruptedException();
             if(code!=0)throw new IOException("Debug program exited with code "+code);
@@ -467,7 +469,7 @@ public final class IdeBuildService extends Service {
         if ("run".equals(action)) {
             if (cancelled) throw new InterruptedException();
             if(console) {
-                state.setProperty("linuxPhase","running");state.setProperty("linuxTarget",built.name);store.write(state);
+                state.setProperty("linuxPhase","running");state.setProperty("linuxTarget",built.name);resumeLinuxTask(state);
                 int code=runConsole(project,tools,request,built);
                 state.setProperty("exit",Integer.toString(code));
                 if(cancelled)throw new InterruptedException();
@@ -484,7 +486,7 @@ public final class IdeBuildService extends Service {
             if (cancelled) throw new InterruptedException();
             if (adapterCode != 0) throw new IOException("Cannot prepare Linux window adapter. Check Clang and libx11 development files. See task log.");
             // Only a successful build in this request can reach the launch phase.
-            state.setProperty("linuxPhase", "running"); state.setProperty("linuxTarget", built.name); store.write(state);
+            state.setProperty("linuxPhase", "running"); state.setProperty("linuxTarget", built.name); resumeLinuxTask(state);
             try (InputStream input = getAssets().open("ide/linux-run.sh")) { Files.copy(input, script.toPath(), StandardCopyOption.REPLACE_EXISTING); }
             int code = commands.run(Arrays.asList(new File(tools.prefix,"bin/bash").getPath(),script.getPath(),project.requireTarget(built.name,true).executable.getPath()));
             state.setProperty("exit", Integer.toString(code));
@@ -492,6 +494,20 @@ public final class IdeBuildService extends Service {
             if (code != 0) throw new IOException("Linux program exited with code " + code + ". See task log.");
         } else state.setProperty("exit", "0");
         state.setProperty("state", "succeeded");
+    }
+
+    /** Only a continuing phase of the same live job may leave intermediate cleanup. */
+    void resumeLinuxTask(Properties state) throws IOException, InterruptedException {
+        synchronized(JOB_LOCK) {
+            Properties current=store.read();
+            String id=state.getProperty("id"),phase=current.getProperty("state");
+            if(cancelled||id==null||!id.equals(current.getProperty("id"))
+                    ||!Objects.equals(state.getProperty("linuxRequest"),current.getProperty("linuxRequest"))
+                    ||!("running".equals(phase)||"cleaning".equals(phase)))
+                throw new InterruptedException("Linux task is no longer continuing");
+            state.setProperty("state","running");
+            store.write(state);
+        }
     }
 
     @androidx.annotation.RequiresApi(26)

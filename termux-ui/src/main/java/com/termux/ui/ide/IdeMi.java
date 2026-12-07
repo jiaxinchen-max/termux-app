@@ -85,6 +85,7 @@ public final class IdeMi {
                     switch(escape) {
                         case 'n':bytes.write('\n');break;case 'r':bytes.write('\r');break;case 't':bytes.write('\t');break;
                         case 'b':bytes.write('\b');break;case 'f':bytes.write('\f');break;case 'v':bytes.write(11);break;case 'a':bytes.write(7);break;
+                        case 'e':bytes.write(27);break; // GNU C escape used by styled GDB/MI streams.
                         case '\\':case '"':case '\'':bytes.write(escape);break;
                         case 'x': {
                             int v=0,n=0;while(i<s.length()&&Character.digit(s.charAt(i),16)>=0&&n<2){v=v*16+Character.digit(s.charAt(i++),16);n++;}

@@ -90,6 +90,8 @@
     <string name="ide_exported">APK exported. Install it manually when needed.</string>
     <string name="ide_state_idle">No task</string>
     <string name="ide_state_running">Running</string>
+    <string name="ide_state_cleaning">Cleaning up</string>
+    <string name="ide_state_cleanup_pending">Cleanup pending</string>
     <string name="ide_state_cancelling">Cancelling</string>
     <string name="ide_state_cancelled">Cancelled</string>
     <string name="ide_state_succeeded">Succeeded</string>

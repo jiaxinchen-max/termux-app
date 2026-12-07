@@ -30,6 +30,29 @@ public class IdeTaskActionRefreshTest {
         io.submit(()->{}).get(5,TimeUnit.SECONDS);
         Shadows.shadowOf(Looper.getMainLooper()).idle();
     }
+    @Test public void pollingShowsActiveCleanupStatesAndKeepsStopAvailable()throws Exception {
+        IdeActivity activity=Robolectric.buildActivity(IdeActivity.class).get();
+        activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+        ExecutorService io=ReflectionHelpers.getField(activity,"io");
+        try {
+            ReflectionHelpers.setField(activity,"linuxWorkspace",true);
+            TextView status=new TextView(activity);ReflectionHelpers.setField(activity,"status",status);
+            IdeWorkspaceToolbar toolbar=new IdeWorkspaceToolbar(activity,
+                action->ReflectionHelpers.callInstanceMethod(activity,"canRunWorkspaceAction",ReflectionHelpers.ClassParameter.from(IdeWorkspaceToolbar.Action.class,action)),
+                action->false,action->{},()->{},()->{});
+            ReflectionHelpers.setField(activity,"workspaceToolbar",toolbar);
+            ReflectionHelpers.setField(activity,"editorToolbar",new IdeEditorToolbar(activity,new LinearLayout(activity),action->{},()->{},v->{}));
+            toolbar.setLinuxProject(true);
+            IdeJobStore store=new IdeJobStore(activity);Properties task=new Properties();
+            task.setProperty("operation","linux");task.setProperty("linuxAction","debug");task.setProperty("project","Example");
+            for(String state:Arrays.asList("cleaning","cleanup-pending")) {
+                task.setProperty("state",state);store.write(task);poll(activity,io);
+                String label=state.equals("cleaning")?"Cleaning up":"Cleanup pending";
+                assertEquals(label+" · Example",status.getText().toString());
+                assertTrue(described(toolbar,activity.getString(R.string.ide_linux_stop)).isEnabled());
+            }
+        }finally{io.shutdownNow();}
+    }
     @Test public void pollingEnablesStopOnStartAndDisablesItForEveryTerminalState()throws Exception {
         IdeActivity activity=Robolectric.buildActivity(IdeActivity.class).get();
         activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);

@@ -10,6 +10,6 @@ if [ "$IDE_DEBUG_KIND" = java ]; then
     export JAVA_OPTS="-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=127.0.0.1:0"
     "$PREFIX/bin/bash" "$IDE_DEBUG_EXECUTABLE"
 else
-    exec "$PREFIX/bin/gdb" --interpreter=mi2 --nx --nh -iex 'set auto-load off' \
+    exec "$PREFIX/bin/gdb" --interpreter=mi2 --quiet --nx --nh -iex 'set auto-load off' -iex 'set style enabled off' \
         < "$IDE_JOB_DIR/debug.commands" > "$IDE_JOB_DIR/debug.events" 2> "$IDE_JOB_DIR/debug-agent.log"
 fi

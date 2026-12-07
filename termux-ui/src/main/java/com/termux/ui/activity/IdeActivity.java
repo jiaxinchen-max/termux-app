@@ -3438,6 +3438,8 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         switch (state) {
             case "queued": return R.string.ide_state_queued;
             case "running": return R.string.ide_state_running;
+            case "cleaning": return R.string.ide_state_cleaning;
+            case "cleanup-pending": return R.string.ide_state_cleanup_pending;
             case "cancelling": return R.string.ide_state_cancelling;
             case "cancelled": return R.string.ide_state_cancelled;
             case "succeeded": return R.string.ide_state_succeeded;

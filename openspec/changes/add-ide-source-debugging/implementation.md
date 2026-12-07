@@ -35,3 +35,17 @@
 Android 真机协议与安装产物验证已随用户要求延期，不属于本轮验收阻塞；旧探针结果保留在外部证据目录作为历史记录，不用于声称当前支持 Android 调试。
 
 代码直接自审已记录在本轮台账，非独立审阅。用户随后已单独授权 Git 提交并推送到 `master-x11-submodule-tmp`，提交身份取自用户提供令牌对应的 GitHub 账号。APK 安装部署、最终验收、产品文档定稿及归档仍待各自授权和验收。
+
+## 2026-12-07 安装验证后的两项修复
+
+此前用户安装的 `c4e739a9` APK 验证发现：四类原生项目在 GDB 18.1 的彩色 banner 处报 `Invalid MI escape`，Java 调试任务仍在运行而底部显示 `No task`。用户“修复这些问题”已授权本轮修复，当前工作区已完成，尚未提交、推送或安装修复版 APK。
+
+- `IdeMi` 接受 GNU `\e` 并解码 ESC，未知转义和结构错误继续拒绝；GDB 启动加 `--quiet` 和 early-init `set style enabled off`，保留 `--nx --nh` 与 `set auto-load off`。
+- Linux runner 在每轮监督回收确认后恢复任务 running；阶段交接在 `JOB_LOCK` 下核验任务 id、Linux 请求、可继续状态和取消标志。普通 Run 和 Debug 共用这一路径，取消、cleanup-pending 及其他任务不能被迟到阶段恢复。
+- 任务栏补齐 cleaning／cleanup-pending 的中英文标签，并保留停止入口。修复未修改进程回收、显示租约或终止顺序。
+
+证据目录：`/home/user/workspace/artifacts/ide-debug-repair-20261207/`。修复前两个回归用例确实失败；修复后 13 项定向测试及 114 项相关回归全部通过（无失败、错误或跳过）。真实旧 banner 的 27 条记录（含 3 条 GNU ESC）全部回放通过；模拟器 GDB 新参数探针确认无 banner、style off、auto-load off，12 条新输出均可解析。探针未启动目标，也未替换安装 APK，不能替代 UI 调试验收。
+
+直接自审见 `.harness/runs/add-ide-source-debugging/repair-review.yaml`，非独立审阅。Java／资源 Lint 变更行无新增问题；全仓原有 460 Error、28 Fatal、188 Warning 数量未变。完整 native Lint 仍受缺少 Bison 阻断，Harness strict gate 和 OpenSpec 工具缺失，不宣称完整门禁通过。
+
+本轮源码缺陷已解决，新 APK 的四类原生项目调试与任务栏仍待重编安装后复测。IME 字符准确性、二十轮完整 UI 资源矩阵、最终产品验收与文档一致性继续 Pending；Android 调试仍延期，不归档。

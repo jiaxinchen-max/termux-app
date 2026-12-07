@@ -85,6 +85,8 @@
     <string name="ide_exported">APK 已导出，请按需手动安装。</string>
     <string name="ide_state_idle">暂无任务</string>
     <string name="ide_state_running">运行中</string>
+    <string name="ide_state_cleaning">清理中</string>
+    <string name="ide_state_cleanup_pending">等待清理</string>
     <string name="ide_state_cancelling">取消中</string>
     <string name="ide_state_cancelled">已取消</string>
     <string name="ide_state_succeeded">成功</string>
