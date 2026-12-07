@@ -50,7 +50,13 @@ public final class InputEventSender {
     /** Set of pressed keys for which we've sent TextEvent. */
     private final TreeSet<Integer> mPressedTextKeys;
     private final TreeSet<Integer> mPressedKeys;
+    private final java.util.Set<Long> pressedHardwareKeys = new java.util.HashSet<>();
     private Runnable mReleaseCaptureCallback;
+    private PointF knownAbsolutePointer;
+
+    public PointF knownPointerPosition() {
+        return knownAbsolutePointer == null ? null : new PointF(knownAbsolutePointer.x, knownAbsolutePointer.y);
+    }
 
     public InputEventSender(InputStub injector) {
         if (injector == null)
@@ -58,6 +64,15 @@ public final class InputEventSender {
         mInjector = injector;
         mPressedTextKeys = new TreeSet<>();
         mPressedKeys = new TreeSet<>();
+    }
+
+    /** Release the exact hardware identities, not synthetic text-event keys. */
+    public void releaseInput() {
+        cancelActiveTouchEvents();
+        for (long key : pressedHardwareKeys) mInjector.sendKeyEvent((int)(key >> 32), (int)key, false);
+        mPressedKeys.clear(); pressedHardwareKeys.clear(); mPressedTextKeys.clear();
+        for (int button : new int[]{BUTTON_LEFT, BUTTON_MIDDLE, BUTTON_RIGHT})
+            mInjector.sendMouseEvent(0, 0, button, false, true);
     }
 
     public void setReleaseCaptureCallback(Runnable releaseCaptureCallback) {
@@ -69,6 +84,7 @@ public final class InputEventSender {
         if (!buttons.contains(button))
             return;
         if (pos != null && !relative) {
+            knownAbsolutePointer = new PointF(pos.x, pos.y);
             mLastX = (int) pos.x;
             mLastY = (int) pos.y;
         }
@@ -103,6 +119,8 @@ public final class InputEventSender {
     }
 
     public void sendCursorMove(float x, float y, boolean relative) {
+        // A relative move has no reliable absolute origin or guest pointer feedback.
+        knownAbsolutePointer = relative ? null : new PointF(x, y);
         if (!relative) {
             mLastX = x;
             mLastY = y;
@@ -199,6 +217,12 @@ public final class InputEventSender {
      * key-events or text-events. This contains some logic for handling some special keys, and
      * avoids sending a key-up event for a key that was previously injected as a text-event.
      */
+    private boolean sendTrackedKey(int scan, int code, boolean down) {
+        long identity = ((long)scan << 32) | (code & 0xffffffffL);
+        if (down) pressedHardwareKeys.add(identity); else pressedHardwareKeys.remove(identity);
+        return mInjector.sendKeyEvent(scan, code, down);
+    }
+
     public boolean sendKeyEvent(KeyEvent e) {
         int keyCode = e.getKeyCode();
         boolean pressed = e.getAction() == KeyEvent.ACTION_DOWN;
@@ -234,12 +258,12 @@ public final class InputEventSender {
             if (pressed && unicode != 0 && no_modifiers) {
                 mPressedTextKeys.add(keyCode);
                 if ((e.getMetaState() & META_ALT_RIGHT_ON) != 0)
-                    mInjector.sendKeyEvent(0, KEYCODE_ALT_RIGHT, false); // For layouts with AltGr
+                    sendTrackedKey(0, KEYCODE_ALT_RIGHT, false); // For layouts with AltGr
 
                 mInjector.sendTextEvent(String.valueOf(unicode).getBytes(UTF_8));
 
                 if ((e.getMetaState() & META_ALT_RIGHT_ON) != 0)
-                    mInjector.sendKeyEvent(0, KEYCODE_ALT_RIGHT, true); // For layouts with AltGr
+                    sendTrackedKey(0, KEYCODE_ALT_RIGHT, true); // For layouts with AltGr
                 return true;
             }
 
@@ -266,8 +290,8 @@ public final class InputEventSender {
 
             if ((e.getCharacters() != null && String.valueOf(i[1]).contentEquals(e.getCharacters()))
                 || e.getUnicodeChar() == i[1]) {
-                mInjector.sendKeyEvent(0, KEYCODE_SHIFT_LEFT, pressed);
-                mInjector.sendKeyEvent(0, i[2], pressed);
+                sendTrackedKey(0, KEYCODE_SHIFT_LEFT, pressed);
+                sendTrackedKey(0, i[2], pressed);
                 return true;
             }
         }
@@ -278,15 +302,13 @@ public final class InputEventSender {
         if (e.getRepeatCount() > 0 && mPressedKeys.contains(keyCode))
             return true;
 
-        if (pressed)
-            mPressedKeys.add(keyCode);
-        else
-            mPressedKeys.remove(keyCode);
+        if (pressed) mPressedKeys.add(keyCode);
+        else mPressedKeys.remove(keyCode);
 
         if (keyCode == KEYCODE_ESCAPE && !pressed && e.hasNoModifiers() && mReleaseCaptureCallback != null)
             mReleaseCaptureCallback.run();
 
         // We try to send all other key codes to the host directly.
-        return mInjector.sendKeyEvent(scancode, keyCode, pressed);
+        return sendTrackedKey(scancode, keyCode, pressed);
     }
 }

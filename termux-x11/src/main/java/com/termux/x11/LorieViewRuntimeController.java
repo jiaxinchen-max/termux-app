@@ -150,8 +150,18 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
      * Creates a runtime with an optional isolated preference namespace. The default constructor
      * remains the integrated terminal-X11 behavior.
      */
+    private boolean embeddedHost;
+    private Intent embeddedIntent;
+
     public LorieViewRuntimeController(@NonNull LorieViewRuntimeApi.Host host,
                                       @Nullable String preferenceNamespace) {
+        this(host, preferenceNamespace, false);
+    }
+
+    public LorieViewRuntimeController(@NonNull LorieViewRuntimeApi.Host host,
+                                      @Nullable String preferenceNamespace, boolean embedded) {
+        embeddedHost = embedded;
+        embeddedIntent = new Intent();
         mHost = host;
         mActivity = host.getActivity();
         if (preferenceNamespace == null || preferenceNamespace.isEmpty()) {
@@ -198,12 +208,12 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     @NonNull
     @Override
     public Intent getIntent() {
-        return mActivity.getIntent();
+        return embeddedHost ? embeddedIntent : mActivity.getIntent();
     }
 
     @Override
     public void setIntent(@NonNull Intent intent) {
-        mActivity.setIntent(intent);
+        if (embeddedHost) embeddedIntent = intent; else mActivity.setIntent(intent);
     }
 
     @Override
@@ -316,6 +326,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
 
         LorieView previousLorieView = mX11DisplayController.getLorieView();
         if (previousLorieView != null) {
+            if (embeddedHost && mX11InputController != null) mX11InputController.dispose();
             previousLorieView.releaseDisplaySurface();
             previousLorieView.clearCallback();
             previousLorieView.setLorieHost(null);
@@ -325,6 +336,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
         frm = displayView.getDisplayFrame();
         LorieView lorieView = displayView.getLorieView();
         lorieView.setLorieHost(this);
+        if (embeddedHost) lorieView.setOnFocusChangeListener((v, focus) -> { if (!focus) releaseEmbeddedInput(); });
         View lorieParent = (View) lorieView.getParent();
 //        Log.d("Mainactivity","frm==lorieParent:"+String.valueOf(frm==lorieParent));
 
@@ -434,6 +446,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
 
     public void destroy() {
         mFirstFrameListener = null;
+        if (embeddedHost && mX11InputController != null) mX11InputController.dispose();
         // Preference application is posted asynchronously.  A standalone session can be
         // unbound before that callback runs, at which point its LorieView no longer has a host.
         mX11PreferencesController.cancelPendingChanges();
@@ -443,6 +456,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
             lorieView.releaseDisplaySurface();
             lorieView.clearCallback();
             lorieView.setLorieHost(null);
+            if (embeddedHost) lorieView.setOnFocusChangeListener(null);
         }
         mX11DisplayController.detach();
         if (!mKeepWinHandlerAlive) {
@@ -915,7 +929,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
         if (mX11DisplayController.getLorieView() != null) {
             setTerminalToolbarView();
             getLorieView().refreshDisplaySurface();
-            getLorieView().requestFocus();
+            if (!embeddedHost) getLorieView().requestFocus();
         }
     }
 
@@ -1010,7 +1024,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
             pager.setVisibility(View.GONE);
             if (mExtraKeys != null) mExtraKeys.unsetSpecialKeys();
             getLorieView().setContentInsets(0, 0, 0, 0);
-            getLorieView().requestFocus();
+            if (!embeddedHost) getLorieView().requestFocus();
             return;
         }
 
@@ -1222,9 +1236,19 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
         return LorieView.connected();
     }
 
+    public android.graphics.Point embeddedPointerPosition() {
+        if (mX11InputController == null) return null;
+        android.graphics.PointF p = mX11InputController.pointerPosition();
+        return p == null ? null : new android.graphics.Point(Math.round(p.x), Math.round(p.y));
+    }
+
+    public void releaseEmbeddedInput() {
+        if (embeddedHost && mX11InputController != null) mX11InputController.releaseInput();
+    }
+
     public boolean shouldInterceptKeys() {
         View textInput = findViewById(R.id.display_terminal_toolbar_text_input);
-        if (mX11InputController == null || !hasWindowFocus() || (textInput != null && textInput.isFocused()))
+        if (mX11InputController == null || !hasWindowFocus() || (embeddedHost && !getLorieView().hasFocus()) || (textInput != null && textInput.isFocused()))
             return false;
 
         return mX11InputController.shouldInterceptKeys();

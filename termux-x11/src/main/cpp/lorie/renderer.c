@@ -524,8 +524,8 @@ void rendererRemoveAllBuffers(void) {
 
 void rendererSetWindow(JNIEnv *env, __unused jobject thiz, jobject jsfc) {
     ANativeWindow* newWin = jsfc ? ANativeWindow_fromSurface(env, jsfc) : NULL;
-    if (newWin)
-        ANativeWindow_acquire(newWin);
+    // fromSurface already acquires one reference. Transfer that reference to pendingWin,
+    // then win; replacement/teardown releases it exactly once in releaseWinAndSurface.
 
     pthread_mutex_lock(&stateLock);
     if (newWin && pendingWin == newWin) {

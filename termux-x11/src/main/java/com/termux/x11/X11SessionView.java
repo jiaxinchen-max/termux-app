@@ -80,6 +80,7 @@ public final class X11SessionView extends FrameLayout {
     @Nullable private DialogPalette.Provider dialogPaletteProvider;
     private boolean immersive = false;
     private boolean manageHostWindow = true;
+    private boolean embeddedHost;
     @NonNull private Listener listener = new Listener() { };
     private TermuxScreenView displayView;
 
@@ -142,7 +143,8 @@ public final class X11SessionView extends FrameLayout {
         this.activity = activity;
         this.listener = listener == null ? new Listener() { } : listener;
         hostAdapter = new HostAdapter();
-        runtime = new LorieViewRuntimeController(hostAdapter, PREFERENCE_NAMESPACE);
+        runtime = new LorieViewRuntimeController(hostAdapter, PREFERENCE_NAMESPACE, embeddedHost);
+        displayView.setVisibility(VISIBLE);
         runtime.setX11ActivityIntegration(hostAdapter);
         runtime.setManageHostOrientation(false);
         runtime.setManageHostWindow(manageHostWindow);
@@ -176,7 +178,38 @@ public final class X11SessionView extends FrameLayout {
         if (!stored) throw new IllegalStateException("Cannot store X11 display resolution");
     }
 
+    /** Must be selected before bind. Isolates Intent and keyboard focus from the containing IDE. */
+    public void setEmbeddedHost(boolean embedded) {
+        if (runtime != null) throw new IllegalStateException("Select embedding before bind");
+        embeddedHost = embedded;
+    }
+
+    public void setEmbeddedViewport(boolean fit, int x, int y) {
+        displayView.getLorieView().setEmbeddedViewport(fit, x, y);
+    }
+
+    public android.graphics.Point getPointerPosition() {
+        return runtime == null ? null : runtime.embeddedPointerPosition();
+    }
+
+    public View inputView() { return displayView.getLorieView(); }
+
+    public void releaseEmbeddedInput() {
+        if (runtime != null) runtime.releaseEmbeddedInput();
+        displayView.getLorieView().releaseEmbeddedInput();
+    }
+
+    public void setPresentationVisible(boolean visible) {
+        if (!visible && runtime != null) {
+            releaseEmbeddedInput(); inputView().clearFocus();
+            runtime.getLorieView().releaseDisplaySurface();
+        }
+        displayView.setVisibility(visible ? VISIBLE : GONE);
+        if (visible && runtime != null) runtime.getLorieView().refreshDisplaySurface();
+    }
+
     public void unbind() {
+        if (embeddedHost) setPresentationVisible(false);
         if (runtime != null) runtime.destroy();
         runtime = null;
         hostAdapter = null;

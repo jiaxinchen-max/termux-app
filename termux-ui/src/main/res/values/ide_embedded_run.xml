@@ -1,0 +1,7 @@
+<resources>
+    <item name="ide_ime_request" type="id" />
+    <string name="ide_linux_program">Program</string>
+    <string name="ide_linux_fit">Fit to panel (off: 100%)</string>
+    <string name="ide_linux_pan">Pan canvas</string>
+    <string name="ide_build_log">Build output</string>
+</resources>

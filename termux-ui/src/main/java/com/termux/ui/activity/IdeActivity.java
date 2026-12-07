@@ -88,6 +88,9 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     private ScrollView pageScroll, treeScroll, logScroll;
     private LinearLayout workbench, treeRows, tabs, logPanel;
     private IdeLogDock logDock;
+    private IdeLinuxRunPanel linuxRunPanel;
+    private Bundle restoredLinuxRun;
+    private IdeImeController imeController;
     private IdeTerminalPanel projectTerminal;
     private LinearLayout statusBar;
     private Button toggleSidebar, toggleBottomPane;
@@ -129,7 +132,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     }
     private PreferenceCategory preferenceCategory;
     private LinearLayout preferenceRows;
-    private enum BottomPane { BUILD, RUN, TERMINAL }
+    private enum BottomPane { BUILD, RUN, TERMINAL, PROGRAM }
     private BottomPane activeBottomPane, lastBottomPane = BottomPane.TERMINAL;
     private FrameLayout projectPanelHost;
     private LinearLayout projectPanel;
@@ -160,6 +163,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
 
     @Override protected void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
+        restoredLinuxRun = state == null ? null : state.getBundle("embeddedLinuxRun");
         offerLastProject = state == null || state.getBoolean("offerLastProject");
         editorFullscreen = state != null && state.getBoolean("editorFullscreen");
         editorActionsExpanded = state != null && state.getBoolean("editorActionsExpanded");
@@ -242,6 +246,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             () -> showBottomPane(activeBottomPane == null ? lastBottomPane : null));
         root.addView(statusBar);
         setContentView(root);
+        imeController = new IdeImeController(this, root, focus -> Build.VERSION.SDK_INT < 26 || linuxRunPanel == null ? null : linuxRunPanel.inputAnchor(focus));
         initializeAutomaticDiagnostics();
         initializeAutomaticCompletion();
         initializeAutomaticSignature();
@@ -283,6 +288,23 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         } else if (state != null && state.getString("editing") != null) {
             restoreEditor(state);
         } else showDirectory();
+        Bundle legacy = getIntent() == null ? null : getIntent().getBundleExtra("ide.embedded.run");
+        if (legacy != null) acceptLegacyRun(legacy);
+    }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        Bundle legacy=intent.getBundleExtra("ide.embedded.run");
+        if(legacy!=null)acceptLegacyRun(legacy);
+    }
+    private void acceptLegacyRun(Bundle launch) {
+        if(Build.VERSION.SDK_INT<26)return;
+        try {
+            File requested=workspace.project(launch.getString("project"));
+            if(!requested.isDirectory()||!IdeLinuxProject.isLinux(requested))return;
+            File current=currentProject();
+            if(current!=null&&!current.equals(requested))throw new IOException(getString(R.string.ide_already_running));
+            directory=requested;showDirectory();showLinuxRun(launch);
+        }catch(Exception error){fail(error);}
     }
 
     private void restoreEditor(Bundle state) {
@@ -312,13 +334,18 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         languageSession.setPaused(false);
         super.onResume();
         if (!IdePreference.isEnabled(this)) { UiNavigation.openDestination(this, R.id.local_games_navigation_library); finish(); return; }
-        automaticResumed = true; configureAutomaticDiagnostics(); configureAutomaticCompletion(); configureAutomaticSignature();
+        automaticResumed = true;
+        if(imeController!=null)imeController.active(true);
+        if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null)linuxRunPanel.show(inWorkspace&&!editorFullscreen&&activeBottomPane==BottomPane.PROGRAM);
+        configureAutomaticDiagnostics(); configureAutomaticCompletion(); configureAutomaticSignature();
         handler.post(poll);
         scheduleSidebarHide();
         if (runLogWindow != null) runLogWindow.setVisible(inWorkspace && !editorFullscreen && activeBottomPane == BottomPane.RUN);
     }
     @Override protected void onPause() {
         languageSession.setPaused(true);
+        if(imeController!=null)imeController.active(false);
+        if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null)linuxRunPanel.show(false);
         automaticResumed = false;
         if (editor != null) editor.getComponent(EditorTextActionWindow.class).dismiss();
         cancelAutomaticCompletion();
@@ -330,6 +357,8 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         super.onPause();
     }
     @Override protected void onDestroy() {
+        if(imeController!=null)imeController.close();
+        if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null){linuxRunPanel.close();linuxRunPanel=null;}
         if (automaticCompletion != null) automaticCompletion.close();
         if (automaticSignature != null) automaticSignature.close();
         if (automaticDiagnostics != null) automaticDiagnostics.close();
@@ -368,6 +397,8 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     }
     @Override protected void onSaveInstanceState(Bundle state) {
         captureDocument();
+        if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null)state.putBundle("embeddedLinuxRun",linuxRunPanel.save());
+        else if(restoredLinuxRun!=null)state.putBundle("embeddedLinuxRun",restoredLinuxRun);
         state.putString("page", page.name());
         state.putBoolean("offerLastProject", offerLastProject);
         state.putBoolean("editorFullscreen", editorFullscreen);
@@ -987,7 +1018,10 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             surface.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
             logDock = new IdeLogDock(this, body, this::toggleLogFilters, this::clearLogOutput);
             logDock.restore(restoredLogHeight, restoredLogMaximized);
+            surface.addView(logDock.dividerView, new LinearLayout.LayoutParams(-1, dp(6)));
             surface.addView(logDock, new LinearLayout.LayoutParams(-1, 0, 0.5f));
+            surface.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->logDock.adapt(
+                Math.max(0,surface.getWidth()-(projectPanel.getVisibility()==View.VISIBLE?projectPanel.getWidth():0))));
             logPanel = new LinearLayout(this); logPanel.setOrientation(LinearLayout.VERTICAL);
             logPanel.setBackgroundResource(R.color.local_games_surface);
             buildLogFilter = input(getString(R.string.ide_run_logs_filter), buildLogQuery);
@@ -1013,6 +1047,11 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             pageHost.addView(workbench);
         }
         workbench.setVisibility(View.VISIBLE);
+        if(imeController!=null)imeController.layer(workbench);
+        if(Build.VERSION.SDK_INT>=26&&restoredLinuxRun!=null&&project.getName().equals(restoredLinuxRun.getString("project"))) {
+            Bundle pending=restoredLinuxRun;restoredLinuxRun=null;
+            try{mountLinuxRun(pending);}catch(Exception error){fail(error);}
+        }
         session.expanded.add(project.getAbsolutePath()); renderTree(project);
         if (session.fileMutation != null) {
             releaseEditor(); editing = null; editorHost.removeAllViews();
@@ -1171,6 +1210,8 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     }
 
     private void clearProjectPanes() {
+        if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null){linuxRunPanel.close();if(logDock!=null)logDock.content.removeView(linuxRunPanel);linuxRunPanel=null;}
+        if(imeController!=null)imeController.layer(null);
         preferenceRows = null;
         if (projectSearch != null) projectSearch.close();
         if (symbolOutline != null) { symbolOutline.close(); symbolOutline = null; }
@@ -1295,10 +1336,12 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
 
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
+        if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null)linuxRunPanel.windowFocus(hasFocus);
         scheduleSidebarHide();
     }
 
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        if (imeController != null) imeController.touch(event);
         if (inWorkspace && !sidebarPinned && !sidebarHidden
                 && (touches(event, workspaceToolbar) || touches(event, projectPanel))) scheduleSidebarHide();
         return super.dispatchTouchEvent(event);
@@ -2458,6 +2501,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         boolean build = visible && activeBottomPane == BottomPane.BUILD;
         boolean runtime = visible && activeBottomPane == BottomPane.RUN;
         boolean terminal = visible && activeBottomPane == BottomPane.TERMINAL;
+        boolean program = visible && activeBottomPane == BottomPane.PROGRAM;
         if (runtime && runLogWindow == null) {
             runLogWindow = new IdeRunLogPanel(this, session.runLogState,
                 () -> launchInstalledApp(true), this::exportRuntimeLog, () -> showBottomPane(null));
@@ -2473,7 +2517,9 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             logDock.content.addView(projectTerminal, new FrameLayout.LayoutParams(-1, -1));
         }
         if (projectTerminal != null) projectTerminal.show(terminal);
-        logDock.show(visible, runtime, build || runtime, terminal);
+        if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null)linuxRunPanel.show(program&&automaticResumed);
+        logDock.picker(program?R.string.ide_linux_program:terminal?R.string.ide_terminal:runtime?R.string.ide_run_logs:R.string.ide_build_log,this::chooseDockPane);
+        logDock.show(visible, runtime, build || runtime, terminal, program);
         updatePanelToggles();
         logPanel.setVisibility(build ? View.VISIBLE : View.GONE);
         logView = build ? (TextView) logScroll.getChildAt(0) : null;
@@ -2626,20 +2672,43 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                 }
                 return;
             }
+            if(("run".equals(action)||"debug".equals(action))&&linuxRunPanel!=null&&linuxRunPanel.isRunning()) {
+                editorFullscreen=false;applyFullscreen();showBottomPane(BottomPane.PROGRAM);return;
+            }
             if(("run".equals(action)||"debug".equals(action))&&IdeJobStore.active(state)) {
-                IdeLinuxRunActivity.open(this,project.getName(),target);return;
+                showLinuxRun(IdeLinuxRunPanel.prepare(this,project.getName(),target,"debug".equals(action)));return;
             }
             final String selected=target!=null?target:getSharedPreferences("termux_ide",0).getString("linux-target:"+project.getCanonicalPath(),null);
             Runnable launch=()-> {
                 if(!canStartTask())return;
                 try {
-                    if("debug".equals(action))IdeLinuxRunActivity.debug(this,project.getName(),selected);
-                    else if("run".equals(action))IdeLinuxRunActivity.open(this,project.getName(),selected);
+                    if("debug".equals(action)||"run".equals(action))showLinuxRun(IdeLinuxRunPanel.prepare(this,project.getName(),selected,"debug".equals(action)));
                     else {IdeBuildService.startLinux(this,project.getName(),action,selected,null);showTask();}
                 }catch(Exception error){fail(error);}
             };
             if("debug".equals(action))prepareDebug(launch);else save(launch);
         }catch(Exception error){fail(error);}
+    }
+    @androidx.annotation.RequiresApi(26)
+    private void mountLinuxRun(Bundle launch) throws Exception {
+        File project=currentProject();
+        if(project==null||!project.getName().equals(launch.getString("project")))throw new IOException("Run belongs to another project");
+        if(linuxRunPanel!=null&&linuxRunPanel.request().equals(launch.getString("request")))return;
+        if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null){linuxRunPanel.close();logDock.content.removeView(linuxRunPanel);}
+        linuxRunPanel=new IdeLinuxRunPanel(this,launch,()->showBottomPane(null),()->showBottomPane(BottomPane.BUILD));
+        logDock.content.addView(linuxRunPanel,new FrameLayout.LayoutParams(-1,-1));
+    }
+    @androidx.annotation.RequiresApi(26)
+    private void showLinuxRun(Bundle launch) throws Exception {
+        mountLinuxRun(launch);editorFullscreen=false;applyFullscreen();showBottomPane(BottomPane.PROGRAM);
+    }
+    private void chooseDockPane() {
+        PopupMenu menu=new PopupMenu(this,logDock);
+        if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null)menu.getMenu().add(R.string.ide_linux_program).setOnMenuItemClickListener(item->{showBottomPane(BottomPane.PROGRAM);return true;});
+        menu.getMenu().add(R.string.ide_build_log).setOnMenuItemClickListener(item->{showBottomPane(BottomPane.BUILD);return true;});
+        menu.getMenu().add(R.string.ide_terminal).setOnMenuItemClickListener(item->{showBottomPane(BottomPane.TERMINAL);return true;});
+        menu.getMenu().add(R.string.ide_run_logs).setOnMenuItemClickListener(item->{showBottomPane(BottomPane.RUN);return true;});
+        menu.show();
     }
     private void prepareDebug(Runnable launch) {
         if(Build.VERSION.SDK_INT<26)return;
@@ -3574,6 +3643,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         return file;
     }
     @Override protected void onActivityResult(int request, int result, @Nullable Intent data) {
+        if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null)linuxRunPanel.activityResult(request,result,data);
         super.onActivityResult(request, result, data);
         if (request == EXPORT_RUN_LOG) {
             if (result != RESULT_OK || data == null || data.getData() == null) { clearRunLogExport(); return; }

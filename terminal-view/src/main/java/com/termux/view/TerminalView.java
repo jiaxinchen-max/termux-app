@@ -1038,6 +1038,16 @@ public final class TerminalView extends View {
         return Math.round((cy - mTopRow) * mRenderer.mFontLineSpacing);
     }
 
+    /** A read-only local-pixel caret rectangle; browsing scrollback intentionally suspends follow. */
+    public android.graphics.Rect getTextCursorRect() {
+        if (mEmulator == null || mRenderer == null || mTopRow < 0) return null;
+        int left = Math.round(mEmulator.getCursorCol() * mRenderer.mFontWidth);
+        int top = mRenderer.mFontLineSpacingAndAscent
+            + Math.round((mEmulator.getCursorRow() - mTopRow) * mRenderer.mFontLineSpacing);
+        return new android.graphics.Rect(left, top, left + Math.max(1, Math.round(mRenderer.mFontWidth)),
+            top + mRenderer.mFontLineSpacing);
+    }
+
     public int getTopRow() {
         return mTopRow;
     }

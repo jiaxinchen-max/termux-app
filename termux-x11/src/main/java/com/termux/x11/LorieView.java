@@ -380,6 +380,21 @@ public class LorieView extends SurfaceView implements InputStub {
     private final Point p = new Point();
     private final Rect contentInsets = new Rect();
     private final Rect viewport = new Rect();
+    private EmbeddedViewport embeddedViewport;
+    private int embeddedX, embeddedY;
+
+    public void setEmbeddedViewport(boolean fit, int x, int y) {
+        if (embeddedViewport == null) embeddedViewport = new EmbeddedViewport();
+        embeddedViewport.fit = fit;
+        embeddedX = x; embeddedY = y;
+        updateViewport();
+    }
+
+    public void releaseEmbeddedInput() {
+        for (int code = 0; code < 256; code++) keyboard.setKeyRelease((byte)code);
+        for (com.termux.x11.controller.xserver.Pointer.Button button : com.termux.x11.controller.xserver.Pointer.Button.values())
+            if (pointer.isButtonPressed(button)) pointer.setButton(button, false);
+    }
     boolean commitedText = false;
     private final InputConnection mConnection = new InputConnectionWrapper(new BaseInputConnection(this, false) {
         private CharSequence currentComposingText = null;
@@ -802,7 +817,7 @@ public class LorieView extends SurfaceView implements InputStub {
         int panY = 0;
         int baseLeft = availableLeft + (availableW - drawW) / 2;
         int baseTop = availableTop + (availableH - drawH) / 2;
-        if (cursorLocker != null && cursorLocker.isEnabled()) {
+        if (embeddedViewport == null && cursorLocker != null && cursorLocker.isEnabled()) {
             float visibleCenterX = availableLeft + availableW / 2.0f;
             float visibleCenterY = availableTop + availableH / 2.0f;
             int minPanX = (int) Math.ceil(visibleCenterX - drawW - baseLeft);
@@ -816,6 +831,13 @@ public class LorieView extends SurfaceView implements InputStub {
 
         int left = baseLeft + panX;
         int top = baseTop + panY;
+        if (embeddedViewport != null) {
+            embeddedViewport.source(p.x, p.y);
+            embeddedViewport.resize(availableW, availableH);
+            embeddedViewport.scroll(embeddedX, embeddedY);
+            drawW = embeddedViewport.drawWidth(); drawH = embeddedViewport.drawHeight();
+            left = availableLeft + embeddedViewport.left(); top = availableTop + embeddedViewport.top();
+        }
 
         viewport.set(left, top, left + drawW, top + drawH);
         String geometry = "surface=" + surfaceW + "x" + surfaceH
@@ -825,8 +847,11 @@ public class LorieView extends SurfaceView implements InputStub {
             lastLoggedGeometry = geometry;
         }
         screenInfo.handleViewportChanged(viewport.left, viewport.top, viewport.width(), viewport.height(), p.x, p.y);
+        // The native renderer is shared by the exclusive display owner. Embedded zoom is
+        // already represented by this instance viewport; preserve the legacy preference.
+        setRendererZoom(embeddedViewport == null ? rendererZoom : 100);
         setViewport(viewport.left, viewport.top, viewport.width(), viewport.height(), p.x, p.y);
-        if (cursorLocker != null && cursorLocker.isEnabled())
+        if (embeddedViewport == null && cursorLocker != null && cursorLocker.isEnabled())
             movePointerToVisibleCenter();
         mCallback.changed(availableW, availableH, p.x, p.y);
     }
@@ -1114,11 +1139,13 @@ public class LorieView extends SurfaceView implements InputStub {
     }
 
     public void adjustRendererZoom(int delta) {
+        if (embeddedViewport != null) return;
         rendererZoom = MathUtils.clamp(rendererZoom + delta, 100, 400);
         setRendererZoom(rendererZoom);
     }
 
     public void resetRendererZoom() {
+        if (embeddedViewport != null) return;
         rendererZoom = 100;
         setRendererZoom(rendererZoom);
     }

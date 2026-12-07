@@ -1,0 +1,117 @@
+package com.termux.ui.activity;
+
+import android.app.Activity;
+import android.graphics.Rect;
+import android.view.View;
+import android.view.MotionEvent;
+import android.view.ViewConfiguration;
+import com.termux.ui.R;
+import android.view.ViewTreeObserver;
+import android.view.WindowManager;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsAnimationCompat;
+import java.util.List;
+import com.termux.ui.ide.IdeCodeEditor;
+import com.termux.ui.ide.IdeImeGeometry;
+import com.termux.view.TerminalView;
+
+/** Keeps measured dimensions fixed; only the workspace presentation moves around the IME. */
+final class IdeImeController implements AutoCloseable, ViewTreeObserver.OnPreDrawListener {
+    interface Anchor { Rect get(View focus); }
+    private final Activity activity;
+    private final View root;
+    private final Anchor fallback;
+    private View layer;
+    private View focused;
+    private float anchorTop, anchorBottom, targetPan;
+    private int keyboardBottom;
+    private boolean active = true, navigating;
+    private float downX, downY;
+    private long editorVersion;
+    private int selectionStart, selectionEnd;
+    private Object keyboardRequest;
+
+    IdeImeController(Activity activity, View root, Anchor fallback) {
+        this.activity = activity; this.root = root; this.fallback = fallback;
+        activity.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
+        root.getViewTreeObserver().addOnPreDrawListener(this);
+        ViewCompat.setWindowInsetsAnimationCallback(root, new WindowInsetsAnimationCompat.Callback(
+                WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+            @Override public WindowInsetsCompat onProgress(WindowInsetsCompat insets, List<WindowInsetsAnimationCompat> animations) {
+                if (active && layer != null && layer.isShown() && activity.hasWindowFocus()) applyInsets(insets);
+                return insets;
+            }
+        });
+    }
+    void layer(View layer) { if (this.layer != layer) { reset(); this.layer = layer; } }
+    void active(boolean active) { this.active = active; if (!active) reset(); }
+    private void reset() {
+        if (layer != null) layer.setTranslationY(0);
+        targetPan = 0; focused = null; keyboardBottom = 0; navigating = false; keyboardRequest = null;
+    }
+    void touch(MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            downX = event.getRawX(); downY = event.getRawY();
+        } else if (focused != null && event.getActionMasked() == MotionEvent.ACTION_MOVE
+                && !(focused instanceof TerminalView)
+                && Math.hypot(event.getRawX() - downX, event.getRawY() - downY)
+                    > ViewConfiguration.get(root.getContext()).getScaledTouchSlop()) {
+            // Freeze only our temporary displacement; the editor/guest keeps its own navigation.
+            navigating = true;
+        }
+    }
+    @Override public boolean onPreDraw() {
+        if (!active || layer == null || !layer.isShown()) { reset(); return true; }
+        if (!activity.hasWindowFocus()) return true;
+        applyInsets(ViewCompat.getRootWindowInsets(root));
+        return true;
+    }
+    private void applyInsets(WindowInsetsCompat insets) {
+        int ime = insets == null || !insets.isVisible(WindowInsetsCompat.Type.ime()) ? 0 : insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+        int[] origin = new int[2]; root.getRootView().getLocationOnScreen(origin);
+        int safeBottom = origin[1] + root.getRootView().getHeight() - ime;
+        int safeTop = origin[1] + (insets == null ? 0 : insets.getInsets(WindowInsetsCompat.Type.statusBars() | WindowInsetsCompat.Type.displayCutout()).top);
+        apply(activity.getCurrentFocus(), ime, safeTop, safeBottom);
+    }
+    void apply(View focus, int ime, int safeTop, int safeBottom) {
+        if (ime <= 0 || focus == null || layer == null || !inside(focus, layer)) { reset(); return; }
+        Object request = focus.getTag(R.id.ide_ime_request);
+        boolean resume = focus != focused || request != keyboardRequest;
+        if (focus instanceof IdeCodeEditor) {
+            IdeCodeEditor editor = (IdeCodeEditor)focus;
+            long version = editor.getText().getDocumentVersion();
+            int start = editor.getCursor().getLeft(), end = editor.getCursor().getRight();
+            resume |= version != editorVersion || start != selectionStart || end != selectionEnd;
+            editorVersion = version; selectionStart = start; selectionEnd = end;
+        }
+        if (resume) navigating = false;
+        if (focus != focused) { layer.setTranslationY(0); targetPan = 0; }
+        focused = focus; keyboardRequest = request;
+        Rect anchor = null;
+        if (focus instanceof IdeCodeEditor) anchor = ((IdeCodeEditor)focus).imeAnchor();
+        else if (focus instanceof TerminalView) anchor = ((TerminalView)focus).getTextCursorRect();
+        else anchor = fallback.get(focus);
+        // Browsing terminal history (or no guest caret bridge) must not drop an already
+        // raised pane back under the keyboard. Hide/focus changes still reset it.
+        if (anchor == null || navigating) return;
+        int[] location = new int[2]; focus.getLocationOnScreen(location);
+        float top = location[1] + anchor.top - layer.getTranslationY();
+        float bottom = location[1] + anchor.bottom - layer.getTranslationY();
+        if (resume || Math.abs(top - anchorTop) > 0.5f || Math.abs(bottom - anchorBottom) > 0.5f || safeBottom != keyboardBottom) {
+            focused = focus; anchorTop = top; anchorBottom = bottom; keyboardBottom = safeBottom;
+            targetPan = IdeImeGeometry.pan(top, bottom, safeTop, safeBottom, Math.max(4, bottom - top));
+        }
+        if (layer.getTranslationY() != targetPan) layer.setTranslationY(targetPan);
+    }
+    private static boolean inside(View child, View parent) {
+        for (View current = child; current != null; current = current.getParent() instanceof View ? (View)current.getParent() : null)
+            if (current == parent) return true;
+        return false;
+    }
+    @Override public void close() {
+        reset(); if (root.getViewTreeObserver().isAlive()) root.getViewTreeObserver().removeOnPreDrawListener(this);
+        ViewCompat.setWindowInsetsAnimationCallback(root, null);
+        layer = null;
+    }
+}

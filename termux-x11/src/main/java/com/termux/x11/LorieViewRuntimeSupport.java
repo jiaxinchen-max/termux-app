@@ -66,6 +66,12 @@ final class X11InputController {
         return mTouchInputHandler.sendKeyEvent(event);
     }
 
+    android.graphics.PointF pointerPosition() { return mTouchInputHandler.pointerPosition(); }
+
+    void releaseInput() { mTouchInputHandler.releaseInput(); }
+
+    void dispose() { mTouchInputHandler.dispose(); }
+
     boolean shouldInterceptKeys() {
         return mTouchInputHandler.shouldInterceptKeys();
     }

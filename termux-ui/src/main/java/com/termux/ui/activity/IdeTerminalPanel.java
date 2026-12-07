@@ -223,14 +223,20 @@ final class IdeTerminalPanel extends FrameLayout {
         terminal.setTextSize(Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 13, getResources().getDisplayMetrics())));
         UiTerminalTheme.apply(terminal);
         terminal.setTerminalViewClient(new TermuxTerminalViewClientBase() {
+                @Override public boolean onCodePoint(int point, boolean control, com.termux.terminal.TerminalSession session) {
+                    IdeKeyboard.input(terminal); return false;
+                }
+                @Override public boolean onKeyDown(int code, android.view.KeyEvent event, com.termux.terminal.TerminalSession session) {
+                    if (!event.isSystem() && !(event.isShiftPressed() && (code == android.view.KeyEvent.KEYCODE_PAGE_UP || code == android.view.KeyEvent.KEYCODE_PAGE_DOWN))) IdeKeyboard.input(terminal);
+                    return false;
+                }
             @Override public void onSingleTapUp(MotionEvent event) {
-                terminal.requestFocus();
-                keyboard.showSoftInput(terminal, InputMethodManager.SHOW_IMPLICIT);
+                IdeKeyboard.show(terminal);
             }
         });
         tab.attach(new TermuxTerminalSessionClientBase() {
             @Override public void onTextChanged(TerminalSession changed) {
-                terminal.onScreenUpdated(!terminal.isShown());
+                terminal.onScreenUpdated(!terminal.isShown() || terminal.getTopRow() < 0);
             }
             @Override public void onColorsChanged(TerminalSession changed) { terminal.invalidate(); }
             @Override public void onSessionFinished(TerminalSession changed) {views.remove(tab);render();}

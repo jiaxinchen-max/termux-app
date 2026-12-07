@@ -274,6 +274,12 @@ public final class IdeCodeEditor extends CodeEditor {
         super.release();
     }
     /** UTF16 offsets match document storage and Sora's indexer. */
+    public android.graphics.Rect imeAnchor() {
+        io.github.rosemoe.sora.text.CharPosition caret = getSelectingTarget();
+        int line = caret.line, column = caret.column;
+        int x = Math.round(getCharOffsetX(line, column)), bottom = Math.round(getCharOffsetY(line, column));
+        return new android.graphics.Rect(x, bottom - getRowHeight(), x + 1, bottom);
+    }
     public int getSelectionStart() { return getCursor().getLeft(); }
     public int length() { return getText().length(); }
     public void setSelection(int offset) {

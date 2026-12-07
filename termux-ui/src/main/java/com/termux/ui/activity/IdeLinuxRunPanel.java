@@ -1,0 +1,312 @@
+package com.termux.ui.activity;
+
+import android.content.*;
+import android.os.*;
+import android.graphics.Rect;
+import android.text.TextUtils;
+import android.view.*;
+import android.widget.*;
+import androidx.core.content.ContextCompat;
+import com.termux.ui.R;
+import com.termux.ui.ide.*;
+import com.termux.x11.X11SessionView;
+import com.termux.view.TerminalView;
+import com.termux.ui.platform.UiTerminalTheme;
+import com.termux.shared.termux.terminal.TermuxTerminalViewClientBase;
+import android.util.TypedValue;
+import android.view.inputmethod.InputMethodManager;
+import java.util.*;
+import java.util.concurrent.*;
+
+/** A reattachable display; only the foreground task owns the program, not this view. */
+@androidx.annotation.RequiresApi(26)
+final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
+    private final androidx.appcompat.app.AppCompatActivity host;
+    private final Runnable hide, logs;
+    private IdeLinuxGraphicsView graphics;
+    private boolean visible;
+    private final Handler handler=new Handler(Looper.getMainLooper());
+    private final ExecutorService io=Executors.newSingleThreadExecutor();
+    private X11SessionView display;
+    private TerminalView terminal;
+    private FrameLayout consoleHost;
+    private TextView consolePlaceholder;
+    private IdeLinuxConsole.Session consoleSession;
+    private String runMode=IdeLinuxRunMode.GRAPHICS;
+    private TextView status;
+    private TextView title;
+    private Button stop;
+    private String displaySize = IdeLinuxWindow.DEFAULT_SIZE;
+    private boolean bound, stopRequested, initializing=true;
+    private String project,target,request;
+    private boolean active;
+    private volatile boolean submitted,closed;
+    private boolean debugging;
+    private final Runnable consoleChanged=()-> {
+        if(closed)return;
+        if(consoleSession!=null&&consoleSession.result!=null)showConsoleResult(consoleSession.result.output);
+        else if(terminal!=null){terminal.onScreenUpdated(!terminal.isShown() || terminal.getTopRow() < 0);terminal.invalidate();}
+    };
+    private long dispatchTime;
+    private final Runnable poll=this::poll;
+    static Bundle prepare(Context context, String project, String target, boolean debug) throws Exception {
+        Properties state=new IdeJobStore(context).read();
+        String request=UUID.randomUUID().toString();
+        IdeLinuxProject linux=new IdeLinuxProject(new IdeWorkspace(new java.io.File(context.getFilesDir(),"home/projects")).project(project));
+        String mode=IdeLinuxRunMode.read(context,linux,target);
+        if (IdeJobStore.active(state)) {
+            if (!"linux".equals(state.getProperty("operation")) || !("run".equals(state.getProperty("linuxAction"))||"debug".equals(state.getProperty("linuxAction")))
+                    || !project.equals(state.getProperty("project")))
+                throw new java.io.IOException(context.getString(R.string.ide_already_running));
+            request=state.getProperty("linuxRequest");
+            target=state.getProperty("linuxTarget",target);
+            mode=state.getProperty("linuxRunMode",IdeLinuxRunMode.GRAPHICS);
+            debug="debug".equals(state.getProperty("linuxAction"));
+        }
+        Bundle launch = new Bundle();
+        launch.putString("project", project); launch.putString("target", target); launch.putString("request", request);
+        launch.putString("linuxRunMode", IdeLinuxRunMode.require(mode)); launch.putBoolean("debug", debug);
+        return launch;
+    }
+    IdeLinuxRunPanel(androidx.appcompat.app.AppCompatActivity host, Bundle launch, Runnable hide, Runnable logs) throws Exception {
+        super(host); this.host = host; this.hide = hide; this.logs = logs;
+        project = launch.getString("project"); target = launch.getString("target"); request = launch.getString("request");
+        debugging = launch.getBoolean("debug");
+        if (project == null || request == null || !request.matches("[0-9a-f-]{36}")) throw new java.io.IOException("Invalid run identity");
+        runMode = IdeLinuxRunMode.require(launch.getString("linuxRunMode", IdeLinuxRunMode.GRAPHICS));
+        String size = launch.getString("displaySize"); if (IdeLinuxWindow.parse(size) != null) displaySize = size;
+        submitted = getSharedPreferences("ide_linux_requests", 0).getBoolean(request, false);
+        createWindow();
+        if (graphics != null) graphics.restore(launch);
+        io.execute(()-> {
+            boolean leased=false;
+            try {
+                IdeBuildService.recover(getApplicationContext());
+                Properties state=new IdeJobStore(getContext()).read();
+                IdeLinuxRunRequest receipt=new IdeLinuxRunRequest(getSharedPreferences("ide_linux_requests",0),request);
+                IdeLinuxRunRequest.Mode mode=receipt.mode(state,project);
+                boolean attach=mode==IdeLinuxRunRequest.Mode.ATTACH;
+                if (attach) submitted = true;
+                if (launch.getBoolean("restoreOnly") && mode==IdeLinuxRunRequest.Mode.NEW) {
+                    handler.post(()-> {if(!closed){initializing=false;status.setText(R.string.ide_linux_not_started);}});return;
+                }
+                if (mode==IdeLinuxRunRequest.Mode.FINISHED) {
+                    handler.post(()-> {if(!closed){initializing=false;status.setText(R.string.ide_linux_finished);poll();}});return;
+                }
+                if (mode==IdeLinuxRunRequest.Mode.BUSY) throw new java.io.IOException(getString(R.string.ide_already_running));
+                if(!isConsole()){IdeLinuxSession.acquire(getContext(),request);leased=true;}
+                String attachedSize=attach&&!isConsole()?IdeLinuxWindow.read(new IdeJobStore(getContext()).directory(state.getProperty("id"))):null;
+                handler.post(()-> {
+                    if (closed) {if(!submitted)IdeLinuxSession.release(request);return;}
+                    try {
+                        updateGeometry(attachedSize);
+                        if(!isConsole()) {
+                        display.bind(host,displaySize,60,new X11SessionView.Listener() {
+                            @Override public void onExitRequested(){hide.run();}
+                        });
+                        bound=true;
+                        if(visible)display.onHostResume();else display.setPresentationVisible(false);
+                        }
+                        if (!attach) {
+                            boolean claimed=receipt.claim();
+                            submitted=true;
+                            if (claimed) {
+                                dispatchTime=SystemClock.elapsedRealtime();
+                                if(isConsole())IdeBuildService.startLinux(getContext(),project,debugging?"debug":"run",target,request,runMode);
+                                else IdeBuildService.startLinux(getContext(),project,debugging?"debug":"run",target,request);
+                            }
+                        }
+                        initializing=false;active=true;refreshStop();poll();
+                    } catch(Exception error) {if(!attach)IdeLinuxSession.release(request);showError(error);}
+                });
+            }catch(Exception error){if(leased&&!submitted)IdeLinuxSession.release(request);handler.post(()->{if(!closed)showError(error);});}
+        });
+    }
+
+    private void createWindow() {
+        setOrientation(VERTICAL);
+        LinearLayout controls=new LinearLayout(getContext()); controls.setGravity(Gravity.CENTER_VERTICAL);
+        title=new TextView(getContext());title.setText(project+" · "+(target==null?getString(R.string.ide_linux_run):target));
+        title.setTextColor(ContextCompat.getColor(getContext(),R.color.local_games_on_surface));
+        title.setTextSize(13);title.setSingleLine();title.setEllipsize(TextUtils.TruncateAt.END);
+        title.setPadding(dp(8),0,dp(4),0);title.setGravity(Gravity.CENTER_VERTICAL);
+        controls.addView(title,new LinearLayout.LayoutParams(0,-1,1));
+        Button hidden=IdeWorkspaceToolbar.iconButton(getContext(),R.string.ide_linux_hide,R.drawable.ide_ic_minimize);
+        hidden.setOnClickListener(v->hide.run());controls.addView(hidden,new LinearLayout.LayoutParams(dp(40),dp(40)));
+        stop=IdeWorkspaceToolbar.iconButton(getContext(),R.string.ide_linux_stop,R.drawable.ide_ic_close);
+        stop.setOnClickListener(v->{stopRequested=true;refreshStop();status.setText(R.string.ide_linux_stopping);IdeBuildService.stopLinux(getContext(),request);});
+        controls.addView(stop,new LinearLayout.LayoutParams(dp(40),dp(40)));
+        Button more=IdeWorkspaceToolbar.iconButton(getContext(),R.string.ide_more,R.drawable.local_games_ic_overflow);
+        more.setOnClickListener(this::showMenu);controls.addView(more,new LinearLayout.LayoutParams(dp(40),dp(40)));
+        addView(controls,new LinearLayout.LayoutParams(-1,dp(40)));
+        status=new TextView(getContext());status.setText(R.string.ide_linux_starting);status.setTextSize(12);
+        status.setTextColor(ContextCompat.getColor(getContext(),R.color.local_games_on_surface_secondary));
+        status.setPadding(dp(8),0,dp(8),0);status.setSingleLine();status.setEllipsize(TextUtils.TruncateAt.END);
+        status.setOnClickListener(v->logs.run());addView(status,new LinearLayout.LayoutParams(-1,dp(22)));
+        if(isConsole()) {
+            consoleHost=new FrameLayout(getContext());consoleHost.setBackgroundResource(R.color.local_games_terminal_background);
+            consolePlaceholder=new TextView(getContext());consolePlaceholder.setText(R.string.ide_linux_console_wait);
+            consolePlaceholder.setTextColor(ContextCompat.getColor(getContext(),R.color.local_games_on_surface));
+            consolePlaceholder.setPadding(dp(12),dp(12),dp(12),dp(12));consolePlaceholder.setTextIsSelectable(true);
+            consoleHost.addView(consolePlaceholder,new FrameLayout.LayoutParams(-1,-1));
+            addView(consoleHost,new LinearLayout.LayoutParams(-1,0,1));
+        } else {
+            graphics=new IdeLinuxGraphicsView(getContext());display=graphics.display;graphics.geometry(displaySize);
+            addView(graphics,new LinearLayout.LayoutParams(-1,0,1));
+        }
+        refreshStop();
+    }
+
+    private void showMenu(View anchor) {
+        PopupMenu menu=new PopupMenu(getContext(),anchor);
+        menu.getMenu().add(R.string.ide_linux_keyboard).setEnabled(isConsole()?terminal!=null:active&&bound)
+            .setOnMenuItemClickListener(item->{
+                menu.setOnDismissListener(ignored->{if(isConsole())IdeKeyboard.show(terminal);else if(display!=null&&bound)IdeKeyboard.show(display.inputView());});return true;
+            });
+        if(isConsole())menu.getMenu().add(R.string.ide_linux_interrupt).setEnabled(active&&consoleSession!=null&&consoleSession.terminal!=null)
+            .setOnMenuItemClickListener(item->{if(consoleSession!=null&&consoleSession.terminal!=null)consoleSession.terminal.writeCodePoint(false,3);return true;});
+        menu.getMenu().add(R.string.ide_linux_task_log).setOnMenuItemClickListener(item->{showLog();return true;});
+        if(graphics!=null) {
+            menu.getMenu().add(R.string.ide_linux_fit).setCheckable(true).setChecked(graphics.isFit()).setOnMenuItemClickListener(item->{graphics.setFit(!graphics.isFit());return true;});
+            menu.getMenu().add(R.string.ide_linux_pan).setCheckable(true).setChecked(graphics.isPan()).setOnMenuItemClickListener(item->{graphics.setPan(!graphics.isPan());return true;});
+        }
+        menu.show();
+    }
+
+    private void showLog() { logs.run(); }
+
+    private void refreshStop() {
+        stop.setEnabled(active&&!stopRequested);stop.setAlpha(stop.isEnabled()?1f:0.4f);
+    }
+
+    private void showError(Exception error) {
+        initializing=false;active=false;refreshStop();status.setText(error.getMessage()==null?error.getClass().getSimpleName():error.getMessage());
+        unbindDisplay();
+    }
+
+    private void unbindDisplay() { bound=false;if(display!=null)display.unbind(); }
+
+    private void updateGeometry(String size) {
+        if(isConsole()||size==null||size.equals(displaySize))return;
+        displaySize=size;if(graphics!=null)graphics.geometry(size);
+        if(bound)display.bind(host,displaySize,60,new X11SessionView.Listener() {
+            @Override public void onExitRequested(){hide.run();}
+        });
+    }
+
+    private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
+    Bundle save() {
+        Bundle state = new Bundle(); state.putString("project", project);state.putString("target",target);
+        state.putString("request",request);state.putString("displaySize",displaySize);state.putString("linuxRunMode",runMode);
+        state.putBoolean("debug",debugging);state.putBoolean("restoreOnly",true);if(graphics!=null)graphics.save(state);return state;
+    }
+    String request() { return request; }
+    boolean isRunning() { return initializing || active; }
+    void show(boolean shown) {
+        if(visible==shown&&getVisibility()==(shown?VISIBLE:GONE))return;
+        visible=shown;setVisibility(shown?VISIBLE:GONE);
+        if(shown){attachConsole();if(display!=null&&bound){display.setPresentationVisible(true);display.onHostResume();}}
+        else {if(consoleSession!=null)consoleSession.detach(consoleChanged);if(terminal!=null)terminal.clearFocus();if(display!=null){display.onHostPause();display.setPresentationVisible(false);}}
+    }
+    void windowFocus(boolean focus) { if(display!=null&&bound)display.onHostWindowFocusChanged(focus&&visible); }
+    void activityResult(int code,int result,Intent data) { if(display!=null&&bound)display.onHostActivityResult(code,result,data); }
+    Rect inputAnchor(View focus) {
+        if(graphics==null||display==null||focus!=display.inputView())return null;
+        Rect rect=graphics.inputAnchor();if(rect==null)return null;
+        int[] parent=new int[2],child=new int[2];graphics.getLocationOnScreen(parent);focus.getLocationOnScreen(child);
+        rect.offset(parent[0]-child[0],parent[1]-child[1]);return rect;
+    }
+    private void poll() {
+        if(closed)return;
+        io.execute(()-> {
+            try {
+                Properties state=new IdeJobStore(getContext()).read();
+                boolean matching=request.equals(state.getProperty("linuxRequest"));
+                java.io.File job=matching&&state.containsKey("id")?new IdeJobStore(getContext()).directory(state.getProperty("id")):null;
+                String geometry=!isConsole()&&job!=null?IdeLinuxWindow.read(job):null;
+                String consoleOutput=isConsole()&&job!=null&&!IdeJobStore.active(state)?IdeLinuxConsole.read(job):"";
+                boolean cleaning=job!=null&&new java.io.File(job,"supervisor.phase").isFile()
+                    &&!new java.io.File(job,"supervisor.result").isFile();
+                handler.post(()-> {
+                    if(closed)return;
+                    if(request.equals(state.getProperty("linuxRequest"))) {
+                        updateGeometry(geometry);
+                        title.setText(project+" · "+state.getProperty("linuxTarget",target==null?getString(R.string.ide_linux_run):target));
+                        active=IdeJobStore.active(state);
+                        String message=state.getProperty("message","");
+                        status.setText(active?getString(R.string.ide_linux_starting):state.getProperty("state","")+" · "+message);
+                        if(active&&"running".equals(state.getProperty("linuxPhase")))status.setText(R.string.ide_linux_running);
+                        IdeDebugSession debug=IdeDebugSession.current();
+                        if(active&&debug!=null&&request.equals(debug.request))status.setText(getString(R.string.ide_debug_phase,debug.snapshot().phase));
+                        if(active&&stopRequested)status.setText(R.string.ide_linux_stopping);
+                        if(active&&cleaning)status.setText(R.string.ide_linux_cleaning);
+                        if(isConsole()) {
+                            attachConsole();
+                            if(consoleSession==null&&!active&&!consoleOutput.isEmpty())showConsoleResult(consoleOutput);
+                            String exit=state.getProperty("exit");
+                            if(!active&&exit!=null&&!"cancelled".equals(state.getProperty("state")))try {status.setText(getString(R.string.ide_linux_exit_code,Integer.parseInt(exit)));}catch(NumberFormatException ignored){ }
+                        }
+                        if(!active){unbindDisplay();stopRequested=false;}
+                        refreshStop();
+                    } else {
+                        String rejection=getSharedPreferences("ide_linux_requests",0).getString("error:"+request,null);
+                        if(rejection!=null || dispatchTime>0 && SystemClock.elapsedRealtime()-dispatchTime>10000) {
+                            active=false;unbindDisplay();refreshStop();IdeLinuxSession.release(request);
+                            status.setText(rejection==null?getString(R.string.ide_linux_not_started):rejection);
+                            return;
+                        }
+                    }
+                    if(active)handler.postDelayed(poll,500);
+                });
+            }catch(Exception error){handler.post(()->{if(!closed){status.setText(error.getMessage());handler.postDelayed(poll,1000);}});}
+        });
+    }
+    private boolean isConsole(){return IdeLinuxRunMode.CONSOLE.equals(runMode);}
+    private void showConsoleResult(String output) {
+        if(consoleSession!=null)consoleSession.detach(consoleChanged);
+        if(terminal!=null&&terminal.hasFocus()){host.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(terminal.getWindowToken(),0);terminal.clearFocus();}
+        terminal=null;consoleSession=null;
+        if(consoleHost==null)return;
+        consoleHost.removeAllViews();
+        if(consolePlaceholder.getParent()!=null)((ViewGroup)consolePlaceholder.getParent()).removeView(consolePlaceholder);
+        consolePlaceholder.setText(output);
+        ScrollView scroll=new ScrollView(getContext());scroll.addView(consolePlaceholder);consoleHost.addView(scroll,new FrameLayout.LayoutParams(-1,-1));
+    }
+    private void attachConsole() {
+        if(!isConsole()||closed||!visible)return;
+        IdeLinuxConsole.Session session=IdeLinuxConsole.find(request);
+        if(session==null)return;
+        if(session.result!=null){showConsoleResult(session.result.output);return;}
+        if(consoleSession!=session) {
+            if(consoleSession!=null)consoleSession.detach(consoleChanged);
+            consoleSession=session;
+            terminal=new TerminalView(getContext(),null);terminal.setFocusableInTouchMode(true);
+            terminal.setTextSize(Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,13,getResources().getDisplayMetrics())));
+            UiTerminalTheme.apply(terminal);
+            terminal.setTerminalViewClient(new TermuxTerminalViewClientBase() {
+                @Override public boolean onCodePoint(int point, boolean control, com.termux.terminal.TerminalSession session) {
+                    IdeKeyboard.input(terminal); return false;
+                }
+                @Override public boolean onKeyDown(int code, android.view.KeyEvent event, com.termux.terminal.TerminalSession session) {
+                    if (!event.isSystem() && !(event.isShiftPressed() && (code == android.view.KeyEvent.KEYCODE_PAGE_UP || code == android.view.KeyEvent.KEYCODE_PAGE_DOWN))) IdeKeyboard.input(terminal);
+                    return false;
+                }
+                @Override public void onSingleTapUp(MotionEvent event) {
+                    IdeKeyboard.show(terminal);
+                }
+            });
+            consoleHost.removeAllViews();consoleHost.addView(terminal,new FrameLayout.LayoutParams(-1,-1));
+            terminal.attachSession(session.terminal);
+        }
+        session.attach(consoleChanged);
+    }
+    private String getString(int resource, Object... args) { return host.getString(resource,args); }
+    private SharedPreferences getSharedPreferences(String name,int mode) {return host.getSharedPreferences(name,mode);}
+    private Context getApplicationContext() {return getContext().getApplicationContext();}
+    @Override public void close() {
+        closed=true;if(consoleSession!=null)consoleSession.detach(consoleChanged);
+        if(terminal!=null)terminal.clearFocus();
+        if(!submitted)IdeLinuxSession.release(request);handler.removeCallbacksAndMessages(null);unbindDisplay();io.shutdownNow();
+        removeAllViews();
+    }
+}

@@ -17,6 +17,12 @@ final class IdeLogDock extends LinearLayout {
     private static final float MAX_DRAG_HEIGHT = 0.92f;
 
     private final View workspace;
+    final View dividerView;
+    private boolean program, side;
+    private float programHeight = 0.4f, programWidth = 0.5f;
+    private float dragStartX;
+    private Button picker;
+
     final FrameLayout content;
     final Button filter, clear;
     private final Button maximize;
@@ -29,6 +35,13 @@ final class IdeLogDock extends LinearLayout {
     IdeLogDock(Context context, View workspace, Runnable toggleFilter, Runnable clearLog) {
         super(context);
         this.workspace = workspace;
+        programHeight = context.getSharedPreferences("termux_ide",0).getFloat("program_pane_height",0.4f);
+        programWidth = context.getSharedPreferences("termux_ide",0).getFloat("program_pane_width",0.5f);
+        dividerView = new View(context);
+        dividerView.setBackgroundResource(R.color.local_games_outline);
+        dividerView.setContentDescription(context.getString(R.string.ide_log_resize));
+        dividerView.setOnTouchListener(this::drag);
+        dividerView.setVisibility(GONE);
         setId(R.id.ide_log_dock);
         setOrientation(VERTICAL);
         setBackgroundResource(R.color.local_games_surface);
@@ -39,6 +52,7 @@ final class IdeLogDock extends LinearLayout {
         addView(divider, new LayoutParams(-1, dp(1)));
         LinearLayout header = new LinearLayout(context);
         addView(header, new LayoutParams(-1, dp(40)));
+        picker = action(header, View.NO_ID, R.string.ide_linux_program, R.drawable.ide_ic_bottom_panel, () -> { });
         terminalTabs = new FrameLayout(context);
         terminalTabs.setVisibility(GONE);
         header.addView(terminalTabs, new LayoutParams(0, -1, 1));
@@ -66,7 +80,30 @@ final class IdeLogDock extends LinearLayout {
         if (tabs != null) terminalTabs.addView(tabs, new FrameLayout.LayoutParams(-1, -1));
     }
 
+    void picker(int label, Runnable choose) {
+        IdeWorkspaceToolbar.describeButton(picker,label);picker.setOnClickListener(v->choose.run());
+    }
+    void adapt(int availableWidth) {
+        boolean next = program && availableWidth >= dp(720);
+        LinearLayout parent = (LinearLayout)getParent();
+        if (parent == null) return;
+        if (side != next || parent.getOrientation() != (next ? HORIZONTAL : VERTICAL)) {
+            side = next; parent.setOrientation(side ? HORIZONTAL : VERTICAL);
+            workspace.setLayoutParams(new LayoutParams(side ? 0 : -1, side ? -1 : 0, 1));
+            setLayoutParams(new LayoutParams(side ? 0 : -1, side ? -1 : 0, 0.5f));
+        }
+        int dividerWidth=side?dp(6):-1,dividerHeight=side?-1:dp(6);
+        android.view.ViewGroup.LayoutParams dividerParams=dividerView.getLayoutParams();
+        if(dividerParams==null||dividerParams.width!=dividerWidth||dividerParams.height!=dividerHeight)
+            dividerView.setLayoutParams(new LayoutParams(dividerWidth,dividerHeight));
+        applyHeight();
+    }
     void show(boolean visible, boolean runtime, boolean logActions, boolean terminal) {
+        show(visible, runtime, logActions, terminal, false);
+    }
+
+    void show(boolean visible, boolean runtime, boolean logActions, boolean terminal, boolean program) {
+        this.program = program;
         if (visible && height == 0f) height = runtime ? 0.5f : MIN_HEIGHT;
         setVisibility(visible ? VISIBLE : GONE);
         terminalTabs.setVisibility(terminal ? VISIBLE : GONE);
@@ -78,7 +115,14 @@ final class IdeLogDock extends LinearLayout {
         }
         filter.setVisibility(logActions ? VISIBLE : GONE);
         clear.setVisibility(logActions ? VISIBLE : GONE);
+        View parent = (View)getParent();
+        adapt(parent == null ? 0 : Math.max(0,parent.getWidth() - projectWidth()));
         applyHeight();
+    }
+    private int projectWidth() {
+        View project = workspace.findViewById(R.id.ide_workspace_tool_host);
+        View panel = project == null ? null : (View)project.getParent();
+        return panel != null && panel.getVisibility() == VISIBLE ? panel.getWidth() : 0;
     }
 
     float savedHeight() { return height; }
@@ -99,7 +143,9 @@ final class IdeLogDock extends LinearLayout {
     private void applyHeight() {
         boolean full = maximized && getVisibility() == VISIBLE;
         workspace.setVisibility(full ? GONE : VISIBLE);
-        float fraction = height > 0 ? height : MIN_HEIGHT;
+        dividerView.setVisibility(getVisibility() == VISIBLE && !full ? VISIBLE : GONE);
+        float fraction = program ? (side ? programWidth : programHeight) : height > 0 ? height : MIN_HEIGHT;
+        fraction = Math.max(0.25f, Math.min(program ? 0.75f : MAX_DRAG_HEIGHT, fraction));
         float weight = full ? 1f : fraction / (1f - fraction);
         LayoutParams params = (LayoutParams) getLayoutParams();
         if (params.weight != weight) {
@@ -116,21 +162,28 @@ final class IdeLogDock extends LinearLayout {
 
     private boolean drag(View grip, MotionEvent event) {
         View parent = (View) getParent();
-        if (parent == null || parent.getHeight() == 0) return false;
+        if (parent == null || parent.getHeight() == 0 || side && parent.getWidth() == 0) return false;
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                dragStartY = event.getRawY();
-                dragStartHeight = getHeight() / (float) parent.getHeight();
+                dragStartY = event.getRawY(); dragStartX = event.getRawX();
+                dragStartHeight = side ? getWidth() / (float)parent.getWidth() : getHeight() / (float) parent.getHeight();
+                parent.getParent().requestDisallowInterceptTouchEvent(true);
                 return true;
             case MotionEvent.ACTION_MOVE:
-                float delta = dragStartY - event.getRawY();
+                float delta = side ? dragStartX - event.getRawX() : dragStartY - event.getRawY();
                 if (Math.abs(delta) > ViewConfiguration.get(getContext()).getScaledTouchSlop()) {
                     maximized = false;
-                    height = Math.max(MIN_HEIGHT, Math.min(MAX_DRAG_HEIGHT, dragStartHeight + delta / parent.getHeight()));
+                    float dimension = side ? parent.getWidth() : parent.getHeight();
+                    float min = program ? Math.min(0.5f, Math.max(0.25f, dp(120) / dimension)) : MIN_HEIGHT;
+                    float fraction = Math.max(min, Math.min(program ? 1f - min : MAX_DRAG_HEIGHT, dragStartHeight + delta / dimension));
+                    if (!program) height = fraction; else if (side) programWidth = fraction; else programHeight = fraction;
                     applyHeight();
                 }
                 return true;
             default:
+                parent.getParent().requestDisallowInterceptTouchEvent(false);
+                if (program) getContext().getSharedPreferences("termux_ide",0).edit()
+                    .putFloat("program_pane_width",programWidth).putFloat("program_pane_height",programHeight).apply();
                 return true;
         }
     }

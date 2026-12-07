@@ -81,6 +81,10 @@ public class TouchInputHandler {
     }
 
     private final RenderData mRenderData;
+    private PointF directTouchAnchor;
+    private final GestureListener gestureListener;
+    private final InputManager.InputDeviceListener deviceListener;
+    private boolean disposed;
     private final GestureDetector mScroller;
     private final TapGestureDetector mTapDetector;
     private final StylusListener mStylusListener = new StylusListener();
@@ -182,12 +186,12 @@ public class TouchInputHandler {
         mActivity = host.getActivity();
         mInjector.setReleaseCaptureCallback(() -> setCapturingEnabled(false));
         if (mDisplayManager == null) {
-            mDisplayManager = (DisplayManager) mActivity.getSystemService(Context.DISPLAY_SERVICE);
+            mDisplayManager = (DisplayManager) mActivity.getApplicationContext().getSystemService(Context.DISPLAY_SERVICE);
             mDisplayRotation = mDisplayManager.getDisplay(Display.DEFAULT_DISPLAY).getRotation() % 4;
             mDisplayManager.registerDisplayListener(mDisplayListener, null);
         }
 
-        GestureListener listener = new GestureListener();
+        GestureListener listener = gestureListener = new GestureListener();
         mScroller = new GestureDetector(/*desktop*/ mActivity, listener, null, false);
 
         // If long-press is enabled, the gesture-detector will not emit any further onScroll
@@ -212,7 +216,7 @@ public class TouchInputHandler {
         mTouchpadHandler = isTouchpad ? null : new TouchInputHandler(host, mRenderData, injector, true);
 
         refreshInputDevices(mHost);
-        ((InputManager) mActivity.getSystemService(Context.INPUT_SERVICE)).registerInputDeviceListener(new InputManager.InputDeviceListener() {
+        deviceListener = new InputManager.InputDeviceListener() {
             @Override
             public void onInputDeviceAdded(int deviceId) {
                 InputDevice dev = InputDevice.getDevice(deviceId);
@@ -234,7 +238,8 @@ public class TouchInputHandler {
                 android.util.Log.d("InputDeviceListener", "changed " + name);
                 refreshInputDevices(mHost);
             }
-        }, null);
+        };
+        ((InputManager)mActivity.getSystemService(Context.INPUT_SERVICE)).registerInputDeviceListener(deviceListener, null);
 
     }
 
@@ -338,8 +343,10 @@ public class TouchInputHandler {
             // Give the underlying input strategy a chance to observe the current motion event before
             // passing it to the gesture detectors.  This allows the input strategy to react to the
             // event or save the payload for use in recreating the gesture remotely.
-            if (mInputStrategy instanceof InputStrategyInterface.NullInputStrategy)
+            if (mInputStrategy instanceof InputStrategyInterface.NullInputStrategy) {
+                directTouchAnchor = new PointF(mRenderData.mapScreenX(event.getX()), mRenderData.mapScreenY(event.getY()));
                 mInjector.sendTouchEvent(event, mRenderData);
+            }
             else
                 mInputStrategy.onMotionEvent(event);
 
@@ -390,7 +397,38 @@ public class TouchInputHandler {
         mRenderData.scale.set(sx, sy);
     }
 
+    /** Instance-local guest position, including touchpad movement and viewport transforms. */
+    public PointF pointerPosition() {
+        return mInputStrategy instanceof InputStrategyInterface.NullInputStrategy && directTouchAnchor != null
+            ? new PointF(directTouchAnchor.x, directTouchAnchor.y) : mInjector.knownPointerPosition();
+    }
+
+    /** Used by embedded hosts when input ownership ends; never stops the guest process. */
+    public void dispose() {
+        if (disposed) return;
+        disposed = true; releaseInput();
+        ((InputManager)mActivity.getSystemService(Context.INPUT_SERVICE)).unregisterInputDeviceListener(deviceListener);
+        if (mTouchpadHandler != null) mTouchpadHandler.dispose();
+    }
+
+    public void releaseInput() {
+        long now = android.os.SystemClock.uptimeMillis();
+        MotionEvent cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0, 0, 0);
+        try {
+            gestureListener.mGestureListenerHandler.removeCallbacksAndMessages(null);
+            mInputStrategy.onMotionEvent(cancel);
+            mScroller.onTouchEvent(cancel); mTapDetector.onTouchEvent(cancel); mSwipePinchDetector.onTouchEvent(cancel);
+            mDexListener.mScroller.onTouchEvent(cancel);
+            mDexListener.handler.removeCallbacks(mDexListener.mouseDownRunnable);
+            mDexListener.onTap = false; mDexListener.mIsDragging = false; mDexListener.mIsScrolling = false;
+            if (mTouchpadHandler != null) mTouchpadHandler.releaseInput();
+            mInjector.releaseInput();
+            setCapturingEnabled(false);
+        } finally { cancel.recycle(); }
+    }
+
     public void handleClientSizeChanged(int w, int h) {
+        if (mRenderData.screenWidth != w || mRenderData.screenHeight != h) directTouchAnchor = null;
         mRenderData.screenWidth = w;
         mRenderData.screenHeight = h;
 
@@ -424,6 +462,7 @@ public class TouchInputHandler {
     }
 
     public void setInputMode(@InputMode int inputMode) {
+        directTouchAnchor = null;
         if (mInputStrategy instanceof InputStrategyInterface.NullInputStrategy
             && (inputMode != InputMode.TOUCH || mTouchpadHandler == null))
             mInjector.cancelActiveTouchEvents();
@@ -914,7 +953,7 @@ public class TouchInputHandler {
             }
 
             if (!v.hasPointerCapture()) {
-                float scaledX = e.getX() * mRenderData.scale.x, scaledY = e.getY() * mRenderData.scale.y;
+                float scaledX = mRenderData.mapScreenX(e.getX()), scaledY = mRenderData.mapScreenY(e.getY());
                 if (mRenderData.setCursorPosition(scaledX, scaledY))
                     mInjector.sendCursorMove(scaledX, scaledY, false);
             } else if (e.getAction() == MotionEvent.ACTION_MOVE && e.getPointerCount() == 1) {
@@ -1009,8 +1048,8 @@ public class TouchInputHandler {
                 newX *= mRenderData.imageWidth / rangeX.getMax();
                 newY *= mRenderData.imageHeight / rangeY.getMax();
             } else {
-                newX *= mRenderData.scale.x;
-                newY *= mRenderData.scale.y;
+                newX = mRenderData.mapScreenX(newX);
+                newY = mRenderData.mapScreenY(newY);
             }
 
             if (x == newX && y == newY && pressure == e.getPressure() && tilt == e.getAxisValue(MotionEvent.AXIS_TILT) &&
@@ -1103,7 +1142,7 @@ public class TouchInputHandler {
                     checkButtons(e);
                     return true;
                 case MotionEvent.ACTION_HOVER_MOVE: {
-                    float scaledX = e.getX() * mRenderData.scale.x, scaledY = e.getY() * mRenderData.scale.y;
+                    float scaledX = mRenderData.mapScreenX(e.getX()), scaledY = mRenderData.mapScreenY(e.getY());
                     if (mRenderData.setCursorPosition(scaledX, scaledY))
                         mInjector.sendCursorMove(scaledX, scaledY, false);
                     return true;
@@ -1140,7 +1179,7 @@ public class TouchInputHandler {
                     if (mIsScrolling && isScrollingEvent(e))
                         mScroller.onTouchEvent(e);
                     else if ((mIsDragging && hasFlags(e, 0x4000000)) || onTap) {
-                        float scaledX = e.getX() * mRenderData.scale.x, scaledY = e.getY() * mRenderData.scale.y;
+                        float scaledX = mRenderData.mapScreenX(e.getX()), scaledY = mRenderData.mapScreenY(e.getY());
                         if (mRenderData.setCursorPosition(scaledX, scaledY))
                             mInjector.sendCursorMove(scaledX, scaledY, false);
                     }
