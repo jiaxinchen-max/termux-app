@@ -31,6 +31,10 @@ public final class IdeLinuxProjectWizard extends DialogFragment {
     }
     @Override public void onStart() {
         super.onStart();if(submitted){dismiss();return;}AlertDialog dialog=(AlertDialog)requireDialog();
+        // AlertDialog initially sees only choices and disables IME support; later steps add an editor.
+        dialog.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN
+            | WindowManager.LayoutParams.SOFT_INPUT_STATE_UNCHANGED);
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v->{
             step=step==3?(type.equals("java-console")?0:type.endsWith("-console")?2:1):step==2?1:0;render();
         });
@@ -64,6 +68,8 @@ public final class IdeLinuxProjectWizard extends DialogFragment {
             choice("C++ → CMD",()->{type="cpp-console";step=3;render();});
         } else {
             nameField=new EditText(requireContext());nameField.setSingleLine(true);
+            nameField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+            nameField.setShowSoftInputOnFocus(true);nameField.setOnClickListener(IdeKeyboard::show);
             nameField.setHint(R.string.ide_project_name);nameField.setText(name);body.addView(nameField);
             nameField.addTextChangedListener(new TextWatcher(){
                 public void beforeTextChanged(CharSequence s,int start,int count,int after){ }

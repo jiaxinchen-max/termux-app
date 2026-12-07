@@ -14,50 +14,7 @@ on:
       release_notes:
         description: "GitHub release notes"
         required: false
-        default: |-
-          ## 中文
-
-          本期新增 termux-ui 模块，为 Windows 应用、Linux 桌面、文件和运行组件提供统一图形界面。
-
-          - Windows 应用与游戏：通过独立的 Wine 环境导入、配置、管理和运行程序。
-          - Linux 桌面：创建、启动、管理和重新安装 Native 与 PRoot 桌面环境。
-          - 运行组件：下载和管理 Wine、Box64、图形及配套组件，支持自定义 Wine 和 Box64 版本。
-          - 文件管理：浏览文件、批量操作、查看文件信息，并将检测到的 Windows 程序导入程序库。
-          - 输入与显示：按程序配置显示设置、键盘鼠标输入、虚拟按键和游戏手柄。
-          - 备份与恢复：导出和恢复 PRoot 桌面容器、Wine 环境及 Wine C 盘。
-
-          ### IDE
-
-          - 新增 IDE 开发工作区，支持 Android 与 Linux 工程、多标签编辑、代码补全和搜索替换。
-          - Linux 工程支持 Java、C/C++ 命令行程序，以及 GTK、Qt 图形应用。
-          - 新增 GTK/Qt 可视化界面设计，支持控件拖放、属性编辑和布局预览。
-          - 支持代码与程序同屏操作，终端可交互输入，图形窗口可滚动查看。
-          - 新增 Linux 工程调试，支持断点、单步执行、变量和调用栈查看。
-          - 完善工程与模块的清理、编译、构建和重建操作，支持清空日志。
-          - 最近工程支持移出列表并保留文件，或彻底删除工程。
-          - 一键准备开发与调试工具，改善键盘遮挡、日志显示和运行稳定性。
-
-          ## English
-
-          Introduce the new termux-ui module with a unified graphical interface for Windows applications, Linux desktops, files, and runtime components.
-
-          - Windows apps and games: import, configure, manage, and launch programs with dedicated Wine environments.
-          - Linux desktops: create, launch, manage, and reinstall Native and PRoot desktop environments.
-          - Runtime components: download and manage Wine, Box64, graphics, and supporting components, including custom Wine and Box64 builds.
-          - File management: browse files, perform batch operations, view file details, and import detected Windows programs.
-          - Input and display: configure per-program display settings, keyboard and mouse input, virtual controls, and game controllers.
-          - Backup and recovery: export and restore PRoot desktop containers, Wine environments, and Wine C drives.
-
-          ### IDE
-
-          - New IDE workspace for Android and Linux projects, with tabbed editing, code completion, and search/replace.
-          - Create Linux Java and C/C++ console programs, plus GTK and Qt graphical apps.
-          - Design GTK/Qt interfaces visually with drag-and-drop widgets, property editing, and layout previews.
-          - Use code and running programs side by side, with interactive terminals and scrollable app views.
-          - Debug Linux projects with breakpoints, stepping, variable inspection, and call stacks.
-          - Clean, compile, build, and rebuild projects or modules, and clear logs.
-          - Remove recent projects from the list while keeping their files, or delete projects permanently.
-          - Prepare development and debugging tools in one step, with improved keyboard visibility, logs, and runtime stability.
+        default: '## 中文\n\n本期新增 termux-ui 模块，为 Windows 应用、Linux 桌面、文件和运行组件提供统一图形界面。\n\n- Windows 应用与游戏：通过独立的 Wine 环境导入、配置、管理和运行程序。\n- Linux 桌面：创建、启动、管理和重新安装 Native 与 PRoot 桌面环境。\n- 运行组件：下载和管理 Wine、Box64、图形及配套组件，支持自定义 Wine 和 Box64 版本。\n- 文件管理：浏览文件、批量操作、查看文件信息，并将检测到的 Windows 程序导入程序库。\n- 输入与显示：按程序配置显示设置、键盘鼠标输入、虚拟按键和游戏手柄。\n- 备份与恢复：导出和恢复 PRoot 桌面容器、Wine 环境及 Wine C 盘。\n\n### IDE\n\n- 新增 IDE 开发工作区，支持 Android 与 Linux 工程、多标签编辑、代码补全和搜索替换。\n- Linux 工程支持 Java、C/C++ 命令行程序，以及 GTK、Qt 图形应用。\n- 新增 GTK/Qt 可视化界面设计，支持控件拖放、属性编辑和布局预览。\n- 支持代码与程序同屏操作，终端可交互输入，图形窗口可滚动查看。\n- 新增 Linux 工程调试，支持断点、单步执行、变量和调用栈查看。\n- 完善工程与模块的清理、编译、构建和重建操作，支持清空日志。\n- 最近工程支持移出列表并保留文件，或彻底删除工程。\n- 一键准备开发与调试工具，改善键盘遮挡、日志显示和运行稳定性。\n\n## English\n\nIntroduce the new termux-ui module with a unified graphical interface for Windows applications, Linux desktops, files, and runtime components.\n\n- Windows apps and games: import, configure, manage, and launch programs with dedicated Wine environments.\n- Linux desktops: create, launch, manage, and reinstall Native and PRoot desktop environments.\n- Runtime components: download and manage Wine, Box64, graphics, and supporting components, including custom Wine and Box64 builds.\n- File management: browse files, perform batch operations, view file details, and import detected Windows programs.\n- Input and display: configure per-program display settings, keyboard and mouse input, virtual controls, and game controllers.\n- Backup and recovery: export and restore PRoot desktop containers, Wine environments, and Wine C drives.\n\n### IDE\n\n- New IDE workspace for Android and Linux projects, with tabbed editing, code completion, and search/replace.\n- Create Linux Java and C/C++ console programs, plus GTK and Qt graphical apps.\n- Design GTK/Qt interfaces visually with drag-and-drop widgets, property editing, and layout previews.\n- Use code and running programs side by side, with interactive terminals and scrollable app views.\n- Debug Linux projects with breakpoints, stepping, variable inspection, and call stacks.\n- Clean, compile, build, and rebuild projects or modules, and clear logs.\n- Remove recent projects from the list while keeping their files, or delete projects permanently.\n- Prepare development and debugging tools in one step, with improved keyboard visibility, logs, and runtime stability.'
 
 permissions:
   contents: write

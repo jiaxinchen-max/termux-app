@@ -12,6 +12,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import com.termux.ui.R;
 import com.termux.ui.activity.FrostedDialogBuilder;
+import com.termux.ui.activity.IdeKeyboard;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -71,6 +72,9 @@ public final class IdeTemplateWizard extends DialogFragment {
     }
     @Override public void onStart() {
         super.onStart();
+        requireDialog().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+        requireDialog().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN
+            | WindowManager.LayoutParams.SOFT_INPUT_STATE_UNCHANGED);
         ((AlertDialog) requireDialog()).getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener(view -> {
             try {
                 collect(); IdeWorkspace.requireProjectName(values.getString("project_app_name"));
@@ -94,6 +98,8 @@ public final class IdeTemplateWizard extends DialogFragment {
             switch (parameter.getString("type")) {
                 case "string": {
                     EditText edit = new EditText(requireContext()); edit.setSingleLine(); edit.setText(String.valueOf(value)); edit.setHint(title);
+                    edit.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+                    edit.setShowSoftInputOnFocus(true);edit.setOnClickListener(IdeKeyboard::show);
                     edit.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(key.equals("project_app_name") ? 80 : 99)});
                     label(fields, title); control = edit; break;
                 }

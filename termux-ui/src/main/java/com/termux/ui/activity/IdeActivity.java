@@ -42,7 +42,10 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     private String exportLog;
     private Uri exportLogDestination;
     private IdeTaskLogExport.Pending preparingLogExport;
-    private LinearLayout content, toolbar;
+    private LinearLayout content;
+    private Button taskMenuButton;
+    private PopupMenu taskMenu;
+    private IdeTaskLogFollower taskLogFollower;
     private TextView title, status, logView;
     private TextView automaticDiagnosticStatus;
     private IdeAutoDiagnostics<IdeDiagnosticsSnapshot, org.json.JSONObject> automaticDiagnostics;
@@ -63,7 +66,6 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     private Exception automaticSignatureError;
     private IdeSignatureSnapshot automaticSignatureReceipt;
     private CharSequence automaticSignatureText;
-    private Button cloneOpen, cloneCleanup;
     private IdeCodeEditor editor;
     private IdeDebugEditorBinding debugEditor;
     private IdeDebugPanel debugPanel;
@@ -220,9 +222,12 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         if (session.pendingSave != null) busy = true;
         LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundResource(R.color.local_games_background);
-        title = text(16); title.setSingleLine(); title.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE); root.addView(title);
-        toolbar = new LinearLayout(this);
-        HorizontalScrollView actions = new HorizontalScrollView(this); actions.addView(toolbar); root.addView(actions);
+        LinearLayout heading = new LinearLayout(this); heading.setGravity(Gravity.CENTER_VERTICAL);
+        title = text(16); title.setSingleLine(); title.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+        heading.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        taskMenuButton = IdeWorkspaceToolbar.iconButton(this, R.string.ide_more, R.drawable.ide_ic_more_horizontal);
+        taskMenuButton.setVisibility(View.GONE); taskMenuButton.setOnClickListener(view -> showTaskMenu());
+        heading.addView(taskMenuButton, new LinearLayout.LayoutParams(dp(44), dp(44))); root.addView(heading);
         pageHost = new FrameLayout(this);
         pageScroll = new ScrollView(this); pageScroll.setFillViewport(true);
         content = new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL);
@@ -393,6 +398,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         if (isFinishing()) clearRunLogExport();
         if (preparingLogExport != null) preparingLogExport.cancel();
         if (isFinishing()) clearLogExport();
+        clearStandaloneTask();
         handler.removeCallbacksAndMessages(null); releaseEditor(); io.shutdownNow(); super.onDestroy();
     }
     @Override protected void onSaveInstanceState(Bundle state) {
@@ -435,7 +441,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         super.onSaveInstanceState(state);
     }
     private void reset(String heading) {
-        cloneOpen = null; cloneCleanup = null;
+        clearStandaloneTask();
         captureDocument(); inWorkspace = false; treeGeneration++;
         clearProjectPanes();
         if (editorFullscreen) {
@@ -449,16 +455,15 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         updatePanelToggles();
         releaseEditor();
         editor = null; editing = null; logView = null;
-        content.removeAllViews(); toolbar.removeAllViews(); title.setText(heading);
+        content.removeAllViews(); title.setText(heading);
         content.setPadding(dp(12), dp(8), dp(12), dp(8));
-        title.setVisibility(View.VISIBLE); ((View) toolbar.getParent()).setVisibility(View.VISIBLE);
+        title.setVisibility(View.VISIBLE);
     }
     private File currentProject() throws IOException { return workspace.owner(directory); }
-    private Button action(int label, Runnable run) {
-        Button button = new Button(this); button.setText(label); button.setTextSize(12);
-        button.setAllCaps(false); button.setMinWidth(0); button.setMinimumWidth(0);
-        button.setPadding(dp(12), 0, dp(12), 0);
-        button.setOnClickListener(v -> { if (!busy) run.run(); }); toolbar.addView(button); return button;
+    private void clearStandaloneTask() {
+        if (taskLogFollower != null) { taskLogFollower.close(); taskLogFollower = null; }
+        if (taskMenu != null) { taskMenu.dismiss(); taskMenu = null; }
+        if (taskMenuButton != null) taskMenuButton.setVisibility(View.GONE);
     }
     private void leaveWorkspace(Runnable navigation) {
         File previous=resourceProject;
@@ -484,7 +489,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         reset(getString(R.string.ide_projects));
         session.closeDocuments(new ArrayList<>(session.documents.keySet()));
         session.expanded.clear(); treeLimit = 500;
-        title.setVisibility(View.GONE); ((View) toolbar.getParent()).setVisibility(View.GONE);
+        title.setVisibility(View.GONE);
         content.setPadding(0, 0, 0, 0);
         IdeWelcomeView welcome = new IdeWelcomeView(this, new IdeWelcomeView.Actions() {
             @Override public void onAction(int label) {
@@ -926,8 +931,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         if (workspaceToolbar != null) workspaceToolbar.setLinuxProject(linuxWorkspace);
         inWorkspace = true; pageScroll.setVisibility(View.GONE);
         title.setVisibility(View.GONE);
-        ((View) toolbar.getParent()).setVisibility(View.GONE);
-        toolbar.removeAllViews();
+        clearStandaloneTask();
         if (workbench == null) {
             workbench = new LinearLayout(this);
             workspaceToolbar = new IdeWorkspaceToolbar(this, this::canRunWorkspaceAction,
@@ -2883,7 +2887,6 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         if (inWorkspace) { openTool(ProjectPane.TOOLS); return; }
         reset(getString(R.string.ide_preferences));
         page = Page.TOOLS;
-        action(R.string.ide_files, this::showDirectory);
         preferenceRows = content;
         renderPreferences();
     }
@@ -3431,16 +3434,73 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     }
     private void showTask() {
         if (inWorkspace) { showBottomPane(BottomPane.BUILD); return; }
-        reset(getString(R.string.ide_task)); action(R.string.ide_files, this::showDirectory);
+        reset(getString(R.string.ide_task));
         page = Page.TASK;
-        action(android.R.string.cancel, () -> IdeBuildService.start(this, "cancel", null));
-        action(R.string.ide_export_apk, this::chooseArtifact);
-        action(R.string.ide_export_build_log, this::exportBuildLog);
-        cloneOpen = action(R.string.ide_git_open, this::openClonedProject); cloneOpen.setEnabled(false);
-        cloneCleanup = action(R.string.ide_git_cleanup, () -> background(() -> {
-            IdeBuildService.cleanupClone(getApplicationContext()); return true;
-        }, ignored -> refreshTask())); cloneCleanup.setEnabled(false);
-        logView = text(12); logView.setTypeface(Typeface.MONOSPACE); logView.setTextIsSelectable(true); content.addView(logView); refreshTask();
+        taskMenuButton.setVisibility(View.VISIBLE); taskMenuButton.setEnabled(false);
+        logView = text(12); logView.setTypeface(Typeface.MONOSPACE); logView.setTextIsSelectable(true); content.addView(logView);
+        TextView target = logView;
+        taskLogFollower = new IdeTaskLogFollower(pageScroll, target,
+            () -> page == Page.TASK && logView == target && !isFinishing() && !isDestroyed());
+        refreshTask();
+    }
+    private void showTaskMenu() {
+        if (busy || page != Page.TASK || inWorkspace) return;
+        try {
+            if (taskMenu != null) taskMenu.dismiss();
+            PopupMenu menu = new PopupMenu(this, taskMenuButton);
+            populateTaskMenu(menu.getMenu(), new IdeJobStore(this).read());
+            if (menu.getMenu().size() == 0) return;
+            taskMenu = menu;
+            menu.setOnDismissListener(dismissed -> { if (taskMenu == dismissed) taskMenu = null; });
+            menu.show();
+        } catch (IOException error) { fail(error); }
+    }
+    private void populateTaskMenu(Menu menu, Properties task) {
+        Map<Integer, Runnable> actions = new LinkedHashMap<>();
+        String id = task.getProperty("id");
+        if (IdeJobStore.active(task)) actions.put(android.R.string.cancel,
+            () -> IdeBuildService.start(this, "cancel", null));
+        if (id != null) actions.put(R.string.ide_export_build_log, this::exportBuildLog);
+        String operation = task.getProperty("operation", "");
+        if ("succeeded".equals(task.getProperty("state"))
+            && Arrays.asList("build", "gradle", "build-action").contains(operation)) {
+            try {
+                int count = Integer.parseInt(task.getProperty("apk.count", "0"));
+                if (count > 0) {
+                    for (int i = 0; i < count; i++) checkedArtifact(task.getProperty("apk." + i));
+                    actions.put(R.string.ide_export_apk, this::chooseArtifact);
+                }
+            } catch (IOException | NumberFormatException ignored) { }
+        }
+        if ("clone".equals(operation)) {
+            if ("succeeded".equals(task.getProperty("state")))
+                actions.put(R.string.ide_git_open, this::openClonedProject);
+            if (!IdeJobStore.active(task) && task.containsKey("cloneCleanup"))
+                actions.put(R.string.ide_git_cleanup, () -> background(() -> {
+                    IdeBuildService.cleanupClone(getApplicationContext()); return true;
+                }, ignored -> refreshTask()));
+        }
+        for (int i = menu.size() - 1; i >= 0; i--) {
+            int label = menu.getItem(i).getItemId();
+            if (!actions.containsKey(label)) menu.removeItem(label);
+        }
+        for (Map.Entry<Integer, Runnable> action : actions.entrySet()) {
+            int label = action.getKey();
+            taskMenuItem(menu, label, id, !busy && (label != R.string.ide_export_build_log || !IdeJobStore.active(task)), action.getValue());
+        }
+    }
+    private void taskMenuItem(Menu menu, int label, String id, boolean enabled, Runnable action) {
+        MenuItem entry = menu.findItem(label);
+        if (entry == null) entry = menu.add(0, label, Menu.NONE, label);
+        entry.setEnabled(enabled).setOnMenuItemClickListener(item -> {
+            if (busy || page != Page.TASK || inWorkspace) return true;
+            try {
+                // A menu opened for an older job must not act on a replacement job.
+                if (Objects.equals(id, new IdeJobStore(this).read().getProperty("id"))) action.run();
+                else refreshTask();
+            } catch (IOException error) { fail(error); }
+            return true;
+        });
     }
     private void refreshTask() {
         if (status == null || refreshingTask || io.isShutdown()) return;
@@ -3448,7 +3508,6 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         TextView targetLog = logView;
         boolean buildDock = targetLog != null && targetLog.getParent() == logScroll;
         IdeJobStore.LogPosition clear = buildDock ? session.clearedBuildLog : null;
-        Button targetClone = cloneOpen, targetCleanup = cloneCleanup;
         io.execute(() -> {
             try {
                 IdeJobStore store = new IdeJobStore(this); Properties task = store.read();
@@ -3476,8 +3535,6 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                     if (symbolOutline != null && activePane == ProjectPane.OUTLINE && !sidebarHidden && !editorFullscreen)
                         symbolOutline.toolInstalled();
                     if (nativeBuildActive && automaticDiagnostics != null) automaticDiagnostics.paused(true);
-                    if (targetClone != null && cloneOpen == targetClone) targetClone.setEnabled("clone".equals(task.getProperty("operation")) && "succeeded".equals(task.getProperty("state")));
-                    if (targetCleanup != null && cloneCleanup == targetCleanup) targetCleanup.setEnabled(!IdeJobStore.active(task) && task.containsKey("cloneCleanup"));
                     String summary = getString(taskStateLabel(task.getProperty("state", "idle")))
                         + " · " + task.getProperty("project", "")
                         + (task.containsKey("gradleTask") ? " · " + task.getProperty("gradleTask") : "");
@@ -3490,8 +3547,10 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                             logDock.clear.setEnabled(buildLogEnd != null);
                             buildLogOutput = display;
                             renderBuildLog();
-                        } else if (!display.contentEquals(targetLog.getText())) {
-                            targetLog.setText(display);
+                        } else if (page == Page.TASK && taskLogFollower != null) {
+                            taskLogFollower.render(display);
+                            if (taskMenu != null) populateTaskMenu(taskMenu.getMenu(), task);
+                            taskMenuButton.setEnabled(task.containsKey("id"));
                         }
                     }
                 });

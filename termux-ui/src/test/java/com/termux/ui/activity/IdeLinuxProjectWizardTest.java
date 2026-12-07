@@ -41,6 +41,9 @@ public class IdeLinuxProjectWizardTest {
                     if(type.equals("gtk3")||type.equals("qt6"))find(root,host.getString(type.equals("gtk3")?R.string.ide_linux_gtk:R.string.ide_linux_qt)).performClick();
                     else {find(root,"CMD").performClick();find(root,type.equals("c-console")?"C → CMD":"C++ → CMD").performClick();}
                 }
+                assertEquals(0,dialog.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+                EditText input=name(root);assertTrue(input.onCheckIsTextEditor());assertTrue(input.getShowSoftInputOnFocus());
+                input.performClick();assertTrue(input.hasFocus());assertNotNull(input.getTag(R.id.ide_ime_request));
                 name(root).setText("My app");Button create=dialog.getButton(AlertDialog.BUTTON_POSITIVE);create.performClick();create.performClick();
                 assertEquals(type,host.type);assertEquals("My app",host.name);assertEquals(1,host.creates);
             }
@@ -54,6 +57,7 @@ public class IdeLinuxProjectWizardTest {
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();find(root,"Gradle Java → CMD").performClick();assertEquals("Draft",name(root).getText().toString());
             controller.configurationChange();host=controller.get();wizard=(IdeLinuxProjectWizard)host.getSupportFragmentManager().findFragmentByTag("wizard");
             dialog=(AlertDialog)wizard.requireDialog();assertEquals("Draft",name(dialog.getWindow().getDecorView()).getText().toString());
+            assertEquals(0,dialog.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();assertEquals(0,host.creates);
         }
     }

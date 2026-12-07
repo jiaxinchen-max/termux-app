@@ -6,7 +6,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 /** A focus/attachment handshake, rather than a timer, for the first IME request. */
-final class IdeKeyboard {
+public final class IdeKeyboard {
     private IdeKeyboard() { }
     static void input(View target) {
         target.setTag(com.termux.ui.R.id.ide_ime_request, new Object());
@@ -15,7 +15,7 @@ final class IdeKeyboard {
             target.invalidate();
         }
     }
-    static void show(View target) {
+    public static void show(View target) {
         if (target == null) return;
         input(target);
         target.requestFocus();
