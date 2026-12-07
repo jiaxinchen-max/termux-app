@@ -1,0 +1,8 @@
+<resources>
+<string name="ide_debug">Debug</string><string name="ide_debug_start">Start debugging</string>
+<string name="ide_debug_pause">Pause</string><string name="ide_debug_continue">Continue</string>
+<string name="ide_debug_over">Step over</string><string name="ide_debug_into">Step into</string><string name="ide_debug_out">Step out</string><string name="ide_debug_stop">Stop debugging</string>
+<string name="ide_debug_threads">Threads</string><string name="ide_debug_stack">Call stack</string><string name="ide_debug_variables">Variables</string><string name="ide_debug_breakpoints">Breakpoints</string>
+<string name="ide_debug_ready">Ready to debug</string>
+<string name="ide_debug_phase">Debug · %1$s</string>
+</resources>

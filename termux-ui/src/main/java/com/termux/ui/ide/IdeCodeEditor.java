@@ -55,6 +55,35 @@ public final class IdeCodeEditor extends CodeEditor {
         clearCompletions();
         reloadSettings();
     }
+    private java.util.Map<Integer,String> debugLines=java.util.Collections.emptyMap();
+    private int executionLine=-1;
+    private java.util.function.IntConsumer toggleBreakpoint;
+    private final android.graphics.Paint debugPaint=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+    public void debugGutter(java.util.function.IntConsumer toggle) {
+        toggleBreakpoint=toggle;
+        subscribeEvent(io.github.rosemoe.sora.event.ClickEvent.class,(event,unsubscribe)->{
+            float x=event.getX()+(isLineNumberPinned()?0:getOffsetX());
+            if(toggleBreakpoint!=null&&x>=0&&x<debugGutterWidth()) {event.intercept();toggleBreakpoint.accept(event.getLine()+1);}
+        });
+        requestLayout();invalidate();
+    }
+    private float debugGutterWidth(){return 18*getResources().getDisplayMetrics().density;}
+    @Override public float measureLineNumber(){return super.measureLineNumber()+(toggleBreakpoint==null?0:debugGutterWidth());}
+    public void debugLines(java.util.Map<Integer,String> points,int execution){debugLines=new java.util.HashMap<>(points);executionLine=execution;invalidate();}
+    @Override protected void onDraw(android.graphics.Canvas canvas) {
+        super.onDraw(canvas);if(toggleBreakpoint==null)return;
+        float width=debugGutterWidth(),x=width/2-(isLineNumberPinned()?0:getOffsetX());
+        if(executionLine>0&&executionLine<=getText().getLineCount()) {
+            float y=getCharOffsetY(executionLine-1,0);debugPaint.setColor(0x334da6ff);canvas.drawRect(0,y-getRowHeight(),getWidth(),y,debugPaint);
+        }
+        for(java.util.Map.Entry<Integer,String> point:debugLines.entrySet()) {
+            int line=point.getKey();if(line<1||line>getText().getLineCount())continue;
+            float y=getCharOffsetY(line-1,0)-getRowHeight()/2f;if(y < -getRowHeight()||y>getHeight()+getRowHeight())continue;
+            String state=point.getValue();debugPaint.setColor(state.startsWith("verified")?0xffef5350:state.equals("disabled")?0xff888888:0xffeea74b);
+            debugPaint.setStyle(state.startsWith("verified")?android.graphics.Paint.Style.FILL:android.graphics.Paint.Style.STROKE);debugPaint.setStrokeWidth(2*getResources().getDisplayMetrics().density);
+            canvas.drawCircle(x,y,width*.28f,debugPaint);debugPaint.setStyle(android.graphics.Paint.Style.FILL);
+        }
+    }
     public void reloadSettings() {
         IdeEditorSettings settings = IdeEditorSettings.load(getContext());
         int inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE

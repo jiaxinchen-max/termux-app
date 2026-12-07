@@ -10,7 +10,7 @@ public final class IdeLinuxBuild {
     private IdeLinuxBuild() { }
     public static IdeLinuxProject.Target execute(IdeLinuxProject project, File cmake, String action, String target,
                                                  Runner runner, BooleanSupplier cancelled) throws Exception {
-        if (!Arrays.asList("configure", "clean", "make", "build", "rebuild", "run").contains(action))
+        if (!Arrays.asList("configure", "clean", "make", "build", "rebuild", "run", "debug").contains(action))
             throw new IOException("Unsupported Linux build action.");
         check(cancelled);
         if ("clean".equals(action)) {
@@ -31,7 +31,7 @@ public final class IdeLinuxBuild {
             run(runner, cancelled, cmake.getPath(), "--build", project.build.getPath(), "--target", "clean", "--parallel", "2");
         run(runner, cancelled, cmake.getPath(), "--build", project.build.getPath(), "--target", selected.name, "--parallel", "2");
         check(cancelled);
-        return project.requireTarget(selected.name, "run".equals(action));
+        return project.requireTarget(selected.name, "run".equals(action)||"debug".equals(action));
     }
     private static void run(Runner runner, BooleanSupplier cancelled, String... command) throws Exception {
         check(cancelled);

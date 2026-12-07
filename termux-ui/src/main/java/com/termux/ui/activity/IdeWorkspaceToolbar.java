@@ -34,6 +34,7 @@ final class IdeWorkspaceToolbar extends LinearLayout {
         OUTLINE(R.string.ide_symbol_outline, R.drawable.ide_ic_symbol_outline, true),
         PROJECT_INDEX(R.string.ide_project_index, R.drawable.local_games_ic_library, true),
         BUILD(R.string.ide_build, R.drawable.ide_ic_build, true),
+        DEBUG(R.string.ide_debug, R.drawable.ide_ic_debug, true),
         RUN(R.string.ide_linux_run, R.drawable.local_games_ic_play, true),
         STOP(R.string.ide_linux_stop, R.drawable.ide_ic_close, true),
         GRADLE_TASKS(R.string.ide_gradle_tasks, R.drawable.ide_ic_gradle, true),
@@ -99,7 +100,7 @@ final class IdeWorkspaceToolbar extends LinearLayout {
         Action(int title, int icon, boolean project) {
             this.title = title; this.icon = icon; this.project = project;
         }
-        boolean canPin() { return project && this != SYNC && this != RUN && this != STOP; }
+        boolean canPin() { return project && this != SYNC && this != DEBUG && this != RUN && this != STOP; }
     }
 
     private static final int LIMIT = 8;
@@ -205,6 +206,7 @@ final class IdeWorkspaceToolbar extends LinearLayout {
         buttons.clear();
         EnumSet<Action> visible = pinned.clone();
         if (linuxProject) {
+            visible.add(Action.DEBUG);
             visible.removeAll(EnumSet.of(Action.GRADLE_TASKS, Action.GRADLE_VARIANTS, Action.SYNC,
                 Action.LAUNCH_APP, Action.EXPORT_APK, Action.PROJECT_INDEX, Action.RUN_LOGS));
             visible.add(Action.RUN); visible.add(Action.STOP);

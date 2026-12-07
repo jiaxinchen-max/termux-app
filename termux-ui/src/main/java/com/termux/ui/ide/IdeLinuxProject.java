@@ -11,7 +11,8 @@ public final class IdeLinuxProject {
     public final File root, build;
     public final String framework;
     public final IdeLinuxProfile profile;
-    public IdeLinuxProject(File directory) throws Exception {
+    public IdeLinuxProject(File directory) throws Exception { this(directory,false); }
+    public IdeLinuxProject(File directory,boolean debug) throws Exception {
         root = directory.getCanonicalFile();
         if (!root.isDirectory()) throw new IOException("Linux project root is missing.");
         File marker = new File(root, MARKER);
@@ -32,7 +33,7 @@ public final class IdeLinuxProject {
                 if(!inside(root,new File(root,file)).isFile())throw new IOException("Java application project is missing "+file+".");
         } else if(!inside(root,new File(root,"CMakeLists.txt")).isFile())
             throw new IOException("Select a CMake project root containing CMakeLists.txt.");
-        build=inside(root,new File(root,profile==IdeLinuxProfile.JAVA?"build":"build/termux-native"));
+        build=inside(root,new File(root,profile==IdeLinuxProfile.JAVA?(debug?"build/termux-debug-java":"build"):(debug?"build/termux-debug":"build/termux-native")));
     }
     public static boolean isLinux(File project) {
         return project != null && (new File(project, MARKER).exists()

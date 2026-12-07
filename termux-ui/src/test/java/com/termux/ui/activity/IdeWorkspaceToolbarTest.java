@@ -4,6 +4,10 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.view.ViewGroup;
+import android.view.Menu;
+import androidx.appcompat.view.menu.MenuBuilder;
+import org.robolectric.util.ReflectionHelpers;
+import java.util.concurrent.ExecutorService;
 import android.widget.ScrollView;
 import com.termux.ui.R;
 import org.junit.Test;
@@ -37,6 +41,34 @@ public class IdeWorkspaceToolbarTest {
             assertTrue(toolbar.isPinned(IdeWorkspaceToolbar.Action.GRADLE_TASKS));assertFalse(toolbar.isPinned(IdeWorkspaceToolbar.Action.RUN));
             assertEquals("FILES,BUILD,GRADLE_TASKS,RUN_LOGS",preferences.getString("workspace_shortcuts",""));
         }
+    }
+    @Test public void debugIsAvailableOnlyForLinuxAndCannotLeakThroughTheAndroidMenu() {
+        IdeActivity activity=Robolectric.buildActivity(IdeActivity.class).get();
+        activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+        ExecutorService io=ReflectionHelpers.getField(activity,"io");
+        try {
+            SharedPreferences preferences=activity.getSharedPreferences("termux_ide",0);
+            String original="FILES,BUILD,GRADLE_TASKS,RUN_LOGS";
+            preferences.edit().clear().putString("workspace_shortcuts",original).commit();
+            IdeWorkspaceToolbar toolbar=new IdeWorkspaceToolbar(activity,action->true,action->false,action->{},()->{},()->{});
+            ReflectionHelpers.setField(activity,"workspaceToolbar",toolbar);
+            for(boolean linux:new boolean[]{false,true,false,true,false}) {
+                ReflectionHelpers.setField(activity,"linuxWorkspace",linux);toolbar.setLinuxProject(linux);
+                assertEquals(linux,toolbar.isPinned(IdeWorkspaceToolbar.Action.DEBUG));
+                boolean enabled=ReflectionHelpers.callInstanceMethod(activity,"canRunWorkspaceAction",
+                    ReflectionHelpers.ClassParameter.from(IdeWorkspaceToolbar.Action.class,IdeWorkspaceToolbar.Action.DEBUG));
+                assertEquals(linux,enabled);
+                if(!linux) {
+                    Menu menu=new MenuBuilder(activity);
+                    ReflectionHelpers.callInstanceMethod(activity,"addActions",ReflectionHelpers.ClassParameter.from(Menu.class,menu),ReflectionHelpers.ClassParameter.from(boolean.class,true));
+                    assertNull(menu.findItem(IdeWorkspaceToolbar.Action.DEBUG.ordinal()));
+                    ReflectionHelpers.callInstanceMethod(activity,"runWorkspaceAction",ReflectionHelpers.ClassParameter.from(IdeWorkspaceToolbar.Action.class,IdeWorkspaceToolbar.Action.DEBUG));
+                    assertNull(ReflectionHelpers.getField(activity,"debugPanel"));
+                    assertTrue(toolbar.isPinned(IdeWorkspaceToolbar.Action.GRADLE_TASKS));
+                }
+                assertEquals(original,preferences.getString("workspace_shortcuts",""));
+            }
+        }finally{io.shutdownNow();}
     }
     @Test public void legacyBuildPinsBecomeOneUsableBuildShortcutWithoutLosingOtherPins() {
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {

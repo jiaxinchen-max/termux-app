@@ -46,6 +46,7 @@ public final class IdeLinuxRunActivity extends AppCompatActivity {
     private String project,target,request;
     private Bundle pendingLaunch;
     private boolean active,submitted,closed;
+    private boolean debugging;
     private final Runnable consoleChanged=()-> {
         if(closed)return;
         if(consoleSession!=null&&consoleSession.result!=null)showConsoleResult(consoleSession.result.output);
@@ -54,20 +55,27 @@ public final class IdeLinuxRunActivity extends AppCompatActivity {
     private long dispatchTime;
     private final Runnable poll=this::poll;
     public static void open(Context context,String project,String target) throws Exception {
+        open(context,project,target,false);
+    }
+    public static void debug(Context context,String project,String target) throws Exception {
+        open(context,project,target,true);
+    }
+    private static void open(Context context,String project,String target,boolean debug) throws Exception {
         Properties state=new IdeJobStore(context).read();
         String request=UUID.randomUUID().toString();
         IdeLinuxProject linux=new IdeLinuxProject(new IdeWorkspace(new java.io.File(context.getFilesDir(),"home/projects")).project(project));
         String mode=IdeLinuxRunMode.read(context,linux,target);
         if (IdeJobStore.active(state)) {
-            if (!"linux".equals(state.getProperty("operation")) || !"run".equals(state.getProperty("linuxAction"))
+            if (!"linux".equals(state.getProperty("operation")) || !("run".equals(state.getProperty("linuxAction"))||"debug".equals(state.getProperty("linuxAction")))
                     || !project.equals(state.getProperty("project")))
                 throw new java.io.IOException(context.getString(R.string.ide_already_running));
             request=state.getProperty("linuxRequest");
             target=state.getProperty("linuxTarget",target);
             mode=state.getProperty("linuxRunMode",IdeLinuxRunMode.GRAPHICS);
+            debug="debug".equals(state.getProperty("linuxAction"));
         }
         context.startActivity(new Intent(context,IdeLinuxRunActivity.class).putExtra("project",project)
-            .putExtra("target",target).putExtra("request",request).putExtra("linuxRunMode",IdeLinuxRunMode.require(mode))
+            .putExtra("target",target).putExtra("request",request).putExtra("linuxRunMode",IdeLinuxRunMode.require(mode)).putExtra("debug",debug)
             .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT|Intent.FLAG_ACTIVITY_SINGLE_TOP));
     }
     @Override protected void onCreate(@Nullable Bundle saved) {
@@ -79,6 +87,7 @@ public final class IdeLinuxRunActivity extends AppCompatActivity {
         project=launch==null?null:launch.getString("project");
         target=launch==null?null:launch.getString("target");
         request=launch==null?null:launch.getString("request");
+        debugging=launch!=null&&launch.getBoolean("debug",false);
         if (project==null || request==null || !request.matches("[0-9a-f-]{36}")) { finish(); return; }
         try {runMode=IdeLinuxRunMode.require(launch.getString("linuxRunMode",IdeLinuxRunMode.GRAPHICS));}
         catch(Exception invalid){finish();return;}
@@ -119,8 +128,8 @@ public final class IdeLinuxRunActivity extends AppCompatActivity {
                             submitted=true;
                             if (claimed) {
                                 dispatchTime=SystemClock.elapsedRealtime();
-                                if(isConsole())IdeBuildService.startLinux(this,project,"run",target,request,runMode);
-                                else IdeBuildService.startLinux(this,project,"run",target,request);
+                                if(isConsole())IdeBuildService.startLinux(this,project,debugging?"debug":"run",target,request,runMode);
+                                else IdeBuildService.startLinux(this,project,debugging?"debug":"run",target,request);
                             }
                         }
                         initializing=false;active=true;refreshStop();poll();
@@ -255,6 +264,7 @@ public final class IdeLinuxRunActivity extends AppCompatActivity {
         Bundle launch=new Bundle();
         launch.putString("project",project);launch.putString("target",target);launch.putString("request",request);
         launch.putString("displaySize",displaySize);launch.putString("linuxRunMode",runMode);
+        launch.putBoolean("debug",debugging);
         saved.putBundle(SAVED_REQUEST,pendingLaunch==null?launch:pendingLaunch);
         super.onSaveInstanceState(saved);
     }
@@ -279,6 +289,8 @@ public final class IdeLinuxRunActivity extends AppCompatActivity {
                         String message=state.getProperty("message","");
                         status.setText(active?getString(R.string.ide_linux_starting):state.getProperty("state","")+" · "+message);
                         if(active&&"running".equals(state.getProperty("linuxPhase")))status.setText(R.string.ide_linux_running);
+                        IdeDebugSession debug=IdeDebugSession.current();
+                        if(active&&debug!=null&&request.equals(debug.request))status.setText(getString(R.string.ide_debug_phase,debug.snapshot().phase));
                         if(active&&stopRequested)status.setText(R.string.ide_linux_stopping);
                         if(active&&cleaning)status.setText(R.string.ide_linux_cleaning);
                         if(isConsole()) {

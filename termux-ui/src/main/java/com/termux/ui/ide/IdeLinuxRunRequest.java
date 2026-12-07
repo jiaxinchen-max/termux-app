@@ -16,7 +16,7 @@ public final class IdeLinuxRunRequest {
     public Mode mode(Properties state, String project) {
         boolean matching = id.equals(state.getProperty("linuxRequest"))
             && "linux".equals(state.getProperty("operation"))
-            && "run".equals(state.getProperty("linuxAction"))
+            && ("run".equals(state.getProperty("linuxAction"))||"debug".equals(state.getProperty("linuxAction")))
             && project.equals(state.getProperty("project"));
         if (matching) return IdeJobStore.active(state) ? Mode.ATTACH : Mode.FINISHED;
         if (preferences.getBoolean(id, false)) return Mode.FINISHED;

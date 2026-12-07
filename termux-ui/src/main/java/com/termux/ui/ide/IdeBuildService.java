@@ -188,6 +188,8 @@ public final class IdeBuildService extends Service {
             }
             if (owned) new Thread(() -> {
                 try {
+                    IdeDebugSession debug=Build.VERSION.SDK_INT>=26?IdeDebugSession.current():null;
+                    if(Build.VERSION.SDK_INT>=26&&debug!=null&&debug.isActive())try{debug.requestStop().get(3,TimeUnit.SECONDS);}catch(Exception ignored){}
                     IdeToolingRpc rpc = toolingRpc;
                     if (rpc != null) try { rpc.call("server/cancelCurrentBuild", null, 3); } catch (Exception ignored) { }
                     killWhenReady();
@@ -410,19 +412,21 @@ public final class IdeBuildService extends Service {
 
     @androidx.annotation.RequiresApi(26)
     private void executeLinux(IdeWorkspace workspace, String name, Properties state) throws Exception {
-        IdeLinuxProject project = new IdeLinuxProject(workspace.project(name));
+        boolean debugging="debug".equals(state.getProperty("linuxAction"));
+        IdeLinuxProject project = new IdeLinuxProject(workspace.project(name),debugging);
         IdeToolchain tools = new IdeToolchain(this);
         String action = state.getProperty("linuxAction", ""), target = state.getProperty("linuxTarget");
         String request = state.getProperty("linuxRequest");
         String mode=IdeLinuxRunMode.read(this,project,target);
         boolean console=IdeLinuxRunMode.CONSOLE.equals(mode);
-        if ("run".equals(action) && !console) IdeLinuxSession.acquire(this, request);
+        if (("run".equals(action)||debugging) && !console) IdeLinuxSession.acquire(this, request);
         new File(taskDirectory,"linux-supervised").createNewFile();
         IdeSupervisor.executable(this); // Fail before building when this APK lacks its ABI helper.
         List<String> required=project.profile==IdeLinuxProfile.JAVA?Arrays.asList("bash")
             :Arrays.asList("cmake","ninja",project.profile==IdeLinuxProfile.C||project.profile==IdeLinuxProfile.GTK?"clang":"clang++");
         for(String tool:required)if(!new File(tools.prefix,"bin/"+tool).canExecute())throw new IOException("Missing "+tool+" for "+project.profile.summary());
         if(project.profile==IdeLinuxProfile.JAVA)IdeLinuxJavaBuild.requireJdk(tools.javaHome);
+        if(debugging&&project.profile!=IdeLinuxProfile.JAVA&&!new File(tools.prefix,"bin/gdb").canExecute())throw new IOException("Debug requires Termux gdb. Install it before debugging.");
         state.setProperty("linuxProfile",project.profile.type);
         state.setProperty("linuxRunMode",mode); // Intent cannot override the creation-time profile.
         state.setProperty("gradleTask",project.profile.buildSystem+" · "+action);store.write(state);
@@ -443,9 +447,23 @@ public final class IdeBuildService extends Service {
             if(!IdeSupervisor.complete(taskDirectory))throw new IOException("Process cleanup was not confirmed. See task log.");
             return code;
         };
+        if(debugging&&project.profile==IdeLinuxProfile.JAVA&&commands.run(Arrays.asList(new File(tools.javaHome,"bin/java").getPath(),"--add-modules","jdk.jdi","-version"))!=0)throw new IOException("Debug requires a JDK with jdk.jdi");
+        IdeDebugSources debugSources=debugging?IdeDebugSources.capture(project.root):null;
+        List<String> javaArguments=new ArrayList<>(tools.gradlePreferences.arguments());
+        if(debugging&&project.profile==IdeLinuxProfile.JAVA) {
+            javaArguments.add("--init-script");javaArguments.add(IdeDebugTask.javaInit(taskDirectory,project.build).getPath());
+        }
         IdeLinuxProject.Target built=project.profile==IdeLinuxProfile.JAVA
-            ?IdeLinuxJavaBuild.execute(project,new File(tools.prefix,"bin/bash"),tools.gradlePreferences.installation(),tools.gradlePreferences.arguments(),action,commands,()->cancelled)
+            ?IdeLinuxJavaBuild.execute(project,new File(tools.prefix,"bin/bash"),tools.gradlePreferences.installation(),javaArguments,action,commands,()->cancelled)
             :IdeLinuxBuild.execute(project,new File(tools.prefix,"bin/cmake"),action,target,commands,()->cancelled);
+        if(debugging) {
+            if(cancelled)throw new InterruptedException();
+            state.setProperty("linuxPhase","debugging");state.setProperty("linuxTarget",built.name);store.write(state);
+            int code=IdeDebugTask.linux(this,project,tools,request,taskDirectory,built,commands,debugSources,()->cancelled,()->supervisedConsoleStarted=true);
+            state.setProperty("exit",Integer.toString(code));if(cancelled)throw new InterruptedException();
+            if(code!=0)throw new IOException("Debug program exited with code "+code);
+            state.setProperty("state","succeeded");return;
+        }
         if ("run".equals(action)) {
             if (cancelled) throw new InterruptedException();
             if(console) {

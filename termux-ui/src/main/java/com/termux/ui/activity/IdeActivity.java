@@ -65,6 +65,10 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     private CharSequence automaticSignatureText;
     private Button cloneOpen, cloneCleanup;
     private IdeCodeEditor editor;
+    private IdeDebugEditorBinding debugEditor;
+    private IdeDebugPanel debugPanel;
+    private String lastDebugLocation="";
+    private long debugBreakpointRevision=-1;
     private IdeSyntax syntax;
     private IdeLayoutDesigner layoutDesigner;
     private IdeLinuxUiDesigner linuxUiDesigner;
@@ -107,7 +111,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     private enum ProjectPane {
         SHORTCUTS(R.string.ide_customize_sidebar), TOOLS(R.string.ide_preferences), SEARCH(R.string.ide_project_search),
         INDEX(R.string.ide_project_index), TASKS(R.string.ide_gradle_tasks), VARIANTS(R.string.ide_gradle_variants),
-        BUILD(R.string.ide_build), OUTLINE(R.string.ide_symbol_outline);
+        DEBUG(R.string.ide_debug), BUILD(R.string.ide_build), OUTLINE(R.string.ide_symbol_outline);
         final int title;
         ProjectPane(int title) { this.title = title; }
     }
@@ -135,7 +139,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     private Page page = Page.DIRECTORY;
     private int treeGeneration, treeLimit = 500;
     private final Runnable poll = new Runnable() {
-        @Override public void run() { finishFileMutation(); finishDocumentSave(); copyPendingLogExport(); copyPendingRunLogExport(); tickAutomaticCompletion(); tickAutomaticSignature(); tickAutomaticDiagnostics(); refreshTask(); handler.postDelayed(this, 1000); }
+        @Override public void run() { finishFileMutation(); finishDocumentSave(); copyPendingLogExport(); copyPendingRunLogExport(); tickAutomaticCompletion(); tickAutomaticSignature(); tickAutomaticDiagnostics(); refreshTask(); refreshDebug(); handler.postDelayed(this, 500); }
     };
 
     @Override protected void attachBaseContext(Context base) {
@@ -789,6 +793,9 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         editor.setId(R.id.ide_workspace_editor);
         if (session.fileMutation != null || session.pendingSave != null || document.dependencySource != null) editor.setEditable(false);
         editor.setText(document.editorText());
+        if(Build.VERSION.SDK_INT>=26&&linuxWorkspace&&document.dependencySource==null&&IdeDebugSources.supported(editing.getName()))try {
+            File debugProject=currentProject();if(debugProject!=null)debugEditor=new IdeDebugEditorBinding(editor,debugProject,editing,this::fail);
+        }catch(IOException e){fail(e);}
         editor.restoreSelection(document.cursor, Math.max(document.cursor, document.selectionEnd));
         editorHost.addView(editor, new FrameLayout.LayoutParams(-1, -1));
         syntax = new IdeSyntax(editor, editing.getName());
@@ -864,6 +871,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         updateSymbolOutline();
     }
     private void releaseEditor() {
+        if(Build.VERSION.SDK_INT>=26&&debugEditor!=null){debugEditor.close();debugEditor=null;}
         cancelAutomaticCompletion();
         cancelAutomaticSignature();
         if (automaticDiagnostics != null) automaticDiagnostics.enabled(false);
@@ -1072,7 +1080,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         for (Action action : Action.values()) {
             if (linuxWorkspace && (action == Action.GRADLE_TASKS || action == Action.GRADLE_VARIANTS
                     || action == Action.SYNC || action == Action.LAUNCH_APP || action == Action.EXPORT_APK)) continue;
-            if (!linuxWorkspace && (action == Action.RUN || action == Action.STOP)) continue;
+            if (!linuxWorkspace && (action == Action.DEBUG || action == Action.RUN || action == Action.STOP)) continue;
             if (action == Action.SYNC || action.project != project || project && workspaceToolbar.isPinned(action)) continue;
             if (action == Action.UNDO_REPLACEMENT && !session.hasProjectReplacementUndo()) continue;
             boolean enabled = canRunWorkspaceAction(action);
@@ -1109,6 +1117,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             return;
         }
         switch (pane) {
+            case DEBUG: showDebugPanel(); break;
             case SHORTCUTS: showTool(pane, workspaceToolbar.createShortcutPicker()); break;
             case TOOLS: showWorkspacePreferences(); break;
             case SEARCH: showProjectSearch(); break;
@@ -1179,6 +1188,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         }
         session.terminals.detachViews();
         projectPanes.clear();
+        debugPanel=null;lastDebugLocation="";
         activePane = null;
         activeBottomPane = null;
         lastBottomPane = BottomPane.TERMINAL;
@@ -1303,6 +1313,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     private boolean isWorkspaceActionSelected(Action action) {
         switch (action) {
             case FILES: return activePane == null && session.treeVisible;
+            case DEBUG: return activePane == ProjectPane.DEBUG;
             case BUILD: return activePane == ProjectPane.BUILD;
             case BUILD_LOG: return activeBottomPane == BottomPane.BUILD;
             case PROJECT_SEARCH: return activePane == ProjectPane.SEARCH;
@@ -1340,6 +1351,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                 return !session.documents.isEmpty();
             case UNDO_REPLACEMENT:
                 return session.hasProjectReplacementUndo();
+            case DEBUG: return nativeSupported && linuxWorkspace;
             case RUN: return nativeSupported && linuxWorkspace;
             case STOP: return nativeSupported && linuxWorkspace && nativeBuildActive;
             case LAUNCH_APP: case GRADLE_TASKS: case GRADLE_VARIANTS: case SYNC: case EXPORT_APK:
@@ -1382,8 +1394,10 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             case FILES: toggleTree(); break;
             case SAVE: save(null); break;
             case BUILD: build(); break;
+            case DEBUG: showDebugPanel();
+                if(Build.VERSION.SDK_INT>=26&&(IdeDebugSession.current()==null||!IdeDebugSession.current().isActive()))runLinux("debug",null);break;
             case RUN: runLinux("run", null); break;
-            case STOP: runLinux("stop", null); break;
+            case STOP: stopDebugOrRun(); break;
             case BUILD_LOG: showBottomPane(activeBottomPane == BottomPane.BUILD ? null : BottomPane.BUILD); break;
             case UNDO_REPLACEMENT: undoProjectReplacement(); break;
             case DESIGNER: openLayoutDesigner(); break;
@@ -2612,18 +2626,75 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                 }
                 return;
             }
-            if("run".equals(action)&&IdeJobStore.active(state)) {
+            if(("run".equals(action)||"debug".equals(action))&&IdeJobStore.active(state)) {
                 IdeLinuxRunActivity.open(this,project.getName(),target);return;
             }
             final String selected=target!=null?target:getSharedPreferences("termux_ide",0).getString("linux-target:"+project.getCanonicalPath(),null);
-            save(()-> {
+            Runnable launch=()-> {
                 if(!canStartTask())return;
                 try {
-                    if("run".equals(action))IdeLinuxRunActivity.open(this,project.getName(),selected);
+                    if("debug".equals(action))IdeLinuxRunActivity.debug(this,project.getName(),selected);
+                    else if("run".equals(action))IdeLinuxRunActivity.open(this,project.getName(),selected);
                     else {IdeBuildService.startLinux(this,project.getName(),action,selected,null);showTask();}
                 }catch(Exception error){fail(error);}
-            });
+            };
+            if("debug".equals(action))prepareDebug(launch);else save(launch);
         }catch(Exception error){fail(error);}
+    }
+    private void prepareDebug(Runnable launch) {
+        if(Build.VERSION.SDK_INT<26)return;
+        if(debugEditor!=null)debugEditor.flushNow();
+        save(()->background(()->{IdeDebugEditorBinding.awaitPending();return true;},ready->launch.run()));
+    }
+    private void stopDebugOrRun() {
+        if(Build.VERSION.SDK_INT<26)return;
+        IdeDebugSession debug=IdeDebugSession.current();
+        if(debug!=null&&debug.isActive())try{File p=currentProject();if(p!=null&&debug.belongsTo(p))IdeBuildService.start(this,"cancel",null);}catch(IOException e){fail(e);}
+        else runLinux("stop",null);
+    }
+    private void showDebugPanel() {
+        if(Build.VERSION.SDK_INT<26||!linuxWorkspace)return;
+        try {
+            File project=currentProject();if(project==null)return;
+            if(debugPanel==null)debugPanel=new IdeDebugPanel(this,project,()->{
+                runLinux("debug",null);
+            },this::stopDebugOrRun,this::navigateDebugSource,point->new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(point.path+":"+point.line).setItems(new String[]{point.enabled?"Disable breakpoint":"Enable breakpoint","Remove breakpoint","Show source"},(d,which)->{
+                    if(which==2){openFile(new File(project,point.path),null,null);return;}
+                    background(()->{IdeBreakpointStore store=new IdeBreakpointStore(this,project);if(which==0)store.enabled(point,!point.enabled);else store.remove(point);return store.read();},points->{
+                        debugPanel.breakpoints(points);IdeDebugSession session=IdeDebugSession.current();if(session!=null&&session.belongsTo(project))session.refreshBreakpoints();if(debugEditor!=null)debugEditor.changed();
+                    });
+                }).show());
+            showTool(ProjectPane.DEBUG,debugPanel);
+            io.execute(()->{try{List<IdeBreakpointStore.Point> points=new IdeBreakpointStore(this,project).read();handler.post(()->{if(debugPanel!=null&&project.equals(toolProject))debugPanel.breakpoints(points);});}catch(Exception e){handler.post(()->fail(e));}});
+        }catch(IOException e){fail(e);}
+    }
+    private void refreshDebug() {
+        if(Build.VERSION.SDK_INT<26||!inWorkspace)return;
+        if(debugPanel!=null&&activePane==ProjectPane.DEBUG) {
+            debugPanel.refresh();long revision=IdeBreakpointStore.revision();
+            if(revision!=debugBreakpointRevision)try{File project=currentProject();if(project!=null){debugBreakpointRevision=revision;IdeDebugPanel panel=debugPanel;
+                io.execute(()->{try{List<IdeBreakpointStore.Point> points=new IdeBreakpointStore(getApplicationContext(),project).read();handler.post(()->{if(debugPanel==panel)panel.breakpoints(points);});}catch(IOException ignored){}});
+            }}catch(IOException ignored){}
+        }
+        if(debugEditor!=null)debugEditor.refresh();
+        IdeDebugSession session=IdeDebugSession.current();if(session==null||!session.isActive())return;
+        IdeDebugSession.Snapshot state=session.snapshot();String location=state.request+":"+state.pause+":"+state.thread+":"+state.frame;
+        if(state.paused&&!location.equals(lastDebugLocation)){lastDebugLocation=location;navigateDebugSource(state.source,state.line);}
+    }
+    private void navigateDebugSource(String key,Integer line) {
+        if(Build.VERSION.SDK_INT<26)return;
+        if(line==null||line<1)return;
+        IdeDebugSession debug=IdeDebugSession.current();if(debug==null)return;
+        IdeDebugSession.Snapshot expected=debug.snapshot();if(!expected.paused)return;
+        io.execute(()->{try{File file=debug.sources.resolve(key);if(file==null)return;handler.post(()->{
+            if(!inWorkspace||IdeDebugSession.current()!=debug)return;
+            IdeDebugSession.Snapshot now=debug.snapshot();if(!now.paused||now.pause!=expected.pause||!now.thread.equals(expected.thread)||!now.frame.equals(expected.frame))return;
+            try{if(!debug.belongsTo(currentProject()))return;IdeEditorSession.Document draft=session.documents.get(file.getAbsolutePath());
+                if(draft!=null&&!debug.sources.matchesHash(new IdeBreakpointStore(this,debug.project).relative(file),IdeBreakpointStore.hash(draft.text)))return;
+                openFile(file,null,null,null,(origin,target)->{int offset=0,at=1;while(at<line&&offset<target.text.length()){if(target.text.charAt(offset++)=='\n')at++;}target.cursor=target.selectionEnd=offset;target.revealCursor=true;return true;});
+            }catch(IOException e){fail(e);}
+        });}catch(IOException ignored){}});
     }
     private void chooseGradleTarget(boolean variants) {
         final File project;

@@ -26,7 +26,7 @@ public final class IdeLinuxJavaBuild {
             case "make":tasks=new String[]{"classes"};break;
             case "build":tasks=new String[]{"build"};break;
             case "rebuild":tasks=new String[]{"clean","build"};break;
-            case "run":tasks=new String[]{"installDist"};break;
+            case "run":case "debug":tasks=new String[]{"installDist"};break;
             default:throw new IOException("Unsupported Java build action.");
         }
         if(cancelled.getAsBoolean())throw new InterruptedException();
@@ -38,6 +38,6 @@ public final class IdeLinuxJavaBuild {
         int exit=runner.run(command);
         if(cancelled.getAsBoolean())throw new InterruptedException();
         if(exit!=0)throw new IOException("Gradle exited with code "+exit+". See task log.");
-        return "clean".equals(action)?null:project.requireTarget("application","run".equals(action));
+        return "clean".equals(action)?null:project.requireTarget("application","run".equals(action)||"debug".equals(action));
     }
 }
