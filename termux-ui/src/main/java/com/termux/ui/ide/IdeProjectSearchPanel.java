@@ -149,6 +149,7 @@ public final class IdeProjectSearchPanel implements AutoCloseable {
         handler.removeCallbacksAndMessages(null); worker.shutdownNow();
         if (previewDialog != null) previewDialog.dismiss();
     }
+    public ExecutorService closeWorker() { close(); return worker; }
     public static String replacementError(Context context, Exception error) {
         if (error instanceof IdeProjectReplacement.ChangedException || error instanceof IdeRegexReplacement.MatchChangedException)
             return context.getString(R.string.ide_project_replace_changed);

@@ -23,6 +23,7 @@ public final class IdeAutoDiagnostics<S, R> implements AutoCloseable {
     private final LongSupplier clock;
     private View<S, R> view;
     private Job<S, R> job;
+    private Job<S, R> stopping;
     private boolean enabled, paused = true, wanted, closed;
     private long generation, due;
     private State state = State.DISABLED;
@@ -73,8 +74,14 @@ public final class IdeAutoDiagnostics<S, R> implements AutoCloseable {
     @Override public void close() {
         if (closed) return;
         closed = true; generation++;
+        stopping = job;
         if (job != null) job.cancel();
         job = null; view = null;
+    }
+    public void awaitClosed(long deadline) throws Exception {
+        Job<S, R> pending = stopping;
+        while (pending != null && !pending.finished)
+            TimeUnit.NANOSECONDS.sleep(Math.min(TimeUnit.MILLISECONDS.toNanos(20), IdeProjectClose.remaining(deadline)));
     }
     private static final class Job<S, R> implements Runnable {
         final long generation;

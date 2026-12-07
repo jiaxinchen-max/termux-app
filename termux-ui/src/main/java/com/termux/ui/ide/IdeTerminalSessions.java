@@ -17,8 +17,8 @@ public final class IdeTerminalSessions {
         private final List<java.util.function.BiConsumer<Void,Throwable>> listeners=new ArrayList<>();
         public Cleanup(){super(()->null);}
         public static Cleanup completed(){Cleanup value=new Cleanup();value.complete(null);return value;}
-        void complete(Void ignored){set(null);}
-        void completeExceptionally(Throwable error){setException(error);}
+        public void complete(Void ignored){set(null);}
+        public void completeExceptionally(Throwable error){setException(error);}
         public void whenComplete(java.util.function.BiConsumer<Void,Throwable> listener) {
             synchronized(listeners){if(!isDone()){listeners.add(listener);return;}}
             notifyListener(listener);
@@ -92,6 +92,22 @@ public final class IdeTerminalSessions {
         if(tab.closing)return tab.closeResult;
         tab.closing=true;tab.closeResult=new Cleanup();
         Cleanup result=tab.closeResult;
+        // A failed cleanup receipt may become complete later; a retry must verify it again.
+        if (tab.shell == null && failed(tab.finished)) {
+            new Thread(() -> {
+                Exception failure = null;
+                try {
+                    if (!IdeSupervisor.awaitCleanup(tab.receipt, 10000))
+                        throw new IOException("Terminal process cleanup is not confirmed.");
+                } catch (Exception error) { failure = error; }
+                final Exception error = failure;
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    if (error == null) { removeClosed(tab); result.complete(null); }
+                    else { tab.closing = false; result.completeExceptionally(error); }
+                });
+            }, "ide-terminal-retry").start();
+            return result;
+        }
         if(tab.shell!=null) {
             synchronized(CLOSING){CLOSING.add(tab);}
             new Thread(()->{
@@ -105,12 +121,19 @@ public final class IdeTerminalSessions {
         }
         tab.finished.whenComplete((done,error)->new Handler(Looper.getMainLooper()).post(()->{
             if(error!=null){tab.closing=false;result.completeExceptionally(error);return;}
-            int index=tabs.indexOf(tab);tabs.remove(tab);
-            if(selected==tab)selected=tabs.isEmpty()?null:tabs.get(Math.max(0,Math.min(index,tabs.size()-1)));
-            if(tab.receipt.isDirectory())for(File file:Optional.ofNullable(tab.receipt.listFiles()).orElse(new File[0]))file.delete();
-            tab.receipt.delete();result.complete(null);
+            removeClosed(tab);result.complete(null);
         }));
         return result;
+    }
+    private static boolean failed(Cleanup result) {
+        if (!result.isDone()) return false;
+        try { result.get(); return false; } catch (Exception error) { return true; }
+    }
+    private void removeClosed(Tab tab) {
+        int index=tabs.indexOf(tab);tabs.remove(tab);
+        if(selected==tab)selected=tabs.isEmpty()?null:tabs.get(Math.max(0,Math.min(index,tabs.size()-1)));
+        if(tab.receipt.isDirectory())for(File file:Optional.ofNullable(tab.receipt.listFiles()).orElse(new File[0]))file.delete();
+        tab.receipt.delete();
     }
     public void detachViews(){for(Tab tab:tabs)tab.client=DETACHED;}
     public Cleanup clear() {

@@ -76,9 +76,16 @@ public final class IdeNativeLanguageClient {
     private JSONObject request(Context context, File project, File file, String text, long version,
                                int offset, JSONArray documents, String operation, JSONArray selectedFields,int selectionEnd,JSONObject diagnostic)throws Exception {
         check();
-        while (!REQUESTS.tryAcquire(100, java.util.concurrent.TimeUnit.MILLISECONDS)) check();
-        try { check(); return execute(context, project, file, text, version, offset, documents, operation, selectedFields,selectionEnd,diagnostic); }
-        finally { REQUESTS.release(); }
+        if (session != null) session.enter(this);
+        boolean acquired = false;
+        try {
+            while (!REQUESTS.tryAcquire(100, TimeUnit.MILLISECONDS)) check();
+            acquired = true;
+            check(); return execute(context, project, file, text, version, offset, documents, operation, selectedFields,selectionEnd,diagnostic);
+        } finally {
+            if (acquired) REQUESTS.release();
+            if (session != null) session.leave(this);
+        }
     }
     private JSONObject execute(Context context, File project, File file, String text, long version,
                                int offset, JSONArray documents, String operation, JSONArray selectedFields,int selectionEnd,JSONObject diagnostic) throws Exception {
@@ -115,6 +122,7 @@ public final class IdeNativeLanguageClient {
                 + (xmlCompletion ? "\n" + xmlJars[1].getPath() : "") : null;
         Worker reused = cacheKey == null ? null : session.take(cacheKey);
         Worker worker = reused == null ? start(context, project, tools, jar, xmlJars, resources) : reused;
+        if (session != null) session.track(worker);
         boolean keep = false;
         try {
             synchronized (this) {
@@ -339,6 +347,41 @@ public final class IdeNativeLanguageClient {
         private ScheduledFuture<?> timeout;
         private IdeProjectIndex.LayoutTags layoutTags;
         private boolean closed, paused;
+        private final Set<IdeNativeLanguageClient> requests = new HashSet<>();
+        private final Set<Worker> workers = new HashSet<>();
+
+        private synchronized void enter(IdeNativeLanguageClient client) throws InterruptedIOException {
+            if (closed) throw new InterruptedIOException("Language session closed");
+            requests.add(client);
+        }
+        private synchronized void leave(IdeNativeLanguageClient client) { requests.remove(client); notifyAll(); }
+        private synchronized void track(Worker worker) {
+            workers.removeIf(w -> w.reaped.getCount() == 0 && !alive(w));
+            workers.add(worker);
+            if (closed) worker.abort();
+        }
+        private static boolean alive(Worker worker) {
+            try { worker.child.exitValue(); return false; }
+            catch (IllegalThreadStateException running) { return true; }
+        }
+        public void awaitClosed(long deadline) throws Exception {
+            close();
+            while (true) {
+                Worker[] pending;
+                synchronized (this) {
+                    if (requests.isEmpty()) pending = workers.toArray(new Worker[0]);
+                    else {
+                        TimeUnit.NANOSECONDS.timedWait(this, IdeProjectClose.remaining(deadline));
+                        continue;
+                    }
+                }
+                for (Worker worker : pending) {
+                    if (!worker.reaped.await(IdeProjectClose.remaining(deadline), TimeUnit.NANOSECONDS)
+                            || alive(worker)) throw new IOException("Language process cleanup is pending");
+                }
+                return;
+            }
+        }
 
         private synchronized boolean acceptsReuse() { return !closed && !paused; }
         private synchronized IdeProjectIndex.LayoutTags layoutTags() {
@@ -393,11 +436,15 @@ public final class IdeNativeLanguageClient {
             }
         }
 
-        @Override public synchronized void close() {
-            closed = true;
-            layoutTags = null;
-            Worker worker = detach();
-            if (worker != null) worker.abort();
+        @Override public void close() {
+            IdeNativeLanguageClient[] pending;
+            synchronized (this) {
+                closed = true; layoutTags = null;
+                Worker worker = detach();
+                if (worker != null) worker.abort();
+                pending = requests.toArray(new IdeNativeLanguageClient[0]);
+            }
+            for (IdeNativeLanguageClient client : pending) client.cancel();
         }
     }
 

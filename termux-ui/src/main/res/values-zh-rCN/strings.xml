@@ -811,4 +811,14 @@
     <string name="ide_java_auto_imports">批量修复 Java 导入</string>
     <string name="ide_java_auto_imports_choose">选择 %1$s 的导入</string>
     <string name="ide_java_auto_imports_update">请更新 Java 组件以批量修复导入</string>
+    <string name="ide_project_close_title">关闭 %1$s？</string>
+    <string name="ide_project_close">关闭项目</string>
+    <string name="ide_project_close_confirm">关闭当前项目后继续，正在进行的任务和终端也将停止。</string>
+    <string name="ide_project_close_unsaved">当前项目有未保存的修改。是否保存后关闭？正在进行的任务和终端也将停止。</string>
+    <string name="ide_project_closing">正在关闭项目…</string>
+    <string name="ide_project_close_saving">正在保存项目…</string>
+    <string name="ide_project_close_failed">未能关闭项目</string>
+    <string name="ide_project_close_retry">重试关闭</string>
+    <string name="ide_project_close_return">返回项目</string>
+    <string name="ide_project_close_interrupted">上次关闭未完成，请重试清理后再切换项目。</string>
 </resources>

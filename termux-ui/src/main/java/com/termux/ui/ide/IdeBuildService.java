@@ -23,6 +23,9 @@ public final class IdeBuildService extends Service {
     private static final int NOTIFICATION = 24101;
     private static final Object JOB_LOCK = new Object();
     private static volatile boolean owned;
+    private static String ownedProject, ownedTask, ownedOperation;
+    private static final Map<String, Long> PROJECT_EPOCHS = new HashMap<>();
+    private static final Set<String> CLOSING_PROJECTS = new HashSet<>();
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private volatile boolean cancelled;
     private volatile File taskDirectory;
@@ -62,7 +65,32 @@ public final class IdeBuildService extends Service {
             .putExtra("linuxRequest", request));
     }
     private static void dispatch(Context context, Intent intent) {
+        synchronized (JOB_LOCK) {
+            String project = intent.getStringExtra("project");
+            if (projectTask(intent.getStringExtra("operation")) && project != null) {
+                if (CLOSING_PROJECTS.contains(project)) throw new IllegalStateException("Project is closing");
+                if (!PROJECT_EPOCHS.containsKey(project)) PROJECT_EPOCHS.put(project, UUID.randomUUID().getMostSignificantBits());
+                intent.putExtra("projectEpoch", PROJECT_EPOCHS.get(project));
+            }
+        }
         if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent); else context.startService(intent);
+    }
+    private static boolean projectTask(String operation) {
+        return Arrays.asList("build", "gradle", "build-action", "sync", "linux").contains(operation);
+    }
+    public static void beginWorkspaceClose(String project) {
+        synchronized (JOB_LOCK) {
+            if (CLOSING_PROJECTS.add(project)) PROJECT_EPOCHS.put(project, PROJECT_EPOCHS.getOrDefault(project, 0L) + 1);
+        }
+    }
+    public static void openWorkspace(String project) {
+        synchronized (JOB_LOCK) { CLOSING_PROJECTS.remove(project); }
+    }
+    private static boolean staleProjectRequest(Intent intent) {
+        String project = intent.getStringExtra("project");
+        return projectTask(intent.getStringExtra("operation")) && project != null
+            && (CLOSING_PROJECTS.contains(project)
+                || intent.getLongExtra("projectEpoch", 0) != PROJECT_EPOCHS.getOrDefault(project, 0L));
     }
     public static void recover(Context context) throws IOException {
         synchronized (JOB_LOCK) {
@@ -90,17 +118,27 @@ public final class IdeBuildService extends Service {
     }
     /** Off-main-thread workspace boundary: do not drop ownership while a native owner is alive. */
     public static void finishWorkspace(Context context,String project) throws Exception {
-        Properties state=new IdeJobStore(context).read();
-        if(!IdeJobStore.active(state)||!"linux".equals(state.getProperty("operation"))||!project.equals(state.getProperty("project")))return;
-        String id=state.getProperty("id"),request=state.getProperty("linuxRequest");
-        if(request!=null)stopLinux(context,request);else start(context,"cancel",null);
-        long until=SystemClock.elapsedRealtime()+15000;
-        while(SystemClock.elapsedRealtime()<until) {
-            Thread.sleep(50);state=new IdeJobStore(context).read();
-            if(!id.equals(state.getProperty("id"))||!IdeJobStore.active(state))return;
-            synchronized(JOB_LOCK){if(!owned)try{recover(context);}catch(IOException pending){/* Keep waiting on the original receipt. */}}
+        finishWorkspace(context, project, System.nanoTime() + TimeUnit.SECONDS.toNanos(30));
+    }
+    public static void finishWorkspace(Context context, String project, long deadline) throws Exception {
+        String sent = null;
+        while (true) {
+            IdeProjectClose.remaining(deadline);
+            synchronized (JOB_LOCK) {
+                Properties state = new IdeJobStore(context).read();
+                boolean task = project.equals(state.getProperty("project")) && projectTask(state.getProperty("operation"));
+                boolean owner = owned && project.equals(ownedProject) && projectTask(ownedOperation);
+                if ((!task || !IdeJobStore.active(state)) && !owner) return;
+                String id = state.getProperty("id");
+                if (task && IdeJobStore.active(state) && !Objects.equals(id, sent)) {
+                    dispatch(context, new Intent(context, IdeBuildService.class).putExtra("operation", "cancel")
+                        .putExtra("jobId", id).putExtra("cancelProject", project));
+                    sent = id;
+                }
+                if (!owned) try { recover(context); } catch (IOException pending) { /* Keep ownership until recovery succeeds. */ }
+            }
+            TimeUnit.NANOSECONDS.sleep(Math.min(TimeUnit.MILLISECONDS.toNanos(50), IdeProjectClose.remaining(deadline)));
         }
-        throw new IOException("Workspace process cleanup is still pending. Stop and retry before leaving.");
     }
     /** Run off the UI thread. Pending cleanup prevents another job from replacing its receipt. */
     public static void cleanupClone(Context context) throws IOException {
@@ -174,13 +212,30 @@ public final class IdeBuildService extends Service {
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         String operation = intent == null ? "" : intent.getStringExtra("operation");
         if ("cancel".equals(operation)) {
+            final String cancelId;
+            final IdeDebugSession cancelDebug;
+            final IdeToolingRpc cancelRpc;
             synchronized (JOB_LOCK) {
+                String expected = intent.getStringExtra("jobId");
+                if (expected != null) {
+                    try {
+                        Properties current = store.read();
+                        if (!expected.equals(current.getProperty("id")) || !IdeJobStore.active(current)
+                                || !Objects.equals(intent.getStringExtra("cancelProject"), current.getProperty("project"))
+                                || (owned && !expected.equals(ownedTask))) {
+                            if (!owned) stopSelf(); return START_NOT_STICKY;
+                        }
+                    } catch (IOException error) { if (!owned) stopSelf(); return START_NOT_STICKY; }
+                }
                 String request = intent.getStringExtra("linuxRequest");
                 if (request != null) {
                     try { if (!request.equals(store.read().getProperty("linuxRequest"))) { if (!owned) stopSelf(); return START_NOT_STICKY; } }
                     catch (IOException error) { if (!owned) stopSelf(); return START_NOT_STICKY; }
                 }
                 cancelled = true;
+                cancelId = ownedTask;
+                cancelDebug = Build.VERSION.SDK_INT >= 26 ? IdeDebugSession.current() : null;
+                cancelRpc = toolingRpc;
                 try {
                     Properties state = store.read();
                     if (IdeJobStore.active(state)) { state.setProperty("state", "cancelling"); store.write(state); }
@@ -188,17 +243,20 @@ public final class IdeBuildService extends Service {
             }
             if (owned) new Thread(() -> {
                 try {
-                    IdeDebugSession debug=Build.VERSION.SDK_INT>=26?IdeDebugSession.current():null;
+                    IdeDebugSession debug=cancelDebug;
                     if(Build.VERSION.SDK_INT>=26&&debug!=null&&debug.isActive())try{debug.requestStop().get(3,TimeUnit.SECONDS);}catch(Exception ignored){}
-                    IdeToolingRpc rpc = toolingRpc;
+                    IdeToolingRpc rpc = cancelRpc;
                     if (rpc != null) try { rpc.call("server/cancelCurrentBuild", null, 3); } catch (Exception ignored) { }
-                    killWhenReady();
+                    killWhenReady(cancelId);
                 } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
             }, "ide-cancel").start();
             else { try { recover(this); } catch (IOException ignored) { } stopSelf(); }
             return START_NOT_STICKY;
         }
         synchronized (JOB_LOCK) {
+            if (intent != null && staleProjectRequest(intent)) {
+                rejectLinux(intent, "Project is closing"); if (!owned) stopSelf(); return START_NOT_STICKY;
+            }
             if (owned) {
                 String request = intent == null ? null : intent.getStringExtra("linuxRequest");
                 try { if (request != null && !request.equals(store.read().getProperty("linuxRequest"))) rejectLinux(intent, getString(R.string.ide_already_running)); }
@@ -213,6 +271,7 @@ public final class IdeBuildService extends Service {
                 }
             } catch (IOException e) { rejectLinux(intent, e.getMessage()); stopSelf(); return START_NOT_STICKY; }
             owned = true;
+            ownedProject = intent.getStringExtra("project"); ownedOperation = operation; ownedTask = null;
             cancelled = false;
         }
         String project = intent.getStringExtra("project");
@@ -222,6 +281,7 @@ public final class IdeBuildService extends Service {
         long syncedAt = intent.getLongExtra("syncedAt", 0);
         Properties state = new Properties();
         state.setProperty("id", UUID.randomUUID().toString());
+        synchronized (JOB_LOCK) { ownedTask = state.getProperty("id"); }
         state.setProperty("operation", operation);
         state.setProperty("project", project == null ? "" : project);
         state.setProperty("state", "queued");
@@ -852,8 +912,18 @@ public final class IdeBuildService extends Service {
         }
     }
     private void killWhenReady() throws InterruptedException {
+        String id;
+        synchronized (JOB_LOCK) { id = ownedTask; }
+        killWhenReady(id);
+    }
+    private void killWhenReady(String id) throws InterruptedException {
         for (int i = 0; i < 100; i++) {
-            File directory = taskDirectory;
+            File directory;
+            synchronized (JOB_LOCK) {
+                if (!owned || id == null || !id.equals(ownedTask)) return;
+                directory = taskDirectory;
+                if (directory != null && !id.equals(directory.getName())) return;
+            }
             if(directory!=null&&new File(directory,"linux-supervised").isFile()){IdeSupervisor.stop(directory);return;}
             if (directory != null && (new File(directory, "pid").isFile() || new File(directory,"supervisor.properties").isFile())) { killGroup(directory); return; }
             if (!owned) return;

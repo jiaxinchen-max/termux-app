@@ -17,11 +17,14 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class) @Config(sdk=26,shadows={IdeLinuxConsoleTest.NativeSession.class,IdeTerminalSessionsTest.Supervisor.class})
 public class IdeTerminalSessionsTest {
     @Implements(IdeSupervisor.class) public static class Supervisor {
+        static boolean ready=true;
         @Implementation protected static List<String> command(Context context,File receipt,List<String> program)throws Exception {
             receipt.mkdirs();return Arrays.asList("/bin/sh","-i");
         }
-        @Implementation protected static boolean complete(File receipt){return true;}
+        @Implementation protected static boolean complete(File receipt){return ready;}
+        @Implementation protected static boolean awaitCleanup(File receipt,long timeout){return ready;}
     }
+    @Before public void resetSupervisor(){Supervisor.ready=true;}
     @Test public void completedTabsReleaseLiveTerminalAndViewsWhileKeepingBoundedOutput()throws Exception {
         IdeTerminalSessions sessions=new IdeTerminalSessions();sessions.open(RuntimeEnvironment.getApplication(),"/bin/bash","/tmp",new String[]{"bash","-i"},new String[]{"TERM=xterm"});
         IdeTerminalSessions.Tab tab=sessions.selected();TerminalSession terminal=tab.shell;int[] events={0};
@@ -40,5 +43,22 @@ public class IdeTerminalSessionsTest {
         sessions.detachViews();TerminalSessionClient owner=ReflectionHelpers.getField(terminal,"mClient");owner.onTextChanged(terminal);
         assertEquals(0,events[0]);assertSame(terminal,tab.shell);
         owner.onSessionFinished(terminal);assertNull(tab.shell);
+    }
+    @Test public void failedCleanupRetainsTabAndRetryChecksReceiptAgain()throws Exception {
+        IdeTerminalSessions sessions=new IdeTerminalSessions();
+        sessions.open(RuntimeEnvironment.getApplication(),"/bin/bash","/tmp",new String[]{"bash","-i"},new String[0]);
+        IdeTerminalSessions.Tab tab=sessions.selected();TerminalSession terminal=tab.shell;
+        Supervisor.ready=false;
+        TerminalSessionClient owner=ReflectionHelpers.getField(terminal,"mClient");owner.onSessionFinished(terminal);
+        IdeTerminalSessions.Cleanup first=sessions.clear();await(first);
+        try{first.get();fail("receipt is incomplete");}catch(java.util.concurrent.ExecutionException expected){}
+        assertEquals(1,sessions.tabs().size());assertSame(tab,sessions.selected());
+        Supervisor.ready=true;IdeTerminalSessions.Cleanup retry=sessions.clear();await(retry);retry.get();
+        assertTrue(sessions.tabs().isEmpty());assertNull(sessions.selected());
+    }
+    private void await(IdeTerminalSessions.Cleanup cleanup)throws Exception {
+        long deadline=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
+        while(!cleanup.isDone()&&System.nanoTime()<deadline){Shadows.shadowOf(Looper.getMainLooper()).idle();Thread.sleep(5);}
+        assertTrue(cleanup.isDone());
     }
 }

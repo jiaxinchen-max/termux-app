@@ -163,6 +163,7 @@ public final class IdeSymbolOutlinePanel implements AutoCloseable {
         worker.shutdownNow();
     }
 
+    public ExecutorService closeWorker() { close(); return worker; }
     private int dp(int value) { return Math.round(value * view.getResources().getDisplayMetrics().density); }
 
     private final class Rows extends BaseAdapter {

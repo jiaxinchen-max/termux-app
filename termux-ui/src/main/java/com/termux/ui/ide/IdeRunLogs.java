@@ -17,6 +17,7 @@ public final class IdeRunLogs {
     private static final Object LOCK=new Object();
     private static final ArrayDeque<Line> LINES=new ArrayDeque<>();
     private static final Map<Integer,Reader> READERS=new HashMap<>();
+    private static final Set<Reader> ALL_READERS=new HashSet<>();
     private static final ExecutorService IO=Executors.newFixedThreadPool(4);
     private static final Handler TIMER=new Handler(Looper.getMainLooper());
     private static String target="",session="";private static int uid=-1,chars,dropped;private static long bytes,started;
@@ -39,6 +40,20 @@ public final class IdeRunLogs {
     }
     public static void request(Context context,String applicationId){context.sendBroadcast(new android.content.Intent().setComponent(new android.content.ComponentName(applicationId,"com.termux.ide.logsender.LogSenderTrigger")));}
     public static void stop(){synchronized(LOCK){stopLocked();}}
+    public static String sessionId() { synchronized (LOCK) { return session; } }
+    public static IdeProjectClose.Cleanup closeSession(String expected) {
+        List<Reader> pending;
+        synchronized (LOCK) {
+            pending = new ArrayList<>();
+            for (Reader reader : ALL_READERS) if (reader.receipt.equals(expected)) pending.add(reader);
+            if (expected != null && expected.equals(session)) stopLocked();
+        }
+        return deadline -> {
+            for (Reader reader : pending)
+                if (!reader.ended.await(IdeProjectClose.remaining(deadline), TimeUnit.NANOSECONDS))
+                    throw new IOException("Log reader cleanup is pending");
+        };
+    }
     private static void stopLocked(){active=false;for(Reader reader:new ArrayList<>(READERS.values()))reader.close();READERS.clear();}
     public static void clear(){synchronized(LOCK){LINES.clear();chars=dropped=0;}}
     public static Snapshot snapshot(String filter,int minimum){synchronized(LOCK){String query=filter==null?"":filter.toLowerCase(Locale.ROOT);StringBuilder text=new StringBuilder();for(Line line:LINES)if(line.level>=minimum&&line.text.toLowerCase(Locale.ROOT).contains(query))text.append(line.text).append('\n');return new Snapshot(target,text.toString(),active,READERS.size(),dropped,session,filter==null?"":filter,minimum,System.currentTimeMillis());}}
@@ -66,8 +81,8 @@ public final class IdeRunLogs {
             if(READERS.containsKey(pid))throw new SecurityException("Reader already attached");
             if(READERS.size()>=4)throw new SecurityException("Too many log readers");
             ParcelFileDescriptor[] pipe=ParcelFileDescriptor.createPipe();Reader reader=new Reader(pid,session,pipe[0],client);
-            try {client.linkToDeath(reader,0);READERS.put(pid,reader);IO.execute(reader);return pipe[1];}
-            catch(Exception error){reader.close();pipe[1].close();throw error;}
+            try {client.linkToDeath(reader,0);READERS.put(pid,reader);ALL_READERS.add(reader);IO.execute(reader);return pipe[1];}
+            catch(Exception error){ALL_READERS.remove(reader);reader.close();pipe[1].close();throw error;}
         }
     }
     /** Avoid BufferedReader.readLine: malicious/no-newline input must remain bounded. */
@@ -81,6 +96,7 @@ public final class IdeRunLogs {
     }
     private static final class Reader implements Runnable,IBinder.DeathRecipient {
         final int pid;final String receipt;final ParcelFileDescriptor pipe;final IBinder callback;boolean closed;
+        final CountDownLatch ended = new CountDownLatch(1);
         Reader(int pid,String receipt,ParcelFileDescriptor pipe,IBinder callback){this.pid=pid;this.receipt=receipt;this.pipe=pipe;this.callback=callback;}
         @Override public void run(){try {
             // poll bounds cancellation latency even when an uncooperative sender keeps
@@ -101,7 +117,7 @@ public final class IdeRunLogs {
                     }
                 }
             },line->{synchronized(LOCK){if(!closed&&active&&receipt.equals(session))append(line);}});
-        }catch(IOException ignored){}finally{close();}}
+        }catch(IOException ignored){}finally{close();synchronized(LOCK){ALL_READERS.remove(this);}ended.countDown();}}
         @Override public void binderDied(){close();}
         void close(){synchronized(LOCK){if(closed)return;closed=true;if(READERS.get(pid)==this)READERS.remove(pid);try{pipe.close();}catch(IOException ignored){}try{callback.unlinkToDeath(this,0);}catch(Exception ignored){}
             Parcel message=Parcel.obtain();try{message.writeInterfaceToken(TOKEN);callback.transact(IBinder.FIRST_CALL_TRANSACTION,message,null,IBinder.FLAG_ONEWAY);}catch(Exception ignored){}finally{message.recycle();}

@@ -826,4 +826,14 @@
     <string name="ide_java_auto_imports">Fix all Java imports</string>
     <string name="ide_java_auto_imports_choose">Import %1$s</string>
     <string name="ide_java_auto_imports_update">Update the Java component to fix all imports</string>
+    <string name="ide_project_close_title">Close %1$s?</string>
+    <string name="ide_project_close">Close project</string>
+    <string name="ide_project_close_confirm">Close the current project to continue. Its tasks and terminals will stop.</string>
+    <string name="ide_project_close_unsaved">This project has unsaved changes. Save them before closing? Its tasks and terminals will stop.</string>
+    <string name="ide_project_closing">Closing project…</string>
+    <string name="ide_project_close_saving">Saving project…</string>
+    <string name="ide_project_close_failed">Could not close project</string>
+    <string name="ide_project_close_retry">Retry closing</string>
+    <string name="ide_project_close_return">Return to project</string>
+    <string name="ide_project_close_interrupted">The previous close did not finish. Retry cleanup before switching projects.</string>
 </resources>
