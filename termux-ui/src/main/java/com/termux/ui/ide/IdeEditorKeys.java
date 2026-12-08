@@ -1,0 +1,150 @@
+package com.termux.ui.ide;
+
+import android.view.KeyEvent;
+import com.termux.shared.termux.extrakeys.*;
+import org.json.*;
+import java.util.*;
+
+/** Bounded editor layouts in the terminal's extra-keys format. No terminal or process dependency. */
+public final class IdeEditorKeys {
+    public static final String DEFAULT = "[['TAB','SHIFT','CTRL','LEFT','DOWN','UP','RIGHT',"
+        + "{key:'(',popup:')'},{key:'{',popup:'}'},{key:'[',popup:']'},';',"
+        + "{key:'UNDO',display:'↶'},{key:'REDO',display:'↷'}]]";
+    private static final Set<String> ACTIONS = new HashSet<>(Arrays.asList("UNDO","REDO","COPY","CUT","PASTE","SELECT_ALL","SAVE"));
+    private static final Set<String> UNSUPPORTED = new HashSet<>(Arrays.asList("KEYBOARD","DRAWER","SCROLL","FN","TOGGLE_FULLSCREEN","VOLUME_UP","VOLUME_DOWN","SHELL","RUN","EXIT"));
+    private IdeEditorKeys() { }
+
+    public static ExtraKeysInfo parse(String text) throws JSONException {
+        if (text == null || text.length() > 16384) throw new JSONException("Layout exceeds 16384 characters");
+        int depth = 0; char quote = 0; boolean escaped = false;
+        for (char c : text.toCharArray()) {
+            if (quote != 0) {
+                if (escaped) escaped = false;
+                else if (c == '\\') escaped = true;
+                else if (c == quote) quote = 0;
+            } else if (c == '\'' || c == '"') quote = c;
+            else if (c == '[' || c == '{') { if (++depth > 5) throw new JSONException("Layout nesting exceeds 5"); }
+            else if (c == ']' || c == '}') depth--;
+        }
+        JSONArray rows = new JSONArray(text);
+        if (rows.length() > 4) throw new JSONException("Use at most 4 rows");
+        int total = 0;
+        for (int r = 0; r < rows.length(); r++) {
+            JSONArray row = rows.getJSONArray(r);
+            if (row.length() == 0 || row.length() > 32 || (total += row.length()) > 64)
+                throw new JSONException("Row " + (r+1) + ": use 1–32 keys, at most 64 in total");
+            for (int k = 0; k < row.length(); k++) try { validateKey(row.get(k), false); }
+            catch (JSONException error) { throw new JSONException("[" + (r+1) + "," + (k+1) + "] " + error.getMessage()); }
+        }
+        ExtraKeysInfo info = new ExtraKeysInfo(text, "all", ExtraKeysConstants.CONTROL_CHARS_ALIASES);
+        for (ExtraKeyButton[] row : info.getMatrix()) for (ExtraKeyButton key : row) {
+            validateButton(key); if (key.getPopup() != null) validateButton(key.getPopup());
+        }
+        return info;
+    }
+
+    private static void validateKey(Object value, boolean popup) throws JSONException {
+        if (value instanceof String) { bounded((String)value, 128); return; }
+        if (!(value instanceof JSONObject)) throw new JSONException("Expected key text or object");
+        JSONObject object = (JSONObject)value;
+        for (Iterator<String> it = object.keys(); it.hasNext();) {
+            String field = it.next();
+            if (!Arrays.asList("key","macro","display","popup").contains(field)) throw new JSONException("Unknown field: " + field);
+            if (field.equals("popup")) {
+                if (popup) throw new JSONException("Nested popup is unsupported");
+                validateKey(object.get(field), true);
+            } else {
+                if (!(object.get(field) instanceof String)) throw new JSONException(field + " must be text");
+                bounded(object.getString(field), field.equals("macro") ? 512 : field.equals("display") ? 32 : 128);
+            }
+        }
+        if (object.has("key") == object.has("macro")) throw new JSONException("Specify either key or macro");
+    }
+    private static void bounded(String text, int limit) throws JSONException {
+        if (text.isEmpty() || text.length() > limit) throw new JSONException("Text length must be 1–" + limit);
+        for (int i=0;i<text.length();i++) if (Character.isISOControl(text.charAt(i))) throw new JSONException("Use named keys for control characters");
+    }
+    public static void validateButton(ExtraKeyButton button) throws JSONException {
+        String[] keys = button.isMacro() ? button.getKey().split(" ", -1) : new String[]{button.getKey()};
+        if (keys.length > 32) throw new JSONException("Macro exceeds 32 keys");
+        int meta = 0;
+        for (String key : keys) {
+            bounded(key, 128);
+            if (UNSUPPORTED.contains(key)) throw new JSONException("Unsupported editor key: " + key);
+            int modifier = modifier(key);
+            if (modifier != 0) { meta |= modifier; continue; }
+            if (meta != 0 && !ExtraKeysConstants.PRIMARY_KEY_CODES_FOR_STRINGS.containsKey(key)
+                    && !ACTIONS.contains(key) && keyCode(key) == KeyEvent.KEYCODE_UNKNOWN)
+                throw new JSONException("Unsupported key combination: " + key);
+            meta = 0;
+        }
+        if (button.isMacro() && meta != 0) throw new JSONException("Macro ends with a modifier");
+    }
+    public static int modifier(String key) {
+        switch (key) { case "CTRL": return KeyEvent.META_CTRL_ON; case "ALT": return KeyEvent.META_ALT_ON;
+            case "SHIFT": return KeyEvent.META_SHIFT_ON; default: return 0; }
+    }
+    private static int keyCode(String text) {
+        if (text.length() != 1) return KeyEvent.KEYCODE_UNKNOWN;
+        char c=Character.toLowerCase(text.charAt(0));
+        if (c>='a'&&c<='z') return KeyEvent.KEYCODE_A+c-'a';
+        if (c>='0'&&c<='9') return KeyEvent.KEYCODE_0+c-'0';
+        return KeyEvent.KEYCODE_UNKNOWN;
+    }
+
+    /** UI thread only. Runs through Sora's commands and key handling, preserving undo/selection semantics. */
+    public static void perform(IdeCodeEditor editor, ExtraKeyButton button, int modifiers, Runnable save) {
+        if (!editor.isLayoutReady()) return;
+        try { validateButton(button); } catch (JSONException invalid) { return; }
+        String[] keys = button.isMacro() ? button.getKey().split(" ") : new String[]{button.getKey()};
+        editor.getText().beginBatchEdit();
+        try {
+            int meta = modifiers;
+            for (String key : keys) {
+                int modifier = modifier(key);
+                if (modifier != 0) { meta |= modifier; continue; }
+                execute(editor, key, meta, save); meta = 0;
+            }
+        } finally { editor.getText().endBatchEdit(); }
+    }
+    private static void execute(IdeCodeEditor editor, String key, int meta, Runnable save) {
+        boolean ctrl = (meta & KeyEvent.META_CTRL_ON) != 0;
+        boolean shift = (meta & KeyEvent.META_SHIFT_ON) != 0;
+        if (ctrl && (meta & KeyEvent.META_ALT_ON) == 0) {
+            switch (key.toUpperCase(Locale.ROOT)) {
+                case "A": key="SELECT_ALL"; break; case "C": key="COPY"; break;
+                case "X": key="CUT"; break; case "V": key="PASTE"; break;
+                case "Z": key=shift?"REDO":"UNDO"; break; case "Y": key="REDO"; break;
+                case "S": key="SAVE"; break;
+            }
+        }
+        if (key.equals("COPY")) { editor.copyText(); return; }
+        if (key.equals("SELECT_ALL")) { editor.selectAll(); return; }
+        Integer code = ExtraKeysConstants.PRIMARY_KEY_CODES_FOR_STRINGS.get(key);
+        boolean navigation = Arrays.asList("LEFT","RIGHT","UP","DOWN","HOME","END","PGUP","PGDN","ESC").contains(key);
+        if (!editor.isEditable() && !navigation) return;
+        switch (key) {
+            case "UNDO": if (editor.canUndo()) editor.undo(); return;
+            case "REDO": if (editor.canRedo()) editor.redo(); return;
+            case "CUT": editor.cutText(); return; case "PASTE": editor.pasteText(); return;
+            case "SAVE": save.run(); return;
+        }
+        if (code == null && meta != 0) code = keyCode(key);
+        if (code != null && code != KeyEvent.KEYCODE_UNKNOWN) {
+            long now = android.os.SystemClock.uptimeMillis();
+            // Sora tracks Shift/Alt through MetaKeyKeyListener, not only event flags.
+            boolean shiftDown = (meta & KeyEvent.META_SHIFT_ON) != 0 && !editor.getKeyMetaStates().isShiftPressed();
+            boolean altDown = (meta & KeyEvent.META_ALT_ON) != 0 && !editor.getKeyMetaStates().isAltPressed();
+            if (shiftDown) editor.onKeyDown(KeyEvent.KEYCODE_SHIFT_LEFT,new KeyEvent(now,now,KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_SHIFT_LEFT,0,meta));
+            if (altDown) editor.onKeyDown(KeyEvent.KEYCODE_ALT_LEFT,new KeyEvent(now,now,KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_ALT_LEFT,0,meta));
+            try {
+                editor.onKeyDown(code, new KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0, meta));
+                editor.onKeyUp(code, new KeyEvent(now, now, KeyEvent.ACTION_UP, code, 0, 0));
+            } finally {
+                if (altDown) editor.onKeyUp(KeyEvent.KEYCODE_ALT_LEFT,new KeyEvent(now,now,KeyEvent.ACTION_UP,KeyEvent.KEYCODE_ALT_LEFT,0,0));
+                if (shiftDown) editor.onKeyUp(KeyEvent.KEYCODE_SHIFT_LEFT,new KeyEvent(now,now,KeyEvent.ACTION_UP,KeyEvent.KEYCODE_SHIFT_LEFT,0,0));
+                editor.getKeyMetaStates().clearMetaStates((shiftDown?KeyEvent.META_SHIFT_ON:0)|(altDown?KeyEvent.META_ALT_ON:0));
+            }
+        } else if (meta == 0) editor.commitText(key, true);
+    }
+}

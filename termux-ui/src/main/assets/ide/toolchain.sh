@@ -48,6 +48,8 @@ prepare)
     test "${IDE_CUSTOM_JAVA:-0}" != 1 || { echo 'The selected custom JDK is incompatible or incomplete for debugging. Repair it or change JAVA_HOME in Tool paths.'; exit 1; }
     missing+=(openjdk-17)
   fi
+  repair_native=0
+  if ! test -x "$IDE_AAPT2" || ! "$IDE_AAPT2" version >/dev/null 2>&1; then repair_native=1; fi
   for package in aapt2 curl unzip xz-utils ctags git openssh clang cmake ninja gdb bash coreutils; do
     case "$package" in
       aapt2) executable="$IDE_AAPT2";;
@@ -58,13 +60,24 @@ prepare)
     esac
     if ! test -x "$executable"; then missing+=("$package"); fi
   done
-  if test "${#missing[@]}" -gt 0 || test "${#sdk_packages[@]}" -gt 0; then
+  if test "${#missing[@]}" -gt 0 || test "$repair_native" = 1 || test "${#sdk_packages[@]}" -gt 0; then
     available=$(df -Pk "$HOME" | awk 'END { print $4 }')
     test "$available" -ge 1228800 || { echo 'At least 1.2 GiB free space is required to prepare Android tools.'; exit 1; }
   fi
-  if test "${#missing[@]}" -gt 0; then
-    apt-get update
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${missing[@]}"
+  if test "${#missing[@]}" -gt 0 || test "$repair_native" = 1; then
+    echo 'Refreshing Termux package indexes…'
+    apt_options=(-o Dpkg::Use-Pty=0 -o APT::Color=0 -o Dpkg::Progress-Fancy=0)
+    apt-get update "${apt_options[@]}" -o APT::Update::Error-Mode=any
+    echo 'Synchronizing Termux base dependencies…'
+    DEBIAN_FRONTEND=noninteractive apt-get full-upgrade "${apt_options[@]}" \
+      -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
+      -y --no-remove
+    if test "${#missing[@]}" -gt 0; then
+      echo 'Installing required Termux packages…'
+      DEBIAN_FRONTEND=noninteractive apt-get install "${apt_options[@]}" \
+        -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
+        -y --no-remove --no-install-recommends "${missing[@]}"
+    fi
   else echo 'All required Termux packages already installed; skipping apt downloads.'; fi
   # Verify the native package before spending time downloading SDK components.
   test -x "$IDE_AAPT2" || { echo 'Missing native aapt2 after package installation (Termux aapt2 package).'; exit 1; }
@@ -105,7 +118,8 @@ prepare)
     archive="$cache/commandlinetools-linux-11479570_latest.zip"
     checksum=9673a4b9bdfc49a26022b047af0b8a91da74ed951ffd7dbe04181bce36980e6d
     if ! echo "$checksum  $archive" | sha256sum -c - >/dev/null 2>&1; then
-      curl --fail --location --retry 3 --output "$archive.part" https://dl.google.com/android/repository/commandlinetools-linux-11479570_latest.zip
+      echo 'Downloading Android command-line tools…'
+      curl --silent --show-error --fail --location --retry 3 --output "$archive.part" https://dl.google.com/android/repository/commandlinetools-linux-11479570_latest.zip
       echo "$checksum  $archive.part" | sha256sum -c -
       mv "$archive.part" "$archive"
     fi

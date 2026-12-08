@@ -401,6 +401,7 @@ public final class IdeBuildService extends Service {
             builder.environment().clear(); builder.environment().putAll(tools.environment(this));
             capabilities.configureEnvironment(builder.environment());
             builder.environment().put("IDE_JOB_DIR", taskDirectory.getPath());
+            if ("prepare".equals(operation)) builder.environment().put("IDE_PREPARE_OUTPUT", "1");
             if (gradleInstallation != null) builder.environment().put("IDE_GRADLE_INSTALLATION", gradleInstallation.getPath());
             if (ndk != null) builder.environment().put("IDE_GRADLE_NDK_INIT", ndk.init.getPath());
             if (gradle && capabilities.android() && IdeLogInjection.enabled(this)) {
@@ -470,6 +471,7 @@ public final class IdeBuildService extends Service {
                 + "\n" + getString(R.string.ide_git_cleanup_pending, state.getProperty("cloneCleanup")));
             try { store.write(state); } catch (IOException ignored) { }
             if ("linux".equals(operation)&&cleanupConfirmed) IdeLinuxSession.release(state.getProperty("linuxRequest"));
+            if (taskDirectory != null) new IdeInstallProgress(taskDirectory).clear();
             taskDirectory = null;
         }
     }
@@ -641,8 +643,12 @@ public final class IdeBuildService extends Service {
             });
         }
         try (InputStream input = process.getInputStream(); IdeToolingLog log = new IdeToolingLog(taskDirectory)) {
-            byte[] buffer = new byte[8192];
-            for (int count; (count = input.read(buffer)) != -1;) log.write(buffer, count);
+            if ("1".equals(builder.environment().get("IDE_PREPARE_OUTPUT"))) {
+                IdeInstallProgress.collect(input, log, new IdeInstallProgress(taskDirectory));
+            } else {
+                byte[] buffer = new byte[8192];
+                for (int count; (count = input.read(buffer)) != -1;) log.write(buffer, count);
+            }
         }
         return process.waitFor();
     }
@@ -718,22 +724,21 @@ public final class IdeBuildService extends Service {
     private void prepareComponent(IdeToolingLog log, String name, ComponentPreparation preparation) throws Exception {
         if (cancelled) throw new InterruptedException();
         writeToolingLog(log, "Preparing " + name);
-        long[] lastProgress = {-1, -1};
+        IdeInstallProgress progress = new IdeInstallProgress(taskDirectory);
+        progress.clear();
+        progress.update(name);
         try {
             preparation.run(() -> cancelled ? DownloadControl.Decision.CANCEL : DownloadControl.Decision.CONTINUE,
                 (done, total) -> {
-                    long percent = done * 100 / total;
-                    long mark = percent / 10;
-                    if (lastProgress[0] == total && lastProgress[1] == mark) return;
-                    lastProgress[0] = total;
-                    lastProgress[1] = mark;
-                    writeToolingLog(log, name + ": " + percent + "% (" + done + "/" + total + " bytes)");
+                    String amount = total > 0 ? Math.min(100, (long)(100.0 * done / total)) + "% (" + done + "/" + total + " bytes)"
+                        : done + " bytes";
+                    progress.update(name + ": " + amount);
                 });
         } catch (InterruptedException interrupted) {
             throw interrupted;
         } catch (Exception failure) {
             throw new IOException("Cannot prepare " + name + ": " + failure.getMessage(), failure);
-        }
+        } finally { progress.clear(); }
         if (cancelled) throw new InterruptedException();
         writeToolingLog(log, name + " ready");
     }

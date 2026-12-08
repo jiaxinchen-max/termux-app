@@ -59,6 +59,29 @@ public class IdeWorkbenchInteractionTest {
         TextView empty=ReflectionHelpers.getField(activity,"programEmpty");assertEquals(View.VISIBLE,empty.getVisibility());
         assertNull(described(ReflectionHelpers.getField(activity,"workspaceToolbar"),activity.getString(R.string.ide_linux_stop)));
     }
+    @Test public void debugLivesBelowTheCodeAndANewPauseOpensItOnlyOnceAcrossRecreation() throws Exception {
+        click(Action.DEBUG_PANEL);drain();
+        IdeDebugPanel panel=ReflectionHelpers.getField(activity,"debugPanel");
+        IdeLogDock dock=ReflectionHelpers.getField(activity,"logDock");
+        assertSame(dock.content,panel.getParent());
+        assertNull(ReflectionHelpers.getField(activity,"activePane"));
+        click(Action.DEBUG_PANEL);assertEquals(View.GONE,panel.getVisibility());
+        IdeDebugSession debug=IdeDebugSession.begin(activity,project,"dock-pause-test",true,IdeDebugSources.capture(project));
+        try {
+            ReflectionHelpers.callInstanceMethod(debug,"ready");
+            stopped(debug,"1");ReflectionHelpers.callInstanceMethod(activity,"refreshDebug");assertTrue(selected(Action.DEBUG_PANEL));
+            click(Action.DEBUG_PANEL);ReflectionHelpers.callInstanceMethod(activity,"refreshDebug");assertFalse(selected(Action.DEBUG_PANEL));
+            host.recreate();activity=host.get();drain();
+            assertSame(debug,IdeDebugSession.current());
+            ReflectionHelpers.callInstanceMethod(activity,"refreshDebug");assertFalse(selected(Action.DEBUG_PANEL));
+            stopped(debug,"2");ReflectionHelpers.callInstanceMethod(activity,"refreshDebug");assertTrue(selected(Action.DEBUG_PANEL));
+            assertNull(new IdeJobStore(activity).read().getProperty("id"));
+        } finally { debug.finish(null); }
+    }
+    private void stopped(IdeDebugSession debug,String pause) {
+        ReflectionHelpers.callInstanceMethod(debug,"event",ReflectionHelpers.ClassParameter.from(String.class,"stopped"),
+            ReflectionHelpers.ClassParameter.from(List.class,Arrays.asList(pause,"1","missing.java","1","breakpoint")));
+    }
     @Test public void topHasExecutionAndJavaSyncWithoutOpenFiles() {
         IdeEditorToolbar top=ReflectionHelpers.getField(activity,"editorToolbar");
         for(int label:new int[]{R.string.ide_linux_run,R.string.ide_debug,R.string.ide_sync_project}) {

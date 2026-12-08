@@ -10,6 +10,8 @@ public final class IdeEditorSettings {
     public static final int COMPLETION_DELAY_DEFAULT = 2000;
     public static final int COMPLETION_DELAY_MIN = 200, COMPLETION_DELAY_MAX = 5000, COMPLETION_DELAY_STEP = 100;
     public int completionDelayMillis = COMPLETION_DELAY_DEFAULT;
+    public boolean extraKeys = true;
+    public String extraKeysLayout = IdeEditorKeys.DEFAULT;
     public int fontSize = 14, tabWidth = 4, whitespace;
     public boolean softTabs = true, wordwrap, pinLineNumbers = true, ligatures = true;
     public boolean magnifier = true, useIcu, deleteEmptyLines = true, deleteTabs = true;
@@ -30,6 +32,9 @@ public final class IdeEditorSettings {
     public static IdeEditorSettings load(Context context) {
         Map<String, ?> values = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).getAll();
         IdeEditorSettings result = new IdeEditorSettings();
+        result.extraKeys = bool(values, "extraKeys", true);
+        Object layout = values.get("extraKeysLayout");
+        result.extraKeysLayout = layout instanceof String ? (String)layout : IdeEditorKeys.DEFAULT;
         result.fontSize = integer(values, "fontSize", 14);
         result.tabWidth = integer(values, "tabWidth", 4);
         result.whitespace = integer(values, "whitespace", 0);
@@ -60,7 +65,7 @@ public final class IdeEditorSettings {
     public void save(Context context) {
         normalize();
         SharedPreferences.Editor edit = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit();
-        edit.putInt("fontSize", fontSize).putInt("tabWidth", tabWidth).putInt("whitespace", whitespace)
+        edit.putBoolean("extraKeys", extraKeys).putString("extraKeysLayout", extraKeysLayout).putInt("fontSize", fontSize).putInt("tabWidth", tabWidth).putInt("whitespace", whitespace)
             .putBoolean("softTabs", softTabs).putBoolean("wordwrap", wordwrap)
             .putBoolean("pinLineNumbers", pinLineNumbers).putBoolean("ligatures", ligatures)
             .putBoolean("magnifier", magnifier).putBoolean("useIcu", useIcu)
@@ -80,6 +85,7 @@ public final class IdeEditorSettings {
             .putString("colorScheme",colorScheme).apply();
     }
     private void normalize() {
+        try { IdeEditorKeys.parse(extraKeysLayout); } catch (org.json.JSONException invalid) { extraKeysLayout = IdeEditorKeys.DEFAULT; }
         if (completionDelayMillis < COMPLETION_DELAY_MIN || completionDelayMillis > COMPLETION_DELAY_MAX
             || completionDelayMillis % COMPLETION_DELAY_STEP != 0) completionDelayMillis = COMPLETION_DELAY_DEFAULT;
         if (fontSize < 6 || fontSize > 32) fontSize = 14;

@@ -90,6 +90,32 @@ public class IdeToolchainScriptTest {
         while ((n = process.getInputStream().read(b)) != -1) bytes.write(b, 0, n);
         output = new String(bytes.toByteArray(), StandardCharsets.UTF_8); return process.waitFor();
     }
+    private void assertMaintenance(String... packages) throws Exception {
+        List<String> args=Files.readAllLines(calls.toPath());
+        assertTrue(args.toString(),args.indexOf("update")<args.indexOf("full-upgrade"));
+        assertTrue(args.toString(),args.indexOf("full-upgrade")<args.indexOf("install"));
+        assertTrue(args.contains("APT::Update::Error-Mode=any"));
+        assertTrue(args.contains("--no-remove"));
+        assertTrue(args.contains("Dpkg::Options::=--force-confold"));
+        for(String name:packages)assertTrue(args.toString(),args.contains(name));
+        assertFalse(args.contains("x11-repo"));
+    }
+    @Test public void existingButUnlinkableAaptRepairsBaseBeforeReusingItAndIsIdempotent() throws Exception {
+        executable(new File(prefix,"bin/aapt2"),"test -f \"$PREFIX/base-repaired\" || { echo 'libexpat.so.1 missing' >&2; exit 127; }\necho aapt2-ready\n");
+        executable(new File(prefix,"bin/apt-get"),"echo \"$1\" >> \"$IDE_CALLS\"\nif test \"$1\" = full-upgrade; then touch \"$PREFIX/base-repaired\"; fi\n");
+        assertEquals(0,run("prepare","0"));
+        assertEquals(Arrays.asList("update","full-upgrade"),Files.readAllLines(calls.toPath()));
+        assertTrue(output,output.contains("Existing compatible SDK reused"));
+        assertEquals(0,run("prepare","0"));
+        assertEquals(Arrays.asList("update","full-upgrade"),Files.readAllLines(calls.toPath()));
+    }
+    @Test public void failedBaseUpgradeStopsBeforeInstallAndSdk() throws Exception {
+        new File(prefix,"bin/gdb").delete();
+        executable(new File(prefix,"bin/apt-get"),"echo \"$1\" >> \"$IDE_CALLS\"\nif test \"$1\" = full-upgrade; then exit 43; fi\n");
+        assertEquals(43,run("prepare","0"));
+        assertEquals(Arrays.asList("update","full-upgrade"),Files.readAllLines(calls.toPath()));
+        assertNotPrepared();
+    }
     @Test public void ordinaryJvmGradleTaskRunsWithoutAndroidEnvironment()throws Exception {
         jvmProject=true;
         assertEquals(0,runTarget("gradle","0",":classes"));
@@ -169,8 +195,7 @@ public class IdeToolchainScriptTest {
             "bash) cp \"$PREFIX/bash-package\" \"$PREFIX/bin/bash\";;\n" +
             "coreutils) cp \"$PREFIX/bin/git\" \"$PREFIX/bin/mkfifo\";;\nesac; done\nfi\n");
         assertEquals(output, 0, run("prepare", "0"));
-        assertEquals(Arrays.asList("update", "install", "-y", "--no-install-recommends", "ctags", "cmake", "ninja", "gdb", "bash", "coreutils"),
-            Files.readAllLines(calls.toPath()));
+        assertMaintenance("ctags", "cmake", "ninja", "gdb", "bash", "coreutils");
         List<String> firstInstall = Files.readAllLines(calls.toPath());
         executable(new File(prefix, "bin/df"), "echo unexpected-disk-check >&2; exit 99\n");
         assertEquals(output, 0, run("prepare", "0"));
@@ -238,8 +263,7 @@ public class IdeToolchainScriptTest {
         assertTrue(new File(jdk, "bin/javac").delete());
         installJdkAt("lib/jvm/java-17-openjdk");
         assertEquals(0, run("prepare", "0"));
-        assertEquals(Arrays.asList("update", "install", "-y", "--no-install-recommends", "openjdk-17"),
-            Files.readAllLines(calls.toPath()));
+        assertMaintenance("openjdk-17");
         assertTrue(output, output.contains("Existing compatible SDK reused"));
     }
     @Test public void prepareReplacesAutomaticJdkMissingJdiAndSkipsIncompleteCandidate() throws Exception {

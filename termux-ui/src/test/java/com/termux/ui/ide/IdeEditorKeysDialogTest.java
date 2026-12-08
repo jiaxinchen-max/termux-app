@@ -1,0 +1,57 @@
+package com.termux.ui.ide;
+
+import android.app.Activity;
+import android.os.Looper;
+import android.widget.EditText;
+import androidx.appcompat.app.AlertDialog;
+import com.termux.shared.termux.extrakeys.ExtraKeysView;
+import com.termux.ui.R;
+import org.junit.*;
+import org.junit.runner.RunWith;
+import org.robolectric.*;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import static org.junit.Assert.*;
+
+@RunWith(RobolectricTestRunner.class) @Config(sdk=30)
+public class IdeEditorKeysDialogTest {
+    @Test public void nestedLayoutConfirmationIsStillStagedUntilEditorPreferencesAreConfirmed() throws Exception {
+        try(ActivityController<Activity> host=Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity=host.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+            activity.getSharedPreferences(IdeEditorSettings.PREFERENCES,0).edit().clear().commit();
+            int[] applied={0};String custom="[['TAB'],['LEFT','RIGHT']]";
+            for(boolean confirm:new boolean[]{false,true}) {
+                AlertDialog preferences=IdeEditorSettingsDialog.show(activity,()->applied[0]++);
+                preferences.findViewById(R.id.ide_keys_layout).performClick();Shadows.shadowOf(Looper.getMainLooper()).idle();
+                AlertDialog layout=(AlertDialog)org.robolectric.shadows.ShadowDialog.getLatestDialog();
+                ((EditText)layout.findViewById(R.id.ide_keys_layout)).setText(custom);
+                layout.getButton(AlertDialog.BUTTON_POSITIVE).performClick();Shadows.shadowOf(Looper.getMainLooper()).idle();
+                assertEquals(IdeEditorKeys.DEFAULT,IdeEditorSettings.load(activity).extraKeysLayout);
+                preferences.getButton(confirm?AlertDialog.BUTTON_POSITIVE:AlertDialog.BUTTON_NEGATIVE).performClick();
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+                assertEquals(confirm?custom:IdeEditorKeys.DEFAULT,IdeEditorSettings.load(activity).extraKeysLayout);
+            }
+            assertEquals(1,applied[0]);
+        }
+    }
+    @Test public void previewIsInertAndInvalidOrCancelledDraftCannotReplaceSavedSettings() throws Exception {
+        try(ActivityController<Activity> host=Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity=host.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+            String[] confirmed={null};
+            AlertDialog dialog=IdeEditorKeysDialog.show(activity,IdeEditorKeys.DEFAULT,value->confirmed[0]=value);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            EditText input=dialog.findViewById(R.id.ide_keys_layout);
+            input.setText("[['LEFT'],[{macro:'CTRL z',display:'Undo'}]]");
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+            android.widget.HorizontalScrollView preview=dialog.findViewById(R.id.ide_keys_preview);
+            ExtraKeysView keys=(ExtraKeysView)preview.getChildAt(0);assertEquals(2,keys.getRowCount());
+            assertNull(keys.getExtraKeysViewClient());keys.getChildAt(0).performClick();assertNull(confirmed[0]);
+            input.setText("[['DRAWER']]");dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertTrue(dialog.isShowing());assertNotNull(input.getError());assertNull(confirmed[0]);
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();Shadows.shadowOf(Looper.getMainLooper()).idle();assertNull(confirmed[0]);
+            dialog=IdeEditorKeysDialog.show(activity,"[]",value->confirmed[0]=value);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();assertEquals("[]",confirmed[0]);
+        }
+    }
+}

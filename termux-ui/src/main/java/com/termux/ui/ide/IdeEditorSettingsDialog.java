@@ -38,6 +38,16 @@ public final class IdeEditorSettingsDialog {
             @Override public void onStartTrackingTouch(SeekBar bar) { }
             @Override public void onStopTrackingTouch(SeekBar bar) { }
         });
+        toggle(context, fields, R.string.ide_editor_extra_keys, settings.extraKeys, value -> settings.extraKeys = value);
+        TextView layout=label(context, fields, context.getString(R.string.ide_keys_layout));
+        layout.setMinHeight(Math.round(44*context.getResources().getDisplayMetrics().density));
+        layout.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        layout.setId(R.id.ide_keys_layout); IdeHelp.bind(layout,R.string.ide_keys_help);
+        AlertDialog[] layoutDialog={null};
+        layout.setOnClickListener(v -> {
+            if(layoutDialog[0]!=null)layoutDialog[0].dismiss();
+            layoutDialog[0]=IdeEditorKeysDialog.show(context,settings.extraKeysLayout,value->settings.extraKeysLayout=value);
+        });
         toggle(context, fields, R.string.ide_editor_wordwrap, settings.wordwrap, value -> settings.wordwrap = value);
         TextView tabLabel = label(context, fields, context.getString(R.string.ide_editor_tab_width));
         Spinner tab = new Spinner(context, Spinner.MODE_DROPDOWN); tab.setId(R.id.ide_editor_tab_width);
@@ -101,7 +111,7 @@ public final class IdeEditorSettingsDialog {
                 value -> settings.whitespace = value ? settings.whitespace | flag : settings.whitespace & ~flag);
         }
         ScrollView scroll = new ScrollView(context); scroll.addView(fields);
-        return new FrostedDialogBuilder(context, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+        AlertDialog dialog = new FrostedDialogBuilder(context, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
             .setTitle(R.string.ide_editor_settings).setView(scroll)
             .setPositiveButton(android.R.string.ok, (d, w) -> {
                 settings.tabWidth = (tab.getSelectedItemPosition() + 1) * 2;
@@ -110,6 +120,8 @@ public final class IdeEditorSettingsDialog {
             })
             .setNeutralButton(R.string.ide_editor_reset, (d, w) -> { new IdeEditorSettings().save(context); applied.run(); })
             .setNegativeButton(android.R.string.cancel, null).show();
+        dialog.setOnDismissListener(ignored -> { if(layoutDialog[0]!=null)layoutDialog[0].dismiss(); });
+        return dialog;
     }
     private static TextView label(Context context, LinearLayout fields, String text) {
         TextView label = new TextView(context); label.setText(text); fields.addView(label); return label;

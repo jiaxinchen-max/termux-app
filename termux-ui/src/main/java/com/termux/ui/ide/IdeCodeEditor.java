@@ -15,6 +15,16 @@ public final class IdeCodeEditor extends CodeEditor {
     private java.util.ArrayDeque<Runnable> layoutActions;
     private volatile boolean layoutReady;
     private boolean released;
+    private int visibleTop, visibleBottom = Integer.MAX_VALUE;
+    public int visibleTop() { return visibleTop; }
+    public int visibleBottom() { return Math.min(getHeight(), visibleBottom); }
+    public void visibleContent(int top, int bottom) {
+        if (visibleTop == top && visibleBottom == bottom) return;
+        visibleTop = top; visibleBottom = bottom;
+        EditorAutoCompletion popup = getComponent(EditorAutoCompletion.class);
+        if (popup.isShowing()) popup.updateCompletionWindowPosition(false);
+        if (signatureWindow != null) signatureWindow.reposition();
+    }
     private boolean softTabs = true;
     private IdeCompletionLanguage completionLanguage;
     private boolean deletionHadCompletion;
@@ -51,6 +61,7 @@ public final class IdeCodeEditor extends CodeEditor {
         getProps().allowFullscreen = false;
         completionLanguage = new IdeCompletionLanguage(filename != null && filename.endsWith(".java"));
         setEditorLanguage(completionLanguage);
+        replaceComponent(EditorAutoCompletion.class, new IdeEditorCompletionWindow(this));
         getComponent(io.github.rosemoe.sora.widget.component.EditorAutoCompletion.class).setAdapter(new IdeCompletionAdapter());
         clearCompletions();
         reloadSettings();
@@ -140,6 +151,7 @@ public final class IdeCodeEditor extends CodeEditor {
     public void applyImportAction(IdeImportAction.Plan plan) { completionLanguage.applyImportAction(this, plan); }
     public boolean isCommittingText() { return committingText; }
     public boolean isResizing() { return resizing; }
+    public boolean isLayoutReady() { return !released && layoutReady && !resizing; }
     @Override public void commitText(CharSequence text, boolean autoIndent) {
         boolean previous = committingText; committingText = true;
         try { super.commitText(text, autoIndent); } finally { committingText = previous; }

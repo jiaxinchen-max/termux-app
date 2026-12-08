@@ -11,8 +11,6 @@ import android.util.AttributeSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.ScheduledExecutorService;
 
 import java.util.Map;
@@ -207,6 +205,27 @@ public final class ExtraKeysView extends GridLayout {
     protected Handler mHandler;
     protected SpecialButtonsLongHoldRunnable mSpecialButtonsLongHoldRunnable;
     protected int mLongPressCount;
+    private int mMinimumKeyWidth;
+    private Runnable mRepeatRunnable;
+    private long mInteractionGeneration;
+
+    /** Opt-in natural width for a horizontally scrolling host; zero retains terminal sizing. */
+    public void setMinimumKeyWidth(int widthPx) { mMinimumKeyWidth = Math.max(0, widthPx); }
+
+    /** Safe to call repeatedly on hide, rebind or reload. Keeps the view reusable. */
+    public void cancelInteractions() {
+        stopScheduledExecutors();
+        dismissPopup();
+        for (SpecialButtonState state : mSpecialButtons.values()) {
+            state.setIsLocked(false); state.setIsActive(false);
+        }
+        for (int i = 0; i < getChildCount(); i++) getChildAt(i).setBackgroundColor(mButtonBackgroundColor);
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        cancelInteractions();
+        super.onDetachedFromWindow();
+    }
 
 
     public ExtraKeysView(Context context, AttributeSet attrs) {
@@ -387,6 +406,7 @@ public final class ExtraKeysView extends GridLayout {
         if (extraKeysInfo == null)
             return;
 
+        cancelInteractions();
         for(SpecialButtonState state : mSpecialButtons.values())
             state.buttons = new ArrayList<>();
 
@@ -396,6 +416,7 @@ public final class ExtraKeysView extends GridLayout {
 
         setRowCount(buttons.length);
         setColumnCount(maximumLength(buttons));
+        setMinimumWidth(mMinimumKeyWidth * maximumLength(buttons));
 
         for (int row = 0; row < buttons.length; row++) {
             for (int col = 0; col < buttons[row].length; col++) {
@@ -410,6 +431,11 @@ public final class ExtraKeysView extends GridLayout {
                 }
 
                 button.setText(buttonInfo.getDisplay());
+                if (mMinimumKeyWidth > 0) {
+                    button.setMinWidth(0); button.setMinimumWidth(0);
+                    button.setContentDescription(buttonInfo.getKey());
+                    androidx.appcompat.widget.TooltipCompat.setTooltipText(button, buttonInfo.getKey());
+                }
                 button.setTextColor(mButtonTextColor);
                 button.setAllCaps(mButtonTextAllCaps);
                 button.setPadding(0, 0, 0, 0);
@@ -445,6 +471,8 @@ public final class ExtraKeysView extends GridLayout {
                         case MotionEvent.ACTION_CANCEL:
                             view.setBackgroundColor(mButtonBackgroundColor);
                             stopScheduledExecutors();
+                            dismissPopup();
+                            if (mMinimumKeyWidth > 0) cancelInteractions();
                             return true;
 
                         case MotionEvent.ACTION_UP:
@@ -470,8 +498,10 @@ public final class ExtraKeysView extends GridLayout {
                 });
 
                 LayoutParams param = new GridLayout.LayoutParams();
-                param.width = 0;
-                if(Build.VERSION.SDK_INT == Build.VERSION_CODES.LOLLIPOP) {
+                param.width = mMinimumKeyWidth;
+                if (mMinimumKeyWidth > 0) {
+                    param.height = (int)(heightPx / Math.max(1, buttons.length));
+                } else if(Build.VERSION.SDK_INT == Build.VERSION_CODES.LOLLIPOP) {
                    param.height = (int)(heightPx + 0.5);
                 } else {
                     param.height = 0;
@@ -538,11 +568,17 @@ public final class ExtraKeysView extends GridLayout {
         if (mRepetitiveKeys.contains(buttonInfo.getKey())) {
             // Auto repeat key if long pressed until ACTION_UP stops it by calling stopScheduledExecutors.
             // Currently, only one (last) repeat key can run at a time. Old ones are stopped.
-            mScheduledExecutor = Executors.newSingleThreadScheduledExecutor();
-            mScheduledExecutor.scheduleWithFixedDelay(() -> {
-                mLongPressCount++;
-                onExtraKeyButtonClick(view, buttonInfo, button);
-            }, mLongPressTimeout, mLongPressRepeatDelay, TimeUnit.MILLISECONDS);
+            if (mHandler == null) mHandler = new Handler(Looper.getMainLooper());
+            final long generation = mInteractionGeneration;
+            mRepeatRunnable = new Runnable() {
+                @Override public void run() {
+                    if (generation != mInteractionGeneration) return;
+                    mLongPressCount++;
+                    onExtraKeyButtonClick(view, buttonInfo, button);
+                    if (generation == mInteractionGeneration) mHandler.postDelayed(this, mLongPressRepeatDelay);
+                }
+            };
+            mHandler.postDelayed(mRepeatRunnable, mLongPressTimeout);
         } else if (isSpecialButton(buttonInfo)) {
             // Lock the key if long pressed by running mSpecialButtonsLongHoldRunnable after
             // waiting for mLongPressTimeout milliseconds. If user does not long press, then the
@@ -558,6 +594,9 @@ public final class ExtraKeysView extends GridLayout {
     }
 
     public void stopScheduledExecutors() {
+        mInteractionGeneration++;
+        if (mHandler != null && mRepeatRunnable != null) mHandler.removeCallbacks(mRepeatRunnable);
+        mRepeatRunnable = null;
         if (mScheduledExecutor != null) {
             mScheduledExecutor.shutdownNow();
             mScheduledExecutor = null;
@@ -617,6 +656,7 @@ public final class ExtraKeysView extends GridLayout {
     }
 
     public void dismissPopup() {
+        if (mPopupWindow == null) return;
         mPopupWindow.setContentView(null);
         mPopupWindow.dismiss();
         mPopupWindow = null;

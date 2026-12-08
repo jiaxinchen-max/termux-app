@@ -69,7 +69,7 @@
     <string name="ide_application_id">Application ID (e.g. com.example.app)</string>
     <string name="ide_text_only">Only UTF-8 text files up to 128 KiB can be edited.</string>
     <string name="ide_build_warning">This runs the project’s Gradle Wrapper and build scripts with Termux app access. Only build projects you trust. Dependencies may be downloaded. Continue?</string>
-    <string name="ide_prepare_warning">Installs missing Termux tools (JDK, AAPT2, ctags, Git, SSH, Clang, CMake, Ninja, GDB, Bash, coreutils for mkfifo, curl, unzip, XZ), Android SDK platform 34, its sources and build-tools, and IDE components for Gradle, Java, XML, resources, Tree-sitter, layout preview, project templates and runtime logs. Checks that JDK 17–21 includes javac and the jdk.jdi debug module. Existing compatible tools and verified components are reused. Preparing the native tools or SDK may download hundreds of MB and requires at least 1.2 GiB free space. By continuing you accept the Android SDK license at https://developer.android.com/studio/terms .</string>
+    <string name="ide_prepare_warning">Installs missing Termux tools (JDK, AAPT2, ctags, Git, SSH, Clang, CMake, Ninja, GDB, Bash, coreutils for mkfifo, curl, unzip, XZ), Android SDK platform 34, its sources and build-tools, and IDE components for Gradle, Java, XML, resources, Tree-sitter, layout preview, project templates and runtime logs. Checks that JDK 17–21 includes javac and the jdk.jdi debug module. Existing compatible tools and verified components are reused. Preparing the native tools or SDK may download hundreds of MB and requires at least 1.2 GiB free space. By continuing you accept the Android SDK license at https://developer.android.com/studio/terms . Repairs missing or unusable native tools by updating Termux base packages, keeping existing configuration and refusing package removal.</string>
     <string name="ide_install_ndk">Install Gradle NDK</string>
     <string name="ide_install_ndk_description">Installs ARM64 Android NDK %1$s from HomuHomu833/android-ndk-custom in ANDROID_HOME/ndk/%1$s. The download is about 147 MB and the installed NDK uses about 1.5 GB. Use this version in your project’s ndkVersion.</string>
     <string name="ide_ndk_installed">Gradle NDK: %1$s</string>
@@ -116,4 +116,12 @@
     <string name="ide_no_projects">No projects yet. Create a project or import an existing one to get started.</string>
     <string name="ide_loading_projects">Loading projects…</string>
     <string name="ide_all_projects">All projects</string>
+    <string name="ide_editor_extra_keys">Editor extra keys</string>
+    <string name="ide_keys_layout">Extra keys layout</string>
+    <string name="ide_keys_preview">Preview</string>
+    <string name="ide_keys_options">Layout options</string>
+    <string name="ide_keys_copy_terminal">Copy terminal layout</string>
+    <string name="ide_keys_invalid">Invalid layout: %1$s</string>
+    <string name="ide_keys_help">Edit rows and key order using the terminal matrix format. Example: [[\'TAB\', {key:\'(\', popup:\')\'}, {macro:\'CTRL z\', display:\'Undo\'}]]. Supports key, display, macro and popup. Preview never sends input. Changes apply after confirming editor preferences.</string>
+    <string name="ide_debug_step_help">Step controls become available when the debugger is paused.</string>
 </resources>

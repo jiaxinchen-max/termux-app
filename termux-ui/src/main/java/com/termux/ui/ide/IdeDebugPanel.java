@@ -38,7 +38,7 @@ public final class IdeDebugPanel extends LinearLayout {
             b.setContentDescription(c.getText(labels[i]));TooltipCompat.setTooltipText(b,c.getText(labels[i]));b.setOnClickListener(v->{if(action.equals("stop"))stop.run();else {IdeDebugSession s=session();if(s!=null)s.control(action);}});
             icons.addView(b,new LayoutParams(dp(40),dp(44)));controls.add(b);
         }
-        status=label("");status.setTextIsSelectable(true);addView(status,new LayoutParams(-1,-2));
+        status=label("");IdeHelp.bind(status,R.string.ide_debug_step_help);status.setTextIsSelectable(true);addView(status,new LayoutParams(-1,-2));
         ScrollView scroll=new ScrollView(c);rows=new LinearLayout(c);rows.setOrientation(VERTICAL);scroll.addView(rows);addView(scroll,new LayoutParams(-1,0,1));
         expanded.put("stack",true);expanded.put("variables",true);expanded.put("breakpoints",true);refresh();
     }

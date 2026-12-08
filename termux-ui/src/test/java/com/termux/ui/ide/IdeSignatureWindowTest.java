@@ -31,6 +31,11 @@ public class IdeSignatureWindowTest {
                 Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50));
                 assertTrue(editor.isSignatureShowing()); assertTrue(editor.hasFocus());
                 assertEquals(offset, editor.getSelectionStart()); assertEquals(original, editor.getText().toString());
+                editor.visibleContent(20,200);
+                IdeSignatureWindow window=org.robolectric.util.ReflectionHelpers.getField(editor,"signatureWindow");
+                int y=org.robolectric.util.ReflectionHelpers.getField(window,"windowY");
+                assertTrue(editor.isSignatureShowing());assertTrue(y>=20);assertTrue(y+window.getHeight()<=200);
+                assertEquals(offset,editor.getSelectionStart());assertEquals(original,editor.getText().toString());
                 editor.hideSignature(); assertFalse(editor.isSignatureShowing());
                 editor.showSignature(""); assertFalse(editor.isSignatureShowing());
             } finally { editor.release(); }

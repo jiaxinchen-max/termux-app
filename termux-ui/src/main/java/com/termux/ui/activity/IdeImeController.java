@@ -23,6 +23,8 @@ final class IdeImeController implements AutoCloseable, ViewTreeObserver.OnPreDra
     private final View root;
     private final Anchor fallback;
     private View layer;
+    private IdeEditorKeysBar editorKeys;
+    void editorKeys(IdeEditorKeysBar value) { editorKeys=value; }
     private View focused;
     private float anchorTop, anchorBottom, targetPan;
     private int keyboardBottom;
@@ -72,7 +74,8 @@ final class IdeImeController implements AutoCloseable, ViewTreeObserver.OnPreDra
         int[] origin = new int[2]; root.getRootView().getLocationOnScreen(origin);
         int safeBottom = origin[1] + root.getRootView().getHeight() - ime;
         int safeTop = origin[1] + (insets == null ? 0 : insets.getInsets(WindowInsetsCompat.Type.statusBars() | WindowInsetsCompat.Type.displayCutout()).top);
-        apply(activity.getCurrentFocus(), ime, safeTop, safeBottom);
+        View focus=activity.getCurrentFocus();
+        apply(focus, ime, safeTop, safeBottom-(editorKeys==null?0:editorKeys.reservedHeight(focus)));
     }
     void apply(View focus, int ime, int safeTop, int safeBottom) {
         if (ime <= 0 || focus == null || layer == null || !inside(focus, layer)) { reset(); return; }

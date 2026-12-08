@@ -30,7 +30,7 @@ final class IdeSignatureWindow extends EditorPopupWindow {
         if (value.length() == 0 || !editor.isEditable() || !editor.isAttachedToWindow()) { dismiss(); return; }
         if (!text.getText().toString().contentEquals(value)) { text.setText(value); scroll.scrollTo(0, 0); }
         int inset = Math.round(8 * editor.getDpUnit()), width = editor.getWidth() - inset * 2;
-        int height = Math.min(Math.round(200 * editor.getDpUnit()), editor.getHeight() / 3);
+        int height = Math.min(Math.round(200 * editor.getDpUnit()), (editor.visibleBottom()-editor.visibleTop()) / 3);
         if (width <= 0 || height <= 0) { dismiss(); return; }
         scroll.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.AT_MOST),
             View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.AT_MOST));
@@ -40,8 +40,9 @@ final class IdeSignatureWindow extends EditorPopupWindow {
             editor.getWidth() - measuredWidth - inset));
         int bottom = (int)editor.getCharOffsetY(line, column);
         int above = bottom - editor.getRowHeight() - measuredHeight - inset;
-        int y = above >= inset ? above : Math.max(inset, Math.min(bottom + inset, editor.getHeight() - measuredHeight - inset));
+        int y = above >= editor.visibleTop()+inset ? above : Math.max(editor.visibleTop()+inset, Math.min(bottom + inset, editor.visibleBottom() - measuredHeight - inset));
         setSize(measuredWidth, measuredHeight); setLocationAbsolutely(x, y); show();
     }
+    void reposition() { if (isShowing()) display(text.getText()); }
     void close() { dismiss(); unregister(); }
 }
