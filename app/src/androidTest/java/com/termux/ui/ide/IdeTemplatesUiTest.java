@@ -72,7 +72,10 @@ public class IdeTemplatesUiTest {
     openWizard(scenario,app);select(app,R.id.ide_template_kind,R.string.ide_template_platform);set(R.id.ide_template_name,"../escape");onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());onView(withId(R.id.ide_template_error)).inRoot(isDialog()).check((view,error)->assertFalse(((TextView)view).getText().toString().isEmpty()));
     set(R.id.ide_template_name,java.getName());set(R.id.ide_template_package,"com.example.templatejava");onView(withId(R.id.ide_template_kts)).inRoot(isDialog()).perform(scrollTo()).check((view,error)->{if(((CheckBox)view).isChecked())view.performClick();});onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());await(scenario,a->new File(java,".termux-ide.properties").isFile());
     assertTrue(new File(java,"app/src/main/java/com/example/templatejava/MainActivity.java").isFile());String platform=IdeManifestSourcesUiTest.read(new File(java,"app/build.gradle"));assertFalse(platform.contains("androidx.appcompat"));assertTrue(IdeManifestSourcesUiTest.read(new File(java,"build.gradle")).contains("8.5.2"));
-    welcome(scenario,ws);openWizard(scenario,app);
+    onView(allOf(withContentDescription(R.string.ide_more),isDisplayed())).perform(click());
+    onView(withText(R.string.ide_projects)).inRoot(isPlatformPopup()).perform(click());
+    onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());
+    openWizard(scenario,app);
     set(R.id.ide_template_name,java.getName());
     onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());
     onView(withId(R.id.ide_template_error)).inRoot(isDialog()).check((view,error)->assertEquals(app.getString(R.string.ide_template_exists),((TextView)view).getText().toString()));
@@ -89,7 +92,11 @@ public class IdeTemplatesUiTest {
    restore(prefs,old);restore(recent,oldRecent);IdePreference.setEnabled(app,enabled);assertEquals(before,ws.projects());
   }
  }
- private static void openWizard(ActivityScenario<IdeActivity> scenario,Context app){await(scenario,a->clickLabel(a.findViewById(android.R.id.content),app.getString(R.string.ide_new_project),false));await(scenario,a->a.getSupportFragmentManager().findFragmentByTag("ide-template-wizard")!=null);}
+ private static void openWizard(ActivityScenario<IdeActivity> scenario,Context app){
+  await(scenario,a->clickLabel(a.findViewById(android.R.id.content),app.getString(R.string.ide_new_project),false));
+  onView(withText(app.getString(R.string.ide_android_project))).inRoot(isDialog()).perform(click());
+  await(scenario,a->a.getSupportFragmentManager().findFragmentByTag("ide-template-wizard")!=null,90000);
+ }
  private static void welcome(ActivityScenario<IdeActivity> scenario,IdeWorkspace ws){scenario.onActivity(a->{try{java.lang.reflect.Field d=IdeActivity.class.getDeclaredField("directory");d.setAccessible(true);d.set(a,ws.root);java.lang.reflect.Method show=IdeActivity.class.getDeclaredMethod("showDirectory");show.setAccessible(true);show.invoke(a);}catch(Exception e){throw new AssertionError(e);}});}
  private static void set(int id,String value){onView(withId(id)).inRoot(isDialog()).perform(scrollTo(),replaceText(value),androidx.test.espresso.action.ViewActions.closeSoftKeyboard());}
  private static void select(Context app,int id,int label){onView(withId(id)).inRoot(isDialog()).perform(scrollTo(),click());onData(equalTo(app.getString(label))).inRoot(isPlatformPopup()).perform(click());}

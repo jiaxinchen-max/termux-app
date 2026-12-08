@@ -2,6 +2,7 @@ package com.termux.ui.ide;
 
 import android.content.Context;
 import android.os.*;
+import com.termux.ui.components.DownloadControl;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -14,14 +15,6 @@ import java.util.regex.*;
 @androidx.annotation.RequiresApi(26)
 final class IdeDebugTask {
     private IdeDebugTask(){}
-    static File helper(Context context,File directory)throws Exception {
-        File jar=new File(directory,"debug-agent.jar");
-        copy(context,"ide/debug/debug-agent.jar",jar);
-        String digest;
-        try(InputStream in=context.getAssets().open("ide/debug/debug-agent.sha256")){ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] bytes=new byte[256];int n;while((n=in.read(bytes))>=0){if(out.size()+n>256)throw new IOException("Invalid debug helper digest");out.write(bytes,0,n);}digest=new String(out.toByteArray(),StandardCharsets.UTF_8).trim();}
-        if(jar.length()>512*1024||!digest.matches("[a-f0-9]{64}")||!digest.equals(IdeBreakpointStore.hash(Files.readAllBytes(jar.toPath()))))throw new IOException("Debug helper digest mismatch");
-        return jar;
-    }
     static void copy(Context context,String asset,File file)throws IOException {
         try(InputStream in=context.getAssets().open(asset)){Files.copy(in,file.toPath(),StandardCopyOption.REPLACE_EXISTING);}
     }
@@ -65,10 +58,13 @@ final class IdeDebugTask {
         String artifactDigest=artifact(executable,java);
         Properties snapshot=new Properties();snapshot.setProperty("executable",executable.getCanonicalPath());snapshot.setProperty("source",sources.fingerprint());snapshot.setProperty("artifact",artifactDigest);
         try(OutputStream out=new FileOutputStream(new File(directory,"debug-snapshot.properties"))){snapshot.store(out,null);}
-        File helper=java?helper(context,directory):null;
+        File helper=null;
         if(java) {
             int code=runner.run(Arrays.asList(new File(tools.javaHome,"bin/java").getPath(),"--add-modules","jdk.jdi","-version"));
             if(code!=0)throw new IOException("The selected JDK does not provide jdk.jdi.");
+            helper=IdeToolingRuntime.prepareDebugAgent(context,
+                ()->cancelled.getAsBoolean()?DownloadControl.Decision.CANCEL:DownloadControl.Decision.CONTINUE,
+                (done,total)->{});
         }
         if(runner.run(Arrays.asList(new File(tools.prefix,"bin/mkfifo").getPath(),"-m","600",new File(directory,"debug.events").getPath(),new File(directory,"debug.commands").getPath()))!=0)
             throw new IOException("Cannot create private debug channels");

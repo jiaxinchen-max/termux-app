@@ -1,5 +1,7 @@
 # AndroidIDE native Java 语言服务适配
 
+当前运行版本为 v34。静态成员索引在独立后台线程构建，普通源码编辑复用同一类库索引。[v34 对应源码](https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-source-709acef65c48d68329ef919912c9761aa2174429792c37367ac48a0021d614da.zip)
+
 使用固定上游 `77ee1a3` 的定制 javac 及原始 FindCompletionsAt、FindReferences 等 AST 访问器。
 主机适配代码位于 src/，原始文件位于 upstream/ 并逐字节校验；保留 GPLv3 版权声明。
 

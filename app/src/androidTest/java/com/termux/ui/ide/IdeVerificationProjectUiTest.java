@@ -106,7 +106,8 @@ public class IdeVerificationProjectUiTest {
             assertTrue(workspace.projects().isEmpty());
 
             clickControl(scenario, R.string.ide_new_project);
-            await(scenario, a -> a.getSupportFragmentManager().findFragmentByTag("ide-template-wizard") != null);
+            onView(withText(app.getString(R.string.ide_android_project))).inRoot(isDialog()).perform(click());
+            await(scenario, a -> a.getSupportFragmentManager().findFragmentByTag("ide-template-wizard") != null, 90000);
             onView(withId(R.id.ide_template_kind)).inRoot(isDialog()).perform(scrollTo(), click());
             onData(equalTo(app.getString(R.string.ide_template_platform))).inRoot(isPlatformPopup()).perform(click());
             field(R.id.ide_template_name, NAME);
@@ -447,7 +448,7 @@ public class IdeVerificationProjectUiTest {
             }
             Map<File, Long> archives = installedToolchainArchives();
             archiveCount = archives.size();
-            assertTrue(archives.size() >= 9);
+            assertTrue(archives.size() >= 10);
             Properties repeated = prepareToolchain(scenario, jobs, prepared.getProperty("id"));
             for (Map.Entry<File, Long> entry : archives.entrySet()) {
                 assertEquals(entry.getKey().getName(), entry.getValue().longValue(), entry.getKey().lastModified());
@@ -469,7 +470,7 @@ public class IdeVerificationProjectUiTest {
         Properties prepared = awaitJob(jobs, previous, "prepare", "", 105000);
         String log = jobs.log(prepared);
         for (String component : new String[] {"Gradle Tooling", "Java language", "XML language", "Android resources",
-                "Tree-sitter", "Layout preview", "Project templates", "Template gallery", "Runtime logs"}) {
+                "Tree-sitter", "Layout preview", "Project templates", "Template gallery", "Runtime logs", "Java debugger"}) {
             assertTrue(log, log.contains(component + " ready"));
         }
         return prepared;
@@ -478,7 +479,7 @@ public class IdeVerificationProjectUiTest {
     private Map<File, Long> installedToolchainArchives() throws Exception {
         Map<File, Long> result = new LinkedHashMap<>();
         File directory = new File(app.getFilesDir(), "ide-components/install");
-        for (String group : new String[] {"tooling", "java", "xml", "resources", "syntax", "drawables", "templates", "logsender"}) {
+        for (String group : new String[] {"tooling", "java", "xml", "resources", "syntax", "drawables", "templates", "logsender", "debug"}) {
             for (String name : app.getAssets().list("ide/" + group)) {
                 if (!name.endsWith(".properties")) continue;
                 Properties pin = new Properties();

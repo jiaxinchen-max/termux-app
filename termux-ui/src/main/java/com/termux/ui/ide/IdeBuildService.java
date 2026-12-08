@@ -714,6 +714,7 @@ public final class IdeBuildService extends Service {
             prepareComponent(log, "Project templates", (control, progress) -> IdeToolingRuntime.prepareTemplates(this, control, progress));
             prepareComponent(log, "Template gallery", (control, progress) -> IdeToolingRuntime.prepareTemplateGallery(this, control, progress));
             prepareComponent(log, "Runtime logs", (control, progress) -> IdeToolingRuntime.prepareLogSender(this, control, progress));
+            prepareComponent(log, "Java debugger", (control, progress) -> IdeToolingRuntime.prepareDebugAgent(this, control, progress));
         }
     }
 

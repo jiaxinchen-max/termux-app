@@ -6,10 +6,10 @@ Upstream: jiaxinchen-max/AndroidIDE at `77ee1a315f34b9ed74a9da94f94a0dc276f72ff6
 
 75 original Kotlin files, original Permission/constants and six pure AndroidUtils methods are compiled on the Linux builder at port 6013. Original models/constraints/provider and all eight project recipes/assets are used. Android view rendering is replaced only by the small host parameter wizard. See `openspec/changes/port-complete-androidide/evidence/templates-remote-tests.json` for the exact compiled surface and adaptations.
 
-Runtime v2 SHA256: `d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64`, 541529 bytes.
+Runtime v3 SHA256: `dca8f17822e222f1fc422d72e0adede5bd3e24eadb6ddb2ee6fc24e544a19df0`, 541529 bytes.
 
 Corresponding source (implementation, unmodified SHA-locked upstream, generation adapter, tests, packaging, licenses and build scripts):
-https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-templates-source-d84e7968502bdef2b8129c2341f89bb1715bfdc75b99a075f0b6289631c24f64.zip
+https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-templates-source-dca8f17822e222f1fc422d72e0adede5bd3e24eadb6ddb2ee6fc24e544a19df0.zip
 
 Reproduction uses Linux/Corretto17.0.10+7/Gradle8.7/Kotlin1.9.24 and the separately published exact dependencies. The host uses its shared Java, XML and Tooling pins for the four-JAR classpath.
 

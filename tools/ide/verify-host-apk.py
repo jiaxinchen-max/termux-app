@@ -71,7 +71,7 @@ def verify(apk):
             errors.append('Stale template gallery pin')
         if any(name.startswith('assets/ide/templates/') and name.endswith('.png') for name in archive.namelist()):
             errors.append('Optional template previews embedded in host')
-        for component in ['tooling', 'java', 'xml', 'templates', 'logsender', 'drawables', 'resources', 'syntax']:
+        for component in ['tooling', 'java', 'xml', 'templates', 'logsender', 'drawables', 'resources', 'syntax', 'debug']:
             name = f'ide/{component}/component.properties'
             if archive.read('assets/' + name) != (ROOT / 'termux-ui/src/main/assets' / name).read_bytes():
                 errors.append('Stale component pin: ' + component)

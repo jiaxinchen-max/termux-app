@@ -92,41 +92,8 @@ def generateSupervisor = tasks.register('generateIdeSupervisorAssets') {
 android.sourceSets.main.assets.srcDir supervisorAssets
 tasks.named('preBuild').configure { dependsOn generateSupervisor }
 
-// Compile the small JDI bridge for the native JDK; these classes never load in ART.
-def debugClasses = layout.buildDirectory.dir('intermediates/ide-debug-classes')
-def compileDebugAgent = tasks.register('compileIdeDebugAgent', JavaCompile) {
-    source rootProject.fileTree('tools/ide/debug/src') { include '**/*.java' }
-    source rootProject.fileTree('tools/ide/debug/common') { include '**/*.java' }
-    classpath = files()
-    destinationDirectory.set(debugClasses)
-    options.release.set(17)
-    options.encoding = 'UTF-8'
-}
-def debugAgent = tasks.register('packageIdeDebugAgent', Jar) {
-    dependsOn compileDebugAgent
-    from debugClasses
-    destinationDirectory.set(layout.buildDirectory.dir('intermediates/ide-debug-agent'))
-    archiveFileName.set('debug-agent.jar')
-    preserveFileTimestamps = false
-    reproducibleFileOrder = true
-    manifest { attributes('Main-Class': 'com.termux.ide.debug.DebugAgent') }
-}
-def debugAssets = tasks.register('generateIdeDebugAssets') {
-    dependsOn debugAgent
-    inputs.file debugAgent.flatMap { it.archiveFile }
-    outputs.dir layout.buildDirectory.dir('generated/ide-debug-assets')
-    doLast {
-        def output = layout.buildDirectory.dir('generated/ide-debug-assets/ide/debug').get().asFile
-        output.mkdirs()
-        def jar = debugAgent.get().archiveFile.get().asFile
-        copy { from jar; into output }
-        def hash = java.security.MessageDigest.getInstance('SHA-256').digest(jar.bytes).encodeHex().toString()
-        new File(output, 'debug-agent.sha256').setText(hash + '\n', 'UTF-8')
-    }
-}
+// Keep only the wire codec in ART. The JDI bridge runs in the Termux JDK.
 android.sourceSets.main.java.srcDir rootProject.file('tools/ide/debug/common')
-android.sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/ide-debug-assets')
-tasks.named('preBuild').configure { dependsOn debugAssets }
 
 dependencies {
     implementation project(':ide-editor')

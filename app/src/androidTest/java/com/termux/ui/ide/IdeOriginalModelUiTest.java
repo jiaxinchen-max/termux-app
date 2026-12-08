@@ -143,7 +143,10 @@ public class IdeOriginalModelUiTest {
     }
     interface Condition { boolean matches(IdeActivity activity); }
     static void await(ActivityScenario<IdeActivity> scenario, Condition condition) {
-        long deadline = SystemClock.uptimeMillis() + 20000;
+        await(scenario, condition, 20000);
+    }
+    static void await(ActivityScenario<IdeActivity> scenario, Condition condition, long timeoutMillis) {
+        long deadline = SystemClock.uptimeMillis() + timeoutMillis;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(a -> result.set(condition.matches(a)));
             if (result.get()) return; SystemClock.sleep(100);

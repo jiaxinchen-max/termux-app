@@ -138,6 +138,11 @@ final class IdeToolingRuntime {
             return prepareArchive(context, new Pin(input, "template-gallery", "Termux-Template-Gallery-Protocol"), control, progress);
         }
     }
+    static File prepareDebugAgent(Context context, DownloadControl control, Progress progress) throws Exception {
+        try (InputStream input = context.getAssets().open("ide/debug/component.properties")) {
+            return prepareArchive(context, new Pin(input, "debug-agent", "Termux-Debug-Agent-Protocol"), control, progress);
+        }
+    }
     static File prepareArchive(Context context, Pin pin, DownloadControl control, Progress progress) throws Exception {
         return prepare(new File(context.getFilesDir(), "ide-components"), pin, control, progress,
             url -> (HttpURLConnection) url.openConnection());

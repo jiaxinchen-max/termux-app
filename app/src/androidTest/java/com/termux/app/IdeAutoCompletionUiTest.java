@@ -16,10 +16,12 @@ import io.github.rosemoe.sora.widget.component.EditorAutoCompletion;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.security.MessageDigest;
 import java.util.*;
 import java.util.concurrent.atomic.*;
 import org.hamcrest.Description;
 import org.hamcrest.TypeSafeMatcher;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -35,14 +37,54 @@ import static org.hamcrest.Matchers.*;
 @SdkSuppress(minSdkVersion = 26)
 public class IdeAutoCompletionUiTest {
     @Test(timeout = 180000) public void staticSdkMembersCompleteFromThePopupAndNavigateToInstalledSources() throws Exception {
-        verifyStaticSdkCompletion(true);
+        verifyStaticSdkCompletion(true, completionProjectName());
     }
     @Test(timeout = 120000) public void defaultCompletionAcceptsCandidatesByTouchOrTab() throws Exception {
-        verifyStaticSdkCompletion(false);
-    }
-    private void verifyStaticSdkCompletion(boolean verifyNavigation) throws Exception {
+        String platform = InstrumentationRegistry.getArguments().getString("completionAndroidJar");
+        if (platform == null) {
+            verifyStaticSdkCompletion(false, completionProjectName());
+            return;
+        }
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        String projectName = InstrumentationRegistry.getArguments().getString("completionProject", "RainbowVulkanSnake");
+        IdeWorkspace workspace = new IdeWorkspace(new File(context.getFilesDir(), "home/projects"));
+        File project = workspace.project("ui-static-completion-" + UUID.randomUUID());
+        File app = new File(project, "app");
+        File sources = new File(app, "src/main/java");
+        File androidJar = new File(platform).getCanonicalFile();
+        assertTrue(androidJar.isFile());
+        assertTrue(sources.mkdirs());
+        byte[] pathDigest = MessageDigest.getInstance("SHA-256")
+            .digest(project.getCanonicalPath().getBytes(StandardCharsets.UTF_8));
+        StringBuilder modelName = new StringBuilder();
+        for (byte value : pathDigest) modelName.append(String.format(Locale.ROOT, "%02x", value & 255));
+        File model = new File(context.getFilesDir(), "ide-project-models/" + modelName + ".json");
+        try {
+            workspace.write(new File(project, "settings.gradle"), "include ':app'\n");
+            workspace.write(new File(app, "build.gradle"), "");
+            JSONObject module = new JSONObject().put("type", "Android").put("variant", "debug")
+                .put("metadata", new JSONObject().put("projectPath", ":app").put("projectDir", app.getCanonicalPath())
+                    .put("namespace", "probe")
+                    .put("javaCompileOptions", new JSONObject().put("javaSourceVersion", "17")))
+                .put("bootClasspaths", new JSONArray().put(androidJar.getPath()))
+                .put("selectedSourceSets", new JSONArray().put(new JSONObject().put("name", "main")
+                    .put("javaDirectories", new JSONArray().put(sources.getCanonicalPath()))));
+            new IdeProjectModelStore(context.getFilesDir()).write(project, new JSONObject()
+                .put("project", project.getCanonicalPath()).put("syncedAt", System.currentTimeMillis())
+                .put("configurationFingerprint", IdeModelFingerprint.capture(project))
+                .put("toolchainIdentity", new IdeToolchain(context).identity()).put("modules", new JSONArray().put(module)));
+            verifyStaticSdkCompletion(false, project.getName());
+        } finally {
+            Files.deleteIfExists(model.toPath());
+            workspace.deleteProject(project);
+        }
+    }
+
+    private static String completionProjectName() {
+        return InstrumentationRegistry.getArguments().getString("completionProject", "RainbowVulkanSnake");
+    }
+
+    private void verifyStaticSdkCompletion(boolean verifyNavigation, String projectName) throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         File project = new IdeWorkspace(new File(context.getFilesDir(), "home/projects")).project(projectName);
         String name = "StaticPopupProbe" + UUID.randomUUID().toString().replace("-", "");
         File file = new File(project, "app/src/main/java/" + name + ".java");

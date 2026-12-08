@@ -1,0 +1,691 @@
+{
+  "date": "2026-12-08",
+  "component_builder_port": 6013,
+  "component_builds": {
+    "job": "/home/builder/ide-component-builder/jobs/a0e875fd51e44d0dbe97fbb82f52fb29",
+    "java": {
+      "component": "androidide-java-language-709acef65c48d68329ef919912c9761aa2174429792c37367ac48a0021d614da.jar",
+      "bytes": 9964320,
+      "sha256": "709acef65c48d68329ef919912c9761aa2174429792c37367ac48a0021d614da",
+      "reproduction_jdk": "Amazon Corretto 17.0.10+7",
+      "reproduction_image": "amazoncorretto@sha256:70bc16a8e1473da4efff24782c83abe02af73f63fc2c2e36936e7a2342ffdb90",
+      "source": "androidide-java-language-source-709acef65c48d68329ef919912c9761aa2174429792c37367ac48a0021d614da.zip",
+      "source_bytes": 3474688,
+      "source_sha256": "d89e60a7fb163054e0ad05a01ada5f45b607d3c8f2b03d05d686602291c7e7cc",
+      "pinned_source_files": 751,
+      "tests": {
+        "tests": 225,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "reproduction_tests": {
+        "tests": 225,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "pin": "java-language-709acef65c48d68329ef919912c9761aa2174429792c37367ac48a0021d614da.properties",
+      "pin_bytes": 308,
+      "pin_sha256": "1870ecc866b3621e986735f279d94f50fa216a0563c5d5eef369497ba7981c85",
+      "source_reproduction": true
+    },
+    "templates": {
+      "component": "androidide-templates-dca8f17822e222f1fc422d72e0adede5bd3e24eadb6ddb2ee6fc24e544a19df0.jar",
+      "sha256": "dca8f17822e222f1fc422d72e0adede5bd3e24eadb6ddb2ee6fc24e544a19df0",
+      "bytes": 541529,
+      "pin": "templates-dca8f17822e222f1fc422d72e0adede5bd3e24eadb6ddb2ee6fc24e544a19df0.properties",
+      "pin_bytes": 302,
+      "pin_sha256": "67ce73f79dbeec14ce9c57c014b8a4e4617c9259a184414250614cddbede24c6",
+      "source": "androidide-templates-source-dca8f17822e222f1fc422d72e0adede5bd3e24eadb6ddb2ee6fc24e544a19df0.zip",
+      "source_bytes": 345712,
+      "source_sha256": "4d77b55e45586586fdc65c37f5c16df9b2b6f561fb2076d4c1e422f41ffcb285",
+      "upstream_files": 138,
+      "dependencies": [
+        {
+          "name": "java",
+          "path": "dependencies/java.jar",
+          "sha256": "709acef65c48d68329ef919912c9761aa2174429792c37367ac48a0021d614da",
+          "bytes": 9964320,
+          "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-709acef65c48d68329ef919912c9761aa2174429792c37367ac48a0021d614da.jar",
+          "source_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-source-709acef65c48d68329ef919912c9761aa2174429792c37367ac48a0021d614da.zip"
+        },
+        {
+          "name": "xml",
+          "path": "dependencies/xml.jar",
+          "sha256": "be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500",
+          "bytes": 10317422,
+          "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.jar",
+          "source_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-xml-language-source-be978556e486d631c4e44ec98e054856d1821608a7094a9fb493a60124a21500.zip"
+        },
+        {
+          "name": "tooling",
+          "path": "dependencies/tooling.jar",
+          "sha256": "85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17",
+          "bytes": 18212255,
+          "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-tooling-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.jar",
+          "source_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-tooling-source-85e19b9a31f4fbcecab2dd81d233d73f70505551c7d75b91a2e9cae496a2bd17.zip"
+        }
+      ],
+      "tests": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "reproduction_tests": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_reproduction": true
+    },
+    "source_reproduction": true,
+    "debug": {
+      "component": "ide-debug-agent-3c7fdfde77d9338fda96bce764a8b35664b60223ee021347f8a0fb114b5f6088.jar",
+      "bytes": 12142,
+      "sha256": "3c7fdfde77d9338fda96bce764a8b35664b60223ee021347f8a0fb114b5f6088",
+      "source": "ide-debug-agent-source-3c7fdfde77d9338fda96bce764a8b35664b60223ee021347f8a0fb114b5f6088.zip",
+      "source_bytes": 8416,
+      "source_sha256": "1afbaa3fe9b3a8bd0a5c51f6fab536cfe58c350a28b70bfbef8eec25e53e7f76",
+      "pin": "debug-agent-3c7fdfde77d9338fda96bce764a8b35664b60223ee021347f8a0fb114b5f6088.properties",
+      "pin_bytes": 296,
+      "pin_sha256": "53f7b128c07e2eb0ac880af2c8d1ef447a93486e0e79431d3a555cc7e016b006",
+      "jdk": "javac 17.0.10",
+      "protocol_handshake": true,
+      "source_reproduction": true
+    }
+  },
+  "anonymous_verified_assets": [
+    {
+      "id": 849953925,
+      "name": "androidide-java-language-709acef65c48d68329ef919912c9761aa2174429792c37367ac48a0021d614da.jar",
+      "size": 9964320,
+      "digest": "sha256:709acef65c48d68329ef919912c9761aa2174429792c37367ac48a0021d614da"
+    },
+    {
+      "id": 849954652,
+      "name": "androidide-java-language-source-709acef65c48d68329ef919912c9761aa2174429792c37367ac48a0021d614da.zip",
+      "size": 3474688,
+      "digest": "sha256:d89e60a7fb163054e0ad05a01ada5f45b607d3c8f2b03d05d686602291c7e7cc"
+    },
+    {
+      "id": 849954972,
+      "name": "java-language-709acef65c48d68329ef919912c9761aa2174429792c37367ac48a0021d614da.properties",
+      "size": 308,
+      "digest": "sha256:1870ecc866b3621e986735f279d94f50fa216a0563c5d5eef369497ba7981c85"
+    },
+    {
+      "id": 849955135,
+      "name": "androidide-templates-dca8f17822e222f1fc422d72e0adede5bd3e24eadb6ddb2ee6fc24e544a19df0.jar",
+      "size": 541529,
+      "digest": "sha256:dca8f17822e222f1fc422d72e0adede5bd3e24eadb6ddb2ee6fc24e544a19df0"
+    },
+    {
+      "id": 849955418,
+      "name": "androidide-templates-source-dca8f17822e222f1fc422d72e0adede5bd3e24eadb6ddb2ee6fc24e544a19df0.zip",
+      "size": 345712,
+      "digest": "sha256:4d77b55e45586586fdc65c37f5c16df9b2b6f561fb2076d4c1e422f41ffcb285"
+    },
+    {
+      "id": 849955617,
+      "name": "templates-dca8f17822e222f1fc422d72e0adede5bd3e24eadb6ddb2ee6fc24e544a19df0.properties",
+      "size": 302,
+      "digest": "sha256:67ce73f79dbeec14ce9c57c014b8a4e4617c9259a184414250614cddbede24c6"
+    },
+    {
+      "id": 849955726,
+      "name": "ide-debug-agent-3c7fdfde77d9338fda96bce764a8b35664b60223ee021347f8a0fb114b5f6088.jar",
+      "size": 12142,
+      "digest": "sha256:3c7fdfde77d9338fda96bce764a8b35664b60223ee021347f8a0fb114b5f6088"
+    },
+    {
+      "id": 849955875,
+      "name": "ide-debug-agent-source-3c7fdfde77d9338fda96bce764a8b35664b60223ee021347f8a0fb114b5f6088.zip",
+      "size": 8416,
+      "digest": "sha256:1afbaa3fe9b3a8bd0a5c51f6fab536cfe58c350a28b70bfbef8eec25e53e7f76"
+    },
+    {
+      "id": 849956016,
+      "name": "debug-agent-3c7fdfde77d9338fda96bce764a8b35664b60223ee021347f8a0fb114b5f6088.properties",
+      "size": 296,
+      "digest": "sha256:53f7b128c07e2eb0ac880af2c8d1ef447a93486e0e79431d3a555cc7e016b006"
+    }
+  ],
+  "preliminary_device_rpc": {
+    "serial": "emulator-5556",
+    "transport": "local adb",
+    "notes": "Executed before the device selection changed to emulator-5554. Host QEMU process pressure makes these preliminary timings.",
+    "v33": [
+      {
+        "android_sha256": "6cea1df3efb77103ac3e2beb9bf4718964b0e0869ab16d39d29d5cbae1c147ad",
+        "event": "inputs",
+        "jar_sha256": "db7608640a75b0c15d06e83fddcca97e9e872fa690c6f9278e022860680262d3",
+        "java": "/data/data/com.termux/files/usr/lib/jvm/java-17-openjdk/bin/java",
+        "options": [
+          "-Xmx512m",
+          "-XX:TieredStopAtLevel=1",
+          "-Dfile.encoding=UTF-8"
+        ]
+      },
+      {
+        "event": "metadata",
+        "index": null,
+        "ms": 8737.22
+      },
+      {
+        "cache_hit": false,
+        "count": 21,
+        "event": "completion",
+        "index_pending": null,
+        "label": "member-first",
+        "ms": 28173.96,
+        "sample": [
+          "print",
+          "print",
+          "print",
+          "print",
+          "print",
+          "print"
+        ]
+      },
+      {
+        "cache_hit": true,
+        "count": 21,
+        "event": "completion",
+        "index_pending": null,
+        "label": "member-repeat",
+        "ms": 72.59,
+        "sample": [
+          "print",
+          "print",
+          "print",
+          "print",
+          "print",
+          "print"
+        ]
+      },
+      {
+        "cache_hit": false,
+        "count": 21,
+        "event": "completion",
+        "index_pending": null,
+        "label": "member-edited",
+        "ms": 5066.92,
+        "sample": [
+          "print",
+          "print",
+          "print",
+          "print",
+          "print",
+          "print"
+        ]
+      },
+      {
+        "cache_hit": false,
+        "count": 1,
+        "event": "completion",
+        "index_pending": null,
+        "label": "class-first",
+        "ms": 6281.69,
+        "sample": [
+          "ArrayList"
+        ]
+      },
+      {
+        "cache_hit": true,
+        "count": 1,
+        "event": "completion",
+        "index_pending": null,
+        "label": "class-repeat",
+        "ms": 89.89,
+        "sample": [
+          "ArrayList"
+        ]
+      },
+      {
+        "cache_hit": false,
+        "count": 1,
+        "event": "completion",
+        "index_pending": null,
+        "label": "class-edited",
+        "ms": 4432.15,
+        "sample": [
+          "ArrayList"
+        ]
+      },
+      {
+        "event": "reaped",
+        "exit": 0
+      },
+      {
+        "event": "cleanup",
+        "exists": false
+      }
+    ],
+    "v34": [
+      {
+        "android_sha256": "6cea1df3efb77103ac3e2beb9bf4718964b0e0869ab16d39d29d5cbae1c147ad",
+        "event": "inputs",
+        "jar_sha256": "709acef65c48d68329ef919912c9761aa2174429792c37367ac48a0021d614da",
+        "java": "/data/data/com.termux/files/usr/lib/jvm/java-17-openjdk/bin/java",
+        "options": [
+          "-Xmx512m",
+          "-XX:TieredStopAtLevel=1",
+          "-Dfile.encoding=UTF-8"
+        ]
+      },
+      {
+        "event": "metadata",
+        "index": "background-static-v1",
+        "ms": 2181.79
+      },
+      {
+        "cache_hit": false,
+        "count": 21,
+        "event": "completion",
+        "index_pending": true,
+        "label": "member-first",
+        "ms": 11671.32,
+        "sample": [
+          "print",
+          "print",
+          "print",
+          "print",
+          "print",
+          "print"
+        ]
+      },
+      {
+        "cache_hit": true,
+        "count": 21,
+        "event": "completion",
+        "index_pending": false,
+        "label": "member-repeat",
+        "ms": 103.09,
+        "sample": [
+          "print",
+          "print",
+          "print",
+          "print",
+          "print",
+          "print"
+        ]
+      },
+      {
+        "cache_hit": false,
+        "count": 21,
+        "event": "completion",
+        "index_pending": false,
+        "label": "member-edited",
+        "ms": 5875.58,
+        "sample": [
+          "print",
+          "print",
+          "print",
+          "print",
+          "print",
+          "print"
+        ]
+      },
+      {
+        "cache_hit": false,
+        "count": 1,
+        "event": "completion",
+        "index_pending": false,
+        "label": "class-first",
+        "ms": 3402.05,
+        "sample": [
+          "ArrayList"
+        ]
+      },
+      {
+        "cache_hit": true,
+        "count": 1,
+        "event": "completion",
+        "index_pending": false,
+        "label": "class-repeat",
+        "ms": 88.54,
+        "sample": [
+          "ArrayList"
+        ]
+      },
+      {
+        "cache_hit": false,
+        "count": 1,
+        "event": "completion",
+        "index_pending": false,
+        "label": "class-edited",
+        "ms": 452.92,
+        "sample": [
+          "ArrayList"
+        ]
+      },
+      {
+        "cache_hit": false,
+        "count": 3,
+        "event": "completion",
+        "index_pending": false,
+        "label": "static-refresh",
+        "ms": 249.63,
+        "sample": [
+          "requireNonNull",
+          "requireNonNullElse",
+          "requireNonNullElseGet"
+        ]
+      },
+      {
+        "event": "reaped",
+        "exit": 0
+      },
+      {
+        "event": "cleanup",
+        "exists": false
+      }
+    ]
+  },
+  "current_emulator": "emulator-5554",
+  "host_packaging": {
+    "status": "passed",
+    "apk_sha256": "03d576c2d4469ae8114c9a9fc56d24f11077974b81569884fdb851e2a56c0c03",
+    "apk_bytes": 46516881,
+    "dex_count": 17,
+    "defined_classes": 16508,
+    "missing_classes": [],
+    "errors": [],
+    "unit_tests": {
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "recovered_from": "User authorized closing Pixel Fold API 35; 2348 zombie children were reaped.",
+    "delivery": "build/ide-delivery/termux-app-androidide-arm64-debug.apk"
+  },
+  "device_acceptance": {
+    "serial": "emulator-5554",
+    "transport": "local Android SDK adb",
+    "android_api": 34,
+    "abi": "arm64-v8a",
+    "installed_apk_sha256": "03d576c2d4469ae8114c9a9fc56d24f11077974b81569884fdb851e2a56c0c03",
+    "test_apk_sha256_first_phase": "1e3bfe38abb1b70ead4337a3561083671a552200974e26ed8657f479dfd63f55",
+    "test_apk_sha256_template_phase": "773f3223414f2e2da068d6fb5c7e5dbe3a54fdce56e34cdc0507a801b6683c49",
+    "tests": {
+      "host-startup": {
+        "passed": 1,
+        "seconds": 0.113
+      },
+      "debug-agent": {
+        "passed": 1,
+        "seconds": 8.237
+      },
+      "completion-ui": {
+        "passed": 1,
+        "seconds": 23.685
+      },
+      "templates-ui-final": {
+        "passed": 2,
+        "seconds": 23.503
+      }
+    },
+    "template_metrics": {
+      "status": "passed",
+      "eight_original_template_choices": true,
+      "cancel_and_invalid_name_and_existing_project_rejected": true,
+      "parameters_and_template_survive_recreation": true,
+      "original_java_platform_groovy_files": true,
+      "compose_kotlin_only_and_original_theme_kts_files": true,
+      "verified_gradle87_wrapper_and_license": true,
+      "native_tasks_reaped_and_removed": true,
+      "gradle_jobs": 0,
+      "elapsed_ms": 12033
+    },
+    "benchmark": {
+      "v33": [
+        {
+          "android_sha256": "6cea1df3efb77103ac3e2beb9bf4718964b0e0869ab16d39d29d5cbae1c147ad",
+          "event": "inputs",
+          "jar_sha256": "db7608640a75b0c15d06e83fddcca97e9e872fa690c6f9278e022860680262d3",
+          "java": "/data/data/com.termux/files/usr/lib/jvm/java-17-openjdk/bin/java",
+          "options": [
+            "-Xmx512m",
+            "-XX:TieredStopAtLevel=1",
+            "-Dfile.encoding=UTF-8"
+          ]
+        },
+        {
+          "event": "metadata",
+          "index": null,
+          "ms": 5133.02
+        },
+        {
+          "cache_hit": false,
+          "count": 21,
+          "event": "completion",
+          "index_pending": null,
+          "label": "member-first",
+          "ms": 7743.78,
+          "sample": [
+            "print",
+            "print",
+            "print",
+            "print",
+            "print",
+            "print"
+          ]
+        },
+        {
+          "cache_hit": true,
+          "count": 21,
+          "event": "completion",
+          "index_pending": null,
+          "label": "member-repeat",
+          "ms": 84.4,
+          "sample": [
+            "print",
+            "print",
+            "print",
+            "print",
+            "print",
+            "print"
+          ]
+        },
+        {
+          "cache_hit": false,
+          "count": 21,
+          "event": "completion",
+          "index_pending": null,
+          "label": "member-edited",
+          "ms": 332.66,
+          "sample": [
+            "print",
+            "print",
+            "print",
+            "print",
+            "print",
+            "print"
+          ]
+        },
+        {
+          "cache_hit": false,
+          "count": 1,
+          "event": "completion",
+          "index_pending": null,
+          "label": "class-first",
+          "ms": 955.25,
+          "sample": [
+            "ArrayList"
+          ]
+        },
+        {
+          "cache_hit": true,
+          "count": 1,
+          "event": "completion",
+          "index_pending": null,
+          "label": "class-repeat",
+          "ms": 24.71,
+          "sample": [
+            "ArrayList"
+          ]
+        },
+        {
+          "cache_hit": false,
+          "count": 1,
+          "event": "completion",
+          "index_pending": null,
+          "label": "class-edited",
+          "ms": 905.54,
+          "sample": [
+            "ArrayList"
+          ]
+        },
+        {
+          "event": "reaped",
+          "exit": 0
+        },
+        {
+          "event": "cleanup",
+          "exists": false
+        }
+      ],
+      "v34": [
+        {
+          "android_sha256": "6cea1df3efb77103ac3e2beb9bf4718964b0e0869ab16d39d29d5cbae1c147ad",
+          "event": "inputs",
+          "jar_sha256": "709acef65c48d68329ef919912c9761aa2174429792c37367ac48a0021d614da",
+          "java": "/data/data/com.termux/files/usr/lib/jvm/java-17-openjdk/bin/java",
+          "options": [
+            "-Xmx512m",
+            "-XX:TieredStopAtLevel=1",
+            "-Dfile.encoding=UTF-8"
+          ]
+        },
+        {
+          "event": "metadata",
+          "index": "background-static-v1",
+          "ms": 9167.33
+        },
+        {
+          "cache_hit": false,
+          "count": 21,
+          "event": "completion",
+          "index_pending": true,
+          "label": "member-first",
+          "ms": 5268.59,
+          "sample": [
+            "print",
+            "print",
+            "print",
+            "print",
+            "print",
+            "print"
+          ]
+        },
+        {
+          "cache_hit": true,
+          "count": 21,
+          "event": "completion",
+          "index_pending": true,
+          "label": "member-repeat",
+          "ms": 10.31,
+          "sample": [
+            "print",
+            "print",
+            "print",
+            "print",
+            "print",
+            "print"
+          ]
+        },
+        {
+          "cache_hit": false,
+          "count": 21,
+          "event": "completion",
+          "index_pending": true,
+          "label": "member-edited",
+          "ms": 56.89,
+          "sample": [
+            "print",
+            "print",
+            "print",
+            "print",
+            "print",
+            "print"
+          ]
+        },
+        {
+          "cache_hit": false,
+          "count": 1,
+          "event": "completion",
+          "index_pending": true,
+          "label": "class-first",
+          "ms": 96.62,
+          "sample": [
+            "ArrayList"
+          ]
+        },
+        {
+          "cache_hit": true,
+          "count": 1,
+          "event": "completion",
+          "index_pending": true,
+          "label": "class-repeat",
+          "ms": 4.52,
+          "sample": [
+            "ArrayList"
+          ]
+        },
+        {
+          "cache_hit": false,
+          "count": 1,
+          "event": "completion",
+          "index_pending": true,
+          "label": "class-edited",
+          "ms": 121.13,
+          "sample": [
+            "ArrayList"
+          ]
+        },
+        {
+          "cache_hit": false,
+          "count": 3,
+          "event": "completion",
+          "index_pending": true,
+          "label": "static-refresh",
+          "ms": 91.45,
+          "sample": [
+            "requireNonNull",
+            "requireNonNullElse",
+            "requireNonNullElseGet"
+          ]
+        },
+        {
+          "cache_hit": true,
+          "count": 3,
+          "event": "completion",
+          "index_pending": false,
+          "label": "static-refresh",
+          "ms": 8.0,
+          "sample": [
+            "requireNonNull",
+            "requireNonNullElse",
+            "requireNonNullElseGet"
+          ]
+        },
+        {
+          "event": "reaped",
+          "exit": 0
+        },
+        {
+          "event": "cleanup",
+          "exists": false
+        }
+      ]
+    },
+    "benchmark_note": "Single paired RPC runs with separate startup metadata timings; no end-to-end cold speedup claim.",
+    "ui_fixture": "Isolated project and controlled API 34 model, no Gradle sync",
+    "template_reruns": "Adjusted old UI fixtures for Android/Linux selection and explicit project close confirmation.",
+    "temporary_projects_and_benchmark_files_removed": true
+  }
+}
