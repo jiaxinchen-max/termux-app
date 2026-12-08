@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ide_project_index">Project structure and index</string>
-    <string name="ide_index_summary">%1$d modules · %2$d issues. Source files, dependency and platform classes from the last Gradle sync. Up to 200 matches.</string>
+    <string name="ide_index_summary">Modules: %1$d · Issues: %2$d</string>
     <string name="ide_index_query">Search qualified name</string>
     <string name="ide_index_source">Source file</string>
     <string name="ide_index_dependency">Dependency class</string>

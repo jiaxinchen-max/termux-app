@@ -26,6 +26,7 @@ public final class IdeAutoDiagnostics<S, R> implements AutoCloseable {
     private Job<S, R> stopping;
     private boolean enabled, paused = true, wanted, closed;
     private long generation, due;
+    private long idleMillis = IDLE_MILLIS;
     private State state = State.DISABLED;
 
     public IdeAutoDiagnostics(LongSupplier clock, View<S, R> view) { this(clock, view, LANE); }
@@ -40,9 +41,19 @@ public final class IdeAutoDiagnostics<S, R> implements AutoCloseable {
         if (closed || paused == value) return;
         paused = value; changed();
     }
+    /** Instance-specific debounce; diagnostics and signature help keep the default. */
+    public void idleMillis(long value) {
+        if (value <= 0) throw new IllegalArgumentException("Idle delay must be positive");
+        if (closed || idleMillis == value) return;
+        idleMillis = value; changed();
+    }
+    /** Deadline for one wakeup; busy capture/worker draining can retry on the normal poll. */
+    public long wakeupAt() {
+        return !closed && enabled && !paused && wanted && job == null ? due : -1;
+    }
     public void changed() {
         if (closed) return;
-        generation++; wanted = enabled; due = clock.getAsLong() + IDLE_MILLIS;
+        generation++; wanted = enabled; due = clock.getAsLong() + idleMillis;
         if (job != null) job.cancel();
         status(!enabled ? State.DISABLED : paused ? State.PAUSED : State.WAITING);
     }

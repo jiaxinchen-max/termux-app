@@ -197,7 +197,9 @@ build|gradle|gradle-batch)
     test -f "$IDE_GRADLE_NDK_INIT" || { echo 'Gradle NDK discovery script missing'; exit 1; }
     gradle_options+=(--init-script "$IDE_GRADLE_NDK_INIT")
   fi
-  bash "$gradle_command" "-Pandroid.aapt2FromMavenOverride=$IDE_AAPT2" \
+  android_options=()
+  if test -n "${IDE_AAPT2:-}"; then android_options+=("-Pandroid.aapt2FromMavenOverride=$IDE_AAPT2"); fi
+  bash "$gradle_command" "${android_options[@]}" \
     "-Dorg.gradle.java.home=$JAVA_HOME" "${gradle_options[@]}" "${targets[@]}"
   ;;
 *) echo 'Unknown IDE operation'; exit 2 ;;

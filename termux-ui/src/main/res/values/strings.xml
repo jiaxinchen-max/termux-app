@@ -787,7 +787,7 @@
     <string name="ide_java_implement_methods">Implement abstract methods</string>
     <string name="ide_java_implement_preview">Preview generated methods</string>
     <string name="ide_java_no_abstract_methods">No inherited abstract methods need implementation.</string>
-    <string name="ide_java_implement_description">Generates placeholder overrides that throw UnsupportedOperationException. Fill in the method bodies before use.</string>
+    <string name="ide_java_implement_description">Adds placeholder methods that throw UnsupportedOperationException. Fill in the bodies before use; changes affect the draft only.</string>
     <string name="ide_java_generate_accessors">Generate getters/setters</string>
     <string name="ide_java_select_accessor_fields">Select fields for getters/setters</string>
     <string name="ide_java_preview_accessors">Preview methods</string>
@@ -796,25 +796,25 @@
     <string name="ide_java_getter_setter">Getter and setter</string>
     <string name="ide_java_getter_only">Getter only</string>
     <string name="ide_java_setter_only">Setter only</string>
-    <string name="ide_java_accessors_description">Generates public getX/setX methods for the selected instance fields. Final fields get only a getter; existing signatures are kept. Boolean fields also use getX. Applies to the draft without saving.</string>
+    <string name="ide_java_accessors_description">Generate public getters and setters for selected fields; final fields get only getters. Existing methods are kept; changes affect the draft only.</string>
     <string name="ide_java_generate_constructor">Generate constructor</string>
     <string name="ide_java_select_constructor_fields">Select constructor fields</string>
     <string name="ide_java_no_constructor_fields">No instance fields are eligible for a field constructor.</string>
     <string name="ide_java_constructor_required">Required: uninitialized final field</string>
-    <string name="ide_java_constructor_description">Generates a public constructor in field declaration order. Uninitialized final fields are required; static fields and initialized final fields are excluded. Calls the accessible no-argument superclass constructor. Rejects duplicate signatures and new compiler errors. Applies to the draft without saving.</string>
+    <string name="ide_java_constructor_description">Generate a constructor from selected fields and required uninitialized final fields; calls the no-argument parent constructor. Changes affect the draft only.</string>
     <string name="ide_java_generate_to_string">Generate toString()</string>
     <string name="ide_java_select_to_string_fields">Select toString() fields</string>
     <string name="ide_java_no_to_string_fields">No declared instance fields are available for toString().</string>
-    <string name="ide_java_to_string_description">Generates ClassName[field=value, other=value] from the selected instance fields in declaration order. Includes final fields; excludes static and inherited fields. Uses Java concatenation: null prints null and arrays print their object identity. Keeps existing toString() methods. Applies to the draft without saving.</string>
+    <string name="ide_java_to_string_description">Generate toString from selected instance fields, preserving an existing toString. Arrays show their identity; changes affect the draft only.</string>
     <string name="ide_java_override_methods">Override superclass methods</string>
     <string name="ide_java_select_override_methods">Select methods to override</string>
     <string name="ide_java_no_overridable_methods">No overridable inherited methods are available.</string>
     <string name="ide_java_no_methods_selected">No methods selected.</string>
     <string name="ide_java_override_placeholder">Abstract: default-value placeholder</string>
     <string name="ide_java_override_delegate">Concrete: delegates to the parent</string>
-    <string name="ide_java_override_description">Generates public overrides for the selected inherited signatures. Concrete methods call the parent and preserve return values and checked throws. Abstract methods use default placeholders (void: empty, boolean: false, numbers: 0, references/arrays: null); fill in their bodies. Does not save files.</string>
+    <string name="ide_java_override_description">Override selected methods: call the parent when concrete, otherwise insert default placeholders. Review the bodies; changes affect the draft only.</string>
     <string name="ide_editor_treesitter">Tree-sitter syntax (optional plugin)</string>
-    <string name="ide_editor_treesitter_summary">Download the syntax plugin for Java, XML, JSON, Kotlin and logs. Includes syntax colors and precise code block ranges. Files over 128 Ki UTF16 units use basic colors.</string>
+    <string name="ide_editor_treesitter_summary">Download syntax colors and code block support for Java, XML, JSON, Kotlin and logs. Large files use basic colors.</string>
     <string name="ide_editor_treesitter_failed">Syntax plugin unavailable. Basic colors are active; reopen the file or reapply settings to retry.</string>
     <string name="ide_editor_java_bracket_newlines">Java smart bracket newlines (Tree-sitter)</string>
     <string name="ide_editor_java_query_indentation">Java syntax-aware indentation (Tree-sitter)</string>
@@ -836,4 +836,7 @@
     <string name="ide_project_close_retry">Retry closing</string>
     <string name="ide_project_close_return">Return to project</string>
     <string name="ide_project_close_interrupted">The previous close did not finish. Retry cleanup before switching projects.</string>
+    <string name="ide_panel_loading">Loading…</string>
+    <string name="ide_program_empty">No program session</string>
+    <string name="ide_debug_empty">No debug session</string>
 </resources>

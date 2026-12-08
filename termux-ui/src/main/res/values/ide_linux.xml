@@ -17,7 +17,7 @@
     <string name="ide_linux_running">Running</string>
     <string name="ide_linux_back">Back to IDE</string>
     <string name="ide_linux_display_busy">Stop the active desktop or game display before running a Linux project.</string>
-    <string name="ide_linux_dependencies">Requires Clang, CMake, Ninja and the selected framework development files. GTK needs gtk3 and pkg-config; Qt needs Qt6 Widgets and matching native build tools. Graphics needs libx11 and Xlorie or termux-x11. Keep existing desktop library versions.</string>
+    <string name="ide_linux_dependencies">Requires Clang, CMake, Ninja and GTK 3 or Qt 6 development tools. Graphics uses the built-in X11 display.</string>
     <string name="ide_linux_loading">Preparing Linux project…</string>
     <string name="ide_linux_starting">Building and starting Linux program…</string>
     <string name="ide_linux_finished">Program stopped. See the task log in the IDE for details.</string>
@@ -30,11 +30,11 @@
     <string name="ide_linux_mode_graphics">Graphics (GTK / Qt)</string>
     <string name="ide_linux_interrupt">Send Ctrl-C</string>
     <string name="ide_linux_exit_code">Program exited · code %1$d</string>
-    <string name="ide_linux_console_wait">The terminal opens after a successful build. See Task log for build output.</string>
+    <string name="ide_linux_console_wait">Waiting for program</string>
     <string name="ide_linux_console_lost">The interactive session ended. Saved output follows.</string>
     <string name="ide_linux_previous">Back</string>
     <string name="ide_linux_create">Create</string>
-    <string name="ide_linux_java_dependencies">Requires JDK 17–21 and Gradle. The first build may download Gradle. Run uses an interactive CMD window.</string>
-    <string name="ide_linux_cmd_dependencies">Requires the language compiler, CMake and Ninja. Run uses an interactive CMD window.</string>
+    <string name="ide_linux_java_dependencies">Requires JDK 17–21 and Gradle; the first build may download Gradle. Runs in the embedded terminal.</string>
+    <string name="ide_linux_cmd_dependencies">Requires the language compiler, CMake and Ninja. Runs in the embedded terminal.</string>
     <string name="ide_linux_cleaning">Cleaning up processes and resources…</string>
 </resources>

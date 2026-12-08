@@ -4,7 +4,7 @@
     <item name="ide_signature_window" type="id" />
     <item name="ide_signature_text" type="id" />
     <string name="ide_java_signature_enable">Automatically show Java parameter hints</string>
-    <string name="ide_java_signature_summary">Typing ( or , requests overloads after at least 2 seconds. Small argument edits refresh the hints. Requires a synchronized project; each request starts a compiler process. Disabled by default.</string>
+    <string name="ide_java_signature_summary">Show overloads after typing ( or , and pausing for 2 seconds. Requires project sync and the JDK.</string>
     <string name="ide_java_signature_waiting">Java parameter hints: waiting for edits to settle</string>
     <string name="ide_java_signature_working">Loading Java parameter hints…</string>
     <string name="ide_java_signature_paused">Automatic Java parameter hints paused</string>

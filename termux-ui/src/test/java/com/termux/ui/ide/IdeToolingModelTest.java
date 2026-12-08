@@ -67,6 +67,53 @@ public class IdeToolingModelTest {
             assertFalse(b.sources.toString(), b.sources.stream().anyMatch(f -> f.getPath().contains("TEST_ONLY")));
         } finally { remove(project); }
     }
+    @Test(timeout = 180000) public void linuxJavaSyncFeedsRealJvmCompletionsWithoutAndroidSdk() throws Exception {
+        Path project = Files.createTempDirectory("ide-linux-java-sync-");
+        try {
+            write(project.resolve("settings.gradle"), "rootProject.name='java-sync'\ninclude ':app', ':library'\n");
+            write(project.resolve("build.gradle"), "allprojects { plugins.withType(JavaPlugin) { java { sourceCompatibility=JavaVersion.VERSION_17; targetCompatibility=JavaVersion.VERSION_17 } } }\n");
+            write(project.resolve("app/build.gradle"), "plugins { id 'application' }\nsourceSets.main.java.setSrcDirs(['code'])\ndependencies { implementation project(':library'); implementation files('libs/api.jar') }\n");
+            write(project.resolve("library/build.gradle"), "plugins { id 'java-library' }\nsourceSets.main.java.setSrcDirs(['../shared-code'])\n");
+            Path source=project.resolve("app/code/demo/Main.java"), helper=project.resolve("shared-code/lib/Helper.java");
+            write(source, "package demo; class Main {}\n");
+            write(helper, "package lib; public class Helper { public static int onDisk; }\n");
+            Path api=project.resolve("external/ext/Api.java"), classes=project.resolve("external/classes");
+            write(api,"package ext; public class Api { public static int dependencyValue; }\n"); Files.createDirectories(classes);
+            Process javac=new ProcessBuilder(new File(System.getProperty("java.home"),"bin/javac").getPath(),"--release","17","-d",classes.toString(),api.toString()).inheritIO().start();
+            assertTrue(javac.waitFor(20,TimeUnit.SECONDS));assertEquals(0,javac.exitValue());
+            Path jar=project.resolve("app/libs/api.jar");Files.createDirectories(jar.getParent());
+            try(java.util.jar.JarOutputStream out=new java.util.jar.JarOutputStream(Files.newOutputStream(jar))) {
+                out.putNextEntry(new java.util.jar.JarEntry("ext/Api.class"));Files.copy(classes.resolve("ext/Api.class"),out);out.closeEntry();
+            }
+            JSONObject model=androidModel(project,null,null,null);
+            IdeModuleContexts contexts=new IdeModuleContexts(model);
+            IdeModuleContexts.Module app=contexts.forJavaFile(source.toFile()), library=contexts.forJavaFile(helper.toFile());
+            assertEquals("Java",app.type);assertEquals(":app",app.path);assertEquals(":library",library.path);
+            assertEquals("17",app.sourceVersion);assertTrue(app.bootClasspaths.isEmpty());
+            assertTrue(app.classpaths.toString(),app.classpaths.contains(jar.toFile().getCanonicalFile()));
+            assertTrue(app.dependencies.contains(":library"));
+            assertTrue(app.sources.contains(project.resolve("shared-code").toFile().getCanonicalFile()));
+            Process child=new ProcessBuilder(new File(System.getProperty("java.home"),"bin/java").getPath(),"-jar",System.getProperty("ide.java.jar"))
+                .redirectError(project.resolve("language-stderr.log").toFile()).start();
+            try(IdeToolingRpc rpc=new IdeToolingRpc(child.getInputStream(),child.getOutputStream(),new IdeToolingRpc.Client(){
+                public Object request(String m,Object p)throws Exception{throw new IOException(m);}
+                public void notification(String m,Object p){}
+            })) {
+                JSONObject params=new JSONObject().put("module",app.toJson()).put("file",source.toFile().getCanonicalPath())
+                    .put("version",1).put("projectIdentity","java-sync")
+                    .put("documents",new JSONArray().put(new JSONObject().put("file",helper.toFile().getCanonicalPath())
+                        .put("text","package lib; public class Helper { public static int unsavedMember; }")));
+                for(String[] query:new String[][]{{"lib.Helper.","unsavedMember"},{"ext.Api.","dependencyValue"},{"new String().sub","substring"}}) {
+                    String prefix="package demo; class Main { void run(){ "+query[0];
+                    params.put("text",prefix+"; } }").put("offset",prefix.length());
+                    JSONArray rows=((JSONObject)rpc.call("language/complete",params,30)).getJSONArray("completions");
+                    boolean found=false;for(int i=0;i<rows.length();i++)found|=query[1].equals(rows.getJSONObject(i).getString("name"));
+                    assertTrue(query[1]+" absent: "+rows,found);
+                }
+            } finally { child.destroy();if(!child.waitFor(3,TimeUnit.SECONDS))child.destroyForcibly(); }
+        } finally { remove(project); }
+    }
+
     private static void androidProject(Path project, String configuration) throws Exception {
         write(project.resolve("settings.gradle"), "rootProject.name='variant-test'\n");
         write(project.resolve("build.gradle"), "buildscript { repositories { maven { url 'https://maven.aliyun.com/repository/public/' }; maven { url 'https://maven.aliyun.com/repository/google/' }; google(); mavenCentral() }; dependencies { classpath 'com.android.tools.build:gradle:8.6.1' } }\n"
@@ -87,6 +134,9 @@ public class IdeToolingModelTest {
             "-jar", System.getProperty("ide.tooling.jar")).redirectError(project.resolve("tooling-stderr.log").toFile());
         String userHome = System.getProperty("ide.tooling.matrix.userHome");
         if (configuration != null && userHome != null) worker.environment().put("GRADLE_USER_HOME", userHome);
+        if (selections == null) {
+            worker.environment().remove("ANDROID_HOME");worker.environment().remove("ANDROID_SDK_ROOT");
+        }
         Process process = worker.start();
         try (IdeToolingRpc rpc = new IdeToolingRpc(process.getInputStream(), process.getOutputStream(), new IdeToolingRpc.Client() {
             public Object request(String method, Object params) throws Exception {
@@ -103,8 +153,8 @@ public class IdeToolingModelTest {
         })) {
             try {
                 JSONObject params = new JSONObject().put("directory", project.toString())
-                    .put("gradleDistribution", new JSONObject().put("type", "GRADLE_INSTALLATION").put("value", distribution))
-                    .put("androidParams", new JSONObject().put("variantSelections", selections));
+                    .put("gradleDistribution", new JSONObject().put("type", "GRADLE_INSTALLATION").put("value", distribution));
+                if (selections != null) params.put("androidParams", new JSONObject().put("variantSelections", selections));
                 JSONObject result = (JSONObject) rpc.call("server/initialize", params, 90);
                 assertTrue(result + "\n" + messages, result.getBoolean("isSuccessful"));
                 return IdeToolingModel.read((m, p) -> rpc.call(m, p, 10), project.toString());

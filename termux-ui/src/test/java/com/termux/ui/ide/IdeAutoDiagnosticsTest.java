@@ -92,4 +92,47 @@ public class IdeAutoDiagnosticsTest {
         assertEquals(IdeAutoDiagnostics.State.FAILED, f.engine.state()); assertEquals(Collections.singletonList("missing model"), f.published);
         f.idle(); assertEquals(1, f.captures); assertTrue(f.queue.tasks.isEmpty());
     }
+    @Test public void configuredBoundariesDebounceFromTheLatestEditWithoutRepeatedWakeups() {
+        for (long delay : new long[]{200, 5000}) {
+            Fixture f = new Fixture(); f.engine.idleMillis(delay); f.enable();
+            assertEquals(delay, f.engine.wakeupAt());
+            f.now = delay - 1; f.engine.tick(); assertTrue(f.queue.tasks.isEmpty());
+            f.version++; f.engine.changed(); assertEquals(f.now + delay, f.engine.wakeupAt());
+            f.now += delay - 1; f.engine.tick(); assertTrue(f.queue.tasks.isEmpty());
+            // Reapplying an unchanged setting must not restart the timer on each poll.
+            f.engine.idleMillis(delay); f.now++; f.engine.tick();
+            assertEquals(1, f.queue.tasks.size()); assertEquals(-1, f.engine.wakeupAt());
+            f.queue.run(); f.engine.tick(); assertEquals(Collections.singletonList("v1"), f.published);
+            assertEquals(-1, f.engine.wakeupAt()); f.idle(); assertTrue(f.queue.tasks.isEmpty());
+        }
+    }
+    @Test public void configuringCompletionLeavesDiagnosticsAndSignatureAtTwoSeconds() {
+        Fixture completion = new Fixture(), diagnostics = new Fixture(), signature = new Fixture();
+        completion.engine.idleMillis(200);
+        for (Fixture f : Arrays.asList(completion, diagnostics, signature)) f.enable();
+        assertEquals(200, completion.engine.wakeupAt());
+        for (Fixture f : Arrays.asList(diagnostics, signature)) {
+            assertEquals(2000, f.engine.wakeupAt()); f.now = 1999; f.engine.tick(); assertTrue(f.queue.tasks.isEmpty());
+            f.now++; f.engine.tick(); assertEquals(1, f.queue.tasks.size());
+        }
+    }
+    @Test public void changingDelayCancelsOldWorkAndRejectsItsResultBeforeUsingNewDeadline() {
+        Fixture f = new Fixture(); f.enable(); f.idle();
+        f.engine.idleMillis(200); assertEquals(1, f.cancellations);
+        assertEquals(-1, f.engine.wakeupAt()); // Must drain ownership before another task.
+        f.queue.run(); f.engine.tick(); assertTrue(f.published.isEmpty());
+        assertEquals(f.now + 200, f.engine.wakeupAt());
+        f.now += 199; f.engine.tick(); assertTrue(f.queue.tasks.isEmpty());
+        f.now++; f.engine.tick(); f.queue.run(); f.engine.tick();
+        assertEquals(Collections.singletonList("v0"), f.published); assertEquals(1, f.calls);
+    }
+    @Test public void pauseDisableAndCloseRemoveDeadlinesAndPreventDelayedWork() {
+        Fixture f = new Fixture(); f.engine.idleMillis(200); f.enable();
+        f.engine.paused(true); assertEquals(-1, f.engine.wakeupAt());
+        f.now += 500; f.engine.tick(); assertTrue(f.queue.tasks.isEmpty());
+        f.engine.paused(false); assertEquals(700, f.engine.wakeupAt());
+        f.engine.enabled(false); assertEquals(-1, f.engine.wakeupAt());
+        f.engine.enabled(true); f.engine.close(); assertEquals(-1, f.engine.wakeupAt());
+        f.idle(); assertEquals(0, f.captures);
+    }
 }

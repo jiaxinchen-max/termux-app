@@ -19,6 +19,7 @@ import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.content.ContextCompat;
 
 import com.termux.ui.R;
+import com.termux.ui.ide.IdeProjectCapabilities;
 
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -36,6 +37,8 @@ final class IdeWorkspaceToolbar extends LinearLayout {
         BUILD(R.string.ide_build, R.drawable.ide_ic_build, true),
         DEBUG(R.string.ide_debug, R.drawable.ide_ic_debug, true),
         RUN(R.string.ide_linux_run, R.drawable.local_games_ic_play, true),
+        RUN_PANEL(R.string.ide_linux_program, R.drawable.local_games_ic_play, true),
+        DEBUG_PANEL(R.string.ide_debug, R.drawable.ide_ic_debug, true),
         STOP(R.string.ide_linux_stop, R.drawable.ide_ic_close, true),
         GRADLE_TASKS(R.string.ide_gradle_tasks, R.drawable.ide_ic_gradle, true),
         TERMINAL(R.string.ide_terminal, R.drawable.local_games_ic_terminal, true),
@@ -100,7 +103,26 @@ final class IdeWorkspaceToolbar extends LinearLayout {
         Action(int title, int icon, boolean project) {
             this.title = title; this.icon = icon; this.project = project;
         }
-        boolean canPin() { return project && this != SYNC && this != DEBUG && this != RUN && this != STOP; }
+        boolean canPin() { return project && this != SYNC && this != DEBUG && this != RUN && this != STOP
+            && this != RUN_PANEL && this != DEBUG_PANEL; }
+        boolean supports(IdeProjectCapabilities kind) {
+            switch (this) {
+                case RUN: case DEBUG: case STOP: case RUN_PANEL: case DEBUG_PANEL: return kind.linux;
+                case SYNC: case GRADLE_TASKS: case PROJECT_INDEX: return kind.gradle;
+                case GRADLE_VARIANTS: case LAUNCH_APP: case EXPORT_APK: case RUN_LOGS: return kind.android();
+                default: return true;
+            }
+        }
+        boolean fileMenu() {
+            switch (this) {
+                case SAVE: case CLOSE_TAB: case CLOSE_OTHERS: case CLOSE_ALL: case UNDO: case REDO:
+                case FIND: case FIND_REPLACE: case BACK: case FORWARD: case FORMAT:
+                case JAVA_COMPLETE: case XML_COMPLETE: case JAVA_DIAGNOSTICS:
+                case SORT_IMPORTS: case REMOVE_IMPORTS: case AUTO_IMPORTS:
+                case EDITOR_SETTINGS: case RELOAD_COLORS: case XML_OPTIONS: case DESIGNER: return true;
+                default: return false;
+            }
+        }
     }
 
     private static final int LIMIT = 8;
@@ -112,7 +134,7 @@ final class IdeWorkspaceToolbar extends LinearLayout {
     private final EnumMap<Action, Button> buttons = new EnumMap<>(Action.class);
     private final LinearLayout shortcuts;
     private final Button pin, overflow;
-    private boolean linuxProject;
+    private IdeProjectCapabilities capabilities = IdeProjectCapabilities.ANDROID;
     private final Predicate<Action> enabled, selected;
     private final Consumer<Action> run;
 
@@ -176,9 +198,9 @@ final class IdeWorkspaceToolbar extends LinearLayout {
     }
 
     boolean isPinned(Action action) { return buttons.containsKey(action); }
-    void setLinuxProject(boolean linux) {
-        if (linuxProject == linux) return;
-        linuxProject = linux;
+    void setCapabilities(IdeProjectCapabilities kind) {
+        if (capabilities == kind) return;
+        capabilities = kind;
         renderShortcuts();
     }
     View overflowAnchor() { return overflow; }
@@ -205,12 +227,8 @@ final class IdeWorkspaceToolbar extends LinearLayout {
         shortcuts.removeAllViews();
         buttons.clear();
         EnumSet<Action> visible = pinned.clone();
-        if (linuxProject) {
-            visible.add(Action.DEBUG);
-            visible.removeAll(EnumSet.of(Action.GRADLE_TASKS, Action.GRADLE_VARIANTS, Action.SYNC,
-                Action.LAUNCH_APP, Action.EXPORT_APK, Action.PROJECT_INDEX, Action.RUN_LOGS));
-            visible.add(Action.RUN); visible.add(Action.STOP);
-        } else visible.removeAll(EnumSet.of(Action.RUN, Action.STOP));
+        visible.removeIf(action -> !action.supports(capabilities));
+        if (capabilities.linux) { visible.add(Action.DEBUG_PANEL); visible.add(Action.RUN_PANEL); }
         for (Action action : visible) {
             Button button = railButton(action.title, action.icon);
             button.setOnClickListener(view -> run.accept(action));
@@ -229,8 +247,7 @@ final class IdeWorkspaceToolbar extends LinearLayout {
     View createShortcutPicker() {
         Context context = getContext();
         Action[] candidates = java.util.Arrays.stream(Action.values()).filter(Action::canPin)
-            .filter(action -> !linuxProject || !EnumSet.of(Action.GRADLE_TASKS, Action.GRADLE_VARIANTS,
-                Action.LAUNCH_APP, Action.EXPORT_APK, Action.PROJECT_INDEX, Action.RUN_LOGS).contains(action))
+            .filter(action -> action.supports(capabilities))
             .toArray(Action[]::new);
         ArrayAdapter<Action> rows = new ArrayAdapter<Action>(context, android.R.layout.simple_list_item_multiple_choice, candidates) {
             @Override public View getView(int position, View convertView, ViewGroup parent) {

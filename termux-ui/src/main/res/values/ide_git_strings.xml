@@ -2,7 +2,7 @@
 <resources>
     <string name="ide_git_clone">Clone Git repository</string>
     <string name="ide_git_remote">HTTP(S) or SSH repository address</string>
-    <string name="ide_git_help">Uses Termux Git; installs no tools and runs no project build. SSH requires configured keys and known hosts in Termux. Interactive authentication, recursive submodules and Git LFS are not included.</string>
+    <string name="ide_git_help">Clone with Termux Git; SSH needs configured keys and known hosts. Interactive login, recursive submodules and Git LFS are unavailable.</string>
     <string name="ide_git_invalid">Check the repository address and an unused project name.</string>
     <string name="ide_git_missing">Install Git and OpenSSH in Termux first: pkg install git openssh</string>
     <string name="ide_git_open">Open cloned project</string>

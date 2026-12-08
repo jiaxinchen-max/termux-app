@@ -2,7 +2,7 @@
 <resources>
     <string name="ide_git_clone">克隆 Git 仓库</string>
     <string name="ide_git_remote">HTTP(S) 或 SSH 仓库地址</string>
-    <string name="ide_git_help">使用 Termux Git，不安装工具、不执行项目构建。SSH 需先在终端配置密钥和已知主机。不包含交互认证、递归子模块及 Git LFS。</string>
+    <string name="ide_git_help">使用 Termux Git 克隆，SSH 需预先配置密钥和已知主机。暂不支持交互登录、递归子模块和 Git LFS。</string>
     <string name="ide_git_invalid">请检查仓库地址，并使用未占用的项目名称。</string>
     <string name="ide_git_missing">请先在 Termux 安装 Git 和 OpenSSH：pkg install git openssh</string>
     <string name="ide_git_open">打开克隆项目</string>

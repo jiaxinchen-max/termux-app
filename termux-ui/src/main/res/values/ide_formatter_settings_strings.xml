@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ide_java_google_style">Use Google Java code style</string>
-    <string name="ide_java_format_style_summary">Off uses AndroidIDE’s default AOSP style. Applies to Java formatting and import ordering; editor tab settings stay independent.</string>
+    <string name="ide_java_format_style_summary">Off uses AOSP style for Java formatting and import ordering. Editor tab settings stay independent.</string>
     <string name="ide_java_format_style_update">Update the Java component to select AOSP or Google formatting.</string>
     <string name="ide_java_format_style_changed">Java formatting settings changed. Run the action again.</string>
     <string name="ide_xml_format_settings_update">Update the XML component to use the editor indentation settings.</string>

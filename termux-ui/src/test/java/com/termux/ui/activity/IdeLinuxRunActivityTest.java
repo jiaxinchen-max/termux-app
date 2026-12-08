@@ -64,11 +64,12 @@ public class IdeLinuxRunActivityTest {
     private static final class Host implements AutoCloseable {
         final ActivityController<AppCompatActivity> controller;
         IdeLinuxRunPanel panel;
+        final java.util.List<IdeRunPresentation.Destination> presentations=new java.util.ArrayList<>();
         Host(Bundle launch) throws Exception {
             controller=Robolectric.buildActivity(AppCompatActivity.class);
             controller.get().setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
             controller.create().start().resume();
-            panel=new IdeLinuxRunPanel(controller.get(),launch,()->panel.show(false),()->{});
+            panel=new IdeLinuxRunPanel(controller.get(),launch,()->panel.show(false),()->{},destination->{presentations.add(destination);return true;});
             controller.get().setContentView(panel);panel.show(true);drain();
         }
         void drain() throws Exception {
@@ -103,6 +104,22 @@ public class IdeLinuxRunActivityTest {
             assertEquals(1,IdeLinuxConsoleTest.NativeSession.starts);
             assertNotNull(ReflectionHelpers.getField(next.panel,"terminal"));
             assertTrue(Display.sizes.isEmpty());assertEquals(0,Lease.acquires);
+        }
+    }
+    @Test public void completedFastConsolePresentsOnceAndRecreationDoesNotStealFocus()throws Exception {
+        String request=UUID.randomUUID().toString();Bundle saved;
+        try(Host first=new Host(launch("Console",request,"console"))){
+            first.panel.show(false);IdeJobStore store=new IdeJobStore(first.controller.get());Properties state=store.read();
+            state.setProperty("linuxProgramStarted","true");state.setProperty("state","succeeded");state.setProperty("exit","0");store.write(state);
+            java.io.File job=store.directory(state.getProperty("id"));assertTrue(job.mkdirs());IdeLinuxConsole.save(job,"quick output");
+            first.poll();first.poll();
+            assertEquals(java.util.Collections.singletonList(IdeRunPresentation.Destination.PROGRAM),first.presentations);
+            saved=first.panel.save();
+        }
+        try(Host next=new Host(saved)){
+            assertTrue(next.presentations.isEmpty());assertEquals(1,Service.starts);
+            TextView output=ReflectionHelpers.getField(next.panel,"consolePlaceholder");assertTrue(output.getText().toString().contains("quick output"));
+            assertTrue(output.isTextSelectable());assertNull(output.getTooltipText());
         }
     }
     @Test public void reopeningUsesRecordedTargetAndRunMode()throws Exception {

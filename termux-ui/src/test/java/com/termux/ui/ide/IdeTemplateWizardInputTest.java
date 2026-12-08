@@ -33,6 +33,7 @@ public class IdeTemplateWizardInputTest {
             JSONObject text = new JSONObject().put("id", "template_basic").put("label", "Text").put("parameters", parameters);
             IdeTemplateWizard wizard = IdeTemplateWizard.create(new JSONObject().put("items", new JSONArray().put(empty).put(text)));
             wizard.showNow(host.get().getSupportFragmentManager(), "wizard");
+            assertEquals(android.view.View.GONE, wizard.requireDialog().findViewById(R.id.ide_template_error).getVisibility());
             Spinner selector = wizard.requireDialog().findViewById(R.id.ide_template_kind);
             selector.setSelection(1); Shadows.shadowOf(Looper.getMainLooper()).idle();
             assertEquals(0, wizard.requireDialog().getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
@@ -41,6 +42,10 @@ public class IdeTemplateWizardInputTest {
                 input.performClick(); assertTrue(input.hasFocus()); assertTrue(input.getShowSoftInputOnFocus());
                 assertNotNull(input.onCreateInputConnection(new EditorInfo())); assertNotNull(input.getTag(R.id.ide_ime_request));
             }
+            ((EditText) wizard.requireDialog().findViewById(R.id.ide_template_name)).setText("");
+            ((androidx.appcompat.app.AlertDialog) wizard.requireDialog()).getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).performClick();
+            assertEquals(android.view.View.VISIBLE, wizard.requireDialog().findViewById(R.id.ide_template_error).getVisibility());
+            assertEquals(0, host.get().creates);
             ((EditText) wizard.requireDialog().findViewById(R.id.ide_template_name)).setText("DraftName");
             host.configurationChange(); wizard = (IdeTemplateWizard) host.get().getSupportFragmentManager().findFragmentByTag("wizard");
             assertEquals("DraftName", ((EditText) wizard.requireDialog().findViewById(R.id.ide_template_name)).getText().toString());

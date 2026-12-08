@@ -29,7 +29,7 @@ public class IdeLinuxProjectWizardTest {
         if(root instanceof ViewGroup)for(int i=0;i<((ViewGroup)root).getChildCount();i++){EditText result=name(((ViewGroup)root).getChildAt(i));if(result!=null)return result;}
         return null;
     }
-    @Test public void creationBranchesPublishOnlyOneFixedType() {
+    @Test public void creationBranchesPublishOnlyOneFixedType() throws Exception {
         for(String type:new String[]{"java-console","c-console","cpp-console","gtk3","qt6"}) {
             try(ActivityController<Host> controller=Robolectric.buildActivity(Host.class).setup()) {
                 Host host=controller.get();IdeLinuxProjectWizard wizard=new IdeLinuxProjectWizard();wizard.showNow(host.getSupportFragmentManager(),"wizard");
@@ -43,6 +43,9 @@ public class IdeLinuxProjectWizardTest {
                 }
                 assertEquals(0,dialog.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
                 EditText input=name(root);assertTrue(input.onCheckIsTextEditor());assertTrue(input.getShowSoftInputOnFocus());
+                TextView summary=(TextView)find(root,com.termux.ui.ide.IdeLinuxProfile.require(type).summary());
+                assertNotNull(summary);assertNotNull(summary.getTooltipText());assertFalse(summary.getText().toString().contains("\n"));
+                assertNull(input.getTooltipText());
                 input.performClick();assertTrue(input.hasFocus());assertNotNull(input.getTag(R.id.ide_ime_request));
                 name(root).setText("My app");Button create=dialog.getButton(AlertDialog.BUTTON_POSITIVE);create.performClick();create.performClick();
                 assertEquals(type,host.type);assertEquals("My app",host.name);assertEquals(1,host.creates);

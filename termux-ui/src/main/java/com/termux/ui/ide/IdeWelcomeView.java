@@ -45,7 +45,7 @@ public final class IdeWelcomeView extends LinearLayout {
         introduction.addView(logo, new LayoutParams(dp(56), dp(56)));
         TextView name = label(R.string.ide_brand, 30, false);
         name.setTypeface(null, Typeface.BOLD); introduction.addView(name);
-        introduction.addView(label(R.string.ide_welcome_subtitle, 16, true));
+        IdeHelp.label(name, R.string.ide_welcome_subtitle);
 
         LinearLayout operations = column();
         operations.addView(label(R.string.ide_get_started, 18, false));

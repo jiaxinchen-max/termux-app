@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ide_project_index">项目结构与索引</string>
-    <string name="ide_index_summary">%1$d 个模块 · %2$d 个问题。展示最近同步的源码文件、依赖类和平台类，最多显示 200 个匹配项。</string>
+    <string name="ide_index_summary">%1$d 个模块 · %2$d 个问题</string>
     <string name="ide_index_query">搜索完整名称</string>
     <string name="ide_index_source">源码文件</string>
     <string name="ide_index_dependency">依赖类</string>

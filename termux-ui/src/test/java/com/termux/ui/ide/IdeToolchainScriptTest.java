@@ -13,7 +13,7 @@ public class IdeToolchainScriptTest {
     @Rule public TemporaryFolder temp = new TemporaryFolder();
     private File script, project, home, prefix, sdk, jdk, calls;
     private String output;
-    private boolean customJava;
+    private boolean customJava, jvmProject;
     @Before public void setup() throws Exception {
         script = temp.newFile("toolchain.sh");
         try (InputStream in = getClass().getClassLoader().getResourceAsStream("ide/toolchain.sh")) { Files.copy(in, script.toPath(), StandardCopyOption.REPLACE_EXISTING); }
@@ -84,10 +84,18 @@ public class IdeToolchainScriptTest {
         env.put("IDE_CALLS", calls.getPath()); env.put("IDE_TEST_EXIT", code);
         env.put("IDE_CUSTOM_JAVA", customJava ? "1" : "0");
         if (installation != null) env.put("IDE_GRADLE_INSTALLATION", installation.getPath());
+        if (jvmProject) IdeProjectCapabilities.LINUX_JAVA.configureEnvironment(env);
         Process process = builder.start();
         ByteArrayOutputStream bytes = new ByteArrayOutputStream(); byte[] b = new byte[4096]; int n;
         while ((n = process.getInputStream().read(b)) != -1) bytes.write(b, 0, n);
         output = new String(bytes.toByteArray(), StandardCharsets.UTF_8); return process.waitFor();
+    }
+    @Test public void ordinaryJvmGradleTaskRunsWithoutAndroidEnvironment()throws Exception {
+        jvmProject=true;
+        assertEquals(0,runTarget("gradle","0",":classes"));
+        String arguments=new String(Files.readAllBytes(calls.toPath()),StandardCharsets.UTF_8);
+        assertTrue(arguments,arguments.contains(":classes"));assertFalse(arguments,arguments.contains("aapt2"));
+        assertNotPrepared();
     }
     @Test public void compatibleInstalledToolsSkipAllDownloads() throws Exception {
         assertEquals(output, 0, run("prepare", "0"));

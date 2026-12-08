@@ -4,6 +4,6 @@
     <string name="ide_editor_color_scheme">Color scheme</string>
     <string name="ide_editor_color_default">App default</string>
     <string name="ide_editor_color_unavailable">Unavailable: %1$s</string>
-    <string name="ide_editor_color_summary">Custom folders: ~/.termux/ide-schemes/&lt;key&gt;/scheme.prop. Supports editor UI colors and -dark variants. Invalid files use app defaults. Language capture styles are not applied.</string>
+    <string name="ide_editor_color_summary">Load custom colors from ~/.termux/ide-schemes/&lt;key&gt;/scheme.prop, including -dark variants. Invalid files use the default colors.</string>
     <string name="ide_editor_colors_reload">Reload color scheme</string>
 </resources>

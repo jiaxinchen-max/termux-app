@@ -45,8 +45,8 @@ public final class IdeProjectSearchPanel implements AutoCloseable {
         CheckBox groups = new CheckBox(context); groups.setId(R.id.ide_project_replace_groups);
         groups.setText(R.string.ide_search_groups); groups.setEnabled(false); options.addView(groups);
         HorizontalScrollView optionScroll = new HorizontalScrollView(context); optionScroll.addView(options); layout.addView(optionScroll);
-        TextView regexHint = new TextView(context); regexHint.setText(R.string.ide_project_search_regex_hint);
-        regexHint.setVisibility(View.GONE); layout.addView(regexHint);
+        IdeHelp.bind(regex, context.getString(R.string.ide_project_search_regex_hint) + "\n" + context.getString(R.string.ide_search_groups_hint));
+        IdeHelp.bind(groups, R.string.ide_search_groups_hint);
         TextView status = new TextView(context); status.setId(R.id.ide_project_search_status); layout.addView(status);
         Button preview = new Button(context); preview.setId(R.id.ide_project_replace_preview);
         preview.setText(R.string.ide_project_replace_preview); preview.setAllCaps(false); preview.setEnabled(false); layout.addView(preview);
@@ -90,7 +90,7 @@ public final class IdeProjectSearchPanel implements AutoCloseable {
         regex.setOnCheckedChangeListener((button, checked) -> {
             groups.setEnabled(checked);
             replacement.setHint(checked && groups.isChecked() ? R.string.ide_search_group_replacement : R.string.ide_search_replacement);
-            regexHint.setVisibility(checked ? View.VISIBLE : View.GONE); search.run();
+            search.run();
         });
         groups.setOnCheckedChangeListener((button, checked) -> {
             replacement.setHint(regex.isChecked() && checked ? R.string.ide_search_group_replacement : R.string.ide_search_replacement); search.run();

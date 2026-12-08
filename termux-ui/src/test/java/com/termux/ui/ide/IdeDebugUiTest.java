@@ -27,14 +27,14 @@ public class IdeDebugUiTest {
         try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
             AtomicInteger launches=new AtomicInteger();
-            IdeDebugPanel first=new IdeDebugPanel(activity,root,launches::incrementAndGet,()->{},(p,l)->{},p->{});activity.setContentView(first);
-            List<Button> controls=buttons(first);assertEquals(7,controls.size());assertTrue(controls.get(0).isEnabled());assertFalse(controls.get(1).isEnabled());
+            IdeDebugPanel first=new IdeDebugPanel(activity,root,()->{},(p,l)->{},p->{});activity.setContentView(first);
+            List<Button> controls=buttons(first);assertEquals(6,controls.size());for(Button b:controls)assertFalse(b.isEnabled());
             for(Button b:controls){assertTrue(b.getText().length()==0);assertTrue(b.getContentDescription().length()>0);assertTrue(b.getLayoutParams().width<=48*activity.getResources().getDisplayMetrics().density);}
             IdeDebugSession session=IdeDebugSession.begin(activity,root,"view-recreation",true,IdeDebugSources.capture(root));
-            session.ready();session.event("stopped",Arrays.asList("1","1","Main.java","3","breakpoint"));first.refresh();assertFalse(controls.get(0).isEnabled());assertFalse(controls.get(1).isEnabled());for(int i=2;i<7;i++)assertTrue(controls.get(i).isEnabled());
-            IdeDebugPanel recreated=new IdeDebugPanel(activity,root,launches::incrementAndGet,()->{},(p,l)->{},p->{});activity.setContentView(recreated);
+            session.ready();session.event("stopped",Arrays.asList("1","1","Main.java","3","breakpoint"));first.refresh();assertFalse(controls.get(0).isEnabled());for(int i=1;i<6;i++)assertTrue(controls.get(i).isEnabled());
+            IdeDebugPanel recreated=new IdeDebugPanel(activity,root,()->{},(p,l)->{},p->{});activity.setContentView(recreated);
             assertSame(session,IdeDebugSession.current());assertTrue(session.snapshot().paused);assertEquals(0,launches.get());
-            session.event("running",Collections.emptyList());recreated.refresh();controls=buttons(recreated);assertTrue(controls.get(1).isEnabled());for(int i=2;i<6;i++)assertFalse(controls.get(i).isEnabled());
+            session.event("running",Collections.emptyList());recreated.refresh();controls=buttons(recreated);assertTrue(controls.get(0).isEnabled());for(int i=1;i<5;i++)assertFalse(controls.get(i).isEnabled());
         }
     }
     @Test public void closingAnEditedViewFlushesBreakpointAnchorsForTheNextEditor()throws Exception {

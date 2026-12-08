@@ -8,11 +8,13 @@ import java.util.concurrent.TimeoutException;
 /** Retained close receipt. It never owns an Activity, dialog or navigation callback. */
 public final class IdeProjectClose {
     public static final long TIMEOUT_MS = 45000;
+    public enum Purpose { NAVIGATE, DELETE_PROJECT, EXIT_APP }
     public enum State { CONFIRM, SAVING, CLOSING, FAILED, COMPLETE }
     public interface Cleanup { void run(long deadlineNanos) throws Exception; }
     public final File project, directory;
     public final int destination;
     public final boolean deleteProject;
+    public final Purpose purpose;
     public volatile State state = State.CONFIRM;
     public volatile Exception failure;
     private boolean consumed;
@@ -22,8 +24,12 @@ public final class IdeProjectClose {
         this(project, directory, destination, false);
     }
     public IdeProjectClose(File project, File directory, int destination, boolean deleteProject) {
+        this(project, directory, destination, deleteProject ? Purpose.DELETE_PROJECT : Purpose.NAVIGATE);
+    }
+    public IdeProjectClose(File project, File directory, int destination, Purpose purpose) {
         this.project = project; this.directory = directory; this.destination = destination;
-        this.deleteProject = deleteProject;
+        this.purpose = purpose;
+        this.deleteProject = purpose == Purpose.DELETE_PROJECT;
     }
     public synchronized void start(Cleanup cleanup) {
         if (state == State.CLOSING || state == State.COMPLETE) return;

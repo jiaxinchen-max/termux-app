@@ -128,6 +128,9 @@ public final class IdeEditorSession {
     public IdeFileMutation fileMutation;
     public IdeDocumentSave pendingSave;
     public IdeProjectClose projectClose;
+    // Retained only across configuration changes; never persisted as permission to exit.
+    public boolean appExitDispatched;
+    public RuntimeException appExitFailure;
     public final List<IdeProjectClose.Cleanup> pendingCloseResources = new ArrayList<>();
     public String runLogSession;
     public IdeLayoutDesigner.Pending layoutDesign;

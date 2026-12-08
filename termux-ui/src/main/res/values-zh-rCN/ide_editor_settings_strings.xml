@@ -9,7 +9,7 @@
     <string name="ide_editor_pin_lines">固定行号</string>
     <string name="ide_editor_ligatures">字体连字</string>
     <string name="ide_editor_custom_font">使用自定义编辑器字体</string>
-    <string name="ide_editor_custom_font_summary">代码和行号使用 ~/.termux/font.ttf。文件缺失、无效或超过 8 MiB 时使用默认等宽字体。重新打开文件或应用设置后刷新。</string>
+    <string name="ide_editor_custom_font_summary">代码和行号使用 ~/.termux/font.ttf；字体不可用或无效时使用默认等宽字体。</string>
     <string name="ide_editor_magnifier">选择放大镜</string>
     <string name="ide_editor_code_keyboard">代码键盘模式</string>
     <string name="ide_editor_code_keyboard_summary">编辑代码时，向输入法请求可见密码输入模式。</string>

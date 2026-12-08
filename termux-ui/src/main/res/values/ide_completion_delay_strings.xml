@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="ide_completion_delay" type="id" />
+    <string name="ide_completion_delay">Completion delay: %1$d ms</string>
+    <string name="ide_completion_delay_help">Wait after typing stops before requesting Java or XML suggestions. Range: 200–5000 ms, in 100 ms steps. Suggestions may take longer to load. Manual requests skip this wait.</string>
+</resources>

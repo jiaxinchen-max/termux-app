@@ -28,7 +28,8 @@ import java.util.function.Predicate;
 final class IdeSelectionActionWindow extends EditorTextActionWindow {
     private static final Action[] GENERATORS = {
         Action.GENERATE_ACCESSORS, Action.GENERATE_CONSTRUCTOR, Action.IMPLEMENT_METHODS,
-        Action.OVERRIDE_METHODS, Action.GENERATE_TO_STRING
+        Action.OVERRIDE_METHODS, Action.GENERATE_TO_STRING, Action.JNI_NAVIGATION,
+        Action.JAVA_SIGNATURE, Action.COMMENT_LINES, Action.UNCOMMENT_LINES, Action.EXPAND_SELECTION
     };
 
     private final IdeCodeEditor editor;
@@ -61,7 +62,7 @@ final class IdeSelectionActionWindow extends EditorTextActionWindow {
         LinearLayout row = new LinearLayout(context);
         definition = button(row, R.id.ide_selection_definition, R.string.ide_selection_definition, textColor);
         references = button(row, R.id.ide_selection_references, R.string.ide_selection_references, textColor);
-        generate = button(row, R.id.ide_selection_generate, R.string.ide_selection_generate, textColor);
+        generate = button(row, R.id.ide_selection_generate, R.string.ide_more, textColor);
         generate.setOnClickListener(view -> showGenerationMenu());
         semanticActions = new HorizontalScrollView(context);
         semanticActions.setHorizontalScrollBarEnabled(false);
@@ -71,7 +72,7 @@ final class IdeSelectionActionWindow extends EditorTextActionWindow {
     }
 
     @Override public void displayWindow() {
-        selection = editor.getCursor().isSelected() ? new Selection(editor) : null;
+        selection = new Selection(editor);
         boolean symbol = selection != null && selection.isIdentifier();
         Action definitionAction = symbol ? firstAvailable(Action.JAVA_DEFINITION, Action.NATIVE_DEFINITION) : null;
         Action referencesAction = symbol ? firstAvailable(Action.JAVA_REFERENCES, Action.NATIVE_REFERENCES) : null;
@@ -185,7 +186,11 @@ final class IdeSelectionActionWindow extends EditorTextActionWindow {
         }
 
         boolean isIdentifier() {
-            if (!Character.isJavaIdentifierStart(Character.codePointAt(text, start))) return false;
+            if (start == end) {
+                int at = start < text.length() && Character.isJavaIdentifierPart(text.charAt(start)) ? start : start - 1;
+                return at >= 0 && Character.isJavaIdentifierPart(text.charAt(at));
+            }
+            if (start >= text.length() || !Character.isJavaIdentifierStart(Character.codePointAt(text, start))) return false;
             for (int offset = start; offset < end;) {
                 int codePoint = Character.codePointAt(text, offset);
                 if (!Character.isJavaIdentifierPart(codePoint)) return false;

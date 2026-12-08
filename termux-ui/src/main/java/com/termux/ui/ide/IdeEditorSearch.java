@@ -24,7 +24,6 @@ public final class IdeEditorSearch implements AutoCloseable {
     private final ImageButton previous, next;
     private final ImageButton showReplacement;
     private final CheckBox groups;
-    private final TextView groupHint;
     private final boolean supportsGroups = android.os.Build.VERSION.SDK_INT >= 26;
     private final SubscriptionReceipt<?> published, changed, selection;
     private boolean closed;
@@ -65,9 +64,9 @@ public final class IdeEditorSearch implements AutoCloseable {
         HorizontalScrollView optionScroll = new HorizontalScrollView(context); optionScroll.addView(options);
         panel.addView(optionScroll);
         panel.addView(groups);
-        TextView regexHint = new TextView(context); regexHint.setText(R.string.ide_search_regex_hint);
-        regexHint.setVisibility(state.regex ? View.VISIBLE : View.GONE); panel.addView(regexHint); panel.addView(count);
-        groupHint = new TextView(context); groupHint.setText(R.string.ide_search_groups_hint); panel.addView(groupHint);
+        IdeHelp.bind(regex, context.getString(R.string.ide_search_regex_hint) + "\n" + context.getString(R.string.ide_search_groups_hint));
+        IdeHelp.bind(groups, R.string.ide_search_groups_hint);
+        panel.addView(count);
         replacement.setHint(state.regex && state.expandGroups && supportsGroups ? R.string.ide_search_group_replacement : R.string.ide_search_replacement);
         HorizontalScrollView scroll = new HorizontalScrollView(context);
         LinearLayout actions = new LinearLayout(context); scroll.addView(actions); panel.addView(scroll);
@@ -90,7 +89,7 @@ public final class IdeEditorSearch implements AutoCloseable {
             groups.setEnabled(checked && supportsGroups);
             updateReplacementVisibility();
             replacement.setHint(checked && state.expandGroups && supportsGroups ? R.string.ide_search_group_replacement : R.string.ide_search_replacement);
-            regexHint.setVisibility(checked ? View.VISIBLE : View.GONE); requestSearch();
+            requestSearch();
         });
         groups.setOnCheckedChangeListener((b, checked) -> {
             cancelReplacement(); replacementError = null; state.expandGroups = checked;
@@ -147,8 +146,6 @@ public final class IdeEditorSearch implements AutoCloseable {
         groups.setVisibility(visibility);
         replace.setVisibility(visibility);
         replaceAll.setVisibility(visibility);
-        groupHint.setVisibility(state.replaceVisible && state.regex && state.expandGroups && supportsGroups
-            ? View.VISIBLE : View.GONE);
         if (state.replaceVisible != showReplacement.isSelected() || showReplacement.getContentDescription() == null) {
             showReplacement.setSelected(state.replaceVisible);
             String label = editor.getContext().getString(state.replaceVisible

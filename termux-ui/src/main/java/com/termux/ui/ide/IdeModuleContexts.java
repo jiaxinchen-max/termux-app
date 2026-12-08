@@ -47,6 +47,14 @@ public final class IdeModuleContexts {
                 }
                 collectAndroidResources(raw, owned);
             }
+            if (type.equals("Java")) {
+                JSONArray roots = raw.optJSONArray("sources");
+                if (roots != null) for (int i = 0; i < roots.length(); i++) {
+                    JSONArray directories = roots.getJSONObject(i).optJSONArray("sourceDirectories");
+                    if (directories != null) for (int j = 0; j < directories.length(); j++)
+                        addFile(directories.getJSONObject(j), "directory", ownSources);
+                }
+            }
             if (fixtures != null) {
                 owned.clear();
                 ownSources.clear();
@@ -117,8 +125,14 @@ public final class IdeModuleContexts {
     public Module forJavaFile(File input) throws IOException {
         File file = input.getCanonicalFile();
         Module owner = forFile(file), result = owner;
-        int best = owner == null ? -1 : matchingSourceRoot(file, owner);
+        int best = -1;
         boolean ambiguous = false;
+        for (Module candidate : modules) {
+            int length = matchingSourceRoot(file, candidate);
+            if (length < 0) continue;
+            if (length > best) { result = candidate; best = length; ambiguous = false; }
+            else if (length == best) ambiguous = true;
+        }
         for (Module fixture : testFixtures) {
             int length = matchingSourceRoot(file, fixture);
             if (length < 0) continue;

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_index_help">Browse sources, dependencies and platform classes from the last sync. Shows up to 200 matches.</string>
+    <string name="ide_run_help">Build and run the selected target. Its terminal or graphical window opens in the Program pane.</string>
+    <string name="ide_debug_help">Debug the selected Linux target with breakpoints and stepping. Inspect threads, stack and variables in the Debug pane.</string>
+    <string name="ide_linux_console_help">The terminal appears after a successful build. Build output is in Task log.</string>
+    <string name="ide_no_open_file">No file open</string>
+</resources>

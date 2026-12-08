@@ -24,7 +24,7 @@ public final class IdeEditorSettingsDialog {
         for(IdeEditorColors.Choice choice:choices){keys.add(choice.key);names.add(choice.name+" ("+choice.key+")");}
         if(!keys.contains(settings.colorScheme)){keys.add(settings.colorScheme);names.add(context.getString(R.string.ide_editor_color_unavailable,settings.colorScheme));}
         ArrayAdapter<String> schemes=new ArrayAdapter<>(context,android.R.layout.simple_spinner_item,names);schemes.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);scheme.setAdapter(schemes);scheme.setSelection(keys.indexOf(settings.colorScheme));fields.addView(scheme);
-        label(context,fields,context.getString(R.string.ide_editor_color_summary));
+        IdeHelp.label(schemeLabel, R.string.ide_editor_color_summary);
         TextView sizeLabel = label(context, fields, context.getString(R.string.ide_editor_font_size, settings.fontSize));
         SeekBar size = new SeekBar(context); size.setId(R.id.ide_editor_font_size);
         size.setContentDescription(context.getString(R.string.ide_editor_font_size, settings.fontSize));
@@ -46,37 +46,52 @@ public final class IdeEditorSettingsDialog {
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item); tab.setAdapter(adapter);
         tab.setSelection(settings.tabWidth / 2 - 1); fields.addView(tab);
         toggle(context, fields, R.string.ide_editor_soft_tabs, settings.softTabs, value -> settings.softTabs = value);
-        toggle(context, fields, R.string.ide_editor_treesitter, settings.treeSitter, value -> settings.treeSitter = value);
-        label(context, fields, context.getString(R.string.ide_editor_treesitter_summary));
+        IdeHelp.bind(toggle(context, fields, R.string.ide_editor_treesitter, settings.treeSitter, value -> settings.treeSitter = value), R.string.ide_editor_treesitter_summary);
         toggle(context, fields, R.string.ide_editor_java_bracket_newlines, settings.javaBracketNewlines,
             value -> settings.javaBracketNewlines = value);
         toggle(context, fields, R.string.ide_editor_java_query_indentation, settings.javaQueryIndentation,
             value -> settings.javaQueryIndentation = value);
-        toggle(context, fields, R.string.ide_editor_sticky_scroll, settings.stickyScroll, value -> settings.stickyScroll = value);
-        label(context, fields, context.getString(R.string.ide_editor_sticky_scroll_summary));
+        IdeHelp.bind(toggle(context, fields, R.string.ide_editor_sticky_scroll, settings.stickyScroll, value -> settings.stickyScroll = value), R.string.ide_editor_sticky_scroll_summary);
         toggle(context, fields, R.string.ide_editor_pin_lines, settings.pinLineNumbers, value -> settings.pinLineNumbers = value);
         toggle(context, fields, R.string.ide_editor_ligatures, settings.ligatures, value -> settings.ligatures = value);
-        toggle(context, fields, R.string.ide_editor_custom_font, settings.customFont, value -> settings.customFont = value);
-        label(context, fields, context.getString(R.string.ide_editor_custom_font_summary));
+        IdeHelp.bind(toggle(context, fields, R.string.ide_editor_custom_font, settings.customFont, value -> settings.customFont = value), R.string.ide_editor_custom_font_summary);
         toggle(context, fields, R.string.ide_editor_magnifier, settings.magnifier, value -> settings.magnifier = value);
-        toggle(context, fields, R.string.ide_editor_code_keyboard, settings.visiblePasswordInput, value -> settings.visiblePasswordInput = value);
-        label(context, fields, context.getString(R.string.ide_editor_code_keyboard_summary));
+        IdeHelp.bind(toggle(context, fields, R.string.ide_editor_code_keyboard, settings.visiblePasswordInput, value -> settings.visiblePasswordInput = value), R.string.ide_editor_code_keyboard_summary);
         toggle(context, fields, R.string.ide_editor_icu, settings.useIcu, value -> settings.useIcu = value);
         toggle(context, fields, R.string.ide_editor_delete_empty, settings.deleteEmptyLines, value -> settings.deleteEmptyLines = value);
         toggle(context, fields, R.string.ide_editor_delete_tabs, settings.deleteTabs, value -> settings.deleteTabs = value);
-        toggle(context, fields, R.string.ide_java_google_style, settings.googleJavaStyle, value -> settings.googleJavaStyle = value);
-        label(context, fields, context.getString(R.string.ide_java_format_style_summary));
-        toggle(context, fields, R.string.ide_java_auto_enable, settings.automaticJavaDiagnostics, value -> settings.automaticJavaDiagnostics = value);
-        label(context, fields, context.getString(R.string.ide_java_auto_summary));
-        toggle(context, fields, R.string.ide_java_completion_enable, settings.automaticJavaCompletion, value -> settings.automaticJavaCompletion = value);
-        label(context, fields, context.getString(R.string.ide_java_completion_summary));
-        toggle(context, fields, R.string.ide_java_completion_lowercase_classes, settings.matchLowercaseJavaClasses,
-            value -> settings.matchLowercaseJavaClasses = value);
-        label(context, fields, context.getString(R.string.ide_java_completion_lowercase_classes_summary));
-        toggle(context, fields, R.string.ide_java_signature_enable, settings.automaticJavaSignature, value -> settings.automaticJavaSignature = value);
-        label(context, fields, context.getString(R.string.ide_java_signature_summary));
-        toggle(context, fields, R.string.ide_xml_completion_enable, settings.automaticXmlCompletion, value -> settings.automaticXmlCompletion = value);
-        label(context, fields, context.getString(R.string.ide_xml_completion_summary));
+        IdeHelp.bind(toggle(context, fields, R.string.ide_java_google_style, settings.googleJavaStyle, value -> settings.googleJavaStyle = value), R.string.ide_java_format_style_summary);
+        IdeHelp.bind(toggle(context, fields, R.string.ide_java_auto_enable, settings.automaticJavaDiagnostics, value -> settings.automaticJavaDiagnostics = value), R.string.ide_java_auto_summary);
+        SeekBar completionDelay = new SeekBar(context); completionDelay.setId(R.id.ide_completion_delay);
+        IdeHelp.bind(toggle(context, fields, R.string.ide_java_completion_enable, settings.automaticJavaCompletion, value -> {
+            settings.automaticJavaCompletion = value;
+            completionDelay.setEnabled(value || settings.automaticXmlCompletion);
+        }), R.string.ide_java_completion_summary);
+        IdeHelp.bind(toggle(context, fields, R.string.ide_java_completion_lowercase_classes, settings.matchLowercaseJavaClasses,
+            value -> settings.matchLowercaseJavaClasses = value), R.string.ide_java_completion_lowercase_classes_summary);
+        IdeHelp.bind(toggle(context, fields, R.string.ide_java_signature_enable, settings.automaticJavaSignature, value -> settings.automaticJavaSignature = value), R.string.ide_java_signature_summary);
+        IdeHelp.bind(toggle(context, fields, R.string.ide_xml_completion_enable, settings.automaticXmlCompletion, value -> {
+            settings.automaticXmlCompletion = value;
+            completionDelay.setEnabled(value || settings.automaticJavaCompletion);
+        }), R.string.ide_xml_completion_summary);
+        TextView delayLabel = label(context, fields, context.getString(R.string.ide_completion_delay, settings.completionDelayMillis));
+        delayLabel.setLabelFor(completionDelay.getId());
+        IdeHelp.label(delayLabel, R.string.ide_completion_delay_help);
+        completionDelay.setContentDescription(delayLabel.getText());
+        completionDelay.setMax((IdeEditorSettings.COMPLETION_DELAY_MAX - IdeEditorSettings.COMPLETION_DELAY_MIN) / IdeEditorSettings.COMPLETION_DELAY_STEP);
+        completionDelay.setKeyProgressIncrement(1);
+        completionDelay.setProgress((settings.completionDelayMillis - IdeEditorSettings.COMPLETION_DELAY_MIN) / IdeEditorSettings.COMPLETION_DELAY_STEP);
+        completionDelay.setEnabled(settings.automaticJavaCompletion || settings.automaticXmlCompletion);
+        completionDelay.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int value, boolean user) {
+                settings.completionDelayMillis = IdeEditorSettings.COMPLETION_DELAY_MIN + value * IdeEditorSettings.COMPLETION_DELAY_STEP;
+                String text = context.getString(R.string.ide_completion_delay, settings.completionDelayMillis);
+                delayLabel.setText(text); completionDelay.setContentDescription(text);
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) { }
+            @Override public void onStopTrackingTouch(SeekBar bar) { }
+        });
+        fields.addView(completionDelay);
         label(context, fields, context.getString(R.string.ide_editor_whitespace));
         int[] labels = {R.string.ide_editor_ws_leading, R.string.ide_editor_ws_inner, R.string.ide_editor_ws_trailing,
             R.string.ide_editor_ws_empty, R.string.ide_editor_ws_newline};
@@ -99,8 +114,8 @@ public final class IdeEditorSettingsDialog {
     private static TextView label(Context context, LinearLayout fields, String text) {
         TextView label = new TextView(context); label.setText(text); fields.addView(label); return label;
     }
-    private static void toggle(Context context, LinearLayout fields, int text, boolean checked, Toggle update) {
+    private static CheckBox toggle(Context context, LinearLayout fields, int text, boolean checked, Toggle update) {
         CheckBox box = new CheckBox(context); box.setText(text); box.setChecked(checked);
-        box.setOnCheckedChangeListener((view, value) -> update.set(value)); fields.addView(box);
+        box.setOnCheckedChangeListener((view, value) -> update.set(value)); fields.addView(box); return box;
     }
 }

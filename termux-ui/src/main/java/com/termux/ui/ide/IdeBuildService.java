@@ -342,8 +342,11 @@ public final class IdeBuildService extends Service {
                 state.setProperty("state", "succeeded");
                 return;
             }
+            IdeProjectCapabilities capabilities = gradle || sync ? IdeProjectCapabilities.read(project) : IdeProjectCapabilities.ANDROID;
+            if ((gradle || sync) && !capabilities.gradle) throw new IOException("This project does not use Gradle.");
+            if (capabilities == IdeProjectCapabilities.LINUX_JAVA) IdeLinuxJavaBuild.requireJdk(tools.javaHome);
             File gradleInstallation = gradle || sync ? tools.gradlePreferences.installation() : null;
-            IdeGradleNdk ndk = gradle || sync ? IdeGradleNdk.prepare(this, taskDirectory) : null;
+            IdeGradleNdk ndk = (gradle || sync) && capabilities.android() ? IdeGradleNdk.prepare(this, taskDirectory) : null;
             Set<String> ndkAttempts = new HashSet<>();
             org.json.JSONObject selections = null;
             IdeGradleBuildPlan.Plan buildPlan = null;
@@ -377,7 +380,7 @@ public final class IdeBuildService extends Service {
                 return;
             }
             // Move all previous APK outputs outside the project before starting. Failure cannot expose them as a new result.
-            if (gradle && !actionBuild) {
+            if (gradle && !actionBuild && capabilities.android()) {
                 IdeJobStore.isolatePreviousApks(project, workspace, new File(taskDirectory, "previous-apks"));
             }
             File script = new File(taskDirectory, "toolchain.sh");
@@ -396,10 +399,11 @@ public final class IdeBuildService extends Service {
             }
             builder.directory(project).redirectErrorStream(true);
             builder.environment().clear(); builder.environment().putAll(tools.environment(this));
+            capabilities.configureEnvironment(builder.environment());
             builder.environment().put("IDE_JOB_DIR", taskDirectory.getPath());
             if (gradleInstallation != null) builder.environment().put("IDE_GRADLE_INSTALLATION", gradleInstallation.getPath());
             if (ndk != null) builder.environment().put("IDE_GRADLE_NDK_INIT", ndk.init.getPath());
-            if (gradle && IdeLogInjection.enabled(this)) {
+            if (gradle && capabilities.android() && IdeLogInjection.enabled(this)) {
                 File injection=IdeLogInjection.prepare(this,taskDirectory,
                     ()->cancelled?com.termux.ui.components.DownloadControl.Decision.CANCEL:com.termux.ui.components.DownloadControl.Decision.CONTINUE,
                     (downloaded,total)->{});
@@ -422,7 +426,7 @@ public final class IdeBuildService extends Service {
             else if ("prepare".equals(operation)) {
                 prepareIdeComponents();
                 state.setProperty("state", cancelled ? "cancelled" : "succeeded");
-            } else if (gradle && !actionBuild) {
+            } else if (gradle && !actionBuild && capabilities.android()) {
                 List<File> apks = IdeJobStore.apks(project, workspace);
                 if (apks.isEmpty() && "build".equals(operation)) throw new IOException("Gradle returned success but produced no APK.");
                 File artifacts = new File(taskDirectory, "artifacts");
@@ -521,7 +525,7 @@ public final class IdeBuildService extends Service {
         if(debugging) {
             if(cancelled)throw new InterruptedException();
             state.setProperty("linuxPhase","debugging");state.setProperty("linuxTarget",built.name);resumeLinuxTask(state);
-            int code=IdeDebugTask.linux(this,project,tools,request,taskDirectory,built,commands,debugSources,()->cancelled,()->supervisedConsoleStarted=true);
+            int code=IdeDebugTask.linux(this,project,tools,request,taskDirectory,built,commands,debugSources,()->cancelled,()->supervisedConsoleStarted=true,()->programStarted(state));
             state.setProperty("exit",Integer.toString(code));if(cancelled)throw new InterruptedException();
             if(code!=0)throw new IOException("Debug program exited with code "+code);
             state.setProperty("state","succeeded");return;
@@ -530,7 +534,7 @@ public final class IdeBuildService extends Service {
             if (cancelled) throw new InterruptedException();
             if(console) {
                 state.setProperty("linuxPhase","running");state.setProperty("linuxTarget",built.name);resumeLinuxTask(state);
-                int code=runConsole(project,tools,request,built);
+                int code=runConsole(project,tools,request,built,state);
                 state.setProperty("exit",Integer.toString(code));
                 if(cancelled)throw new InterruptedException();
                 if(code!=0)throw new IOException("Console program exited with code "+code+".");
@@ -556,6 +560,11 @@ public final class IdeBuildService extends Service {
         state.setProperty("state", "succeeded");
     }
 
+    private void programStarted(Properties state) throws Exception {
+        state.setProperty("linuxProgramStarted", "true");
+        resumeLinuxTask(state);
+    }
+
     /** Only a continuing phase of the same live job may leave intermediate cleanup. */
     void resumeLinuxTask(Properties state) throws IOException, InterruptedException {
         synchronized(JOB_LOCK) {
@@ -571,7 +580,7 @@ public final class IdeBuildService extends Service {
     }
 
     @androidx.annotation.RequiresApi(26)
-    private int runConsole(IdeLinuxProject project,IdeToolchain tools,String request,IdeLinuxProject.Target target) throws Exception {
+    private int runConsole(IdeLinuxProject project,IdeToolchain tools,String request,IdeLinuxProject.Target target,Properties state) throws Exception {
         File directory=taskDirectory;
         Map<String,String> environment=new HashMap<>(tools.environment(this));
         environment.put("IDE_JOB_DIR",directory.getPath());environment.put("TERM","xterm-256color");
@@ -590,6 +599,7 @@ public final class IdeBuildService extends Service {
         });
         IdeLinuxConsole.Session session=started.get();
         supervisedConsoleStarted=true;
+        programStarted(state);
         if(cancelled)killWhenReady();
         IdeLinuxConsole.Result result;
         while(true)try {result=session.completion.get(200,TimeUnit.MILLISECONDS);break;}
@@ -798,7 +808,8 @@ public final class IdeBuildService extends Service {
         File gradleUserHome = IdeGradleConfiguration.userHome(getFilesDir());
         String userHomeFingerprint = IdeGradleConfiguration.fingerprintUserHome(gradleUserHome);
         File configurationInit = IdeGradleConfiguration.prepare(this, taskDirectory, project);
-        File resourceInit = IdeGradleResourceInputs.prepare(this, taskDirectory, project, selections);
+        IdeProjectCapabilities capabilities = IdeProjectCapabilities.read(project);
+        File resourceInit = capabilities.android() ? IdeGradleResourceInputs.prepare(this, taskDirectory, project, selections) : null;
         File jar;
         try (IdeToolingLog preparation = new IdeToolingLog(taskDirectory)) {
             final long[] lastPercent = {-1};
@@ -826,6 +837,7 @@ public final class IdeBuildService extends Service {
         ProcessBuilder builder = new ProcessBuilder(setsid.getPath(), new File(tools.prefix, "bin/bash").getPath(), runner.getPath());
         builder.directory(project);
         builder.environment().clear(); builder.environment().putAll(tools.environment(this));
+        capabilities.configureEnvironment(builder.environment());
         builder.environment().put("IDE_JOB_DIR", taskDirectory.getPath());
         if (cancelled) throw new InterruptedException();
         process = builder.start();
@@ -846,9 +858,9 @@ public final class IdeBuildService extends Service {
                         org.json.JSONArray arguments = new org.json.JSONArray()
                             .put("--console=plain").put("--max-workers=2").put("--no-watch-fs")
                             .put("--init-script").put(configurationInit.getPath())
-                            .put("--init-script").put(resourceInit.getPath())
-                            .put("-Pandroid.aapt2FromMavenOverride=" + tools.aapt2.getPath())
                             .put("-Dorg.gradle.java.home=" + tools.javaHome.getPath());
+                        if (resourceInit != null) arguments.put("--init-script").put(resourceInit.getPath())
+                            .put("-Pandroid.aapt2FromMavenOverride=" + tools.aapt2.getPath());
                         if (ndk != null) arguments.put("--init-script").put(ndk.init.getPath());
                         for (String argument : tools.gradlePreferences.arguments()) arguments.put(argument);
                         return arguments;
@@ -868,8 +880,8 @@ public final class IdeBuildService extends Service {
                         .put("type", gradleInstallation == null ? "GRADLE_WRAPPER" : "GRADLE_INSTALLATION")
                         .put("value", gradleInstallation == null ? "" : gradleInstallation.getPath());
                     org.json.JSONObject params = new org.json.JSONObject().put("directory", project.getCanonicalPath())
-                        .put("gradleDistribution", distribution)
-                        .put("androidParams", new org.json.JSONObject().put("variantSelections", selections));
+                        .put("gradleDistribution", distribution);
+                    if (capabilities.android()) params.put("androidParams", new org.json.JSONObject().put("variantSelections", selections));
                     Object initialized = rpc.call("server/initialize", params, 900);
                     if (!(initialized instanceof org.json.JSONObject) || !((org.json.JSONObject) initialized).optBoolean("isSuccessful"))
                         throw new IOException("Gradle synchronization failed: " + initialized);
@@ -877,7 +889,7 @@ public final class IdeBuildService extends Service {
                         if (cancelled) throw new InterruptedException();
                         return rpc.call(method, arguments, 90);
                     }, project.getCanonicalPath());
-                    IdeGradleResourceInputs.attach(model, taskDirectory);
+                    if (capabilities.android()) IdeGradleResourceInputs.attach(model, taskDirectory);
                     if (explicitSelection) {
                         org.json.JSONObject actual = new IdeGradleTargets(model).selections();
                         Iterator<String> selectedModules = selections.keys();

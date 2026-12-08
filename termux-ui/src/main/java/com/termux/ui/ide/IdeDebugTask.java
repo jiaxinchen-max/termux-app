@@ -52,9 +52,10 @@ final class IdeDebugTask {
     private static void unchanged(IdeLinuxProject project,IdeDebugSources sources,File executable,boolean java,String digest)throws Exception {
         if(!sources.fingerprint().equals(IdeDebugSources.capture(project.root).fingerprint())||!digest.equals(artifact(executable,java)))throw new IOException("Source or debug artifact changed during setup. Save and debug again.");
     }
+    interface Ready { void ready() throws Exception; }
     static int linux(Context context,IdeLinuxProject project,IdeToolchain tools,String request,File directory,
                      IdeLinuxProject.Target target,IdeLinuxBuild.Runner runner,IdeDebugSources sources,
-                     BooleanSupplier cancelled,Runnable terminalStarted)throws Exception {
+                     BooleanSupplier cancelled,Runnable terminalStarted,Ready programReady)throws Exception {
         if(!sources.fingerprint().equals(IdeDebugSources.capture(project.root).fingerprint()))throw new IOException("Source changed during debug build. Save and debug again.");
         boolean java=project.profile==IdeLinuxProfile.JAVA;
         for(String tool:java?Arrays.asList("mkfifo","bash"):Arrays.asList("mkfifo","gdb","bash"))
@@ -116,7 +117,7 @@ final class IdeDebugTask {
                 if(!device.matches("/dev/pts/[0-9]+"))throw new IOException("Invalid inferior PTY");
                 backend.call("attach",executable.getPath(),device);unchanged(project,sources,executable,java,artifactDigest);debug.synchronizeBreakpoints();backend.call("start");
             }
-            debug.ready();
+            debug.ready();programReady.ready();
             for(;;) {
                 if(cancelled.getAsBoolean()||debug.isStopping()) {
                     try{debug.requestStop().get(3,TimeUnit.SECONDS);}catch(Exception ignored){}

@@ -2,7 +2,7 @@
 <resources>
     <item name="ide_xml_completion_status" type="id" />
     <string name="ide_xml_completion_enable">Automatically show XML completions</string>
-    <string name="ide_xml_completion_summary">Requests suggestions after a pause of at least 2 seconds when editing the manifest or supported resource XML. Requires a synced project and native JDK. Tap a suggestion or press Tab to accept the first or highlighted one.</string>
+    <string name="ide_xml_completion_summary">Suggest manifest and resource XML after the configured typing pause. Sync the project first; tap a suggestion or press Tab to accept.</string>
     <string name="ide_xml_completion_waiting">XML completion: waiting for edits to settle</string>
     <string name="ide_xml_completion_working">Loading XML completions…</string>
     <string name="ide_xml_completion_paused">Automatic XML completion paused</string>

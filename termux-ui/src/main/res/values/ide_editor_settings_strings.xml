@@ -13,7 +13,7 @@
     <string name="ide_editor_pin_lines">Pin line numbers</string>
     <string name="ide_editor_ligatures">Font ligatures</string>
     <string name="ide_editor_custom_font">Use custom editor font</string>
-    <string name="ide_editor_custom_font_summary">Use ~/.termux/font.ttf for code and line numbers. Missing, invalid or larger than 8 MiB fonts use the default monospace font. Reopen the file or apply settings to reload.</string>
+    <string name="ide_editor_custom_font_summary">Use ~/.termux/font.ttf for code and line numbers. Unavailable or invalid fonts use the default monospace font.</string>
     <string name="ide_editor_magnifier">Selection magnifier</string>
     <string name="ide_editor_code_keyboard">Code keyboard mode</string>
     <string name="ide_editor_code_keyboard_summary">Request Android’s visible-password input mode when editing code.</string>

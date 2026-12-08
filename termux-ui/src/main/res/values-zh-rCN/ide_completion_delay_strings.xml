@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_completion_delay">自动补全延迟：%1$d 毫秒</string>
+    <string name="ide_completion_delay_help">停止输入后，等待此时间再请求 Java 或 XML 补全。范围 200–5000 毫秒，步长 100 毫秒。候选加载可能需要更久，手动补全无需等待。</string>
+</resources>

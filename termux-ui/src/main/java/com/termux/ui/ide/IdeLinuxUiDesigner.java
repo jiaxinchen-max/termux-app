@@ -60,7 +60,7 @@ public final class IdeLinuxUiDesigner {
     private void validateSource(){
         if(dismissed||pending.tab!=2||pending.sourceDraft==null)return;
         try{model.replace(pending.sourceDraft);pending.sourceDraft=null;refreshPreview();}
-        catch(Exception error){status.setText(error.getMessage());}
+        catch(Exception error){showStatus(error.getMessage());}
     }
 
     public IdeLinuxUiDesigner(Context context,Pending pending,Consumer<String> apply,Runnable cancel){
@@ -70,6 +70,8 @@ public final class IdeLinuxUiDesigner {
         icon(toolbar,android.R.string.cancel,R.drawable.ide_ic_close,this::close).setId(android.R.id.button2);
         modes=row();toolbar.addView(modes,new LinearLayout.LayoutParams(0,-1,1));
         mode(1,R.string.ide_designer_code_mode);mode(2,R.string.ide_designer_split_mode);mode(0,R.string.ide_designer_preview_mode);
+        IdeHelp.bind(modeButtons.get(0), R.string.ide_linux_ui_approximate);
+        IdeHelp.bind(modeButtons.get(2), R.string.ide_linux_ui_approximate);
         toolbarSpace=new View(context);toolbar.addView(toolbarSpace,new LinearLayout.LayoutParams(0,1,1));
         undo=icon(toolbar,R.string.ide_undo,R.drawable.ide_ic_undo,this::undo);
         redo=icon(toolbar,R.string.ide_redo,R.drawable.ide_ic_redo,()->run(model::redo));
@@ -95,7 +97,7 @@ public final class IdeLinuxUiDesigner {
         previewPane.addView(previewBody,new LinearLayout.LayoutParams(-1,0,1));
         selection=label("");selection.setTextSize(11);selection.setSingleLine();selection.setEllipsize(TextUtils.TruncateAt.END);selection.setOnClickListener(v->properties());previewPane.addView(selection);
         page.addView(previewPane);body.addView(page,new LinearLayout.LayoutParams(-1,0,1));
-        status=label(context.getString(R.string.ide_linux_ui_approximate));status.setTextSize(11);status.setSingleLine();status.setEllipsize(TextUtils.TruncateAt.END);
+        status=label("");status.setVisibility(View.GONE);status.setTextSize(11);status.setSingleLine();status.setEllipsize(TextUtils.TruncateAt.END);
         status.setTextColor(color(R.color.local_games_on_surface_secondary));status.setOnClickListener(v->child=builder().setMessage(status.getText()).setPositiveButton(android.R.string.ok,null).show());body.addView(status);
         page.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{if(r-l!=or-ol)layoutPanes(r-l);});
         dialog=builder().create();dialog.setCancelable(false);
@@ -169,7 +171,11 @@ public final class IdeLinuxUiDesigner {
         if(!acceptSource())return;
         try{work.run();refresh();}catch(Exception error){error(error);}
     }
-    private void error(Exception error){String message=error.getMessage();status.setText(message==null?error.getClass().getSimpleName():message);Toast.makeText(context,status.getText(),Toast.LENGTH_LONG).show();}
+    private void showStatus(String message) {
+        status.setText(message == null ? context.getString(R.string.ide_io_error) : message);
+        status.setVisibility(status.length() == 0 ? View.GONE : View.VISIBLE);
+    }
+    private void error(Exception error){String message=error.getMessage();showStatus(message==null?error.getClass().getSimpleName():message);Toast.makeText(context,status.getText(),Toast.LENGTH_LONG).show();}
     private EditText sourceEditor(){
         EditText editor=new EditText(context);editor.setContentDescription(context.getString(R.string.ide_linux_ui_source));editor.setGravity(Gravity.TOP|Gravity.START);editor.setTextSize(12);editor.setTypeface(android.graphics.Typeface.MONOSPACE);
         editor.setTextColor(color(R.color.local_games_on_surface));editor.setBackgroundColor(color(R.color.local_games_dialog_surface));
@@ -177,7 +183,7 @@ public final class IdeLinuxUiDesigner {
         editor.setHorizontallyScrolling(true);
         editor.setFilters(new android.text.InputFilter[]{(input,start,end,dest,dstart,dend)->{
             if(dest.length()-(dend-dstart)+(end-start)<=IdeLinuxUiDocument.LIMIT)return null;
-            status.setText(R.string.ide_linux_ui_too_large);Toast.makeText(context,R.string.ide_linux_ui_too_large,Toast.LENGTH_LONG).show();
+            showStatus(context.getString(R.string.ide_linux_ui_too_large));Toast.makeText(context,R.string.ide_linux_ui_too_large,Toast.LENGTH_LONG).show();
             return dest.subSequence(dstart,dend);
         }});
         editor.addTextChangedListener(new android.text.TextWatcher(){
@@ -204,7 +210,7 @@ public final class IdeLinuxUiDesigner {
     private void refreshPreview(){
         undo.setEnabled(model.canUndo()||pending.sourceDraft!=null);redo.setEnabled(model.canRedo()&&pending.sourceDraft==null);
         selection.setText((model.framework==IdeLinuxUiDocument.Framework.QT?"Qt Widgets":"GTK 3")+" · "+model.type(model.selected())+" · "+model.name(model.selected()));
-        status.setText(R.string.ide_linux_ui_approximate);
+        showStatus("");
         tree.removeAllViews();LinearLayout hierarchy=column();
         for(IdeLinuxUiDocument.Item item:model.items()){
             TextView row=label(indent(item.depth)+item.type+" · "+item.name+(item.supported?"":" ⚠"));row.setMinHeight(dp(36));row.setSingleLine();row.setEllipsize(TextUtils.TruncateAt.END);row.setTextSize(11);row.setSelected(item.path.equals(model.selected()));
@@ -234,7 +240,7 @@ public final class IdeLinuxUiDesigner {
                 LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(width>0?dp(Math.min(width,900)):(model.horizontal(path)?-2:-1),height>0?dp(Math.min(height,700)):-2);
                 if(model.horizontal(path))params.rightMargin=dp(spacing);else params.bottomMargin=dp(spacing);layout.addView(preview,params);
             }
-            if(children.isEmpty()){TextView empty=previewLabel(context.getString(R.string.ide_linux_ui_drop));empty.setMinHeight(dp(48));layout.addView(empty);}
+            if(children.isEmpty()) layout.setMinimumHeight(dp(48));
             content.addView(layout);tile.addView(content);
         }else{
             View widget;
@@ -289,7 +295,7 @@ public final class IdeLinuxUiDesigner {
     }
     private void properties(){
         if(!acceptSource())return;
-        String path=pending.propertyPath==null?model.selected():pending.propertyPath;Map<String,String> values=pending.propertyDraft==null?model.properties(path):pending.propertyDraft;if(values.isEmpty()){status.setText(R.string.ide_linux_ui_source_only);return;}
+        String path=pending.propertyPath==null?model.selected():pending.propertyPath;Map<String,String> values=pending.propertyDraft==null?model.properties(path):pending.propertyDraft;if(values.isEmpty()){showStatus(context.getString(R.string.ide_linux_ui_source_only));return;}
         pending.propertyPath=path;pending.propertyDraft=new LinkedHashMap<>(values);
         LinearLayout fields=column();Map<String,Supplier<String>> readers=new LinkedHashMap<>();
         for(Map.Entry<String,String> entry:values.entrySet()){

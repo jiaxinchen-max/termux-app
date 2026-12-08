@@ -26,10 +26,10 @@
     <string name="ide_search_case">Match case</string>
     <string name="ide_search_word">Whole word</string>
     <string name="ide_search_regex">Regex</string>
-    <string name="ide_search_regex_hint">Multiline regex; zero-length matches are skipped. Enable capture groups to expand replacements.</string>
+    <string name="ide_search_regex_hint">Multiline regex skips zero-length matches.</string>
     <string name="ide_search_groups">Capture groups</string>
     <string name="ide_search_groups_requires_26">Capture groups (Android 8+)</string>
-    <string name="ide_search_groups_hint">Use $0, $1 or ${name}. A backslash escapes the next character.</string>
+    <string name="ide_search_groups_hint">Expand groups with $0, $1 or ${name}; a backslash escapes the next character.</string>
     <string name="ide_search_group_replacement">Replacement with capture groups</string>
     <string name="ide_search_invalid_replacement">Invalid replacement: check group references and escaping. Nothing was changed.</string>
     <string name="ide_search_replacement_changed">Search matches changed. Search again before replacing.</string>

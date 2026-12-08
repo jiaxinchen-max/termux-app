@@ -14,7 +14,7 @@ import java.util.function.*;
 @android.annotation.SuppressLint("ViewConstructor") // Built programmatically with its session callbacks.
 public final class IdeDebugPanel extends LinearLayout {
     private final File project;
-    private final Runnable launch,stop;
+    private final Runnable stop;
     private final BiConsumer<String,Integer> navigate;
     private final Consumer<IdeBreakpointStore.Point> breakpointMenu;
     private final TextView status;
@@ -22,20 +22,20 @@ public final class IdeDebugPanel extends LinearLayout {
     private final Map<String,Boolean> expanded=new HashMap<>();
     private final Map<String,List<String>> children=new HashMap<>();
     private final List<Button> controls=new ArrayList<>();
-    private final String[] actions={"start","pause","continue","step-over","step-into","step-out","stop"};
+    private final String[] actions={"pause","continue","step-over","step-into","step-out","stop"};
     private long revision=-1,epoch=-1;
     private String request="";
     private List<IdeBreakpointStore.Point> points=Collections.emptyList();
-    public IdeDebugPanel(Context c,File project,Runnable launch,Runnable stop,BiConsumer<String,Integer> navigate,Consumer<IdeBreakpointStore.Point> breakpointMenu) {
-        super(c);this.project=project;this.launch=launch;this.stop=stop;this.navigate=navigate;this.breakpointMenu=breakpointMenu;setOrientation(VERTICAL);
+    public IdeDebugPanel(Context c,File project,Runnable stop,BiConsumer<String,Integer> navigate,Consumer<IdeBreakpointStore.Point> breakpointMenu) {
+        super(c);this.project=project;this.stop=stop;this.navigate=navigate;this.breakpointMenu=breakpointMenu;setOrientation(VERTICAL);
         HorizontalScrollView bar=new HorizontalScrollView(c);LinearLayout icons=new LinearLayout(c);bar.addView(icons);addView(bar,new LayoutParams(-1,-2));
-        int[] labels={R.string.ide_debug_start,R.string.ide_debug_pause,R.string.ide_debug_continue,R.string.ide_debug_over,R.string.ide_debug_into,R.string.ide_debug_out,R.string.ide_debug_stop};
-        int[] drawables={R.drawable.ide_ic_debug,R.drawable.ide_ic_pause,R.drawable.local_games_ic_play,R.drawable.ide_ic_step_over,R.drawable.ide_ic_step_into,R.drawable.ide_ic_step_out,R.drawable.ide_ic_close};
+        int[] labels={R.string.ide_debug_pause,R.string.ide_debug_continue,R.string.ide_debug_over,R.string.ide_debug_into,R.string.ide_debug_out,R.string.ide_debug_stop};
+        int[] drawables={R.drawable.ide_ic_pause,R.drawable.local_games_ic_play,R.drawable.ide_ic_step_over,R.drawable.ide_ic_step_into,R.drawable.ide_ic_step_out,R.drawable.ide_ic_close};
         for(int i=0;i<actions.length;i++) {
             final String action=actions[i];Button b=new Button(c);b.setText("");b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(dp(10),0,dp(10),0);
             android.graphics.drawable.Drawable d=androidx.appcompat.content.res.AppCompatResources.getDrawable(c,drawables[i]);
             if(d!=null){d=d.mutate();androidx.core.graphics.drawable.DrawableCompat.setTint(d,androidx.core.content.ContextCompat.getColor(c,R.color.local_games_primary_text));d.setBounds(0,0,dp(20),dp(20));b.setCompoundDrawables(d,null,null,null);}
-            b.setContentDescription(c.getText(labels[i]));TooltipCompat.setTooltipText(b,c.getText(labels[i]));b.setOnClickListener(v->{if(action.equals("start"))launch.run();else if(action.equals("stop"))stop.run();else {IdeDebugSession s=session();if(s!=null)s.control(action);}});
+            b.setContentDescription(c.getText(labels[i]));TooltipCompat.setTooltipText(b,c.getText(labels[i]));b.setOnClickListener(v->{if(action.equals("stop"))stop.run();else {IdeDebugSession s=session();if(s!=null)s.control(action);}});
             icons.addView(b,new LayoutParams(dp(40),dp(44)));controls.add(b);
         }
         status=label("");status.setTextIsSelectable(true);addView(status,new LayoutParams(-1,-2));
@@ -48,9 +48,9 @@ public final class IdeDebugPanel extends LinearLayout {
         IdeDebugSession s=session();IdeDebugSession.Snapshot v=s==null?null:s.snapshot();long next=v==null?0:v.revision;
         if(next==revision&&Objects.equals(request,v==null?"":v.request))return;revision=next;request=v==null?"":v.request;
         if(v==null||v.pause!=epoch||!v.paused){children.clear();epoch=v==null?-1:v.pause;}
-        status.setText(v==null?getContext().getString(R.string.ide_debug_ready):v.phase+(v.message.isEmpty()?"":" · "+v.message));
+        status.setText(v==null?getContext().getString(R.string.ide_debug_empty):v.phase+(v.message.isEmpty()?"":" · "+v.message));
         boolean active=v!=null&&v.active&&!v.stopping,paused=active&&v.ready&&v.paused;
-        for(int i=0;i<actions.length;i++){String a=actions[i];boolean enable=a.equals("start")?!active:a.equals("stop")?active:a.equals("pause")?active&&v.ready&&v.phase.equals("running"):paused;controls.get(i).setEnabled(enable);controls.get(i).setAlpha(enable?1f:.35f);}
+        for(int i=0;i<actions.length;i++){String a=actions[i];boolean enable=a.equals("stop")?active:a.equals("pause")?active&&v.ready&&v.phase.equals("running"):paused;controls.get(i).setEnabled(enable);controls.get(i).setAlpha(enable?1f:.35f);}
         rows.removeAllViews();
         section("threads",R.string.ide_debug_threads,()->{if(v!=null)for(int i=0;i+2<v.threads.size();i+=3){String id=v.threads.get(i);row((id.equals(v.thread)?"● ":"")+v.threads.get(i+1)+" · "+v.threads.get(i+2),()->s.thread(id));}});
         section("stack",R.string.ide_debug_stack,()->{if(v!=null)for(int i=0;i+3<v.frames.size();i+=4){String id=v.frames.get(i),path=v.frames.get(i+2);int line=integer(v.frames.get(i+3));row((id.equals(v.frame)?"● ":"")+v.frames.get(i+1)+"\n"+path+":"+line,()->{s.frame(id);navigate.accept(path,line);});}});

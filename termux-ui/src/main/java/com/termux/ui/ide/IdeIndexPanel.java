@@ -20,6 +20,7 @@ public final class IdeIndexPanel {
         layout.setId(R.id.ide_index_panel);
         TextView summary = new TextView(context);
         summary.setText(context.getString(R.string.ide_index_summary, index.modules.size(), index.issues.size()));
+        IdeHelp.label(summary, R.string.ide_index_help);
         layout.addView(summary);
         EditText query = new EditText(context); query.setSingleLine(); query.setHint(R.string.ide_index_query);
         layout.addView(query);

@@ -52,10 +52,13 @@ public class IdeLinuxUiDesignerTest {
     @Test public void sourceSyntaxFailureStaysEditableAndCannotApply()throws Exception {
         try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()){
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);pending=pending("qt6");open(activity,pending);
+            TextView status=ReflectionHelpers.getField(designer,"status");assertEquals(View.GONE,status.getVisibility());
             click(activity,R.string.ide_designer_code_mode);EditText code=(EditText)described(root(),activity.getString(R.string.ide_linux_ui_source));code.setText("<ui>");
             click(activity,R.string.ide_designer_apply);assertTrue(applied.isEmpty());assertEquals("<ui>",pending.sourceDraft);
+            assertEquals(View.VISIBLE,status.getVisibility());assertTrue(status.length()>0);
             click(activity,R.string.ide_designer_preview_mode);assertEquals(1,pending.tab);assertNotNull(described(root(),activity.getString(R.string.ide_linux_ui_source)));
             code.setText(pending.model.xml().replace("Click me","Edited source"));click(activity,R.string.ide_designer_preview_mode);assertEquals(0,pending.tab);
+            assertEquals(View.GONE,status.getVisibility());
             click(activity,R.string.ide_designer_apply);assertTrue(applied.get(0).contains("Edited source"));
         }
     }

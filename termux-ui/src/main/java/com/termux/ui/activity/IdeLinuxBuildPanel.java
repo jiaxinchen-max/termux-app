@@ -7,6 +7,7 @@ import android.widget.*;
 import com.termux.ui.R;
 import com.termux.ui.ide.IdeLinuxProject;
 import com.termux.ui.ide.IdeLinuxProfile;
+import com.termux.ui.ide.IdeHelp;
 import java.util.*;
 import java.util.function.BiConsumer;
 
@@ -32,9 +33,8 @@ final class IdeLinuxBuildPanel extends ScrollView {
                 context.getSharedPreferences("termux_ide",0).edit().putString(key,position == 0 ? "" : labels.get(position)).apply();
             }
         });
-        TextView profile = new TextView(context); profile.setText(project.profile.summary());
-        profile.setTextSize(13);profile.setPadding(dp(12),dp(8),dp(12),dp(8));
-        body.addView(profile);body.addView(selector);
+        IdeHelp.label(title, project.profile.summary());
+        body.addView(selector);
         String[] commands = {"configure","clean","make","build","rebuild","run","stop"};
         int[] names = {R.string.ide_linux_configure,R.string.ide_clean_project,R.string.ide_make_project,
             R.string.ide_build_project,R.string.ide_rebuild_project,R.string.ide_linux_run,R.string.ide_linux_stop};

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ide_java_auto_enable">自动检查 Java 诊断</string>
-    <string name="ide_java_auto_summary">停止编辑 2 秒后检查，需先同步项目并准备原生 JDK；每次使用独立编译器进程，默认关闭。</string>
+    <string name="ide_java_auto_summary">停止编辑 2 秒后检查 Java 代码。需要先同步工程并安装 JDK。</string>
     <string name="ide_java_auto_waiting">Java 诊断：等待停止编辑</string>
     <string name="ide_java_auto_working">正在自动检查 Java 诊断…</string>
     <string name="ide_java_auto_paused">自动 Java 诊断已暂停</string>

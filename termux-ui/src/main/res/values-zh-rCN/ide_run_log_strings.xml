@@ -1,6 +1,6 @@
 <resources>
     <string name="ide_run_logs">应用运行日志</string>
-    <string name="ide_run_logs_scope">先开启注入，重新构建并安装调试 APK，再开始接收。Android 12 起采集与所选应用共享 UID 的进程。隐藏面板会保留会话，点击“停止”会断开读取器。实时缓冲为最近 2000 行或 256 Ki 字符，10 分钟或输入 8 MiB 后结束。</string>
+    <string name="ide_run_logs_scope">开启注入后，重新构建并安装调试 APK 即可采集日志。隐藏面板会继续采集，“停止”会断开。</string>
     <string name="ide_run_logs_inject">后续可调试应用构建注入 LogSender</string>
     <string name="ide_run_logs_launch">选择应用、接收并启动</string><string name="ide_run_logs_stop">停止</string><string name="ide_run_logs_clear">清空</string><string name="ide_run_logs_filter">筛选文本</string>
     <string name="ide_run_logs_active">接收 %1$s · %2$d 个读取器 · 丢弃 %3$d 行</string><string name="ide_run_logs_stopped">已停止 %1$s · %2$d 个读取器 · 丢弃 %3$d 行</string>

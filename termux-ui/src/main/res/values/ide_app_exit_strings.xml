@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_exit_app">Exit App</string>
+    <string name="ide_exit_app_action">Exit</string>
+    <string name="ide_exit_app_confirm">Exit the app and stop all its sessions and tasks?</string>
+    <string name="ide_exit_app_unsaved">You have unsaved changes. Exiting will stop all app sessions and tasks.</string>
+    <string name="ide_save_and_exit">Save and exit</string>
+    <string name="ide_discard_and_exit">Discard and exit</string>
+    <string name="ide_exit_app_failed">Could not exit</string>
+    <string name="ide_exit_app_return">Return to IDE</string>
+</resources>

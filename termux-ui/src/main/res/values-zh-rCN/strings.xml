@@ -772,7 +772,7 @@
     <string name="ide_java_implement_methods">实现抽象方法</string>
     <string name="ide_java_implement_preview">预览生成的方法</string>
     <string name="ide_java_no_abstract_methods">没有需要实现的继承抽象方法。</string>
-    <string name="ide_java_implement_description">生成的方法为占位实现，会抛出 UnsupportedOperationException；请按需填写方法体。</string>
+    <string name="ide_java_implement_description">生成抛出 UnsupportedOperationException 的占位方法，使用前需补全方法体。仅修改草稿。</string>
     <string name="ide_java_generate_accessors">生成 Getter/Setter</string>
     <string name="ide_java_select_accessor_fields">选择生成 Getter/Setter 的字段</string>
     <string name="ide_java_preview_accessors">预览方法</string>
@@ -781,25 +781,25 @@
     <string name="ide_java_getter_setter">Getter 和 Setter</string>
     <string name="ide_java_getter_only">仅 Getter</string>
     <string name="ide_java_setter_only">仅 Setter</string>
-    <string name="ide_java_accessors_description">为选中的实例字段生成 public getX/setX 方法。final 字段仅生成 Getter，已有签名保持不变；boolean 字段也使用 getX 命名。仅修改草稿，不自动保存。</string>
+    <string name="ide_java_accessors_description">为所选字段生成公开的 getter/setter，final 字段仅生成 getter。保留已有方法，仅修改草稿。</string>
     <string name="ide_java_generate_constructor">生成构造器</string>
     <string name="ide_java_select_constructor_fields">选择构造器字段</string>
     <string name="ide_java_no_constructor_fields">没有可用于字段构造器的实例字段。</string>
     <string name="ide_java_constructor_required">必选：尚未初始化的 final 字段</string>
-    <string name="ide_java_constructor_description">按字段声明顺序生成 public 构造器。未初始化的 final 字段必选，排除 static 和已初始化的 final 字段；调用可访问的父类无参构造器，拒绝重复签名及新增编译错误。仅修改草稿，不自动保存。</string>
+    <string name="ide_java_constructor_description">用所选字段及必需的未初始化 final 字段生成构造函数，调用父类无参构造函数。仅修改草稿。</string>
     <string name="ide_java_generate_to_string">生成 toString()</string>
     <string name="ide_java_select_to_string_fields">选择 toString() 字段</string>
     <string name="ide_java_no_to_string_fields">没有可用于 toString() 的本类实例字段。</string>
-    <string name="ide_java_to_string_description">按声明顺序将选中字段输出为 ClassName[field=value, other=value]。可包含 final 字段，排除 static 和继承字段。沿用 Java 字符串拼接：null 显示为 null，数组显示对象标识，不展开元素。不覆盖已有 toString()；仅修改草稿，不自动保存。</string>
+    <string name="ide_java_to_string_description">用所选实例字段生成 toString，保留已有实现。数组显示对象标识，仅修改草稿。</string>
     <string name="ide_java_override_methods">覆盖父类方法</string>
     <string name="ide_java_select_override_methods">选择要覆盖的方法</string>
     <string name="ide_java_no_overridable_methods">没有可覆盖的继承方法。</string>
     <string name="ide_java_no_methods_selected">未选择方法。</string>
     <string name="ide_java_override_placeholder">抽象方法：默认值占位</string>
     <string name="ide_java_override_delegate">具体方法：调用父级实现</string>
-    <string name="ide_java_override_description">为选中的继承签名生成 public 覆盖方法。具体方法调用父级并保留返回值及 checked throws；抽象方法生成默认占位（void 空体、boolean 为 false、数值为 0、引用/数组为 null），须填写业务逻辑。不自动保存文件。</string>
+    <string name="ide_java_override_description">重写所选方法：有父类实现时调用父类，否则生成默认占位代码。请检查方法体，仅修改草稿。</string>
     <string name="ide_editor_treesitter">Tree-sitter 语法（可选插件）</string>
-    <string name="ide_editor_treesitter_summary">按需下载 Java、XML、JSON、Kotlin 和日志语法插件，提供语法配色和精确代码块范围。超过 128 Ki UTF16 单元的文件使用基础配色。</string>
+    <string name="ide_editor_treesitter_summary">下载 Java、XML、JSON、Kotlin 和日志的语法高亮及代码块支持。大文件使用基础配色。</string>
     <string name="ide_editor_treesitter_failed">语法插件暂不可用，已使用基础配色；重新打开文件或应用设置可重试。</string>
     <string name="ide_editor_java_bracket_newlines">Java 括号内智能换行（Tree-sitter）</string>
     <string name="ide_editor_java_query_indentation">Java 语法感知缩进（Tree-sitter）</string>
@@ -821,4 +821,7 @@
     <string name="ide_project_close_retry">重试关闭</string>
     <string name="ide_project_close_return">返回项目</string>
     <string name="ide_project_close_interrupted">上次关闭未完成，请重试清理后再切换项目。</string>
+    <string name="ide_panel_loading">正在加载…</string>
+    <string name="ide_program_empty">未运行</string>
+    <string name="ide_debug_empty">未开始调试</string>
 </resources>

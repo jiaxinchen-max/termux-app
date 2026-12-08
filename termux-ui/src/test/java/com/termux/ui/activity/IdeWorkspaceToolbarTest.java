@@ -10,6 +10,7 @@ import org.robolectric.util.ReflectionHelpers;
 import java.util.concurrent.ExecutorService;
 import android.widget.ScrollView;
 import com.termux.ui.R;
+import com.termux.ui.ide.IdeProjectCapabilities;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -23,7 +24,7 @@ import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class) @Config(sdk=26)
 public class IdeWorkspaceToolbarTest {
-    @Test public void linuxGetsRunAndStopWithoutOverwritingAndroidShortcuts() {
+    @Test public void linuxGetsPaneNavigationWithoutExecutionOrOverwritingAndroidShortcuts() {
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
             SharedPreferences preferences=activity.getSharedPreferences("termux_ide",0);
@@ -31,13 +32,14 @@ public class IdeWorkspaceToolbarTest {
             List<IdeWorkspaceToolbar.Action> calls=new ArrayList<>();
             IdeWorkspaceToolbar toolbar=new IdeWorkspaceToolbar(activity,action->true,action->false,calls::add,()->{},()->{});
             assertFalse(toolbar.isPinned(IdeWorkspaceToolbar.Action.RUN));
-            toolbar.setLinuxProject(true);
-            assertTrue(toolbar.isPinned(IdeWorkspaceToolbar.Action.RUN));assertTrue(toolbar.isPinned(IdeWorkspaceToolbar.Action.STOP));
+            toolbar.setCapabilities(IdeProjectCapabilities.LINUX_NATIVE);
+            assertTrue(toolbar.isPinned(IdeWorkspaceToolbar.Action.RUN_PANEL));assertTrue(toolbar.isPinned(IdeWorkspaceToolbar.Action.DEBUG_PANEL));
+            assertFalse(toolbar.isPinned(IdeWorkspaceToolbar.Action.RUN));assertFalse(toolbar.isPinned(IdeWorkspaceToolbar.Action.STOP));
             assertFalse(toolbar.isPinned(IdeWorkspaceToolbar.Action.GRADLE_TASKS));
             ViewGroup shortcuts=(ViewGroup)((ScrollView)toolbar.findViewById(R.id.ide_workspace_shortcuts)).getChildAt(0);
-            for(int i=0;i<shortcuts.getChildCount();i++)if(activity.getString(R.string.ide_linux_run).contentEquals(shortcuts.getChildAt(i).getContentDescription()))shortcuts.getChildAt(i).performClick();
-            assertEquals(Arrays.asList(IdeWorkspaceToolbar.Action.RUN),calls);
-            toolbar.setLinuxProject(false);
+            for(int i=0;i<shortcuts.getChildCount();i++)if(activity.getString(R.string.ide_linux_program).contentEquals(shortcuts.getChildAt(i).getContentDescription()))shortcuts.getChildAt(i).performClick();
+            assertEquals(Arrays.asList(IdeWorkspaceToolbar.Action.RUN_PANEL),calls);
+            toolbar.setCapabilities(IdeProjectCapabilities.ANDROID);
             assertTrue(toolbar.isPinned(IdeWorkspaceToolbar.Action.GRADLE_TASKS));assertFalse(toolbar.isPinned(IdeWorkspaceToolbar.Action.RUN));
             assertEquals("FILES,BUILD,GRADLE_TASKS,RUN_LOGS",preferences.getString("workspace_shortcuts",""));
         }
@@ -53,8 +55,11 @@ public class IdeWorkspaceToolbarTest {
             IdeWorkspaceToolbar toolbar=new IdeWorkspaceToolbar(activity,action->true,action->false,action->{},()->{},()->{});
             ReflectionHelpers.setField(activity,"workspaceToolbar",toolbar);
             for(boolean linux:new boolean[]{false,true,false,true,false}) {
-                ReflectionHelpers.setField(activity,"linuxWorkspace",linux);toolbar.setLinuxProject(linux);
-                assertEquals(linux,toolbar.isPinned(IdeWorkspaceToolbar.Action.DEBUG));
+                ReflectionHelpers.setField(activity,"linuxWorkspace",linux);
+                IdeProjectCapabilities kind=linux?IdeProjectCapabilities.LINUX_JAVA:IdeProjectCapabilities.ANDROID;
+                ReflectionHelpers.setField(activity,"projectCapabilities",kind);toolbar.setCapabilities(kind);
+                assertEquals(linux,toolbar.isPinned(IdeWorkspaceToolbar.Action.DEBUG_PANEL));
+                assertFalse(toolbar.isPinned(IdeWorkspaceToolbar.Action.DEBUG));
                 boolean enabled=ReflectionHelpers.callInstanceMethod(activity,"canRunWorkspaceAction",
                     ReflectionHelpers.ClassParameter.from(IdeWorkspaceToolbar.Action.class,IdeWorkspaceToolbar.Action.DEBUG));
                 assertEquals(linux,enabled);

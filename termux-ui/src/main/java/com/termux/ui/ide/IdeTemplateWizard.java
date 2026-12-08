@@ -41,7 +41,7 @@ public final class IdeTemplateWizard extends DialogFragment {
             else for (int i = 0; i < templates.length(); i++) if ("template_empty".equals(templates.getJSONObject(i).getString("id"))) selected = i;
             LinearLayout content = new LinearLayout(requireContext()); content.setOrientation(LinearLayout.VERTICAL);
             int padding = Math.round(16 * getResources().getDisplayMetrics().density); content.setPadding(padding, 0, padding, 0);
-            label(content, getString(R.string.ide_template_kind));
+            IdeHelp.label(label(content, getString(R.string.ide_template_kind)), R.string.ide_template_profile);
             Spinner selector = new Spinner(requireContext()); selector.setId(R.id.ide_template_kind);
             selector.setContentDescription(getString(R.string.ide_template_kind));
             List<String> labels = new ArrayList<>(), ids = new ArrayList<>();
@@ -54,14 +54,14 @@ public final class IdeTemplateWizard extends DialogFragment {
             selector.setSelection(selected); content.addView(selector);
             fields = new LinearLayout(requireContext()); fields.setOrientation(LinearLayout.VERTICAL); content.addView(fields);
             error = label(content, ""); error.setId(R.id.ide_template_error);
-            label(content, getString(R.string.ide_template_profile));
+            error.setVisibility(View.GONE);
             rebuild();
             selector.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 public void onNothingSelected(AdapterView<?> parent) { }
                 public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                     if (position == selected) return;
-                    try { collect(); selected = position; rebuild(); error.setText(""); }
-                    catch (JSONException e) { error.setText(e.getMessage()); }
+                    try { collect(); selected = position; rebuild(); showError(""); }
+                    catch (JSONException e) { showError(e.getMessage()); }
                 }
             });
             ScrollView scroll = new ScrollView(requireContext()); scroll.addView(content);
@@ -80,7 +80,7 @@ public final class IdeTemplateWizard extends DialogFragment {
                 collect(); IdeWorkspace.requireProjectName(values.getString("project_app_name"));
                 ((Listener) requireActivity()).createFromTemplate(templates.getJSONObject(selected).getString("id"), new JSONObject(values.toString()));
                 dismiss();
-            } catch (Exception e) { error.setText(e.getMessage()); }
+            } catch (Exception e) { showError(e.getMessage()); }
         });
     }
     @Override public void onSaveInstanceState(@NonNull Bundle saved) {
@@ -174,6 +174,10 @@ public final class IdeTemplateWizard extends DialogFragment {
         };
         result.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         return result;
+    }
+    private void showError(String text) {
+        error.setText(text == null ? getString(R.string.ide_io_error) : text);
+        error.setVisibility(error.length() == 0 ? View.GONE : View.VISIBLE);
     }
     private TextView label(LinearLayout parent, String text) { TextView view = new TextView(requireContext()); view.setText(text); parent.addView(view); return view; }
     private String parameterLabel(String key, String fallback) {

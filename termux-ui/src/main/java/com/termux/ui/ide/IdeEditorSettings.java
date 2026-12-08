@@ -7,6 +7,9 @@ import java.util.Map;
 /** Persisted subset of AndroidIDE's common editor preferences, independent of project files. */
 public final class IdeEditorSettings {
     public static final String PREFERENCES = "termux_ide_editor";
+    public static final int COMPLETION_DELAY_DEFAULT = 2000;
+    public static final int COMPLETION_DELAY_MIN = 200, COMPLETION_DELAY_MAX = 5000, COMPLETION_DELAY_STEP = 100;
+    public int completionDelayMillis = COMPLETION_DELAY_DEFAULT;
     public int fontSize = 14, tabWidth = 4, whitespace;
     public boolean softTabs = true, wordwrap, pinLineNumbers = true, ligatures = true;
     public boolean magnifier = true, useIcu, deleteEmptyLines = true, deleteTabs = true;
@@ -44,6 +47,7 @@ public final class IdeEditorSettings {
         result.automaticJavaCompletion = bool(values, "automaticJavaCompletion", result.automaticJavaCompletion);
         result.matchLowercaseJavaClasses = bool(values, "matchLowercaseJavaClasses", true);
         result.automaticXmlCompletion = bool(values, "automaticXmlCompletion", result.automaticXmlCompletion);
+        result.completionDelayMillis = integer(values, "completionDelayMillis", COMPLETION_DELAY_DEFAULT);
         result.automaticJavaSignature = bool(values, "automaticJavaSignature", false);
         result.customFont = bool(values, "customFont", false);
         result.stickyScroll = bool(values, "stickyScroll", false);
@@ -67,6 +71,7 @@ public final class IdeEditorSettings {
             .putBoolean("automaticJavaCompletion", automaticJavaCompletion)
             .putBoolean("matchLowercaseJavaClasses", matchLowercaseJavaClasses)
             .putBoolean("automaticXmlCompletion", automaticXmlCompletion)
+            .putInt("completionDelayMillis", completionDelayMillis)
             .putBoolean("automaticJavaSignature", automaticJavaSignature)
             .putBoolean("customFont", customFont).putBoolean("stickyScroll", stickyScroll)
             .putBoolean("treeSitter", treeSitter)
@@ -75,6 +80,8 @@ public final class IdeEditorSettings {
             .putString("colorScheme",colorScheme).apply();
     }
     private void normalize() {
+        if (completionDelayMillis < COMPLETION_DELAY_MIN || completionDelayMillis > COMPLETION_DELAY_MAX
+            || completionDelayMillis % COMPLETION_DELAY_STEP != 0) completionDelayMillis = COMPLETION_DELAY_DEFAULT;
         if (fontSize < 6 || fontSize > 32) fontSize = 14;
         if (tabWidth != 2 && tabWidth != 4 && tabWidth != 6 && tabWidth != 8) tabWidth = 4;
         whitespace &= WHITESPACE_MASK;

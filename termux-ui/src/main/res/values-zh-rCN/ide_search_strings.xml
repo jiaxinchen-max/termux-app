@@ -26,10 +26,10 @@
     <string name="ide_search_case">区分大小写</string>
     <string name="ide_search_word">全字匹配</string>
     <string name="ide_search_regex">正则表达式</string>
-    <string name="ide_search_regex_hint">支持多行正则，忽略零长度匹配；开启捕获组可展开替换内容。</string>
+    <string name="ide_search_regex_hint">支持多行正则，忽略零长度匹配。</string>
     <string name="ide_search_groups">捕获组</string>
     <string name="ide_search_groups_requires_26">捕获组（Android 8+）</string>
-    <string name="ide_search_groups_hint">支持 $0、$1 和 ${name}；反斜杠转义其后的字符。</string>
+    <string name="ide_search_groups_hint">用 $0、$1 或 ${name} 展开捕获组；反斜杠转义其后的字符。</string>
     <string name="ide_search_group_replacement">使用捕获组替换</string>
     <string name="ide_search_invalid_replacement">替换表达式无效，请检查组引用和转义；未修改内容。</string>
     <string name="ide_search_replacement_changed">匹配结果已变化，请重新搜索后再替换。</string>

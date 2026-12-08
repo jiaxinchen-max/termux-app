@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ide_editor_sticky_scroll">Pin Java block headers while scrolling</string>
-    <string name="ide_editor_sticky_scroll_summary">Show up to three enclosing Java brace lines at the top. Hidden with word wrap or overlapping selection. Uses completed lexical blocks; Unicode escapes and other languages are not supported yet.</string>
+    <string name="ide_editor_sticky_scroll_summary">Keep up to three enclosing Java block headers visible while scrolling. Unavailable with word wrap or overlapping selection.</string>
 </resources>

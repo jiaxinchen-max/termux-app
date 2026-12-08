@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ide_xml_completion_enable">自动显示 XML 补全</string>
-    <string name="ide_xml_completion_summary">在 Manifest 和支持的资源 XML 中，单行输入后停顿至少 2 秒会请求候选。需要已同步项目和原生 JDK。点按候选，或按 Tab 接受第一项或当前选中项。</string>
+    <string name="ide_xml_completion_summary">停止输入并等待设定时间后建议清单和资源 XML。请先同步工程，点击建议或按 Tab 接受。</string>
     <string name="ide_xml_completion_waiting">XML 补全：等待输入结束</string>
     <string name="ide_xml_completion_working">正在加载 XML 补全…</string>
     <string name="ide_xml_completion_paused">XML 自动补全已暂停</string>

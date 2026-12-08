@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_index_help">浏览上次同步的源码、依赖和平台类，最多显示 200 条匹配。</string>
+    <string name="ide_run_help">构建并运行所选目标，终端或图形窗口会自动展示在程序面板中。</string>
+    <string name="ide_debug_help">调试所选 Linux 目标，支持断点和单步。在调试面板查看线程、调用栈和变量。</string>
+    <string name="ide_linux_console_help">构建成功后显示终端，构建输出可在任务日志中查看。</string>
+    <string name="ide_no_open_file">未打开文件</string>
+</resources>

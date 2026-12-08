@@ -7,6 +7,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.termux.ui.R;
 import com.termux.ui.ide.IdeJobStore;
+import com.termux.ui.ide.IdeProjectCapabilities;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.*;
@@ -36,20 +37,23 @@ public class IdeTaskActionRefreshTest {
         ExecutorService io=ReflectionHelpers.getField(activity,"io");
         try {
             ReflectionHelpers.setField(activity,"linuxWorkspace",true);
+            ReflectionHelpers.setField(activity,"toolProject",new java.io.File(activity.getFilesDir(),"home/projects/Example"));
+            ReflectionHelpers.setField(activity,"projectCapabilities",IdeProjectCapabilities.LINUX_NATIVE);
             TextView status=new TextView(activity);ReflectionHelpers.setField(activity,"status",status);
             IdeWorkspaceToolbar toolbar=new IdeWorkspaceToolbar(activity,
                 action->ReflectionHelpers.callInstanceMethod(activity,"canRunWorkspaceAction",ReflectionHelpers.ClassParameter.from(IdeWorkspaceToolbar.Action.class,action)),
                 action->false,action->{},()->{},()->{});
             ReflectionHelpers.setField(activity,"workspaceToolbar",toolbar);
             ReflectionHelpers.setField(activity,"editorToolbar",new IdeEditorToolbar(activity,new LinearLayout(activity),action->{},()->{},v->{}));
-            toolbar.setLinuxProject(true);
+            toolbar.setCapabilities(IdeProjectCapabilities.LINUX_NATIVE);
+            ReflectionHelpers.callInstanceMethod(activity,"refreshWorkspaceActions");
             IdeJobStore store=new IdeJobStore(activity);Properties task=new Properties();
             task.setProperty("operation","linux");task.setProperty("linuxAction","debug");task.setProperty("project","Example");
             for(String state:Arrays.asList("cleaning","cleanup-pending")) {
                 task.setProperty("state",state);store.write(task);poll(activity,io);
                 String label=state.equals("cleaning")?"Cleaning up":"Cleanup pending";
                 assertEquals(label+" · Example",status.getText().toString());
-                assertTrue(described(toolbar,activity.getString(R.string.ide_linux_stop)).isEnabled());
+                assertTrue(described(ReflectionHelpers.getField(activity,"editorToolbar"),activity.getString(R.string.ide_linux_stop)).isEnabled());
             }
         }finally{io.shutdownNow();}
     }
@@ -59,21 +63,28 @@ public class IdeTaskActionRefreshTest {
         ExecutorService io=ReflectionHelpers.getField(activity,"io");
         try{
             ReflectionHelpers.setField(activity,"linuxWorkspace",true);
+            ReflectionHelpers.setField(activity,"toolProject",new java.io.File(activity.getFilesDir(),"home/projects/Example"));
+            ReflectionHelpers.setField(activity,"projectCapabilities",IdeProjectCapabilities.LINUX_NATIVE);
             ReflectionHelpers.setField(activity,"status",new TextView(activity));
             List<IdeWorkspaceToolbar.Action> calls=new ArrayList<>();
             IdeWorkspaceToolbar toolbar=new IdeWorkspaceToolbar(activity,
                 action->ReflectionHelpers.callInstanceMethod(activity,"canRunWorkspaceAction",ReflectionHelpers.ClassParameter.from(IdeWorkspaceToolbar.Action.class,action)),
                 action->false,calls::add,()->{},()->{});
             ReflectionHelpers.setField(activity,"workspaceToolbar",toolbar);
-            ReflectionHelpers.setField(activity,"editorToolbar",new IdeEditorToolbar(activity,new LinearLayout(activity),action->{},()->{},v->{}));
-            toolbar.setLinuxProject(true);
-            View stop=described(toolbar,activity.getString(R.string.ide_linux_stop));assertNotNull(stop);assertFalse(stop.isEnabled());
+            ReflectionHelpers.setField(activity,"editorToolbar",new IdeEditorToolbar(activity,new LinearLayout(activity),calls::add,()->{},v->{}));
+            toolbar.setCapabilities(IdeProjectCapabilities.LINUX_NATIVE);
+            ReflectionHelpers.callInstanceMethod(activity,"refreshWorkspaceActions");
+            View stop=described(ReflectionHelpers.getField(activity,"editorToolbar"),activity.getString(R.string.ide_linux_stop));assertNotNull(stop);assertFalse(stop.isEnabled());
             IdeJobStore store=new IdeJobStore(activity);Properties task=new Properties();
             task.setProperty("operation","linux");task.setProperty("linuxAction","run");task.setProperty("project","Example");
             for(String terminal:Arrays.asList("succeeded","failed","cancelled","interrupted")){
                 task.setProperty("state","running");store.write(task);poll(activity,io);assertTrue(stop.isEnabled());
                 stop.performClick();assertEquals(IdeWorkspaceToolbar.Action.STOP,calls.get(calls.size()-1));
                 task.setProperty("state",terminal);store.write(task);poll(activity,io);assertFalse(terminal,stop.isEnabled());
+            }
+            for(String[] other:new String[][]{{"sync","Example"},{"linux","Other"}}) {
+                task.setProperty("state","running");task.setProperty("operation",other[0]);task.setProperty("project",other[1]);
+                store.write(task);poll(activity,io);assertFalse(stop.isEnabled());
             }
         }finally{io.shutdownNow();}
     }

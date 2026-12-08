@@ -39,17 +39,9 @@ public final class IdeRunLogPanel {
         status=new TextView(context);status.setId(R.id.ide_run_logs_status);status.setMaxLines(2);
         status.setEllipsize(TextUtils.TruncateAt.END);body.addView(status);
         text=new TextView(context);text.setId(R.id.ide_run_logs_text);text.setTextIsSelectable(true);text.setTypeface(Typeface.MONOSPACE);text.setTextSize(12);
-        FrameLayout output = new FrameLayout(context);
-        ScrollView scroll=new ScrollView(context);scroll.addView(text);output.addView(scroll, new FrameLayout.LayoutParams(-1,-1));
-        ScrollView help = new ScrollView(context);
-        TextView scope = new TextView(context);scope.setText(R.string.ide_run_logs_scope);help.addView(scope);
-        help.setVisibility(View.GONE);output.addView(help, new FrameLayout.LayoutParams(-1,-1));
-        button(controls, R.string.local_games_help, () -> {
-            boolean showHelp = help.getVisibility() != View.VISIBLE;
-            help.setVisibility(showHelp ? View.VISIBLE : View.GONE);
-            scroll.setVisibility(showHelp ? View.GONE : View.VISIBLE);
-        });
-        body.addView(output,new LinearLayout.LayoutParams(-1,0,1));
+        IdeHelp.bind(inject, R.string.ide_run_logs_scope);
+        ScrollView scroll=new ScrollView(context);scroll.addView(text);
+        body.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         body.setId(R.id.ide_runtime_log_panel);
     }
     private static Button button(LinearLayout row, int label, Runnable action) {

@@ -41,6 +41,18 @@ public class IdeModuleContextsTest {
         assertEquals(":library", contexts.forFile(new File("/workspace/library/src/main/java/Api.java")).path);
         assertNull(contexts.forFile(new File("/workspace/application/Demo.java")));
     }
+    @Test public void sharedJavaRootsBelongToTheirDeclarerAndAmbiguousModelsAreRejected() throws Exception {
+        JSONObject app=java("app","library"),library=module("library","Java");
+        library.put("sources",new JSONArray().put(new JSONObject().put("sourceDirectories",
+            new JSONArray().put(new JSONObject().put("directory","/workspace/shared-code")))));
+        File source=new File("/workspace/shared-code/Api.java");
+        IdeModuleContexts contexts=new IdeModuleContexts(model(app,library));
+        assertEquals(":library",contexts.forJavaFile(source).path);
+        app.getJSONArray("sources").getJSONObject(0).getJSONArray("sourceDirectories")
+            .put(new JSONObject().put("directory","/workspace/shared-code"));
+        try { new IdeModuleContexts(model(app,library)).forJavaFile(source);fail("Ambiguous module ownership accepted"); }
+        catch(IOException expected){assertTrue(expected.getMessage().contains("multiple Gradle components"));}
+    }
     @Test public void androidModelIncludesPlatformAarGeneratedAndProjectDependencies() throws Exception {
         JSONObject app = module("app", "Android").put("variant", "debug")
             .put("bootClasspaths", new JSONArray().put("/sdk/android.jar"))

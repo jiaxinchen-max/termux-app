@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ide_java_signature_enable">自动显示 Java 参数提示</string>
-    <string name="ide_java_signature_summary">输入 ( 或 , 后，至少等待 2 秒再查询重载。随后少量参数编辑会刷新提示。需要已同步项目；每次请求会启动编译进程。默认关闭。</string>
+    <string name="ide_java_signature_summary">输入 ( 或 , 并停顿 2 秒后显示重载提示。需要先同步工程并安装 JDK。</string>
     <string name="ide_java_signature_waiting">Java 参数提示：等待输入结束</string>
     <string name="ide_java_signature_working">正在加载 Java 参数提示…</string>
     <string name="ide_java_signature_paused">Java 自动参数提示已暂停</string>

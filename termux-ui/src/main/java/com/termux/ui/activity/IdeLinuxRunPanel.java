@@ -42,6 +42,8 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
     private boolean active;
     private volatile boolean submitted,closed;
     private boolean debugging;
+    private final IdeRunPresentation presentation;
+    private final java.util.function.Predicate<IdeRunPresentation.Destination> present;
     private final Runnable consoleChanged=()-> {
         if(closed)return;
         if(consoleSession!=null&&consoleSession.result!=null)showConsoleResult(consoleSession.result.output);
@@ -68,10 +70,11 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
         launch.putString("linuxRunMode", IdeLinuxRunMode.require(mode)); launch.putBoolean("debug", debug);
         return launch;
     }
-    IdeLinuxRunPanel(androidx.appcompat.app.AppCompatActivity host, Bundle launch, Runnable hide, Runnable logs) throws Exception {
-        super(host); this.host = host; this.hide = hide; this.logs = logs;
+    IdeLinuxRunPanel(androidx.appcompat.app.AppCompatActivity host, Bundle launch, Runnable hide, Runnable logs, java.util.function.Predicate<IdeRunPresentation.Destination> present) throws Exception {
+        super(host); this.host = host; this.hide = hide; this.logs = logs; this.present = present;
         project = launch.getString("project"); target = launch.getString("target"); request = launch.getString("request");
         debugging = launch.getBoolean("debug");
+        presentation = new IdeRunPresentation(project, request, launch.getString("presentationJob"), launch.getBoolean("presentationConsumed"));
         if (project == null || request == null || !request.matches("[0-9a-f-]{36}")) throw new java.io.IOException("Invalid run identity");
         runMode = IdeLinuxRunMode.require(launch.getString("linuxRunMode", IdeLinuxRunMode.GRAPHICS));
         String size = launch.getString("displaySize"); if (IdeLinuxWindow.parse(size) != null) displaySize = size;
@@ -146,6 +149,7 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
         if(isConsole()) {
             consoleHost=new FrameLayout(getContext());consoleHost.setBackgroundResource(R.color.local_games_terminal_background);
             consolePlaceholder=new TextView(getContext());consolePlaceholder.setText(R.string.ide_linux_console_wait);
+            IdeHelp.label(title, R.string.ide_linux_console_help);
             consolePlaceholder.setTextColor(ContextCompat.getColor(getContext(),R.color.local_games_on_surface));
             consolePlaceholder.setPadding(dp(12),dp(12),dp(12),dp(12));consolePlaceholder.setTextIsSelectable(true);
             consoleHost.addView(consolePlaceholder,new FrameLayout.LayoutParams(-1,-1));
@@ -198,6 +202,7 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
     Bundle save() {
         Bundle state = new Bundle(); state.putString("project", project);state.putString("target",target);
         state.putString("request",request);state.putString("displaySize",displaySize);state.putString("linuxRunMode",runMode);
+        state.putString("presentationJob",presentation.job());state.putBoolean("presentationConsumed",presentation.consumed());
         state.putBoolean("debug",debugging);state.putBoolean("restoreOnly",true);if(graphics!=null)graphics.save(state);return state;
     }
     String request() { return request; }
@@ -247,8 +252,13 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
                             if(!active&&exit!=null&&!"cancelled".equals(state.getProperty("state")))try {status.setText(getString(R.string.ide_linux_exit_code,Integer.parseInt(exit)));}catch(NumberFormatException ignored){ }
                         }
                         if(!active){unbindDisplay();stopRequested=false;}
+                        presentation.observe(state, geometry != null, present);
                         refreshStop();
                     } else {
+                        // A superseded receipt has no authority to keep polling or change the workspace.
+                        if (presentation.job() != null || submitted && dispatchTime == 0) {
+                            active=false;presentation.abandon();unbindDisplay();refreshStop();return;
+                        }
                         String rejection=getSharedPreferences("ide_linux_requests",0).getString("error:"+request,null);
                         if(rejection!=null || dispatchTime>0 && SystemClock.elapsedRealtime()-dispatchTime>10000) {
                             active=false;unbindDisplay();refreshStop();IdeLinuxSession.release(request);
@@ -256,7 +266,7 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
                             return;
                         }
                     }
-                    if(active)handler.postDelayed(poll,500);
+                    if(active || !presentation.consumed())handler.postDelayed(poll,500);
                 });
             }catch(Exception error){handler.post(()->{if(!closed){status.setText(error.getMessage());handler.postDelayed(poll,1000);}});}
         });

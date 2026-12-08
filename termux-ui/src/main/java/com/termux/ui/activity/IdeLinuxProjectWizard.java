@@ -11,6 +11,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import com.termux.ui.R;
 import com.termux.ui.ide.IdeLinuxProfile;
+import com.termux.ui.ide.IdeHelp;
 
 /** A small creation wizard; all routing choices precede publishing the project. */
 public final class IdeLinuxProjectWizard extends DialogFragment {
@@ -77,7 +78,8 @@ public final class IdeLinuxProjectWizard extends DialogFragment {
                 public void afterTextChanged(Editable text){ }
             });
             TextView summary=new TextView(requireContext());
-            try {summary.setText(IdeLinuxProfile.require(type).summary()+"\n\n"+getString(type.equals("java-console")
+            try {summary.setText(IdeLinuxProfile.require(type).summary());
+                IdeHelp.label(summary, getString(type.equals("java-console")
                 ?R.string.ide_linux_java_dependencies:type.endsWith("-console")?R.string.ide_linux_cmd_dependencies:R.string.ide_linux_dependencies));}
             catch(Exception invalid){throw new IllegalStateException(invalid);}
             body.addView(summary,new LinearLayout.LayoutParams(-1,-2));
