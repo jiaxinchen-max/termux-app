@@ -32,6 +32,9 @@
         <activity android:name="com.termux.ui.activity.IdeActivity"
             android:exported="false"
             android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar" />
+        <activity android:name="com.termux.ui.activity.IdeWorkspaceActivity"
+            android:exported="false"
+            android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar" />
         <activity
             android:name="com.termux.ui.platform.ExternalStoragePermissionActivity"
             android:exported="false"

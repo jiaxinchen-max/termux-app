@@ -1,7 +1,6 @@
 package com.termux.app;
 
 import android.content.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -27,7 +26,7 @@ public class IdeGitHttpsTest {
         boolean enabled = IdePreference.isEnabled(context); IdePreference.setEnabled(context, true);
         IdeWorkspace workspace = new IdeWorkspace(new File(context.getFilesDir(), "home/projects"));
         String name = "ui-git-https-" + UUID.randomUUID(); File project = workspace.project(name); IdeJobStore jobs = new IdeJobStore(context);
-        try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+        try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
             String previous = jobs.read().getProperty("id"); IdeBuildService.cloneProject(context, name, remote);
             Properties result = IdeGitCloneUiTest.awaitJob(jobs, previous, false);
             assertEquals(result + "\n" + jobs.log(result), "succeeded", result.getProperty("state"));

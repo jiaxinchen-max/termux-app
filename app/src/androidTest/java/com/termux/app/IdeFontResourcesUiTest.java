@@ -4,7 +4,6 @@ import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -54,7 +53,7 @@ public class IdeFontResourcesUiTest {
    JSONObject merged=new IdeNativeLanguageClient().mergeResources(app,receipt,groups).getJSONObject("files");
    assertArrayEquals(Files.readAllBytes(font.toPath()),Base64.getDecoder().decode(merged.getJSONObject("font/"+font.getName()).getString("base64")));assertEquals(familyXml,merged.getString("font/"+family.getName()));
    android.graphics.Typeface expected=new android.graphics.Typeface.Builder(font).build();assertNotNull(expected);AtomicReference<String> after=new AtomicReference<>();
-   try(ActivityScenario<IdeActivity> scenario=ActivityScenario.launch(new Intent(app,IdeActivity.class))) {
+   try(IdeActivityScenario scenario=IdeActivityScenario.launch(new Intent(app,IdeActivity.class))) {
     openProject(scenario,project);for(String path:new String[]{"app","src","main","res","layout"})await(scenario,a->clickLabel(a.findViewById(android.R.id.content),path,false));open(scenario,layout,disk);
     menu(scenario,app,R.string.ide_layout_designer);onView(withText(app.getString(R.string.ide_designer_properties))).inRoot(isDialog()).perform(click());
     onView(withId(R.id.ide_designer_attribute)).inRoot(isDialog()).perform(androidx.test.espresso.action.ViewActions.replaceText("android:fontFamily"));
@@ -79,7 +78,7 @@ public class IdeFontResourcesUiTest {
  }
  private static TextView sample(View v){if(v instanceof TextView&&"WiMi 012345".contentEquals(((TextView)v).getText()))return(TextView)v;if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++){TextView t=sample(((ViewGroup)v).getChildAt(i));if(t!=null)return t;}return null;}
  private static String read(File file)throws IOException{return new String(Files.readAllBytes(file.toPath()),StandardCharsets.UTF_8);}
-    private static void openProject(ActivityScenario<IdeActivity> scenario, File project) {
+    private static void openProject(IdeActivityScenario scenario, File project) {
         await(scenario, a -> {
             java.util.ArrayList<View> loading = new java.util.ArrayList<>();
             a.findViewById(android.R.id.content).findViewsWithText(loading, a.getString(R.string.ide_loading_projects), View.FIND_VIEWS_WITH_TEXT);
@@ -87,12 +86,12 @@ public class IdeFontResourcesUiTest {
         });
         onData(equalTo(project.getName())).inRoot(isDialog()).perform(click());
     }
-    private static void open(ActivityScenario<IdeActivity> scenario, File file, String text) {
+    private static void open(IdeActivityScenario scenario, File file, String text) {
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), file.getName(), false));
         await(scenario, a -> editor(a.findViewById(android.R.id.content)) != null
             && editor(a.findViewById(android.R.id.content)).getText().toString().equals(text));
     }
-    private static void menu(ActivityScenario<IdeActivity> scenario, Context context, int action) {
+    private static void menu(IdeActivityScenario scenario, Context context, int action) {
         closeSoftKeyboard();
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), a.getString(R.string.ide_editor_actions), false));
         choosePopup(context.getString(action));
@@ -104,7 +103,7 @@ public class IdeFontResourcesUiTest {
         }).inRoot(isPlatformPopup()).onChildView(withText(title)).perform(click());
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition) {
+    private static void await(IdeActivityScenario scenario, Condition condition) {
         long deadline = SystemClock.uptimeMillis() + 20000;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(a -> result.set(condition.matches(a)));

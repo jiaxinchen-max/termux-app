@@ -6,7 +6,6 @@ import android.text.InputType;
 import android.util.TypedValue;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -45,7 +44,7 @@ public class IdeEditorSettingsUiTest {
             IdePreference.setEnabled(context, true);
             IdeProjectStartup.save(context, false, false);
             File installed = new IdeToolchain(context).installedJavaHomes().get(0);
-            try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+            try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
                 await(scenario, activity -> clickLabel(activity.findViewById(android.R.id.content),
                     activity.getString(R.string.ide_preferences), false));
                 onView(withText(R.string.ide_preferences_toolchain)).perform(click());
@@ -62,7 +61,7 @@ public class IdeEditorSettingsUiTest {
         }
     }
 
-    private static void selectJdk(ActivityScenario<IdeActivity> scenario, String choice) {
+    private static void selectJdk(IdeActivityScenario scenario, String choice) {
         await(scenario, activity -> clickLabel(activity.findViewById(android.R.id.content),
             activity.getString(R.string.ide_tool_paths), false));
         onView(withText(R.string.ide_pick_installed_jdk)).inRoot(isDialog()).perform(click());
@@ -87,7 +86,7 @@ public class IdeEditorSettingsUiTest {
             IdeProjectStartup.save(context, false, false);
             assertTrue(gradle.edit().putBoolean("OFFLINE", false).putString("installation", "").commit());
             assertTrue(recent.edit().putLong(project.getPath(), Long.MAX_VALUE).commit());
-            try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+            try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
                 await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), a.getString(R.string.ide_preferences), false));
                 onView(withText(R.string.ide_preferences_gradle)).perform(click());
                 await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), a.getString(R.string.ide_gradle_preferences), false));
@@ -106,12 +105,12 @@ public class IdeEditorSettingsUiTest {
                 assertTrue(IdeProjectStartup.load(context).autoOpen);
                 assertTrue(IdeProjectStartup.load(context).confirm);
             }
-            try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+            try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
                 onView(withText(R.string.ide_reopen_project_title)).inRoot(isDialog()).check(matches(isDisplayed()));
                 onView(withId(android.R.id.button2)).inRoot(isDialog()).perform(click());
                 onView(withText(R.string.ide_open_project)).check(matches(isDisplayed()));
             }
-            try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+            try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
                 onView(withText(R.string.ide_reopen_project_title)).inRoot(isDialog()).check(matches(isDisplayed()));
                 onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());
                 await(scenario, a -> {
@@ -148,7 +147,7 @@ public class IdeEditorSettingsUiTest {
         StringBuilder longLine = new StringBuilder(); for (int i = 0; i < 60; i++) longLine.append("long text ");
         String original = "    original 😀\n" + longLine + "\n", draft = "    draft 😀\n" + longLine + "\n";
         workspace.write(first, original); workspace.write(second, "second\n");
-        try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+        try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
             openProject(scenario, project); open(scenario, first, original);
             assertInputMode(scenario, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
             scenario.onActivity(a -> {
@@ -250,7 +249,7 @@ public class IdeEditorSettingsUiTest {
             workspace.deleteProject(project);
         }
     }
-    private static void assertInputMode(ActivityScenario<IdeActivity> scenario, int mode) {
+    private static void assertInputMode(IdeActivityScenario scenario, int mode) {
         scenario.onActivity(activity -> {
             IdeCodeEditor editor = editor(activity.findViewById(android.R.id.content));
             boolean suppressSoftKeyboard = editor.isDisableSoftKbdIfHardKbdAvailable();
@@ -286,7 +285,7 @@ public class IdeEditorSettingsUiTest {
         android.graphics.Typeface expected = android.graphics.Typeface.createFromFile(fixture);
         assertTrue("Fixture must differ from monospace", Math.abs(fontWidth(expected) - fontWidth(android.graphics.Typeface.MONOSPACE)) > 1);
         java.util.concurrent.atomic.AtomicReference<io.github.rosemoe.sora.text.Content> buffer = new java.util.concurrent.atomic.AtomicReference<>();
-        try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class));
+        try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class));
              FontFixture font = new FontFixture(com.termux.shared.termux.TermuxConstants.TERMUX_FONT_FILE)) {
             openProject(scenario, project); open(scenario, first, original);
             scenario.onActivity(a -> {
@@ -343,7 +342,7 @@ public class IdeEditorSettingsUiTest {
         android.graphics.Paint paint = new android.graphics.Paint(); paint.setTypeface(font); paint.setTextSize(32);
         return paint.measureText("iiiiii");
     }
-    private static void assertFont(ActivityScenario<IdeActivity> scenario, android.graphics.Typeface expected,
+    private static void assertFont(IdeActivityScenario scenario, android.graphics.Typeface expected,
             io.github.rosemoe.sora.text.Content buffer) {
         scenario.onActivity(a -> {
             IdeCodeEditor e = editor(a.findViewById(android.R.id.content)); assertSame(buffer, e.getText());
@@ -352,7 +351,7 @@ public class IdeEditorSettingsUiTest {
             assertTrue(e.canUndo());
         });
     }
-    private static void applyFontSettings(ActivityScenario<IdeActivity> scenario, Context context) {
+    private static void applyFontSettings(IdeActivityScenario scenario, Context context) {
         menu(scenario, context, R.string.ide_editor_settings);
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());
         await(scenario, IdeEditorSettingsUiTest::ready);
@@ -414,20 +413,20 @@ public class IdeEditorSettingsUiTest {
             @Override public void perform(androidx.test.espresso.UiController controller, View view) { ((SeekBar) view).setProgress(progress); }
         };
     }
-    private static void assertSettings(ActivityScenario<IdeActivity> scenario, int size, int tab, boolean wrap) {
+    private static void assertSettings(IdeActivityScenario scenario, int size, int tab, boolean wrap) {
         scenario.onActivity(a -> {
             IdeCodeEditor e = editor(a.findViewById(android.R.id.content)); assertEquals(tab, e.getTabWidth()); assertEquals(wrap, e.isWordwrap());
             assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size,
                 a.getApplicationContext().getResources().getDisplayMetrics()), e.getTextSizePx(), 0.01);
         });
     }
-    private static void assertSelection(ActivityScenario<IdeActivity> scenario, int start, int end, String text) {
+    private static void assertSelection(IdeActivityScenario scenario, int start, int end, String text) {
         scenario.onActivity(a -> {
             IdeCodeEditor e = editor(a.findViewById(android.R.id.content)); assertEquals(text, e.getText().toString());
             assertEquals(start, e.getCursor().getLeft()); assertEquals(end, e.getCursor().getRight());
         });
     }
-    private static void openProject(ActivityScenario<IdeActivity> scenario, File project) {
+    private static void openProject(IdeActivityScenario scenario, File project) {
         await(scenario, a -> {
             java.util.ArrayList<View> loading = new java.util.ArrayList<>();
             a.findViewById(android.R.id.content).findViewsWithText(loading, a.getString(R.string.ide_loading_projects), View.FIND_VIEWS_WITH_TEXT);
@@ -435,12 +434,12 @@ public class IdeEditorSettingsUiTest {
         });
         onData(equalTo(project.getName())).inRoot(isDialog()).perform(click());
     }
-    private static void open(ActivityScenario<IdeActivity> scenario, File file, String text) {
+    private static void open(IdeActivityScenario scenario, File file, String text) {
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), file.getName(), false));
         await(scenario, a -> editor(a.findViewById(android.R.id.content)) != null
             && editor(a.findViewById(android.R.id.content)).getText().toString().equals(text));
     }
-    private static void menu(ActivityScenario<IdeActivity> scenario, Context context, int action) {
+    private static void menu(IdeActivityScenario scenario, Context context, int action) {
         closeSoftKeyboard();
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), a.getString(R.string.ide_editor_actions), false));
         choosePopup(context.getString(action));
@@ -452,7 +451,7 @@ public class IdeEditorSettingsUiTest {
         }).inRoot(isPlatformPopup()).onChildView(withText(title)).perform(click());
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition) {
+    private static void await(IdeActivityScenario scenario, Condition condition) {
         long deadline = SystemClock.uptimeMillis() + 20000;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(a -> result.set(condition.matches(a)));

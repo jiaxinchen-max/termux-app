@@ -1,6 +1,6 @@
 package com.termux.ui.activity;
 
-/** Only two consecutive root-page Back presses inside the confirmation window exit the app. */
+/** Recognizes two consecutive root-page Back presses inside the exit confirmation window. */
 final class BackExitConfirmation {
     static final long WINDOW_MS = 2000;
     private long firstBackAt = -1;

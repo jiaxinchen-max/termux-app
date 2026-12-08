@@ -4,7 +4,6 @@ import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -41,7 +40,7 @@ public class IdeIndentUiTest {
   IdeJobStore jobs=new IdeJobStore(context);Properties before=jobs.read();assertFalse(IdeJobStore.active(before));IdeWorkspace workspace=new IdeWorkspace(new File(context.getFilesDir(),"home/projects"));File project=workspace.project("ui-indent-"+UUID.randomUUID());assertTrue(project.mkdir());
   File source=new File(project,"Demo.java");String marked="class Demo {\n    void f() {\n        if (true) {¦\n        }\n    }\n}\n",disk=marked.replace("¦","");workspace.write(source,disk);long start=SystemClock.elapsedRealtime();
   try {
-   try(ActivityScenario<IdeActivity> scenario=ActivityScenario.launch(new Intent(context,IdeActivity.class))) {
+   try(IdeActivityScenario scenario=IdeActivityScenario.launch(new Intent(context,IdeActivity.class))) {
     openProject(scenario,project);open(scenario,source,disk);await(scenario,IdeIndentUiTest::nativeReady);
     long enterStart=SystemClock.elapsedRealtime();enter(scenario,marked,true);String expanded=marked.replace("¦","\n            ");await(scenario,a->editor(a.findViewById(android.R.id.content)).getText().toString().equals(expanded));long firstMs=SystemClock.elapsedRealtime()-enterStart;
     scenario.onActivity(a->{IdeCodeEditor ed=editor(a.findViewById(android.R.id.content));assertEquals(12,ed.getCursor().getLeftColumn());});scenario.recreate();await(scenario,a->nativeReady(a)&&editor(a.findViewById(android.R.id.content)).getText().toString().equals(expanded));scenario.onActivity(a->editor(a.findViewById(android.R.id.content)).undo());await(scenario,a->editor(a.findViewById(android.R.id.content)).getText().toString().equals(disk));
@@ -118,7 +117,7 @@ public class IdeIndentUiTest {
             workspace.write(new File(project, filenames[i]), samples[i].replace("¦", ""));
         }
 
-        try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+        try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
             openProject(scenario, project);
             for (int i = 0; i < filenames.length; i++) {
                 File file = new File(project, filenames[i]);
@@ -179,7 +178,7 @@ public class IdeIndentUiTest {
         &&(editor.getEditorLanguage().getNewlineHandlers().length>0)==brackets
         &&(nextField(editor.getEditorLanguage(),"indentation")!=null)==query;
  }
- private static void verifyClipboardActions(ActivityScenario<IdeActivity> scenario, Context context, String draft){
+ private static void verifyClipboardActions(IdeActivityScenario scenario, Context context, String draft){
     AtomicReference<ClipData> previous=new AtomicReference<>();
     String selected="Demo";
     try {
@@ -210,8 +209,8 @@ public class IdeIndentUiTest {
     }
  }
  private static boolean nativeReady(IdeActivity a){IdeCodeEditor ed=editor(a.findViewById(android.R.id.content));return ed!=null&&ed.isEditable()&&ed.getSyntaxEngine().equals("tree-sitter")&&ed.getEditorLanguage().getNewlineHandlers().length==1;}
- private static void enter(ActivityScenario<IdeActivity> scenario,String marked,boolean ime){scenario.onActivity(a->{IdeCodeEditor ed=editor(a.findViewById(android.R.id.content));ed.requestFocus();ed.setSelection(marked.indexOf('¦'));if(ime){android.view.inputmethod.InputConnection connection=ed.onCreateInputConnection(new android.view.inputmethod.EditorInfo());assertNotNull(connection);assertTrue(connection.commitText("\n",1));}else{assertTrue(ed.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_ENTER)));ed.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_ENTER));}});}
-    private static void openProject(ActivityScenario<IdeActivity> scenario, File project) {
+ private static void enter(IdeActivityScenario scenario,String marked,boolean ime){scenario.onActivity(a->{IdeCodeEditor ed=editor(a.findViewById(android.R.id.content));ed.requestFocus();ed.setSelection(marked.indexOf('¦'));if(ime){android.view.inputmethod.InputConnection connection=ed.onCreateInputConnection(new android.view.inputmethod.EditorInfo());assertNotNull(connection);assertTrue(connection.commitText("\n",1));}else{assertTrue(ed.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_ENTER)));ed.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_ENTER));}});}
+    private static void openProject(IdeActivityScenario scenario, File project) {
         await(scenario, a -> {
             java.util.ArrayList<View> loading = new java.util.ArrayList<>();
             a.findViewById(android.R.id.content).findViewsWithText(loading, a.getString(R.string.ide_loading_projects), View.FIND_VIEWS_WITH_TEXT);
@@ -219,12 +218,12 @@ public class IdeIndentUiTest {
         });
         onData(equalTo(project.getName())).inRoot(isDialog()).perform(click());
     }
-    private static void open(ActivityScenario<IdeActivity> scenario, File file, String text) {
+    private static void open(IdeActivityScenario scenario, File file, String text) {
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), file.getName(), false));
         await(scenario, a -> editor(a.findViewById(android.R.id.content)) != null
             && editor(a.findViewById(android.R.id.content)).getText().toString().equals(text));
     }
-    private static void menu(ActivityScenario<IdeActivity> scenario, Context context, int action) {
+    private static void menu(IdeActivityScenario scenario, Context context, int action) {
         closeSoftKeyboard();
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), a.getString(R.string.ide_editor_actions), false));
         choosePopup(context.getString(action));
@@ -236,7 +235,7 @@ public class IdeIndentUiTest {
         }).inRoot(isPlatformPopup()).onChildView(withText(title)).perform(click());
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition) {
+    private static void await(IdeActivityScenario scenario, Condition condition) {
         long deadline = SystemClock.uptimeMillis() + 20000;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(a -> result.set(condition.matches(a)));

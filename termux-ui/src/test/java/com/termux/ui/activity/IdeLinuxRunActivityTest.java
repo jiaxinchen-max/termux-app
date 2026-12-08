@@ -200,7 +200,7 @@ public class IdeLinuxRunActivityTest {
         try(ActivityController<IdeLinuxRunActivity> controller=Robolectric.buildActivity(IdeLinuxRunActivity.class,intent)){
             controller.get().setTheme(R.style.Theme_TermuxLocalGames_LinuxRun);controller.create();
             Intent forwarded=Shadows.shadowOf(controller.get()).getNextStartedActivity();
-            assertEquals(IdeActivity.class.getName(),forwarded.getComponent().getClassName());
+            assertEquals(IdeWorkspaceActivity.class.getName(),forwarded.getComponent().getClassName());
             assertEquals(launch.getString("request"),forwarded.getBundleExtra("ide.embedded.run").getString("request"));
             assertTrue(controller.get().isFinishing());assertEquals(0,Service.starts);
         }

@@ -5,7 +5,6 @@ import android.net.Uri;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -61,7 +60,7 @@ public class IdeRunLogExportUiTest {
             }
         };
         instrumentation.addMonitor(monitor);
-        try(ActivityScenario<IdeActivity> scenario=ActivityScenario.launch(new Intent(context,IdeActivity.class))){
+        try(IdeActivityScenario scenario=IdeActivityScenario.launch(new Intent(context,IdeActivity.class))){
             await(scenario,a->clickLabel(a.findViewById(android.R.id.content),a.getString(R.string.ide_open_project)));onData(equalTo(project.getName())).inRoot(isDialog()).perform(click());await(scenario,a->clickLabel(a.findViewById(android.R.id.content),"Notes.txt"));await(scenario,IdeRunLogExportUiTest::ready);scenario.onActivity(activity::set);
             scenario.onActivity(a->{editor(a).getText().replace(0,editor(a).length(),"draft 😀\n");editor(a).restoreSelection(1,4);});
             IdeRunLogs.start(context,"com.termux.test");append("11-29 12:00:00.000 123 456 I Tag: KEEP-info-excluded");append("11-29 12:00:00.001 123 456 W Tag: KEEP-warning 😀");append("11-29 12:00:00.002 123 456 E Tag: other-excluded");
@@ -95,11 +94,11 @@ public class IdeRunLogExportUiTest {
     private static void setBusy(IdeActivity activity,boolean value){try{java.lang.reflect.Field field=IdeActivity.class.getDeclaredField("busy");field.setAccessible(true);field.setBoolean(activity,value);}catch(Exception error){throw new AssertionError(error);}}
     private static String readExport(Context context,Uri uri,String end)throws Exception{long deadline=SystemClock.uptimeMillis()+20000;while(SystemClock.uptimeMillis()<deadline){try(InputStream input=context.getContentResolver().openInputStream(uri);ByteArrayOutputStream output=new ByteArrayOutputStream()){byte[] buffer=new byte[4096];int n;while((n=input.read(buffer))!=-1)output.write(buffer,0,n);String text=new String(output.toByteArray(),StandardCharsets.UTF_8);if(text.endsWith(end))return text;}catch(IOException ignored){}SystemClock.sleep(100);}throw new AssertionError("Runtime export missing");}
     private static View find(int id){for(View root:android.view.inspector.WindowInspector.getGlobalWindowViews()){View view=root.findViewById(id);if(view!=null&&view.isShown())return view;}return null;}
-    private static void press(ActivityScenario<IdeActivity> scenario,Context context,int title){await(scenario,a->{for(View root:android.view.inspector.WindowInspector.getGlobalWindowViews())if(root.findViewById(R.id.ide_run_logs_text)!=null)return clickLabel(root,context.getString(title));return false;});}
+    private static void press(IdeActivityScenario scenario,Context context,int title){await(scenario,a->{for(View root:android.view.inspector.WindowInspector.getGlobalWindowViews())if(root.findViewById(R.id.ide_run_logs_text)!=null)return clickLabel(root,context.getString(title));return false;});}
     private static void restore(SharedPreferences preferences,Map<String,?> previous){SharedPreferences.Editor edit=preferences.edit().clear();for(Map.Entry<String,?> item:previous.entrySet()){Object value=item.getValue();if(value instanceof Boolean)edit.putBoolean(item.getKey(),(Boolean)value);else if(value instanceof Integer)edit.putInt(item.getKey(),(Integer)value);else if(value instanceof String)edit.putString(item.getKey(),(String)value);else if(value instanceof Long)edit.putLong(item.getKey(),(Long)value);else if(value instanceof Float)edit.putFloat(item.getKey(),(Float)value);else if(value instanceof Set)edit.putStringSet(item.getKey(),(Set<String>)value);}assertTrue(edit.commit());}
     private static String read(File file)throws IOException{return new String(Files.readAllBytes(file.toPath()),StandardCharsets.UTF_8);}
     private interface Condition{boolean matches(IdeActivity a);}
-    private static void await(ActivityScenario<IdeActivity> scenario,Condition condition){long end=SystemClock.uptimeMillis()+30000;while(SystemClock.uptimeMillis()<end){AtomicBoolean done=new AtomicBoolean();scenario.onActivity(a->done.set(condition.matches(a)));if(done.get())return;SystemClock.sleep(100);}fail("Runtime log export UI did not settle");}
+    private static void await(IdeActivityScenario scenario,Condition condition){long end=SystemClock.uptimeMillis()+30000;while(SystemClock.uptimeMillis()<end){AtomicBoolean done=new AtomicBoolean();scenario.onActivity(a->done.set(condition.matches(a)));if(done.get())return;SystemClock.sleep(100);}fail("Runtime log export UI did not settle");}
     private static IdeCodeEditor editor(IdeActivity a){return editor(a.findViewById(android.R.id.content));}
     private static IdeCodeEditor editor(View v){if(v instanceof IdeCodeEditor)return(IdeCodeEditor)v;if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++){IdeCodeEditor e=editor(((ViewGroup)v).getChildAt(i));if(e!=null)return e;}return null;}
     private static boolean ready(IdeActivity a){return editor(a)!=null&&editor(a).isEditable();}
@@ -107,7 +106,7 @@ public class IdeRunLogExportUiTest {
     private static boolean clickLabel(View v,String text){if(v.isShown()&&v instanceof TextView&&(text.contentEquals(((TextView)v).getText())||v.getContentDescription()!=null&&text.contentEquals(v.getContentDescription()))){View target=v;while(!target.isClickable()&&target.getParent() instanceof View)target=(View)target.getParent();return target.performClick();}if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++)if(clickLabel(((ViewGroup)v).getChildAt(i),text))return true;return false;}
     private static boolean clickDialog(String text){for(View root:android.view.inspector.WindowInspector.getGlobalWindowViews())if(clickItem(root,text))return true;return false;}
     private static boolean clickItem(View v,String text){if(v instanceof ListView){ListView list=(ListView)v;for(int i=0;i<list.getCount();i++)if(String.valueOf(list.getItemAtPosition(i)).contains(text)){list.performItemClick(list.getChildAt(i-list.getFirstVisiblePosition()),i,list.getItemIdAtPosition(i));return true;}}if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++)if(clickItem(((ViewGroup)v).getChildAt(i),text))return true;return false;}
-    private static void menu(ActivityScenario<IdeActivity> scenario,Context context,int title){closeSoftKeyboard();
+    private static void menu(IdeActivityScenario scenario,Context context,int title){closeSoftKeyboard();
         AtomicBoolean shortcut = new AtomicBoolean();
         await(scenario, activity -> {
             View root = activity.findViewById(android.R.id.content);

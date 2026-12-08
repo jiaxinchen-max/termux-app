@@ -4,7 +4,6 @@ import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -38,7 +37,7 @@ public class IdeGitCloneUiTest {
         boolean enabled = IdePreference.isEnabled(context); IdePreference.setEnabled(context, true);
         IdeWorkspace workspace = new IdeWorkspace(new File(context.getFilesDir(), "home/projects"));
         String name = "ui-git-" + UUID.randomUUID(); File target = workspace.project(name); IdeJobStore jobs = new IdeJobStore(context);
-        try (Fixture fixture = new Fixture(context); ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+        try (Fixture fixture = new Fixture(context); IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
             fixture.hold = true; String previous = jobs.read().getProperty("id");
             start(scenario, fixture.url(), name);
             assertTrue("Native Git must reach HTTP server", fixture.entered.await(60, TimeUnit.SECONDS));
@@ -62,7 +61,7 @@ public class IdeGitCloneUiTest {
         boolean enabled = IdePreference.isEnabled(context); IdePreference.setEnabled(context, true);
         IdeWorkspace workspace = new IdeWorkspace(new File(context.getFilesDir(), "home/projects")); IdeJobStore jobs = new IdeJobStore(context);
         String failed = "ui-git-failed-" + UUID.randomUUID(), cancelled = "ui-git-cancel-" + UUID.randomUUID();
-        try (Fixture fixture = new Fixture(context); ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+        try (Fixture fixture = new Fixture(context); IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
             String previous = jobs.read().getProperty("id"); start(scenario, fixture.url().replace("repo.git", "missing.git"), failed);
             Properties failure = awaitJob(jobs, previous, false); assertEquals("failed", failure.getProperty("state"));
             assertFalse(workspace.project(failed).exists()); assertClean(workspace, jobs, failure);
@@ -108,14 +107,14 @@ public class IdeGitCloneUiTest {
         while (IdeJobStore.active(jobs.read()) && SystemClock.uptimeMillis() < end) SystemClock.sleep(100);
         assertFalse("Test clone did not stop", IdeJobStore.active(jobs.read()));
     }
-    private static void start(ActivityScenario<IdeActivity> scenario, String url, String name) {
+    private static void start(IdeActivityScenario scenario, String url, String name) {
         await(scenario, activity -> clickLabel(activity.findViewById(android.R.id.content), activity.getString(R.string.ide_git_clone)));
         onView(withId(R.id.ide_git_remote)).inRoot(isDialog()).perform(replaceText(url));
         onView(withId(R.id.ide_git_project_name)).inRoot(isDialog()).perform(replaceText(name)); closeSoftKeyboard();
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition) {
+    private static void await(IdeActivityScenario scenario, Condition condition) {
         long end = SystemClock.uptimeMillis() + 20000;
         while (SystemClock.uptimeMillis() < end) {
             AtomicBoolean done = new AtomicBoolean(); scenario.onActivity(activity -> done.set(condition.matches(activity)));

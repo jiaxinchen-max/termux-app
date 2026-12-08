@@ -117,6 +117,41 @@ public class IdeWorkbenchInteractionTest {
         ReflectionHelpers.callInstanceMethod(activity,"showTool",ReflectionHelpers.ClassParameter.from((Class)pane.getClass(),pane),ReflectionHelpers.ClassParameter.from(View.class,new TextView(activity)));
         assertTrue(selected(Action.FILES));assertFalse(selected(Action.BUILD));
     }
+    @Test @Config(qualifiers = "w393dp-h780dp-port")
+    public void portraitFileTreeCoversEditorAndBottomPane() throws Exception {
+        IdeCodeEditor code = editor("Example.java");
+        View panel = ReflectionHelpers.getField(activity, "projectPanel");
+        View surface = ReflectionHelpers.getField(activity, "portraitWorkspaceSurface");
+        View dock = activity.findViewById(R.id.ide_log_dock);
+        assertEquals(View.GONE, panel.getVisibility());
+        click(Action.BUILD_LOG);
+        click(Action.FILES);
+        layoutWorkbench(393, 720);
+        assertTrue(panel.isShown());
+        assertEquals(surface.getWidth(), panel.getWidth());
+        assertEquals(surface.getHeight(), panel.getHeight());
+        assertFalse(code.isShown());
+        assertFalse(dock.isShown());
+        activity.getOnBackPressedDispatcher().onBackPressed();
+        assertEquals(View.GONE, panel.getVisibility());
+        assertTrue(code.isShown());
+        assertTrue(dock.isShown());
+    }
+    @Test @Config(qualifiers = "w780dp-h393dp-land")
+    public void landscapeFileTreeRemainsBesideEditor() throws Exception {
+        IdeCodeEditor code = editor("Example.java");
+        layoutWorkbench(780, 393);
+        View panel = ReflectionHelpers.getField(activity, "projectPanel");
+        assertTrue(panel.isShown());
+        assertTrue(code.isShown());
+        assertTrue(panel.getWidth() > 0 && panel.getWidth() < code.getWidth());
+    }
+    private void layoutWorkbench(int width, int height) {
+        View workbench = ReflectionHelpers.getField(activity, "workbench");
+        workbench.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+        workbench.layout(0, 0, width, height);
+    }
     private IdeCodeEditor editor(String name)throws Exception {
         File file=new File(project,name);Files.write(file.toPath(),"class Example { int field; }".getBytes("UTF-8"));
         ReflectionHelpers.callInstanceMethod(activity,"openFile",ReflectionHelpers.ClassParameter.from(File.class,file),ReflectionHelpers.ClassParameter.from(String.class,null),ReflectionHelpers.ClassParameter.from(String.class,null));

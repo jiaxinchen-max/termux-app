@@ -4,7 +4,6 @@ import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -45,7 +44,7 @@ public class IdeNewlineUiTest {
   File file=new File(project,"Demo.java"),json=new File(project,"data.json");String disk="class Demo {\r\n    void f() {}\r\n}\r\n";
   workspace.write(file,disk);workspace.write(json,"{}\n");long start=SystemClock.elapsedRealtime();
   try {
-   try(ActivityScenario<IdeActivity> scenario=ActivityScenario.launch(new Intent(context,IdeActivity.class))) {
+   try(IdeActivityScenario scenario=IdeActivityScenario.launch(new Intent(context,IdeActivity.class))) {
     await(scenario,a->clickLabel(a.findViewById(android.R.id.content),a.getString(R.string.ide_open_project),false));onData(equalTo(project.getName())).inRoot(isDialog()).perform(click());
     await(scenario,a->clickLabel(a.findViewById(android.R.id.content),file.getName(),false));await(scenario,a->nativeRules(a,1));
     String expanded=disk.replace("{}","{\r\n        \r\n    }");
@@ -75,7 +74,7 @@ public class IdeNewlineUiTest {
    workspace.deleteProject(project);context.getSharedPreferences("termux_ide_recent_projects",0).edit().remove(project.getPath()).commit();
   }
  }
- private static void enter(ActivityScenario<IdeActivity> scenario,String source,boolean ime){
+ private static void enter(IdeActivityScenario scenario,String source,boolean ime){
   scenario.onActivity(a->{IdeCodeEditor ed=editor(a.findViewById(android.R.id.content));ed.requestFocus();ed.setSelection(source.indexOf("{}")+1);
    if(ime){android.view.inputmethod.InputConnection connection=ed.onCreateInputConnection(new android.view.inputmethod.EditorInfo());assertNotNull(connection);assertTrue(connection.commitText("\n",1));}
    else {assertTrue(ed.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_ENTER)));ed.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_ENTER));}
@@ -83,7 +82,7 @@ public class IdeNewlineUiTest {
  }
  private static boolean nativeRules(IdeActivity a,int count){IdeCodeEditor ed=editor(a.findViewById(android.R.id.content));return ed!=null&&ed.isEditable()&&ed.getSyntaxEngine().equals("tree-sitter")&&ed.getEditorLanguage().getNewlineHandlers().length==count;}
  private static String read(File file)throws IOException{return new String(Files.readAllBytes(file.toPath()),StandardCharsets.UTF_8);}
-    private static void menu(ActivityScenario<IdeActivity> scenario, Context context, int action) {
+    private static void menu(IdeActivityScenario scenario, Context context, int action) {
         closeSoftKeyboard();
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), a.getString(R.string.ide_editor_actions), false));
         choosePopup(context.getString(action));
@@ -95,7 +94,7 @@ public class IdeNewlineUiTest {
         }).inRoot(isPlatformPopup()).perform(new androidx.test.espresso.ViewAction(){public org.hamcrest.Matcher<View> getConstraints(){return isAssignableFrom(View.class);}public String getDescription(){return "center selected menu item";}public void perform(androidx.test.espresso.UiController controller,View view){android.view.ViewParent parent=view.getParent();while(parent instanceof View&&!(parent instanceof ListView))parent=parent.getParent();ListView list=(ListView)parent;list.setSelectionFromTop(list.getPositionForView(view),Math.max(0,(list.getHeight()-view.getHeight())/2));controller.loopMainThreadForAtLeast(250);}},click());
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition) {
+    private static void await(IdeActivityScenario scenario, Condition condition) {
         long deadline = SystemClock.uptimeMillis() + 20000;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(a -> result.set(condition.matches(a)));

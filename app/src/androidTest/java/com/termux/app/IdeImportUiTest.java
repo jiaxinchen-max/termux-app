@@ -4,7 +4,6 @@ import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -73,7 +72,7 @@ public class IdeImportUiTest {
             assertTrue(new IdeModuleContexts(model).forFile(file).sources.contains(file.getParentFile().getCanonicalFile()));
             metrics.put("project",project.getName()).put("syncedAt",model.getLong("syncedAt")).put("real_model_reused",reuse!=null);
             phase("real model ready "+project.getName());
-            try(ActivityScenario<IdeActivity> scenario=ActivityScenario.launch(new Intent(context,IdeActivity.class))) {
+            try(IdeActivityScenario scenario=IdeActivityScenario.launch(new Intent(context,IdeActivity.class))) {
                 openProject(scenario,project);
                 for(String name:new String[]{"app","code"})await(scenario,a->clickLabel(a.findViewById(android.R.id.content),name,false));
                 open(scenario,helper,helperDisk);edit(scenario,helperDraft,helperDraft.length());open(scenario,file,disk);
@@ -161,11 +160,11 @@ public class IdeImportUiTest {
         android.os.Bundle status=new android.os.Bundle();status.putString("stream","\nIMPORT_PHASE "+text+"\n");
         InstrumentationRegistry.getInstrumentation().sendStatus(2,status);
     }
-    private static void edit(ActivityScenario<IdeActivity> scenario,String text,int cursor) {
+    private static void edit(IdeActivityScenario scenario,String text,int cursor) {
         await(scenario,IdeImportUiTest::ready);scenario.onActivity(a->{IdeCodeEditor ed=editor(a.findViewById(android.R.id.content));ed.getText().replace(0,ed.length(),text);ed.setSelection(cursor);});
     }
-    private static void awaitText(ActivityScenario<IdeActivity> scenario,String text){await(scenario,a->ready(a)&&editor(a.findViewById(android.R.id.content)).getText().toString().equals(text));}
-    private static void awaitPopup(ActivityScenario<IdeActivity> scenario) {
+    private static void awaitText(IdeActivityScenario scenario,String text){await(scenario,a->ready(a)&&editor(a.findViewById(android.R.id.content)).getText().toString().equals(text));}
+    private static void awaitPopup(IdeActivityScenario scenario) {
         long end=SystemClock.uptimeMillis()+120000;
         while(SystemClock.uptimeMillis()<end) {
             AtomicBoolean result=new AtomicBoolean();scenario.onActivity(a->result.set(editor(a.findViewById(android.R.id.content)).getComponent(io.github.rosemoe.sora.widget.component.EditorAutoCompletion.class).isShowing()));
@@ -180,7 +179,7 @@ public class IdeImportUiTest {
         });
         fail("Native auto-import candidate did not appear: "+error.get());
     }
-    private static void manual(ActivityScenario<IdeActivity> scenario,Context context,String marked,String row,String expected) {
+    private static void manual(IdeActivityScenario scenario,Context context,String marked,String row,String expected) {
         phase("manual "+row.replace('\n',' '));
         edit(scenario,marked.replace("¦",""),marked.indexOf('¦'));menu(scenario,context,R.string.ide_java_complete);
         long end=SystemClock.uptimeMillis()+180000;boolean selected=false;
@@ -202,14 +201,14 @@ public class IdeImportUiTest {
         if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++)if(select(((ViewGroup)view).getChildAt(i),matches))return true;
         return false;
     }
-    private static void choose(ActivityScenario<IdeActivity> scenario,String label) {
+    private static void choose(IdeActivityScenario scenario,String label) {
         choose(scenario,value->label.equals(value),label);
     }
-    private static void diagnose(ActivityScenario<IdeActivity> scenario,Context context) {
+    private static void diagnose(IdeActivityScenario scenario,Context context) {
         menu(scenario,context,R.string.ide_java_diagnostics);
         choose(scenario,value->value.contains("Imported")&&value.contains("cannot find symbol"),"unresolved Imported diagnostic");
     }
-    private static void choose(ActivityScenario<IdeActivity> scenario,java.util.function.Predicate<String> predicate,String label) {
+    private static void choose(IdeActivityScenario scenario,java.util.function.Predicate<String> predicate,String label) {
         long end=SystemClock.uptimeMillis()+180000;
         while(SystemClock.uptimeMillis()<end) {
             AtomicBoolean selected=new AtomicBoolean();scenario.onActivity(a->{for(View view:android.view.inspector.WindowInspector.getGlobalWindowViews())if(select(view,predicate)){selected.set(true);break;}});
@@ -217,7 +216,7 @@ public class IdeImportUiTest {
         }
         fail("Missing action "+label);
     }
-    private static void awaitChoice(ActivityScenario<IdeActivity> scenario,String label) {
+    private static void awaitChoice(IdeActivityScenario scenario,String label) {
         long end=SystemClock.uptimeMillis()+180000;
         while(SystemClock.uptimeMillis()<end) {
             AtomicBoolean visible=new AtomicBoolean();scenario.onActivity(a->{for(View view:android.view.inspector.WindowInspector.getGlobalWindowViews())if(hasChoice(view,label)){visible.set(true);break;}});
@@ -232,10 +231,10 @@ public class IdeImportUiTest {
         if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++)if(hasChoice(((ViewGroup)view).getChildAt(i),label))return true;
         return false;
     }
-    private static void assertText(ActivityScenario<IdeActivity> scenario,String expected) {
+    private static void assertText(IdeActivityScenario scenario,String expected) {
         scenario.onActivity(a->assertEquals(expected,editor(a.findViewById(android.R.id.content)).getText().toString()));
     }
-    private static void menu(ActivityScenario<IdeActivity> scenario,Context context,int label) {
+    private static void menu(IdeActivityScenario scenario,Context context,int label) {
         closeSoftKeyboard();await(scenario,a->clickLabel(a.findViewById(android.R.id.content),a.getString(R.string.ide_editor_actions),false));
         onData(new TypeSafeMatcher<Object>() {
             @Override public boolean matchesSafely(Object value){return value instanceof MenuItem&&context.getString(label).contentEquals(((MenuItem)value).getTitle());}
@@ -264,7 +263,7 @@ public class IdeImportUiTest {
     private static boolean ready(IdeActivity a) {
         IdeCodeEditor e = editor(a.findViewById(android.R.id.content)); return e != null && e.isEditable();
     }
-    private static void openProject(ActivityScenario<IdeActivity> scenario, File project) {
+    private static void openProject(IdeActivityScenario scenario, File project) {
         await(scenario, a -> {
             java.util.ArrayList<View> loading = new java.util.ArrayList<>();
             a.findViewById(android.R.id.content).findViewsWithText(loading, a.getString(R.string.ide_loading_projects), View.FIND_VIEWS_WITH_TEXT);
@@ -272,13 +271,13 @@ public class IdeImportUiTest {
         });
         onData(equalTo(project.getName())).inRoot(isDialog()).perform(click());
     }
-    private static void open(ActivityScenario<IdeActivity> scenario, File file, String text) {
+    private static void open(IdeActivityScenario scenario, File file, String text) {
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), file.getName(), false));
         await(scenario, a -> editor(a.findViewById(android.R.id.content)) != null
             && editor(a.findViewById(android.R.id.content)).getText().toString().equals(text));
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition) {
+    private static void await(IdeActivityScenario scenario, Condition condition) {
         long deadline = SystemClock.uptimeMillis() + 20000;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(a -> result.set(condition.matches(a)));

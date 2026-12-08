@@ -4,7 +4,6 @@ import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -120,7 +119,7 @@ public class IdeGradleUiTest {
             IdeProjectModelStore models = new IdeProjectModelStore(context.getFilesDir());
             IdeGradleTargets initial = new IdeGradleTargets(models.readForLanguage(project, new IdeToolchain(context).identity()));
             assertEquals("debug", initial.selections().getString(":app"));
-            try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+            try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
                 await(scenario, a -> {
                     ArrayList<View> loading = new ArrayList<>();
                     a.findViewById(android.R.id.content).findViewsWithText(loading,
@@ -191,7 +190,7 @@ public class IdeGradleUiTest {
         }
         fail("Timed out waiting for Gradle task: " + jobs.read() + "\n" + jobs.log(jobs.read())); return null;
     }
-    private static void filterTasksFromMenu(ActivityScenario<IdeActivity> scenario, Context context, String task) {
+    private static void filterTasksFromMenu(IdeActivityScenario scenario, Context context, String task) {
         closeSoftKeyboard();
         AtomicBoolean shortcut = new AtomicBoolean();
         String title = context.getString(R.string.ide_gradle_tasks);
@@ -214,7 +213,7 @@ public class IdeGradleUiTest {
         }).inRoot(isPlatformPopup()).onChildView(withText(title)).perform(click());
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition) {
+    private static void await(IdeActivityScenario scenario, Condition condition) {
         long deadline = SystemClock.uptimeMillis() + 20000;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(a -> result.set(condition.matches(a)));

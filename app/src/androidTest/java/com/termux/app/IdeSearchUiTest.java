@@ -4,7 +4,6 @@ import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.termux.ui.R;
@@ -43,7 +42,7 @@ public class IdeSearchUiTest {
         File source = new File(project, "text.txt");
         String disk = "disk contents\n", draft = "😀foo12 foo3", pattern = "(?<word>foo)([0-9]+)", replacement = "${word}-$2";
         workspace.write(source, disk);
-        try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+        try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
             await(scenario, a -> {
                 java.util.ArrayList<View> loading = new java.util.ArrayList<>();
                 a.findViewById(android.R.id.content).findViewsWithText(loading,
@@ -111,7 +110,7 @@ public class IdeSearchUiTest {
         File source = new File(project, "text.txt"), other = new File(project, "Other.txt"), third = new File(project, "Third.txt");
         String disk = "disk contents\n", draft = "first\r\n😀 NeedLE42\rneedle\nend", otherText = "NeedLE7\nneedle";
         workspace.write(source, disk); workspace.write(other, otherText); workspace.write(third, "NeedLE99");
-        try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+        try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
             await(scenario, a -> {
                 java.util.ArrayList<View> loading = new java.util.ArrayList<>();
                 a.findViewById(android.R.id.content).findViewsWithText(loading,
@@ -185,7 +184,7 @@ public class IdeSearchUiTest {
         String disk = "disk contents\n", draft = "foo12\nFOO3\nfood\n😀foo4";
         String pattern = "^f.o[0-9]+$", replacement = "$1\\😀";
         workspace.write(source, disk);
-        try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+        try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
             await(scenario, a -> {
                 java.util.ArrayList<View> loading = new java.util.ArrayList<>();
                 a.findViewById(android.R.id.content).findViewsWithText(loading,
@@ -240,7 +239,7 @@ public class IdeSearchUiTest {
         String expected = "$1\\😀 $1\\😀d $1\\😀\n😀$1\\😀";
         workspace.write(source, disk); workspace.write(other, "other contents\n");
         workspace.write(third, "needleThird\n");
-        try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+        try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
             await(scenario, a -> {
                 java.util.ArrayList<View> loading = new java.util.ArrayList<>();
                 a.findViewById(android.R.id.content).findViewsWithText(loading,
@@ -317,7 +316,7 @@ public class IdeSearchUiTest {
         }
         fail("Project search did not return " + expected + " matches");
     }
-    private static void menu(ActivityScenario<IdeActivity> scenario, int label) {
+    private static void menu(IdeActivityScenario scenario, int label) {
         closeSoftKeyboard();
         if (label == R.string.ide_project_search) {
             onView(withContentDescription(R.string.ide_project_search)).perform(click());
@@ -336,7 +335,7 @@ public class IdeSearchUiTest {
         }).inRoot(isPlatformPopup()).onChildView(withText(title.get())).perform(click());
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition, long timeout) {
+    private static void await(IdeActivityScenario scenario, Condition condition, long timeout) {
         long deadline = SystemClock.uptimeMillis() + timeout;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(a -> result.set(condition.matches(a)));

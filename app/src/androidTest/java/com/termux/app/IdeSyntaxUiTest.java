@@ -4,7 +4,6 @@ import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -46,7 +45,7 @@ public class IdeSyntaxUiTest {
         IdeWorkspace workspace=new IdeWorkspace(new File(context.getFilesDir(),"home/projects"));File project=workspace.project("ui-capture-palette-"+UUID.randomUUID());assertTrue(project.mkdir());
         File file=new File(project,"Paint.java");String disk="class Paint {\n int shade=1;\n void draw() {\n  this.shade++;\n }\n}\n";workspace.write(file,disk);String draft=disk.replace("shade=1","shade=9");long start=SystemClock.elapsedRealtime();
         try {
-            try(ActivityScenario<IdeActivity> scenario=ActivityScenario.launch(new Intent(context,IdeActivity.class))) {
+            try(IdeActivityScenario scenario=IdeActivityScenario.launch(new Intent(context,IdeActivity.class))) {
                 await(scenario,a->clickLabel(a.findViewById(android.R.id.content),a.getString(R.string.ide_open_project),false));onData(equalTo(project.getName())).inRoot(isDialog()).perform(click());
                 await(scenario,a->clickLabel(a.findViewById(android.R.id.content),file.getName(),false));
                 await(scenario,a->captureColor(a,key,0xffa01234,true));
@@ -96,7 +95,7 @@ public class IdeSyntaxUiTest {
         workspace.write(a,disk);workspace.write(b,"{\n  \"x\": true\n}\n");
         long start=SystemClock.elapsedRealtime();
         try {
-            try(ActivityScenario<IdeActivity> scenario=ActivityScenario.launch(new Intent(context,IdeActivity.class))) {
+            try(IdeActivityScenario scenario=IdeActivityScenario.launch(new Intent(context,IdeActivity.class))) {
                 await(scenario,activity->clickLabel(activity.findViewById(android.R.id.content),activity.getString(R.string.ide_open_project),false));
                 onData(equalTo(project.getName())).inRoot(isDialog()).perform(click());
                 await(scenario,activity->clickLabel(activity.findViewById(android.R.id.content),a.getName(),false));
@@ -151,10 +150,10 @@ public class IdeSyntaxUiTest {
         try {java.lang.reflect.Method method=io.github.rosemoe.sora.widget.EditorRenderer.class.getDeclaredMethod("getStuckCodeBlocks");method.setAccessible(true);List<?> blocks=(List<?>)method.invoke(editor(activity.findViewById(android.R.id.content)).getRenderer());return blocks==null?0:blocks.size();}
         catch(Exception error){throw new AssertionError(error);}
     }
-    private static void scroll(ActivityScenario<IdeActivity> scenario){scenario.onActivity(activity->{IdeCodeEditor ed=editor(activity.findViewById(android.R.id.content));ed.restoreScroll(20*ed.getRowHeight());});}
-    private static void settingsToggle(ActivityScenario<IdeActivity> scenario,Context context,int label){menu(scenario,context,R.string.ide_editor_settings);onView(withText(context.getString(label))).inRoot(isDialog()).perform(scrollTo(),click());}
+    private static void scroll(IdeActivityScenario scenario){scenario.onActivity(activity->{IdeCodeEditor ed=editor(activity.findViewById(android.R.id.content));ed.restoreScroll(20*ed.getRowHeight());});}
+    private static void settingsToggle(IdeActivityScenario scenario,Context context,int label){menu(scenario,context,R.string.ide_editor_settings);onView(withText(context.getString(label))).inRoot(isDialog()).perform(scrollTo(),click());}
     private static void screenshot(Context context)throws IOException{SystemClock.sleep(200);android.graphics.Bitmap bitmap=InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();assertNotNull(bitmap);try(OutputStream output=new FileOutputStream(new File(context.getCacheDir(),"ide-syntax-preview.png"))){assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,output));}finally{bitmap.recycle();}}
-    private static void menu(ActivityScenario<IdeActivity> scenario, Context context, int action) {
+    private static void menu(IdeActivityScenario scenario, Context context, int action) {
         closeSoftKeyboard();
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), a.getString(R.string.ide_editor_actions), false));
         choosePopup(context.getString(action));
@@ -166,7 +165,7 @@ public class IdeSyntaxUiTest {
         }).inRoot(isPlatformPopup()).perform(new androidx.test.espresso.ViewAction(){public org.hamcrest.Matcher<View> getConstraints(){return isAssignableFrom(View.class);}public String getDescription(){return "center selected menu item";}public void perform(androidx.test.espresso.UiController controller,View view){android.view.ViewParent parent=view.getParent();while(parent instanceof View&&!(parent instanceof ListView))parent=parent.getParent();ListView list=(ListView)parent;list.setSelectionFromTop(list.getPositionForView(view),Math.max(0,(list.getHeight()-view.getHeight())/2));controller.loopMainThreadForAtLeast(250);}},click());
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition) {
+    private static void await(IdeActivityScenario scenario, Condition condition) {
         long deadline = SystemClock.uptimeMillis() + 20000;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(a -> result.set(condition.matches(a)));

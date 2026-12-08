@@ -1,6 +1,5 @@
 package com.termux.ui.activity;
 
-import android.content.Intent;
 import android.os.Bundle;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -13,8 +12,8 @@ public final class IdeLinuxRunActivity extends AppCompatActivity {
         if(request==null&&getIntent()!=null)request=getIntent().getExtras();
         if(request!=null&&request.getString("project")!=null&&request.getString("request")!=null
                 &&request.getString("request").matches("[0-9a-f-]{36}"))
-            startActivity(new Intent(this,IdeActivity.class).putExtra("ide.embedded.run",request)
-                .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT|Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            startActivity(IdeWorkspaceActivity.open(this, request.getString("project"))
+                .putExtra(IdeActivity.EXTRA_EMBEDDED_RUN, request));
         finish();
     }
 }

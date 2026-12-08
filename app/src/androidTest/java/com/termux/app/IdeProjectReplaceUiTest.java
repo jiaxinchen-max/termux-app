@@ -4,7 +4,6 @@ import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -48,7 +47,7 @@ public class IdeProjectReplaceUiTest {
             files.add(file);
         }
         File first = files.get(0), unopened = files.get(14);
-        try (ActivityScenario<IdeActivity> scenario = launch(context, project, first)) {
+        try (IdeActivityScenario scenario = launch(context, project, first)) {
             preview(scenario, "needle", "draft", false);
             onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());
             await(scenario, activity -> !busy(activity) && textIs(activity, "draft 0"));
@@ -91,7 +90,7 @@ public class IdeProjectReplaceUiTest {
             files.add(file);
         }
         File first = files.get(0), last = files.get(15);
-        try (ActivityScenario<IdeActivity> scenario = launch(context, project, first)) {
+        try (IdeActivityScenario scenario = launch(context, project, first)) {
             preview(scenario, "needle", "draft", false);
             onView(withId(R.id.ide_project_replace_files)).inRoot(isDialog()).check((view, error) -> {
                 if (error != null) throw error;
@@ -126,7 +125,7 @@ public class IdeProjectReplaceUiTest {
         }
     }
 
-    private static void save(ActivityScenario<IdeActivity> scenario) {
+    private static void save(IdeActivityScenario scenario) {
         menu(scenario, R.string.ide_save);
         await(scenario, activity -> !busy(activity));
     }
@@ -139,7 +138,7 @@ public class IdeProjectReplaceUiTest {
         File a = new File(project, "A.txt"), b = new File(project, "B.txt");
         String disk = "needle disk", draft = "😀needle needle", other = "needle B";
         workspace.write(a, disk); workspace.write(b, other);
-        try (ActivityScenario<IdeActivity> scenario = launch(context, project, a)) {
+        try (IdeActivityScenario scenario = launch(context, project, a)) {
             scenario.onActivity(activity -> { IdeCodeEditor editor = editor(activity.findViewById(android.R.id.content)); editor.getText().replace(0, editor.length(), draft); });
             preview(scenario, "needle", "$1", false);
             onView(withId(R.id.ide_project_replace_files)).inRoot(isDialog()).check((view, error) -> {
@@ -173,7 +172,7 @@ public class IdeProjectReplaceUiTest {
         IdeWorkspace workspace = new IdeWorkspace(new File(context.getFilesDir(), "home/projects"));
         File project = workspace.project("ui-project-conflict-" + UUID.randomUUID()); assertTrue(project.mkdir());
         File a = new File(project, "A.txt"), b = new File(project, "B.txt"); workspace.write(a, "needle"); workspace.write(b, "needle");
-        try (ActivityScenario<IdeActivity> scenario = launch(context, project, a)) {
+        try (IdeActivityScenario scenario = launch(context, project, a)) {
             preview(scenario, "needle", "X", false); workspace.write(b, "external edit");
             onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());
             await(scenario, activity -> !busy(activity) && textIs(activity, "needle"));
@@ -187,8 +186,8 @@ public class IdeProjectReplaceUiTest {
         } finally { IdePreference.setEnabled(context, enabled); workspace.deleteProject(project); }
     }
     private static String text(File file) throws IOException { return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8); }
-    private static ActivityScenario<IdeActivity> launch(Context context, File project, File source) {
-        ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class));
+    private static IdeActivityScenario launch(Context context, File project, File source) {
+        IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class));
         await(scenario, activity -> {
             java.util.ArrayList<View> loading = new java.util.ArrayList<>();
             activity.findViewById(android.R.id.content).findViewsWithText(loading, activity.getString(R.string.ide_loading_projects), View.FIND_VIEWS_WITH_TEXT);
@@ -199,7 +198,7 @@ public class IdeProjectReplaceUiTest {
         await(scenario, activity -> textIs(activity, read(source))); return scenario;
     }
     private static String read(File file) { try { return text(file); } catch (IOException error) { throw new AssertionError(error); } }
-    private static void preview(ActivityScenario<IdeActivity> scenario, String query, String replacement, boolean groups) {
+    private static void preview(IdeActivityScenario scenario, String query, String replacement, boolean groups) {
         menu(scenario, R.string.ide_project_search);
         if (groups) {
             onView(withId(R.id.ide_project_search_regex)).perform(click());
@@ -233,7 +232,7 @@ public class IdeProjectReplaceUiTest {
         catch (ReflectiveOperationException error) { throw new AssertionError(error); }
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition) {
+    private static void await(IdeActivityScenario scenario, Condition condition) {
         long end = SystemClock.uptimeMillis() + 20000;
         while (SystemClock.uptimeMillis() < end) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(activity -> result.set(condition.matches(activity)));
@@ -241,7 +240,7 @@ public class IdeProjectReplaceUiTest {
         }
         fail("Project replacement UI did not reach expected state");
     }
-    private static void menu(ActivityScenario<IdeActivity> scenario, int label) {
+    private static void menu(IdeActivityScenario scenario, int label) {
         closeSoftKeyboard(); Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         if (label == R.string.ide_project_search) {
             await(scenario, activity -> !busy(activity) && clickLabel(activity.findViewById(android.R.id.content), context.getString(label)));

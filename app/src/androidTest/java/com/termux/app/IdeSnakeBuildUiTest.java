@@ -4,7 +4,6 @@ import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.termux.ui.R;
@@ -56,7 +55,7 @@ public class IdeSnakeBuildUiTest {
                 model = models.readForLanguage(project, identity);
             }
             IdeGradleTargets targets=new IdeGradleTargets(model);assertEquals("debug",targets.selections().getString(":app"));
-            try(ActivityScenario<IdeActivity> scenario=ActivityScenario.launch(new Intent(context,IdeActivity.class))){
+            try(IdeActivityScenario scenario=IdeActivityScenario.launch(new Intent(context,IdeActivity.class))){
                 long deadline=SystemClock.uptimeMillis()+15000;boolean opened=false;
                 while(SystemClock.uptimeMillis()<deadline&&!opened){java.util.concurrent.atomic.AtomicBoolean click=new java.util.concurrent.atomic.AtomicBoolean();scenario.onActivity(a->click.set(clickLabel(a.findViewById(android.R.id.content),a.getString(R.string.ide_open_project))));opened=click.get();if(!opened)SystemClock.sleep(100);}assertTrue("Open project control",opened);
                 onData(equalTo(project.getName())).inRoot(isDialog()).perform(click());SystemClock.sleep(400);
@@ -121,7 +120,7 @@ public class IdeSnakeBuildUiTest {
             SharedPreferences.Editor edit=recent.edit().clear();for(Map.Entry<String,?> entry:oldRecent.entrySet()){Object v=entry.getValue();if(v instanceof String)edit.putString(entry.getKey(),(String)v);else if(v instanceof Long)edit.putLong(entry.getKey(),(Long)v);else if(v instanceof Integer)edit.putInt(entry.getKey(),(Integer)v);else if(v instanceof Boolean)edit.putBoolean(entry.getKey(),(Boolean)v);else if(v instanceof Float)edit.putFloat(entry.getKey(),(Float)v);else if(v instanceof Set)edit.putStringSet(entry.getKey(),(Set<String>)v);}edit.commit();IdePreference.setEnabled(context,enabled);
         }
     }
-    private static void verifyLogControls(ActivityScenario<IdeActivity> scenario) {
+    private static void verifyLogControls(IdeActivityScenario scenario) {
         scenario.onActivity(activity -> assertLogHeight(activity, 1f / 3f));
         onView(withId(R.id.ide_log_resize)).perform(dragLog(-0.2f));
         await(scenario, activity -> logFraction(activity) > 0.48f, "Dragging up did not grow the log");
@@ -164,13 +163,13 @@ public class IdeSnakeBuildUiTest {
         ScrollView scroll = activity.findViewById(R.id.ide_build_log_output);
         return ((TextView) scroll.getChildAt(0)).getText().toString();
     }
-    private static void awaitView(ActivityScenario<IdeActivity> scenario, int id) {
+    private static void awaitView(IdeActivityScenario scenario, int id) {
         await(scenario, activity -> {
             View view = activity.findViewById(id);
             return view != null && view.isShown() && view.getHeight() > 0;
         }, "Workspace view was not shown: " + id);
     }
-    private static void await(ActivityScenario<IdeActivity> scenario, java.util.function.Predicate<IdeActivity> condition,
+    private static void await(IdeActivityScenario scenario, java.util.function.Predicate<IdeActivity> condition,
                               String message) {
         long end = SystemClock.uptimeMillis() + 20000;
         while (SystemClock.uptimeMillis() < end) {

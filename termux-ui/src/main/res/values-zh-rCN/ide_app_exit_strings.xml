@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ide_exit_app">退出 App</string>
-    <string name="ide_exit_app_action">退出</string>
-    <string name="ide_exit_app_confirm">退出 App 并停止全部会话和任务？</string>
-    <string name="ide_exit_app_unsaved">存在未保存的修改。退出将停止本 App 的全部会话和任务。</string>
-    <string name="ide_save_and_exit">保存并退出</string>
-    <string name="ide_discard_and_exit">放弃修改并退出</string>
+    <string name="ide_exit_ide">退出 IDE</string>
     <string name="ide_exit_app_failed">退出失败</string>
     <string name="ide_exit_app_return">返回 IDE</string>
 </resources>

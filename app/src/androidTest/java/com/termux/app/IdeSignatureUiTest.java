@@ -4,7 +4,6 @@ import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -91,7 +90,7 @@ public class IdeSignatureUiTest {
             assertTrue(new IdeModuleContexts(model).forFile(code).sources.contains(code.getParentFile().getCanonicalFile()));
             metrics.put("synced_at", model.getLong("syncedAt"));
             phase("real model ready " + project.getName());
-            try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+            try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
                 openProject(scenario, project);
                 for (String name : new String[]{"app", "code"}) await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), name, false));
                 open(scenario, helper, helperDisk); edit(scenario, helperDraft, helperDraft.length());
@@ -156,7 +155,7 @@ public class IdeSignatureUiTest {
             }
         }
     }
-    private static void automatic(ActivityScenario<IdeActivity> scenario, Context context, File language,
+    private static void automatic(IdeActivityScenario scenario, Context context, File language,
                                   Set<String> baseline, Set<String> observed, JSONObject metrics) throws Exception {
         phase("enable automatic signature");
         menu(scenario, context, R.string.ide_editor_settings);
@@ -221,10 +220,10 @@ public class IdeSignatureUiTest {
             .put("automatic_native_group_cancelled_on_recreation",true).put("automatic_empty_and_disabled_no_popup",true)
             .put("automatic_preference_confirmed_in_ui",true);
     }
-    private static void commit(ActivityScenario<IdeActivity> scenario,String text) {
+    private static void commit(IdeActivityScenario scenario,String text) {
         scenario.onActivity(a->{IdeCodeEditor e=editor(a.findViewById(android.R.id.content));e.requestFocus();e.commitText(text,false);});
     }
-    private static void signature(ActivityScenario<IdeActivity> scenario,String... required) {
+    private static void signature(IdeActivityScenario scenario,String... required) {
         long end=SystemClock.uptimeMillis()+120000;
         while(SystemClock.uptimeMillis()<end) {
             AtomicBoolean shown=new AtomicBoolean();
@@ -242,7 +241,7 @@ public class IdeSignatureUiTest {
             try{java.lang.reflect.Field f=IdeActivity.class.getDeclaredField("automaticSignatureError");f.setAccessible(true);Object failure=f.get(a);if(failure instanceof Throwable)error.set(error.get()+"\n"+android.util.Log.getStackTraceString((Throwable)failure));}catch(Exception ignored){}});
         fail("Automatic signatures missing "+Arrays.toString(required)+": "+error.get());
     }
-    private static void assertHighlighted(ActivityScenario<IdeActivity> scenario,String expected) {
+    private static void assertHighlighted(IdeActivityScenario scenario,String expected) {
         AtomicBoolean found=new AtomicBoolean();scenario.onActivity(a->{
             for(View view:android.view.inspector.WindowInspector.getGlobalWindowViews()) {
                 TextView text=view.findViewById(R.id.ide_signature_text);if(text==null||!(text.getText() instanceof android.text.Spanned))continue;
@@ -257,15 +256,15 @@ public class IdeSignatureUiTest {
         InstrumentationRegistry.getInstrumentation().sendStatus(2,status);
     }
     private static String doc(String statement) { return "// 😀\nclass Demo { void run(){Helper h=new Helper(); " + statement + "} }\n"; }
-    private static void prepare(ActivityScenario<IdeActivity> scenario, String marked) { edit(scenario, marked.replace("¦", ""), marked.indexOf('¦')); }
-    private static void edit(ActivityScenario<IdeActivity> scenario, String text, int cursor) {
+    private static void prepare(IdeActivityScenario scenario, String marked) { edit(scenario, marked.replace("¦", ""), marked.indexOf('¦')); }
+    private static void edit(IdeActivityScenario scenario, String text, int cursor) {
         await(scenario, IdeSignatureUiTest::ready); scenario.onActivity(a -> { IdeCodeEditor e = editor(a.findViewById(android.R.id.content)); e.getText().replace(0, e.length(), text); e.setSelection(cursor); });
     }
-    private static void assertTextAndCursor(ActivityScenario<IdeActivity> scenario, String marked) {
+    private static void assertTextAndCursor(IdeActivityScenario scenario, String marked) {
         await(scenario, a -> ready(a) && editor(a.findViewById(android.R.id.content)).getText().toString().equals(marked.replace("¦", "")));
         scenario.onActivity(a -> assertEquals(marked.indexOf('¦'), editor(a.findViewById(android.R.id.content)).getCursor().getLeft()));
     }
-    private static void dialog(ActivityScenario<IdeActivity> scenario, Context context, String... rows) {
+    private static void dialog(IdeActivityScenario scenario, Context context, String... rows) {
         // Espresso waits for UI work, but native requests are intentionally not idling resources.
         long end = SystemClock.uptimeMillis() + 180000;
         while (SystemClock.uptimeMillis() < end) {
@@ -317,7 +316,7 @@ public class IdeSignatureUiTest {
     private static boolean ready(IdeActivity a) {
         IdeCodeEditor e = editor(a.findViewById(android.R.id.content)); return e != null && e.isEditable();
     }
-    private static void openProject(ActivityScenario<IdeActivity> scenario, File project) {
+    private static void openProject(IdeActivityScenario scenario, File project) {
         await(scenario, a -> {
             java.util.ArrayList<View> loading = new java.util.ArrayList<>();
             a.findViewById(android.R.id.content).findViewsWithText(loading, a.getString(R.string.ide_loading_projects), View.FIND_VIEWS_WITH_TEXT);
@@ -325,12 +324,12 @@ public class IdeSignatureUiTest {
         });
         onData(equalTo(project.getName())).inRoot(isDialog()).perform(click());
     }
-    private static void open(ActivityScenario<IdeActivity> scenario, File file, String text) {
+    private static void open(IdeActivityScenario scenario, File file, String text) {
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), file.getName(), false));
         await(scenario, a -> editor(a.findViewById(android.R.id.content)) != null
             && editor(a.findViewById(android.R.id.content)).getText().toString().equals(text));
     }
-    private static void menu(ActivityScenario<IdeActivity> scenario, Context context, int action) {
+    private static void menu(IdeActivityScenario scenario, Context context, int action) {
         closeSoftKeyboard();
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), a.getString(R.string.ide_editor_actions), false));
         choosePopup(context.getString(action));
@@ -353,7 +352,7 @@ public class IdeSignatureUiTest {
         }, click());
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition) {
+    private static void await(IdeActivityScenario scenario, Condition condition) {
         long deadline = SystemClock.uptimeMillis() + 20000;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(a -> result.set(condition.matches(a)));

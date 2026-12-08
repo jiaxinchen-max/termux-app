@@ -7,7 +7,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -45,7 +44,7 @@ public class IdeProjectRenameUiTest {
         AtomicReference<IdeFileMutation> operation=new AtomicReference<>();
         java.lang.reflect.Field lockField=IdeProjectModelStore.class.getDeclaredField("LOCK");lockField.setAccessible(true);Object modelLock=lockField.get(null);
         try {
-            try(ActivityScenario<IdeActivity> scenario=ActivityScenario.launch(new Intent(context,IdeActivity.class))){
+            try(IdeActivityScenario scenario=IdeActivityScenario.launch(new Intent(context,IdeActivity.class))){
                 await(scenario,a->clickLabel(a.findViewById(android.R.id.content),a.getString(R.string.ide_open_project),false));onData(equalTo(project.getName())).inRoot(isDialog()).perform(click());
                 for(String part:new String[]{"src","Notes.txt"})await(scenario,a->clickLabel(a.findViewById(android.R.id.content),part,false));
                 await(scenario,a->ready(a)&&editor(a.findViewById(android.R.id.content)).getText().toString().equals(disk));
@@ -82,7 +81,7 @@ public class IdeProjectRenameUiTest {
     private static IdeEditorSession session(IdeActivity activity){try{java.lang.reflect.Field field=IdeActivity.class.getDeclaredField("session");field.setAccessible(true);return(IdeEditorSession)field.get(activity);}catch(Exception error){throw new AssertionError(error);}}
     private static boolean ready(IdeActivity activity){IdeCodeEditor editor=editor(activity.findViewById(android.R.id.content));return editor!=null&&editor.isEditable();}
     private static String readOrEmpty(File file){try{return new String(Files.readAllBytes(file.toPath()),StandardCharsets.UTF_8);}catch(IOException error){return "";}}
-    private static void fileAction(ActivityScenario<IdeActivity> scenario, Context context, String entry, int action) {
+    private static void fileAction(IdeActivityScenario scenario, Context context, String entry, int action) {
         closeSoftKeyboard();
         scenario.onActivity(a -> {
             View tree = a.findViewById(R.id.ide_file_tree);
@@ -91,7 +90,7 @@ public class IdeProjectRenameUiTest {
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), entry, true));
         choosePopup(context.getString(action));
     }
-    private static void menu(ActivityScenario<IdeActivity> scenario, Context context, int action) {
+    private static void menu(IdeActivityScenario scenario, Context context, int action) {
         closeSoftKeyboard();
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), a.getString(R.string.ide_editor_actions), false));
         choosePopup(context.getString(action));
@@ -103,7 +102,7 @@ public class IdeProjectRenameUiTest {
         }).inRoot(isPlatformPopup()).onChildView(withText(title)).perform(click());
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition) {
+    private static void await(IdeActivityScenario scenario, Condition condition) {
         long deadline = SystemClock.uptimeMillis() + 20000;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(a -> result.set(condition.matches(a)));

@@ -4,7 +4,6 @@ import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -44,7 +43,7 @@ public class IdeEditorColorsUiTest {
         String key="ui-colors-"+UUID.randomUUID();File light=new File(schemes,key),dark=new File(schemes,key+"-dark");makeScheme(light,false,"#e8f0fa","#172b4d");makeScheme(dark,true,"#172b4d","#e8f0fa");
         IdeWorkspace workspace=new IdeWorkspace(new File(context.getFilesDir(),"home/projects"));File project=workspace.project("ui-colors-"+UUID.randomUUID());assertTrue(project.mkdir());File a=new File(project,"First.txt"),b=new File(project,"Second.txt");String disk="saved 😀\r\n",draft="draft 😀\r\n";workspace.write(a,disk);workspace.write(b,"second\n");
         try {
-            try(ActivityScenario<IdeActivity> scenario=ActivityScenario.launch(new Intent(context,IdeActivity.class))){
+            try(IdeActivityScenario scenario=IdeActivityScenario.launch(new Intent(context,IdeActivity.class))){
                 await(scenario,activity->clickLabel(activity.findViewById(android.R.id.content),activity.getString(R.string.ide_open_project),false));onData(equalTo(project.getName())).inRoot(isDialog()).perform(click());
                 await(scenario,activity->clickLabel(activity.findViewById(android.R.id.content),a.getName(),false));await(scenario,activity->ready(activity));
                 scenario.onActivity(activity->{UiThemePreference.LIGHT.save(activity);UiThemePreference.applyTo(activity);});await(scenario,activity->ready(activity)&&!IdeEditorColors.systemDark(activity));
@@ -78,9 +77,9 @@ public class IdeEditorColorsUiTest {
     private static void write(File file,String text)throws IOException{Files.write(file.toPath(),text.getBytes(StandardCharsets.UTF_8));}
     private static boolean ready(IdeActivity activity){IdeCodeEditor editor=editor(activity.findViewById(android.R.id.content));return editor!=null&&editor.isEditable();}
     private static boolean colored(IdeActivity activity,String key,int color){return ready(activity)&&editor(activity.findViewById(android.R.id.content)).appliedColorScheme().equals(key)&&editor(activity.findViewById(android.R.id.content)).getColorScheme().getColor(EditorColorScheme.WHOLE_BACKGROUND)==color;}
-    private static void choose(ActivityScenario<IdeActivity> scenario,Context context,String key){menu(scenario,context,R.string.ide_editor_settings);onView(withId(R.id.ide_editor_color_scheme)).inRoot(isDialog()).perform(click());onData(equalTo("Probe scheme ("+key+")")).inRoot(isPlatformPopup()).perform(click());}
+    private static void choose(IdeActivityScenario scenario,Context context,String key){menu(scenario,context,R.string.ide_editor_settings);onView(withId(R.id.ide_editor_color_scheme)).inRoot(isDialog()).perform(click());onData(equalTo("Probe scheme ("+key+")")).inRoot(isPlatformPopup()).perform(click());}
     private static void screenshot(Context context,String name)throws IOException{SystemClock.sleep(200);android.graphics.Bitmap bitmap=InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();assertNotNull(bitmap);try(OutputStream output=new FileOutputStream(new File(context.getCacheDir(),"ide-editor-colors-"+name+".png"))){assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,output));}finally{bitmap.recycle();}}
-    private static void menu(ActivityScenario<IdeActivity> scenario, Context context, int action) {
+    private static void menu(IdeActivityScenario scenario, Context context, int action) {
         closeSoftKeyboard();
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), a.getString(R.string.ide_editor_actions), false));
         choosePopup(context.getString(action));
@@ -92,7 +91,7 @@ public class IdeEditorColorsUiTest {
         }).inRoot(isPlatformPopup()).perform(new androidx.test.espresso.ViewAction(){public org.hamcrest.Matcher<View> getConstraints(){return isAssignableFrom(View.class);}public String getDescription(){return "center selected menu item";}public void perform(androidx.test.espresso.UiController controller,View view){android.view.ViewParent parent=view.getParent();while(parent instanceof View&&!(parent instanceof ListView))parent=parent.getParent();ListView list=(ListView)parent;list.setSelectionFromTop(list.getPositionForView(view),Math.max(0,(list.getHeight()-view.getHeight())/2));controller.loopMainThreadForAtLeast(250);}},click());
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition) {
+    private static void await(IdeActivityScenario scenario, Condition condition) {
         long deadline = SystemClock.uptimeMillis() + 20000;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(a -> result.set(condition.matches(a)));

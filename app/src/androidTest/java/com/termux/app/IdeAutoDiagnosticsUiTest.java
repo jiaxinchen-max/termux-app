@@ -4,7 +4,6 @@ import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -78,7 +77,7 @@ public class IdeAutoDiagnosticsUiTest {
             assertFalse("Native sync did not finish", jobIds.isEmpty());
             JSONObject model = new IdeProjectModelStore(context.getFilesDir()).readForLanguage(project, new IdeToolchain(context).identity());
             assertTrue(new IdeModuleContexts(model).forFile(source).sources.contains(new File(project, "app/code").getCanonicalFile()));
-            try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+            try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
                 openProject(scenario, project);
                 await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), "app", false));
                 await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), "code", false));
@@ -161,16 +160,16 @@ public class IdeAutoDiagnosticsUiTest {
             }
         }
     }
-    private static void automaticSetting(ActivityScenario<IdeActivity> scenario, Context context, boolean value) {
+    private static void automaticSetting(IdeActivityScenario scenario, Context context, boolean value) {
         menu(scenario, context, R.string.ide_editor_settings);
         onView(withText(context.getString(R.string.ide_java_auto_enable))).inRoot(isDialog()).perform(scrollTo(), click());
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());
         assertEquals(value, IdeEditorSettings.load(context).automaticJavaDiagnostics);
     }
-    private static void edit(ActivityScenario<IdeActivity> scenario, String text) {
+    private static void edit(IdeActivityScenario scenario, String text) {
         scenario.onActivity(a -> { IdeCodeEditor e = editor(a.findViewById(android.R.id.content)); e.getText().replace(0, e.length(), text); });
     }
-    private static void awaitReady(ActivityScenario<IdeActivity> scenario, boolean problems) {
+    private static void awaitReady(IdeActivityScenario scenario, boolean problems) {
         long deadline = SystemClock.uptimeMillis() + 120000;
         AtomicReference<String> last = new AtomicReference<>("");
         while (SystemClock.uptimeMillis() < deadline) {
@@ -241,7 +240,7 @@ public class IdeAutoDiagnosticsUiTest {
         }
         assertTrue(editor.commit());
     }
-    private static void openProject(ActivityScenario<IdeActivity> scenario, File project) {
+    private static void openProject(IdeActivityScenario scenario, File project) {
         await(scenario, a -> {
             java.util.ArrayList<View> loading = new java.util.ArrayList<>();
             a.findViewById(android.R.id.content).findViewsWithText(loading, a.getString(R.string.ide_loading_projects), View.FIND_VIEWS_WITH_TEXT);
@@ -249,12 +248,12 @@ public class IdeAutoDiagnosticsUiTest {
         });
         onData(equalTo(project.getName())).inRoot(isDialog()).perform(click());
     }
-    private static void open(ActivityScenario<IdeActivity> scenario, File file, String text) {
+    private static void open(IdeActivityScenario scenario, File file, String text) {
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), file.getName(), false));
         await(scenario, a -> editor(a.findViewById(android.R.id.content)) != null
             && editor(a.findViewById(android.R.id.content)).getText().toString().equals(text));
     }
-    private static void menu(ActivityScenario<IdeActivity> scenario, Context context, int action) {
+    private static void menu(IdeActivityScenario scenario, Context context, int action) {
         closeSoftKeyboard();
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), a.getString(R.string.ide_editor_actions), false));
         choosePopup(context.getString(action));
@@ -266,7 +265,7 @@ public class IdeAutoDiagnosticsUiTest {
         }).inRoot(isPlatformPopup()).onChildView(withText(title)).perform(click());
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition) {
+    private static void await(IdeActivityScenario scenario, Condition condition) {
         long deadline = SystemClock.uptimeMillis() + 20000;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(a -> result.set(condition.matches(a)));

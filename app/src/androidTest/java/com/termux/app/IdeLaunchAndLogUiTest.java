@@ -6,7 +6,6 @@ import android.net.Uri;
 import android.os.*;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -64,7 +63,7 @@ public class IdeLaunchAndLogUiTest {
             IdeLaunchTargets debugTargets = new IdeLaunchTargets(debug);
             assertEquals("com.termux.test.debug", debugTargets.applications.get(0).applicationId);
             File document = new File(project, "Notes.txt"); workspace.write(document, "disk\n");
-            try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+            try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
                 openProject(scenario, project); open(scenario, document, "disk\n");
                 scenario.onActivity(a -> editor(a.findViewById(android.R.id.content)).getText().replace(0, 5, "draft 😀\n"));
                 chooseLaunch(scenario, context, debugTargets.applications.get(0));
@@ -152,7 +151,7 @@ public class IdeLaunchAndLogUiTest {
             }
         };
         instrumentation.addMonitor(monitor);
-        try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+        try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
             openProject(scenario, project); open(scenario, document, "disk\n");
             scenario.onActivity(activity::set);
             scenario.onActivity(a -> editor(a.findViewById(android.R.id.content)).getText().replace(0, 5, "draft 😀\n"));
@@ -189,7 +188,7 @@ public class IdeLaunchAndLogUiTest {
         }
         throw new AssertionError("Export did not reach the provider");
     }
-    private static void chooseLaunch(ActivityScenario<IdeActivity> scenario, Context context, IdeLaunchTargets.Target target) {
+    private static void chooseLaunch(IdeActivityScenario scenario, Context context, IdeLaunchTargets.Target target) {
         menu(scenario, context, R.string.ide_launch_installed_app);
         onData(equalTo(target.toString())).inRoot(isDialog()).perform(click());
     }
@@ -211,7 +210,7 @@ public class IdeLaunchAndLogUiTest {
             for (java.nio.file.Path path : (Iterable<java.nio.file.Path>)paths.sorted(Comparator.reverseOrder())::iterator) Files.deleteIfExists(path);
         }
     }
-    private static void openProject(ActivityScenario<IdeActivity> scenario, File project) {
+    private static void openProject(IdeActivityScenario scenario, File project) {
         await(scenario, a -> {
             java.util.ArrayList<View> loading = new java.util.ArrayList<>();
             a.findViewById(android.R.id.content).findViewsWithText(loading, a.getString(R.string.ide_loading_projects), View.FIND_VIEWS_WITH_TEXT);
@@ -219,12 +218,12 @@ public class IdeLaunchAndLogUiTest {
         });
         onData(equalTo(project.getName())).inRoot(isDialog()).perform(click());
     }
-    private static void open(ActivityScenario<IdeActivity> scenario, File file, String text) {
+    private static void open(IdeActivityScenario scenario, File file, String text) {
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), file.getName(), false));
         await(scenario, a -> editor(a.findViewById(android.R.id.content)) != null
             && editor(a.findViewById(android.R.id.content)).getText().toString().equals(text));
     }
-    private static void menu(ActivityScenario<IdeActivity> scenario, Context context, int action) {
+    private static void menu(IdeActivityScenario scenario, Context context, int action) {
         closeSoftKeyboard();
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), a.getString(R.string.ide_more), false));
         choosePopup(context.getString(action));
@@ -236,7 +235,7 @@ public class IdeLaunchAndLogUiTest {
         }).inRoot(isPlatformPopup()).onChildView(withText(title)).perform(click());
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition) {
+    private static void await(IdeActivityScenario scenario, Condition condition) {
         long deadline = SystemClock.uptimeMillis() + 20000;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(a -> result.set(condition.matches(a)));

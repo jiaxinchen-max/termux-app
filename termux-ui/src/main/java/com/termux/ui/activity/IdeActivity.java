@@ -26,8 +26,11 @@ import java.nio.charset.*;
 import java.util.*;
 import java.util.concurrent.*;
 
-/** Android and Termux-native Linux workspace with supervised build and run tasks. */
-public final class IdeActivity extends AppUiActivity implements IdeTemplateWizard.Listener, IdeLinuxProjectWizard.Listener {
+/** IDE welcome page and shared lifecycle for the project workbench. */
+public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.Listener, IdeLinuxProjectWizard.Listener {
+    static final String EXTRA_EMBEDDED_RUN = "ide.embedded.run";
+    public static final String EXTRA_SHOW_TASK = "ide.showTask";
+    private static final String EXTRA_RETURN_TO_WELCOME = "ide.returnToWelcome";
     private static final int MAX_EDITOR_SIZE = IdeEditorBuffer.MAX_LENGTH, IMPORT = 301, EXPORT = 302, EXPORT_LOG = 303, EXPORT_RUN_LOG = 304;
     private static final String UI_FONT_PERCENT = "ui_font_percent";
     private static final int MIN_UI_FONT_PERCENT = 50, MAX_UI_FONT_PERCENT = 150;
@@ -160,6 +163,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     private BottomPane activeBottomPane, lastBottomPane = BottomPane.TERMINAL;
     private FrameLayout projectPanelHost;
     private LinearLayout projectPanel;
+    private LinearLayout portraitWorkspaceSurface;
     private TextView projectPanelTitle;
     private File toolProject, resourceProject;
     private enum Page { DIRECTORY, TOOLS, TASK }
@@ -189,13 +193,16 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         return percent >= MIN_UI_FONT_PERCENT && percent <= MAX_UI_FONT_PERCENT ? percent : 100;
     }
 
+    protected boolean isProjectActivity() { return false; }
+
     @Override protected void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
         Object retained = getLastCustomNonConfigurationInstance();
         if (retained instanceof IdeEditorSession) session = (IdeEditorSession) retained;
         if (session.appExitDispatched) return;
         restoredLinuxRun = state == null ? null : state.getBundle("embeddedLinuxRun");
-        offerLastProject = state == null || state.getBoolean("offerLastProject");
+        offerLastProject = !isProjectActivity() && !getIntent().getBooleanExtra(EXTRA_RETURN_TO_WELCOME, false)
+            && (state == null || state.getBoolean("offerLastProject"));
         editorFullscreen = state != null && state.getBoolean("editorFullscreen");
         editorActionsExpanded = state != null && state.getBoolean("editorActionsExpanded");
         sidebarHidden = state != null && state.getBoolean("sidebarHidden");
@@ -228,6 +235,11 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                     catch (IOException ignored) { }
                 }
             }
+            if (isProjectActivity() && directory.equals(workspace.root)) {
+                String name = getIntent().getStringExtra(IdeWorkspaceActivity.EXTRA_PROJECT);
+                if (name == null || !(directory = workspace.project(name)).isDirectory())
+                    throw new IOException(getString(R.string.ide_reopen_project_unavailable));
+            }
         } catch (IOException e) { fail(e); finish(); return; }
         if (state != null) {
             String category = state.getString("preferenceCategory");
@@ -253,8 +265,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                 File previous = workspace.project(state.getString("closingProject"));
                 File target = workspace.checked(new File(state.getString("closingDirectory", workspace.root.getPath())));
                 session.projectClose = new IdeProjectClose(previous, target, state.getInt("closingDestination"),
-                    state.getBoolean("closingExitApp") ? IdeProjectClose.Purpose.EXIT_APP
-                        : state.getBoolean("closingDelete") ? IdeProjectClose.Purpose.DELETE_PROJECT : IdeProjectClose.Purpose.NAVIGATE);
+                    state.getBoolean("closingDelete"));
                 session.projectClose.failure = new IOException(getString(R.string.ide_project_close_interrupted));
                 session.projectClose.state = IdeProjectClose.State.FAILED;
             } catch (IOException error) { fail(error); }
@@ -296,11 +307,15 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         initializeAutomaticDiagnostics();
         initializeAutomaticCompletion();
         initializeAutomaticSignature();
-        navigation = UiNavigation.install(this, R.id.local_games_navigation_ide, destination -> {
-            resetExitConfirmation();
-            if (destination != R.id.local_games_navigation_ide) requestWorkspaceClose(directory, destination);
-            return false;
-        });
+        if (isProjectActivity()) {
+            WindowInsetsPadding.apply(root, true, true, true, true);
+        } else {
+            navigation = UiNavigation.install(this, R.id.local_games_navigation_ide, destination -> {
+                resetExitConfirmation();
+                if (destination != R.id.local_games_navigation_ide) requestWorkspaceClose(directory, destination);
+                return false;
+            });
+        }
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
                 if (busy || page != Page.DIRECTORY || inWorkspace || editing != null || logView != null
@@ -313,6 +328,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                     return;
                 }
                 if (page != Page.DIRECTORY) { showDirectory(); return; }
+                if (inWorkspace && closeProjectOverlay()) return;
                 if (inWorkspace && activeBottomPane != null) {
                     if (!logDock.restoreHeight()) showBottomPane(null);
                     return;
@@ -329,7 +345,10 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                 });
             }
         });
-        if (session.projectClose != null || session.fileMutation != null || session.pendingSave != null) {
+        boolean requestedTask = session.projectClose == null && getIntent().getBooleanExtra(EXTRA_SHOW_TASK, false);
+        if (requestedTask && !isProjectActivity()) {
+            showRequestedTask();
+        } else if (session.projectClose != null || session.fileMutation != null || session.pendingSave != null) {
             showWorkspace();
         } else if (state != null && Page.TOOLS.name().equals(state.getString("page"))) {
             showPreferences();
@@ -338,7 +357,8 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         } else if (state != null && state.getString("editing") != null) {
             restoreEditor(state);
         } else showDirectory();
-        Bundle legacy = getIntent() == null ? null : getIntent().getBundleExtra("ide.embedded.run");
+        if (requestedTask && isProjectActivity()) showRequestedTask();
+        Bundle legacy = getIntent().getBundleExtra(EXTRA_EMBEDDED_RUN);
         if (legacy != null && session.projectClose == null) acceptLegacyRun(legacy);
         refreshProjectClose();
         if (session.appExitFailure != null) showAppExitFailure();
@@ -346,18 +366,64 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         resetExitConfirmation();
-        Bundle legacy=intent.getBundleExtra("ide.embedded.run");
-        if(legacy!=null)acceptLegacyRun(legacy);
+        if (intent.getBooleanExtra(EXTRA_RETURN_TO_WELCOME, false)) {
+            offerLastProject = false;
+            directory = workspace.root;
+            showDirectory();
+        }
+        Bundle legacy = intent.getBundleExtra(EXTRA_EMBEDDED_RUN);
+        if (legacy != null) {
+            acceptLegacyRun(legacy);
+            return;
+        }
+        String project = intent.getStringExtra(IdeWorkspaceActivity.EXTRA_PROJECT);
+        if (isProjectActivity() && resourceProject != null && project != null && !resourceProject.getName().equals(project)) {
+            try {
+                File target = workspace.project(project);
+                if (!target.isDirectory()) throw new IOException(getString(R.string.ide_reopen_project_unavailable));
+                requestWorkspaceClose(target, 0);
+            } catch (IOException error) { fail(error); }
+            return;
+        }
+        if (intent.getBooleanExtra(EXTRA_SHOW_TASK, false) && session.projectClose == null) showRequestedTask();
     }
     private void acceptLegacyRun(Bundle launch) {
         if(Build.VERSION.SDK_INT<26 || busy || session.projectClose != null)return;
         try {
             File requested=workspace.project(launch.getString("project"));
             if(!requested.isDirectory()||!IdeLinuxProject.isLinux(requested))return;
+            if (!isProjectActivity() && !inWorkspace) {
+                openProject(requested, IdeWorkspaceActivity.open(this, requested.getName())
+                    .putExtra(EXTRA_EMBEDDED_RUN, launch));
+                return;
+            }
             File current=currentProject();
             if(current!=null&&!current.equals(requested))throw new IOException(getString(R.string.ide_already_running));
             directory=requested;showDirectory();showLinuxRun(launch);
         }catch(Exception error){fail(error);}
+    }
+
+    private void showRequestedTask() {
+        getIntent().removeExtra(EXTRA_SHOW_TASK);
+        offerLastProject = false;
+        if (isProjectActivity() && !inWorkspace) {
+            activeBottomPane = BottomPane.BUILD;
+            return;
+        }
+        if (!isProjectActivity() && !inWorkspace) {
+            try {
+                Properties task = new IdeJobStore(this).read();
+                String name = task.getProperty("project");
+                if (name != null && !"clone".equals(task.getProperty("operation"))) {
+                    File project = workspace.project(name);
+                    if (project.isDirectory()) {
+                        openProject(project, IdeWorkspaceActivity.open(this, name).putExtra(EXTRA_SHOW_TASK, true));
+                        return;
+                    }
+                }
+            } catch (IOException error) { fail(error); }
+        }
+        showTask();
     }
 
     private void restoreEditor(Bundle state) {
@@ -452,7 +518,9 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                 new Thread(()->{try{IdeBuildService.finishWorkspace(app,leaving);}catch(Exception ignored){ }},"ide-workspace-close").start();
             }
         }
-        if(isFinishing()){session.layoutDesign=null;session.linuxUiDesign=null;IdeRunLogs.stop();}
+        if (isFinishing() && (isProjectActivity() || resourceProject != null)) {
+            session.layoutDesign = null; session.linuxUiDesign = null; IdeRunLogs.stop();
+        }
         if (preparingRunLogExport != null) preparingRunLogExport.cancel();
         if (isFinishing()) clearRunLogExport();
         if (preparingLogExport != null) preparingLogExport.cancel();
@@ -469,7 +537,6 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             state.putString("closingDirectory", session.projectClose.directory.getPath());
             state.putInt("closingDestination", session.projectClose.destination);
             state.putBoolean("closingDelete", session.projectClose.deleteProject);
-            state.putBoolean("closingExitApp", session.projectClose.purpose == IdeProjectClose.Purpose.EXIT_APP);
         }
         state.putString("page", page.name());
         state.putBoolean("offerLastProject", offerLastProject);
@@ -517,6 +584,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             editorFullscreen = false;
             applyFullscreen();
         }
+        if (navigation != null) navigation.setVisible(false);
         handler.removeCallbacks(hideIdleSidebar);
         if (workbench != null) workbench.setVisibility(View.GONE);
         pageScroll.setVisibility(View.VISIBLE);
@@ -559,22 +627,6 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             exitToast.show();
         }
     }
-    private void requestAppExit() {
-        resetExitConfirmation();
-        if (busy || session.projectClose != null || session.appExitDispatched || appExitDialog != null) return;
-        captureDocument();
-        if (resourceProject != null) {
-            session.projectClose = new IdeProjectClose(resourceProject, workspace.root, 0, IdeProjectClose.Purpose.EXIT_APP);
-            refreshProjectClose();
-            return;
-        }
-        appExitDialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
-            .setTitle(R.string.ide_exit_app).setMessage(R.string.ide_exit_app_confirm)
-            .setPositiveButton(R.string.ide_exit_app_action, (d, w) -> dispatchAppExit())
-            .setNegativeButton(android.R.string.cancel, null).show();
-        androidx.appcompat.app.AlertDialog confirmation = appExitDialog;
-        confirmation.setOnDismissListener(d -> { if (appExitDialog == confirmation) appExitDialog = null; });
-    }
     private void dispatchAppExit() {
         if (session.appExitDispatched) return;
         resetExitConfirmation(); offerLastProject = false; busy = true; automaticResumed = false;
@@ -602,7 +654,8 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             .setNegativeButton(R.string.ide_exit_app_return, (d, w) -> {
                 appExitDialog = null; session.appExitFailure = null; busy = false;
                 restoreProjectServices(); directory = workspace.root; showDirectory();
-                if (getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) resumeIde();
+                if (!isFinishing() && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED))
+                    resumeIde();
             }).setCancelable(false).show();
     }
     private void dismissProjectClose() {
@@ -618,11 +671,6 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             session.pendingCloseResources.clear();
             session.layoutDesign = null; session.linuxUiDesign = null; session.runLogSession = null;
             session.projectClose = null; restoredLinuxRun = null; resourceProject = null; inWorkspace = false; busy = false;
-            if (close.purpose == IdeProjectClose.Purpose.EXIT_APP) {
-                directory = workspace.root;
-                dispatchAppExit();
-                return;
-            }
             restoreProjectServices();
             if (close.deleteProject) deleteProjectFiles(close.project);
             else if (close.destination != 0) {
@@ -635,13 +683,12 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         if (shownCloseState == close.state && projectCloseDialog != null) return;
         dismissProjectClose(); shownCloseState = close.state;
         if (close.state == IdeProjectClose.State.CONFIRM) {
-            boolean exitApp = close.purpose == IdeProjectClose.Purpose.EXIT_APP;
+            boolean dirty = session.dirty();
             androidx.appcompat.app.AlertDialog.Builder dialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
-                .setTitle(exitApp ? getString(R.string.ide_exit_app) : getString(R.string.ide_project_close_title, close.project.getName()))
-                .setMessage(exitApp ? (session.dirty() ? R.string.ide_exit_app_unsaved : R.string.ide_exit_app_confirm)
-                    : (session.dirty() ? R.string.ide_project_close_unsaved : R.string.ide_project_close_confirm));
-            if (session.dirty()) {
-                dialog.setPositiveButton(exitApp ? R.string.ide_save_and_exit : R.string.ide_save_and_close, (d, w) -> {
+                .setTitle(getString(R.string.ide_project_close_title, close.project.getName()))
+                .setMessage(dirty ? R.string.ide_project_close_unsaved : R.string.ide_project_close_confirm);
+            if (dirty) {
+                dialog.setPositiveButton(R.string.ide_save_and_close, (d, w) -> {
                     close.state = IdeProjectClose.State.SAVING; busy = false;
                     save(null);
                     if (session.pendingSave == null) {
@@ -650,8 +697,8 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                     }
                     refreshProjectClose();
                 });
-                dialog.setNeutralButton(exitApp ? R.string.ide_discard_and_exit : R.string.ide_discard_and_close, (d, w) -> startWorkspaceClose());
-            } else dialog.setPositiveButton(exitApp ? R.string.ide_exit_app_action : R.string.ide_project_close, (d, w) -> startWorkspaceClose());
+                dialog.setNeutralButton(R.string.ide_discard_and_close, (d, w) -> startWorkspaceClose());
+            } else dialog.setPositiveButton(R.string.ide_project_close, (d, w) -> startWorkspaceClose());
             dialog.setNegativeButton(android.R.string.cancel, (d, w) -> cancelProjectClose());
             projectCloseDialog = dialog.show();
             projectCloseDialog.setOnCancelListener(d -> cancelProjectClose());
@@ -757,8 +804,15 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         } catch (IOException error) { fail(error); return; }
         page = Page.DIRECTORY;
         if (!directory.equals(workspace.root)) { showWorkspace(); return; }
+        if (isProjectActivity()) {
+            startActivity(new Intent(this, IdeActivity.class).putExtra(EXTRA_RETURN_TO_WELCOME, true)
+                .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            finish();
+            return;
+        }
         preferenceCategory = null;
         reset(getString(R.string.ide_projects));
+        navigation.setVisible(true);
         session.closeDocuments(new ArrayList<>(session.documents.keySet()));
         session.expanded.clear(); treeLimit = 500;
         title.setVisibility(View.GONE);
@@ -775,7 +829,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                 else if (label == R.string.ide_preferences) showPreferences();
             }
             @Override public void onProject(File project) {
-                if (!busy) { directory = project; showDirectory(); }
+                if (!busy) openProject(project);
             }
             @Override public void onProjectAction(File project, int label) {
                 resetExitConfirmation();
@@ -793,6 +847,17 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                 offerLastProject(projects);
             }
         });
+    }
+    private void openProject(File project) {
+        openProject(project, IdeWorkspaceActivity.open(this, project.getName()));
+    }
+    private void openProject(File project, Intent intent) {
+        try {
+            if (!project.equals(workspace.project(project.getName())) || !project.isDirectory())
+                throw new IOException(getString(R.string.ide_reopen_project_unavailable));
+            offerLastProject = false;
+            startActivity(intent);
+        } catch (IOException error) { fail(error); }
     }
     private void offerLastProject(List<File> projects) {
         if (!offerLastProject || reopenProjectDialog != null) return;
@@ -815,14 +880,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     }
     private void reopenProject(File project) {
         offerLastProject = false;
-        try {
-            if (!project.equals(workspace.owner(project)) || !project.isDirectory())
-                throw new IOException(getString(R.string.ide_reopen_project_unavailable));
-            directory = project;
-            showDirectory();
-        } catch (IOException error) {
-            fail(error);
-        }
+        openProject(project);
     }
     private List<File> recentProjects() throws IOException {
         return new IdeRecentProjects(this, workspace).projects(false);
@@ -833,7 +891,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             String[] names = new String[projects.size()];
             for (int i = 0; i < names.length; i++) names[i] = projects.get(i).getName();
             new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_open_project)
-                .setItems(names, (dialog, which) -> { directory = projects.get(which); showDirectory(); })
+                .setItems(names, (dialog, which) -> openProject(projects.get(which)))
                 .setNegativeButton(android.R.string.cancel, null).show();
         });
     }
@@ -853,7 +911,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         if(busy)throw new IOException(getString(R.string.ide_template_busy));
         workspace.project(name);
         background(()->IdeLinuxTemplate.create(workspace,name,type,path->getAssets().open(path)),
-            project->{directory=project;showDirectory();});
+            this::openProject);
     }
     private void createAndroidProject() {
         IdeTemplateClient client = new IdeTemplateClient();
@@ -864,7 +922,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         if (busy) throw new IOException(getString(R.string.ide_template_busy));
         if (workspace.project(parameters.getString("project_app_name")).exists()) throw new IOException(getString(R.string.ide_template_exists));
         IdeTemplateClient client = new IdeTemplateClient();
-        templateWork(client, () -> client.create(getApplicationContext(), workspace, id, parameters), project -> { directory = project; showDirectory(); });
+        templateWork(client, () -> client.create(getApplicationContext(), workspace, id, parameters), this::openProject);
     }
     private <T> void templateWork(IdeTemplateClient client, Work<T> work, Done<T> done) {
         if (busy) return;
@@ -913,7 +971,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             String name = state.getProperty("project"); File project = workspace.project(name);
             if (!project.equals(new File(workspace.root, name)) || !project.isDirectory()) throw new IOException(getString(R.string.ide_git_no_project));
             return project;
-        }, project -> { directory = project; showDirectory(); });
+        }, this::openProject);
     }
     private void showFileCreation(File project, File parent) {
         List<IdeFileCreation.Kind> choices = new ArrayList<>(Build.VERSION.SDK_INT >= 26
@@ -1052,6 +1110,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             IdeEditorSession.Document target = session.documents.get(path);
             if (target == null) target = new IdeEditorSession.Document(restored == null ? value : restored, saved == null ? value : saved, dependency);
             if (commit != null && !commit.apply(origin, target)) return;
+            closeProjectOverlay();
             // showWorkspace/displayDocument capture the old editor themselves.
             // Release it after the snapshot, before changing a same-file cursor.
             releaseEditor(); editing = null;
@@ -1222,6 +1281,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         linuxWorkspace = projectCapabilities.linux;
         if (workspaceToolbar != null) workspaceToolbar.setCapabilities(projectCapabilities);
         inWorkspace = true; pageScroll.setVisibility(View.GONE);
+        if (navigation != null) navigation.setVisible(false);
         title.setVisibility(View.GONE);
         clearStandaloneTask();
         if (workbench == null) {
@@ -1236,7 +1296,15 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             workbench.addView(sidebarDivider, new LinearLayout.LayoutParams(dp(1), -1));
             LinearLayout surface = new LinearLayout(this);
             surface.setOrientation(LinearLayout.VERTICAL);
-            workbench.addView(surface, new LinearLayout.LayoutParams(0, -1, 1));
+            FrameLayout sidebarOverlay = null;
+            if (getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT) {
+                portraitWorkspaceSurface = surface;
+                sidebarOverlay = new FrameLayout(this);
+                sidebarOverlay.addView(surface, new FrameLayout.LayoutParams(-1, -1));
+                workbench.addView(sidebarOverlay, new LinearLayout.LayoutParams(0, -1, 1));
+            } else {
+                workbench.addView(surface, new LinearLayout.LayoutParams(0, -1, 1));
+            }
             LinearLayout body = new LinearLayout(this);
             treeScroll = new ScrollView(this); treeScroll.setId(R.id.ide_file_tree); treeScroll.setFillViewport(true);
             treeScroll.setBackgroundResource(R.color.local_games_surface);
@@ -1255,7 +1323,8 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             projectPanelHost.setId(R.id.ide_workspace_tool_host);
             projectPanelHost.addView(treeScroll, new FrameLayout.LayoutParams(-1, -1));
             projectPanel.addView(projectPanelHost, new LinearLayout.LayoutParams(-1, 0, 1));
-            body.addView(projectPanel, new LinearLayout.LayoutParams(dp(width), -1));
+            if (sidebarOverlay != null) sidebarOverlay.addView(projectPanel, new FrameLayout.LayoutParams(-1, -1));
+            else body.addView(projectPanel, new LinearLayout.LayoutParams(dp(width), -1));
             LinearLayout center = new LinearLayout(this); center.setOrientation(LinearLayout.VERTICAL);
             HorizontalScrollView tabScroll = new HorizontalScrollView(this); tabScroll.setHorizontalScrollBarEnabled(false);
             tabScroll.setId(R.id.ide_editor_tabs);
@@ -1317,7 +1386,8 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             surface.addView(logDock.dividerView, new LinearLayout.LayoutParams(-1, dp(6)));
             surface.addView(logDock, new LinearLayout.LayoutParams(-1, 0, 0.5f));
             surface.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->logDock.adapt(
-                Math.max(0,surface.getWidth()-(projectPanel.getVisibility()==View.VISIBLE?projectPanel.getWidth():0))));
+                Math.max(0, surface.getWidth() - (projectPanel.getParent() == body
+                    && projectPanel.getVisibility() == View.VISIBLE ? projectPanel.getWidth() : 0))));
             logPanel = new LinearLayout(this); logPanel.setOrientation(LinearLayout.VERTICAL);
             logPanel.setBackgroundResource(R.color.local_games_surface);
             buildLogFilter = input(getString(R.string.ide_run_logs_filter), buildLogQuery);
@@ -1378,9 +1448,9 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             .setIcon(IdeWorkspaceToolbar.actionIcon(this, R.drawable.ide_ic_close))
             .setOnMenuItemClickListener(item -> { IdeBuildService.start(this, "cancel", null); return true; });
         addActions(menu, true);
-        menu.add(2, R.string.ide_exit_app, 1000, R.string.ide_exit_app)
+        menu.add(2, R.string.ide_exit_ide, 1000, R.string.ide_exit_ide)
             .setIcon(IdeWorkspaceToolbar.actionIcon(this, R.drawable.ide_ic_exit_app))
-            .setOnMenuItemClickListener(item -> { requestAppExit(); return true; });
+            .setOnMenuItemClickListener(item -> { requestWorkspaceClose(workspace.root, 0); return true; });
     }
 
     private void editorMenu(View anchor) {
@@ -1615,7 +1685,6 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     private void applyFullscreen() {
         if (fullscreenApplied != editorFullscreen) {
             fullscreenApplied = editorFullscreen;
-            navigation.setVisible(!editorFullscreen);
             androidx.core.view.WindowInsetsControllerCompat bars = androidx.core.view.WindowCompat.getInsetsController(
                 getWindow(), getWindow().getDecorView());
             if (editorFullscreen) {
@@ -1635,12 +1704,32 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
 
     private void applySidebarVisibility() {
         int visibility = editorFullscreen || sidebarHidden ? View.GONE : View.VISIBLE;
+        boolean panelVisible = visibility == View.VISIBLE && session.treeVisible;
+        if (portraitWorkspaceSurface != null) {
+            int surfaceVisibility = panelVisible ? View.INVISIBLE : View.VISIBLE;
+            if (portraitWorkspaceSurface.getVisibility() != surfaceVisibility) {
+                View focus = (panelVisible ? portraitWorkspaceSurface : projectPanel).findFocus();
+                if (focus != null) {
+                    androidx.core.view.WindowCompat.getInsetsController(getWindow(), focus)
+                        .hide(androidx.core.view.WindowInsetsCompat.Type.ime());
+                    focus.clearFocus();
+                }
+                portraitWorkspaceSurface.setVisibility(surfaceVisibility);
+            }
+        }
         workspaceToolbar.setVisibility(visibility);
         sidebarDivider.setVisibility(visibility);
-        projectPanel.setVisibility(visibility == View.VISIBLE && session.treeVisible ? View.VISIBLE : View.GONE);
+        projectPanel.setVisibility(panelVisible ? View.VISIBLE : View.GONE);
         updatePanelToggles();
         refreshWorkspaceActions();
         updateSymbolOutline();
+    }
+
+    private boolean closeProjectOverlay() {
+        if (portraitWorkspaceSurface == null || !projectPanel.isShown()) return false;
+        session.treeVisible = false;
+        applySidebarVisibility();
+        return true;
     }
 
     private void setSidebarHidden(boolean hidden) {
@@ -1890,6 +1979,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             IdeNavigationHistory.Location origin = currentLocation();
             session.navigation.recordJump(origin, new IdeNavigationHistory.Location(origin.path, offset, 0, origin.dependencySource));
             target.setSelection(offset);
+            closeProjectOverlay();
             refreshWorkspaceActions();
         });
     }
@@ -2715,7 +2805,12 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                     row.setOnClickListener(v -> {
                         if (busy) return;
                         if (folder) { directory = file; if (!session.expanded.remove(file.getAbsolutePath())) session.expanded.add(file.getAbsolutePath()); renderTree(project); }
-                        else { if (getResources().getConfiguration().screenWidthDp < 600) { session.treeVisible = false; treeScroll.setVisibility(View.GONE); } openFile(file, null, null); }
+                        else {
+                            if (portraitWorkspaceSurface == null && getResources().getConfiguration().screenWidthDp < 600) {
+                                session.treeVisible = false;
+                            }
+                            openFile(file, null, null);
+                        }
                     });
                     row.setOnLongClickListener(v -> { if (!busy) showFileActions(project, file, v); return true; });
                     treeRows.addView(row);
@@ -2846,7 +2941,10 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     private void showBottomPane(@Nullable BottomPane pane) {
         if (!inWorkspace) return;
         if (pane == null) logDock.restoreHeight();
-        else lastBottomPane = pane;
+        else {
+            lastBottomPane = pane;
+            closeProjectOverlay();
+        }
         activeBottomPane = pane;
         applyBottomPane();
         refreshWorkspaceActions();
@@ -4162,7 +4260,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             EditText name = input(getString(R.string.ide_project_name), "ImportedProject");
             new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_import_project).setView(name)
                 .setPositiveButton(android.R.string.ok, (d, w) -> background(() -> importProject(uri, name.getText().toString().trim()),
-                    project -> { directory = project; showDirectory(); }))
+                    this::openProject))
                 .setNegativeButton(android.R.string.cancel, null).show();
         } else if (request == EXPORT && exportFile != null) {
             File source = exportFile;

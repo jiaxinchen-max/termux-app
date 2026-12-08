@@ -4,7 +4,6 @@ import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -45,7 +44,7 @@ public class IdeFileActionsUiTest {
         assertTrue(res.mkdir());
         SharedPreferences recent = context.getSharedPreferences("termux_ide_recent_projects", 0);
         assertTrue(recent.edit().putLong(project.getPath(), System.currentTimeMillis()).commit());
-        try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+        try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
             await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), project.getName(), false));
             for (String path : new String[] {"app", "src", "debug", "java"})
                 await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), path, false));
@@ -123,7 +122,7 @@ public class IdeFileActionsUiTest {
         String disk = "class Demo {}\n", draft = "class Demo { String value = \"😀\"; }\n";
         workspace.write(source, disk); workspace.write(keep, "keep\n");
         File renamed = new File(project, "renamed😀"), moved = new File(renamed, "Demo.java");
-        try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+        try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
             await(scenario, a -> {
                 java.util.ArrayList<View> loading = new java.util.ArrayList<>();
                 a.findViewById(android.R.id.content).findViewsWithText(loading, a.getString(R.string.ide_loading_projects), View.FIND_VIEWS_WITH_TEXT);
@@ -171,7 +170,7 @@ public class IdeFileActionsUiTest {
                 && editor(a.findViewById(android.R.id.content)).getText().toString().equals("keep\n"));
         } finally { IdePreference.setEnabled(context, enabled); workspace.deleteProject(project); }
     }
-    private static void fileAction(ActivityScenario<IdeActivity> scenario, Context context, String entry, int action) {
+    private static void fileAction(IdeActivityScenario scenario, Context context, String entry, int action) {
         closeSoftKeyboard();
         scenario.onActivity(a -> {
             View tree = a.findViewById(R.id.ide_file_tree);
@@ -180,7 +179,7 @@ public class IdeFileActionsUiTest {
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), entry, true));
         choosePopup(context.getString(action));
     }
-    private static void menu(ActivityScenario<IdeActivity> scenario, Context context, int action) {
+    private static void menu(IdeActivityScenario scenario, Context context, int action) {
         closeSoftKeyboard();
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), a.getString(R.string.ide_editor_actions), false));
         choosePopup(context.getString(action));
@@ -192,7 +191,7 @@ public class IdeFileActionsUiTest {
         }).inRoot(isPlatformPopup()).onChildView(withText(title)).perform(click());
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition) {
+    private static void await(IdeActivityScenario scenario, Condition condition) {
         long deadline = SystemClock.uptimeMillis() + 20000;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(a -> result.set(condition.matches(a)));

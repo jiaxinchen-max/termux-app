@@ -202,7 +202,10 @@ public final class IdeBuildService extends Service {
             .createNotificationChannel(new NotificationChannel(CHANNEL, getString(R.string.ide_title), NotificationManager.IMPORTANCE_LOW));
         Notification.Builder notification = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
         int immutable = Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0;
-        PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, IdeActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | immutable);
+        PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, IdeActivity.class)
+            .putExtra(IdeActivity.EXTRA_SHOW_TASK, true)
+            .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT | immutable);
         PendingIntent cancel = PendingIntent.getService(this, 1, new Intent(this, IdeBuildService.class).putExtra("operation", "cancel"), PendingIntent.FLAG_UPDATE_CURRENT | immutable);
         startForeground(NOTIFICATION, notification.setSmallIcon(R.drawable.local_games_ic_ide)
             .setContentTitle(getString(R.string.ide_title)).setContentText(getString(R.string.ide_task_running))

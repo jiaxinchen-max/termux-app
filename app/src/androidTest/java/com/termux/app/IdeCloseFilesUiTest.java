@@ -4,7 +4,6 @@ import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -39,7 +38,7 @@ public class IdeCloseFilesUiTest {
         File project = workspace.project("ui-close-" + UUID.randomUUID()); assertTrue(project.mkdir());
         File first = new File(project, "First.txt"), keep = new File(project, "Keep.txt"), last = new File(project, "Last.txt");
         workspace.write(first, "first disk\n"); workspace.write(keep, "keep disk\n"); workspace.write(last, "last disk\n");
-        try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+        try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
             openProject(scenario, project);
             open(scenario, first, "first disk\n"); edit(scenario, "first draft😀\n");
             open(scenario, keep, "keep disk\n"); edit(scenario, "keep draft😀\n");
@@ -90,7 +89,7 @@ public class IdeCloseFilesUiTest {
         File project = workspace.project("ui-close-error-" + UUID.randomUUID()); assertTrue(project.mkdir());
         File first = new File(project, "First.txt"), folder = new File(project, "folder"), blocked = new File(folder, "Blocked.txt");
         workspace.write(first, "first\n"); workspace.write(blocked, "blocked\n");
-        try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+        try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
             openProject(scenario, project);
             open(scenario, first, "first\n"); edit(scenario, "first changed\n");
             await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), "folder", false));
@@ -115,10 +114,10 @@ public class IdeCloseFilesUiTest {
     private static String read(File file) throws IOException { return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8); }
     private static String readUnchecked(File file) { try { return read(file); } catch (IOException e) { return null; } }
     private static void assertTabs(File... files) { for (File file : files) onView(withContentDescription(file.getPath())).check(matches(isDisplayed())); }
-    private static void edit(ActivityScenario<IdeActivity> scenario, String text) {
+    private static void edit(IdeActivityScenario scenario, String text) {
         scenario.onActivity(a -> { IdeCodeEditor e = editor(a.findViewById(android.R.id.content)); e.getText().replace(0, e.length(), text); });
     }
-    private static void openProject(ActivityScenario<IdeActivity> scenario, File project) {
+    private static void openProject(IdeActivityScenario scenario, File project) {
         await(scenario, a -> {
             java.util.ArrayList<View> loading = new java.util.ArrayList<>();
             a.findViewById(android.R.id.content).findViewsWithText(loading, a.getString(R.string.ide_loading_projects), View.FIND_VIEWS_WITH_TEXT);
@@ -126,12 +125,12 @@ public class IdeCloseFilesUiTest {
         });
         onData(equalTo(project.getName())).inRoot(isDialog()).perform(click());
     }
-    private static void open(ActivityScenario<IdeActivity> scenario, File file, String text) {
+    private static void open(IdeActivityScenario scenario, File file, String text) {
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), file.getName(), false));
         await(scenario, a -> editor(a.findViewById(android.R.id.content)) != null
             && editor(a.findViewById(android.R.id.content)).getText().toString().equals(text));
     }
-    private static void menu(ActivityScenario<IdeActivity> scenario, Context context, int action) {
+    private static void menu(IdeActivityScenario scenario, Context context, int action) {
         closeSoftKeyboard();
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), a.getString(R.string.ide_editor_actions), false));
         choosePopup(context.getString(action));
@@ -154,7 +153,7 @@ public class IdeCloseFilesUiTest {
         }, click());
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition) {
+    private static void await(IdeActivityScenario scenario, Condition condition) {
         long deadline = SystemClock.uptimeMillis() + 20000;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(a -> result.set(condition.matches(a)));

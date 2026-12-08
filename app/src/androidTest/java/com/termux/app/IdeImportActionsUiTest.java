@@ -4,7 +4,6 @@ import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -53,7 +52,7 @@ public class IdeImportActionsUiTest {
         String before="/* license 😀 */\r\npackage demo;\r\nimport java.util.Set;\r\nimport java.util.List;\r\nimport static java.lang.Math.max;\r\nimport java.util.ArrayList;\r\n"+tail;
         phase("project "+project.getName());
         try {
-            try(ActivityScenario<IdeActivity> scenario=ActivityScenario.launch(new Intent(context,IdeActivity.class))) {
+            try(IdeActivityScenario scenario=IdeActivityScenario.launch(new Intent(context,IdeActivity.class))) {
                 await(scenario,a->clickLabel(a.findViewById(android.R.id.content),a.getString(R.string.ide_open_project)));
                 onData(equalTo(project.getName())).inRoot(isDialog()).perform(click());
                 await(scenario,a->clickLabel(a.findViewById(android.R.id.content),"Demo.java"));await(scenario,IdeImportActionsUiTest::ready);
@@ -94,7 +93,7 @@ public class IdeImportActionsUiTest {
             try(OutputStream out=new FileOutputStream(new File(context.getCacheDir(),"ide-import-actions-metrics.json"))){out.write(metrics.toString(2).getBytes(StandardCharsets.UTF_8));}
         } finally { watching.set(false);observer.join(2000);restore(preferences,previous);IdePreference.setEnabled(context,enabled);if(!keep)workspace.deleteProject(project); }
     }
-    private static void edit(ActivityScenario<IdeActivity> scenario,String text) {
+    private static void edit(IdeActivityScenario scenario,String text) {
         await(scenario,IdeImportActionsUiTest::ready);scenario.onActivity(a->{IdeCodeEditor e=editor(a);e.getText().replace(0,e.length(),text);int at=text.indexOf("xs");e.restoreSelection(at,at+2);});
     }
     private static void assertBodySelection(IdeActivity a,String tail) {
@@ -106,15 +105,15 @@ public class IdeImportActionsUiTest {
         for(View root:android.view.inspector.WindowInspector.getGlobalWindowViews()){TextView view=root.findViewById(R.id.ide_import_action_after);if(view!=null&&view.isShown())return view.getText().toString();}
         return "";
     }
-    private static void preview(ActivityScenario<IdeActivity> scenario,String text) {
+    private static void preview(IdeActivityScenario scenario,String text) {
         long end=SystemClock.uptimeMillis()+120000;
         while(SystemClock.uptimeMillis()<end){AtomicBoolean found=new AtomicBoolean();scenario.onActivity(a->found.set(previewText().contains(text)));if(found.get())return;SystemClock.sleep(100);}
         fail("Import preview did not appear: "+text);
     }
-    private static void assertText(ActivityScenario<IdeActivity> scenario,String text){scenario.onActivity(a->assertEquals(text,editor(a).getText().toString()));}
-    private static void awaitText(ActivityScenario<IdeActivity> scenario,String text){await(scenario,a->ready(a)&&editor(a).getText().toString().equals(text));}
+    private static void assertText(IdeActivityScenario scenario,String text){scenario.onActivity(a->assertEquals(text,editor(a).getText().toString()));}
+    private static void awaitText(IdeActivityScenario scenario,String text){await(scenario,a->ready(a)&&editor(a).getText().toString().equals(text));}
     private interface Condition{boolean matches(IdeActivity activity);}
-    private static void await(ActivityScenario<IdeActivity> scenario,Condition condition) {
+    private static void await(IdeActivityScenario scenario,Condition condition) {
         long end=SystemClock.uptimeMillis()+20000;while(SystemClock.uptimeMillis()<end){AtomicBoolean done=new AtomicBoolean();scenario.onActivity(a->done.set(condition.matches(a)));if(done.get())return;SystemClock.sleep(100);}fail("Import action UI did not settle");
     }
     private static IdeCodeEditor editor(View view){if(view instanceof IdeCodeEditor)return(IdeCodeEditor)view;if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++){IdeCodeEditor e=editor(((ViewGroup)view).getChildAt(i));if(e!=null)return e;}return null;}
@@ -125,7 +124,7 @@ public class IdeImportActionsUiTest {
                 ||view.getContentDescription()!=null&&text.contentEquals(view.getContentDescription()))){View target=view;while(!target.isClickable()&&target.getParent() instanceof View)target=(View)target.getParent();return target.performClick();}
         if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++)if(clickLabel(((ViewGroup)view).getChildAt(i),text))return true;return false;
     }
-    private static void menu(ActivityScenario<IdeActivity> scenario,Context context,int title) {
+    private static void menu(IdeActivityScenario scenario,Context context,int title) {
         closeSoftKeyboard();await(scenario,a->clickLabel(a.findViewById(android.R.id.content),a.getString(R.string.ide_editor_actions)));
         onData(new TypeSafeMatcher<Object>(){
             public boolean matchesSafely(Object value){return value instanceof MenuItem&&context.getString(title).contentEquals(((MenuItem)value).getTitle());}

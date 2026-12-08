@@ -4,7 +4,6 @@ import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.TextView;
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -64,7 +63,7 @@ public class IdeLanguageUiTest {
             String disk = new String(Files.readAllBytes(source.toPath()), StandardCharsets.UTF_8);
             String draft = "<!-- 😀 --><manifest xmlns:a=\"http://schemas.android.com/apk/res/android\"><application><activity a:exported=\"tr\"/></application></manifest>";
             String completed = draft.replace("\"tr\"", "\"true\"");
-            try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+            try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
                 await(scenario, a -> {
                     java.util.ArrayList<View> loading = new java.util.ArrayList<>();
                     a.findViewById(android.R.id.content).findViewsWithText(loading, a.getString(R.string.ide_loading_projects), View.FIND_VIEWS_WITH_TEXT);
@@ -130,7 +129,7 @@ public class IdeLanguageUiTest {
         IdeWorkspace workspace = new IdeWorkspace(new File(context.getFilesDir(), "home/projects"));
         File project = workspace.project("ui-language-" + UUID.randomUUID()); assertTrue(project.mkdir());
         File source = new File(project, filename); workspace.write(source, disk);
-        try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+        try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
             AtomicReference<String> open = new AtomicReference<>();
             scenario.onActivity(a -> open.set(a.getString(R.string.ide_open_project)));
             await(scenario, a -> {
@@ -166,7 +165,7 @@ public class IdeLanguageUiTest {
             assertEquals(disk, new String(Files.readAllBytes(source.toPath()), StandardCharsets.UTF_8));
         } finally { IdePreference.setEnabled(context, enabled); workspace.deleteProject(project); }
     }
-    private static void menu(ActivityScenario<IdeActivity> scenario, int label) {
+    private static void menu(IdeActivityScenario scenario, int label) {
         closeSoftKeyboard();
         AtomicReference<String> title = new AtomicReference<>();
         scenario.onActivity(a -> {
@@ -192,7 +191,7 @@ public class IdeLanguageUiTest {
         }, click());
     }
     private interface Condition { boolean matches(IdeActivity activity); }
-    private static void await(ActivityScenario<IdeActivity> scenario, Condition condition, long timeout) {
+    private static void await(IdeActivityScenario scenario, Condition condition, long timeout) {
         long deadline = SystemClock.uptimeMillis() + timeout;
         while (SystemClock.uptimeMillis() < deadline) {
             AtomicBoolean result = new AtomicBoolean(); scenario.onActivity(a -> result.set(condition.matches(a)));
