@@ -1,9 +1,12 @@
+apply plugin: 'org.jetbrains.kotlin.jvm'
 apply plugin: 'java-library'
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
 }
 sourceSets.main.java.srcDir 'upstream/java/lsp/src/main/java'
+def fuzzySources = file('upstream/composite-builds/build-deps/fuzzysearch/src/main/java')
+sourceSets.main.java.srcDir fuzzySources
 def adaptedJavaPoet = layout.buildDirectory.dir('generated/javapoet')
 sourceSets.main.java.srcDir adaptedJavaPoet
 def adaptJavaPoet = tasks.register('generateAdaptedSources') {
@@ -103,3 +106,30 @@ def generateDocs = tasks.register('generateSignatureDocSources', Exec) {
         docSources.get().file('com/termux/ide/java/docs/OriginalMarkdownHelper.java').asFile
 }
 tasks.named('compileJava') { dependsOn generateDocs }
+
+tasks.register('verifyFormatterSource') {
+ inputs.file 'formatter-source-adaptation.json'; inputs.file 'src/main/java/com/itsaky/androidide/lsp/java/models/JavaServerSettings.java'
+ doLast {
+  def pinned=new groovy.json.JsonSlurper().parse(file('formatter-source-adaptation.json'))
+  def actual=java.security.MessageDigest.getInstance('SHA-256').digest(file('src/main/java/com/itsaky/androidide/lsp/java/models/JavaServerSettings.java').bytes).encodeHex().toString()
+  if(actual!=pinned.helper_sha256)throw new GradleException('Original formatter settings compilation copy changed')
+ }
+}
+tasks.named('compileJava') { dependsOn tasks.named('verifyFormatterSource') }
+tasks.named('serverJar') { from('formatter-source-adaptation.json') { into 'META-INF/termux-ide/java-language' } }
+
+def unusedSources=layout.buildDirectory.dir('generated/unused-declarations')
+sourceSets.main.java.srcDir unusedSources
+sourceSets.main.kotlin.srcDir unusedSources
+def generateUnused=tasks.register('generateUnusedSources',Exec) {
+ inputs.dir 'upstream';inputs.file 'src/generation/generate-unused-sources.py';outputs.dir unusedSources
+ workingDir projectDir;commandLine 'python3',file('src/generation/generate-unused-sources.py'),unusedSources.get().asFile
+}
+tasks.named('compileKotlin') { dependsOn generateUnused,verifySources; kotlinOptions.jvmTarget='17' }
+tasks.named('compileJava') { dependsOn generateUnused }
+
+sourceSets.main.java.exclude '**/*.kt'
+sourceSets.main.kotlin.setSrcDirs(['src/main/kotlin','src/main/java',unusedSources,fuzzySources])
+tasks.named('compileKotlin') { dependsOn adaptJavaPoet,generateDocs; exclude { it.file.toPath().startsWith(file('upstream').toPath()) && !it.file.toPath().startsWith(fuzzySources.toPath()) } }
+
+tasks.named('compileJava') { exclude { it.file.toPath().startsWith(file('upstream').toPath()) && it.file.name in ['EditHelper.java','FindHelper.java'] } }

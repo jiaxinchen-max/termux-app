@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.ide.IdeCompletionSnapshotTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-08T08:42:14" hostname="tpl-0dd3" time="0.053">
+  <properties/>
+  <testcase name="supplementaryIdentifierIsNeverSplitAndUnrelatedCandidatesAreFiltered" classname="com.termux.ui.ide.IdeCompletionSnapshotTest" time="0.041"/>
+  <testcase name="separatorsAndInvalidPositionsDoNotTriggerRequests" classname="com.termux.ui.ide.IdeCompletionSnapshotTest" time="0.0"/>
+  <testcase name="insertionAfterDotHasEmptyRangeAndRejectsNavigationAndSelection" classname="com.termux.ui.ide.IdeCompletionSnapshotTest" time="0.0"/>
+  <testcase name="optionalClassMatchUsesCapturedIdentifierAndRejectsReceiverOrDisabledLowercase" classname="com.termux.ui.ide.IdeCompletionSnapshotTest" time="0.003"/>
+  <testcase name="themeAttributeValueReplacementKeepsTheValueInsideItsQuotes" classname="com.termux.ui.ide.IdeCompletionSnapshotTest" time="0.0"/>
+  <testcase name="midTokenEditUsesWholeIdentifierAndUtf16OffsetsAfterEmoji" classname="com.termux.ui.ide.IdeCompletionSnapshotTest" time="0.001"/>
+  <testcase name="memberReferenceSeparatorTriggersAndKeywordReplacesOnlyItsToken" classname="com.termux.ui.ide.IdeCompletionSnapshotTest" time="0.0"/>
+  <testcase name="typeAndApiMetadataAreOptionalBoundedAndDoNotChangeEdit" classname="com.termux.ui.ide.IdeCompletionSnapshotTest" time="0.001"/>
+  <testcase name="manualCompletionCanCaptureEmptyImportPrefixWithoutAutomaticTrigger" classname="com.termux.ui.ide.IdeCompletionSnapshotTest" time="0.0"/>
+  <testcase name="malformedSemanticEditCannotInsertNewlinesOrStatements" classname="com.termux.ui.ide.IdeCompletionSnapshotTest" time="0.006"/>
+  <testcase name="importEditIsBoundedAndCannotInjectStatementsOrReplaceSource" classname="com.termux.ui.ide.IdeCompletionSnapshotTest" time="0.001"/>
+  <testcase name="otherDraftVersionChangesInvalidateEvenWhenTextIsRestored" classname="com.termux.ui.ide.IdeCompletionSnapshotTest" time="0.0"/>
+  <testcase name="staticImportIsLimitedToOneMatchingMemberDeclaration" classname="com.termux.ui.ide.IdeCompletionSnapshotTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

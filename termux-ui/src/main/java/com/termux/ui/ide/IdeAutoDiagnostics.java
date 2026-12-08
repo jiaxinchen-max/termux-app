@@ -9,7 +9,11 @@ import java.util.function.LongSupplier;
 public final class IdeAutoDiagnostics<S, R> implements AutoCloseable {
     public static final long IDLE_MILLIS = 2000;
     public enum State { DISABLED, PAUSED, WAITING, WORKING, READY, FAILED }
-    public interface Task<R> { R run() throws Exception; void cancel(); }
+    public interface Task<R> {
+        R run() throws Exception;
+        void cancel();
+        default void supersede() { cancel(); }
+    }
     public interface View<S, R> {
         S capture() throws Exception;
         Task<R> task(S snapshot);
@@ -28,18 +32,36 @@ public final class IdeAutoDiagnostics<S, R> implements AutoCloseable {
     private long generation, due;
     private long idleMillis = IDLE_MILLIS;
     private State state = State.DISABLED;
+    private final ReadySignal ready = new ReadySignal();
 
     public IdeAutoDiagnostics(LongSupplier clock, View<S, R> view) { this(clock, view, LANE); }
     public IdeAutoDiagnostics(LongSupplier clock, View<S, R> view, Executor executor) {
         this.clock = clock; this.view = view; this.executor = executor;
     }
+    /** The host posts to its UI scheduler; close severs the callback even for a draining job. */
+    public void onReady(Runnable callback) { if (!closed) ready.set(callback); }
+    private static final class ReadySignal {
+        private Runnable callback;
+        synchronized void set(Runnable value) { callback = value; }
+        synchronized void send() { if (callback != null) callback.run(); }
+        synchronized void clear() { callback = null; }
+    }
     public void enabled(boolean value) {
-        if (closed || enabled == value) return;
-        enabled = value; changed();
+        if (closed) return;
+        if (enabled == value) {
+            if (!value && job != null) job.cancel(false);
+            return;
+        }
+        enabled = value; invalidate(value);
     }
     public void paused(boolean value) {
         if (closed || paused == value) return;
-        paused = value; changed();
+        paused = value; invalidate(!value);
+    }
+    /** New typing discards the receipt while allowing a reusable worker to finish warming. */
+    public void supersede() {
+        if (closed) return;
+        enabled = false; invalidate(true);
     }
     /** Instance-specific debounce; diagnostics and signature help keep the default. */
     public void idleMillis(long value) {
@@ -52,9 +74,12 @@ public final class IdeAutoDiagnostics<S, R> implements AutoCloseable {
         return !closed && enabled && !paused && wanted && job == null ? due : -1;
     }
     public void changed() {
+        invalidate(false);
+    }
+    private void invalidate(boolean superseded) {
         if (closed) return;
         generation++; wanted = enabled; due = clock.getAsLong() + idleMillis;
-        if (job != null) job.cancel();
+        if (job != null) job.cancel(superseded);
         status(!enabled ? State.DISABLED : paused ? State.PAUSED : State.WAITING);
     }
     public State state() { return state; }
@@ -73,7 +98,7 @@ public final class IdeAutoDiagnostics<S, R> implements AutoCloseable {
         try {
             S snapshot = view.capture();
             if (snapshot == null) return; // Busy view retries on the next tick, without a queued worker.
-            Job<S, R> next = new Job<>(generation, snapshot, view.task(snapshot), executor);
+            Job<S, R> next = new Job<>(generation, snapshot, view.task(snapshot), executor, ready);
             job = next; wanted = false; status(State.WORKING); executor.execute(next);
         } catch (Exception error) {
             job = null; wanted = false; view.complete(null, null, error); status(State.FAILED);
@@ -85,8 +110,9 @@ public final class IdeAutoDiagnostics<S, R> implements AutoCloseable {
     @Override public void close() {
         if (closed) return;
         closed = true; generation++;
+        ready.clear();
         stopping = job;
-        if (job != null) job.cancel();
+        if (job != null) job.cancel(false);
         job = null; view = null;
     }
     public void awaitClosed(long deadline) throws Exception {
@@ -99,17 +125,24 @@ public final class IdeAutoDiagnostics<S, R> implements AutoCloseable {
         final S snapshot;
         final Task<R> task;
         final Executor executor;
+        final ReadySignal ready;
         final AtomicBoolean cancelled = new AtomicBoolean();
+        final AtomicBoolean hardCancelled = new AtomicBoolean();
         volatile boolean finished;
         R result;
         Exception error;
-        Job(long generation, S snapshot, Task<R> task, Executor executor) {
+        Job(long generation, S snapshot, Task<R> task, Executor executor, ReadySignal ready) {
             this.generation = generation; this.snapshot = snapshot; this.task = task; this.executor = executor;
+            this.ready = ready;
         }
-        void cancel() {
-            if (!cancelled.compareAndSet(false, true)) return;
-            task.cancel();
-            if (executor instanceof ThreadPoolExecutor && ((ThreadPoolExecutor)executor).remove(this)) finished = true;
+        void cancel(boolean superseded) {
+            boolean first = cancelled.compareAndSet(false, true);
+            if (!superseded && hardCancelled.compareAndSet(false, true)) task.cancel();
+            else if (superseded && first) task.supersede();
+            if (!first) return;
+            if (executor instanceof ThreadPoolExecutor && ((ThreadPoolExecutor)executor).remove(this)) {
+                finished = true; ready.send();
+            }
         }
         @Override public void run() {
             try {
@@ -118,7 +151,7 @@ public final class IdeAutoDiagnostics<S, R> implements AutoCloseable {
                     if (result == null) error = new IOException("Empty automatic diagnostics response");
                 }
             } catch (Exception failure) { error = failure; }
-            finally { finished = true; }
+            finally { finished = true; ready.send(); }
         }
     }
 }

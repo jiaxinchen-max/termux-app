@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.ide.IdeLanguageRequestSlotTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-08T08:42:15" hostname="tpl-0dd3" time="0.107">
+  <properties/>
+  <testcase name="supersededQueuedClientLeavesWithoutWaitingForTheOccupiedSlot" classname="com.termux.ui.ide.IdeLanguageRequestSlotTest" time="0.105"/>
+  <testcase name="cancelledWaitingClientDoesNotLaunchOrReleaseAnotherRequestsSlot" classname="com.termux.ui.ide.IdeLanguageRequestSlotTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+{
+  "source_zip": "/home/user/workspace/artifacts/ide-completion-latency-20261208/java-remote-source.zip",
+  "size": 3473788,
+  "sha256": "50893d94e821e61f6ff7b02d96355b4d95b20b5dc19a56e88d1e7e8848e0998b",
+  "entries": 864,
+  "required_files_verified": [
+    "third-party/androidide-java-language/formatter-source-adaptation.json",
+    "third-party/androidide-java-language/src/test/java/com/termux/ide/java/JavaBackgroundIndexTest.java",
+    "third-party/androidide-java-language/src/main/java/com/termux/ide/java/JavaStaticMemberIndex.java",
+    "third-party/androidide-api-versions/dependency-sources/kotlin-stdlib-1.9.24-sources.jar"
+  ],
+  "compiled": false
+}

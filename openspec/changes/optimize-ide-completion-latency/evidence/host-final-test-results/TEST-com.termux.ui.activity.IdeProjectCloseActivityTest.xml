@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.activity.IdeProjectCloseActivityTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-08T08:41:46" hostname="tpl-0dd3" time="17.504">
+  <properties/>
+  <testcase name="existingDeleteConfirmationClosesBeforeDeletingWithoutSecondConfirmation" classname="com.termux.ui.activity.IdeProjectCloseActivityTest" time="4.901"/>
+  <testcase name="discardClosesOnlyAfterCleanupAndDoesNotWriteDraft" classname="com.termux.ui.activity.IdeProjectCloseActivityTest" time="0.963"/>
+  <testcase name="cancelHasNoSideEffectsAndCrossProjectIdentityCommitsOnlyAfterClose" classname="com.termux.ui.activity.IdeProjectCloseActivityTest" time="0.958"/>
+  <testcase name="returningAfterFailureKeepsResourcesOwnedForNextClose" classname="com.termux.ui.activity.IdeProjectCloseActivityTest" time="0.934"/>
+  <testcase name="rotationKeepsOneCloseReceiptAndBlocksNavigationUntilItFinishes" classname="com.termux.ui.activity.IdeProjectCloseActivityTest" time="1.449"/>
+  <testcase name="sameProjectNavigationDoesNotCloseAndDirtyConfirmationIsSingleDialog" classname="com.termux.ui.activity.IdeProjectCloseActivityTest" time="0.539"/>
+  <testcase name="leavingIdeClearsClosedWorkspaceBeforeNavigationAndReturning" classname="com.termux.ui.activity.IdeProjectCloseActivityTest" time="0.726"/>
+  <testcase name="failedCloseKeepsDraftAndCanRetryWithoutNewRequest" classname="com.termux.ui.activity.IdeProjectCloseActivityTest" time="0.68"/>
+  <testcase name="legacyEditorCanCancelAndCloseWithoutNativeProcesses" classname="com.termux.ui.activity.IdeProjectCloseActivityTest" time="3.605"/>
+  <testcase name="processRestoredCloseRequiresRetryAndDoesNotResumeOldRun" classname="com.termux.ui.activity.IdeProjectCloseActivityTest" time="0.974"/>
+  <testcase name="saveThenCloseWritesAllDrafts" classname="com.termux.ui.activity.IdeProjectCloseActivityTest" time="0.547"/>
+  <testcase name="failedSaveKeepsProjectAndDraftAndDoesNotBeginCleanup" classname="com.termux.ui.activity.IdeProjectCloseActivityTest" time="0.542"/>
+  <testcase name="confirmationSurvivesRotationAndCancelRestoresEditingState" classname="com.termux.ui.activity.IdeProjectCloseActivityTest" time="0.682"/>
+  <system-out><![CDATA[WARN: No type identifier when getting name for resource number 0x00000000
+WARN: No type identifier when getting name for resource number 0x00000000
+WARN: No type identifier when getting name for resource number 0x00000000
+WARN: No type identifier when getting name for resource number 0x00000000
+WARN: No type identifier when getting name for resource number 0x00000000
+WARN: No type identifier when getting name for resource number 0x00000000
+]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

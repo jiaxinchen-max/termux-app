@@ -1,0 +1,9 @@
+{
+  "adapted_from_v33": [
+    "third-party/androidide-java-language/src/main/java/com/termux/ide/java/JavaCompilationCache.java",
+    "third-party/androidide-java-language/src/main/java/com/termux/ide/java/JavaStaticMemberIndex.java",
+    "third-party/androidide-java-language/src/main/java/com/termux/ide/java/Main.java",
+    "third-party/androidide-java-language/src/test/java/com/termux/ide/java/JavaInlineStaticCompletionTest.java"
+  ],
+  "missing": []
+}

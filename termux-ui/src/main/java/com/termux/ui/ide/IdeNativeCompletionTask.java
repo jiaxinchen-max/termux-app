@@ -22,4 +22,5 @@ public final class IdeNativeCompletionTask implements IdeAutoDiagnostics.Task<JS
             snapshot.offset, sources.documents(), snapshot.xml ? "xml-complete" : "complete");
     }
     @Override public void cancel() { client.cancel(); }
+    @Override public void supersede() { client.supersede(); }
 }

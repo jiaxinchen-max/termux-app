@@ -16,6 +16,27 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = {26, 34})
 public class IdeToolingRuntimeTest {
+    @Test public void verifiedFileIdentityCannotHideSameSizeCorruptionOrPinChanges() throws Exception {
+        File file = File.createTempFile("ide-verified-", ".jar");
+        byte[] bytes = payload("1");
+        try {
+            Files.write(file.toPath(), bytes);
+            IdeToolingRuntime.Pin expected = pin(bytes);
+            // Exercise a memoized validation as well as the fresh-write full-hash path.
+            Thread.sleep(2100);
+            assertTrue(IdeToolingRuntime.valid(file, expected));
+            assertTrue(IdeToolingRuntime.valid(file, expected));
+            java.nio.file.attribute.FileTime original = Files.getLastModifiedTime(file.toPath());
+            byte[] corrupted = bytes.clone(); corrupted[corrupted.length - 1] ^= 1;
+            Files.write(file.toPath(), corrupted);
+            Files.setLastModifiedTime(file.toPath(), original);
+            assertEquals(bytes.length, file.length());
+            assertFalse(IdeToolingRuntime.valid(file, expected));
+            Files.write(file.toPath(), bytes);
+            assertTrue(IdeToolingRuntime.valid(file, expected));
+            assertFalse(IdeToolingRuntime.valid(file, pin(payload("2"))));
+        } finally { Files.deleteIfExists(file.toPath()); }
+    }
     private byte[] payload(String protocol) throws Exception {
         Manifest manifest = new Manifest();
         manifest.getMainAttributes().putValue("Manifest-Version", "1.0");

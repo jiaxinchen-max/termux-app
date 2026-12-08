@@ -1,0 +1,84 @@
+{
+  "default": {
+    "command": [
+      "/usr/bin/git",
+      "diff",
+      "--cached",
+      "--check"
+    ],
+    "exit_code": 2,
+    "diagnostics": 4166,
+    "paths": {
+      "openspec/changes/optimize-ide-completion-latency/evidence/host-final-tests-retry.log": 1,
+      "openspec/changes/optimize-ide-completion-latency/evidence/host-refinement-tests.log": 1,
+      "openspec/changes/optimize-ide-completion-latency/evidence/remote-probe-after-frp.log": 1,
+      "third-party/androidide-java-language/upstream/compilation-cache/JavaCompilerService.java": 576,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/diffutils/DiffUtils.java": 781,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/diffutils/structs/EditOp.java": 13,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/diffutils/structs/EditType.java": 9,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/diffutils/structs/MatchingBlock.java": 12,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/diffutils/structs/OpCode.java": 13,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/Applicable.java": 31,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/Extractor.java": 224,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/FuzzySearch.java": 665,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/Ratio.java": 41,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/StringProcessor.java": 42,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/ToStringFunction.java": 45,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/algorithms/BasicAlgorithm.java": 42,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/algorithms/DefaultStringFunction.java": 64,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/algorithms/DefaultStringProcessor.java": 68,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/algorithms/NoProcess.java": 16,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/algorithms/PrimitiveUtils.java": 34,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/algorithms/RatioAlgorithm.java": 54,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/algorithms/SetUtils.java": 23,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/algorithms/TokenSet.java": 38,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/algorithms/TokenSort.java": 30,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/algorithms/Utils.java": 84,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/algorithms/WeightedRatio.java": 63,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/model/BoundExtractedResult.java": 46,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/model/ExtractedResult.java": 40,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/ratios/PartialRatio.java": 70,
+      "third-party/androidide-java-language/upstream/composite-builds/build-deps/fuzzysearch/src/main/java/com/itsaky/androidide/fuzzysearch/ratios/SimpleRatio.java": 26,
+      "third-party/androidide-java-language/upstream/core/lsp-models/src/main/java/com/itsaky/androidide/lsp/models/Completions.kt": 321,
+      "third-party/androidide-java-language/upstream/formatter-settings/java/lsp/src/main/java/com/itsaky/androidide/lsp/java/models/JavaServerSettings.java": 75,
+      "third-party/androidide-java-language/upstream/java/lsp/src/main/java/com/itsaky/androidide/lsp/java/actions/diagnostics/CreateMissingMethodAction.kt": 86,
+      "third-party/androidide-java-language/upstream/java/lsp/src/main/java/com/itsaky/androidide/lsp/java/models/DiagnosticCode.kt": 66,
+      "third-party/androidide-java-language/upstream/java/lsp/src/main/java/com/itsaky/androidide/lsp/java/providers/completion/IdentifierCompletionProvider.kt": 86,
+      "third-party/androidide-java-language/upstream/java/lsp/src/main/java/com/itsaky/androidide/lsp/java/providers/completion/MemberReferenceCompletionProvider.kt": 180,
+      "third-party/androidide-java-language/upstream/java/lsp/src/main/java/com/itsaky/androidide/lsp/java/utils/EditHelper.java": 199
+    }
+  },
+  "cr_at_eol": {
+    "command": [
+      "/usr/bin/git",
+      "-c",
+      "core.whitespace=cr-at-eol",
+      "diff",
+      "--cached",
+      "--check"
+    ],
+    "exit_code": 2,
+    "diagnostics": 3,
+    "paths": {
+      "openspec/changes/optimize-ide-completion-latency/evidence/host-final-tests-retry.log": 1,
+      "openspec/changes/optimize-ide-completion-latency/evidence/host-refinement-tests.log": 1,
+      "openspec/changes/optimize-ide-completion-latency/evidence/remote-probe-after-frp.log": 1
+    }
+  },
+  "implementation": {
+    "command": [
+      "/usr/bin/git",
+      "diff",
+      "--cached",
+      "--check",
+      "--",
+      ".",
+      ":(exclude)third-party/androidide-java-language/upstream/**",
+      ":(exclude)openspec/changes/optimize-ide-completion-latency/evidence/*.log"
+    ],
+    "exit_code": 0,
+    "diagnostics": 0,
+    "paths": {}
+  },
+  "reason": "上游固定文件保留原始CRLF以维持锁摘要；原始日志保留行尾空格。手写实现与交接文档检查通过。"
+}

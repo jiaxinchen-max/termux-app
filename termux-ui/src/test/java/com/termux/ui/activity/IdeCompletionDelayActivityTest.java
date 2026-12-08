@@ -24,21 +24,27 @@ import org.robolectric.annotation.*;
 import org.robolectric.util.ReflectionHelpers;
 import static org.junit.Assert.*;
 
-/** Real editor events, scheduler and Handler; only the native compiler transport is replaced. */
+/** Real editor events, scheduler and Handler; transport is replaced and background prewarm is isolated. */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk=30, shadows=IdeCompletionDelayActivityTest.CompletionTransport.class)
+@Config(sdk=30, shadows={IdeCompletionDelayActivityTest.CompletionTransport.class, IdeCompletionDelayActivityTest.NoBackgroundPrewarm.class})
 @LooperMode(LooperMode.Mode.PAUSED)
 public class IdeCompletionDelayActivityTest {
+    // These tests count typing-triggered requests. Prewarm lifecycle has separate real-session coverage.
+    @Implements(IdeNativeLanguageClient.LanguageSession.class)
+    public static class NoBackgroundPrewarm {
+        @Implementation protected void prewarm(Context context, IdeCompletionSnapshot snapshot) { }
+    }
     @Implements(IdeNativeLanguageClient.class)
     public static class CompletionTransport {
         static final AtomicInteger calls = new AtomicInteger();
         static CountDownLatch requested;
+        static volatile boolean indexPending;
         @Implementation protected JSONObject request(Context context, File project, File file, String text,
                 long version, int offset, JSONArray documents, String operation) throws JSONException { return response(); }
         @Implementation protected JSONObject request(Context context, File project, File file, String text,
                 long version, int offset, JSONArray documents, String operation, JSONArray fields) throws JSONException { return response(); }
         private static JSONObject response() throws JSONException {
-            calls.incrementAndGet(); requested.countDown(); return new JSONObject().put("completions", new JSONArray());
+            calls.incrementAndGet(); requested.countDown(); return new JSONObject().put("completions", new JSONArray()).put("completionIndexPending", indexPending);
         }
     }
     private ActivityController<IdeActivity> host;
@@ -46,7 +52,7 @@ public class IdeCompletionDelayActivityTest {
     private File project;
     private IdeCodeEditor editor;
     @Before public void setup() throws Exception {
-        CompletionTransport.calls.set(0); CompletionTransport.requested=new CountDownLatch(1);
+        CompletionTransport.calls.set(0); CompletionTransport.requested=new CountDownLatch(1); CompletionTransport.indexPending=false;
         host=Robolectric.buildActivity(IdeActivity.class); activity=host.get();
         activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar); IdePreference.setEnabled(activity,true);
         new IdeEditorSettings().save(activity); setDelay(200);
@@ -85,7 +91,31 @@ public class IdeCompletionDelayActivityTest {
     @Test public void minimumDelayStartsBeforeTheExistingHalfSecondPoll() throws Exception {
         input(); long due=wakeup(); assertEquals(SystemClock.uptimeMillis()+200,due);
         idle(199); assertEquals(0,CompletionTransport.calls.get()); assertEquals(IdeAutoDiagnostics.State.WAITING,engine().state());
-        idle(1); assertEquals(IdeAutoDiagnostics.State.WORKING,engine().state()); requestArrived(); assertEquals(-1,wakeup());
+        idle(1); requestArrived(); assertEquals(-1,wakeup());
+        for (int i = 0; i < 100 && engine().state() != IdeAutoDiagnostics.State.READY; i++) {
+            Thread.sleep(5); Shadows.shadowOf(Looper.getMainLooper()).idle();
+        }
+        assertEquals("Ready notification must arrive without the half-second poll", IdeAutoDiagnostics.State.READY, engine().state());
+    }
+    private void consumeReady() throws Exception {
+        for (int i = 0; i < 200 && engine().state() != IdeAutoDiagnostics.State.READY; i++) {
+            Thread.sleep(5); Shadows.shadowOf(Looper.getMainLooper()).idle();
+        }
+        assertEquals(IdeAutoDiagnostics.State.READY, engine().state());
+    }
+    @Test public void backgroundIndexRefreshesCurrentInputThenStopsQuerying() throws Exception {
+        CompletionTransport.indexPending=true; input(); idle(200); requestArrived(); consumeReady();
+        CompletionTransport.indexPending=false; CompletionTransport.requested=new CountDownLatch(1);
+        idle(299); assertEquals(1,CompletionTransport.calls.get());
+        idle(1); assertEquals(SystemClock.uptimeMillis()+200,wakeup());
+        idle(200); assertTrue(CompletionTransport.requested.await(3,TimeUnit.SECONDS)); consumeReady();
+        assertEquals(2,CompletionTransport.calls.get()); idle(5000); assertEquals(2,CompletionTransport.calls.get());
+    }
+    @Test public void editingBeforeIndexRefreshDiscardsTheOldRefreshDeadline() throws Exception {
+        CompletionTransport.indexPending=true; input(); idle(200); requestArrived(); consumeReady();
+        CompletionTransport.indexPending=false; CompletionTransport.requested=new CountDownLatch(1);
+        input(); idle(200); assertTrue(CompletionTransport.requested.await(3,TimeUnit.SECONDS)); consumeReady();
+        assertEquals(2,CompletionTransport.calls.get()); idle(5000); assertEquals(2,CompletionTransport.calls.get());
     }
     @Test public void newerInputReplacesDeadlineAndOnlyLatestRequestStarts() throws Exception {
         input(); long first=wakeup(); idle(150); input();
@@ -109,13 +139,13 @@ public class IdeCompletionDelayActivityTest {
         editor.requestFocus();input(); assertEquals(SystemClock.uptimeMillis()+5000,wakeup());
         idle(4999); assertEquals(0,CompletionTransport.calls.get()); idle(1); requestArrived();
     }
-    @Test public void resettingSettingsClearsPendingInputAndRestoresTwoSeconds() throws Exception {
+    @Test public void resettingSettingsClearsPendingInputAndRestoresFastDefault() throws Exception {
         setDelay(5000); input(); call("showEditorSettings"); drain();
         AlertDialog dialog=ReflectionHelpers.getField(activity,"settingsDialog");
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick(); Shadows.shadowOf(Looper.getMainLooper()).idle();
-        assertEquals(2000,IdeEditorSettings.load(activity).completionDelayMillis); assertEquals(-1,wakeup());
+        assertEquals(300,IdeEditorSettings.load(activity).completionDelayMillis); assertEquals(-1,wakeup());
         idle(5000); assertEquals(0,CompletionTransport.calls.get());
-        editor.requestFocus(); input(); assertEquals(SystemClock.uptimeMillis()+2000,wakeup());
+        editor.requestFocus(); input(); assertEquals(SystemClock.uptimeMillis()+300,wakeup());
     }
     @Test public void selectionCancelsWakeupAndDoesNotReplayInput() {
         input(); editor.restoreSelection(0,2); assertEquals(-1,wakeup());

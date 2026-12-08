@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.ide.IdeToolingRuntimeTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-08T08:42:16" hostname="tpl-0dd3" time="6.864">
+  <properties/>
+  <testcase name="downloadsPrivatelyThenReusesOfflineAndRepairsCorruptInstallation[26]" classname="com.termux.ui.ide.IdeToolingRuntimeTest" time="0.108"/>
+  <testcase name="downloadsPrivatelyThenReusesOfflineAndRepairsCorruptInstallation" classname="com.termux.ui.ide.IdeToolingRuntimeTest" time="2.222"/>
+  <testcase name="rejectsUnknownProtocolEvenWithMatchingHashAndRejectsUnpinnedManifest[26]" classname="com.termux.ui.ide.IdeToolingRuntimeTest" time="0.049"/>
+  <testcase name="rejectsUnknownProtocolEvenWithMatchingHashAndRejectsUnpinnedManifest" classname="com.termux.ui.ide.IdeToolingRuntimeTest" time="0.067"/>
+  <testcase name="cancelledDownloadDoesNotInstallAndCanBeRetried[26]" classname="com.termux.ui.ide.IdeToolingRuntimeTest" time="0.076"/>
+  <testcase name="cancelledDownloadDoesNotInstallAndCanBeRetried" classname="com.termux.ui.ide.IdeToolingRuntimeTest" time="0.049"/>
+  <testcase name="verifiedFileIdentityCannotHideSameSizeCorruptionOrPinChanges[26]" classname="com.termux.ui.ide.IdeToolingRuntimeTest" time="2.139"/>
+  <testcase name="verifiedFileIdentityCannotHideSameSizeCorruptionOrPinChanges" classname="com.termux.ui.ide.IdeToolingRuntimeTest" time="2.153"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

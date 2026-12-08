@@ -15,6 +15,12 @@ import java.util.jar.JarFile;
 
 /** Uses shared component downloading with IDE-owned tasks; no Wine installation gate or runtime. */
 final class IdeToolingRuntime {
+    private static final java.util.Map<String, java.util.Map<String, Object>> VERIFIED =
+        new java.util.LinkedHashMap<String, java.util.Map<String, Object>>(16, .75f, true) {
+            @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, java.util.Map<String, Object>> eldest) {
+                return size() > 32;
+            }
+        };
     private static final int PROTOCOL = 1;
     private static final java.util.concurrent.locks.ReentrantLock INSTALLATION = new java.util.concurrent.locks.ReentrantLock();
     private static final java.util.concurrent.locks.ReentrantLock TOOLING_PREPARATION = new java.util.concurrent.locks.ReentrantLock();
@@ -187,6 +193,12 @@ final class IdeToolingRuntime {
     }
     static boolean valid(File file, Pin pin) throws Exception {
         if (!file.isFile() || file.length() != pin.size) return false;
+        String key = file.getCanonicalPath() + "\n" + pin.sha256 + "\n" + pin.protocolAttribute + "\n" + pin.toolingSha256;
+        java.util.Map<String, Object> before = fileState(file);
+        synchronized (VERIFIED) {
+            if (before != null && before.equals(VERIFIED.get(key))) return true;
+            VERIFIED.remove(key);
+        }
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         try (InputStream input = new FileInputStream(file)) {
             byte[] bytes = new byte[32768]; int n;
@@ -196,10 +208,30 @@ final class IdeToolingRuntime {
         for (byte b : digest.digest()) sha.append(String.format(java.util.Locale.ROOT, "%02x", b & 255));
         if (!pin.sha256.equals(sha.toString())) return false;
         try (JarFile jar = new JarFile(file)) {
-            return jar.getManifest() != null && Integer.toString(PROTOCOL).equals(
+            boolean verified = jar.getManifest() != null && Integer.toString(PROTOCOL).equals(
                 jar.getManifest().getMainAttributes().getValue(pin.protocolAttribute)) &&
                 (pin.toolingSha256.isEmpty() || pin.toolingSha256.equals(
                     jar.getManifest().getMainAttributes().getValue("Termux-Tooling-SHA256")));
+            if (!verified) return false;
+        }
+        java.util.Map<String, Object> after = fileState(file);
+        if (before != null && !before.equals(after)) return false;
+        if (before != null) synchronized (VERIFIED) { VERIFIED.put(key, before); }
+        return true;
+    }
+    private static java.util.Map<String, Object> fileState(File file) {
+        if (android.os.Build.VERSION.SDK_INT < 26) return null;
+        try {
+            java.util.Map<String, Object> state = java.nio.file.Files.readAttributes(file.toPath(),
+                "unix:dev,ino,ctime,lastModifiedTime,size,isRegularFile", java.nio.file.LinkOption.NOFOLLOW_LINKS);
+            Object changed = state.get("ctime");
+            if (!(changed instanceof java.nio.file.attribute.FileTime)) return null;
+            long age = System.currentTimeMillis() - ((java.nio.file.attribute.FileTime) changed).toMillis();
+            // Fresh writes can share a coarse filesystem clock tick. Never memoize that window.
+            return age >= 2000 && Boolean.TRUE.equals(state.get("isRegularFile")) ? state : null;
+        } catch (IOException | UnsupportedOperationException | IllegalArgumentException unavailable) {
+            // Providers without nanosecond change time always perform the full validation.
+            return null;
         }
     }
     private static void check(DownloadControl control) throws InterruptedException {

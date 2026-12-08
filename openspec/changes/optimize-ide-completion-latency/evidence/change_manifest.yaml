@@ -1,0 +1,17 @@
+change_id: optimize-ide-completion-latency
+authorization:
+  implementation: 用户要求按照排查结果直接进行一步到位优化
+  git_publish: 用户于2026-12-08明确授权总结进度并提交推送源码；不含组件资产发布
+  deploy: NotAuthorizedThisTurn
+api_docs:
+  status: N/A
+  reason: 不改变HTTP接口
+product_docs:
+  status: Required
+  documents: [docs/product/android-development.md]
+consistency:
+  status: Pending
+  evidence: .harness/runs/optimize-ide-completion-latency/evidence
+  findings: .harness/runs/optimize-ide-completion-latency/review-findings.yaml
+planning_review: DirectSelfReview_ApprovedScopeFromUser
+acceptance: Pending

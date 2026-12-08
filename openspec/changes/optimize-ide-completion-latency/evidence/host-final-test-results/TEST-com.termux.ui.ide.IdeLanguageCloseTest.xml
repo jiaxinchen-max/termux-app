@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.ide.IdeLanguageCloseTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-08T08:42:15" hostname="tpl-0dd3" time="0.519">
+  <properties/>
+  <testcase name="idleProcessIsActuallyReapedBeforeCloseCompletes" classname="com.termux.ui.ide.IdeLanguageCloseTest" time="0.074"/>
+  <testcase name="pauseCancelsWaitingRequestsAndRejectsLateRequestsUntilResume" classname="com.termux.ui.ide.IdeLanguageCloseTest" time="0.142"/>
+  <testcase name="unsyncedProjectPrewarmDoesNotCreateComponentsOrLaunchTasks" classname="com.termux.ui.ide.IdeLanguageCloseTest" time="0.078"/>
+  <testcase name="supersedingAnActiveReceiptKeepsProcessWarmButPauseReapsIt" classname="com.termux.ui.ide.IdeLanguageCloseTest" time="0.056"/>
+  <testcase name="backgroundPrewarmNeverQueuesBehindForegroundTransport" classname="com.termux.ui.ide.IdeLanguageCloseTest" time="0.033"/>
+  <testcase name="closingSessionCancelsRequestWaitingForTransport" classname="com.termux.ui.ide.IdeLanguageCloseTest" time="0.135"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

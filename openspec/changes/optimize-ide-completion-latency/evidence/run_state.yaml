@@ -1,0 +1,11 @@
+change_id: optimize-ide-completion-latency
+stage: implementation_verification
+status: InProgress
+authorization: 用户明确要求依据已完成调查直接优化
+host_verification: Passed_113_tests
+component_build: Pending_Remote_TCP_Timeout
+performance_comparison: Pending_New_Component
+api_docs: N/A
+product_consistency: Pending
+limitations: [缺少Harness基础脚本, 缺少OpenSpecCLI]
+blockers: [builder@120.24.191.156:6013连接超时]

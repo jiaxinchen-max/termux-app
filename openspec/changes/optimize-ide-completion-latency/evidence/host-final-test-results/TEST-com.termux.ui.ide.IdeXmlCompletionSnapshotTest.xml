@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.ide.IdeXmlCompletionSnapshotTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-08T08:42:22" hostname="tpl-0dd3" time="0.011">
+  <properties/>
+  <testcase name="manifestLiteralMayReplaceShortOrFuzzyInputOnlyInsideItsQuotedValue" classname="com.termux.ui.ide.IdeXmlCompletionSnapshotTest" time="0.002"/>
+  <testcase name="rootNamespaceAndAttributeUseTheSameReceiptAndAdjustedCaret" classname="com.termux.ui.ide.IdeXmlCompletionSnapshotTest" time="0.004"/>
+  <testcase name="xmlCandidateControlCharactersAreRejected" classname="com.termux.ui.ide.IdeXmlCompletionSnapshotTest" time="0.0"/>
+  <testcase name="structuredResourceReplacementMustKeepTheQuotedXmlBoundary" classname="com.termux.ui.ide.IdeXmlCompletionSnapshotTest" time="0.001"/>
+  <testcase name="projectLayoutTagCanReplaceOnlyTheOpeningTagName" classname="com.termux.ui.ide.IdeXmlCompletionSnapshotTest" time="0.001"/>
+  <testcase name="invalidOverflowingOrSurrogateSplittingRangesCannotApply" classname="com.termux.ui.ide.IdeXmlCompletionSnapshotTest" time="0.001"/>
+  <testcase name="emptyAttributePrefixAcceptsNamespacedNamesAndRejectsUnrelatedCandidates" classname="com.termux.ui.ide.IdeXmlCompletionSnapshotTest" time="0.0"/>
+  <testcase name="xmlDelimitersCanTriggerEmptyCandidatesWithoutChangingJavaTriggers" classname="com.termux.ui.ide.IdeXmlCompletionSnapshotTest" time="0.001"/>
+  <testcase name="manifestAndRecognizedResourceFilesAreEligible" classname="com.termux.ui.ide.IdeXmlCompletionSnapshotTest" time="0.0"/>
+  <testcase name="flagSegmentAndResourceReferenceRangesPreserveAdjacentValues" classname="com.termux.ui.ide.IdeXmlCompletionSnapshotTest" time="0.0"/>
+  <testcase name="booleanEditUsesServerRangeAndPreservesQuoteAndUtf16Prefix" classname="com.termux.ui.ide.IdeXmlCompletionSnapshotTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -14,6 +14,10 @@ import org.json.*;
 /** One cancellable native language request, isolated from build tasks and from ART. */
 public final class IdeNativeLanguageClient {
     private static final Semaphore REQUESTS = new Semaphore(1, true);
+    private static final ThreadPoolExecutor WARMUP = new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS,
+        new LinkedBlockingQueue<>(), task -> {
+            Thread thread = new Thread(task, "ide-language-warmup"); thread.setDaemon(true); return thread;
+        });
     private static final ScheduledThreadPoolExecutor CLEANUP = new ScheduledThreadPoolExecutor(2, task -> {
         Thread thread = new Thread(task, "ide-language-cleanup");
         thread.setDaemon(true);
@@ -23,11 +27,16 @@ public final class IdeNativeLanguageClient {
     private static final Set<String> CACHED_JAVA_OPERATIONS = new HashSet<>(
         Arrays.asList("diagnostics", "complete", "signature", "definition", "references", "expand-selection"));
     private final LanguageSession session;
+    private final boolean warming;
     private volatile boolean cancelled;
+    private volatile boolean superseded;
     private Worker active;
 
     public IdeNativeLanguageClient() { this(null); }
-    public IdeNativeLanguageClient(LanguageSession session) { this.session = session; }
+    public IdeNativeLanguageClient(LanguageSession session) { this(session, false); }
+    private IdeNativeLanguageClient(LanguageSession session, boolean warming) {
+        this.session = session; this.warming = warming;
+    }
 
     public synchronized void cancel() {
         if (cancelled) return;
@@ -35,6 +44,8 @@ public final class IdeNativeLanguageClient {
         if (active != null) active.abort();
     }
     public boolean isCancelled() { return cancelled; }
+    /** Discarded by the automatic scheduler, without destroying a healthy JVM mid-request. */
+    public void supersede() { superseded = true; }
     public JSONObject mergeResources(Context context,IdeDiagnosticsSnapshot receipt,JSONArray groups)throws Exception{
         return request(context,receipt.project,receipt.file,receipt.text,receipt.version,0,new JSONArray(),"resources-merge",groups);
     }
@@ -79,8 +90,19 @@ public final class IdeNativeLanguageClient {
         if (session != null) session.enter(this);
         boolean acquired = false;
         try {
-            while (!REQUESTS.tryAcquire(100, TimeUnit.MILLISECONDS)) check();
-            acquired = true;
+            if (warming) {
+                // Prewarming must never queue behind foreground work or replay an old snapshot after it.
+                acquired = REQUESTS.tryAcquire(0, TimeUnit.MILLISECONDS);
+                if (!acquired) throw new InterruptedIOException("Language prewarm deferred to foreground work");
+                synchronized (session) {
+                    if (session.idle != null || session.requests.size() > 1)
+                        throw new InterruptedIOException("Language session already prepared or in use");
+                }
+            } else {
+                while (!REQUESTS.tryAcquire(100, TimeUnit.MILLISECONDS)) checkQueued();
+                acquired = true;
+            }
+            checkQueued();
             check(); return execute(context, project, file, text, version, offset, documents, operation, selectedFields,selectionEnd,diagnostic);
         } finally {
             if (acquired) REQUESTS.release();
@@ -120,6 +142,7 @@ public final class IdeNativeLanguageClient {
         String cacheKey = session != null && session.acceptsReuse() && module != null && reusable
             ? project.getCanonicalPath() + "\n" + identity + "\n" + tools.identity() + "\n" + jar.getPath()
                 + (xmlCompletion ? "\n" + xmlJars[1].getPath() : "") : null;
+        if (superseded) throw new InterruptedIOException("Completion superseded before worker acquisition");
         Worker reused = cacheKey == null ? null : session.take(cacheKey);
         Worker worker = reused == null ? start(context, project, tools, jar, xmlJars, resources) : reused;
         if (session != null) session.track(worker);
@@ -335,23 +358,30 @@ public final class IdeNativeLanguageClient {
         }
     }
 
+    private void checkQueued() throws InterruptedIOException {
+        check();
+        if (superseded) throw new InterruptedIOException("Completion superseded before execution");
+    }
     private void check() throws InterruptedIOException {
         if (cancelled || Thread.currentThread().isInterrupted()) throw new InterruptedIOException("Java request cancelled");
     }
 
     /** Retains one idle language worker per IDE Activity. An active request owns its cancellation. */
     public static final class LanguageSession implements AutoCloseable {
-        private static final int IDLE_SECONDS = 20;
+        private static final int IDLE_SECONDS = 120;
         private Worker idle;
         private String key;
         private ScheduledFuture<?> timeout;
         private IdeProjectIndex.LayoutTags layoutTags;
         private boolean closed, paused;
+        private Future<?> warmup;
+        private IdeNativeLanguageClient warmingClient;
+        private String warmingFile;
         private final Set<IdeNativeLanguageClient> requests = new HashSet<>();
         private final Set<Worker> workers = new HashSet<>();
 
         private synchronized void enter(IdeNativeLanguageClient client) throws InterruptedIOException {
-            if (closed) throw new InterruptedIOException("Language session closed");
+            if (closed || paused) throw new InterruptedIOException("Language session closed or paused");
             requests.add(client);
         }
         private synchronized void leave(IdeNativeLanguageClient client) { requests.remove(client); notifyAll(); }
@@ -384,6 +414,34 @@ public final class IdeNativeLanguageClient {
         }
 
         private synchronized boolean acceptsReuse() { return !closed && !paused; }
+        /** Called only for an enabled editor; no markers, popup or document changes are published. */
+        public synchronized void prewarm(Context context, IdeCompletionSnapshot snapshot) {
+            String file = snapshot.sources.file.getPath();
+            if (closed || paused || file.equals(warmingFile)) return;
+            cancelWarmup();
+            warmingFile = file;
+            Context app = context.getApplicationContext();
+            IdeNativeLanguageClient client = new IdeNativeLanguageClient(this, true);
+            warmingClient = client;
+            warmup = WARMUP.submit(() -> {
+                try {
+                    // execute() validates the synchronized model before any download or process launch.
+                    client.request(app, snapshot.sources.project, snapshot.sources.file, snapshot.sources.text,
+                        snapshot.sources.version, snapshot.offset, snapshot.sources.documents(),
+                        snapshot.xml ? "xml-complete" : "complete");
+                } catch (Exception unavailable) {
+                    synchronized (this) { if (warmingClient == client) warmingFile = null; }
+                }
+            });
+        }
+        private void cancelWarmup() {
+            if (warmingClient != null) { warmingClient.cancel(); warmingClient = null; }
+            if (warmup != null) {
+                warmup.cancel(true);
+                if (warmup instanceof Runnable) WARMUP.remove((Runnable) warmup);
+                warmup = null;
+            }
+        }
         private synchronized IdeProjectIndex.LayoutTags layoutTags() {
             if (closed || paused) return new IdeProjectIndex.LayoutTags();
             if (layoutTags == null) layoutTags = new IdeProjectIndex.LayoutTags();
@@ -430,9 +488,12 @@ public final class IdeNativeLanguageClient {
         public synchronized void setPaused(boolean value) {
             paused = value;
             if (paused) {
+                cancelWarmup();
+                warmingFile = null;
                 layoutTags = null;
                 Worker worker = detach();
                 if (worker != null) worker.abort();
+                for (IdeNativeLanguageClient client : requests) client.cancel();
             }
         }
 
@@ -440,6 +501,8 @@ public final class IdeNativeLanguageClient {
             IdeNativeLanguageClient[] pending;
             synchronized (this) {
                 closed = true; layoutTags = null;
+                cancelWarmup();
+                warmingFile = null;
                 Worker worker = detach();
                 if (worker != null) worker.abort();
                 pending = requests.toArray(new IdeNativeLanguageClient[0]);

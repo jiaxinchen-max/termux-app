@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.activity.IdeCompletionDelayActivityTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-08T08:43:34" hostname="tpl-0dd3" time="21.403">
+  <properties/>
+  <testcase name="composingTextWaitsWithoutRepostingAnExpiredDeadline" classname="com.termux.ui.activity.IdeCompletionDelayActivityTest" time="9.396"/>
+  <testcase name="backgroundIndexRefreshesCurrentInputThenStopsQuerying" classname="com.termux.ui.activity.IdeCompletionDelayActivityTest" time="1.002"/>
+  <testcase name="selectionCancelsWakeupAndDoesNotReplayInput" classname="com.termux.ui.activity.IdeCompletionDelayActivityTest" time="0.987"/>
+  <testcase name="newerInputReplacesDeadlineAndOnlyLatestRequestStarts" classname="com.termux.ui.activity.IdeCompletionDelayActivityTest" time="0.867"/>
+  <testcase name="changingFileCancelsOldWakeup" classname="com.termux.ui.activity.IdeCompletionDelayActivityTest" time="1.079"/>
+  <testcase name="xmlUsesSharedDelayAndIndependentLanguageSwitch" classname="com.termux.ui.activity.IdeCompletionDelayActivityTest" time="0.986"/>
+  <testcase name="minimumDelayStartsBeforeTheExistingHalfSecondPoll" classname="com.termux.ui.activity.IdeCompletionDelayActivityTest" time="0.752"/>
+  <testcase name="manualCompletionIgnoresAutomaticSwitchesAndDelay" classname="com.termux.ui.activity.IdeCompletionDelayActivityTest" time="1.119"/>
+  <testcase name="editingBeforeIndexRefreshDiscardsTheOldRefreshDeadline" classname="com.termux.ui.activity.IdeCompletionDelayActivityTest" time="1.071"/>
+  <testcase name="closingProjectClearsDeadlineBeforeResourcesAreReleased" classname="com.termux.ui.activity.IdeCompletionDelayActivityTest" time="0.8"/>
+  <testcase name="confirmingSettingsCancelsOldInputAndOnlyNewInputUsesNewDelay" classname="com.termux.ui.activity.IdeCompletionDelayActivityTest" time="1.062"/>
+  <testcase name="resettingSettingsClearsPendingInputAndRestoresFastDefault" classname="com.termux.ui.activity.IdeCompletionDelayActivityTest" time="1.013"/>
+  <testcase name="pauseAndDestroyRemoveCallbackAndReleaseItWithoutQuery" classname="com.termux.ui.activity.IdeCompletionDelayActivityTest" time="0.624"/>
+  <testcase name="losingFocusCancelsWakeup" classname="com.termux.ui.activity.IdeCompletionDelayActivityTest" time="0.637"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

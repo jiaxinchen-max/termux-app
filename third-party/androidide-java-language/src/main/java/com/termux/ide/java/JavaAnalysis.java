@@ -29,6 +29,7 @@ public final class JavaAnalysis implements AutoCloseable {
         public final ImportEdit importEdit;
         transient Element symbol;
         public JavaApiInformation.Api api;
+        public String identifierClassMatch;
         Item withSymbol(Element element){this.symbol=element;return this;}
         public Item(String name, String detail, String kind) { this(name, detail, kind, null); }
         Item(String name, String detail, String kind, ImportEdit edit) {
@@ -38,7 +39,10 @@ public final class JavaAnalysis implements AutoCloseable {
     public static final class ImportEdit {
         public final int offset;
         public final String name, text;
-        ImportEdit(int offset, String name, String text) { this.offset = offset; this.name = name; this.text = text; }
+        public final boolean staticImport;
+        ImportEdit(int offset, String name, String text, boolean staticImport) {
+            this.offset = offset; this.name = name; this.text = text; this.staticImport = staticImport;
+        }
     }
     public static final class Location {
         public final String file;
@@ -64,16 +68,38 @@ public final class JavaAnalysis implements AutoCloseable {
     public static final class Problem {
         public final String file, message, code, severity;
         public final long start, end, line, column;
+        private final transient long position;
+        private final transient boolean compilerPosition;
         Problem(Diagnostic<? extends JavaFileObject> diagnostic) {
             file = diagnostic.getSource() == null ? "" : diagnostic.getSource().toUri().getPath();
             message = diagnostic.getMessage(Locale.ROOT); code = diagnostic.getCode();
             severity = diagnostic.getKind().name(); start = diagnostic.getStartPosition(); end = diagnostic.getEndPosition();
-            line = diagnostic.getLineNumber(); column = diagnostic.getColumnNumber();
+            line = diagnostic.getLineNumber(); column = diagnostic.getColumnNumber(); position = diagnostic.getPosition(); compilerPosition = true;
         }
         Problem(JavaUnusedThrows.Candidate candidate) {
             file=candidate.root.getSourceFile().toUri().getPath();message=candidate.message();
             code=JavaUnusedThrows.CODE;severity="INFO";start=candidate.start;end=candidate.end;
-            line=candidate.root.getLineMap().getLineNumber(start);column=candidate.root.getLineMap().getColumnNumber(start);
+            position=start;compilerPosition=false;line=candidate.root.getLineMap().getLineNumber(start);column=candidate.root.getLineMap().getColumnNumber(start);
+        }
+        Problem(String file,com.itsaky.androidide.lsp.models.DiagnosticItem hint,CompilationUnitTree root) {
+            this.file=file;message=hint.getMessage();code=hint.getCode();severity=hint.getSeverity().name();start=hint.getRange().getStart().getIndex();end=hint.getRange().getEnd().getIndex();position=start;compilerPosition=false;line=root.getLineMap().getLineNumber(start);column=root.getLineMap().getColumnNumber(start);
+        }
+        private Problem(Problem old, long start, long end, long position, JavaTriviaEdit edit) {
+            file = old.file; message = old.message; code = old.code; severity = old.severity;
+            this.start = start; this.end = end; this.position = position; compilerPosition = old.compilerPosition;
+            line = position < 0 ? old.line : edit.line(position, compilerPosition);
+            column = position < 0 ? old.column : edit.column(position, compilerPosition);
+        }
+        Problem relocate(JavaTriviaEdit edit) {
+            long begin = edit.map(start), finish = edit.map(end), preferred = edit.map(position);
+            if (begin == JavaTriviaEdit.AMBIGUOUS || finish == JavaTriviaEdit.AMBIGUOUS || preferred == JavaTriviaEdit.AMBIGUOUS) return null;
+            return new Problem(this, begin, finish, preferred, edit);
+        }
+        boolean inside(int from, int to) {
+            return start >= from && end >= start && end <= to && position >= from && position <= to;
+        }
+        boolean intersects(int from, int to) {
+            return start < to && end > from || position >= from && position < to;
         }
         @Override public String toString() { return severity + " " + code + ": " + message; }
     }
@@ -88,6 +114,14 @@ public final class JavaAnalysis implements AutoCloseable {
     private final String sourceVersion;
     private List<JavaUnusedThrows.Candidate> unusedThrows;
     private JavaApiInformation apiInformation;
+    private final Map<String,java.util.List<com.itsaky.androidide.lsp.models.DiagnosticItem>> declarationHints=new HashMap<>();
+    private JavaImports importInventory;
+    private JavaMethodDiagnostics methodDiagnostics;
+    private List<Problem> methodProblems;
+    private JavaImports importInventory() {
+        if(importInventory==null)importInventory=new JavaImports(task,files,trees,roots,android);
+        return importInventory;
+    }
 
     public JavaAnalysis(List<Input> inputs, Collection<File> classpath, Collection<File> bootClasspath,
                         String sourceVersion, boolean android) throws Exception {
@@ -134,14 +168,164 @@ public final class JavaAnalysis implements AutoCloseable {
         return diagnostics(false);
     }
     public List<Problem> diagnostics(boolean includeUnusedThrows) {
-        ArrayList<Problem> result = new ArrayList<>();
-        for (Diagnostic<? extends JavaFileObject> diagnostic : diagnostics.getDiagnostics()) result.add(new Problem(diagnostic));
+        ArrayList<Problem> result = new ArrayList<>(compilerProblems());
         if(includeUnusedThrows)for(JavaUnusedThrows.Candidate candidate:unusedThrows())result.add(new Problem(candidate));
         return result;
     }
+    private List<Problem> compilerProblems() {
+        if (methodProblems != null) return methodProblems;
+        List<Problem> result = new ArrayList<>();
+        for (Diagnostic<? extends JavaFileObject> diagnostic : diagnostics.getDiagnostics()) result.add(new Problem(diagnostic));
+        return result;
+    }
+    boolean isMethodSnapshot() { return methodProblems != null; }
+
+    boolean canQueryMethod(File file, int offset) {
+        return isMethodSnapshot() && !JavaMethodDiagnostics.hasErrors(methodProblems) && methodDiagnostics.canQuery(file, offset);
+    }
+
+    JavaMethodDiagnostics.Update updateMethod(File file, String old, String text, boolean diagnosticsOnly) throws Exception {
+        CompilationUnitTree root = root(file);
+        if (methodDiagnostics == null)
+            methodDiagnostics = new JavaMethodDiagnostics((openjdk.tools.javac.api.JavacTaskImpl) task);
+        JavaMethodDiagnostics.Update update = methodDiagnostics.update(
+            (openjdk.tools.javac.tree.JCTree.JCCompilationUnit) root, file, old, text, compilerProblems(), diagnosticsOnly, diagnostics);
+        if (update == null || !update.applied) return update;
+        methodProblems = update.problems;
+        declarationHints.clear();
+        unusedThrows = null;
+        content.put(root.getSourceFile().toUri().toString(), text);
+        return update;
+    }
+
+    private com.itsaky.androidide.lsp.java.compiler.CompileTask declarationTask(CompilationUnitTree root) {
+        return new com.itsaky.androidide.lsp.java.compiler.CompileTask((openjdk.tools.javac.api.JavacTaskImpl)task,roots,methodProblems == null ? diagnostics.getDiagnostics() : Collections.emptyList(),root);
+    }
+    private List<com.itsaky.androidide.lsp.models.DiagnosticItem> declarationHints(CompilationUnitTree root)throws Exception {
+        String uri=root.getSourceFile().toUri().toString();
+        if(!declarationHints.containsKey(uri)) {
+            if(JavaMethodDiagnostics.hasErrors(compilerProblems()))return Collections.emptyList();
+            try(AutoCloseable scope=com.itsaky.androidide.projects.FileManager.withContents(content)) {
+                List<com.itsaky.androidide.lsp.models.DiagnosticItem> found=new ArrayList<>();
+                for(com.itsaky.androidide.lsp.models.DiagnosticItem item:com.itsaky.androidide.lsp.java.providers.DiagnosticsProvider.findDiagnostics(declarationTask(root),java.nio.file.Paths.get(root.getSourceFile().toUri()))) {
+                    String code=item.getCode();int start=item.getRange().getStart().getIndex(),end=item.getRange().getEnd().getIndex();
+                    if((code.startsWith("ide.java.unused.")&&!code.equals(JavaUnusedThrows.CODE)||code.equals("ide.java.empty.block"))
+                        &&start>=0&&end>start&&end<=content.get(uri).length()) {
+                        if(found.size()>=100)break;found.add(item);
+                    }
+                }
+                declarationHints.put(uri,Collections.unmodifiableList(found));
+            }
+        }
+        return declarationHints.get(uri);
+    }
+    public List<Problem> diagnostics(File file,boolean includeUnusedThrows,boolean includeDeclarations)throws Exception {
+        List<Problem> result=diagnostics(includeUnusedThrows);
+        if(includeDeclarations) {
+            CompilationUnitTree root=root(file);
+            for(com.itsaky.androidide.lsp.models.DiagnosticItem hint:declarationHints(root))result.add(new Problem(file.getCanonicalPath(),hint,root));
+        }
+        return result;
+    }
+    public String fixUnusedDeclaration(File file,long start,long end,String code,String message,String operation)throws Exception {
+        CompilationUnitTree root=root(file);String text=content.get(root.getSourceFile().toUri().toString());
+        String expected=operation.equals("variable-to-statement")?"ide.java.unused.local":operation.equals("field-to-block")?"ide.java.unused.field":operation.equals("remove-method")?"ide.java.unused.method":operation.equals("remove-class")?"ide.java.unused.class":"";
+        if(expected.isEmpty()||!expected.equals(code))throw new IOException("Invalid unused declaration action");
+        boolean current=false;
+        for(com.itsaky.androidide.lsp.models.DiagnosticItem hint:declarationHints(root))if(hint.getCode().equals(code)&&hint.getMessage().equals(message)
+            &&hint.getRange().getStart().getIndex()==start&&hint.getRange().getEnd().getIndex()==end)current=true;
+        if(!current||start<0||end<=start||end>text.length())throw new IOException("Unused declaration diagnostic changed");
+        com.termux.ide.java.rewrite.Rewrite rewrite;
+        if(operation.equals("variable-to-statement"))rewrite=new com.termux.ide.java.rewrite.ConvertVariableToStatement(file.toPath(),(int)start);
+        else if(operation.equals("field-to-block"))rewrite=new com.termux.ide.java.rewrite.ConvertFieldToBlock(file.toPath(),(int)start);
+        else if(operation.equals("remove-class"))rewrite=new com.termux.ide.java.rewrite.RemoveClass(file.toPath(),(int)start);
+        else {
+            final TreePath[] selected={null};new TreePathScanner<Void,Void>() {
+                @Override public Void visitMethod(MethodTree method,Void unused) {
+                    long from=trees.getSourcePositions().getStartPosition(root,method),to=trees.getSourcePositions().getEndPosition(root,method);
+                    if(from<=start&&end<=to)selected[0]=getCurrentPath();return super.visitMethod(method,unused);
+                }
+            }.scan(root,null);
+            Element element=selected[0]==null?null:trees.getElement(selected[0]);
+            if(!(element instanceof ExecutableElement)||element.getKind()!=ElementKind.METHOD)throw new IOException("No removable source method");
+            ExecutableElement method=(ExecutableElement)element;String owner=((TypeElement)method.getEnclosingElement()).getQualifiedName().toString();
+            String[] parameters=method.getParameters().stream().map(p->task.getTypes().erasure(p.asType()).toString()).toArray(String[]::new);
+            rewrite=new com.termux.ide.java.rewrite.RemoveMethod(owner,method.getSimpleName().toString(),parameters);
+        }
+        com.itsaky.androidide.lsp.java.compiler.CompilerProvider provider=new com.itsaky.androidide.lsp.java.compiler.CompilerProvider() {
+            private void same(java.nio.file.Path path){if(!file.toPath().toAbsolutePath().normalize().equals(path.toAbsolutePath().normalize()))throw new IllegalArgumentException("Rewrite left selected source");}
+            public com.itsaky.androidide.lsp.java.parser.ParseTask parse(java.nio.file.Path path){same(path);return new com.itsaky.androidide.lsp.java.parser.ParseTask(task,root);}
+            public com.itsaky.androidide.lsp.java.compiler.SynchronizedTask compile(java.nio.file.Path path){same(path);return new com.itsaky.androidide.lsp.java.compiler.SynchronizedTask(declarationTask(root));}
+            public java.nio.file.Path findTypeDeclaration(String name){TypeElement type=task.getElements().getTypeElement(name);TreePath path=type==null?null:trees.getPath(type);return path!=null&&path.getCompilationUnit()==root?file.toPath():NOT_FOUND;}
+        };
+        Map<java.nio.file.Path,com.itsaky.androidide.lsp.models.TextEdit[]> changes=rewrite.rewrite(provider);
+        if(changes==null||changes.size()!=1||!changes.containsKey(file.toPath()))throw new IOException("Original rewrite is unavailable here");
+        com.itsaky.androidide.lsp.models.TextEdit[] edits=changes.get(file.toPath());
+        if(edits==null||edits.length<1||edits.length>2)throw new IOException("Invalid original rewrite edits");
+        String formatted=applyOriginalEdits(root,text,edits);
+        verifyGeneratedEdit(file,formatted,"unused declaration");return formatted;
+    }
+    private static String applyOriginalEdits(CompilationUnitTree root,String text,com.itsaky.androidide.lsp.models.TextEdit[] edits)throws Exception {
+        List<int[]> ranges=new ArrayList<>();
+        for(com.itsaky.androidide.lsp.models.TextEdit edit:edits) {
+            com.itsaky.androidide.models.Position left=edit.getRange().getStart(),right=edit.getRange().getEnd();
+            long from=originalRangeOffset(root,text,left),to=originalRangeOffset(root,text,right);
+            if(from<0||to<from||to>text.length())throw new IOException("Invalid original rewrite range");ranges.add(new int[]{(int)from,(int)to});
+        }
+        StringBuilder after=new StringBuilder(text);int boundary=text.length();
+        for(int i=edits.length-1;i>=0;i--){int[] range=ranges.get(i);if(range[1]>boundary)throw new IOException("Overlapping original rewrite");after.replace(range[0],range[1],edits[i].getNewText());boundary=range[0];}
+        if(after.toString().equals(text))throw new IOException("Original rewrite did not change the source");
+        return after.toString();
+    }
+    // Original Range columns expand tabs; javac's getPosition inverse is not exact for tabs.
+    // Invert the same native getColumnNumber monotonically, without changing original rewrites.
+    private static int originalRangeOffset(CompilationUnitTree root,String text,com.itsaky.androidide.models.Position position)throws IOException {
+        if(position.getLine()<0||position.getColumn()<0)throw new IOException("Invalid original rewrite position");
+        LineMap map=root.getLineMap();int low;
+        try{low=(int)map.getStartPosition(position.getLine()+1);}catch(IndexOutOfBoundsException error){throw new IOException("Original rewrite line is outside source",error);}
+        if(low<0||low>text.length())throw new IOException("Original rewrite line is outside source");
+        int high=low;while(high<text.length()&&text.charAt(high)!='\r'&&text.charAt(high)!='\n')high++;
+        long wanted=(long)position.getColumn()+1;
+        while(low<high){checkCancelled();int middle=low+(high-low)/2;if(map.getColumnNumber(middle)<wanted)low=middle+1;else high=middle;}
+        if(map.getColumnNumber(low)!=wanted)throw new IOException("Original rewrite column is outside source");
+        return low;
+    }
+    public static final class CreatedMethod {
+        public final String targetFile,targetBefore,formatted;
+        CreatedMethod(File target,String before,String after)throws IOException {targetFile=target.getCanonicalPath();targetBefore=before;formatted=after;}
+    }
+    public CreatedMethod createMissingMethod(File file,long start,long end,String code,String message,int tabWidth,boolean softTabs)throws Exception {
+        CompilationUnitTree caller=root(file);String text=content.get(caller.getSourceFile().toUri().toString());
+        if(!"compiler.err.cant.resolve.location.args".equals(code)||start<0||end<=start||end>text.length())throw new IOException("Invalid missing method diagnostic");
+        boolean current=false;
+        for(Diagnostic<? extends JavaFileObject> problem:diagnostics.getDiagnostics())if(problem.getKind()==Diagnostic.Kind.ERROR&&code.equals(problem.getCode())
+            &&problem.getSource()!=null&&problem.getSource().toUri().equals(caller.getSourceFile().toUri())&&problem.getStartPosition()==start&&problem.getEndPosition()==end&&problem.getMessage(Locale.ROOT).equals(message))current=true;
+        if(!current)throw new IOException("Missing method diagnostic changed");
+        if(tabWidth!=2&&tabWidth!=4&&tabWidth!=6&&tabWidth!=8)throw new IOException("Invalid indentation width");
+        com.itsaky.androidide.lsp.java.compiler.CompilerProvider provider=new com.itsaky.androidide.lsp.java.compiler.CompilerProvider() {
+            private void same(java.nio.file.Path path){if(!file.toPath().toAbsolutePath().normalize().equals(path.toAbsolutePath().normalize()))throw new IllegalArgumentException("Compilation left selected source");}
+            public com.itsaky.androidide.lsp.java.parser.ParseTask parse(java.nio.file.Path path){same(path);return new com.itsaky.androidide.lsp.java.parser.ParseTask(task,caller);}
+            public com.itsaky.androidide.lsp.java.compiler.SynchronizedTask compile(java.nio.file.Path path){same(path);return new com.itsaky.androidide.lsp.java.compiler.SynchronizedTask(declarationTask(caller));}
+            public java.nio.file.Path findTypeDeclaration(String name){TypeElement type=task.getElements().getTypeElement(name);TreePath path=type==null?null:trees.getPath(type);return path==null?NOT_FOUND:java.nio.file.Paths.get(path.getCompilationUnit().getSourceFile().toUri());}
+        };
+        Map<java.nio.file.Path,com.itsaky.androidide.lsp.models.TextEdit[]> changes;
+        try(AutoCloseable scope=MissingMethodSettings.with(tabWidth,softTabs)) {changes=new com.termux.ide.java.rewrite.CreateMissingMethod(file.toPath(),(int)start).rewrite(provider);}
+        if(changes==null||changes.size()!=1)throw new IOException("Original missing method rewrite is unavailable here");
+        java.nio.file.Path targetPath=changes.keySet().iterator().next();File target=targetPath.toFile().getCanonicalFile();CompilationUnitTree targetRoot=root(target);String before=content.get(targetRoot.getSourceFile().toUri().toString());
+        if(before==null||before.length()>128*1024)throw new IOException("Method target exceeds editor limit");
+        com.itsaky.androidide.lsp.models.TextEdit[] edits=changes.get(targetPath);
+        if(edits==null||edits.length!=1)throw new IOException("Invalid original method edits");
+        // Original generator uses LF; transport to the target document's existing newline style.
+        String newline=before.contains("\r\n")?"\r\n":"\n";
+        edits[0].setNewText(edits[0].getNewText().replace("\r\n","\n").replace("\n",newline));
+        String formatted=applyOriginalEdits(targetRoot,before,edits);
+        if(formatted.length()>128*1024||formatted.equals(before))throw new IOException("Invalid generated method size");
+        verifyGeneratedEdit(target,formatted,"missing method",file.getCanonicalPath()+"\n"+code+"\n"+message);
+        return new CreatedMethod(target,before,formatted);
+    }
     private List<JavaUnusedThrows.Candidate> unusedThrows() {
         if(unusedThrows==null) {
-            boolean errors=diagnostics.getDiagnostics().stream().anyMatch(d->d.getKind()==Diagnostic.Kind.ERROR);
+            boolean errors=JavaMethodDiagnostics.hasErrors(compilerProblems());
             unusedThrows=errors?Collections.emptyList():JavaUnusedThrows.find(task,trees,roots);
         }
         return unusedThrows;
@@ -152,18 +336,22 @@ public final class JavaAnalysis implements AutoCloseable {
     }
     /** Explicit diagnostic action: exact type inventory lookup, never a one-letter prefix scan. */
     public List<Item> addImport(File file, long from, long to, String code) throws Exception {
+        return addImport(file, from, to, code, false);
+    }
+    List<Item> addImport(File file, long from, long to, String code, boolean staticImport) throws Exception {
         CompilationUnitTree root = root(file);
         String text = content.get(root.getSourceFile().toUri().toString());
-        if (!"compiler.err.cant.resolve.location".equals(code) || from < 0 || to <= from || to > text.length())
+        boolean method = staticImport && "compiler.err.cant.resolve.location.args".equals(code);
+        if (!("compiler.err.cant.resolve.location".equals(code) || method) || from < 0 || to <= from || to > text.length())
             throw new IOException("Invalid import diagnostic");
-        boolean current = false;
+        Diagnostic<? extends JavaFileObject> current = null;
         for (Diagnostic<? extends JavaFileObject> diagnostic : diagnostics.getDiagnostics()) {
             checkCancelled();
             if (diagnostic.getKind() == Diagnostic.Kind.ERROR && code.equals(diagnostic.getCode())
                     && diagnostic.getSource() != null && diagnostic.getSource().toUri().equals(root.getSourceFile().toUri())
-                    && diagnostic.getStartPosition() == from && diagnostic.getEndPosition() == to) current = true;
+                    && diagnostic.getStartPosition() == from && diagnostic.getEndPosition() == to) current = diagnostic;
         }
-        if (!current) throw new IOException("Import diagnostic changed");
+        if (current == null) throw new IOException("Import diagnostic changed");
         int start = (int)from, end = (int)to;
         String name = text.substring(start, end);
         if (!Character.isJavaIdentifierStart(name.codePointAt(0))) throw new IOException("Invalid import identifier");
@@ -181,16 +369,133 @@ public final class JavaAnalysis implements AutoCloseable {
                 return super.visitIdentifier(tree, ignored);
             }
         }.scan(root, null);
-        if (target[0] == null) throw new IOException("Import identifier changed");
+        if (target[0] == null) {
+            if (staticImport) return Collections.emptyList();
+            throw new IOException("Import identifier changed");
+        }
+        if (staticImport) {
+            Tree parent = target[0].getParentPath().getLeaf();
+            boolean unqualifiedCall = parent instanceof MethodInvocationTree
+                && ((MethodInvocationTree)parent).getMethodSelect() == target[0].getLeaf();
+            if (method != unqualifiedCall || parent instanceof ImportTree) return Collections.emptyList();
+            List<Item> choices = new ArrayList<>();
+            String problem = file.getCanonicalPath() + "\n" + code + "\n" + current.getMessage(Locale.ROOT);
+            Map<Long, String> bindings = staticImportBindings(root, name);
+            for (Item item : importInventory().staticImports(root, trees.getScope(target[0]), text, start, name, method)) {
+                checkCancelled();
+                ImportEdit edit = item.importEdit;
+                try {
+                    verifyGeneratedEdit(file, text.substring(0, edit.offset) + edit.text + text.substring(edit.offset),
+                        "static import", problem, false, verified -> {
+                            Map<Long, String> after = verified.staticImportBindings(verified.root(file), name);
+                            String binding = after.get(from + edit.text.length());
+                            String owner = edit.name.substring(0, edit.name.length() - name.length() - 1);
+                            String expected = owner + (method ? "#" + name + "(" : "#" + item.kind + ":" + name);
+                            if (binding == null || (method ? !binding.startsWith(expected) : !binding.equals(expected)))
+                                throw new EditVerificationException("Static import did not bind the selected member");
+                            for (Map.Entry<Long, String> prior : bindings.entrySet()) {
+                                long position = prior.getKey();
+                                if (position >= edit.offset) position += edit.text.length();
+                                if (!prior.getValue().equals(after.get(position)))
+                                    throw new EditVerificationException("Static import would change an existing binding");
+                            }
+                        });
+                    choices.add(item);
+                } catch (EditVerificationException rejected) {
+                    // Inapplicable overloads, inaccessible imports or conflicts can fail attribution.
+                }
+                if (choices.size() >= 12) break;
+            }
+            return choices;
+        }
         TreeMap<String, Item> items = new TreeMap<>();
-        new JavaImports(task, files, trees, roots, android).addTypes(root, trees.getScope(target[0]), text, start, name, items, true);
+        importInventory().addTypes(root, trees.getScope(target[0]), text, start, name, items, true);
         items.values().removeIf(item -> item.importEdit == null);
         return new ArrayList<>(items.values());
     }
+    private Map<Long, String> staticImportBindings(CompilationUnitTree root, String name) {
+        Map<Long, String> result = new HashMap<>();
+        new TreePathScanner<Void, Void>() {
+            @Override public Void visitIdentifier(IdentifierTree tree, Void ignored) {
+                if (tree.getName().contentEquals(name)) {
+                    Element element = trees.getElement(getCurrentPath());
+                    if (element != null && (element.getKind() == ElementKind.METHOD
+                            || element.getKind() == ElementKind.FIELD || element.getKind() == ElementKind.ENUM_CONSTANT)) {
+                        String key = JavaSourceNavigation.key(element, task);
+                        if (key != null) result.put(trees.getSourcePositions().getStartPosition(root, tree), key);
+                    }
+                }
+                return super.visitIdentifier(tree, ignored);
+            }
+        }.scan(root, null);
+        return result;
+    }
+    /** Batch orchestration of the existing exact diagnostic import engine. */
+    public static final class ImportGroup {
+        public final String name;
+        public final List<String> choices;
+        ImportGroup(String name,List<String> choices){this.name=name;this.choices=Collections.unmodifiableList(choices);}
+    }
+    private Map<String,List<Item>> autoImportItems(File file)throws Exception {
+        CompilationUnitTree root=root(file);String text=content.get(root.getSourceFile().toUri().toString());
+        Map<String,List<Item>> groups=new LinkedHashMap<>();Set<String> seen=new HashSet<>();
+        for(Diagnostic<? extends JavaFileObject> problem:diagnostics.getDiagnostics()) {
+            checkCancelled();long start=problem.getStartPosition(),end=problem.getEndPosition();
+            if(problem.getKind()!=Diagnostic.Kind.ERROR||!"compiler.err.cant.resolve.location".equals(problem.getCode())
+                ||problem.getSource()==null||!problem.getSource().toUri().equals(root.getSourceFile().toUri())
+                ||start<0||end<=start||end>text.length())continue;
+            String name=text.substring((int)start,(int)end);
+            if(!seen.add(name))continue;
+            List<Item> choices=addImport(file,start,end,problem.getCode());
+            if(!choices.isEmpty()) {
+                if(groups.size()>=128)throw new IOException("Too many unresolved import names");
+                groups.put(name,choices);
+            }
+        }
+        return groups;
+    }
+    public List<ImportGroup> autoImports(File file)throws Exception {
+        List<ImportGroup> result=new ArrayList<>();
+        for(Map.Entry<String,List<Item>> entry:autoImportItems(file).entrySet()) {
+            List<String> choices=new ArrayList<>();for(Item item:entry.getValue())choices.add(item.importEdit.name);
+            result.add(new ImportGroup(entry.getKey(),choices));
+        }
+        return result;
+    }
+    public String applyAutoImports(File file,Map<String,String> selected)throws Exception {
+        Map<String,List<Item>> groups=autoImportItems(file);
+        if(selected==null||selected.size()>128||!groups.keySet().equals(selected.keySet()))throw new IOException("Import choices changed");
+        CompilationUnitTree root=root(file);String text=content.get(root.getSourceFile().toUri().toString());
+        if(groups.isEmpty())return text;
+        ImportEdit first=null;List<String> declarations=new ArrayList<>();String newline=text.contains("\r\n")?"\r\n":"\n";
+        for(Map.Entry<String,List<Item>> group:groups.entrySet()) {
+            checkCancelled();ImportEdit edit=null;
+            for(Item item:group.getValue())if(item.importEdit.name.equals(selected.get(group.getKey())))edit=item.importEdit;
+            if(edit==null)throw new IOException("Selected import is unavailable: "+group.getKey());
+            if(first==null)first=edit;
+            if(first.offset!=edit.offset)throw new IOException("Import header changed");
+            declarations.add("import "+edit.name+";");
+        }
+        String needle="import "+first.name+";";int position=first.text.indexOf(needle);
+        if(position<0||position!=first.text.lastIndexOf(needle))throw new IOException("Invalid import header");
+        String header=first.text.substring(0,position)+String.join(newline,declarations)+first.text.substring(position+needle.length());
+        String formatted=text.substring(0,first.offset)+header+text.substring(first.offset);
+        verifyGeneratedEdit(file,formatted,"batch imports");
+        return formatted;
+    }
     public List<Item> complete(File file, int offset) throws Exception {
+        return complete(file, offset, null);
+    }
+
+    List<Item> complete(File file, int offset, Boolean matchLowercaseClasses) throws Exception {
+        return complete(file, offset, matchLowercaseClasses, false, null);
+    }
+
+    List<Item> complete(File file, int offset, Boolean matchLowercaseClasses,
+            boolean staticCompletions, JavaStaticMemberIndex index) throws Exception {
         CompilationUnitTree root = root(file); String text = content.get(root.getSourceFile().toUri().toString());
         if (offset < 0 || offset > text.length()) throw new IOException("Invalid completion position");
-        JavaImports imports = new JavaImports(task, files, trees, roots, android);
+        JavaImports imports = importInventory();
         List<Item> imported = imports.completeImport(root, text, offset);
         if (imported != null) return withApiInformation(imported);
         TreePath path = new FindCompletionsAt(task) {
@@ -212,7 +517,15 @@ public final class JavaAnalysis implements AutoCloseable {
             addMembers(new TreePath(path, select.getExpression()), scope, prefix, items);
         } else if (path.getLeaf() instanceof MemberReferenceTree) {
             MemberReferenceTree reference = (MemberReferenceTree) path.getLeaf();
-            addMembers(new TreePath(path, reference.getQualifierExpression()), scope, prefix, items);
+            TypeMirror type=trees.getTypeMirror(new TreePath(path,reference.getQualifierExpression()));
+            while(type instanceof TypeVariable)type=((TypeVariable)type).getUpperBound();
+            JavaMemberReferences transport=new JavaMemberReferences(task,type instanceof DeclaredType?(DeclaredType)type:null);
+            com.itsaky.androidide.lsp.java.providers.completion.MemberReferenceCompletionProvider provider=new com.itsaky.androidide.lsp.java.providers.completion.MemberReferenceCompletionProvider(
+                file.toPath(),offset,new com.itsaky.androidide.lsp.java.compiler.JavaCompilerService(transport),new com.itsaky.androidide.lsp.api.IServerSettings(){});
+            List<Item> references=new ArrayList<>(provider.doComplete(declarationTask(root),path,prefix,false).getItems());
+            references.removeIf(item->!item.name.startsWith(prefix));
+            if(references.size()>1000)throw new IOException("Java completion item limit reached");
+            return withApiInformation(references);
         } else {
             boolean staticContext = false;
             for (TreePath parent = path; parent != null; parent = parent.getParentPath()) {
@@ -230,11 +543,51 @@ public final class JavaAnalysis implements AutoCloseable {
                 for (Element member : task.getElements().getAllMembers(scope.getEnclosingClass()))
                     if (allowedInScope(member, staticContext)) add(member, prefix, items);
         }
-        if (path.getLeaf() instanceof IdentifierTree && prefix.codePointCount(0, prefix.length()) >= 2)
-            imports.addTypes(root, scope, text, prefixStart, prefix, items);
+        if (path.getLeaf() instanceof IdentifierTree) {
+            if (matchLowercaseClasses == null) {
+                if (prefix.codePointCount(0, prefix.length()) >= 2)
+                    imports.addTypes(root, scope, text, prefixStart, prefix, items);
+            } else if (items.size() < JavaImports.MAX_IDENTIFIER_ITEMS && prefix.length() <= 128
+                    && (matchLowercaseClasses || !prefix.isEmpty() && Character.isUpperCase(prefix.codePointAt(0)))) {
+                imports.addIdentifierTypes(root, scope, text, prefixStart, prefix, items);
+            }
+        }
+        if (staticCompletions && path.getLeaf() instanceof IdentifierTree
+                && trees.getSourcePositions().getStartPosition(root, path.getLeaf()) == prefixStart
+                && staticExpression(path)) {
+            Tree parent = path.getParentPath().getLeaf();
+            boolean methodOnly = parent instanceof MethodInvocationTree && ((MethodInvocationTree)parent).getMethodSelect() == path.getLeaf();
+            imports.addStaticCompletions(root, scope, text, prefixStart, prefix, methodOnly, index, items);
+        }
         if (items.size() > 1000) throw new IOException("Java completion item limit reached");
-        return withApiInformation(new ArrayList<>(items.values()));
+        List<Item> candidates = new ArrayList<>(items.values());
+        if (matchLowercaseClasses != null && path.getLeaf() instanceof IdentifierTree)
+            candidates.sort(Comparator.comparing(item -> item.identifierClassMatch == null
+                ? item.name.equals(prefix) ? MatchLevel.CASE_SENSITIVE_EQUAL : MatchLevel.CASE_SENSITIVE_PREFIX
+                : MatchLevel.valueOf(item.identifierClassMatch)));
+        return withApiInformation(candidates);
     }
+    private static boolean staticExpression(TreePath path) {
+        Tree leaf = path.getLeaf(), parent = path.getParentPath().getLeaf();
+        if (parent instanceof VariableTree) return ((VariableTree)parent).getInitializer() == leaf;
+        if (parent instanceof AssignmentTree) return ((AssignmentTree)parent).getExpression() == leaf;
+        if (parent instanceof CompoundAssignmentTree) return ((CompoundAssignmentTree)parent).getExpression() == leaf;
+        if (parent instanceof TypeCastTree) return ((TypeCastTree)parent).getExpression() == leaf;
+        if (parent instanceof InstanceOfTree) return ((InstanceOfTree)parent).getExpression() == leaf;
+        if (parent instanceof NewClassTree) return ((NewClassTree)parent).getArguments().contains(leaf);
+        if (parent instanceof NewArrayTree) {
+            NewArrayTree array = (NewArrayTree)parent;
+            return array.getDimensions().contains(leaf) || array.getInitializers() != null && array.getInitializers().contains(leaf);
+        }
+        if (parent instanceof ErroneousTree)
+            return path.getParentPath().getParentPath().getLeaf() instanceof ExpressionStatementTree;
+        return parent instanceof MethodInvocationTree || parent instanceof ReturnTree || parent instanceof ThrowTree
+            || parent instanceof YieldTree || parent instanceof BinaryTree || parent instanceof UnaryTree
+            || parent instanceof ParenthesizedTree || parent instanceof ConditionalExpressionTree
+            || parent instanceof ExpressionStatementTree || parent instanceof ArrayAccessTree
+            || parent instanceof LambdaExpressionTree;
+    }
+
     private List<Item> withApiInformation(List<Item> items)throws IOException {
         if(!android)return items;
         if(apiInformation==null)apiInformation=new JavaApiInformation(task,trees,bootClasspath);
@@ -371,6 +724,9 @@ public final class JavaAnalysis implements AutoCloseable {
         verifyGeneratedEdit(file,after,"unused throws removal",file.getCanonicalPath()+"\n"+code+"\n"+message,true);
         return after;
     }
+    private static final class EditVerificationException extends IOException {
+        EditVerificationException(String message) { super(message); }
+    }
     private void verifyGeneratedEdit(File file,String formatted,String kind)throws Exception {
         verifyGeneratedEdit(file,formatted,kind,null);
     }
@@ -378,6 +734,13 @@ public final class JavaAnalysis implements AutoCloseable {
         verifyGeneratedEdit(file,formatted,kind,removedProblem,false);
     }
     private void verifyGeneratedEdit(File file,String formatted,String kind,String removedProblem,boolean includeUnusedThrows)throws Exception {
+        verifyGeneratedEdit(file, formatted, kind, removedProblem, includeUnusedThrows, null);
+    }
+    private interface VerifiedEdit {
+        void check(JavaAnalysis verified) throws Exception;
+    }
+    private void verifyGeneratedEdit(File file,String formatted,String kind,String removedProblem,boolean includeUnusedThrows,
+            VerifiedEdit check)throws Exception {
             Map<String,Integer> existing=new HashMap<>();
             int before=0;
             for(Problem problem:diagnostics(includeUnusedThrows)) {
@@ -394,12 +757,13 @@ public final class JavaAnalysis implements AutoCloseable {
                     String key=problem.file+"\n"+problem.code+"\n"+problem.message;int count=existing.getOrDefault(key,0);
                     if(key.equals(removedProblem))after++;
                     if(problem.severity.equals("ERROR")) {
-                        if(count==0)throw new IOException("Generated "+kind+" would introduce a Java error: "+problem.message);
+                        if(count==0)throw new EditVerificationException("Generated "+kind+" would introduce a Java error: "+problem.message);
                         existing.put(key,count-1);
                     }
                 }
                 if(removedProblem!=null&&after>=before)
-                    throw new IOException("The edit did not resolve the selected diagnostic");
+                    throw new EditVerificationException("The edit did not resolve the selected diagnostic");
+                if (check != null) check.check(verified);
             }
     }
     JavaOverrideMethods.Result overrideMethods(File file,int offset,String indent,Set<String> methods)throws Exception {

@@ -7,7 +7,7 @@ import java.util.Map;
 /** Persisted subset of AndroidIDE's common editor preferences, independent of project files. */
 public final class IdeEditorSettings {
     public static final String PREFERENCES = "termux_ide_editor";
-    public static final int COMPLETION_DELAY_DEFAULT = 2000;
+    public static final int COMPLETION_DELAY_DEFAULT = 300;
     public static final int COMPLETION_DELAY_MIN = 200, COMPLETION_DELAY_MAX = 5000, COMPLETION_DELAY_STEP = 100;
     public int completionDelayMillis = COMPLETION_DELAY_DEFAULT;
     public boolean extraKeys = true;

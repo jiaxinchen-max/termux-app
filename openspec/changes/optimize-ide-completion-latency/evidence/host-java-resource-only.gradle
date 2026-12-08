@@ -1,0 +1,5 @@
+allprojects {
+    tasks.configureEach { t ->
+        if (t.name.startsWith('configureCMake') || t.name.startsWith('buildCMake') || t.name.startsWith('externalNativeBuild') || t.name.startsWith('configureNdkBuild') || t.name.startsWith('buildNdkBuild')) t.enabled = false
+    }
+}

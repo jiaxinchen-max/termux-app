@@ -62,6 +62,15 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
     private Exception automaticCompletionError;
     private String automaticCompletionWarning;
     private long automaticCompletionWakeupAt = -1;
+    private String automaticCompletionCandidateKey;
+    private int automaticCompletionRefinementDelay = 300;
+    private final Runnable automaticCompletionFinished = () -> tickAutomaticCompletion();
+    private final Runnable automaticCompletionRefinement = () -> {
+        if (automaticCompletionAllowed() && automaticCompletion != null) {
+            automaticCompletion.changed();
+            scheduleAutomaticCompletionWakeup();
+        }
+    };
     private final Runnable automaticCompletionWakeup = () -> {
         automaticCompletionWakeupAt = -1;
         tickAutomaticCompletion();
@@ -1124,7 +1133,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             target.whenLayoutReady(() -> {
                 if (editor == target) refreshWorkspaceActions();
             });
-            target.whenReady(()->{if(editor==target&&session.projectClose==null){if(session.layoutDesign!=null)showLayoutDesigner();if(session.linuxUiDesign!=null)showLinuxUiDesigner();}});
+            target.whenReady(()->{if(editor==target&&session.projectClose==null){prewarmCompletion();if(session.layoutDesign!=null)showLayoutDesigner();if(session.linuxUiDesign!=null)showLinuxUiDesigner();}});
         });
         editor.subscribeEvent(io.github.rosemoe.sora.event.ContentChangeEvent.class, (event, unsubscribe) -> {
             document.version++;
@@ -1138,7 +1147,7 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
             // backspace cancels the old request and queries the newest prefix.
             boolean refreshDeletion = target.deletionHadCompletion()
                 || automaticCompletionDeleting && automaticCompletionBusy();
-            cancelAutomaticCompletion();
+            cancelAutomaticCompletion(true);
             if (!event.isCausedByUndoManager() && !target.isApplyingCompletion()
                     && (event.getAction() == ContentChangeEvent.ACTION_INSERT
                         || event.getAction() == ContentChangeEvent.ACTION_DELETE && refreshDeletion && !target.hasComposingText()
@@ -3682,11 +3691,22 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
                                 automaticCompletionWarning = message.toString();
                             }
                         }
-                        editor.showCompletions(input, items, () -> completionCurrent(input));
+                        String candidateKey = String.valueOf(result.optJSONArray("completions"));
+                        if (!candidateKey.equals(automaticCompletionCandidateKey)) {
+                            editor.showCompletions(input, items, () -> completionCurrent(input));
+                            automaticCompletionCandidateKey = candidateKey;
+                        }
+                        // Preserve fast candidates while the component independently warms its index.
+                        if (result.optBoolean("completionIndexPending")) {
+                            handler.removeCallbacks(automaticCompletionRefinement);
+                            handler.postDelayed(automaticCompletionRefinement, automaticCompletionRefinementDelay);
+                            automaticCompletionRefinementDelay = Math.min(3000, automaticCompletionRefinementDelay * 2);
+                        }
                     } catch (Exception failure) { automaticCompletionError = failure; }
                 }
                 @Override public void state(IdeAutoDiagnostics.State state) { renderAutomaticCompletionStatus(state); }
             });
+        automaticCompletion.onReady(() -> handler.post(automaticCompletionFinished));
     }
     private boolean automaticCompletionAllowed() {
         return automaticResumed && automaticCompletionRequested && !busy && !nativeBuildActive
@@ -3711,13 +3731,34 @@ public final class IdeActivity extends AppUiActivity implements IdeTemplateWizar
         automaticCompletion.enabled(enabled); automaticCompletion.paused(!automaticCompletionAllowed());
         renderAutomaticCompletionStatus(automaticCompletion.state());
         scheduleAutomaticCompletionWakeup();
+        if (!automaticCompletionRequested) prewarmCompletion();
     }
-    private void cancelAutomaticCompletion() {
+    private void prewarmCompletion() {
+        if (Build.VERSION.SDK_INT < 26 || !automaticResumed || !inWorkspace || busy || nativeBuildActive
+                || session.projectClose != null || editor == null || !editor.isEditable()
+                || !IdeCompletionSnapshot.supports(editing)) return;
+        IdeEditorSettings options = IdeEditorSettings.load(this);
+        if (IdeCompletionSnapshot.isXml(editing) ? !options.automaticXmlCompletion : !options.automaticJavaCompletion) return;
+        try {
+            captureDocument(); File project = currentProject();
+            if (project != null) languageSession.prewarm(getApplicationContext(),
+                new IdeCompletionSnapshot(project, editing, session, editor.getSelectionStart(), false));
+        } catch (Exception unavailable) { /* Sync or the next normal request can prepare the session. */ }
+    }
+    private void cancelAutomaticCompletion() { cancelAutomaticCompletion(false); }
+    private void cancelAutomaticCompletion(boolean superseded) {
         cancelAutomaticCompletionWakeup();
+        handler.removeCallbacks(automaticCompletionRefinement);
+        handler.removeCallbacks(automaticCompletionFinished);
+        automaticCompletionCandidateKey = null;
+        automaticCompletionRefinementDelay = 300;
         automaticCompletionDeleting = false;
         automaticCompletionRequested = false; automaticCompletionError = null; automaticCompletionCount = 0; automaticCompletionWarning = null;
         if (editor != null) editor.clearCompletions();
-        if (automaticCompletion != null) automaticCompletion.enabled(false);
+        if (automaticCompletion != null) {
+            if (superseded) automaticCompletion.supersede();
+            else automaticCompletion.enabled(false);
+        }
     }
     private void tickAutomaticCompletion() {
         if (automaticCompletion == null) return;

@@ -100,14 +100,41 @@ final class JavaImports {
     }
     void addTypes(CompilationUnitTree root, Scope scope, String text, int start, String prefix,
                   Map<String, JavaAnalysis.Item> result, boolean exact) throws Exception {
-        String pkg = root.getPackageName() == null ? "" : root.getPackageName().toString();
+        addTypes(root, scope, text, start, prefix, result, exact, null);
+    }
+
+    static final int MAX_IDENTIFIER_ITEMS = 50;
+
+    void addIdentifierTypes(CompilationUnitTree root, Scope scope, String text, int start, String prefix,
+                            Map<String, JavaAnalysis.Item> result) throws Exception {
+        Map<String, MatchLevel> matched = new LinkedHashMap<>();
         for (String binary : inventory()) {
-            check(); String simple = binary.substring(binary.lastIndexOf('.') + 1);
-            if (exact ? !simple.equals(prefix) : !simple.startsWith(prefix)) continue;
+            check();
+            String simple = simpleName(binary);
+            if (simple.length() > 256) continue;
+            MatchLevel level = JavaClassCompletionMatch.matchLevel(simple, prefix);
+            if (level != MatchLevel.NO_MATCH) matched.put(binary, level);
+        }
+        Map<String, MatchLevel> ranked = new LinkedHashMap<>();
+        matched.entrySet().stream().sorted(Map.Entry.comparingByValue())
+            .forEachOrdered(entry -> ranked.put(entry.getKey(), entry.getValue()));
+        addTypes(root, scope, text, start, prefix, result, false, ranked);
+    }
+
+    private void addTypes(CompilationUnitTree root, Scope scope, String text, int start, String prefix,
+                          Map<String, JavaAnalysis.Item> result, boolean exact,
+                          Map<String, MatchLevel> ranked) throws Exception {
+        String pkg = root.getPackageName() == null ? "" : root.getPackageName().toString();
+        for (String binary : ranked == null ? inventory() : ranked.keySet()) {
+            check();
+            if (ranked != null && result.size() >= MAX_IDENTIFIER_ITEMS) break;
+            String simple = simpleName(binary);
+            if (ranked == null && (exact ? !simple.equals(prefix) : !simple.startsWith(prefix))) continue;
             TypeElement type = task.getElements().getTypeElement(binary);
             if (type == null || type.getNestingKind() != NestingKind.TOP_LEVEL || !accessible(scope, type)) continue;
             String name = type.getQualifiedName().toString(); simple = type.getSimpleName().toString();
-            if (!simple.startsWith(prefix) || conflicts(root, scope, type)) continue;
+            if ((ranked == null ? !simple.startsWith(prefix) : !simple.equals(simpleName(binary)))
+                    || conflicts(root, scope, type)) continue;
             String owner = task.getElements().getPackageOf(type).getQualifiedName().toString();
             if (owner.isEmpty() && !pkg.isEmpty()) continue; // Named packages cannot import the unnamed package.
             boolean explicit = false, wildcard = false, competing = false;
@@ -133,9 +160,195 @@ final class JavaImports {
             JavaAnalysis.ImportEdit edit = imported ? null : importEdit(root, text, name);
             if (!imported && edit == null || edit != null && edit.offset > start) continue;
             for (String key : existingChoices) result.remove(key);
-            put(result, simple, name, type.getKind().name(), edit,type);
+            String kind = type.getKind().name();
+            put(result, simple, name, kind, edit, type);
+            if (ranked != null && !simple.startsWith(prefix)) {
+                JavaAnalysis.Item added = result.get(simple + ":" + name);
+                if (added != null) added.identifierClassMatch = ranked.get(binary).name();
+            }
         }
     }
+    List<JavaAnalysis.Item> staticImports(CompilationUnitTree root, Scope scope, String text,
+            int start, String name, boolean method) throws Exception {
+        Map<String, JavaAnalysis.Item> result = new LinkedHashMap<>();
+        for (CompilationUnitTree unit : roots) {
+            new TreePathScanner<Void, Void>() {
+                @Override public Void visitClass(ClassTree tree, Void ignored) {
+                    Element element = trees.getElement(getCurrentPath());
+                    if (element instanceof TypeElement)
+                        addStaticOwner(root, scope, text, start, name, method, (TypeElement)element, result);
+                    return super.visitClass(tree, ignored);
+                }
+            }.scan(unit, null);
+            check();
+        }
+        int visited = 0;
+        Set<String> examined = new HashSet<>();
+        for (JavaFileManager.Location location : binaryLocations()) {
+            if (!files.hasLocation(location)) continue;
+            for (JavaFileObject file : files.list(location, "", Collections.singleton(JavaFileObject.Kind.CLASS), true)) {
+                check();
+                if (++visited > 100000 || result.size() >= 24) return new ArrayList<>(result.values());
+                String binary = files.inferBinaryName(location, file);
+                if (binary == null || !examined.add(binary) || !constantPoolContains(file, name)) continue;
+                TypeElement owner = binaryOwner(binary);
+                if (owner != null) addStaticOwner(root, scope, text, start, name, method, owner, result);
+            }
+        }
+        return new ArrayList<>(result.values());
+    }
+
+    private Set<JavaFileManager.Location> binaryLocations() throws IOException {
+        Set<JavaFileManager.Location> locations = new LinkedHashSet<>();
+        locations.add(StandardLocation.CLASS_PATH);
+        if (!android && files.hasLocation(StandardLocation.SYSTEM_MODULES)) {
+            for (Set<JavaFileManager.Location> group : files.listLocationsForModules(StandardLocation.SYSTEM_MODULES))
+                locations.addAll(group);
+        } else locations.add(StandardLocation.PLATFORM_CLASS_PATH);
+        return locations;
+    }
+
+    private TypeElement binaryOwner(String binary) {
+        TypeElement owner = task.getElements().getTypeElement(binary);
+        if (owner == null && binary.indexOf('$') >= 0)
+            owner = task.getElements().getTypeElement(binary.replace('$', '.'));
+        return owner != null && task.getElements().getBinaryName(owner).contentEquals(binary) ? owner : null;
+    }
+
+    void addStaticCompletions(CompilationUnitTree root, Scope scope, String text, int start, String prefix,
+            boolean methodOnly, JavaStaticMemberIndex index, Map<String, JavaAnalysis.Item> result) throws Exception {
+        if (prefix.length() > 128 || prefix.codePointCount(0, prefix.length()) < 2 || !identifier(prefix)) return;
+        Set<String> inScope = new HashSet<>();
+        for (Scope current = scope; current != null; current = current.getEnclosingScope())
+            for (Element element : current.getLocalElements()) {
+                if (element.asType().getKind() != jdkx.lang.model.type.TypeKind.ERROR && shadowsStatic(element))
+                    inScope.add(element.getSimpleName().toString());
+            }
+        if (scope.getEnclosingClass() != null)
+            for (Element member : task.getElements().getAllMembers(scope.getEnclosingClass()))
+                if (shadowsStatic(member)) inScope.add(member.getSimpleName().toString());
+        for (ImportTree existing : root.getImports())
+            if (existing.isStatic() && !existing.getQualifiedIdentifier().toString().endsWith(".*"))
+                inScope.add(simpleName(existing.getQualifiedIdentifier().toString()));
+
+        Map<String, JavaAnalysis.Item> additions = new LinkedHashMap<>();
+        for (CompilationUnitTree unit : roots) {
+            check();
+            if (additions.size() >= 24) break;
+            new TreePathScanner<Void, Void>() {
+                @Override public Void visitClass(ClassTree tree, Void ignored) {
+                    Element element = trees.getElement(getCurrentPath());
+                    if (element instanceof TypeElement)
+                        addStaticCompletionsFromOwner(root, scope, text, start, prefix, methodOnly,
+                            (TypeElement)element, inScope, additions);
+                    return additions.size() >= 24 ? null : super.visitClass(tree, ignored);
+                }
+                @Override public Void visitMethod(MethodTree tree, Void ignored) { return null; }
+            }.scan(unit, null);
+        }
+        if (index != null && additions.size() < 24) {
+            int visited = 0;
+            search: for (Map.Entry<String, Set<String>> entry : index.candidates(files, binaryLocations(), prefix).entrySet()) {
+                String name = entry.getKey();
+                if (!name.startsWith(prefix)) break;
+                if (inScope.contains(name)) continue;
+                for (String binary : entry.getValue()) {
+                    check();
+                    if (++visited > 400 || additions.size() >= 24) break search;
+                    TypeElement owner = binaryOwner(binary);
+                    if (owner != null) addStaticCompletionsFromOwner(root, scope, text, start, name, methodOnly,
+                        owner, inScope, additions, true);
+                }
+            }
+        }
+        for (JavaAnalysis.Item item : additions.values()) {
+            if (result.size() >= 1000) break;
+            result.putIfAbsent(item.name + ":" + item.detail, item);
+        }
+    }
+
+    private static boolean shadowsStatic(Element element) {
+        return element instanceof VariableElement || element.getKind() == ElementKind.METHOD;
+    }
+
+    private void addStaticCompletionsFromOwner(CompilationUnitTree root, Scope scope, String text, int start,
+            String prefix, boolean methodOnly, TypeElement owner, Set<String> inScope,
+            Map<String, JavaAnalysis.Item> result) {
+        addStaticCompletionsFromOwner(root, scope, text, start, prefix, methodOnly, owner, inScope, result, false);
+    }
+
+    private void addStaticCompletionsFromOwner(CompilationUnitTree root, Scope scope, String text, int start,
+            String prefix, boolean methodOnly, TypeElement owner, Set<String> inScope,
+            Map<String, JavaAnalysis.Item> result, boolean exact) {
+        if (!staticOwnerAccessible(scope, owner)) return;
+        for (Element element : owner.getEnclosedElements()) {
+            if (result.size() >= 24 || Thread.currentThread().isInterrupted()) return;
+            String name = element.getSimpleName().toString();
+            ElementKind kind = element.getKind();
+            if (!(exact ? name.equals(prefix) : name.startsWith(prefix)) || inScope.contains(name)
+                    || !identifier(name) || !element.getModifiers().contains(Modifier.STATIC)
+                    || (kind != ElementKind.METHOD && (methodOnly || kind != ElementKind.FIELD && kind != ElementKind.ENUM_CONSTANT))
+                    || !trees.isAccessible(scope, element, (DeclaredType)owner.asType())) continue;
+            String qualified = owner.getQualifiedName() + "." + name;
+            if (result.containsKey(qualified)) continue;
+            JavaAnalysis.ImportEdit edit = importEdit(root, text, qualified, true);
+            if (edit != null && edit.offset <= start)
+                result.put(qualified, new JavaAnalysis.Item(name, "static " + qualified, kind.name(), edit).withSymbol(element));
+        }
+    }
+
+    private boolean staticOwnerAccessible(Scope scope, TypeElement owner) {
+        for (Element element = owner; element instanceof TypeElement; element = element.getEnclosingElement()) {
+            TypeElement type = (TypeElement)element;
+            if (type.getNestingKind() == NestingKind.LOCAL || type.getNestingKind() == NestingKind.ANONYMOUS
+                    || !accessible(scope, type)) return false;
+        }
+        return !task.getElements().getPackageOf(owner).isUnnamed();
+    }
+
+    private void addStaticOwner(CompilationUnitTree root, Scope scope, String text, int start, String name,
+            boolean method, TypeElement owner, Map<String, JavaAnalysis.Item> result) {
+        if (result.size() >= 24 || !staticOwnerAccessible(scope, owner)) return;
+        String qualified = owner.getQualifiedName() + "." + name;
+        if (result.containsKey(qualified)) return;
+        for (Element element : owner.getEnclosedElements()) {
+            ElementKind kind = element.getKind();
+            if (!element.getSimpleName().contentEquals(name) || !element.getModifiers().contains(Modifier.STATIC)
+                    || (method ? kind != ElementKind.METHOD : kind != ElementKind.FIELD && kind != ElementKind.ENUM_CONSTANT)
+                    || !trees.isAccessible(scope, element, (DeclaredType)owner.asType())) continue;
+            JavaAnalysis.ImportEdit edit = importEdit(root, text, qualified, true);
+            if (edit != null && edit.offset <= start)
+                result.put(qualified, new JavaAnalysis.Item(name, "static " + qualified, kind.name(), edit).withSymbol(element));
+            return;
+        }
+    }
+
+    // Prefilter binary entries before asking javac to resolve and load their symbols.
+    private static boolean constantPoolContains(JavaFileObject file, String name) throws IOException {
+        try (DataInputStream in = new DataInputStream(new BufferedInputStream(file.openInputStream()))) {
+            if (in.readInt() != 0xCAFEBABE) return false;
+            in.skipNBytes(4);
+            int count = in.readUnsignedShort();
+            for (int i = 1; i < count; i++) {
+                switch (in.readUnsignedByte()) {
+                    case 1: if (in.readUTF().equals(name)) return true; break;
+                    case 3: case 4: case 9: case 10: case 11: case 12: case 17: case 18: in.skipNBytes(4); break;
+                    case 5: case 6: in.skipNBytes(8); i++; break;
+                    case 7: case 8: case 16: case 19: case 20: in.skipNBytes(2); break;
+                    case 15: in.skipNBytes(3); break;
+                    default: return false;
+                }
+            }
+        } catch (EOFException | UTFDataFormatException malformed) {
+            return false;
+        }
+        return false;
+    }
+
+    private static String simpleName(String binary) {
+        return binary.substring(binary.lastIndexOf('.') + 1);
+    }
+
     private boolean conflicts(CompilationUnitTree root, Scope scope, TypeElement candidate) {
         String simple = candidate.getSimpleName().toString(), name = candidate.getQualifiedName().toString();
         for (Tree declaration : root.getTypeDecls()) if (declaration instanceof ClassTree
@@ -193,6 +406,9 @@ final class JavaImports {
         }
     }
     private JavaAnalysis.ImportEdit importEdit(CompilationUnitTree root, String text, String name) {
+        return importEdit(root, text, name, false);
+    }
+    private JavaAnalysis.ImportEdit importEdit(CompilationUnitTree root, String text, String name, boolean staticImport) {
         String newline = text.contains("\r\n") ? "\r\n" : "\n";
         int offset;
         // Import and package AST positions include annotations correctly and leave class JavaDoc intact.
@@ -212,7 +428,7 @@ final class JavaImports {
         if (offset < 0 || offset > text.length()) return null;
         String before = offset > 0 && text.charAt(offset - 1) != '\n' ? newline : "";
         String after = root.getImports().isEmpty() ? newline + newline : newline;
-        return new JavaAnalysis.ImportEdit(offset, name, before + "import " + name + ";" + after);
+        return new JavaAnalysis.ImportEdit(offset, name, before + "import " + (staticImport ? "static " : "") + name + ";" + after, staticImport);
     }
     private static void put(Map<String, JavaAnalysis.Item> result, String name, String detail, String kind, JavaAnalysis.ImportEdit edit) throws IOException {
         put(result,name,detail,kind,edit,null);

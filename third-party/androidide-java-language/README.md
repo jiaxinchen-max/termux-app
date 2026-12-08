@@ -1,11 +1,5 @@
 # AndroidIDE native Java 语言服务适配
 
-当前交付为 v33。本目录保留早期源码快照。独立 JVM 实现、构建、测试和源码复现使用 6013，以已发布的完整对应源码为起点。[Java v33 对应源码](https://github.com/jiaxinchen-max/termux-app-packages/releases/download/ide-components/androidide-java-language-source-db7608640a75b0c15d06e83fddcca97e9e872fa690c6f9278e022860680262d3.zip)
-
-v25 支持项目替换产生的额外草稿，每次请求最多 512 份，有效草稿合计最多 8 Mi UTF-16 字符，每份仍为 128 Ki 字符。
-
-v24 编译固定上游 `Completions.kt` 的匹配函数与 `FuzzySearch`。宿主可向 `language/complete` 传入 `matchLowercaseClasses`，决定小写标识符是否查询类名索引。关闭时大写标识符仍查询类名。作用域、接收者成员、import 和精确诊断导入沿用各自规则。未带参数的旧协议调用沿用精确前缀。
-
 使用固定上游 `77ee1a3` 的定制 javac 及原始 FindCompletionsAt、FindReferences 等 AST 访问器。
 主机适配代码位于 src/，原始文件位于 upstream/ 并逐字节校验；保留 GPLv3 版权声明。
 
@@ -109,3 +103,53 @@ language/add-import revalidates an actual current compiler error and unqualified
 Optional documentation and parameterNames fields preserve existing label/parameters/active fields. Original AndroidIDE MarkdownHelper.asMarkdown(DocCommentTree) is compiled in an explicit generated copy; unused MarkupContent models/factory are omitted. Original raw bytes remain pinned. JDK DocTrees supplies the summary; inline-tag punctuation may be segmented differently by this pinned compiler. No separate sentence splitter or markup engine is added. The adapter limits summary length/nodes and brace nesting, retains plain text on malformed markup, and keeps signatures/names without oversized documentation. The generated copy rejects a stray closing brace and disables XML external inputs.
 
 Project source and other open drafts use actual attributed method declarations. Binary methods use the exact selected binary's existing source attachment, keyed by owner/name/erased parameter types through JavaSourceNavigation's existing bounded ZIP reader. No metadata is borrowed from another overload or binary. Within a request, each source file is compiled once and immediately closed; only bounded immutable strings/maps remain (16 files, 1024 methods and32Ki summary per file). Missing/bad attachments retain typed signatures. Parameters keep caller-substituted types/varargs; source names are separate optional values. This is not a persistent/incremental compiler service or a full JavaDoc body renderer.
+
+
+
+
+## v18 original formatter style preferences
+
+metadata.formattingStyle=original-google-aosp-v1; language/format and language/sort-imports accept formatterStyle=GOOGLE/AOSP. The original JavaServerSettings.getFormatterOptions/getStyle method bodies are compiled in JavaServerSettings, with only Android preference access replaced by the validated RPC boolean. formatJavadoc remains true. The complete fixed original source/preference file and adaptation SHA are archived and build-verified. Old callers with no field retain the old GOOGLE wire default; current SDK host uses the original AOSP preference default. Invalid style type/value returns an RPC error without changing text. No Android SDK or Gradle model is required for formatting.
+
+
+## Batch diagnostic imports (v19)
+
+metadata.autoImports=diagnostics-exact-v1. Mirrors the pinned AndroidIDE AutoFixImportsAction interaction (all NOT_IMPORTED names, exact lookup, one choice per ambiguous name, cancel all, one edit), using the already compiled relocated javac and existing JavaImports exact engine. AutoFixImportsAction.kt is an interaction reference, not newly compiled runtime code. Compiler-owned type inventory is shared only within this request. No new type resolver or persistent index.
+
+language/auto-imports returns deduplicated groups (max128); language/apply-auto-imports recomputes groups against all current source drafts and accepts exactly one current candidate per name. Existing ImportEdit offset/prefix/suffix and line endings determine a single combined insertion, then all inputs are recompiled to reject new ERROR diagnostics. No file writes; UI receipts reject stale document/project/peer drafts.
+
+
+## Original unused-declaration diagnostics and actions (v20)
+
+Full original DiagnosticVisitor.kt, DiagnosticsProvider.kt and DiagnosticCode.kt compile without body changes. Immutable compiler/source/model/cancellation facades replace Android task and FileManager access. Output is opt-in, limited to 100 current-file hints and suppressed when compilation has errors; original unused-throws output is filtered in favor of the prior conservative typed checker. Four original rewrites compile via package-only copies with Android NonNull annotations removed; original removeTree/findMethod/isSameMethod bodies are extracted by the generator. RPC checks exact current hint, accepted kind, source-only target, edit bounds and a full no-new-error compile before returning a single-file draft. Unsupported initializers/multi-declarators fail without mutation. No host analysis engine or persistent global source state.
+
+Original rewrite Range columns expand tabs. Exact monotone inversion of native getColumnNumber transports them back to UTF16 offsets, avoiding the upstream getPosition Tab inverse defect; no original rewrite body is changed. Nine remote cases include exact CRLF/leading/inline Tab conversions/removal.
+
+
+## Original missing method generation (v21)
+
+CreateMissingMethod and FindMethodCallAt run on the request-owned original compiler. Rewrite body retains original header/parameter/return/TODO and target-source logic; only package, Android NonNull and SLF4J transport are adapted. Full original editorUtil.kt and original EditHelper type/insert/indent methods compile. Scoped preference facade supplies host indentation; Range and line-ending transport preserve target CRLF/Tab. Exact current missing-call diagnostic is revalidated; the one existing source target must belong to current source inputs and fit editor limits. Full compilation of all current inputs rejects new errors and requires the selected missing call to disappear. No parser or parallel method generator. Original unsupported contexts (e.g. duplicate guessed parameter names, unknown target/imports or insertion locations) fail without mutation. Host stages changes as preview/draft transaction, including another source file; no source disk writes.
+
+
+## Original method-reference completion (v22)
+
+Full original MemberReferenceCompletionProvider compiles with only the logging line removed. Its type dispatch, method-only/accessibility/instance-static filters, overload grouping, upper-bound recursion and constructor-keyword branch now handle JavaAnalysis MemberReferenceTree; ordinary dot-member completion stays on its existing path. Native prefix-only MatchLevel/Item facades preserve the existing RPC ABI and original javac owns types/members. Generic details use existing Types.asMemberOf; overload groups do not borrow one member's API metadata. No new parser, type inventory or persistent compiler. Original unsupported array-value/upper-bound intersection cases and permissive constructor-keyword behavior remain; no target-functional-interface inference or full fuzzy provider claim.
+
+
+## Compilation cache v23
+
+The running upstream JavaCompilerService cache keeps one compile when all sources match. The original needsCompilation method is locked under upstream/compilation-cache. The compiled adapter keeps that check with canonical file paths and exact editor text in place of timestamps. One stdio client can opt into snapshot-v1 for read-only queries. The cache also checks the model scope and ordered binary classpath identities, including Unix change time, and closes on change, failure, or EOF. The pinned upstream disables method-body partial reparse.
+
+## Identifier class completion (v24)
+
+The optional boolean matchLowercaseClasses follows the pinned IdentifierCompletionProvider class-query gate. Unspecified requests keep the previous exact-prefix behavior for earlier clients. The original Completions.kt matchLevel function and enum are extracted in JavaClassCompletionMatch.kt; the bundled AndroidIDE GPLv3 FuzzySearch inputs are pinned in upstream-lock.json. Only class inventory lookup uses this match policy. Scope, member and import queries retain their existing rules.
+
+## Project replacement draft overlays
+
+The component accepts up to 512 overlays per request with a cumulative 8 Mi UTF-16 character limit. Each editor overlay remains capped at 128 Ki UTF-16 characters. The JSON-RPC frame limit stays 16 MiB.
+
+## Method snapshot coverage in v32
+
+Constructors with explicit this or super calls use the existing javac attribution and class flow pass when the delegation kind and resolved constructor are stable. Changed targets fall back to full javac so overload changes and constructor cycles are checked by the original compiler.
+
+Named local classes can be added, removed or renamed when their names do not overlap other methods. Error-free method snapshots can answer completion and definition in other method bodies of the same type. Bounded syntax errors confined to a closed method body can be diagnosed by the original parser while the last valid attributed snapshot is retained. Unsupported parser errors and declaration changes use full compilation.

@@ -1,0 +1,38 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "optimize-ide-completion-latency",
+  "reviewer": "DirectSelfReview",
+  "verdict": "PENDING_COMPONENT_BUILD_AND_PERFORMANCE_VERIFICATION",
+  "findings": [],
+  "reviewed": [
+    "按固定 v33 对应源码恢复，全部上游锁校验；未退回旧版语言能力",
+    "后台 scanner 独立文件管理器，不共享 javac 符号；source-only fallback 不清类库索引；关闭取消并等待线程",
+    "索引完成边界仍安排候选刷新，普通编辑取消旧刷新且不重置相同候选列表",
+    "当前版本校验、即时完成唤醒、关闭信号清理与旧回执隔离",
+    "请求队列软淘汰、活动预热复用、暂停后拒绝新请求、关闭等待进程回收",
+    "预热只持应用 context / 不可变快照，不排在前台之后，未同步模型先失败",
+    "组件首次完整 SHA/manifest 校验、稳定文件身份缓存、同大小替换/恢复mtime/pin改变失效",
+    "远程源码包补齐 formatter-source-adaptation.json，Java pin 与 templates 依赖绑定未擅自变更"
+  ],
+  "resolved_during_review": [
+    "刚写入文件不立即缓存验证结果，防止同一文件系统时间刻度内状态复用",
+    "软淘汰等待传输槽的任务及时退出",
+    "取消已排队任务时立即通知调度器",
+    "索引在候选生成期间变为就绪时保留一次刷新标记",
+    "关闭索引出现异常时仍尝试关闭 compiler 文件资源",
+    "恢复源码后补齐远程打包必需的格式化适配输入"
+  ],
+  "verification": [
+    "113项宿主用例通过，0失败、0跳过；原生构建跳过",
+    "751个上游源码文件SHA与清单全部匹配",
+    "远程最小源码包清单、必需输入和摘要核验通过",
+    "暂存区手写实现及文档空白检查通过；原始上游CRLF/日志空白保留，详见whitespace-check.json"
+  ],
+  "limitations": [
+    "直接自审，非独立评审",
+    "6013 TCP超时，新组件未经编译或运行测试",
+    "未更新Java或模板pin，未完成新构件性能复测/设备UI验收",
+    "仓库Harness strict脚本与OpenSpecCLI缺失",
+    "产品规范与最终一致性验收保留Pending"
+  ]
+}

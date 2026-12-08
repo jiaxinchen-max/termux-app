@@ -1,0 +1,30 @@
+{
+  "androidide-javac": {
+    "expected": 604,
+    "actual": 604,
+    "bad": [],
+    "extra": [],
+    "missing": []
+  },
+  "androidide-java-format": {
+    "expected": 52,
+    "actual": 52,
+    "bad": [],
+    "extra": [],
+    "missing": []
+  },
+  "androidide-api-versions": {
+    "expected": 7,
+    "actual": 7,
+    "bad": [],
+    "extra": [],
+    "missing": []
+  },
+  "androidide-java-language": {
+    "expected": 88,
+    "actual": 88,
+    "bad": [],
+    "extra": [],
+    "missing": []
+  }
+}

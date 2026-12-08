@@ -54,7 +54,7 @@ def stage(component, target):
                 continue
             if relative.parts[0] in ('upstream', 'src', 'licenses', 'dependency-sources') or str(relative) in (
                 'build.gradle', 'README.md', 'LICENSE', 'upstream-lock.json', 'tooling-component.properties', 'source-adaptations.json',
-                'jaxp/build.gradle',
+                'jaxp/build.gradle', 'formatter-source-adaptation.json',
                 'properties-generator/build.gradle', 'dependency-lock.json'
             ) or relative.parts[:2] == ('jaxp', 'src'):
                 if path.is_symlink():

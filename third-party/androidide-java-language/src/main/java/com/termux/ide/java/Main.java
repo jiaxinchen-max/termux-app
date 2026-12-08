@@ -18,6 +18,12 @@ public final class Main {
         serve(input, output);
     }
     static void serve(InputStream input, OutputStream output) throws Exception {
+        try (JavaCompilationCache cache = new JavaCompilationCache()) {
+            serve(input, output, cache);
+        }
+    }
+
+    private static void serve(InputStream input, OutputStream output, JavaCompilationCache cache) throws Exception {
         byte[] frame;
         while ((frame = readFrame(input)) != null) {
             JsonObject request = JsonParser.parseString(new String(frame, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -29,9 +35,22 @@ public final class Main {
                     JsonObject metadata = new JsonObject(); metadata.addProperty("protocol", 1);
                     metadata.addProperty("compiler", "AndroidIDE@77ee1a3");
                     metadata.addProperty("completion", "imports-v1");
+                    metadata.addProperty("identifierClassCompletion", "upstream-match-levels-v1");
                     metadata.addProperty("diagnosticImports", "exact-types-v1");
+                    metadata.addProperty("diagnosticStaticImports", "exact-members-v1");
+                    metadata.addProperty("staticMemberCompletion", "expression-imports-v1");
+                    metadata.addProperty("completionIndex", "background-static-v1");
+                    metadata.addProperty("sourceDirectories", "exact-path-v1");
+                    metadata.addProperty("autoImports", "diagnostics-exact-v1");
+                    metadata.addProperty("unusedDeclarations", "original-visitor-rewrites-v1");
+                    metadata.addProperty("missingMethods", "original-rewrite-v1");
+                    metadata.addProperty("memberReferences", "original-provider-v1");
+                    metadata.addProperty("compilationCache", "snapshot-v1");
+                    metadata.addProperty("diagnosticWhitespaceReuse", "token-stable-v1");
+                    metadata.addProperty("draftOverlays", "bounded-project-v1");
                     metadata.addProperty("apiInformation", "android-platform-v1");
                     metadata.addProperty("importActions", "google-v1");
+                    metadata.addProperty("formattingStyle", "original-google-aosp-v1");
                     metadata.addProperty("sourceNavigation", "attachments-v1");
                     metadata.addProperty("codeGeneration", "abstract-methods-v1");
                     metadata.addProperty("accessors", "fields-v1");
@@ -45,11 +64,12 @@ public final class Main {
                     metadata.addProperty("signatureDocumentation", "attached-first-sentence-v1");
                     metadata.addProperty("signatureHelp", "overloads-v1"); response.add("result", metadata);
                 } else if (method.equals("language/shutdown")) { response.add("result", JsonNull.INSTANCE); }
-                else if (Arrays.asList("language/diagnostics", "language/complete", "language/add-import", "language/definition", "language/references", "language/signature", "language/format",
-                        "language/sort-imports", "language/remove-unused-imports", "language/implement-methods", "language/accessor-fields", "language/generate-accessors", "language/constructor-fields", "language/generate-constructor", "language/to-string-fields", "language/generate-to-string", "language/overridable-methods", "language/generate-overrides", "language/expand-selection", "language/add-throws", "language/suppress-unchecked", "language/remove-unused-throws").contains(method))
-                    response.add("result", analyze(method, request.getAsJsonObject("params")));
+                else if (Arrays.asList("language/diagnostics", "language/complete", "language/add-import", "language/add-static-import", "language/definition", "language/references", "language/signature", "language/format",
+                        "language/create-missing-method", "language/variable-to-statement", "language/field-to-block", "language/remove-method", "language/remove-class", "language/auto-imports", "language/apply-auto-imports", "language/sort-imports", "language/remove-unused-imports", "language/implement-methods", "language/accessor-fields", "language/generate-accessors", "language/constructor-fields", "language/generate-constructor", "language/to-string-fields", "language/generate-to-string", "language/overridable-methods", "language/generate-overrides", "language/expand-selection", "language/add-throws", "language/suppress-unchecked", "language/remove-unused-throws").contains(method))
+                    response.add("result", analyze(method, request.getAsJsonObject("params"), cache));
                 else throw new IOException("Unsupported Java language method: " + method);
             } catch (Exception error) {
+                try { cache.close(); } catch (IOException cleanup) { error.addSuppressed(cleanup); }
                 JsonObject failure = new JsonObject(); failure.addProperty("code", -32000);
                 failure.addProperty("message", error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage());
                 response.add("error", failure);
@@ -58,18 +78,28 @@ public final class Main {
             if (method.equals("language/shutdown")) return;
         }
     }
-    private static JsonObject analyze(String method, JsonObject params) throws Exception {
+    private static com.google.googlejavaformat.java.JavaFormatterOptions formatterOptions(JsonObject params)throws IOException {
+        String style="GOOGLE"; // Old clients retain the previously shipped wire default.
+        if(params.has("formatterStyle")){
+            JsonElement supplied=params.get("formatterStyle");
+            if(!supplied.isJsonPrimitive()||!supplied.getAsJsonPrimitive().isString())throw new IOException("Invalid Java formatter style");
+            style=supplied.getAsString();if(!style.equals("GOOGLE")&&!style.equals("AOSP"))throw new IOException("Invalid Java formatter style");
+        }
+        return new com.itsaky.androidide.lsp.java.models.JavaServerSettings(style.equals("GOOGLE")).getFormatterOptions();
+    }
+    private static JsonObject analyze(String method, JsonObject params, JavaCompilationCache cache) throws Exception {
         if (method.equals("language/format") || method.equals("language/sort-imports") || method.equals("language/remove-unused-imports")) {
             String text = params.get("text").getAsString();
             if (text.length() > 128 * 1024) throw new IOException("Invalid Java document");
             JsonObject result = new JsonObject(); result.add("version", params.get("version"));
             result.add("projectIdentity", params.get("projectIdentity"));
             result.addProperty("file", new File(params.get("file").getAsString()).getCanonicalPath());
+            com.google.googlejavaformat.java.JavaFormatterOptions options=formatterOptions(params);
             String formatted = method.equals("language/sort-imports")
-                ? com.google.googlejavaformat.java.ImportOrderer.reorderImports(text, com.google.googlejavaformat.java.JavaFormatterOptions.Style.GOOGLE)
+                ? com.google.googlejavaformat.java.ImportOrderer.reorderImports(text, options.style())
                 : method.equals("language/remove-unused-imports")
                     ? com.google.googlejavaformat.java.RemoveUnusedImports.removeUnusedImports(text)
-                    : new com.google.googlejavaformat.java.Formatter().formatSource(text);
+                    : new com.google.googlejavaformat.java.Formatter(options).formatSource(text);
             result.addProperty("formatted", formatted);
             return result;
         }
@@ -99,11 +129,18 @@ public final class Main {
         }
         JsonArray documents = params.getAsJsonArray("documents");
         if (documents != null) {
-            if (documents.size() > 12) throw new IOException("Too many open documents");
+            if (documents.size() > 512) throw new IOException("Too many Java draft overlays");
+            long draftCharacters = 0;
             for (JsonElement value : documents) {
                 JsonObject document = value.getAsJsonObject(); File path = new File(document.get("file").getAsString()).getCanonicalFile();
-                if (path.getName().endsWith(".java") && roots.stream().anyMatch(root -> path.toPath().startsWith(root.toPath())))
-                    sources.put(path.getPath(), new JavaAnalysis.Input(path, document.get("text").getAsString()));
+                if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException("Java request cancelled");
+                if (path.getName().endsWith(".java") && roots.stream().anyMatch(root -> path.toPath().startsWith(root.toPath()))) {
+                    String draft = document.get("text").getAsString();
+                    draftCharacters += draft.length();
+                    if (draft.length() > 128 * 1024 || draftCharacters > 8L * 1024 * 1024)
+                        throw new IOException("Java draft overlays exceed the text limit");
+                    sources.put(path.getPath(), new JavaAnalysis.Input(path, draft));
+                }
             }
         }
         String text = params.get("text").getAsString();
@@ -111,10 +148,47 @@ public final class Main {
         sources.put(file.getPath(), new JavaAnalysis.Input(file, text));
         JsonObject result = new JsonObject(); result.add("version", params.get("version"));
         result.add("projectIdentity", params.get("projectIdentity")); result.addProperty("file", file.getPath());
-        try (JavaAnalysis compiler = new JavaAnalysis(new ArrayList<>(sources.values()),
-                paths(module.getAsJsonArray("classpaths")), paths(module.getAsJsonArray("bootClasspaths")),
-                module.get("sourceVersion").getAsString(), module.get("type").getAsString().equals("Android"))) {
-            if (method.equals("language/diagnostics")) result.add("diagnostics", GSON.toJsonTree(compiler.diagnostics(params.has("includeUnusedThrows")&&params.get("includeUnusedThrows").getAsBoolean())));
+        List<File> classpath = paths(module.getAsJsonArray("classpaths"));
+        List<File> bootClasspath = paths(module.getAsJsonArray("bootClasspaths"));
+        boolean reuse = params.has("reuseCompiler") && params.get("reuseCompiler").getAsBoolean()
+                && Set.of("language/diagnostics", "language/complete", "language/signature",
+                    "language/definition", "language/references", "language/expand-selection").contains(method);
+        String scope = null;
+        if (reuse) {
+            JsonObject compilerInputs = module.deepCopy();
+            compilerInputs.remove("sourceAttachments");
+            scope = params.get("projectIdentity").getAsString() + "\n" + compilerInputs;
+        }
+        List<JavaAnalysis.Input> files = new ArrayList<>(sources.values());
+        boolean diagnostics = method.equals("language/diagnostics");
+        boolean unusedThrows = diagnostics && params.has("includeUnusedThrows") && params.get("includeUnusedThrows").getAsBoolean();
+        boolean declarations = diagnostics && params.has("includeUnusedDeclarations") && params.get("includeUnusedDeclarations").getAsBoolean();
+        if (reuse && diagnostics) {
+            List<JavaAnalysis.Problem> mapped = cache.whitespaceDiagnostics(scope, files, classpath, bootClasspath, file, unusedThrows, declarations);
+            String strategy = "whitespace";
+            if (mapped == null) {
+                mapped = cache.methodDiagnostics(scope, files, classpath, bootClasspath, file, unusedThrows, declarations);
+                strategy = "method-body";
+            }
+            if (mapped != null) {
+                result.addProperty("compilationCacheHit", true);
+                result.addProperty("diagnosticReuse", strategy);
+                result.add("diagnostics", GSON.toJsonTree(mapped));
+                return result;
+            }
+        }
+        String sourceVersion = module.get("sourceVersion").getAsString();
+        boolean android = module.get("type").getAsString().equals("Android");
+        boolean localQuery = reuse && (method.equals("language/complete") || method.equals("language/definition"));
+        int queryOffset = localQuery ? params.get("offset").getAsInt() : -1;
+        if (localQuery && (queryOffset < 0 || queryOffset > text.length())) throw new IOException("Invalid Java document offset");
+        try (JavaCompilationCache.Lease lease = localQuery
+                ? cache.borrowForQuery(scope, files, classpath, bootClasspath, sourceVersion, android, file, queryOffset)
+                : cache.borrow(scope, files, classpath, bootClasspath, sourceVersion, android)) {
+            JavaAnalysis compiler = lease.compiler;
+            if (reuse) result.addProperty("compilationCacheHit", lease.hit);
+            if (compiler.isMethodSnapshot()) result.addProperty("semanticReuse", "method-body");
+            if (diagnostics) result.add("diagnostics", GSON.toJsonTree(compiler.diagnostics(file, unusedThrows, declarations)));
             else {
                 int offset = params.get("offset").getAsInt();
                 if (offset < 0 || offset > text.length()) throw new IOException("Invalid Java document offset");
@@ -152,14 +226,54 @@ public final class Main {
                     result.add("fields",GSON.toJsonTree(generated.fields));result.addProperty("formatted",generated.formatted);
                     result.add("generatedMethods",GSON.toJsonTree(generated.generatedMethods));
                 }
-                if (method.equals("language/add-import")) {
+                if(Arrays.asList("language/variable-to-statement","language/field-to-block","language/remove-method","language/remove-class").contains(method)) {
+                    JsonObject problem=params.getAsJsonObject("diagnostic");
+                    if(problem==null||!file.getCanonicalPath().equals(problem.get("file").getAsString())||!"INFO".equals(problem.get("severity").getAsString()))throw new IOException("Invalid unused diagnostic");
+                    result.addProperty("formatted",compiler.fixUnusedDeclaration(file,problem.get("start").getAsLong(),problem.get("end").getAsLong(),problem.get("code").getAsString(),problem.get("message").getAsString(),method.substring("language/".length())));
+                }
+                if(method.equals("language/create-missing-method")) {
+                    JsonObject problem=params.getAsJsonObject("diagnostic");
+                    if(problem==null||!file.getCanonicalPath().equals(problem.get("file").getAsString())||!"ERROR".equals(problem.get("severity").getAsString()))throw new IOException("Invalid missing method diagnostic");
+                    int width=params.has("tabWidth")?params.get("tabWidth").getAsInt():4;boolean soft=!params.has("softTabs")||params.get("softTabs").getAsBoolean();
+                    JavaAnalysis.CreatedMethod generated=compiler.createMissingMethod(file,problem.get("start").getAsLong(),problem.get("end").getAsLong(),problem.get("code").getAsString(),problem.get("message").getAsString(),width,soft);
+                    result.addProperty("targetFile",generated.targetFile);result.addProperty("targetBefore",generated.targetBefore);result.addProperty("formatted",generated.formatted);
+                }
+                if(method.equals("language/auto-imports"))result.add("groups",GSON.toJsonTree(compiler.autoImports(file)));
+                if(method.equals("language/apply-auto-imports")) {
+                    JsonArray values=params.getAsJsonArray("selectedImports");
+                    if(values==null||values.size()>128)throw new IOException("Invalid import selection");
+                    Map<String,String> selected=new LinkedHashMap<>();
+                    for(JsonElement value:values) {
+                        JsonObject choice=value.getAsJsonObject();
+                        if(choice.size()!=2||!choice.has("name")||!choice.has("qualified")
+                            ||!choice.get("name").isJsonPrimitive()||!choice.get("name").getAsJsonPrimitive().isString()
+                            ||!choice.get("qualified").isJsonPrimitive()||!choice.get("qualified").getAsJsonPrimitive().isString()
+                            ||selected.putIfAbsent(choice.get("name").getAsString(),choice.get("qualified").getAsString())!=null)
+                            throw new IOException("Invalid or duplicate import choice");
+                    }
+                    result.addProperty("formatted",compiler.applyAutoImports(file,selected));
+                    result.add("importedNames",GSON.toJsonTree(selected.values()));
+                }
+                if (method.equals("language/add-import") || method.equals("language/add-static-import")) {
                     JsonObject problem = params.getAsJsonObject("diagnostic");
                     if (problem == null || !file.getCanonicalPath().equals(problem.get("file").getAsString())
                             || !"ERROR".equals(problem.get("severity").getAsString())) throw new IOException("Invalid import diagnostic");
                     result.add("completions", GSON.toJsonTree(compiler.addImport(file, problem.get("start").getAsLong(),
-                        problem.get("end").getAsLong(), problem.get("code").getAsString())));
+                        problem.get("end").getAsLong(), problem.get("code").getAsString(), method.equals("language/add-static-import"))));
                 }
-                if (method.equals("language/complete")) result.add("completions", GSON.toJsonTree(compiler.complete(file, offset)));
+                if (method.equals("language/complete")) {
+                    JsonElement setting = params.get("matchLowercaseClasses");
+                    if (setting != null && (!setting.isJsonPrimitive() || !setting.getAsJsonPrimitive().isBoolean()))
+                        throw new IOException("Invalid Java class completion preference");
+                    Boolean matchLowercase = setting == null ? null : setting.getAsBoolean();
+                    boolean staticCompletions = params.has("allowStaticMemberCompletion")
+                        && params.get("allowStaticMemberCompletion").getAsBoolean();
+                    JavaStaticMemberIndex index = staticCompletions ? cache.staticMembers(lease) : null;
+                    boolean indexPending = index != null && index.pending();
+                    result.add("completions", GSON.toJsonTree(compiler.complete(file, offset, matchLowercase,
+                        staticCompletions, index)));
+                    result.addProperty("completionIndexPending", indexPending);
+                }
                 if(method.equals("language/constructor-fields")||method.equals("language/generate-constructor")) {
                     int width=params.has("tabWidth")?params.get("tabWidth").getAsInt():4;
                     if(width!=2&&width!=4&&width!=6&&width!=8)throw new IOException("Invalid indentation width");
@@ -206,6 +320,7 @@ public final class Main {
                 }
                 if (method.equals("language/signature")) result.add("signatures", GSON.toJsonTree(compiler.signatures(file, offset, attachments(module))));
             }
+            cache.verify(lease, classpath, bootClasspath);
         }
         return result;
     }

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.ide.IdeEditorSettingsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-08T08:42:14" hostname="tpl-0dd3" time="0.84">
+  <properties/>
+  <testcase name="javaFormatterStyleUsesOriginalAospDefaultAndPersistsGoogleOnlyWhenSelected" classname="com.termux.ui.ide.IdeEditorSettingsTest" time="0.048"/>
+  <testcase name="softTabWidthAndBackspaceSettingsChangeActualEdits" classname="com.termux.ui.ide.IdeEditorSettingsTest" time="0.165"/>
+  <testcase name="hardTabIndentationNormalizesSelectedLinesAndUndoesAsOneEdit" classname="com.termux.ui.ide.IdeEditorSettingsTest" time="0.119"/>
+  <testcase name="malformedOrOutOfRangePreferencesFallBackWithoutBreakingEditorStartup" classname="com.termux.ui.ide.IdeEditorSettingsTest" time="0.056"/>
+  <testcase name="javaIndentationAndBracketSettingsAreIndependentAndOptOut" classname="com.termux.ui.ide.IdeEditorSettingsTest" time="0.044"/>
+  <testcase name="applyingWrappingAndFontSettingsPreservesBufferSelectionAndUndo" classname="com.termux.ui.ide.IdeEditorSettingsTest" time="0.258"/>
+  <testcase name="customFontIsOptInPersistsAndDefaultsRejectMalformedValues" classname="com.termux.ui.ide.IdeEditorSettingsTest" time="0.036"/>
+  <testcase name="codeKeyboardUsesOriginalDefaultAndKeepsBaseInputFlags" classname="com.termux.ui.ide.IdeEditorSettingsTest" time="0.112"/>
+  <system-out><![CDATA[WARN: No type identifier when getting name for resource number 0x00000000
+WARN: No type identifier when getting name for resource number 0x00000000
+WARN: No type identifier when getting name for resource number 0x00000000
+WARN: No type identifier when getting name for resource number 0x00000000
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

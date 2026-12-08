@@ -1,0 +1,120 @@
+{
+  "suites": [
+    {
+      "name": "com.termux.ui.activity.IdeCompletionDelayActivityTest",
+      "tests": "14",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "time": "21.403"
+    },
+    {
+      "name": "com.termux.ui.activity.IdeProjectCloseActivityTest",
+      "tests": "13",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "time": "17.504"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeAutoDiagnosticsTest",
+      "tests": "15",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "time": "0.016"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeCompletionAdapterTest",
+      "tests": "3",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "time": "2.55"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeCompletionDelaySettingsTest",
+      "tests": "6",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "time": "6.512"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeCompletionLanguageTest",
+      "tests": "10",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "time": "1.351"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeCompletionSnapshotTest",
+      "tests": "13",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "time": "0.053"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeEditorSettingsTest",
+      "tests": "8",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "time": "0.84"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeLanguageCloseTest",
+      "tests": "6",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "time": "0.519"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeLanguageRequestSlotTest",
+      "tests": "2",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "time": "0.107"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeToolingRpcTest",
+      "tests": "4",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "time": "0.007"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeToolingRuntimeTest",
+      "tests": "8",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "time": "6.864"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeXmlCompletionSnapshotTest",
+      "tests": "11",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "time": "0.011"
+    }
+  ],
+  "tests": 113,
+  "skipped": 0,
+  "failures": 0,
+  "errors": 0,
+  "logs": [
+    "host-final-tests-retry.log",
+    "host-refinement-tests.log"
+  ],
+  "limitations": [
+    "Host Java/resource unit tests; native CMake/NDK tasks skipped",
+    "New standalone component has not been built or tested"
+  ]
+}

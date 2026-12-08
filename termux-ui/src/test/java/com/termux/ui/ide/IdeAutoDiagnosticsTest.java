@@ -7,6 +7,61 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class IdeAutoDiagnosticsTest {
+    @Test public void newTypingDiscardsReceiptButPauseStillHardCancelsDrainingWork() {
+        Queue queue = new Queue(); int[] cancelled = {0}, superseded = {0}; long[] time = {0};
+        IdeAutoDiagnostics<Integer, String> engine = new IdeAutoDiagnostics<>(() -> time[0],
+            new IdeAutoDiagnostics.View<Integer, String>() {
+                public Integer capture() { return 1; }
+                public IdeAutoDiagnostics.Task<String> task(Integer snapshot) {
+                    return new IdeAutoDiagnostics.Task<String>() {
+                        public String run() { return "discarded"; }
+                        public void cancel() { cancelled[0]++; }
+                        public void supersede() { superseded[0]++; }
+                    };
+                }
+                public boolean current(Integer snapshot) { return true; }
+                public void complete(Integer snapshot, String value, Exception failure) { fail("Stale receipt"); }
+                public void state(IdeAutoDiagnostics.State state) { }
+            }, queue);
+        engine.enabled(true); engine.paused(false); time[0] = 2000; engine.tick();
+        engine.supersede(); engine.enabled(true);
+        assertEquals(1, superseded[0]); assertEquals(0, cancelled[0]);
+        engine.paused(true); assertEquals(1, cancelled[0]);
+        queue.run(); engine.tick(); engine.close();
+    }
+    @Test public void resultSignalsImmediatelyAndClosedJobsCannotRetainOrWakeHost() {
+        Fixture f = new Fixture(); int[] wakes = {0};
+        f.engine.onReady(() -> { wakes[0]++; f.engine.tick(); });
+        f.enable(); f.idle(); f.queue.run();
+        assertEquals(1, wakes[0]);
+        assertEquals(Collections.singletonList("v0"), f.published);
+        f.version++; f.engine.changed(); f.idle();
+        f.engine.close(); f.queue.run();
+        assertEquals(1, wakes[0]);
+        assertEquals(Collections.singletonList("v0"), f.published);
+    }
+    @Test public void removedQueuedWorkSignalsSoLatestInputDoesNotWaitForThePoll() throws Exception {
+        CountDownLatch started = new CountDownLatch(1), release = new CountDownLatch(1);
+        ThreadPoolExecutor lane = new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>());
+        Fixture f = new Fixture();
+        IdeAutoDiagnostics<Integer, String> engine = new IdeAutoDiagnostics<>(() -> f.now, f, lane);
+        java.util.concurrent.atomic.AtomicInteger wakes = new java.util.concurrent.atomic.AtomicInteger();
+        engine.onReady(wakes::incrementAndGet);
+        try {
+            lane.execute(() -> {
+                started.countDown();
+                try { release.await(); } catch (InterruptedException cancelled) { Thread.currentThread().interrupt(); }
+            });
+            assertTrue(started.await(2, TimeUnit.SECONDS));
+            engine.enabled(true); engine.paused(false); f.now = 2000; engine.tick();
+            assertEquals(1, lane.getQueue().size());
+            engine.supersede(); assertEquals(1, wakes.get()); assertTrue(lane.getQueue().isEmpty());
+            engine.enabled(true); engine.tick();
+            assertEquals(4000, engine.wakeupAt()); assertTrue(f.published.isEmpty());
+        } finally {
+            engine.close(); release.countDown(); lane.shutdownNow(); assertTrue(lane.awaitTermination(2, TimeUnit.SECONDS));
+        }
+    }
     private static final class Queue implements Executor {
         final ArrayDeque<Runnable> tasks = new ArrayDeque<>();
         public void execute(Runnable task) { tasks.add(task); }

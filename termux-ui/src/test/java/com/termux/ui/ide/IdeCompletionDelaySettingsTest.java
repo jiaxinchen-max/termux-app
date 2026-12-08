@@ -44,7 +44,7 @@ public class IdeCompletionDelaySettingsTest {
     }
     @Test public void oldAndMalformedPreferencesKeepLanguageSwitchesAndUseDefaultDelay() {
         prefs().edit().putBoolean("automaticJavaCompletion", false).putBoolean("automaticXmlCompletion", true).commit();
-        assertEquals(2000, IdeEditorSettings.load(activity).completionDelayMillis);
+        assertEquals(300, IdeEditorSettings.load(activity).completionDelayMillis);
         for (int invalid : new int[]{-100, 0, 199, 201, 2050, 5001, Integer.MAX_VALUE}) {
             prefs().edit().putInt("completionDelayMillis", invalid).commit(); assertDefaults();
         }
@@ -54,7 +54,7 @@ public class IdeCompletionDelaySettingsTest {
     }
     private void assertDefaults() {
         IdeEditorSettings settings = IdeEditorSettings.load(activity);
-        assertEquals(2000, settings.completionDelayMillis);
+        assertEquals(300, settings.completionDelayMillis);
         assertFalse(settings.automaticJavaCompletion); assertTrue(settings.automaticXmlCompletion);
     }
     @Test public void validValuesPersistAndSavingInvalidDelayNormalizesIt() {
@@ -63,15 +63,15 @@ public class IdeCompletionDelaySettingsTest {
             assertEquals(value, IdeEditorSettings.load(activity).completionDelayMillis);
         }
         IdeEditorSettings settings = IdeEditorSettings.load(activity); settings.completionDelayMillis=299; settings.save(activity);
-        assertEquals(2000, IdeEditorSettings.load(activity).completionDelayMillis);
+        assertEquals(300, IdeEditorSettings.load(activity).completionDelayMillis);
     }
     @Test public void sliderTracksMillisecondsButCancelDoesNotSaveOrApply() {
-        show(); assertEquals(18, slider().getProgress()); assertEquals(48, slider().getMax());
+        show(); assertEquals(1, slider().getProgress()); assertEquals(48, slider().getMax());
         slider().setProgress(0); assertEquals(activity.getString(R.string.ide_completion_delay, 200), slider().getContentDescription());
         assertNotNull(text(dialog.getWindow().getDecorView(), activity.getString(R.string.ide_completion_delay, 200)));
         slider().setProgress(48); toggle(R.string.ide_java_completion_enable).performClick();
         button(AlertDialog.BUTTON_NEGATIVE);
-        assertEquals(2000, IdeEditorSettings.load(activity).completionDelayMillis);
+        assertEquals(300, IdeEditorSettings.load(activity).completionDelayMillis);
         assertTrue(IdeEditorSettings.load(activity).automaticJavaCompletion); assertEquals(0, applied);
     }
     @Test public void independentSwitchesDisableSliderWithoutLosingValueAndConfirmPersists() {
@@ -92,20 +92,20 @@ public class IdeCompletionDelaySettingsTest {
         IdeEditorSettings settings = new IdeEditorSettings(); settings.completionDelayMillis=5000;
         settings.automaticJavaCompletion=false; settings.automaticXmlCompletion=false; settings.save(activity);
         show(); slider().setProgress(1); button(AlertDialog.BUTTON_NEUTRAL);
-        settings=IdeEditorSettings.load(activity); assertEquals(2000, settings.completionDelayMillis);
+        settings=IdeEditorSettings.load(activity); assertEquals(300, settings.completionDelayMillis);
         assertTrue(settings.automaticJavaCompletion); assertTrue(settings.automaticXmlCompletion); assertEquals(1, applied);
     }
     @Test @Config(sdk = 25) public void keyboardAndAccessibleTooltipWorkWithoutChangingSwitchesOrSaving() {
         show(); slider().requestFocus();
         slider().dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
         slider().dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_RIGHT));
-        assertEquals(19, slider().getProgress());
-        TextView label=text(dialog.getWindow().getDecorView(), activity.getString(R.string.ide_completion_delay, 2100));
+        assertEquals(2, slider().getProgress());
+        TextView label=text(dialog.getWindow().getDecorView(), activity.getString(R.string.ide_completion_delay, 400));
         assertNotNull(label); assertEquals(slider().getId(), label.getLabelFor());
         assertNull(text(dialog.getWindow().getDecorView(), activity.getString(R.string.ide_completion_delay_help)));
         assertTrue(ViewCompat.performAccessibilityAction(label,
             AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_SHOW_TOOLTIP.getId(), null));
         assertTrue(toggle(R.string.ide_java_completion_enable).isChecked()); assertEquals(0, applied);
-        assertEquals(2000, IdeEditorSettings.load(activity).completionDelayMillis);
+        assertEquals(300, IdeEditorSettings.load(activity).completionDelayMillis);
     }
 }

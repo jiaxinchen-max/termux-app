@@ -1,0 +1,16 @@
+{
+  "revision": "77ee1a315f34b9ed74a9da94f94a0dc276f72ff6",
+  "original_sources": {
+    "java/lsp/src/main/java/com/itsaky/androidide/lsp/java/models/JavaServerSettings.java": "77eaf846ab3c4ef573549dda237aa7c5e0e21d51da4f31a72cf218d6f9e98134",
+    "utilities/preferences/src/main/java/com/itsaky/androidide/preferences/internal/JavaPreferences.kt": "d0037da4384d7e7981fe81c7dc688945d3b92d646e2614e73e42426c58a980b3"
+  },
+  "compiled_methods": [
+    "JavaServerSettings.getFormatterOptions",
+    "JavaServerSettings.getStyle"
+  ],
+  "method_bodies_modified": false,
+  "preference_transport": "Validated RPC GOOGLE/AOSP boolean replaces Android preference-manager access; no formatter algorithm change",
+  "helper_sha256": "b9bbdf2a7cfb49164432b341e7daee873ab0a493ea7410951e650692bccc86a1",
+  "compiled_class": "com.itsaky.androidide.lsp.java.models.JavaServerSettings",
+  "host_preferences_adaptation": "Only Android preference transport/lifecycle removed; original method bodies and declaring class name retained"
+}

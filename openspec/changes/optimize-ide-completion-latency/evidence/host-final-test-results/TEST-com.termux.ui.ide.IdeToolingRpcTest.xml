@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.ide.IdeToolingRpcTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-08T08:42:16" hostname="tpl-0dd3" time="0.007">
+  <properties/>
+  <testcase name="aTimedOutRequestDoesNotPoisonNextRequest" classname="com.termux.ui.ide.IdeToolingRpcTest" time="0.002"/>
+  <testcase name="handlesServerCallbackWhileRequestIsPendingAndFailsOnDisconnect" classname="com.termux.ui.ide.IdeToolingRpcTest" time="0.004"/>
+  <testcase name="malformedOrOversizedFramesAreRejectedBeforeAllocation" classname="com.termux.ui.ide.IdeToolingRpcTest" time="0.0"/>
+  <testcase name="framingUsesBytesAndLeavesNextFrameIntact" classname="com.termux.ui.ide.IdeToolingRpcTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

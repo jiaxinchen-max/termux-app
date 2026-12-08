@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.ide.IdeCompletionAdapterTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-08T08:42:04" hostname="tpl-0dd3" time="2.55">
+  <properties/>
+  <testcase name="accessibilityFontScaleKeepsBothLinesInsideAdvertisedHeight" classname="com.termux.ui.ide.IdeCompletionAdapterTest" time="2.194"/>
+  <testcase name="independentTypeApiColorsRecycleAndLargeFontRows" classname="com.termux.ui.ide.IdeCompletionAdapterTest" time="0.185"/>
+  <testcase name="longResourcePathsCannotWrapBeyondAdvertisedPopupRowHeight" classname="com.termux.ui.ide.IdeCompletionAdapterTest" time="0.171"/>
+  <system-out><![CDATA[WARN: No type identifier when getting name for resource number 0x00000000
+WARN: No type identifier when getting name for resource number 0x00000000
+WARN: No type identifier when getting name for resource number 0x00000000
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.ide.IdeCompletionLanguageTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-08T08:42:13" hostname="tpl-0dd3" time="1.351">
+  <properties/>
+  <testcase name="typeAndHeaderImportApplyAsOneUndoAndPreserveRetainedContentAndCursor" classname="com.termux.ui.ide.IdeCompletionLanguageTest" time="0.165"/>
+  <testcase name="xmlCompletionOptOutIsIndependentAndMalformedValuesUseTheDefault" classname="com.termux.ui.ide.IdeCompletionLanguageTest" time="0.038"/>
+  <testcase name="visibleItemCannotApplyAfterWorkspaceOrCursorChangedAndClearDropsPublisherInput" classname="com.termux.ui.ide.IdeCompletionLanguageTest" time="0.138"/>
+  <testcase name="publishedSemanticItemReplacesTokenAndKeepsOneUndoStep" classname="com.termux.ui.ide.IdeCompletionLanguageTest" time="0.18"/>
+  <testcase name="importActionAppliesMinimalBlockOnceAndPreservesBodySelection" classname="com.termux.ui.ide.IdeCompletionLanguageTest" time="0.155"/>
+  <testcase name="diagnosticImportOnlyPreservesIdentifierAndSelectionAndUndoesOnce" classname="com.termux.ui.ide.IdeCompletionLanguageTest" time="0.124"/>
+  <testcase name="xmlFlagEditUsesPublishedRangeAndUndoesWithoutChangingQuotesOrOtherFlags" classname="com.termux.ui.ide.IdeCompletionLanguageTest" time="0.151"/>
+  <testcase name="deletionRejectsOldRowAndRefreshedWiderPrefixReplacesSuffixWithUndo" classname="com.termux.ui.ide.IdeCompletionLanguageTest" time="0.122"/>
+  <testcase name="automaticCompletionDefaultsOnAndPersistsAnExplicitOptOut" classname="com.termux.ui.ide.IdeCompletionLanguageTest" time="0.043"/>
+  <testcase name="deletionVisibilityReceiptSurvivesPopupDismissalDuringContentEvent" classname="com.termux.ui.ide.IdeCompletionLanguageTest" time="0.233"/>
+  <system-out><![CDATA[WARN: No type identifier when getting name for resource number 0x00000000
+WARN: No type identifier when getting name for resource number 0x00000000
+WARN: No type identifier when getting name for resource number 0x00000000
+WARN: No type identifier when getting name for resource number 0x00000000
+WARN: No type identifier when getting name for resource number 0x00000000
+WARN: No type identifier when getting name for resource number 0x00000000
+WARN: No type identifier when getting name for resource number 0x00000000
+WARN: No type identifier when getting name for resource number 0x00000000
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
