@@ -1469,8 +1469,11 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             if (!editorFullscreen) menu.add(0, View.NO_ID, 1, R.string.ide_editor_fullscreen)
                 .setIcon(IdeWorkspaceToolbar.actionIcon(this, R.drawable.ide_ic_fullscreen))
                 .setOnMenuItemClickListener(item -> { toggleEditorFullscreen(); return true; });
+            menu.add(0, View.NO_ID, 2, R.string.ide_keys_layout)
+                .setIcon(IdeWorkspaceToolbar.actionIcon(this, R.drawable.local_games_ic_edit))
+                .setOnMenuItemClickListener(item -> { showEditorKeyboardSettings(); return true; });
         }
-        menu.add(0, View.NO_ID, 2, R.string.ide_ui_font_size)
+        menu.add(0, View.NO_ID, 3, R.string.ide_ui_font_size)
             .setIcon(IdeWorkspaceToolbar.actionIcon(this, R.drawable.local_games_ic_settings))
             .setOnMenuItemClickListener(item -> { showUiFontSettings(); return true; });
         addActions(menu, false);
@@ -3409,6 +3412,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             case APPEARANCE:
                 preferenceRow(R.string.ide_ui_font_size, this::showUiFontSettings);
                 preferenceRow(R.string.ide_editor_settings, this::showEditorSettings);
+                preferenceRow(R.string.ide_keys_layout, this::showEditorKeyboardSettings);
                 break;
             case GRADLE:
                 preferenceRow(R.string.ide_gradle_preferences, this::showGradlePreferences);
@@ -3607,6 +3611,12 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                 recreate();
             })
             .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void showEditorKeyboardSettings() {
+        settingsDialog = IdeEditorKeysDialog.show(this, () -> {
+            if (editorKeys != null) editorKeys.reload();
+        });
     }
 
     private void showEditorSettings() {

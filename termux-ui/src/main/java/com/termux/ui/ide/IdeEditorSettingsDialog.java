@@ -39,9 +39,11 @@ public final class IdeEditorSettingsDialog {
             @Override public void onStopTrackingTouch(SeekBar bar) { }
         });
         toggle(context, fields, R.string.ide_editor_extra_keys, settings.extraKeys, value -> settings.extraKeys = value);
-        TextView layout=label(context, fields, context.getString(R.string.ide_keys_layout));
+        Button layout = new Button(context);
+        layout.setText(R.string.ide_keys_layout);
+        layout.setAllCaps(false);
         layout.setMinHeight(Math.round(44*context.getResources().getDisplayMetrics().density));
-        layout.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        fields.addView(layout);
         layout.setId(R.id.ide_keys_layout); IdeHelp.bind(layout,R.string.ide_keys_help);
         AlertDialog[] layoutDialog={null};
         layout.setOnClickListener(v -> {

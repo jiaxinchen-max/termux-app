@@ -81,7 +81,7 @@ public final class IdeEditorKeys {
 
     static String codingLayout(Context context) {
         String controls = "[['ESC','TAB','HOME','UP','END','BKSP','DEL'],\n"
-            + "['SHIFT','CTRL','LEFT','DOWN','RIGHT',{key:'SPACE',display:'␣'},'ENTER'],\n"
+            + "['SHIFT','CTRL','ALT','LEFT','DOWN','RIGHT',{key:'SPACE',display:'␣'},'ENTER'],\n"
             + "[{key:'UNDO',display:'↶'},{key:'REDO',display:'↷'},'COPY','CUT','PASTE','SAVE']]";
         String letters = "[['q','w','e','r','t','y','u','i','o','p'],\n"
             + "['a','s','d','f','g','h','j','k','l','BKSP'],\n"

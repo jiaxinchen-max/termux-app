@@ -18,8 +18,17 @@ import java.util.Properties;
 import java.util.function.Consumer;
 
 /** Stages the terminal-compatible matrix; the same widget previews it without an input client. */
-final class IdeEditorKeysDialog {
+public final class IdeEditorKeysDialog {
     private IdeEditorKeysDialog() { }
+
+    public static AlertDialog show(Context context, Runnable applied) {
+        IdeEditorSettings settings = IdeEditorSettings.load(context);
+        return show(context, settings.keySchemes(), schemes -> {
+            settings.saveKeySchemes(context, schemes);
+            applied.run();
+        });
+    }
+
     static AlertDialog show(Context context, IdeEditorKeySchemes draft, Consumer<IdeEditorKeySchemes> confirmed) {
         int unit=Math.round(context.getResources().getDisplayMetrics().density);
         LinearLayout body=new LinearLayout(context); body.setOrientation(LinearLayout.VERTICAL); body.setPadding(12*unit,0,12*unit,0);
@@ -36,6 +45,9 @@ final class IdeEditorKeysDialog {
         IdeHelp.bind(more,R.string.ide_keys_help);
         header.addView(more,new LinearLayout.LayoutParams(44*unit,44*unit));
         body.addView(header,new LinearLayout.LayoutParams(-1,-2));
+        TextView swipeHint = new TextView(context);
+        swipeHint.setText(R.string.ide_keys_preview_swipe);
+        body.addView(swipeHint, new LinearLayout.LayoutParams(-1, -2));
         IdeEditorKeyboardView preview = new IdeEditorKeyboardView(context);
         preview.setId(R.id.ide_keys_preview);
         body.addView(preview,new LinearLayout.LayoutParams(-1,0));
@@ -47,7 +59,9 @@ final class IdeEditorKeysDialog {
         body.addView(input,new LinearLayout.LayoutParams(-1,-2));
         Consumer<Boolean> refresh = reportError -> {
             try {
-                int height = preview.load(IdeEditorKeys.pages(input.getText().toString()), preview.getCurrentItem());
+                java.util.List<IdeEditorKeys.Page> pages = IdeEditorKeys.pages(input.getText().toString());
+                int height = preview.load(pages, preview.getCurrentItem());
+                swipeHint.setVisibility(pages.size() > 1 ? View.VISIBLE : View.GONE);
                 preview.getLayoutParams().height=height; preview.requestLayout();
                 input.setError(null);
             } catch (JSONException error) {

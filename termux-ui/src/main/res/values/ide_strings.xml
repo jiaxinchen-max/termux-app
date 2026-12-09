@@ -125,12 +125,13 @@
     <string name="ide_loading_projects">Loading projects…</string>
     <string name="ide_all_projects">All projects</string>
     <string name="ide_editor_extra_keys">Editor extra keys</string>
-    <string name="ide_keys_layout">Extra keys layout</string>
+    <string name="ide_keys_layout">Edit shortcut keyboard</string>
+    <string name="ide_keys_preview_swipe">Swipe to switch pages. Tap Shift, Ctrl or Alt to select it, then tap again to release.</string>
     <string name="ide_keys_preview">Preview</string>
     <string name="ide_keys_options">Layout options</string>
     <string name="ide_keys_copy_terminal">Copy terminal layout</string>
     <string name="ide_keys_invalid">Invalid layout: %1$s</string>
-    <string name="ide_keys_help">Arrange any keys in each row or page. Example with two pages: [[[\'TAB\',\'1\'],[\'a\']],[[\'BKSP\',\'/\']]]. Page objects with optional name and keys also work. Swipe left or right across the keyboard to change pages. Swipe up on a key to use its popup. Confirm both dialogs to save.</string>
+    <string name="ide_keys_help">Arrange any keys in each row or page. Example with two pages: [[[\'TAB\',\'1\'],[\'a\']],[[\'BKSP\',\'/\']]]. Page objects with optional name and keys also work. Swipe left or right across the keyboard to change pages. Swipe up on a key to use its popup. Confirm to save. When opened from Editor settings, confirm that dialog as well.</string>
     <string name="ide_keys_page">Keyboard page %1$d of %2$d</string>
     <string name="ide_keys_standard">Standard shortcuts</string>
     <string name="ide_keys_coding">Programming keyboard</string>

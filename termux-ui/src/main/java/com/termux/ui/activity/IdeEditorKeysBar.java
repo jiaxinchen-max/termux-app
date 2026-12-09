@@ -35,11 +35,12 @@ final class IdeEditorKeysBar extends FrameLayout implements ViewTreeObserver.OnP
                     keyboard.cancelInteractions();
                     return;
                 }
-                int meta=0;
-                if (Boolean.TRUE.equals(keys.readSpecialButton(SpecialButton.CTRL,true))) meta|=KeyEvent.META_CTRL_ON;
-                if (Boolean.TRUE.equals(keys.readSpecialButton(SpecialButton.ALT,true))) meta|=KeyEvent.META_ALT_ON;
-                if (Boolean.TRUE.equals(keys.readSpecialButton(SpecialButton.SHIFT,true))) meta|=KeyEvent.META_SHIFT_ON;
-                IdeEditorKeys.perform(editor,info,meta,save);
+                int modifier = IdeEditorKeys.modifier(info.getKey());
+                if (!info.isMacro() && modifier != 0) {
+                    keyboard.toggleModifier(modifier);
+                    return;
+                }
+                IdeEditorKeys.perform(editor,info,keyboard.modifiers(),save);
             }
             @Override public boolean performExtraKeyButtonHapticFeedback(View v, ExtraKeyButton info, MaterialButton b) { return false; }
         });

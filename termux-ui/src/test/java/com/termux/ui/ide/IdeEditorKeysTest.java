@@ -59,7 +59,7 @@ public class IdeEditorKeysTest {
     @Test public void corruptPreferencesFallBackAndEditorLayoutNeverWritesTerminalSettings() throws Exception {
         android.content.Context context=RuntimeEnvironment.getApplication();
         context.getSharedPreferences(IdeEditorSettings.PREFERENCES,0).edit().clear().putString("extraKeysLayout","[[").commit();
-        assertEquals(IdeEditorKeys.DEFAULT,IdeEditorSettings.load(context).keySchemes().layout(context));
+        assertEquals(IdeEditorKeys.codingLayout(context),IdeEditorSettings.load(context).keySchemes().layout(context));
         IdeEditorSettings settings=IdeEditorSettings.load(context);settings.extraKeysLayout="[['TAB'],['LEFT','RIGHT']]";settings.extraKeys=false;settings.save(context);
         assertEquals(settings.extraKeysLayout,IdeEditorSettings.load(context).extraKeysLayout);
         assertFalse(IdeEditorSettings.load(context).extraKeys);
@@ -75,6 +75,26 @@ public class IdeEditorKeysTest {
         String custom="[['TAB','CTRL','ALT']]";
         preferences.edit().putString("extraKeysLayout",custom).commit();
         assertEquals(custom,IdeEditorSettings.load(context).extraKeysLayout);
+    }
+
+    @Test public void freshAndUntouchedLegacyDefaultsUseCodingPagesButSavedChoicesArePreserved() throws Exception {
+        android.content.Context context = RuntimeEnvironment.getApplication();
+        android.content.SharedPreferences preferences = context.getSharedPreferences(IdeEditorSettings.PREFERENCES, 0);
+        preferences.edit().clear().commit();
+        assertEquals(3, IdeEditorKeys.pages(IdeEditorSettings.load(context).keySchemes().layout(context)).size());
+        for (String previous : new String[]{IdeEditorKeys.LEGACY_DEFAULT, IdeEditorKeys.DEFAULT}) {
+            preferences.edit().putString("extraKeysLayout", previous).commit();
+            assertEquals(IdeEditorKeySchemes.CODING, IdeEditorSettings.load(context).keySchemes().activeId());
+        }
+        IdeEditorSettings settings = IdeEditorSettings.load(context);
+        IdeEditorKeySchemes schemes = settings.keySchemes();
+        schemes.select(IdeEditorKeySchemes.STANDARD);
+        settings.saveKeySchemes(context, schemes);
+        assertEquals(IdeEditorKeys.DEFAULT, IdeEditorSettings.load(context).keySchemes().layout(context));
+
+        String legacyCustom = "[['TAB','a','2']]";
+        preferences.edit().remove("extraKeySchemes").putString("extraKeysLayout", legacyCustom).commit();
+        assertEquals(legacyCustom, IdeEditorSettings.load(context).keySchemes().layout(context));
     }
     @Test public void savesNamedSchemesAndRestoresTheCodingPagesWithoutChangingLegacyKeys() throws Exception {
         android.content.Context context=RuntimeEnvironment.getApplication();

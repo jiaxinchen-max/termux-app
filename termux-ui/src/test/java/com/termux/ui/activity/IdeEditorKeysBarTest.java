@@ -71,6 +71,63 @@ public class IdeEditorKeysBarTest {
         }
     }
 
+    @Test public void modifiersStaySelectedAcrossTypingAndPagesUntilTappedAgain() throws Exception {
+        try (ActivityController<Activity> host = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = host.get();
+            activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+            host.windowFocusChanged(true);
+            IdeEditorSettings settings = new IdeEditorSettings();
+            settings.extraKeysLayout = "[[['SHIFT','CTRL','ALT']],[['a','SHIFT']]]";
+            settings.softKeyboard = false;
+            settings.save(activity);
+            FrameLayout area = new FrameLayout(activity);
+            IdeCodeEditor editor = new IdeCodeEditor(activity);
+            area.addView(editor, new FrameLayout.LayoutParams(-1, -1));
+            activity.setContentView(area);
+            try (IdeEditorKeysBar bar = new IdeEditorKeysBar(activity, area, editor, () -> true, () -> {})) {
+                editor.setText(new IdeEditorBuffer(""));
+                for (int i = 0; i < 300 && !editor.isEditable(); i++) {
+                    Shadows.shadowOf(Looper.getMainLooper()).idle();
+                    Thread.sleep(10);
+                }
+                editor.requestFocus();
+                bar.onPreDraw();
+                layout(area);
+                IdeEditorKeyboardView pager = (IdeEditorKeyboardView) bar.getChildAt(0);
+                pager.keys().getChildAt(0).performClick();
+                assertTrue(pager.keys().getChildAt(0).isSelected());
+                swipe(pager, true);
+                pager.keys().getChildAt(0).performClick();
+                pager.keys().getChildAt(0).performClick();
+                assertEquals("AA", editor.getText().toString());
+                assertTrue(pager.keys().getChildAt(1).isSelected());
+                pager.keys().getChildAt(1).performClick();
+                assertFalse(pager.keys().getChildAt(1).isSelected());
+                pager.keys().getChildAt(0).performClick();
+                assertEquals("AAa", editor.getText().toString());
+
+                swipe(pager, false);
+                pager.keys().getChildAt(1).performClick();
+                pager.keys().getChildAt(2).performClick();
+                assertEquals(KeyEvent.META_CTRL_ON | KeyEvent.META_ALT_ON, pager.modifiers());
+                pager.keys().getChildAt(2).performClick();
+                swipe(pager, true);
+                pager.keys().getChildAt(0).performClick();
+                assertTrue(editor.getCursor().isSelected());
+                assertEquals(KeyEvent.META_CTRL_ON, pager.modifiers());
+                swipe(pager, false);
+                pager.keys().getChildAt(1).performClick();
+                assertEquals(0, pager.modifiers());
+                pager.keys().getChildAt(0).performClick();
+                host.windowFocusChanged(false);
+                bar.onPreDraw();
+                assertEquals(0, pager.modifiers());
+            } finally {
+                editor.release();
+            }
+        }
+    }
+
     private static void layout(FrameLayout area) {
         area.measure(View.MeasureSpec.makeMeasureSpec(400,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(800,View.MeasureSpec.EXACTLY));
         area.layout(0,0,400,800);

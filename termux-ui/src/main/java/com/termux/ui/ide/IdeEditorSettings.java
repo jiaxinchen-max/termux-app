@@ -70,8 +70,9 @@ public final class IdeEditorSettings {
     public void save(Context context) {
         normalize();
         SharedPreferences.Editor edit = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit();
-        edit.putBoolean("extraKeys", extraKeys).putString("extraKeysLayout", extraKeysLayout).putInt("fontSize", fontSize).putInt("tabWidth", tabWidth).putInt("whitespace", whitespace)
-            .putString("extraKeySchemes", extraKeySchemes).putBoolean("softKeyboard", softKeyboard)
+        writeKeySchemes(edit)
+            .putBoolean("extraKeys", extraKeys).putInt("fontSize", fontSize).putInt("tabWidth", tabWidth).putInt("whitespace", whitespace)
+            .putBoolean("softKeyboard", softKeyboard)
             .putBoolean("softTabs", softTabs).putBoolean("wordwrap", wordwrap)
             .putBoolean("pinLineNumbers", pinLineNumbers).putBoolean("ligatures", ligatures)
             .putBoolean("magnifier", magnifier).putBoolean("useIcu", useIcu)
@@ -109,6 +110,16 @@ public final class IdeEditorSettings {
         extraKeysLayout = schemes.standardLayout();
         extraKeySchemes = schemes.encode();
     }
+
+    void saveKeySchemes(Context context, IdeEditorKeySchemes schemes) {
+        setKeySchemes(schemes);
+        writeKeySchemes(context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit()).apply();
+    }
+
+    private SharedPreferences.Editor writeKeySchemes(SharedPreferences.Editor edit) {
+        return edit.putString("extraKeysLayout", extraKeysLayout).putString("extraKeySchemes", extraKeySchemes);
+    }
+
     private static int integer(Map<String, ?> values, String key, int fallback) {
         Object value = values.get(key); return value instanceof Integer ? (Integer)value : fallback;
     }

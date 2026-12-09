@@ -13,7 +13,7 @@ public final class IdeEditorKeySchemes {
     private static final String CUSTOM_PREFIX = "custom:";
     private static final int MAX_SCHEMES = 12, MAX_NAME = 48;
     private final Map<String, String> custom = new LinkedHashMap<>();
-    private String active = STANDARD;
+    private String active;
     private String standard;
     private String coding;
 
@@ -24,6 +24,8 @@ public final class IdeEditorKeySchemes {
         } catch (JSONException invalid) {
             this.standard = IdeEditorKeys.DEFAULT;
         }
+        // Switch untouched one-page defaults, while preserving legacy custom layouts.
+        active = IdeEditorKeys.DEFAULT.equals(this.standard) ? CODING : STANDARD;
         if (encoded == null || encoded.length() > 512 * 1024) return;
         try {
             JSONObject state = new JSONObject(encoded);
@@ -59,8 +61,8 @@ public final class IdeEditorKeySchemes {
 
     Map<String, String> names(Context context) {
         Map<String, String> result = new LinkedHashMap<>();
-        result.put(STANDARD, context.getString(R.string.ide_keys_standard));
         result.put(CODING, context.getString(R.string.ide_keys_coding));
+        result.put(STANDARD, context.getString(R.string.ide_keys_standard));
         custom.keySet().forEach(name -> result.put(CUSTOM_PREFIX + name, name));
         return result;
     }

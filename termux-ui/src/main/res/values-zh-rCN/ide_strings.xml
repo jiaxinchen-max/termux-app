@@ -120,12 +120,13 @@
     <string name="ide_loading_projects">正在加载项目…</string>
     <string name="ide_all_projects">全部项目</string>
     <string name="ide_editor_extra_keys">编辑器快捷键盘</string>
-    <string name="ide_keys_layout">编辑快捷键布局</string>
+    <string name="ide_keys_layout">编辑快捷键盘</string>
+    <string name="ide_keys_preview_swipe">左右滑动翻页。Shift、Ctrl、Alt 点选后保持选中，再点一次释放。</string>
     <string name="ide_keys_preview">预览</string>
     <string name="ide_keys_options">布局选项</string>
     <string name="ide_keys_copy_terminal">复制终端布局</string>
     <string name="ide_keys_invalid">布局无效：%1$s</string>
-    <string name="ide_keys_help">每行、每页都能自由混排按键。两页示例：[[[\'TAB\',\'1\'],[\'a\']],[[\'BKSP\',\'/\']]]。也支持使用 keys 和可选的 name 字段定义页。在键盘上左右滑动翻页，上滑按键可输入备用符号。确认两层对话框后保存。</string>
+    <string name="ide_keys_help">每行、每页都能自由混排按键。两页示例：[[[\'TAB\',\'1\'],[\'a\']],[[\'BKSP\',\'/\']]]。也支持使用 keys 和可选的 name 字段定义页。在键盘上左右滑动翻页，上滑按键可输入备用符号。确认即可保存。从编辑器设置进入时，还需确认编辑器设置。</string>
     <string name="ide_keys_page">键盘第 %1$d 页，共 %2$d 页</string>
     <string name="ide_keys_standard">标准快捷键</string>
     <string name="ide_keys_coding">编程键盘</string>

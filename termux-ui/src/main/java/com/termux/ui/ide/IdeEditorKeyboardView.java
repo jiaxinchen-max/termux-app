@@ -7,6 +7,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.HorizontalScrollView;
+import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.core.view.ViewCompat;
 import androidx.viewpager.widget.PagerAdapter;
@@ -22,6 +23,7 @@ public final class IdeEditorKeyboardView extends ViewPager {
     private ExtraKeysView.IExtraKeysView client;
     private IntConsumer pageChanged;
     private boolean loading, scrolling;
+    private int modifiers;
 
     public IdeEditorKeyboardView(Context context) {
         super(context);
@@ -31,7 +33,7 @@ public final class IdeEditorKeyboardView extends ViewPager {
         addOnPageChangeListener(new SimpleOnPageChangeListener() {
             @Override public void onPageScrollStateChanged(int state) {
                 scrolling = state != SCROLL_STATE_IDLE;
-                if (scrolling) cancelInteractions();
+                cancelPresses();
             }
 
             @Override public void onPageSelected(int position) {
@@ -49,6 +51,13 @@ public final class IdeEditorKeyboardView extends ViewPager {
     }
 
     public boolean isPaging() { return scrolling; }
+    public int modifiers() { return modifiers; }
+
+    public void toggleModifier(int modifier) {
+        modifiers ^= modifier;
+        updateModifiers();
+    }
+
     public void onPageChanged(IntConsumer listener) { pageChanged = listener; }
 
     public void setKeyClient(ExtraKeysView.IExtraKeysView client) {
@@ -57,10 +66,32 @@ public final class IdeEditorKeyboardView extends ViewPager {
     }
 
     public void cancelInteractions() {
+        modifiers = 0;
+        cancelPresses();
+    }
+
+    private void cancelPresses() {
         for (int i = 0; i < grids.size(); i++) grids.valueAt(i).cancelInteractions();
+        updateModifiers();
+    }
+
+    private void updateModifiers() {
+        for (int i = 0; i < grids.size(); i++) {
+            ExtraKeysView grid = grids.valueAt(i);
+            for (int k = 0; k < grid.getChildCount(); k++) {
+                TextView button = (TextView) grid.getChildAt(k);
+                int modifier = IdeEditorKeys.modifier(String.valueOf(button.getContentDescription()));
+                if (modifier == 0) continue;
+                boolean selected = (modifiers & modifier) != 0;
+                button.setSelected(selected);
+                button.setTextColor(selected ? grid.getButtonActiveTextColor() : grid.getButtonTextColor());
+                button.setBackgroundColor(selected ? grid.getButtonActiveBackgroundColor() : grid.getButtonBackgroundColor());
+            }
+        }
     }
 
     public int load(List<IdeEditorKeys.Page> pages, int preferredPage) {
+        cancelInteractions();
         loading = true;
         try {
             setAdapter(new KeyPages(pages));
@@ -120,10 +151,13 @@ public final class IdeEditorKeyboardView extends ViewPager {
             frame.setFillViewport(true);
             ViewCompat.setAccessibilityPaneTitle(frame, getPageTitle(position));
             ExtraKeysView keys = new ExtraKeysView(getContext(), null);
+            // Editor modifiers are shared across pages and toggled until the user releases them.
+            keys.setSpecialButtons(java.util.Collections.emptyMap());
             keys.setExtraKeysViewClient(client);
             int height = IdeEditorKeys.layoutKeys(keys, pages.get(position).keys);
             frame.addView(keys, new HorizontalScrollView.LayoutParams(-2, height, Gravity.TOP));
             grids.put(position, keys);
+            updateModifiers();
             container.addView(frame);
             return frame;
         }
