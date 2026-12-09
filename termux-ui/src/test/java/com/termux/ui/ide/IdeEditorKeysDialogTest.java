@@ -37,21 +37,25 @@ public class IdeEditorKeysDialogTest {
     @Test public void previewIsInertAndInvalidOrCancelledDraftCannotReplaceSavedSettings() throws Exception {
         try(ActivityController<Activity> host=Robolectric.buildActivity(Activity.class).setup().visible()) {
             Activity activity=host.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
-            String[] confirmed={null};
-            AlertDialog dialog=IdeEditorKeysDialog.show(activity,IdeEditorKeys.DEFAULT,value->confirmed[0]=value);
+            IdeEditorKeySchemes[] confirmed={null};
+            AlertDialog dialog=IdeEditorKeysDialog.show(activity,new IdeEditorKeySchemes(IdeEditorKeys.DEFAULT,null),value->confirmed[0]=value);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
             EditText input=dialog.findViewById(R.id.ide_keys_layout);
             input.setText("[['LEFT'],[{macro:'CTRL z',display:'Undo'}]]");
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
-            android.widget.HorizontalScrollView preview=dialog.findViewById(R.id.ide_keys_preview);
-            ExtraKeysView keys=(ExtraKeysView)preview.getChildAt(0);assertEquals(2,keys.getRowCount());
+            IdeEditorKeyboardView preview=dialog.findViewById(R.id.ide_keys_preview);
+            int height=preview.getLayoutParams().height;
+            preview.measure(android.view.View.MeasureSpec.makeMeasureSpec(360,android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(height,android.view.View.MeasureSpec.EXACTLY));
+            preview.layout(0,0,360,height);
+            ExtraKeysView keys=preview.keys();assertEquals(2,keys.getRowCount());
             assertNull(keys.getExtraKeysViewClient());keys.getChildAt(0).performClick();assertNull(confirmed[0]);
             input.setText("[['DRAWER']]");dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
             assertTrue(dialog.isShowing());assertNotNull(input.getError());assertNull(confirmed[0]);
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();Shadows.shadowOf(Looper.getMainLooper()).idle();assertNull(confirmed[0]);
-            dialog=IdeEditorKeysDialog.show(activity,"[]",value->confirmed[0]=value);
+            dialog=IdeEditorKeysDialog.show(activity,new IdeEditorKeySchemes("[]",null),value->confirmed[0]=value);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();assertEquals("[]",confirmed[0]);
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();assertEquals("[]",confirmed[0].layout(activity));
         }
     }
 }

@@ -1,32 +1,108 @@
 package com.termux.ui.ide;
 
+import android.content.Context;
+import android.graphics.Color;
 import android.view.KeyEvent;
+import androidx.core.content.ContextCompat;
 import com.termux.shared.termux.extrakeys.*;
+import com.termux.ui.R;
 import org.json.*;
 import java.util.*;
 
 /** Bounded editor layouts in the terminal's extra-keys format. No terminal or process dependency. */
 public final class IdeEditorKeys {
-    public static final String DEFAULT = "[['TAB','SHIFT','CTRL','LEFT','DOWN','UP','RIGHT',"
-        + "{key:'(',popup:')'},{key:'{',popup:'}'},{key:'[',popup:']'},';',"
-        + "{key:'UNDO',display:'↶'},{key:'REDO',display:'↷'}]]";
+    private static final String NAVIGATION_KEYS = "'TAB','SHIFT','CTRL','LEFT','DOWN','UP','RIGHT'";
+    private static final String EDIT_KEYS = "{key:'(',popup:')'},{key:'{',popup:'}'},{key:'[',popup:']'},';',"
+        + "{key:'UNDO',display:'↶'},{key:'REDO',display:'↷'}";
+    static final String LEGACY_DEFAULT = "[[" + NAVIGATION_KEYS + "," + EDIT_KEYS + "]]";
+    public static final String DEFAULT = "[[" + NAVIGATION_KEYS + "],[" + EDIT_KEYS + "]]";
+    static final int MAX_LAYOUT_LENGTH = 16384;
     private static final Set<String> ACTIONS = new HashSet<>(Arrays.asList("UNDO","REDO","COPY","CUT","PASTE","SELECT_ALL","SAVE"));
     private static final Set<String> UNSUPPORTED = new HashSet<>(Arrays.asList("KEYBOARD","DRAWER","SCROLL","FN","TOGGLE_FULLSCREEN","VOLUME_UP","VOLUME_DOWN","SHELL","RUN","EXIT"));
     private IdeEditorKeys() { }
 
-    public static ExtraKeysInfo parse(String text) throws JSONException {
-        if (text == null || text.length() > 16384) throw new JSONException("Layout exceeds 16384 characters");
-        int depth = 0; char quote = 0; boolean escaped = false;
-        for (char c : text.toCharArray()) {
-            if (quote != 0) {
-                if (escaped) escaped = false;
-                else if (c == '\\') escaped = true;
-                else if (c == quote) quote = 0;
-            } else if (c == '\'' || c == '"') quote = c;
-            else if (c == '[' || c == '{') { if (++depth > 5) throw new JSONException("Layout nesting exceeds 5"); }
-            else if (c == ']' || c == '}') depth--;
+    public static int layoutKeys(ExtraKeysView keys, ExtraKeysInfo info) {
+        Context context = keys.getContext();
+        float density = context.getResources().getDisplayMetrics().density;
+        int columns = 0;
+        for (ExtraKeyButton[] row : info.getMatrix()) columns = Math.max(columns, row.length);
+        int width = Math.round((columns > 8 ? 32 : 40) * density), rowHeight = rowHeight(context);
+        int height = rowHeight * info.getMatrix().length;
+        keys.setMinimumKeyWidth(width);
+        keys.setButtonTextAllCaps(false);
+        keys.setButtonColors(ContextCompat.getColor(context, R.color.ide_keys_text),
+            ContextCompat.getColor(context, R.color.ide_keys_active_text), Color.TRANSPARENT,
+            ContextCompat.getColor(context, R.color.ide_keys_pressed));
+        keys.reload(info, height);
+        keys.cancelInteractions();
+        return height;
+    }
+
+    static int rowHeight(Context context) {
+        return Math.round(36 * context.getResources().getDisplayMetrics().density);
+    }
+
+    public static final class Page {
+        final String name;
+        final ExtraKeysInfo keys;
+
+        Page(String name, ExtraKeysInfo keys) {
+            this.name = name;
+            this.keys = keys;
         }
-        JSONArray rows = new JSONArray(text);
+    }
+
+    public static List<Page> pages(String text) throws JSONException {
+        JSONArray array = layoutArray(text);
+        if (array.length() == 0) return Collections.emptyList();
+        JSONArray first = array.optJSONArray(0);
+        if (first != null && first.optJSONArray(0) == null)
+            return Collections.singletonList(new Page("", parse(text)));
+        if (array.length() > 6) throw new JSONException("Use at most 6 pages");
+        List<Page> pages = new ArrayList<>();
+        for (int i = 0; i < array.length(); i++) {
+            JSONArray rows = array.optJSONArray(i);
+            String name = "";
+            if (rows == null) {
+                JSONObject page = array.getJSONObject(i);
+                Object label = page.opt("name");
+                if (label != null && label != JSONObject.NULL) {
+                    if (!(label instanceof String)) throw new JSONException("Expected a page name");
+                    name = ((String) label).trim();
+                    if (!name.isEmpty()) bounded(name, 32);
+                }
+                rows = page.getJSONArray("keys");
+            }
+            if (rows.length() == 0) throw new JSONException("Each page needs at least one row");
+            pages.add(new Page(name, parse(rows.toString())));
+        }
+        return Collections.unmodifiableList(pages);
+    }
+
+    static String codingLayout(Context context) {
+        String controls = "[['ESC','TAB','HOME','UP','END','BKSP','DEL'],\n"
+            + "['SHIFT','CTRL','LEFT','DOWN','RIGHT',{key:'SPACE',display:'␣'},'ENTER'],\n"
+            + "[{key:'UNDO',display:'↶'},{key:'REDO',display:'↷'},'COPY','CUT','PASTE','SAVE']]";
+        String letters = "[['q','w','e','r','t','y','u','i','o','p'],\n"
+            + "['a','s','d','f','g','h','j','k','l','BKSP'],\n"
+            + "[{key:'SHIFT',display:'⇧'},'z','x','c','v','b','n','m',{key:'SPACE',display:'␣'},'ENTER']]";
+        String numbers = "[['1','2','3','4','5','6','7','8','9','0'],\n"
+            + "[{key:'(',popup:')'},{key:'[',popup:']'},{key:'{',popup:'}'},{key:'<',popup:'>'},"
+            + "{key:'=',popup:'!'},{key:'+',popup:'*'},{key:'-',popup:'/'},{key:'&',popup:'|'},"
+            + "{key:'%',popup:'^'},{key:'_',popup:'~'}],\n"
+            + "[{key:'.',popup:'?'},{key:',',popup:';'},{key:':',popup:'@'},{key:'\"',popup:\"'\"},"
+            + "{key:'\\\\',popup:'`'},{key:'#',popup:'$'},{key:'SPACE',display:'␣'},'BKSP','ENTER']]";
+        return "[\n" + namedPage(context, R.string.ide_keys_controls, controls) + ",\n"
+            + namedPage(context, R.string.ide_keys_letters, letters) + ",\n"
+            + namedPage(context, R.string.ide_keys_numbers, numbers) + "\n]";
+    }
+
+    private static String namedPage(Context context, int label, String rows) {
+        return "{name:" + JSONObject.quote(context.getString(label)) + ", keys:" + rows + "}";
+    }
+
+    public static ExtraKeysInfo parse(String text) throws JSONException {
+        JSONArray rows = layoutArray(text);
         if (rows.length() > 4) throw new JSONException("Use at most 4 rows");
         int total = 0;
         for (int r = 0; r < rows.length(); r++) {
@@ -41,6 +117,24 @@ public final class IdeEditorKeys {
             validateButton(key); if (key.getPopup() != null) validateButton(key.getPopup());
         }
         return info;
+    }
+
+    private static JSONArray layoutArray(String text) throws JSONException {
+        if (text == null || text.length() > MAX_LAYOUT_LENGTH) throw new JSONException("Layout exceeds 16384 characters");
+        int depth = 0; char quote = 0; boolean escaped = false;
+        for (char c : text.toCharArray()) {
+            if (quote != 0) {
+                if (escaped) escaped = false;
+                else if (c == '\\') escaped = true;
+                else if (c == quote) quote = 0;
+            } else if (c == '\'' || c == '"') quote = c;
+            else if (c == '[' || c == '{') { if (++depth > 7) throw new JSONException("Layout nesting exceeds 7"); }
+            else if (c == ']' || c == '}') depth--;
+        }
+        JSONTokener tokenizer = new JSONTokener(text);
+        Object array = tokenizer.nextValue();
+        if (!(array instanceof JSONArray) || tokenizer.nextClean() != 0) throw new JSONException("Expected a layout array");
+        return (JSONArray) array;
     }
 
     private static void validateKey(Object value, boolean popup) throws JSONException {

@@ -32,6 +32,10 @@ public class IdeEditorKeysTest {
         assertEquals(2,info.getMatrix().length);assertTrue(info.getMatrix()[0][1].isMacro());
         assertEquals("CTRL SHIFT z",info.getMatrix()[0][1].getPopup().getKey());
         assertEquals(0,IdeEditorKeys.parse("[]").getMatrix().length);
+        java.util.List<IdeEditorKeys.Page> mixed=IdeEditorKeys.pages("[[['TAB','1','a']],{keys:[['x','DEL','7']]}]");
+        assertEquals(2,mixed.size());
+        assertEquals("1",mixed.get(0).keys.getMatrix()[0][1].getKey());
+        assertEquals("DEL",mixed.get(1).keys.getMatrix()[0][1].getKey());
         for(String invalid:new String[]{"[['DRAWER']]","[[{macro:'FN a'}]]","[[{macro:'CTRL'}]]","[[{key:'a',popup:{key:'b',popup:'c'}}]]","[[]]","[[{key:'a',run:'shell'}]]"}) {
             try { IdeEditorKeys.parse(invalid); fail(invalid); } catch(JSONException expected) { }
         }
@@ -55,10 +59,56 @@ public class IdeEditorKeysTest {
     @Test public void corruptPreferencesFallBackAndEditorLayoutNeverWritesTerminalSettings() throws Exception {
         android.content.Context context=RuntimeEnvironment.getApplication();
         context.getSharedPreferences(IdeEditorSettings.PREFERENCES,0).edit().clear().putString("extraKeysLayout","[[").commit();
-        assertEquals(IdeEditorKeys.DEFAULT,IdeEditorSettings.load(context).extraKeysLayout);
+        assertEquals(IdeEditorKeys.DEFAULT,IdeEditorSettings.load(context).keySchemes().layout(context));
         IdeEditorSettings settings=IdeEditorSettings.load(context);settings.extraKeysLayout="[['TAB'],['LEFT','RIGHT']]";settings.extraKeys=false;settings.save(context);
         assertEquals(settings.extraKeysLayout,IdeEditorSettings.load(context).extraKeysLayout);
         assertFalse(IdeEditorSettings.load(context).extraKeys);
+    }
+    @Test public void previousDefaultMovesToTwoRowsAndCustomRowsStayAsConfigured() throws Exception {
+        android.content.Context context=RuntimeEnvironment.getApplication();
+        android.content.SharedPreferences preferences=context.getSharedPreferences(IdeEditorSettings.PREFERENCES,0);
+        preferences.edit().putString("extraKeysLayout",IdeEditorKeys.LEGACY_DEFAULT).commit();
+        ExtraKeysInfo upgraded=IdeEditorKeys.parse(IdeEditorSettings.load(context).extraKeysLayout);
+        assertEquals(2,upgraded.getMatrix().length);
+        assertEquals(7,upgraded.getMatrix()[0].length);
+        assertEquals(6,upgraded.getMatrix()[1].length);
+        String custom="[['TAB','CTRL','ALT']]";
+        preferences.edit().putString("extraKeysLayout",custom).commit();
+        assertEquals(custom,IdeEditorSettings.load(context).extraKeysLayout);
+    }
+    @Test public void savesNamedSchemesAndRestoresTheCodingPagesWithoutChangingLegacyKeys() throws Exception {
+        android.content.Context context=RuntimeEnvironment.getApplication();
+        IdeEditorSettings settings=new IdeEditorSettings();
+        settings.extraKeysLayout="[['TAB']]";
+        IdeEditorKeySchemes schemes=settings.keySchemes();
+        schemes.select(IdeEditorKeySchemes.CODING);
+        String coding=schemes.layout(context);
+        java.util.List<IdeEditorKeys.Page> pages=IdeEditorKeys.pages(coding);
+        assertEquals(3,pages.size());
+        assertEquals("BKSP",pages.get(0).keys.getMatrix()[0][5].getKey());
+        assertEquals("q",pages.get(1).keys.getMatrix()[0][0].getKey());
+        assertEquals("1",pages.get(2).keys.getMatrix()[0][0].getKey());
+        assertTrue(schemes.saveAs("Java",coding));
+        assertTrue(schemes.saveAs("C++","[['ENTER','BKSP']]"));
+        assertFalse(schemes.saveAs("Java","[['ENTER']]"));
+        settings.setKeySchemes(schemes);
+        settings.save(context);
+        IdeEditorKeySchemes loaded=IdeEditorSettings.load(context).keySchemes();
+        assertEquals("[['ENTER','BKSP']]",loaded.layout(context));
+        loaded.select("custom:Java");assertEquals(coding,loaded.layout(context));
+        loaded.deleteActive();assertEquals("[['TAB']]",loaded.layout(context));
+        assertFalse(loaded.names(context).containsKey("custom:Java"));
+    }
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE) @Config(sdk=28)
+    public void codeKeysCanTypeAndEditWithTheSystemKeyboardDisabled() throws Exception {
+        android.content.Context context=RuntimeEnvironment.getApplication();
+        IdeEditorSettings settings=new IdeEditorSettings();
+        settings.softKeyboard=false;settings.save(context);
+        ready();text("");
+        assertFalse(editor.isSoftKeyboardEnabled());
+        for (String key : new String[]{"'i'","'n'","'t'","'SPACE'","{macro:'SHIFT n'}","'='","'1'","';'","'ENTER'","'x'","'BKSP'"})
+            press(key);
+        assertEquals("int N=1;\n",editor.getText().toString());
     }
     @Test public void completionFitsTheVisibleEditorAboveTheKeyboardAndShortcutBar() throws Exception {
         ready();text("one\ntwo\nthree\nfour\nfive\nsix\nseven");editor.setSelection(editor.length());

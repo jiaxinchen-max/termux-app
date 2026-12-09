@@ -46,8 +46,9 @@ public final class IdeEditorSettingsDialog {
         AlertDialog[] layoutDialog={null};
         layout.setOnClickListener(v -> {
             if(layoutDialog[0]!=null)layoutDialog[0].dismiss();
-            layoutDialog[0]=IdeEditorKeysDialog.show(context,settings.extraKeysLayout,value->settings.extraKeysLayout=value);
+            layoutDialog[0]=IdeEditorKeysDialog.show(context,settings.keySchemes(),settings::setKeySchemes);
         });
+        toggle(context, fields, R.string.ide_keys_soft_keyboard, settings.softKeyboard, value -> settings.softKeyboard = value);
         toggle(context, fields, R.string.ide_editor_wordwrap, settings.wordwrap, value -> settings.wordwrap = value);
         TextView tabLabel = label(context, fields, context.getString(R.string.ide_editor_tab_width));
         Spinner tab = new Spinner(context, Spinner.MODE_DROPDOWN); tab.setId(R.id.ide_editor_tab_width);

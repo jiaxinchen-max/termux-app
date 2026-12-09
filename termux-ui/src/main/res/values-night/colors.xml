@@ -14,6 +14,10 @@
     <color name="local_games_outline">#1AFFE8CE</color>
     <color name="local_games_on_surface">#F3EBE2</color>
     <color name="local_games_on_surface_secondary">#B3A598</color>
+    <color name="ide_keys_tray">#5D4837</color>
+    <color name="ide_keys_text">#FAEADD</color>
+    <color name="ide_keys_active_text">#FFCE9D</color>
+    <color name="ide_keys_pressed">#76553C</color>
     <color name="local_games_success">#7FD3A4</color>
     <color name="local_games_success_text">#7FD3A4</color>
     <color name="local_games_success_container">#1A7FD3A4</color>

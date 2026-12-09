@@ -130,6 +130,18 @@
     <string name="ide_keys_options">Layout options</string>
     <string name="ide_keys_copy_terminal">Copy terminal layout</string>
     <string name="ide_keys_invalid">Invalid layout: %1$s</string>
-    <string name="ide_keys_help">Edit rows and key order using the terminal matrix format. Example: [[\'TAB\', {key:\'(\', popup:\')\'}, {macro:\'CTRL z\', display:\'Undo\'}]]. Supports key, display, macro and popup. Preview never sends input. Changes apply after confirming editor preferences.</string>
+    <string name="ide_keys_help">Arrange any keys in each row or page. Example with two pages: [[[\'TAB\',\'1\'],[\'a\']],[[\'BKSP\',\'/\']]]. Page objects with optional name and keys also work. Swipe left or right across the keyboard to change pages. Swipe up on a key to use its popup. Confirm both dialogs to save.</string>
+    <string name="ide_keys_page">Keyboard page %1$d of %2$d</string>
+    <string name="ide_keys_standard">Standard shortcuts</string>
+    <string name="ide_keys_coding">Programming keyboard</string>
+    <string name="ide_keys_controls">Controls</string>
+    <string name="ide_keys_letters">Letters</string>
+    <string name="ide_keys_numbers">Numbers and symbols</string>
+    <string name="ide_keys_scheme">Keyboard scheme</string>
+    <string name="ide_keys_save_scheme">Save as scheme</string>
+    <string name="ide_keys_delete_scheme">Delete scheme</string>
+    <string name="ide_keys_scheme_name">Scheme name</string>
+    <string name="ide_keys_scheme_name_invalid">Enter a unique name up to 48 characters.</string>
+    <string name="ide_keys_soft_keyboard">Use system keyboard in the editor</string>
     <string name="ide_debug_step_help">Step controls become available when the debugger is paused.</string>
 </resources>

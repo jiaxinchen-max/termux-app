@@ -5,6 +5,7 @@
     <item name="game_controller_dinput_switch" type="id" />
     <item name="game_controller_mapping_switch" type="id" />
     <item name="ide_editor_extra_keys" type="id" />
+    <item name="ide_keys_scheme" type="id" />
     <item name="ide_keys_layout" type="id" />
     <item name="ide_keys_preview" type="id" />
 </resources>

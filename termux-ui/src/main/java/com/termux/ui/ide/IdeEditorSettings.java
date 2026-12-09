@@ -12,6 +12,8 @@ public final class IdeEditorSettings {
     public int completionDelayMillis = COMPLETION_DELAY_DEFAULT;
     public boolean extraKeys = true;
     public String extraKeysLayout = IdeEditorKeys.DEFAULT;
+    public boolean softKeyboard = true;
+    private String extraKeySchemes;
     public int fontSize = 14, tabWidth = 4, whitespace;
     public boolean softTabs = true, wordwrap, pinLineNumbers = true, ligatures = true;
     public boolean magnifier = true, useIcu, deleteEmptyLines = true, deleteTabs = true;
@@ -35,6 +37,9 @@ public final class IdeEditorSettings {
         result.extraKeys = bool(values, "extraKeys", true);
         Object layout = values.get("extraKeysLayout");
         result.extraKeysLayout = layout instanceof String ? (String)layout : IdeEditorKeys.DEFAULT;
+        Object schemes = values.get("extraKeySchemes");
+        if (schemes instanceof String) result.extraKeySchemes = (String) schemes;
+        result.softKeyboard = bool(values, "softKeyboard", true);
         result.fontSize = integer(values, "fontSize", 14);
         result.tabWidth = integer(values, "tabWidth", 4);
         result.whitespace = integer(values, "whitespace", 0);
@@ -66,6 +71,7 @@ public final class IdeEditorSettings {
         normalize();
         SharedPreferences.Editor edit = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit();
         edit.putBoolean("extraKeys", extraKeys).putString("extraKeysLayout", extraKeysLayout).putInt("fontSize", fontSize).putInt("tabWidth", tabWidth).putInt("whitespace", whitespace)
+            .putString("extraKeySchemes", extraKeySchemes).putBoolean("softKeyboard", softKeyboard)
             .putBoolean("softTabs", softTabs).putBoolean("wordwrap", wordwrap)
             .putBoolean("pinLineNumbers", pinLineNumbers).putBoolean("ligatures", ligatures)
             .putBoolean("magnifier", magnifier).putBoolean("useIcu", useIcu)
@@ -85,13 +91,23 @@ public final class IdeEditorSettings {
             .putString("colorScheme",colorScheme).apply();
     }
     private void normalize() {
-        try { IdeEditorKeys.parse(extraKeysLayout); } catch (org.json.JSONException invalid) { extraKeysLayout = IdeEditorKeys.DEFAULT; }
+        if (extraKeysLayout == null || extraKeysLayout.length() > IdeEditorKeys.MAX_LAYOUT_LENGTH
+                || IdeEditorKeys.LEGACY_DEFAULT.equals(extraKeysLayout)) extraKeysLayout = IdeEditorKeys.DEFAULT;
         if (completionDelayMillis < COMPLETION_DELAY_MIN || completionDelayMillis > COMPLETION_DELAY_MAX
             || completionDelayMillis % COMPLETION_DELAY_STEP != 0) completionDelayMillis = COMPLETION_DELAY_DEFAULT;
         if (fontSize < 6 || fontSize > 32) fontSize = 14;
         if (tabWidth != 2 && tabWidth != 4 && tabWidth != 6 && tabWidth != 8) tabWidth = 4;
         whitespace &= WHITESPACE_MASK;
         if(colorScheme==null||!colorScheme.isEmpty()&&!IdeEditorColors.validKey(colorScheme))colorScheme="";
+    }
+
+    public IdeEditorKeySchemes keySchemes() {
+        return new IdeEditorKeySchemes(extraKeysLayout, extraKeySchemes);
+    }
+
+    void setKeySchemes(IdeEditorKeySchemes schemes) {
+        extraKeysLayout = schemes.standardLayout();
+        extraKeySchemes = schemes.encode();
     }
     private static int integer(Map<String, ?> values, String key, int fallback) {
         Object value = values.get(key); return value instanceof Integer ? (Integer)value : fallback;

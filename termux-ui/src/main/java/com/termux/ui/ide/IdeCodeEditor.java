@@ -98,6 +98,7 @@ public final class IdeCodeEditor extends CodeEditor {
     }
     public void reloadSettings() {
         IdeEditorSettings settings = IdeEditorSettings.load(getContext());
+        setSoftKeyboardEnabled(settings.softKeyboard);
         int inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
             | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
         if (settings.visiblePasswordInput) inputType |= InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD;

@@ -125,6 +125,18 @@
     <string name="ide_keys_options">布局选项</string>
     <string name="ide_keys_copy_terminal">复制终端布局</string>
     <string name="ide_keys_invalid">布局无效：%1$s</string>
-    <string name="ide_keys_help">使用终端矩阵格式增删、排序按键和调整行。例如：[[\'TAB\', {key:\'(\', popup:\')\'}, {macro:\'CTRL z\', display:\'撤销\'}]]。支持 key、display、macro 和 popup。预览不会发送输入，确认编辑器偏好后生效。</string>
+    <string name="ide_keys_help">每行、每页都能自由混排按键。两页示例：[[[\'TAB\',\'1\'],[\'a\']],[[\'BKSP\',\'/\']]]。也支持使用 keys 和可选的 name 字段定义页。在键盘上左右滑动翻页，上滑按键可输入备用符号。确认两层对话框后保存。</string>
+    <string name="ide_keys_page">键盘第 %1$d 页，共 %2$d 页</string>
+    <string name="ide_keys_standard">标准快捷键</string>
+    <string name="ide_keys_coding">编程键盘</string>
+    <string name="ide_keys_controls">控制键</string>
+    <string name="ide_keys_letters">字母</string>
+    <string name="ide_keys_numbers">数字和符号</string>
+    <string name="ide_keys_scheme">键盘方案</string>
+    <string name="ide_keys_save_scheme">另存为方案</string>
+    <string name="ide_keys_delete_scheme">删除方案</string>
+    <string name="ide_keys_scheme_name">方案名称</string>
+    <string name="ide_keys_scheme_name_invalid">请输入未使用的名称，最多 48 个字符。</string>
+    <string name="ide_keys_soft_keyboard">在编辑器中使用系统软键盘</string>
     <string name="ide_debug_step_help">调试器暂停后可使用单步跳过、单步进入和单步跳出。</string>
 </resources>

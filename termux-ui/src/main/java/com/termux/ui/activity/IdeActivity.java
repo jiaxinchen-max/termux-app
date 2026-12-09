@@ -1470,15 +1470,6 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                 .setIcon(IdeWorkspaceToolbar.actionIcon(this, R.drawable.ide_ic_fullscreen))
                 .setOnMenuItemClickListener(item -> { toggleEditorFullscreen(); return true; });
         }
-        if (editorKeys != null) {
-            IdeEditorKeysBar keys = editorKeys;
-            boolean visible = keys.getVisibility() == View.VISIBLE;
-            menu.add(R.string.ide_editor_extra_keys).setCheckable(true).setChecked(visible)
-                .setEnabled(IdeEditorSettings.load(this).extraKeys).setOnMenuItemClickListener(item -> {
-                    if (editorKeys == keys) keys.showManually(!visible);
-                    return true;
-                });
-        }
         menu.add(0, View.NO_ID, 2, R.string.ide_ui_font_size)
             .setIcon(IdeWorkspaceToolbar.actionIcon(this, R.drawable.local_games_ic_settings))
             .setOnMenuItemClickListener(item -> { showUiFontSettings(); return true; });
