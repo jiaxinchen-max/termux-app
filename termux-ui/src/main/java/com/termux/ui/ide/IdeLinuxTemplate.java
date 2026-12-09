@@ -42,7 +42,7 @@ public final class IdeLinuxTemplate {
                 + "Requires Termux clang, cmake, ninja, pkg-config and the framework's development files. "
                 + "GTK uses gtk3 and glib-compile-resources; Qt uses Qt6 Widgets, uic and matching native build tools. "
                 + "Keep an existing desktop's pinned Qt/GTK versions.\n"
-                + "For graphics prepare libx11 and the existing X11 backend (Xlorie or termux-x11); stop other desktop/game sessions before Run. No desktop session is started.\n"
+                + "Use Preferences → Toolchain → Prepare tools to install project dependencies and the selected X11 backend before Run. Stop other desktop/game sessions before Run.\n"
                 + "Binaries target this device's Termux ABI. For ordinary desktop Linux, rebuild from source in that environment.\n");
             workspace.markCreated(stage);
             Files.move(stage.toPath(), target.toPath());

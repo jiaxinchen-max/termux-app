@@ -109,12 +109,19 @@ public class IdeToolchainScriptTest {
             + "    printf '#!/bin/bash\\nexit 0\\n' > \"$PREFIX/bin/$tool\"\n"
             + "    chmod +x \"$PREFIX/bin/$tool\"\n"
             + "  done\n"
+            + "  mkdir -p \"$PREFIX/include/X11\" \"$PREFIX/lib\"\n"
+            + "  echo header > \"$PREFIX/include/X11/Xlib.h\"\n"
+            + "  echo library > \"$PREFIX/lib/libX11.so\"\n"
             + "fi\n");
+        assertEquals(1, runTarget("check-linux-native", "0", "gtk3"));
+        assertTrue(output, output.contains("Missing or unusable gtk3"));
+        assertEquals(0, calls.length());
         assertEquals(0, runTarget("prepare-linux-native", "0", "gtk3"));
         List<String> args = Files.readAllLines(calls.toPath());
-        assertTrue(args.containsAll(Arrays.asList("gtk3", "glib", "pkg-config", "--no-remove")));
+        assertTrue(args.containsAll(Arrays.asList("gtk3", "glib", "pkg-config", "libx11", "--no-remove")));
         assertFalse(args.contains("qt6-qtbase"));
         assertFalse(args.contains("full-upgrade"));
+        assertEquals(0, runTarget("check-linux-native", "0", "gtk3"));
         assertEquals(0, runTarget("prepare-linux-native", "0", "gtk3"));
         assertEquals(args, Files.readAllLines(calls.toPath()));
     }
@@ -133,6 +140,10 @@ public class IdeToolchainScriptTest {
         File vulkan = new File(prefix, "include/vulkan/vulkan.h");
         assertTrue(vulkan.getParentFile().mkdirs());
         Files.write(vulkan.toPath(), new byte[]{1});
+        Path xlib = prefix.toPath().resolve("include/X11/Xlib.h");
+        Files.createDirectories(xlib.getParent());
+        Files.write(xlib, new byte[]{1});
+        Files.write(prefix.toPath().resolve("lib/libX11.so"), new byte[]{1});
         assertEquals(0, runTarget("prepare-linux-native", "0", "qt6"));
         assertEquals(0, calls.length());
     }
@@ -141,16 +152,18 @@ public class IdeToolchainScriptTest {
         executable(new File(prefix, "bin/apt-get"),
             "printf '%s\\n' \"$@\" >> \"$IDE_CALLS\"\n"
             + "if test \"$1\" = install; then\n"
-            + "  mkdir -p \"$PREFIX/lib/cmake/Qt6Widgets\" \"$PREFIX/lib/qt6/plugins/platformthemes\" \"$PREFIX/include/vulkan\"\n"
+            + "  mkdir -p \"$PREFIX/lib/cmake/Qt6Widgets\" \"$PREFIX/lib/qt6/plugins/platformthemes\" \"$PREFIX/include/vulkan\" \"$PREFIX/include/X11\"\n"
             + "  echo '# Qt Widgets config' > \"$PREFIX/lib/cmake/Qt6Widgets/Qt6WidgetsConfig.cmake\"\n"
             + "  echo theme > \"$PREFIX/lib/qt6/plugins/platformthemes/libqgtk3.so\"\n"
             + "  echo header > \"$PREFIX/include/vulkan/vulkan.h\"\n"
+            + "  echo header > \"$PREFIX/include/X11/Xlib.h\"\n"
+            + "  echo library > \"$PREFIX/lib/libX11.so\"\n"
             + "  printf '#!/bin/bash\\nexit 0\\n' > \"$PREFIX/lib/qt6/uic\"\n"
             + "  chmod +x \"$PREFIX/lib/qt6/uic\"\n"
             + "fi\n");
         assertEquals(0, runTarget("prepare-linux-native", "0", "qt6"));
         List<String> args = Files.readAllLines(calls.toPath());
-        assertTrue(args.containsAll(Arrays.asList("qt6-qtbase", "qt6-qtbase-gtk-platformtheme", "vulkan-headers", "libc++")));
+        assertTrue(args.containsAll(Arrays.asList("qt6-qtbase", "qt6-qtbase-gtk-platformtheme", "vulkan-headers", "libx11", "libc++")));
         assertFalse(args.contains("qt6-qtbase-cross-tools"));
         assertFalse(args.contains("gtk3"));
     }

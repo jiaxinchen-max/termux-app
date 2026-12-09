@@ -7,7 +7,12 @@ import android.system.Os;
 import android.system.OsConstants;
 import com.termux.ui.R;
 import com.termux.ui.activity.IdeActivity;
+import com.termux.ui.api.RuntimeSetupRequest;
+import com.termux.ui.api.XServerTasks;
 import com.termux.ui.components.DownloadControl;
+import com.termux.ui.data.GameStoragePaths;
+import com.termux.ui.domain.XServerBackendType;
+import com.termux.ui.service.LaunchScriptInstaller;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -489,18 +494,24 @@ public final class IdeBuildService extends Service {
         String mode=IdeLinuxRunMode.read(this,project,target);
         boolean console=IdeLinuxRunMode.CONSOLE.equals(mode);
         boolean prepareNative = "prepare-native".equals(action);
-        if (prepareNative && project.profile == IdeLinuxProfile.JAVA) throw new IOException("This project uses the Java toolchain.");
-        if (("run".equals(action)||debugging) && !console) IdeLinuxSession.acquire(this, request);
+        boolean checkNative = "check-native".equals(action);
+        boolean runGraphics = !console && ("run".equals(action) || debugging);
+        if ((prepareNative || checkNative) && project.profile == IdeLinuxProfile.JAVA)
+            throw new IOException("This project uses the Java toolchain.");
+        XServerTasks servers = console ? null : new XServerTasks(this);
+        XServerBackendType backend = servers == null ? null : servers.selected();
+        if (runGraphics) IdeLinuxSession.acquire(this, request);
         new File(taskDirectory,"linux-supervised").createNewFile();
         IdeSupervisor.executable(this); // Fail before building when this APK lacks its ABI helper.
-        List<String> required=project.profile==IdeLinuxProfile.JAVA?Arrays.asList("bash")
-            :Arrays.asList("cmake","ninja",project.profile==IdeLinuxProfile.C||project.profile==IdeLinuxProfile.GTK?"clang":"clang++");
         if(project.profile==IdeLinuxProfile.JAVA)IdeLinuxJavaBuild.requireJdk(tools.javaHome);
         if(debugging&&project.profile!=IdeLinuxProfile.JAVA&&!new File(tools.prefix,"bin/gdb").canExecute())throw new IOException("Debug requires Termux gdb. Install it before debugging.");
         state.setProperty("linuxProfile",project.profile.type);
         state.setProperty("linuxRunMode",mode); // Intent cannot override the creation-time profile.
-        state.setProperty("gradleTask",project.profile.buildSystem+" · "+action);resumeLinuxTask(state);
+        String title = prepareNative ? getString(R.string.ide_prepare_tools)
+            : checkNative ? getString(R.string.ide_check_tools) : project.profile.buildSystem + " · " + action;
+        state.setProperty("gradleTask", title); resumeLinuxTask(state);
         File script=new File(taskDirectory,"toolchain.sh");
+        String bash = new File(tools.prefix, "bin/bash").getPath();
         IdeLinuxBuild.Runner commands=arguments->{
             resumeLinuxTask(state);
             ProcessBuilder builder=new ProcessBuilder(IdeSupervisor.command(this,taskDirectory,arguments))
@@ -511,8 +522,7 @@ public final class IdeBuildService extends Service {
             }
             builder.environment().put("IDE_JOB_DIR",taskDirectory.getPath());
             builder.environment().put("IDE_LINUX_DISPLAY",IdeLinuxWindow.DEFAULT_SIZE);
-            builder.environment().put("IDE_X_SERVER",com.termux.ui.runtime.XServerBackendSelection.read(
-                new com.termux.ui.data.GameStoragePaths(getFilesDir())).getStorageValue());
+            if (backend != null) builder.environment().put("IDE_X_SERVER", backend.getStorageValue());
             int code=runTaskProcess(builder);
             if(!IdeSupervisor.complete(taskDirectory))throw new IOException("Process cleanup was not confirmed. See task log.");
             // The child phase has finished cleaning, but this foreground job still owns the next phase.
@@ -523,18 +533,19 @@ public final class IdeBuildService extends Service {
             try (InputStream in = getAssets().open("ide/toolchain.sh"); OutputStream out = new FileOutputStream(script)) {
                 copy(in, out);
             }
-            int code = commands.run(Arrays.asList(new File(tools.prefix, "bin/bash").getPath(),
-                script.getPath(), "prepare-linux-native", project.profile.type));
+            int code = commands.run(Arrays.asList(bash, script.getPath(),
+                prepareNative ? "prepare-linux-native" : "check-linux-native", project.profile.type));
             if (cancelled) throw new InterruptedException();
-            if (code != 0) throw new IOException("Could not prepare " + project.profile.summary() + ". See the task log.");
-            if (prepareNative) {
+            if (code != 0) throw new IOException(getString(prepareNative
+                ? R.string.ide_linux_tools_prepare_failed : R.string.ide_linux_tools_missing, project.profile.summary()));
+            if (prepareNative && backend != null) prepareLinuxXServer(servers, backend, bash, commands, state.getProperty("id"));
+            if ((prepareNative || checkNative || runGraphics) && backend != null && !servers.isInstalled(backend))
+                throw new IOException(getString(R.string.ide_linux_x_server_missing, backendLabel(backend)));
+            if (prepareNative || checkNative) {
                 state.setProperty("state", "succeeded");
                 return;
             }
         }
-        for (String tool : required)
-            if (!new File(tools.prefix, "bin/" + tool).canExecute())
-                throw new IOException("Missing " + tool + " for " + project.profile.summary());
         if(debugging&&project.profile==IdeLinuxProfile.JAVA&&commands.run(Arrays.asList(new File(tools.javaHome,"bin/java").getPath(),"--add-modules","jdk.jdi","-version"))!=0)throw new IOException("Debug requires a JDK with jdk.jdi");
         IdeDebugSources debugSources=debugging?IdeDebugSources.capture(project.root):null;
         List<String> javaArguments=new ArrayList<>(tools.gradlePreferences.arguments());
@@ -580,6 +591,28 @@ public final class IdeBuildService extends Service {
             if (code != 0) throw new IOException("Linux program exited with code " + code + ". See task log.");
         } else state.setProperty("exit", "0");
         state.setProperty("state", "succeeded");
+    }
+
+    private void prepareLinuxXServer(XServerTasks servers, XServerBackendType backend, String bash,
+            IdeLinuxBuild.Runner runner, String taskId) throws Exception {
+        File directory = new File(taskDirectory, "x11");
+        List<String> command;
+        if (backend == XServerBackendType.XLORIE_EXTERNAL) {
+            if (servers.isInstalled(backend)) return;
+            RuntimeSetupRequest installer = servers.stageXlorieInstaller(taskId, directory);
+            command = Arrays.asList(bash, installer.getScriptPath(), installer.getSpecPath());
+        } else {
+            File script = new LaunchScriptInstaller(this, new GameStoragePaths(getFilesDir())).installX11BridgeInstaller(directory);
+            command = Arrays.asList(bash, script.getPath(), directory.getPath());
+        }
+        int code = runner.run(command);
+        if (cancelled) throw new InterruptedException();
+        if (code != 0 || !servers.isInstalled(backend))
+            throw new IOException(getString(R.string.ide_linux_x_server_prepare_failed, backendLabel(backend)));
+    }
+
+    private static String backendLabel(XServerBackendType backend) {
+        return backend == XServerBackendType.XLORIE_EXTERNAL ? "Xlorie" : "Termux:X11";
     }
 
     private void programStarted(Properties state) throws Exception {

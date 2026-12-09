@@ -1,15 +1,26 @@
 #!/data/data/com.termux/files/usr/bin/sh
 set -eu
 
-ASSET_TMP="${HOME}/.termux/tmp"
+ASSET_TMP="${1:-${HOME}/.termux/tmp}"
 BRIDGE_DEB="$ASSET_TMP/termux-x11-nightly-1.04.10-0-all.deb"
 trap 'rm -f "$ASSET_TMP/install" "$BRIDGE_DEB"' EXIT
 
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -o APT::Update::Error-Mode=any
-if ! dpkg-query -W -f='${db:Status-Status}\n' x11-repo 2>/dev/null | grep -qx installed; then
-    apt-get install -y x11-repo
+if [ "$#" -eq 0 ] || ! [ -x "$PREFIX/bin/termux-x11" ] ||
+   ! [ -s "$PREFIX/libexec/termux-x11/loader.apk" ]; then
     apt-get update -o APT::Update::Error-Mode=any
+    if ! dpkg-query -W -f='${db:Status-Status}\n' x11-repo 2>/dev/null | grep -qx installed; then
+        apt-get install -y --no-remove x11-repo
+        apt-get update -o APT::Update::Error-Mode=any
+    fi
+    # Request the dependency explicitly so an already installed older copy is updated too.
+    apt-get install -y --no-remove --reinstall --allow-downgrades "$BRIDGE_DEB" xkeyboard-config
+else
+    echo 'Existing termux-x11 bridge reused.'
 fi
-# Request the dependency explicitly so an already installed older copy is updated too.
-apt-get install -y --reinstall --allow-downgrades "$BRIDGE_DEB" xkeyboard-config
+if [ "$#" -gt 0 ]; then
+    for command in termux-x11 termux-display; do
+        loader="$PREFIX/libexec/$command/loader.apk"
+        if [ -f "$loader" ]; then chmod a-w "$loader"; fi
+    done
+fi

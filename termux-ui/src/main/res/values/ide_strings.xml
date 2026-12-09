@@ -3,7 +3,11 @@
     <string name="ide_cpp_completion_ready">C/C++ completion · %1$d suggestions</string>
     <string name="ide_cpp_completion_working">C/C++ completion…</string>
     <string name="ide_cpp_completion_failed">C/C++ completion: %1$s</string>
-    <string name="ide_prepare_linux_native">Prepare C/C++ tools and project dependencies</string>
+    <string name="ide_prepare_linux_native">Installs missing C/C++ tools and dependencies for this project. For GTK and Qt projects, this also prepares the selected X11 backend for Run.</string>
+    <string name="ide_linux_tools_prepare_failed">Could not prepare %1$s. See the task log.</string>
+    <string name="ide_linux_tools_missing">Tools for %1$s are missing or unusable. Open Preferences → Toolchain → Prepare tools. See the task log for details.</string>
+    <string name="ide_linux_x_server_missing">%1$s is not ready. Open Preferences → Toolchain → Prepare tools.</string>
+    <string name="ide_linux_x_server_prepare_failed">Could not prepare %1$s. See the task log.</string>
     <string name="ide_title">IDE</string>
     <item name="ide_selection_definition" type="id" />
     <item name="ide_selection_references" type="id" />

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Installs the independent Xlorie X server packages for this device's architecture, from the
-# manifest x-server-packages.txt. Runs in a visible Termux terminal session.
+# manifest x-server-packages.txt. Runs under a Termux terminal or an IDE task.
 #
 # Spec (KEY=value, sourced): XSERVER_ARCH, XSERVER_BASE_URL, XSERVER_MANIFEST, XSERVER_LOG_FILE
 
@@ -34,27 +34,37 @@ run() {
 [ -f "$XSERVER_MANIFEST" ] || fail "manifest missing: $XSERVER_MANIFEST"
 DEB_DIR="${TMPDIR:-$PREFIX/tmp}/xlorie-debs"
 mkdir -p "$DEB_DIR" || fail "cannot create $DEB_DIR"
-DEB_PATHS=""
+set --
 count=0
+temporary=
+trap '[ -z "$temporary" ] || rm -f -- "$temporary"' EXIT
 while read -r arch name digest; do
     case "$arch" in ''|\#*) continue ;; esac
     [ "$arch" = "$XSERVER_ARCH" ] || continue
     count=$((count + 1))
     target="$DEB_DIR/$name"
-    if [ -f "$target" ]; then
+    if [ -f "$target" ] && printf '%s  %s\n' "$digest" "$target" | sha256sum -c - >/dev/null 2>&1; then
         log "Cached $name"
     else
-        run curl -fL --retry 3 -o "$target" "$XSERVER_BASE_URL/$name" || fail "download $name"
+        temporary=$(mktemp "$target.part.XXXXXXXX") || fail "stage $name"
+        run curl -fL --retry 3 -o "$temporary" "$XSERVER_BASE_URL/$name" || fail "download $name"
+        printf '%s  %s\n' "$digest" "$temporary" | sha256sum -c - >/dev/null 2>&1 || fail "checksum $name"
+        mv -f -- "$temporary" "$target" || fail "publish $name"
+        temporary=
     fi
-    DEB_PATHS="$DEB_PATHS $target"
+    set -- "$@" "$target"
 done < "$XSERVER_MANIFEST"
 [ "$count" -gt 0 ] || fail "no Xlorie packages are published for $XSERVER_ARCH yet"
 
 log "Installing the Xlorie X server ($count packages)"
-run pkg install -y x11-repo || fail "x11-repo"
-run pkg update -y || fail "pkg update"
-# shellcheck disable=SC2086
-run apt install -y --allow-downgrades --allow-change-held-packages $DEB_PATHS || fail "apt install"
+run apt-get update -o APT::Update::Error-Mode=any || fail "package indexes"
+if [ "$(dpkg-query -W -f='${db:Status-Status}' x11-repo 2>/dev/null)" != installed ]; then
+    run apt-get install -y --no-remove x11-repo || fail "x11-repo"
+    run apt-get update -o APT::Update::Error-Mode=any || fail "X11 package indexes"
+fi
+run apt-get install -y --no-remove --allow-downgrades --allow-change-held-packages \
+    -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
+    xkeyboard-config "$@" || fail "apt install"
 run apt-mark hold xorg-server
 [ -x "$PREFIX/bin/Xlorie" ] || fail "Xlorie is not installed after apt finished"
 

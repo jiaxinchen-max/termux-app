@@ -118,11 +118,20 @@ public final class LaunchScriptInstaller {
         }
     }
 
-    /** Deploys the Xlorie package installer and its manifest; returns the installer script. */
-    public File installXlorieInstaller() throws IOException {
-        installAsset(X_SERVER_MANIFEST_ASSET, new File(runtimeDirectory, "x-server-packages.txt"));
-        File script = new File(runtimeDirectory, "xlorie_install.sh");
+    /** Deploys the Xlorie installer and manifest into the requesting task's directory. */
+    public File installXlorieInstaller(File directory) throws IOException {
+        installAsset(X_SERVER_MANIFEST_ASSET, new File(directory, "x-server-packages.txt"));
+        File script = new File(directory, "xlorie_install.sh");
         installAsset(XLORIE_INSTALL_ASSET, script);
+        return script;
+    }
+
+    /** Stages the same bundled bridge used by the Termux terminal. */
+    public File installX11BridgeInstaller(File directory) throws IOException {
+        String deb = "termux-x11-nightly-1.04.10-0-all.deb";
+        installAsset(deb, new File(directory, deb));
+        File script = new File(directory, "install");
+        installAsset("install", script);
         return script;
     }
 
@@ -264,10 +273,11 @@ public final class LaunchScriptInstaller {
     }
 
     private void installAsset(String asset, File target) throws IOException {
-        if (!runtimeDirectory.isDirectory() && !runtimeDirectory.mkdirs()) {
+        File directory = target.getParentFile();
+        if (!directory.isDirectory() && !directory.mkdirs()) {
             throw new IOException("launch_runtime_directory_failed");
         }
-        File temporary = new File(runtimeDirectory, target.getName() + ".tmp");
+        File temporary = new File(directory, target.getName() + ".tmp");
         try (InputStream input = context.getAssets().open(asset);
              FileOutputStream output = new FileOutputStream(temporary)) {
             byte[] buffer = new byte[16384];

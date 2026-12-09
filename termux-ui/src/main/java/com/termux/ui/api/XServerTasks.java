@@ -59,37 +59,56 @@ public final class XServerTasks {
         File bin = new File(context.getFilesDir(), "usr/bin");
         File executable = new File(bin, type == XServerBackendType.XLORIE_EXTERNAL
             ? "Xlorie" : "termux-x11");
-        return executable.isFile() && executable.canExecute();
+        if (!executable.isFile() || !executable.canExecute() || executable.length() == 0) return false;
+        if (type == XServerBackendType.XLORIE_EXTERNAL) return true;
+        File loader = new File(context.getFilesDir(), "usr/libexec/termux-x11/loader.apk");
+        return loader.isFile() && loader.length() > 0;
     }
 
     /** Runs the Xlorie package installer in a visible Termux terminal; returns the task id. */
     @NonNull
     public String installXlorie() throws LaunchHostException {
-        String arch = XServerPackageManifest.termuxArchFor(primaryAbi());
-        if (arch == null || !isSupported(XServerBackendType.XLORIE_EXTERNAL)) {
+        if (!isSupported(XServerBackendType.XLORIE_EXTERNAL)) {
             throw new LaunchHostException("x_server_abi_unsupported", false, null);
         }
         String taskId = "xlorie-install-" + System.currentTimeMillis();
         try {
-            File script = new LaunchScriptInstaller(context, paths).installXlorieInstaller();
-            File runtime = paths.getRuntimeDirectory();
-            File spec = new File(runtime, "x-server-install.spec");
-            String content = "XSERVER_ARCH=" + arch + "\n"
-                + "XSERVER_BASE_URL=" + BASE_URL + "\n"
-                + "XSERVER_MANIFEST=" + new File(runtime, "x-server-packages.txt").getPath() + "\n"
-                + "XSERVER_LOG_FILE=" + new File(runtime, "x-server-install.log").getPath() + "\n";
-            File temporary = new File(runtime, spec.getName() + ".tmp");
+            LocalGames.requireHost(context).startTermuxPackageInstall(
+                stageXlorieInstaller(taskId, paths.getRuntimeDirectory()));
+        } catch (IOException | RuntimeException error) {
+            throw new LaunchHostException("x_server_prepare_failed", true, error);
+        }
+        return taskId;
+    }
+
+    /** Stages the pinned installer so either the terminal or an IDE task can supervise it. */
+    @NonNull
+    public RuntimeSetupRequest stageXlorieInstaller(String taskId, File directory) throws IOException {
+        String arch = XServerPackageManifest.termuxArchFor(primaryAbi());
+        if (arch == null || !isSupported(XServerBackendType.XLORIE_EXTERNAL)) {
+            throw new IOException("No Xlorie package is published for " + primaryAbi() + ".");
+        }
+        File script = new LaunchScriptInstaller(context, paths).installXlorieInstaller(directory);
+        File spec = new File(directory, "x-server-install.spec");
+        String content = "XSERVER_ARCH=" + arch + "\n"
+            + "XSERVER_BASE_URL=" + BASE_URL + "\n"
+            + "XSERVER_MANIFEST=" + quote(new File(directory, "x-server-packages.txt")) + "\n"
+            + "XSERVER_LOG_FILE=" + quote(new File(directory, "x-server-install.log")) + "\n";
+        File temporary = File.createTempFile("x-server-install-", ".tmp", directory);
+        try {
             try (FileOutputStream output = new FileOutputStream(temporary)) {
                 output.write(content.getBytes(StandardCharsets.UTF_8));
                 output.getFD().sync();
             }
             if (!temporary.renameTo(spec)) throw new IOException("x_server_spec_publish_failed");
-            LocalGames.requireHost(context).startTermuxPackageInstall(new RuntimeSetupRequest(
-                taskId, script.getPath(), spec.getPath(), runtime.getPath()));
-        } catch (IOException | RuntimeException error) {
-            throw new LaunchHostException("x_server_prepare_failed", true, error);
+        } finally {
+            temporary.delete();
         }
-        return taskId;
+        return new RuntimeSetupRequest(taskId, script.getPath(), spec.getPath(), directory.getPath());
+    }
+
+    private static String quote(File path) {
+        return "'" + path.getPath().replace("'", "'\\''") + "'";
     }
 
     @Nullable

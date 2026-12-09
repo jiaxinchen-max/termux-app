@@ -39,16 +39,31 @@ check_qt_runtime() {
 }
 check_graphics() {
   case "$1" in
+    c-console|cpp-console) return 0 ;;
     gtk3) test -x "$PREFIX/bin/glib-compile-resources" &&
           test -x "$PREFIX/bin/pkg-config" && "$PREFIX/bin/pkg-config" --exists gtk+-3.0 ;;
     qt6) check_qt_runtime && test -s "$PREFIX/include/vulkan/vulkan.h" ;;
+    *) return 2 ;;
   esac
+}
+check_x11_development() {
+  test -s "$PREFIX/include/X11/Xlib.h" && test -s "$PREFIX/lib/libX11.so"
 }
 native_tool_ready() {
   test -x "$PREFIX/bin/$1" && "$PREFIX/bin/$1" --version >/dev/null 2>&1
 }
+check_linux_native() {
+  local profile="$1" executable
+  for executable in clang clang++ clangd cmake ninja; do
+    native_tool_ready "$executable" || { echo "Missing or unusable $executable."; return 1; }
+  done
+  check_graphics "$profile" || { echo "Missing or unusable $profile development dependencies."; return 1; }
+  case "$profile" in
+    gtk3|qt6) check_x11_development || { echo 'Missing libx11 development files.'; return 1; } ;;
+  esac
+}
 prepare_linux_native() {
-  local profile="$1" version
+  local profile="$1" version x11_repo=0
   local -a graphics packages=() apt_options
   case "$profile" in
     c-console|cpp-console) graphics=() ;;
@@ -68,7 +83,15 @@ prepare_linux_native() {
       fi
     fi
     packages+=("${graphics[@]}")
+    x11_repo=1
   fi
+  case "$profile" in
+    gtk3|qt6)
+      if ! check_x11_development; then packages+=(libx11); x11_repo=1; fi
+      if [ "${IDE_X_SERVER:-legacy}" = xlorie ] && ! [ -x "$PREFIX/bin/Xlorie" ] &&
+         ! native_tool_ready curl; then packages+=(curl); fi
+      ;;
+  esac
   if ! native_tool_ready clang || ! native_tool_ready clang++ || ! native_tool_ready clangd; then packages+=(clang); fi
   if ! native_tool_ready cmake; then packages+=(cmake libexpat); fi
   if ! native_tool_ready ninja; then packages+=(ninja); fi
@@ -80,23 +103,21 @@ prepare_linux_native() {
   export DEBIAN_FRONTEND=noninteractive
   echo "Installing missing $profile dependencies from the configured Termux repositories…"
   apt-get update "${apt_options[@]}" -o APT::Update::Error-Mode=any || return
-  if test "${#graphics[@]}" -gt 0 && ! check_graphics "$profile" &&
+  if test "$x11_repo" = 1 &&
      ! test "$(dpkg-query -W -f='${db:Status-Status}' x11-repo 2>/dev/null)" = installed; then
     apt-get install "${apt_options[@]}" -y --no-remove --no-install-recommends x11-repo || return
     apt-get update "${apt_options[@]}" -o APT::Update::Error-Mode=any || return
   fi
   # APT can keep an older installed libc++ when the package only declares an unversioned dependency.
   apt-get install "${apt_options[@]}" -y --no-remove --no-install-recommends libc++ "${packages[@]}" || return
-  if test "${#graphics[@]}" -gt 0 && ! check_graphics "$profile"; then
-    echo "$profile development tools or runtime are still unusable. See the package log."; return 1
-  fi
-  for executable in clang clang++ clangd cmake ninja; do
-    native_tool_ready "$executable" || { echo "Missing or unusable $executable after package installation."; return 1; }
-  done
+  check_linux_native "$profile"
 }
 case "$operation" in
 prepare-linux-native)
   prepare_linux_native "${2:-}"
+  ;;
+check-linux-native)
+  check_linux_native "${2:-}"
   ;;
 prepare)
   missing=()

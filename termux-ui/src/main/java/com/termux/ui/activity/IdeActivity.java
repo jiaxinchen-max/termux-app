@@ -3159,7 +3159,9 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                     else {IdeBuildService.startLinux(this,project.getName(),action,selected,null);showTask();}
                 }catch(Exception error){fail(error);}
             };
-            if("debug".equals(action))prepareDebug(launch);else save(launch);
+            if ("debug".equals(action)) prepareDebug(launch);
+            else if ("prepare-native".equals(action) || "check-native".equals(action)) launch.run();
+            else save(launch);
         }catch(Exception error){fail(error);}
     }
     @androidx.annotation.RequiresApi(26)
@@ -3424,10 +3426,11 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             case TOOLCHAIN:
                 preferenceRow(R.string.ide_tool_paths, () -> background(() -> new IdeToolchain(this).installedJavaHomes(), this::editPaths));
                 preferenceRow(R.string.ide_preferences_toolchain_status, this::showToolchainStatus);
-                preferenceRow(R.string.ide_check_tools, () -> startTask("check", null));
+                preferenceRow(R.string.ide_check_tools, () -> {
+                    if (inWorkspace && projectCapabilities == IdeProjectCapabilities.LINUX_NATIVE) runLinux("check-native", null);
+                    else startTask("check", null);
+                });
                 preferenceRow(R.string.ide_prepare_tools, this::confirmPrepareTools);
-                if (projectCapabilities == IdeProjectCapabilities.LINUX_NATIVE)
-                    preferenceRow(R.string.ide_prepare_linux_native, () -> runLinux("prepare-native", null));
                 preferenceRow(R.string.ide_install_ndk, this::confirmInstallNdk);
                 break;
             case PROJECT:
@@ -3464,9 +3467,14 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     }
 
     private void confirmPrepareTools() {
+        boolean nativeProject = inWorkspace && projectCapabilities == IdeProjectCapabilities.LINUX_NATIVE;
         new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
-            .setTitle(R.string.ide_prepare_tools).setMessage(R.string.ide_prepare_warning)
-            .setPositiveButton(R.string.ide_accept_prepare, (d, w) -> startTask("prepare", null))
+            .setTitle(R.string.ide_prepare_tools)
+            .setMessage(nativeProject ? R.string.ide_prepare_linux_native : R.string.ide_prepare_warning)
+            .setPositiveButton(R.string.ide_accept_prepare, (d, w) -> {
+                if (nativeProject) runLinux("prepare-native", null);
+                else startTask("prepare", null);
+            })
             .setNegativeButton(android.R.string.cancel, null).show();
     }
 
