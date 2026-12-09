@@ -131,7 +131,7 @@
     <string name="ide_keys_options">Layout options</string>
     <string name="ide_keys_copy_terminal">Copy terminal layout</string>
     <string name="ide_keys_invalid">Invalid layout: %1$s</string>
-    <string name="ide_keys_help">Arrange any keys in each row or page. Example with two pages: [[[\'TAB\',\'1\'],[\'a\']],[[\'BKSP\',\'/\']]]. Page objects with optional name and keys also work. Swipe left or right across the keyboard to change pages. Swipe up on a key to use its popup. Confirm to save. When opened from Editor settings, confirm that dialog as well.</string>
+    <string name="ide_keys_help">Arrange any keys in each row or page. Example with two pages: [[[\'TAB\',\'1\'],[\'a\']],[[\'BKSP\',\'/\']]]. Page objects with optional name and keys also work. Swipe left or right across the keyboard to change pages. Swipe up on a key to use its popup. Confirm to save.</string>
     <string name="ide_keys_page">Keyboard page %1$d of %2$d</string>
     <string name="ide_keys_standard">Standard shortcuts</string>
     <string name="ide_keys_coding">Programming keyboard</string>

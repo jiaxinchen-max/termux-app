@@ -15,27 +15,6 @@ import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class) @Config(sdk=30)
 public class IdeEditorKeysDialogTest {
-    @Test public void nestedLayoutConfirmationIsStillStagedUntilEditorPreferencesAreConfirmed() throws Exception {
-        try(ActivityController<Activity> host=Robolectric.buildActivity(Activity.class).setup().visible()) {
-            Activity activity=host.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
-            activity.getSharedPreferences(IdeEditorSettings.PREFERENCES,0).edit().clear().commit();
-            int[] applied={0};String custom="[['TAB'],['LEFT','RIGHT']]";
-            String original = IdeEditorKeys.codingLayout(activity);
-            for(boolean confirm:new boolean[]{false,true}) {
-                AlertDialog preferences=IdeEditorSettingsDialog.show(activity,()->applied[0]++);
-                preferences.findViewById(R.id.ide_keys_layout).performClick();Shadows.shadowOf(Looper.getMainLooper()).idle();
-                AlertDialog layout=(AlertDialog)org.robolectric.shadows.ShadowDialog.getLatestDialog();
-                ((EditText)layout.findViewById(R.id.ide_keys_layout)).setText(custom);
-                layout.getButton(AlertDialog.BUTTON_POSITIVE).performClick();Shadows.shadowOf(Looper.getMainLooper()).idle();
-                assertEquals(original,IdeEditorSettings.load(activity).keySchemes().layout(activity));
-                preferences.getButton(confirm?AlertDialog.BUTTON_POSITIVE:AlertDialog.BUTTON_NEGATIVE).performClick();
-                Shadows.shadowOf(Looper.getMainLooper()).idle();
-                assertEquals(confirm?custom:original,IdeEditorSettings.load(activity).keySchemes().layout(activity));
-            }
-            assertEquals(1,applied[0]);
-        }
-    }
-
     @Test public void directKeyboardDialogSavesTheLayoutOnConfirmation() throws Exception {
         try (ActivityController<Activity> host = Robolectric.buildActivity(Activity.class).setup().visible()) {
             Activity activity = host.get();

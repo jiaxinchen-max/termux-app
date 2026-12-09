@@ -39,17 +39,6 @@ public final class IdeEditorSettingsDialog {
             @Override public void onStopTrackingTouch(SeekBar bar) { }
         });
         toggle(context, fields, R.string.ide_editor_extra_keys, settings.extraKeys, value -> settings.extraKeys = value);
-        Button layout = new Button(context);
-        layout.setText(R.string.ide_keys_layout);
-        layout.setAllCaps(false);
-        layout.setMinHeight(Math.round(44*context.getResources().getDisplayMetrics().density));
-        fields.addView(layout);
-        layout.setId(R.id.ide_keys_layout); IdeHelp.bind(layout,R.string.ide_keys_help);
-        AlertDialog[] layoutDialog={null};
-        layout.setOnClickListener(v -> {
-            if(layoutDialog[0]!=null)layoutDialog[0].dismiss();
-            layoutDialog[0]=IdeEditorKeysDialog.show(context,settings.keySchemes(),settings::setKeySchemes);
-        });
         toggle(context, fields, R.string.ide_keys_soft_keyboard, settings.softKeyboard, value -> settings.softKeyboard = value);
         toggle(context, fields, R.string.ide_editor_wordwrap, settings.wordwrap, value -> settings.wordwrap = value);
         TextView tabLabel = label(context, fields, context.getString(R.string.ide_editor_tab_width));
@@ -123,7 +112,6 @@ public final class IdeEditorSettingsDialog {
             })
             .setNeutralButton(R.string.ide_editor_reset, (d, w) -> { new IdeEditorSettings().save(context); applied.run(); })
             .setNegativeButton(android.R.string.cancel, null).show();
-        dialog.setOnDismissListener(ignored -> { if(layoutDialog[0]!=null)layoutDialog[0].dismiss(); });
         return dialog;
     }
     private static TextView label(Context context, LinearLayout fields, String text) {

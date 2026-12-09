@@ -126,7 +126,7 @@
     <string name="ide_keys_options">布局选项</string>
     <string name="ide_keys_copy_terminal">复制终端布局</string>
     <string name="ide_keys_invalid">布局无效：%1$s</string>
-    <string name="ide_keys_help">每行、每页都能自由混排按键。两页示例：[[[\'TAB\',\'1\'],[\'a\']],[[\'BKSP\',\'/\']]]。也支持使用 keys 和可选的 name 字段定义页。在键盘上左右滑动翻页，上滑按键可输入备用符号。确认即可保存。从编辑器设置进入时，还需确认编辑器设置。</string>
+    <string name="ide_keys_help">每行、每页都能自由混排按键。两页示例：[[[\'TAB\',\'1\'],[\'a\']],[[\'BKSP\',\'/\']]]。也支持使用 keys 和可选的 name 字段定义页。在键盘上左右滑动翻页，上滑按键可输入备用符号。确认即可保存。</string>
     <string name="ide_keys_page">键盘第 %1$d 页，共 %2$d 页</string>
     <string name="ide_keys_standard">标准快捷键</string>
     <string name="ide_keys_coding">编程键盘</string>
