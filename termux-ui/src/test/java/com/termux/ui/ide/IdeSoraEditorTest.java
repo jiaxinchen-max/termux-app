@@ -3,6 +3,7 @@ package com.termux.ui.ide;
 import android.content.Context;
 import android.view.inputmethod.EditorInfo;
 import io.github.rosemoe.sora.text.Content;
+import io.github.rosemoe.sora.widget.component.EditorAutoCompletion;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -14,6 +15,17 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 26)
 public class IdeSoraEditorTest {
+    @Test public void clangdCandidatesCanBeDisplayedWithoutLocalSyntaxStyles() {
+        Context context = RuntimeEnvironment.getApplication();
+        for (String filename : new String[]{"main.c", "main.cpp", "Main.java"}) {
+            IdeCodeEditor editor = new IdeCodeEditor(context, filename);
+            try {
+                editor.setStyles(null);
+                assertEquals(filename, filename.endsWith(".java"),
+                    editor.getComponent(EditorAutoCompletion.class).checkNoCompletion());
+            } finally { editor.release(); }
+        }
+    }
     private static void awaitReady(IdeCodeEditor editor) throws Exception {
         for (int i = 0; i < 300; i++) {
             org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();

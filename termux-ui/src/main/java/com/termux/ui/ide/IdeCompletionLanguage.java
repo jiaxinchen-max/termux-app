@@ -68,8 +68,12 @@ final class IdeCompletionLanguage extends EmptyLanguage {
                 CharPosition imported = content.getIndexer().getCharPosition(edit.importOffset);
                 content.insert(imported.line, imported.column, edit.importText);
             }
-            CharPosition cursor = content.getIndexer().getCharPosition(edit.caret());
-            editor.setSelection(cursor.line, cursor.column);
+            if (edit.call != null) {
+                editor.getSnippetController().startSnippet(edit.caret(), edit.call.snippet(), "");
+            } else {
+                CharPosition cursor = content.getIndexer().getCharPosition(edit.caret());
+                editor.setSelection(cursor.line, cursor.column);
+            }
         } finally { content.endBatchEdit(); applying = false; }
     }
     void applyImport(IdeCodeEditor editor, IdeCompletionSnapshot.Edit edit) {

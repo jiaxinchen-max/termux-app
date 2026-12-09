@@ -61,7 +61,8 @@ public final class IdeCodeEditor extends CodeEditor {
         getProps().allowFullscreen = false;
         completionLanguage = new IdeCompletionLanguage(filename != null && filename.endsWith(".java"));
         setEditorLanguage(completionLanguage);
-        replaceComponent(EditorAutoCompletion.class, new IdeEditorCompletionWindow(this));
+        replaceComponent(EditorAutoCompletion.class, new IdeEditorCompletionWindow(this,
+            filename != null && IdeClangdNavigation.supports(new java.io.File(filename))));
         getComponent(io.github.rosemoe.sora.widget.component.EditorAutoCompletion.class).setAdapter(new IdeCompletionAdapter());
         clearCompletions();
         reloadSettings();

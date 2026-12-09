@@ -22,7 +22,7 @@ public final class IdeCompletionSnapshot {
         "ANNOTATION_TYPE", "CLASS", "ENUM", "INTERFACE", "RECORD"));
     public final IdeDiagnosticsSnapshot sources;
     public final int offset, start, end;
-    public final boolean xml;
+    public final boolean xml, nativeCode;
     public IdeCompletionSnapshot(File project, File file, IdeEditorSession session, int offset) throws IOException {
         this(project, file, session, offset, true);
     }
@@ -33,6 +33,7 @@ public final class IdeCompletionSnapshot {
         this.sources = sources;
         File file = sources.file;
         xml = isXml(file);
+        nativeCode = IdeClangdNavigation.supports(file);
         if (!supports(file) || !boundary(sources.text, offset) || requirePrefix && !canComplete(file, sources.text, offset)) throw new IOException("No supported completion prefix");
         this.offset = offset;
         int from = offset, to = offset;
@@ -45,7 +46,7 @@ public final class IdeCompletionSnapshot {
     public static boolean isXml(File file) { return file != null && file.getName().endsWith(".xml"); }
     public static boolean supports(File file) {
         if (file == null) return false;
-        if (file.getName().endsWith(".java")) return true;
+        if (file.getName().endsWith(".java") || IdeClangdNavigation.supports(file)) return true;
         return isXml(file) && (file.getName().equals("AndroidManifest.xml") || XML_RESOURCE_DIRECTORIES.contains(resourceDirectory(file)));
     }
     static boolean isLayoutOrManifestXml(File file) {
@@ -72,6 +73,8 @@ public final class IdeCompletionSnapshot {
     public static boolean canComplete(File file, String text, int offset) {
         if (!supports(file) || !boundary(text, offset) || offset == 0) return false;
         int previous = text.codePointBefore(offset);
+        if (IdeClangdNavigation.supports(file) && previous == '>' && offset >= 2 && text.charAt(offset - 2) == '-')
+            return true;
         return isXml(file) ? Character.isJavaIdentifierPart(previous) || "</:.-@?%\"'=| \t".indexOf(previous) >= 0
             : canComplete(text, offset);
     }
@@ -180,18 +183,56 @@ public final class IdeCompletionSnapshot {
                 importOffset = (int)position;
                 importText = " xmlns:" + namespacePrefix + "=\"" + expected + "\"";
             }
-            if ((long)sources.text.length() - (to - from) + name.length() + importText.length() > IdeEditorBuffer.MAX_LENGTH)
-                throw new IOException("Completion and import exceed editor capacity");
             String kind="";Object kindValue=item.opt("kind");
             if(kindValue!=null&&kindValue!=JSONObject.NULL){if(!(kindValue instanceof String)||!((String)kindValue).matches("[A-Z][A-Z_]{0,63}"))throw new IOException("Invalid completion kind");kind=(String)kindValue;}
+            String detail = item.getString("detail");
+            IdeCompletionCall call = null;
+            if (!xml && kind.equals("METHOD") && !hasOpeningParenthesis(to)) {
+                if (nativeCode) call = IdeCompletionCall.nativeItem(item.optJSONArray("typeArguments"), item.optJSONArray("callArguments"));
+                else if (!isJavaMemberReference(from)) call = IdeCompletionCall.javaMethod(detail);
+            }
+            long length = (long)sources.text.length() - (to - from) + name.length() + importText.length();
+            if (length > IdeEditorBuffer.MAX_LENGTH) throw new IOException("Completion and import exceed editor capacity");
+            if (call != null && length + call.length() > IdeEditorBuffer.MAX_LENGTH) continue;
             ApiInfo api=null;
             if(item.has("api")&&!item.isNull("api")){
                 JSONObject info=item.optJSONObject("api");if(info==null)throw new IOException("Invalid completion API info");
                 api=new ApiInfo(apiLevel(info,"since",1),apiLevel(info,"deprecated",0),apiLevel(info,"removed",0));
             }
-            edits.add(new Edit(from, to, name, item.getString("detail"), importOffset, importText,kind,api));
+            edits.add(new Edit(from, to, name, detail, importOffset, importText, kind, api, call));
         }
         return Collections.unmodifiableList(edits);
+    }
+    private boolean hasOpeningParenthesis(int position) {
+        String text = sources.text;
+        while (position < text.length()) {
+            if (Character.isWhitespace(text.charAt(position))) position++;
+            else if (text.startsWith("/*", position)) {
+                int close = text.indexOf("*/", position + 2);
+                if (close < 0) return false;
+                position = close + 2;
+            } else if (text.startsWith("//", position)) {
+                while (position < text.length() && "\r\n".indexOf(text.charAt(position)) < 0) position++;
+            } else return text.charAt(position) == '(';
+        }
+        return false;
+    }
+
+    private boolean isJavaMemberReference(int position) {
+        String text = sources.text;
+        while (position > 0 && Character.isWhitespace(text.charAt(position - 1))) position--;
+        if (position > 0 && text.charAt(position - 1) == '>') {
+            int depth = 1;
+            position--;
+            while (position > 0 && depth > 0) {
+                char ch = text.charAt(--position);
+                if (ch == '>') depth++;
+                if (ch == '<') depth--;
+                if (ch == ';' || ch == '{' || ch == '}') return false;
+            }
+            while (position > 0 && Character.isWhitespace(text.charAt(position - 1))) position--;
+        }
+        return position >= 2 && text.startsWith("::", position - 2);
     }
     private boolean validIdentifierClassMatch(JSONObject item, String name, String typed, Object preference) {
         if (xml || !(preference instanceof Boolean) || typed.isEmpty() || typed.length() > 128
@@ -251,14 +292,20 @@ public final class IdeCompletionSnapshot {
         public final String name, detail, importText,kind;
         public final ApiInfo api;
         public final int importOffset;
+        final IdeCompletionCall call;
         Edit(int start, int end, String name, String detail) { this(start, end, name, detail, -1, ""); }
         Edit(int start, int end, String name, String detail, int importOffset, String importText) {
             this(start,end,name,detail,importOffset,importText,"",null);
         }
         Edit(int start,int end,String name,String detail,int importOffset,String importText,String kind,ApiInfo api){
+            this(start, end, name, detail, importOffset, importText, kind, api, null);
+        }
+        Edit(int start, int end, String name, String detail, int importOffset, String importText,
+                String kind, ApiInfo api, IdeCompletionCall call) {
             this.start = start; this.end = end; this.name = name; this.detail = detail;
             this.importOffset = importOffset; this.importText = importText;
             this.kind=kind;this.api=api;
+            this.call = call;
         }
         public int caret() { return start + name.length() + importText.length(); }
     }

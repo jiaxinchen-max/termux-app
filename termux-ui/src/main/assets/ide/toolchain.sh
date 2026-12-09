@@ -32,7 +32,72 @@ check_android() {
   test -x "$IDE_AAPT2" || { echo 'Missing native aapt2 (Termux aapt2 package)'; return 1; }
   "$IDE_AAPT2" version
 }
+check_qt_runtime() {
+  test -s "$PREFIX/lib/cmake/Qt6Widgets/Qt6WidgetsConfig.cmake" &&
+    test -s "$PREFIX/lib/qt6/plugins/platformthemes/libqgtk3.so" &&
+    test -x "$PREFIX/lib/qt6/uic" && "$PREFIX/lib/qt6/uic" --version >/dev/null 2>&1
+}
+check_graphics() {
+  case "$1" in
+    gtk3) test -x "$PREFIX/bin/glib-compile-resources" &&
+          test -x "$PREFIX/bin/pkg-config" && "$PREFIX/bin/pkg-config" --exists gtk+-3.0 ;;
+    qt6) check_qt_runtime && test -s "$PREFIX/include/vulkan/vulkan.h" ;;
+  esac
+}
+native_tool_ready() {
+  test -x "$PREFIX/bin/$1" && "$PREFIX/bin/$1" --version >/dev/null 2>&1
+}
+prepare_linux_native() {
+  local profile="$1" version
+  local -a graphics packages=() apt_options
+  case "$profile" in
+    c-console|cpp-console) graphics=() ;;
+    gtk3) graphics=(pkg-config gtk3 glib) ;;
+    qt6) graphics=(qt6-qtbase qt6-qtbase-gtk-platformtheme vulkan-headers) ;;
+    *) echo 'Unknown Linux graphics profile.'; return 2 ;;
+  esac
+  if test "${#graphics[@]}" -gt 0 && ! check_graphics "$profile"; then
+    if test "$profile" = qt6; then
+      if check_qt_runtime; then
+        graphics=(vulkan-headers)
+      else
+        version=$(dpkg-query -W -f='${Version}' qt6-qtbase 2>/dev/null || true)
+        case "$version" in
+          *+termuxkwin*) echo "Existing Desktop Qt $version is incomplete or cannot run. Repair it from Desktop first."; return 1 ;;
+        esac
+      fi
+    fi
+    packages+=("${graphics[@]}")
+  fi
+  if ! native_tool_ready clang || ! native_tool_ready clang++ || ! native_tool_ready clangd; then packages+=(clang); fi
+  if ! native_tool_ready cmake; then packages+=(cmake libexpat); fi
+  if ! native_tool_ready ninja; then packages+=(ninja); fi
+  if test "${#packages[@]}" -eq 0; then
+    echo "Existing $profile development tools reused."
+    return 0
+  fi
+  apt_options=(-o Dpkg::Use-Pty=0 -o APT::Color=0 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+  export DEBIAN_FRONTEND=noninteractive
+  echo "Installing missing $profile dependencies from the configured Termux repositories…"
+  apt-get update "${apt_options[@]}" -o APT::Update::Error-Mode=any || return
+  if test "${#graphics[@]}" -gt 0 && ! check_graphics "$profile" &&
+     ! test "$(dpkg-query -W -f='${db:Status-Status}' x11-repo 2>/dev/null)" = installed; then
+    apt-get install "${apt_options[@]}" -y --no-remove --no-install-recommends x11-repo || return
+    apt-get update "${apt_options[@]}" -o APT::Update::Error-Mode=any || return
+  fi
+  # APT can keep an older installed libc++ when the package only declares an unversioned dependency.
+  apt-get install "${apt_options[@]}" -y --no-remove --no-install-recommends libc++ "${packages[@]}" || return
+  if test "${#graphics[@]}" -gt 0 && ! check_graphics "$profile"; then
+    echo "$profile development tools or runtime are still unusable. See the package log."; return 1
+  fi
+  for executable in clang clang++ clangd cmake ninja; do
+    native_tool_ready "$executable" || { echo "Missing or unusable $executable after package installation."; return 1; }
+  done
+}
 case "$operation" in
+prepare-linux-native)
+  prepare_linux_native "${2:-}"
+  ;;
 prepare)
   missing=()
   sdk_packages=()
@@ -60,6 +125,9 @@ prepare)
     esac
     if ! test -x "$executable"; then missing+=("$package"); fi
   done
+  if test -x "$PREFIX/bin/clang" && { ! test -x "$PREFIX/bin/clang++" || ! test -x "$PREFIX/bin/clangd"; }; then
+    missing+=(clang)
+  fi
   if test "${#missing[@]}" -gt 0 || test "$repair_native" = 1 || test "${#sdk_packages[@]}" -gt 0; then
     available=$(df -Pk "$HOME" | awk 'END { print $4 }')
     test "$available" -ge 1228800 || { echo 'At least 1.2 GiB free space is required to prepare Android tools.'; exit 1; }
@@ -211,10 +279,9 @@ build|gradle|gradle-batch)
     test -f "$IDE_GRADLE_NDK_INIT" || { echo 'Gradle NDK discovery script missing'; exit 1; }
     gradle_options+=(--init-script "$IDE_GRADLE_NDK_INIT")
   fi
-  android_options=()
-  if test -n "${IDE_AAPT2:-}"; then android_options+=("-Pandroid.aapt2FromMavenOverride=$IDE_AAPT2"); fi
-  bash "$gradle_command" "${android_options[@]}" \
-    "-Dorg.gradle.java.home=$JAVA_HOME" "${gradle_options[@]}" "${targets[@]}"
+  launch_options=("-Dorg.gradle.java.home=$JAVA_HOME")
+  if test -n "${IDE_AAPT2:-}"; then launch_options=("-Pandroid.aapt2FromMavenOverride=$IDE_AAPT2" "${launch_options[@]}"); fi
+  bash "$gradle_command" "${launch_options[@]}" "${gradle_options[@]}" "${targets[@]}"
   ;;
 *) echo 'Unknown IDE operation'; exit 2 ;;
 esac

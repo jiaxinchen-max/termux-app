@@ -62,6 +62,40 @@ public class IdeCompletionLanguageTest {
             editor.redo();assertEquals(completed,content.toString());
         } finally {editor.release();}
     }
+    @Test public void functionCompletionSelectsArgumentsAndUndoesWithStaticImport() throws Exception {
+        IdeCodeEditor editor = new IdeCodeEditor(RuntimeEnvironment.getApplication(), "Demo.java");
+        String original = "package demo;\nclass Demo { int value = ma; }";
+        String imported = "\nimport static java.lang.Math.max;\n\n";
+        try {
+            editor.setText(original); ready(editor);
+            int offset = original.indexOf("ma;") + 2;
+            editor.setSelection(offset);
+            IdeCompletionSnapshot input = snapshot(original, offset);
+            org.json.JSONObject candidate = new org.json.JSONObject().put("name", "max")
+                .put("kind", "METHOD").put("detail", "(int,int)int")
+                .put("importEdit", new org.json.JSONObject().put("name", "java.lang.Math.max")
+                    .put("text", imported).put("staticImport", true).put("offset", 13));
+            org.json.JSONObject result = new org.json.JSONObject().put("completions", new org.json.JSONArray().put(candidate));
+            IdeCompletionLanguage language = (IdeCompletionLanguage) editor.getEditorLanguage();
+            language.offer(input, input.edits(result), () -> true);
+            items(language, editor).get(0).performCompletion(editor, editor.getText(), editor.getCursor().left());
+            String completed = original.substring(0, 13) + imported + original.substring(13).replace("ma;", "max(arg1, arg2);");
+            assertEquals(completed, editor.getText().toString());
+            int first = completed.indexOf("arg1"), second = completed.indexOf("arg2");
+            assertEquals(first, editor.getSelectionStart());
+            assertEquals(first + 4, editor.getCursor().getRight());
+            editor.onKeyDown(android.view.KeyEvent.KEYCODE_TAB,
+                new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_TAB));
+            assertEquals(second, editor.getSelectionStart());
+            assertEquals(second + 4, editor.getCursor().getRight());
+            editor.getSnippetController().shiftToPreviousTabStop();
+            assertEquals(first, editor.getSelectionStart());
+            editor.undo();
+            assertEquals(original, editor.getText().toString());
+            editor.redo();
+            assertEquals(completed, editor.getText().toString());
+        } finally { editor.release(); }
+    }
     @Test public void importActionAppliesMinimalBlockOnceAndPreservesBodySelection() throws Exception {
         IdeCodeEditor editor = new IdeCodeEditor(RuntimeEnvironment.getApplication(), "Demo.java");
         String before = "// 😀\r\nimport java.util.List;\r\nimport java.util.Set;\r\nclass Demo {List<?> values;}\r\n";

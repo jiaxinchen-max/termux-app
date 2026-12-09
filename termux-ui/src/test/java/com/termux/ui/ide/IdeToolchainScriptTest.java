@@ -100,6 +100,76 @@ public class IdeToolchainScriptTest {
         for(String name:packages)assertTrue(args.toString(),args.contains(name));
         assertFalse(args.contains("x11-repo"));
     }
+    @Test public void gtkPreparationInstallsOnlyProfileDependenciesAndReusesThem() throws Exception {
+        executable(new File(prefix, "bin/dpkg-query"), "echo installed\n");
+        executable(new File(prefix, "bin/apt-get"),
+            "printf '%s\\n' \"$@\" >> \"$IDE_CALLS\"\n"
+            + "if test \"$1\" = install; then\n"
+            + "  for tool in pkg-config glib-compile-resources; do\n"
+            + "    printf '#!/bin/bash\\nexit 0\\n' > \"$PREFIX/bin/$tool\"\n"
+            + "    chmod +x \"$PREFIX/bin/$tool\"\n"
+            + "  done\n"
+            + "fi\n");
+        assertEquals(0, runTarget("prepare-linux-native", "0", "gtk3"));
+        List<String> args = Files.readAllLines(calls.toPath());
+        assertTrue(args.containsAll(Arrays.asList("gtk3", "glib", "pkg-config", "--no-remove")));
+        assertFalse(args.contains("qt6-qtbase"));
+        assertFalse(args.contains("full-upgrade"));
+        assertEquals(0, runTarget("prepare-linux-native", "0", "gtk3"));
+        assertEquals(args, Files.readAllLines(calls.toPath()));
+    }
+    @Test public void incompleteCustomDesktopQtIsNeverReplacedByRepositoryQt() throws Exception {
+        executable(new File(prefix, "bin/dpkg-query"), "echo '6.12.0-1+termuxkwin1'\n");
+        assertEquals(1, runTarget("prepare-linux-native", "0", "qt6"));
+        assertTrue(output, output.contains("Repair it from Desktop"));
+        assertEquals(0, calls.length());
+        File widgets = new File(prefix, "lib/cmake/Qt6Widgets/Qt6WidgetsConfig.cmake");
+        assertTrue(widgets.getParentFile().mkdirs());
+        Files.write(widgets.toPath(), "# Qt Widgets config\n".getBytes(StandardCharsets.UTF_8));
+        executable(new File(prefix, "lib/qt6/uic"), "exit 0\n");
+        File theme = new File(prefix, "lib/qt6/plugins/platformthemes/libqgtk3.so");
+        assertTrue(theme.getParentFile().mkdirs());
+        Files.write(theme.toPath(), new byte[]{1});
+        File vulkan = new File(prefix, "include/vulkan/vulkan.h");
+        assertTrue(vulkan.getParentFile().mkdirs());
+        Files.write(vulkan.toPath(), new byte[]{1});
+        assertEquals(0, runTarget("prepare-linux-native", "0", "qt6"));
+        assertEquals(0, calls.length());
+    }
+    @Test public void unprovisionedQtUsesTheRepositoryPackageForDevelopmentAndRuntime() throws Exception {
+        executable(new File(prefix, "bin/dpkg-query"), "test \"$3\" = x11-repo && echo installed\n");
+        executable(new File(prefix, "bin/apt-get"),
+            "printf '%s\\n' \"$@\" >> \"$IDE_CALLS\"\n"
+            + "if test \"$1\" = install; then\n"
+            + "  mkdir -p \"$PREFIX/lib/cmake/Qt6Widgets\" \"$PREFIX/lib/qt6/plugins/platformthemes\" \"$PREFIX/include/vulkan\"\n"
+            + "  echo '# Qt Widgets config' > \"$PREFIX/lib/cmake/Qt6Widgets/Qt6WidgetsConfig.cmake\"\n"
+            + "  echo theme > \"$PREFIX/lib/qt6/plugins/platformthemes/libqgtk3.so\"\n"
+            + "  echo header > \"$PREFIX/include/vulkan/vulkan.h\"\n"
+            + "  printf '#!/bin/bash\\nexit 0\\n' > \"$PREFIX/lib/qt6/uic\"\n"
+            + "  chmod +x \"$PREFIX/lib/qt6/uic\"\n"
+            + "fi\n");
+        assertEquals(0, runTarget("prepare-linux-native", "0", "qt6"));
+        List<String> args = Files.readAllLines(calls.toPath());
+        assertTrue(args.containsAll(Arrays.asList("qt6-qtbase", "qt6-qtbase-gtk-platformtheme", "vulkan-headers", "libc++")));
+        assertFalse(args.contains("qt6-qtbase-cross-tools"));
+        assertFalse(args.contains("gtk3"));
+    }
+    @Test public void unpackedButUnusableClangdRepairsTheCppRuntimeBeforeReusingTools() throws Exception {
+        executable(new File(prefix, "bin/clangd"), "test -f \"$PREFIX/cpp-runtime-ready\"\n");
+        executable(new File(prefix, "bin/cmake"), "test -f \"$PREFIX/expat-ready\"\n");
+        executable(new File(prefix, "bin/apt-get"), "printf '%s\\n' \"$@\" >> \"$IDE_CALLS\"\n"
+            + "if test \"$1\" = install; then\n"
+            + "  case \" $* \" in *' libc++ '*) touch \"$PREFIX/cpp-runtime-ready\" ;; esac\n"
+            + "  case \" $* \" in *' libexpat '*) touch \"$PREFIX/expat-ready\" ;; esac\n"
+            + "fi\n");
+        assertEquals(0, runTarget("prepare-linux-native", "0", "cpp-console"));
+        List<String> args = Files.readAllLines(calls.toPath());
+        assertTrue(args.containsAll(Arrays.asList("libc++", "clang", "cmake", "libexpat")));
+        assertFalse(args.contains("qt6-qtbase"));
+        assertFalse(args.contains("x11-repo"));
+        assertEquals(0, runTarget("prepare-linux-native", "0", "cpp-console"));
+        assertEquals(args, Files.readAllLines(calls.toPath()));
+    }
     @Test public void existingButUnlinkableAaptRepairsBaseBeforeReusingItAndIsIdempotent() throws Exception {
         executable(new File(prefix,"bin/aapt2"),"test -f \"$PREFIX/base-repaired\" || { echo 'libexpat.so.1 missing' >&2; exit 127; }\necho aapt2-ready\n");
         executable(new File(prefix,"bin/apt-get"),"echo \"$1\" >> \"$IDE_CALLS\"\nif test \"$1\" = full-upgrade; then touch \"$PREFIX/base-repaired\"; fi\n");

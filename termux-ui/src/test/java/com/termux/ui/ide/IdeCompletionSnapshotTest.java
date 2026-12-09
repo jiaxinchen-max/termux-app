@@ -11,6 +11,70 @@ public class IdeCompletionSnapshotTest {
         IdeEditorSession session = new IdeEditorSession();
         session.documents.put(file.getPath(), new IdeEditorSession.Document(text, text)); return session;
     }
+    @Test public void clangdCompletionUsesUtf16AndOnlyReplacesTheCurrentIdentifier() throws Exception {
+        File cpp = new File(project, "main.cpp");
+        String source = "// \uD83D\uDE00\r\nobj->vaTail";
+        IdeEditorSession session = new IdeEditorSession();
+        session.documents.put(cpp.getPath(), new IdeEditorSession.Document(source, source));
+        assertTrue(IdeCompletionSnapshot.canComplete(cpp, source, source.indexOf("->") + 2));
+        int caret = source.indexOf("vaTail") + 2;
+        IdeCompletionSnapshot input = new IdeCompletionSnapshot(project, cpp, session, caret);
+        JSONObject start = new JSONObject().put("line", 1).put("character", 5);
+        JSONObject end = new JSONObject().put("line", 1).put("character", 7);
+        JSONObject range = new JSONObject().put("start", start).put("end", end);
+        JSONObject item = new JSONObject().put("label", " value()").put("detail", "int")
+            .put("textEdit", new JSONObject().put("range", range).put("newText", "value()"));
+        JSONObject escaped = new JSONObject().put("insertText", "value\nint injected;");
+        JSONArray items = new JSONArray().put(item).put(escaped);
+        java.util.List<IdeCompletionSnapshot.Edit> edits = input.edits(
+            IdeClangdNavigation.completionItems(input, new JSONObject().put("items", items)));
+        assertEquals(1, edits.size());
+        IdeCompletionSnapshot.Edit edit = edits.get(0);
+        assertEquals("value", edit.name);
+        assertNotNull(edit.call);
+        assertTrue(edit.call.arguments.isEmpty());
+        assertEquals(source.indexOf("vaTail"), edit.start);
+        assertEquals(source.length(), edit.end);
+        start.put("character", 3);
+        assertTrue(input.edits(IdeClangdNavigation.completionItems(input, items)).isEmpty());
+    }
+    @Test public void clangdPreservesOverloadsAndUsesOnlyLiteralParameterLabels() throws Exception {
+        File cpp = new File(project, "main.cpp");
+        String source = "object.se";
+        IdeEditorSession session = new IdeEditorSession();
+        session.documents.put(cpp.getPath(), new IdeEditorSession.Document(source, source));
+        IdeCompletionSnapshot input = new IdeCompletionSnapshot(project, cpp, session, source.length());
+        JSONArray items = new JSONArray()
+            .put(new JSONObject().put("label", " send(int count, const char *message)").put("insertTextFormat", 2)
+                .put("insertText", "send(${1:int count}, ${2:const char *message})"))
+            .put(new JSONObject().put("label", " send()").put("insertTextFormat", 2).put("insertText", "send()"))
+            .put(new JSONObject().put("label", " send(T value)").put("insertTextFormat", 2)
+                .put("insertText", "send<${1:typename T}>(${2:T value})"))
+            .put(new JSONObject().put("insertText", "sequence"))
+            .put(new JSONObject().put("insertTextFormat", 2).put("insertText", "send(${1:${TM_FILENAME}})"))
+            .put(new JSONObject().put("insertTextFormat", 2).put("insertText", "send(${1:value}); otherCode()"));
+        java.util.List<IdeCompletionSnapshot.Edit> edits = input.edits(IdeClangdNavigation.completionItems(input, items));
+        assertEquals(4, edits.size());
+        assertEquals(java.util.Arrays.asList("count", "message"), edits.get(0).call.arguments);
+        assertTrue(edits.get(1).call.arguments.isEmpty());
+        assertEquals(java.util.Collections.singletonList("T"), edits.get(2).call.typeArguments);
+        assertEquals(java.util.Collections.singletonList("value"), edits.get(2).call.arguments);
+        assertNull(edits.get(3).call);
+    }
+    @Test public void javaUsesSignatureArityAndSkipsReferencesAndExistingCalls() throws Exception {
+        JSONObject item = new JSONObject().put("name", "send").put("kind", "METHOD")
+            .put("detail", "<T>(java.util.Map<T,java.util.List<T>>,int)void");
+        JSONObject result = new JSONObject().put("completions", new JSONArray().put(item));
+        for (String source : new String[]{"object.se", "object.se /* existing */ (value, 2)", "object::<User>se", "object::se"}) {
+            int offset = source.lastIndexOf("se") + 2;
+            IdeCompletionSnapshot input = new IdeCompletionSnapshot(project, file, session(source), offset);
+            IdeCompletionCall call = input.edits(result).get(0).call;
+            if (source.equals("object.se")) assertEquals(java.util.Arrays.asList("arg1", "arg2"), call.arguments);
+            else assertNull(call);
+        }
+        item.put("detail", "()void");
+        assertTrue(new IdeCompletionSnapshot(project, file, session("object.se"), 9).edits(result).get(0).call.arguments.isEmpty());
+    }
     @Test public void staticImportIsLimitedToOneMatchingMemberDeclaration() throws Exception {
         String source = "package demo;\r\nclass Demo { int n = max(1, 2); }";
         IdeCompletionSnapshot snapshot = new IdeCompletionSnapshot(project, file, session(source), source.indexOf("max") + 3);

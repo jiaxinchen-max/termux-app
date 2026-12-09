@@ -1,5 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="ide_cpp_completion_ready">C/C++ completion · %1$d suggestions</string>
+    <string name="ide_cpp_completion_working">C/C++ completion…</string>
+    <string name="ide_cpp_completion_failed">C/C++ completion: %1$s</string>
+    <string name="ide_prepare_linux_native">Prepare C/C++ tools and project dependencies</string>
     <string name="ide_title">IDE</string>
     <item name="ide_selection_definition" type="id" />
     <item name="ide_selection_references" type="id" />

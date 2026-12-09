@@ -1,5 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="ide_cpp_completion_ready">C/C++ 补全 · %1$d 个候选</string>
+    <string name="ide_cpp_completion_working">正在准备 C/C++ 补全…</string>
+    <string name="ide_cpp_completion_failed">C/C++ 补全失败：%1$s</string>
+    <string name="ide_prepare_linux_native">安装 C/C++ 工具和项目依赖</string>
     <string name="ide_title">IDE</string>
     <string name="ide_selection_definition">定义</string>
     <string name="ide_selection_references">引用</string>

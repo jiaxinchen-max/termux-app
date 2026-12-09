@@ -31,7 +31,8 @@ public final class IdeClangdNavigation {
     private volatile Process process;
 
     public enum Query {
-        DEFINITION("textDocument/definition"), REFERENCES("textDocument/references");
+        DEFINITION("textDocument/definition"), REFERENCES("textDocument/references"),
+        COMPLETION("textDocument/completion");
 
         final String method;
         Query(String method) { this.method = method; }
@@ -79,6 +80,23 @@ public final class IdeClangdNavigation {
     private Map<Integer, List<Location>> find(Context context, IdeDiagnosticsSnapshot receipt, File sourceFile, String text,
                                                List<Integer> offsets, Query query, boolean useIndex) throws Exception {
         File root = receipt.project.getCanonicalFile();
+        return request(context, receipt, sourceFile, text, offsets, query, useIndex,
+            (response, drafts) -> locations(response, root, drafts));
+    }
+
+    JSONObject complete(Context context, IdeCompletionSnapshot input) throws Exception {
+        IdeDiagnosticsSnapshot sources = input.sources;
+        return request(context, sources, sources.file, sources.text, Collections.singletonList(input.offset),
+            Query.COMPLETION, false, (response, drafts) -> completionItems(input, response)).get(input.offset);
+    }
+
+    private interface Decoder<T> {
+        T decode(Object response, Map<File, String> drafts) throws Exception;
+    }
+
+    private <T> Map<Integer, T> request(Context context, IdeDiagnosticsSnapshot receipt, File sourceFile, String text,
+            List<Integer> offsets, Query query, boolean useIndex, Decoder<T> decoder) throws Exception {
+        File root = receipt.project.getCanonicalFile();
         File active = sourceFile.getCanonicalFile();
         if (!inside(root, active) || !supports(active)) throw new IOException("Invalid native source file");
         IdeToolchain tools = new IdeToolchain(context);
@@ -91,6 +109,13 @@ public final class IdeClangdNavigation {
         List<String> command = new ArrayList<>(Arrays.asList(CLANGD.getPath(), "--log=error", "--enable-config=false",
             "--offset-encoding=utf-16", "-j=2", "--limit-results=" + LIMIT,
             backgroundIndex ? "--background-index" : "--background-index=false"));
+        if (query == Query.COMPLETION) {
+            command.add("--header-insertion=never");
+            // A short-lived clangd process can otherwise answer before its preamble is ready.
+            command.add("--completion-parse=always");
+            command.add("--completion-style=detailed");
+            command.add("--function-arg-placeholders");
+        }
         if (privateDatabase != null) command.add("--compile-commands-dir=" + privateDatabase.getPath());
         ProcessBuilder builder = new ProcessBuilder(command).directory(root).redirectError(new File("/dev/null"));
         builder.environment().clear();
@@ -117,6 +142,8 @@ public final class IdeClangdNavigation {
             JSONObject capabilities = new JSONObject()
                 .put("general", new JSONObject().put("positionEncodings", new JSONArray().put("utf-16")))
                 .put("window", new JSONObject().put("workDoneProgress", true));
+            if (query == Query.COMPLETION) capabilities.put("textDocument", new JSONObject()
+                .put("completion", new JSONObject().put("completionItem", new JSONObject().put("snippetSupport", true))));
             rpc.call("initialize", new JSONObject().put("processId", android.os.Process.myPid())
                 .put("rootUri", uri(root)).put("capabilities", capabilities), 8);
             rpc.notifyServer("initialized", new JSONObject());
@@ -151,9 +178,9 @@ public final class IdeClangdNavigation {
                 }
             }
             check();
-            Map<Integer, List<Location>> result = new LinkedHashMap<>();
+            Map<Integer, T> result = new LinkedHashMap<>();
             for (Map.Entry<Integer, Object> response : responses.entrySet())
-                result.put(response.getKey(), locations(response.getValue(), root, drafts));
+                result.put(response.getKey(), decoder.decode(response.getValue(), drafts));
             rpc.call("shutdown", null, 2);
             rpc.notifyServer("exit", null);
             return result;
@@ -171,6 +198,49 @@ public final class IdeClangdNavigation {
                 try { rpc.close(); } catch (IOException ignored) { }
             }
         }
+    }
+
+    static JSONObject completionItems(IdeCompletionSnapshot input, Object response) throws Exception {
+        JSONArray items = response instanceof JSONObject ? ((JSONObject) response).optJSONArray("items")
+            : response instanceof JSONArray ? (JSONArray) response : null;
+        JSONArray candidates = new JSONArray();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        String text = input.sources.text;
+        String prefix = text.substring(input.start, input.offset);
+        for (int i = 0; items != null && i < Math.min(LIMIT, items.length()); i++) {
+            JSONObject item = items.optJSONObject(i);
+            if (item == null) continue;
+            int format = item.optInt("insertTextFormat", 1);
+            if (format != 1 && format != 2) continue;
+            JSONObject edit = item.optJSONObject("textEdit");
+            String insertion = item.optString("insertText");
+            if (edit != null) {
+                JSONObject range = edit.optJSONObject("range");
+                if (range == null) continue;
+                int start = offset(text, range.optJSONObject("start")), end = offset(text, range.optJSONObject("end"));
+                if (start != input.start || end < input.offset || end > input.end) continue;
+                insertion = edit.optString("newText");
+            }
+            int nameEnd = 0;
+            while (nameEnd < insertion.length() && Character.isJavaIdentifierPart(insertion.codePointAt(nameEnd)))
+                nameEnd += Character.charCount(insertion.codePointAt(nameEnd));
+            String name = insertion.substring(0, nameEnd);
+            if (!name.matches("[\\p{L}_][\\p{L}\\p{N}_]{0,255}") || !name.startsWith(prefix)
+                    || (long)text.length() - (input.end - input.start) + name.length() > IdeEditorBuffer.MAX_LENGTH) continue;
+            String suffix = insertion.substring(nameEnd);
+            IdeCompletionCall call = format == 2 || suffix.equals("()") ? IdeCompletionCall.clangd(suffix) : null;
+            if (call == null && !suffix.isEmpty()) continue;
+            String signature = item.optString("label").trim();
+            String type = item.optString("detail").trim();
+            if (!seen.add(call == null ? name : name + "\n" + signature + "\n" + type + "\n" + suffix)) continue;
+            String detail = signature.equals(name) ? type : signature + (type.isEmpty() ? "" : " · " + type);
+            JSONObject candidate = new JSONObject().put("name", name).put("detail", detail.substring(0, Math.min(320, detail.length())));
+            if (call != null) candidate.put("typeArguments", new JSONArray(call.typeArguments))
+                .put("callArguments", new JSONArray(call.arguments))
+                .put("kind", "METHOD");
+            candidates.put(candidate);
+        }
+        return new JSONObject().put("completions", candidates);
     }
 
     private static Object query(IdeToolingRpc rpc, Query query, File active, String text, int offset, int timeout)
@@ -272,6 +342,9 @@ public final class IdeClangdNavigation {
         int limit = cursor;
         while (limit < text.length() && text.charAt(limit) != '\n' && text.charAt(limit) != '\r') limit++;
         return column <= limit - cursor ? cursor + column : -1;
+    }
+    private static int offset(String text, JSONObject position) {
+        return position == null ? -1 : offset(text, position.optInt("line", -1), position.optInt("character", -1));
     }
 
     private static String uri(File file) { return file.toURI().toASCIIString().replaceFirst("^file:/([^/])", "file:///$1"); }

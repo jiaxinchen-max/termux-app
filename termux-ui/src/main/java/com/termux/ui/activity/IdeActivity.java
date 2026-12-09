@@ -3426,6 +3426,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                 preferenceRow(R.string.ide_preferences_toolchain_status, this::showToolchainStatus);
                 preferenceRow(R.string.ide_check_tools, () -> startTask("check", null));
                 preferenceRow(R.string.ide_prepare_tools, this::confirmPrepareTools);
+                if (projectCapabilities == IdeProjectCapabilities.LINUX_NATIVE)
+                    preferenceRow(R.string.ide_prepare_linux_native, () -> runLinux("prepare-native", null));
                 preferenceRow(R.string.ide_install_ndk, this::confirmInstallNdk);
                 break;
             case PROJECT:
@@ -3825,7 +3827,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         IdeEditorSettings settings = IdeEditorSettings.load(this);
         automaticCompletion.idleMillis(settings.completionDelayMillis);
         boolean enabled = Build.VERSION.SDK_INT >= 26 && automaticCompletionRequested && IdeCompletionSnapshot.supports(editing)
-            && (IdeCompletionSnapshot.isXml(editing) ? settings.automaticXmlCompletion : settings.automaticJavaCompletion);
+            && (IdeClangdNavigation.supports(editing)
+                || (IdeCompletionSnapshot.isXml(editing) ? settings.automaticXmlCompletion : settings.automaticJavaCompletion));
         automaticCompletion.enabled(enabled); automaticCompletion.paused(!automaticCompletionAllowed());
         renderAutomaticCompletionStatus(automaticCompletion.state());
         scheduleAutomaticCompletionWakeup();
@@ -3834,7 +3837,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private void prewarmCompletion() {
         if (Build.VERSION.SDK_INT < 26 || !automaticResumed || !inWorkspace || busy || nativeBuildActive
                 || session.projectClose != null || editor == null || !editor.isEditable()
-                || !IdeCompletionSnapshot.supports(editing)) return;
+                || !IdeCompletionSnapshot.supports(editing) || IdeClangdNavigation.supports(editing)) return;
         IdeEditorSettings options = IdeEditorSettings.load(this);
         if (IdeCompletionSnapshot.isXml(editing) ? !options.automaticXmlCompletion : !options.automaticJavaCompletion) return;
         try {
@@ -3884,14 +3887,20 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private void renderAutomaticCompletionStatus(IdeAutoDiagnostics.State state) {
         if (automaticCompletionStatus == null) return;
         boolean xml = IdeCompletionSnapshot.isXml(editing);
+        boolean nativeCode = IdeClangdNavigation.supports(editing);
         automaticCompletionStatus.setId(xml ? R.id.ide_xml_completion_status : R.id.ide_java_completion_status);
         automaticCompletionStatus.setVisibility(state == IdeAutoDiagnostics.State.DISABLED ? View.GONE : View.VISIBLE);
         if (state == IdeAutoDiagnostics.State.DISABLED) return;
         String text;
         if (automaticCompletionError != null) {
             String message = failureMessage(automaticCompletionError);
-            text = getString(xml ? R.string.ide_xml_completion_failed : R.string.ide_java_completion_failed,
+            text = getString(nativeCode ? R.string.ide_cpp_completion_failed
+                : xml ? R.string.ide_xml_completion_failed : R.string.ide_java_completion_failed,
                 message.substring(0, Math.min(message.length(), 240)));
+        } else if (nativeCode) {
+            text = state == IdeAutoDiagnostics.State.READY
+                ? getString(R.string.ide_cpp_completion_ready, automaticCompletionCount)
+                : getString(R.string.ide_cpp_completion_working);
         } else {
             int resource;
             switch (state) {

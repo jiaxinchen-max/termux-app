@@ -5,7 +5,16 @@ import io.github.rosemoe.sora.widget.component.EditorAutoCompletion;
 /** Fits suggestions to the visible editor area without resizing its document layout. */
 final class IdeEditorCompletionWindow extends EditorAutoCompletion {
     private final IdeCodeEditor editor;
-    IdeEditorCompletionWindow(IdeCodeEditor editor) { super(editor); this.editor=editor; }
+    private final boolean nativeCode;
+    IdeEditorCompletionWindow(IdeCodeEditor editor, boolean nativeCode) {
+        super(editor);
+        this.editor = editor;
+        this.nativeCode = nativeCode;
+    }
+    @Override public boolean checkNoCompletion() {
+        // Clangd can return semantic candidates before the editor has local syntax styles.
+        return (!nativeCode || getEditor().getStyles() != null) && super.checkNoCompletion();
+    }
     @Override public void updateCompletionWindowPosition(boolean scrollEditor) {
         super.updateCompletionWindowPosition(scrollEditor);
         if (editor==null || editor.visibleTop()<=0 && editor.visibleBottom()>=editor.getHeight()) return;

@@ -488,12 +488,13 @@ public final class IdeBuildService extends Service {
         String request = state.getProperty("linuxRequest");
         String mode=IdeLinuxRunMode.read(this,project,target);
         boolean console=IdeLinuxRunMode.CONSOLE.equals(mode);
+        boolean prepareNative = "prepare-native".equals(action);
+        if (prepareNative && project.profile == IdeLinuxProfile.JAVA) throw new IOException("This project uses the Java toolchain.");
         if (("run".equals(action)||debugging) && !console) IdeLinuxSession.acquire(this, request);
         new File(taskDirectory,"linux-supervised").createNewFile();
         IdeSupervisor.executable(this); // Fail before building when this APK lacks its ABI helper.
         List<String> required=project.profile==IdeLinuxProfile.JAVA?Arrays.asList("bash")
             :Arrays.asList("cmake","ninja",project.profile==IdeLinuxProfile.C||project.profile==IdeLinuxProfile.GTK?"clang":"clang++");
-        for(String tool:required)if(!new File(tools.prefix,"bin/"+tool).canExecute())throw new IOException("Missing "+tool+" for "+project.profile.summary());
         if(project.profile==IdeLinuxProfile.JAVA)IdeLinuxJavaBuild.requireJdk(tools.javaHome);
         if(debugging&&project.profile!=IdeLinuxProfile.JAVA&&!new File(tools.prefix,"bin/gdb").canExecute())throw new IOException("Debug requires Termux gdb. Install it before debugging.");
         state.setProperty("linuxProfile",project.profile.type);
@@ -518,6 +519,22 @@ public final class IdeBuildService extends Service {
             resumeLinuxTask(state);
             return code;
         };
+        if (project.profile != IdeLinuxProfile.JAVA && !"clean".equals(action)) {
+            try (InputStream in = getAssets().open("ide/toolchain.sh"); OutputStream out = new FileOutputStream(script)) {
+                copy(in, out);
+            }
+            int code = commands.run(Arrays.asList(new File(tools.prefix, "bin/bash").getPath(),
+                script.getPath(), "prepare-linux-native", project.profile.type));
+            if (cancelled) throw new InterruptedException();
+            if (code != 0) throw new IOException("Could not prepare " + project.profile.summary() + ". See the task log.");
+            if (prepareNative) {
+                state.setProperty("state", "succeeded");
+                return;
+            }
+        }
+        for (String tool : required)
+            if (!new File(tools.prefix, "bin/" + tool).canExecute())
+                throw new IOException("Missing " + tool + " for " + project.profile.summary());
         if(debugging&&project.profile==IdeLinuxProfile.JAVA&&commands.run(Arrays.asList(new File(tools.javaHome,"bin/java").getPath(),"--add-modules","jdk.jdi","-version"))!=0)throw new IOException("Debug requires a JDK with jdk.jdi");
         IdeDebugSources debugSources=debugging?IdeDebugSources.capture(project.root):null;
         List<String> javaArguments=new ArrayList<>(tools.gradlePreferences.arguments());

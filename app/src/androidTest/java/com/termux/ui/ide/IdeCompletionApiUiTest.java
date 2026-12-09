@@ -10,6 +10,7 @@ import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.termux.ui.R;
 import com.termux.ui.activity.IdeActivity;
+import com.termux.ui.activity.IdeWorkspaceActivity;
 import com.termux.ui.ide.*;
 import com.termux.ui.platform.IdePreference;
 import io.github.rosemoe.sora.widget.component.EditorAutoCompletion;
@@ -56,8 +57,7 @@ public class IdeCompletionApiUiTest {
    IdeEditorSettings settings=IdeEditorSettings.load(context);settings.colorScheme=key;settings.treeSitter=false;
    settings.automaticJavaDiagnostics=false;settings.automaticJavaCompletion=true;settings.automaticJavaSignature=false;settings.automaticXmlCompletion=false;settings.save(context);
    write(file,disk);
-   try(ActivityScenario<IdeActivity> scenario=ActivityScenario.launch(new Intent(context,IdeActivity.class))) {
-    openProject(scenario,project);
+   try(ActivityScenario<IdeActivity> scenario=openWorkspace(context,project)) {
     for(String folder:new String[]{"app","src","main","java"})await(scenario,a->clickLabel(a.findViewById(android.R.id.content),folder,false));
     open(scenario,file,disk);
     scenario.onActivity(a->{IdeCodeEditor e=editor(a.findViewById(android.R.id.content));assertEquals(key,e.appliedColorScheme());e.requestFocus();e.setSelection(disk.indexOf("Tail"));
@@ -91,8 +91,12 @@ public class IdeCompletionApiUiTest {
       @Override public boolean matchesSafely(Object value){return value instanceof io.github.rosemoe.sora.lang.completion.CompletionItem&&"setForeground".contentEquals(((io.github.rosemoe.sora.lang.completion.CompletionItem)value).label);}
       @Override public void describeTo(Description d){d.appendText("actual setForeground platform symbol");}
     }).inRoot(isPlatformPopup()).perform(click());
-    String completed=disk.replace("setTail","setForeground"),draft=disk.replace("setTail","setFTail");
+    String completed=disk.replace("setTail","setForeground(arg1)"),draft=disk.replace("setTail","setFTail");
     await(scenario,a->editor(a.findViewById(android.R.id.content)).getText().toString().equals(completed));
+    scenario.onActivity(a->{
+     IdeCodeEditor e=editor(a.findViewById(android.R.id.content));int parameter=completed.indexOf("arg1");
+     assertEquals(parameter,e.getSelectionStart());assertEquals(parameter+4,e.getCursor().getRight());
+    });
     assertEquals(disk,read(file));menu(scenario,context,R.string.ide_undo);
     await(scenario,a->editor(a.findViewById(android.R.id.content)).getText().toString().equals(draft));
     assertEquals(disk,read(file));
@@ -107,15 +111,52 @@ public class IdeCompletionApiUiTest {
    if(file.exists())assertTrue(file.delete());for(String n:new String[]{"scheme.prop","scheme.json","editor.json"})new File(scheme,n).delete();assertTrue(scheme.delete());if(!hadSchemes)schemes.delete();
   }
  }
+ @Test(timeout=90000) public void nativePopupInsertsNamedArgumentsAndTabMovesBetweenThem() throws Exception {
+  Context context=InstrumentationRegistry.getInstrumentation().getTargetContext();
+  boolean enabled=IdePreference.isEnabled(context);IdePreference.setEnabled(context,true);
+  File project=new File(context.getFilesDir(),"home/projects/IDE-Qt6-Verify").getCanonicalFile();
+  File file=new File(project,"CompletionCallProbe"+UUID.randomUUID().toString().replace("-","")+".cpp");
+  String disk="struct Probe { void resize(int width, int height); };\nvoid edit(Probe probe) { probe.reTail; }\n";
+  try {
+   assertTrue(project.isDirectory());write(file,disk);
+   try(ActivityScenario<IdeActivity> scenario=openWorkspace(context,project)) {
+    open(scenario,file,disk);
+    scenario.onActivity(a->{
+     IdeCodeEditor e=editor(a.findViewById(android.R.id.content));e.requestFocus();e.setSelection(disk.indexOf("Tail"));
+     e.commitText("si",false);
+    });
+    await(scenario,a->editor(a.findViewById(android.R.id.content)).isCompletionShowing());
+    onData(new TypeSafeMatcher<Object>(){
+     @Override public boolean matchesSafely(Object value){
+      return value instanceof IdeCompletionItem && "resize".contentEquals(((IdeCompletionItem)value).label);
+     }
+     @Override public void describeTo(Description d){d.appendText("native resize completion");}
+    }).inRoot(isPlatformPopup()).perform(click());
+    String completed=disk.replace("reTail","resize(width, height)");
+    await(scenario,a->editor(a.findViewById(android.R.id.content)).getText().toString().equals(completed));
+    scenario.onActivity(a->{
+     IdeCodeEditor e=editor(a.findViewById(android.R.id.content));int first=completed.lastIndexOf("width");
+     assertEquals(first,e.getSelectionStart());assertEquals(first+5,e.getCursor().getRight());
+     e.commitText("320",false);
+     int tab=android.view.KeyEvent.KEYCODE_TAB;
+     e.onKeyDown(tab,new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN,tab));
+     int second=completed.lastIndexOf("height")-2;
+     assertEquals(second,e.getSelectionStart());assertEquals(second+6,e.getCursor().getRight());
+     e.commitText("240",false);
+     assertEquals(disk.replace("reTail","resize(320, 240)"),e.getText().toString());
+    });
+    assertEquals(disk,read(file));
+   }
+  } finally {
+   IdePreference.setEnabled(context,enabled);
+   if(file.exists())assertTrue(file.delete());
+  }
+ }
  private static void write(File file,String text)throws IOException{Files.write(file.toPath(),text.getBytes(StandardCharsets.UTF_8));}
  private static String read(File file)throws IOException{return new String(Files.readAllBytes(file.toPath()),StandardCharsets.UTF_8);}
-    private static void openProject(ActivityScenario<IdeActivity> scenario, File project) {
-        await(scenario, a -> {
-            java.util.ArrayList<View> loading = new java.util.ArrayList<>();
-            a.findViewById(android.R.id.content).findViewsWithText(loading, a.getString(R.string.ide_loading_projects), View.FIND_VIEWS_WITH_TEXT);
-            return loading.isEmpty() && clickLabel(a.findViewById(android.R.id.content), a.getString(R.string.ide_open_project), false);
-        });
-        onData(equalTo(project.getName())).inRoot(isDialog()).perform(click());
+    private static ActivityScenario<IdeActivity> openWorkspace(Context context, File project) {
+        return ActivityScenario.launch(new Intent(context, IdeWorkspaceActivity.class)
+            .putExtra("ide.workspace.project", project.getName()));
     }
     private static void open(ActivityScenario<IdeActivity> scenario, File file, String text) {
         await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), file.getName(), false));
