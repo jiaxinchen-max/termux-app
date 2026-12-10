@@ -16,8 +16,8 @@ final class IdeCompletionLanguage extends EmptyLanguage {
             : new io.github.rosemoe.sora.widget.SymbolPairMatch();
         if (java) {
             // Pinned Sora treats a null replacement hook as disabled, even for its
-            // built-in bracket pairs. Supply an explicit hook for Java's declared pairs.
-            for (String pair : new String[]{"()", "{}", "[]", "<>"})
+            // built-in bracket pairs. Keep angle brackets literal so Java comparisons stay intact.
+            for (String pair : new String[]{"()", "{}", "[]"})
                 symbolPairs.putPair(pair.charAt(0), new io.github.rosemoe.sora.widget.SymbolPairMatch.SymbolPair(
                     pair.substring(0, 1), pair.substring(1), new io.github.rosemoe.sora.widget.SymbolPairMatch.SymbolPair.SymbolPairEx() { }));
         }

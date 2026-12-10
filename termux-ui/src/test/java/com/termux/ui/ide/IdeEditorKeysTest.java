@@ -130,6 +130,48 @@ public class IdeEditorKeysTest {
             press(key);
         assertEquals("int N=1;\n",editor.getText().toString());
     }
+    @Test public void codingLayoutFillsBothPagesAndPlacesSemicolonBeforeQuotes() throws Exception {
+        java.util.List<IdeEditorKeys.Page> pages = IdeEditorKeys.pages(
+            IdeEditorKeys.codingLayout(RuntimeEnvironment.getApplication()));
+        for (ExtraKeyButton[] row : pages.get(0).keys.getMatrix()) assertEquals(10, row.length);
+        for (ExtraKeyButton[] row : pages.get(2).keys.getMatrix()) assertEquals(10, row.length);
+        ExtraKeyButton[] last = pages.get(2).keys.getMatrix()[2];
+        assertEquals(";", last[3].getKey());
+        assertEquals("\"", last[4].getKey());
+    }
+
+    @Test public void delimiterKeysInsertOneCharacterOnTapAndPairOnHold() throws Exception {
+        ready();
+        for (String pair : new String[]{"()", "[]", "{}", "<>"}) {
+            for (int side = 0; side < pair.length(); side++) {
+                String symbol = pair.substring(side, side + 1);
+                String json = JSONObject.quote(symbol);
+                text("");
+                editor.setSelection(0);
+                press(json);
+                assertEquals(symbol, editor.getText().toString());
+                text("x");
+                editor.setSelection(0);
+                assertTrue(IdeEditorKeys.performDelimiterPair(editor, key(json), 0));
+                assertEquals(pair + "x", editor.getText().toString());
+                assertEquals(1, editor.getSelectionStart());
+            }
+        }
+        text("alpha");
+        editor.restoreSelection(1, 4);
+        assertTrue(IdeEditorKeys.performDelimiterPair(editor, key("'['"), 0));
+        assertEquals("a[lph]a", editor.getText().toString());
+    }
+
+    @Test public void javaLessThanOperatorDoesNotAutoCloseEvenThroughImeCommit() throws Exception {
+        ready();
+        text("for(int i=0;i");
+        editor.setSelection(editor.length());
+        editor.commitText("<", true);
+        editor.commitText("10;i++)", true);
+        assertEquals("for(int i=0;i<10;i++)", editor.getText().toString());
+    }
+
     @Test public void completionFitsTheVisibleEditorAboveTheKeyboardAndShortcutBar() throws Exception {
         ready();text("one\ntwo\nthree\nfour\nfive\nsix\nseven");editor.setSelection(editor.length());
         io.github.rosemoe.sora.widget.component.EditorAutoCompletion popup=editor.getComponent(io.github.rosemoe.sora.widget.component.EditorAutoCompletion.class);

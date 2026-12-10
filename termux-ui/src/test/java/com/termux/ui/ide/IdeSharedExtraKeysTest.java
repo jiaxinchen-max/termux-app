@@ -54,6 +54,31 @@ public class IdeSharedExtraKeysTest {
         host.get().setContentView(new FrameLayout(host.get()));advance(1000);assertEquals(count,clicks.size());
         keys.dismissPopup();keys.dismissPopup();
     }
+    @Test public void heldKeyIsHandledOnceAndCancelledGestureDoesNotCommit() throws Exception {
+        keys.setExtraKeysViewClient(new ExtraKeysView.IExtraKeysView() {
+            @Override public void onExtraKeyButtonClick(View view, ExtraKeyButton key, MaterialButton button) {
+                clicks.add(key.getKey());
+            }
+            @Override public boolean onExtraKeyButtonLongPress(View view, ExtraKeyButton key, MaterialButton button) {
+                clicks.add("()");
+                return true;
+            }
+            @Override public boolean performExtraKeyButtonHapticFeedback(View view, ExtraKeyButton key, MaterialButton button) {
+                return true;
+            }
+        });
+        keys.reload(info("[[{key:'(',popup:')'}]]"), 44);
+        View key = keys.getChildAt(0);
+        long hold = keys.getLongPressTimeout() + 1;
+        key.dispatchTouchEvent(android.view.MotionEvent.obtain(0, 0, android.view.MotionEvent.ACTION_DOWN, 10, 10, 0));
+        key.dispatchTouchEvent(android.view.MotionEvent.obtain(0, 1, android.view.MotionEvent.ACTION_UP, 10, 10, 0));
+        key.dispatchTouchEvent(android.view.MotionEvent.obtain(0, 0, android.view.MotionEvent.ACTION_DOWN, 10, 10, 0));
+        key.dispatchTouchEvent(android.view.MotionEvent.obtain(0, hold, android.view.MotionEvent.ACTION_UP, 10, 10, 0));
+        key.dispatchTouchEvent(android.view.MotionEvent.obtain(0, 0, android.view.MotionEvent.ACTION_DOWN, 10, 10, 0));
+        key.dispatchTouchEvent(android.view.MotionEvent.obtain(0, hold, android.view.MotionEvent.ACTION_CANCEL, 10, 10, 0));
+        assertEquals(Arrays.asList("(", "()"), clicks);
+    }
+
     @Test public void terminalClientStillExpandsCombinationMacrosAndPopupKeepsItsMeaning() throws Exception {
         List<String> events=new ArrayList<>();
         keys.setExtraKeysViewClient(new TerminalExtraKeys(null) {

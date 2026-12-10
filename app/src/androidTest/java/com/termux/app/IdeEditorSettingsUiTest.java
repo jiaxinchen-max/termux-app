@@ -35,6 +35,127 @@ import static org.hamcrest.Matchers.*;
 @RunWith(AndroidJUnit4.class)
 @SdkSuppress(minSdkVersion = 26)
 public class IdeEditorSettingsUiTest {
+    @Test public void programmingKeyboardUsesLiteralTapsAndExplicitPairs() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        SharedPreferences preferences = context.getSharedPreferences(IdeEditorSettings.PREFERENCES, 0);
+        Map<String, ?> previous = new HashMap<>(preferences.getAll());
+        boolean enabled = IdePreference.isEnabled(context);
+        IdeWorkspace workspace = new IdeWorkspace(new File(context.getFilesDir(), "home/projects"));
+        File project = workspace.project("ui-keyboard-" + UUID.randomUUID());
+        assertTrue(project.mkdir());
+        try {
+            IdePreference.setEnabled(context, true);
+            assertTrue(preferences.edit().clear().commit());
+            IdeEditorSettings settings = IdeEditorSettings.load(context);
+            settings.extraKeys = true;
+            settings.softKeyboard = false;
+            settings.automaticJavaDiagnostics = false;
+            settings.automaticJavaCompletion = false;
+            settings.automaticJavaSignature = false;
+            settings.save(context);
+            File file = new File(project, "Demo.java");
+            String original = "class Demo {}\n";
+            workspace.write(file, original);
+            try (IdeActivityScenario scenario = IdeActivityScenario.launch(new Intent(context, IdeActivity.class))) {
+                openProject(scenario, project);
+                open(scenario, file, original);
+                scenario.onActivity(activity -> editor(activity.findViewById(android.R.id.content)).requestFocus());
+                await(scenario, activity -> {
+                    View overlay = activity.findViewById(R.id.ide_editor_extra_keys);
+                    return overlay != null && overlay.isShown() && programmingKeyboard(activity).keys() != null;
+                });
+                scenario.onActivity(activity -> assertEquals(30, programmingKeyboard(activity).keys().getChildCount()));
+                replaceKeyboardDraft(scenario, "");
+                touchProgrammingKey(scenario, ")", false);
+                assertKeyboardDraft(scenario, ")", 1);
+                replaceKeyboardDraft(scenario, "");
+                touchProgrammingKey(scenario, ")", true);
+                assertKeyboardDraft(scenario, "()", 1);
+
+                scenario.onActivity(activity -> programmingKeyboard(activity).setCurrentItem(2, false));
+                await(scenario, activity -> programmingKeyboard(activity).getCurrentItem() == 2
+                    && programmingKeyboard(activity).keys() != null);
+                scenario.onActivity(activity -> {
+                    com.termux.shared.termux.extrakeys.ExtraKeysView keys = programmingKeyboard(activity).keys();
+                    assertEquals(30, keys.getChildCount());
+                    assertEquals(";", keys.getChildAt(23).getContentDescription().toString());
+                    assertEquals("\"", keys.getChildAt(24).getContentDescription().toString());
+                });
+                for (String pair : new String[]{"()", "[]", "{}", "<>"}) {
+                    String opening = pair.substring(0, 1);
+                    replaceKeyboardDraft(scenario, "");
+                    touchProgrammingKey(scenario, opening, false);
+                    assertKeyboardDraft(scenario, opening, 1);
+                    replaceKeyboardDraft(scenario, "");
+                    touchProgrammingKey(scenario, opening, true);
+                    assertKeyboardDraft(scenario, pair, 1);
+                }
+                replaceKeyboardDraft(scenario, "for(int i=0;i");
+                for (String key : new String[]{"<", "1", "0", ";"}) touchProgrammingKey(scenario, key, false);
+                scenario.onActivity(activity ->
+                    editor(activity.findViewById(android.R.id.content)).commitText("i++)", true));
+                String loop = "for(int i=0;i<10;i++)";
+                assertKeyboardDraft(scenario, loop, loop.length());
+            }
+            assertEquals(original, new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
+        } finally {
+            restore(preferences, previous);
+            IdePreference.setEnabled(context, enabled);
+            workspace.deleteProject(project);
+        }
+    }
+
+    private static IdeEditorKeyboardView programmingKeyboard(IdeActivity activity) {
+        ViewGroup overlay = activity.findViewById(R.id.ide_editor_extra_keys);
+        return (IdeEditorKeyboardView) overlay.getChildAt(0);
+    }
+
+    private static void replaceKeyboardDraft(IdeActivityScenario scenario, String draft) {
+        scenario.onActivity(activity -> {
+            IdeCodeEditor input = editor(activity.findViewById(android.R.id.content));
+            input.getText().replace(0, input.length(), draft);
+            input.setSelection(draft.length());
+        });
+    }
+
+    private static void assertKeyboardDraft(IdeActivityScenario scenario, String draft, int cursor) {
+        scenario.onActivity(activity -> {
+            IdeCodeEditor input = editor(activity.findViewById(android.R.id.content));
+            assertEquals(draft, input.getText().toString());
+            assertEquals(cursor, input.getSelectionStart());
+        });
+    }
+
+    private static void touchProgrammingKey(IdeActivityScenario scenario, String name, boolean hold) {
+        int[] center = new int[2];
+        scenario.onActivity(activity -> {
+            ViewGroup keys = programmingKeyboard(activity).keys();
+            for (int i = 0; i < keys.getChildCount(); i++) {
+                View key = keys.getChildAt(i);
+                if (!name.contentEquals(key.getContentDescription())) continue;
+                assertTrue(key.isShown());
+                key.getLocationOnScreen(center);
+                center[0] += key.getWidth() / 2;
+                center[1] += key.getHeight() / 2;
+                return;
+            }
+            fail("Missing key " + name);
+        });
+        android.app.Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        long down = SystemClock.uptimeMillis();
+        for (int action : new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
+            if (action == MotionEvent.ACTION_UP && hold) SystemClock.sleep(ViewConfiguration.getLongPressTimeout() + 100);
+            MotionEvent event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, center[0], center[1], 0);
+            event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+            try {
+                instrumentation.sendPointerSync(event);
+            } finally {
+                event.recycle();
+            }
+        }
+        instrumentation.waitForIdleSync();
+    }
+
     @Test public void chooseInstalledJdkAndReturnToAutomatic() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         SharedPreferences settings = context.getSharedPreferences("termux_ide", 0);
