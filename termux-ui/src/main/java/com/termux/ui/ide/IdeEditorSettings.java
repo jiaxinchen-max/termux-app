@@ -2,6 +2,7 @@ package com.termux.ui.ide;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import java.io.File;
 import java.util.Map;
 
 /** Persisted subset of AndroidIDE's common editor preferences, independent of project files. */
@@ -23,6 +24,7 @@ public final class IdeEditorSettings {
     public boolean automaticJavaCompletion = true;
     public boolean matchLowercaseJavaClasses = true;
     public boolean automaticXmlCompletion = true;
+    public boolean automaticNativeCompletion = true;
     public boolean automaticJavaSignature;
     public boolean customFont;
     public boolean stickyScroll;
@@ -56,6 +58,7 @@ public final class IdeEditorSettings {
         result.automaticJavaDiagnostics = bool(values, "automaticJavaDiagnostics", false);
         result.automaticJavaCompletion = bool(values, "automaticJavaCompletion", result.automaticJavaCompletion);
         result.matchLowercaseJavaClasses = bool(values, "matchLowercaseJavaClasses", true);
+        result.automaticNativeCompletion = bool(values, "automaticNativeCompletion", true);
         result.automaticXmlCompletion = bool(values, "automaticXmlCompletion", result.automaticXmlCompletion);
         result.completionDelayMillis = integer(values, "completionDelayMillis", COMPLETION_DELAY_DEFAULT);
         result.automaticJavaSignature = bool(values, "automaticJavaSignature", false);
@@ -83,6 +86,7 @@ public final class IdeEditorSettings {
             .putBoolean("automaticJavaCompletion", automaticJavaCompletion)
             .putBoolean("matchLowercaseJavaClasses", matchLowercaseJavaClasses)
             .putBoolean("automaticXmlCompletion", automaticXmlCompletion)
+            .putBoolean("automaticNativeCompletion", automaticNativeCompletion)
             .putInt("completionDelayMillis", completionDelayMillis)
             .putBoolean("automaticJavaSignature", automaticJavaSignature)
             .putBoolean("customFont", customFont).putBoolean("stickyScroll", stickyScroll)
@@ -91,6 +95,11 @@ public final class IdeEditorSettings {
             .putBoolean("javaQueryIndentation", javaQueryIndentation)
             .putString("colorScheme",colorScheme).apply();
     }
+    public boolean automaticCompletion(File file) {
+        return IdeClangdNavigation.supports(file) ? automaticNativeCompletion
+            : IdeCompletionSnapshot.isXml(file) ? automaticXmlCompletion : automaticJavaCompletion;
+    }
+
     private void normalize() {
         if (extraKeysLayout == null || extraKeysLayout.length() > IdeEditorKeys.MAX_LAYOUT_LENGTH
                 || IdeEditorKeys.LEGACY_DEFAULT.equals(extraKeysLayout)) extraKeysLayout = IdeEditorKeys.DEFAULT;

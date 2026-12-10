@@ -125,12 +125,14 @@ public final class IdeNativeLanguageClient {
         if(operation.equals("expand-selection")&&(offset<0||selectionEnd<offset||selectionEnd>text.length()))throw new IOException("Invalid selection range");
         IdeToolchain tools = new IdeToolchain(context);
         IdeProjectModelStore store = new IdeProjectModelStore(context.getFilesDir());
-        JSONObject model = operation.equals("format") || operation.equals("xml-format") || IdeImportAction.supports(operation)
+        JSONObject algorithmModule = !xml && !resources ? IdeAlgorithmLanguage.javaModule(project, file) : null;
+        JSONObject model = algorithmModule != null || operation.equals("format") || operation.equals("xml-format") || IdeImportAction.supports(operation)
             ? null : store.readForLanguage(project, tools.identity());
         IdeModuleContexts contexts = model == null ? null : new IdeModuleContexts(model);
         IdeModuleContexts.Module module = contexts == null ? null : (resources || xml ? contexts.forResourceFile(file) : contexts.forJavaFile(file));
         if (model != null && module == null) throw new IOException("Document is outside the synchronized project");
-        String identity = model == null ? "format:" + project.getCanonicalPath()
+        String identity = algorithmModule != null ? "algorithm:" + algorithmModule.toString() + ":" + tools.identity()
+            : model == null ? "format:" + project.getCanonicalPath()
             : model.getString("configurationFingerprint") + ":" + model.getLong("syncedAt");
         check();
         DownloadControl control = () -> cancelled || Thread.currentThread().isInterrupted()
@@ -139,7 +141,7 @@ public final class IdeNativeLanguageClient {
         File jar = resources?IdeToolingRuntime.prepareResources(context,control,(done,total)->{}):xml ? xmlJars[0] : IdeToolingRuntime.prepareJava(context, control, (done, total) -> { });
         boolean xmlCompletion = operation.equals("xml-complete");
         boolean reusable = xmlCompletion || CACHED_JAVA_OPERATIONS.contains(operation);
-        String cacheKey = session != null && session.acceptsReuse() && module != null && reusable
+        String cacheKey = session != null && session.acceptsReuse() && (module != null || algorithmModule != null) && reusable
             ? project.getCanonicalPath() + "\n" + identity + "\n" + tools.identity() + "\n" + jar.getPath()
                 + (xmlCompletion ? "\n" + xmlJars[1].getPath() : "") : null;
         if (superseded) throw new InterruptedIOException("Completion superseded before worker acquisition");
@@ -206,8 +208,8 @@ public final class IdeNativeLanguageClient {
                 throw new IOException("Java component does not support unchecked suppression; update its verified pin");
             if(operation.equals("remove-unused-throws")&&!"checked-v1".equals(metadata.optString("unusedThrows")))
                 throw new IOException("Java component does not support unused throws; update its verified pin");
-            JSONObject moduleInputs = module == null ? null : module.toJson();
-            if (moduleInputs != null && (operation.equals("definition") || operation.equals("signature"))
+            JSONObject moduleInputs = algorithmModule != null ? algorithmModule : module == null ? null : module.toJson();
+            if (module != null && (operation.equals("definition") || operation.equals("signature"))
                     && "exact-path-v1".equals(metadata.optString("sourceDirectories"))) {
                 moduleInputs.put("sourceAttachments",
                     IdeJavaSourceAttachments.resolve(module, model, new File(tools.home, ".gradle/caches")));
@@ -287,6 +289,9 @@ public final class IdeNativeLanguageClient {
             JSONObject result = (JSONObject) worker.rpc.call(resources?(manifest?"resources/manifest":"resources/merge"):xml ? "xml/" + operation.substring(4) : "language/" + operation, params, 90);
             check();
             JSONObject current = model == null ? null : store.readForLanguage(project, new IdeToolchain(context).identity());
+            if (algorithmModule != null && !identity.equals("algorithm:"
+                    + IdeAlgorithmLanguage.javaModule(project, file) + ":" + new IdeToolchain(context).identity()))
+                throw new IOException("Algorithm language inputs changed during the request");
             check();
             if (!identity.equals(result.optString("projectIdentity")) || result.optLong("version", -1) != version
                     || !file.getCanonicalPath().equals(result.optString("file"))
@@ -369,6 +374,8 @@ public final class IdeNativeLanguageClient {
     /** Retains one idle language worker per IDE Activity. An active request owns its cancellation. */
     public static final class LanguageSession implements AutoCloseable {
         private static final int IDLE_SECONDS = 120;
+        private final IdeClangdSession nativeCompletions = new IdeClangdSession();
+        IdeClangdSession nativeCompletions() { return nativeCompletions; }
         private Worker idle;
         private String key;
         private ScheduledFuture<?> timeout;
@@ -396,6 +403,7 @@ public final class IdeNativeLanguageClient {
         }
         public void awaitClosed(long deadline) throws Exception {
             close();
+            nativeCompletions.awaitClosed(deadline);
             while (true) {
                 Worker[] pending;
                 synchronized (this) {
@@ -416,6 +424,7 @@ public final class IdeNativeLanguageClient {
         private synchronized boolean acceptsReuse() { return !closed && !paused; }
         /** Called only for an enabled editor; no markers, popup or document changes are published. */
         public synchronized void prewarm(Context context, IdeCompletionSnapshot snapshot) {
+            if (snapshot.nativeCode) { if (!closed && !paused) nativeCompletions.prewarm(context, snapshot); return; }
             String file = snapshot.sources.file.getPath();
             if (closed || paused || file.equals(warmingFile)) return;
             cancelWarmup();
@@ -487,6 +496,7 @@ public final class IdeNativeLanguageClient {
 
         public synchronized void setPaused(boolean value) {
             paused = value;
+            nativeCompletions.setPaused(value);
             if (paused) {
                 cancelWarmup();
                 warmingFile = null;
@@ -498,6 +508,7 @@ public final class IdeNativeLanguageClient {
         }
 
         @Override public void close() {
+            nativeCompletions.close();
             IdeNativeLanguageClient[] pending;
             synchronized (this) {
                 closed = true; layoutTags = null;

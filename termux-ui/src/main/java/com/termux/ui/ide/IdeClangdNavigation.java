@@ -27,6 +27,9 @@ import org.json.JSONObject;
 public final class IdeClangdNavigation {
     private static final int LIMIT = 24;
     private static final File CLANGD = new File(TermuxConstants.TERMUX_PREFIX_DIR_PATH, "bin/clangd");
+    private final IdeClangdSession session;
+    public IdeClangdNavigation() { this(null); }
+    public IdeClangdNavigation(IdeNativeLanguageClient.LanguageSession owner) { session = owner == null ? null : owner.nativeCompletions(); }
     private volatile boolean cancelled;
     private volatile Process process;
 
@@ -96,6 +99,13 @@ public final class IdeClangdNavigation {
 
     private <T> Map<Integer, T> request(Context context, IdeDiagnosticsSnapshot receipt, File sourceFile, String text,
             List<Integer> offsets, Query query, boolean useIndex, Decoder<T> decoder) throws Exception {
+        if (session != null) {
+            Map<Integer, Object> responses = session.request(context, receipt, sourceFile, text, offsets, query, useIndex, () -> cancelled);
+            Map<File, String> overlays = drafts(receipt.project.getCanonicalFile(), receipt.documents()); overlays.put(sourceFile.getCanonicalFile(), text);
+            Map<Integer, T> decoded = new LinkedHashMap<>();
+            for (Map.Entry<Integer, Object> response : responses.entrySet()) decoded.put(response.getKey(), decoder.decode(response.getValue(), overlays));
+            return decoded;
+        }
         File root = receipt.project.getCanonicalFile();
         File active = sourceFile.getCanonicalFile();
         if (!inside(root, active) || !supports(active)) throw new IOException("Invalid native source file");
@@ -114,14 +124,16 @@ public final class IdeClangdNavigation {
             // A short-lived clangd process can otherwise answer before its preamble is ready.
             command.add("--completion-parse=always");
             command.add("--completion-style=detailed");
-            command.add("--function-arg-placeholders");
+            command.add("--function-arg-placeholders=true");
         }
         if (privateDatabase != null) command.add("--compile-commands-dir=" + privateDatabase.getPath());
-        ProcessBuilder builder = new ProcessBuilder(command).directory(root).redirectError(new File("/dev/null"));
+        File errorLog = File.createTempFile("ide-clangd-", ".log", context.getCacheDir());
+        ProcessBuilder builder = new ProcessBuilder(command).directory(root).redirectError(errorLog);
         builder.environment().clear();
         builder.environment().putAll(tools.environment(context));
-        check();
-        Process child = builder.start();
+        Process child;
+        try { check(); child = builder.start(); }
+        catch (IOException failure) { errorLog.delete(); throw failure; }
         process = child;
         CountDownLatch indexed = new CountDownLatch(1);
         IdeToolingRpc rpc = new IdeToolingRpc(child.getInputStream(), child.getOutputStream(), new IdeToolingRpc.Client() {
@@ -144,8 +156,11 @@ public final class IdeClangdNavigation {
                 .put("window", new JSONObject().put("workDoneProgress", true));
             if (query == Query.COMPLETION) capabilities.put("textDocument", new JSONObject()
                 .put("completion", new JSONObject().put("completionItem", new JSONObject().put("snippetSupport", true))));
-            rpc.call("initialize", new JSONObject().put("processId", android.os.Process.myPid())
-                .put("rootUri", uri(root)).put("capabilities", capabilities), 8);
+            JSONObject initialize = new JSONObject().put("processId", android.os.Process.myPid())
+                .put("rootUri", uri(root)).put("capabilities", capabilities);
+            JSONArray fallback = IdeAlgorithmLanguage.nativeFallbackFlags(root, active);
+            if (fallback != null) initialize.put("initializationOptions", new JSONObject().put("fallbackFlags", fallback));
+            rpc.call("initialize", initialize, 8);
             rpc.notifyServer("initialized", new JSONObject());
             for (Map.Entry<File, String> entry : drafts.entrySet()) {
                 check();
@@ -166,7 +181,8 @@ public final class IdeClangdNavigation {
             Map<Integer, Object> responses = new LinkedHashMap<>();
             for (int offset : offsets) {
                 check();
-                responses.put(offset, query(rpc, query, active, text, offset, 8));
+                // Cold C++ standard-library preambles can exceed eight seconds on a device.
+                responses.put(offset, query(rpc, query, active, text, offset, query == Query.COMPLETION ? 30 : 8));
             }
             if (backgroundIndex) {
                 indexed.await(2500, TimeUnit.MILLISECONDS);
@@ -184,6 +200,15 @@ public final class IdeClangdNavigation {
             rpc.call("shutdown", null, 2);
             rpc.notifyServer("exit", null);
             return result;
+        } catch (Exception failure) {
+            if (!cancelled && errorLog.length() > 0) {
+                try (java.io.RandomAccessFile log = new java.io.RandomAccessFile(errorLog, "r")) {
+                    int count = (int)Math.min(4096, log.length());
+                    byte[] tail = new byte[count]; log.seek(log.length() - count); log.readFully(tail);
+                    throw new IOException("Clangd: " + new String(tail, StandardCharsets.UTF_8).trim(), failure);
+                }
+            }
+            throw failure;
         } finally {
             try {
                 if (!child.waitFor(1, TimeUnit.SECONDS)) {
@@ -196,6 +221,7 @@ public final class IdeClangdNavigation {
             } finally {
                 process = null;
                 try { rpc.close(); } catch (IOException ignored) { }
+                errorLog.delete();
             }
         }
     }
@@ -255,7 +281,7 @@ public final class IdeClangdNavigation {
         if (cancelled || Thread.currentThread().isInterrupted()) throw new InterruptedException();
     }
 
-    private static Map<File, String> drafts(File root, JSONArray documents) throws Exception {
+    static Map<File, String> drafts(File root, JSONArray documents) throws Exception {
         Map<File, String> result = new LinkedHashMap<>();
         for (int i = 0; i < documents.length(); i++) {
             JSONObject document = documents.getJSONObject(i);
@@ -265,7 +291,7 @@ public final class IdeClangdNavigation {
         return result;
     }
 
-    private static File copyDatabase(Context context, File database) throws Exception {
+    static File copyDatabase(Context context, File database) throws Exception {
         // clangd stores index shards next to the database. Keep its cache outside the project.
         String hash = IdeModelFingerprint.hex(MessageDigest.getInstance("SHA-256")
             .digest(database.getPath().getBytes(StandardCharsets.UTF_8)));
@@ -321,7 +347,7 @@ public final class IdeClangdNavigation {
         return new ArrayList<>(results.values());
     }
 
-    private static JSONObject position(String text, int offset) throws Exception {
+    static JSONObject position(String text, int offset) throws Exception {
         int line = 0, start = 0;
         for (int i = 0; i < offset; i++) {
             char ch = text.charAt(i);
@@ -347,6 +373,6 @@ public final class IdeClangdNavigation {
         return position == null ? -1 : offset(text, position.optInt("line", -1), position.optInt("character", -1));
     }
 
-    private static String uri(File file) { return file.toURI().toASCIIString().replaceFirst("^file:/([^/])", "file:///$1"); }
-    private static boolean inside(File root, File file) { return file.getPath().startsWith(root.getPath() + File.separator); }
+    static String uri(File file) { return file.toURI().toASCIIString().replaceFirst("^file:/([^/])", "file:///$1"); }
+    static boolean inside(File root, File file) { return file.getPath().startsWith(root.getPath() + File.separator); }
 }

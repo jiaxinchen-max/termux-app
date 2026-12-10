@@ -4,10 +4,12 @@
     <string name="ide_java_completion_enable">Automatically show Java completions</string>
     <string name="ide_java_completion_lowercase_classes">Suggest Java classes for lowercase input</string>
     <string name="ide_java_completion_lowercase_classes_summary">Include class names when an identifier starts with a lowercase letter.</string>
-    <string name="ide_java_completion_summary">Suggest Java code after the configured typing pause. Sync the project first; tap a suggestion or press Tab to accept.</string>
+    <string name="ide_java_completion_summary">Suggest Java code after the configured typing pause. Sync ordinary Gradle projects first; Algorithm projects work directly. Tap a suggestion or press Tab to accept.</string>
     <string name="ide_java_completion_waiting">Java completion: waiting for edits to settle</string>
     <string name="ide_java_completion_working">Loading Java completions…</string>
     <string name="ide_java_completion_paused">Automatic Java completion paused</string>
     <string name="ide_java_completion_ready">Java completion: %1$d candidates</string>
     <string name="ide_java_completion_failed">Automatic Java completion unavailable: %1$s</string>
+    <string name="ide_native_completion_enable">Automatically show C/C++ completions</string>
+    <string name="ide_native_completion_summary">Suggest C/C++ code while typing after preparing Clang. Algorithm template types work before the first build.</string>
 </resources>

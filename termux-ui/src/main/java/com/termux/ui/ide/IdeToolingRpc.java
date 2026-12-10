@@ -28,6 +28,10 @@ public final class IdeToolingRpc implements Closeable {
         reader.setDaemon(true); reader.start();
     }
     public Object call(String method, Object params, long timeoutSeconds) throws Exception {
+        return call(method, params, timeoutSeconds, null);
+    }
+    /** Cancel one LSP request without discarding the server or its parsed documents. */
+    Object call(String method, Object params, long timeoutSeconds, java.util.function.BooleanSupplier cancelled) throws Exception {
         String id = Long.toString(sequence.incrementAndGet());
         CompletableFuture<Object> result = new CompletableFuture<>();
         if (closed) throw new EOFException("Tooling connection closed");
@@ -35,7 +39,19 @@ public final class IdeToolingRpc implements Closeable {
         try {
             send(new JSONObject().put("jsonrpc", "2.0").put("id", id).put("method", method)
                 .put("params", params == null ? JSONObject.NULL : params));
-            return result.get(timeoutSeconds, TimeUnit.SECONDS);
+            if (cancelled == null) return result.get(timeoutSeconds, TimeUnit.SECONDS);
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds);
+            while (true) {
+                if (cancelled.getAsBoolean()) throw new InterruptedIOException("LSP request superseded");
+                long remaining = deadline - System.nanoTime();
+                if (remaining <= 0) throw new TimeoutException("LSP request timed out: " + method);
+                try { return result.get(Math.min(remaining, TimeUnit.MILLISECONDS.toNanos(50)), TimeUnit.NANOSECONDS); }
+                catch (TimeoutException slice) { if (System.nanoTime() >= deadline) throw slice; }
+            }
+        } catch (InterruptedIOException | InterruptedException | TimeoutException failure) {
+            if (cancelled != null) try { notifyServer("$/cancelRequest", new JSONObject().put("id", id)); }
+            catch (IOException ignored) { }
+            throw failure;
         } catch (ExecutionException e) {
             Throwable cause = e.getCause();
             if (cause instanceof Exception) throw (Exception) cause;

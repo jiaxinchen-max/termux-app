@@ -67,15 +67,19 @@ public final class IdeEditorSettingsDialog {
         SeekBar completionDelay = new SeekBar(context); completionDelay.setId(R.id.ide_completion_delay);
         IdeHelp.bind(toggle(context, fields, R.string.ide_java_completion_enable, settings.automaticJavaCompletion, value -> {
             settings.automaticJavaCompletion = value;
-            completionDelay.setEnabled(value || settings.automaticXmlCompletion);
+            completionDelay.setEnabled(value || settings.automaticXmlCompletion || settings.automaticNativeCompletion);
         }), R.string.ide_java_completion_summary);
         IdeHelp.bind(toggle(context, fields, R.string.ide_java_completion_lowercase_classes, settings.matchLowercaseJavaClasses,
             value -> settings.matchLowercaseJavaClasses = value), R.string.ide_java_completion_lowercase_classes_summary);
         IdeHelp.bind(toggle(context, fields, R.string.ide_java_signature_enable, settings.automaticJavaSignature, value -> settings.automaticJavaSignature = value), R.string.ide_java_signature_summary);
         IdeHelp.bind(toggle(context, fields, R.string.ide_xml_completion_enable, settings.automaticXmlCompletion, value -> {
             settings.automaticXmlCompletion = value;
-            completionDelay.setEnabled(value || settings.automaticJavaCompletion);
+            completionDelay.setEnabled(value || settings.automaticJavaCompletion || settings.automaticNativeCompletion);
         }), R.string.ide_xml_completion_summary);
+        IdeHelp.bind(toggle(context, fields, R.string.ide_native_completion_enable, settings.automaticNativeCompletion, value -> {
+            settings.automaticNativeCompletion = value;
+            completionDelay.setEnabled(value || settings.automaticJavaCompletion || settings.automaticXmlCompletion);
+        }), R.string.ide_native_completion_summary);
         TextView delayLabel = label(context, fields, context.getString(R.string.ide_completion_delay, settings.completionDelayMillis));
         delayLabel.setLabelFor(completionDelay.getId());
         IdeHelp.label(delayLabel, R.string.ide_completion_delay_help);
@@ -83,7 +87,7 @@ public final class IdeEditorSettingsDialog {
         completionDelay.setMax((IdeEditorSettings.COMPLETION_DELAY_MAX - IdeEditorSettings.COMPLETION_DELAY_MIN) / IdeEditorSettings.COMPLETION_DELAY_STEP);
         completionDelay.setKeyProgressIncrement(1);
         completionDelay.setProgress((settings.completionDelayMillis - IdeEditorSettings.COMPLETION_DELAY_MIN) / IdeEditorSettings.COMPLETION_DELAY_STEP);
-        completionDelay.setEnabled(settings.automaticJavaCompletion || settings.automaticXmlCompletion);
+        completionDelay.setEnabled(settings.automaticJavaCompletion || settings.automaticXmlCompletion || settings.automaticNativeCompletion);
         completionDelay.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar bar, int value, boolean user) {
                 settings.completionDelayMillis = IdeEditorSettings.COMPLETION_DELAY_MIN + value * IdeEditorSettings.COMPLETION_DELAY_STEP;

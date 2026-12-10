@@ -35,6 +35,24 @@ public class IdeEditorSettingsTest {
     @Before public void prepare() { context = RuntimeEnvironment.getApplication(); clear(); }
     @After public void clear() { context.getSharedPreferences(IdeEditorSettings.PREFERENCES, 0).edit().clear().commit(); }
 
+    @Test public void automaticCompletionSwitchesPersistIndependentlyForEveryProjectLanguage() {
+        IdeEditorSettings settings = IdeEditorSettings.load(context);
+        assertTrue(settings.automaticCompletion(new java.io.File("Solution.cpp")));
+        settings.automaticNativeCompletion = false;
+        settings.save(context);
+        settings = IdeEditorSettings.load(context);
+        assertFalse(settings.automaticCompletion(new java.io.File("p0001.c")));
+        assertFalse(settings.automaticCompletion(new java.io.File("p0001.cpp")));
+        assertTrue(settings.automaticCompletion(new java.io.File("Solution.java")));
+        assertTrue(settings.automaticCompletion(new java.io.File("layout.xml")));
+        settings.automaticJavaCompletion = false;
+        settings.automaticNativeCompletion = true;
+        settings.save(context);
+        assertTrue(IdeEditorSettings.load(context).automaticCompletion(new java.io.File("p0001.cpp")));
+        assertFalse(IdeEditorSettings.load(context).automaticCompletion(new java.io.File("Solution.java")));
+        context.getSharedPreferences(IdeEditorSettings.PREFERENCES,0).edit().putString("automaticNativeCompletion","off").commit();
+        assertTrue(IdeEditorSettings.load(context).automaticNativeCompletion);
+    }
     @Test public void malformedOrOutOfRangePreferencesFallBackWithoutBreakingEditorStartup() {
         context.getSharedPreferences(IdeEditorSettings.PREFERENCES, 0).edit()
             .putString("fontSize", "huge").putInt("tabWidth", -1).putString("wordwrap", "true")

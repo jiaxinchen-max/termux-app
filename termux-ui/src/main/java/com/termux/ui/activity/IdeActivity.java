@@ -1981,7 +1981,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
 
     private void runNativeNavigation(IdeClangdNavigation.Query query) {
         boolean references = query == IdeClangdNavigation.Query.REFERENCES;
-        IdeClangdNavigation client = new IdeClangdNavigation();
+        IdeClangdNavigation client = new IdeClangdNavigation(languageSession);
         runCodeNavigation(references ? R.string.ide_native_references : R.string.ide_native_definition,
             R.string.ide_native_working, references ? R.string.ide_native_no_references : R.string.ide_native_no_definition,
             references, (context, receipt, caret) -> client.find(context, receipt, caret, query), client::cancel, client::isCancelled);
@@ -2684,17 +2684,21 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             Button review = new Button(this);
             review.setId(R.id.ide_project_replace_review);
             review.setAllCaps(false);
-            review.setTextSize(12);
+            review.setTextSize(6);
+            review.setMinHeight(0); review.setMinimumHeight(0);
+            review.setPadding(dp(6), 0, dp(6), 0);
             String label = getString(R.string.ide_project_replace_review, pending.size());
             review.setText(pending.contains(session.active)
                 ? getString(R.string.ide_project_replace_reviewing, new File(session.active).getName()) : label);
             review.setContentDescription(label);
             review.setOnClickListener(view -> { if (!busy) showReplacementDrafts(); });
-            tabs.addView(review, new LinearLayout.LayoutParams(-2, dp(44)));
+            tabs.addView(review, new LinearLayout.LayoutParams(-2, dp(22)));
         }
         for (Map.Entry<String, IdeEditorSession.Document> entry : session.documents.entrySet()) {
             if (entry.getValue().isReviewOnly()) continue;
-            String path = entry.getKey(); TextView tab = text(13);
+            String path = entry.getKey(); TextView tab = text(7);
+            tab.setPadding(dp(6), 0, dp(6), 0);
+            tab.setGravity(Gravity.CENTER_VERTICAL);
             IdeDependencySource dependency = entry.getValue().dependencySource;
             tab.setText((dependency == null ? new File(path).getName() : getString(R.string.ide_dependency_source_tab, new File(path).getName()))
                 + (entry.getValue().dirty() ? " •" : ""));
@@ -2709,11 +2713,11 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             tab.setOnLongClickListener(v -> { if (!busy) { displayDocument(path); fileTabMenu(tabs); } return true; });
             LinearLayout tabItem = new LinearLayout(this); tabItem.setGravity(Gravity.CENTER_VERTICAL);
             tabItem.setBackgroundResource(path.equals(session.active) ? R.color.local_games_selected_surface : R.color.local_games_surface);
-            tabItem.addView(tab, new LinearLayout.LayoutParams(-2, dp(44)));
-            TextView close = text(18); close.setText("×"); close.setGravity(Gravity.CENTER);
+            tabItem.addView(tab, new LinearLayout.LayoutParams(-2, dp(22)));
+            TextView close = text(9); close.setText("×"); close.setGravity(Gravity.CENTER);
             close.setPadding(0, 0, 0, 0); close.setContentDescription(getString(R.string.ide_close_file, new File(path).getName()));
             close.setOnClickListener(v -> { if (!busy) { displayDocument(path); closeDocument(); } });
-            tabItem.addView(close, new LinearLayout.LayoutParams(dp(44), dp(44)));
+            tabItem.addView(close, new LinearLayout.LayoutParams(dp(22), dp(22)));
             tabs.addView(tabItem);
         }
     }
@@ -3851,8 +3855,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         IdeEditorSettings settings = IdeEditorSettings.load(this);
         automaticCompletion.idleMillis(settings.completionDelayMillis);
         boolean enabled = Build.VERSION.SDK_INT >= 26 && automaticCompletionRequested && IdeCompletionSnapshot.supports(editing)
-            && (IdeClangdNavigation.supports(editing)
-                || (IdeCompletionSnapshot.isXml(editing) ? settings.automaticXmlCompletion : settings.automaticJavaCompletion));
+            && settings.automaticCompletion(editing);
         automaticCompletion.enabled(enabled); automaticCompletion.paused(!automaticCompletionAllowed());
         renderAutomaticCompletionStatus(automaticCompletion.state());
         scheduleAutomaticCompletionWakeup();
@@ -3861,9 +3864,9 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private void prewarmCompletion() {
         if (Build.VERSION.SDK_INT < 26 || !automaticResumed || !inWorkspace || busy || nativeBuildActive
                 || session.projectClose != null || editor == null || !editor.isEditable()
-                || !IdeCompletionSnapshot.supports(editing) || IdeClangdNavigation.supports(editing)) return;
+                || !IdeCompletionSnapshot.supports(editing)) return;
         IdeEditorSettings options = IdeEditorSettings.load(this);
-        if (IdeCompletionSnapshot.isXml(editing) ? !options.automaticXmlCompletion : !options.automaticJavaCompletion) return;
+        if (!options.automaticCompletion(editing)) return;
         try {
             captureDocument(); File project = currentProject();
             if (project != null) languageSession.prewarm(getApplicationContext(),

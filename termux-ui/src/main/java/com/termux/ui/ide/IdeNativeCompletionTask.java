@@ -15,7 +15,7 @@ public final class IdeNativeCompletionTask implements IdeAutoDiagnostics.Task<JS
     public IdeNativeCompletionTask(Context context, IdeCompletionSnapshot snapshot, IdeNativeLanguageClient.LanguageSession session) {
         application = context.getApplicationContext(); this.snapshot = snapshot;
         client = snapshot.nativeCode ? null : new IdeNativeLanguageClient(session);
-        clangd = snapshot.nativeCode ? new IdeClangdNavigation() : null;
+        clangd = snapshot.nativeCode ? new IdeClangdNavigation(session) : null;
     }
     @Override public JSONObject run() throws Exception {
         if (IdeJobStore.active(new IdeJobStore(application).read())) throw new java.io.IOException("Build task is active; automatic completion paused");

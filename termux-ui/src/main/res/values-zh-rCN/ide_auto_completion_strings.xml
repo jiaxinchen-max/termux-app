@@ -3,10 +3,12 @@
     <string name="ide_java_completion_enable">自动显示 Java 补全</string>
     <string name="ide_java_completion_lowercase_classes">小写输入时补全 Java 类名</string>
     <string name="ide_java_completion_lowercase_classes_summary">输入以小写字母开头的标识符时，同时建议类名。</string>
-    <string name="ide_java_completion_summary">停止输入并等待设定时间后建议 Java 代码。请先同步工程，点击建议或按 Tab 接受。</string>
+    <string name="ide_java_completion_summary">停止输入并等待设定时间后建议 Java 代码。普通 Gradle 工程需先同步，Algorithm 工程可直接使用。点击建议或按 Tab 接受。</string>
     <string name="ide_java_completion_waiting">Java 补全：等待输入结束</string>
     <string name="ide_java_completion_working">正在加载 Java 补全…</string>
     <string name="ide_java_completion_paused">Java 自动补全已暂停</string>
     <string name="ide_java_completion_ready">Java 补全：%1$d 项候选</string>
     <string name="ide_java_completion_failed">Java 自动补全不可用：%1$s</string>
+    <string name="ide_native_completion_enable">自动显示 C/C++ 补全</string>
+    <string name="ide_native_completion_summary">输入时自动建议 C/C++ 代码；需要先准备 Clang 工具链。Algorithm 工程无需先构建即可补全模板类型。</string>
 </resources>

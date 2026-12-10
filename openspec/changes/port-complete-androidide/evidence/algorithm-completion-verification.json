@@ -1,0 +1,117 @@
+{
+  "status": "passed",
+  "host": {
+    "tests": 45,
+    "failures": 0,
+    "classes": [
+      {
+        "name": "com.termux.ui.activity.IdeCompletionDelayActivityTest",
+        "tests": "15",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-10T06:18:28",
+        "hostname": "FW97X1MQVQ",
+        "time": "8.776"
+      },
+      {
+        "name": "com.termux.ui.ide.IdeNativeCompilationDatabaseTest",
+        "tests": "3",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-10T06:18:47",
+        "hostname": "FW97X1MQVQ",
+        "time": "0.03"
+      },
+      {
+        "name": "com.termux.ui.ide.IdeCompletionDelaySettingsTest",
+        "tests": "6",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-10T06:18:42",
+        "hostname": "FW97X1MQVQ",
+        "time": "3.888"
+      },
+      {
+        "name": "com.termux.ui.ide.IdeEditorSettingsTest",
+        "tests": "9",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-10T06:18:46",
+        "hostname": "FW97X1MQVQ",
+        "time": "0.435"
+      },
+      {
+        "name": "com.termux.ui.ide.IdeAlgorithmLanguageTest",
+        "tests": "3",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-10T06:18:42",
+        "hostname": "FW97X1MQVQ",
+        "time": "0.026"
+      },
+      {
+        "name": "com.termux.ui.activity.IdeWorkbenchInteractionTest",
+        "tests": "9",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-10T06:18:37",
+        "hostname": "FW97X1MQVQ",
+        "time": "5.171"
+      }
+    ]
+  },
+  "device": {
+    "serial": "emulator-5554",
+    "metrics": {
+      "java": {
+        "popup": true,
+        "tabAccepted": true,
+        "beforeBuild": true
+      },
+      "cpp": {
+        "popup": true,
+        "tabAccepted": true,
+        "beforeBuild": true
+      },
+      "c": {
+        "popup": true,
+        "tabAccepted": true,
+        "beforeBuild": true
+      }
+    },
+    "assertions": [
+      "Candidate popup after typing without Sync or Build",
+      "Tab accepts method call or field",
+      "Single undo restores the typed token",
+      "Header measured 24dp and file-label text 6.5sp",
+      "No build jobs submitted; fixture projects and preferences restored"
+    ]
+  },
+  "fixes": [
+    "Fixed Algorithm Java source context without Gradle synchronization",
+    "Added C/C++ fallback include path for the template public types",
+    "Clangd 21 requires --function-arg-placeholders=true",
+    "Cold C++ standard-library response measured 8.98s; completion RPC limit increased from 8s to 30s",
+    "Clangd stderr tail is included in errors and temporary log removed",
+    "Independent persisted Java, C/C++, XML automatic completion switches"
+  ],
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "ec33ed9908b83a58d0ca227c431a0f6d2d8a80b5e98b9efa2d5fa3175a469fa0",
+    "apk_bytes": 46774008,
+    "dex_count": 17,
+    "defined_classes": 16533,
+    "missing_classes": [],
+    "errors": []
+  },
+  "apk_growth_bytes": -4096,
+  "limitations": [
+    "Native completion currently uses a fresh Clangd process per request; standard-library parsing took about 9s on this emulator."
+  ]
+}

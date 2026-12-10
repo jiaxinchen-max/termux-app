@@ -78,7 +78,9 @@ public class IdeCompletionDelaySettingsTest {
         show(); slider().setProgress(1);
         CheckBox java = toggle(R.string.ide_java_completion_enable), xml = toggle(R.string.ide_xml_completion_enable);
         java.performClick(); assertTrue(slider().isEnabled());
-        xml.performClick(); assertFalse(slider().isEnabled()); assertEquals(1, slider().getProgress());
+        xml.performClick(); assertTrue(slider().isEnabled());
+        toggle(R.string.ide_native_completion_enable).performClick();
+        assertFalse(slider().isEnabled()); assertEquals(1, slider().getProgress());
         xml.performClick(); assertTrue(slider().isEnabled()); assertEquals(1, slider().getProgress());
         button(AlertDialog.BUTTON_POSITIVE); assertEquals(1, applied);
         IdeEditorSettings settings = IdeEditorSettings.load(activity);
@@ -90,10 +92,10 @@ public class IdeCompletionDelaySettingsTest {
     }
     @Test public void resetRestoresDefaultDelayAndBothSwitchesAndAppliesOnce() {
         IdeEditorSettings settings = new IdeEditorSettings(); settings.completionDelayMillis=5000;
-        settings.automaticJavaCompletion=false; settings.automaticXmlCompletion=false; settings.save(activity);
+        settings.automaticJavaCompletion=false; settings.automaticXmlCompletion=false; settings.automaticNativeCompletion=false; settings.save(activity);
         show(); slider().setProgress(1); button(AlertDialog.BUTTON_NEUTRAL);
         settings=IdeEditorSettings.load(activity); assertEquals(300, settings.completionDelayMillis);
-        assertTrue(settings.automaticJavaCompletion); assertTrue(settings.automaticXmlCompletion); assertEquals(1, applied);
+        assertTrue(settings.automaticJavaCompletion); assertTrue(settings.automaticXmlCompletion); assertTrue(settings.automaticNativeCompletion); assertEquals(1, applied);
     }
     @Test @Config(sdk = 25) public void keyboardAndAccessibleTooltipWorkWithoutChangingSwitchesOrSaving() {
         show(); slider().requestFocus();

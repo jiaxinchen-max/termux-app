@@ -187,6 +187,12 @@ public class IdeCompletionDelayActivityTest {
         idle(1000); assertEquals(0,CompletionTransport.calls.get());
         connection.finishComposingText(); call("tickAutomaticCompletion"); requestArrived();
     }
+    @Test public void disabledNativeCompletionDoesNotLaunchRequestsOrScheduleWakeups() throws Exception {
+        IdeEditorSettings settings=IdeEditorSettings.load(activity); settings.automaticNativeCompletion=false;settings.save(activity);
+        open("solutions/p0001.cpp"); input();
+        assertEquals(-1,wakeup()); assertEquals(IdeAutoDiagnostics.State.DISABLED,engine().state());
+        idle(5000); assertEquals(0,CompletionTransport.calls.get());
+    }
     @Test public void manualCompletionIgnoresAutomaticSwitchesAndDelay() throws Exception {
         IdeEditorSettings settings=IdeEditorSettings.load(activity);settings.automaticJavaCompletion=false;
         settings.automaticXmlCompletion=false;settings.completionDelayMillis=5000;settings.save(activity);

@@ -33,7 +33,7 @@ final class IdeEditorToolbar extends LinearLayout {
         setBackgroundResource(R.color.local_games_surface);
         buttonWidth = Math.round(48 * getResources().getDisplayMetrics().density);
         LinearLayout header = new LinearLayout(context);
-        addView(header, new LayoutParams(-1, buttonWidth));
+        addView(header, new LayoutParams(-1, Math.round(24 * getResources().getDisplayMetrics().density)));
         header.addView(tabStrip, new LayoutParams(0, -1, 1));
         exitFullscreen = button(header, R.id.ide_editor_exit_fullscreen, R.string.ide_editor_exit_fullscreen,
             R.drawable.ide_ic_exit_fullscreen, toggleFullscreen);

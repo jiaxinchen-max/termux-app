@@ -1,0 +1,96 @@
+{
+  "status": "passed",
+  "font_size_sp": 7,
+  "implementation": [
+    "One retained Clangd worker per IDE language session",
+    "Native prewarm on file opening",
+    "UTF-16 incremental didChange edits with unchanged preamble reuse",
+    "LSP cancelRequest supersedes stale requests without destroying the worker",
+    "Compiler configuration/toolchain changes restart the worker",
+    "In-memory PCH; closed/pause/idle workers are reaped; idle deadline 120 seconds"
+  ],
+  "host": {
+    "tests": 31,
+    "failures": 0,
+    "classes": [
+      {
+        "name": "com.termux.ui.activity.IdeCompletionDelayActivityTest",
+        "tests": "15",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-10T06:58:58",
+        "hostname": "FW97X1MQVQ",
+        "time": "8.129"
+      },
+      {
+        "name": "com.termux.ui.ide.IdeToolingRpcTest",
+        "tests": "5",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-10T06:59:12",
+        "hostname": "FW97X1MQVQ",
+        "time": "0.065"
+      },
+      {
+        "name": "com.termux.ui.activity.IdeWorkbenchInteractionTest",
+        "tests": "9",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-10T06:59:06",
+        "hostname": "FW97X1MQVQ",
+        "time": "5.509"
+      },
+      {
+        "name": "com.termux.ui.ide.IdeClangdSessionTest",
+        "tests": "2",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-10T06:59:12",
+        "hostname": "FW97X1MQVQ",
+        "time": "0.003"
+      }
+    ]
+  },
+  "device": {
+    "serial": "emulator-5554",
+    "metrics": {
+      "cpp": {
+        "popup": true,
+        "tabAccepted": true,
+        "beforeBuild": true,
+        "nativeStarts": 1,
+        "incrementalUpdates": 3,
+        "warmQueryMillis": 1063,
+        "languageProcessesReaped": true
+      },
+      "c": {
+        "popup": true,
+        "tabAccepted": true,
+        "beforeBuild": true,
+        "nativeStarts": 1,
+        "incrementalUpdates": 2,
+        "warmQueryMillis": 184,
+        "languageProcessesReaped": true
+      }
+    },
+    "cleanup": "No remaining native or Java language workers or temporary test projects"
+  },
+  "apk": {
+    "status": "passed",
+    "apk_sha256": "629c9af5c5e05682162e2769652c490f7f2a381772f246750ac3cfcd97d5ecf1",
+    "apk_bytes": 46782200,
+    "dex_count": 17,
+    "defined_classes": 16548,
+    "missing_classes": [],
+    "errors": []
+  },
+  "host_apk_growth_bytes": 8192,
+  "limits": [
+    "First parse and requests after session eviction still need cold initialization.",
+    "Measured warm RPC timings exclude the configured typing debounce and UI rendering."
+  ]
+}

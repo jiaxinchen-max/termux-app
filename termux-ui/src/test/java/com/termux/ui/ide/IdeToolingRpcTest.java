@@ -65,4 +65,26 @@ public class IdeToolingRpcTest {
             IdeToolingRpc.readFrame(requests);
         } finally { out.close(); requests.close(); }
     }
+    @Test public void cancelsOnlyTheSupersededRequestAndKeepsTheConnectionUsable() throws Exception {
+        PipedInputStream input=new PipedInputStream();PipedOutputStream server=new PipedOutputStream(input);
+        PipedInputStream messages=new PipedInputStream();PipedOutputStream sender=new PipedOutputStream(messages);
+        ExecutorService executor=Executors.newSingleThreadExecutor();java.util.concurrent.atomic.AtomicBoolean cancel=new java.util.concurrent.atomic.AtomicBoolean();
+        try(IdeToolingRpc rpc=new IdeToolingRpc(input,sender,new IdeToolingRpc.Client(){
+            public Object request(String method,Object params){return null;}
+            public void notification(String method,Object params){}
+        })) {
+            Future<Object> first=executor.submit(()->rpc.call("textDocument/completion",null,5,cancel::get));
+            JSONObject original=new JSONObject(new String(IdeToolingRpc.readFrame(messages),StandardCharsets.UTF_8));
+            cancel.set(true);
+            JSONObject cancellation=new JSONObject(new String(IdeToolingRpc.readFrame(messages),StandardCharsets.UTF_8));
+            assertEquals("$/cancelRequest",cancellation.getString("method"));assertEquals(original.get("id"),cancellation.getJSONObject("params").get("id"));
+            try{first.get(2,TimeUnit.SECONDS);fail();}catch(ExecutionException expected){assertTrue(expected.getCause() instanceof InterruptedIOException);}
+            Future<Object> second=executor.submit(()->rpc.call("textDocument/completion",null,5,()->false));
+            JSONObject next=new JSONObject(new String(IdeToolingRpc.readFrame(messages),StandardCharsets.UTF_8));
+            server.write(frame(new JSONObject().put("id",original.get("id")).put("result","stale").toString()));
+            server.write(frame(new JSONObject().put("id",next.get("id")).put("result","current").toString()));server.flush();
+            assertEquals("current",second.get(2,TimeUnit.SECONDS));
+        }finally{executor.shutdownNow();server.close();messages.close();}
+    }
+
 }
