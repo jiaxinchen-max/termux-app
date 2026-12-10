@@ -13,7 +13,7 @@ public class IdeToolchainScriptTest {
     @Rule public TemporaryFolder temp = new TemporaryFolder();
     private File script, project, home, prefix, sdk, jdk, calls;
     private String output;
-    private boolean customJava, jvmProject;
+    private boolean customJava, jvmProject, algorithmProject;
     @Before public void setup() throws Exception {
         script = temp.newFile("toolchain.sh");
         try (InputStream in = getClass().getClassLoader().getResourceAsStream("ide/toolchain.sh")) { Files.copy(in, script.toPath(), StandardCopyOption.REPLACE_EXISTING); }
@@ -83,6 +83,7 @@ public class IdeToolchainScriptTest {
         env.put("PATH", prefix + "/bin:/usr/bin:/bin"); env.put("TMPDIR", temp.getRoot().getPath());
         env.put("IDE_CALLS", calls.getPath()); env.put("IDE_TEST_EXIT", code);
         env.put("IDE_CUSTOM_JAVA", customJava ? "1" : "0");
+        env.put("IDE_ALGORITHM", algorithmProject ? "1" : "0");
         if (installation != null) env.put("IDE_GRADLE_INSTALLATION", installation.getPath());
         if (jvmProject) IdeProjectCapabilities.LINUX_JAVA.configureEnvironment(env);
         Process process = builder.start();
@@ -99,6 +100,42 @@ public class IdeToolchainScriptTest {
         assertTrue(args.contains("Dpkg::Options::=--force-confold"));
         for(String name:packages)assertTrue(args.toString(),args.contains(name));
         assertFalse(args.contains("x11-repo"));
+    }
+
+    @Test public void algorithmJavaResolvesModernJdkInstalledDuringPreparation() throws Exception {
+        algorithmProject = true;
+        assertTrue(new File(jdk, "bin/java").delete());
+        installJdkAt("lib/jvm/java-17-openjdk");
+        executable(new File(prefix, "bin/python3"), "exit 0\n");
+        assertEquals(output, 0, runTarget("prepare-linux-native", "0", "java-console"));
+        assertTrue(Files.readAllLines(calls.toPath()).contains("openjdk-17"));
+    }
+    @Test public void algorithmJavaPreservesExplicitCustomJdkSelection() throws Exception {
+        algorithmProject = true; customJava = true;
+        assertTrue(new File(jdk, "bin/java").delete());
+        fullJdk(new File(prefix, "lib/jvm/java-17-openjdk"));
+        assertEquals(1, runTarget("prepare-linux-native", "0", "java-console"));
+        assertTrue(output, output.contains("custom JDK"));
+        assertFalse(output, output.contains("apt-unexpected"));
+    }
+    @Test public void algorithmJavaPreparesPythonWithoutNativeOrAndroidDependencies() throws Exception {
+        algorithmProject = true;
+        executable(new File(prefix, "bin/apt-get"),
+            "printf '%s\\n' \"$@\" >> \"$IDE_CALLS\"\n"
+            + "if test \"$1\" = install; then\n"
+            + "  printf '#!/bin/bash\\nexit 0\\n' > \"$PREFIX/bin/python3\"\n"
+            + "  chmod +x \"$PREFIX/bin/python3\"\n"
+            + "fi\n");
+        assertEquals(1, runTarget("check-linux-native", "0", "java-console"));
+        assertTrue(output.contains("Python 3"));
+        assertEquals(0, runTarget("prepare-linux-native", "0", "java-console"));
+        List<String> args = Files.readAllLines(calls.toPath());
+        assertTrue(args.contains("python"));
+        for (String unrelated : Arrays.asList("clang", "cmake", "libc++", "aapt2", "x11-repo"))
+            assertFalse(args.toString(), args.contains(unrelated));
+        assertEquals(0, runTarget("check-linux-native", "0", "java-console"));
+        assertEquals(0, runTarget("prepare-linux-native", "0", "java-console"));
+        assertEquals(args, Files.readAllLines(calls.toPath()));
     }
     @Test public void gtkPreparationInstallsOnlyProfileDependenciesAndReusesThem() throws Exception {
         executable(new File(prefix, "bin/dpkg-query"), "echo installed\n");

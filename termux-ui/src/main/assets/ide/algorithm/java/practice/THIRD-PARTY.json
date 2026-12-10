@@ -1,0 +1,11 @@
+{
+  "name": "Gson",
+  "version": "2.11.0",
+  "repository": "https://github.com/google/gson",
+  "dependency": "com.google.code.gson:gson:2.11.0",
+  "license": "Apache-2.0",
+  "files": {
+    "practice/GSON-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "revision": "828a97be0f8d58108b140b77df8dc76b657f4a87"
+}

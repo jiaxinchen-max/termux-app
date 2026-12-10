@@ -1,0 +1,25 @@
+plugins { id 'application' }
+
+repositories { mavenCentral() }
+dependencies { implementation 'com.google.code.gson:gson:2.11.0' }
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+application {
+    mainClass = 'Main'
+    applicationName = 'termux-app'
+}
+def selected = providers.gradleProperty('challenge')
+    .orElse(providers.environmentVariable('IDE_PRACTICE_ID'))
+    .getOrElse(file('.practice/active').exists() ? file('.practice/active').text.trim() : '')
+if (selected && !(selected ==~ /p[0-9]{4}/)) throw new GradleException('Invalid challenge id')
+sourceSets.main.java {
+    exclude { item ->
+        !item.isDirectory() && item.path.startsWith('challenges/') && !item.path.startsWith("challenges/${selected}/")
+    }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.named('run', JavaExec) {
+    if (selected) environment 'IDE_PRACTICE_ID', selected
+}

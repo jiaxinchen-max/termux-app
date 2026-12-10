@@ -899,8 +899,10 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if (Build.VERSION.SDK_INT < 26) { fail(new IOException(getString(R.string.ide_android_version))); return; }
         new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
             .setTitle(R.string.ide_project_type)
-            .setItems(new String[]{getString(R.string.ide_android_project),getString(R.string.ide_linux_project)},(dialog,which)-> {
-                if(which==0)createAndroidProject();else createLinuxProject();
+            .setItems(new String[]{"Android", "Linux", "Algorithm"},(dialog,which)-> {
+                if(which==0)createAndroidProject();
+                else if(which==1)createLinuxProject();
+                else IdeLinuxProjectWizard.algorithm().show(getSupportFragmentManager(), "ide-algorithm-project-wizard");
             }).setNegativeButton(android.R.string.cancel,null).show();
     }
     private void createLinuxProject() {
@@ -910,7 +912,9 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if(Build.VERSION.SDK_INT<26)throw new IOException(getString(R.string.ide_android_version));
         if(busy)throw new IOException(getString(R.string.ide_template_busy));
         workspace.project(name);
-        background(()->IdeLinuxTemplate.create(workspace,name,type,path->getAssets().open(path)),
+        background(()->type.startsWith("algorithm-")
+                ? IdeAlgorithmTemplate.create(workspace,name,type,path->getAssets().open(path))
+                : IdeLinuxTemplate.create(workspace,name,type,path->getAssets().open(path)),
             this::openProject);
     }
     private void createAndroidProject() {
@@ -2825,6 +2829,9 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     }
     private void showFileActions(File project, File file, View anchor) {
         PopupMenu menu = new PopupMenu(this, anchor);
+        if (Build.VERSION.SDK_INT >= 26 && IdePractice.isAlgorithm(project)
+                && IdePractice.isProblem(project, file))
+            menu.getMenu().add(0, 6, 0, R.string.ide_practice_start);
         if (file.isDirectory()) menu.getMenu().add(0, 5, 0, R.string.ide_new_entry);
         menu.getMenu().add(0, 0, 1, R.string.ide_file_rename).setEnabled(Build.VERSION.SDK_INT >= 26);
         menu.getMenu().add(0, 1, 2, R.string.ide_file_delete).setEnabled(Build.VERSION.SDK_INT >= 26 && !file.equals(project));
@@ -2833,7 +2840,15 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         menu.getMenu().add(0, 4, 5, R.string.ide_file_open_with).setEnabled(file.isFile());
         menu.setOnMenuItemClickListener(item -> {
             try {
-                if (item.getItemId() == 5) showFileCreation(project, file);
+                if (item.getItemId() == 6 && Build.VERSION.SDK_INT >= 26) {
+                    background(() -> IdePractice.start(workspace, project, file), source -> {
+                        for (File folder = source.getParentFile(); folder != null && !folder.equals(project); folder = folder.getParentFile())
+                            session.expanded.add(folder.getAbsolutePath());
+                        renderTree(project);
+                        openFile(source, null, null);
+                    });
+                }
+                else if (item.getItemId() == 5) showFileCreation(project, file);
                 else if(item.getItemId()==4)openWith(project,file);
                 else if (item.getItemId() >= 2) {
                     workspace.checked(file);
@@ -3146,6 +3161,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             Runnable launch=()-> {
                 if(!canStartTask())return;
                 try {
+                    if ("run".equals(action) && IdePractice.isAlgorithm(project))
+                        IdePractice.selectSource(project, editing);
                     if("debug".equals(action)||"run".equals(action))showLinuxRun(IdeLinuxRunPanel.prepare(this,project.getName(),selected,"debug".equals(action)));
                     else {IdeBuildService.startLinux(this,project.getName(),action,selected,null);showTask();}
                 }catch(Exception error){fail(error);}
@@ -3419,7 +3436,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                 preferenceRow(R.string.ide_tool_paths, () -> background(() -> new IdeToolchain(this).installedJavaHomes(), this::editPaths));
                 preferenceRow(R.string.ide_preferences_toolchain_status, this::showToolchainStatus);
                 preferenceRow(R.string.ide_check_tools, () -> {
-                    if (inWorkspace && projectCapabilities == IdeProjectCapabilities.LINUX_NATIVE) runLinux("check-native", null);
+                    if (inWorkspace && (projectCapabilities == IdeProjectCapabilities.LINUX_NATIVE || IdePractice.isAlgorithm(toolProject))) runLinux("check-native", null);
                     else startTask("check", null);
                 });
                 preferenceRow(R.string.ide_prepare_tools, this::confirmPrepareTools);
@@ -3460,11 +3477,12 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
 
     private void confirmPrepareTools() {
         boolean nativeProject = inWorkspace && projectCapabilities == IdeProjectCapabilities.LINUX_NATIVE;
+        boolean algorithm = inWorkspace && toolProject != null && IdePractice.isAlgorithm(toolProject);
         new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
             .setTitle(R.string.ide_prepare_tools)
-            .setMessage(nativeProject ? R.string.ide_prepare_linux_native : R.string.ide_prepare_warning)
+            .setMessage(algorithm ? R.string.ide_prepare_algorithm : nativeProject ? R.string.ide_prepare_linux_native : R.string.ide_prepare_warning)
             .setPositiveButton(R.string.ide_accept_prepare, (d, w) -> {
-                if (nativeProject) runLinux("prepare-native", null);
+                if (nativeProject || algorithm) runLinux("prepare-native", null);
                 else startTask("prepare", null);
             })
             .setNegativeButton(android.R.string.cancel, null).show();

@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "apk_sha256": "43f39fe2a0bd8c378a3f345c777980a9b59b5b0ccf6096a39deb537d738bf267",
+  "apk_bytes": 46778104,
+  "dex_count": 17,
+  "defined_classes": 16531,
+  "missing_classes": [],
+  "errors": []
+}

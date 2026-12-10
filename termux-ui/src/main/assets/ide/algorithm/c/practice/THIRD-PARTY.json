@@ -1,0 +1,12 @@
+{
+  "name": "cJSON",
+  "version": "1.7.18",
+  "repository": "https://github.com/DaveGamble/cJSON",
+  "revision": "acc76239bee01d8e9c858ae2cab296704e52d916",
+  "license": "MIT",
+  "files": {
+    "practice/cJSON.c": "75c51de8fa40ac9d7a99319c6330719bd692eb81c0a869265f3d4c682533f9b9",
+    "practice/cJSON.h": "0578cc29132912edbc88f83207a8fc76e5db3db0605497e909a9384ef3cc474b",
+    "practice/cJSON-LICENSE.txt": "a36dda207c36db5818729c54e7ad4e8b0c6fba847491ba64f372c1a2037b6d5c"
+  }
+}

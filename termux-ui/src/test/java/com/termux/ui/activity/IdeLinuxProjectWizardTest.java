@@ -64,4 +64,23 @@ public class IdeLinuxProjectWizardTest {
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();assertEquals(0,host.creates);
         }
     }
+
+    @Test public void algorithmOffersOnlyJavaCAndCppAndKeepsItsOwnProjectType() {
+        for (String language : new String[]{"Java", "C", "C++"}) {
+            try (ActivityController<Host> controller = Robolectric.buildActivity(Host.class).setup()) {
+                Host host = controller.get();
+                IdeLinuxProjectWizard wizard = IdeLinuxProjectWizard.algorithm();
+                wizard.showNow(host.getSupportFragmentManager(), "algorithm");
+                AlertDialog dialog = (AlertDialog) wizard.requireDialog();
+                View root = dialog.getWindow().getDecorView();
+                assertNull(find(root, "Gradle Java → CMD"));
+                assertNull(find(root, "C / C++"));
+                find(root, language).performClick();
+                name(root).setText("Practice " + language);
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                assertEquals("algorithm-" + (language.equals("Java") ? "java" : language.equals("C") ? "c" : "cpp"), host.type);
+                assertEquals(1, host.creates);
+            }
+        }
+    }
 }

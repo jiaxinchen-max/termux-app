@@ -1,0 +1,110 @@
+{
+  "problem": 1,
+  "language": "c",
+  "timestamp": 1796875643,
+  "passed": 5,
+  "total": 5,
+  "passRate": 100.0,
+  "status": "accepted",
+  "cases": [
+    {
+      "actual": [
+        0,
+        2
+      ],
+      "milliseconds": 6,
+      "passed": true,
+      "input": [
+        [
+          4,
+          8,
+          2
+        ],
+        6
+      ],
+      "expected": [
+        0,
+        2
+      ]
+    },
+    {
+      "actual": [
+        0,
+        1
+      ],
+      "milliseconds": 5,
+      "passed": true,
+      "input": [
+        [
+          -5,
+          7,
+          3
+        ],
+        2
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "actual": [
+        0,
+        1
+      ],
+      "milliseconds": 5,
+      "passed": true,
+      "input": [
+        [
+          6,
+          6
+        ],
+        12
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "actual": [
+        0,
+        2
+      ],
+      "milliseconds": 6,
+      "passed": true,
+      "input": [
+        [
+          0,
+          9,
+          4
+        ],
+        4
+      ],
+      "expected": [
+        0,
+        2
+      ]
+    },
+    {
+      "actual": [
+        0,
+        1
+      ],
+      "milliseconds": 6,
+      "passed": true,
+      "input": [
+        [
+          12,
+          -3,
+          5
+        ],
+        9
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    }
+  ]
+}

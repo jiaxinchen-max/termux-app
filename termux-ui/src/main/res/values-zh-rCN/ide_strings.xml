@@ -1,5 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="ide_practice_start">开始挑战</string>
+    <string name="ide_algorithm_project">Algorithm</string>
+    <string name="ide_algorithm_summary">Hot 100 独立题目文档，长按开始挑战，Run 后自动判定本地用例通过率。</string>
+    <string name="ide_prepare_algorithm">安装所选语言工具及本地判题所需的 Python 3。Java 使用 JDK 17–21 和 Gradle，C/C++ 使用 Clang、CMake、Ninja。</string>
     <string name="ide_cpp_completion_ready">C/C++ 补全 · %1$d 个候选</string>
     <string name="ide_cpp_completion_working">正在准备 C/C++ 补全…</string>
     <string name="ide_cpp_completion_failed">C/C++ 补全失败：%1$s</string>

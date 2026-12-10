@@ -7,9 +7,14 @@ import java.util.*;
 /** Small offline recipes; publishing never overwrites an existing project. */
 public final class IdeLinuxTemplate {
     public interface Assets { InputStream open(String path) throws IOException; }
+    interface Recipe { void install(File stage) throws Exception; }
     private IdeLinuxTemplate() { }
     @androidx.annotation.RequiresApi(26)
     public static File create(IdeWorkspace workspace, String name, String framework, Assets assets) throws Exception {
+        return create(workspace, name, framework, assets, stage -> {});
+    }
+    @androidx.annotation.RequiresApi(26)
+    static File create(IdeWorkspace workspace, String name, String framework, Assets assets, Recipe recipe) throws Exception {
         IdeLinuxProfile profile=IdeLinuxProfile.require("console".equals(framework)?"c-console":framework);
         framework=profile.framework;
         File target = workspace.project(name);
@@ -44,6 +49,7 @@ public final class IdeLinuxTemplate {
                 + "Keep an existing desktop's pinned Qt/GTK versions.\n"
                 + "Use Preferences → Toolchain → Prepare tools to install project dependencies and the selected X11 backend before Run. Stop other desktop/game sessions before Run.\n"
                 + "Binaries target this device's Termux ABI. For ordinary desktop Linux, rebuild from source in that environment.\n");
+            recipe.install(stage);
             workspace.markCreated(stage);
             Files.move(stage.toPath(), target.toPath());
             return target;

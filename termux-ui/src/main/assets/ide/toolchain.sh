@@ -10,6 +10,24 @@ check_java() {
   echo "$version"
   [[ "$version" =~ version\ \"(17|18|19|20|21)\. ]] || { echo 'This Gradle 8.7 template needs JDK 17–21. Select a compatible JDK.'; return 1; }
 }
+resolve_console_java() {
+  check_java >/dev/null 2>&1 && test -x "$JAVA_HOME/bin/javac" && return 0
+  test "${IDE_CUSTOM_JAVA:-0}" != 1 || { echo 'Repair the selected custom JDK or change JAVA_HOME in Tool paths.'; return 1; }
+  local jdk java_binary
+  for jdk in "$PREFIX/lib/jvm/java-17-openjdk" "$PREFIX/lib/jvm/java-21-openjdk" "$PREFIX/opt/openjdk-17" "$PREFIX/opt/openjdk"; do
+    if test -x "$jdk/bin/javac" && (export JAVA_HOME="$jdk"; check_java >/dev/null 2>&1); then
+      export JAVA_HOME="$jdk"; return 0
+    fi
+  done
+  if test -x "$PREFIX/bin/java"; then
+    java_binary=$(readlink -f "$PREFIX/bin/java")
+    jdk=$(dirname "$(dirname "$java_binary")")
+    if test -x "$jdk/bin/javac" && (export JAVA_HOME="$jdk"; check_java >/dev/null 2>&1); then
+      export JAVA_HOME="$jdk"; return 0
+    fi
+  fi
+  return 1
+}
 check_debug_java() {
   check_java || return 1
   test -x "$JAVA_HOME/bin/javac" || { echo 'Missing javac. Debugging requires a full JDK 17–21; prepare tools or repair the selected JDK.'; return 1; }
@@ -54,10 +72,17 @@ native_tool_ready() {
 }
 check_linux_native() {
   local profile="$1" executable
-  for executable in clang clang++ clangd cmake ninja; do
-    native_tool_ready "$executable" || { echo "Missing or unusable $executable."; return 1; }
-  done
-  check_graphics "$profile" || { echo "Missing or unusable $profile development dependencies."; return 1; }
+  if test "$profile" = java-console; then
+    check_java || return
+  else
+    for executable in clang clang++ clangd cmake ninja; do
+      native_tool_ready "$executable" || { echo "Missing or unusable $executable."; return 1; }
+    done
+    check_graphics "$profile" || { echo "Missing or unusable $profile development dependencies."; return 1; }
+  fi
+  if test "${IDE_ALGORITHM:-0}" = 1; then
+    native_tool_ready python3 || { echo 'Missing Python 3. Prepare the Algorithm toolchain.'; return 1; }
+  fi
   case "$profile" in
     gtk3|qt6) check_x11_development || { echo 'Missing libx11 development files.'; return 1; } ;;
   esac
@@ -66,7 +91,7 @@ prepare_linux_native() {
   local profile="$1" version x11_repo=0
   local -a graphics packages=() apt_options
   case "$profile" in
-    c-console|cpp-console) graphics=() ;;
+    java-console|c-console|cpp-console) graphics=() ;;
     gtk3) graphics=(pkg-config gtk3 glib) ;;
     qt6) graphics=(qt6-qtbase qt6-qtbase-gtk-platformtheme vulkan-headers) ;;
     *) echo 'Unknown Linux graphics profile.'; return 2 ;;
@@ -92,9 +117,17 @@ prepare_linux_native() {
          ! native_tool_ready curl; then packages+=(curl); fi
       ;;
   esac
-  if ! native_tool_ready clang || ! native_tool_ready clang++ || ! native_tool_ready clangd; then packages+=(clang); fi
-  if ! native_tool_ready cmake; then packages+=(cmake libexpat); fi
-  if ! native_tool_ready ninja; then packages+=(ninja); fi
+  if test "$profile" = java-console; then
+    if ! resolve_console_java; then
+      test "${IDE_CUSTOM_JAVA:-0}" != 1 || return 1
+      packages+=(openjdk-17)
+    fi
+  else
+    if ! native_tool_ready clang || ! native_tool_ready clang++ || ! native_tool_ready clangd; then packages+=(clang); fi
+    if ! native_tool_ready cmake; then packages+=(cmake libexpat); fi
+    if ! native_tool_ready ninja; then packages+=(ninja); fi
+  fi
+  if test "${IDE_ALGORITHM:-0}" = 1 && ! native_tool_ready python3; then packages+=(python); fi
   if test "${#packages[@]}" -eq 0; then
     echo "Existing $profile development tools reused."
     return 0
@@ -109,7 +142,9 @@ prepare_linux_native() {
     apt-get update "${apt_options[@]}" -o APT::Update::Error-Mode=any || return
   fi
   # APT can keep an older installed libc++ when the package only declares an unversioned dependency.
-  apt-get install "${apt_options[@]}" -y --no-remove --no-install-recommends libc++ "${packages[@]}" || return
+  if test "$profile" != java-console; then packages=(libc++ "${packages[@]}"); fi
+  apt-get install "${apt_options[@]}" -y --no-remove --no-install-recommends "${packages[@]}" || return
+  if test "$profile" = java-console; then resolve_console_java || return 1; fi
   check_linux_native "$profile"
 }
 case "$operation" in

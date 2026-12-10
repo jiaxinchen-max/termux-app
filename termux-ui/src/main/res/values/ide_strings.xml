@@ -1,5 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="ide_practice_start">Start challenge</string>
+    <string name="ide_algorithm_project">Algorithm</string>
+    <string name="ide_algorithm_summary">Hot 100 problem documents, independent solutions and automatic local test results after Run.</string>
+    <string name="ide_prepare_algorithm">Installs the selected language tools and Python 3 for local judging. Java uses JDK 17–21 and Gradle. C/C++ use Clang, CMake and Ninja.</string>
     <string name="ide_cpp_completion_ready">C/C++ completion · %1$d suggestions</string>
     <string name="ide_cpp_completion_working">C/C++ completion…</string>
     <string name="ide_cpp_completion_failed">C/C++ completion: %1$s</string>

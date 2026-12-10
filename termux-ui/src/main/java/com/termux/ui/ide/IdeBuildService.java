@@ -495,18 +495,21 @@ public final class IdeBuildService extends Service {
         boolean console=IdeLinuxRunMode.CONSOLE.equals(mode);
         boolean prepareNative = "prepare-native".equals(action);
         boolean checkNative = "check-native".equals(action);
+        boolean algorithm = IdePractice.isAlgorithm(project.root);
         boolean runGraphics = !console && ("run".equals(action) || debugging);
-        if ((prepareNative || checkNative) && project.profile == IdeLinuxProfile.JAVA)
+        if ((prepareNative || checkNative) && project.profile == IdeLinuxProfile.JAVA && !algorithm)
             throw new IOException("This project uses the Java toolchain.");
         XServerTasks servers = console ? null : new XServerTasks(this);
         XServerBackendType backend = servers == null ? null : servers.selected();
         if (runGraphics) IdeLinuxSession.acquire(this, request);
         new File(taskDirectory,"linux-supervised").createNewFile();
         IdeSupervisor.executable(this); // Fail before building when this APK lacks its ABI helper.
-        if(project.profile==IdeLinuxProfile.JAVA)IdeLinuxJavaBuild.requireJdk(tools.javaHome);
+        if(project.profile==IdeLinuxProfile.JAVA && !prepareNative)IdeLinuxJavaBuild.requireJdk(tools.javaHome);
         if(debugging&&project.profile!=IdeLinuxProfile.JAVA&&!new File(tools.prefix,"bin/gdb").canExecute())throw new IOException("Debug requires Termux gdb. Install it before debugging.");
         state.setProperty("linuxProfile",project.profile.type);
         state.setProperty("linuxRunMode",mode); // Intent cannot override the creation-time profile.
+        String practiceId = IdePractice.active(project.root);
+        if (practiceId != null) state.setProperty("linuxPracticeId", practiceId);
         String title = prepareNative ? getString(R.string.ide_prepare_tools)
             : checkNative ? getString(R.string.ide_check_tools) : project.profile.buildSystem + " · " + action;
         state.setProperty("gradleTask", title); resumeLinuxTask(state);
@@ -520,6 +523,8 @@ public final class IdeBuildService extends Service {
             if(project.profile==IdeLinuxProfile.JAVA) {
                 builder.environment().remove("ANDROID_HOME");builder.environment().remove("ANDROID_SDK_ROOT");builder.environment().remove("IDE_AAPT2");
             }
+            if (practiceId != null) builder.environment().put("IDE_PRACTICE_ID", practiceId);
+            if (algorithm) builder.environment().put("IDE_ALGORITHM", "1");
             builder.environment().put("IDE_JOB_DIR",taskDirectory.getPath());
             builder.environment().put("IDE_LINUX_DISPLAY",IdeLinuxWindow.DEFAULT_SIZE);
             if (backend != null) builder.environment().put("IDE_X_SERVER", backend.getStorageValue());
@@ -529,7 +534,7 @@ public final class IdeBuildService extends Service {
             resumeLinuxTask(state);
             return code;
         };
-        if (project.profile != IdeLinuxProfile.JAVA && !"clean".equals(action)) {
+        if ((project.profile != IdeLinuxProfile.JAVA || algorithm) && !"clean".equals(action)) {
             try (InputStream in = getAssets().open("ide/toolchain.sh"); OutputStream out = new FileOutputStream(script)) {
                 copy(in, out);
             }
@@ -641,6 +646,8 @@ public final class IdeBuildService extends Service {
         environment.put("IDE_JOB_DIR",directory.getPath());environment.put("TERM","xterm-256color");
         environment.remove("DISPLAY");environment.remove("WAYLAND_DISPLAY");
         if(project.profile==IdeLinuxProfile.JAVA){environment.remove("ANDROID_HOME");environment.remove("ANDROID_SDK_ROOT");environment.remove("IDE_AAPT2");}
+        if (state.getProperty("linuxPracticeId") != null)
+            environment.put("IDE_PRACTICE_ID", state.getProperty("linuxPracticeId"));
         File executable=project.requireTarget(target.name,true).executable;
         List<String> program=project.profile==IdeLinuxProfile.JAVA?Arrays.asList(new File(tools.prefix,"bin/bash").getPath(),executable.getPath()):Collections.singletonList(executable.getPath());
         List<String> command=IdeSupervisor.command(this,directory,program);

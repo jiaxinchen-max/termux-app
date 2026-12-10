@@ -1,0 +1,11 @@
+{
+  "name": "nlohmann/json",
+  "version": "3.11.3",
+  "repository": "https://github.com/nlohmann/json",
+  "revision": "9cca280a4d0ccf0c08f47a99aa71d1b0e52f8d03",
+  "license": "MIT",
+  "files": {
+    "practice/json.hpp": "9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6",
+    "practice/JSON-LICENSE.txt": "86b998c792894ccb911a1cb7994f7a9652894e7a094c0b5e45be2f553f45cf14"
+  }
+}

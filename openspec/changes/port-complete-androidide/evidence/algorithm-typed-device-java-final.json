@@ -1,0 +1,110 @@
+{
+  "problem": 1,
+  "language": "java",
+  "timestamp": 1796875131,
+  "passed": 5,
+  "total": 5,
+  "passRate": 100.0,
+  "status": "accepted",
+  "cases": [
+    {
+      "actual": [
+        0,
+        2
+      ],
+      "milliseconds": 1463,
+      "passed": true,
+      "input": [
+        [
+          4,
+          8,
+          2
+        ],
+        6
+      ],
+      "expected": [
+        0,
+        2
+      ]
+    },
+    {
+      "actual": [
+        0,
+        1
+      ],
+      "milliseconds": 1657,
+      "passed": true,
+      "input": [
+        [
+          -5,
+          7,
+          3
+        ],
+        2
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "actual": [
+        0,
+        1
+      ],
+      "milliseconds": 6278,
+      "passed": true,
+      "input": [
+        [
+          6,
+          6
+        ],
+        12
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "actual": [
+        0,
+        2
+      ],
+      "milliseconds": 2590,
+      "passed": true,
+      "input": [
+        [
+          0,
+          9,
+          4
+        ],
+        4
+      ],
+      "expected": [
+        0,
+        2
+      ]
+    },
+    {
+      "actual": [
+        0,
+        1
+      ],
+      "milliseconds": 1485,
+      "passed": true,
+      "input": [
+        [
+          12,
+          -3,
+          5
+        ],
+        9
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    }
+  ]
+}

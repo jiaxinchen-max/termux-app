@@ -1,0 +1,12 @@
+[
+  "build.gradle",
+  "practice/GSON-LICENSE.txt",
+  "practice/THIRD-PARTY.json",
+  "src/main/java/Main.java",
+  "src/main/java/practice/Codec.java",
+  "src/main/java/practice/IO.java",
+  "src/main/java/practice/Judge.java",
+  "src/main/java/practice/ListNode.java",
+  "src/main/java/practice/Node.java",
+  "src/main/java/practice/TreeNode.java"
+]
