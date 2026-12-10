@@ -28,4 +28,4 @@ LRUCache、MinStack、Trie、MedianFinder 直接实现构造函数和各方法�
 
 在偏好设置 → 工具链 → 准备工具链安装当前语言工具和 Python 3。Java 使用 JDK 17–21、Gradle 8.7；C/C++ 使用 Clang、CMake、Ninja。Gson/cJSON/nlohmann JSON 仅用于内部包装器，不属于解题接口。
 
-题号、题名对应 LeetCode Hot 100，题意为独立简述，每题附 5 个本地用例。上游 JSON 组件许可和固定提交/源码哈希见 practice/THIRD-PARTY.json 及对应许可证文件。
+题号、题名对应 LeetCode Hot 100，题意为独立简述，每题附 8 个本地用例，覆盖基础场景和该题的典型边界。部分题含大输入或长操作序列。上游 JSON 组件许可和固定提交/源码哈希见 practice/THIRD-PARTY.json 及对应许可证文件。

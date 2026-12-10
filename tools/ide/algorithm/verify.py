@@ -189,11 +189,12 @@ def verify(root, language, env):
     problems = make_project(root, language)
     good = dict(java=JAVA_GOOD, cpp=CPP_GOOD, c=C_GOOD)[language]
     selected = source_path(root, language, 1)
+    cases = problems[0]["cases"]
     selected.write_text(good)
     runner = build(root, language, env)
     syntax_all(root, language, problems, env)
     command(runner, root, env)
-    check_report(root, 5, 5)
+    check_report(root, len(cases), len(cases))
     if language == "java":
         partial = "if (nums[0] != 4) return new int[0];"
         anchor = 'System.out.print("debug without newline");'
@@ -206,11 +207,11 @@ def verify(root, language, env):
     selected.write_text(good.replace(anchor, anchor + "\n" + partial))
     runner = build(root, language, env)
     command(runner, root, env, expected=1)
-    check_report(root, 1, 5)
+    check_report(root, sum(case["input"][0][0] == 4 for case in cases), len(cases))
     selected.write_text(problems[0]["source"][language])
     runner = build(root, language, env)
     command(runner, root, env, expected=1)
-    check_report(root, 0, 5)
+    check_report(root, 0, len(cases))
     if language == "c":
         verify_judge(root, env)
     verify_adapters(root, language, problems, env)

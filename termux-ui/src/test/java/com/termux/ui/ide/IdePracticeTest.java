@@ -52,14 +52,15 @@ public class IdePracticeTest {
             File root = IdeAlgorithmTemplate.create(workspace, language, "algorithm-" + language,
                 path -> org.robolectric.RuntimeEnvironment.getApplication().getAssets().open(path));
             JSONArray catalog = new JSONArray(IdeLinuxProject.read(
-                new File(root, "practice/problems.json"), 2 * 1024 * 1024));
+                new File(root, "practice/problems.json"), IdePractice.CATALOG_MAX_BYTES));
             assertEquals(100, catalog.length());
             assertEquals(100, new File(root, "problems").listFiles().length);
             java.util.Set<Integer> ids = new java.util.HashSet<>();
             for (int i = 0; i < catalog.length(); i++) {
                 JSONObject problem = catalog.getJSONObject(i);
                 assertTrue(ids.add(problem.getInt("id")));
-                assertTrue(problem.getJSONArray("cases").length() >= 5);
+                assertTrue(problem.getInt("id") + " needs at least eight cases",
+                    problem.getJSONArray("cases").length() >= 8);
                 assertFalse(problem.getJSONObject("source").getString(language).isEmpty());
                 assertEquals(1, problem.getJSONObject("source").length());
             }

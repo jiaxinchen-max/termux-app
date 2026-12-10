@@ -3,6 +3,7 @@
 import json
 import api
 import harness
+from edge_cases import EDGE_CASES
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -238,7 +239,21 @@ add(287,"find-the-duplicate-number","寻找重复数","int[] nums","长度 n+1 �
 def generate():
     assert len(PROBLEMS) == 100, len(PROBLEMS)
     assert len({item["id"] for item in PROBLEMS}) == 100
-    for problem in PROBLEMS:
+    assert EDGE_CASES.keys() == {problem["id"] for problem in PROBLEMS}
+    catalog = []
+    for original in PROBLEMS:
+        problem = dict(original)
+        extra = EDGE_CASES[problem["id"]]
+        assert extra, problem["id"]
+        problem["cases"] = original["cases"] + [
+            {"input": arguments, "output": expected} for arguments, expected in extra
+        ]
+        inputs = {json.dumps(case["input"], sort_keys=True) for case in original["cases"]}
+        for arguments, _ in extra:
+            key = json.dumps(arguments, sort_keys=True)
+            assert key not in inputs, f'Duplicate added input in problem {problem["id"]}'
+            inputs.add(key)
+        catalog.append(problem)
         problem["api"] = api.api(problem["id"])
         problem["source"] = api.sources(problem["id"], problem["api"])
         problem["harness"] = {language: getattr(harness,language)(problem["id"],problem["api"]) for language in ("c","cpp")}
@@ -261,8 +276,8 @@ def generate():
             f'[原题](https://leetcode.cn/problems/{problem["slug"]}/)\n'
         )
     TARGET.parent.mkdir(parents=True, exist_ok=True)
-    TARGET.write_text(json.dumps(PROBLEMS, ensure_ascii=False, separators=(",", ":")) + "\n")
-    print(f"Generated {len(PROBLEMS)} problems and {sum(len(p['cases']) for p in PROBLEMS)} cases")
+    TARGET.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + "\n")
+    print(f"Generated {len(catalog)} problems and {sum(len(p['cases']) for p in catalog)} cases")
 
 
 if __name__ == "__main__":

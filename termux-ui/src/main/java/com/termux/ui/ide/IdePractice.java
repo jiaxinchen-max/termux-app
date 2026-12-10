@@ -11,6 +11,7 @@ import org.json.*;
 @androidx.annotation.RequiresApi(26)
 public final class IdePractice {
     private static final String CATALOG = "practice/problems.json";
+    static final int CATALOG_MAX_BYTES = 4 * 1024 * 1024;
     private static final String ACTIVE = ".practice/active";
     private IdePractice() { }
 
@@ -33,7 +34,7 @@ public final class IdePractice {
         if (!isAlgorithm(project) || document == null || !document.isFile() || !new File(project, CATALOG).isFile()) return null;
         File checked = IdeLinuxProject.inside(project, document);
         if (!checked.getParentFile().equals(new File(project, "problems").getCanonicalFile())) return null;
-        JSONArray problems = new JSONArray(IdeLinuxProject.read(new File(project, CATALOG), 2 * 1024 * 1024));
+        JSONArray problems = new JSONArray(IdeLinuxProject.read(new File(project, CATALOG), CATALOG_MAX_BYTES));
         for (int i = 0; i < problems.length(); i++) {
             JSONObject value = problems.getJSONObject(i);
             if (checked.getName().equals(documentName(value))) return value;
@@ -130,7 +131,7 @@ public final class IdePractice {
     }
 
     static void installDocuments(IdeWorkspace workspace, File stage) throws Exception {
-        JSONArray problems = new JSONArray(IdeLinuxProject.read(new File(stage, CATALOG), 2 * 1024 * 1024));
+        JSONArray problems = new JSONArray(IdeLinuxProject.read(new File(stage, CATALOG), CATALOG_MAX_BYTES));
         if (problems.length() != 100) throw new IOException("Incomplete Hot 100 practice template.");
         String language = language(stage);
         java.util.Set<Integer> ids = new java.util.HashSet<>();
