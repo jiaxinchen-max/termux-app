@@ -11,6 +11,7 @@
         android:layout_height="24dp"
         android:background="@color/local_games_background"
         android:gravity="start"
+        android:layoutDirection="ltr"
         android:orientation="horizontal"
         android:visibility="gone">
 
@@ -44,6 +45,22 @@
             app:tint="@color/local_games_top_tab_tint" />
 
         <ImageView
+            android:id="@+id/local_games_top_tab_ide"
+            android:layout_width="@dimen/local_games_top_tab_width"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/local_games_top_tab_gap"
+            android:background="@drawable/local_games_bg_top_tab"
+            android:clickable="true"
+            android:contentDescription="@string/ide_title"
+            android:focusable="true"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:scaleType="fitCenter"
+            android:visibility="gone"
+            android:src="@drawable/local_games_ic_ide"
+            app:tint="@color/local_games_top_tab_tint" />
+
+        <ImageView
             android:id="@+id/local_games_top_tab_terminal"
             android:layout_width="@dimen/local_games_top_tab_width"
             android:layout_height="match_parent"
@@ -71,22 +88,6 @@
             android:paddingBottom="4dp"
             android:scaleType="fitCenter"
             android:src="@drawable/local_games_ic_folder"
-            app:tint="@color/local_games_top_tab_tint" />
-
-        <ImageView
-            android:id="@+id/local_games_top_tab_ide"
-            android:layout_width="@dimen/local_games_top_tab_width"
-            android:layout_height="match_parent"
-            android:layout_marginStart="@dimen/local_games_top_tab_gap"
-            android:background="@drawable/local_games_bg_top_tab"
-            android:clickable="true"
-            android:contentDescription="@string/ide_title"
-            android:focusable="true"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"
-            android:scaleType="fitCenter"
-            android:visibility="gone"
-            android:src="@drawable/local_games_ic_ide"
             app:tint="@color/local_games_top_tab_tint" />
 
         <ImageView
@@ -120,11 +121,14 @@
     <com.termux.ui.activity.RootNavigationView
         android:id="@+id/local_games_navigation"
         android:layout_width="match_parent"
-        android:layout_height="72dp"
+        android:layout_height="48dp"
+        android:layoutDirection="ltr"
         android:background="@color/local_games_background"
         android:elevation="0dp"
         app:elevation="0dp"
         app:itemIconSize="23dp"
+        app:itemPaddingTop="2dp"
+        app:itemPaddingBottom="2dp"
         app:itemBackground="@drawable/local_games_bg_nav_item"
         app:itemIconTint="@color/local_games_navigation_tint"
         app:itemRippleColor="@android:color/transparent"

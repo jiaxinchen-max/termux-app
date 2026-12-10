@@ -241,13 +241,15 @@ public final class UiNavigation {
 
     private static int[] destinations() {
         return new int[] {R.id.local_games_navigation_library, R.id.local_games_navigation_desktop,
+            R.id.local_games_navigation_ide,
             R.id.local_games_navigation_terminal, R.id.local_games_navigation_file_manager,
-            R.id.local_games_navigation_ide, R.id.local_games_navigation_settings};
+            R.id.local_games_navigation_settings};
     }
 
     private View[] topTabs() {
         return new View[] {binding.localGamesTopTabLibrary, binding.localGamesTopTabDesktop,
+            binding.localGamesTopTabIde,
             binding.localGamesTopTabTerminal, binding.localGamesTopTabFileManager,
-            binding.localGamesTopTabIde, binding.localGamesTopTabSettings};
+            binding.localGamesTopTabSettings};
     }
 }

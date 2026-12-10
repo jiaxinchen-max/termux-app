@@ -1362,8 +1362,6 @@ public final class LocalGamesActivity extends AppUiActivity {
         menu.row(getString(R.string.local_games_settings_core_components),
             getString(R.string.local_games_settings_core_components_summary),
             view -> openSettingsPage(SettingsPage.CORE_COMPONENTS));
-        menu.row(getString(R.string.settings_advanced), getString(R.string.settings_advanced_summary),
-            view -> openSettingsPage(SettingsPage.ADVANCED));
         XServerSettings.render(this, menu, this::renderSettingsMenu);
         UiThemePreference[] themes = UiThemePreference.values();
         String[] themeLabels = new String[themes.length];
@@ -1387,6 +1385,8 @@ public final class LocalGamesActivity extends AppUiActivity {
                 // already stored, so onCreate applies it again.
                 setRequestedOrientation(choices[which].getRequestedOrientation());
             });
+        menu.row(getString(R.string.settings_advanced), getString(R.string.settings_advanced_summary),
+            view -> openSettingsPage(SettingsPage.ADVANCED));
     }
 
     /** Common status and network installation/rebuild actions. */
