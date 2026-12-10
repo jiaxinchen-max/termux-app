@@ -42,10 +42,6 @@ final class IdeEditorKeysBar extends FrameLayout implements ViewTreeObserver.OnP
                 }
                 IdeEditorKeys.perform(editor,info,keyboard.modifiers(),save);
             }
-            @Override public boolean onExtraKeyButtonLongPress(View view, ExtraKeyButton info, MaterialButton button) {
-                return canInput() && keyboard.keys() != null && button.getParent() == keyboard.keys()
-                    && IdeEditorKeys.performDelimiterPair(editor, info, keyboard.modifiers());
-            }
             @Override public boolean performExtraKeyButtonHapticFeedback(View v, ExtraKeyButton info, MaterialButton b) { return false; }
         });
         keyboard.onPageChanged(page -> activity.getSharedPreferences(IdeEditorSettings.PREFERENCES, Activity.MODE_PRIVATE)

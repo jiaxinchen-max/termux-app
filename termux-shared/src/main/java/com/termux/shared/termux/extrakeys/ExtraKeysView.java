@@ -90,11 +90,6 @@ public final class ExtraKeysView extends GridLayout {
          */
         void onExtraKeyButtonClick(View view, ExtraKeyButton buttonInfo, MaterialButton button);
 
-        /** Return true to consume a held key instead of dispatching its normal click. */
-        default boolean onExtraKeyButtonLongPress(View view, ExtraKeyButton buttonInfo, MaterialButton button) {
-            return false;
-        }
-
         /**
          * This is called by {@link ExtraKeysView} when a button is clicked so that the client
          * can perform any hepatic feedback. This is only called in the {@link MaterialButton.OnClickListener}
@@ -491,10 +486,6 @@ public final class ExtraKeysView extends GridLayout {
                                     if (buttonInfo.getPopup() != null) {
                                         onAnyExtraKeyButtonClick(view, buttonInfo.getPopup(), button);
                                     }
-                                } else if (event.getEventTime() - event.getDownTime() >= mLongPressTimeout
-                                        && mExtraKeysViewClient != null
-                                        && mExtraKeysViewClient.onExtraKeyButtonLongPress(view, buttonInfo, button)) {
-                                    performExtraKeyButtonHapticFeedback(view, buttonInfo, button);
                                 } else {
                                     view.performClick();
                                 }

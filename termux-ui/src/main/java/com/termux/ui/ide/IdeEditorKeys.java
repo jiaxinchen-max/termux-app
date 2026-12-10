@@ -201,46 +201,6 @@ public final class IdeEditorKeys {
             }
         } finally { editor.getText().endBatchEdit(); }
     }
-    /** Entries for both sides allow the closing keys to insert a pair on hold too. */
-    private static String delimiterPair(String key) {
-        switch (key) {
-            case "(": case ")": return "()";
-            case "[": case "]": return "[]";
-            case "{": case "}": return "{}";
-            case "<": case ">": return "<>";
-            default: return null;
-        }
-    }
-
-    public static boolean performDelimiterPair(IdeCodeEditor editor, ExtraKeyButton button, int modifiers) {
-        if (button.isMacro() || modifiers != 0) return false;
-        String pair = delimiterPair(button.getKey());
-        if (pair == null) return false;
-        if (editor.isEditable() && editor.isLayoutReady()) {
-            int left = editor.getSelectionStart();
-            int right = editor.getCursor().getRight();
-            CharSequence selected = editor.getText().subSequence(left, right);
-            editor.getText().beginBatchEdit();
-            try {
-                commitLiteral(editor, pair.substring(0, 1) + selected + pair.substring(1));
-                editor.restoreSelection(left + 1, right + 1);
-            } finally {
-                editor.getText().endBatchEdit();
-            }
-        }
-        return true;
-    }
-
-    private static void commitLiteral(IdeCodeEditor editor, CharSequence text) {
-        boolean pairing = editor.getProps().symbolPairAutoCompletion;
-        editor.getProps().symbolPairAutoCompletion = false;
-        try {
-            editor.commitText(text, false);
-        } finally {
-            editor.getProps().symbolPairAutoCompletion = pairing;
-        }
-    }
-
     private static void execute(IdeCodeEditor editor, String key, int meta, Runnable save) {
         boolean ctrl = (meta & KeyEvent.META_CTRL_ON) != 0;
         boolean shift = (meta & KeyEvent.META_SHIFT_ON) != 0;
@@ -279,9 +239,6 @@ public final class IdeEditorKeys {
                 if (shiftDown) editor.onKeyUp(KeyEvent.KEYCODE_SHIFT_LEFT,new KeyEvent(now,now,KeyEvent.ACTION_UP,KeyEvent.KEYCODE_SHIFT_LEFT,0,0));
                 editor.getKeyMetaStates().clearMetaStates((shiftDown?KeyEvent.META_SHIFT_ON:0)|(altDown?KeyEvent.META_ALT_ON:0));
             }
-        } else if (meta == 0) {
-            if (delimiterPair(key) != null) commitLiteral(editor, key);
-            else editor.commitText(key, true);
-        }
+        } else if (meta == 0) editor.commitText(key, true);
     }
 }

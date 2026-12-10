@@ -55,18 +55,6 @@ public class IdeSharedExtraKeysTest {
         keys.dismissPopup();keys.dismissPopup();
     }
     @Test public void heldKeyIsHandledOnceAndCancelledGestureDoesNotCommit() throws Exception {
-        keys.setExtraKeysViewClient(new ExtraKeysView.IExtraKeysView() {
-            @Override public void onExtraKeyButtonClick(View view, ExtraKeyButton key, MaterialButton button) {
-                clicks.add(key.getKey());
-            }
-            @Override public boolean onExtraKeyButtonLongPress(View view, ExtraKeyButton key, MaterialButton button) {
-                clicks.add("()");
-                return true;
-            }
-            @Override public boolean performExtraKeyButtonHapticFeedback(View view, ExtraKeyButton key, MaterialButton button) {
-                return true;
-            }
-        });
         keys.reload(info("[[{key:'(',popup:')'}]]"), 44);
         View key = keys.getChildAt(0);
         long hold = keys.getLongPressTimeout() + 1;
@@ -76,7 +64,7 @@ public class IdeSharedExtraKeysTest {
         key.dispatchTouchEvent(android.view.MotionEvent.obtain(0, hold, android.view.MotionEvent.ACTION_UP, 10, 10, 0));
         key.dispatchTouchEvent(android.view.MotionEvent.obtain(0, 0, android.view.MotionEvent.ACTION_DOWN, 10, 10, 0));
         key.dispatchTouchEvent(android.view.MotionEvent.obtain(0, hold, android.view.MotionEvent.ACTION_CANCEL, 10, 10, 0));
-        assertEquals(Arrays.asList("(", "()"), clicks);
+        assertEquals(Arrays.asList("(", "("), clicks);
     }
 
     @Test public void terminalClientStillExpandsCombinationMacrosAndPopupKeepsItsMeaning() throws Exception {

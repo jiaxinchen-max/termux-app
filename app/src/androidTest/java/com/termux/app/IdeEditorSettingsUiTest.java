@@ -35,7 +35,7 @@ import static org.hamcrest.Matchers.*;
 @RunWith(AndroidJUnit4.class)
 @SdkSuppress(minSdkVersion = 26)
 public class IdeEditorSettingsUiTest {
-    @Test public void programmingKeyboardUsesLiteralTapsAndExplicitPairs() throws Exception {
+    @Test public void programmingKeyboardAutoClosesOpeningBrackets() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         SharedPreferences preferences = context.getSharedPreferences(IdeEditorSettings.PREFERENCES, 0);
         Map<String, ?> previous = new HashMap<>(preferences.getAll());
@@ -66,11 +66,8 @@ public class IdeEditorSettingsUiTest {
                 });
                 scenario.onActivity(activity -> assertEquals(30, programmingKeyboard(activity).keys().getChildCount()));
                 replaceKeyboardDraft(scenario, "");
-                touchProgrammingKey(scenario, ")", false);
+                touchProgrammingKey(scenario, ")");
                 assertKeyboardDraft(scenario, ")", 1);
-                replaceKeyboardDraft(scenario, "");
-                touchProgrammingKey(scenario, ")", true);
-                assertKeyboardDraft(scenario, "()", 1);
 
                 scenario.onActivity(activity -> programmingKeyboard(activity).setCurrentItem(2, false));
                 await(scenario, activity -> programmingKeyboard(activity).getCurrentItem() == 2
@@ -81,17 +78,20 @@ public class IdeEditorSettingsUiTest {
                     assertEquals(";", keys.getChildAt(23).getContentDescription().toString());
                     assertEquals("\"", keys.getChildAt(24).getContentDescription().toString());
                 });
-                for (String pair : new String[]{"()", "[]", "{}", "<>"}) {
+                for (String pair : new String[]{"()", "[]", "{}"}) {
                     String opening = pair.substring(0, 1);
                     replaceKeyboardDraft(scenario, "");
-                    touchProgrammingKey(scenario, opening, false);
-                    assertKeyboardDraft(scenario, opening, 1);
-                    replaceKeyboardDraft(scenario, "");
-                    touchProgrammingKey(scenario, opening, true);
+                    touchProgrammingKey(scenario, opening);
                     assertKeyboardDraft(scenario, pair, 1);
                 }
+                replaceKeyboardDraft(scenario, "void f");
+                touchProgrammingKey(scenario, "(");
+                assertKeyboardDraft(scenario, "void f()", 7);
+                scenario.onActivity(activity -> editor(activity.findViewById(android.R.id.content)).setSelection(8));
+                touchProgrammingKey(scenario, "{");
+                assertKeyboardDraft(scenario, "void f(){}", 9);
                 replaceKeyboardDraft(scenario, "for(int i=0;i");
-                for (String key : new String[]{"<", "1", "0", ";"}) touchProgrammingKey(scenario, key, false);
+                for (String key : new String[]{"<", "1", "0", ";"}) touchProgrammingKey(scenario, key);
                 scenario.onActivity(activity ->
                     editor(activity.findViewById(android.R.id.content)).commitText("i++)", true));
                 String loop = "for(int i=0;i<10;i++)";
@@ -126,7 +126,7 @@ public class IdeEditorSettingsUiTest {
         });
     }
 
-    private static void touchProgrammingKey(IdeActivityScenario scenario, String name, boolean hold) {
+    private static void touchProgrammingKey(IdeActivityScenario scenario, String name) {
         int[] center = new int[2];
         scenario.onActivity(activity -> {
             ViewGroup keys = programmingKeyboard(activity).keys();
@@ -144,7 +144,6 @@ public class IdeEditorSettingsUiTest {
         android.app.Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
         long down = SystemClock.uptimeMillis();
         for (int action : new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
-            if (action == MotionEvent.ACTION_UP && hold) SystemClock.sleep(ViewConfiguration.getLongPressTimeout() + 100);
             MotionEvent event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, center[0], center[1], 0);
             event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
             try {

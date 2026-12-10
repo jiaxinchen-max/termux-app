@@ -14,13 +14,15 @@ final class IdeCompletionLanguage extends EmptyLanguage {
     IdeCompletionLanguage(boolean java) {
         symbolPairs = java ? new io.github.rosemoe.sora.widget.SymbolPairMatch.DefaultSymbolPairs()
             : new io.github.rosemoe.sora.widget.SymbolPairMatch();
-        if (java) {
-            // Pinned Sora treats a null replacement hook as disabled, even for its
-            // built-in bracket pairs. Keep angle brackets literal so Java comparisons stay intact.
-            for (String pair : new String[]{"()", "{}", "[]"})
-                symbolPairs.putPair(pair.charAt(0), new io.github.rosemoe.sora.widget.SymbolPairMatch.SymbolPair(
-                    pair.substring(0, 1), pair.substring(1), new io.github.rosemoe.sora.widget.SymbolPairMatch.SymbolPair.SymbolPairEx() { }));
-        }
+        // Pinned Sora requires an explicit hook for bracket completion. Use the same
+        // pairs for shortcut keys and IME input, including C/C++; keep comparisons literal.
+        for (String pair : new String[]{"()", "{}", "[]"})
+            symbolPairs.putPair(pair.charAt(0), new io.github.rosemoe.sora.widget.SymbolPairMatch.SymbolPair(
+                pair.substring(0, 1), pair.substring(1), new io.github.rosemoe.sora.widget.SymbolPairMatch.SymbolPair.SymbolPairEx() {
+                    @Override public boolean shouldDoAutoSurround(Content content) {
+                        return content.getCursor().isSelected();
+                    }
+                }));
     }
     @Override public io.github.rosemoe.sora.widget.SymbolPairMatch getSymbolPairs() { return symbolPairs; }
     boolean softTabs = true;

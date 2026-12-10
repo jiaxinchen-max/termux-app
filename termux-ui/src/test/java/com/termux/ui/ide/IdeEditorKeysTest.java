@@ -140,27 +140,34 @@ public class IdeEditorKeysTest {
         assertEquals("\"", last[4].getKey());
     }
 
-    @Test public void delimiterKeysInsertOneCharacterOnTapAndPairOnHold() throws Exception {
-        ready();
-        for (String pair : new String[]{"()", "[]", "{}", "<>"}) {
-            for (int side = 0; side < pair.length(); side++) {
-                String symbol = pair.substring(side, side + 1);
-                String json = JSONObject.quote(symbol);
-                text("");
-                editor.setSelection(0);
-                press(json);
-                assertEquals(symbol, editor.getText().toString());
-                text("x");
-                editor.setSelection(0);
-                assertTrue(IdeEditorKeys.performDelimiterPair(editor, key(json), 0));
-                assertEquals(pair + "x", editor.getText().toString());
+    @Test public void openingBracketsAutoCloseForJavaCAndCppAndKeepTheCursorInside() throws Exception {
+        for (String filename : new String[]{"Main.java", "main.c", "main.cpp"}) {
+            editor = new IdeCodeEditor(RuntimeEnvironment.getApplication(), filename);
+            editor.measure(android.view.View.MeasureSpec.makeMeasureSpec(600,1073741824),android.view.View.MeasureSpec.makeMeasureSpec(600,1073741824));
+            editor.layout(0,0,600,600);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            for (String pair : new String[]{"()", "[]", "{}"}) {
+                text("");editor.setSelection(0);
+                press(JSONObject.quote(pair.substring(0, 1)));
+                assertEquals(filename, pair, editor.getText().toString());
                 assertEquals(1, editor.getSelectionStart());
+                text("");editor.setSelection(0);
+                press(JSONObject.quote(pair.substring(1)));
+                assertEquals(pair.substring(1), editor.getText().toString());
             }
+            text("for");editor.setSelection(3);press("'('");
+            assertEquals("for()", editor.getText().toString());
+            press("'i'");assertEquals("for(i)", editor.getText().toString());
+            text("void f");editor.setSelection(6);press("'('");editor.setSelection(8);press("'{'");
+            assertEquals("void f(){}", editor.getText().toString());
+            assertEquals(9, editor.getSelectionStart());
+            press("'UNDO'");assertEquals("void f()", editor.getText().toString());
+            text("alpha");editor.restoreSelection(1, 4);press("'['");
+            assertEquals("a[lph]a", editor.getText().toString());
+            assertEquals(2, editor.getSelectionStart());
+            assertEquals(5, editor.getCursor().getRight());
+            editor.release();editor=null;
         }
-        text("alpha");
-        editor.restoreSelection(1, 4);
-        assertTrue(IdeEditorKeys.performDelimiterPair(editor, key("'['"), 0));
-        assertEquals("a[lph]a", editor.getText().toString());
     }
 
     @Test public void javaLessThanOperatorDoesNotAutoCloseEvenThroughImeCommit() throws Exception {
