@@ -7,7 +7,6 @@
     <color name="local_games_on_primary">#FFFFFF</color>
     <color name="local_games_background">#F3ECE3</color>
     <color name="local_games_surface">#9EFFFBF5</color>
-    <color name="local_games_surface_elevated">#B8FFFCF7</color>
     <color name="local_games_surface_high">#D0FFFDF9</color>
     <color name="local_games_surface_pressed">#33A8651F</color>
     <color name="local_games_selected_surface">#F6EBDD</color>
@@ -18,17 +17,12 @@
     <color name="ide_keys_text">#2F2318</color>
     <color name="ide_keys_active_text">#592A0C</color>
     <color name="ide_keys_pressed">#D6B58E</color>
-    <color name="local_games_success">#2F8A5C</color>
     <color name="local_games_success_text">#25744B</color>
-    <color name="local_games_success_container">#1A2F8A5C</color>
-    <color name="local_games_success_outline">#4D2F8A5C</color>
     <color name="local_games_error">#B8473F</color>
     <color name="local_games_error_container">#1AB8473F</color>
-    <color name="local_games_error_outline">#4DB8473F</color>
     <color name="local_games_on_error">#FFF8F0</color>
     <color name="local_games_banner_error">#E6B8473F</color>
     <color name="local_games_scrim">#99F3ECE3</color>
-    <color name="local_games_overlay">#C7FCF7F0</color>
     <!-- In-game overlay (session drawer) fill: a little more opaque so the game window controls do not ghost through. -->
     <color name="local_games_overlay_game">#E6FCF7F0</color>
     <!-- Single dialog / popup fill: 85% opacity in both themes, with or without blur. -->

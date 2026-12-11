@@ -1,0 +1,116 @@
+{
+  "beforeBytes": 46962915,
+  "afterBytes": 46619762,
+  "savedBytes": 343153,
+  "sha256": "e0bb0882ee7dfd1f167e4ad33b02baca4f1176d1db885067beec2b1c8fdb52e5",
+  "beforeGroups": {
+    "META-INF": 223450,
+    "dex": 8716635,
+    "lib": 31576744,
+    "assets": 2124070,
+    "res": 1236198,
+    "DebugProbesKt.bin": 782,
+    "javax": 10590,
+    "kotlin": 10406,
+    "org": 10871,
+    "AndroidManifest.xml": 8014,
+    "resources.arsc": 2567436
+  },
+  "afterGroups": {
+    "META-INF": 216695,
+    "dex": 8670779,
+    "lib": 31576744,
+    "assets": 2124070,
+    "res": 1086972,
+    "DebugProbesKt.bin": 782,
+    "javax": 10590,
+    "kotlin": 10406,
+    "org": 10871,
+    "AndroidManifest.xml": 8014,
+    "resources.arsc": 2428852
+  },
+  "hostTests": 29,
+  "hostFailures": 0,
+  "cleanup": {
+    "resourceNames": 337,
+    "variantsAndEntries": 558,
+    "files": 98,
+    "sourceBytes": 113826
+  },
+  "codeCleanup": {
+    "removed": [
+      {
+        "path": "app/src/main/java/com/termux/app/terminal/DisplaySlidingWindow.java",
+        "bytes": 10910,
+        "sha256": "c4cafc078c7a236310e841162303fc16a4cf8bb2bce8a8cd65e61a9d17c993d5"
+      },
+      {
+        "path": "app/src/main/java/com/termux/app/terminal/SimpleLocationService.java",
+        "bytes": 967,
+        "sha256": "0ed01000d9e3748f778423c6c4f8861cc1b43528f4f20234e1ca7299e16670da"
+      },
+      {
+        "path": "termux-ui/src/main/java/com/termux/ui/wine/importer/ScanLimit.java",
+        "bytes": 139,
+        "sha256": "d234334031fcfc9dcf5c01249a0c8ee10669783e2ddbbedf592931a564122fff"
+      },
+      {
+        "path": "app/libs/nineoldandroids-2.4.0.jar",
+        "bytes": 110746,
+        "sha256": "3f7c34c07ddea8d248fc22ca10be9d3f43dfba1049739f44a15143303dcee1d5"
+      }
+    ],
+    "movedTestHelper": {
+      "from": "termux-shared/src/main/java/com/termux/shared/file/tests/FileUtilsTests.java",
+      "to": "termux-shared/src/androidTest/java/com/termux/shared/file/tests/FileUtilsTests.java"
+    }
+  },
+  "hostReports": [
+    {
+      "class": "com.termux.ui.ide.IdeEditorSettingsTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "class": "com.termux.ui.ide.IdeSyntaxTokensTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "class": "com.termux.ui.ide.IdeEditorFoldingTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "class": "com.termux.ui.ide.IdeSoraEditorTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "class": "com.termux.ui.ide.IdeStickyScrollTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "deviceTest": {
+    "serial": "emulator-5554",
+    "tests": 1,
+    "result": "passed",
+    "durationSeconds": 10.563,
+    "coverage": [
+      "real gutter tap",
+      "Java and C++",
+      "default comment collapse",
+      "navigation reveals hidden body",
+      "wordwrap",
+      "undo",
+      "disk text unchanged"
+    ],
+    "screenshot": "/private/tmp/ide-fold-cleanup/folding.png"
+  }
+}

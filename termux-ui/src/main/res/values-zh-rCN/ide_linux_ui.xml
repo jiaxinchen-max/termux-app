@@ -1,8 +1,6 @@
 <resources>
-    <string name="ide_linux_ui_design">设计</string>
     <string name="ide_linux_ui_approximate">长按控件或“+”拖动。原生预览近似 GTK/Qt，最终外观请运行确认。</string>
     <string name="ide_linux_ui_source">UI XML 源码</string>
-    <string name="ide_linux_ui_drop">添加控件或将控件拖到此处</string>
     <string name="ide_linux_ui_unsupported">%1$s · 请用源码编辑</string>
     <string name="ide_linux_ui_source_only">已保留此控件，请在源码中编辑。</string>
     <string name="ide_linux_ui_move_up">向前移动</string>

@@ -2,7 +2,6 @@
 <resources>
     <string name="ide_practice_notebook">Challenge records</string>
     <string name="ide_practice_spin">Random challenge</string>
-    <string name="ide_practice_spinning">Drawing…</string>
     <string name="ide_practice_progress">Solved %1$d/%2$d · %3$d submissions</string>
     <string name="ide_practice_pool">Equal chance among %1$d never-solved problems</string>
     <string name="ide_practice_all_solved">All problems solved. Review any problem below.</string>

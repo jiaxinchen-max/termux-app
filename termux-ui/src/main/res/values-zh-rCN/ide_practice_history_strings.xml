@@ -2,7 +2,6 @@
 <resources>
     <string name="ide_practice_notebook">挑战记录</string>
     <string name="ide_practice_spin">随机挑战</string>
-    <string name="ide_practice_spinning">抽题中…</string>
     <string name="ide_practice_progress">已通过 %1$d/%2$d · 累计提交 %3$d 次</string>
     <string name="ide_practice_pool">从 %1$d 道从未通过的题中等概率抽选</string>
     <string name="ide_practice_all_solved">全部题目已通过，可在下方复习。</string>

@@ -55,6 +55,8 @@ public final class IdeEditorSettingsDialog {
             value -> settings.javaQueryIndentation = value);
         IdeHelp.bind(toggle(context, fields, R.string.ide_editor_sticky_scroll, settings.stickyScroll, value -> settings.stickyScroll = value), R.string.ide_editor_sticky_scroll_summary);
         toggle(context, fields, R.string.ide_editor_pin_lines, settings.pinLineNumbers, value -> settings.pinLineNumbers = value);
+        toggle(context, fields, R.string.ide_editor_folding, settings.folding, value -> settings.folding = value);
+        toggle(context, fields, R.string.ide_editor_collapse_comments, settings.collapseComments, value -> settings.collapseComments = value);
         toggle(context, fields, R.string.ide_editor_ligatures, settings.ligatures, value -> settings.ligatures = value);
         IdeHelp.bind(toggle(context, fields, R.string.ide_editor_custom_font, settings.customFont, value -> settings.customFont = value), R.string.ide_editor_custom_font_summary);
         toggle(context, fields, R.string.ide_editor_magnifier, settings.magnifier, value -> settings.magnifier = value);

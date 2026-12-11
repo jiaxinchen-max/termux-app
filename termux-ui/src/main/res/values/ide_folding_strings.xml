@@ -1,0 +1,4 @@
+<resources>
+    <string name="ide_editor_folding">Code folding</string>
+    <string name="ide_editor_collapse_comments">Collapse multiline comments by default</string>
+</resources>

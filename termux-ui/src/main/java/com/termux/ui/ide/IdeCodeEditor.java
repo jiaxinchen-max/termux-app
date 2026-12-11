@@ -31,6 +31,8 @@ public final class IdeCodeEditor extends CodeEditor {
     private boolean committingText;
     private boolean resizing;
     private boolean commentingLines;
+    private IdeEditorFolding folding;
+    private boolean foldingFile;
     private String syntaxEngine = "lexical";
     public String getSyntaxEngine() { return syntaxEngine; }
     void setSyntaxEngine(String engine) { syntaxEngine = engine; }
@@ -53,6 +55,8 @@ public final class IdeCodeEditor extends CodeEditor {
     public IdeCodeEditor(Context context) { this(context, null); }
     public IdeCodeEditor(Context context, String filename) {
         super(context);
+        foldingFile = IdeFoldRegions.supported(filename);
+        folding = new IdeEditorFolding(this);
         setTypefaceText(Typeface.MONOSPACE);
         setLineNumberEnabled(true);
         setUndoEnabled(true);
@@ -80,10 +84,11 @@ public final class IdeCodeEditor extends CodeEditor {
         requestLayout();invalidate();
     }
     private float debugGutterWidth(){return 18*getResources().getDisplayMetrics().density;}
-    @Override public float measureLineNumber(){return super.measureLineNumber()+(toggleBreakpoint==null?0:debugGutterWidth());}
+    float foldingGutterStart(){return toggleBreakpoint==null?0:debugGutterWidth();}
+    @Override public float measureLineNumber(){return super.measureLineNumber()+(toggleBreakpoint==null?0:debugGutterWidth())+(folding==null?0:folding.width());}
     public void debugLines(java.util.Map<Integer,String> points,int execution){debugLines=new java.util.HashMap<>(points);executionLine=execution;invalidate();}
     @Override protected void onDraw(android.graphics.Canvas canvas) {
-        super.onDraw(canvas);if(toggleBreakpoint==null)return;
+        super.onDraw(canvas);if(folding!=null)folding.draw(canvas);if(toggleBreakpoint==null)return;
         float width=debugGutterWidth(),x=width/2-(isLineNumberPinned()?0:getOffsetX());
         if(executionLine>0&&executionLine<=getText().getLineCount()) {
             float y=getCharOffsetY(executionLine-1,0);debugPaint.setColor(0x334da6ff);canvas.drawRect(0,y-getRowHeight(),getWidth(),y,debugPaint);
@@ -98,6 +103,7 @@ public final class IdeCodeEditor extends CodeEditor {
     }
     public void reloadSettings() {
         IdeEditorSettings settings = IdeEditorSettings.load(getContext());
+        if (folding != null) folding.configure(foldingFile && settings.folding, settings.collapseComments);
         setSoftKeyboardEnabled(settings.softKeyboard);
         int inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
             | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
@@ -253,12 +259,28 @@ public final class IdeCodeEditor extends CodeEditor {
         if (pendingEdits != null) pendingEdits.clear();
         if (layoutActions != null) layoutActions.clear();
         pendingScroll = null;
+        if (folding != null) folding.reset();
         super.setText(text instanceof IdeEditorBuffer ? text : new IdeEditorBuffer(text));
     }
     @Override protected void createLayout(boolean clearWordwrapCache) {
         // Upstream sets its busy flag on a worker, after callers can already submit edits.
         layoutReady = false;
+        io.github.rosemoe.sora.widget.IdeFoldLayout.unwrap(this);
         super.createLayout(clearWordwrapCache);
+        if (folding != null && folding.width() > 0) io.github.rosemoe.sora.widget.IdeFoldLayout.attach(this,folding);
+    }
+    void setFoldRegions(java.util.List<IdeFoldRegions.Region> regions) { if(folding!=null)folding.regions(regions); }
+    public boolean toggleFold(int line) { return folding!=null&&folding.toggle(line); }
+    public boolean isLineFolded(int line) { return folding!=null&&folding.hidden(line); }
+    @Override public void ensurePositionVisible(int line,int column,boolean noAnimation) {
+        if(folding!=null)folding.reveal(line);super.ensurePositionVisible(line,column,noAnimation);
+    }
+    @Override public void setSelection(int line,int column,boolean visible,int cause) {
+        if(folding!=null)folding.reveal(line);super.setSelection(line,column,visible,cause);
+    }
+    @Override public void setSelectionRegion(int leftLine,int leftColumn,int rightLine,int rightColumn,boolean visible,int cause) {
+        if(folding!=null){folding.reveal(leftLine);folding.reveal(rightLine);}
+        super.setSelectionRegion(leftLine,leftColumn,rightLine,rightColumn,visible,cause);
     }
     @Override public boolean isEditable() { return layoutReady && super.isEditable(); }
     public void whenReady(Runnable action) {

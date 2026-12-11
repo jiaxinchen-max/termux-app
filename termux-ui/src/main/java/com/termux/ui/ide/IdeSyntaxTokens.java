@@ -50,6 +50,17 @@ public final class IdeSyntaxTokens {
     }
 
     static int literalEnd(String text, int at, boolean xml, boolean kotlin) {
+        if (!xml && !kotlin && text.startsWith("R\"", at)) {
+            int open = text.indexOf('(', at + 2);
+            if (open >= at + 2 && open <= at + 18) {
+                String delimiter = text.substring(at + 2, open);
+                if (delimiter.matches("[^\\s()\\\\]*")) {
+                    String close = ")" + delimiter + "\"";
+                    int end = text.indexOf(close, open + 1);
+                    return end < 0 ? text.length() : end + close.length();
+                }
+            }
+        }
         if (!xml && text.startsWith("//", at)) {
             int end = at + 2;
             while (end < text.length() && text.charAt(end) != '\n' && text.charAt(end) != '\r') end++;

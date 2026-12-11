@@ -30,10 +30,9 @@
     <string name="ide_designer_variant_error">Current-directory resources only. Variant resources unavailable: %1$s</string>
     <item name="ide_designer_palette" type="id" /><item name="ide_designer_add" type="id" /><item name="ide_designer_tree" type="id" /><item name="ide_designer_canvas" type="id" /><item name="ide_designer_status" type="id" /><item name="ide_designer_attribute" type="id" /><item name="ide_designer_value" type="id" />
     <string name="ide_layout_designer">Layout designer</string>
-    <string name="ide_designer_scope">Apply changes to the editor, then save the XML.</string>
     <string name="ide_designer_xml">View XML</string><string name="ide_designer_properties">Properties</string><string name="ide_designer_add">Add</string><string name="ide_designer_remove">Remove</string><string name="ide_designer_up">Up</string><string name="ide_designer_down">Down</string>
     <string name="ide_designer_apply">Apply to editor draft</string><string name="ide_designer_discard">Discard the staged designer changes?</string><string name="ide_designer_remove_confirm">Remove this view and its children? You can undo this in the designer.</string>
-    <string name="ide_designer_value">Attribute value</string><string name="ide_designer_resources">Resources</string><string name="ide_designer_no_resources">No supported resources in this directory’s values XML.</string>
+    <string name="ide_designer_value">Attribute value</string><string name="ide_designer_no_resources">No supported resources in this directory’s values XML.</string>
     <string name="ide_designer_choose_value">Choose value</string><string name="ide_designer_no_values">No eligible values for this attribute. Relative anchors require a sibling with a unique ID.</string>
     <string name="ide_designer_add_attribute">Add attribute</string>
     <string name="ide_designer_suggest_value">Suggest attribute values</string>

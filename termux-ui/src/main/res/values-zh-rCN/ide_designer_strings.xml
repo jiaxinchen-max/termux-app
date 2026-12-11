@@ -21,10 +21,9 @@
     <string name="ide_designer_drawings_progress">取消插件下载（%1$d%%）</string>
     <string name="ide_designer_drawings_error">无法启用设计器预览：%1$s</string>
     <string name="ide_layout_designer">布局设计器</string>
-    <string name="ide_designer_scope">应用修改后，在编辑器中保存 XML。</string>
     <string name="ide_designer_xml">查看 XML</string><string name="ide_designer_properties">属性</string><string name="ide_designer_add">添加</string><string name="ide_designer_remove">删除</string><string name="ide_designer_up">上移</string><string name="ide_designer_down">下移</string>
     <string name="ide_designer_apply">应用到编辑器草稿</string><string name="ide_designer_discard">丢弃设计器内暂存的修改？</string><string name="ide_designer_remove_confirm">删除此控件及其子节点？可在设计器中撤销。</string>
-    <string name="ide_designer_value">属性值</string><string name="ide_designer_resources">资源</string><string name="ide_designer_no_resources">当前资源目录的 values XML 中没有支持的资源。</string>
+    <string name="ide_designer_value">属性值</string><string name="ide_designer_no_resources">当前资源目录的 values XML 中没有支持的资源。</string>
     <string name="ide_designer_choose_value">选择值</string><string name="ide_designer_no_values">此属性没有可选值。相对定位需要具有唯一 ID 的兄弟控件。</string>
     <string name="ide_designer_add_attribute">添加属性</string>
     <string name="ide_designer_suggest_value">建议属性值</string>

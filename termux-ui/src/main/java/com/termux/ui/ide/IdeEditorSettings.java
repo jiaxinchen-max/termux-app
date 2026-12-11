@@ -17,6 +17,7 @@ public final class IdeEditorSettings {
     private String extraKeySchemes;
     public int fontSize = 14, tabWidth = 4, whitespace;
     public boolean softTabs = true, wordwrap, pinLineNumbers = true, ligatures = true;
+    public boolean folding = true, collapseComments = true;
     public boolean magnifier = true, useIcu, deleteEmptyLines = true, deleteTabs = true;
     public boolean visiblePasswordInput = true;
     public boolean googleJavaStyle;
@@ -47,6 +48,8 @@ public final class IdeEditorSettings {
         result.whitespace = integer(values, "whitespace", 0);
         result.softTabs = bool(values, "softTabs", true);
         result.wordwrap = bool(values, "wordwrap", false);
+        result.folding = bool(values, "folding", true);
+        result.collapseComments = bool(values, "collapseComments", true);
         result.pinLineNumbers = bool(values, "pinLineNumbers", true);
         result.ligatures = bool(values, "ligatures", true);
         result.magnifier = bool(values, "magnifier", true);
@@ -77,6 +80,7 @@ public final class IdeEditorSettings {
             .putBoolean("extraKeys", extraKeys).putInt("fontSize", fontSize).putInt("tabWidth", tabWidth).putInt("whitespace", whitespace)
             .putBoolean("softKeyboard", softKeyboard)
             .putBoolean("softTabs", softTabs).putBoolean("wordwrap", wordwrap)
+            .putBoolean("folding", folding).putBoolean("collapseComments", collapseComments)
             .putBoolean("pinLineNumbers", pinLineNumbers).putBoolean("ligatures", ligatures)
             .putBoolean("magnifier", magnifier).putBoolean("useIcu", useIcu)
             .putBoolean("deleteEmptyLines", deleteEmptyLines).putBoolean("deleteTabs", deleteTabs)

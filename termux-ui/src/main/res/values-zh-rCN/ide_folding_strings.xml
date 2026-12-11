@@ -1,0 +1,4 @@
+<resources>
+    <string name="ide_editor_folding">代码折叠</string>
+    <string name="ide_editor_collapse_comments">默认折叠多行注释</string>
+</resources>

@@ -3,7 +3,7 @@
     <string name="ide_run_logs">App runtime logs</string>
     <string name="ide_run_logs_scope">Enable injection, then rebuild and reinstall the debug APK to capture logs. Hiding keeps capture active; Stop disconnects it.</string>
     <string name="ide_run_logs_inject">Inject LogSender into future debuggable app builds</string>
-    <string name="ide_run_logs_launch">Select app, receive and launch</string><string name="ide_run_logs_stop">Stop</string><string name="ide_run_logs_clear">Clear</string><string name="ide_run_logs_filter">Filter text</string>
+    <string name="ide_run_logs_launch">Select app, receive and launch</string><string name="ide_run_logs_stop">Stop</string><string name="ide_run_logs_filter">Filter text</string>
     <string name="ide_run_logs_active">Receiving %1$s · %2$d readers · %3$d dropped lines</string><string name="ide_run_logs_stopped">Stopped %1$s · %2$d readers · %3$d dropped lines</string>
     <string name="ide_run_logs_confirm">Start a 10-minute runtime log session for this installed debuggable application, then launch it?\n\n%1$s</string>
     <string name="ide_run_logs_export">Export filtered logs</string>

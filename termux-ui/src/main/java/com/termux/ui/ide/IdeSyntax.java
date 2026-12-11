@@ -36,7 +36,7 @@ public final class IdeSyntax {
         xml = normalized.endsWith(".xml") || normalized.endsWith(".ui");
         javaScopes = normalized.endsWith(".java");
         settings = IdeEditorSettings.load(editor.getContext());
-        if (xml || name.endsWith(".java") || name.endsWith(".gradle") || supported(name)) {
+        if (xml || name.endsWith(".java") || name.endsWith(".gradle") || supported(name) || IdeFoldRegions.supported(name)) {
             subscription = editor.subscribeEvent(ContentChangeEvent.class, (event, unsubscribe) -> {
                 revision++;
                 // A changed delimiter must not leave an old sticky scope visible during debounce.
@@ -147,10 +147,11 @@ public final class IdeSyntax {
         if (styles == null) styles = analyze(snapshot, xml, javaScopes);
         if (styles == null) return;
         Styles result = styles; String usedEngine = engine;
+        List<IdeFoldRegions.Region> folds = IdeFoldRegions.scan(snapshot,filename);
         io.github.rosemoe.sora.lang.smartEnter.NewlineHandler[] resultNewlines = newlines;
         com.termux.ide.plugin.api.IndentSyntaxPlugin indentEngine = indentation;
         handler.post(() -> {
-            if (!detached && version == revision) { editor.setStyles(result); editor.setSyntaxEngine(usedEngine); editor.setSyntaxNewlines(resultNewlines); editor.setSyntaxIndentation(indentEngine,filename); }
+            if (!detached && version == revision) { editor.setStyles(result); editor.setSyntaxEngine(usedEngine); editor.setSyntaxNewlines(resultNewlines); editor.setSyntaxIndentation(indentEngine,filename); editor.setFoldRegions(folds); }
         });
     }
     static Styles analyze(String snapshot, boolean xml) {

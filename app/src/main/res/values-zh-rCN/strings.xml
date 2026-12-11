@@ -18,8 +18,6 @@
     <string name="bootstrap_error_not_primary_user_message">只能以主用户身份运行，为运用编译的 Bootstrap 二进制文件具有硬编码的 $PREFIX 路径，因此无法安装在除以下路径之外的任何路径下：%1$s。</string>
     <string name="bootstrap_error_installed_on_portable_sd">无法安装在您设备上的便携式/外部/可移动 SD 卡上。为 编译的 Bootstrap 二进制文件具有硬编码的 $PREFIX 路径，无法安装在除 %1$s 之外的任何路径下。</string>
     <string name="action_new_session">新建会话</string>
-    <string name="action_toggle_session_list">折叠会话列表</string>
-    <string name="action_toggle_toolbox">折叠工具箱</string>
     <string name="action_new_session_failsafe">故障保护</string>
     <string name="title_max_terminals_reached">已达到最大终端数</string>
     <string name="msg_max_terminals_reached">在创建新的之前，请先关闭现有的</string>
@@ -50,9 +48,6 @@
     <string name="action_toggle_keep_screen_on">屏幕常亮</string>
     <string name="action_open_help">帮助</string>
     <string name="action_open_settings">设置</string>
-    <string name="action_open_local_games">本地游戏</string>
-    <string name="action_recover_storage">恢复</string>
-    <string name="action_backup_storage">备份</string>
     <string name="action_report_issue">报告问题</string>
     <string name="msg_generating_report">生成报告</string>
     <string name="msg_add_termux_debug_info">将 termux 调试信息添加到报告中？</string>
@@ -121,13 +116,11 @@
     <string name="termux_widget_preferences_summary">终端组件概要偏好设置</string>
     <string name="about_preference_title">关于</string>
     <string name="donate_preference_title">捐赠</string>
-    <string name="hello_blank_fragment">开屏问候语</string>
     <string name="file_cpy_success">文件已复制</string>
     <string name="file_cpy_override">文件已被覆盖</string>
     <string name="file_cpy_fail">该文件无法写入指定路径</string>
     <string name="exit_toast_text">再按一次退出</string>
     <string name="return_home_toast_text">再按一次返回桌面</string>
-    <string name="unlock_exit_toast_text">侧边栏已解锁，再按一次返回终端</string>
     <string name="x11_side_panels_unlock_prompt">再次返回解锁侧边栏</string>
     <string name="x11_side_panels_unlocked">侧边栏已解锁，5 秒内滑动打开</string>
     <string name="x11_side_panels_already_unlocked">侧边栏已处于解锁状态</string>
@@ -136,22 +129,15 @@
     <string name="x11_side_panels_float_ball_only">悬浮球已启用，请使用悬浮球打开 X11 设置</string>
     <string name="no_such_file">文件不存在</string>
     <string name="not_executable">不是可执行文件</string>
-    <string name="select_command_first">选择一个启动文件</string>
     <string name="apply_display_over_other_app_permission">需要申请悬浮窗口权限</string>
     <string name="open_terminal">显示终端</string>
     <string name="terminate_current_process">终止termux-x11</string>
-    <string name="unlock_layout">打开侧边栏</string>
     <string name="raise_termux_app">唤起termux</string>
     <string name="add_menu_item">添加一些菜单</string>
-    <string name="hide_terminal">隐藏终端</string>
-    <string name="ready_set_termux_box_env">确认这个操作吗？</string>
     <string name="yes">确认</string>
     <string name="cancel">取消</string>
-    <string name="executable_file">可执行文件</string>
-    <string name="remove_shortcut">删除快捷方式?</string>
     <string name="remove">删除</string>
     <string name="update">更新</string>
-    <string name="invalid_config">无效的参数</string>
     <string name="stop_desktop_title">将关闭图形显示并停止显示服务。</string>
 
     <string name="api_component_setup_title">Android API 组件待完成</string>

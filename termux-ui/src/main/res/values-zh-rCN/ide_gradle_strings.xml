@@ -6,6 +6,4 @@
     <string name="ide_loading_gradle_targets">正在加载 Gradle 目标…</string>
     <string name="ide_gradle_run">运行任务</string>
     <string name="ide_gradle_filter_targets">筛选目标</string>
-    <string name="ide_gradle_confirm">保存已打开的文件，并使用项目 Gradle Wrapper 执行 %1$s？</string>
-    <string name="ide_gradle_variant_confirm">使用 %1$s 重新同步？同步成功后才会切换源码集、依赖和语言分析。</string>
 </resources>

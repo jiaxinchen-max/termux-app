@@ -1,8 +1,7 @@
 <resources>
-<string name="ide_debug">调试</string><string name="ide_debug_start">启动调试</string>
+<string name="ide_debug">调试</string>
 <string name="ide_debug_pause">暂停</string><string name="ide_debug_continue">继续</string>
 <string name="ide_debug_over">单步跳过</string><string name="ide_debug_into">单步进入</string><string name="ide_debug_out">单步跳出</string><string name="ide_debug_stop">停止调试</string>
 <string name="ide_debug_threads">线程</string><string name="ide_debug_stack">调用栈</string><string name="ide_debug_variables">变量</string><string name="ide_debug_breakpoints">断点</string>
-<string name="ide_debug_ready">就绪</string>
 <string name="ide_debug_phase">调试 · %1$s</string>
 </resources>
