@@ -4,6 +4,7 @@ import json
 import api
 import harness
 from edge_cases import EDGE_CASES
+from examples import EXPLANATIONS
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -240,12 +241,13 @@ def generate():
     assert len(PROBLEMS) == 100, len(PROBLEMS)
     assert len({item["id"] for item in PROBLEMS}) == 100
     assert EDGE_CASES.keys() == {problem["id"] for problem in PROBLEMS}
+    assert EXPLANATIONS.keys() == {problem["id"] for problem in PROBLEMS}
     catalog = []
     for original in PROBLEMS:
         problem = dict(original)
         extra = EDGE_CASES[problem["id"]]
         assert extra, problem["id"]
-        problem["cases"] = original["cases"] + [
+        problem["cases"] = [dict(case) for case in original["cases"]] + [
             {"input": arguments, "output": expected} for arguments, expected in extra
         ]
         inputs = {json.dumps(case["input"], sort_keys=True) for case in original["cases"]}
@@ -260,8 +262,16 @@ def generate():
         signatures = "\n\n".join("~~~"+language+"\n"+source+"~~~" for language,source in problem["source"].items())
         code = chr(96) * 3
         examples = []
-        for case in problem["cases"][:2]:
-            examples.append(code + "json\n" + json.dumps(case, ensure_ascii=False) + "\n" + code)
+        names = [parameter.strip().rsplit(" ", 1)[-1] for parameter in problem["params"].split(",")]
+        assert len(EXPLANATIONS[problem["id"]]) == 2
+        for index, case in enumerate(problem["cases"][:2]):
+            case["explanation"] = EXPLANATIONS[problem["id"]][index]
+            assert len(names) == len(case["input"]), problem["id"]
+            values = ", ".join(f'{name} = {json.dumps(value, ensure_ascii=False)}'
+                               for name, value in zip(names, case["input"]))
+            examples.append(f'### 示例 {index + 1}\n\n{code}text\n输入：{values}\n'
+                            f'预期输出：{json.dumps(case["output"], ensure_ascii=False)}\n{code}\n\n'
+                            f'解释：{case["explanation"]}')
         problem["document"] = (
             f'# {problem["id"]}. {problem["title"]}\n\n'
             f'{problem["task"]}\n\n'

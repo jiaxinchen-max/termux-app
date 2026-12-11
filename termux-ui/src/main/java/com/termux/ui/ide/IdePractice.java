@@ -58,6 +58,10 @@ public final class IdePractice {
     }
 
     public static File start(IdeWorkspace workspace, File project, File document) throws Exception {
+        return start(workspace, project, document, null);
+    }
+
+    public static File start(IdeWorkspace workspace, File project, File document, IdeLinuxTemplate.Assets assets) throws Exception {
         JSONObject problem = problem(project, workspace.checked(document));
         if (problem == null) throw new IOException("Select a practice problem document.");
         String id = key(problem.getInt("id"));
@@ -67,7 +71,7 @@ public final class IdePractice {
             if (!source.getParentFile().isDirectory() && !source.getParentFile().mkdirs())
                 throw new IOException("Cannot create challenge directory.");
             // CREATE_NEW also protects an existing solution if two requests race.
-            try { Files.write(source.toPath(), problem.getJSONObject("source").getString(language).getBytes(StandardCharsets.UTF_8),
+            try { Files.write(source.toPath(), initialSource(problem, document, language, assets).getBytes(StandardCharsets.UTF_8),
                 java.nio.file.StandardOpenOption.CREATE_NEW); }
             catch (java.nio.file.FileAlreadyExistsException existing) { }
         }
@@ -75,6 +79,84 @@ public final class IdePractice {
         installHarness(project, problem, language);
         select(project, id);
         return source;
+    }
+
+    private static String initialSource(JSONObject problem, File document, String language, IdeLinuxTemplate.Assets assets) throws Exception {
+        String task = problem.optString("task").trim();
+        if (task.isEmpty()) task = IdeLinuxProject.read(document, CATALOG_MAX_BYTES).trim();
+        StringBuilder description = new StringBuilder().append(problem.getInt("id")).append(". ")
+            .append(problem.optString("title", document.getName())).append("\n\n").append(task)
+            .append("\n\n只需实现题目接口，处理单个案例；无需编写 main 或处理输入输出。\n");
+        JSONArray cases = problem.optJSONArray("cases");
+        JSONArray bundled = exampleCases(problem, assets);
+        if (cases != null) for (int i = 0; i < Math.min(2, cases.length()); i++) {
+            JSONObject example = cases.getJSONObject(i);
+            description.append("\n示例 ").append(i + 1).append("\n输入：").append(exampleInput(problem, example))
+                .append("\n预期输出：").append(exampleValue(example.get("output"))).append('\n');
+            String explanation = example.optString("explanation");
+            if (explanation.isEmpty() && bundled != null) for (int j = 0; j < Math.min(2, bundled.length()); j++) {
+                JSONObject candidate = bundled.getJSONObject(j);
+                if (exampleValue(example.get("input")).equals(exampleValue(candidate.get("input")))
+                        && exampleValue(example.get("output")).equals(exampleValue(candidate.get("output")))) {
+                    explanation = candidate.optString("explanation"); break;
+                }
+            }
+            if (!explanation.isEmpty()) description.append("解释：").append(explanation).append('\n');
+        }
+        description.append("\n题目文档：problems/").append(document.getName())
+            .append("\n原题：https://leetcode.cn/problems/").append(problem.getString("slug")).append("/\n");
+        String comment = description.toString().replace("\r\n", "\n").replace('\r', '\n').replace("*/", "* /");
+        // Java translates Unicode escapes even inside comments, before tokenization.
+        if ("java".equals(language)) comment = comment.replace("\\", "\\\\");
+        return "/*\n * " + comment.replace("\n", "\n * ") + "\n */\n\n"
+            + problem.getJSONObject("source").getString(language);
+    }
+
+    private static String exampleInput(JSONObject problem, JSONObject example) throws Exception {
+        JSONArray arguments = example.getJSONArray("input");
+        String[] parameters = problem.optString("params").split(",");
+        if (parameters.length != arguments.length()) return arguments.toString();
+        StringBuilder input = new StringBuilder();
+        for (int i = 0; i < parameters.length; i++) {
+            String parameter = parameters[i].trim();
+            String name = parameter.substring(parameter.lastIndexOf(' ') + 1);
+            if (!name.matches("[a-zA-Z_$][a-zA-Z0-9_$]*")) return arguments.toString();
+            if (i > 0) input.append(", ");
+            input.append(name).append(" = ").append(exampleValue(arguments.get(i)));
+        }
+        return input.toString();
+    }
+
+    private static String exampleValue(Object value) {
+        String json = new JSONArray().put(value).toString();
+        return json.substring(1, json.length() - 1);
+    }
+
+    private static JSONArray exampleCases(JSONObject problem, IdeLinuxTemplate.Assets assets) throws Exception {
+        JSONArray cases = problem.optJSONArray("cases");
+        if (assets == null || cases == null || cases.length() == 0) return null;
+        boolean complete = true;
+        for (int i = 0; i < Math.min(2, cases.length()); i++)
+            complete &= !cases.getJSONObject(i).optString("explanation").isEmpty();
+        if (complete) return null;
+        // Enrich old projects without changing their catalog, fixtures or existing solutions.
+        try (InputStream input = assets.open("ide/algorithm/common/" + CATALOG);
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[4096];
+            for (int count; (count = input.read(buffer)) != -1;) {
+                if (bytes.size() + count > CATALOG_MAX_BYTES) throw new IOException("Practice catalog is too large.");
+                bytes.write(buffer, 0, count);
+            }
+            JSONArray catalog = new JSONArray(bytes.toString("UTF-8"));
+            for (int i = 0; i < catalog.length(); i++) {
+                JSONObject candidate = catalog.getJSONObject(i);
+                if (candidate.getInt("id") == problem.getInt("id")
+                        && candidate.getString("slug").equals(problem.getString("slug"))
+                        && candidate.optString("task").equals(problem.optString("task")))
+                    return candidate.optJSONArray("cases");
+            }
+        }
+        return null;
     }
 
     public static void selectSource(File project, File source) throws Exception {

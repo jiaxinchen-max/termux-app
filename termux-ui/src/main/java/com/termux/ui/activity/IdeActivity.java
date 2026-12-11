@@ -2000,7 +2000,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if (practicePanel == null) practicePanel = new IdePracticePanel(this, project,
             () -> !busy && !nativeBuildActive && !linuxProgramActive(), document -> {
                 if (!project.equals(toolProject) || !automaticResumed || isFinishing()) return;
-                save(() -> background(() -> IdePractice.start(workspace, project, document), source -> {
+                save(() -> background(() -> IdePractice.start(workspace, project, document, path -> getAssets().open(path)), source -> {
                     if (!project.equals(toolProject)) return;
                     for (File folder = source.getParentFile(); folder != null && !folder.equals(project); folder = folder.getParentFile())
                         session.expanded.add(folder.getAbsolutePath());
@@ -2969,7 +2969,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         menu.setOnMenuItemClickListener(item -> {
             try {
                 if (item.getItemId() == 6 && Build.VERSION.SDK_INT >= 26) {
-                    background(() -> IdePractice.start(workspace, project, file), source -> {
+                    background(() -> IdePractice.start(workspace, project, file, path -> getAssets().open(path)), source -> {
                         for (File folder = source.getParentFile(); folder != null && !folder.equals(project); folder = folder.getParentFile())
                             session.expanded.add(folder.getAbsolutePath());
                         renderTree(project);

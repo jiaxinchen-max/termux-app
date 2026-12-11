@@ -63,12 +63,22 @@ public class IdePracticeTest {
                     problem.getJSONArray("cases").length() >= 8);
                 assertFalse(problem.getJSONObject("source").getString(language).isEmpty());
                 assertEquals(1, problem.getJSONObject("source").length());
+                for (int j = 0; j < 2; j++)
+                    assertFalse(problem.getInt("id") + " needs an explained example",
+                        problem.getJSONArray("cases").getJSONObject(j).getString("explanation").isEmpty());
+                assertTrue(problem.getString("document").contains("解释："));
             }
             assertNull(IdePractice.active(root));
             File solution = IdePractice.start(workspace, root, new File(root, "problems/0001-two-sum.md"));
             assertEquals("p0001", IdePractice.active(root));
             assertTrue(solution.isFile());
             String student = IdeLinuxProject.read(solution, 65536);
+            assertTrue(student, student.startsWith("/*\n * 1. 两数之和\n"));
+            assertTrue(student, student.contains("返回两个不同元素的下标，使元素和等于 target。"));
+            assertTrue(student, student.contains("示例 1\n * 输入：nums = [4,8,2], target = 6\n * 预期输出：[0,2]"));
+            assertTrue(student, student.contains("nums[0]=4，nums[2]=2，4+2=6"));
+            assertTrue(student, student.contains("题目文档：problems/0001-two-sum.md"));
+            assertTrue(student, student.endsWith(catalog.getJSONObject(0).getJSONObject("source").getString(language)));
             assertTrue(student, student.contains("twoSum("));
             assertFalse(student, student.contains("JSON"));
             assertFalse(student, student.contains("solve("));
@@ -89,5 +99,37 @@ public class IdePracticeTest {
             path -> org.robolectric.RuntimeEnvironment.getApplication().getAssets().open(path));
         assertFalse(IdePractice.isAlgorithm(ordinary));
         assertFalse(new File(ordinary, "problems").exists());
+    }
+
+    @Test public void oldProjectExamplesAreEnrichedOnlyWhenFixturesMatch() throws Exception {
+        IdeWorkspace workspace = new IdeWorkspace(temporary.newFolder());
+        File root = IdeAlgorithmTemplate.create(workspace,"OldExamples","algorithm-cpp",
+            path -> org.robolectric.RuntimeEnvironment.getApplication().getAssets().open(path));
+        File catalogFile = new File(root,"practice/problems.json");
+        JSONArray catalog = new JSONArray(IdeLinuxProject.read(catalogFile, IdePractice.CATALOG_MAX_BYTES));
+        JSONObject problem = catalog.getJSONObject(0);
+        for (int i = 0; i < 2; i++) problem.getJSONArray("cases").getJSONObject(i).remove("explanation");
+        workspace.write(catalogFile,catalog.toString());
+        byte[] before = Files.readAllBytes(catalogFile.toPath());
+        File document = new File(root,"problems/0001-two-sum.md");
+        File source = IdePractice.start(workspace,root,document,
+            path -> org.robolectric.RuntimeEnvironment.getApplication().getAssets().open(path));
+        assertTrue(IdeLinuxProject.read(source,65536).contains("nums[0]=4，nums[2]=2，4+2=6"));
+        assertArrayEquals(before,Files.readAllBytes(catalogFile.toPath()));
+        workspace.write(source,"student solution");
+        IdePractice.start(workspace,root,document,
+            path -> org.robolectric.RuntimeEnvironment.getApplication().getAssets().open(path));
+        assertEquals("student solution",IdeLinuxProject.read(source,65536));
+
+        // A changed fixture must not inherit an explanation written for the bundled input.
+        assertTrue(source.delete());
+        problem.getJSONArray("cases").getJSONObject(0).put("input",new JSONArray("[[5,8,2],7]"));
+        workspace.write(catalogFile,catalog.toString());
+        IdePractice.start(workspace,root,document,
+            path -> org.robolectric.RuntimeEnvironment.getApplication().getAssets().open(path));
+        String student = IdeLinuxProject.read(source,65536);
+        assertTrue(student,student.contains("nums = [5,8,2], target = 7"));
+        assertFalse(student,student.substring(0,student.indexOf("示例 2")).contains("解释："));
+        assertTrue(student,student.contains("nums[0]=-5，nums[1]=7，-5+7=2"));
     }
 }
