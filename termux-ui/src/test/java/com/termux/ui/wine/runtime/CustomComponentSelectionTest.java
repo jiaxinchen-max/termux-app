@@ -119,8 +119,8 @@ public final class CustomComponentSelectionTest {
         }
         java.util.Set<String> defaults = new GlibcTermuxBoxBackend().requiredComponentIds(
             profile(GameRuntimeBackendType.GLIBC_TERMUX_BOX, "native-turnip-v6.5", "wined3d", ""));
-        assertTrue(defaults.contains("glibc_box64_0.2.8"));
-        assertFalse(defaults.contains("glibc_box64_0.4.4"));
+        assertTrue(defaults.contains("glibc_box64_0.4.4"));
+        assertFalse(defaults.contains("glibc_box64_0.2.8"));
     }
 
     @Test public void prootBuiltInsUseOnlySelectedDependencyAndRejectNativeScope() {

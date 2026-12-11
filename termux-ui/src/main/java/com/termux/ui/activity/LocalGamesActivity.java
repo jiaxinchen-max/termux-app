@@ -128,6 +128,7 @@ public final class LocalGamesActivity extends AppUiActivity {
     private final ExecutorService libraryExecutor = Executors.newSingleThreadExecutor(runnable ->
         new Thread(runnable, "GamesLibrary"));
     private final AtomicBoolean libraryLoadInFlight = new AtomicBoolean();
+    private boolean openingNativeDesktop;
 
     private ActivityLocalGamesBinding binding;
     private FileRuntimeSetupTaskRepository runtimeSetupTaskRepository;
@@ -594,10 +595,9 @@ public final class LocalGamesActivity extends AppUiActivity {
         populateLibraryGrid(items, generation);
     }
 
-    /** Rebuilds the grid: the game cards in order, then the Import card as the last item,
+    /** Rebuilds the grid: game cards, Import/Create, then the Native desktop shortcut.
      *  unconditionally (no games yet, loading, load failure or a full library alike). Every
-     *  render, poll refresh and rotation reflow goes through here, so the Import card always
-     *  follows the last game card in the freshly computed columns. */
+     *  Every render, poll refresh and rotation reflow uses the freshly computed columns. */
     private void populateLibraryGrid(List<GameLibraryItem> items, int generation) {
         binding.localGamesLibraryItems.removeAllViews();
         // Rows are fully reinflated on every pass -- cancel animators from the previous pass so
@@ -645,6 +645,39 @@ public final class LocalGamesActivity extends AppUiActivity {
             else startImportFlow();
         });
         binding.localGamesLibraryItems.addView(importCard.getRoot());
+        if (!collectionToolbar.isProot()) {
+            ItemLocalGameImportBinding desktopCard = ItemLocalGameImportBinding.bind(getLayoutInflater().inflate(
+                collectionToolbar.isList() ? R.layout.item_local_game_import_list : R.layout.item_local_game_import,
+                binding.localGamesLibraryItems, false));
+            desktopCard.getRoot().setId(R.id.local_games_native_desktop_button);
+            applyGameCardLayout(desktopCard.getRoot(), visibleItems.size() + 1);
+            desktopCard.localGamesAddLabel.setText(R.string.local_game_native_desktop);
+            desktopCard.localGamesAddIcon.setImageResource(R.drawable.local_games_ic_desktop);
+            desktopCard.getRoot().setContentDescription(getString(R.string.local_game_native_desktop));
+            androidx.appcompat.widget.TooltipCompat.setTooltipText(desktopCard.getRoot(), getString(R.string.local_game_native_desktop_help));
+            desktopCard.getRoot().setOnClickListener(view -> launchNativeDesktop());
+            binding.localGamesLibraryItems.addView(desktopCard.getRoot());
+        }
+    }
+
+    private void launchNativeDesktop() {
+        if (openingNativeDesktop) return;
+        openingNativeDesktop = true;
+        libraryExecutor.execute(() -> {
+            try {
+                String id = com.termux.ui.wine.runtime.NativeWineDesktop.ensure(getFilesDir(),
+                    getString(R.string.local_game_native_desktop_title));
+                mainHandler.post(() -> {
+                    openingNativeDesktop = false;
+                    if (started && binding != null) startActivity(LocalGames.createGameDesktopLaunchIntent(this,id));
+                });
+            } catch (IOException | RuntimeException error) {
+                mainHandler.post(() -> {
+                    openingNativeDesktop = false;
+                    if (started && binding != null) Toast.makeText(this,safeMessage(error),Toast.LENGTH_LONG).show();
+                });
+            }
+        });
     }
 
     private void createProotContainer() {

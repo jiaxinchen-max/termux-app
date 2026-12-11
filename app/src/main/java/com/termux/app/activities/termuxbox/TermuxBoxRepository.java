@@ -212,13 +212,11 @@ public final class TermuxBoxRepository {
     }
 
     private String resolveDefaultWinePackage() {
-        for (TermuxBoxPackageSpec spec : getInstalledWinePackages()) {
-            return spec.name;
-        }
+        List<String> available = new ArrayList<>();
         for (TermuxBoxPackageSpec spec : getWinePackages()) {
-            return spec.name;
+            available.add(spec.name);
         }
-        return "glibc_wine_9.3-vanilla";
+        return com.termux.ui.wine.runtime.NativeWineVersions.latest(available);
     }
 
     private String emptyToDefault(String value, String defaultValue) {
@@ -345,16 +343,6 @@ public final class TermuxBoxRepository {
         if (spec.wine) {
             deleteRecursively(new File(glibcDir, spec.name));
         }
-    }
-
-    private List<TermuxBoxPackageSpec> getInstalledWinePackages() {
-        List<TermuxBoxPackageSpec> result = new ArrayList<>();
-        for (TermuxBoxPackageSpec spec : getWinePackages()) {
-            if (new File(glibcDir, spec.name).exists()) {
-                result.add(spec);
-            }
-        }
-        return result;
     }
 
     private void ensureDirs() {

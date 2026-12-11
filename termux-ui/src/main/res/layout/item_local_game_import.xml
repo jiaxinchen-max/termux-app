@@ -24,6 +24,7 @@
         android:padding="6dp">
 
         <ImageView
+            android:id="@+id/local_games_add_icon"
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:importantForAccessibility="no"

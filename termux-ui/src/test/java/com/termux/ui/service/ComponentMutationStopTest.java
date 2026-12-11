@@ -4,6 +4,7 @@ import com.termux.ui.api.LocalGamesHost;
 import com.termux.ui.data.GameStoragePaths;
 import com.termux.ui.wine.data.FileRuntimeProfileRepository;
 import com.termux.ui.wine.domain.*;
+import com.termux.ui.wine.runtime.NativeBox64Versions;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -29,6 +30,10 @@ public class ComponentMutationStopTest {
             public void forceStopRuntimeProcesses(List<String> scopes) { stopped.addAll(scopes); }
         };
         ComponentMutationStop.stop(files, host, "glibc_box64_0.2.8");
+        assertFalse(stopped.contains(paths.getContainerPrefixDirectory(profile.getContainerId(),
+            profile.getRuntimeBackendType(), profile.getWinePackage()).getAbsolutePath()));
+        stopped.clear();
+        ComponentMutationStop.stop(files, host, NativeBox64Versions.DEFAULT_ID);
         assertTrue(stopped.contains(paths.getContainerPrefixDirectory(profile.getContainerId(),
             profile.getRuntimeBackendType(), profile.getWinePackage()).getAbsolutePath()));
     }

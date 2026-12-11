@@ -1,0 +1,5 @@
+<resources>
+    <string name="local_game_native_desktop">启动桌面</string>
+    <string name="local_game_native_desktop_title">Wine 桌面</string>
+    <string name="local_game_native_desktop_help">启动 Native 默认 Wine 桌面，缺少的运行组件会自动准备。</string>
+</resources>

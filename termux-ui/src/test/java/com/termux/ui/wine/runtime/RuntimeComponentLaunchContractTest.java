@@ -50,7 +50,7 @@ public final class RuntimeComponentLaunchContractTest {
             "GAMES_CUSTOM_BOX64_ID=glibc_box64_0.2.8; resolve_native_box64; native_run_box64 game-a.exe; " +
             "GAMES_CUSTOM_BOX64_ID=; resolve_native_box64; native_run_box64 default-game.exe");
         assertEquals(result.output, 0, result.code);
-        assertEquals("0.2.8|game-a.exe\n0.4.4|game-b.exe\n0.2.8|game-a.exe\n0.2.8|default-game.exe\n", result.output);
+        assertEquals("0.2.8|game-a.exe\n0.4.4|game-b.exe\n0.2.8|game-a.exe\n0.4.4|default-game.exe\n", result.output);
     }
 
     @Test public void missingBuiltInVersionNeverUsesTheOtherVersionOrSharedBinary() throws Exception {

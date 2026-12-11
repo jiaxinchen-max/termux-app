@@ -244,8 +244,8 @@ public class LaunchPreflightEvaluatorTest {
     }
 
     private static ComponentIndex index() throws Exception {
-        String[] ids = {"glibc_box64_0.2.8", "glibc_scripts_29", "glibc_prefix-apps_3", "glibc_fonts_1", "native-turnip-v6.5", "native-dxvk-gplasync-2.3",
-            "glibc_wine_9.3-vanilla"};
+        String[] ids = {"glibc_box64_0.4.4", "glibc_scripts_29", "glibc_prefix-apps_3", "glibc_fonts_1", "native-turnip-v6.5", "native-dxvk-gplasync-2.3",
+            "glibc_wine_10.0"};
         return index(ids);
     }
 

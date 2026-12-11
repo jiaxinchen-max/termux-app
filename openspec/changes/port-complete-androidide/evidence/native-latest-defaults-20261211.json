@@ -1,0 +1,101 @@
+{
+  "defaults": {
+    "wine": "glibc_wine_10.0",
+    "box64": "glibc_box64_0.4.4",
+    "turnip": "native-turnip-v6.5",
+    "dxvk": "native-dxvk-gplasync-2.3"
+  },
+  "selectionPolicy": "highest numeric release within each Native component family; explicit selections preserved; Proton and Wine separate",
+  "apkBytes": 46623858,
+  "growthBytes": 0,
+  "sha256": "d7fd3f7d5a128a1f653cf6c26bdeaa0f5df0f66652d64e877a1355ddf75e215f",
+  "hostTests": [
+    {
+      "class": "com.termux.ui.service.ComponentMutationStopTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.termux.ui.wine.domain.RuntimeProfileConfigurationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.termux.ui.wine.runtime.CustomComponentSelectionTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.termux.ui.wine.runtime.LaunchPreflightEvaluatorTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.termux.ui.wine.runtime.NativeRuntimeDefaultsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.termux.ui.wine.runtime.NativeWineDesktopTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.termux.ui.wine.runtime.RuntimeComponentLaunchContractTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.termux.ui.wine.runtime.WineDisplayPolicyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.termux.app.activities.termuxbox.NativeBox64InstallationTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.termux.app.localgames.TermuxRuntimeComponentProbeTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "hostTestTotal": 63,
+  "desktopLauncherFixture": "passed; mocked Wine/X11, shipped production script",
+  "device": {
+    "serial": "emulator-5554",
+    "test": "NativeWineDesktopUiTest#nativeGridAndListOfferDesktopAndDispatchDesktopModeWithoutGameImport",
+    "result": "OK (1 test)",
+    "seconds": 9.5,
+    "mainApkInstall": "Success; data preserved",
+    "actualWineDesktopVerified": false,
+    "limitation": "No glibc loader/default Wine installed; test intercepts the launch handoff and restores settings/internal records."
+  },
+  "packagingChecks": [
+    "same signing certificate as baseline",
+    "16 KiB zipalign",
+    "all non-signature ZIP entry payload hashes match Gradle APK"
+  ],
+  "logs": "/private/tmp/native-latest-defaults"
+}

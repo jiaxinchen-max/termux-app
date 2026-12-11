@@ -7,6 +7,8 @@ import java.util.Map;
 /** Deterministic game-level baselines; CUSTOM intentionally preserves the input. */
 public final class RuntimeProfilePresets {
 
+    public static final String NATIVE_DEFAULT_WINE = com.termux.ui.wine.runtime.NativeWineVersions.DEFAULT_ID;
+
     public static final String NATIVE_DEFAULT_GRAPHICS = "native-turnip-v6.5";
     public static final String NATIVE_DEFAULT_DX = "native-dxvk-gplasync-2.3";
     public static final String DEFAULT_CONTROLLER_DLL_LOAD_ORDER = "native,builtin";
@@ -25,14 +27,14 @@ public final class RuntimeProfilePresets {
         switch (preset) {
             case RECOMMENDED:
                 environment.put("ZINK_DESCRIPTORS", "lazy");
-                return profile(gameId, "glibc_wine_9.3-vanilla", NATIVE_DEFAULT_GRAPHICS, NATIVE_DEFAULT_DX,
+                return profile(gameId, NATIVE_DEFAULT_WINE, NATIVE_DEFAULT_GRAPHICS, NATIVE_DEFAULT_DX,
                     "alsa", "1280x720", "INTERMEDIATE", environment, "xinput");
             case STABLE:
-                return profile(gameId, "glibc_wine_9.0-staging", NATIVE_DEFAULT_GRAPHICS, NATIVE_DEFAULT_DX,
+                return profile(gameId, NATIVE_DEFAULT_WINE, NATIVE_DEFAULT_GRAPHICS, NATIVE_DEFAULT_DX,
                     "alsa", "1280x720", "INTERMEDIATE", environment, "xinput");
             case COMPATIBILITY:
                 environment.put("MESA_GL_VERSION_OVERRIDE", "4.5");
-                return profile(gameId, "glibc_wine_8.18-staging", "virgl",
+                return profile(gameId, NATIVE_DEFAULT_WINE, "virgl",
                     "wined3d", "alsa", "1024x768", "STABILITY",
                     environment, "xinput");
             default:

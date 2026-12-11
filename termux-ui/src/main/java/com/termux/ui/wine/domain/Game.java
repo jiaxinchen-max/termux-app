@@ -10,8 +10,11 @@ public final class Game {
     public static final int SCHEMA_VERSION = 1;
     /** Reserved entry token, never a host file. Only the PRoot launcher interprets it. */
     public static final String WINE_FILE_BROWSER = ".wine-builtins/winefile.exe";
+    /** Internal Native launch entry; only valid for a desktop-only launch. */
+    public static final String NATIVE_DESKTOP = ".wine-builtins/desktop";
 
     public boolean isWineFileBrowser() { return WINE_FILE_BROWSER.equals(executable); }
+    public boolean isNativeDesktop() { return NATIVE_DESKTOP.equals(executable); }
 
     private final String id;
     private final String name;

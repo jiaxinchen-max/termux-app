@@ -39,7 +39,7 @@ CANCEL_PATH="$TERMUX_ROOT/front/launches/cancel/task cancel"
 PREFIX_PATH="$TERMUX_ROOT/front/wine/native/prefix"
 WINE_PACKAGE="glibc_wine_fixture"
 
-mkdir -p "$TERMUX_ROOT/usr/glibc/bin" "$TERMUX_ROOT/usr/glibc/components/glibc_box64_0.2.8/bin" "$TERMUX_ROOT/usr/glibc/$WINE_PACKAGE/bin" \
+mkdir -p "$TERMUX_ROOT/usr/glibc/bin" "$TERMUX_ROOT/usr/glibc/components/glibc_box64_0.4.4/bin" "$TERMUX_ROOT/usr/glibc/$WINE_PACKAGE/bin" \
     "$TERMUX_ROOT/usr/glibc/opt/conf/dynarec" \
     "$TERMUX_ROOT/usr/glibc/termux-box/run" "$RUNTIME_DIR" "$FAKE_BIN" "$WORK_DIR" \
     "$PREFIX_PATH"
@@ -94,7 +94,7 @@ touch "$PREFIX_PATH/drive_c/windows/Fonts/NotoSansCJK-Regular.ttc" \
 printf '%s\n' '"Tahoma"="Noto Sans CJK SC"' '"Noto Sans CJK SC (TrueType)"="NotoSansCJK-Regular.ttc"' > "$PREFIX_PATH/system.reg"
 printf '#!/bin/sh\n[ "$1" = --library-path ] || exit 64\nshift 2\nexec "$@"\n' > "$TERMUX_ROOT/usr/glibc/lib/ld-linux-aarch64.so.1"
 chmod 700 "$TERMUX_ROOT/usr/glibc/lib/ld-linux-aarch64.so.1"
-printf '#!/bin/sh\nexec "$@"\n' > "$TERMUX_ROOT/usr/glibc/components/glibc_box64_0.2.8/bin/box64"
+printf '#!/bin/sh\nexec "$@"\n' > "$TERMUX_ROOT/usr/glibc/components/glibc_box64_0.4.4/bin/box64"
 printf '#!/bin/sh\n[ "$GAMES_SESSION_SPEC" = "$FIXTURE_SESSION_SPEC" ] || exit 89\nprintf "%%s\\n" "$$" > "$FIXTURE_WINE_PID"; if [ "${FAKE_WINE_WAIT:-0}" = 1 ]; then trap "exit 0" TERM INT; while :; do sleep 1; done; fi\n: > "$CAPTURE_FILE"\nfor value in "$@"; do printf "%%s" "$value" | base64 | tr -d "\\n" >> "$CAPTURE_FILE"; printf "\\n" >> "$CAPTURE_FILE"; done\nprintf "BOX64_LD_LIBRARY_PATH=%%s\\nDXVK_CONFIG_FILE=%%s\\nFONTCONFIG_PATH=%%s\\nDXVK_ASYNC=%%s\\nWINEESYNC=%%s\\nLC_ALL=%%s\\nMESA_VK_WSI_PRESENT_MODE=%%s\\n" "$BOX64_LD_LIBRARY_PATH" "$DXVK_CONFIG_FILE" "$FONTCONFIG_PATH" "$DXVK_ASYNC" "$WINEESYNC" "$LC_ALL" "$MESA_VK_WSI_PRESENT_MODE" > "$ENV_CAPTURE_FILE"\n' \
     > "$TERMUX_ROOT/usr/glibc/$WINE_PACKAGE/bin/wine"
 printf '#!/bin/sh\n[ "$1" != -k ] || { [ ! -f "$FIXTURE_WINE_PID" ] || kill "$(cat "$FIXTURE_WINE_PID")" 2>/dev/null || true; }\nexit 0\n' > "$TERMUX_ROOT/usr/glibc/$WINE_PACKAGE/bin/wineserver"
@@ -123,7 +123,7 @@ printf '#!/bin/sh\n[ "$1" = _NPROCESSORS_ONLN ] || exit 64\nprintf "4\\n"\n' > "
 printf '#!/bin/sh\n[ "$1" = -c ] || exit 64\ncores=$2\nshift 2\n[ "$cores" = 2-3 ] || exit 64\n[ "$1" = true ] && exit 0\nprintf "%%s\\n" "$cores" > "$AFFINITY_CAPTURE_FILE"\nexec "$@"\n' > "$FAKE_BIN/taskset"
 printf '#!/bin/sh\n[ "$1" = -k ] || [ -z "${PULSE_SERVER+x}" ] || exit 64\nprintf "%%s\\n" "$*" >> "$PULSE_FAKE_CALLS"\ncase "$1" in\n  --check) [ -e "$PULSE_FAKE_STATE" ] ;;\n  --start) : > "$PULSE_FAKE_STATE" ;;\n  --kill|-k) rm -f "$PULSE_FAKE_STATE" ;;\nesac\n' > "$FAKE_BIN/pulseaudio"
 chmod 700 "$RUNTIME_DIR/start_local_game.sh" \
-    "$TERMUX_ROOT/usr/glibc/components/glibc_box64_0.2.8/bin/box64" "$TERMUX_ROOT/usr/glibc/$WINE_PACKAGE/bin/wine" \
+    "$TERMUX_ROOT/usr/glibc/components/glibc_box64_0.4.4/bin/box64" "$TERMUX_ROOT/usr/glibc/$WINE_PACKAGE/bin/wine" \
     "$TERMUX_ROOT/usr/glibc/$WINE_PACKAGE/bin/wineserver" "$FAKE_BIN/termux-x11" \
     "$FAKE_BIN/getconf" "$FAKE_BIN/taskset" "$FAKE_BIN/pulseaudio" "$FAKE_BIN/ps" "$FAKE_BIN/pkill"
 
@@ -187,6 +187,18 @@ encode() {
     printf 'environment.2.value=%s\n' "$(encode 2-3)"
 } > "$SPEC_FILE"
 
+if [ "${TEST_BUILTIN_NATIVE_DESKTOP:-0}" = 1 ]; then
+    python3 - "$SPEC_FILE" <<'PYDESKTOP'
+from pathlib import Path
+import base64,sys
+p=Path(sys.argv[1]);fields=dict(line.split('=',1) for line in p.read_text().splitlines())
+fields.update(executable=base64.b64encode(b'.wine-builtins/desktop').decode(),desktopOnly='1',
+              workingDirectory=base64.b64encode(b'.').decode(),argumentCount='0')
+p.write_text(''.join(f'{k}={v}\n' for k,v in fields.items() if not k.startswith('argument.')))
+PYDESKTOP
+    [ ! -e "$GAME_ROOT/.wine-builtins/desktop" ]
+fi
+
 # Missing installed launcher and obsolete input schemas must fail before events.
 mv "$RUNTIME_DIR/start_termux_box_game.sh" "$RUNTIME_DIR/start_termux_box_game.disabled"
 if PATH="$FAKE_BIN:$PATH" "$LAUNCH_SCRIPT" "$SPEC_FILE" > "$TEST_ROOT/rejected" 2>&1; then
@@ -219,6 +231,20 @@ assert args[args.index('-screen') + 2] == '1280x720x24', args
 PYCHECKSCREEN
 fi
 grep -q 'X11 display: .* target=1280x720' "$LOG_FILE"
+if [ "${TEST_BUILTIN_NATIVE_DESKTOP:-0}" = 1 ]; then
+    { encode explorer; printf '\n'; encode /desktop=shell,1280x720; printf '\n'; } > "$EXPECTED_FILE"
+    cmp "$EXPECTED_FILE" "$CAPTURE_FILE"
+    grep -q '"state":"SUCCEEDED".*"stage":"COMPLETE"' "$EVENT_FILE"
+    [ ! -e "$GAME_ROOT/.wine-builtins/desktop" ]
+    rm -f "$CAPTURE_FILE"
+    sed 's/^desktopOnly=1$/desktopOnly=0/' "$SPEC_FILE" > "$SPEC_FILE.normal"
+    if PATH="$FAKE_BIN:$PATH" "$LAUNCH_SCRIPT" "$SPEC_FILE.normal"; then
+        printf 'Builtin desktop entry was accepted as a game executable\n' >&2; exit 1
+    fi
+    [ ! -e "$CAPTURE_FILE" ]
+    grep -q 'game_executable_unreadable' "$EVENT_FILE"
+    printf 'Builtin Native desktop launcher test passed.\n'; exit 0
+fi
 {
     encode explorer; printf '\n'
     encode /desktop=shell,1280x720; printf '\n'
@@ -238,7 +264,7 @@ if ! cmp "$EXPECTED_FILE" "$CAPTURE_FILE"; then
     exit 1
 fi
 [ "${TEST_DISPLAY_ONLY:-0}" != 1 ] || { printf 'Native display startup integration test passed.\n'; exit 0; }
-grep -Fqx "BOX64_LD_LIBRARY_PATH=$TERMUX_ROOT/usr/glibc/components/glibc_box64_0.2.8/lib/x86_64-linux-gnu:$TERMUX_ROOT/usr/glibc/$WINE_PACKAGE/lib64:$TERMUX_ROOT/usr/glibc/$WINE_PACKAGE/lib64/wine/x86_64-unix:$TERMUX_ROOT/usr/glibc/$WINE_PACKAGE/lib:$TERMUX_ROOT/usr/glibc/$WINE_PACKAGE/lib/wine/x86_64-unix:$TERMUX_ROOT/usr/glibc/lib/x86_64-linux-gnu" "$ENV_CAPTURE_FILE"
+grep -Fqx "BOX64_LD_LIBRARY_PATH=$TERMUX_ROOT/usr/glibc/components/glibc_box64_0.4.4/lib/x86_64-linux-gnu:$TERMUX_ROOT/usr/glibc/$WINE_PACKAGE/lib64:$TERMUX_ROOT/usr/glibc/$WINE_PACKAGE/lib64/wine/x86_64-unix:$TERMUX_ROOT/usr/glibc/$WINE_PACKAGE/lib:$TERMUX_ROOT/usr/glibc/$WINE_PACKAGE/lib/wine/x86_64-unix:$TERMUX_ROOT/usr/glibc/lib/x86_64-linux-gnu" "$ENV_CAPTURE_FILE"
 grep -Fqx "DXVK_CONFIG_FILE=$TERMUX_ROOT/usr/glibc/opt/dxvk.conf" "$ENV_CAPTURE_FILE"
 grep -Fqx "FONTCONFIG_PATH=$TERMUX_ROOT/usr/glibc/etc/fonts" "$ENV_CAPTURE_FILE"
 grep -qx 'DXVK_ASYNC=7' "$ENV_CAPTURE_FILE"

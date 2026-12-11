@@ -253,7 +253,13 @@ validate_relative_path() {
 validate_relative_path "$EXECUTABLE"
 validate_relative_path "$WORKING_DIRECTORY"
 ROOT_CANONICAL=$(realpath "$GAME_ROOT" 2>/dev/null) || terminal_failure game_root_unreadable null true
-EXE_CANONICAL=$(realpath "$GAME_ROOT/$EXECUTABLE" 2>/dev/null) || terminal_failure game_executable_unreadable null true
+BUILTIN_NATIVE_DESKTOP=0
+if [ "$DESKTOP_ONLY" = 1 ] && [ "$RUNTIME_BACKEND_TYPE" = glibc_termux_box ] && [ "$EXECUTABLE" = .wine-builtins/desktop ]; then
+    BUILTIN_NATIVE_DESKTOP=1
+    EXE_CANONICAL="$ROOT_CANONICAL/$EXECUTABLE"
+else
+    EXE_CANONICAL=$(realpath "$GAME_ROOT/$EXECUTABLE" 2>/dev/null) || terminal_failure game_executable_unreadable null true
+fi
 if [ "$WORKING_DIRECTORY" = . ]; then
     WORK_CANONICAL=$ROOT_CANONICAL
 else
@@ -261,7 +267,9 @@ else
 fi
 case "$EXE_CANONICAL/" in "$ROOT_CANONICAL"/*) ;; *) terminal_failure game_executable_outside_root ;; esac
 case "$WORK_CANONICAL/" in "$ROOT_CANONICAL"/*) ;; *) terminal_failure game_workdir_outside_root ;; esac
-[ -f "$EXE_CANONICAL" ] || terminal_failure game_executable_unreadable null true
+if [ "$BUILTIN_NATIVE_DESKTOP" != 1 ]; then
+    [ -f "$EXE_CANONICAL" ] || terminal_failure game_executable_unreadable null true
+fi
 [ -d "$WORK_CANONICAL" ] || terminal_failure game_workdir_unreadable null true
 
 mkdir "$LOCK_PATH" 2>/dev/null || terminal_failure launch_task_locked null true

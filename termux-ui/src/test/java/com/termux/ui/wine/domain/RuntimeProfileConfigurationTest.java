@@ -36,7 +36,7 @@ public class RuntimeProfileConfigurationTest {
         RuntimeProfile compatibility = RuntimeProfilePresets.apply(recommended,
             RuntimeProfilePreset.COMPATIBILITY);
 
-        assertEquals("glibc_wine_9.3-vanilla", recommended.getWinePackage());
+        assertEquals("glibc_wine_10.0", recommended.getWinePackage());
         assertEquals(GameRuntimeBackendType.GLIBC_TERMUX_BOX,
             recommended.getRuntimeBackendType());
         assertEquals("virgl", compatibility.getGraphicsDriver());
@@ -53,8 +53,8 @@ public class RuntimeProfileConfigurationTest {
 
         List<RuntimeProfileChange> changes = RuntimeProfileDiff.between(before, after);
 
-        assertEquals("winePackage", changes.get(0).getField());
-        assertEquals("graphicsDriver", changes.get(1).getField());
+        assertEquals("graphicsDriver", changes.get(0).getField());
+        assertEquals("dxWrapper", changes.get(1).getField());
         assertTrue(changes.get(changes.size() - 1).getField().startsWith("environment."));
     }
 

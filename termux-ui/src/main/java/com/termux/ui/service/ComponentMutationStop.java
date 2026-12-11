@@ -8,6 +8,7 @@ import com.termux.ui.domain.*;
 import com.termux.ui.wine.data.FileRuntimeProfileRepository;
 import com.termux.ui.wine.domain.RuntimeProfile;
 import com.termux.ui.wine.runtime.RuntimeEditingStop;
+import com.termux.ui.wine.runtime.NativeBox64Versions;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +24,7 @@ public final class ComponentMutationStop {
             boolean related = id.equals(profile.getWinePackage()) || id.equals(box) ||
                 id.equals(profile.getGraphicsDriver()) || id.equals(profile.getDxWrapper()) ||
                 profile.getComponentVersions().containsKey(id);
-            if ((box == null || box.isEmpty()) && "glibc_box64_0.2.8".equals(id) && profile.getRuntimeBackendType() ==
+            if ((box == null || box.isEmpty()) && NativeBox64Versions.DEFAULT_ID.equals(id) && profile.getRuntimeBackendType() ==
                     com.termux.ui.wine.domain.GameRuntimeBackendType.GLIBC_TERMUX_BOX) related = true;
             if ("rootfs_box64_0.4.4".equals(id) && (box == null || box.isEmpty()) &&
                 profile.getRuntimeBackendType() == com.termux.ui.wine.domain.GameRuntimeBackendType.ROOTFS_PROOT &&

@@ -389,6 +389,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     }
 
     private String executableDisplay() {
+        if (game.isNativeDesktop()) return s(R.string.local_game_native_desktop_title);
         return game.isWineFileBrowser() ? s(R.string.local_game_wine_file_browser) : game.getExecutable();
     }
 

@@ -21,6 +21,7 @@ public final class GameLibraryRepository {
     public List<GameLibraryItem> load() throws IOException {
         List<GameLibraryItem> items = new ArrayList<>();
         for (Game game : gameRepository.list()) {
+            if (game.isNativeDesktop()) continue;
             items.add(new GameLibraryItem(game, accessProbe.check(game)));
         }
         return Collections.unmodifiableList(items);

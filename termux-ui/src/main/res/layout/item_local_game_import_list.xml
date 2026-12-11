@@ -15,7 +15,7 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:minHeight="56dp" android:padding="12dp" android:gravity="center_vertical"
         android:orientation="horizontal">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp"
+        <ImageView android:id="@+id/local_games_add_icon" android:layout_width="24dp" android:layout_height="24dp"
             android:layout_marginEnd="12dp" android:importantForAccessibility="no"
             android:src="@drawable/local_games_ic_add" app:tint="@color/local_games_on_surface" />
         <TextView android:id="@+id/local_games_add_label" android:layout_width="0dp" android:layout_height="wrap_content"

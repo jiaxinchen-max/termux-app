@@ -1,0 +1,43 @@
+{
+  "apkBytes": 46623858,
+  "growthBytes": 4096,
+  "sha256": "abeac7cc3b5e4996eabf28971c1cee4ad26ab3f94ec9d90b95ed0acf1253f450",
+  "hostTests": [
+    {
+      "class": "com.termux.ui.components.index.ComponentLaunchContractTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "class": "com.termux.ui.wine.runtime.WineDisplayPolicyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "class": "com.termux.ui.wine.runtime.NativeWineDesktopTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "class": "com.termux.ui.wine.data.GameLibraryRepositoryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "launcherFixtures": {
+    "builtinDesktop": "passed",
+    "normalGame": "passed",
+    "realWineExecuted": false
+  },
+  "device": {
+    "serial": "emulator-5554",
+    "uiTest": "passed",
+    "seconds": 12.909,
+    "actualWineDesktopVerified": false,
+    "reason": "Existing emulator has no glibc loader or default Wine; activity handoff intercepted during UI test."
+  }
+}
