@@ -161,6 +161,7 @@ def evaluate(command, arguments):
 
 
 def run(command):
+    from history import record, seed_legacy
     marker = json.loads((ROOT / ".termux-ide-algorithm.json").read_text())
     problems = json.loads((ROOT / "practice/problems.json").read_text())
     selected = os.environ.get("IDE_PRACTICE_ID")
@@ -174,6 +175,7 @@ def run(command):
             return 2
         print("请在 problems 中长按一道题，选择「开始挑战」，完成代码后点 Run。")
         return 0
+    seed_legacy(ROOT, selected)
     os.environ["IDE_PRACTICE_ID"] = selected
     print(f'\n{problem["id"]}. {problem["title"]} · {marker["language"]}', flush=True)
     results = []
@@ -198,6 +200,7 @@ def run(command):
     rate = round(100 * passed / total, 2) if total else 0
     report = dict(problem=problem["id"], language=marker["language"], timestamp=int(time.time()), passed=passed, total=total,
                   passRate=rate, status="accepted" if total and passed == total else "failed", cases=results)
+    record(ROOT, report)
     folder = ROOT / ".practice/results"
     folder.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile("w", dir=folder, delete=False, encoding="utf-8") as stream:

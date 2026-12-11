@@ -650,6 +650,16 @@ public final class IdeBuildService extends Service {
             environment.put("IDE_PRACTICE_ID", state.getProperty("linuxPracticeId"));
         File executable=project.requireTarget(target.name,true).executable;
         List<String> program=project.profile==IdeLinuxProfile.JAVA?Arrays.asList(new File(tools.prefix,"bin/bash").getPath(),executable.getPath()):Collections.singletonList(executable.getPath());
+        if (IdePractice.isAlgorithm(project.root) && !"debug".equals(state.getProperty("linuxAction"))) {
+            // Run only after compilation. The wrapper also records results from existing recipes
+            // without overwriting project-owned judges or student solutions.
+            File tracker = new File(directory, "practice-history.py");
+            try (InputStream input = getAssets().open("ide/algorithm/common/practice/history.py");
+                    OutputStream output = new FileOutputStream(tracker)) { copy(input, output); }
+            List<String> tracked = new ArrayList<>(Arrays.asList(new File(tools.prefix,"bin/python3").getPath(), tracker.getPath()));
+            tracked.addAll(program);
+            program = tracked;
+        }
         List<String> command=IdeSupervisor.command(this,directory,program);
         CompletableFuture<IdeLinuxConsole.Session> started=new CompletableFuture<>();
         new Handler(Looper.getMainLooper()).post(()-> {

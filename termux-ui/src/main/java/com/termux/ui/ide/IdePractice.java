@@ -53,6 +53,10 @@ public final class IdePractice {
         return key(problem.getInt("id")).substring(1) + "-" + slug + ".md";
     }
 
+    static File document(File project, JSONObject problem) throws Exception {
+        return IdeLinuxProject.inside(project, new File(project, "problems/" + documentName(problem)));
+    }
+
     public static File start(IdeWorkspace workspace, File project, File document) throws Exception {
         JSONObject problem = problem(project, workspace.checked(document));
         if (problem == null) throw new IOException("Select a practice problem document.");

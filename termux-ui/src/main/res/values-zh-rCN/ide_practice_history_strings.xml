@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_practice_notebook">挑战记录</string>
+    <string name="ide_practice_spin">随机挑战</string>
+    <string name="ide_practice_spinning">抽题中…</string>
+    <string name="ide_practice_progress">已通过 %1$d/%2$d · 累计提交 %3$d 次</string>
+    <string name="ide_practice_pool">从 %1$d 道从未通过的题中等概率抽选</string>
+    <string name="ide_practice_all_solved">全部题目已通过，可在下方复习。</string>
+    <string name="ide_practice_wrong">错题</string>
+    <string name="ide_practice_solved">已通过</string>
+    <string name="ide_practice_all">全部题目</string>
+    <string name="ide_practice_no_mistakes">还没有判题失败的记录。</string>
+    <string name="ide_practice_no_solved">还没有通过的题目。</string>
+    <string name="ide_practice_attempts">累计 %1$d 次 · 失败 %2$d 次 · 本轮 %3$d 次</string>
+    <string name="ide_practice_successes">历次通过所用提交次数：%1$s</string>
+    <string name="ide_practice_last_rate">最近通过率：%1$.0f%%</string>
+    <string name="ide_practice_legacy">升级前历史不可恢复，仅恢复了最近一次判题。</string>
+    <string name="ide_practice_counting">每次完成判题计一次，含通过的那次提交；编译错误不计。</string>
+    <string name="ide_practice_task_active">请等待当前任务结束后再抽题。</string>
+    <string name="ide_practice_picked">抽中：%1$d. %2$s</string>
+    <string name="ide_practice_open">打开挑战</string>
+    <string name="ide_practice_refresh">刷新挑战记录</string>
+    <string name="ide_practice_solved_badge">✓ %1$d. %2$s</string>
+    <string name="ide_practice_brain_thinking">灵感碰撞中…</string>
+    <string name="ide_practice_brain_chosen">为你选中这一题</string>
+    <string name="ide_practice_redraw_help">点击脑袋重新抽题；有多道候选题时，不重复上一题。</string>
+    <string name="ide_practice_start_help">打开选中题目的解答文件，不会覆盖已有代码。</string>
+    <string name="ide_practice_filter_help">切换错题、已通过和全部题目，点击题目打开解答。</string>
+</resources>

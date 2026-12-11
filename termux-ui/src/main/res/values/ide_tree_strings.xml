@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_tree_title">Project</string>
+    <string name="ide_tree_locate">Locate current file</string>
+    <string name="ide_tree_expand">Expand all</string>
+    <string name="ide_tree_collapse">Collapse all</string>
+    <string name="ide_tree_reveal_limited">The current file is beyond the loaded tree. Load more files to reveal it.</string>
+    <item name="ide_project_tree_toolbar" type="id"/>
+    <item name="ide_tree_locate" type="id"/>
+    <item name="ide_tree_expand" type="id"/>
+    <item name="ide_tree_collapse" type="id"/>
+</resources>

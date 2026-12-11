@@ -141,13 +141,14 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private enum ProjectPane {
         SHORTCUTS(R.string.ide_customize_sidebar), TOOLS(R.string.ide_preferences), SEARCH(R.string.ide_project_search),
         INDEX(R.string.ide_project_index), TASKS(R.string.ide_gradle_tasks), VARIANTS(R.string.ide_gradle_variants),
-        BUILD(R.string.ide_build), OUTLINE(R.string.ide_symbol_outline);
+        BUILD(R.string.ide_build), OUTLINE(R.string.ide_symbol_outline), PRACTICE(R.string.ide_practice_notebook);
         final int title;
         ProjectPane(int title) { this.title = title; }
     }
     private final EnumMap<ProjectPane, View> projectPanes = new EnumMap<>(ProjectPane.class);
     private ProjectPane activePane;
     private IdeSymbolOutlinePanel symbolOutline;
+    private IdePracticePanel practicePanel;
     private Runnable cancelCodeNavigation;
     private enum PreferenceCategory {
         APPEARANCE(R.string.ide_preferences_appearance), GRADLE(R.string.ide_preferences_gradle),
@@ -169,6 +170,10 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private enum Page { DIRECTORY, TOOLS, TASK }
     private Page page = Page.DIRECTORY;
     private int treeGeneration, treeLimit = 500;
+    private LinearLayout treeToolbar;
+    private Button treeLocate, treeExpand, treeCollapse;
+    private boolean treeExpandAll, treeCollapsed;
+    private String treeReveal;
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             if (session.appExitDispatched || session.appExitFailure != null) return;
@@ -206,6 +211,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         editorFullscreen = state != null && state.getBoolean("editorFullscreen");
         editorActionsExpanded = state != null && state.getBoolean("editorActionsExpanded");
         sidebarHidden = state != null && state.getBoolean("sidebarHidden");
+        treeExpandAll = state != null && state.getBoolean("treeExpandAll");
+        treeCollapsed = state != null && state.getBoolean("treeCollapsed");
         sidebarPinned = getSharedPreferences("termux_ide", MODE_PRIVATE).getBoolean("workspace_sidebar_pinned", true);
         try {
             workspace = new IdeWorkspace(new File(getFilesDir(), "home/projects"));
@@ -493,6 +500,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if (automaticDiagnostics != null) automaticDiagnostics.close();
         if (projectSearch != null) projectSearch.close();
         if (symbolOutline != null) symbolOutline.close();
+        if (practicePanel != null) practicePanel.close();
         if (cancelCodeNavigation != null) cancelCodeNavigation.run();
         if (languageClient != null) languageClient.cancel();
         languageSession.close();
@@ -543,6 +551,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         state.putBoolean("editorFullscreen", editorFullscreen);
         state.putBoolean("editorActionsExpanded", editorActionsExpanded);
         state.putBoolean("sidebarHidden", sidebarHidden);
+        state.putBoolean("treeExpandAll", treeExpandAll);
+        state.putBoolean("treeCollapsed", treeCollapsed);
         if (activePane != null) state.putString("activePane", activePane.name());
         if (preferenceCategory != null) state.putString("preferenceCategory", preferenceCategory.name());
         if (activeBottomPane != null) state.putString("activeBottomPane", activeBottomPane.name());
@@ -814,7 +824,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         reset(getString(R.string.ide_projects));
         navigation.setVisible(true);
         session.closeDocuments(new ArrayList<>(session.documents.keySet()));
-        session.expanded.clear(); treeLimit = 500;
+        session.expanded.clear(); treeLimit = 500; treeExpandAll = false; treeCollapsed = false; treeReveal = null;
         title.setVisibility(View.GONE);
         content.setPadding(0, 0, 0, 0);
         IdeWelcomeView welcome = new IdeWelcomeView(this, new IdeWelcomeView.Actions() {
@@ -1284,6 +1294,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         catch (Exception error) { fail(error); return; }
         linuxWorkspace = projectCapabilities.linux;
         if (workspaceToolbar != null) workspaceToolbar.setCapabilities(projectCapabilities);
+        if (workspaceToolbar != null) workspaceToolbar.setAlgorithm(IdePractice.isAlgorithm(project));
         inWorkspace = true; pageScroll.setVisibility(View.GONE);
         if (navigation != null) navigation.setVisible(false);
         title.setVisibility(View.GONE);
@@ -1293,6 +1304,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             workspaceToolbar = new IdeWorkspaceToolbar(this, this::canRunWorkspaceAction,
                 this::isWorkspaceActionSelected, this::runWorkspaceAction, this::toggleSidebarPin, this::workspaceMenu);
             workspaceToolbar.setCapabilities(projectCapabilities);
+            workspaceToolbar.setAlgorithm(IdePractice.isAlgorithm(project));
             workspaceToolbar.setSidebarPinned(sidebarPinned);
             workbench.addView(workspaceToolbar, new LinearLayout.LayoutParams(dp(IdeWorkspaceToolbar.RAIL_WIDTH_DP), -1));
             sidebarDivider = new View(this);
@@ -1323,6 +1335,25 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             projectPanelTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
             projectPanelTitle.setTypeface(null, Typeface.BOLD);
             projectPanel.addView(projectPanelTitle);
+            treeToolbar = new LinearLayout(this); treeToolbar.setId(R.id.ide_project_tree_toolbar);
+            treeToolbar.setGravity(Gravity.CENTER_VERTICAL); treeToolbar.setPadding(dp(4),0,dp(4),0);
+            TextView treeHeading = text(12); treeHeading.setText(R.string.ide_tree_title);
+            treeHeading.setSingleLine(); treeHeading.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            treeHeading.setTypeface(null, Typeface.BOLD); treeHeading.setPadding(dp(4),0,0,0);
+            treeToolbar.addView(treeHeading, new LinearLayout.LayoutParams(0,-2,1));
+            treeLocate = treeTool(R.id.ide_tree_locate, R.string.ide_tree_locate, R.drawable.ide_ic_tree_locate, this::locateTreeFile);
+            treeExpand = treeTool(R.id.ide_tree_expand, R.string.ide_tree_expand, R.drawable.ide_ic_tree_expand, () -> {
+                treeCollapsed = false; treeExpandAll = true; treeReveal = null;
+                if (toolProject != null) renderTree(toolProject);
+            });
+            treeCollapse = treeTool(R.id.ide_tree_collapse, R.string.ide_tree_collapse, R.drawable.ide_ic_tree_collapse, () -> {
+                if (toolProject == null) return;
+                String root = toolProject.getAbsolutePath();
+                session.expanded.removeIf(path -> path.equals(root) || path.startsWith(root + File.separator));
+                treeCollapsed = true; treeExpandAll = false; treeReveal = null; treeLimit = 500;
+                treeScroll.scrollTo(0,0); renderTree(toolProject);
+            });
+            projectPanel.addView(treeToolbar, new LinearLayout.LayoutParams(-1,dp(32)));
             projectPanelHost = new FrameLayout(this);
             projectPanelHost.setId(R.id.ide_workspace_tool_host);
             projectPanelHost.addView(treeScroll, new FrameLayout.LayoutParams(-1, -1));
@@ -1422,7 +1453,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             Bundle pending=restoredLinuxRun;restoredLinuxRun=null;
             try{mountLinuxRun(pending);}catch(Exception error){fail(error);}
         }
-        session.expanded.add(project.getAbsolutePath()); renderTree(project);
+        if (!treeCollapsed) session.expanded.add(project.getAbsolutePath());
+        renderTree(project);
         if (session.fileMutation != null) {
             releaseEditor(); editing = null; editorHost.removeAllViews();
             TextView progress = text(14); progress.setText(R.string.ide_file_working); editorHost.addView(progress); renderTabs();
@@ -1494,9 +1526,10 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private void addActions(Menu menu, boolean project) {
         boolean layoutEditor = !project && (layoutFile(editing) || linuxUiFile(editing));
         for (Action action : Action.values()) {
+            if (action == Action.PRACTICE && !IdePractice.isAlgorithm(toolProject)) continue;
             if (!action.supports(projectCapabilities)) continue;
             if (action == Action.SYNC || action == Action.RUN || action == Action.DEBUG || action == Action.STOP
-                    || action == Action.RUN_PANEL || action == Action.DEBUG_PANEL) continue;
+                    || action == Action.RUN_PANEL || action == Action.DEBUG_PANEL && workspaceToolbar.isPinned(action)) continue;
             if (action.project != project || project && workspaceToolbar.isPinned(action)) continue;
             if (!project && !action.fileMenu()) continue;
             if (action == Action.UNDO_REPLACEMENT && !session.hasProjectReplacementUndo()) continue;
@@ -1544,6 +1577,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             showTool(pane, existing);
             if (pane == ProjectPane.SEARCH) projectSearch.refresh();
             if (pane == ProjectPane.OUTLINE) symbolOutline.toolInstalled();
+            if (pane == ProjectPane.PRACTICE && practicePanel != null) practicePanel.refresh();
             return;
         }
         TextView loading = text(13); loading.setText(R.string.ide_panel_loading); showTool(pane, loading);
@@ -1553,6 +1587,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             case SEARCH: showProjectSearch(); break;
             case INDEX: showProjectIndex(); break;
             case OUTLINE: showSymbolOutline(); break;
+            case PRACTICE: showPracticeNotebook(); break;
             case TASKS: chooseGradleTarget(false); break;
             case VARIANTS: chooseGradleTarget(true); break;
             case BUILD: build(); break;
@@ -1589,6 +1624,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             if (chosen != null) projectPanelHost.addView(chosen, new FrameLayout.LayoutParams(-1, -1));
         }
         treeScroll.setVisibility(chosen == null ? View.VISIBLE : View.GONE);
+        if (treeToolbar != null) treeToolbar.setVisibility(chosen == null ? View.VISIBLE : View.GONE);
+        refreshTreeTools();
         projectPanelTitle.setVisibility(chosen == null ? View.GONE : View.VISIBLE);
         if (chosen != null) projectPanelTitle.setText(activePane == ProjectPane.TOOLS ? preferenceTitle() : activePane.title);
         updateSymbolOutline();
@@ -1604,6 +1641,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     }
 
     private void clearProjectPanes() {
+        treeExpandAll = false; treeCollapsed = false; treeReveal = null;
+        if (practicePanel != null) { practicePanel.close(); practicePanel = null; }
         if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null){linuxRunPanel.close();if(logDock!=null)logDock.content.removeView(linuxRunPanel);linuxRunPanel=null;}
         if(imeController!=null)imeController.layer(null);
         preferenceRows = null;
@@ -1659,6 +1698,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     }
 
     private void refreshWorkspaceActions() {
+        refreshTreeTools();
         observedProgramActive = linuxProgramActive();
         workspaceToolbar.refresh();
         editorToolbar.capabilities(projectCapabilities);
@@ -1785,6 +1825,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             case PROJECT_SEARCH: return !sidebarHidden && session.treeVisible && activePane == ProjectPane.SEARCH;
             case PROJECT_INDEX: return !sidebarHidden && session.treeVisible && activePane == ProjectPane.INDEX;
             case OUTLINE: return !sidebarHidden && session.treeVisible && activePane == ProjectPane.OUTLINE;
+            case PRACTICE: return !sidebarHidden && session.treeVisible && activePane == ProjectPane.PRACTICE;
             case TOOLS: return !sidebarHidden && session.treeVisible && activePane == ProjectPane.TOOLS;
             case GRADLE_TASKS: return !sidebarHidden && session.treeVisible && activePane == ProjectPane.TASKS;
             case GRADLE_VARIANTS: return !sidebarHidden && session.treeVisible && activePane == ProjectPane.VARIANTS;
@@ -1800,6 +1841,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         boolean nativeSupported = Build.VERSION.SDK_INT >= 26;
         if (!action.supports(projectCapabilities)) return false;
         switch (action) {
+            case PRACTICE: return nativeSupported && IdePractice.isAlgorithm(toolProject);
             case SAVE: case LONG_SELECT: case PASTE:
                 return editable;
             case COPY:
@@ -1858,6 +1900,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
 
     private void runWorkspaceAction(Action action) {
         boolean panelToggle = action == Action.BUILD || action == Action.PROJECT_SEARCH || action == Action.OUTLINE
+            || action == Action.PRACTICE
             || action == Action.PROJECT_INDEX || action == Action.GRADLE_TASKS || action == Action.GRADLE_VARIANTS
             || action == Action.TOOLS || action == Action.DEBUG_PANEL || action == Action.RUN_PANEL;
         if (session.projectClose != null || session.pendingSave != null || session.fileMutation != null
@@ -1921,6 +1964,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             case FORWARD: navigateHistory(true); break;
             case PROJECT_INDEX: toggleTool(ProjectPane.INDEX); break;
             case OUTLINE: toggleTool(ProjectPane.OUTLINE); break;
+            case PRACTICE: toggleTool(ProjectPane.PRACTICE); break;
             case SYNC: save(() -> {
                 try { File project = currentProject(); if (project != null) startTask("sync", project.getName()); }
                 catch (IOException e) { fail(e); }
@@ -1950,6 +1994,23 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             TextView message = text(13); message.setText(failureMessage(error)); showTool(ProjectPane.INDEX, message);
         });
     }
+    private void showPracticeNotebook() {
+        File project = toolProject;
+        if (!IdePractice.isAlgorithm(project)) { showFileTree(); return; }
+        if (practicePanel == null) practicePanel = new IdePracticePanel(this, project,
+            () -> !busy && !nativeBuildActive && !linuxProgramActive(), document -> {
+                if (!project.equals(toolProject) || !automaticResumed || isFinishing()) return;
+                save(() -> background(() -> IdePractice.start(workspace, project, document), source -> {
+                    if (!project.equals(toolProject)) return;
+                    for (File folder = source.getParentFile(); folder != null && !folder.equals(project); folder = folder.getParentFile())
+                        session.expanded.add(folder.getAbsolutePath());
+                    renderTree(project);
+                    openFile(source, null, null);
+                }));
+            });
+        showTool(ProjectPane.PRACTICE, practicePanel);
+    }
+
     private void showSymbolOutline() {
         symbolOutline = new IdeSymbolOutlinePanel(this, () -> {
             if (busy) return;
@@ -2784,26 +2845,75 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             .setNeutralButton(R.string.ide_discard_and_close, (d, w) -> close.run())
             .setNegativeButton(android.R.string.cancel, null).show();
     }
+    private Button treeTool(int id, int label, int icon, Runnable action) {
+        Button button = IdeWorkspaceToolbar.iconButton(this,label,icon); button.setId(id);
+        button.setCompoundDrawablesRelative(IdeWorkspaceToolbar.icon(this,icon,18),null,null,null);
+        button.setPadding(dp(6),0,dp(6),0);
+        button.setOnClickListener(v -> { if (!busy && session.projectClose == null && inWorkspace) action.run(); });
+        treeToolbar.addView(button,new LinearLayout.LayoutParams(dp(30),dp(32)));return button;
+    }
+    private void refreshTreeTools() {
+        if (treeLocate == null || treeExpand == null || treeCollapse == null) return;
+        boolean available = inWorkspace && toolProject != null && !busy && session.projectClose == null;
+        IdeEditorSession.Document active = session.active == null ? null : session.documents.get(session.active);
+        boolean local = editing != null && editing.isFile() && toolProject != null
+            && editing.getAbsolutePath().startsWith(toolProject.getAbsolutePath() + File.separator)
+            && (active == null || active.dependencySource == null);
+        treeLocate.setEnabled(available && local);
+        treeExpand.setEnabled(available); treeCollapse.setEnabled(available);
+        for (Button button : new Button[]{treeLocate,treeExpand,treeCollapse}) button.setAlpha(button.isEnabled()?1f:.35f);
+    }
+    private void locateTreeFile() {
+        if (editing == null || toolProject == null) return;
+        try {
+            File project = toolProject, target = editing.getAbsoluteFile();
+            if (!project.equals(workspace.owner(target)) || !target.isFile()) return;
+            treeCollapsed = false; treeExpandAll = false;
+            for (File parent=target.getParentFile(); parent!=null; parent=parent.getParentFile()) {
+                session.expanded.add(parent.getAbsolutePath());
+                if (parent.equals(project)) break;
+            }
+            treeReveal = target.getAbsolutePath(); renderTree(project);
+        } catch (IOException error) { fail(error); }
+    }
     private void renderTree(File project) {
-        final int generation = ++treeGeneration, limit = treeLimit;
+        final int generation = ++treeGeneration, initialLimit = treeLimit;
+        final boolean expandAll = treeExpandAll;
+        final String reveal = treeReveal;
         final Set<String> expanded = new HashSet<>(session.expanded);
         io.execute(() -> {
             List<File> files = new ArrayList<>(); List<Integer> depths = new ArrayList<>();
-            try { collectTree(project, project.getCanonicalFile(), limit, 0, expanded, files, depths, new HashSet<>()); }
-            catch (IOException e) { handler.post(() -> { if (!isDestroyed()) fail(e); }); }
+            int limit = initialLimit;
+            try {
+                while (true) {
+                    files.clear(); depths.clear();
+                    collectTree(project, project.getCanonicalFile(), limit, 0, expanded, files, depths, new HashSet<>(), expandAll);
+                    boolean found = reveal == null || files.stream().anyMatch(file -> file.getAbsolutePath().equals(reveal));
+                    if (found || files.size() < limit || limit >= Math.max(initialLimit,5000)) break;
+                    limit = Math.min(limit + 500, Math.max(initialLimit,5000));
+                }
+            } catch (IOException e) { handler.post(() -> { if (!isDestroyed()) fail(e); }); }
+            final int loadedLimit = limit;
             handler.post(() -> {
-                if (isDestroyed() || !inWorkspace || generation != treeGeneration) return;
+                if (isDestroyed() || !inWorkspace || generation != treeGeneration || !project.equals(toolProject)) return;
+                if (expandAll) session.expanded.addAll(expanded);
+                treeLimit = Math.max(treeLimit, loadedLimit);
                 treeRows.removeAllViews();
                 for (int i = 0; i < files.size(); i++) {
                     File file = files.get(i); boolean folder = file.isDirectory();
                     TextView row = text(12); row.setSingleLine(); row.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
                     row.setPadding(dp(10 + depths.get(i) * 12), dp(10), dp(6), dp(10));
                     row.setText((folder ? (expanded.contains(file.getAbsolutePath()) ? "▾ " : "▸ ") : "  ") + file.getName());
-                    row.setContentDescription(file.getName());
+                    row.setContentDescription(file.getName()); row.setTag(file.getAbsolutePath());
                     if (file.getAbsolutePath().equals(session.active)) row.setBackgroundResource(R.color.local_games_selected_surface);
                     row.setOnClickListener(v -> {
                         if (busy) return;
-                        if (folder) { directory = file; if (!session.expanded.remove(file.getAbsolutePath())) session.expanded.add(file.getAbsolutePath()); renderTree(project); }
+                        if (folder) {
+                            treeExpandAll = false; treeReveal = null; directory = file;
+                            if (!session.expanded.remove(file.getAbsolutePath())) session.expanded.add(file.getAbsolutePath());
+                            if (file.equals(project)) treeCollapsed = !session.expanded.contains(file.getAbsolutePath());
+                            renderTree(project);
+                        }
                         else {
                             if (portraitWorkspaceSurface == null && getResources().getConfiguration().screenWidthDp < 600) {
                                 session.treeVisible = false;
@@ -2814,22 +2924,36 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                     row.setOnLongClickListener(v -> { if (!busy) showFileActions(project, file, v); return true; });
                     treeRows.addView(row);
                 }
-                if (files.size() >= limit) {
+                if (files.size() >= loadedLimit) {
                     TextView more = text(12); more.setText(R.string.ide_more_files);
                     more.setOnClickListener(v -> { treeLimit += 500; renderTree(project); }); treeRows.addView(more);
                 }
+                if (reveal != null && reveal.equals(treeReveal)) {
+                    treeReveal = null;
+                    View target = treeRows.findViewWithTag(reveal);
+                    if (target == null) Toast.makeText(this, R.string.ide_tree_reveal_limited, Toast.LENGTH_SHORT).show();
+                    else treeRows.getViewTreeObserver().addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+                        @Override public void onGlobalLayout() {
+                            treeRows.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                            if (generation == treeGeneration && project.equals(toolProject))
+                                treeScroll.scrollTo(0,Math.max(0,target.getTop()-dp(32)));
+                        }
+                    });
+                }
+                refreshTreeTools();
             });
         });
     }
-    private void collectTree(File file, File boundary, int limit, int depth, Set<String> expanded, List<File> files, List<Integer> depths, Set<String> visited) throws IOException {
+    private void collectTree(File file, File boundary, int limit, int depth, Set<String> expanded, List<File> files, List<Integer> depths, Set<String> visited, boolean expandAll) throws IOException {
         if (depth > 30 || files.size() >= limit || Thread.currentThread().isInterrupted()) return;
         File checked = workspace.checked(file);
         if (!checked.equals(boundary) && !checked.getPath().startsWith(boundary.getPath() + File.separator)) return;
         files.add(file); depths.add(depth);
+        if (expandAll && file.isDirectory()) expanded.add(file.getAbsolutePath());
         if (!file.isDirectory() || !expanded.contains(file.getAbsolutePath()) || !visited.add(checked.getCanonicalPath())) return;
         File[] children = checked.listFiles(); if (children == null) return;
         Arrays.sort(children, (a, b) -> a.isDirectory() != b.isDirectory() ? (a.isDirectory() ? -1 : 1) : a.getName().compareToIgnoreCase(b.getName()));
-        for (File child : children) { try { workspace.checked(child); } catch (IOException ignored) { continue; } collectTree(child, boundary, limit, depth + 1, expanded, files, depths, visited); }
+        for (File child : children) { try { workspace.checked(child); } catch (IOException ignored) { continue; } collectTree(child, boundary, limit, depth + 1, expanded, files, depths, visited, expandAll); }
     }
     private void showFileActions(File project, File file, View anchor) {
         PopupMenu menu = new PopupMenu(this, anchor);
@@ -3155,7 +3279,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                 }
                 return;
             }
-            if(("run".equals(action)||"debug".equals(action))&&linuxRunPanel!=null&&linuxRunPanel.isRunning()) {
+            if(("run".equals(action)||"debug".equals(action))&&linuxRunPanel!=null&&linuxRunPanel.isRunning()
+                    && IdeJobStore.active(state)) {
                 editorFullscreen=false;applyFullscreen();showBottomPane(BottomPane.PROGRAM);return;
             }
             if(("run".equals(action)||"debug".equals(action))&&IdeJobStore.active(state)) {
@@ -4104,6 +4229,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                     nativeBuildActive = taskActive; nativeLinuxTask = matchingLinuxTask;
                     if (activeChanged && workspaceToolbar != null) refreshWorkspaceActions();
                     if (justFinished && linuxWorkspace && activePane == ProjectPane.BUILD && !sidebarHidden && session.treeVisible && !busy) build();
+                    if (justFinished && practicePanel != null) practicePanel.refresh();
                     if (symbolOutline != null && activePane == ProjectPane.OUTLINE && !sidebarHidden && !editorFullscreen)
                         symbolOutline.toolInstalled();
                     if (nativeBuildActive && automaticDiagnostics != null) automaticDiagnostics.paused(true);

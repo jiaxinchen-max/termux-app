@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_practice_notebook">Challenge records</string>
+    <string name="ide_practice_spin">Random challenge</string>
+    <string name="ide_practice_spinning">Drawing…</string>
+    <string name="ide_practice_progress">Solved %1$d/%2$d · %3$d submissions</string>
+    <string name="ide_practice_pool">Equal chance among %1$d never-solved problems</string>
+    <string name="ide_practice_all_solved">All problems solved. Review any problem below.</string>
+    <string name="ide_practice_wrong">Mistakes</string>
+    <string name="ide_practice_solved">Solved</string>
+    <string name="ide_practice_all">All problems</string>
+    <string name="ide_practice_no_mistakes">No failed judgements yet.</string>
+    <string name="ide_practice_no_solved">No solved problems yet.</string>
+    <string name="ide_practice_attempts">Submissions %1$d · Failed %2$d · Current round %3$d</string>
+    <string name="ide_practice_successes">Submissions per successful round: %1$s</string>
+    <string name="ide_practice_last_rate">Latest pass rate: %1$.0f%%</string>
+    <string name="ide_practice_legacy">Earlier history was unavailable; only the last saved judgement was recovered.</string>
+    <string name="ide_practice_counting">One completed judgement counts as one submission, including the successful one. Compilation errors do not count.</string>
+    <string name="ide_practice_task_active">Wait for the running task to finish before drawing.</string>
+    <string name="ide_practice_picked">Selected: %1$d. %2$s</string>
+    <string name="ide_practice_open">Open challenge</string>
+    <string name="ide_practice_refresh">Refresh challenge records</string>
+    <string name="ide_practice_solved_badge">✓ %1$d. %2$s</string>
+    <item name="ide_practice_panel" type="id"/>
+    <item name="ide_practice_spin" type="id"/>
+    <item name="ide_practice_draw_dialog" type="id"/>
+    <item name="ide_practice_brain" type="id"/>
+    <item name="ide_practice_draw_result" type="id"/>
+    <item name="ide_practice_draw_start" type="id"/>
+    <item name="ide_practice_filter" type="id"/>
+    <item name="ide_practice_rows" type="id"/>
+    <item name="ide_practice_open" type="id"/>
+    <item name="ide_practice_selection" type="id"/>
+    <string name="ide_practice_brain_thinking">Ideas are flying…</string>
+    <string name="ide_practice_brain_chosen">Your next challenge</string>
+    <string name="ide_practice_redraw_help">Tap the brain to draw again. Picks a different problem when more than one is available.</string>
+    <string name="ide_practice_start_help">Open the selected solution without overwriting existing code.</string>
+    <string name="ide_practice_filter_help">Filter mistakes, solved problems or all problems. Tap a problem to open its solution.</string>
+</resources>

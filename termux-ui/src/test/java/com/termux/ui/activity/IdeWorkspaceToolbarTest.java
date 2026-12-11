@@ -24,6 +24,32 @@ import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class) @Config(sdk=26)
 public class IdeWorkspaceToolbarTest {
+    @Test public void algorithmNotebookHasItsOwnRailEntryWithoutChangingOtherProjects() {
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get(); activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+            SharedPreferences preferences = activity.getSharedPreferences("termux_ide", 0);
+            preferences.edit().clear().putString("workspace_shortcuts", "FILES,TERMINAL").commit();
+            IdeWorkspaceToolbar toolbar = new IdeWorkspaceToolbar(activity, a -> true, a -> false, a -> {}, () -> {}, () -> {});
+            toolbar.setCapabilities(IdeProjectCapabilities.LINUX_JAVA);
+            assertFalse(toolbar.isPinned(IdeWorkspaceToolbar.Action.PRACTICE));
+            toolbar.setAlgorithm(true); assertTrue(toolbar.isPinned(IdeWorkspaceToolbar.Action.PRACTICE));
+            toolbar.setAlgorithm(false); assertFalse(toolbar.isPinned(IdeWorkspaceToolbar.Action.PRACTICE));
+            assertEquals("FILES,TERMINAL", preferences.getString("workspace_shortcuts", ""));
+            String defaults = "FILES,PROJECT_SEARCH,OUTLINE,BUILD,GRADLE_TASKS,TERMINAL,BUILD_LOG,RUN_LOGS";
+            preferences.edit().putString("workspace_shortcuts", defaults).commit();
+            IdeWorkspaceToolbar full = new IdeWorkspaceToolbar(activity, a -> true, a -> false, a -> {}, () -> {}, () -> {});
+            full.setAlgorithm(true);
+            for (IdeProjectCapabilities kind : new IdeProjectCapabilities[]{IdeProjectCapabilities.LINUX_JAVA, IdeProjectCapabilities.LINUX_NATIVE}) {
+                full.setCapabilities(kind);
+                ViewGroup shortcuts = (ViewGroup) ((ScrollView) full.findViewById(R.id.ide_workspace_shortcuts)).getChildAt(0);
+                assertEquals(8, shortcuts.getChildCount());
+                assertTrue(full.isPinned(IdeWorkspaceToolbar.Action.PRACTICE));
+                assertTrue(full.isPinned(IdeWorkspaceToolbar.Action.TERMINAL));
+                assertTrue(full.isPinned(IdeWorkspaceToolbar.Action.BUILD_LOG));
+            }
+            assertEquals(defaults, preferences.getString("workspace_shortcuts", ""));
+        }
+    }
     @Test public void linuxGetsPaneNavigationWithoutExecutionOrOverwritingAndroidShortcuts() {
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);

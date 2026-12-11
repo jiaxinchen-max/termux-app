@@ -47,6 +47,47 @@ public class IdeWorkbenchInteractionTest {
         if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++){View r=described(((ViewGroup)view).getChildAt(i),description);if(r!=null)return r;}
         return null;
     }
+    @Test public void projectTreeToolsExpandCollapseAndRevealCurrentFile() throws Exception {
+        File nested = new File(project,"src/main/java"); assertTrue(nested.mkdirs());
+        File source = new File(nested,"Example.java"); Files.write(source.toPath(),"class Example {}".getBytes("UTF-8"));
+        ReflectionHelpers.callInstanceMethod(activity,"openFile",ReflectionHelpers.ClassParameter.from(File.class,source),
+            ReflectionHelpers.ClassParameter.from(String.class,null),ReflectionHelpers.ClassParameter.from(String.class,null));
+        drain(); click(Action.FILES); drain();
+        LinearLayout rows=ReflectionHelpers.getField(activity,"treeRows");
+        assertTrue(activity.findViewById(R.id.ide_tree_locate).isEnabled());
+        activity.findViewById(R.id.ide_tree_collapse).performClick(); drain();
+        assertEquals(1,rows.getChildCount()); assertNull(rows.findViewWithTag(source.getPath()));
+        host.recreate();activity=host.get();drain();rows=ReflectionHelpers.getField(activity,"treeRows");
+        assertEquals(1,rows.getChildCount());
+        activity.findViewById(R.id.ide_tree_locate).performClick(); drain();
+        assertNotNull(rows.findViewWithTag(source.getPath()));
+        activity.findViewById(R.id.ide_tree_collapse).performClick(); drain();
+        activity.findViewById(R.id.ide_tree_expand).performClick(); drain();
+        assertNotNull(rows.findViewWithTag(source.getPath()));
+        click(Action.TOOLS); drain();
+        assertEquals(View.GONE,activity.findViewById(R.id.ide_project_tree_toolbar).getVisibility());
+        click(Action.FILES); drain();
+        assertEquals(View.VISIBLE,activity.findViewById(R.id.ide_project_tree_toolbar).getVisibility());
+    }
+    @Test public void projectTreeExpansionPagesAndLocateLoadsPastFirstPage() throws Exception {
+        for(int i=0;i<510;i++) Files.write(new File(project,String.format("item%03d.txt",i)).toPath(),new byte[0]);
+        File nested=new File(project,"nested/deeper");assertTrue(nested.mkdirs());
+        File deep=new File(nested,"Leaf.java");Files.write(deep.toPath(),"class Leaf {}".getBytes("UTF-8"));
+        // Symlinks must neither escape the project nor recurse forever.
+        Files.createSymbolicLink(new File(project,"cycle").toPath(),project.toPath());
+        Files.createSymbolicLink(new File(project,"outside").toPath(),project.getParentFile().toPath());
+        activity.findViewById(R.id.ide_tree_expand).performClick();drain();
+        LinearLayout rows=ReflectionHelpers.getField(activity,"treeRows");
+        assertNotNull(rows.findViewWithTag(deep.getPath()));
+        assertNull(rows.findViewWithTag(new File(project,"outside").getPath()));
+        assertEquals(501,rows.getChildCount()); rows.getChildAt(500).performClick();drain();
+        assertNotNull(rows.findViewWithTag(new File(project,"item509.txt").getPath()));
+        editor("zzCurrent.java");
+        activity.findViewById(R.id.ide_tree_collapse).performClick();drain();
+        assertEquals(1,rows.getChildCount());
+        activity.findViewById(R.id.ide_tree_locate).performClick();drain();
+        assertNotNull(rows.findViewWithTag(new File(project,"zzCurrent.java").getPath()));
+    }
     @Test public void sideToolsToggleKeepRailAndNeverSubmitRunOrDebug()throws Exception {
         for(Action action:new Action[]{Action.PROJECT_SEARCH,Action.OUTLINE,Action.TOOLS,Action.BUILD,Action.GRADLE_TASKS,Action.DEBUG_PANEL,Action.RUN_PANEL}) {
             click(action);drain();assertTrue(action.name(),selected(action));

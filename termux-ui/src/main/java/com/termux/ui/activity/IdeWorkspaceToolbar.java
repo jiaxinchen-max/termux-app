@@ -33,6 +33,7 @@ final class IdeWorkspaceToolbar extends LinearLayout {
         FILES(R.string.ide_files, R.drawable.local_games_ic_folder, true),
         PROJECT_SEARCH(R.string.ide_project_search, R.drawable.ide_ic_search, true),
         OUTLINE(R.string.ide_symbol_outline, R.drawable.ide_ic_symbol_outline, true),
+        PRACTICE(R.string.ide_practice_notebook, R.drawable.ide_ic_practice, true),
         PROJECT_INDEX(R.string.ide_project_index, R.drawable.local_games_ic_library, true),
         BUILD(R.string.ide_build, R.drawable.ide_ic_build, true),
         DEBUG(R.string.ide_debug, R.drawable.ide_ic_debug, true),
@@ -104,7 +105,7 @@ final class IdeWorkspaceToolbar extends LinearLayout {
             this.title = title; this.icon = icon; this.project = project;
         }
         boolean canPin() { return project && this != SYNC && this != DEBUG && this != RUN && this != STOP
-            && this != RUN_PANEL && this != DEBUG_PANEL; }
+            && this != RUN_PANEL && this != DEBUG_PANEL && this != PRACTICE; }
         boolean supports(IdeProjectCapabilities kind) {
             switch (this) {
                 case RUN: case DEBUG: case STOP: case RUN_PANEL: case DEBUG_PANEL: return kind.linux;
@@ -135,6 +136,7 @@ final class IdeWorkspaceToolbar extends LinearLayout {
     private final LinearLayout shortcuts;
     private final Button pin, overflow;
     private IdeProjectCapabilities capabilities = IdeProjectCapabilities.ANDROID;
+    private boolean algorithm;
     private final Predicate<Action> enabled, selected;
     private final Consumer<Action> run;
 
@@ -198,6 +200,10 @@ final class IdeWorkspaceToolbar extends LinearLayout {
     }
 
     boolean isPinned(Action action) { return buttons.containsKey(action); }
+    void setAlgorithm(boolean value) {
+        if (algorithm == value) return;
+        algorithm = value; renderShortcuts();
+    }
     void setCapabilities(IdeProjectCapabilities kind) {
         if (capabilities == kind) return;
         capabilities = kind;
@@ -228,7 +234,18 @@ final class IdeWorkspaceToolbar extends LinearLayout {
         buttons.clear();
         EnumSet<Action> visible = pinned.clone();
         visible.removeIf(action -> !action.supports(capabilities));
+        if (algorithm) visible.add(Action.PRACTICE);
         if (capabilities.linux) { visible.add(Action.DEBUG_PANEL); visible.add(Action.RUN_PANEL); }
+        if (algorithm) {
+            // Keep the notebook visible within the existing eight-tool limit.
+            // Spilled tools stay in More; the user's saved pins are unchanged.
+            if (visible.size() > LIMIT) visible.remove(Action.GRADLE_TASKS);
+            if (visible.size() > LIMIT) visible.remove(Action.DEBUG_PANEL);
+            Action[] order = Action.values();
+            for (int i = order.length - 1; i >= 0 && visible.size() > LIMIT; i--)
+                if (order[i] != Action.FILES && order[i] != Action.PRACTICE && order[i] != Action.RUN_PANEL)
+                    visible.remove(order[i]);
+        }
         for (Action action : visible) {
             Button button = railButton(action.title, action.icon);
             button.setOnClickListener(view -> run.accept(action));
