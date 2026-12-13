@@ -42,14 +42,25 @@ public class IdeAgentKeysBarTest {
                 assertEquals(java.util.Arrays.asList("UP","DOWN","HOME","END"),navigation);assertEquals("AA",input.getText().toString());
                 pager.setCurrentItem(1,false);layout(root);keys.position(input,300,edge);press(pager,"z");assertEquals("AAz",input.getText().toString());
                 assertEquals(1,activity.getSharedPreferences(IdeEditorSettings.PREFERENCES,0).getInt("agentKeyboardPage",-1));assertEquals(2,activity.getSharedPreferences(IdeEditorSettings.PREFERENCES,0).getInt("keyboardPage",-1));
-                keys.position(input,0,origin[1]+800);ime.apply(input,0,origin[1],origin[1]+800-height);assertEquals(View.VISIBLE,keys.getVisibility());assertTrue(layer.getTranslationY()<0);
+                freezePan(ime);float beforeResize=layer.getTranslationY();ime.apply(input,180,origin[1],origin[1]+620-height);
+                assertTrue("Changed IME height must release navigation freeze",layer.getTranslationY()>beforeResize);
+                freezePan(ime);keys.position(input,0,origin[1]+800);layout(root);ime.apply(input,0,origin[1],origin[1]+800-height);
+                assertEquals(View.VISIBLE,keys.getVisibility());assertEquals("Hidden IME must restore the whole workspace",0,layer.getTranslationY(),0);
+                assertEquals(height,((ViewGroup.MarginLayoutParams)composer.getLayoutParams()).bottomMargin);
+                int[] composerAt=new int[2],keysAt=new int[2];composer.getLocationOnScreen(composerAt);keys.getLocationOnScreen(keysAt);
+                assertEquals("Persistent keys must not cover the composer",keysAt[1],composerAt[1]+composer.getHeight());
                 activity.getSharedPreferences(IdeEditorSettings.PREFERENCES,0).edit().putBoolean("extraKeys",false).apply();
                 org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
                 keys.position(input,0,origin[1]+800);ime.apply(input,0,origin[1],origin[1]+800);assertEquals(View.GONE,keys.getVisibility());assertEquals(0,keys.reservedHeight(input));assertEquals(0,layer.getTranslationY(),0);
+                assertEquals(0,((ViewGroup.MarginLayoutParams)composer.getLayoutParams()).bottomMargin);
                 press(pager,"z");assertEquals("AAz",input.getText().toString());
             }
             assertEquals(1,root.getChildCount());
         }
+    }
+    private static void freezePan(IdeImeController ime){
+        long now=android.os.SystemClock.uptimeMillis();MotionEvent down=MotionEvent.obtain(now,now,MotionEvent.ACTION_DOWN,100,300,0),move=MotionEvent.obtain(now,now+20,MotionEvent.ACTION_MOVE,100,420,0);
+        try{ime.touch(down);ime.touch(move);}finally{down.recycle();move.recycle();}
     }
     private static void press(IdeEditorKeyboardView pager,String key){ExtraKeysView grid=pager.keys();assertNotNull(grid);for(int i=0;i<grid.getChildCount();i++)if(key.contentEquals(grid.getChildAt(i).getContentDescription())){grid.getChildAt(i).performClick();return;}fail("No key "+key);}
     private static void layout(View view){view.measure(View.MeasureSpec.makeMeasureSpec(400,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(800,View.MeasureSpec.EXACTLY));view.layout(0,0,400,800);}

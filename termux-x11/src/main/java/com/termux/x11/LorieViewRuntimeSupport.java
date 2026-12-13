@@ -222,7 +222,9 @@ final class X11ServerConnector {
     @NonNull
     private final Runnable mRetryConnectRunnable = this::tryConnect;
     @Nullable
-    private ICmdEntryInterface mService;
+    private volatile ICmdEntryInterface mService;
+    private volatile boolean detached;
+    @Nullable private IBinder.DeathRecipient deathRecipient;
 
     X11ServerConnector(@NonNull Handler handler, @NonNull Host host) {
         mHandler = handler;
@@ -230,22 +232,26 @@ final class X11ServerConnector {
     }
 
     void onReceiveConnection(@Nullable Intent intent) {
+        if(detached)return;
         Bundle bundle = intent == null ? null : intent.getBundleExtra(null);
         IBinder binder = bundle == null ? null : bundle.getBinder(null);
         if (binder == null)
             return;
 
-        mService = ICmdEntryInterface.Stub.asInterface(binder);
+        unlinkDeathRecipient();
+        ICmdEntryInterface connection=ICmdEntryInterface.Stub.asInterface(binder);
+        mService = connection;
         try {
-            mService.asBinder().linkToDeath(() -> {
-                mService = null;
-
-                Log.v("Lorie", "Disconnected");
+            deathRecipient=() -> {
                 mHost.runOnUiThread(() -> {
+                    if(detached||mService!=connection)return;
+                    mService = null;
+                    Log.v("Lorie", "Disconnected");
                     LorieView.connect(-1);
                     mHost.onX11ServerConnectionChanged();
                 });
-            }, 0);
+            };
+            connection.asBinder().linkToDeath(deathRecipient, 0);
         } catch (RemoteException ignored) {
         }
 
@@ -267,6 +273,7 @@ final class X11ServerConnector {
     }
 
     boolean tryConnect() {
+        if(detached)return false;
         if (LorieView.xConnected()) {
             // The native connection is process-wide while more than one embedded host may have
             // a registered receiver. Every host still needs to reconcile its own view state.
@@ -301,11 +308,19 @@ final class X11ServerConnector {
     }
 
     void detach() {
+        detached=true;
         mHandler.removeCallbacks(mRetryConnectRunnable);
+        unlinkDeathRecipient();
         mService = null;
     }
 
+    private void unlinkDeathRecipient(){
+        ICmdEntryInterface service=mService;IBinder.DeathRecipient recipient=deathRecipient;deathRecipient=null;
+        if(service!=null&&recipient!=null)try{service.asBinder().unlinkToDeath(recipient,0);}catch(Exception ignored){}
+    }
+
     private void scheduleReconnect() {
+        if(detached)return;
         mHandler.removeCallbacks(mRetryConnectRunnable);
         mHandler.postDelayed(mRetryConnectRunnable, 250);
     }

@@ -32,7 +32,7 @@
     <string name="ide_agent_tools">工具</string>
     <string name="ide_agent_tools_count">工具 · %1$d</string>
     <string name="ide_agent_context">添加上下文</string>
-    <string-array name="ide_agent_tool_labels"><item>读取文件</item><item>列出目录</item><item>查找文件</item><item>搜索内容</item><item>写入文件</item><item>编辑文件</item><item>Shell 命令</item><item>持久记忆</item><item>任务计划</item></string-array>
+    <string-array name="ide_agent_tool_labels"><item>读取文件</item><item>列出目录</item><item>查找文件</item><item>搜索内容</item><item>写入文件</item><item>编辑文件</item><item>Shell 命令</item><item>持久记忆</item><item>任务计划</item><item>IDE 状态</item><item>IDE 构建</item><item>IDE 运行/安装</item><item>IDE 调试</item><item>IDE 诊断日志</item><item>等待 IDE 任务</item><item>子 Agent</item><item>查看运行画面</item></string-array>
     <string name="ide_agent_fetch_models">获取模型</string>
     <string name="ide_agent_models_fetching">正在读取模型列表…</string>
     <string name="ide_agent_models_found">发现 %1$d 个模型，点击模型输入框选择。</string>
@@ -48,4 +48,19 @@
     <string name="ide_agent_you">你</string>
     <string name="ide_agent_thinking">正在思考…</string>
     <string name="ide_agent_file_key_only">保存文件仅在代码编辑器中可用</string>
+    <string name="ide_agent_reasoning">思考级别</string>
+    <string name="ide_agent_reasoning_format">思考协议</string>
+    <string name="ide_agent_reasoning_hint">服务端默认不附加思考参数；其他选项需要服务端与模型支持。Qwen 协议只提供开启/关闭，不区分思考强度。</string>
+    <string-array name="ide_agent_reasoning_labels"><item>服务端默认</item><item>关闭</item><item>极低</item><item>低</item><item>中</item><item>高</item><item>极高</item></string-array>
+    <string-array name="ide_agent_reasoning_switch_labels"><item>服务端默认</item><item>关闭</item><item>开启</item></string-array>
+    <string-array name="ide_agent_reasoning_formats"><item>OpenAI · reasoning_effort</item><item>Qwen · enable_thinking</item><item>Qwen 本地 · chat_template_kwargs</item></string-array>
+    <string name="ide_agent_reasoning_reset">恢复服务端默认</string>
+    <string name="ide_agent_reasoning_default_short">默认</string>
+    <string name="ide_agent_mode">运行模式</string>
+    <string-array name="ide_agent_mode_labels"><item>Manual · 修改和执行逐次确认</item><item>Accept edits · 自动接受文件编辑</item><item>Auto · 自动批准编辑、IDE 操作和 Shell</item><item>Plan · 只读分析</item></string-array>
+    <string-array name="ide_agent_mode_short"><item>手动</item><item>编辑</item><item>自动</item><item>计划</item></string-array>
+    <string name="ide_agent_mode_hint">Auto 下 Shell 具有 Termux 权限，工程工作目录不是文件系统沙箱。APK 安装仍需确认。子 Agent 为只读，访问同一工程文件。</string>
+    <string name="ide_agent_subagents">子 Agent</string>
+    <string name="ide_agent_no_subagents">当前会话没有子 Agent</string>
+    <string name="ide_agent_subagents_active">%1$d 个子 Agent 运行中</string>
 </resources>

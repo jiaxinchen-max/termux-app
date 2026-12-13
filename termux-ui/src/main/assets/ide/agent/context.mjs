@@ -2,6 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 
+/** Typed raster payloads are binary, not text; redacting base64 corrupts short-key sessions. */
+export function credentialSafeJson(value,redact){
+  const raster=data=>typeof data==='string'&&data.length<=327680&&/^(?:\/9j\/|iVBORw0KGgo)/.test(data)&&/^[A-Za-z0-9+/]+={0,2}$/.test(data);
+  return JSON.stringify(value,function(name,entry){
+    if(typeof entry!=='string')return entry;
+    if(name==='data'&&this.type==='image'&&['image/jpeg','image/png'].includes(this.mimeType)&&raster(entry))return entry;
+    if(name==='url'&&/^data:image\/(?:jpeg|png);base64,/.test(entry)&&raster(entry.slice(entry.indexOf(',')+1)))return entry;
+    return redact(entry);
+  });
+}
+
 export function atomicText(file, text) {
   fs.mkdirSync(path.dirname(file), {recursive:true, mode:0o700});
   const temporary = file + '.' + randomUUID() + '.tmp';
@@ -73,7 +84,7 @@ export function persistentSession(sdk, config, redact) {
   const manager=sdk.SessionManager.continueRecent(config.project,dir);
   if(manager.getHeader()?.cwd!==config.project)throw new Error('拒绝恢复其他项目的会话');
   const append=manager.appendMessage.bind(manager);
-  manager.appendMessage=message=>append(JSON.parse(JSON.stringify(message,(_,value)=>typeof value==='string'?redact(value):value)));
+  manager.appendMessage=message=>append(JSON.parse(credentialSafeJson(message,redact)));
   const compact=manager.appendCompaction.bind(manager);
   manager.appendCompaction=(summary,...args)=>compact(redact(summary),...args);
   if(config.recoverPrompt) {

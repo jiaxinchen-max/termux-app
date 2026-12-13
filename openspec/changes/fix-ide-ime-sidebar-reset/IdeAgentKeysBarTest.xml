@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.activity.IdeAgentKeysBarTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-13T12:55:46" hostname="FW97X1MQVQ" time="2.911">
+  <properties/>
+  <testcase name="agentKeysShareLayoutsRouteNativeTextAndLeaveWorkspaceDimensionsUnchanged" classname="com.termux.ui.activity.IdeAgentKeysBarTest" time="2.911"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

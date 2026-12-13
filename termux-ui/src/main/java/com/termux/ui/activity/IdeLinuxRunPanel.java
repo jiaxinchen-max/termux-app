@@ -206,6 +206,33 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
         state.putBoolean("debug",debugging);state.putBoolean("restoreOnly",true);if(graphics!=null)graphics.save(state);return state;
     }
     String request() { return request; }
+    CompletableFuture<org.json.JSONObject> screenshot(String expected,int maxEdge) {
+        CompletableFuture<org.json.JSONObject> result=new CompletableFuture<>();
+        if(closed||!request.equals(expected)||isConsole()||display==null||!bound){result.completeExceptionally(new java.io.IOException("当前工程没有已连接的图形运行窗口；控制台请使用 ide_logs"));return result;}
+        display.captureFrame(maxEdge).whenComplete((bitmap,error)->{
+            if(error!=null){result.completeExceptionally(error);return;}
+            try{io.execute(()->{
+                android.graphics.Bitmap current=bitmap;
+                try{
+                    if(closed||!request.equals(expected))throw new java.io.IOException("运行窗口已关闭或变化");
+                    java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();
+                    for(int quality=85;;quality-=15){
+                        bytes.reset();if(!current.compress(android.graphics.Bitmap.CompressFormat.JPEG,quality,bytes))throw new java.io.IOException("无法编码运行截图");
+                        if(bytes.size()<=240*1024)break;
+                        if(quality<=40){
+                            android.graphics.Bitmap smaller=android.graphics.Bitmap.createScaledBitmap(current,Math.max(1,current.getWidth()*3/4),Math.max(1,current.getHeight()*3/4),true);
+                            if(current!=bitmap)current.recycle();current=smaller;quality=100;
+                        }
+                    }
+                    if(closed)throw new java.io.IOException("运行窗口已关闭");
+                    result.complete(new org.json.JSONObject().put("project",project).put("request",request).put("scope","x11_presented_viewport")
+                        .put("width",current.getWidth()).put("height",current.getHeight()).put("captured_at",System.currentTimeMillis())
+                        .put("mime_type","image/jpeg").put("data",android.util.Base64.encodeToString(bytes.toByteArray(),android.util.Base64.NO_WRAP)));
+                }catch(Exception failure){result.completeExceptionally(failure);}
+                finally{if(current!=bitmap)current.recycle();bitmap.recycle();}
+            });}catch(RejectedExecutionException closed){bitmap.recycle();result.completeExceptionally(closed);}
+        });return result;
+    }
     boolean isRunning() { return initializing || active; }
     void show(boolean shown) {
         if(visible==shown&&getVisibility()==(shown?VISIBLE:GONE))return;

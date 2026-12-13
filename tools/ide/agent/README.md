@@ -6,7 +6,7 @@ it is neither embedded in the APK nor loaded as an ART/JVM plugin.
 
 - Upstream provenance: `upstream.json`. The npm tarball is pinned by size and
   SHA256, with its published SHA512 integrity independently checked during audit.
-- The APK contains `ide/agent/bridge.mjs`, `policy.mjs`, the MIT license, a pin,
+- The APK contains `ide/agent/bridge.mjs`, `policy.mjs`, `ide-tools.mjs`, the MIT license, a pin,
   and npm manifests. `package-lock.json` fixes the dependency closure; its SHA256
   is in `component.properties`. Dependencies retain their npm integrity hashes.
 - Installation uses the existing component downloader, private component storage,
@@ -33,17 +33,23 @@ it is neither embedded in the APK nor loaded as an ART/JVM plugin.
   restarts its engine before the next request, so the actual API model changes.
 - Individual tools can be enabled/disabled, including an empty tool set for chat.
   Selections persist on device, are passed into pi's allowed tool list and checked
-  again by the tool-call hook. Write/edit/shell/memory mutations still require
-  confirmation. Enabling shell allows commands to perform other file operations;
+  again by the tool-call hook and host IDE dispatcher. The selected execution mode
+  controls confirmation. Enabling shell allows commands to perform other file operations;
   tool selection is not an OS permission sandbox.
 - Read/list/find/grep tools operate inside the canonical project root. The adapter
   rejects traversal and outward/dangling symlinks, blocks common credential files
   and Git internals (including aliases), and excludes those files from recursive
   grep. Search scope is narrowed through `path`; the adapter reserves grep's
   `glob` for these exclusions.
-- Write/edit and every shell command require a user confirmation. Shell commands
-  retain Termux permissions: this is a visible approval boundary, not an OS
-  sandbox. No automatic approval mode is enabled.
+- Manual is the default: reads run directly; edits, shell, IDE control and memory
+  changes require confirmation. Accept edits also permits write/edit directly,
+  while execution still requires confirmation. Auto permits edits, shell, IDE
+  control and memory changes directly. Plan prohibits mutations, shell, building
+  and debugger control; it permits reading, planning and read-only delegation.
+  APK installation always requires confirmation and uses Android's system installer.
+  Shell commands retain Termux permissions; the working directory is not an OS
+  sandbox. Mode changes are disabled while a turn is running and take effect on
+  the next engine launch. Legacy settings migrate to Manual.
 - Sending saves open buffers; the editor is read-only during a turn. On completion
   clean project buffers and the tree refresh; SDK source tabs and unsaved changes
   are preserved.
@@ -58,9 +64,9 @@ it is neither embedded in the APK nor loaded as an ART/JVM plugin.
 - Long-term project facts and cross-project user preferences are separate Markdown
   files under `no_backup/ide-agent`, outside the replaceable engine directory.
   Both have view/edit/clear dialogs in the Agent menu. The `memory` tool can read,
-  remember or forget exact entries; every model-initiated change requires approval.
+  remember or forget exact entries; changes follow the selected mode's policy.
   Memories are included in subsequent requests to the user's configured service.
-- Opening Agent creates a project-root `AGENTS.md` if absent, from the bundled
+- Outside Plan mode, opening Agent creates a project-root `AGENTS.md` if absent, from the bundled
   Termux/Bionic build/run guide. Only recognized pristine shipped templates are
   upgraded; customized project instructions are preserved. The guide
   covers Android/Gradle/aapt2/adapted NDK, JVM console, native CMake/X11 and Algorithm
@@ -98,6 +104,63 @@ the dependency lock on the device or remote builder, updating pins, and rerunnin
 the targeted settings/toolbar, device policy, tool-loop and UI approval tests.
 Standalone JVM component builds and local containers are not involved.
 
+IDE tools reuse the existing Android foreground build service and synchronized
+project model rather than synthesizing shell build commands:
+
+- `ide_status` reports the current project, job, Gradle tasks/application variants,
+  Linux targets and debugger snapshot. Android projects must sync before selecting
+  a model task or launch target.
+- `ide_build` starts sync/build/make/clean/rebuild or a task present in the Android
+  model. Linux supports build/clean/configure/prepare/check; prepare installs only
+  that profile's missing tools, including native debugger dependencies.
+- `ide_wait` waits at most 60 seconds and returns the real job state. Submission
+  is not completion. `ide_logs` reads bounded build/console output, or Android
+  runtime output received through the existing project application log bridge.
+- `ide_run` uses the embedded Program pane for Linux/Java/GTK/Qt and the selected
+  solution file for Algorithm projects. Android start launches an installed model
+  application; install opens the system installer and reports that user action is
+  required. Stop is scoped to the current project's IDE job.
+- `ide_debug` reuses Linux Java JDI/native GDB: breakpoints, pause/continue,
+  stepping, thread/frame selection and local-variable/child inspection. Snapshots
+  include pause IDs and job state; callers must query after submitted commands.
+  Android application debugging is not connected.
+- `ide_screenshot` copies the current project's active embedded X11 Surface via
+  Android PixelCopy, including GPU-rendered contents. It expands the Program
+  pane and returns the presented viewport, not the IDE, system display, other
+  applications or off-viewport content in native-size scrolling mode. Console
+  projects use `ide_logs`; external Android app capture is not supported.
+  Project/job/request identities are checked before and after capture. An
+  unready, changed or ended surface fails explicitly. There is no ADB, root,
+  MediaProjection permission or new native capture engine.
+  The image is sent as a pi image tool result, converted by the existing SDK
+  to an OpenAI-compatible `image_url`, with timestamp, dimensions and job ID as
+  text metadata. The user's model service must support visual input; unsupported
+  services retain their API error rather than silently substituting a text path.
+  Capture is read-only in all four modes, can be disabled in tool selection and
+  is not exposed to child agents. The maximum output edge is 256–1600 pixels
+  (1280 default), JPEG is bounded to 240 KiB, startup is bounded, and temporary
+  bitmaps are recycled. Images remain in the private SDK conversation for model
+  context/history; only text metadata enters the displayed tool transcript.
+  Binary image payloads are preserved during credential redaction; normal text
+  still redacts configured credentials. No screenshot is written into a project
+  or published automatically.
+
+IDE requests carry unique ownership IDs. Closing/stopping the Agent cancels its
+pending and active jobs and closes its worker; unrelated IDE jobs are preserved.
+The Android host verifies project ownership, tool selection, Plan/child read-only
+permissions and matching manual approvals in addition to the JavaScript gate.
+The Agent can therefore read a failed compilation, edit the source, rebuild,
+run and inspect/debug it through the same IDE paths used by the user.
+
+`subagent` creates a real independent pi SDK session with the same model and
+thinking settings, separate in-memory context and shared read-only project files.
+It has no edit/shell/build/control or nested delegation tools. Spawn returns an
+ID; wait/list/cancel collect and control it. Limits are two concurrent sessions,
+eight retained results, three minutes and eight model requests per child, with
+4096 output tokens per request. Parent completion/stop cancels outstanding
+children; sessions are aborted and disposed. The UI shows the active count and
+offers a child-status list. Child conclusions are reports, not verified edits.
+
 Model discovery reuses the basic toolchain's Termux curl without installing pi/Node
 or relaxing the app-wide Android cleartext policy. It sends only GET /models to
 the supplied API base, allows HTTP/HTTPS with normal TLS verification, disables
@@ -115,12 +178,29 @@ The transcript records an instruction when pi consumes it; Stop records any
 unconsumed messages as cancelled. Messages arriving at the final-turn boundary
 are started through pi rather than left stranded in its queue.
 
+Model and reasoning share one compact pill. It opens an anchored rounded card
+with a blue discrete Material Slider, a model-switch row and a reset-to-server-
+default icon. Releasing the slider commits the selection; its current level is
+previewed while dragging. The model name truncates before the level so the level
+remains visible on narrow screens. Its protocol is configured in Agent settings. OpenAI-compatible effort levels are server default, off, minimal,
+low, medium, high and extra high; off maps to `reasoning_effort: "none"`. Qwen
+uses the pinned SDK's `enable_thinking` format, or `chat_template_kwargs` for
+local Qwen endpoints, and exposes only default/off/on. Server default sends no
+thinking override, preserving existing connections. Unsupported levels/formats
+remain service errors rather than silently falling back. Model and tool changes
+preserve the selection. The provider session receives the selected thinking
+level; reasoning requests retain the SDK/server temperature instead of forcing
+zero. These controls do not replace the configured output-token limit.
+
 Text deltas refresh at most once every 60 ms without postponing the next refresh.
 The transcript follows new text without moving input focus; scrolling up pauses
 following, and returning to the bottom resumes it. The Agent composer uses the
 IDE's existing IME translation controller: the workspace keeps its measured size
 and moves upwards to reveal the composer above the system IME and virtual keys.
-With no IME or virtual keys occupying space, the workspace returns to its position.
+Virtual keys reserve baseline space inside the Agent pane; they do not keep the
+whole workbench translated. Hiding the system IME always restores the workbench
+and sidebar to their original position, including after conversation swipes.
+A changed IME boundary releases the temporary navigation freeze.
 
 Appearance > Virtual keyboard contains the shared editor/Agent visibility switch
 and keyboard schemes. Agent keys remain usable when the system IME is hidden;

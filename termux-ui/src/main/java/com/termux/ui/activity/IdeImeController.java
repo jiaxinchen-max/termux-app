@@ -51,8 +51,12 @@ final class IdeImeController implements AutoCloseable, ViewTreeObserver.OnPreDra
     }
     void layer(View layer) { if (this.layer != layer) { reset(); this.layer = layer; } }
     void active(boolean active) { this.active = active; if (!active) reset(); }
+    float displacement(){return layer==null?0:layer.getTranslationY();}
     private void reset() {
         if(agentKeys!=null)agentKeys.hide();
+        resetPan();
+    }
+    private void resetPan() {
         if (layer != null) layer.setTranslationY(0);
         targetPan = 0; focused = null; keyboardBottom = 0; navigating = false; keyboardRequest = null;
     }
@@ -69,9 +73,14 @@ final class IdeImeController implements AutoCloseable, ViewTreeObserver.OnPreDra
     }
     @Override public boolean onPreDraw() {
         if (!active || layer == null || !layer.isShown()) { reset(); return true; }
-        if (!activity.hasWindowFocus()){if(agentKeys!=null)agentKeys.hide();return true;}
+        if (!activity.hasWindowFocus()){
+            if(agentKeys!=null)agentKeys.hide();
+            WindowInsetsCompat insets=ViewCompat.getRootWindowInsets(root);
+            if(insets==null||!insets.isVisible(WindowInsetsCompat.Type.ime()))resetPan();
+            return true;
+        }
         applyInsets(ViewCompat.getRootWindowInsets(root));
-        return true;
+        return !layer.isLayoutRequested();
     }
     private void applyInsets(WindowInsetsCompat insets) {
         int ime = insets == null || !insets.isVisible(WindowInsetsCompat.Type.ime()) ? 0 : insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
@@ -81,10 +90,13 @@ final class IdeImeController implements AutoCloseable, ViewTreeObserver.OnPreDra
         View focus=activity.getCurrentFocus();
         if(agentKeys!=null)agentKeys.position(focus,ime,safeBottom);
         int reserved=(editorKeys==null?0:editorKeys.reservedHeight(focus))+(agentKeys==null?0:agentKeys.reservedHeight(focus));
+        if(layer!=null&&layer.isLayoutRequested())return;
         apply(focus, ime, safeTop, safeBottom-reserved);
     }
     void apply(View focus, int ime, int safeTop, int safeBottom) {
-        if ((ime <= 0 && (agentKeys==null||agentKeys.reservedHeight(focus)==0)) || focus == null || layer == null || !inside(focus, layer)) { reset(); return; }
+        if (focus == null || layer == null || !inside(focus, layer)) { reset(); return; }
+        // Virtual keys reserve space inside their pane; they must never keep the rail panned.
+        if(ime<=0){resetPan();return;}
         Object request = focus.getTag(R.id.ide_ime_request);
         boolean resume = focus != focused || request != keyboardRequest;
         if (focus instanceof IdeCodeEditor) {
@@ -99,7 +111,7 @@ final class IdeImeController implements AutoCloseable, ViewTreeObserver.OnPreDra
             resume |= input.length()!=inputLength || input.getSelectionStart()!=selectionStart || input.getSelectionEnd()!=selectionEnd;
             inputLength=input.length();selectionStart=input.getSelectionStart();selectionEnd=input.getSelectionEnd();
         }
-        if (resume) navigating = false;
+        if (resume || safeBottom!=keyboardBottom) navigating = false;
         if (focus != focused) { layer.setTranslationY(0); targetPan = 0; }
         focused = focus; keyboardRequest = request;
         Rect anchor = null;

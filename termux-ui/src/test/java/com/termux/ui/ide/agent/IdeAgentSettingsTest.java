@@ -28,6 +28,27 @@ public class IdeAgentSettingsTest {
         assertTrue(settings.withChoices(settings.models,java.util.Collections.emptyList()).tools.isEmpty());
         assertFalse(IdeAgentSettings.unconfigured().withChoices(java.util.Collections.emptyList(),java.util.Collections.emptyList()).configured());
     }
+    @Test public void reasoningIsValidatedAndPreservedAcrossModelAndToolChanges() throws Exception {
+        IdeAgentSettings base=new IdeAgentSettings("https://example.com/v1","a","key",8192).withChoices(java.util.Arrays.asList("a","b"),IdeAgentSettings.TOOL_NAMES);
+        assertEquals("default",base.reasoningLevel);assertEquals("reasoning_effort",base.reasoningFormat);
+        for(String format:IdeAgentSettings.REASONING_FORMATS)for(String level:IdeAgentSettings.reasoningLevels(format)){
+            IdeAgentSettings selected=base.withReasoning(level,format).withModel("b").withChoices(base.models,java.util.Collections.emptyList());
+            assertEquals(level,selected.reasoningLevel);assertEquals(format,selected.reasoningFormat);
+            assertEquals(level,selected.wire().getString("reasoningLevel"));assertEquals(format,selected.wire().getString("reasoningFormat"));
+            assertEquals("key",selected.apiKey);assertTrue(selected.tools.isEmpty());
+        }
+        assertThrows(IllegalArgumentException.class,()->base.withReasoning("extreme","reasoning_effort"));
+        assertThrows(IllegalArgumentException.class,()->base.withReasoning("low","qwen"));
+        assertThrows(IllegalArgumentException.class,()->base.withReasoning("high","unknown"));
+        assertEquals("default",base.reasoningLevel);
+    }
+    @Test public void modesSurviveEveryConfigurationUpdate()throws Exception {
+        IdeAgentSettings base=new IdeAgentSettings("https://example.com/v1","a","key",8192).withChoices(java.util.Arrays.asList("a","b"),IdeAgentSettings.TOOL_NAMES);
+        assertEquals("manual",base.mode);
+        for(String mode:IdeAgentSettings.MODES){IdeAgentSettings next=base.withMode(mode).withModel("b").withReasoning("high","reasoning_effort").withChoices(base.models,java.util.Collections.singletonList("read"));
+            assertEquals(mode,next.mode);assertEquals(mode,next.wire().getString("mode"));assertEquals("key",next.apiKey);}
+        assertThrows(IllegalArgumentException.class,()->base.withMode("unknown"));
+    }
     @Test public void rejectsCredentialUrlsAndUnboundedOutputs() {
         for(String value:new String[]{"file:///tmp/key","http://user:key@example.com/v1","https://example.com/v1?key=secret","https://example.com/v1#key"})
             assertThrows(IllegalArgumentException.class,()->new IdeAgentSettings(value,"model","test",8192));

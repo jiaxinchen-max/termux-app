@@ -1,0 +1,90 @@
+import {randomUUID} from 'node:crypto';
+
+const reads=new Set(['read','ls','find','grep','ide_status','ide_logs','ide_wait','ide_screenshot','update_plan','subagent']);
+export const IDE_TOOLS=['ide_status','ide_build','ide_run','ide_debug','ide_logs','ide_wait','ide_screenshot'];
+export function decision(mode,tool,args={},child=false){
+  if(!['manual','accept_edits','auto','plan'].includes(mode))throw new Error('运行模式无效');
+  const read=reads.has(tool)||tool==='memory'&&args.action==='read'||tool==='ide_debug'&&(args.action??'status')==='status';
+  if(child||mode==='plan')return read?'allow':'deny';
+  if(read)return 'allow';
+  if(tool==='ide_run'&&args.action==='install')return 'ask';
+  if(mode==='auto'||mode==='accept_edits'&&['write','edit'].includes(tool))return 'allow';
+  return 'ask';
+}
+export function ideChannel(emit,redact){
+  const pending=new Map();
+  function request(tool,args,child=false){
+    const id=randomUUID();
+    return new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>{pending.delete(id);reject(new Error('IDE 工具响应超时，请查询状态，不要假定成功'));},80000);
+      pending.set(id,{resolve,reject,timer});emit({type:'ide_request',id,tool,args,child});
+    });
+  }
+  function response(value){const wait=pending.get(value.id);if(!wait)return;pending.delete(value.id);clearTimeout(wait.timer);value.error?wait.reject(new Error(redact(value.error))):wait.resolve(value.result);}
+  function close(){for(const wait of pending.values()){clearTimeout(wait.timer);wait.reject(new Error('Agent 已停止'));}pending.clear();}
+  return {request,response,close};
+}
+export function ideDefinitions(Type,channel,child=false){
+  const action=(...values)=>Type.Optional(Type.Union(values.map(value=>Type.Literal(value))));
+  const optionalString=()=>Type.Optional(Type.String({maxLength:500}));
+  const definitions=[
+    ['ide_status','IDE 状态','读取当前工程类型、同步模型任务、运行状态和调试器状态。',Type.Object({})],
+    ['ide_build','IDE 构建','通过 IDE 前台任务构建，返回真实任务 ID。Android 先 sync，再 build/make/clean/rebuild 或指定模型中存在的 task；Linux 使用 build/clean/configure；prepare/check 调用工程匹配的工具链准备/检查。用 ide_wait 等待、ide_logs 读取编译诊断后修复源码并重试。',Type.Object({action:action('sync','build','make','clean','rebuild','configure','prepare','check'),target:optionalString(),task:optionalString()})],
+    ['ide_run','IDE 运行','通过 IDE 内置程序面板运行 Linux/Java/GTK/Qt，不自行启动 X11。Android start 运行工程模型中的已安装应用，module 用于消歧；Algorithm 的 path 可指定解题文件。install 打开系统安装器，需要用户确认，不代表已安装。stop 按当前工程任务 ID 停止。',Type.Object({action:action('start','stop','install'),target:optionalString(),module:optionalString(),path:optionalString(),job_id:optionalString()})],
+    ['ide_debug','IDE 调试','复用 IDE Java/C/C++ 调试后端。status 返回暂停位置、线程、栈和局部变量；断点行从 1 开始。操作后重新查询状态，command_submitted 不代表命令已完成。Android 应用调试未接通。',Type.Object({action:action('status','start','stop','pause','continue','step-over','step-into','step-out','breakpoint','thread','frame','children'),target:optionalString(),path:optionalString(),line:Type.Optional(Type.Integer({minimum:1,maximum:1000000})),enabled:Type.Optional(Type.Boolean()),thread:optionalString(),frame:optionalString(),handle:optionalString(),offset:Type.Optional(Type.Integer({minimum:0,maximum:100000})),pause_id:Type.Optional(Type.Number())})],
+    ['ide_logs','IDE 诊断日志','读取当前工程构建/运行任务真实日志。source=runtime 读取工程应用的 IDE 日志桥接，其他情况读取构建及控制台输出。filter 为普通子串；分析编译错误时取日志后修改文件，不把启动请求当作成功。',Type.Object({source:action('build','runtime'),job_id:optionalString(),filter:optionalString(),max_chars:Type.Optional(Type.Integer({minimum:1000,maximum:16000}))})],
+    ['ide_wait','等待 IDE 任务','等待指定任务完成，最多 60 秒。仍 active 时继续等待；失败时读取日志后修复，不能声称成功。',Type.Object({job_id:Type.String({maxLength:100}),timeout_seconds:Type.Optional(Type.Integer({minimum:0,maximum:60}))})],
+    ['ide_screenshot','查看运行画面','截取当前工程内置 X11 图形运行窗口的实际 GPU 画面，并以图片返回，供视觉模型检查布局、渲染与运行状态。自动展开程序面板；范围为当前可见渲染视口，原生尺寸滚动时不包含视口外内容。不截取其他应用或系统屏幕；控制台使用 ide_logs。需先 ide_run 启动图形目标，模型服务必须支持图片输入。',Type.Object({max_edge:Type.Optional(Type.Integer({minimum:256,maximum:1600}))})]
+  ];
+  return definitions.filter(([name])=>!child||['ide_status','ide_logs'].includes(name)).map(([name,label,description,parameters])=>({name,label,description,parameters,
+    execute:async(id,args)=>{
+      const value=await channel.request(name,args,child);
+      if(name!=='ide_screenshot')return {content:[{type:'text',text:JSON.stringify(value)}]};
+      const {data,mime_type,...metadata}=value;
+      if(mime_type!=='image/jpeg'||typeof data!=='string'||data.length>327680||!data.startsWith('/9j/')||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))throw new Error('IDE 截图数据无效');
+      return {content:[{type:'text',text:JSON.stringify(metadata)},{type:'image',data,mimeType:mime_type}]};
+    }}));
+}
+
+/** Independent read-only SDK sessions, capped for phones; no nested delegation or edit races. */
+export function subagents(Type,create,emit,redact){
+  const children=new Map();let closing=false;
+  const snapshot=e=>({id:e.id,task:e.task,state:e.state,text:e.text,error:e.error});
+  function update(e){emit({type:'subagent',...snapshot(e)});}
+  async function cancel(e){e.cancelled=true;if(e.session)await e.session.abort();}
+  async function run(e){
+    let timer;
+    try{
+      e.session=await create(e.id);if(e.cancelled||closing)throw new Error('子 Agent 已取消');
+      timer=setTimeout(()=>{e.error='子任务超过三分钟';void cancel(e);},180000);
+      await e.session.prompt(e.task,{expandPromptTemplates:false});
+      if(e.cancelled)throw new Error(e.error||'子 Agent 已取消');
+      const message=[...e.session.messages].reverse().find(m=>m.role==='assistant');
+      if(message?.stopReason==='error')throw new Error(message.errorMessage||'子 Agent 请求失败');
+      e.text=redact(message?.content?.filter(c=>c.type==='text').map(c=>c.text).join('\n')||'无文本结果').slice(0,12000);e.state='completed';
+    }catch(error){e.error=redact(error.message||String(error));e.state=e.cancelled?'cancelled':'failed';}
+    finally{clearTimeout(timer);e.session?.dispose();e.session=null;update(e);}
+  }
+  async function execute(id,args){
+    if(closing)throw new Error('Agent 正在停止');
+    if(args.action==='spawn'){
+      if([...children.values()].filter(e=>e.state==='running').length>=2)throw new Error('最多两个并发子 Agent，请先等待或取消');
+      if(!args.task?.trim()||args.task.length>12000)throw new Error('子任务为空或过长');
+      if(children.size>=8){const old=[...children.values()].find(e=>e.state!=='running');if(!old)throw new Error('子任务已满');children.delete(old.id);}
+      const e={id:randomUUID(),task:redact(args.task),state:'running',text:'',error:'',cancelled:false};children.set(e.id,e);update(e);e.promise=run(e);
+      return {id:e.id,state:e.state,read_only:true};
+    }
+    if(args.action==='list')return [...children.values()].map(snapshot);
+    const e=children.get(args.id);if(!e)throw new Error('没有该子 Agent');
+    if(args.action==='cancel'){await cancel(e);return snapshot(e);}
+    if(args.action!=='wait')throw new Error('未知子任务操作');
+    let timer;try{await Promise.race([e.promise,new Promise(resolve=>{timer=setTimeout(resolve,Math.max(0,Math.min(30,args.timeout_seconds??30))*1000);})]);}finally{clearTimeout(timer);}
+    return snapshot(e);
+  }
+  async function stop(){await Promise.allSettled([...children.values()].filter(e=>e.state==='running').map(cancel));}
+  async function close(){closing=true;await stop();}
+  const tool={name:'subagent',label:'子 Agent',description:'启动独立上下文的只读分析子 Agent；共享当前工程文件，不能编辑、执行命令、构建或继续派生。最多两个并发；spawn 返回 ID 后可并行分工，必须 wait 收集结果。父任务结束或停止会取消未完成子任务。',
+    parameters:Type.Object({action:Type.Union(['spawn','wait','list','cancel'].map(v=>Type.Literal(v))),task:Type.Optional(Type.String({maxLength:12000})),id:Type.Optional(Type.String({maxLength:100})),timeout_seconds:Type.Optional(Type.Integer({minimum:0,maximum:30}))}),
+    execute:async(id,args)=>({content:[{type:'text',text:JSON.stringify(await execute(id,args))}]})};
+  return {tool,stop,close};
+}

@@ -21,15 +21,22 @@ import javax.crypto.spec.GCMParameterSpec;
 @androidx.annotation.RequiresApi(26)
 public final class IdeAgentSettings {
     private static final String ALIAS = "termux.ide.agent.credentials.v1";
-    public final String baseUrl, model, apiKey;
+    public final String baseUrl, model, apiKey, reasoningLevel, reasoningFormat, mode;
+    public static final List<String> MODES=Collections.unmodifiableList(Arrays.asList("manual","accept_edits","auto","plan"));
+    public static final List<String> REASONING_LEVELS=Collections.unmodifiableList(Arrays.asList("default","off","minimal","low","medium","high","xhigh"));
+    public static final List<String> REASONING_FORMATS=Collections.unmodifiableList(Arrays.asList("reasoning_effort","qwen","qwen-chat-template"));
+    public static List<String> reasoningLevels(String format){return "reasoning_effort".equals(format)?REASONING_LEVELS:Arrays.asList("default","off","high");}
     public final int maxTokens;
     public static final int MAX_MODELS=1000;
     public static final List<String> TOOL_NAMES = Collections.unmodifiableList(Arrays.asList(
-        "read", "ls", "find", "grep", "write", "edit", "bash", "memory", "update_plan"));
+        "read", "ls", "find", "grep", "write", "edit", "bash", "memory", "update_plan", "ide_status", "ide_build", "ide_run", "ide_debug", "ide_logs", "ide_wait", "subagent", "ide_screenshot"));
     public final List<String> models, tools;
 
-    private IdeAgentSettings() { this("", "", "", 8192, Collections.emptyList(), TOOL_NAMES); }
-    private IdeAgentSettings(String url, String model, String key, int tokens, Collection<String> models, Collection<String> tools) {
+    private IdeAgentSettings() { this("", "", "", 8192, Collections.emptyList(), TOOL_NAMES,"default","reasoning_effort","manual"); }
+    private IdeAgentSettings(String url, String model, String key, int tokens, Collection<String> models, Collection<String> tools, String level, String format, String mode) {
+        if(!REASONING_FORMATS.contains(format)||!reasoningLevels(format).contains(level))throw new IllegalArgumentException("思考级别或协议无效");
+        if(!MODES.contains(mode))throw new IllegalArgumentException("运行模式无效");this.mode=mode;
+        this.reasoningLevel=level;this.reasoningFormat=format;
         this.baseUrl=url; this.model=model; this.apiKey=key; this.maxTokens=tokens;
         LinkedHashSet<String> choices=new LinkedHashSet<>();
         if(!model.isEmpty())choices.add(model);
@@ -41,12 +48,16 @@ public final class IdeAgentSettings {
         this.tools=Collections.unmodifiableList(new ArrayList<>(allowed));
     }
     public IdeAgentSettings withChoices(Collection<String> models, Collection<String> tools) {
-        return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools);
+        return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode);
     }
     public IdeAgentSettings withModel(String selected) {
         if(!models.contains(selected))throw new IllegalArgumentException("请先添加模型");
-        return new IdeAgentSettings(baseUrl,selected,apiKey,maxTokens,models,tools);
+        return new IdeAgentSettings(baseUrl,selected,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode);
     }
+    public IdeAgentSettings withReasoning(String level,String format){
+        return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,level,format,mode);
+    }
+    public IdeAgentSettings withMode(String mode){return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode);}
     private static List<String> strings(JSONArray values, List<String> fallback) {
         if(values==null)return fallback;
         List<String> result=new ArrayList<>();for(int i=0;i<values.length();i++)result.add(values.optString(i));return result;
@@ -60,7 +71,7 @@ public final class IdeAgentSettings {
             throw new IllegalArgumentException("模型或密钥无效");
         if (tokens < 512 || tokens > 32768) throw new IllegalArgumentException("输出上限范围：512–32768 tokens");
         this.baseUrl = normalized; this.model = model.trim(); this.apiKey = key.trim(); this.maxTokens = tokens;
-        this.models=Collections.singletonList(this.model); this.tools=TOOL_NAMES;
+        this.models=Collections.singletonList(this.model); this.tools=TOOL_NAMES;this.reasoningLevel="default";this.reasoningFormat="reasoning_effort";this.mode="manual";
     }
     public static boolean validModelId(String model) {
         return model!=null&&!model.trim().isEmpty()&&model.length()<=200&&!model.chars().anyMatch(Character::isISOControl);
@@ -83,13 +94,16 @@ public final class IdeAgentSettings {
         cipher.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, Base64.decode(json.getString("iv"), Base64.NO_WRAP)));
         String secret = new String(cipher.doFinal(Base64.decode(json.getString("credential"), Base64.NO_WRAP)), StandardCharsets.UTF_8);
         IdeAgentSettings result=json.optString("baseUrl").isEmpty()?unconfigured():new IdeAgentSettings(json.getString("baseUrl"), json.getString("model"), secret, json.getInt("maxTokens"));
-        return result.withChoices(strings(json.optJSONArray("models"),result.models),strings(json.optJSONArray("tools"),TOOL_NAMES));
+        List<String> enabled=strings(json.optJSONArray("tools"),TOOL_NAMES);
+        if(json.optInt("toolSchemaVersion",1)<2&&new HashSet<>(enabled).equals(new HashSet<>(TOOL_NAMES.subList(0,9))))enabled=TOOL_NAMES;
+        if(json.optInt("toolSchemaVersion",1)<3&&new HashSet<>(enabled).equals(new HashSet<>(TOOL_NAMES.subList(0,16))))enabled=TOOL_NAMES;
+        return result.withChoices(strings(json.optJSONArray("models"),result.models),enabled).withReasoning(json.optString("reasoningLevel","default"),json.optString("reasoningFormat","reasoning_effort")).withMode(json.optString("mode","manual"));
     }
     public void save(Context context) throws Exception {
         if (!configured() && !(baseUrl.isEmpty() && model.isEmpty() && apiKey.isEmpty())) throw new IllegalArgumentException("请填写 API 地址、模型和密钥");
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding"); cipher.init(Cipher.ENCRYPT_MODE, key());
-        JSONObject json = new JSONObject().put("baseUrl", baseUrl).put("model", model).put("maxTokens", maxTokens)
-            .put("models",new JSONArray(models)).put("tools",new JSONArray(tools))
+        JSONObject json = new JSONObject().put("toolSchemaVersion",3).put("baseUrl", baseUrl).put("model", model).put("maxTokens", maxTokens)
+            .put("models",new JSONArray(models)).put("tools",new JSONArray(tools)).put("reasoningLevel",reasoningLevel).put("reasoningFormat",reasoningFormat).put("mode",mode)
             .put("iv", Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP))
             .put("credential", Base64.encodeToString(cipher.doFinal(apiKey.getBytes(StandardCharsets.UTF_8)), Base64.NO_WRAP));
         AtomicFile target = file(context); FileOutputStream output = null;
@@ -111,6 +125,6 @@ public final class IdeAgentSettings {
         return generator.generateKey();
     }
     public JSONObject wire() throws Exception {
-        return new JSONObject().put("baseUrl", baseUrl).put("model", model).put("apiKey", apiKey).put("maxTokens", maxTokens).put("tools",new JSONArray(tools));
+        return new JSONObject().put("baseUrl", baseUrl).put("model", model).put("apiKey", apiKey).put("maxTokens", maxTokens).put("tools",new JSONArray(tools)).put("reasoningLevel",reasoningLevel).put("reasoningFormat",reasoningFormat).put("mode",mode);
     }
 }

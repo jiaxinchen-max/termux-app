@@ -41,7 +41,8 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     private final TextView queued;
     private boolean following=true, scrolling;
     private float scrollTouchY;
-    private final Button modelChoice, toolChoice;
+    private final Button modelChoice, toolChoice, modeChoice;
+    private IdeAgentModelPicker modelPicker;
     private AlertDialog approval;
     private AlertDialog auxiliary;
     private String shownApproval;
@@ -90,8 +91,12 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         Button attach=tool(actions,R.string.ide_agent_context,R.drawable.local_games_ic_add,()->{});attach.setId(R.id.ide_agent_context);
         attach.setOnClickListener(v->contextMenu(v));
         toolChoice=choice(actions,R.string.ide_agent_tools);toolChoice.setId(R.id.ide_agent_tools);toolChoice.setOnClickListener(v->tools());
-        modelChoice=choice(actions,R.string.ide_agent_model);modelChoice.setId(R.id.ide_agent_model);modelChoice.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);modelChoice.setOnClickListener(v->models(v));
-        LayoutParams modelWidth=new LayoutParams(0,dp(40),1);modelWidth.setMarginStart(dp(4));modelChoice.setLayoutParams(modelWidth);
+        modeChoice=choice(actions,R.string.ide_agent_mode);modeChoice.setId(R.id.ide_agent_mode);modeChoice.setOnClickListener(v->modes());
+        modelChoice=choice(actions,R.string.ide_agent_model);modelChoice.setId(R.id.ide_agent_model);modelChoice.setGravity(Gravity.CENTER);modelChoice.setOnClickListener(v->modelPicker());
+        GradientDrawable pill=new GradientDrawable();pill.setColor(androidx.core.graphics.ColorUtils.blendARGB(color(R.color.ide_agent_composer_surface),color(R.color.local_games_on_surface),.06f));pill.setCornerRadius(dp(18));
+        modelChoice.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(androidx.core.graphics.ColorUtils.setAlphaComponent(color(R.color.ide_agent_send_surface),35)),pill,null));modelChoice.setPadding(dp(12),0,dp(12),0);modelChoice.setStateListAnimator(null);modelChoice.setElevation(0);
+        LayoutParams modelWidth=new LayoutParams(0,dp(34),1);modelWidth.setMarginStart(dp(4));modelChoice.setLayoutParams(modelWidth);
+        modelChoice.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{if(r-l!=or-ol)refreshChoices();});
         send=new ImageButton(context);send.setId(R.id.ide_agent_send);send.setPadding(dp(9),dp(9),dp(9),dp(9));
         GradientDrawable circle=new GradientDrawable();circle.setShape(GradientDrawable.OVAL);circle.setColor(color(R.color.ide_agent_send_surface));send.setBackground(circle);
         send.setOnClickListener(v->send());
@@ -115,14 +120,16 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     }
     @Override public void changed() {
         if(detached)return;
+        if(approval!=null&&client.approval==null){approval.dismiss();approval=null;shownApproval=null;}
         status.setText(client.title+"\n"+client.status);send.setEnabled(!deleting);
         android.graphics.drawable.Drawable action=androidx.appcompat.content.res.AppCompatResources.getDrawable(getContext(),R.drawable.ide_agent_ic_send).mutate();
         action.setTint(color(R.color.ide_agent_send_foreground));send.setImageDrawable(action);send.setAlpha(deleting?.4f:1f);
         send.setContentDescription(getContext().getString(client.running?R.string.ide_agent_steer:R.string.ide_agent_send));
         androidx.appcompat.widget.TooltipCompat.setTooltipText(send,send.getContentDescription());
         stop.setVisibility(client.running?VISIBLE:GONE);stop.setEnabled(!deleting);
-        int pending=client.pendingMessages();queued.setVisibility(pending==0?GONE:VISIBLE);queued.setText(getContext().getString(R.string.ide_agent_queued,pending));
-        modelChoice.setEnabled(!client.running&&!deleting);toolChoice.setEnabled(!client.running&&!deleting);refreshChoices();
+        int pending=client.pendingMessages(),activeChildren=0;JSONArray childStates=client.subagents();for(int i=0;i<childStates.length();i++)if("running".equals(childStates.optJSONObject(i).optString("state")))activeChildren++;
+        queued.setVisibility(pending==0&&activeChildren==0?GONE:VISIBLE);queued.setText((pending>0?getContext().getString(R.string.ide_agent_queued,pending):"")+(pending>0&&activeChildren>0?" · ":"")+(activeChildren>0?getContext().getString(R.string.ide_agent_subagents_active,activeChildren):""));queued.setOnClickListener(v->children());
+        if((client.running||deleting)&&modelPicker!=null)modelPicker.close();modeChoice.setEnabled(!client.running&&!deleting);modelChoice.setEnabled(!client.running&&!deleting);toolChoice.setEnabled(!client.running&&!deleting);refreshChoices();
         JSONArray steps=client.plan();int done=0;String current="";
         for(int i=0;i<steps.length();i++){JSONObject step=steps.optJSONObject(i);if(step==null)continue;if("completed".equals(step.optString("status")))done++;if("in_progress".equals(step.optString("status")))current=step.optString("step");}
         plan.setVisibility(steps.length()==0?GONE:VISIBLE);plan.setText(done+"/"+steps.length()+"  "+current);
@@ -152,6 +159,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         popup.getMenu().add(R.string.ide_agent_settings).setEnabled(!client.running).setOnMenuItemClickListener(i->{settings.run();return true;});
         popup.getMenu().add(R.string.ide_agent_project_memory).setEnabled(!client.running).setOnMenuItemClickListener(i->{memory(false);return true;});
         popup.getMenu().add(R.string.ide_agent_user_memory).setEnabled(!client.running).setOnMenuItemClickListener(i->{memory(true);return true;});
+        popup.getMenu().add(R.string.ide_agent_subagents).setOnMenuItemClickListener(i->{children();return true;});
         popup.getMenu().add(R.string.ide_agent_plan).setOnMenuItemClickListener(i->{showPlan();return true;});
         popup.getMenu().add(R.string.ide_agent_rename).setEnabled(!client.running).setOnMenuItemClickListener(i->{rename(client.conversationId);return true;});
         popup.getMenu().add(R.string.ide_agent_delete_conversation).setEnabled(!client.running).setOnMenuItemClickListener(i->{delete(client.conversationId);return true;});popup.show();
@@ -163,9 +171,18 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         try{
             if(preferences==null)preferences=IdeAgentSettings.load(getContext());
             IdeAgentSettings cfg=preferences;
-            modelChoice.setText((cfg.model.isEmpty()?getContext().getString(R.string.ide_agent_model):cfg.model)+" ⌄");
-            modelChoice.setContentDescription(getContext().getString(R.string.ide_agent_model)+": "+cfg.model);
+            String model=cfg.model.isEmpty()?getContext().getString(R.string.ide_agent_model):cfg.model;
+            String reasoningLabel=IdeAgentSettingsDialog.reasoningLabel(getContext(),cfg);
+            if("default".equals(cfg.reasoningLevel))reasoningLabel=getContext().getString(R.string.ide_agent_reasoning_default_short);
+            String displayModel=model;
+            if(modelChoice.getWidth()>0){float room=modelChoice.getWidth()-modelChoice.getPaddingLeft()-modelChoice.getPaddingRight()-modelChoice.getPaint().measureText("  "+reasoningLabel);
+                displayModel=TextUtils.ellipsize(model,modelChoice.getPaint(),Math.max(0,room),TextUtils.TruncateAt.END).toString();}
+            android.text.SpannableString caption=new android.text.SpannableString(displayModel+"  "+reasoningLabel);
+            caption.setSpan(new android.text.style.ForegroundColorSpan(color(R.color.local_games_on_surface_secondary)),displayModel.length(),caption.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            modelChoice.setText(caption);modelChoice.setContentDescription(getContext().getString(R.string.ide_agent_model)+": "+cfg.model+", "+getContext().getString(R.string.ide_agent_reasoning)+": "+reasoningLabel);
             androidx.appcompat.widget.TooltipCompat.setTooltipText(modelChoice,modelChoice.getContentDescription());
+            int mode=IdeAgentSettings.MODES.indexOf(cfg.mode);modeChoice.setText(getResources().getStringArray(R.array.ide_agent_mode_short)[mode]+" ⌄");modeChoice.setContentDescription(getContext().getString(R.string.ide_agent_mode)+": "+cfg.mode);
+            androidx.appcompat.widget.TooltipCompat.setTooltipText(modeChoice,getResources().getStringArray(R.array.ide_agent_mode_labels)[mode]);
             toolChoice.setText(getContext().getString(R.string.ide_agent_tools_count,cfg.tools.size())+" ⌄");
         }catch(Exception e){error(e);}
     }
@@ -186,6 +203,28 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
             popup.getMenu().setGroupCheckable(1,true,true);
             popup.getMenu().add(2,1000,1,R.string.ide_agent_manage_models).setOnMenuItemClickListener(i->{settings.run();return true;});popup.show();
         }catch(Exception e){error(e);}
+    }
+    private void modelPicker(){
+        if(client.running||deleting)return;
+        try{
+            if(modelPicker!=null)modelPicker.close();
+            modelPicker=new IdeAgentModelPicker(getContext(),IdeAgentSettings.load(getContext()),cfg->{cfg.save(getContext());configurationChanged();},()->models(modelChoice));
+            modelPicker.show(modelChoice);
+        }catch(Exception error){error(error);}
+    }
+    private void modes(){
+        if(client.running||deleting)return;
+        try{IdeAgentSettings cfg=IdeAgentSettings.load(getContext());
+            auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_agent_mode)
+                .setSingleChoiceItems(getResources().getStringArray(R.array.ide_agent_mode_labels),IdeAgentSettings.MODES.indexOf(cfg.mode),(dialog,which)->{
+                    try{cfg.withMode(IdeAgentSettings.MODES.get(which)).save(getContext());configurationChanged();dialog.dismiss();}catch(Exception error){error(error);}
+                }).setNegativeButton(android.R.string.cancel,null).create();auxiliary.show();
+            TextView notice=new TextView(getContext());notice.setText(R.string.ide_agent_mode_hint);notice.setTextSize(12);notice.setTextColor(color(R.color.local_games_on_surface_secondary));notice.setPadding(dp(16),dp(10),dp(16),dp(12));auxiliary.getListView().addFooterView(notice,null,false);
+        }catch(Exception error){error(error);}
+    }
+    private void children(){
+        JSONArray states=client.subagents();StringBuilder text=new StringBuilder();for(int i=0;i<states.length();i++){JSONObject child=states.optJSONObject(i);text.append(child.optString("state")).append(" · ").append(child.optString("task")).append("\n").append(child.optString("error")).append('\n');}
+        auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_agent_subagents).setMessage(text.length()==0?getContext().getString(R.string.ide_agent_no_subagents):text.toString()).setPositiveButton(android.R.string.ok,null).show();
     }
     private void tools(){
         if(client.running||deleting)return;
@@ -275,7 +314,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     private boolean atBottom(){return transcript.getHeight()-scroll.getHeight()-scroll.getScrollY()<=dp(24);}
     private void scrollToBottom(){scroll.scrollTo(0,Math.max(0,transcript.getHeight()-scroll.getHeight()));}
     private void followLatest(){scroll.removeCallbacks(followBottom);if(following)scroll.post(followBottom);}
-    void detach(){detached=true;keyboard.close();transcript.close();scroll.removeCallbacks(followBottom);client.listen(null);if(approval!=null)approval.dismiss();if(auxiliary!=null)auxiliary.dismiss();}
+    void detach(){detached=true;if(modelPicker!=null)modelPicker.close();keyboard.close();transcript.close();scroll.removeCallbacks(followBottom);client.listen(null);if(approval!=null)approval.dismiss();if(auxiliary!=null)auxiliary.dismiss();}
     private void error(Exception error){Toast.makeText(getContext(),String.valueOf(error.getMessage()),Toast.LENGTH_LONG).show();}
     private Button tool(LinearLayout row,int title,int icon,Runnable click){
         Button button=IdeWorkspaceToolbar.iconButton(getContext(),title,icon);button.setPadding(dp(6),0,dp(6),0);button.setOnClickListener(v->click.run());row.addView(button,new LayoutParams(dp(36),dp(36)));return button;

@@ -194,6 +194,42 @@ public final class X11SessionView extends FrameLayout {
 
     public View inputView() { return displayView.getLorieView(); }
 
+    /** Copies only this session's presented GPU surface, without capturing host UI or other apps. */
+    @androidx.annotation.RequiresApi(26)
+    public java.util.concurrent.CompletableFuture<android.graphics.Bitmap> captureFrame(int maxEdge) {
+        java.util.concurrent.CompletableFuture<android.graphics.Bitmap> result=new java.util.concurrent.CompletableFuture<>();
+        if(maxEdge<256||maxEdge>1600){result.completeExceptionally(new IllegalArgumentException("Capture edge must be 256–1600"));return result;}
+        android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
+        LorieViewRuntimeController bound=runtime;
+        long deadline=android.os.SystemClock.uptimeMillis()+6000;
+        handler.post(new Runnable(){
+            private void retry(String reason){
+                if(result.isDone())return;
+                if(android.os.SystemClock.uptimeMillis()>=deadline)result.completeExceptionally(new java.io.IOException(reason));
+                else handler.postDelayed(this,100);
+            }
+            @Override public void run(){
+                if(result.isDone())return;
+                if(bound==null||runtime!=bound){result.completeExceptionally(new java.io.IOException("X11 session changed or closed"));return;}
+                LorieView view=displayView.getLorieView();
+                if(!LorieView.connected()||!view.isShown()||view.getWidth()<1||view.getHeight()<1||!view.getHolder().getSurface().isValid()){
+                    retry("X11 surface is not ready; run a graphical target first");return;
+                }
+                float scale=Math.min(1f,maxEdge/(float)Math.max(view.getWidth(),view.getHeight()));
+                android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(Math.max(1,Math.round(view.getWidth()*scale)),Math.max(1,Math.round(view.getHeight()*scale)),android.graphics.Bitmap.Config.ARGB_8888);
+                try{
+                    android.view.PixelCopy.request(view,bitmap,status->{
+                        if(result.isDone()||runtime!=bound||!view.isShown()){
+                            bitmap.recycle();if(!result.isDone())result.completeExceptionally(new java.io.IOException("X11 presentation changed during capture"));return;
+                        }
+                        if(status==android.view.PixelCopy.SUCCESS){if(!result.complete(bitmap))bitmap.recycle();}
+                        else {bitmap.recycle();retry("X11 frame copy failed ("+status+")");}
+                    },handler);
+                }catch(Exception error){bitmap.recycle();retry("X11 frame copy failed: "+error.getMessage());}
+            }
+        });return result;
+    }
+
     public void releaseEmbeddedInput() {
         if (runtime != null) runtime.releaseEmbeddedInput();
         displayView.getLorieView().releaseEmbeddedInput();

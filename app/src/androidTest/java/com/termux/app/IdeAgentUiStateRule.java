@@ -22,7 +22,7 @@ public final class IdeAgentUiStateRule extends ExternalResource {
         // Only encrypted settings are copied. A process-level failure leaves a durable recovery file.
         backup=new File(app.getNoBackupFilesDir(),"ide-agent-ui-recovery-"+UUID.randomUUID()+".json");
         Files.write(backup.toPath(),existed?Files.readAllBytes(config.toPath()):new byte[0]);
-        for(String name:Arrays.asList("termux_ide","termux_ide_recent_projects","local_games_settings","termux_ide_editor"))preferences.put(name,new HashMap<>(app.getSharedPreferences(name,0).getAll()));
+        for(String name:Arrays.asList("termux_ide","termux_ide_recent_projects","local_games_settings","termux_ide_editor","games_x11_session_preferences"))preferences.put(name,new HashMap<>(app.getSharedPreferences(name,0).getAll()));
     }
     @Override protected void after(){
         try {

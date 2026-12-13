@@ -126,6 +126,11 @@ prepare_linux_native() {
     if ! native_tool_ready clang || ! native_tool_ready clang++ || ! native_tool_ready clangd; then packages+=(clang); fi
     if ! native_tool_ready cmake; then packages+=(cmake libexpat); fi
     if ! native_tool_ready ninja; then packages+=(ninja); fi
+    # Older readline can satisfy GDB's unversioned package dependency but lack
+    # symbols required by the current binary (for example rl_eof_found).
+    if ! native_tool_ready gdb; then packages+=(gdb readline); fi
+    if ! native_tool_ready bash; then packages+=(bash); fi
+    if ! native_tool_ready mkfifo; then packages+=(coreutils); fi
   fi
   if test "${IDE_ALGORITHM:-0}" = 1 && ! native_tool_ready python3; then packages+=(python); fi
   if test "${#packages[@]}" -eq 0; then
@@ -145,7 +150,8 @@ prepare_linux_native() {
   if test "$profile" != java-console; then packages=(libc++ "${packages[@]}"); fi
   apt-get install "${apt_options[@]}" -y --no-remove --no-install-recommends "${packages[@]}" || return
   if test "$profile" = java-console; then resolve_console_java || return 1; fi
-  check_linux_native "$profile"
+  check_linux_native "$profile" || return
+  if test "$profile" != java-console; then check_debug_tools; fi
 }
 case "$operation" in
 prepare-linux-native)

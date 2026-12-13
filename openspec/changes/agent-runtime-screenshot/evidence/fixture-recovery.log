@@ -1,0 +1,1 @@
+{"job": "467c7607-537d-4f22-b15b-f885850ed154", "owner_absent": true, "task_processes_absent": true, "owned_resources_removed": ["socket", "lock"], "state": "interrupted", "original_state_preserved": true}

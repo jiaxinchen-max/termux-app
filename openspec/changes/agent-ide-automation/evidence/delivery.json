@@ -1,0 +1,9 @@
+{
+  "bytes": 46858490,
+  "sha256": "1aa94f7bd44c2b0f5a79fdad5908ad99b62e30c59557cfe6cd32544185751d3c",
+  "baseline_bytes": 46842030,
+  "growth_bytes": 16460,
+  "engine": "pi 0.73.1; existing on-demand component; unchanged",
+  "abi": "arm64-v8a",
+  "alignment": "16KiB; signature and payload verified"
+}

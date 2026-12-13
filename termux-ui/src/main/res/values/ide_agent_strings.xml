@@ -42,7 +42,7 @@
     <string name="ide_agent_tools">Tools</string>
     <string name="ide_agent_tools_count">Tools · %1$d</string>
     <string name="ide_agent_context">Add context</string>
-    <string-array name="ide_agent_tool_labels"><item>Read files</item><item>List directory</item><item>Find files</item><item>Search text</item><item>Write files</item><item>Edit files</item><item>Shell commands</item><item>Persistent memory</item><item>Task plan</item></string-array>
+    <string-array name="ide_agent_tool_labels"><item>Read files</item><item>List directory</item><item>Find files</item><item>Search text</item><item>Write files</item><item>Edit files</item><item>Shell commands</item><item>Persistent memory</item><item>Task plan</item><item>IDE status</item><item>IDE build</item><item>IDE run/install</item><item>IDE debugging</item><item>IDE diagnostics/logs</item><item>Wait for IDE job</item><item>Subagents</item><item>View running graphics</item></string-array>
     <item name="ide_agent_composer" type="id"/>
     <item name="ide_agent_model" type="id"/>
     <item name="ide_agent_tools" type="id"/>
@@ -72,4 +72,27 @@
     <item name="ide_agent_message_role" type="id"/>
     <string name="ide_agent_file_key_only">File saving is available in the code editor</string>
     <item name="ide_agent_extra_keys" type="id"/>
+    <string name="ide_agent_reasoning">Reasoning level</string>
+    <string name="ide_agent_reasoning_format">Reasoning protocol</string>
+    <string name="ide_agent_reasoning_hint">Server default sends no thinking override. Other choices require server/model support. Qwen protocols expose an on/off switch rather than effort levels.</string>
+    <string-array name="ide_agent_reasoning_labels"><item>Server default</item><item>Off</item><item>Minimal</item><item>Low</item><item>Medium</item><item>High</item><item>Extra high</item></string-array>
+    <string-array name="ide_agent_reasoning_switch_labels"><item>Server default</item><item>Off</item><item>On</item></string-array>
+    <string-array name="ide_agent_reasoning_formats"><item>OpenAI · reasoning_effort</item><item>Qwen · enable_thinking</item><item>Qwen local · chat_template_kwargs</item></string-array>
+    <item name="ide_agent_reasoning" type="id"/>
+    <item name="ide_agent_reasoning_format" type="id"/>
+    <item name="ide_agent_reasoning_input" type="id"/>
+    <string name="ide_agent_reasoning_reset">Reset to server default</string>
+    <string name="ide_agent_reasoning_default_short">Default</string>
+    <item name="ide_agent_model_picker" type="id"/>
+    <item name="ide_agent_picker_model" type="id"/>
+    <item name="ide_agent_reasoning_slider" type="id"/>
+    <item name="ide_agent_reasoning_reset" type="id"/>
+    <string name="ide_agent_mode">Run mode</string>
+    <string-array name="ide_agent_mode_labels"><item>Manual · confirm edits and execution</item><item>Accept edits · auto-accept file changes</item><item>Auto · auto-approve edits, IDE tools and Shell</item><item>Plan · read-only analysis</item></string-array>
+    <string-array name="ide_agent_mode_short"><item>Manual</item><item>Edits</item><item>Auto</item><item>Plan</item></string-array>
+    <string name="ide_agent_mode_hint">Auto runs Shell with Termux permissions; the working directory is not a filesystem sandbox. APK installation still requires confirmation. Subagents are read-only and share project files.</string>
+    <string name="ide_agent_subagents">Subagents</string>
+    <string name="ide_agent_no_subagents">No subagents in this session</string>
+    <string name="ide_agent_subagents_active">%1$d subagents running</string>
+    <item name="ide_agent_mode" type="id"/>
 </resources>

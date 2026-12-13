@@ -101,6 +101,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     private final X11SoftKeyboardController mX11SoftKeyboardController = new X11SoftKeyboardController(handler, this);
     private final X11WinHandlerController mX11WinHandlerController = new X11WinHandlerController(this);
     private boolean mKeepWinHandlerAlive = false;
+    private boolean destroyed;
     private boolean mTerminalToolbarEnabled = true;
     private final X11RefreshRatePolicy refreshRatePolicy = new X11RefreshRatePolicy();
     @Nullable
@@ -445,6 +446,8 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     }
 
     public void destroy() {
+        if(destroyed)return;
+        destroyed=true;
         mFirstFrameListener = null;
         if (embeddedHost && mX11InputController != null) mX11InputController.dispose();
         // Preference application is posted asynchronously.  A standalone session can be
@@ -1206,6 +1209,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
 
     private void refreshConnectionState(boolean reconnectIfDisconnected) {
         runOnUiThread(() -> {
+            if(destroyed)return;
             boolean connected = LorieView.connected();
             setTerminalToolbarView();
             findViewById(R.id.mouse_buttons).setVisibility(prefs.showMouseHelper.get() && "1".equals(prefs.touchMode.get()) && connected ? VISIBLE : View.GONE);

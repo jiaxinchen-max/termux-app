@@ -145,8 +145,8 @@ public class IdeAgentInteractionDeviceTest {
                     description(a.getWindow().getDecorView(),"Agent").performClick();
                 }catch(Exception e){throw new RuntimeException(e);}});
                 await(scenario,a->a.findViewById(R.id.ide_agent_prompt)!=null,10000);
-                int[] dimensions=new int[2];
-                scenario.onActivity(a->{View layer=layer(a);dimensions[0]=layer.getWidth();dimensions[1]=layer.getHeight();EditText input=a.findViewById(R.id.ide_agent_prompt);input.requestFocus();((InputMethodManager)a.getSystemService(Context.INPUT_METHOD_SERVICE)).showSoftInput(input,InputMethodManager.SHOW_IMPLICIT);});
+                int[] dimensions=new int[2];AtomicInteger railTop=new AtomicInteger();
+                scenario.onActivity(a->{View layer=layer(a);dimensions[0]=layer.getWidth();dimensions[1]=layer.getHeight();int[] rail=new int[2];a.findViewById(R.id.ide_workspace_toolbar).getLocationOnScreen(rail);railTop.set(rail[1]);EditText input=a.findViewById(R.id.ide_agent_prompt);input.requestFocus();((InputMethodManager)a.getSystemService(Context.INPUT_METHOD_SERVICE)).showSoftInput(input,InputMethodManager.SHOW_IMPLICIT);});
                 await(scenario,a->{WindowInsetsCompat insets=ViewCompat.getRootWindowInsets(a.findViewById(R.id.ide_agent_prompt));View keys=a.findViewById(R.id.ide_agent_extra_keys);return insets!=null&&insets.isVisible(WindowInsetsCompat.Type.ime())&&layer(a).getTranslationY()<0&&keys!=null&&keys.isShown()&&keys.getHeight()>0;},10000);
                 scenario.onActivity(a->{
                     View layer=layer(a);assertEquals(dimensions[0],layer.getWidth());assertEquals(dimensions[1],layer.getHeight());
@@ -187,9 +187,20 @@ public class IdeAgentInteractionDeviceTest {
                     com.termux.ui.ide.IdeEditorKeyboardView pager=(com.termux.ui.ide.IdeEditorKeyboardView)keys.getChildAt(0);
                     assertEquals(1,pager.getCurrentItem());press(pager,"z");
                     EditText input=a.findViewById(R.id.ide_agent_prompt);assertEquals("AAz",input.getText().toString());assertEquals(0,model.requests.get());
+                    // Exercise the actual Activity touch path after typing, freezing the active pan.
+                    android.graphics.Rect visible=new android.graphics.Rect();a.findViewById(R.id.ide_agent_scroll).getGlobalVisibleRect(visible);
+                    long now=SystemClock.uptimeMillis();float x=visible.centerX(),y=visible.centerY();
+                    for(int i=0;i<3;i++){MotionEvent event=MotionEvent.obtain(now,now+i*20,i==0?MotionEvent.ACTION_DOWN:i==1?MotionEvent.ACTION_MOVE:MotionEvent.ACTION_UP,x,y+(i==0?0:80),0);try{a.dispatchTouchEvent(event);}finally{event.recycle();}}
                     ((InputMethodManager)a.getSystemService(Context.INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(input.getWindowToken(),0);
                 });
                 await(scenario,a->!ViewCompat.getRootWindowInsets(a.findViewById(R.id.ide_agent_prompt)).isVisible(WindowInsetsCompat.Type.ime())&&a.findViewById(R.id.ide_agent_extra_keys).isShown(),10000);
+                await(scenario,a->layer(a).getTranslationY()==0,5000);
+                scenario.onActivity(a->{
+                    View layer=layer(a);int[] rail=new int[2],composer=new int[2],keys=new int[2];a.findViewById(R.id.ide_workspace_toolbar).getLocationOnScreen(rail);
+                    a.findViewById(R.id.ide_agent_composer).getLocationOnScreen(composer);a.findViewById(R.id.ide_agent_extra_keys).getLocationOnScreen(keys);
+                    assertEquals("Sidebar did not return to its original top",railTop.get(),rail[1]);assertEquals(dimensions[0],layer.getWidth());assertEquals(dimensions[1],layer.getHeight());
+                    int gap=keys[1]-composer[1]-a.findViewById(R.id.ide_agent_composer).getHeight();assertTrue("Virtual keys cover composer: "+gap,gap>=0);assertTrue(gap<=Math.ceil(12*a.getResources().getDisplayMetrics().density));
+                });
                 scenario.onActivity(a->app.getSharedPreferences(com.termux.ui.ide.IdeEditorSettings.PREFERENCES,0).edit().putBoolean("extraKeys",false).apply());
                 await(scenario,a->layer(a).getTranslationY()==0&&a.findViewById(R.id.ide_agent_extra_keys).getVisibility()!=View.VISIBLE,10000);
                 scenario.onActivity(a->app.getSharedPreferences(com.termux.ui.ide.IdeEditorSettings.PREFERENCES,0).edit().putBoolean("extraKeys",true).apply());

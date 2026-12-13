@@ -28,6 +28,28 @@ final class IdeAgentSettingsDialog {
             choices.setId(R.id.ide_agent_models_input);
             url.setId(R.id.ide_agent_url_input);model.setId(R.id.ide_agent_model_input);key.setId(R.id.ide_agent_key_input);
             EditText tokens=field(context,body,R.string.ide_agent_max_tokens,Integer.toString(current.maxTokens),false);tokens.setInputType(InputType.TYPE_CLASS_NUMBER);
+            TextView formatLabel=new TextView(context);formatLabel.setText(R.string.ide_agent_reasoning_format);formatLabel.setTextSize(12);body.addView(formatLabel);
+            Spinner format=new Spinner(context);format.setId(R.id.ide_agent_reasoning_format);format.setContentDescription(formatLabel.getText());
+            format.setAdapter(new ArrayAdapter<>(context,android.R.layout.simple_spinner_dropdown_item,context.getResources().getStringArray(R.array.ide_agent_reasoning_formats)));
+            format.setSelection(IdeAgentSettings.REASONING_FORMATS.indexOf(current.reasoningFormat));body.addView(format);
+            TextView levelLabel=new TextView(context);levelLabel.setText(R.string.ide_agent_reasoning);levelLabel.setTextSize(12);body.addView(levelLabel);
+            Spinner level=new Spinner(context);level.setId(R.id.ide_agent_reasoning_input);level.setContentDescription(levelLabel.getText());body.addView(level);
+            String[] selected={current.reasoningLevel};List<String> levels=new ArrayList<>();
+            java.util.function.Consumer<String> refreshLevels=protocol->{
+                levels.clear();levels.addAll(IdeAgentSettings.reasoningLevels(protocol));if(!levels.contains(selected[0]))selected[0]="high";
+                level.setAdapter(new ArrayAdapter<>(context,android.R.layout.simple_spinner_dropdown_item,reasoningLabels(context,protocol)));
+                level.setSelection(levels.indexOf(selected[0]));
+            };
+            refreshLevels.accept(current.reasoningFormat);
+            format.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+                public void onItemSelected(AdapterView<?> parent,android.view.View view,int position,long id){refreshLevels.accept(IdeAgentSettings.REASONING_FORMATS.get(position));}
+                public void onNothingSelected(AdapterView<?> parent){}
+            });
+            level.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+                public void onItemSelected(AdapterView<?> parent,android.view.View view,int position,long id){selected[0]=levels.get(position);}
+                public void onNothingSelected(AdapterView<?> parent){}
+            });
+            androidx.appcompat.widget.TooltipCompat.setTooltipText(level,context.getText(R.string.ide_agent_reasoning_hint));
             TextView note=new TextView(context);note.setText(R.string.ide_agent_settings_note);note.setTextSize(12);body.addView(note);
             ScrollView scroll=new ScrollView(context);scroll.addView(body);
             AlertDialog dialog=new FrostedDialogBuilder(context,R.style.ThemeOverlay_TermuxLocalGames_Dialog)
@@ -40,7 +62,7 @@ final class IdeAgentSettingsDialog {
             dialog.show();dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
                 try {
                     new IdeAgentSettings(url.getText().toString(),model.getText().toString(),credential(current,url,key),
-                        Integer.parseInt(tokens.getText().toString())).withChoices(Arrays.asList(choices.getText().toString().split("[\\n,]+")),current.tools).save(context);
+                        Integer.parseInt(tokens.getText().toString())).withChoices(Arrays.asList(choices.getText().toString().split("[\\n,]+")),current.tools).withReasoning(levels.get(level.getSelectedItemPosition()),IdeAgentSettings.REASONING_FORMATS.get(format.getSelectedItemPosition())).withMode(current.mode).save(context);
                     saved.run();dialog.dismiss();
                 }catch(Exception e){Toast.makeText(context,String.valueOf(e.getMessage()),Toast.LENGTH_LONG).show();}
             });
@@ -48,6 +70,8 @@ final class IdeAgentSettingsDialog {
             if(current.configured())lookup.schedule();return dialog;
         }catch(Exception e){Toast.makeText(context,"Agent 配置读取失败："+e.getClass().getSimpleName(),Toast.LENGTH_LONG).show();return null;}
     }
+    static String[] reasoningLabels(Context context,String format){return context.getResources().getStringArray("reasoning_effort".equals(format)?R.array.ide_agent_reasoning_labels:R.array.ide_agent_reasoning_switch_labels);}
+    static String reasoningLabel(Context context,IdeAgentSettings settings){return reasoningLabels(context,settings.reasoningFormat)[IdeAgentSettings.reasoningLevels(settings.reasoningFormat).indexOf(settings.reasoningLevel)];}
     private static String credential(IdeAgentSettings current,EditText url,EditText key) {
         String typed=key.getText().toString().trim();if(!typed.isEmpty())return typed;
         if(!current.apiKey.isEmpty()&&IdeAgentSettings.normalizeBaseUrl(url.getText().toString()).equals(current.baseUrl))return current.apiKey;

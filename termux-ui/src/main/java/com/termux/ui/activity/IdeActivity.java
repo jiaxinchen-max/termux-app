@@ -3536,11 +3536,11 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                         session.agent.close(); session.agent = null;
                     }
                     if (session.agent == null) session.agent = new IdeAgentClient(IdeActivity.this, project, fresh);
-                    return session.agent;
+                    bindAgentIdeTools(session.agent,project);return session.agent;
                 }
                 @Override public IdeAgentClient resume(String id) throws Exception {
                     IdeAgentStore store=new IdeAgentStore(new File(getNoBackupFilesDir(),"ide-agent"),project);store.activate(id);
-                    if(session.agent!=null)session.agent.close();session.agent=new IdeAgentClient(IdeActivity.this,project);return session.agent;
+                    if(session.agent!=null)session.agent.close();session.agent=new IdeAgentClient(IdeActivity.this,project);bindAgentIdeTools(session.agent,project);return session.agent;
                 }
                 @Override public void beforeSend(Runnable send) { save(send); }
                 @Override public IdeAgentKeysBar keyboard(EditText input,java.util.function.BooleanSupplier visible,java.util.function.Predicate<String> navigate){return new IdeAgentKeysBar(IdeActivity.this,pageHost,input,visible,imeController,navigate);}
@@ -3555,6 +3555,50 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             }, this::showAgentSettings);
             showTool(ProjectPane.AGENT, agentPanel);
         } catch (Exception error) { fail(error); }
+    }
+
+    private void bindAgentIdeTools(IdeAgentClient client,File project){
+        java.lang.ref.WeakReference<IdeActivity> reference=new java.lang.ref.WeakReference<>(this);
+        client.ideUi((action,args)->{
+            java.util.concurrent.CompletableFuture<org.json.JSONObject> result=new java.util.concurrent.CompletableFuture<>();
+            IdeActivity owner=reference.get();if(owner==null){result.completeExceptionally(new IOException("IDE 界面已关闭"));return result;}
+            owner.handler.post(()->{
+                try{
+                    if(client.closed()||owner.isDestroyed()||!owner.inWorkspace||!project.equals(owner.currentProject()))throw new IOException("当前工程界面已变化或 Agent 已停止");
+                    if("console".equals(action)){
+                        IdeLinuxConsole.Session console=IdeLinuxConsole.find(args.getString("request"));String text="";
+                        if(console!=null){if(console.result!=null)text=console.result.output;else if(console.terminal!=null&&console.terminal.getEmulator()!=null)text=console.terminal.getEmulator().getScreen().getTranscriptText();}
+                        if(text.length()>16000)text=text.substring(text.length()-16000);result.complete(new org.json.JSONObject().put("text",text));
+                    }else if("screenshot".equals(action)){
+                        if(owner.linuxRunPanel==null||!owner.linuxRunPanel.request().equals(args.getString("request")))throw new IOException("当前工程没有匹配的运行窗口");
+                        owner.editorFullscreen=false;owner.applyFullscreen();owner.showBottomPane(BottomPane.PROGRAM);
+                        owner.linuxRunPanel.screenshot(args.getString("request"),args.optInt("max_edge",1280)).whenComplete((image,error)->{
+                            if(error!=null)result.completeExceptionally(error);
+                            else owner.handler.post(()->{try{if(client.closed()||owner.isDestroyed()||!project.equals(owner.currentProject()))throw new IOException("工程已变化或 Agent 已停止");result.complete(image);}catch(Exception changed){result.completeExceptionally(changed);}});
+                        });
+                    }else if("logs".equals(action)){owner.showBottomPane(BottomPane.BUILD);result.complete(new org.json.JSONObject().put("shown",true));}
+                    else if("run".equals(action)||"debug".equals(action)){
+                        Bundle launch=IdeLinuxRunPanel.prepare(owner,project.getName(),args.optString("target",null),"debug".equals(action));
+                        client.ideRunRequest(launch.getString("request"));owner.showLinuxRun(launch);
+                        if("debug".equals(action))owner.showDebugPanel();
+                        result.complete(new org.json.JSONObject().put("request",launch.getString("request")).put("launch_requested",true));
+                    }else if("launch".equals(action)){
+                        owner.io.execute(()->{try{
+                            IdeLaunchTargets targets=new IdeLaunchTargets(new IdeProjectModelStore(owner.getFilesDir()).readForLanguage(project,new IdeToolchain(owner).identity()));
+                            String module=args.optString("module",null);List<IdeLaunchTargets.Target> choices=new ArrayList<>();for(IdeLaunchTargets.Target target:targets.applications)if(module==null||module.equals(target.module))choices.add(target);
+                            if(choices.size()!=1)throw new IOException("请用 ide_status 选择唯一应用 module，且先安装构建产物");IdeLaunchTargets.Target target=choices.get(0);
+                            owner.handler.post(()->{try{if(client.closed()||owner.isDestroyed()||!project.equals(owner.currentProject()))throw new IOException("工程已变化或 Agent 已停止");IdeRunLogs.start(owner,target.applicationId);IdeInstalledApp.launch(owner,target);IdeRunLogs.request(owner,target.applicationId);result.complete(new org.json.JSONObject().put("launch_requested",true).put("application_id",target.applicationId));}catch(Exception error){result.completeExceptionally(error);}});
+                        }catch(Exception error){result.completeExceptionally(error);}});
+                    }else if("install".equals(action)){
+                        File apk=IdeOpenWith.checked(new IdeWorkspace(new File(owner.getFilesDir(),"home/projects")),project,new File(args.getString("path")));
+                        android.net.Uri uri=androidx.core.content.FileProvider.getUriForFile(owner,owner.getPackageName()+".ide-open",apk);
+                        Intent install=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        install.setClipData(android.content.ClipData.newRawUri(apk.getName(),uri));owner.startActivity(install);
+                        result.complete(new org.json.JSONObject().put("installation_requested",true).put("requires_user_action",true));
+                    }else throw new IOException("未知 IDE 界面操作");
+                }catch(Exception error){result.completeExceptionally(error);}
+            });return result;
+        });
     }
 
     private void refreshAgentFiles(File project) {

@@ -23,6 +23,11 @@ public final class IdeAgentClient implements AutoCloseable {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> new Thread(r, "ide-agent"));
     private final IdeAgentRuntime runtime;
+    private final IdeAgentIdeTools ideTools;
+    private final ExecutorService toolWorker=Executors.newSingleThreadExecutor(r->new Thread(r,"ide-agent-tools"));
+    private volatile IdeAgentSettings activeSettings;
+    private final LinkedHashMap<String,JSONObject> approvals=new LinkedHashMap<>(),children=new LinkedHashMap<>();
+    private final ArrayDeque<JSONObject> ideGrants=new ArrayDeque<>();
     private final File state;
     public final IdeAgentStore store;
     public final String conversationId;
@@ -62,8 +67,9 @@ public final class IdeAgentClient implements AutoCloseable {
     public IdeAgentClient(Context context,File project,boolean fresh,IdeAgentSettings testSettings,File testStorage)throws Exception {
         this.context = context.getApplicationContext(); this.project = project.getCanonicalFile();
         this.testSettings=testSettings;
-        IdeAgentEnvironment.ensureProjectInstructions(this.context,this.project);
-        runtime = new IdeAgentRuntime(this.context);
+        IdeAgentSettings initial=testSettings==null?IdeAgentSettings.load(this.context):testSettings;
+        if(!"plan".equals(initial.mode))IdeAgentEnvironment.ensureProjectInstructions(this.context,this.project);
+        runtime = new IdeAgentRuntime(this.context);ideTools=new IdeAgentIdeTools(this.context,this.project);
         store=new IdeAgentStore(testStorage==null?new File(context.getNoBackupFilesDir(),"ide-agent"):testStorage,this.project);
         IdeAgentStore.Conversation saved=store.current(fresh);conversationId=saved.id;
         state=store.directory(conversationId);transcript.append(saved.transcript);plan=saved.plan;
@@ -77,6 +83,9 @@ public final class IdeAgentClient implements AutoCloseable {
         if (value != null) { value.changed(); if (approval != null) value.approval(approval); }
     }
     public boolean closed() { return closed; }
+    public void ideUi(IdeAgentIdeTools.Ui value){ideTools.ui(value);}
+    public void ideRunRequest(String request){ideTools.runRequest(request);}
+    public synchronized JSONArray subagents(){return new JSONArray(new ArrayList<>(children.values()));}
     public boolean configured() throws Exception { return (testSettings==null?IdeAgentSettings.load(context):testSettings).configured(); }
     public JSONArray plan(){return plan;}
     public boolean awaitClosed(long milliseconds)throws InterruptedException{return stopped.await(milliseconds,TimeUnit.MILLISECONDS);}
@@ -115,7 +124,7 @@ public final class IdeAgentClient implements AutoCloseable {
         final IdeAgentSettings configured;
         try{configured=testSettings==null?IdeAgentSettings.load(context):testSettings;if(!configured.configured())throw new IOException("请先配置模型服务");secret=configured.apiKey;}
         catch(Exception error){failed(error);return;}
-        running=true;lastPrompt=message;append("你",message); append("Agent", "");
+        activeSettings=configured;running=true;lastPrompt=message;append("你",message); append("Agent", "");
         main.removeCallbacks(deadline); main.postDelayed(deadline, 15*60*1000L);
         if (ready) { persist("running",true);if(closed)return;try { send(new JSONObject().put("type","prompt").put("text",message)); } catch(Exception e){ failed(e); } return; }
         pending=message; status("准备 Agent");
@@ -187,9 +196,23 @@ public final class IdeAgentClient implements AutoCloseable {
             case "checkpoint": persist(running?"running":"idle",false);break;
             case "plan": plan=event.getJSONArray("steps");persist(running?"running":"idle",false);changed();break;
             case "status": status(event.optString("text"));break;
-            case "approval":
-                approval=event;status("等待操作确认");
-                main.post(()->{Listener target=listener;if(target!=null&&approval==event)target.approval(event);});break;
+            case "subagent":synchronized(this){children.put(event.getString("id"),event);while(children.size()>8)children.remove(children.keySet().iterator().next());}changed();break;
+            case "ide_request":
+                toolWorker.execute(()->{
+                    JSONObject response=new JSONObject();
+                    try{
+                        String tool=event.getString("tool");JSONObject args=event.getJSONObject("args");IdeAgentSettings cfg=activeSettings;
+                        if(cfg==null||!cfg.tools.contains(tool))throw new IOException("IDE 工具未启用");
+                        boolean read=IdeAgentIdeTools.readOnly(tool,args);
+                        if(("plan".equals(cfg.mode)||event.optBoolean("child"))&&!read)throw new IOException("当前模式不允许修改或执行");
+                        boolean ask=!read&&(!"auto".equals(cfg.mode)||"ide_run".equals(tool)&&"install".equals(args.optString("action")));
+                        if(ask){synchronized(this){JSONObject grant=null;for(JSONObject g:ideGrants)if(tool.equals(g.optString("tool"))&&args.toString().equals(g.optJSONObject("input").toString())){grant=g;break;}if(grant==null)throw new IOException("IDE 操作没有对应授权");ideGrants.remove(grant);}}
+                        response.put("result",ideTools.execute(tool,args,()->closed||Thread.currentThread().isInterrupted()));
+                    }catch(Exception error){try{response.put("error",redact(error.getMessage()==null?error.getClass().getSimpleName():error.getMessage()));}catch(Exception ignored){}}
+                    try{send(response.put("type","ide_response").put("id",event.getString("id")));}catch(Exception ignored){}
+                });break;
+            case "approval":synchronized(this){approvals.put(event.getString("id"),event);showApproval();}break;
+            case "approval_expired":synchronized(this){approvals.remove(event.optString("id"));approval=null;showApproval();}break;
             case "error":
                 append("错误",event.optString("message"));
                 if(event.optBoolean("fatal"))close();
@@ -201,14 +224,20 @@ public final class IdeAgentClient implements AutoCloseable {
     }
     private synchronized void completeTurn() {
         if(!steering.isEmpty()||closed)return;
-        running=false;interrupted=false;approval=null;persist("idle",false);main.removeCallbacks(deadline);status("就绪");
+        running=false;interrupted=false;approval=null;approvals.clear();ideGrants.clear();persist("idle",false);main.removeCallbacks(deadline);status("就绪");
         main.post(()->{Listener target=listener;if(target!=null&&!running)target.finished();});
     }
-    public void approve(String id,boolean allowed) {
-        JSONObject request=approval;
-        if(request==null||!id.equals(request.optString("id")))return;
-        approval=null;
-        try { send(new JSONObject().put("type","approval_response").put("id",id).put("allowed",allowed));status("处理中"); }
+    private synchronized void showApproval(){
+        if(approval!=null)return;
+        approval=approvals.isEmpty()?null:approvals.values().iterator().next();JSONObject next=approval;
+        status(next==null?"处理中":"等待操作确认");
+        if(next!=null)main.post(()->{Listener target=listener;if(target!=null&&approval==next)target.approval(next);});
+    }
+    public synchronized void approve(String id,boolean allowed) {
+        JSONObject request=approval;if(request==null||!id.equals(request.optString("id")))return;
+        if(allowed&&request.optString("tool").startsWith("ide_")){ideGrants.addLast(request);while(ideGrants.size()>32)ideGrants.removeFirst();}
+        approvals.remove(id);approval=null;
+        try { send(new JSONObject().put("type","approval_response").put("id",id).put("allowed",allowed));showApproval(); }
         catch(Exception e){failed(e);}
     }
     private synchronized void send(JSONObject command)throws IOException {
@@ -221,7 +250,8 @@ public final class IdeAgentClient implements AutoCloseable {
     @Override public void close() {
         if(closed)return;boolean wasRunning=running;closed=true;running=false;ready=false;approval=null;
         synchronized(this){for(String message:steering.values())append("追加指令未处理 · 已停止",message);steering.clear();}if(lease!=null)persist(wasRunning||interrupted?"interrupted":"idle",false);status("已停止");
-        main.removeCallbacks(deadline);runtime.cancel();
+        main.removeCallbacks(deadline);runtime.cancel();ideTools.close(wasRunning);toolWorker.shutdownNow();
+        synchronized(this){approvals.clear();ideGrants.clear();}
         File owned=job;if(owned!=null)IdeSupervisor.stop(owned);
         synchronized(this){if(input!=null)try{input.close();}catch(IOException ignored){}}
         worker.shutdown();

@@ -124,7 +124,15 @@ final class IdeDebugTask {
                     IdeLinuxConsole.Result result=ended.get(200,TimeUnit.MILLISECONDS);IdeLinuxConsole.save(directory,result.output);return result.exit;
                 }catch(TimeoutException waiting){}
             }
-        }catch(Exception error){failure=error;throw error;}
+        }catch(Exception error){
+            failure=error;
+            File diagnostic=new File(directory,"debug-agent.log");
+            if(diagnostic.isFile()&&diagnostic.length()>0&&diagnostic.length()<=65536){
+                String detail=IdeLinuxProject.read(diagnostic,65536).trim();
+                if(!detail.isEmpty()){failure=new IOException(error.getMessage()+"\n"+detail,error);throw failure;}
+            }
+            throw error;
+        }
         finally {debug.finish(failure);}
     }
     private static int port(IdeLinuxConsole.Session session,BooleanSupplier cancelled)throws Exception {

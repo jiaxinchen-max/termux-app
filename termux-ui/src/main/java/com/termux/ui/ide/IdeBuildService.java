@@ -47,6 +47,18 @@ public final class IdeBuildService extends Service {
             .putExtra("project", project).putExtra("gradleTask", task).putExtra("variants", variants).putExtra("syncedAt", syncedAt);
         dispatch(context, intent);
     }
+    public static void startAgent(Context context,String operation,String project,String task,String action,String target,long syncedAt,String request){
+        if(!request.matches("[0-9a-f-]{36}"))throw new IllegalArgumentException("Invalid Agent request");
+        dispatch(context,new Intent(context,IdeBuildService.class).putExtra("operation",operation).putExtra("project",project)
+            .putExtra("gradleTask",task).putExtra("buildAction",action).putExtra("buildModule",target).putExtra("syncedAt",syncedAt)
+            .putExtra("linuxAction",action).putExtra("linuxTarget",target).putExtra("agentRequest",request));
+    }
+    public static void cancelAgentRequest(Context context,String request){
+        context.getSharedPreferences("ide_agent_requests",0).edit().putBoolean("cancel:"+request,true).commit();
+    }
+    public static void cancelAgentJob(Context context,String project,String job){
+        dispatch(context,new Intent(context,IdeBuildService.class).putExtra("operation","cancel").putExtra("jobId",job).putExtra("cancelProject",project));
+    }
     public static void cloneProject(Context context, String project, String remote) {
         dispatch(context, new Intent(context, IdeBuildService.class).putExtra("operation", "clone")
             .putExtra("project", project).putExtra("cloneRemote", remote));
@@ -219,6 +231,9 @@ public final class IdeBuildService extends Service {
     }
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         String operation = intent == null ? "" : intent.getStringExtra("operation");
+        if(intent!=null&&intent.getStringExtra("agentRequest")!=null&&getSharedPreferences("ide_agent_requests",0).getBoolean("cancel:"+intent.getStringExtra("agentRequest"),false)){
+            synchronized(JOB_LOCK){if(!owned)stopSelf();}return START_NOT_STICKY;
+        }
         if ("cancel".equals(operation)) {
             final String cancelId;
             final IdeDebugSession cancelDebug;
@@ -293,6 +308,7 @@ public final class IdeBuildService extends Service {
         state.setProperty("operation", operation);
         state.setProperty("project", project == null ? "" : project);
         state.setProperty("state", "queued");
+        if(intent.getStringExtra("agentRequest")!=null)state.setProperty("agentRequest",intent.getStringExtra("agentRequest"));
         if ("linux".equals(operation)) {
             String action = intent.getStringExtra("linuxAction"), target = intent.getStringExtra("linuxTarget"), request = intent.getStringExtra("linuxRequest");
             if (action != null) state.setProperty("linuxAction", action);
@@ -308,7 +324,8 @@ public final class IdeBuildService extends Service {
         try { store.write(state); }
         catch (IOException e) { rejectLinux(intent, e.getMessage()); synchronized (JOB_LOCK) { owned = false; } stopSelf(); return START_NOT_STICKY; }
         worker.execute(() -> {
-            try { execute(operation, project, task, variants, syncedAt, remote, buildAction, buildModule, state); }
+            try { if(state.containsKey("agentRequest")&&getSharedPreferences("ide_agent_requests",0).getBoolean("cancel:"+state.getProperty("agentRequest"),false))cancelled=true;
+                execute(operation, project, task, variants, syncedAt, remote, buildAction, buildModule, state); }
             finally { new Handler(Looper.getMainLooper()).post(() -> {
                 synchronized (JOB_LOCK) { owned = false; stopSelf(); }
             }); }
@@ -334,6 +351,7 @@ public final class IdeBuildService extends Service {
             store.write(state);
             if (Build.VERSION.SDK_INT < 26) throw new IOException("Native Android development tools require Android 8 or later.");
             IdeWorkspace workspace = new IdeWorkspace(new File(getFilesDir(), "home/projects"));
+            if(cancelled)throw new InterruptedException();
             if ("linux".equals(operation)) { executeLinux(workspace, projectName, state); return; }
             if ("clone".equals(operation)) { cloneRepository(workspace, projectName, remote, state); return; }
             boolean actionBuild = "build-action".equals(operation);
