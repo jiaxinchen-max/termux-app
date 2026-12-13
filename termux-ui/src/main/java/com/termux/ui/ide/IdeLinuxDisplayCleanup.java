@@ -12,6 +12,16 @@ public final class IdeLinuxDisplayCleanup {
         File receipt=new File(task,"linux-display.properties");
         if(!receipt.isFile())return;
         if(!IdeSupervisor.complete(task))throw new IOException("Display processes have not finished cleanup.");
+        removeResources(task,prefix);
+    }
+    /** Used only when a newer Android app process proves that no previous app tree survives. */
+    static void recoverAfterOwnerDeath(File task,File prefix)throws Exception {
+        Properties owner=IdeOrphanedTask.verify(task);
+        removeResources(task,prefix);
+        IdeOrphanedTask.record(task,owner);
+    }
+    private static void removeResources(File task,File prefix)throws Exception {
+        File receipt=new File(task,"linux-display.properties");if(!receipt.isFile())return;
         Properties resources=new Properties();
         try(Reader reader=new StringReader(IdeLinuxProject.read(receipt,4096))){resources.load(reader);}
         removeOwned(new File(prefix,"tmp/.X11-unix/X85"),resources.getProperty("socket",""));

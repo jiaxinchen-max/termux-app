@@ -1,0 +1,1 @@
+{"uid": 10290, "processes": [{"pid": "22844", "comm": "com.termux", "session": "0", "same_owner_session": false, "task_argv": false, "task_environment": false, "environ_readable": true, "fd_readable": true}], "resources": {"files/usr/tmp/.X11-unix/X85": {"identity": "64817:865818", "lock_pid": null}, "files/usr/tmp/.X85-lock": {"identity": "64817:865817", "lock_pid": "15874"}}}

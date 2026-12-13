@@ -1,0 +1,23 @@
+{"normalUiProjectClose": true, "wall_seconds_including_ui_dump": 3.29}
+#Sun Dec 13 22:52:28 GMT+08:00 2026
+linuxPhase=running
+state=interrupted
+id=fca582b8-5a05-4a82-b7ac-fd785e768db1
+linuxRequest=7e007c46-f460-410b-972d-ee1d3677d070
+operation=linux
+gradleTask=CMake / Ninja \u00B7 run
+linuxTarget=app
+linuxProfile=gtk3
+started=1797171470359
+project=LinuxQtApp
+linuxAction=run
+linuxRunMode=graphics
+message=The app process stopped before this task completed. Run again.
+
+#Sun Dec 13 22:52:28 GMT+08:00 2026
+pid=15870
+recoveredBy=26596
+verification=previous-owner-absent; only-new-app-process-tree-alive
+state=interrupted
+recoveredAt=1797173548119
+birth=259138790

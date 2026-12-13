@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.ide.IdeOrphanedTaskTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-13T14:49:59" hostname="FW97X1MQVQ" time="0.001">
+  <properties/>
+  <testcase name="reusedPidIsIndependentOnlyWhenItBelongsToNewAppTree" classname="com.termux.ui.ide.IdeOrphanedTaskTest" time="0.0"/>
+  <testcase name="liveOriginalOwnerAndUnrestartedAppRemainBlocked" classname="com.termux.ui.ide.IdeOrphanedTaskTest" time="0.0"/>
+  <testcase name="invalidIdentityAndBrokenAncestryFailClosed" classname="com.termux.ui.ide.IdeOrphanedTaskTest" time="0.001"/>
+  <testcase name="restartWithOnlyNewAppTreeAllowsRecoveryWithoutKillingItsServices" classname="com.termux.ui.ide.IdeOrphanedTaskTest" time="0.0"/>
+  <testcase name="oldOrUnknownIndependentProcessesPreventRecoveryAndAreNotSignalled" classname="com.termux.ui.ide.IdeOrphanedTaskTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

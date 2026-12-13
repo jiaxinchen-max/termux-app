@@ -119,8 +119,9 @@ public final class IdeBuildService extends Service {
                 killGroup(directory);
                 if(new File(directory,"linux-supervised").isFile()&&new File(directory,"supervisor.properties").isFile()) {
                     try {
-                        if(!IdeSupervisor.complete(directory))throw new IOException("Previous Linux process cleanup is pending. Stop and retry cleanup.");
-                        IdeLinuxDisplayCleanup.finish(directory,new File(com.termux.shared.termux.TermuxConstants.TERMUX_PREFIX_DIR_PATH));
+                        File prefix=new File(com.termux.shared.termux.TermuxConstants.TERMUX_PREFIX_DIR_PATH);
+                        if(IdeSupervisor.complete(directory))IdeLinuxDisplayCleanup.finish(directory,prefix);
+                        else IdeLinuxDisplayCleanup.recoverAfterOwnerDeath(directory,prefix);
                     } catch(IOException error){throw error;}
                     catch(Exception error){throw new IOException("Cannot finish previous Linux process cleanup.",error);}
                     IdeLinuxSession.release(state.getProperty("linuxRequest"));
@@ -138,9 +139,10 @@ public final class IdeBuildService extends Service {
         finishWorkspace(context, project, System.nanoTime() + TimeUnit.SECONDS.toNanos(30));
     }
     public static void finishWorkspace(Context context, String project, long deadline) throws Exception {
-        String sent = null;
+        String sent = null;IOException recoveryFailure=null;
         while (true) {
-            IdeProjectClose.remaining(deadline);
+            try{IdeProjectClose.remaining(deadline);}
+            catch(java.util.concurrent.TimeoutException timeout){if(recoveryFailure!=null)throw new IOException("Project cleanup timed out: "+recoveryFailure.getMessage(),recoveryFailure);throw timeout;}
             synchronized (JOB_LOCK) {
                 Properties state = new IdeJobStore(context).read();
                 boolean task = project.equals(state.getProperty("project")) && projectTask(state.getProperty("operation"));
@@ -152,9 +154,9 @@ public final class IdeBuildService extends Service {
                         .putExtra("jobId", id).putExtra("cancelProject", project));
                     sent = id;
                 }
-                if (!owned) try { recover(context); } catch (IOException pending) { /* Keep ownership until recovery succeeds. */ }
+                if (!owned) try { recover(context);recoveryFailure=null; } catch (IOException pending) { recoveryFailure=pending; }
             }
-            TimeUnit.NANOSECONDS.sleep(Math.min(TimeUnit.MILLISECONDS.toNanos(50), IdeProjectClose.remaining(deadline)));
+            long left=deadline-System.nanoTime();if(left>0)TimeUnit.NANOSECONDS.sleep(Math.min(TimeUnit.MILLISECONDS.toNanos(recoveryFailure==null?50:250),left));
         }
     }
     /** Run off the UI thread. Pending cleanup prevents another job from replacing its receipt. */

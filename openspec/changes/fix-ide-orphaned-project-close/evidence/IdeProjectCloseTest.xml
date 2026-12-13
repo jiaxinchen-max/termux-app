@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.ide.IdeProjectCloseTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-13T14:49:59" hostname="FW97X1MQVQ" time="0.021">
+  <properties/>
+  <testcase name="failurePreservesTargetAndRetriesTheOwnedCleanup" classname="com.termux.ui.ide.IdeProjectCloseTest" time="0.014"/>
+  <testcase name="failedResourceDoesNotSkipOtherOwnersAndDeadlinesFailExplicitly" classname="com.termux.ui.ide.IdeProjectCloseTest" time="0.0"/>
+  <testcase name="duplicateStartsKeepOneOwnerAndCompletionCanBeConsumedOnce" classname="com.termux.ui.ide.IdeProjectCloseTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
