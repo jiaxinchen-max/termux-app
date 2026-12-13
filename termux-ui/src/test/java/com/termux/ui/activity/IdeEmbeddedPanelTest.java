@@ -75,6 +75,22 @@ public class IdeEmbeddedPanelTest {
             assertEquals(0,layer.getTranslationY(),0);
         }
     }
+    @Test public void agentComposerDoesNotReserveItsOwnHeightAsKeyboardPadding(){
+        try(ActivityController<Activity> c=Robolectric.buildActivity(Activity.class).setup().visible()){
+            Activity a=c.get();FrameLayout root=new FrameLayout(a),layer=new FrameLayout(a),composer=new FrameLayout(a);
+            composer.setId(R.id.ide_agent_composer);android.widget.EditText input=new android.widget.EditText(a);input.setId(R.id.ide_agent_prompt);
+            composer.addView(input,new FrameLayout.LayoutParams(-1,100));layer.addView(composer,new FrameLayout.LayoutParams(-1,160,android.view.Gravity.BOTTOM));root.addView(layer,new FrameLayout.LayoutParams(400,800));a.setContentView(root);layout(root,400,800);
+            int[] origin=new int[2];root.getLocationOnScreen(origin);int safeBottom=origin[1]+500;
+            try(IdeImeController ime=new IdeImeController(a,root,focus->null)){
+                ime.layer(layer);float translated=0;
+                for(int i=0;i<4;i++){ime.apply(input,300,origin[1],safeBottom);int[] position=new int[2];composer.getLocationOnScreen(position);
+                    int gap=safeBottom-position[1]-composer.getHeight();assertTrue("Unexpected blank keyboard band: "+gap,gap>=0&&gap<=Math.ceil(8*a.getResources().getDisplayMetrics().density)+1);
+                    assertEquals(800,layer.getMeasuredHeight());if(i>0)assertEquals(translated,layer.getTranslationY(),0);translated=layer.getTranslationY();
+                }
+                ime.apply(input,0,origin[1],origin[1]+800);assertEquals(0,layer.getTranslationY(),0);
+            }
+        }
+    }
     @Test public void hidingInputReleasesHardwareScanCodesAndContactsWithoutReplayingText() {
         java.util.List<String> sent=new java.util.ArrayList<>();
         com.termux.x11.input.InputStub stub=(com.termux.x11.input.InputStub)java.lang.reflect.Proxy.newProxyInstance(

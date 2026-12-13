@@ -45,4 +45,7 @@
     <string name="ide_agent_models_too_large">模型列表超过大小限制，请手动填写。</string>
     <string name="ide_agent_steer">追加指令</string>
     <string name="ide_agent_queued">%1$d 条待处理 · 将加入下一步思考</string>
+    <string name="ide_agent_you">你</string>
+    <string name="ide_agent_thinking">正在思考…</string>
+    <string name="ide_agent_file_key_only">保存文件仅在代码编辑器中可用</string>
 </resources>

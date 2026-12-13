@@ -28,6 +28,7 @@ import static androidx.test.espresso.action.ViewActions.click;
 
 @RunWith(AndroidJUnit4.class)
 public class IdeAgentComposerUiTest {
+    @org.junit.Rule public final IdeAgentUiStateRule uiState=new IdeAgentUiStateRule();
     @Test(timeout=90000) public void composerSelectsModelsAndToolsAndRestoresPreferences()throws Exception {
         Context app=InstrumentationRegistry.getInstrumentation().getTargetContext();
         File config=new File(app.getNoBackupFilesDir(),"ide-agent-settings.json");byte[] saved=config.exists()?Files.readAllBytes(config.toPath()):null;

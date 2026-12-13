@@ -34,6 +34,9 @@ public final class IdeAgentClient implements AutoCloseable {
     private volatile boolean persistenceFailed;
     private final CountDownLatch stopped = new CountDownLatch(1);
     private final StringBuilder transcript = new StringBuilder();
+    private final List<IdeAgentToolOutput> toolOutputs=new ArrayList<>();
+    private final IdeAgentChat.Buffer chat=new IdeAgentChat.Buffer();
+    public final IdeAgentChat.Source chatHistory;
     private volatile Listener listener;
     private volatile Process process;
     private volatile File job;
@@ -66,6 +69,7 @@ public final class IdeAgentClient implements AutoCloseable {
         state=store.directory(conversationId);transcript.append(saved.transcript);plan=saved.plan;
         title=saved.title;
         lastPrompt=saved.lastPrompt;interrupted="running".equals(saved.status)||"interrupted".equals(saved.status);
+        chatHistory=new IdeAgentChat.Source(state,saved.transcript,interrupted?saved.lastPrompt:null);
         if(interrupted)status="上次任务已中断，发送消息继续";
     }
     public void listen(Listener value) {
@@ -73,14 +77,18 @@ public final class IdeAgentClient implements AutoCloseable {
         if (value != null) { value.changed(); if (approval != null) value.approval(approval); }
     }
     public boolean closed() { return closed; }
+    public boolean configured() throws Exception { return (testSettings==null?IdeAgentSettings.load(context):testSettings).configured(); }
     public JSONArray plan(){return plan;}
     public boolean awaitClosed(long milliseconds)throws InterruptedException{return stopped.await(milliseconds,TimeUnit.MILLISECONDS);}
     public synchronized String transcript() { return transcript.toString(); }
+    public File transcriptDirectory(){return state;}
+    public synchronized List<IdeAgentChat.Message> chatMessages(){return chat.snapshot(running);}
+    public synchronized List<IdeAgentToolOutput> toolOutputs(){return new ArrayList<>(toolOutputs);}
     public String redact(String value) { return secret.isEmpty() ? value : value.replace(secret,"[REDACTED]"); }
     private synchronized void append(String role, String value) {
-        transcript.append('\n').append(role).append("\n").append(redact(value)).append('\n'); trim(); changed();
+        chat.append(role,redact(value));transcript.append('\n').append(role).append("\n").append(redact(value)).append('\n'); trim(); changed();
     }
-    private synchronized void text(String value) { transcript.append(redact(value)); trim(); changed(); }
+    private synchronized void text(String value) { chat.delta(redact(value));transcript.append(redact(value)); trim(); changed(); }
     private synchronized void persist(String status,boolean newTurn) {
         if(persistenceFailed)return;
         try{store.snapshot(conversationId,redact(transcript.toString()),status,redact(lastPrompt),newTurn,plan);}
@@ -121,7 +129,7 @@ public final class IdeAgentClient implements AutoCloseable {
                 if(closed)return;
                 IdeAgentStore.Conversation latest=store.load(conversationId);
                 String recovery="running".equals(latest.status)||"interrupted".equals(latest.status)?latest.lastPrompt:"";
-                synchronized(this){transcript.setLength(0);transcript.append(latest.transcript);append("你",message);append("Agent","");persist("running",true);title=store.load(conversationId).title;}
+                synchronized(this){transcript.setLength(0);transcript.append(latest.transcript).append("\n你\n").append(redact(message)).append("\n\nAgent\n\n");persist("running",true);title=store.load(conversationId).title;}
                 if(closed)return;
                 File engine=runtime.prepare(this::status);
                 if(closed)return;
@@ -175,7 +183,7 @@ public final class IdeAgentClient implements AutoCloseable {
                 changed();break;
             case "text": text(event.getString("text"));break;
             case "tool_start": status("工具："+event.optString("tool"));break;
-            case "tool_end": append(event.optBoolean("error")?"工具失败":"工具 · "+event.optString("tool"),event.optString("text"));persist("running",false);break;
+            case "tool_end": synchronized(this){toolOutputs.add(new IdeAgentToolOutput(event.optString("tool"),event.optBoolean("error"),redact(event.optString("text"))));if(toolOutputs.size()>256)toolOutputs.remove(0);}append(event.optBoolean("error")?"工具失败":"工具 · "+event.optString("tool"),event.optString("text"));persist("running",false);break;
             case "checkpoint": persist(running?"running":"idle",false);break;
             case "plan": plan=event.getJSONArray("steps");persist(running?"running":"idle",false);changed();break;
             case "status": status(event.optString("text"));break;

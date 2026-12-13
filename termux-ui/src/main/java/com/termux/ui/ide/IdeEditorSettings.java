@@ -128,6 +128,10 @@ public final class IdeEditorSettings {
         setKeySchemes(schemes);
         writeKeySchemes(context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit()).apply();
     }
+    void saveKeySchemes(Context context, IdeEditorKeySchemes schemes, boolean visible) {
+        setKeySchemes(schemes);
+        writeKeySchemes(context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit()).putBoolean("extraKeys",visible).apply();
+    }
 
     private SharedPreferences.Editor writeKeySchemes(SharedPreferences.Editor edit) {
         return edit.putString("extraKeysLayout", extraKeysLayout).putString("extraKeySchemes", extraKeySchemes);

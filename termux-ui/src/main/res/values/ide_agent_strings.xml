@@ -65,4 +65,11 @@
     <item name="ide_agent_stop_button" type="id"/>
     <item name="ide_agent_queue" type="id"/>
     <item name="ide_agent_scroll" type="id"/>
+    <string name="ide_agent_you">You</string>
+    <string name="ide_agent_thinking">Thinking…</string>
+    <item name="ide_agent_message" type="id"/>
+    <item name="ide_agent_message_body" type="id"/>
+    <item name="ide_agent_message_role" type="id"/>
+    <string name="ide_agent_file_key_only">File saving is available in the code editor</string>
+    <item name="ide_agent_extra_keys" type="id"/>
 </resources>

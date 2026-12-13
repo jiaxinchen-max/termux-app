@@ -23,23 +23,24 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         IdeAgentClient client(boolean fresh) throws Exception;
         IdeAgentClient resume(String id) throws Exception;
         void beforeSend(Runnable send);
+        IdeAgentKeysBar keyboard(EditText input,java.util.function.BooleanSupplier visible,java.util.function.Predicate<String> navigate);
         void runningChanged();
         void finished();
         String selection();
     }
     private final Host host;
     private IdeAgentClient client;
-    private final TextView status, transcript;
-    private final IdeAgentMarkdown markdown;
+    private final TextView status;
+    private final IdeAgentChatView transcript;
     private final TextView plan;
     private final EditText prompt;
+    private final IdeAgentKeysBar keyboard;
     private final ScrollView scroll;
     private final ImageButton send;
     private final Button stop;
     private final TextView queued;
     private boolean following=true, scrolling;
     private float scrollTouchY;
-    private String shownTranscript="";
     private final Button modelChoice, toolChoice;
     private AlertDialog approval;
     private AlertDialog auxiliary;
@@ -72,10 +73,8 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         });
         scroll.setOnScrollChangeListener((v,x,y,oldX,oldY)->{if(atBottom())following=true;else if(scrolling&&y<oldY)following=false;});
         scroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->followLatest());
-        transcript=new TextView(context);transcript.setId(R.id.ide_agent_transcript);transcript.setTextSize(12);transcript.setTextIsSelectable(true);
-        transcript.setTextColor(color(R.color.local_games_on_surface));transcript.setLineSpacing(dp(3),1);transcript.setPadding(dp(4),dp(4),dp(4),dp(8));scroll.addView(transcript,new ScrollView.LayoutParams(-1,-2));
+        transcript=new IdeAgentChatView(context,this::followLatest);scroll.addView(transcript,new ScrollView.LayoutParams(-1,-2));
         transcript.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->followLatest());
-        markdown=new IdeAgentMarkdown(transcript,this::followLatest);
         addView(scroll,new LayoutParams(-1,0,1));
         queued=new TextView(context);queued.setId(R.id.ide_agent_queue);queued.setTextSize(11);queued.setTextColor(color(R.color.local_games_on_surface_secondary));addView(queued,new LayoutParams(-1,-2));
         LinearLayout composer=new LinearLayout(context);composer.setId(R.id.ide_agent_composer);composer.setOrientation(VERTICAL);
@@ -99,14 +98,14 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         stop=tool(actions,R.string.ide_agent_stop,R.drawable.ide_agent_ic_stop,()->{client.close();host.finished();changed();});stop.setId(R.id.ide_agent_stop_button);stop.setVisibility(GONE);
         LayoutParams sendSize=new LayoutParams(dp(38),dp(38));sendSize.setMarginStart(dp(6));actions.addView(send,sendSize);
         composer.addView(actions,new LayoutParams(-1,dp(42)));addView(composer,new LayoutParams(-1,-2));
-        client=host.client(false);client.listen(this);
+        client=host.client(false);keyboard=host.keyboard(prompt,()->!detached&&isShown(),this::navigateConversation);client.listen(this);
     }
     private void send() {
         String text=prompt.getText().toString().trim();if(text.isEmpty())return;
         if(deleting)return;
         if(text.length()>64000){Toast.makeText(getContext(),"消息不能超过 64000 字符",Toast.LENGTH_LONG).show();return;}
         try{
-            if(!IdeAgentSettings.load(getContext()).configured()){settings.run();return;}
+            if(!client.configured()){settings.run();return;}
             host.beforeSend(()->{
                 try{if(client.closed()){client.listen(null);client=host.client(false);client.listen(this);}
                     if(client.running)client.steer(text);else client.prompt(text);following=true;prompt.setText("");changed();}
@@ -127,14 +126,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         JSONArray steps=client.plan();int done=0;String current="";
         for(int i=0;i<steps.length();i++){JSONObject step=steps.optJSONObject(i);if(step==null)continue;if("completed".equals(step.optString("status")))done++;if("in_progress".equals(step.optString("status")))current=step.optString("step");}
         plan.setVisibility(steps.length()==0?GONE:VISIBLE);plan.setText(done+"/"+steps.length()+"  "+current);
-        String value=client.transcript();
-        String display=value.isEmpty()?getContext().getString(R.string.ide_agent_intro):value;
-        if(!display.equals(shownTranscript)){
-            if(!display.startsWith(shownTranscript))following=true;
-            shownTranscript=display;markdown.render(display);
-        }
-        transcript.setGravity(value.isEmpty()?Gravity.CENTER:Gravity.START|Gravity.TOP);
-        transcript.setTextColor(color(value.isEmpty()?R.color.local_games_on_surface_secondary:R.color.local_games_on_surface));
+        transcript.show(client.chatHistory,client.chatMessages());
         followLatest();
         host.runningChanged();
     }
@@ -269,10 +261,21 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         StringBuilder text=new StringBuilder();JSONArray steps=client.plan();for(int i=0;i<steps.length();i++){JSONObject step=steps.optJSONObject(i);if(step!=null)text.append("completed".equals(step.optString("status"))?"✓ ":"in_progress".equals(step.optString("status"))?"→ ":"□ ").append(step.optString("step")).append('\n');}
         auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_agent_plan).setMessage(text.length()==0?getContext().getString(R.string.ide_agent_no_plan):text.toString()).setPositiveButton(android.R.string.ok,null).show();
     }
+    private boolean navigateConversation(String key){
+        int bottom=Math.max(0,transcript.getHeight()-scroll.getHeight()),target=scroll.getScrollY();
+        switch(key){
+            case "UP":target-=dp(48);break;case "DOWN":target+=dp(48);break;
+            case "PGUP":target-=Math.max(dp(48),scroll.getHeight()*4/5);break;
+            case "PGDN":target+=Math.max(dp(48),scroll.getHeight()*4/5);break;
+            case "HOME":target=0;break;case "END":target=bottom;break;default:return false;
+        }
+        following=false;scroll.removeCallbacks(followBottom);scroll.scrollTo(0,Math.max(0,Math.min(bottom,target)));
+        following=atBottom();return true;
+    }
     private boolean atBottom(){return transcript.getHeight()-scroll.getHeight()-scroll.getScrollY()<=dp(24);}
     private void scrollToBottom(){scroll.scrollTo(0,Math.max(0,transcript.getHeight()-scroll.getHeight()));}
     private void followLatest(){scroll.removeCallbacks(followBottom);if(following)scroll.post(followBottom);}
-    void detach(){detached=true;markdown.close();scroll.removeCallbacks(followBottom);client.listen(null);if(approval!=null)approval.dismiss();if(auxiliary!=null)auxiliary.dismiss();}
+    void detach(){detached=true;keyboard.close();transcript.close();scroll.removeCallbacks(followBottom);client.listen(null);if(approval!=null)approval.dismiss();if(auxiliary!=null)auxiliary.dismiss();}
     private void error(Exception error){Toast.makeText(getContext(),String.valueOf(error.getMessage()),Toast.LENGTH_LONG).show();}
     private Button tool(LinearLayout row,int title,int icon,Runnable click){
         Button button=IdeWorkspaceToolbar.iconButton(getContext(),title,icon);button.setPadding(dp(6),0,dp(6),0);button.setOnClickListener(v->click.run());row.addView(button,new LayoutParams(dp(36),dp(36)));return button;

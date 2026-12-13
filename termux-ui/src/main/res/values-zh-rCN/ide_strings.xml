@@ -122,8 +122,8 @@
     <string name="ide_no_projects">还没有项目，创建新项目或导入已有项目即可开始。</string>
     <string name="ide_loading_projects">正在加载项目…</string>
     <string name="ide_all_projects">全部项目</string>
-    <string name="ide_editor_extra_keys">编辑器快捷键盘</string>
-    <string name="ide_keys_layout">编辑快捷键盘</string>
+    <string name="ide_editor_extra_keys">显示虚拟键盘（编辑器与 Agent）</string>
+    <string name="ide_keys_layout">虚拟键盘</string>
     <string name="ide_keys_preview_swipe">左右滑动翻页。Shift、Ctrl、Alt 点选后保持选中，再点一次释放。</string>
     <string name="ide_keys_preview">预览</string>
     <string name="ide_keys_options">布局选项</string>

@@ -5,6 +5,7 @@ import argparse
 import fcntl
 import hashlib
 import math
+import os
 import re
 import shlex
 import signal
@@ -46,30 +47,31 @@ def stop_client(process):
 
 def run(adb, serial, args, timeout=30, output=None, diagnostic=False):
     """Wait for the client even on timeout or cancellation. Do not stop the shared server."""
-    if not args or not serial or not math.isfinite(timeout) or timeout < 5:
-        raise ValueError("ADB requires a device, a command, and a timeout of at least 5 seconds")
+    inventory = args in (["devices"], ["devices", "-l"])
+    if not args or (not serial and not inventory) or not math.isfinite(timeout) or timeout < 5:
+        raise ValueError("ADB requires an explicit device (except inventory), a command, and a timeout of at least 5 seconds")
     if diagnostic:
         validate_diagnostic(args, timeout)
-    command = [str(adb), "-s", serial]
+    command = [str(adb)] + (["-s", serial] if serial else [])
     if args[0] == "shell":
         if len(args) == 1 or args[1].startswith("-"):
             raise ValueError("Pass a foreground Android command without adb shell options")
         # Android's watchdog also bounds the shell if the host transport stops responding.
         remote = ["toybox", "timeout", "-k", "1", str(timeout - 3), *args[1:]]
         command += ["shell", "-n", "-T", "exec " + shlex.join(remote)]
-    elif args[0] in {"install", "push", "pull", "get-state", "get-serialno", "features"}:
+    elif inventory or args[0] in {"install", "push", "pull", "get-state", "get-serialno", "features"}:
         command += args
     else:
         raise ValueError("Unsupported device validation command: " + args[0])
 
-    key = hashlib.sha256(serial.encode()).hexdigest()[:16]
+    key = hashlib.sha256((os.environ.get("ADB_SERVER_SOCKET", "local") + ":" + (serial or "inventory")).encode()).hexdigest()[:16]
     lock_kind = "-logcat" if diagnostic else ""
     lock_path = Path(tempfile.gettempdir()) / ("termux-ide-adb-" + key + lock_kind + ".lock")
     with lock_path.open("a") as lock, tempfile.TemporaryFile() as captured:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as busy:
-            raise RuntimeError("An IDE ADB command is already running for " + serial) from busy
+            raise RuntimeError("An IDE ADB command is already running for " + (serial or "inventory")) from busy
 
         cancellation = None
 
@@ -111,7 +113,7 @@ def run(adb, serial, args, timeout=30, output=None, diagnostic=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--adb", default="adb")
-    parser.add_argument("--serial", required=True)
+    parser.add_argument("--serial", help="required except for read-only devices inventory")
     parser.add_argument("--timeout", type=float, default=30)
     parser.add_argument("--diagnostic", action="store_true", help="allow one short logcat dump during instrumentation")
     parser.add_argument("command", nargs=argparse.REMAINDER)

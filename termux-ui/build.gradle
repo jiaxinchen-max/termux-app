@@ -102,6 +102,12 @@ dependencies {
     // Already packaged by termux-shared/app; reuse the same renderer for Agent output.
     implementation "io.noties.markwon:core:$markwonVersion"
     implementation "io.noties.markwon:ext-strikethrough:$markwonVersion"
+    implementation "io.noties.markwon:ext-tables:$markwonVersion"
+    implementation("io.noties.markwon:syntax-highlight:$markwonVersion") {
+        // Prism's legacy annotations duplicate the newer annotations already supplied by the editor.
+        exclude group: 'org.jetbrains', module: 'annotations-java5'
+    }
+    annotationProcessor 'io.noties:prism4j-bundler:2.0.0'
     implementation project(':termux-usb')
     implementation project(':termux-x11')
     implementation project(':terminal-view')

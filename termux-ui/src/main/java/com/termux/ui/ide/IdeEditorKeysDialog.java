@@ -23,15 +23,22 @@ public final class IdeEditorKeysDialog {
 
     public static AlertDialog show(Context context, Runnable applied) {
         IdeEditorSettings settings = IdeEditorSettings.load(context);
-        return show(context, settings.keySchemes(), schemes -> {
-            settings.saveKeySchemes(context, schemes);
+        return show(context, settings.keySchemes(), (schemes, visible) -> {
+            settings.saveKeySchemes(context, schemes, visible);
             applied.run();
         });
     }
 
     static AlertDialog show(Context context, IdeEditorKeySchemes draft, Consumer<IdeEditorKeySchemes> confirmed) {
+        return show(context,draft,(schemes,visible)->confirmed.accept(schemes));
+    }
+    private static AlertDialog show(Context context, IdeEditorKeySchemes draft, java.util.function.BiConsumer<IdeEditorKeySchemes,Boolean> confirmed) {
         int unit=Math.round(context.getResources().getDisplayMetrics().density);
         LinearLayout body=new LinearLayout(context); body.setOrientation(LinearLayout.VERTICAL); body.setPadding(12*unit,0,12*unit,0);
+        androidx.appcompat.widget.SwitchCompat visible=new androidx.appcompat.widget.SwitchCompat(context);
+        visible.setId(R.id.ide_editor_extra_keys);visible.setText(R.string.ide_editor_extra_keys);
+        visible.setChecked(IdeEditorSettings.load(context).extraKeys);
+        body.addView(visible,new LinearLayout.LayoutParams(-1,-2));
         LinearLayout header = new LinearLayout(context);
         Button scheme = new Button(context);
         scheme.setId(R.id.ide_keys_scheme);
@@ -128,7 +135,7 @@ public final class IdeEditorKeysDialog {
             .setNegativeButton(android.R.string.cancel,null).create();
         dialog.setOnShowListener(ignored->{
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
-                try { draft.updateLayout(input.getText().toString()); confirmed.accept(draft); dialog.dismiss(); }
+                try { draft.updateLayout(input.getText().toString()); confirmed.accept(draft,visible.isChecked()); dialog.dismiss(); }
                 catch (JSONException error) { input.setError(context.getString(R.string.ide_keys_invalid,error.getMessage())); }
             });
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->refresh.accept(true));

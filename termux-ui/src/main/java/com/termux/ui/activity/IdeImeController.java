@@ -24,6 +24,9 @@ final class IdeImeController implements AutoCloseable, ViewTreeObserver.OnPreDra
     private final Anchor fallback;
     private View layer;
     private IdeEditorKeysBar editorKeys;
+    private IdeAgentKeysBar agentKeys;
+    void agentKeys(IdeAgentKeysBar value){agentKeys=value;root.invalidate();}
+    void removeAgentKeys(IdeAgentKeysBar value){if(agentKeys==value){agentKeys=null;focused=null;root.invalidate();}}
     void editorKeys(IdeEditorKeysBar value) { editorKeys=value; }
     private View focused;
     private float anchorTop, anchorBottom, targetPan;
@@ -49,6 +52,7 @@ final class IdeImeController implements AutoCloseable, ViewTreeObserver.OnPreDra
     void layer(View layer) { if (this.layer != layer) { reset(); this.layer = layer; } }
     void active(boolean active) { this.active = active; if (!active) reset(); }
     private void reset() {
+        if(agentKeys!=null)agentKeys.hide();
         if (layer != null) layer.setTranslationY(0);
         targetPan = 0; focused = null; keyboardBottom = 0; navigating = false; keyboardRequest = null;
     }
@@ -65,20 +69,22 @@ final class IdeImeController implements AutoCloseable, ViewTreeObserver.OnPreDra
     }
     @Override public boolean onPreDraw() {
         if (!active || layer == null || !layer.isShown()) { reset(); return true; }
-        if (!activity.hasWindowFocus()) return true;
+        if (!activity.hasWindowFocus()){if(agentKeys!=null)agentKeys.hide();return true;}
         applyInsets(ViewCompat.getRootWindowInsets(root));
         return true;
     }
     private void applyInsets(WindowInsetsCompat insets) {
         int ime = insets == null || !insets.isVisible(WindowInsetsCompat.Type.ime()) ? 0 : insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
         int[] origin = new int[2]; root.getRootView().getLocationOnScreen(origin);
-        int safeBottom = origin[1] + root.getRootView().getHeight() - ime;
+        int safeBottom = origin[1] + root.getRootView().getHeight() - (ime>0?ime:insets==null?0:insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom);
         int safeTop = origin[1] + (insets == null ? 0 : insets.getInsets(WindowInsetsCompat.Type.statusBars() | WindowInsetsCompat.Type.displayCutout()).top);
         View focus=activity.getCurrentFocus();
-        apply(focus, ime, safeTop, safeBottom-(editorKeys==null?0:editorKeys.reservedHeight(focus)));
+        if(agentKeys!=null)agentKeys.position(focus,ime,safeBottom);
+        int reserved=(editorKeys==null?0:editorKeys.reservedHeight(focus))+(agentKeys==null?0:agentKeys.reservedHeight(focus));
+        apply(focus, ime, safeTop, safeBottom-reserved);
     }
     void apply(View focus, int ime, int safeTop, int safeBottom) {
-        if (ime <= 0 || focus == null || layer == null || !inside(focus, layer)) { reset(); return; }
+        if ((ime <= 0 && (agentKeys==null||agentKeys.reservedHeight(focus)==0)) || focus == null || layer == null || !inside(focus, layer)) { reset(); return; }
         Object request = focus.getTag(R.id.ide_ime_request);
         boolean resume = focus != focused || request != keyboardRequest;
         if (focus instanceof IdeCodeEditor) {
@@ -113,7 +119,11 @@ final class IdeImeController implements AutoCloseable, ViewTreeObserver.OnPreDra
         float bottom = location[1] + anchor.bottom - layer.getTranslationY();
         if (resume || Math.abs(top - anchorTop) > 0.5f || Math.abs(bottom - anchorBottom) > 0.5f || safeBottom != keyboardBottom) {
             focused = focus; anchorTop = top; anchorBottom = bottom; keyboardBottom = safeBottom;
-            targetPan = IdeImeGeometry.pan(top, bottom, safeTop, safeBottom, Math.max(4, bottom - top));
+            // The Agent anchor is the entire composer, not a caret. Its height must not
+            // become an equally tall blank band above the keyboard.
+            float margin=focus.getId()==R.id.ide_agent_prompt
+                ? Math.max(4,8*root.getResources().getDisplayMetrics().density) : Math.max(4,bottom-top);
+            targetPan = IdeImeGeometry.pan(top, bottom, safeTop, safeBottom, margin);
         }
         if (layer.getTranslationY() != targetPan) layer.setTranslationY(targetPan);
     }
@@ -123,6 +133,7 @@ final class IdeImeController implements AutoCloseable, ViewTreeObserver.OnPreDra
         return false;
     }
     @Override public void close() {
+        if(agentKeys!=null)agentKeys.close();
         reset(); if (root.getViewTreeObserver().isAlive()) root.getViewTreeObserver().removeOnPreDrawListener(this);
         ViewCompat.setWindowInsetsAnimationCallback(root, null);
         layer = null;

@@ -27,13 +27,23 @@ public class IdeEditorKeysDialogTest {
             assertEquals(3, IdeEditorKeys.pages(input.getText().toString()).size());
             String custom = "[[['TAB','a','2']],[['BKSP','/']]]";
             input.setText(custom);
+            ((android.widget.CompoundButton)dialog.findViewById(R.id.ide_editor_extra_keys)).setChecked(false);
             preferences.edit().putInt("fontSize", 19).apply();
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
 
             IdeEditorSettings saved = IdeEditorSettings.load(activity);
             assertEquals(custom, saved.keySchemes().layout(activity));
+            assertFalse(saved.extraKeys);
             assertEquals(19, saved.fontSize);
             assertEquals(1, applied[0]);
+        }
+    }
+    @Test public void cancelledVisibilityChangeDoesNotReplaceSavedSetting() throws Exception {
+        try(ActivityController<Activity> host=Robolectric.buildActivity(Activity.class).setup().visible()){
+            Activity activity=host.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+            AlertDialog dialog=IdeEditorKeysDialog.show(activity,()->fail("Cancelled settings applied"));
+            ((android.widget.CompoundButton)dialog.findViewById(R.id.ide_editor_extra_keys)).setChecked(false);
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();assertTrue(IdeEditorSettings.load(activity).extraKeys);
         }
     }
     @Test public void previewIsInertAndInvalidOrCancelledDraftCannotReplaceSavedSettings() throws Exception {

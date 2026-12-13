@@ -201,6 +201,40 @@ public final class IdeEditorKeys {
             }
         } finally { editor.getText().endBatchEdit(); }
     }
+    /** Native text target for Agent composition; Enter inserts a newline and never submits a request. */
+    public static void perform(android.widget.EditText input, ExtraKeyButton button, int modifiers) {
+        if(!input.isEnabled())return;
+        try{validateButton(button);}catch(JSONException invalid){return;}
+        android.view.inputmethod.InputConnection connection=input.onCreateInputConnection(new android.view.inputmethod.EditorInfo());
+        if(connection==null)return;connection.beginBatchEdit();
+        try{
+            int meta=modifiers;
+            for(String key:button.isMacro()?button.getKey().split(" "):new String[]{button.getKey()}){
+                int modifier=modifier(key);if(modifier!=0){meta|=modifier;continue;}
+                execute(input,connection,key,meta);meta=0;
+            }
+        }finally{connection.endBatchEdit();}
+    }
+    private static void execute(android.widget.EditText input,android.view.inputmethod.InputConnection connection,String key,int meta){
+        boolean ctrl=(meta&KeyEvent.META_CTRL_ON)!=0,shift=(meta&KeyEvent.META_SHIFT_ON)!=0;
+        if(ctrl&&(meta&KeyEvent.META_ALT_ON)==0)switch(key.toUpperCase(Locale.ROOT)){
+            case "A":key="SELECT_ALL";break;case "C":key="COPY";break;case "X":key="CUT";break;case "V":key="PASTE";break;
+            case "Z":key=shift?"REDO":"UNDO";break;case "Y":key="REDO";break;case "S":key="SAVE";break;
+        }
+        int action=0;
+        switch(key){case "SELECT_ALL":action=android.R.id.selectAll;break;case "COPY":action=android.R.id.copy;break;case "CUT":action=android.R.id.cut;break;
+            case "PASTE":action=android.R.id.paste;break;case "UNDO":action=android.R.id.undo;break;case "REDO":action=android.R.id.redo;break;case "SAVE":return;}
+        if(action!=0){input.onTextContextMenuItem(action);return;}
+        if((meta&(KeyEvent.META_CTRL_ON|KeyEvent.META_ALT_ON))==0){
+            switch(key){case "SPACE":connection.commitText(" ",1);return;case "TAB":connection.commitText("\t",1);return;case "ENTER":connection.commitText("\n",1);return;}
+            if(!ExtraKeysConstants.PRIMARY_KEY_CODES_FOR_STRINGS.containsKey(key)){connection.commitText(shift?key.toUpperCase(Locale.ROOT):key,1);return;}
+        }
+        Integer code=ExtraKeysConstants.PRIMARY_KEY_CODES_FOR_STRINGS.get(key);if(code==null)code=keyCode(key);if(code==KeyEvent.KEYCODE_UNKNOWN)return;
+        long now=android.os.SystemClock.uptimeMillis();
+        input.onKeyDown(code,new KeyEvent(now,now,KeyEvent.ACTION_DOWN,code,0,meta,android.view.KeyCharacterMap.VIRTUAL_KEYBOARD,0,KeyEvent.FLAG_SOFT_KEYBOARD|KeyEvent.FLAG_KEEP_TOUCH_MODE));
+        input.onKeyUp(code,new KeyEvent(now,now,KeyEvent.ACTION_UP,code,0,0,android.view.KeyCharacterMap.VIRTUAL_KEYBOARD,0,KeyEvent.FLAG_SOFT_KEYBOARD|KeyEvent.FLAG_KEEP_TOUCH_MODE));
+        connection.clearMetaKeyStates(meta);
+    }
     private static void execute(IdeCodeEditor editor, String key, int meta, Runnable save) {
         boolean ctrl = (meta & KeyEvent.META_CTRL_ON) != 0;
         boolean shift = (meta & KeyEvent.META_SHIFT_ON) != 0;

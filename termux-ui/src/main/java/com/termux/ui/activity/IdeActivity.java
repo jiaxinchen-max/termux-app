@@ -3543,6 +3543,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                     if(session.agent!=null)session.agent.close();session.agent=new IdeAgentClient(IdeActivity.this,project);return session.agent;
                 }
                 @Override public void beforeSend(Runnable send) { save(send); }
+                @Override public IdeAgentKeysBar keyboard(EditText input,java.util.function.BooleanSupplier visible,java.util.function.Predicate<String> navigate){return new IdeAgentKeysBar(IdeActivity.this,pageHost,input,visible,imeController,navigate);}
                 @Override public void runningChanged() { updateAgentEditorState(); }
                 @Override public void finished() { refreshAgentFiles(project); }
                 @Override public String selection() {

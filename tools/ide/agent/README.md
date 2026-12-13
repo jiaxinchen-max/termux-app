@@ -60,8 +60,9 @@ it is neither embedded in the APK nor loaded as an ART/JVM plugin.
   Both have view/edit/clear dialogs in the Agent menu. The `memory` tool can read,
   remember or forget exact entries; every model-initiated change requires approval.
   Memories are included in subsequent requests to the user's configured service.
-- Opening Agent creates a project-root `AGENTS.md` only if absent, from the bundled
-  Termux/Bionic build/run guide. Existing instructions are never replaced. The guide
+- Opening Agent creates a project-root `AGENTS.md` if absent, from the bundled
+  Termux/Bionic build/run guide. Only recognized pristine shipped templates are
+  upgraded; customized project instructions are preserved. The guide
   covers Android/Gradle/aapt2/adapted NDK, JVM console, native CMake/X11 and Algorithm
   judge workflows; it does not contain a developer machine address or credentials.
 - Each engine launch attaches an explicit, credential-free snapshot of the selected
@@ -118,15 +119,64 @@ Text deltas refresh at most once every 60 ms without postponing the next refresh
 The transcript follows new text without moving input focus; scrolling up pauses
 following, and returning to the bottom resumes it. The Agent composer uses the
 IDE's existing IME translation controller: the workspace keeps its measured size
-and moves upwards to reveal the entire composer, then returns when the IME hides.
+and moves upwards to reveal the composer above the system IME and virtual keys.
+With no IME or virtual keys occupying space, the workspace returns to its position.
+
+Appearance > Virtual keyboard contains the shared editor/Agent visibility switch
+and keyboard schemes. Agent keys remain usable when the system IME is hidden;
+disabling the setting removes the keys and their reserved space immediately.
+Schemes, swipe paging and sticky Ctrl/Shift/Alt modifiers reuse the editor widget,
+with an independent Agent page selection. Enter inserts a newline without sending;
+file-only Save keys are inactive. Unmodified Up/Down scroll the conversation,
+Home/End jump to its beginning/end, and PageUp/PageDown move a page. Browsing older
+output pauses following; returning to the bottom resumes it. Modified navigation
+retains native draft editing behavior.
 
 Agent transcripts are rendered with the already packaged Markwon 4.6.2
-(Apache-2.0), using CommonMark core and the existing strikethrough extension.
+(Apache-2.0), using CommonMark core, strikethrough and GFM table extensions. Code highlighting
+uses Markwon's syntax-highlight plugin and Prism4j 2.0.0 (Apache-2.0), bundling
+Java/Kotlin/Groovy/C/C++/JSON/markup/Python/JavaScript and their clike dependency;
+unknown or unlabelled languages retain plain monospace code blocks.
 Headings, emphasis, lists, quotes, links, inline code and fenced code blocks
 render during streaming and when restoring history. Soft line breaks remain
 visible, code colors use the IDE palette, and selectable text remains available.
 Markdown parsing runs on one panel-owned worker with one coalesced pending
 snapshot; completed streaming snapshots are displayed even while newer tokens
 arrive. Replaced history invalidates older results, and detaching cancels work.
-No WebView, image network loader, extra parser payload or dependency version is
-introduced; transcripts and pi's actual model context retain their original data.
+No WebView or image network loader is introduced. Code and table colors use the
+IDE palette. Raw transcripts and pi's actual model context retain their data.
+
+Tool output is literal text rather than assistant Markdown. A small presentation
+adapter uses exact tool-result text from the pinned pi SDK journal and current
+JSONL events to fence it, including safe fences longer than embedded backticks.
+It never guesses a tool result's end from role-looking text, so a subsequent
+assistant table remains Markdown. Journal reads are bounded and occur on the
+Markdown worker; no SDK process is started and no stored history is rewritten.
+
+UI validation must use injected IdeAgentSettings rather than overwrite a user's
+service. Tests that intentionally edit UI settings use IdeAgentUiStateRule outside
+JUnit's timed test thread; encrypted settings have an app-private durable recovery
+copy until successful restoration, and the Keystore alias is preserved. On real
+phones where ActivityScenario cannot launch the activity, use read-only rendering
+checks and the normal app UI rather than repeating a hanging launch.
+
+ADB inventory is available through adb-run.py devices -l without --serial;
+all device actions still require a selected serial. A remote server is selected
+with the standard ADB_SERVER_SOCKET environment variable. Inventory and remote
+calls keep the runner's client deadlines/reaping and do not reset shared servers.
+
+Chat presentation uses pi's typed user/assistant/toolResult journal entries and
+live message snapshots, with stable per-message IDs. It follows the selected SDK
+branch and captures the journal length before new prompts can append to it, so
+restored and live messages do not duplicate. Reads are bounded, run off the main
+thread, and never rewrite stored transcripts or SDK context. User bubbles align
+right with literal text; assistant bubbles align left with Markdown. Tool results
+are separate, initially collapsed rows and become fenced code when expanded.
+All message bodies share one coalescing Markdown worker; streaming updates retain
+the existing row and focus. Unknown legacy history remains readable as raw text.
+
+The built-in guide and per-launch environment snapshot explicitly identify the
+embedded IDE bottom Program pane as the GTK/Qt presentation target. Existing
+AGENTS.md is upgraded only when its full SHA256 matches a known untouched shipped
+template; custom/unknown files are preserved. The current runtime snapshot takes
+precedence over outdated project environment descriptions in model context.

@@ -37,13 +37,14 @@ import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public class IdeAgentDeviceTest {
+    @org.junit.Rule public final IdeAgentUiStateRule uiState=new IdeAgentUiStateRule();
     private final Context context=InstrumentationRegistry.getInstrumentation().getTargetContext();
     @Test public void clearOnlyExplicitTestConfiguration() throws Exception {
         String expected=InstrumentationRegistry.getArguments().getString("agentTestEndpoint");
         Assume.assumeTrue("Requires an explicit test endpoint to clear",expected!=null);
         IdeAgentSettings current=IdeAgentSettings.load(context);
         if(current.configured())assertEquals("Refusing to clear another user's service",expected,current.baseUrl);
-        IdeAgentSettings.clear(context);
+        Files.deleteIfExists(new File(context.getNoBackupFilesDir(),"ide-agent-settings.json").toPath());
         IdeAgentSettings empty=IdeAgentSettings.load(context);
         assertFalse(empty.configured());assertEquals("",empty.baseUrl);assertEquals("",empty.model);assertEquals("",empty.apiKey);
         assertFalse(new File(context.getNoBackupFilesDir(),"ide-agent-settings.json").exists());

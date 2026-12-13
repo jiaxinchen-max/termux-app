@@ -38,7 +38,6 @@ public final class IdeEditorSettingsDialog {
             @Override public void onStartTrackingTouch(SeekBar bar) { }
             @Override public void onStopTrackingTouch(SeekBar bar) { }
         });
-        toggle(context, fields, R.string.ide_editor_extra_keys, settings.extraKeys, value -> settings.extraKeys = value);
         toggle(context, fields, R.string.ide_keys_soft_keyboard, settings.softKeyboard, value -> settings.softKeyboard = value);
         toggle(context, fields, R.string.ide_editor_wordwrap, settings.wordwrap, value -> settings.wordwrap = value);
         TextView tabLabel = label(context, fields, context.getString(R.string.ide_editor_tab_width));

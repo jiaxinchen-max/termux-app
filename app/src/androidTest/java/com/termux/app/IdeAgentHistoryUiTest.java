@@ -23,6 +23,7 @@ import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public class IdeAgentHistoryUiTest {
+    @org.junit.Rule public final IdeAgentUiStateRule uiState=new IdeAgentUiStateRule();
     @Test(timeout=90000) public void historyAndMemoryAreUsableWithoutAModelService()throws Exception {
         Context app=InstrumentationRegistry.getInstrumentation().getTargetContext();
         SharedPreferences prefs=app.getSharedPreferences("termux_ide",0);Map<String,?> before=new HashMap<>(prefs.getAll());boolean enabled=IdePreference.isEnabled(app);
@@ -68,7 +69,8 @@ public class IdeAgentHistoryUiTest {
             workspace.deleteTree(project);IdeAgentMemoryDeviceTest.remove(store.projectDirectory.toPath());
         }
     }
-    private static void awaitTranscript(ActivityScenario<IdeWorkspaceActivity> scenario,String expected){AtomicBoolean ready=new AtomicBoolean();long end=SystemClock.uptimeMillis()+5000;while(!ready.get()&&SystemClock.uptimeMillis()<end){scenario.onActivity(a->{TextView text=a.findViewById(R.id.ide_agent_transcript);ready.set(text!=null&&text.getText().toString().contains(expected));});if(!ready.get())SystemClock.sleep(50);}assertTrue("Missing rendered history "+expected,ready.get());}
+    private static boolean containsMessage(View view,String expected){if(view instanceof TextView&&((TextView)view).getText().toString().contains(expected))return true;if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++)if(containsMessage(group.getChildAt(i),expected))return true;}return false;}
+    private static void awaitTranscript(ActivityScenario<IdeWorkspaceActivity> scenario,String expected){AtomicBoolean ready=new AtomicBoolean();long end=SystemClock.uptimeMillis()+5000;while(!ready.get()&&SystemClock.uptimeMillis()<end){scenario.onActivity(a->{ready.set(containsMessage(a.findViewById(R.id.ide_agent_transcript),expected));});if(!ready.get())SystemClock.sleep(50);}assertTrue("Missing rendered history "+expected,ready.get());}
     private static AlertDialog auxiliary(View panel){try{Field f=panel.getClass().getDeclaredField("auxiliary");f.setAccessible(true);return (AlertDialog)f.get(panel);}catch(Exception e){throw new RuntimeException(e);}}
     private static void invoke(View target,String name,Class[] types,Object... args){try{Method m=target.getClass().getDeclaredMethod(name,types);m.setAccessible(true);m.invoke(target,args);}catch(Exception e){throw new RuntimeException(e);}}
     private static View description(View view,String value){if(view.getContentDescription()!=null&&value.contentEquals(view.getContentDescription()))return view;if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){View found=description(g.getChildAt(i),value);if(found!=null)return found;}}return null;}

@@ -59,7 +59,9 @@ cmake --build build/termux-native --parallel 2
 
 目标名和可执行文件路径从工程 CMakeLists.txt / CMake codemodel 确认，不要假设每个导入工程都只有一个目标。控制台程序使用 IDE Run 或实际二进制运行。GTK 3/Qt 6 Widgets 开发依赖从 Termux 工具链准备入口安装，pkg-config / CMake 查找当前 PREFIX 的库。
 
-图形程序使用 IDE Run：它管理私有 X11 显示 :85、Termux-X11/Xlorie 后端、窗口桥接、DISPLAY、XDG_RUNTIME_DIR 和子进程清理。Agent 普通 Shell 不会自动初始化这些条件；不要硬套桌面 DISPLAY=:0、占用 :85、杀死其他 X 服务器或尝试用纯终端启动命令证明图形预览正常。
+图形程序使用 IDE Run：运行后自动打开 IDE 底部的「程序」面板，在面板内的内置 X11 视图显示 GTK/Qt 窗口，支持鼠标、触摸和键盘输入。「程序」与日志、终端共用底部区域，可通过「程序」工具标签重新展开。这里的窗口桥接指嵌入 IDE 的显示视图，不是 Android 悬浮窗口；不要要求用户授予悬浮窗权限或另开外部桌面。
+
+IDE 管理该程序的私有 X11 显示 :85、Termux-X11/Xlorie 后端、DISPLAY、XDG_RUNTIME_DIR 和子进程清理。Agent 普通 Shell 不会自动初始化内置显示条件；不要硬套桌面 DISPLAY=:0、占用 :85、杀死其他 X 服务器或仅凭 Shell 启动命令声称图形界面已经显示。图形验收应查看 IDE 底部「程序」面板中的实际画面和输入响应。
 
 ## Algorithm / Java、C、C++
 

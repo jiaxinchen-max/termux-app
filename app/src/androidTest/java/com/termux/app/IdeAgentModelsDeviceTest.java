@@ -31,6 +31,7 @@ import static androidx.test.espresso.action.ViewActions.click;
 
 @RunWith(AndroidJUnit4.class)
 public class IdeAgentModelsDeviceTest {
+    @org.junit.Rule public final IdeAgentUiStateRule uiState=new IdeAgentUiStateRule();
     static final String KEY="model-discovery-fixture-only";
     final Context app=InstrumentationRegistry.getInstrumentation().getTargetContext();
     @Test(timeout=90000) public void nativeHttpModelsHandleAuthErrorsRedirectAndCancellation()throws Exception {

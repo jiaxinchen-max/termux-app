@@ -1,0 +1,43 @@
+package com.termux.app;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import androidx.test.platform.app.InstrumentationRegistry;
+import org.junit.rules.ExternalResource;
+import java.io.File;
+import java.nio.file.Files;
+import java.util.*;
+
+/** Runs outside JUnit's timed test thread, so ActivityScenario timeouts cannot skip recovery. */
+public final class IdeAgentUiStateRule extends ExternalResource {
+    private Context app;
+    private File config,backup;
+    private boolean existed;
+    private final Map<String,Map<String,?>> preferences=new LinkedHashMap<>();
+    public IdeAgentUiStateRule(){}
+    IdeAgentUiStateRule(Context context){app=context;}
+    @Override protected void before()throws Throwable {
+        if(app==null)app=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        config=new File(app.getNoBackupFilesDir(),"ide-agent-settings.json");existed=config.exists();
+        // Only encrypted settings are copied. A process-level failure leaves a durable recovery file.
+        backup=new File(app.getNoBackupFilesDir(),"ide-agent-ui-recovery-"+UUID.randomUUID()+".json");
+        Files.write(backup.toPath(),existed?Files.readAllBytes(config.toPath()):new byte[0]);
+        for(String name:Arrays.asList("termux_ide","termux_ide_recent_projects","local_games_settings","termux_ide_editor"))preferences.put(name,new HashMap<>(app.getSharedPreferences(name,0).getAll()));
+    }
+    @Override protected void after(){
+        try {
+            if(existed)Files.write(config.toPath(),Files.readAllBytes(backup.toPath()));else Files.deleteIfExists(config.toPath());
+            for(Map.Entry<String,Map<String,?>> group:preferences.entrySet()){
+                SharedPreferences.Editor edit=app.getSharedPreferences(group.getKey(),0).edit().clear();
+                for(Map.Entry<String,?> entry:group.getValue().entrySet()){
+                    String key=entry.getKey();Object value=entry.getValue();
+                    if(value instanceof String)edit.putString(key,(String)value);else if(value instanceof Boolean)edit.putBoolean(key,(Boolean)value);
+                    else if(value instanceof Integer)edit.putInt(key,(Integer)value);else if(value instanceof Long)edit.putLong(key,(Long)value);
+                    else if(value instanceof Float)edit.putFloat(key,(Float)value);else if(value instanceof Set)edit.putStringSet(key,(Set<String>)value);
+                }
+                if(!edit.commit())throw new java.io.IOException("Could not restore Agent UI preferences");
+            }
+            Files.delete(backup.toPath());
+        }catch(Exception error){throw new AssertionError("Agent UI state recovery failed; encrypted recovery file retained",error);}
+    }
+}

@@ -32,8 +32,9 @@ import static androidx.test.espresso.action.ViewActions.swipeDown;
 /** Real installed pi SDK, streamed loopback HTTP and the actual IDE window. */
 @RunWith(AndroidJUnit4.class)
 public class IdeAgentInteractionDeviceTest {
+    @org.junit.Rule public final IdeAgentUiStateRule uiState=new IdeAgentUiStateRule();
     private final Context app=InstrumentationRegistry.getInstrumentation().getTargetContext();
-    private static String longAnswer(){StringBuilder s=new StringBuilder("# Markdown 标题\n\n**粗体** 和 `inline()`\n\n- 项目一\n- 项目二\n\n> 引用\n\n```java\nint sum(int a, int b) {\n    return a + b;\n}\n```\n\n[链接](https://example.com)\n\n~~删除线~~\n\n");for(int i=0;i<100;i++)s.append(String.format(Locale.ROOT,"line %03d\n",i));return s.toString();}
+    private static String longAnswer(){StringBuilder s=new StringBuilder("# Markdown 标题\n\n**粗体** 和 `inline()`\n\n- 项目一\n- 项目二\n\n> 引用\n\n```java\nint sum(int a, int b) {\n    return a + b;\n}\n```\n\n[链接](https://example.com)\n\n~~删除线~~\n\n~~~c\nint answer(void) { return 42; }\n~~~\n\n```\nplain_block()\n```\n\n| 语言 | 能力 |\n| :--- | ---: |\n| Java | **高亮** |\n| C++ | `native` |\n\n");for(int i=0;i<100;i++)s.append(String.format(Locale.ROOT,"line %03d\n",i));return s.toString();}
 
     @Test(timeout=90000) public void startupSteeringAndContinuousTokensReachTheModel()throws Exception {
         File base=Files.createTempDirectory(app.getCacheDir().toPath(),"agent-steer-").toFile(),project=new File(base,"project");assertTrue(project.mkdir());
@@ -59,7 +60,6 @@ public class IdeAgentInteractionDeviceTest {
     }
 
     @Test(timeout=120000) public void panelStreamsFollowsSteersAndPansWithoutResizing()throws Exception {
-        File config=new File(app.getNoBackupFilesDir(),"ide-agent-settings.json");byte[] saved=config.exists()?Files.readAllBytes(config.toPath()):null;
         SharedPreferences prefs=app.getSharedPreferences("termux_ide",0);Map<String,?> before=new HashMap<>(prefs.getAll());boolean enabled=IdePreference.isEnabled(app);
         IdeWorkspace workspace=new IdeWorkspace(new File(app.getFilesDir(),"home/projects"));File project=workspace.project("AgentInteraction-"+UUID.randomUUID());assertTrue(project.mkdirs());workspace.markCreated(project);
         IdeAgentClient client=null;
@@ -69,7 +69,7 @@ public class IdeAgentInteractionDeviceTest {
                 if(model.requests.get()==1)return IdeAgentMemoryDeviceTest.answer(longAnswer());
                 assertEquals("CHANGE",IdeAgentMemoryDeviceTest.lastUser(request));appended.set(true);model.tokenDelayMillis=0;return IdeAgentMemoryDeviceTest.answer("CHANGED_OK");
             };
-            IdeAgentSettings cfg=new IdeAgentSettings(model.url(),"fixture-model","fixture",1024);cfg.save(app);
+            IdeAgentSettings cfg=new IdeAgentSettings(model.url(),"fixture-model","fixture",1024);
             client=new IdeAgentClient(app,project,false,cfg,null);IdeAgentClient owner=client;
             IdePreference.setEnabled(app,true);prefs.edit().putString("workspace_shortcuts","FILES,AGENT").apply();
             try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
@@ -81,29 +81,35 @@ public class IdeAgentInteractionDeviceTest {
                 await(scenario,a->a.findViewById(R.id.ide_agent_prompt)!=null,10000);
                 int[] dimensions=new int[2];
                 scenario.onActivity(a->{View layer=layer(a);dimensions[0]=layer.getWidth();dimensions[1]=layer.getHeight();EditText input=a.findViewById(R.id.ide_agent_prompt);input.requestFocus();((InputMethodManager)a.getSystemService(Context.INPUT_METHOD_SERVICE)).showSoftInput(input,InputMethodManager.SHOW_IMPLICIT);});
-                await(scenario,a->{WindowInsetsCompat insets=ViewCompat.getRootWindowInsets(a.findViewById(R.id.ide_agent_prompt));return insets!=null&&insets.isVisible(WindowInsetsCompat.Type.ime())&&layer(a).getTranslationY()<0;},10000);
+                await(scenario,a->{WindowInsetsCompat insets=ViewCompat.getRootWindowInsets(a.findViewById(R.id.ide_agent_prompt));View keys=a.findViewById(R.id.ide_agent_extra_keys);return insets!=null&&insets.isVisible(WindowInsetsCompat.Type.ime())&&layer(a).getTranslationY()<0&&keys!=null&&keys.isShown()&&keys.getHeight()>0;},10000);
                 scenario.onActivity(a->{
                     View layer=layer(a);assertEquals(dimensions[0],layer.getWidth());assertEquals(dimensions[1],layer.getHeight());
                     View composer=a.findViewById(R.id.ide_agent_composer);int[] at=new int[2],origin=new int[2];composer.getLocationOnScreen(at);View root=layer.getRootView();root.getLocationOnScreen(origin);
-                    int ime=ViewCompat.getRootWindowInsets(composer).getInsets(WindowInsetsCompat.Type.ime()).bottom;assertTrue("Composer covered by IME",at[1]+composer.getHeight()<=origin[1]+root.getHeight()-ime);
+                    int ime=ViewCompat.getRootWindowInsets(composer).getInsets(WindowInsetsCompat.Type.ime()).bottom;
+                    View keys=a.findViewById(R.id.ide_agent_extra_keys);int[] keyAt=new int[2];keys.getLocationOnScreen(keyAt);
+                    int gap=keyAt[1]-at[1]-composer.getHeight();assertTrue("Composer overlaps virtual keys",gap>=0);assertTrue("Unexpected blank space above virtual keys: "+gap,gap<=Math.ceil(12*a.getResources().getDisplayMetrics().density));
+                    assertTrue("Keys do not sit above the system IME",Math.abs(keyAt[1]+keys.getHeight()-(origin[1]+root.getHeight()-ime))<=2);
                     ((InputMethodManager)a.getSystemService(Context.INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(composer.getWindowToken(),0);
                 });
-                await(scenario,a->layer(a).getTranslationY()==0,10000);
+                await(scenario,a->!ViewCompat.getRootWindowInsets(a.findViewById(R.id.ide_agent_prompt)).isVisible(WindowInsetsCompat.Type.ime())&&a.findViewById(R.id.ide_agent_extra_keys).isShown(),10000);
                 scenario.onActivity(a->{((EditText)a.findViewById(R.id.ide_agent_prompt)).setText("FIRST");a.findViewById(R.id.ide_agent_send).performClick();});
-                await(scenario,a->((TextView)a.findViewById(R.id.ide_agent_transcript)).getText().toString().contains("line 015")&&owner.running,20000);
+                await(scenario,a->messageText(a.findViewById(R.id.ide_agent_transcript),"line 015")!=null&&owner.running,20000);
                 scenario.onActivity(a->{
                     assertTrue(model.streaming);
-                    CharSequence text=((TextView)a.findViewById(R.id.ide_agent_transcript)).getText();assertTrue(text instanceof android.text.Spanned);
+                    CharSequence text=messageText(a.findViewById(R.id.ide_agent_transcript),"line 015");assertTrue(text instanceof android.text.Spanned);
                     assertFalse(text.toString(),text.toString().contains("**粗体**"));assertFalse(text.toString().contains("```java"));
                     assertTrue(text.toString().contains("int sum(int a, int b)"));
                     java.util.Set<String> spans=new java.util.HashSet<>();for(Object span:((android.text.Spanned)text).getSpans(0,text.length(),Object.class))spans.add(span.getClass().getSimpleName());
-                    for(String expected:Arrays.asList("HeadingSpan","StrongEmphasisSpan","CodeSpan","CodeBlockSpan","BulletListItemSpan","BlockQuoteSpan","LinkSpan","StrikethroughSpan"))assertTrue(expected+": "+spans,spans.contains(expected));
+                    for(String expected:Arrays.asList("HeadingSpan","StrongEmphasisSpan","CodeSpan","CodeBlockSpan","BulletListItemSpan","BlockQuoteSpan","LinkSpan","StrikethroughSpan","TableSpan","TableRowSpan"))assertTrue(expected+": "+spans,spans.contains(expected));
+                    int start=text.toString().indexOf("int sum("),end=text.toString().indexOf("}",start)+1;
+                    assertTrue("Fenced Java code has no syntax colors",((android.text.Spanned)text).getSpans(start,end,android.text.style.ForegroundColorSpan.class).length>0);
+                    assertTrue(text.toString().contains("plain_block()"));assertTrue(text.toString().contains("int answer(void)"));
                     assertEquals(View.VISIBLE,a.findViewById(R.id.ide_agent_stop_button).getVisibility());
                     EditText input=a.findViewById(R.id.ide_agent_prompt);assertTrue(input.hasFocus());input.setText("CHANGE");
                     assertEquals(0,owner.pendingMessages()); // Drafts do not enter model context.
                     a.findViewById(R.id.ide_agent_send).performClick();assertEquals("",input.getText().toString());assertTrue(owner.running);assertEquals(1,owner.pendingMessages());
                 });
-                await(scenario,a->((TextView)a.findViewById(R.id.ide_agent_transcript)).getText().toString().contains("line 050"),10000);
+                await(scenario,a->messageText(a.findViewById(R.id.ide_agent_transcript),"line 050")!=null,10000);
                 scenario.onActivity(a->{ScrollView scroll=a.findViewById(R.id.ide_agent_scroll);assertTrue("Stream did not follow bottom",bottom(scroll)<60);});
                 onView(withId(R.id.ide_agent_scroll)).perform(swipeDown());SystemClock.sleep(600); // Wait for the ScrollView edge spring, not stream completion.
                 AtomicInteger paused=new AtomicInteger();scenario.onActivity(a->paused.set(((ScrollView)a.findViewById(R.id.ide_agent_scroll)).getScrollY()));SystemClock.sleep(400);
@@ -115,11 +121,96 @@ public class IdeAgentInteractionDeviceTest {
                 try(OutputStream out=new FileOutputStream(new File(app.getExternalFilesDir(null),"ide-agent-markdown.png"))){shot.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);}finally{shot.recycle();}
             }
         }finally{
-            if(client!=null){client.close();assertTrue(client.awaitClosed(12000));}
-            if(saved!=null)Files.write(config.toPath(),saved);else Files.deleteIfExists(config.toPath());IdePreference.setEnabled(app,enabled);restore(prefs,before);
-            workspace.deleteTree(project);IdeAgentMemoryDeviceTest.remove(new IdeAgentStore(new File(app.getNoBackupFilesDir(),"ide-agent"),project).projectDirectory.toPath());
+            try{if(client!=null){client.close();client.awaitClosed(12000);}}
+            finally{IdePreference.setEnabled(app,enabled);restore(prefs,before);
+                workspace.deleteTree(project);IdeAgentMemoryDeviceTest.remove(new IdeAgentStore(new File(app.getNoBackupFilesDir(),"ide-agent"),project).projectDirectory.toPath());}
         }
     }
+    @Test(timeout=60000) public void agentKeysTypePageAndPanWithoutResizing()throws Exception {
+        SharedPreferences prefs=app.getSharedPreferences("termux_ide",0);Map<String,?> before=new HashMap<>(prefs.getAll());boolean enabled=IdePreference.isEnabled(app);
+        IdeWorkspace workspace=new IdeWorkspace(new File(app.getFilesDir(),"home/projects"));File project=workspace.project("AgentInteraction-"+UUID.randomUUID());assertTrue(project.mkdirs());workspace.markCreated(project);
+        IdeAgentClient client=null;
+        try(IdeAgentMemoryDeviceTest.Model model=new IdeAgentMemoryDeviceTest.Model()){
+            model.reply=request->{throw new AssertionError("Keyboard input must not send model requests");};
+            com.termux.ui.ide.IdeEditorSettings keyboardSettings=new com.termux.ui.ide.IdeEditorSettings();
+            keyboardSettings.extraKeys=true;keyboardSettings.extraKeysLayout="[[['CTRL','SHIFT','a','ENTER','BKSP'],['UP','DOWN','HOME','END']],[['z','1']]]";
+            keyboardSettings.save(app);
+            IdeAgentSettings cfg=new IdeAgentSettings(model.url(),"fixture-model","fixture",1024);
+            client=new IdeAgentClient(app,project,false,cfg,null);IdeAgentClient owner=client;
+            IdePreference.setEnabled(app,true);prefs.edit().putString("workspace_shortcuts","FILES,AGENT").apply();
+            try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
+                await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,10000);
+                scenario.onActivity(a->{try{
+                    Object session=field(a,IdeActivity.class,"session");Field f=session.getClass().getDeclaredField("agent");f.setAccessible(true);IdeAgentClient old=(IdeAgentClient)f.get(session);if(old!=null)old.close();f.set(session,owner);
+                    description(a.getWindow().getDecorView(),"Agent").performClick();
+                }catch(Exception e){throw new RuntimeException(e);}});
+                await(scenario,a->a.findViewById(R.id.ide_agent_prompt)!=null,10000);
+                int[] dimensions=new int[2];
+                scenario.onActivity(a->{View layer=layer(a);dimensions[0]=layer.getWidth();dimensions[1]=layer.getHeight();EditText input=a.findViewById(R.id.ide_agent_prompt);input.requestFocus();((InputMethodManager)a.getSystemService(Context.INPUT_METHOD_SERVICE)).showSoftInput(input,InputMethodManager.SHOW_IMPLICIT);});
+                await(scenario,a->{WindowInsetsCompat insets=ViewCompat.getRootWindowInsets(a.findViewById(R.id.ide_agent_prompt));View keys=a.findViewById(R.id.ide_agent_extra_keys);return insets!=null&&insets.isVisible(WindowInsetsCompat.Type.ime())&&layer(a).getTranslationY()<0&&keys!=null&&keys.isShown()&&keys.getHeight()>0;},10000);
+                scenario.onActivity(a->{
+                    View layer=layer(a);assertEquals(dimensions[0],layer.getWidth());assertEquals(dimensions[1],layer.getHeight());
+                    View composer=a.findViewById(R.id.ide_agent_composer);int[] at=new int[2],origin=new int[2];composer.getLocationOnScreen(at);View root=layer.getRootView();root.getLocationOnScreen(origin);
+                    int ime=ViewCompat.getRootWindowInsets(composer).getInsets(WindowInsetsCompat.Type.ime()).bottom;
+                    View keys=a.findViewById(R.id.ide_agent_extra_keys);int[] keyAt=new int[2];keys.getLocationOnScreen(keyAt);
+                    int gap=keyAt[1]-at[1]-composer.getHeight();assertTrue("Composer overlaps virtual keys",gap>=0);assertTrue("Unexpected blank space above virtual keys: "+gap,gap<=Math.ceil(12*a.getResources().getDisplayMetrics().density));
+                    assertTrue("Keys do not sit above the system IME",Math.abs(keyAt[1]+keys.getHeight()-(origin[1]+root.getHeight()-ime))<=2);
+                    EditText input=a.findViewById(R.id.ide_agent_prompt);input.setText("ab");input.setSelection(2);
+                    com.termux.ui.ide.IdeEditorKeyboardView pager=(com.termux.ui.ide.IdeEditorKeyboardView)((ViewGroup)keys).getChildAt(0);
+                    assertEquals(2,pager.getAdapter().getCount());pager.setCurrentItem(0,false);
+                    press(pager,"a");assertEquals("aba",input.getText().toString());
+                    press(pager,"CTRL");press(pager,"a");assertEquals(0,input.getSelectionStart());assertEquals(3,input.getSelectionEnd());press(pager,"CTRL");
+                    press(pager,"SHIFT");press(pager,"a");press(pager,"a");assertEquals("AA",input.getText().toString());press(pager,"SHIFT");
+                    press(pager,"ENTER");assertEquals("AA\n",input.getText().toString());press(pager,"BKSP");assertEquals("AA",input.getText().toString());
+                    assertEquals(0,model.requests.get());
+                });
+                scenario.onActivity(a->showConversation(a,longAnswer()));
+                await(scenario,a->bottom((ScrollView)a.findViewById(R.id.ide_agent_scroll))<10&&((ScrollView)a.findViewById(R.id.ide_agent_scroll)).getScrollY()>200,10000);
+                scenario.onActivity(a->{
+                    ScrollView chat=a.findViewById(R.id.ide_agent_scroll);
+                    com.termux.ui.ide.IdeEditorKeyboardView pager=(com.termux.ui.ide.IdeEditorKeyboardView)((ViewGroup)a.findViewById(R.id.ide_agent_extra_keys)).getChildAt(0);
+                    int bottom=chat.getScrollY();press(pager,"UP");assertTrue(chat.getScrollY()<bottom);int up=chat.getScrollY();press(pager,"DOWN");assertTrue(chat.getScrollY()>up);
+                    press(pager,"HOME");assertEquals(0,chat.getScrollY());showConversation(a,longAnswer()+"\nAPPENDED_WHILE_READING");
+                });
+                await(scenario,a->messageText(a.findViewById(R.id.ide_agent_transcript),"APPENDED_WHILE_READING")!=null,10000);
+                scenario.onActivity(a->{
+                    ScrollView chat=a.findViewById(R.id.ide_agent_scroll);assertEquals("New output interrupted reading",0,chat.getScrollY());
+                    com.termux.ui.ide.IdeEditorKeyboardView pager=(com.termux.ui.ide.IdeEditorKeyboardView)((ViewGroup)a.findViewById(R.id.ide_agent_extra_keys)).getChildAt(0);
+                    press(pager,"END");assertTrue(bottom(chat)<10);showConversation(a,longAnswer()+"\nAPPENDED_AFTER_END");
+                    assertEquals("AA",((EditText)a.findViewById(R.id.ide_agent_prompt)).getText().toString());
+                });
+                await(scenario,a->messageText(a.findViewById(R.id.ide_agent_transcript),"APPENDED_AFTER_END")!=null&&bottom((ScrollView)a.findViewById(R.id.ide_agent_scroll))<10,10000);
+                onView(withId(R.id.ide_agent_extra_keys)).perform(androidx.test.espresso.action.ViewActions.swipeLeft());
+                await(scenario,a->!((com.termux.ui.ide.IdeEditorKeyboardView)((ViewGroup)a.findViewById(R.id.ide_agent_extra_keys)).getChildAt(0)).isPaging(),3000);
+                scenario.onActivity(a->{
+                    ViewGroup keys=a.findViewById(R.id.ide_agent_extra_keys);
+                    com.termux.ui.ide.IdeEditorKeyboardView pager=(com.termux.ui.ide.IdeEditorKeyboardView)keys.getChildAt(0);
+                    assertEquals(1,pager.getCurrentItem());press(pager,"z");
+                    EditText input=a.findViewById(R.id.ide_agent_prompt);assertEquals("AAz",input.getText().toString());assertEquals(0,model.requests.get());
+                    ((InputMethodManager)a.getSystemService(Context.INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(input.getWindowToken(),0);
+                });
+                await(scenario,a->!ViewCompat.getRootWindowInsets(a.findViewById(R.id.ide_agent_prompt)).isVisible(WindowInsetsCompat.Type.ime())&&a.findViewById(R.id.ide_agent_extra_keys).isShown(),10000);
+                scenario.onActivity(a->app.getSharedPreferences(com.termux.ui.ide.IdeEditorSettings.PREFERENCES,0).edit().putBoolean("extraKeys",false).apply());
+                await(scenario,a->layer(a).getTranslationY()==0&&a.findViewById(R.id.ide_agent_extra_keys).getVisibility()!=View.VISIBLE,10000);
+                scenario.onActivity(a->app.getSharedPreferences(com.termux.ui.ide.IdeEditorSettings.PREFERENCES,0).edit().putBoolean("extraKeys",true).apply());
+                await(scenario,a->a.findViewById(R.id.ide_agent_extra_keys).isShown()&&a.findViewById(R.id.ide_agent_extra_keys).getHeight()>0,5000);
+            }
+        }finally{
+            try{if(client!=null){client.close();client.awaitClosed(12000);}}
+            finally{IdePreference.setEnabled(app,enabled);restore(prefs,before);
+                workspace.deleteTree(project);IdeAgentMemoryDeviceTest.remove(new IdeAgentStore(new File(app.getNoBackupFilesDir(),"ide-agent"),project).projectDirectory.toPath());}
+        }
+    }
+    private static void showConversation(IdeActivity activity,String text){
+        View transcript=activity.findViewById(R.id.ide_agent_transcript);
+        try{java.lang.reflect.Method method=transcript.getClass().getDeclaredMethod("show",IdeAgentChat.Source.class,java.util.List.class);method.setAccessible(true);
+            method.invoke(transcript,null,Collections.singletonList(new IdeAgentChat.Message("keyboard-navigation",IdeAgentChat.ASSISTANT,"Agent",text,false)));
+        }catch(Exception error){throw new RuntimeException(error);}
+    }
+    private static void press(com.termux.ui.ide.IdeEditorKeyboardView pager,String key){
+        ViewGroup grid=pager.keys();for(int i=0;i<grid.getChildCount();i++)if(key.contentEquals(grid.getChildAt(i).getContentDescription())){grid.getChildAt(i).performClick();return;}fail("Missing key "+key);
+    }
+    private static CharSequence messageText(View view,String marker){if(view instanceof TextView&&view.getId()==R.id.ide_agent_message_body&&((TextView)view).getText().toString().contains(marker))return ((TextView)view).getText();if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){CharSequence value=messageText(group.getChildAt(i),marker);if(value!=null)return value;}}return null;}
     private static int bottom(ScrollView scroll){return scroll.getChildAt(0).getHeight()-scroll.getHeight()-scroll.getScrollY();}
     private interface Check{boolean get(IdeWorkspaceActivity activity);}
     private static void await(ActivityScenario<IdeWorkspaceActivity> scenario,Check check,long timeout){AtomicBoolean done=new AtomicBoolean();long end=SystemClock.uptimeMillis()+timeout;while(!done.get()&&SystemClock.uptimeMillis()<end){scenario.onActivity(a->done.set(check.get(a)));if(!done.get())SystemClock.sleep(80);}assertTrue("UI condition timed out",done.get());}

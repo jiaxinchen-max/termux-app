@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 
-/** Small, credential-free device build guide; existing project instructions are never replaced. */
+/** Credential-free device guide. Upgrade known pristine templates; retain custom project instructions. */
 @androidx.annotation.RequiresApi(26)
 public final class IdeAgentEnvironment {
     private IdeAgentEnvironment() { }
@@ -23,7 +23,16 @@ public final class IdeAgentEnvironment {
     public static String guideText(Context context)throws IOException {return new String(guide(context),StandardCharsets.UTF_8);}
     public static void ensureProjectInstructions(Context context,File project)throws IOException {
         Path target=project.getCanonicalFile().toPath().resolve("AGENTS.md");
-        if(Files.exists(target,LinkOption.NOFOLLOW_LINKS))return;
+        if(Files.exists(target,LinkOption.NOFOLLOW_LINKS)){
+            if(!Files.isRegularFile(target,LinkOption.NOFOLLOW_LINKS)||Files.size(target)>64000)return;
+            byte[] before=Files.readAllBytes(target);StringBuilder hash=new StringBuilder();
+            try{for(byte b:java.security.MessageDigest.getInstance("SHA-256").digest(before))hash.append(String.format(Locale.ROOT,"%02x",b&255));}
+            catch(java.security.NoSuchAlgorithmException impossible){throw new IOException(impossible);}
+            if(!"5b1066eb447070cddd8ef1bc395cb1c0ef61c69d6524e17acf7fd07ea1fbad63".equals(hash.toString()))return;
+            Path temporary=Files.createTempFile(target.getParent(),".ide-guide-",".tmp");
+            try{Files.write(temporary,guide(context));if(Arrays.equals(before,Files.readAllBytes(target)))try{Files.move(temporary,target,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}catch(AtomicMoveNotSupportedException unsupported){Files.move(temporary,target,StandardCopyOption.REPLACE_EXISTING);}}
+            finally{Files.deleteIfExists(temporary);}return;
+        }
         try{Files.write(target,guide(context),StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE);}
         catch(FileAlreadyExistsException existing){ /* A concurrent owner supplied project instructions. */ }
     }
@@ -45,6 +54,7 @@ public final class IdeAgentEnvironment {
         else if(new File(project,"settings.gradle").isFile()||new File(project,"settings.gradle.kts").isFile())kind="Gradle（是否为 Android 以插件和模块配置为准）";
         if(new File(project,".termux-ide-algorithm.json").isFile())kind="Algorithm · "+kind;
         text.append("工程类型：").append(kind).append('\n');
+        text.append("图形呈现：IDE Run 将 GTK/Qt 程序嵌入 IDE 底部「程序」面板，运行会展开该面板；X11 窗口桥接服务于这个内置视图，无需 Android 悬浮窗权限。\n");
         // This explicit allowlist must not grow into a dump of environment variables or credentials.
         for(String name:Arrays.asList("HOME","PREFIX","TMPDIR","JAVA_HOME","ANDROID_HOME","ANDROID_SDK_ROOT","IDE_AAPT2","GRADLE_USER_HOME","PATH"))
             text.append(name).append('=').append(actual.getOrDefault(name,"<未设置>")).append('\n');

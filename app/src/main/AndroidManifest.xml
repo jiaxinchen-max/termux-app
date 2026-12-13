@@ -104,7 +104,7 @@
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
-            android:label="@string/launcher_name_terminal"
+            android:label="@string/application_name"
             android:targetActivity=".app.localgames.TermuxLauncherActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -125,7 +125,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_ui"
-            android:label="@string/launcher_name_desktop"
+            android:label="@string/application_name"
             android:targetActivity=".app.localgames.TermuxLauncherActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

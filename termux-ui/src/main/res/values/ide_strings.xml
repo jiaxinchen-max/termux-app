@@ -127,8 +127,8 @@
     <string name="ide_no_projects">No projects yet. Create a project or import an existing one to get started.</string>
     <string name="ide_loading_projects">Loading projects…</string>
     <string name="ide_all_projects">All projects</string>
-    <string name="ide_editor_extra_keys">Editor extra keys</string>
-    <string name="ide_keys_layout">Edit shortcut keyboard</string>
+    <string name="ide_editor_extra_keys">Show virtual keyboard (editor and Agent)</string>
+    <string name="ide_keys_layout">Virtual keyboard</string>
     <string name="ide_keys_preview_swipe">Swipe to switch pages. Tap Shift, Ctrl or Alt to select it, then tap again to release.</string>
     <string name="ide_keys_preview">Preview</string>
     <string name="ide_keys_options">Layout options</string>
