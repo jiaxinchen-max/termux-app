@@ -48,4 +48,16 @@
     <item name="ide_agent_tools" type="id"/>
     <item name="ide_agent_context" type="id"/>
     <item name="ide_agent_models_input" type="id"/>
+    <string name="ide_agent_fetch_models">Fetch models</string>
+    <string name="ide_agent_models_fetching">Fetching model list…</string>
+    <string name="ide_agent_models_found">Found %1$d models. Tap Model to choose.</string>
+    <string name="ide_agent_models_empty">The service returned no models. You can enter a model ID manually.</string>
+    <string name="ide_agent_models_key_required">Enter an API key. A saved key is reused only for the same API URL.</string>
+    <string name="ide_agent_models_missing_curl">Model discovery needs curl from the basic toolchain. Manual entry is still available.</string>
+    <string name="ide_agent_models_network_error">Cannot read models. Check the service address and network, or enter a model manually.</string>
+    <string name="ide_agent_models_http_error">The model endpoint returned HTTP %1$s. Check the URL and key, or enter a model manually.</string>
+    <string name="ide_agent_models_bad_response">The response is not a supported OpenAI model list. You can enter a model manually.</string>
+    <string name="ide_agent_models_too_large">The model list exceeds the size limit. Enter a model manually.</string>
+    <item name="ide_agent_fetch_models" type="id"/>
+    <item name="ide_agent_models_status" type="id"/>
 </resources>

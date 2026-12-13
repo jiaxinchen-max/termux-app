@@ -33,4 +33,14 @@
     <string name="ide_agent_tools_count">工具 · %1$d</string>
     <string name="ide_agent_context">添加上下文</string>
     <string-array name="ide_agent_tool_labels"><item>读取文件</item><item>列出目录</item><item>查找文件</item><item>搜索内容</item><item>写入文件</item><item>编辑文件</item><item>Shell 命令</item><item>持久记忆</item><item>任务计划</item></string-array>
+    <string name="ide_agent_fetch_models">获取模型</string>
+    <string name="ide_agent_models_fetching">正在读取模型列表…</string>
+    <string name="ide_agent_models_found">发现 %1$d 个模型，点击模型输入框选择。</string>
+    <string name="ide_agent_models_empty">服务未返回模型，可以手动填写模型 ID。</string>
+    <string name="ide_agent_models_key_required">请填写 API 密钥；只有同一服务地址才能留空沿用已保存的密钥。</string>
+    <string name="ide_agent_models_missing_curl">获取模型需要基础工具链中的 curl，仍可手动填写模型。</string>
+    <string name="ide_agent_models_network_error">无法读取模型，请检查服务地址和网络，或手动填写。</string>
+    <string name="ide_agent_models_http_error">模型接口返回 HTTP %1$s，请检查地址和密钥，或手动填写。</string>
+    <string name="ide_agent_models_bad_response">返回内容不是支持的 OpenAI 模型列表，可以手动填写。</string>
+    <string name="ide_agent_models_too_large">模型列表超过大小限制，请手动填写。</string>
 </resources>

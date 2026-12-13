@@ -23,6 +23,7 @@ public final class IdeAgentSettings {
     private static final String ALIAS = "termux.ide.agent.credentials.v1";
     public final String baseUrl, model, apiKey;
     public final int maxTokens;
+    public static final int MAX_MODELS=1000;
     public static final List<String> TOOL_NAMES = Collections.unmodifiableList(Arrays.asList(
         "read", "ls", "find", "grep", "write", "edit", "bash", "memory", "update_plan"));
     public final List<String> models, tools;
@@ -32,8 +33,8 @@ public final class IdeAgentSettings {
         this.baseUrl=url; this.model=model; this.apiKey=key; this.maxTokens=tokens;
         LinkedHashSet<String> choices=new LinkedHashSet<>();
         if(!model.isEmpty())choices.add(model);
-        for(String value:models){String id=value.trim();if(id.isEmpty())continue;if(id.length()>200||id.contains("\n")||id.contains("\r"))throw new IllegalArgumentException("模型 ID 无效");choices.add(id);}
-        if(choices.size()>100)throw new IllegalArgumentException("最多保存 100 个模型");
+        for(String value:models){String id=value.trim();if(id.isEmpty())continue;if(!validModelId(id))throw new IllegalArgumentException("模型 ID 无效");choices.add(id);}
+        if(choices.size()>MAX_MODELS)throw new IllegalArgumentException("最多保存 "+MAX_MODELS+" 个模型");
         this.models=Collections.unmodifiableList(new ArrayList<>(choices));
         if(!TOOL_NAMES.containsAll(tools))throw new IllegalArgumentException("未知工具");
         LinkedHashSet<String> allowed=new LinkedHashSet<>(tools);
@@ -54,6 +55,17 @@ public final class IdeAgentSettings {
     public boolean configured() { return !baseUrl.isEmpty() && !model.isEmpty() && !apiKey.isEmpty(); }
 
     public IdeAgentSettings(String url, String model, String key, int tokens) {
+        String normalized=normalizeBaseUrl(url);
+        if (!validModelId(model.trim()) || key.length() > 4096 || key.chars().anyMatch(Character::isISOControl))
+            throw new IllegalArgumentException("模型或密钥无效");
+        if (tokens < 512 || tokens > 32768) throw new IllegalArgumentException("输出上限范围：512–32768 tokens");
+        this.baseUrl = normalized; this.model = model.trim(); this.apiKey = key.trim(); this.maxTokens = tokens;
+        this.models=Collections.singletonList(this.model); this.tools=TOOL_NAMES;
+    }
+    public static boolean validModelId(String model) {
+        return model!=null&&!model.trim().isEmpty()&&model.length()<=200&&!model.chars().anyMatch(Character::isISOControl);
+    }
+    public static String normalizeBaseUrl(String url) {
         String normalized = url.trim().replaceAll("/+$", "");
         if (normalized.endsWith("/chat/completions")) normalized = normalized.substring(0, normalized.length() - 17);
         URI uri;
@@ -61,11 +73,7 @@ public final class IdeAgentSettings {
         if ((!"http".equals(uri.getScheme()) && !"https".equals(uri.getScheme())) || uri.getHost() == null
                 || uri.getRawUserInfo() != null || uri.getQuery() != null || uri.getFragment() != null)
             throw new IllegalArgumentException("API 地址必须为不含凭据的 HTTP(S) 地址");
-        if (model.trim().isEmpty() || model.length() > 200 || model.contains("\n") || model.contains("\r") || key.length() > 4096 || key.contains("\n") || key.contains("\r"))
-            throw new IllegalArgumentException("模型或密钥无效");
-        if (tokens < 512 || tokens > 32768) throw new IllegalArgumentException("输出上限范围：512–32768 tokens");
-        this.baseUrl = normalized; this.model = model.trim(); this.apiKey = key.trim(); this.maxTokens = tokens;
-        this.models=Collections.singletonList(this.model); this.tools=TOOL_NAMES;
+        return normalized;
     }
     public static IdeAgentSettings load(Context context) throws Exception {
         AtomicFile file = file(context);

@@ -1,12 +1,15 @@
 package com.termux.ui.activity;
 
 import android.content.Context;
-import android.text.InputType;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.*;
 import android.view.Gravity;
 import android.widget.*;
 import androidx.appcompat.app.AlertDialog;
 import com.termux.ui.R;
-import com.termux.ui.ide.agent.IdeAgentSettings;
+import com.termux.ui.ide.agent.*;
+import java.util.*;
 
 @androidx.annotation.RequiresApi(26)
 final class IdeAgentSettingsDialog {
@@ -15,11 +18,14 @@ final class IdeAgentSettingsDialog {
             IdeAgentSettings current=IdeAgentSettings.load(context);
             LinearLayout body=new LinearLayout(context);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(24,8,24,8);
             EditText url=field(context,body,R.string.ide_agent_url,current.baseUrl,false);
-            EditText model=field(context,body,R.string.ide_agent_model,current.model,false);
-            EditText choices=field(context,body,R.string.ide_agent_models,android.text.TextUtils.join("\n",current.models),false);
+            EditText key=field(context,body,R.string.ide_agent_key,"",true);
+            Button fetch=new Button(context);fetch.setId(R.id.ide_agent_fetch_models);fetch.setText(R.string.ide_agent_fetch_models);fetch.setAllCaps(false);body.addView(fetch);
+            TextView status=new TextView(context);status.setId(R.id.ide_agent_models_status);status.setTextSize(12);body.addView(status);
+            AutoCompleteTextView model=new AutoCompleteTextView(context){@Override public boolean enoughToFilter(){return true;}};
+            field(context,body,R.string.ide_agent_model,current.model,false,model);model.setThreshold(0);model.setDropDownBackgroundResource(R.drawable.ide_bg_action_popup);
+            EditText choices=field(context,body,R.string.ide_agent_models,TextUtils.join("\n",current.models),false);
             choices.setSingleLine(false);choices.setMaxLines(5);choices.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE);
             choices.setId(R.id.ide_agent_models_input);
-            EditText key=field(context,body,R.string.ide_agent_key,"",true);
             url.setId(R.id.ide_agent_url_input);model.setId(R.id.ide_agent_model_input);key.setId(R.id.ide_agent_key_input);
             EditText tokens=field(context,body,R.string.ide_agent_max_tokens,Integer.toString(current.maxTokens),false);tokens.setInputType(InputType.TYPE_CLASS_NUMBER);
             TextView note=new TextView(context);note.setText(R.string.ide_agent_settings_note);note.setTextSize(12);body.addView(note);
@@ -28,20 +34,77 @@ final class IdeAgentSettingsDialog {
                 .setTitle(R.string.ide_agent_settings).setView(scroll).setPositiveButton(android.R.string.ok,null)
                 .setNeutralButton(R.string.ide_agent_clear_settings,(d,w)->{
                     try{IdeAgentSettings.clear(context);saved.run();}catch(Exception e){Toast.makeText(context,"Agent 配置清除失败",Toast.LENGTH_LONG).show();}
-                })
-                .setNegativeButton(android.R.string.cancel,null).create();
+                }).setNegativeButton(android.R.string.cancel,null).create();
+            ModelLookup lookup=new ModelLookup(context,current,url,key,model,choices,fetch,status);
+            dialog.setOnDismissListener(d->lookup.close());
             dialog.show();dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
                 try {
-                    new IdeAgentSettings(url.getText().toString(),model.getText().toString(),key.getText().length()==0?current.apiKey:key.getText().toString(),
-                        Integer.parseInt(tokens.getText().toString())).withChoices(java.util.Arrays.asList(choices.getText().toString().split("[\\n,]+")),current.tools).save(context);
+                    new IdeAgentSettings(url.getText().toString(),model.getText().toString(),credential(current,url,key),
+                        Integer.parseInt(tokens.getText().toString())).withChoices(Arrays.asList(choices.getText().toString().split("[\\n,]+")),current.tools).save(context);
                     saved.run();dialog.dismiss();
                 }catch(Exception e){Toast.makeText(context,String.valueOf(e.getMessage()),Toast.LENGTH_LONG).show();}
-            });return dialog;
+            });
+            // Saved connections can refresh immediately; new credentials refresh after focus leaves them.
+            if(current.configured())lookup.schedule();return dialog;
         }catch(Exception e){Toast.makeText(context,"Agent 配置读取失败："+e.getClass().getSimpleName(),Toast.LENGTH_LONG).show();return null;}
     }
-    private static EditText field(Context context,LinearLayout parent,int label,String value,boolean password){
+    private static String credential(IdeAgentSettings current,EditText url,EditText key) {
+        String typed=key.getText().toString().trim();if(!typed.isEmpty())return typed;
+        if(!current.apiKey.isEmpty()&&IdeAgentSettings.normalizeBaseUrl(url.getText().toString()).equals(current.baseUrl))return current.apiKey;
+        throw new IllegalArgumentException(key.getContext().getString(R.string.ide_agent_models_key_required));
+    }
+    private static final class ModelLookup implements AutoCloseable {
+        final Context context;final IdeAgentSettings current;final EditText url,key,choices;final AutoCompleteTextView model;
+        final Button button;final TextView status;final Handler main=new Handler(Looper.getMainLooper());
+        final Runnable auto=()->start(true);ArrayAdapter<String> adapter;IdeAgentModelDiscovery request;
+        boolean closed;int generation;String attempted="";
+        ModelLookup(Context context,IdeAgentSettings current,EditText url,EditText key,AutoCompleteTextView model,EditText choices,Button button,TextView status){
+            this.context=context;this.current=current;this.url=url;this.key=key;this.model=model;this.choices=choices;this.button=button;this.status=status;
+            candidates(current.models);model.setText(current.model,false);
+            TextWatcher invalidated=new TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){cancel();attempted="";status.setText("");}public void afterTextChanged(Editable e){}};
+            url.addTextChangedListener(invalidated);key.addTextChangedListener(invalidated);
+            url.setOnFocusChangeListener((v,focus)->{if(!focus)schedule();});key.setOnFocusChangeListener((v,focus)->{if(!focus)schedule();});
+            button.setOnClickListener(v->start(false));
+            model.setOnFocusChangeListener((v,focus)->{if(focus){start(true);showChoices();}});
+            model.setOnClickListener(v->{start(true);showChoices();});
+        }
+        void candidates(Collection<String> values){adapter=new ArrayAdapter<>(context,android.R.layout.simple_dropdown_item_1line,new ArrayList<>(values));model.setAdapter(adapter);}
+        void showChoices(){if(closed)return;model.requestFocus();model.post(()->adapter.getFilter().filter(null,count->{if(!closed&&model.isAttachedToWindow()&&model.hasFocus()&&count>0)model.showDropDown();}));}
+        void schedule(){main.removeCallbacks(auto);main.postDelayed(auto,350);}
+        void cancel(){generation++;main.removeCallbacks(auto);if(request!=null){request.close();request=null;}button.setEnabled(true);}
+        @Override public void close(){closed=true;cancel();model.dismissDropDown();}
+        void start(boolean automatic){
+            if(closed)return;main.removeCallbacks(auto);
+            final String base,secret;
+            try{base=IdeAgentSettings.normalizeBaseUrl(url.getText().toString());secret=credential(current,url,key);}
+            catch(Exception e){if(!automatic)status.setText(e.getMessage());return;}
+            String signature=base+"\n"+secret;if(automatic&&signature.equals(attempted))return;
+            cancel();attempted=signature;int version=generation;
+            final IdeAgentModelDiscovery fetching;
+            try{fetching=new IdeAgentModelDiscovery(context,base,secret);}catch(Exception e){status.setText(e.getMessage());return;}
+            request=fetching;button.setEnabled(false);status.setText(R.string.ide_agent_models_fetching);
+            new Thread(()->{
+                List<String> found=null;String failure=null;
+                try{found=fetching.fetch();}catch(InterruptedException stopped){return;}catch(Exception e){failure=e.getMessage();}
+                List<String> result=found;String error=failure;
+                main.post(()->{
+                    if(closed||version!=generation)return;request=null;button.setEnabled(true);
+                    if(error!=null){status.setText(error);return;}
+                    if(result==null||result.isEmpty()){status.setText(R.string.ide_agent_models_empty);return;}
+                    LinkedHashSet<String> merged=new LinkedHashSet<>(result);
+                    for(String id:choices.getText().toString().split("[\\n,]+"))if(IdeAgentSettings.validModelId(id.trim()))merged.add(id.trim());
+                    candidates(merged);choices.setText(TextUtils.join("\n",merged));
+                    if(model.getText().toString().trim().isEmpty()&&result.size()==1)model.setText(result.get(0),false);
+                    status.setText(context.getString(R.string.ide_agent_models_found,result.size()));
+                    if(model.hasFocus())showChoices();
+                });
+            },"ide-agent-models").start();
+        }
+    }
+    private static EditText field(Context context,LinearLayout parent,int label,String value,boolean password){return field(context,parent,label,value,password,new EditText(context));}
+    private static EditText field(Context context,LinearLayout parent,int label,String value,boolean password,EditText input){
         TextView title=new TextView(context);title.setText(label);title.setTextSize(12);parent.addView(title);
-        EditText input=new EditText(context);input.setTextSize(13);input.setSingleLine();input.setGravity(Gravity.START);
+        input.setTextSize(13);input.setSingleLine();input.setGravity(Gravity.START);
         input.setInputType(InputType.TYPE_CLASS_TEXT|(password?InputType.TYPE_TEXT_VARIATION_PASSWORD:InputType.TYPE_TEXT_VARIATION_URI));
         input.setText(value);parent.addView(input,new LinearLayout.LayoutParams(-1,-2));return input;
     }

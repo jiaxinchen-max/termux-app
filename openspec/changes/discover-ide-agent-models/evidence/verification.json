@@ -1,0 +1,48 @@
+{
+  "apk": {
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "bytes": 46764125,
+    "sha256": "aee77faa5f5816756026261305faa3a22cd2f47b2b130f8db07ee732d8c17910",
+    "previousBytes": 46751837,
+    "growthBytes": 12288,
+    "signerMatchesPrevious": true,
+    "aligned16KiB": true,
+    "payloadMatchesAssembly": true,
+    "installedOn": "emulator-5554"
+  },
+  "hostTests": 6,
+  "deviceCases": [
+    "nativeHttpModelsHandleAuthErrorsRedirectAndCancellation",
+    "settingsAutomaticallyFetchAndSelectWithoutPreexistingModel"
+  ],
+  "checks": [
+    "GET /v1/models without a preexisting model ID",
+    "Bearer key over stdin",
+    "native HTTP request on Android",
+    "deduplication and invalid-ID filtering",
+    "HTTP 401 does not expose response/key",
+    "redirects do not contact another service",
+    "cancellation reaps the owned transport",
+    "empty model field displays dropdown",
+    "select and persist discovered model",
+    "lookup alone does not save config",
+    "changing service does not reuse old credentials",
+    "original user configuration restored"
+  ],
+  "transport": "Existing basic-toolchain Termux curl; no pi/Node installation for discovery",
+  "limits": {
+    "responseBytes": 1048576,
+    "models": 1000,
+    "curlTimeoutSeconds": 15,
+    "processWaitSeconds": 22
+  },
+  "capabilityMeaning": "Advertised model IDs, not chat/tool capability probes",
+  "realModelServiceUsed": false,
+  "userConfigurationRestored": true,
+  "notes": [
+    "Initial test fixture used ConcurrentHashMap.newKeySet, unavailable in the installed desugar runtime; changed the fixture to a synchronized set.",
+    "Device testing found that Android clamps zero AutoComplete threshold to one. The model field now explicitly permits empty-prefix filtering and waits for attachment/focus before showing the dropdown.",
+    "The transport case passed before the final UI-only fix; final UI case passed separately."
+  ],
+  "committedOrPushed": false
+}

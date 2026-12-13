@@ -26,8 +26,10 @@ it is neither embedded in the APK nor loaded as an ART/JVM plugin.
   The endpoint/model/key given during development were test fixtures only;
   the alert-parser prompt from the example is not used.
 - The input card contains context attachment, tool selection, a model picker and a
-  shared send/stop button. Users maintain available model IDs in connection settings;
-  no service or model is bundled. Switching models preserves the conversation and
+  shared send/stop button. Connection settings automatically read the configured service’s `/models` after
+  credentials are complete or the model field is opened; Fetch models retries explicitly.
+  A dropdown selects discovered IDs, with manual IDs retained if discovery is unavailable.
+  No service or model is bundled. Switching models preserves the conversation and
   restarts its engine before the next request, so the actual API model changes.
 - Individual tools can be enabled/disabled, including an empty tool set for chat.
   Selections persist on device, are passed into pi's allowed tool list and checked
@@ -94,3 +96,12 @@ Updating the engine requires auditing the npm package/revision/license, regenera
 the dependency lock on the device or remote builder, updating pins, and rerunning
 the targeted settings/toolbar, device policy, tool-loop and UI approval tests.
 Standalone JVM component builds and local containers are not involved.
+
+Model discovery reuses the basic toolchain's Termux curl without installing pi/Node
+or relaxing the app-wide Android cleartext policy. It sends only GET /models to
+the supplied API base, allows HTTP/HTTPS with normal TLS verification, disables
+user curlrc and redirects, bounds time/body/list size, and reaps its supervised
+process on dismissal or input changes. Keys travel through stdin, are not placed
+in argv/logs, and are reused from encrypted settings only for the same normalized
+service URL. Lookup does not save configuration or send chat/project content.
+The returned list advertises model IDs; it is not a chat/tool capability probe.
