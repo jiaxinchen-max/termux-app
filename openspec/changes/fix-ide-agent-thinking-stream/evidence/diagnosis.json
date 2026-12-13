@@ -1,0 +1,15 @@
+{
+  "recent_capped_responses": [
+    {
+      "reason": "length",
+      "thinking_chars": 25035,
+      "text_chars": 0
+    },
+    {
+      "reason": "length",
+      "thinking_chars": 25480,
+      "text_chars": 0
+    }
+  ],
+  "configured_output_limit": 8192
+}

@@ -21,7 +21,7 @@ it is neither embedded in the APK nor loaded as an ART/JVM plugin.
   memory. They are not placed in argv, child-process environments, project files,
   assets, transcripts, or source control. No built-in key is distributed.
 - The provider uses OpenAI Chat Completions with streaming, temperature 0, and
-  configurable output limit (8192 by default). No endpoint, model or credential
+  optional user-selected output limit (blank/server default by default). No endpoint, model or credential
   is preconfigured: users supply their own service in Preferences → Agent.
   The endpoint/model/key given during development were test fixtures only;
   the alert-parser prompt from the example is not used.
@@ -157,7 +157,7 @@ thinking settings, separate in-memory context and shared read-only project files
 It has no edit/shell/build/control or nested delegation tools. Spawn returns an
 ID; wait/list/cancel collect and control it. Limits are two concurrent sessions,
 eight retained results, three minutes and eight model requests per child, with
-4096 output tokens per request. Parent completion/stop cancels outstanding
+the same optional user-selected output limit as the parent. Parent completion/stop cancels outstanding
 children; sessions are aborted and disposed. The UI shows the active count and
 offers a child-status list. Child conclusions are reports, not verified edits.
 
@@ -169,6 +169,16 @@ process on dismissal or input changes. Keys travel through stdin, are not placed
 in argv/logs, and are reused from encrypted settings only for the same normalized
 service URL. Lookup does not save configuration or send chat/project content.
 The returned list advertises model IDs; it is not a chat/tool capability probe.
+
+By default no `max_tokens`, `max_completion_tokens` or `max_output_tokens` is
+sent. The final transport adapter reuses the pinned OpenAI-compatible provider
+and removes SDK-injected limits after payload hooks, covering parent, child and
+SDK compaction requests. Positive values explicitly entered in connection
+settings are sent without the former 32768 ceiling. Zero/blank means server
+default; it does not send zero. Legacy unversioned 8192 defaults migrate to zero
+without rewriting credentials; new explicit 8192 values remain explicit. The
+model metadata used by SDK bookkeeping is not a wire-output cap. Provider
+constraints and the existing whole-turn/child time deadlines remain separate.
 
 During a turn, Send queues an additional instruction using pi's public `steer()`
 API. It joins the next model step after the current response/tool calls; typing
@@ -193,6 +203,17 @@ level; reasoning requests retain the SDK/server temperature instead of forcing
 zero. These controls do not replace the configured output-token limit.
 
 Text deltas refresh at most once every 60 ms without postponing the next refresh.
+Thinking and tool-argument deltas also produce bounded progress events (at most
+five per second). The current assistant placeholder and header show received
+character counts while the provider is still generating; raw reasoning and
+unfinished tool arguments are not rendered as answer text. Normal text deltas
+replace the placeholder rather than append to it. A provider `length` finish
+reason produces an explicit incomplete-output notice, including after restoring
+an old thinking-only journal entry. It is not reported as a successful empty
+reply or network timeout. Output budgets may be consumed by reasoning before
+any answer exists; users retain control of thinking mode and output-token limits.
+The adapter does not silently disable thinking, change saved service settings,
+retry an exhausted response or extend the existing whole-turn deadline.
 The transcript follows new text without moving input focus; scrolling up pauses
 following, and returning to the bottom resumes it. The Agent composer uses the
 IDE's existing IME translation controller: the workspace keeps its measured size

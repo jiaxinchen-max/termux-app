@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { projectPolicy, GREP_GLOB } from './policy.mjs';
 import { memoryContext, persistentSession, credentialSafeJson } from './context.mjs';
 import { createRequire } from 'node:module';
-import {decision,IDE_TOOLS,ideChannel,ideDefinitions,subagents} from './ide-tools.mjs';
+import {decision,IDE_TOOLS,ideChannel,ideDefinitions,subagents,outputTransport} from './ide-tools.mjs';
 
 let session, key = '', root, checkedPath, active = false, closing = false;
 const approvals = new Map();
@@ -47,6 +47,7 @@ async function configure(config) {
   const sdk = await import(pathToFileURL(path.join(config.engine, 'node_modules/@mariozechner/pi-coding-agent/dist/index.js')).href);
   const require=createRequire(path.join(config.engine,'package.json'));
   const types=await import(pathToFileURL(require.resolve('typebox')).href);
+  const {streamSimpleOpenAICompletions}=await import(pathToFileURL(path.join(config.engine,'node_modules/@mariozechner/pi-ai/dist/providers/openai-completions.js')).href);
   const Type=types.Type||types.default.Type;
   const memory=memoryContext(config,checkedPath,redact);
   const manager=persistentSession(sdk,config,redact);
@@ -56,9 +57,12 @@ async function configure(config) {
   modelRegistry.registerProvider('termux-ide', {
     name: 'IDE', baseUrl: config.baseUrl, api: 'openai-completions', authHeader: true,
     apiKey: 'managed-in-memory', // Required provider metadata; AuthStorage runtime override takes priority.
+    // The pinned SDK can inject its own defaults outside extension hooks (for example
+    // compaction). Reuse its transport and remove caps at the final payload boundary.
+    streamSimple:outputTransport(streamSimpleOpenAICompletions,config.maxTokens),
     models: [{id: config.model, name: config.model, reasoning,
       thinkingLevelMap: {off:'none',minimal:'minimal',low:'low',medium:'medium',high:'high',xhigh:'xhigh'}, input: ['text','image'],
-      contextWindow: 131072, maxTokens: config.maxTokens,
+      contextWindow: 131072, maxTokens: config.maxTokens>0?config.maxTokens:32768, // SDK metadata only; no implicit wire limit.
       cost: {input: 0, output: 0, cacheRead: 0, cacheWrite: 0},
       compat: {supportsDeveloperRole: false, supportsReasoningEffort: reasoning, thinkingFormat: reasoningFormat,
         supportsStore: false, supportsUsageInStreaming: false, maxTokensField: 'max_tokens'}}]
@@ -82,7 +86,7 @@ async function configure(config) {
     }catch(error){return {block:true,reason:errorText(error)};}
   }
   function payload(event,context=memory){
-    const result={...event.payload,max_tokens:config.maxTokens};if(!reasoning)result.temperature=0;
+    const result={...event.payload};if(!reasoning)result.temperature=0;
     result.messages=result.messages.map(message=>message.role==='system'?{...message,content:Array.isArray(message.content)?[...message.content,{type:'text',text:context.prompt()}]:message.content+'\n\n'+context.prompt()}:message);
     return JSON.parse(safeJson(result));
   }
@@ -91,7 +95,7 @@ async function configure(config) {
     const childSettings=sdk.SettingsManager.inMemory({compaction:{enabled:true},retry:{enabled:true,maxRetries:1},enableInstallTelemetry:false});
     const childLoader=new sdk.DefaultResourceLoader({cwd:root,agentDir:config.state,settingsManager:childSettings,noExtensions:true,noSkills:true,noPromptTemplates:true,noThemes:true,noContextFiles:true,
       appendSystemPrompt:['你是 Termux IDE 中的只读子 Agent，只分析父任务分配的问题。不能编辑文件、执行命令、控制 IDE 或派生子任务。给父 Agent 返回具体文件位置、证据和建议，不声称已修改或验证。'],
-      extensionFactories:[pi=>{pi.on('tool_call',event=>gate(event,true,childMemory));pi.on('before_provider_request',event=>{if(++requests>8)throw new Error('子 Agent 已达到八次模型请求上限');const value=payload(event,childMemory);value.max_tokens=Math.min(config.maxTokens,4096);return value;});}]
+      extensionFactories:[pi=>{pi.on('tool_call',event=>gate(event,true,childMemory));pi.on('before_provider_request',event=>{if(++requests>8)throw new Error('子 Agent 已达到八次模型请求上限');return payload(event,childMemory);});}]
     });
     await childLoader.reload();
     const child=await sdk.createAgentSession({cwd:root,agentDir:config.state,authStorage,modelRegistry,settingsManager:childSettings,model:modelRegistry.find('termux-ide',config.model),thinkingLevel:reasoning?reasoningLevel:'off',
@@ -132,14 +136,23 @@ async function configure(config) {
          return {content:[{type:'text',text:'计划已更新'}]};}}],
     sessionManager: manager
   }));
+  let thinkingChars=0,argumentChars=0,lastActivity=0,responseStarted=0;
+  const activity=(phase,force=false)=>{const now=Date.now();if(force||now-lastActivity>=200){lastActivity=now;emit({type:'activity',phase,thinking_chars:thinkingChars,argument_chars:argumentChars,elapsed_ms:now-responseStarted});}};
   session.subscribe(event => {
+    if(event.type==='message_start'&&event.message?.role==='assistant'){
+      thinkingChars=argumentChars=lastActivity=0;responseStarted=Date.now();activity('waiting',true);
+    }
     if(event.type==='message_start' && event.message?.role==='user') {
       const text=typeof event.message.content==='string'?event.message.content:event.message.content?.filter(c=>c.type==='text').map(c=>c.text).join('\n');
       if(initialUser)initialUser=false;
       else for(const [id,value] of steering)if(value===text){steering.delete(id);emit({type:'steering_consumed',id});break;}
     }
-    if (event.type === 'message_update' && event.assistantMessageEvent?.type === 'text_delta')
-      emit({type: 'text', text: event.assistantMessageEvent.delta});
+    if(event.type==='message_update'){
+      const delta=event.assistantMessageEvent;
+      if(delta?.type==='text_delta')emit({type:'text',text:delta.delta});
+      if(delta?.type==='thinking_delta'){thinkingChars+=delta.delta.length;activity('thinking');}
+      if(delta?.type==='toolcall_delta'){argumentChars+=(delta.delta||'').length;activity('tool_arguments');}
+    }
     if (event.type === 'tool_execution_start') emit({type: 'tool_start', tool: event.toolName});
     if (event.type === 'tool_execution_end') {
       const text = event.result?.content?.filter(c => c.type === 'text').map(c => c.text).join('\n') || '';
@@ -147,6 +160,11 @@ async function configure(config) {
     }
     if (event.type === 'message_end' && event.message?.role === 'assistant' && event.message.stopReason === 'error')
       emit({type: 'error', message: event.message.errorMessage || '模型请求失败'});
+    if(event.type==='message_end'&&event.message?.role==='assistant'){
+      const message=event.message,hasText=message.content?.some(c=>c.type==='text'&&c.text?.trim()),hasTool=message.content?.some(c=>c.type==='toolCall');
+      if(message.stopReason==='length'||message.stopReason==='stop'&&!hasText&&!hasTool)
+        emit({type:'response_end',reason:message.stopReason==='length'?'length':'empty',has_text:!!hasText,thinking_chars:thinkingChars,output_limit:config.maxTokens});
+    }
     if (event.type === 'auto_retry_start') emit({type: 'status', text: '模型请求重试 ' + event.attempt});
     if (event.type === 'message_end'||event.type === 'compaction_end') emit({type:'checkpoint'});
     if (event.type === 'compaction_start') emit({type:'status',text:'正在压缩会话上下文'});

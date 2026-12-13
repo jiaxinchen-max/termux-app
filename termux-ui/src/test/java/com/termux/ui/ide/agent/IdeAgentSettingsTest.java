@@ -49,9 +49,17 @@ public class IdeAgentSettingsTest {
             assertEquals(mode,next.mode);assertEquals(mode,next.wire().getString("mode"));assertEquals("key",next.apiKey);}
         assertThrows(IllegalArgumentException.class,()->base.withMode("unknown"));
     }
-    @Test public void rejectsCredentialUrlsAndUnboundedOutputs() {
+    @Test public void rejectsCredentialUrlsAndNegativeOutputs() {
         for(String value:new String[]{"file:///tmp/key","http://user:key@example.com/v1","https://example.com/v1?key=secret","https://example.com/v1#key"})
             assertThrows(IllegalArgumentException.class,()->new IdeAgentSettings(value,"model","test",8192));
-        assertThrows(IllegalArgumentException.class,()->new IdeAgentSettings("http://localhost/v1","model","test",5000000));
+        assertThrows(IllegalArgumentException.class,()->new IdeAgentSettings("http://localhost/v1","model","test",-1));
+        assertEquals(5000000,new IdeAgentSettings("http://localhost/v1","model","test",5000000).maxTokens);
+    }
+    @Test public void serverDefaultAndExplicitLimitsMigrateWithoutReintroducingTheOldDefault()throws Exception {
+        assertEquals(0,IdeAgentSettings.unconfigured().maxTokens);
+        assertEquals(0,IdeAgentSettings.outputLimit(new org.json.JSONObject().put("maxTokens",8192)));
+        assertEquals(12345,IdeAgentSettings.outputLimit(new org.json.JSONObject().put("maxTokens",12345)));
+        assertEquals(8192,IdeAgentSettings.outputLimit(new org.json.JSONObject().put("maxTokens",8192).put("outputLimitVersion",1)));
+        assertEquals(0,new IdeAgentSettings("http://localhost/v1","model","test",0).withMode("auto").withReasoning("high","qwen").maxTokens);
     }
 }

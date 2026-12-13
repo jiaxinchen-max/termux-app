@@ -172,7 +172,7 @@ public class IdeAgentMemoryDeviceTest {
     interface Reply{JSONObject respond(JSONObject request)throws Exception;}
     static final class Model implements AutoCloseable {
         final ServerSocket server=new ServerSocket(0,8,InetAddress.getByName("127.0.0.1"));
-        volatile int tokenDelayMillis;volatile boolean streaming;
+        volatile int tokenDelayMillis;volatile boolean streaming;volatile String streamField="content",finishReason="stop";
         volatile Reply reply;volatile Throwable failure;final AtomicInteger requests=new AtomicInteger();volatile boolean closed;
         Model()throws Exception{Thread t=new Thread(this::loop,"agent-model-fixture");t.setDaemon(true);t.start();}
         String url(){return "http://127.0.0.1:"+server.getLocalPort()+"/v1";}
@@ -185,16 +185,16 @@ public class IdeAgentMemoryDeviceTest {
             if(tools){JSONArray a=delta.getJSONArray("tool_calls");for(int i=0;i<a.length();i++)a.getJSONObject(i).put("index",i);}
             JSONObject chunk=new JSONObject().put("id","fixture").put("object","chat.completion.chunk").put("created",1).put("model","fixture-model");
             String data="data: "+new JSONObject(chunk.toString()).put("choices",new JSONArray().put(new JSONObject().put("index",0).put("delta",delta).put("finish_reason",JSONObject.NULL)))+"\n\n";
-            data+="data: "+new JSONObject(chunk.toString()).put("choices",new JSONArray().put(new JSONObject().put("index",0).put("delta",new JSONObject()).put("finish_reason",tools?"tool_calls":"stop")))+"\n\ndata: [DONE]\n\n";
+            data+="data: "+new JSONObject(chunk.toString()).put("choices",new JSONArray().put(new JSONObject().put("index",0).put("delta",new JSONObject()).put("finish_reason",tools?"tool_calls":finishReason)))+"\n\ndata: [DONE]\n\n";
             OutputStream out=socket.getOutputStream();
             if(tokenDelayMillis>0&&!tools){
                 out.write("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n".getBytes(StandardCharsets.US_ASCII));out.flush();streaming=true;
-                String text=delta.optString("content");
+                String text=delta.optString(streamField);
                 for(int i=0;i<text.length();i++){
-                    JSONObject part=new JSONObject().put("content",text.substring(i,i+1));if(i==0)part.put("role","assistant");
+                    JSONObject part=new JSONObject().put(streamField,text.substring(i,i+1));if(i==0)part.put("role","assistant");
                     out.write(("data: "+new JSONObject(chunk.toString()).put("choices",new JSONArray().put(new JSONObject().put("index",0).put("delta",part).put("finish_reason",JSONObject.NULL)))+"\n\n").getBytes(StandardCharsets.UTF_8));out.flush();Thread.sleep(tokenDelayMillis);
                 }
-                out.write(("data: "+new JSONObject(chunk.toString()).put("choices",new JSONArray().put(new JSONObject().put("index",0).put("delta",new JSONObject()).put("finish_reason","stop")))+"\n\ndata: [DONE]\n\n").getBytes(StandardCharsets.UTF_8));out.flush();streaming=false;
+                out.write(("data: "+new JSONObject(chunk.toString()).put("choices",new JSONArray().put(new JSONObject().put("index",0).put("delta",new JSONObject()).put("finish_reason",finishReason)))+"\n\ndata: [DONE]\n\n").getBytes(StandardCharsets.UTF_8));out.flush();streaming=false;
             }else{
                 byte[] response=data.getBytes(StandardCharsets.UTF_8);out.write(("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: "+response.length+"\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));out.write(response);out.flush();
             }

@@ -27,7 +27,7 @@ final class IdeAgentSettingsDialog {
             choices.setSingleLine(false);choices.setMaxLines(5);choices.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE);
             choices.setId(R.id.ide_agent_models_input);
             url.setId(R.id.ide_agent_url_input);model.setId(R.id.ide_agent_model_input);key.setId(R.id.ide_agent_key_input);
-            EditText tokens=field(context,body,R.string.ide_agent_max_tokens,Integer.toString(current.maxTokens),false);tokens.setInputType(InputType.TYPE_CLASS_NUMBER);
+            EditText tokens=field(context,body,R.string.ide_agent_max_tokens,current.maxTokens==0?"":Integer.toString(current.maxTokens),false);tokens.setInputType(InputType.TYPE_CLASS_NUMBER);tokens.setId(R.id.ide_agent_max_tokens_input);
             TextView formatLabel=new TextView(context);formatLabel.setText(R.string.ide_agent_reasoning_format);formatLabel.setTextSize(12);body.addView(formatLabel);
             Spinner format=new Spinner(context);format.setId(R.id.ide_agent_reasoning_format);format.setContentDescription(formatLabel.getText());
             format.setAdapter(new ArrayAdapter<>(context,android.R.layout.simple_spinner_dropdown_item,context.getResources().getStringArray(R.array.ide_agent_reasoning_formats)));
@@ -62,7 +62,7 @@ final class IdeAgentSettingsDialog {
             dialog.show();dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
                 try {
                     new IdeAgentSettings(url.getText().toString(),model.getText().toString(),credential(current,url,key),
-                        Integer.parseInt(tokens.getText().toString())).withChoices(Arrays.asList(choices.getText().toString().split("[\\n,]+")),current.tools).withReasoning(levels.get(level.getSelectedItemPosition()),IdeAgentSettings.REASONING_FORMATS.get(format.getSelectedItemPosition())).withMode(current.mode).save(context);
+                        tokens.getText().toString().trim().isEmpty()?0:Integer.parseInt(tokens.getText().toString().trim())).withChoices(Arrays.asList(choices.getText().toString().split("[\\n,]+")),current.tools).withReasoning(levels.get(level.getSelectedItemPosition()),IdeAgentSettings.REASONING_FORMATS.get(format.getSelectedItemPosition())).withMode(current.mode).save(context);
                     saved.run();dialog.dismiss();
                 }catch(Exception e){Toast.makeText(context,String.valueOf(e.getMessage()),Toast.LENGTH_LONG).show();}
             });

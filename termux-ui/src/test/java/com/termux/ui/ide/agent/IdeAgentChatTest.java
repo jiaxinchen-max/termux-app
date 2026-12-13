@@ -26,4 +26,11 @@ public class IdeAgentChatTest {
         List<IdeAgentChat.Message> messages=source.read();assertEquals(2,messages.size());assertEquals("question",messages.get(0).text);assertEquals("selected",messages.get(1).text);
     }
     @Test public void missingSdkJournalRetainsExistingHistory(){List<IdeAgentChat.Message> messages=new IdeAgentChat.Source(temporary.getRoot(),"legacy history",null).read();assertEquals(1,messages.size());assertEquals("legacy history",messages.get(0).text);}
+    @Test public void activityIsTransientAndNeverPrefixesTheAnswer(){
+        IdeAgentChat.Buffer b=new IdeAgentChat.Buffer();b.append("Agent","");b.activity("正在思考 · 已接收 200 字符");assertTrue(b.snapshot(true).get(0).text.contains("200"));assertTrue(b.snapshot(false).isEmpty());b.delta("answer");assertEquals("answer",b.snapshot(true).get(0).text);
+    }
+    @Test public void thinkingOnlyLengthRestoresAnExplicitFailureWithoutExposingReasoning()throws Exception {
+        File dir=temporary.newFolder(),sdk=new File(dir,"sdk");assertTrue(sdk.mkdir());Files.write(new File(sdk,"history.jsonl").toPath(),("{\"type\":\"message\",\"id\":\"a\",\"parentId\":null,\"message\":{\"role\":\"assistant\",\"stopReason\":\"length\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"PRIVATE_REASONING\"}]}}\n").getBytes(StandardCharsets.UTF_8));
+        List<IdeAgentChat.Message> messages=new IdeAgentChat.Source(dir,"",null).read();assertEquals(1,messages.size());assertTrue(messages.get(0).error);assertTrue(messages.get(0).text.contains("输出长度上限"));assertFalse(messages.get(0).text.contains("PRIVATE_REASONING"));
+    }
 }

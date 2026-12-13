@@ -12,6 +12,7 @@ public final class IdeAgentChat {
     public static final String USER="user",ASSISTANT="assistant",TOOL="tool",SYSTEM="system";
     public static final int LIMIT=160000,MAX_MESSAGES=200;
     private IdeAgentChat(){}
+    public static String responseNotice(String reason){return "length".equals(reason)?"模型达到输出长度上限，本轮未完成。若没有正文，请降低或关闭思考，或提高输出上限。":"模型结束了响应，但未返回正文。请检查模型的思考设置及服务端输出。";}
     public static final class Message {
         public final String id,role,title,text;public final boolean error;
         public Message(String id,String role,String title,String text,boolean error){this.id=id;this.role=role;this.title=title;this.text=text;this.error=error;}
@@ -37,6 +38,7 @@ public final class IdeAgentChat {
                 JSONObject entry=entries.get(leaf);if(entry==null)break;JSONObject message=entry.optJSONObject("message");
                 if("message".equals(entry.optString("type"))&&message!=null){
                     String role=message.optString("role"),text=content(message.opt("content"));
+                    if(ASSISTANT.equals(role)&&"length".equals(message.optString("stopReason")))out.add(new Message("sdk:"+leaf+":notice",SYSTEM,"错误",responseNotice("length"),true));
                     if(ASSISTANT.equals(role)&&text.isEmpty()&&"error".equals(message.optString("stopReason"))){role=SYSTEM;text=message.optString("errorMessage");}
                     if(!text.isEmpty()&&(USER.equals(role)||ASSISTANT.equals(role)||SYSTEM.equals(role)||"toolResult".equals(role))){
                         boolean tool="toolResult".equals(role);if(tool&&text.length()>12000)text=text.substring(0,12000);
@@ -61,7 +63,7 @@ public final class IdeAgentChat {
         }
     }
     private static final class Mutable {
-        final String id=UUID.randomUUID().toString(),role,title;final boolean error;final StringBuilder text;
+        final String id=UUID.randomUUID().toString(),role,title;final boolean error;final StringBuilder text;String activity="";
         Mutable(String role,String title,String text,boolean error){this.role=role;this.title=title;this.text=new StringBuilder(text);this.error=error;}
     }
     public static final class Buffer {
@@ -74,6 +76,10 @@ public final class IdeAgentChat {
             if(messages.isEmpty()||!ASSISTANT.equals(messages.get(messages.size()-1).role))messages.add(new Mutable(ASSISTANT,"Agent","",false));
             messages.get(messages.size()-1).text.append(text);length+=text.length();trim();
         }
+        public void activity(String value){
+            if(messages.isEmpty()||!ASSISTANT.equals(messages.get(messages.size()-1).role))messages.add(new Mutable(ASSISTANT,"Agent","",false));
+            Mutable last=messages.get(messages.size()-1);if(last.text.length()==0)last.activity=value;
+        }
         private void trim(){while(messages.size()>MAX_MESSAGES||length>LIMIT){Mutable first=messages.get(0);int excess=length-LIMIT;
             if(messages.size()==1&&excess>0){first.text.delete(0,excess);length-=excess;break;}
             length-=first.text.length();messages.remove(0);
@@ -81,7 +87,7 @@ public final class IdeAgentChat {
         public List<Message> snapshot(boolean running){
             List<Message> out=new ArrayList<>();for(int i=0;i<messages.size();i++){Mutable value=messages.get(i);
                 if(value.text.length()==0&&(!running||i!=messages.size()-1))continue;
-                out.add(new Message(value.id,value.role,value.title,value.text.toString(),value.error));
+                out.add(new Message(value.id,value.role,value.title,value.text.length()==0&&running?value.activity:value.text.toString(),value.error));
             }return out;
         }
     }

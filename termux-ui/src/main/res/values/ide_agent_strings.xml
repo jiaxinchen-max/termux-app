@@ -14,7 +14,8 @@
     <string name="ide_agent_url">API base URL</string>
     <string name="ide_agent_model">Model</string>
     <string name="ide_agent_key">API key (leave blank to keep)</string>
-    <string name="ide_agent_max_tokens">Maximum output tokens (512–32768)</string>
+    <string name="ide_agent_max_tokens">Output token limit (blank: server default)</string>
+    <item name="ide_agent_max_tokens_input" type="id"/>
     <string name="ide_agent_settings_note">Bring your own OpenAI-compatible API URL, model and key. No model service is built in. The key is encrypted on this device. Project content needed for your request is sent to the address you configure.</string>
     <string name="ide_agent_clear_settings">Clear configuration</string>
     <string name="ide_agent_history">Conversation history</string>

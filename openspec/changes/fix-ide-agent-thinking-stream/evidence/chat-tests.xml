@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.ide.agent.IdeAgentChatTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-13T15:42:25" hostname="FW97X1MQVQ" time="0.026">
+  <properties/>
+  <testcase name="activityIsTransientAndNeverPrefixesTheAnswer" classname="com.termux.ui.ide.agent.IdeAgentChatTest" time="0.004"/>
+  <testcase name="restoresSelectedSdkBranchAndIgnoresLaterLiveAppend" classname="com.termux.ui.ide.agent.IdeAgentChatTest" time="0.013"/>
+  <testcase name="missingSdkJournalRetainsExistingHistory" classname="com.termux.ui.ide.agent.IdeAgentChatTest" time="0.005"/>
+  <testcase name="thinkingOnlyLengthRestoresAnExplicitFailureWithoutExposingReasoning" classname="com.termux.ui.ide.agent.IdeAgentChatTest" time="0.003"/>
+  <testcase name="toolResultsDoNotMergeWithAssistantReplies" classname="com.termux.ui.ide.agent.IdeAgentChatTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

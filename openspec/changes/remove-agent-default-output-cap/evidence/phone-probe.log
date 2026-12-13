@@ -1,0 +1,25 @@
+INSTRUMENTATION_STATUS: class=com.termux.app.IdeAgentConfiguredStreamProbeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.termux.app.IdeAgentConfiguredStreamProbeTest:
+INSTRUMENTATION_STATUS: test=configuredProviderStreamsToIsolatedClient
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream_probe={"request_output_limit":0,"saved_effective_output_limit":0,"live_activity_ms":14260,"live_text_ms":15302,"elapsed_ms":15324,"output_limited":false,"answer_received":true}
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.termux.app.IdeAgentConfiguredStreamProbeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=configuredProviderStreamsToIsolatedClient
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 15.472
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

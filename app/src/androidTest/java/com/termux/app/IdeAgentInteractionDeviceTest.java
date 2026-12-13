@@ -36,6 +36,24 @@ public class IdeAgentInteractionDeviceTest {
     private final Context app=InstrumentationRegistry.getInstrumentation().getTargetContext();
     private static String longAnswer(){StringBuilder s=new StringBuilder("# Markdown 标题\n\n**粗体** 和 `inline()`\n\n- 项目一\n- 项目二\n\n> 引用\n\n```java\nint sum(int a, int b) {\n    return a + b;\n}\n```\n\n[链接](https://example.com)\n\n~~删除线~~\n\n~~~c\nint answer(void) { return 42; }\n~~~\n\n```\nplain_block()\n```\n\n| 语言 | 能力 |\n| :--- | ---: |\n| Java | **高亮** |\n| C++ | `native` |\n\n");for(int i=0;i<100;i++)s.append(String.format(Locale.ROOT,"line %03d\n",i));return s.toString();}
 
+    @Test(timeout=90000) public void thinkingStreamShowsProgressAndLengthLimitInsteadOfBlankSuccess()throws Exception {
+        IdeWorkspace ws=new IdeWorkspace(new File(app.getFilesDir(),"home/projects"));File project=ws.project("AgentThinking-"+UUID.randomUUID());assertTrue(project.mkdir());ws.markCreated(project);IdeAgentClient client=null;
+        try(IdeAgentMemoryDeviceTest.Model model=new IdeAgentMemoryDeviceTest.Model()){
+            model.tokenDelayMillis=20;model.streamField="reasoning_content";model.finishReason="length";
+            model.reply=request->new org.json.JSONObject().put("reasoning_content","PRIVATE_REASONING_TEST ".repeat(12));
+            IdePreference.setEnabled(app,true);app.getSharedPreferences("termux_ide",0).edit().putString("workspace_shortcuts","FILES,AGENT").commit();
+            client=new IdeAgentClient(app,project,false,new IdeAgentSettings(model.url(),"fixture-model","stream-test-key-89a23e",512).withChoices(Collections.singletonList("fixture-model"),Collections.emptyList()),null);IdeAgentClient owner=client;
+            try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
+                await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,10000);
+                scenario.onActivity(a->{try{Object s=field(a,IdeActivity.class,"session");Field f=s.getClass().getDeclaredField("agent");f.setAccessible(true);f.set(s,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception e){throw new RuntimeException(e);}});
+                client.prompt("THINKING_STREAM");await(scenario,a->owner.running&&messageText(a.findViewById(R.id.ide_agent_transcript),"正在思考 · 已接收")!=null,20000);
+                assertTrue(model.streaming);await(scenario,a->!owner.running,15000);model.check();assertTrue(owner.status,owner.status.contains("未完成"));
+                await(scenario,a->messageText(a.findViewById(R.id.ide_agent_transcript),"输出长度上限")!=null,5000);assertFalse(client.transcript().contains("PRIVATE_REASONING_TEST"));
+                List<IdeAgentChat.Message> restored=new IdeAgentChat.Source(owner.store.directory(owner.conversationId),"",null).read();assertTrue(restored.stream().anyMatch(m->m.text.contains("输出长度上限")));assertTrue(restored.stream().noneMatch(m->m.text.contains("PRIVATE_REASONING_TEST")));
+            }
+        }finally{if(client!=null){client.close();client.awaitClosed(12000);}ws.deleteTree(project);IdeAgentMemoryDeviceTest.remove(new IdeAgentStore(new File(app.getNoBackupFilesDir(),"ide-agent"),project).projectDirectory.toPath());}
+    }
+
     @Test(timeout=90000) public void startupSteeringAndContinuousTokensReachTheModel()throws Exception {
         File base=Files.createTempDirectory(app.getCacheDir().toPath(),"agent-steer-").toFile(),project=new File(base,"project");assertTrue(project.mkdir());
         IdeAgentClient client=null;

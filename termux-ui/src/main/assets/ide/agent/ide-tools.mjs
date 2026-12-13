@@ -2,6 +2,13 @@ import {randomUUID} from 'node:crypto';
 
 const reads=new Set(['read','ls','find','grep','ide_status','ide_logs','ide_wait','ide_screenshot','update_plan','subagent']);
 export const IDE_TOOLS=['ide_status','ide_build','ide_run','ide_debug','ide_logs','ide_wait','ide_screenshot'];
+/** Apply after every SDK payload hook, including autonomous compaction requests. */
+export function outputLimit(payload,limit=0){
+  const result={...payload};delete result.max_tokens;delete result.max_completion_tokens;delete result.max_output_tokens;
+  if(Number.isSafeInteger(limit)&&limit>0)result.max_tokens=limit;
+  return result;
+}
+export function outputTransport(transport,limit=0){return(model,context,options)=>transport(model,context,{...options,onPayload:async(value,wireModel)=>outputLimit(await options?.onPayload?.(value,wireModel)??value,limit)});}
 export function decision(mode,tool,args={},child=false){
   if(!['manual','accept_edits','auto','plan'].includes(mode))throw new Error('运行模式无效');
   const read=reads.has(tool)||tool==='memory'&&args.action==='read'||tool==='ide_debug'&&(args.action??'status')==='status';

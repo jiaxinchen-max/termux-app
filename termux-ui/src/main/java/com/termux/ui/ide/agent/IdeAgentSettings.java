@@ -32,7 +32,7 @@ public final class IdeAgentSettings {
         "read", "ls", "find", "grep", "write", "edit", "bash", "memory", "update_plan", "ide_status", "ide_build", "ide_run", "ide_debug", "ide_logs", "ide_wait", "subagent", "ide_screenshot"));
     public final List<String> models, tools;
 
-    private IdeAgentSettings() { this("", "", "", 8192, Collections.emptyList(), TOOL_NAMES,"default","reasoning_effort","manual"); }
+    private IdeAgentSettings() { this("", "", "", 0, Collections.emptyList(), TOOL_NAMES,"default","reasoning_effort","manual"); }
     private IdeAgentSettings(String url, String model, String key, int tokens, Collection<String> models, Collection<String> tools, String level, String format, String mode) {
         if(!REASONING_FORMATS.contains(format)||!reasoningLevels(format).contains(level))throw new IllegalArgumentException("思考级别或协议无效");
         if(!MODES.contains(mode))throw new IllegalArgumentException("运行模式无效");this.mode=mode;
@@ -69,7 +69,7 @@ public final class IdeAgentSettings {
         String normalized=normalizeBaseUrl(url);
         if (!validModelId(model.trim()) || key.length() > 4096 || key.chars().anyMatch(Character::isISOControl))
             throw new IllegalArgumentException("模型或密钥无效");
-        if (tokens < 512 || tokens > 32768) throw new IllegalArgumentException("输出上限范围：512–32768 tokens");
+        if (tokens < 0) throw new IllegalArgumentException("输出上限应为正整数，或留空使用服务端默认");
         this.baseUrl = normalized; this.model = model.trim(); this.apiKey = key.trim(); this.maxTokens = tokens;
         this.models=Collections.singletonList(this.model); this.tools=TOOL_NAMES;this.reasoningLevel="default";this.reasoningFormat="reasoning_effort";this.mode="manual";
     }
@@ -93,7 +93,7 @@ public final class IdeAgentSettings {
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, Base64.decode(json.getString("iv"), Base64.NO_WRAP)));
         String secret = new String(cipher.doFinal(Base64.decode(json.getString("credential"), Base64.NO_WRAP)), StandardCharsets.UTF_8);
-        IdeAgentSettings result=json.optString("baseUrl").isEmpty()?unconfigured():new IdeAgentSettings(json.getString("baseUrl"), json.getString("model"), secret, json.getInt("maxTokens"));
+        IdeAgentSettings result=json.optString("baseUrl").isEmpty()?unconfigured():new IdeAgentSettings(json.getString("baseUrl"), json.getString("model"), secret, outputLimit(json));
         List<String> enabled=strings(json.optJSONArray("tools"),TOOL_NAMES);
         if(json.optInt("toolSchemaVersion",1)<2&&new HashSet<>(enabled).equals(new HashSet<>(TOOL_NAMES.subList(0,9))))enabled=TOOL_NAMES;
         if(json.optInt("toolSchemaVersion",1)<3&&new HashSet<>(enabled).equals(new HashSet<>(TOOL_NAMES.subList(0,16))))enabled=TOOL_NAMES;
@@ -102,7 +102,7 @@ public final class IdeAgentSettings {
     public void save(Context context) throws Exception {
         if (!configured() && !(baseUrl.isEmpty() && model.isEmpty() && apiKey.isEmpty())) throw new IllegalArgumentException("请填写 API 地址、模型和密钥");
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding"); cipher.init(Cipher.ENCRYPT_MODE, key());
-        JSONObject json = new JSONObject().put("toolSchemaVersion",3).put("baseUrl", baseUrl).put("model", model).put("maxTokens", maxTokens)
+        JSONObject json = new JSONObject().put("toolSchemaVersion",3).put("outputLimitVersion",1).put("baseUrl", baseUrl).put("model", model).put("maxTokens", maxTokens)
             .put("models",new JSONArray(models)).put("tools",new JSONArray(tools)).put("reasoningLevel",reasoningLevel).put("reasoningFormat",reasoningFormat).put("mode",mode)
             .put("iv", Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP))
             .put("credential", Base64.encodeToString(cipher.doFinal(apiKey.getBytes(StandardCharsets.UTF_8)), Base64.NO_WRAP));
@@ -115,6 +115,7 @@ public final class IdeAgentSettings {
         KeyStore store = KeyStore.getInstance("AndroidKeyStore"); store.load(null);
         if (store.containsAlias(ALIAS)) store.deleteEntry(ALIAS);
     }
+    static int outputLimit(JSONObject json){int value=json.optInt("maxTokens",0);return json.optInt("outputLimitVersion",0)==0&&value==8192?0:value;}
     private static AtomicFile file(Context context) { return new AtomicFile(new File(context.getNoBackupFilesDir(), "ide-agent-settings.json")); }
     private static synchronized SecretKey key() throws Exception {
         KeyStore store = KeyStore.getInstance("AndroidKeyStore"); store.load(null);

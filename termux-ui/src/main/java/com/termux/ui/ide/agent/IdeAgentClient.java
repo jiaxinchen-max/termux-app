@@ -36,6 +36,7 @@ public final class IdeAgentClient implements AutoCloseable {
     private volatile JSONArray plan = new JSONArray();
     private String lastPrompt = "";
     private boolean interrupted;
+    private volatile boolean incompleteResponse;
     private volatile boolean persistenceFailed;
     private final CountDownLatch stopped = new CountDownLatch(1);
     private final StringBuilder transcript = new StringBuilder();
@@ -124,7 +125,7 @@ public final class IdeAgentClient implements AutoCloseable {
         final IdeAgentSettings configured;
         try{configured=testSettings==null?IdeAgentSettings.load(context):testSettings;if(!configured.configured())throw new IOException("请先配置模型服务");secret=configured.apiKey;}
         catch(Exception error){failed(error);return;}
-        activeSettings=configured;running=true;lastPrompt=message;append("你",message); append("Agent", "");
+        activeSettings=configured;incompleteResponse=false;running=true;lastPrompt=message;append("你",message); append("Agent", "");
         main.removeCallbacks(deadline); main.postDelayed(deadline, 15*60*1000L);
         if (ready) { persist("running",true);if(closed)return;try { send(new JSONObject().put("type","prompt").put("text",message)); } catch(Exception e){ failed(e); } return; }
         pending=message; status("准备 Agent");
@@ -190,7 +191,13 @@ public final class IdeAgentClient implements AutoCloseable {
             case "steering_consumed":
                 synchronized(this){String message=steering.remove(event.optString("id"));if(message!=null){lastPrompt=message;append("你 · 追加指令",message);append("Agent","");persist("running",true);}}
                 changed();break;
-            case "text": text(event.getString("text"));break;
+            case "activity":{
+                if("waiting".equals(event.optString("phase")))incompleteResponse=false;
+                String phase=event.optString("phase"),value="thinking".equals(phase)?"正在思考 · 已接收 "+event.optLong("thinking_chars")+" 字符":"tool_arguments".equals(phase)?"正在生成工具参数 · 已接收 "+event.optLong("argument_chars")+" 字符":"等待模型响应";
+                synchronized(this){chat.activity(value);}status(value);break;
+            }
+            case "text": text(event.getString("text"));status("正在输出");break;
+            case "response_end":incompleteResponse=true;append("错误",IdeAgentChat.responseNotice(event.optString("reason")));persist("running",false);break;
             case "tool_start": status("工具："+event.optString("tool"));break;
             case "tool_end": synchronized(this){toolOutputs.add(new IdeAgentToolOutput(event.optString("tool"),event.optBoolean("error"),redact(event.optString("text"))));if(toolOutputs.size()>256)toolOutputs.remove(0);}append(event.optBoolean("error")?"工具失败":"工具 · "+event.optString("tool"),event.optString("text"));persist("running",false);break;
             case "checkpoint": persist(running?"running":"idle",false);break;
@@ -214,6 +221,7 @@ public final class IdeAgentClient implements AutoCloseable {
             case "approval":synchronized(this){approvals.put(event.getString("id"),event);showApproval();}break;
             case "approval_expired":synchronized(this){approvals.remove(event.optString("id"));approval=null;showApproval();}break;
             case "error":
+                incompleteResponse=true;
                 append("错误",event.optString("message"));
                 if(event.optBoolean("fatal"))close();
                 break;
@@ -224,7 +232,7 @@ public final class IdeAgentClient implements AutoCloseable {
     }
     private synchronized void completeTurn() {
         if(!steering.isEmpty()||closed)return;
-        running=false;interrupted=false;approval=null;approvals.clear();ideGrants.clear();persist("idle",false);main.removeCallbacks(deadline);status("就绪");
+        running=false;interrupted=false;approval=null;approvals.clear();ideGrants.clear();persist("idle",false);main.removeCallbacks(deadline);status(incompleteResponse?"未完成：模型未返回完整回答":"就绪");
         main.post(()->{Listener target=listener;if(target!=null&&!running)target.finished();});
     }
     private synchronized void showApproval(){
