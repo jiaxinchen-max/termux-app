@@ -1,0 +1,187 @@
+<resources>
+    <attr name="uiPaletteLocalGamesPrimary" format="color"/>
+    <attr name="uiPaletteLocalGamesPrimaryDark" format="color"/>
+    <attr name="uiPaletteLocalGamesPrimaryText" format="color"/>
+    <attr name="uiPaletteLocalGamesSecondary" format="color"/>
+    <attr name="uiPaletteLocalGamesOnPrimary" format="color"/>
+    <attr name="uiPaletteLocalGamesBackground" format="color"/>
+    <attr name="uiPaletteLocalGamesSurface" format="color"/>
+    <attr name="uiPaletteLocalGamesSurfaceHigh" format="color"/>
+    <attr name="uiPaletteLocalGamesSurfacePressed" format="color"/>
+    <attr name="uiPaletteLocalGamesSelectedSurface" format="color"/>
+    <attr name="uiPaletteLocalGamesOutline" format="color"/>
+    <attr name="uiPaletteLocalGamesOnSurface" format="color"/>
+    <attr name="uiPaletteLocalGamesOnSurfaceSecondary" format="color"/>
+    <attr name="uiPaletteIdeKeysTray" format="color"/>
+    <attr name="uiPaletteIdeKeysText" format="color"/>
+    <attr name="uiPaletteIdeKeysActiveText" format="color"/>
+    <attr name="uiPaletteIdeKeysPressed" format="color"/>
+    <attr name="uiPaletteLocalGamesSuccessText" format="color"/>
+    <attr name="uiPaletteLocalGamesError" format="color"/>
+    <attr name="uiPaletteLocalGamesErrorContainer" format="color"/>
+    <attr name="uiPaletteLocalGamesOnError" format="color"/>
+    <attr name="uiPaletteLocalGamesBannerError" format="color"/>
+    <attr name="uiPaletteLocalGamesScrim" format="color"/>
+    <attr name="uiPaletteLocalGamesOverlayGame" format="color"/>
+    <attr name="uiPaletteLocalGamesDialogSurface" format="color"/>
+    <attr name="uiPaletteLocalGamesDialogOutline" format="color"/>
+    <attr name="uiPaletteLocalGamesDialogScrim" format="color"/>
+    <attr name="uiPaletteLocalGamesDialogScrimNoblur" format="color"/>
+    <attr name="uiPaletteLocalGamesNavIndicator" format="color"/>
+    <attr name="uiPaletteLocalGamesSessionBackdrop" format="color"/>
+    <attr name="uiPaletteLocalGamesSessionWaiting" format="color"/>
+    <attr name="uiPaletteLocalGamesCover" format="color"/>
+    <attr name="uiPaletteLocalGamesIconBase" format="color"/>
+    <attr name="uiPaletteLocalGamesIconFolder" format="color"/>
+    <attr name="uiPaletteLocalGamesIconFolderFront" format="color"/>
+    <attr name="uiPaletteLocalGamesIconFile" format="color"/>
+    <attr name="uiPaletteLocalGamesIconFileFront" format="color"/>
+    <attr name="uiPaletteLocalGamesIconFileFold" format="color"/>
+    <attr name="uiPaletteLocalGamesIconWarning" format="color"/>
+    <attr name="uiPaletteLocalGamesTerminalBackground" format="color"/>
+    <attr name="uiPaletteLocalGamesTerminalText" format="color"/>
+    <attr name="uiPaletteLocalGamesTerminalSecondary" format="color"/>
+    <attr name="uiPaletteLocalGamesLogWarn" format="color"/>
+    <attr name="uiPaletteLocalGamesLogWarnContainer" format="color"/>
+    <attr name="uiPaletteLocalGamesLogDebug" format="color"/>
+    <attr name="uiPaletteLocalGamesSystemBarLegacy" format="color"/>
+    <attr name="uiPaletteIdeAgentComposerSurface" format="color"/>
+    <attr name="uiPaletteIdeAgentSendSurface" format="color"/>
+    <attr name="uiPaletteIdeAgentSendForeground" format="color"/>
+    <attr name="uiPaletteIdeActionPopupSurface" format="color"/>
+    <attr name="uiPaletteIdeActionPopupOutline" format="color"/>
+    <style name="ThemeOverlay.TermuxLocalGames.Palette.Default" parent="">
+        <item name="uiPaletteLocalGamesPrimary">@color/ui_base_local_games_primary</item>
+        <item name="uiPaletteLocalGamesPrimaryDark">@color/ui_base_local_games_primary_dark</item>
+        <item name="uiPaletteLocalGamesPrimaryText">@color/ui_base_local_games_primary_text</item>
+        <item name="uiPaletteLocalGamesSecondary">@color/ui_base_local_games_secondary</item>
+        <item name="uiPaletteLocalGamesOnPrimary">@color/ui_base_local_games_on_primary</item>
+        <item name="uiPaletteLocalGamesBackground">@color/ui_base_local_games_background</item>
+        <item name="uiPaletteLocalGamesSurface">@color/ui_base_local_games_surface</item>
+        <item name="uiPaletteLocalGamesSurfaceHigh">@color/ui_base_local_games_surface_high</item>
+        <item name="uiPaletteLocalGamesSurfacePressed">@color/ui_base_local_games_surface_pressed</item>
+        <item name="uiPaletteLocalGamesSelectedSurface">@color/ui_base_local_games_selected_surface</item>
+        <item name="uiPaletteLocalGamesOutline">@color/ui_base_local_games_outline</item>
+        <item name="uiPaletteLocalGamesOnSurface">@color/ui_base_local_games_on_surface</item>
+        <item name="uiPaletteLocalGamesOnSurfaceSecondary">@color/ui_base_local_games_on_surface_secondary</item>
+        <item name="uiPaletteIdeKeysTray">@color/ui_base_ide_keys_tray</item>
+        <item name="uiPaletteIdeKeysText">@color/ui_base_ide_keys_text</item>
+        <item name="uiPaletteIdeKeysActiveText">@color/ui_base_ide_keys_active_text</item>
+        <item name="uiPaletteIdeKeysPressed">@color/ui_base_ide_keys_pressed</item>
+        <item name="uiPaletteLocalGamesSuccessText">@color/ui_base_local_games_success_text</item>
+        <item name="uiPaletteLocalGamesError">@color/ui_base_local_games_error</item>
+        <item name="uiPaletteLocalGamesErrorContainer">@color/ui_base_local_games_error_container</item>
+        <item name="uiPaletteLocalGamesOnError">@color/ui_base_local_games_on_error</item>
+        <item name="uiPaletteLocalGamesBannerError">@color/ui_base_local_games_banner_error</item>
+        <item name="uiPaletteLocalGamesScrim">@color/ui_base_local_games_scrim</item>
+        <item name="uiPaletteLocalGamesOverlayGame">@color/ui_base_local_games_overlay_game</item>
+        <item name="uiPaletteLocalGamesDialogSurface">@color/ui_base_local_games_dialog_surface</item>
+        <item name="uiPaletteLocalGamesDialogOutline">@color/ui_base_local_games_dialog_outline</item>
+        <item name="uiPaletteLocalGamesDialogScrim">@color/ui_base_local_games_dialog_scrim</item>
+        <item name="uiPaletteLocalGamesDialogScrimNoblur">@color/ui_base_local_games_dialog_scrim_noblur</item>
+        <item name="uiPaletteLocalGamesNavIndicator">@color/ui_base_local_games_nav_indicator</item>
+        <item name="uiPaletteLocalGamesSessionBackdrop">@color/ui_base_local_games_session_backdrop</item>
+        <item name="uiPaletteLocalGamesSessionWaiting">@color/ui_base_local_games_session_waiting</item>
+        <item name="uiPaletteLocalGamesCover">@color/ui_base_local_games_cover</item>
+        <item name="uiPaletteLocalGamesIconBase">@color/ui_base_local_games_icon_base</item>
+        <item name="uiPaletteLocalGamesIconFolder">@color/ui_base_local_games_icon_folder</item>
+        <item name="uiPaletteLocalGamesIconFolderFront">@color/ui_base_local_games_icon_folder_front</item>
+        <item name="uiPaletteLocalGamesIconFile">@color/ui_base_local_games_icon_file</item>
+        <item name="uiPaletteLocalGamesIconFileFront">@color/ui_base_local_games_icon_file_front</item>
+        <item name="uiPaletteLocalGamesIconFileFold">@color/ui_base_local_games_icon_file_fold</item>
+        <item name="uiPaletteLocalGamesIconWarning">@color/ui_base_local_games_icon_warning</item>
+        <item name="uiPaletteLocalGamesTerminalBackground">@color/ui_base_local_games_terminal_background</item>
+        <item name="uiPaletteLocalGamesTerminalText">@color/ui_base_local_games_terminal_text</item>
+        <item name="uiPaletteLocalGamesTerminalSecondary">@color/ui_base_local_games_terminal_secondary</item>
+        <item name="uiPaletteLocalGamesLogWarn">@color/ui_base_local_games_log_warn</item>
+        <item name="uiPaletteLocalGamesLogWarnContainer">@color/ui_base_local_games_log_warn_container</item>
+        <item name="uiPaletteLocalGamesLogDebug">@color/ui_base_local_games_log_debug</item>
+        <item name="uiPaletteLocalGamesSystemBarLegacy">@color/ui_base_local_games_system_bar_legacy</item>
+        <item name="uiPaletteIdeAgentComposerSurface">@color/ui_base_ide_agent_composer_surface</item>
+        <item name="uiPaletteIdeAgentSendSurface">@color/ui_base_ide_agent_send_surface</item>
+        <item name="uiPaletteIdeAgentSendForeground">@color/ui_base_ide_agent_send_foreground</item>
+        <item name="uiPaletteIdeActionPopupSurface">@color/ui_base_ide_action_popup_surface</item>
+        <item name="uiPaletteIdeActionPopupOutline">@color/ui_base_ide_action_popup_outline</item>
+    </style>
+    <style name="ThemeOverlay.TermuxLocalGames.Palette.Cream" parent="">
+        <item name="uiPaletteLocalGamesPrimary">#9D6C38</item>
+        <item name="uiPaletteLocalGamesPrimaryDark">#805226</item>
+        <item name="uiPaletteLocalGamesPrimaryText">#8B5728</item>
+        <item name="uiPaletteLocalGamesSecondary">#B48350</item>
+        <item name="uiPaletteLocalGamesOnPrimary">#FFFFFF</item>
+        <item name="uiPaletteLocalGamesBackground">#FFFAF2</item>
+        <item name="uiPaletteLocalGamesSurface">#CFFFFDF8</item>
+        <item name="uiPaletteLocalGamesSurfaceHigh">#F5FFFEFB</item>
+        <item name="uiPaletteLocalGamesSurfacePressed">#269D6C38</item>
+        <item name="uiPaletteLocalGamesSelectedSurface">#F3E6D5</item>
+        <item name="uiPaletteLocalGamesOutline">#305B4530</item>
+        <item name="uiPaletteLocalGamesOnSurface">#302820</item>
+        <item name="uiPaletteLocalGamesOnSurfaceSecondary">#796B5E</item>
+        <item name="uiPaletteIdeKeysTray">#DFCCB3</item>
+        <item name="uiPaletteIdeKeysText">#302820</item>
+        <item name="uiPaletteIdeKeysActiveText">#77491E</item>
+        <item name="uiPaletteIdeKeysPressed">#CDB18D</item>
+        <item name="uiPaletteLocalGamesScrim">#99FFFAF2</item>
+        <item name="uiPaletteLocalGamesOverlayGame">#F2FFFDF8</item>
+        <item name="uiPaletteLocalGamesDialogSurface">#F5FFFDF8</item>
+        <item name="uiPaletteLocalGamesDialogOutline">#4D7E6348</item>
+        <item name="uiPaletteLocalGamesDialogScrim">#66FFFAF2</item>
+        <item name="uiPaletteLocalGamesDialogScrimNoblur">#99FFFAF2</item>
+        <item name="uiPaletteLocalGamesNavIndicator">#249D6C38</item>
+        <item name="uiPaletteLocalGamesSessionBackdrop">#FFFAF2</item>
+        <item name="uiPaletteLocalGamesSessionWaiting">#E6FFFAF2</item>
+        <item name="uiPaletteLocalGamesCover">#EEDDC4</item>
+        <item name="uiPaletteLocalGamesTerminalBackground">#FFFAF2</item>
+        <item name="uiPaletteLocalGamesTerminalText">#302820</item>
+        <item name="uiPaletteLocalGamesTerminalSecondary">#796B5E</item>
+        <item name="uiPaletteLocalGamesLogDebug">#796B5E</item>
+        <item name="uiPaletteLocalGamesIconFileFront">#FFF9EF</item>
+        <item name="uiPaletteIdeAgentComposerSurface">#FFFFFE</item>
+        <item name="uiPaletteIdeAgentSendSurface">#9D6C38</item>
+        <item name="uiPaletteIdeAgentSendForeground">#FFFFFF</item>
+        <item name="uiPaletteIdeActionPopupSurface">#FFFDF8</item>
+        <item name="uiPaletteIdeActionPopupOutline">#B8A48B</item>
+    </style>
+    <style name="ThemeOverlay.TermuxLocalGames.Palette.GlossyBlack" parent="">
+        <item name="uiPaletteLocalGamesPrimary">#FFFFFF</item>
+        <item name="uiPaletteLocalGamesPrimaryDark">#BFBFBF</item>
+        <item name="uiPaletteLocalGamesPrimaryText">#FFFFFF</item>
+        <item name="uiPaletteLocalGamesSecondary">#BFBFBF</item>
+        <item name="uiPaletteLocalGamesOnPrimary">#000000</item>
+        <item name="uiPaletteLocalGamesBackground">#000000</item>
+        <item name="uiPaletteLocalGamesSurface">#000000</item>
+        <item name="uiPaletteLocalGamesSurfaceHigh">#000000</item>
+        <item name="uiPaletteLocalGamesSurfacePressed">#26FFFFFF</item>
+        <item name="uiPaletteLocalGamesSelectedSurface">#1A1A1A</item>
+        <item name="uiPaletteLocalGamesOutline">#4DFFFFFF</item>
+        <item name="uiPaletteLocalGamesOnSurface">#FFFFFF</item>
+        <item name="uiPaletteLocalGamesOnSurfaceSecondary">#BFBFBF</item>
+        <item name="uiPaletteIdeKeysTray">#000000</item>
+        <item name="uiPaletteIdeKeysText">#FFFFFF</item>
+        <item name="uiPaletteIdeKeysActiveText">#FF0000</item>
+        <item name="uiPaletteIdeKeysPressed">#333333</item>
+        <item name="uiPaletteLocalGamesScrim">#B3000000</item>
+        <item name="uiPaletteLocalGamesOverlayGame">#000000</item>
+        <item name="uiPaletteLocalGamesDialogSurface">#000000</item>
+        <item name="uiPaletteLocalGamesDialogOutline">#666666</item>
+        <item name="uiPaletteLocalGamesDialogScrim">#00000000</item>
+        <item name="uiPaletteLocalGamesDialogScrimNoblur">#00000000</item>
+        <item name="uiPaletteLocalGamesNavIndicator">#26FFFFFF</item>
+        <item name="uiPaletteLocalGamesSessionBackdrop">#000000</item>
+        <item name="uiPaletteLocalGamesSessionWaiting">#E6000000</item>
+        <item name="uiPaletteLocalGamesCover">#000000</item>
+        <item name="uiPaletteLocalGamesTerminalBackground">#000000</item>
+        <item name="uiPaletteLocalGamesTerminalText">#FFFFFF</item>
+        <item name="uiPaletteLocalGamesTerminalSecondary">#BFBFBF</item>
+        <item name="uiPaletteLocalGamesLogDebug">#BFBFBF</item>
+        <item name="uiPaletteLocalGamesSystemBarLegacy">#000000</item>
+        <item name="uiPaletteIdeAgentComposerSurface">#000000</item>
+        <item name="uiPaletteIdeAgentSendSurface">#FFFFFF</item>
+        <item name="uiPaletteIdeAgentSendForeground">#000000</item>
+        <item name="uiPaletteIdeActionPopupSurface">#000000</item>
+        <item name="uiPaletteIdeActionPopupOutline">#666666</item>
+        <item name="uiPaletteLocalGamesIconFile">#BFBFBF</item>
+        <item name="uiPaletteLocalGamesIconFileFront">#FFFFFF</item>
+        <item name="uiPaletteLocalGamesIconFileFold">#808080</item>
+    </style>
+</resources>

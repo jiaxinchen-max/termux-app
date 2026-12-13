@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-13",
+  "scope": "Project coding agent for Android/Linux/Algorithm workspaces",
+  "upstream": {
+    "name": "@mariozechner/pi-coding-agent",
+    "version": "0.73.1",
+    "upstreamRepository": "https://github.com/badlogic/pi-mono",
+    "revision": "781152fc24841dc54b22284514604048ebe5e2c9",
+    "license": "MIT",
+    "tarballUrl": "https://registry.npmjs.org/@mariozechner/pi-coding-agent/-/pi-coding-agent-0.73.1.tgz",
+    "npmIntegrity": "sha512-gXQh3SaZmWTfVMc4Ao5+LGbVeKvzyO7tolok0nLsZgq9nGjZx/EEU3NM8C+qUnB4Nvs2rswG5qOVgLzQkq0fHQ==",
+    "sha256": "7bf5d492670c04fd7c599dee7e6eaabff964084affd216766107e6741df7a2e1",
+    "upstreamModifications": [],
+    "integration": "Unmodified upstream JavaScript SDK in Termux Node; first-party JSONL adapter and Android project tool window."
+  },
+  "dependencyLockSha256": "c53ba427e18094919fc5d2679b0fd800ed771edcdcea9386be705198c4719e61",
+  "lockedPackages": 197,
+  "installedNpmPackages": 183,
+  "engineBundledInApk": false,
+  "credentialsBundledInApk": false,
+  "credentialStorage": "Android Keystore AES-GCM; app no-backup file; runtime stdin/AuthStorage; temporary plaintext import deleted",
+  "hostTests": [
+    {
+      "class": "com.termux.ui.ide.agent.IdeAgentSettingsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.termux.ui.activity.IdeWorkspaceToolbarTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "device": {
+    "serial": "emulator-5554",
+    "checks": {
+      "encryptedConfiguration": {
+        "result": "passed",
+        "seconds": 0.027,
+        "log": "config-device.log"
+      },
+      "lockedRuntimeInstall": {
+        "result": "passed",
+        "seconds": 12.626,
+        "log": "runtime-final.log"
+      },
+      "realModelReadEditBash": {
+        "result": "passed",
+        "seconds": 15.324,
+        "log": "model-final.log"
+      },
+      "filePolicy": {
+        "result": "passed",
+        "seconds": 5.326,
+        "log": "policy-delivery.log"
+      },
+      "panelSendApproveRefreshRotate": {
+        "result": "passed",
+        "seconds": 27.333,
+        "log": "panel-delivery.log"
+      }
+    },
+    "screenshot": "panel.png",
+    "existingProjectsPreserved": true,
+    "engineKiB": 262220,
+    "agentProcessesRemaining": 0,
+    "packageAudit": "clean",
+    "prototypeRemoved": true
+  },
+  "apk": {
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "bytes": 46677639,
+    "growthBytes": 53781,
+    "sha256": "4871abbde1e58d7230f400f168a96579aec005a62cef030d0a27b120e30bfd12",
+    "install": "Success; data preserved",
+    "checks": [
+      "same baseline signing certificate",
+      "16KiB alignment",
+      "non-signature payload hashes identical to Gradle output",
+      "bridge/policy/pins match sources",
+      "no node_modules/upstream engine in APK"
+    ]
+  },
+  "limits": [
+    "In-memory conversations survive rotation but are not persisted after project close or process death.",
+    "Shell commands have Termux permissions and always require explicit confirmation; this is not an OS sandbox.",
+    "Single command limit 300s; turn limit 15min."
+  ],
+  "logs": "/private/tmp/ide-agent.ryjs0y",
+  "testService": {
+    "userSupplied": true,
+    "identifiersOmitted": true,
+    "note": "Connection supplied only for development testing, not a product default."
+  },
+  "supersededBy": "user-provided-configuration.json"
+}

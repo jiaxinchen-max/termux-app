@@ -75,6 +75,7 @@ public final class UiNavigation {
         this.activity = activity;
         ContextThemeWrapper context = new ContextThemeWrapper(activity,
             R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+        com.termux.ui.platform.UiThemePreference.applyPalette(context);
         binding = ViewUiNavigationBinding.inflate(LayoutInflater.from(context));
         applySystemBars();
         this.selected = selected;

@@ -1,0 +1,51 @@
+{
+  "apk": {
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "bytes": 46706545,
+    "sha256": "0b876222f3e3c593c9b677cbae6df7bec0a6cb6fec2f9519f35b63da62ab3923",
+    "previousBytes": 46698193,
+    "growthBytes": 8352,
+    "signerMatchesPrevious": true,
+    "payloadMatchesAssembledApk": true,
+    "aligned16KiB": true
+  },
+  "device": "emulator-5554",
+  "installed": true,
+  "enginePayloadChangeBytes": 0,
+  "validation": {
+    "settingsUnitTests": 4,
+    "deviceChecks": [
+      "composerSelectsModelsAndToolsAndRestoresPreferences",
+      "selectedModelAndToolsReachSdkAndSurviveResume",
+      "unconfiguredPanelRequestsUserService"
+    ],
+    "realModelServiceUsed": false,
+    "loopbackFixtureUsed": true,
+    "actualModelAndToolSchemasChecked": true,
+    "disabledWriteDidNotCreateFile": true,
+    "emptyToolsOnResumedConversationChecked": true,
+    "legacySettingsFallbackChecked": true,
+    "userConfigurationRestored": true
+  },
+  "ui": [
+    "rounded multiline composer",
+    "context attachment menu",
+    "model list maintained by user in settings",
+    "model label truncates and right aligns beside send",
+    "nine individual tools including empty selection",
+    "shared circular send/stop",
+    "configuration controls locked during turn",
+    "light/night colors"
+  ],
+  "limits": [
+    "Model IDs are manually managed; no model discovery request is made.",
+    "Tool selection controls SDK availability; an approved shell command retains Termux filesystem permissions."
+  ],
+  "testHarnessNotes": "Initial UI attempts hit popup animation and synthetic ListView clicks that do not toggle checks. Final UI run waits for animation and uses real Espresso list clicks. Backend and unconfigured-service checks passed in the initial combined run. Final visual-only change right-aligns the model label without changing the tested controls or request logic.",
+  "sourceSha256": {
+    "termux-ui/src/main/java/com/termux/ui/activity/IdeAgentPanel.java": "cf9c487bd75c83d0925351b9240a2bc2ceaefadd0d19b140f2967d5da2e65d48",
+    "termux-ui/src/main/java/com/termux/ui/activity/IdeAgentSettingsDialog.java": "acfbf75919c5439c3ddf0b853501728252e4719ebed0836c79194cdbff57a2fd",
+    "termux-ui/src/main/java/com/termux/ui/ide/agent/IdeAgentSettings.java": "f023b41274f8d769f4f5a009d2b360fa97af8876d8fe27416afa63022dadd0dc",
+    "termux-ui/src/main/assets/ide/agent/bridge.mjs": "95f1e88300a808f2a4874d253acb516f1c9faf543edc4e871bae210e0b0a1c24"
+  }
+}

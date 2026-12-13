@@ -19,8 +19,11 @@ public final class UiTerminalTheme {
     public static void apply(TerminalView view, @ColorRes int background) {
         Context context = view.getContext();
         int[] palette = new TerminalColorScheme().mDefaultColors;
-        int[] ansi = context.getResources().getIntArray(R.array.local_games_terminal_ansi);
-        System.arraycopy(ansi, 0, palette, 0, 16);
+        // Pure black uses Termux's original ANSI palette, foreground and white cursor.
+        if(UiThemePreference.load(context)!=UiThemePreference.GLOSSY_BLACK) {
+            int[] ansi = context.getResources().getIntArray(R.array.local_games_terminal_ansi);
+            System.arraycopy(ansi, 0, palette, 0, 16);
+        }
         palette[TextStyle.COLOR_INDEX_BACKGROUND] = ContextCompat.getColor(context, background);
         palette[TextStyle.COLOR_INDEX_FOREGROUND] = ContextCompat.getColor(context, R.color.local_games_terminal_text);
         palette[TextStyle.COLOR_INDEX_CURSOR] = ContextCompat.getColor(context, R.color.local_games_primary);

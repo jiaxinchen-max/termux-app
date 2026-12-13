@@ -1,0 +1,202 @@
+package com.termux.ui.ide.agent;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import com.termux.ui.ide.IdeSupervisor;
+import com.termux.ui.ide.IdeToolchain;
+import org.json.JSONObject;
+import org.json.JSONArray;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.*;
+import java.util.concurrent.*;
+
+/** Retainable project owner. No Activity reference; native supervisor reaps the complete child tree. */
+@androidx.annotation.RequiresApi(26)
+public final class IdeAgentClient implements AutoCloseable {
+    public interface Listener { void changed(); void approval(JSONObject request); void finished(); }
+    private final Context context;
+    public final File project;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> new Thread(r, "ide-agent"));
+    private final IdeAgentRuntime runtime;
+    private final File state;
+    public final IdeAgentStore store;
+    public final String conversationId;
+    private final IdeAgentSettings testSettings;
+    private volatile IdeAgentStore.Lease lease;
+    private volatile JSONArray plan = new JSONArray();
+    private String lastPrompt = "";
+    private boolean interrupted;
+    private volatile boolean persistenceFailed;
+    private final CountDownLatch stopped = new CountDownLatch(1);
+    private final StringBuilder transcript = new StringBuilder();
+    private volatile Listener listener;
+    private volatile Process process;
+    private volatile File job;
+    private volatile boolean closed, ready;
+    public volatile boolean running;
+    public volatile String status = "就绪";
+    public volatile String title;
+    public volatile JSONObject approval;
+    private String pending, secret = "";
+    private BufferedWriter input;
+    private final Runnable deadline = () -> { append("系统", "本轮超时，已停止 Agent"); close(); };
+    private final Runnable notifyChanged = () -> { Listener target=listener; if(target!=null)target.changed(); };
+
+    public IdeAgentClient(Context context, File project) throws Exception {
+        this(context,project,false,null,null);
+    }
+    public IdeAgentClient(Context context,File project,boolean fresh)throws Exception {
+        this(context,project,fresh,null,null);
+    }
+    @androidx.annotation.VisibleForTesting
+    public IdeAgentClient(Context context,File project,boolean fresh,IdeAgentSettings testSettings,File testStorage)throws Exception {
+        this.context = context.getApplicationContext(); this.project = project.getCanonicalFile();
+        this.testSettings=testSettings;
+        IdeAgentEnvironment.ensureProjectInstructions(this.context,this.project);
+        runtime = new IdeAgentRuntime(this.context);
+        store=new IdeAgentStore(testStorage==null?new File(context.getNoBackupFilesDir(),"ide-agent"):testStorage,this.project);
+        IdeAgentStore.Conversation saved=store.current(fresh);conversationId=saved.id;
+        state=store.directory(conversationId);transcript.append(saved.transcript);plan=saved.plan;
+        title=saved.title;
+        lastPrompt=saved.lastPrompt;interrupted="running".equals(saved.status)||"interrupted".equals(saved.status);
+        if(interrupted)status="上次任务已中断，发送消息继续";
+    }
+    public void listen(Listener value) {
+        listener = value;
+        if (value != null) { value.changed(); if (approval != null) value.approval(approval); }
+    }
+    public boolean closed() { return closed; }
+    public JSONArray plan(){return plan;}
+    public boolean awaitClosed(long milliseconds)throws InterruptedException{return stopped.await(milliseconds,TimeUnit.MILLISECONDS);}
+    public synchronized String transcript() { return transcript.toString(); }
+    public String redact(String value) { return secret.isEmpty() ? value : value.replace(secret,"[REDACTED]"); }
+    private synchronized void append(String role, String value) {
+        transcript.append('\n').append(role).append("\n").append(redact(value)).append('\n'); trim(); changed();
+    }
+    private synchronized void text(String value) { transcript.append(redact(value)); trim(); changed(); }
+    private synchronized void persist(String status,boolean newTurn) {
+        if(persistenceFailed)return;
+        try{store.snapshot(conversationId,redact(transcript.toString()),status,redact(lastPrompt),newTurn,plan);}
+        catch(Exception error){persistenceFailed=true;transcript.append("\n会话保存失败：").append(error.getClass().getSimpleName());close();}
+    }
+    private void trim() { if (transcript.length()>160000) transcript.delete(0,transcript.length()-128000); }
+    private void changed() { main.removeCallbacks(notifyChanged); main.postDelayed(notifyChanged, 60); }
+    private void status(String value) { status=redact(value); changed(); }
+    public synchronized void prompt(String message) {
+        if (closed || running || message.trim().isEmpty()) return;
+        final IdeAgentSettings configured;
+        try{configured=testSettings==null?IdeAgentSettings.load(context):testSettings;if(!configured.configured())throw new IOException("请先配置模型服务");secret=configured.apiKey;}
+        catch(Exception error){failed(error);return;}
+        running=true;lastPrompt=message;append("你",message); append("Agent", "");
+        main.removeCallbacks(deadline); main.postDelayed(deadline, 15*60*1000L);
+        if (ready) { persist("running",true);if(closed)return;try { send(new JSONObject().put("type","prompt").put("text",message)); } catch(Exception e){ failed(e); } return; }
+        pending=message; status("准备 Agent");
+        worker.execute(() -> {
+            try {
+                IdeAgentSettings settings=configured;
+                if(!settings.configured())throw new IOException("请先在 Agent 设置中填写 API 地址、模型和密钥");
+                secret=settings.apiKey;
+                long waitUntil=android.os.SystemClock.elapsedRealtime()+10000;
+                while(lease==null&&!closed)try{lease=store.lease(conversationId);}catch(IOException busy){if(android.os.SystemClock.elapsedRealtime()>waitUntil)throw busy;Thread.sleep(100);}
+                if(closed)return;
+                IdeAgentStore.Conversation latest=store.load(conversationId);
+                String recovery="running".equals(latest.status)||"interrupted".equals(latest.status)?latest.lastPrompt:"";
+                synchronized(this){transcript.setLength(0);transcript.append(latest.transcript);append("你",message);append("Agent","");persist("running",true);title=store.load(conversationId).title;}
+                if(closed)return;
+                File engine=runtime.prepare(this::status);
+                if(closed)return;
+                Files.createDirectories(state.toPath());
+                IdeToolchain tools=new IdeToolchain(context);
+                File owned=new File(runtime.root,"run-"+UUID.randomUUID()); job=owned;
+                List<String> command=Arrays.asList(new File(tools.prefix,"bin/node").getPath(),new File(runtime.root,"bridge.mjs").getPath());
+                ProcessBuilder builder=new ProcessBuilder(IdeSupervisor.command(context,owned,command)).directory(project);
+                Map<String,String> environment=IdeAgentEnvironment.environment(context,project,tools);
+                builder.environment().clear(); builder.environment().putAll(environment);
+                builder.environment().put("PI_SKIP_VERSION_CHECK","1");
+                builder.environment().put("PI_CODING_AGENT_DIR",state.getPath());
+                // stderr has no request credentials. It is drained and bounded, never parsed as protocol.
+                Process child=builder.start(); process=child;
+                synchronized(this){ input=new BufferedWriter(new OutputStreamWriter(child.getOutputStream(),StandardCharsets.UTF_8)); }
+                Thread errors=new Thread(()->drainErrors(child),"ide-agent-stderr");errors.setDaemon(true);errors.start();
+                send(settings.wire().put("type","configure").put("project",project.getPath()).put("state",state.getPath()).put("engine",engine.getPath())
+                    .put("conversation",state.getPath()).put("userMemory",store.userMemory.getPath()).put("projectMemory",store.projectMemory.getPath())
+                    .put("recoverPrompt",recovery).put("environment",IdeAgentEnvironment.snapshot(context,project,tools,environment)).put("toolchainGuide",IdeAgentEnvironment.guideText(context)));
+                try(InputStream stdout=child.getInputStream()) {
+                    ByteArrayOutputStream line=new ByteArrayOutputStream();
+                    for(int value;!closed&&(value=stdout.read())!=-1;){
+                        if(value==10){ String json=new String(line.toByteArray(),StandardCharsets.UTF_8);line.reset(); if(!json.trim().isEmpty())event(new JSONObject(json)); }
+                        else { if(line.size()>=512*1024)throw new IOException("Agent 响应过长");line.write(value); }
+                    }
+                }
+                if(!closed)throw new IOException("Agent 进程已退出");
+            } catch(Exception e) { if(!closed)failed(e); }
+            finally { cleanup(); }
+        });
+    }
+    private void drainErrors(Process child) {
+        try(InputStream in=child.getErrorStream()) {
+            byte[] buffer=new byte[4096];int total=0;
+            for(int n;(n=in.read(buffer))!=-1;){ if(total<8192){ append("引擎",new String(buffer,0,Math.min(n,8192-total),StandardCharsets.UTF_8));total+=n; } }
+        }catch(IOException ignored){}
+    }
+    private void event(JSONObject event) throws Exception {
+        switch(event.getString("type")) {
+            case "ready":
+                if(event.optInt("protocol")!=1)throw new IOException("Agent 协议不匹配");
+                ready=true;status("处理中");
+                send(new JSONObject().put("type","prompt").put("text",pending));pending=null;break;
+            case "text": text(event.getString("text"));break;
+            case "tool_start": status("工具："+event.optString("tool"));break;
+            case "tool_end": append(event.optBoolean("error")?"工具失败":"工具 · "+event.optString("tool"),event.optString("text"));persist("running",false);break;
+            case "checkpoint": persist(running?"running":"idle",false);break;
+            case "plan": plan=event.getJSONArray("steps");persist(running?"running":"idle",false);changed();break;
+            case "status": status(event.optString("text"));break;
+            case "approval":
+                approval=event;status("等待操作确认");
+                main.post(()->{Listener target=listener;if(target!=null&&approval==event)target.approval(event);});break;
+            case "error":
+                append("错误",event.optString("message"));
+                if(event.optBoolean("fatal"))close();
+                break;
+            case "done":
+                running=false;interrupted=false;approval=null;persist("idle",false);main.removeCallbacks(deadline);status("就绪");
+                main.post(()->{Listener target=listener;if(target!=null)target.finished();});break;
+            default: break;
+        }
+    }
+    public void approve(String id,boolean allowed) {
+        JSONObject request=approval;
+        if(request==null||!id.equals(request.optString("id")))return;
+        approval=null;
+        try { send(new JSONObject().put("type","approval_response").put("id",id).put("allowed",allowed));status("处理中"); }
+        catch(Exception e){failed(e);}
+    }
+    private synchronized void send(JSONObject command)throws IOException {
+        if(closed||input==null)throw new IOException("Agent 未连接");
+        input.write(command.toString());input.write('\n');input.flush();
+    }
+    private void failed(Exception error) {
+        append("错误",error instanceof InterruptedException?"已停止":String.valueOf(error.getMessage())); close();
+    }
+    @Override public void close() {
+        if(closed)return;boolean wasRunning=running;closed=true;running=false;ready=false;approval=null;if(lease!=null)persist(wasRunning||interrupted?"interrupted":"idle",false);status("已停止");
+        main.removeCallbacks(deadline);runtime.cancel();
+        File owned=job;if(owned!=null)IdeSupervisor.stop(owned);
+        synchronized(this){if(input!=null)try{input.close();}catch(IOException ignored){}}
+        worker.shutdown();
+        if(process==null&&worker.isTerminated())stopped.countDown();
+    }
+    private void cleanup() {
+        File owned=job;if(owned!=null)IdeSupervisor.stop(owned);
+        Process child=process;
+        if(child!=null)try{
+            if(!child.waitFor(6,TimeUnit.SECONDS)){child.destroy();if(!child.waitFor(2,TimeUnit.SECONDS))child.destroyForcibly().waitFor();}
+        }catch(InterruptedException e){Thread.currentThread().interrupt();}
+        process=null;
+        if(lease!=null)try{lease.close();}catch(IOException ignored){}lease=null;stopped.countDown();
+    }
+}

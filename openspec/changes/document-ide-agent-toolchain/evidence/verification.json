@@ -1,0 +1,40 @@
+{
+  "apk": {
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "bytes": 46751837,
+    "sha256": "e9411ce296aa5e89fb50cd416ffab2087dd05962a621b6d0851481821efc93a9",
+    "previousBytes": 46706545,
+    "growthBytes": 45292,
+    "signerMatchesPrevious": true,
+    "payloadMatchesAssembly": true,
+    "aligned16KiB": true,
+    "installedOn": "emulator-5554",
+    "optionalEnginePayloadChangeBytes": 0
+  },
+  "unitTests": 13,
+  "deviceTests": [
+    "settingsSwitchesAllPalettesAndRetainsSameNightChoices",
+    "environmentGuideIsCreatedPreservedAndSentToModel"
+  ],
+  "realModelServiceUsed": false,
+  "userThemeChoiceRestored": true,
+  "committedOrPushed": false,
+  "guide": {
+    "asset": "termux-ui/src/main/assets/ide/agent/AGENTS.md",
+    "bytes": 7915,
+    "sha256": "5b1066eb447070cddd8ef1bc395cb1c0ef61c69d6524e17acf7fd07ea1fbad63",
+    "existingDeviceProject": "/data/data/com.termux/files/home/projects/AlgoJava/AGENTS.md",
+    "existingDeviceProjectMatchesAsset": true
+  },
+  "checks": [
+    "first Agent open creates absent guide",
+    "custom AGENTS.md byte preservation",
+    "toolchain guide and actual paths reach model",
+    "guide deduplication",
+    "no arbitrary environment variable dump",
+    "Linux SDK variables removed",
+    "broken build file does not block assistance",
+    "existing nested instructions and memory SDK case passed in earlier run"
+  ],
+  "notes": "The first fixture assertion searched JSON-escaped request text for paths. Final fixture decodes the actual system content before checking platform/path text. No user service/configuration is used."
+}

@@ -16,6 +16,7 @@ import com.termux.ui.activity.IdeWorkspaceToolbar.Action;
 import com.termux.ui.api.LocalGames;
 import com.termux.ui.platform.IdePreference;
 import com.termux.ui.ide.*;
+import com.termux.ui.ide.agent.*;
 import io.github.rosemoe.sora.event.ContentChangeEvent;
 import io.github.rosemoe.sora.event.SelectionChangeEvent;
 import io.github.rosemoe.sora.widget.component.EditorTextActionWindow;
@@ -141,7 +142,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private enum ProjectPane {
         SHORTCUTS(R.string.ide_customize_sidebar), TOOLS(R.string.ide_preferences), SEARCH(R.string.ide_project_search),
         INDEX(R.string.ide_project_index), TASKS(R.string.ide_gradle_tasks), VARIANTS(R.string.ide_gradle_variants),
-        BUILD(R.string.ide_build), OUTLINE(R.string.ide_symbol_outline), PRACTICE(R.string.ide_practice_notebook);
+        BUILD(R.string.ide_build), OUTLINE(R.string.ide_symbol_outline), PRACTICE(R.string.ide_practice_notebook), AGENT(R.string.ide_agent);
         final int title;
         ProjectPane(int title) { this.title = title; }
     }
@@ -149,11 +150,12 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private ProjectPane activePane;
     private IdeSymbolOutlinePanel symbolOutline;
     private IdePracticePanel practicePanel;
+    private IdeAgentPanel agentPanel;
     private Runnable cancelCodeNavigation;
     private enum PreferenceCategory {
         APPEARANCE(R.string.ide_preferences_appearance), GRADLE(R.string.ide_preferences_gradle),
         TOOLCHAIN(R.string.ide_preferences_toolchain), PROJECT(R.string.ide_preferences_project),
-        ABOUT(R.string.ide_preferences_about);
+        AGENT(R.string.ide_agent), ABOUT(R.string.ide_preferences_about);
 
         final int title;
         PreferenceCategory(int title) { this.title = title; }
@@ -490,6 +492,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         super.onPause();
     }
     @Override protected void onDestroy() {
+        if (agentPanel != null) agentPanel.detach();
+        if (!isChangingConfigurations() && session.agent != null) { session.agent.close(); session.agent = null; }
         resetExitConfirmation();
         if (appExitDialog != null) appExitDialog.dismiss();
         cancelAutomaticCompletionWakeup();
@@ -749,7 +753,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         initializeAutomaticDiagnostics(); initializeAutomaticCompletion(); initializeAutomaticSignature();
         if (editor != null) {
             IdeEditorSession.Document active = session.documents.get(session.active);
-            editor.setEditable(active != null && active.dependencySource == null);
+            editor.setEditable(active != null && active.dependencySource == null && !agentRunning());
             configureAutomaticDiagnostics(); configureAutomaticCompletion(); configureAutomaticSignature();
         }
     }
@@ -758,6 +762,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         configureAutomaticDiagnostics(); configureAutomaticCompletion(); configureAutomaticSignature();
     }
     private void startWorkspaceClose() {
+        if (session.agent != null) session.agent.close();
         IdeProjectClose close = session.projectClose;
         if (close == null) return;
         if (close.state == IdeProjectClose.State.FAILED && close.hasCleanup()) {
@@ -1183,7 +1188,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             action -> automaticResumed && !busy && editor == target && canRunWorkspaceAction(action),
             this::runSelectionAction));
         editor.setId(R.id.ide_workspace_editor);
-        if (session.fileMutation != null || session.pendingSave != null || document.dependencySource != null) editor.setEditable(false);
+        if (session.fileMutation != null || session.pendingSave != null || document.dependencySource != null || agentRunning()) editor.setEditable(false);
         editor.setText(document.editorText());
         if(Build.VERSION.SDK_INT>=26&&linuxWorkspace&&document.dependencySource==null&&IdeDebugSources.supported(editing.getName()))try {
             File debugProject=currentProject();if(debugProject!=null)debugEditor=new IdeDebugEditorBinding(editor,debugProject,editing,this::fail);
@@ -1588,6 +1593,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             case INDEX: showProjectIndex(); break;
             case OUTLINE: showSymbolOutline(); break;
             case PRACTICE: showPracticeNotebook(); break;
+            case AGENT: showAgent(); break;
             case TASKS: chooseGradleTarget(false); break;
             case VARIANTS: chooseGradleTarget(true); break;
             case BUILD: build(); break;
@@ -1641,6 +1647,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     }
 
     private void clearProjectPanes() {
+        if (agentPanel != null) { agentPanel.detach(); agentPanel = null; }
+        if (session.agent != null) { session.agent.close(); session.agent = null; }
         treeExpandAll = false; treeCollapsed = false; treeReveal = null;
         if (practicePanel != null) { practicePanel.close(); practicePanel = null; }
         if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null){linuxRunPanel.close();if(logDock!=null)logDock.content.removeView(linuxRunPanel);linuxRunPanel=null;}
@@ -1826,6 +1834,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             case PROJECT_INDEX: return !sidebarHidden && session.treeVisible && activePane == ProjectPane.INDEX;
             case OUTLINE: return !sidebarHidden && session.treeVisible && activePane == ProjectPane.OUTLINE;
             case PRACTICE: return !sidebarHidden && session.treeVisible && activePane == ProjectPane.PRACTICE;
+            case AGENT: return !sidebarHidden && session.treeVisible && activePane == ProjectPane.AGENT;
             case TOOLS: return !sidebarHidden && session.treeVisible && activePane == ProjectPane.TOOLS;
             case GRADLE_TASKS: return !sidebarHidden && session.treeVisible && activePane == ProjectPane.TASKS;
             case GRADLE_VARIANTS: return !sidebarHidden && session.treeVisible && activePane == ProjectPane.VARIANTS;
@@ -1841,6 +1850,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         boolean nativeSupported = Build.VERSION.SDK_INT >= 26;
         if (!action.supports(projectCapabilities)) return false;
         switch (action) {
+            case AGENT: return nativeSupported;
             case PRACTICE: return nativeSupported && IdePractice.isAlgorithm(toolProject);
             case SAVE: case LONG_SELECT: case PASTE:
                 return editable;
@@ -1900,7 +1910,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
 
     private void runWorkspaceAction(Action action) {
         boolean panelToggle = action == Action.BUILD || action == Action.PROJECT_SEARCH || action == Action.OUTLINE
-            || action == Action.PRACTICE
+            || action == Action.PRACTICE || action == Action.AGENT
             || action == Action.PROJECT_INDEX || action == Action.GRADLE_TASKS || action == Action.GRADLE_VARIANTS
             || action == Action.TOOLS || action == Action.DEBUG_PANEL || action == Action.RUN_PANEL;
         if (session.projectClose != null || session.pendingSave != null || session.fileMutation != null
@@ -1965,6 +1975,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             case PROJECT_INDEX: toggleTool(ProjectPane.INDEX); break;
             case OUTLINE: toggleTool(ProjectPane.OUTLINE); break;
             case PRACTICE: toggleTool(ProjectPane.PRACTICE); break;
+            case AGENT: toggleTool(ProjectPane.AGENT); break;
             case SYNC: save(() -> {
                 try { File project = currentProject(); if (project != null) startTask("sync", project.getName()); }
                 catch (IOException e) { fail(e); }
@@ -3203,7 +3214,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if (editing != null && editor != null) {
             IdeEditorSession.Document document = session.documents.get(editing.getAbsolutePath());
             savedText = document.saved;
-            editor.setEditable(document.dependencySource == null);
+            editor.setEditable(document.dependencySource == null && !agentRunning());
         }
         renderTabs();
         Runnable after = afterSave;
@@ -3505,6 +3516,91 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         } catch (Exception e) { fail(e); }
         return false;
     }
+    private boolean agentRunning() { return Build.VERSION.SDK_INT >= 26 && session.agent != null && session.agent.running; }
+
+    private void updateAgentEditorState() {
+        if (editor == null || busy) return;
+        IdeEditorSession.Document doc = session.documents.get(session.active);
+        editor.setEditable(doc != null && doc.dependencySource == null && !agentRunning());
+        refreshWorkspaceActions();
+    }
+
+    @androidx.annotation.RequiresApi(26)
+    private void showAgent() {
+        try {
+            File project = currentProject();
+            if (project == null) return;
+            agentPanel = new IdeAgentPanel(this, new IdeAgentPanel.Host() {
+                @Override public IdeAgentClient client(boolean fresh) throws Exception {
+                    if (session.agent != null && (!project.equals(session.agent.project) || fresh || session.agent.closed())) {
+                        session.agent.close(); session.agent = null;
+                    }
+                    if (session.agent == null) session.agent = new IdeAgentClient(IdeActivity.this, project, fresh);
+                    return session.agent;
+                }
+                @Override public IdeAgentClient resume(String id) throws Exception {
+                    IdeAgentStore store=new IdeAgentStore(new File(getNoBackupFilesDir(),"ide-agent"),project);store.activate(id);
+                    if(session.agent!=null)session.agent.close();session.agent=new IdeAgentClient(IdeActivity.this,project);return session.agent;
+                }
+                @Override public void beforeSend(Runnable send) { save(send); }
+                @Override public void runningChanged() { updateAgentEditorState(); }
+                @Override public void finished() { refreshAgentFiles(project); }
+                @Override public String selection() {
+                    if (editor == null || editing == null) return "";
+                    int left = editor.getSelectionStart(), right = editor.getCursor().getRight();
+                    String code = editor.getText().toString();
+                    return "文件：" + editing.getName() + (right > left ? "\n```\n" + code.substring(left, Math.min(right, left + 12000)) + "\n```" : "");
+                }
+            }, this::showAgentSettings);
+            showTool(ProjectPane.AGENT, agentPanel);
+        } catch (Exception error) { fail(error); }
+    }
+
+    private void refreshAgentFiles(File project) {
+        if (isFinishing() || isDestroyed() || session.projectClose != null) return;
+        captureDocument();
+        List<String> paths = new ArrayList<>();
+        for (Map.Entry<String,IdeEditorSession.Document> entry : session.documents.entrySet())
+            if (entry.getValue().dependencySource == null && entry.getKey().startsWith(project.getPath() + File.separator)) paths.add(entry.getKey());
+        background(() -> {
+            Map<String,String> result = new LinkedHashMap<>();
+            for (String path : paths) {
+                try {
+                    File file = workspace.checked(new File(path));
+                    if (file.getPath().startsWith(project.getCanonicalPath() + File.separator) && file.isFile() && file.length() <= MAX_EDITOR_SIZE) {
+                        byte[] bytes = java.nio.file.Files.readAllBytes(file.toPath());
+                        result.put(path, new String(bytes, StandardCharsets.UTF_8));
+                    }
+                } catch (IOException unavailable) { /* Keep an open buffer for a removed/unreadable file. */ }
+            }
+            return result;
+        }, values -> {
+            if (!project.equals(toolProject)) return;
+            captureDocument();
+            String active = session.active; boolean reload = false;
+            for (Map.Entry<String,String> entry : values.entrySet()) {
+                IdeEditorSession.Document old = session.documents.get(entry.getKey());
+                if (old == null || old.dirty() || old.dependencySource != null || old.text.equals(entry.getValue())) continue;
+                if (entry.getKey().equals(active)) { releaseEditor(); editing = null; reload = true; }
+                IdeEditorSession.Document next = new IdeEditorSession.Document(entry.getValue(), entry.getValue());
+                next.cursor = Math.min(old.cursor, next.text.length()); next.selectionEnd = next.cursor;
+                next.scroll = old.scroll; next.scrollX = old.scrollX;
+                session.documents.put(entry.getKey(), next);
+            }
+            if (reload) displayDocument(active);
+            renderTabs(); renderTree(project); updateAgentEditorState();
+        });
+    }
+
+    private void showAgentSettings() {
+        if (Build.VERSION.SDK_INT < 26) return;
+        settingsDialog = IdeAgentSettingsDialog.show(this, () -> {
+            if (session.agent != null) session.agent.close();
+            if (agentPanel != null) agentPanel.configurationChanged();
+            updateAgentEditorState();
+        });
+    }
+
     private void showPreferences() {
         if (inWorkspace) { openTool(ProjectPane.TOOLS); return; }
         reset(getString(R.string.ide_preferences));
@@ -3574,6 +3670,9 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             case PROJECT:
                 preferenceRow(R.string.ide_project_startup_settings, this::showProjectStartupSettings);
                 break;
+            case AGENT:
+                preferenceRow(R.string.ide_agent_settings, this::showAgentSettings);
+                break;
             case ABOUT:
                 preferenceRow(R.string.ide_editor_license, this::showIdeLicenses);
                 break;
@@ -3633,7 +3732,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         background(() -> {
             StringBuilder licenses = new StringBuilder();
             for (String path : new String[] {"ide/licenses/sora-editor.txt", "ide/tooling/LICENSE.txt", "ide/index/LICENSE.txt",
-                    "ide/java/LICENSE.txt", "ide/java/compiler/OPENJDK-GPL2-CLASSPATH.txt", "ide/editor-actions/NOTICE.txt", "ide/editor-actions/LICENSE.txt"}) {
+                    "ide/java/LICENSE.txt", "ide/java/compiler/OPENJDK-GPL2-CLASSPATH.txt", "ide/editor-actions/NOTICE.txt", "ide/editor-actions/LICENSE.txt", "ide/agent/LICENSE.txt"}) {
                 licenses.append(path).append("\n\n");
                 try (InputStream input = getAssets().open(path); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
                     byte[] bytes = new byte[4096]; int count;

@@ -1,0 +1,10 @@
+<resources>
+    <style name="ThemeOverlay.TermuxUiTerminal.Palette" parent="">
+        <item name="termuxActivityDrawerBackground">@color/local_games_background</item>
+        <item name="termuxActivityDrawerImageTint">@color/local_games_on_surface</item>
+        <item name="extraKeysButtonTextColor">@color/local_games_terminal_text</item>
+        <item name="extraKeysButtonActiveTextColor">@color/local_games_primary_text</item>
+        <item name="extraKeysButtonBackgroundColor">@color/local_games_terminal_background</item>
+        <item name="extraKeysButtonActiveBackgroundColor">@color/local_games_selected_surface</item>
+    </style>
+</resources>

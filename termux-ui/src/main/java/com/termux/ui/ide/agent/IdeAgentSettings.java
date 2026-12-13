@@ -1,0 +1,108 @@
+package com.termux.ui.ide.agent;
+
+import android.content.Context;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.AtomicFile;
+import android.util.Base64;
+import org.json.JSONObject;
+import org.json.JSONArray;
+import java.util.*;
+import java.io.*;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+
+/** Device-local configuration; the API key is encrypted with a non-exportable Android Keystore key. */
+@androidx.annotation.RequiresApi(26)
+public final class IdeAgentSettings {
+    private static final String ALIAS = "termux.ide.agent.credentials.v1";
+    public final String baseUrl, model, apiKey;
+    public final int maxTokens;
+    public static final List<String> TOOL_NAMES = Collections.unmodifiableList(Arrays.asList(
+        "read", "ls", "find", "grep", "write", "edit", "bash", "memory", "update_plan"));
+    public final List<String> models, tools;
+
+    private IdeAgentSettings() { this("", "", "", 8192, Collections.emptyList(), TOOL_NAMES); }
+    private IdeAgentSettings(String url, String model, String key, int tokens, Collection<String> models, Collection<String> tools) {
+        this.baseUrl=url; this.model=model; this.apiKey=key; this.maxTokens=tokens;
+        LinkedHashSet<String> choices=new LinkedHashSet<>();
+        if(!model.isEmpty())choices.add(model);
+        for(String value:models){String id=value.trim();if(id.isEmpty())continue;if(id.length()>200||id.contains("\n")||id.contains("\r"))throw new IllegalArgumentException("模型 ID 无效");choices.add(id);}
+        if(choices.size()>100)throw new IllegalArgumentException("最多保存 100 个模型");
+        this.models=Collections.unmodifiableList(new ArrayList<>(choices));
+        if(!TOOL_NAMES.containsAll(tools))throw new IllegalArgumentException("未知工具");
+        LinkedHashSet<String> allowed=new LinkedHashSet<>(tools);
+        this.tools=Collections.unmodifiableList(new ArrayList<>(allowed));
+    }
+    public IdeAgentSettings withChoices(Collection<String> models, Collection<String> tools) {
+        return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools);
+    }
+    public IdeAgentSettings withModel(String selected) {
+        if(!models.contains(selected))throw new IllegalArgumentException("请先添加模型");
+        return new IdeAgentSettings(baseUrl,selected,apiKey,maxTokens,models,tools);
+    }
+    private static List<String> strings(JSONArray values, List<String> fallback) {
+        if(values==null)return fallback;
+        List<String> result=new ArrayList<>();for(int i=0;i<values.length();i++)result.add(values.optString(i));return result;
+    }
+    public static IdeAgentSettings unconfigured() { return new IdeAgentSettings(); }
+    public boolean configured() { return !baseUrl.isEmpty() && !model.isEmpty() && !apiKey.isEmpty(); }
+
+    public IdeAgentSettings(String url, String model, String key, int tokens) {
+        String normalized = url.trim().replaceAll("/+$", "");
+        if (normalized.endsWith("/chat/completions")) normalized = normalized.substring(0, normalized.length() - 17);
+        URI uri;
+        try { uri = URI.create(normalized); } catch (IllegalArgumentException e) { throw new IllegalArgumentException("API 地址无效"); }
+        if ((!"http".equals(uri.getScheme()) && !"https".equals(uri.getScheme())) || uri.getHost() == null
+                || uri.getRawUserInfo() != null || uri.getQuery() != null || uri.getFragment() != null)
+            throw new IllegalArgumentException("API 地址必须为不含凭据的 HTTP(S) 地址");
+        if (model.trim().isEmpty() || model.length() > 200 || model.contains("\n") || model.contains("\r") || key.length() > 4096 || key.contains("\n") || key.contains("\r"))
+            throw new IllegalArgumentException("模型或密钥无效");
+        if (tokens < 512 || tokens > 32768) throw new IllegalArgumentException("输出上限范围：512–32768 tokens");
+        this.baseUrl = normalized; this.model = model.trim(); this.apiKey = key.trim(); this.maxTokens = tokens;
+        this.models=Collections.singletonList(this.model); this.tools=TOOL_NAMES;
+    }
+    public static IdeAgentSettings load(Context context) throws Exception {
+        AtomicFile file = file(context);
+        if (!file.getBaseFile().exists()) return unconfigured();
+        JSONObject json = new JSONObject(new String(file.readFully(), StandardCharsets.UTF_8));
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, Base64.decode(json.getString("iv"), Base64.NO_WRAP)));
+        String secret = new String(cipher.doFinal(Base64.decode(json.getString("credential"), Base64.NO_WRAP)), StandardCharsets.UTF_8);
+        IdeAgentSettings result=json.optString("baseUrl").isEmpty()?unconfigured():new IdeAgentSettings(json.getString("baseUrl"), json.getString("model"), secret, json.getInt("maxTokens"));
+        return result.withChoices(strings(json.optJSONArray("models"),result.models),strings(json.optJSONArray("tools"),TOOL_NAMES));
+    }
+    public void save(Context context) throws Exception {
+        if (!configured() && !(baseUrl.isEmpty() && model.isEmpty() && apiKey.isEmpty())) throw new IllegalArgumentException("请填写 API 地址、模型和密钥");
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding"); cipher.init(Cipher.ENCRYPT_MODE, key());
+        JSONObject json = new JSONObject().put("baseUrl", baseUrl).put("model", model).put("maxTokens", maxTokens)
+            .put("models",new JSONArray(models)).put("tools",new JSONArray(tools))
+            .put("iv", Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP))
+            .put("credential", Base64.encodeToString(cipher.doFinal(apiKey.getBytes(StandardCharsets.UTF_8)), Base64.NO_WRAP));
+        AtomicFile target = file(context); FileOutputStream output = null;
+        try { output = target.startWrite(); output.write(json.toString().getBytes(StandardCharsets.UTF_8)); target.finishWrite(output); }
+        catch (Exception e) { target.failWrite(output); throw e; }
+    }
+    public static void clear(Context context) throws Exception {
+        file(context).delete();
+        KeyStore store = KeyStore.getInstance("AndroidKeyStore"); store.load(null);
+        if (store.containsAlias(ALIAS)) store.deleteEntry(ALIAS);
+    }
+    private static AtomicFile file(Context context) { return new AtomicFile(new File(context.getNoBackupFilesDir(), "ide-agent-settings.json")); }
+    private static synchronized SecretKey key() throws Exception {
+        KeyStore store = KeyStore.getInstance("AndroidKeyStore"); store.load(null);
+        if (store.containsAlias(ALIAS)) return (SecretKey) store.getKey(ALIAS, null);
+        KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+        generator.init(new KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build());
+        return generator.generateKey();
+    }
+    public JSONObject wire() throws Exception {
+        return new JSONObject().put("baseUrl", baseUrl).put("model", model).put("apiKey", apiKey).put("maxTokens", maxTokens).put("tools",new JSONArray(tools));
+    }
+}

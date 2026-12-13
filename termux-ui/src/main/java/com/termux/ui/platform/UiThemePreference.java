@@ -6,13 +6,18 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 
 import com.termux.ui.R;
+import android.content.res.Configuration;
+import java.util.*;
 
 /** UI-only appearance. An explicit local mode keeps it independent of the host terminal theme. */
 public enum UiThemePreference {
     AUTO("auto", AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM, R.string.local_games_theme_auto),
     LIGHT("light", AppCompatDelegate.MODE_NIGHT_NO, R.string.local_games_theme_light),
-    DARK("dark", AppCompatDelegate.MODE_NIGHT_YES, R.string.local_games_theme_dark);
+    DARK("dark", AppCompatDelegate.MODE_NIGHT_YES, R.string.local_games_theme_dark),
+    CREAM("cream", AppCompatDelegate.MODE_NIGHT_NO, R.string.local_games_theme_cream),
+    GLOSSY_BLACK("glossy_black", AppCompatDelegate.MODE_NIGHT_YES, R.string.local_games_theme_glossy_black);
 
+    private static final Map<AppCompatActivity,UiThemePreference> APPLIED=Collections.synchronizedMap(new WeakHashMap<>());
     private final String storageValue;
     private final int nightMode;
     private final int label;
@@ -45,11 +50,25 @@ public enum UiThemePreference {
             .edit().putString("ui_theme", storageValue).apply();
     }
 
-    /** Apply before creating views, and when a retained page resumes after a setting change. */
+    /** Applies palette attributes without changing a wrapped context's base widget theme. */
+    public static void applyPalette(Context context) {
+        UiThemePreference choice=load(context);
+        context.getTheme().applyStyle(R.style.ThemeOverlay_TermuxLocalGames_Palette_Default,true);
+        if(choice==CREAM)context.getTheme().applyStyle(R.style.ThemeOverlay_TermuxLocalGames_Palette_Cream,true);
+        else if(choice==GLOSSY_BLACK)context.getTheme().applyStyle(R.style.ThemeOverlay_TermuxLocalGames_Palette_GlossyBlack,true);
+    }
+
+    /** Apply before views are inflated; same-night palette changes also require rebuilding views. */
     public static void applyTo(AppCompatActivity activity) {
-        int mode = load(activity).getNightMode();
-        if (activity.getDelegate().getLocalNightMode() != mode) {
-            activity.getDelegate().setLocalNightMode(mode);
-        }
+        UiThemePreference choice=load(activity),previous=APPLIED.get(activity);int mode=choice.getNightMode();
+        if(previous==choice&&activity.getDelegate().getLocalNightMode()==mode)return;
+        int current=activity.getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK;
+        int target=mode==AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            ?activity.getApplicationContext().getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK
+            :mode==AppCompatDelegate.MODE_NIGHT_YES?Configuration.UI_MODE_NIGHT_YES:Configuration.UI_MODE_NIGHT_NO;
+        APPLIED.put(activity,choice);
+        if(activity.getDelegate().getLocalNightMode()!=mode)activity.getDelegate().setLocalNightMode(mode);
+        applyPalette(activity);
+        if(previous!=null&&previous!=choice&&current==target&&!activity.isFinishing())activity.recreate();
     }
 }

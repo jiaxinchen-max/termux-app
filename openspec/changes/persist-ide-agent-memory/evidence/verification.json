@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-13",
+  "implementation": "Unmodified pi 0.73.1 SessionManager and compaction; Android/private-store/JSONL adapters",
+  "hostTests": [
+    {
+      "class": "com.termux.ui.ide.agent.IdeAgentStoreTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.termux.ui.ide.agent.IdeAgentSettingsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.termux.ui.activity.IdeWorkspaceToolbarTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "hostTestCount": 10,
+  "device": {
+    "serial": "emulator-5554",
+    "checks": [
+      {
+        "feature": "history switch, memory edit, delete, rotation and source preservation",
+        "log": "delivery-history-ui.log",
+        "seconds": 7.683
+      },
+      {
+        "feature": "actual SDK context restore, plans, nested instructions and scoped memories",
+        "log": "delivery-sdk.log",
+        "seconds": 24.1
+      },
+      {
+        "feature": "interrupted shell reaping receipt and resume",
+        "log": "delivery-interrupted.log",
+        "seconds": 21.19
+      },
+      {
+        "feature": "no built-in model service",
+        "log": "delivery-unconfigured.log",
+        "seconds": 4.956
+      }
+    ],
+    "modelProbe": {
+      "checks": [
+        "model-context-restored",
+        "nested-instructions-before-edit",
+        "fresh-chat-memory-retained",
+        "project-isolation-user-preference-shared"
+      ],
+      "httpRequests": 9,
+      "realServiceUsed": false
+    },
+    "modelConfiguration": "unconfigured; no user service contacted",
+    "agentProcessesRemaining": 0,
+    "visualVerification": {
+      "log": "history-visual.log",
+      "seconds": 6.981,
+      "screenshot": "history.png",
+      "inspected": true
+    }
+  },
+  "storage": {
+    "root": "app no_backup/ide-agent",
+    "context": "pi JSONL in each conversation/sdk directory",
+    "metadata": "atomic conversation metadata, bounded UI transcript, last prompt and plan",
+    "projectMemory": "scoped by canonical project path",
+    "preferences": "shared only within this app user",
+    "deleteConversation": "preserves source and long-term memory",
+    "credentials": "runtime-only auth; known keys redacted from SDK records and checkpoints"
+  },
+  "apk": {
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "bytes": 46698193,
+    "growthBytes": 16458,
+    "sha256": "cb1aa36d730f0023f10b789e0866d48e361e4d0537e5df2b4b3bcc1d65d00edb",
+    "install": "Success; data preserved",
+    "checks": [
+      "same signing certificate",
+      "16 KiB zip alignment",
+      "non-signature payload equality",
+      "adapter asset equality",
+      "no test endpoint/model/key identifiers embedded"
+    ]
+  },
+  "bounds": {
+    "memoryCharacters": 16000,
+    "displayedTranscriptCharacters": 160000,
+    "sdkJournalFileBytes": 33554432
+  },
+  "scopeLimits": [
+    "Explicit user message required after an interruption; no automatic tool replay.",
+    "Shell commands require approval and retain Termux permissions.",
+    "No claim of complete Codex feature parity; no cloud chat sync or vector memory index."
+  ],
+  "logs": "/private/tmp/ide-agent-memory"
+}

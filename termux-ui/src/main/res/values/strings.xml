@@ -661,4 +661,6 @@
     <string name="ide_panel_loading">Loading…</string>
     <string name="ide_program_empty">No program session</string>
     <string name="ide_debug_empty">No debug session</string>
+    <string name="local_games_theme_cream">Ivory</string>
+    <string name="local_games_theme_glossy_black">Glossy black</string>
 </resources>

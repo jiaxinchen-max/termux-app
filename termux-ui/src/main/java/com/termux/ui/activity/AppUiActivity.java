@@ -16,6 +16,7 @@ public abstract class AppUiActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         UiThemePreference.applyTo(this);
         super.onCreate(savedInstanceState);
+        UiThemePreference.applyPalette(this);
         applyAppOrientation();
     }
 

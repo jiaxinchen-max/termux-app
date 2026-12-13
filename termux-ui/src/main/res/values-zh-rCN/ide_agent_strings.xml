@@ -1,0 +1,36 @@
+<resources>
+    <string name="ide_agent">Agent</string>
+    <string name="ide_agent_settings">Agent 设置</string>
+    <string name="ide_agent_new_chat">新对话</string>
+    <string name="ide_agent_attach_selection">附加选中代码</string>
+    <string name="ide_agent_send">发送</string>
+    <string name="ide_agent_stop">停止 Agent</string>
+    <string name="ide_agent_prompt_hint">询问当前项目，或描述需要修改的内容…</string>
+    <string name="ide_agent_intro">描述任务，或询问当前项目。</string>
+    <string name="ide_agent_shell_notice">此命令拥有 Termux 权限。允许前请检查命令及操作目标。</string>
+    <string name="ide_agent_allow_tool">允许执行 %1$s？</string>
+    <string name="ide_agent_allow">允许一次</string>
+    <string name="ide_agent_deny">拒绝</string>
+    <string name="ide_agent_url">API 基础地址</string>
+    <string name="ide_agent_model">模型</string>
+    <string name="ide_agent_key">API 密钥（留空保留）</string>
+    <string name="ide_agent_max_tokens">输出上限（512–32768 tokens）</string>
+    <string name="ide_agent_settings_note">请自行提供兼容 OpenAI 的 API 地址、模型和密钥，应用不内置模型服务。密钥在设备上加密保存，任务需要的项目内容会发送到你配置的地址。</string>
+    <string name="ide_agent_clear_settings">清除配置</string>
+    <string name="ide_agent_history">会话历史</string>
+    <string name="ide_agent_project_memory">项目记忆</string>
+    <string name="ide_agent_user_memory">用户偏好</string>
+    <string name="ide_agent_memory_notice">记忆会自动加入后续模型请求。项目记忆仅用于本项目，用户偏好跨项目共用。请勿保存密钥或口令。</string>
+    <string name="ide_agent_clear_memory">清空文本</string>
+    <string name="ide_agent_rename">重命名会话</string>
+    <string name="ide_agent_delete_conversation">删除会话</string>
+    <string name="ide_agent_delete_note">删除本次会话及已保存上下文？项目文件和长期记忆会保留。</string>
+    <string name="ide_agent_plan">任务计划</string>
+    <string name="ide_agent_no_plan">暂无任务计划</string>
+    <string name="ide_agent_models">可选模型 ID（每行一个）</string>
+    <string name="ide_agent_manage_models">管理模型…</string>
+    <string name="ide_agent_tools">工具</string>
+    <string name="ide_agent_tools_count">工具 · %1$d</string>
+    <string name="ide_agent_context">添加上下文</string>
+    <string-array name="ide_agent_tool_labels"><item>读取文件</item><item>列出目录</item><item>查找文件</item><item>搜索内容</item><item>写入文件</item><item>编辑文件</item><item>Shell 命令</item><item>持久记忆</item><item>任务计划</item></string-array>
+</resources>

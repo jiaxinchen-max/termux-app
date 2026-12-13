@@ -1,0 +1,36 @@
+package com.termux.ui.ide.agent;
+
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class IdeAgentSettingsTest {
+    @Test public void noServiceIsPreconfigured() {
+        IdeAgentSettings settings = IdeAgentSettings.unconfigured();
+        assertEquals("",settings.baseUrl);assertEquals("",settings.model);assertEquals("",settings.apiKey);
+        assertFalse(settings.configured());
+        assertTrue(new IdeAgentSettings("https://example.com/v1","user-model","user-key",8192).configured());
+        assertFalse(new IdeAgentSettings("https://example.com/v1","user-model","",8192).configured());
+    }
+    @Test public void acceptsChatEndpointAndPreservesCustomModel() {
+        IdeAgentSettings settings = new IdeAgentSettings("http://127.0.0.1:8032/v1/chat/completions/", "custom/model", "test", 8192);
+        assertEquals("http://127.0.0.1:8032/v1",settings.baseUrl);
+        assertEquals("custom/model",settings.model);
+    }
+    @Test public void selectionsAreImmutableAndAllowNoTools() {
+        IdeAgentSettings settings=new IdeAgentSettings("https://example.com/v1","a","key",8192)
+            .withChoices(java.util.Arrays.asList("b","a"," b "),java.util.Arrays.asList("read","read","ls"));
+        assertEquals(java.util.Arrays.asList("a","b"),settings.models);
+        assertEquals(java.util.Arrays.asList("read","ls"),settings.tools);
+        assertEquals("b",settings.withModel("b").model);
+        assertThrows(IllegalArgumentException.class,()->settings.withModel("unknown"));
+        assertThrows(UnsupportedOperationException.class,()->settings.tools.add("bash"));
+        assertThrows(IllegalArgumentException.class,()->settings.withChoices(settings.models,java.util.Arrays.asList("evil")));
+        assertTrue(settings.withChoices(settings.models,java.util.Collections.emptyList()).tools.isEmpty());
+        assertFalse(IdeAgentSettings.unconfigured().withChoices(java.util.Collections.emptyList(),java.util.Collections.emptyList()).configured());
+    }
+    @Test public void rejectsCredentialUrlsAndUnboundedOutputs() {
+        for(String value:new String[]{"file:///tmp/key","http://user:key@example.com/v1","https://example.com/v1?key=secret","https://example.com/v1#key"})
+            assertThrows(IllegalArgumentException.class,()->new IdeAgentSettings(value,"model","test",8192));
+        assertThrows(IllegalArgumentException.class,()->new IdeAgentSettings("http://localhost/v1","model","test",5000000));
+    }
+}

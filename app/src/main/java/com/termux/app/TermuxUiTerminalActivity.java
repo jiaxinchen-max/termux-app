@@ -34,6 +34,7 @@ public final class TermuxUiTerminalActivity extends TermuxActivity {
 
     @Override protected void setActivityTheme() {
         UiThemePreference.applyTo(this);
+        getTheme().applyStyle(R.style.ThemeOverlay_TermuxUiTerminal_Palette,true);
     }
 
     @Override public void onCreate(@Nullable Bundle state) {

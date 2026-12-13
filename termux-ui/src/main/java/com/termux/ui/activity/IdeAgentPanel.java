@@ -1,0 +1,254 @@
+package com.termux.ui.activity;
+
+import android.content.Context;
+import android.graphics.Typeface;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.text.TextUtils;
+import androidx.core.content.ContextCompat;
+import android.text.InputType;
+import android.view.*;
+import android.widget.*;
+import androidx.appcompat.app.AlertDialog;
+import com.termux.ui.R;
+import com.termux.ui.ide.agent.*;
+import org.json.JSONObject;
+import org.json.JSONArray;
+import java.util.*;
+import java.text.DateFormat;
+
+/** Compact project tool window, with tool approval separate from model text. */
+final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listener {
+    interface Host {
+        IdeAgentClient client(boolean fresh) throws Exception;
+        IdeAgentClient resume(String id) throws Exception;
+        void beforeSend(Runnable send);
+        void runningChanged();
+        void finished();
+        String selection();
+    }
+    private final Host host;
+    private IdeAgentClient client;
+    private final TextView status, transcript;
+    private final TextView plan;
+    private final EditText prompt;
+    private final ScrollView scroll;
+    private final ImageButton send;
+    private final Button modelChoice, toolChoice;
+    private AlertDialog approval;
+    private AlertDialog auxiliary;
+    private String shownApproval;
+    private boolean detached;
+    private boolean deleting;
+    private final Runnable settings;
+    private IdeAgentSettings preferences;
+
+    IdeAgentPanel(Context context, Host host, Runnable settings) throws Exception {
+        super(context); this.host=host; this.settings=settings;
+        setOrientation(VERTICAL);setId(R.id.ide_agent_panel);setPadding(dp(8),0,dp(8),dp(8));
+        LinearLayout bar=new LinearLayout(context);bar.setGravity(Gravity.CENTER_VERTICAL);
+        status=new TextView(context);status.setTextSize(11);status.setMaxLines(2);bar.addView(status,new LayoutParams(0,-2,1));
+        tool(bar,R.string.ide_agent_history,R.drawable.local_games_ic_view_list,this::history).setId(R.id.ide_agent_history);
+        tool(bar,R.string.ide_agent_new_chat,R.drawable.local_games_ic_add,()->{
+            if(client.running||deleting)return;
+            try{client.listen(null);client.close();client=host.client(true);client.listen(this);}catch(Exception e){error(e);}
+        });
+        tool(bar,R.string.ide_more,R.drawable.ide_ic_more_horizontal,()->{}).setOnClickListener(v->menu(v));
+        addView(bar,new LayoutParams(-1,dp(36)));
+        plan=new TextView(context);plan.setId(R.id.ide_agent_plan);plan.setTextSize(11);plan.setMaxLines(2);plan.setPadding(dp(4),0,dp(4),dp(4));plan.setOnClickListener(v->showPlan());addView(plan,new LayoutParams(-1,-2));
+        scroll=new ScrollView(context);scroll.setFillViewport(true);
+        transcript=new TextView(context);transcript.setId(R.id.ide_agent_transcript);transcript.setTextSize(12);transcript.setTextIsSelectable(true);
+        transcript.setTextColor(color(R.color.local_games_on_surface));transcript.setLineSpacing(dp(3),1);transcript.setPadding(dp(4),dp(4),dp(4),dp(8));scroll.addView(transcript,new ScrollView.LayoutParams(-1,-2));
+        addView(scroll,new LayoutParams(-1,0,1));
+        LinearLayout composer=new LinearLayout(context);composer.setId(R.id.ide_agent_composer);composer.setOrientation(VERTICAL);
+        composer.setPadding(dp(8),dp(6),dp(8),dp(6));
+        GradientDrawable card=new GradientDrawable();card.setColor(color(R.color.ide_agent_composer_surface));card.setCornerRadius(dp(22));card.setStroke(dp(1),color(R.color.local_games_outline));
+        composer.setBackground(card);composer.setElevation(dp(2));
+        prompt=new EditText(context);prompt.setId(R.id.ide_agent_prompt);prompt.setTextSize(14);prompt.setHint(R.string.ide_agent_prompt_hint);
+        prompt.setTextColor(color(R.color.local_games_on_surface));prompt.setHintTextColor(color(R.color.local_games_on_surface_secondary));
+        prompt.setBackgroundColor(Color.TRANSPARENT);prompt.setPadding(dp(8),dp(6),dp(8),dp(6));
+        prompt.setMinLines(2);prompt.setMaxLines(5);prompt.setGravity(Gravity.TOP);prompt.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        composer.addView(prompt,new LayoutParams(-1,-2));
+        LinearLayout actions=new LinearLayout(context);actions.setGravity(Gravity.CENTER_VERTICAL);
+        Button attach=tool(actions,R.string.ide_agent_context,R.drawable.local_games_ic_add,()->{});attach.setId(R.id.ide_agent_context);
+        attach.setOnClickListener(v->contextMenu(v));
+        toolChoice=choice(actions,R.string.ide_agent_tools);toolChoice.setId(R.id.ide_agent_tools);toolChoice.setOnClickListener(v->tools());
+        modelChoice=choice(actions,R.string.ide_agent_model);modelChoice.setId(R.id.ide_agent_model);modelChoice.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);modelChoice.setOnClickListener(v->models(v));
+        LayoutParams modelWidth=new LayoutParams(0,dp(40),1);modelWidth.setMarginStart(dp(4));modelChoice.setLayoutParams(modelWidth);
+        send=new ImageButton(context);send.setId(R.id.ide_agent_send);send.setPadding(dp(9),dp(9),dp(9),dp(9));
+        GradientDrawable circle=new GradientDrawable();circle.setShape(GradientDrawable.OVAL);circle.setColor(color(R.color.ide_agent_send_surface));send.setBackground(circle);
+        send.setOnClickListener(v->{if(client.running){client.close();host.finished();changed();}else send();});
+        LayoutParams sendSize=new LayoutParams(dp(38),dp(38));sendSize.setMarginStart(dp(6));actions.addView(send,sendSize);
+        composer.addView(actions,new LayoutParams(-1,dp(42)));addView(composer,new LayoutParams(-1,-2));
+        client=host.client(false);client.listen(this);
+    }
+    private void send() {
+        String text=prompt.getText().toString().trim();if(text.isEmpty()||client.running)return;
+        if(deleting)return;
+        if(text.length()>64000){Toast.makeText(getContext(),"消息不能超过 64000 字符",Toast.LENGTH_LONG).show();return;}
+        try{
+            if(!IdeAgentSettings.load(getContext()).configured()){settings.run();return;}
+            host.beforeSend(()->{
+                try{if(client.closed()){client.listen(null);client=host.client(false);client.listen(this);}
+                    client.prompt(text);prompt.setText("");changed();}
+                catch(Exception e){error(e);}
+            });
+        }catch(Exception e){error(e);}
+    }
+    @Override public void changed() {
+        if(detached)return;
+        status.setText(client.title+"\n"+client.status);send.setEnabled(!deleting);
+        android.graphics.drawable.Drawable action=androidx.appcompat.content.res.AppCompatResources.getDrawable(getContext(),client.running?R.drawable.ide_agent_ic_stop:R.drawable.ide_agent_ic_send).mutate();
+        action.setTint(color(R.color.ide_agent_send_foreground));send.setImageDrawable(action);send.setAlpha(deleting?.4f:1f);
+        send.setContentDescription(getContext().getString(client.running?R.string.ide_agent_stop:R.string.ide_agent_send));
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(send,send.getContentDescription());
+        modelChoice.setEnabled(!client.running&&!deleting);toolChoice.setEnabled(!client.running&&!deleting);refreshChoices();
+        JSONArray steps=client.plan();int done=0;String current="";
+        for(int i=0;i<steps.length();i++){JSONObject step=steps.optJSONObject(i);if(step==null)continue;if("completed".equals(step.optString("status")))done++;if("in_progress".equals(step.optString("status")))current=step.optString("step");}
+        plan.setVisibility(steps.length()==0?GONE:VISIBLE);plan.setText(done+"/"+steps.length()+"  "+current);
+        boolean follow=scroll.getChildAt(0).getHeight()-scroll.getHeight()-scroll.getScrollY()<dp(64);
+        String value=client.transcript();
+        transcript.setText(value.isEmpty()?getContext().getString(R.string.ide_agent_intro):value);
+        transcript.setGravity(value.isEmpty()?Gravity.CENTER:Gravity.START|Gravity.TOP);
+        transcript.setTextColor(color(value.isEmpty()?R.color.local_games_on_surface_secondary:R.color.local_games_on_surface));
+        if(follow)scroll.post(()->scroll.fullScroll(View.FOCUS_DOWN));
+        host.runningChanged();
+    }
+    @Override public void approval(JSONObject request) {
+        if(detached||request.optString("id").equals(shownApproval))return;
+        if(approval!=null)approval.dismiss();
+        shownApproval=request.optString("id");String id=shownApproval;
+        JSONObject input=request.optJSONObject("input");String tool=request.optString("tool");
+        TextView detail=new TextView(getContext());detail.setTextSize(12);detail.setTypeface(Typeface.MONOSPACE);detail.setTextIsSelectable(true);detail.setPadding(dp(14),dp(8),dp(14),dp(8));
+        String body;
+        try{body=input==null?"":input.toString(2);}catch(Exception e){body="";}
+        detail.setText(("bash".equals(tool)?getContext().getString(R.string.ide_agent_shell_notice)+"\n\n":"memory".equals(tool)?getContext().getString(R.string.ide_agent_memory_notice)+"\n\n":"")+client.redact(body));
+        ScrollView content=new ScrollView(getContext());content.addView(detail);
+        approval=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(getContext().getString(R.string.ide_agent_allow_tool,tool)).setView(content)
+            .setPositiveButton(R.string.ide_agent_allow,(d,w)->client.approve(id,true))
+            .setNegativeButton(R.string.ide_agent_deny,(d,w)->client.approve(id,false))
+            .setOnCancelListener(d->client.approve(id,false)).create();approval.show();
+    }
+    @Override public void finished(){if(approval!=null){approval.dismiss();approval=null;}shownApproval=null;host.finished();changed();}
+    private void menu(View anchor){
+        androidx.appcompat.widget.PopupMenu popup=new androidx.appcompat.widget.PopupMenu(new androidx.appcompat.view.ContextThemeWrapper(getContext(),R.style.ThemeOverlay_TermuxLocalGames_IdePopup),anchor);
+        popup.getMenu().add(R.string.ide_agent_settings).setEnabled(!client.running).setOnMenuItemClickListener(i->{settings.run();return true;});
+        popup.getMenu().add(R.string.ide_agent_project_memory).setEnabled(!client.running).setOnMenuItemClickListener(i->{memory(false);return true;});
+        popup.getMenu().add(R.string.ide_agent_user_memory).setEnabled(!client.running).setOnMenuItemClickListener(i->{memory(true);return true;});
+        popup.getMenu().add(R.string.ide_agent_plan).setOnMenuItemClickListener(i->{showPlan();return true;});
+        popup.getMenu().add(R.string.ide_agent_rename).setEnabled(!client.running).setOnMenuItemClickListener(i->{rename(client.conversationId);return true;});
+        popup.getMenu().add(R.string.ide_agent_delete_conversation).setEnabled(!client.running).setOnMenuItemClickListener(i->{delete(client.conversationId);return true;});popup.show();
+    }
+    void configurationChanged(){
+        client.close();preferences=null;changed();
+    }
+    private void refreshChoices(){
+        try{
+            if(preferences==null)preferences=IdeAgentSettings.load(getContext());
+            IdeAgentSettings cfg=preferences;
+            modelChoice.setText((cfg.model.isEmpty()?getContext().getString(R.string.ide_agent_model):cfg.model)+" ⌄");
+            modelChoice.setContentDescription(getContext().getString(R.string.ide_agent_model)+": "+cfg.model);
+            androidx.appcompat.widget.TooltipCompat.setTooltipText(modelChoice,modelChoice.getContentDescription());
+            toolChoice.setText(getContext().getString(R.string.ide_agent_tools_count,cfg.tools.size())+" ⌄");
+        }catch(Exception e){error(e);}
+    }
+    private void contextMenu(View anchor){
+        androidx.appcompat.widget.PopupMenu popup=new androidx.appcompat.widget.PopupMenu(new androidx.appcompat.view.ContextThemeWrapper(getContext(),R.style.ThemeOverlay_TermuxLocalGames_IdePopup),anchor);
+        String selection=host.selection();
+        popup.getMenu().add(R.string.ide_agent_attach_selection).setIcon(R.drawable.ide_ic_selection).setEnabled(!selection.isEmpty()).setOnMenuItemClickListener(i->{prompt.append((prompt.length()==0?"":"\n")+selection);return true;});
+        popup.setForceShowIcon(true);popup.show();
+    }
+    private void models(View anchor){
+        if(client.running||deleting)return;
+        try{
+            IdeAgentSettings cfg=IdeAgentSettings.load(getContext());if(!cfg.configured()){settings.run();return;}
+            androidx.appcompat.widget.PopupMenu popup=new androidx.appcompat.widget.PopupMenu(new androidx.appcompat.view.ContextThemeWrapper(getContext(),R.style.ThemeOverlay_TermuxLocalGames_IdePopup),anchor);
+            for(String model:cfg.models)popup.getMenu().add(1,popup.getMenu().size(),0,model).setCheckable(true).setChecked(model.equals(cfg.model)).setOnMenuItemClickListener(i->{
+                try{cfg.withModel(model).save(getContext());configurationChanged();}catch(Exception e){error(e);}return true;
+            });
+            popup.getMenu().setGroupCheckable(1,true,true);
+            popup.getMenu().add(2,1000,1,R.string.ide_agent_manage_models).setOnMenuItemClickListener(i->{settings.run();return true;});popup.show();
+        }catch(Exception e){error(e);}
+    }
+    private void tools(){
+        if(client.running||deleting)return;
+        try{
+            IdeAgentSettings cfg=IdeAgentSettings.load(getContext());
+            String[] labels=getResources().getStringArray(R.array.ide_agent_tool_labels);boolean[] checked=new boolean[labels.length];
+            for(int i=0;i<checked.length;i++)checked[i]=cfg.tools.contains(IdeAgentSettings.TOOL_NAMES.get(i));
+            auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_agent_tools)
+                .setMultiChoiceItems(labels,checked,(d,i,value)->checked[i]=value)
+                .setPositiveButton(android.R.string.ok,(d,w)->{
+                    try{List<String> enabled=new ArrayList<>();for(int i=0;i<checked.length;i++)if(checked[i])enabled.add(IdeAgentSettings.TOOL_NAMES.get(i));
+                        cfg.withChoices(cfg.models,enabled).save(getContext());configurationChanged();}catch(Exception e){error(e);}
+                }).setNegativeButton(android.R.string.cancel,null).create();auxiliary.show();
+        }catch(Exception e){error(e);}
+    }
+    private Button choice(LinearLayout row,int label){
+        Button button=new Button(getContext());button.setText(label);button.setAllCaps(false);button.setTextSize(12);button.setSingleLine();button.setEllipsize(TextUtils.TruncateAt.END);
+        button.setMinWidth(0);button.setMinimumWidth(0);button.setMinHeight(0);button.setMinimumHeight(0);button.setPadding(dp(6),0,dp(6),0);
+        button.setTextColor(color(R.color.local_games_on_surface));button.setBackgroundResource(R.drawable.ide_bg_sidebar_button);
+        row.addView(button,new LayoutParams(-2,dp(40)));return button;
+    }
+    private int color(int resource){return ContextCompat.getColor(getContext(),resource);}
+    private void history(){
+        if(client.running||deleting)return;
+        try{
+            List<IdeAgentStore.Conversation> items=client.store.list();String[] labels=new String[items.size()];
+            for(int i=0;i<items.size();i++){IdeAgentStore.Conversation c=items.get(i);labels[i]=c.title+"\n"+DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT).format(new Date(c.updated));}
+            auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_agent_history)
+                .setItems(labels,(d,which)->{try{client.listen(null);client.close();client=host.resume(items.get(which).id);client.listen(this);}catch(Exception e){error(e);}})
+                .setNegativeButton(android.R.string.cancel,null).create();auxiliary.show();
+            auxiliary.getListView().setOnItemLongClickListener((parent,view,position,id)->{
+                String selected=items.get(position).id;auxiliary.dismiss();
+                auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(items.get(position).title)
+                    .setItems(new String[]{getContext().getString(R.string.ide_agent_rename),getContext().getString(R.string.ide_agent_delete_conversation)},(d,which)->{if(which==0)rename(selected);else delete(selected);}).show();return true;
+            });
+        }catch(Exception e){error(e);}
+    }
+    private void rename(String id){
+        EditText value=new EditText(getContext());value.setSingleLine();
+        try{value.setText(client.store.load(id).title);}catch(Exception e){error(e);return;}
+        auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_agent_rename).setView(value)
+            .setPositiveButton(android.R.string.ok,(d,w)->{try{client.store.rename(id,value.getText().toString());if(id.equals(client.conversationId))client.title=value.getText().toString();changed();}catch(Exception e){error(e);}}).setNegativeButton(android.R.string.cancel,null).show();
+    }
+    private void delete(String id){
+        auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_agent_delete_conversation)
+            .setMessage(R.string.ide_agent_delete_note).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(d,w)->{
+                IdeAgentClient previous=client;boolean current=id.equals(previous.conversationId);
+                if(current){previous.listen(null);previous.close();}deleting=true;changed();
+                new Thread(()->{Exception failure=null;try{if(current&&!previous.awaitClosed(12000))throw new java.io.IOException("会话仍在停止，请稍后重试");previous.store.delete(id);}catch(Exception e){failure=e;}
+                    Exception result=failure;post(()->{deleting=false;if(detached)return;if(result!=null){previous.listen(this);error(result);return;}
+                        try{if(current)client=host.client(true);client.listen(this);}catch(Exception e){error(e);}});
+                },"ide-agent-delete").start();
+            }).show();
+    }
+    private void memory(boolean user){
+        try{
+            LinearLayout body=new LinearLayout(getContext());body.setOrientation(VERTICAL);body.setPadding(dp(12),0,dp(12),0);
+            TextView note=new TextView(getContext());note.setText(R.string.ide_agent_memory_notice);note.setTextSize(12);body.addView(note);
+            EditText value=new EditText(getContext());value.setId(R.id.ide_agent_memory_input);value.setGravity(Gravity.TOP);value.setTextSize(13);value.setMinLines(5);value.setMaxLines(12);
+            value.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+            value.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(IdeAgentStore.MEMORY_LIMIT)});value.setText(client.store.memory(user));body.addView(value,new LayoutParams(-1,-2));
+            auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(user?R.string.ide_agent_user_memory:R.string.ide_agent_project_memory)
+                .setView(body).setPositiveButton(android.R.string.ok,null).setNegativeButton(android.R.string.cancel,null).setNeutralButton(R.string.ide_agent_clear_memory,null).create();
+            auxiliary.show();AlertDialog dialog=auxiliary;
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->value.setText(""));
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{try{
+                    String text=value.getText().toString(),key=IdeAgentSettings.load(getContext()).apiKey;
+                    if(!key.isEmpty()&&text.contains(key))throw new java.io.IOException("请勿在记忆中保存 API 密钥");client.store.memory(user,text);dialog.dismiss();
+                }catch(Exception e){error(e);}});
+        }catch(Exception e){error(e);}
+    }
+    private void showPlan(){
+        StringBuilder text=new StringBuilder();JSONArray steps=client.plan();for(int i=0;i<steps.length();i++){JSONObject step=steps.optJSONObject(i);if(step!=null)text.append("completed".equals(step.optString("status"))?"✓ ":"in_progress".equals(step.optString("status"))?"→ ":"□ ").append(step.optString("step")).append('\n');}
+        auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_agent_plan).setMessage(text.length()==0?getContext().getString(R.string.ide_agent_no_plan):text.toString()).setPositiveButton(android.R.string.ok,null).show();
+    }
+    void detach(){detached=true;client.listen(null);if(approval!=null)approval.dismiss();if(auxiliary!=null)auxiliary.dismiss();}
+    private void error(Exception error){Toast.makeText(getContext(),String.valueOf(error.getMessage()),Toast.LENGTH_LONG).show();}
+    private Button tool(LinearLayout row,int title,int icon,Runnable click){
+        Button button=IdeWorkspaceToolbar.iconButton(getContext(),title,icon);button.setPadding(dp(6),0,dp(6),0);button.setOnClickListener(v->click.run());row.addView(button,new LayoutParams(dp(36),dp(36)));return button;
+    }
+    private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
+}

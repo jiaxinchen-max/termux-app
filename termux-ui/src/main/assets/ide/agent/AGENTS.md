@@ -1,0 +1,76 @@
+# Termux IDE 项目环境
+
+## 执行位置与工具准备
+
+本项目在 Android 应用内的 **Termux/Bionic** 环境编译和运行，不是桌面 Ubuntu、macOS，也不是 Wine/glibc 或 Proot 容器。Agent 的 bash 工作目录为当前工程根目录，环境来自 IDE 的工具路径设置。不要假设存在 sudo、systemd、Docker、桌面 /usr/bin 或宿主电脑的 adb。
+
+当前进程 ABI、工程类型、真实路径和工具文件存在性由 IDE 在每次启动 Agent 引擎时附加到模型上下文。该快照不是编译验证；安装或修改工具后应重新检查。不要凭模型知识假设 SDK/NDK、图形库已经安装，也不要把 arm64 Android 设备当成 x86_64 Linux 构建机。
+
+优先使用「偏好设置 → 工具链 → 准备工具链」及工具路径设置。只准备当前语言/框架所需工具，快照中其他工具缺失不代表必须安装。缺少组件时说明缺项；需要安装软件包时先获得用户授权。Termux 软件包使用 pkg/apt，工具和开发库位于 $PREFIX；不要使用桌面发行版的软件源或往 /usr 安装。Qt/GTK 使用当前 Termux 工具链对应的开发库和运行库，不要混用 Wine、glibc 桌面或其他 Qt ABI 的库。
+
+Agent 只能在用户启用的工具范围内工作；写文件、修改、Shell 命令和记忆变更仍须确认。Shell 不是独立容器。不要输出密钥、读取认证文件，或操作其他工程、终端、共享服务。
+
+## 环境变量与检查
+
+- JAVA_HOME：IDE 选择的 Termux JDK，不能使用宿主机 JDK 路径。当前 Gradle 8.7 模板要求完整 JDK 17–21（包含 javac）。
+- ANDROID_HOME / ANDROID_SDK_ROOT：Android 工程使用 IDE 选择的 SDK。Linux Java 工程不需要 SDK，IDE 为其移除这两个变量以及 IDE_AAPT2。
+- IDE_AAPT2：可在设备上执行的 Termux 原生 aapt2。AGP 下载的桌面 Linux aapt2 不能直接在 Android 上运行。
+- HOME / PREFIX / TMPDIR / GRADLE_USER_HOME：使用 IDE 注入的实际值；Gradle 缓存位于用户目录的 .gradle，不要每轮删除或重新下载。
+- PATH 由所选 JDK/bin、Termux prefix/bin 和 /system/bin 组成；IDE 清除外部 LD_LIBRARY_PATH，避免串用桌面动态库。
+
+先检查工程构建文件和所需工具，例如 java -version、javac -version、command -v clang clang++ cmake ninja python3；这些命令同样通过授权的 Shell 执行。工具可执行文件存在不等于其动态依赖或工程构建已通过。
+
+## Android / Gradle 工程
+
+读取 settings.gradle(.kts)、各模块 build.gradle(.kts)、gradle.properties、Wrapper 配置，保留工程声明的模块、变体、SDK、AGP、NDK 和 Gradle 版本。不要默认模块一定叫 app，也不要为绕过环境问题修改 minSdk、ndkVersion 或删除 native 构建。
+
+优先通过 IDE 的 Sync、Gradle 任务、Build 和 Run 入口构建。这些入口会处理本地 aapt2、NDK 版本发现/安装、工程模型、日志及运行集成。普通 bash 执行 Wrapper 不会自动获得 IDE 每任务生成的 init-script 或自动安装 NDK。
+
+需要在 Shell 中检查时，默认使用工程 Wrapper；如果 IDE 快照显示用户选择了 Gradle 安装目录，应使用该目录的 bin/gradle。用 bash 启动脚本，避免脚本 shebang 依赖桌面 /bin/sh。示例（任务名根据工程实际模块调整）：
+
+```sh
+bash ./gradlew --no-daemon --console=plain --max-workers=2 --no-watch-fs \
+  "-Dorg.gradle.java.home=$JAVA_HOME" \
+  "-Pandroid.aapt2FromMavenOverride=$IDE_AAPT2" tasks
+# 同样的参数可用于 :实际模块:assembleDebug、test 等任务。
+```
+
+只有缓存完整或用户要求离线时才加 --offline；不要并发启动多组 Gradle，也不要用 killall java 回收别人的任务。Agent 单次 Shell 有 300 秒上限、单轮有 15 分钟上限；超出时使用 IDE 构建任务入口并如实报告进度。
+
+SDK 平台、sources、build-tools 和 side-by-side NDK 以当前 SDK 目录实际内容为准。NDK 是能在 Android/Termux 执行的社区适配包；官方桌面 Linux/macOS NDK 压缩包不能直接替代。IDE 按工程请求的 ndkVersion 从已配置的兼容版本来源安装，不要把所有工程强制改成同一个版本。缺少兼容版本时明确报告，不要用改目录名或 source.properties 伪装版本。
+
+APK 安装、启动、图形界面和日志查看使用 IDE 的相应入口；编译成功不代表安装或启动成功，不能声称未经执行的设备验证已经完成。不要从 Agent 自动提交、推送或安装 APK。
+
+## Linux / Termux Java 工程
+
+.termux-ide-linux.json 指定 java-console 时为普通 JVM 控制台程序，不是 Android APK。模板使用 Gradle application 插件，默认 Java 17 源码级别；工具链使用兼容 JDK 17–21。不需要 Android SDK、NDK、CMake 或 X11。
+
+使用所选 Gradle 或工程 Wrapper，例如 bash ./gradlew --no-daemon --console=plain --max-workers=2 --no-watch-fs build，或将任务改为 installDist。当前模板的默认启动脚本为 build/install/termux-app/bin/termux-app，可用 bash 启动；导入工程以实际 applicationName 和输出目录为准。IDE Run 提供交互式终端；不要把没有交互输入造成的等待误判为编译失败。
+
+## Linux / Termux C、C++ 与图形程序
+
+.termux-ide-linux.json 中的 c-console、cpp-console、gtk3、qt6 使用 Termux Clang、CMake 和 Ninja，产物为当前设备可运行的原生程序，不是 APK，也不使用 Android Gradle externalNativeBuild 的 NDK 工具链。
+
+```sh
+cmake -S . -B build/termux-native -G Ninja \
+  -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+cmake --build build/termux-native --parallel 2
+```
+
+目标名和可执行文件路径从工程 CMakeLists.txt / CMake codemodel 确认，不要假设每个导入工程都只有一个目标。控制台程序使用 IDE Run 或实际二进制运行。GTK 3/Qt 6 Widgets 开发依赖从 Termux 工具链准备入口安装，pkg-config / CMake 查找当前 PREFIX 的库。
+
+图形程序使用 IDE Run：它管理私有 X11 显示 :85、Termux-X11/Xlorie 后端、窗口桥接、DISPLAY、XDG_RUNTIME_DIR 和子进程清理。Agent 普通 Shell 不会自动初始化这些条件；不要硬套桌面 DISPLAY=:0、占用 :85、杀死其他 X 服务器或尝试用纯终端启动命令证明图形预览正常。
+
+## Algorithm / Java、C、C++
+
+存在 .termux-ide-algorithm.json 时先读 PRACTICE.md、题目文档与当前解答。用户只需实现单例函数/类方法，不需要 main、stdin 解析、JSON 或打印答案；保留节点类型、函数签名和生成的适配器。
+
+在文件树题目文档长按「开始挑战」，或从「挑战记录」选题，生成并打开当前语言解答；Run 只编译当前挑战并调用项目自带判题器。不要修改判题器、测试用例或通过标准来伪造通过。
+
+当前题由 IDE_PRACTICE_ID（形如 p0001）或 .practice/active 指定；Java 还支持 -Pchallenge=p0001。C/C++ 的 .practice/generated/ 适配器由开始挑战生成，缺失时应重新选择挑战，不要直接生成不匹配的入口。
+
+需要手动验证时，先按项目类型编译，再由 python3 practice/judge.py 后跟实际程序及其参数判题，不能直接运行解答文件。判题器负责每例输入文件重定向、结果比较、超时和进程回收；结果在 .practice/results/，挑战记录在 .practice/history/。报告本地通过数/总数，不能等同于 LeetCode 在线通过。
+
+## 修改与验证
+
+修改前读取适用的 AGENTS.md 和构建配置。保留用户未提交代码、题解、存档和配置；只清理明确属于当前任务的临时产物。不要全量删缓存、重置 Git 或重建整个工具链来掩盖一个缺项。结束时说明改了什么、实际运行了哪些构建/测试、哪些设备或界面行为尚未验证。

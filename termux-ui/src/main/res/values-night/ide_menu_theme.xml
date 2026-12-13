@@ -1,4 +1,4 @@
 <resources>
-    <color name="ide_action_popup_surface">#312820</color>
-    <color name="ide_action_popup_outline">#786758</color>
+    <color name="ui_base_ide_action_popup_surface">#312820</color>
+    <color name="ui_base_ide_action_popup_outline">#786758</color>
 </resources>

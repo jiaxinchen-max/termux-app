@@ -1,0 +1,12 @@
+{
+  "name": "@mariozechner/pi-coding-agent",
+  "version": "0.73.1",
+  "upstreamRepository": "https://github.com/badlogic/pi-mono",
+  "revision": "781152fc24841dc54b22284514604048ebe5e2c9",
+  "license": "MIT",
+  "tarballUrl": "https://registry.npmjs.org/@mariozechner/pi-coding-agent/-/pi-coding-agent-0.73.1.tgz",
+  "npmIntegrity": "sha512-gXQh3SaZmWTfVMc4Ao5+LGbVeKvzyO7tolok0nLsZgq9nGjZx/EEU3NM8C+qUnB4Nvs2rswG5qOVgLzQkq0fHQ==",
+  "sha256": "7bf5d492670c04fd7c599dee7e6eaabff964084affd216766107e6741df7a2e1",
+  "upstreamModifications": [],
+  "integration": "Unmodified upstream JavaScript SDK in Termux Node; first-party JSONL adapter and Android project tool window."
+}

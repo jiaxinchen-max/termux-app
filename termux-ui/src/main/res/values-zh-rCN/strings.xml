@@ -629,4 +629,6 @@
     <string name="ide_panel_loading">正在加载…</string>
     <string name="ide_program_empty">未运行</string>
     <string name="ide_debug_empty">未开始调试</string>
+    <string name="local_games_theme_cream">米白</string>
+    <string name="local_games_theme_glossy_black">亮黑</string>
 </resources>

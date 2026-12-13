@@ -168,6 +168,7 @@ public final class DesktopSessionActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         com.termux.ui.platform.UiThemePreference.applyTo(this);
         super.onCreate(savedInstanceState);
+        com.termux.ui.platform.UiThemePreference.applyPalette(this);
         String id = getIntent().getStringExtra(EXTRA_DISTRO_ID);
         overrides = new X11SessionOverrides(this);
         applyOrientation(id != null && DesktopDistro.isValidId(id)

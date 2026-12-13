@@ -137,6 +137,7 @@ public final class GameSessionActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         com.termux.ui.platform.UiThemePreference.applyTo(this);
         super.onCreate(savedInstanceState);
+        com.termux.ui.platform.UiThemePreference.applyPalette(this);
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             finish();
             return;

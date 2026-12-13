@@ -1,0 +1,5 @@
+<resources>
+    <color name="ui_base_ide_agent_composer_surface">#302E2B</color>
+    <color name="ui_base_ide_agent_send_surface">#8DB5FF</color>
+    <color name="ui_base_ide_agent_send_foreground">#10244B</color>
+</resources>

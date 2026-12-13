@@ -12,6 +12,8 @@ public final class UiThemePreferenceTest {
         assertEquals(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM, UiThemePreference.AUTO.getNightMode());
         assertEquals(AppCompatDelegate.MODE_NIGHT_NO, UiThemePreference.LIGHT.getNightMode());
         assertEquals(AppCompatDelegate.MODE_NIGHT_YES, UiThemePreference.DARK.getNightMode());
+        assertEquals(AppCompatDelegate.MODE_NIGHT_NO, UiThemePreference.CREAM.getNightMode());
+        assertEquals(AppCompatDelegate.MODE_NIGHT_YES, UiThemePreference.GLOSSY_BLACK.getNightMode());
     }
 
     @Test public void savedChoicesRoundTrip() {

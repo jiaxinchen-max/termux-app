@@ -1,0 +1,43 @@
+{
+  "apk": {
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "bytes": 46751837,
+    "sha256": "e9411ce296aa5e89fb50cd416ffab2087dd05962a621b6d0851481821efc93a9",
+    "previousBytes": 46706545,
+    "growthBytes": 45292,
+    "signerMatchesPrevious": true,
+    "payloadMatchesAssembly": true,
+    "aligned16KiB": true,
+    "installedOn": "emulator-5554",
+    "optionalEnginePayloadChangeBytes": 0
+  },
+  "unitTests": 13,
+  "deviceTests": [
+    "settingsSwitchesAllPalettesAndRetainsSameNightChoices",
+    "environmentGuideIsCreatedPreservedAndSentToModel"
+  ],
+  "realModelServiceUsed": false,
+  "userThemeChoiceRestored": true,
+  "committedOrPushed": false,
+  "themes": {
+    "light": "#F3ECE3",
+    "dark": "#17110D",
+    "cream": "#FFFAF2",
+    "glossy_black": "#24201D"
+  },
+  "originalColorLiteralsUnchanged": true,
+  "themeAwareColorResources": 51,
+  "checks": [
+    "actual settings selection",
+    "same-night palette recreation",
+    "cross-night switching",
+    "explicit recreation persistence",
+    "navigation wrapped context",
+    "terminal palette override",
+    "default editor palette",
+    "popup drawable and wrapped dialog colors",
+    "text contrast >= 4.5",
+    "return to original palettes"
+  ],
+  "notes": "An initial Robolectric legacy Canvas pixel probe returned an empty canvas. Final tests inspect the inflated Drawable fill; actual rendering is separately checked by device screenshots."
+}

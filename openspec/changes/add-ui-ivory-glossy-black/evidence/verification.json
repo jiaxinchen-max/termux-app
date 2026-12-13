@@ -1,0 +1,47 @@
+{
+  "apk": {
+    "path": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+    "sha256": "ef38639f9def51c62034bae5a21ac6b4a856e36eab4d4caab2083285f012befa",
+    "bytes": 46751837,
+    "previousSha256": "e9411ce296aa5e89fb50cd416ffab2087dd05962a621b6d0851481821efc93a9",
+    "signerMatchesPrevious": true,
+    "payloadMatchesAssembly": true,
+    "aligned16KiB": true,
+    "installedOn": "emulator-5554"
+  },
+  "background": "#000000",
+  "foreground": "#FFFFFF",
+  "cursor": "#FFFFFF",
+  "terminalAnsi": "Unmodified TerminalColorScheme default ANSI 0–15",
+  "normalSurfaces": [
+    "page",
+    "terminal",
+    "panel",
+    "dialog",
+    "Agent composer",
+    "popup",
+    "system bars"
+  ],
+  "interactionStates": "Neutral gray selection, pressed state and outlines",
+  "unitTests": 2,
+  "deviceTests": 1,
+  "screenshotPixelChecks": {
+    "0,0": [
+      0,
+      0,
+      0
+    ],
+    "20,1000": [
+      0,
+      0,
+      0
+    ],
+    "540,1800": [
+      0,
+      0,
+      0
+    ]
+  },
+  "userThemeRestoredAfterTest": true,
+  "previousVerification": "verification-warm-black.json"
+}

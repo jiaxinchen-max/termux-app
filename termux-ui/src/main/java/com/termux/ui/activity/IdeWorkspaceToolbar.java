@@ -31,6 +31,7 @@ import java.util.function.Predicate;
 final class IdeWorkspaceToolbar extends LinearLayout {
     enum Action {
         FILES(R.string.ide_files, R.drawable.local_games_ic_folder, true),
+        AGENT(R.string.ide_agent, R.drawable.ide_ic_agent, true),
         PROJECT_SEARCH(R.string.ide_project_search, R.drawable.ide_ic_search, true),
         OUTLINE(R.string.ide_symbol_outline, R.drawable.ide_ic_symbol_outline, true),
         PRACTICE(R.string.ide_practice_notebook, R.drawable.ide_ic_practice, true),
@@ -129,7 +130,7 @@ final class IdeWorkspaceToolbar extends LinearLayout {
     private static final int LIMIT = 8;
     static final int RAIL_WIDTH_DP = 44;
     private static final String KEY = "workspace_shortcuts";
-    private static final String DEFAULT_SHORTCUTS = "FILES,PROJECT_SEARCH,OUTLINE,BUILD,GRADLE_TASKS,TERMINAL,BUILD_LOG,RUN_LOGS";
+    private static final String DEFAULT_SHORTCUTS = "FILES,AGENT,PROJECT_SEARCH,OUTLINE,BUILD,GRADLE_TASKS,TERMINAL,BUILD_LOG";
     private final SharedPreferences preferences;
     private final EnumSet<Action> pinned = EnumSet.noneOf(Action.class);
     private final EnumMap<Action, Button> buttons = new EnumMap<>(Action.class);

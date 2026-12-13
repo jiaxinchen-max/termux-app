@@ -19,7 +19,7 @@
         </intent>
     </queries>
 
-    <application>
+    <application android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar">
         <provider android:name="com.termux.ui.ide.IdeOpenFileProvider"
             android:authorities="${applicationId}.ide-open"
             android:exported="false" android:grantUriPermissions="true">

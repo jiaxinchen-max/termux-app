@@ -1,0 +1,39 @@
+package com.termux.ui.ide.agent;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.*;
+import org.junit.rules.TemporaryFolder;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import static org.junit.Assert.*;
+
+public class IdeAgentStoreTest {
+    @Rule public TemporaryFolder temp=new TemporaryFolder();
+    @Test public void restoresTurnsTranscriptPlanAndSeparateConversations()throws Exception {
+        File root=temp.newFolder(),project=temp.newFolder();IdeAgentStore store=new IdeAgentStore(root,project);
+        String first=store.current(false).id;JSONArray plan=new JSONArray().put(new JSONObject().put("step","实现").put("status","in_progress"));
+        store.snapshot(first,"first transcript","running","实现\n任务",true,plan);
+        IdeAgentStore again=new IdeAgentStore(root,project);IdeAgentStore.Conversation restored=again.current(false);
+        assertEquals(first,restored.id);assertEquals("first transcript",restored.transcript);assertEquals("running",restored.status);assertEquals("实现 任务",restored.title);assertEquals("实现",restored.plan.getJSONObject(0).getString("step"));
+        String second=store.current(true).id;assertNotEquals(first,second);store.snapshot(second,"second transcript","idle","另一任务",true,null);
+        assertEquals(2,again.list().size());store.activate(first);assertEquals(first,again.current(false).id);
+        store.rename(first,"自定名称");assertEquals("自定名称",again.load(first).title);
+        store.delete(second);assertEquals(1,store.list().size());assertEquals("first transcript",store.load(first).transcript);
+    }
+    @Test public void scopesProjectFactsButSharesUserPreferencesAndPreservesThemWhenDeletingChats()throws Exception {
+        File root=temp.newFolder();IdeAgentStore a=new IdeAgentStore(root,temp.newFolder()),b=new IdeAgentStore(root,temp.newFolder());
+        a.memory(false,"只属于项目 A");a.memory(true,"使用中文回答");assertEquals("",b.memory(false));assertEquals("使用中文回答",b.memory(true));
+        String chat=a.current(false).id;a.snapshot(chat,"text","idle","task",true,null);a.delete(chat);
+        assertEquals("只属于项目 A",a.memory(false));assertEquals("使用中文回答",b.memory(true));
+    }
+    @Test public void preventsConcurrentOwnersAndStorageEscape()throws Exception {
+        IdeAgentStore store=new IdeAgentStore(temp.newFolder(),temp.newFolder());String id=store.current(false).id;
+        try(IdeAgentStore.Lease lease=store.lease(id)){assertThrows(IOException.class,()->store.lease(id));assertThrows(IOException.class,()->store.delete(id));}
+        assertThrows(IOException.class,()->store.directory("../../outside"));
+        assertThrows(IOException.class,()->store.memory(false,new String(new char[16001]).replace('\0','x')));
+        String alias=java.util.UUID.randomUUID().toString();Files.createSymbolicLink(new File(store.conversations,alias).toPath(),temp.newFolder().toPath());
+        assertThrows(IOException.class,()->store.directory(alias));
+    }
+}

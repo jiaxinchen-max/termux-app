@@ -1,0 +1,51 @@
+<resources>
+    <string name="ide_agent">Agent</string>
+    <string name="ide_agent_settings">Agent settings</string>
+    <string name="ide_agent_new_chat">New conversation</string>
+    <string name="ide_agent_attach_selection">Attach selected code</string>
+    <string name="ide_agent_send">Send</string>
+    <string name="ide_agent_stop">Stop agent</string>
+    <string name="ide_agent_prompt_hint">Ask about this project or request a change…</string>
+    <string name="ide_agent_intro">Describe a task for this project.</string>
+    <string name="ide_agent_shell_notice">This command runs with Termux permissions. Review the command and its targets before allowing it.</string>
+    <string name="ide_agent_allow_tool">Allow %1$s?</string>
+    <string name="ide_agent_allow">Allow once</string>
+    <string name="ide_agent_deny">Deny</string>
+    <string name="ide_agent_url">API base URL</string>
+    <string name="ide_agent_model">Model</string>
+    <string name="ide_agent_key">API key (leave blank to keep)</string>
+    <string name="ide_agent_max_tokens">Maximum output tokens (512–32768)</string>
+    <string name="ide_agent_settings_note">Bring your own OpenAI-compatible API URL, model and key. No model service is built in. The key is encrypted on this device. Project content needed for your request is sent to the address you configure.</string>
+    <string name="ide_agent_clear_settings">Clear configuration</string>
+    <string name="ide_agent_history">Conversation history</string>
+    <string name="ide_agent_project_memory">Project memory</string>
+    <string name="ide_agent_user_memory">User preferences</string>
+    <string name="ide_agent_memory_notice">Saved memories are included in future model requests. Project memory stays with this project; user preferences apply across projects. Do not save credentials.</string>
+    <string name="ide_agent_clear_memory">Clear text</string>
+    <string name="ide_agent_rename">Rename conversation</string>
+    <string name="ide_agent_delete_conversation">Delete conversation</string>
+    <string name="ide_agent_delete_note">Delete this conversation and its saved context? Project files and long-term memories are preserved.</string>
+    <string name="ide_agent_plan">Task plan</string>
+    <string name="ide_agent_no_plan">No task plan</string>
+    <item name="ide_agent_panel" type="id"/>
+    <item name="ide_agent_transcript" type="id"/>
+    <item name="ide_agent_prompt" type="id"/>
+    <item name="ide_agent_send" type="id"/>
+    <item name="ide_agent_url_input" type="id"/>
+    <item name="ide_agent_model_input" type="id"/>
+    <item name="ide_agent_key_input" type="id"/>
+    <item name="ide_agent_history" type="id"/>
+    <item name="ide_agent_memory_input" type="id"/>
+    <item name="ide_agent_plan" type="id"/>
+    <string name="ide_agent_models">Available model IDs (one per line)</string>
+    <string name="ide_agent_manage_models">Manage models…</string>
+    <string name="ide_agent_tools">Tools</string>
+    <string name="ide_agent_tools_count">Tools · %1$d</string>
+    <string name="ide_agent_context">Add context</string>
+    <string-array name="ide_agent_tool_labels"><item>Read files</item><item>List directory</item><item>Find files</item><item>Search text</item><item>Write files</item><item>Edit files</item><item>Shell commands</item><item>Persistent memory</item><item>Task plan</item></string-array>
+    <item name="ide_agent_composer" type="id"/>
+    <item name="ide_agent_model" type="id"/>
+    <item name="ide_agent_tools" type="id"/>
+    <item name="ide_agent_context" type="id"/>
+    <item name="ide_agent_models_input" type="id"/>
+</resources>

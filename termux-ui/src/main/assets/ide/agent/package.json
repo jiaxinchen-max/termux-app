@@ -1,0 +1,8 @@
+{
+  "name": "termux-ide-agent",
+  "version": "1.0.0",
+  "dependencies": {
+    "@mariozechner/pi-coding-agent": "0.73.1"
+  },
+  "private": true
+}
