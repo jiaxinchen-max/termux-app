@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.ide.agent.IdeStreamingMarkdownTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-13T16:26:58" hostname="FW97X1MQVQ" time="0.003">
+  <properties/>
+  <testcase name="proseIsVisibleBeforeNewlineOrMessageCompletion" classname="com.termux.ui.ide.agent.IdeStreamingMarkdownTest" time="0.001"/>
+  <testcase name="imageWaitsForBalancedSyntax" classname="com.termux.ui.ide.agent.IdeStreamingMarkdownTest" time="0.0"/>
+  <testcase name="fenceWaitsForItsCloseButDoesNotHoldEarlierProse" classname="com.termux.ui.ide.agent.IdeStreamingMarkdownTest" time="0.001"/>
+  <testcase name="tableWithoutOuterPipesAndShortDividerWaits" classname="com.termux.ui.ide.agent.IdeStreamingMarkdownTest" time="0.0"/>
+  <testcase name="tableAppearsTogetherThenFollowingTextStreams" classname="com.termux.ui.ide.agent.IdeStreamingMarkdownTest" time="0.001"/>
+  <testcase name="completedOrInterruptedMessageNeverLosesItsUnfinishedTail" classname="com.termux.ui.ide.agent.IdeStreamingMarkdownTest" time="0.0"/>
+  <testcase name="fenceMarkersInsideCodeDoNotEndTheBlock" classname="com.termux.ui.ide.agent.IdeStreamingMarkdownTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

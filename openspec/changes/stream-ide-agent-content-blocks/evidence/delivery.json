@@ -1,0 +1,30 @@
+{
+  "apk": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+  "bytes": 46887162,
+  "sha256": "3a8722269db849c25e24868b2f4da23d882537f369eac81b77a89f3a5ae648a2",
+  "previousBytes": 46866682,
+  "growthBytes": 20480,
+  "hostUnitTests": 13,
+  "emulatorTests": 4,
+  "phoneIsolatedProbe": {
+    "request_output_limit": 0,
+    "saved_effective_output_limit": 0,
+    "live_activity_ms": 13171,
+    "live_thinking_ms": 13171,
+    "live_text_ms": 0,
+    "elapsed_ms": 14209,
+    "output_limited": false,
+    "answer_received": true
+  },
+  "imageDependency": {
+    "coordinate": "io.noties.markwon:image:4.6.2",
+    "license": "Apache-2.0",
+    "aarBytes": 44461,
+    "aarSha256": "466ffe3e3ccaa086ff2ecf76c548cea9c7381c26bc14c3bb039f49d91a5a259f"
+  },
+  "phoneUi": {
+    "originalAgentUiOpened": true,
+    "thinkingRows": 4,
+    "noPromptSent": true
+  }
+}

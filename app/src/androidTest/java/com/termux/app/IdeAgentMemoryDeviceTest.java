@@ -172,7 +172,7 @@ public class IdeAgentMemoryDeviceTest {
     interface Reply{JSONObject respond(JSONObject request)throws Exception;}
     static final class Model implements AutoCloseable {
         final ServerSocket server=new ServerSocket(0,8,InetAddress.getByName("127.0.0.1"));
-        volatile int tokenDelayMillis;volatile boolean streaming;volatile String streamField="content",finishReason="stop";
+        volatile int tokenDelayMillis;volatile boolean streaming;volatile String streamField="content",finishReason="stop";volatile String[] streamFields;volatile java.util.function.BiConsumer<String,String> onStream;
         volatile Reply reply;volatile Throwable failure;final AtomicInteger requests=new AtomicInteger();volatile boolean closed;
         Model()throws Exception{Thread t=new Thread(this::loop,"agent-model-fixture");t.setDaemon(true);t.start();}
         String url(){return "http://127.0.0.1:"+server.getLocalPort()+"/v1";}
@@ -189,11 +189,11 @@ public class IdeAgentMemoryDeviceTest {
             OutputStream out=socket.getOutputStream();
             if(tokenDelayMillis>0&&!tools){
                 out.write("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n".getBytes(StandardCharsets.US_ASCII));out.flush();streaming=true;
-                String text=delta.optString(streamField);
+                for(String field:streamFields==null?new String[]{streamField}:streamFields){String text=delta.optString(field);
                 for(int i=0;i<text.length();i++){
-                    JSONObject part=new JSONObject().put(streamField,text.substring(i,i+1));if(i==0)part.put("role","assistant");
-                    out.write(("data: "+new JSONObject(chunk.toString()).put("choices",new JSONArray().put(new JSONObject().put("index",0).put("delta",part).put("finish_reason",JSONObject.NULL)))+"\n\n").getBytes(StandardCharsets.UTF_8));out.flush();Thread.sleep(tokenDelayMillis);
-                }
+                    JSONObject part=new JSONObject().put(field,text.substring(i,i+1));if(i==0)part.put("role","assistant");
+                    out.write(("data: "+new JSONObject(chunk.toString()).put("choices",new JSONArray().put(new JSONObject().put("index",0).put("delta",part).put("finish_reason",JSONObject.NULL)))+"\n\n").getBytes(StandardCharsets.UTF_8));out.flush();if(onStream!=null)onStream.accept(field,text.substring(0,i+1));Thread.sleep(tokenDelayMillis);
+                }}
                 out.write(("data: "+new JSONObject(chunk.toString()).put("choices",new JSONArray().put(new JSONObject().put("index",0).put("delta",new JSONObject()).put("finish_reason",finishReason)))+"\n\ndata: [DONE]\n\n").getBytes(StandardCharsets.UTF_8));out.flush();streaming=false;
             }else{
                 byte[] response=data.getBytes(StandardCharsets.UTF_8);out.write(("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: "+response.length+"\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));out.write(response);out.flush();

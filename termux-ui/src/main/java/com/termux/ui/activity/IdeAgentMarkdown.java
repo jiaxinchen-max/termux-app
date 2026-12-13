@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Spanned;
+import android.text.SpannableStringBuilder;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -11,6 +12,8 @@ import androidx.core.graphics.ColorUtils;
 import com.termux.ui.R;
 import io.noties.markwon.AbstractMarkwonPlugin;
 import io.noties.markwon.Markwon;
+import io.noties.markwon.MarkwonConfiguration;
+import io.noties.markwon.MarkwonSpansFactory;
 import io.noties.markwon.SoftBreakAddsNewLinePlugin;
 import io.noties.markwon.core.MarkwonTheme;
 import io.noties.markwon.ext.strikethrough.StrikethroughPlugin;
@@ -19,9 +22,13 @@ import io.noties.markwon.ext.tables.TableTheme;
 import io.noties.markwon.syntax.SyntaxHighlightPlugin;
 import io.noties.markwon.syntax.Prism4jThemeDefault;
 import io.noties.markwon.syntax.Prism4jThemeDarkula;
+import io.noties.markwon.image.*;
+import io.noties.markwon.image.data.DataUriSchemeHandler;
+import io.noties.markwon.image.AsyncDrawableScheduler;
 import io.noties.prism4j.Prism4j;
 import io.noties.prism4j.annotations.PrismBundle;
 import com.termux.ui.ide.agent.IdeAgentToolOutput;
+import com.termux.ui.ide.agent.IdeStreamingMarkdown;
 import java.io.File;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
@@ -34,6 +41,7 @@ final class IdeAgentMarkdown implements AutoCloseable {
     private final Markwon markwon;
     private final Handler main=new Handler(Looper.getMainLooper());
     private final ExecutorService worker=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"ide-agent-markdown");t.setDaemon(true);return t;});
+    private final ExecutorService images=Executors.newFixedThreadPool(2,r->{Thread t=new Thread(r,"ide-agent-images");t.setDaemon(true);return t;});
     private final TextView output;
     private final Runnable rendered;
     private File historyDirectory;
@@ -41,12 +49,12 @@ final class IdeAgentMarkdown implements AutoCloseable {
     private final Map<TextView,State> states=new IdentityHashMap<>();
     private final LinkedHashMap<TextView,Snapshot> pending=new LinkedHashMap<>();
     private boolean working,closed;
-    private static final class State {String source="";File directory;long generation;}
+    private static final class State {String source="";File directory;long generation;boolean streaming;}
     private static final class Snapshot {
         final String text;final long generation;final File directory;final List<IdeAgentToolOutput> tools;
-        final TextView target;final Runnable rendered;final State state;
+        final TextView target;final Runnable rendered;final State state;final boolean streaming;
         Snapshot(TextView target,Runnable rendered,String text,File directory,List<IdeAgentToolOutput> tools,State state){
-            this.target=target;this.rendered=rendered;this.text=text;this.directory=directory;this.tools=tools;this.state=state;generation=state.generation;
+            this.target=target;this.rendered=rendered;this.text=text;this.directory=directory;this.tools=tools;this.state=state;generation=state.generation;streaming=state.streaming;
         }
     }
     IdeAgentMarkdown(TextView output,Runnable rendered){
@@ -60,8 +68,16 @@ final class IdeAgentMarkdown implements AutoCloseable {
             .tableHeaderRowBackgroundColor(background).tableOddRowBackgroundColor(background)
             .tableEvenRowBackgroundColor(android.graphics.Color.TRANSPARENT).build();
         boolean dark=ColorUtils.calculateLuminance(ContextCompat.getColor(context,R.color.local_games_background))<.5;
+        ImagesPlugin imagePlugin=ImagesPlugin.create(plugin->plugin.executorService(images).addSchemeHandler(DataUriSchemeHandler.create())
+            .addSchemeHandler(new IdeAgentImageHandler()).defaultMediaDecoder(DefaultDownScalingMediaDecoder.create(context.getResources(),1024,1024)));
         markwon=Markwon.builder(context).usePlugin(SoftBreakAddsNewLinePlugin.create())
             .usePlugin(StrikethroughPlugin.create()).usePlugin(TablePlugin.create(table))
+            .usePlugin(new AbstractMarkwonPlugin(){
+                @Override public void configureConfiguration(@NonNull MarkwonConfiguration.Builder builder){imagePlugin.configureConfiguration(builder);}
+                @Override public void configureSpansFactory(@NonNull MarkwonSpansFactory.Builder builder){imagePlugin.configureSpansFactory(builder);}
+                // Retained image spans keep their in-flight loader; only removed spans are cancelled.
+                @Override public void afterSetText(@NonNull TextView view){imagePlugin.afterSetText(view);}
+            })
             .usePlugin(SyntaxHighlightPlugin.create(new Prism4j(new IdeAgentGrammarLocator()),
                 dark?Prism4jThemeDarkula.create():Prism4jThemeDefault.create()))
             .usePlugin(new AbstractMarkwonPlugin(){
@@ -73,30 +89,47 @@ final class IdeAgentMarkdown implements AutoCloseable {
             }).build();
     }
     synchronized void render(String text){render(text,null,Collections.emptyList());}
-    synchronized void render(String text,File directory,List<IdeAgentToolOutput> tools){enqueue(output,rendered,text,directory,tools);}
-    synchronized void renderInto(TextView target,String text,Runnable changed){enqueue(target,changed,text,null,Collections.emptyList());}
-    private void enqueue(TextView target,Runnable changed,String text,File directory,List<IdeAgentToolOutput> tools){
+    synchronized void render(String text,File directory,List<IdeAgentToolOutput> tools){enqueue(output,rendered,text,directory,tools,false);}
+    synchronized void renderInto(TextView target,String text,Runnable changed){renderInto(target,text,false,changed);}
+    synchronized void renderInto(TextView target,String text,boolean streaming,Runnable changed){enqueue(target,changed,text,null,Collections.emptyList(),streaming);}
+    private void enqueue(TextView target,Runnable changed,String text,File directory,List<IdeAgentToolOutput> tools,boolean streaming){
         if(closed)return;State state=states.get(target);if(state==null){state=new State();states.put(target,state);}
-        if(text.equals(state.source)&&Objects.equals(directory,state.directory))return;
-        if(!text.startsWith(state.source)||!Objects.equals(directory,state.directory))state.generation++;
-        state.source=text;state.directory=directory;pending.put(target,new Snapshot(target,changed,text,directory,tools,state));
+        if(text.equals(state.source)&&Objects.equals(directory,state.directory)&&state.streaming==streaming)return;
+        if(!text.startsWith(state.source)||!Objects.equals(directory,state.directory)||state.streaming!=streaming)state.generation++;
+        state.source=text;state.directory=directory;state.streaming=streaming;pending.put(target,new Snapshot(target,changed,text,directory,tools,state));
         if(!working){working=true;worker.execute(this::drain);}
     }
-    synchronized void forget(TextView target){states.remove(target);pending.remove(target);}
+    synchronized void forget(TextView target){AsyncDrawableScheduler.unschedule(target);states.remove(target);pending.remove(target);}
     private void drain(){
         for(;;){
             final Snapshot snapshot;
             synchronized(this){if(closed||pending.isEmpty()){working=false;return;}Iterator<Snapshot> iterator=pending.values().iterator();snapshot=iterator.next();iterator.remove();}
             if(!Objects.equals(historyDirectory,snapshot.directory)){history=IdeAgentToolOutput.history(snapshot.directory);historyDirectory=snapshot.directory;}
-            String formatted=snapshot.text;
+            String formatted=IdeStreamingMarkdown.visible(snapshot.text,snapshot.streaming);
             for(IdeAgentToolOutput tool:history)formatted=tool.render(formatted);
             for(IdeAgentToolOutput tool:snapshot.tools)formatted=tool.render(formatted);
             Spanned styled=markwon.toMarkdown(formatted);
             synchronized(this){if(closed)return;
                 main.post(()->{synchronized(this){if(closed||states.get(snapshot.target)!=snapshot.state||snapshot.generation!=snapshot.state.generation)return;}
-                    markwon.setParsedMarkdown(snapshot.target,styled);snapshot.rendered.run();});
+                    markwon.setParsedMarkdown(snapshot.target,retainImages(snapshot.target,styled));snapshot.rendered.run();});
             }
         }
     }
-    @Override public synchronized void close(){closed=true;pending.clear();states.clear();main.removeCallbacksAndMessages(null);worker.shutdownNow();}
+    private static Spanned retainImages(TextView target,Spanned styled){
+        CharSequence previous=target.getText();if(!(previous instanceof Spanned))return styled;
+        Map<String,ArrayDeque<AsyncDrawableSpan>> retained=new HashMap<>();
+        for(AsyncDrawableSpan span:((Spanned)previous).getSpans(0,previous.length(),AsyncDrawableSpan.class))
+            retained.computeIfAbsent(span.getDrawable().getDestination(),key->new ArrayDeque<>()).add(span);
+        if(retained.isEmpty())return styled;
+        SpannableStringBuilder result=new SpannableStringBuilder(styled);
+        for(AsyncDrawableSpan span:styled.getSpans(0,styled.length(),AsyncDrawableSpan.class)){
+            ArrayDeque<AsyncDrawableSpan> matches=retained.get(span.getDrawable().getDestination());
+            if(matches!=null&&!matches.isEmpty()){
+                result.removeSpan(span);result.setSpan(matches.remove(),styled.getSpanStart(span),styled.getSpanEnd(span),styled.getSpanFlags(span));
+            }
+        }
+        for(ArrayDeque<AsyncDrawableSpan> removed:retained.values())for(AsyncDrawableSpan span:removed)span.getDrawable().setCallback2(null);
+        return result;
+    }
+    @Override public synchronized void close(){closed=true;for(TextView target:states.keySet())AsyncDrawableScheduler.unschedule(target);pending.clear();states.clear();main.removeCallbacksAndMessages(null);worker.shutdownNow();images.shutdownNow();}
 }

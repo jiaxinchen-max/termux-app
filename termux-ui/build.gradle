@@ -103,6 +103,7 @@ dependencies {
     implementation "io.noties.markwon:core:$markwonVersion"
     implementation "io.noties.markwon:ext-strikethrough:$markwonVersion"
     implementation "io.noties.markwon:ext-tables:$markwonVersion"
+    implementation "io.noties.markwon:image:$markwonVersion"
     implementation("io.noties.markwon:syntax-highlight:$markwonVersion") {
         // Prism's legacy annotations duplicate the newer annotations already supplied by the editor.
         exclude group: 'org.jetbrains', module: 'annotations-java5'

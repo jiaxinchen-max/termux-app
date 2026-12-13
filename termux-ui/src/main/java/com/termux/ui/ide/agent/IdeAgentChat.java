@@ -9,13 +9,14 @@ import java.util.*;
 
 /** Small display adapter for pi's typed messages. It never rewrites model or transcript storage. */
 public final class IdeAgentChat {
-    public static final String USER="user",ASSISTANT="assistant",TOOL="tool",SYSTEM="system";
+    public static final String USER="user",ASSISTANT="assistant",THINKING="thinking",TOOL="tool",SYSTEM="system";
     public static final int LIMIT=160000,MAX_MESSAGES=200;
     private IdeAgentChat(){}
     public static String responseNotice(String reason){return "length".equals(reason)?"模型达到输出长度上限，本轮未完成。若没有正文，请降低或关闭思考，或提高输出上限。":"模型结束了响应，但未返回正文。请检查模型的思考设置及服务端输出。";}
     public static final class Message {
-        public final String id,role,title,text;public final boolean error;
-        public Message(String id,String role,String title,String text,boolean error){this.id=id;this.role=role;this.title=title;this.text=text;this.error=error;}
+        public final String id,role,title,text;public final boolean error,streaming;
+        public Message(String id,String role,String title,String text,boolean error){this(id,role,title,text,error,false);}
+        public Message(String id,String role,String title,String text,boolean error,boolean streaming){this.id=id;this.role=role;this.title=title;this.text=text;this.error=error;this.streaming=streaming;}
     }
     /** Captured before a new prompt can append to the journal, preventing history/live duplication. */
     public static final class Source {
@@ -40,7 +41,12 @@ public final class IdeAgentChat {
                     String role=message.optString("role"),text=content(message.opt("content"));
                     if(ASSISTANT.equals(role)&&"length".equals(message.optString("stopReason")))out.add(new Message("sdk:"+leaf+":notice",SYSTEM,"错误",responseNotice("length"),true));
                     if(ASSISTANT.equals(role)&&text.isEmpty()&&"error".equals(message.optString("stopReason"))){role=SYSTEM;text=message.optString("errorMessage");}
-                    if(!text.isEmpty()&&(USER.equals(role)||ASSISTANT.equals(role)||SYSTEM.equals(role)||"toolResult".equals(role))){
+                    if(ASSISTANT.equals(role)&&message.optJSONArray("content")!=null){
+                        JSONArray blocks=message.optJSONArray("content");for(int i=blocks.length()-1;i>=0;i--){JSONObject block=blocks.optJSONObject(i);if(block==null)continue;
+                            String kind=block.optString("type"),value="thinking".equals(kind)?block.optString("thinking"):"text".equals(kind)?block.optString("text"):"";
+                            if(!value.isEmpty()){out.add(new Message("sdk:"+leaf+":"+i,"thinking".equals(kind)?THINKING:ASSISTANT,"thinking".equals(kind)?"思考":"Agent",value,false));total+=value.length();}
+                        }
+                    }else if(!text.isEmpty()&&(USER.equals(role)||ASSISTANT.equals(role)||SYSTEM.equals(role)||"toolResult".equals(role))){
                         boolean tool="toolResult".equals(role);if(tool&&text.length()>12000)text=text.substring(0,12000);
                         out.add(new Message("sdk:"+leaf,tool?TOOL:role,SYSTEM.equals(role)?"错误":message.optString("toolName"),text,SYSTEM.equals(role)||message.optBoolean("isError")));total+=text.length();
                     }
@@ -63,20 +69,27 @@ public final class IdeAgentChat {
         }
     }
     private static final class Mutable {
-        final String id=UUID.randomUUID().toString(),role,title;final boolean error;final StringBuilder text;String activity="";
+        final String id=UUID.randomUUID().toString(),role,title;final boolean error;final StringBuilder text;String activity="";boolean streaming;
         Mutable(String role,String title,String text,boolean error){this.role=role;this.title=title;this.text=new StringBuilder(text);this.error=error;}
     }
     public static final class Buffer {
         private final List<Mutable> messages=new ArrayList<>();private int length;
         public void append(String label,String text){
+            finish();
             String role=label.startsWith("你")?USER:"Agent".equals(label)?ASSISTANT:label.startsWith("工具")?TOOL:SYSTEM;
             messages.add(new Mutable(role,label,text,"工具失败".equals(label)||"错误".equals(label)));length+=text.length();trim();
         }
         public void delta(String text){
-            if(messages.isEmpty()||!ASSISTANT.equals(messages.get(messages.size()-1).role))messages.add(new Mutable(ASSISTANT,"Agent","",false));
-            messages.get(messages.size()-1).text.append(text);length+=text.length();trim();
+            channel(ASSISTANT,"Agent",text);
         }
+        public void thinking(String text){channel(THINKING,"思考",text);}
+        private void channel(String role,String title,String value){
+            if(messages.isEmpty()||!role.equals(messages.get(messages.size()-1).role)){finish();messages.add(new Mutable(role,title,"",false));}
+            Mutable last=messages.get(messages.size()-1);last.streaming=true;last.text.append(value);length+=value.length();trim();
+        }
+        public void finish(){for(Mutable row:messages)row.streaming=false;}
         public void activity(String value){
+            if(!messages.isEmpty()&&THINKING.equals(messages.get(messages.size()-1).role))return;
             if(messages.isEmpty()||!ASSISTANT.equals(messages.get(messages.size()-1).role))messages.add(new Mutable(ASSISTANT,"Agent","",false));
             Mutable last=messages.get(messages.size()-1);if(last.text.length()==0)last.activity=value;
         }
@@ -87,7 +100,7 @@ public final class IdeAgentChat {
         public List<Message> snapshot(boolean running){
             List<Message> out=new ArrayList<>();for(int i=0;i<messages.size();i++){Mutable value=messages.get(i);
                 if(value.text.length()==0&&(!running||i!=messages.size()-1))continue;
-                out.add(new Message(value.id,value.role,value.title,value.text.length()==0&&running?value.activity:value.text.toString(),value.error));
+                out.add(new Message(value.id,value.role,value.title,value.text.length()==0&&running?value.activity:value.text.toString(),value.error,running&&value.streaming));
             }return out;
         }
     }

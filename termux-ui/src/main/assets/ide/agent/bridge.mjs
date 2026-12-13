@@ -150,7 +150,7 @@ async function configure(config) {
     if(event.type==='message_update'){
       const delta=event.assistantMessageEvent;
       if(delta?.type==='text_delta')emit({type:'text',text:delta.delta});
-      if(delta?.type==='thinking_delta'){thinkingChars+=delta.delta.length;activity('thinking');}
+      if(delta?.type==='thinking_delta'){thinkingChars+=delta.delta.length;emit({type:'thinking',text:delta.delta});activity('thinking');}
       if(delta?.type==='toolcall_delta'){argumentChars+=(delta.delta||'').length;activity('tool_arguments');}
     }
     if (event.type === 'tool_execution_start') emit({type: 'tool_start', tool: event.toolName});
@@ -161,6 +161,7 @@ async function configure(config) {
     if (event.type === 'message_end' && event.message?.role === 'assistant' && event.message.stopReason === 'error')
       emit({type: 'error', message: event.message.errorMessage || '模型请求失败'});
     if(event.type==='message_end'&&event.message?.role==='assistant'){
+      emit({type:'message_complete'});
       const message=event.message,hasText=message.content?.some(c=>c.type==='text'&&c.text?.trim()),hasTool=message.content?.some(c=>c.type==='toolCall');
       if(message.stopReason==='length'||message.stopReason==='stop'&&!hasText&&!hasTool)
         emit({type:'response_end',reason:message.stopReason==='length'?'length':'empty',has_text:!!hasText,thinking_chars:thinkingChars,output_limit:config.maxTokens});

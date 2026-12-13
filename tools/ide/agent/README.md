@@ -202,18 +202,15 @@ preserve the selection. The provider session receives the selected thinking
 level; reasoning requests retain the SDK/server temperature instead of forcing
 zero. These controls do not replace the configured output-token limit.
 
-Text deltas refresh at most once every 60 ms without postponing the next refresh.
-Thinking and tool-argument deltas also produce bounded progress events (at most
-five per second). The current assistant placeholder and header show received
-character counts while the provider is still generating; raw reasoning and
-unfinished tool arguments are not rendered as answer text. Normal text deltas
-replace the placeholder rather than append to it. A provider `length` finish
-reason produces an explicit incomplete-output notice, including after restoring
-an old thinking-only journal entry. It is not reported as a successful empty
-reply or network timeout. Output budgets may be consumed by reasoning before
-any answer exists; users retain control of thinking mode and output-token limits.
-The adapter does not silently disable thinking, change saved service settings,
-retry an exhausted response or extend the existing whole-turn deadline.
+Text and thinking deltas refresh at most once every 60 ms without postponing
+the next refresh. Thinking content has its own collapsible row: expanded while
+first streaming, collapsed when restoring history. It is not mixed into answer
+text. The header reports the current phase without replacing content with
+character counts. Unfinished tool arguments remain a status indicator.
+A provider `length` finish reason produces an explicit incomplete-output notice,
+including after restoring an old thinking-only journal entry. It is not reported
+as a successful empty reply or network timeout. The adapter does not change saved
+thinking settings, retry exhausted responses or extend the whole-turn deadline.
 The transcript follows new text without moving input focus; scrolling up pauses
 following, and returning to the bottom resumes it. The Agent composer uses the
 IDE's existing IME translation controller: the workspace keeps its measured size
@@ -239,13 +236,24 @@ uses Markwon's syntax-highlight plugin and Prism4j 2.0.0 (Apache-2.0), bundling
 Java/Kotlin/Groovy/C/C++/JSON/markup/Python/JavaScript and their clike dependency;
 unknown or unlabelled languages retain plain monospace code blocks.
 Headings, emphasis, lists, quotes, links, inline code and fenced code blocks
-render during streaming and when restoring history. Soft line breaks remain
+render during streaming and when restoring history. Prose displays immediately;
+fenced code waits for its closing line, tables wait for a terminating blank or
+non-table line, and images wait for complete Markdown syntax. Message completion
+or interruption releases any remaining tail. Soft line breaks remain
 visible, code colors use the IDE palette, and selectable text remains available.
 Markdown parsing runs on one panel-owned worker with one coalesced pending
 snapshot; completed streaming snapshots are displayed even while newer tokens
 arrive. Replaced history invalidates older results, and detaching cancels work.
-No WebView or image network loader is introduced. Code and table colors use the
-IDE palette. Raw transcripts and pi's actual model context retain their data.
+Image spans are retained across appended snapshots, so later text cannot cancel
+an image that is still loading. Removed spans and closed panels cancel loading.
+Images reuse Markwon image 4.6.2 (Apache-2.0), with data URI and bounded HTTP(S)
+handlers. HTTP follows the existing Android network policy; file/content paths
+and URLs embedding credentials are unsupported. Network images have 10-second
+connect/read deadlines, a 4 MiB response limit and a 4 MiB byte cache; decoded
+images use Markwon's downsampling decoder with a 1024 × 1024 target. Two panel-owned image workers and
+drawable callbacks are released when the panel closes. No WebView is introduced.
+Code and table colors use the IDE palette. Raw transcripts and pi's actual model
+context retain their data.
 
 Tool output is literal text rather than assistant Markdown. A small presentation
 adapter uses exact tool-result text from the pinned pi SDK journal and current

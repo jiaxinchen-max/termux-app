@@ -29,8 +29,11 @@ public class IdeAgentChatTest {
     @Test public void activityIsTransientAndNeverPrefixesTheAnswer(){
         IdeAgentChat.Buffer b=new IdeAgentChat.Buffer();b.append("Agent","");b.activity("正在思考 · 已接收 200 字符");assertTrue(b.snapshot(true).get(0).text.contains("200"));assertTrue(b.snapshot(false).isEmpty());b.delta("answer");assertEquals("answer",b.snapshot(true).get(0).text);
     }
-    @Test public void thinkingOnlyLengthRestoresAnExplicitFailureWithoutExposingReasoning()throws Exception {
+    @Test public void thinkingIsASeparateStreamingChannelAndNeverPrefixesTheAnswer(){
+        IdeAgentChat.Buffer b=new IdeAgentChat.Buffer();b.append("Agent","");b.thinking("先检查");assertEquals(IdeAgentChat.THINKING,b.snapshot(true).get(0).role);assertTrue(b.snapshot(true).get(0).streaming);b.thinking("源码");b.delta("实际答案");List<IdeAgentChat.Message> rows=b.snapshot(true);assertEquals("先检查源码",rows.get(0).text);assertFalse(rows.get(0).streaming);assertEquals("实际答案",rows.get(1).text);b.finish();assertFalse(b.snapshot(true).get(1).streaming);
+    }
+    @Test public void thinkingOnlyLengthRestoresThinkingAndExplicitFailureSeparately()throws Exception {
         File dir=temporary.newFolder(),sdk=new File(dir,"sdk");assertTrue(sdk.mkdir());Files.write(new File(sdk,"history.jsonl").toPath(),("{\"type\":\"message\",\"id\":\"a\",\"parentId\":null,\"message\":{\"role\":\"assistant\",\"stopReason\":\"length\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"PRIVATE_REASONING\"}]}}\n").getBytes(StandardCharsets.UTF_8));
-        List<IdeAgentChat.Message> messages=new IdeAgentChat.Source(dir,"",null).read();assertEquals(1,messages.size());assertTrue(messages.get(0).error);assertTrue(messages.get(0).text.contains("输出长度上限"));assertFalse(messages.get(0).text.contains("PRIVATE_REASONING"));
+        List<IdeAgentChat.Message> messages=new IdeAgentChat.Source(dir,"",null).read();assertEquals(2,messages.size());assertEquals(IdeAgentChat.THINKING,messages.get(0).role);assertEquals("PRIVATE_REASONING",messages.get(0).text);assertTrue(messages.get(1).error);assertTrue(messages.get(1).text.contains("输出长度上限"));
     }
 }

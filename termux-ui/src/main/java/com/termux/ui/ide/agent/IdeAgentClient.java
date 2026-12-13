@@ -193,10 +193,12 @@ public final class IdeAgentClient implements AutoCloseable {
                 changed();break;
             case "activity":{
                 if("waiting".equals(event.optString("phase")))incompleteResponse=false;
-                String phase=event.optString("phase"),value="thinking".equals(phase)?"正在思考 · 已接收 "+event.optLong("thinking_chars")+" 字符":"tool_arguments".equals(phase)?"正在生成工具参数 · 已接收 "+event.optLong("argument_chars")+" 字符":"等待模型响应";
+                String phase=event.optString("phase"),value="thinking".equals(phase)?"正在思考":"tool_arguments".equals(phase)?"正在准备工具调用":"等待模型响应";
                 synchronized(this){chat.activity(value);}status(value);break;
             }
             case "text": text(event.getString("text"));status("正在输出");break;
+            case "thinking":synchronized(this){chat.thinking(redact(event.getString("text")));}status("正在思考");break;
+            case "message_complete":synchronized(this){chat.finish();}changed();break;
             case "response_end":incompleteResponse=true;append("错误",IdeAgentChat.responseNotice(event.optString("reason")));persist("running",false);break;
             case "tool_start": status("工具："+event.optString("tool"));break;
             case "tool_end": synchronized(this){toolOutputs.add(new IdeAgentToolOutput(event.optString("tool"),event.optBoolean("error"),redact(event.optString("text"))));if(toolOutputs.size()>256)toolOutputs.remove(0);}append(event.optBoolean("error")?"工具失败":"工具 · "+event.optString("tool"),event.optString("text"));persist("running",false);break;
@@ -232,7 +234,7 @@ public final class IdeAgentClient implements AutoCloseable {
     }
     private synchronized void completeTurn() {
         if(!steering.isEmpty()||closed)return;
-        running=false;interrupted=false;approval=null;approvals.clear();ideGrants.clear();persist("idle",false);main.removeCallbacks(deadline);status(incompleteResponse?"未完成：模型未返回完整回答":"就绪");
+        chat.finish();running=false;interrupted=false;approval=null;approvals.clear();ideGrants.clear();persist("idle",false);main.removeCallbacks(deadline);status(incompleteResponse?"未完成：模型未返回完整回答":"就绪");
         main.post(()->{Listener target=listener;if(target!=null&&!running)target.finished();});
     }
     private synchronized void showApproval(){

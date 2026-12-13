@@ -46,13 +46,42 @@ public class IdeAgentInteractionDeviceTest {
             try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
                 await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,10000);
                 scenario.onActivity(a->{try{Object s=field(a,IdeActivity.class,"session");Field f=s.getClass().getDeclaredField("agent");f.setAccessible(true);f.set(s,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception e){throw new RuntimeException(e);}});
-                client.prompt("THINKING_STREAM");await(scenario,a->owner.running&&messageText(a.findViewById(R.id.ide_agent_transcript),"正在思考 · 已接收")!=null,20000);
+                client.prompt("THINKING_STREAM");await(scenario,a->owner.running&&messageText(a.findViewById(R.id.ide_agent_transcript),"PRIVATE_REASONING_TEST")!=null,20000);
                 assertTrue(model.streaming);await(scenario,a->!owner.running,15000);model.check();assertTrue(owner.status,owner.status.contains("未完成"));
                 await(scenario,a->messageText(a.findViewById(R.id.ide_agent_transcript),"输出长度上限")!=null,5000);assertFalse(client.transcript().contains("PRIVATE_REASONING_TEST"));
-                List<IdeAgentChat.Message> restored=new IdeAgentChat.Source(owner.store.directory(owner.conversationId),"",null).read();assertTrue(restored.stream().anyMatch(m->m.text.contains("输出长度上限")));assertTrue(restored.stream().noneMatch(m->m.text.contains("PRIVATE_REASONING_TEST")));
+                List<IdeAgentChat.Message> restored=new IdeAgentChat.Source(owner.store.directory(owner.conversationId),"",null).read();assertTrue(restored.stream().anyMatch(m->m.text.contains("输出长度上限")));assertTrue(restored.stream().anyMatch(m->m.role.equals(IdeAgentChat.THINKING)&&m.text.contains("PRIVATE_REASONING_TEST")));
             }
         }finally{if(client!=null){client.close();client.awaitClosed(12000);}ws.deleteTree(project);IdeAgentMemoryDeviceTest.remove(new IdeAgentStore(new File(app.getNoBackupFilesDir(),"ide-agent"),project).projectDirectory.toPath());}
     }
+
+    @Test(timeout=90000) public void thinkingAndProseStreamWhileStructuredBlocksWait()throws Exception {
+        IdeWorkspace ws=new IdeWorkspace(new File(app.getFilesDir(),"home/projects"));File project=ws.project("AgentBlocks-"+UUID.randomUUID());assertTrue(project.mkdir());ws.markCreated(project);IdeAgentClient client=null;
+        android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(4,4,android.graphics.Bitmap.Config.ARGB_8888);bitmap.eraseColor(android.graphics.Color.BLUE);ByteArrayOutputStream png=new ByteArrayOutputStream();bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,png);bitmap.recycle();
+        String image=android.util.Base64.encodeToString(png.toByteArray(),android.util.Base64.NO_WRAP);
+        String answer="PROSE_LIVE\n\n```java\nint CODE_PENDING = 42; // "+"x".repeat(240)+"\n```\nCODE_DONE\n\n| Key | Value |\n| --- | --- |\n| TABLE_PENDING | "+"v".repeat(240)+" |\n\nTABLE_DONE\n\n![IMAGE_PENDING](data:image/png;base64,"+image+")\nIMAGE_DONE\n\n"+"tail ".repeat(100);
+        try(IdeAgentMemoryDeviceTest.Model model=new IdeAgentMemoryDeviceTest.Model()){
+            CountDownLatch codeGate=new CountDownLatch(1),tableGate=new CountDownLatch(1),imageGate=new CountDownLatch(1);
+            model.onStream=(field,sent)->{if(!field.equals("content"))return;CountDownLatch gate=sent.endsWith("CODE_PENDING")?codeGate:sent.endsWith("TABLE_PENDING")?tableGate:sent.endsWith("IMAGE_PENDING")?imageGate:null;if(gate!=null)try{assertTrue("Block checkpoint not released",gate.await(15,TimeUnit.SECONDS));}catch(InterruptedException e){throw new RuntimeException(e);}};
+            model.tokenDelayMillis=8;model.streamFields=new String[]{"reasoning_content","content"};model.reply=request->new org.json.JSONObject().put("reasoning_content","THOUGHT_LIVE "+"thinking ".repeat(30)).put("content",answer);
+            IdePreference.setEnabled(app,true);app.getSharedPreferences("termux_ide",0).edit().putString("workspace_shortcuts","FILES,AGENT").commit();
+            client=new IdeAgentClient(app,project,false,new IdeAgentSettings(model.url(),"fixture-model","fixture",0).withChoices(Collections.singletonList("fixture-model"),Collections.emptyList()).withMode("plan"),null);IdeAgentClient owner=client;
+            try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
+                await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,10000);
+                scenario.onActivity(a->{try{Object session=field(a,IdeActivity.class,"session");Field f=session.getClass().getDeclaredField("agent");f.setAccessible(true);IdeAgentClient old=(IdeAgentClient)f.get(session);if(old!=null)old.close();f.set(session,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception e){throw new RuntimeException(e);}});
+                client.prompt("BLOCK_STREAM");await(scenario,a->owner.running&&messageText(a.findViewById(R.id.ide_agent_transcript),"THOUGHT_LIVE")!=null,20000);
+                await(scenario,a->owner.transcript().contains("CODE_PENDING")&&!owner.transcript().contains("CODE_DONE")&&messageText(a.findViewById(R.id.ide_agent_transcript),"PROSE_LIVE")!=null,10000);
+                scenario.onActivity(a->assertNull("Unclosed code was rendered",messageText(a.findViewById(R.id.ide_agent_transcript),"CODE_PENDING")));codeGate.countDown();
+                await(scenario,a->owner.transcript().contains("TABLE_PENDING")&&!owner.transcript().contains("TABLE_DONE")&&messageText(a.findViewById(R.id.ide_agent_transcript),"CODE_DONE")!=null,10000);
+                scenario.onActivity(a->{assertNull("Incomplete table was rendered",messageText(a.findViewById(R.id.ide_agent_transcript),"TABLE_PENDING"));assertTrue(hasSpan(messageText(a.findViewById(R.id.ide_agent_transcript),"CODE_DONE"),"CodeBlockSpan"));});tableGate.countDown();
+                await(scenario,a->owner.transcript().contains("IMAGE_PENDING")&&!owner.transcript().contains("IMAGE_DONE")&&messageText(a.findViewById(R.id.ide_agent_transcript),"TABLE_DONE")!=null,10000);
+                scenario.onActivity(a->{CharSequence text=messageText(a.findViewById(R.id.ide_agent_transcript),"TABLE_DONE");assertTrue(hasSpan(text,"TableSpan"));assertFalse("Partial image was rendered",hasSpan(text,"AsyncDrawableSpan"));});imageGate.countDown();
+                AtomicReference<String> imageState=new AtomicReference<>();
+                try{await(scenario,a->{CharSequence text=messageText(a.findViewById(R.id.ide_agent_transcript),"IMAGE_DONE");imageState.set("running="+owner.running+", received="+owner.transcript().contains("IMAGE_DONE")+", visible="+(text!=null));if(!(text instanceof android.text.Spanned))return false;io.noties.markwon.image.AsyncDrawableSpan[] spans=((android.text.Spanned)text).getSpans(0,text.length(),io.noties.markwon.image.AsyncDrawableSpan.class);imageState.set(imageState.get()+", spans="+spans.length+", decoded="+(spans.length>0&&spans[0].getDrawable().hasResult()));return owner.running&&spans.length==1&&spans[0].getDrawable().hasResult();},10000);}catch(AssertionError error){throw new AssertionError(imageState.get(),error);}
+                await(scenario,a->!owner.running,15000);model.check();assertFalse(owner.transcript().contains("THOUGHT_LIVE"));
+            }
+        }finally{if(client!=null){client.close();client.awaitClosed(12000);}ws.deleteTree(project);IdeAgentMemoryDeviceTest.remove(new IdeAgentStore(new File(app.getNoBackupFilesDir(),"ide-agent"),project).projectDirectory.toPath());}
+    }
+    private static boolean hasSpan(CharSequence text,String name){return text instanceof android.text.Spanned&&Arrays.stream(((android.text.Spanned)text).getSpans(0,text.length(),Object.class)).anyMatch(span->span.getClass().getSimpleName().equals(name));}
 
     @Test(timeout=90000) public void startupSteeringAndContinuousTokensReachTheModel()throws Exception {
         File base=Files.createTempDirectory(app.getCacheDir().toPath(),"agent-steer-").toFile(),project=new File(base,"project");assertTrue(project.mkdir());
