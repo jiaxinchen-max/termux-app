@@ -30,15 +30,22 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     private final Host host;
     private IdeAgentClient client;
     private final TextView status, transcript;
+    private final IdeAgentMarkdown markdown;
     private final TextView plan;
     private final EditText prompt;
     private final ScrollView scroll;
     private final ImageButton send;
+    private final Button stop;
+    private final TextView queued;
+    private boolean following=true, scrolling;
+    private float scrollTouchY;
+    private String shownTranscript="";
     private final Button modelChoice, toolChoice;
     private AlertDialog approval;
     private AlertDialog auxiliary;
     private String shownApproval;
     private boolean detached;
+    private final Runnable followBottom=()->{if(!detached&&following)scrollToBottom();};
     private boolean deleting;
     private final Runnable settings;
     private IdeAgentSettings preferences;
@@ -56,10 +63,21 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         tool(bar,R.string.ide_more,R.drawable.ide_ic_more_horizontal,()->{}).setOnClickListener(v->menu(v));
         addView(bar,new LayoutParams(-1,dp(36)));
         plan=new TextView(context);plan.setId(R.id.ide_agent_plan);plan.setTextSize(11);plan.setMaxLines(2);plan.setPadding(dp(4),0,dp(4),dp(4));plan.setOnClickListener(v->showPlan());addView(plan,new LayoutParams(-1,-2));
-        scroll=new ScrollView(context);scroll.setFillViewport(true);
+        scroll=new ScrollView(context);scroll.setId(R.id.ide_agent_scroll);scroll.setFillViewport(true);
+        scroll.setOnTouchListener((v,event)->{
+            if(event.getActionMasked()==MotionEvent.ACTION_DOWN){scrolling=true;scrollTouchY=event.getY();}
+            else if(event.getActionMasked()==MotionEvent.ACTION_MOVE){if(event.getY()-scrollTouchY>ViewConfiguration.get(context).getScaledTouchSlop())following=false;}
+            else if(event.getActionMasked()==MotionEvent.ACTION_UP||event.getActionMasked()==MotionEvent.ACTION_CANCEL){scrolling=false;following=atBottom();}
+            return false;
+        });
+        scroll.setOnScrollChangeListener((v,x,y,oldX,oldY)->{if(atBottom())following=true;else if(scrolling&&y<oldY)following=false;});
+        scroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->followLatest());
         transcript=new TextView(context);transcript.setId(R.id.ide_agent_transcript);transcript.setTextSize(12);transcript.setTextIsSelectable(true);
         transcript.setTextColor(color(R.color.local_games_on_surface));transcript.setLineSpacing(dp(3),1);transcript.setPadding(dp(4),dp(4),dp(4),dp(8));scroll.addView(transcript,new ScrollView.LayoutParams(-1,-2));
+        transcript.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->followLatest());
+        markdown=new IdeAgentMarkdown(transcript,this::followLatest);
         addView(scroll,new LayoutParams(-1,0,1));
+        queued=new TextView(context);queued.setId(R.id.ide_agent_queue);queued.setTextSize(11);queued.setTextColor(color(R.color.local_games_on_surface_secondary));addView(queued,new LayoutParams(-1,-2));
         LinearLayout composer=new LinearLayout(context);composer.setId(R.id.ide_agent_composer);composer.setOrientation(VERTICAL);
         composer.setPadding(dp(8),dp(6),dp(8),dp(6));
         GradientDrawable card=new GradientDrawable();card.setColor(color(R.color.ide_agent_composer_surface));card.setCornerRadius(dp(22));card.setStroke(dp(1),color(R.color.local_games_outline));
@@ -77,20 +95,21 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         LayoutParams modelWidth=new LayoutParams(0,dp(40),1);modelWidth.setMarginStart(dp(4));modelChoice.setLayoutParams(modelWidth);
         send=new ImageButton(context);send.setId(R.id.ide_agent_send);send.setPadding(dp(9),dp(9),dp(9),dp(9));
         GradientDrawable circle=new GradientDrawable();circle.setShape(GradientDrawable.OVAL);circle.setColor(color(R.color.ide_agent_send_surface));send.setBackground(circle);
-        send.setOnClickListener(v->{if(client.running){client.close();host.finished();changed();}else send();});
+        send.setOnClickListener(v->send());
+        stop=tool(actions,R.string.ide_agent_stop,R.drawable.ide_agent_ic_stop,()->{client.close();host.finished();changed();});stop.setId(R.id.ide_agent_stop_button);stop.setVisibility(GONE);
         LayoutParams sendSize=new LayoutParams(dp(38),dp(38));sendSize.setMarginStart(dp(6));actions.addView(send,sendSize);
         composer.addView(actions,new LayoutParams(-1,dp(42)));addView(composer,new LayoutParams(-1,-2));
         client=host.client(false);client.listen(this);
     }
     private void send() {
-        String text=prompt.getText().toString().trim();if(text.isEmpty()||client.running)return;
+        String text=prompt.getText().toString().trim();if(text.isEmpty())return;
         if(deleting)return;
         if(text.length()>64000){Toast.makeText(getContext(),"消息不能超过 64000 字符",Toast.LENGTH_LONG).show();return;}
         try{
             if(!IdeAgentSettings.load(getContext()).configured()){settings.run();return;}
             host.beforeSend(()->{
                 try{if(client.closed()){client.listen(null);client=host.client(false);client.listen(this);}
-                    client.prompt(text);prompt.setText("");changed();}
+                    if(client.running)client.steer(text);else client.prompt(text);following=true;prompt.setText("");changed();}
                 catch(Exception e){error(e);}
             });
         }catch(Exception e){error(e);}
@@ -98,20 +117,25 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     @Override public void changed() {
         if(detached)return;
         status.setText(client.title+"\n"+client.status);send.setEnabled(!deleting);
-        android.graphics.drawable.Drawable action=androidx.appcompat.content.res.AppCompatResources.getDrawable(getContext(),client.running?R.drawable.ide_agent_ic_stop:R.drawable.ide_agent_ic_send).mutate();
+        android.graphics.drawable.Drawable action=androidx.appcompat.content.res.AppCompatResources.getDrawable(getContext(),R.drawable.ide_agent_ic_send).mutate();
         action.setTint(color(R.color.ide_agent_send_foreground));send.setImageDrawable(action);send.setAlpha(deleting?.4f:1f);
-        send.setContentDescription(getContext().getString(client.running?R.string.ide_agent_stop:R.string.ide_agent_send));
+        send.setContentDescription(getContext().getString(client.running?R.string.ide_agent_steer:R.string.ide_agent_send));
         androidx.appcompat.widget.TooltipCompat.setTooltipText(send,send.getContentDescription());
+        stop.setVisibility(client.running?VISIBLE:GONE);stop.setEnabled(!deleting);
+        int pending=client.pendingMessages();queued.setVisibility(pending==0?GONE:VISIBLE);queued.setText(getContext().getString(R.string.ide_agent_queued,pending));
         modelChoice.setEnabled(!client.running&&!deleting);toolChoice.setEnabled(!client.running&&!deleting);refreshChoices();
         JSONArray steps=client.plan();int done=0;String current="";
         for(int i=0;i<steps.length();i++){JSONObject step=steps.optJSONObject(i);if(step==null)continue;if("completed".equals(step.optString("status")))done++;if("in_progress".equals(step.optString("status")))current=step.optString("step");}
         plan.setVisibility(steps.length()==0?GONE:VISIBLE);plan.setText(done+"/"+steps.length()+"  "+current);
-        boolean follow=scroll.getChildAt(0).getHeight()-scroll.getHeight()-scroll.getScrollY()<dp(64);
         String value=client.transcript();
-        transcript.setText(value.isEmpty()?getContext().getString(R.string.ide_agent_intro):value);
+        String display=value.isEmpty()?getContext().getString(R.string.ide_agent_intro):value;
+        if(!display.equals(shownTranscript)){
+            if(!display.startsWith(shownTranscript))following=true;
+            shownTranscript=display;markdown.render(display);
+        }
         transcript.setGravity(value.isEmpty()?Gravity.CENTER:Gravity.START|Gravity.TOP);
         transcript.setTextColor(color(value.isEmpty()?R.color.local_games_on_surface_secondary:R.color.local_games_on_surface));
-        if(follow)scroll.post(()->scroll.fullScroll(View.FOCUS_DOWN));
+        followLatest();
         host.runningChanged();
     }
     @Override public void approval(JSONObject request) {
@@ -245,7 +269,10 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         StringBuilder text=new StringBuilder();JSONArray steps=client.plan();for(int i=0;i<steps.length();i++){JSONObject step=steps.optJSONObject(i);if(step!=null)text.append("completed".equals(step.optString("status"))?"✓ ":"in_progress".equals(step.optString("status"))?"→ ":"□ ").append(step.optString("step")).append('\n');}
         auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_agent_plan).setMessage(text.length()==0?getContext().getString(R.string.ide_agent_no_plan):text.toString()).setPositiveButton(android.R.string.ok,null).show();
     }
-    void detach(){detached=true;client.listen(null);if(approval!=null)approval.dismiss();if(auxiliary!=null)auxiliary.dismiss();}
+    private boolean atBottom(){return transcript.getHeight()-scroll.getHeight()-scroll.getScrollY()<=dp(24);}
+    private void scrollToBottom(){scroll.scrollTo(0,Math.max(0,transcript.getHeight()-scroll.getHeight()));}
+    private void followLatest(){scroll.removeCallbacks(followBottom);if(following)scroll.post(followBottom);}
+    void detach(){detached=true;markdown.close();scroll.removeCallbacks(followBottom);client.listen(null);if(approval!=null)approval.dismiss();if(auxiliary!=null)auxiliary.dismiss();}
     private void error(Exception error){Toast.makeText(getContext(),String.valueOf(error.getMessage()),Toast.LENGTH_LONG).show();}
     private Button tool(LinearLayout row,int title,int icon,Runnable click){
         Button button=IdeWorkspaceToolbar.iconButton(getContext(),title,icon);button.setPadding(dp(6),0,dp(6),0);button.setOnClickListener(v->click.run());row.addView(button,new LayoutParams(dp(36),dp(36)));return button;

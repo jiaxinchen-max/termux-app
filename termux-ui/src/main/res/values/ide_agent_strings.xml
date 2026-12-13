@@ -60,4 +60,9 @@
     <string name="ide_agent_models_too_large">The model list exceeds the size limit. Enter a model manually.</string>
     <item name="ide_agent_fetch_models" type="id"/>
     <item name="ide_agent_models_status" type="id"/>
+    <string name="ide_agent_steer">Send additional instruction</string>
+    <string name="ide_agent_queued">%1$d queued · added at the next model step</string>
+    <item name="ide_agent_stop_button" type="id"/>
+    <item name="ide_agent_queue" type="id"/>
+    <item name="ide_agent_scroll" type="id"/>
 </resources>

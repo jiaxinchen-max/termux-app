@@ -10,6 +10,8 @@ import { createRequire } from 'node:module';
 
 let session, key = '', root, checkedPath, active = false, closing = false;
 const approvals = new Map();
+const steering = new Map();
+let initialUser = false;
 const redact = value => key ? String(value).split(key).join('[REDACTED]') : String(value);
 const safeJson = value => JSON.stringify(value,(_,entry)=>typeof entry==='string'?redact(entry):entry);
 const emit = event => process.stdout.write(safeJson(event) + '\n');
@@ -108,6 +110,11 @@ async function configure(config) {
     sessionManager: manager
   }));
   session.subscribe(event => {
+    if(event.type==='message_start' && event.message?.role==='user') {
+      const text=typeof event.message.content==='string'?event.message.content:event.message.content?.filter(c=>c.type==='text').map(c=>c.text).join('\n');
+      if(initialUser)initialUser=false;
+      else for(const [id,value] of steering)if(value===text){steering.delete(id);emit({type:'steering_consumed',id});break;}
+    }
     if (event.type === 'message_update' && event.assistantMessageEvent?.type === 'text_delta')
       emit({type: 'text', text: event.assistantMessageEvent.delta});
     if (event.type === 'tool_execution_start') emit({type: 'tool_start', tool: event.toolName});
@@ -139,11 +146,26 @@ async function command(value) {
     await session?.abort();
     return;
   }
-  if (value.type !== 'prompt' || !session || active) throw new Error('Agent 尚未就绪或正在运行');
+  if (!['prompt','steer'].includes(value.type) || !session) throw new Error('Agent 尚未就绪');
   if (!value.text?.trim() || value.text.length > 64000) throw new Error('消息为空或过长');
+  const text=redact(value.text);
+  if(value.type==='steer')steering.set(value.id,text);
+  if(active){await session.steer(text);return;}
   active = true;
-  try { await session.prompt(redact(value.text)); }
-  finally { active = false; emit({type: 'done'}); }
+  try {
+    initialUser=value.type==='prompt';
+    await session.prompt(text,{expandPromptTemplates:false});
+    // A message may arrive after the SDK's last queue check but before prompt() returns.
+    // Reuse its public queue API and run that message rather than strand it until another turn.
+    while(!closing && session.pendingMessageCount>0){
+      const queued=session.clearQueue().steering;
+      if(!queued.length)break;
+      const next=session.prompt(queued[0],{expandPromptTemplates:false});
+      for(const message of queued.slice(1))await session.steer(message);
+      await next;
+    }
+  }
+  finally { active = false; initialUser=false; emit({type: 'done'}); }
 }
 
 let buffer = Buffer.alloc(0);
@@ -154,7 +176,10 @@ process.stdin.on('data', chunk => {
     const line = buffer.subarray(0, newline).toString('utf8');
     buffer = buffer.subarray(newline + 1);
     if (line.length > 524288) { emit({type: 'error', message: 'Agent 指令过长'}); continue; }
-    try { command(JSON.parse(line)).catch(e => emit({type: 'error', message: errorText(e), fatal: !session})); }
+    try { const value=JSON.parse(line);command(value).catch(e => {
+      if(value.type==='steer'){steering.delete(value.id);emit({type:'steering_rejected',id:value.id,message:errorText(e),idle:!active});}
+      else emit({type:'error',message:errorText(e),fatal:!session});
+    }); }
     catch (e) { emit({type: 'error', message: errorText(e)}); }
   }
   if (buffer.length > 1048576) shutdown();

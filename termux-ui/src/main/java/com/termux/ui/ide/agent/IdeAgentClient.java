@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Retainable project owner. No Activity reference; native supervisor reaps the complete child tree. */
 @androidx.annotation.RequiresApi(26)
@@ -42,9 +43,11 @@ public final class IdeAgentClient implements AutoCloseable {
     public volatile String title;
     public volatile JSONObject approval;
     private String pending, secret = "";
+    private final LinkedHashMap<String,String> steering = new LinkedHashMap<>();
+    private final AtomicBoolean refreshPending = new AtomicBoolean();
     private BufferedWriter input;
     private final Runnable deadline = () -> { append("系统", "本轮超时，已停止 Agent"); close(); };
-    private final Runnable notifyChanged = () -> { Listener target=listener; if(target!=null)target.changed(); };
+    private final Runnable notifyChanged = () -> { refreshPending.set(false); Listener target=listener; if(target!=null)target.changed(); };
 
     public IdeAgentClient(Context context, File project) throws Exception {
         this(context,project,false,null,null);
@@ -84,7 +87,20 @@ public final class IdeAgentClient implements AutoCloseable {
         catch(Exception error){persistenceFailed=true;transcript.append("\n会话保存失败：").append(error.getClass().getSimpleName());close();}
     }
     private void trim() { if (transcript.length()>160000) transcript.delete(0,transcript.length()-128000); }
-    private void changed() { main.removeCallbacks(notifyChanged); main.postDelayed(notifyChanged, 60); }
+    private void changed() { if (refreshPending.compareAndSet(false,true)) main.postDelayed(notifyChanged,60); }
+    public synchronized int pendingMessages() { return steering.size(); }
+    /** SDK steering is delivered between model/tool steps; an unsent draft is never submitted. */
+    public synchronized void steer(String message) throws Exception {
+        if(closed)throw new IOException("Agent 已停止，请重新发送");
+        if(!running){prompt(message);return;}
+        if(message.trim().isEmpty()||message.length()>64000)throw new IOException("消息为空或超过 64000 字符");
+        int length=message.length();for(String text:steering.values())length+=text.length();
+        if(steering.size()>=8||length>64000)throw new IOException("待处理消息已满，请等待后再发送");
+        String id=UUID.randomUUID().toString();steering.put(id,message);
+        try{if(ready)send(new JSONObject().put("type","steer").put("id",id).put("text",message));}
+        catch(Exception error){steering.remove(id);throw error;}
+        changed();
+    }
     private void status(String value) { status=redact(value); changed(); }
     public synchronized void prompt(String message) {
         if (closed || running || message.trim().isEmpty()) return;
@@ -147,8 +163,16 @@ public final class IdeAgentClient implements AutoCloseable {
         switch(event.getString("type")) {
             case "ready":
                 if(event.optInt("protocol")!=1)throw new IOException("Agent 协议不匹配");
-                ready=true;status("处理中");
-                send(new JSONObject().put("type","prompt").put("text",pending));pending=null;break;
+                synchronized(this){
+                    ready=true;status("处理中");
+                    send(new JSONObject().put("type","prompt").put("text",pending));pending=null;
+                    for(Map.Entry<String,String> entry:steering.entrySet())send(new JSONObject().put("type","steer").put("id",entry.getKey()).put("text",entry.getValue()));
+                }break;
+            case "steering_rejected":
+                synchronized(this){String message=steering.remove(event.optString("id"));if(message!=null)append("追加指令未处理",message+"\n"+event.optString("message"));if(event.optBoolean("idle"))completeTurn();}break;
+            case "steering_consumed":
+                synchronized(this){String message=steering.remove(event.optString("id"));if(message!=null){lastPrompt=message;append("你 · 追加指令",message);append("Agent","");persist("running",true);}}
+                changed();break;
             case "text": text(event.getString("text"));break;
             case "tool_start": status("工具："+event.optString("tool"));break;
             case "tool_end": append(event.optBoolean("error")?"工具失败":"工具 · "+event.optString("tool"),event.optString("text"));persist("running",false);break;
@@ -163,10 +187,14 @@ public final class IdeAgentClient implements AutoCloseable {
                 if(event.optBoolean("fatal"))close();
                 break;
             case "done":
-                running=false;interrupted=false;approval=null;persist("idle",false);main.removeCallbacks(deadline);status("就绪");
-                main.post(()->{Listener target=listener;if(target!=null)target.finished();});break;
+                completeTurn();break;
             default: break;
         }
+    }
+    private synchronized void completeTurn() {
+        if(!steering.isEmpty()||closed)return;
+        running=false;interrupted=false;approval=null;persist("idle",false);main.removeCallbacks(deadline);status("就绪");
+        main.post(()->{Listener target=listener;if(target!=null&&!running)target.finished();});
     }
     public void approve(String id,boolean allowed) {
         JSONObject request=approval;
@@ -183,7 +211,8 @@ public final class IdeAgentClient implements AutoCloseable {
         append("错误",error instanceof InterruptedException?"已停止":String.valueOf(error.getMessage())); close();
     }
     @Override public void close() {
-        if(closed)return;boolean wasRunning=running;closed=true;running=false;ready=false;approval=null;if(lease!=null)persist(wasRunning||interrupted?"interrupted":"idle",false);status("已停止");
+        if(closed)return;boolean wasRunning=running;closed=true;running=false;ready=false;approval=null;
+        synchronized(this){for(String message:steering.values())append("追加指令未处理 · 已停止",message);steering.clear();}if(lease!=null)persist(wasRunning||interrupted?"interrupted":"idle",false);status("已停止");
         main.removeCallbacks(deadline);runtime.cancel();
         File owned=job;if(owned!=null)IdeSupervisor.stop(owned);
         synchronized(this){if(input!=null)try{input.close();}catch(IOException ignored){}}

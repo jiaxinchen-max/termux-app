@@ -31,7 +31,7 @@ final class IdeImeController implements AutoCloseable, ViewTreeObserver.OnPreDra
     private boolean active = true, navigating;
     private float downX, downY;
     private long editorVersion;
-    private int selectionStart, selectionEnd;
+    private int selectionStart, selectionEnd, inputLength;
     private Object keyboardRequest;
 
     IdeImeController(Activity activity, View root, Anchor fallback) {
@@ -88,13 +88,23 @@ final class IdeImeController implements AutoCloseable, ViewTreeObserver.OnPreDra
             resume |= version != editorVersion || start != selectionStart || end != selectionEnd;
             editorVersion = version; selectionStart = start; selectionEnd = end;
         }
+        if(focus.getId()==R.id.ide_agent_prompt && focus instanceof android.widget.EditText){
+            android.widget.EditText input=(android.widget.EditText)focus;
+            resume |= input.length()!=inputLength || input.getSelectionStart()!=selectionStart || input.getSelectionEnd()!=selectionEnd;
+            inputLength=input.length();selectionStart=input.getSelectionStart();selectionEnd=input.getSelectionEnd();
+        }
         if (resume) navigating = false;
         if (focus != focused) { layer.setTranslationY(0); targetPan = 0; }
         focused = focus; keyboardRequest = request;
         Rect anchor = null;
         if (focus instanceof IdeCodeEditor) anchor = ((IdeCodeEditor)focus).imeAnchor();
         else if (focus instanceof TerminalView) anchor = ((TerminalView)focus).getTextCursorRect();
-        else anchor = fallback.get(focus);
+        else if(focus.getId()==R.id.ide_agent_prompt){
+            // Reveal the whole composer, including Send/Stop, without resizing any IDE pane.
+            View composer=layer.findViewById(R.id.ide_agent_composer);
+            if(composer!=null){int[] a=new int[2],b=new int[2];focus.getLocationOnScreen(a);composer.getLocationOnScreen(b);
+                anchor=new Rect(0,b[1]-a[1],focus.getWidth(),b[1]-a[1]+composer.getHeight());}
+        } else anchor = fallback.get(focus);
         // Browsing terminal history (or no guest caret bridge) must not drop an already
         // raised pane back under the keyboard. Hide/focus changes still reset it.
         if (anchor == null || navigating) return;

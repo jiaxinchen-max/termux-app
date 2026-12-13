@@ -159,19 +159,20 @@ public class IdeAgentMemoryDeviceTest {
         Files.write(new File(app.getExternalFilesDir(null),"ide-agent-memory-trace.log").toPath(),client.transcript().getBytes(StandardCharsets.UTF_8));
         assertFalse(client.transcript(),client.closed());assertFalse(client.transcript(),client.running);assertTrue(client.transcript(),client.transcript().contains(expected));
     }
-    private static String lastUser(JSONObject request)throws Exception{
+    static String lastUser(JSONObject request)throws Exception{
         JSONArray m=request.getJSONArray("messages");for(int i=m.length()-1;i>=0;i--)if(m.getJSONObject(i).optString("role").equals("user")){
             Object content=m.getJSONObject(i).opt("content");if(content instanceof JSONArray){StringBuilder text=new StringBuilder();JSONArray a=(JSONArray)content;for(int j=0;j<a.length();j++)if(a.getJSONObject(j).optString("type").equals("text"))text.append(a.getJSONObject(j).optString("text"));return text.toString();}return String.valueOf(content);
         }return "";
     }
     private static int toolResults(JSONObject request)throws Exception{JSONArray m=request.getJSONArray("messages");int n=0;for(int i=m.length()-1;i>=0;i--){String role=m.getJSONObject(i).optString("role");if(role.equals("user"))break;if(role.equals("tool"))n++;}return n;}
-    private static JSONObject answer(String text)throws Exception{return new JSONObject().put("content",text);}
+    static JSONObject answer(String text)throws Exception{return new JSONObject().put("content",text);}
     private static JSONObject call(String name,JSONObject args)throws Exception{return new JSONObject().put("id","call_"+UUID.randomUUID()).put("type","function").put("function",new JSONObject().put("name",name).put("arguments",args.toString()));}
     private static JSONObject calls(JSONObject... calls)throws Exception{return new JSONObject().put("tool_calls",new JSONArray(Arrays.asList(calls)));}
     static void remove(Path path)throws IOException{if(Files.isDirectory(path,LinkOption.NOFOLLOW_LINKS))try(DirectoryStream<Path> stream=Files.newDirectoryStream(path)){for(Path p:stream)remove(p);}Files.deleteIfExists(path);}
     interface Reply{JSONObject respond(JSONObject request)throws Exception;}
     static final class Model implements AutoCloseable {
         final ServerSocket server=new ServerSocket(0,8,InetAddress.getByName("127.0.0.1"));
+        volatile int tokenDelayMillis;volatile boolean streaming;
         volatile Reply reply;volatile Throwable failure;final AtomicInteger requests=new AtomicInteger();volatile boolean closed;
         Model()throws Exception{Thread t=new Thread(this::loop,"agent-model-fixture");t.setDaemon(true);t.start();}
         String url(){return "http://127.0.0.1:"+server.getLocalPort()+"/v1";}
@@ -185,7 +186,18 @@ public class IdeAgentMemoryDeviceTest {
             JSONObject chunk=new JSONObject().put("id","fixture").put("object","chat.completion.chunk").put("created",1).put("model","fixture-model");
             String data="data: "+new JSONObject(chunk.toString()).put("choices",new JSONArray().put(new JSONObject().put("index",0).put("delta",delta).put("finish_reason",JSONObject.NULL)))+"\n\n";
             data+="data: "+new JSONObject(chunk.toString()).put("choices",new JSONArray().put(new JSONObject().put("index",0).put("delta",new JSONObject()).put("finish_reason",tools?"tool_calls":"stop")))+"\n\ndata: [DONE]\n\n";
-            byte[] response=data.getBytes(StandardCharsets.UTF_8);OutputStream out=socket.getOutputStream();out.write(("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: "+response.length+"\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));out.write(response);out.flush();
+            OutputStream out=socket.getOutputStream();
+            if(tokenDelayMillis>0&&!tools){
+                out.write("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n".getBytes(StandardCharsets.US_ASCII));out.flush();streaming=true;
+                String text=delta.optString("content");
+                for(int i=0;i<text.length();i++){
+                    JSONObject part=new JSONObject().put("content",text.substring(i,i+1));if(i==0)part.put("role","assistant");
+                    out.write(("data: "+new JSONObject(chunk.toString()).put("choices",new JSONArray().put(new JSONObject().put("index",0).put("delta",part).put("finish_reason",JSONObject.NULL)))+"\n\n").getBytes(StandardCharsets.UTF_8));out.flush();Thread.sleep(tokenDelayMillis);
+                }
+                out.write(("data: "+new JSONObject(chunk.toString()).put("choices",new JSONArray().put(new JSONObject().put("index",0).put("delta",new JSONObject()).put("finish_reason","stop")))+"\n\ndata: [DONE]\n\n").getBytes(StandardCharsets.UTF_8));out.flush();streaming=false;
+            }else{
+                byte[] response=data.getBytes(StandardCharsets.UTF_8);out.write(("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: "+response.length+"\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));out.write(response);out.flush();
+            }
         }catch(Throwable error){if(!closed){failure=error;try{server.close();}catch(IOException ignored){}break;}}}
         void check(){if(failure!=null)throw new AssertionError("Fixture failed",failure);}
         @Override public void close()throws IOException{closed=true;server.close();}

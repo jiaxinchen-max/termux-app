@@ -105,3 +105,28 @@ process on dismissal or input changes. Keys travel through stdin, are not placed
 in argv/logs, and are reused from encrypted settings only for the same normalized
 service URL. Lookup does not save configuration or send chat/project content.
 The returned list advertises model IDs; it is not a chat/tool capability probe.
+
+During a turn, Send queues an additional instruction using pi's public `steer()`
+API. It joins the next model step after the current response/tool calls; typing
+alone remains a draft. Send and Stop are separate controls. Up to eight pending
+messages (64,000 characters total) are accepted, including while the engine starts.
+The transcript records an instruction when pi consumes it; Stop records any
+unconsumed messages as cancelled. Messages arriving at the final-turn boundary
+are started through pi rather than left stranded in its queue.
+
+Text deltas refresh at most once every 60 ms without postponing the next refresh.
+The transcript follows new text without moving input focus; scrolling up pauses
+following, and returning to the bottom resumes it. The Agent composer uses the
+IDE's existing IME translation controller: the workspace keeps its measured size
+and moves upwards to reveal the entire composer, then returns when the IME hides.
+
+Agent transcripts are rendered with the already packaged Markwon 4.6.2
+(Apache-2.0), using CommonMark core and the existing strikethrough extension.
+Headings, emphasis, lists, quotes, links, inline code and fenced code blocks
+render during streaming and when restoring history. Soft line breaks remain
+visible, code colors use the IDE palette, and selectable text remains available.
+Markdown parsing runs on one panel-owned worker with one coalesced pending
+snapshot; completed streaming snapshots are displayed even while newer tokens
+arrive. Replaced history invalidates older results, and detaching cancels work.
+No WebView, image network loader, extra parser payload or dependency version is
+introduced; transcripts and pi's actual model context retain their original data.

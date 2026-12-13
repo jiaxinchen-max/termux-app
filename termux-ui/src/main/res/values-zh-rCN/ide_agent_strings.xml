@@ -43,4 +43,6 @@
     <string name="ide_agent_models_http_error">模型接口返回 HTTP %1$s，请检查地址和密钥，或手动填写。</string>
     <string name="ide_agent_models_bad_response">返回内容不是支持的 OpenAI 模型列表，可以手动填写。</string>
     <string name="ide_agent_models_too_large">模型列表超过大小限制，请手动填写。</string>
+    <string name="ide_agent_steer">追加指令</string>
+    <string name="ide_agent_queued">%1$d 条待处理 · 将加入下一步思考</string>
 </resources>

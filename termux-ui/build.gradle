@@ -99,6 +99,9 @@ dependencies {
     implementation project(':ide-editor')
     implementation project(':ide-index')
     implementation project(':termux-shared')
+    // Already packaged by termux-shared/app; reuse the same renderer for Agent output.
+    implementation "io.noties.markwon:core:$markwonVersion"
+    implementation "io.noties.markwon:ext-strikethrough:$markwonVersion"
     implementation project(':termux-usb')
     implementation project(':termux-x11')
     implementation project(':terminal-view')
