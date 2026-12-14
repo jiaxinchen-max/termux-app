@@ -1401,6 +1401,8 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         } else {
             menu.row(modeTitle, null, null);
         }
+        menu.row(getString(R.string.extra_keyboard_title),null,
+            view -> com.termux.ui.keyboard.ExtraKeyboardDialog.show(this,()->{}));
         menu.row(getString(R.string.local_games_settings_core_components),
             getString(R.string.local_games_settings_core_components_summary),
             view -> openSettingsPage(SettingsPage.CORE_COMPONENTS));

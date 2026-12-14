@@ -1,0 +1,6 @@
+<resources>
+    <string name="extra_keyboard_title">Extra keyboard</string>
+    <string name="extra_keyboard_visible">Show extra keyboard</string>
+    <string name="extra_keyboard_scope">Applies to Terminal, Agent and IDE. Confirming applies this shared configuration; existing Terminal properties are kept.</string>
+    <string name="extra_keyboard_terminal">Terminal keyboard</string>
+</resources>

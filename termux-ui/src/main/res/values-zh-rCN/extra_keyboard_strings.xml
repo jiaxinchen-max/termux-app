@@ -1,0 +1,6 @@
+<resources>
+    <string name="extra_keyboard_title">附加键盘</string>
+    <string name="extra_keyboard_visible">显示附加键盘</string>
+    <string name="extra_keyboard_scope">用于 Terminal、Agent 和 IDE。确认后应用公共配置，终端原 properties 文件保留。</string>
+    <string name="extra_keyboard_terminal">终端键盘</string>
+</resources>

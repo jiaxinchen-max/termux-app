@@ -1,5 +1,6 @@
 package com.termux.ui.activity;
 
+import com.termux.ui.keyboard.*;
 import android.app.Activity;
 import android.view.*;
 import android.widget.*;
@@ -12,8 +13,8 @@ import java.util.function.BooleanSupplier;
 
 /** The terminal extra-keys grid at the bottom of the editor, above the IME when present. */
 @android.annotation.SuppressLint("ViewConstructor") // Programmatic overlay requires its editor and lifecycle binding.
-final class IdeEditorKeysBar extends FrameLayout implements ViewTreeObserver.OnPreDrawListener, AutoCloseable {
-    private final IdeEditorKeyboardView keyboard;
+final class IdeEditorKeysBar extends FrameLayout implements ViewTreeObserver.OnPreDrawListener, AutoCloseable, android.content.SharedPreferences.OnSharedPreferenceChangeListener {
+    private final ExtraKeyboardView keyboard;
     private final Activity activity;
     private final FrameLayout host;
     private final IdeCodeEditor editor;
@@ -27,7 +28,7 @@ final class IdeEditorKeysBar extends FrameLayout implements ViewTreeObserver.OnP
         super(activity); this.activity=activity; this.host=host; this.editor=editor; this.available=available;
         setId(R.id.ide_editor_extra_keys);
         setFocusable(false); setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
-        keyboard = new IdeEditorKeyboardView(activity);
+        keyboard = new ExtraKeyboardView(activity);
         keyboard.setKeyClient(new ExtraKeysView.IExtraKeysView() {
             @Override public void onExtraKeyButtonClick(View view, ExtraKeyButton info, MaterialButton button) {
                 ExtraKeysView keys = keyboard.keys();
@@ -44,34 +45,32 @@ final class IdeEditorKeysBar extends FrameLayout implements ViewTreeObserver.OnP
             }
             @Override public boolean performExtraKeyButtonHapticFeedback(View v, ExtraKeyButton info, MaterialButton b) { return false; }
         });
-        keyboard.onPageChanged(page -> activity.getSharedPreferences(IdeEditorSettings.PREFERENCES, Activity.MODE_PRIVATE)
-            .edit().putString("keyboardPageScheme", selectedScheme).putInt("keyboardPage", page).apply());
+        keyboard.onPageChanged(page -> ExtraKeyboardPreferences.savePage(activity,ExtraKeyboardPreferences.EDITOR,selectedScheme,page));
         addView(keyboard, new FrameLayout.LayoutParams(-1, -1));
         setVisibility(GONE);
         host.addView(this,new FrameLayout.LayoutParams(-1,0,Gravity.BOTTOM));
         host.getViewTreeObserver().addOnPreDrawListener(this);
         reload();
+        ExtraKeyboardPreferences.preferences(activity).registerOnSharedPreferenceChangeListener(this);
     }
     void reload() {
-        IdeEditorSettings settings = IdeEditorSettings.load(activity);
-        IdeEditorKeySchemes schemes = settings.keySchemes();
+        ExtraKeyboardPreferences settings = ExtraKeyboardPreferences.load(activity);
+        ExtraKeyboardSchemes schemes = settings.keySchemes();
         selectedScheme = schemes.activeId();
-        java.util.Map<String, ?> preferences = activity.getSharedPreferences(IdeEditorSettings.PREFERENCES, Activity.MODE_PRIVATE).getAll();
-        Object page = preferences.get("keyboardPage");
-        int preferred = selectedScheme.equals(preferences.get("keyboardPageScheme")) && page instanceof Integer ? (int) page : 0;
-        java.util.List<IdeEditorKeys.Page> pages;
+        java.util.List<ExtraKeyboardLayouts.Page> pages;
         try {
-            pages = IdeEditorKeys.pages(schemes.layout(activity));
+            pages = ExtraKeyboardLayouts.pages(schemes.layout(activity));
         } catch (org.json.JSONException invalid) {
-            try { pages = IdeEditorKeys.pages(IdeEditorKeys.DEFAULT); }
+            try { pages = ExtraKeyboardLayouts.pages(ExtraKeyboardLayouts.DEFAULT); }
             catch (org.json.JSONException impossible) { throw new IllegalStateException(impossible); }
         }
-        int height = keyboard.load(pages, preferred);
-        keysHeight = settings.extraKeys ? height : 0;
+        int height = keyboard.load(pages, settings.page(activity,ExtraKeyboardPreferences.EDITOR,selectedScheme,pages.size()));
+        keysHeight = settings.visible ? height : 0;
         getLayoutParams().height = keysHeight;
         setEditorBottomMargin(keysHeight);
         requestLayout();
     }
+    @Override public void onSharedPreferenceChanged(android.content.SharedPreferences preferences,String key){if(!closed&&ExtraKeyboardPreferences.isConfigurationKey(key))reload();}
     private void setEditorBottomMargin(int height) {
         FrameLayout.LayoutParams layout = (FrameLayout.LayoutParams) editor.getLayoutParams();
         if (layout.bottomMargin == height) return;
@@ -102,7 +101,7 @@ final class IdeEditorKeysBar extends FrameLayout implements ViewTreeObserver.OnP
     }
     @Override public void close() {
         if (closed) return;
-        closed=true; keyboard.cancelInteractions(); keyboard.setKeyClient(null);
+        closed=true; ExtraKeyboardPreferences.preferences(activity).unregisterOnSharedPreferenceChangeListener(this); keyboard.cancelInteractions(); keyboard.setKeyClient(null);
         keyboard.onPageChanged(null);
         if (host.getViewTreeObserver().isAlive()) host.getViewTreeObserver().removeOnPreDrawListener(this);
         setEditorBottomMargin(0);

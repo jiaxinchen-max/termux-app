@@ -1,5 +1,6 @@
 package com.termux.ui.activity;
 
+import com.termux.ui.keyboard.*;
 import android.app.Activity;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -23,7 +24,7 @@ public class IdeEditorKeysBarTest {
         try(ActivityController<Activity> host=Robolectric.buildActivity(Activity.class).setup().visible()) {
             Activity activity=host.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);host.windowFocusChanged(true);
             IdeEditorSettings settings=new IdeEditorSettings();
-            settings.extraKeysLayout="[[['LEFT'],['x']],[['1','a','BKSP']]]";
+            ExtraKeyboardPreferences.load(activity).save(activity,new ExtraKeyboardSchemes("[[['LEFT'],['x']],[['1','a','BKSP']]]",null),true);
             settings.softKeyboard=false;settings.save(activity);
             FrameLayout area=new FrameLayout(activity);IdeCodeEditor editor=new IdeCodeEditor(activity);area.addView(editor,new FrameLayout.LayoutParams(-1,-1));activity.setContentView(area);
             try(IdeEditorKeysBar bar=new IdeEditorKeysBar(activity,area,editor,()->true,()->{})) {
@@ -34,7 +35,7 @@ public class IdeEditorKeysBarTest {
                 int height=editor.getMeasuredHeight(),width=editor.getMeasuredWidth();
                 editor.requestFocus();editor.setSelection(1);bar.onPreDraw();
                 layout(area);
-                IdeEditorKeyboardView pager = (IdeEditorKeyboardView) bar.getChildAt(0);
+                ExtraKeyboardView pager = (ExtraKeyboardView) bar.getChildAt(0);
                 assertEquals(View.VISIBLE,bar.getVisibility());
                 int reserved = bar.reservedHeight(editor);
                 float density = activity.getResources().getDisplayMetrics().density;
@@ -63,7 +64,7 @@ public class IdeEditorKeysBarTest {
                 bar.active(true);EditText other=new EditText(activity);area.addView(other);other.requestFocus();bar.onPreDraw();
                 assertEquals(View.GONE,bar.getVisibility());assertEquals(0,bar.reservedHeight(other));
                 pager.keys().getChildAt(1).performClick();assertEquals("ax1bc",editor.getText().toString());assertEquals("",other.getText().toString());
-                settings.extraKeys=false;settings.save(activity);bar.reload();
+                ExtraKeyboardPreferences.setVisible(activity,false);settings.save(activity);bar.reload();
                 editor.requestFocus();bar.onPreDraw();
                 assertEquals(View.GONE,bar.getVisibility());
                 assertEquals(0,((FrameLayout.LayoutParams)editor.getLayoutParams()).bottomMargin);
@@ -77,7 +78,7 @@ public class IdeEditorKeysBarTest {
             activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
             host.windowFocusChanged(true);
             IdeEditorSettings settings = new IdeEditorSettings();
-            settings.extraKeysLayout = "[[['SHIFT','CTRL','ALT']],[['a','SHIFT']]]";
+            ExtraKeyboardPreferences.load(activity).save(activity,new ExtraKeyboardSchemes("[[['SHIFT','CTRL','ALT']],[['a','SHIFT']]]",null),true);
             settings.softKeyboard = false;
             settings.save(activity);
             FrameLayout area = new FrameLayout(activity);
@@ -93,7 +94,7 @@ public class IdeEditorKeysBarTest {
                 editor.requestFocus();
                 bar.onPreDraw();
                 layout(area);
-                IdeEditorKeyboardView pager = (IdeEditorKeyboardView) bar.getChildAt(0);
+                ExtraKeyboardView pager = (ExtraKeyboardView) bar.getChildAt(0);
                 pager.keys().getChildAt(0).performClick();
                 assertTrue(pager.keys().getChildAt(0).isSelected());
                 swipe(pager, true);
@@ -133,7 +134,7 @@ public class IdeEditorKeysBarTest {
         area.layout(0,0,400,800);
     }
 
-    private static void swipe(IdeEditorKeyboardView pager, boolean left) {
+    private static void swipe(ExtraKeyboardView pager, boolean left) {
         long down = SystemClock.uptimeMillis();
         float start = pager.getWidth() * (left ? .85f : .15f);
         float delta = pager.getWidth() * (left ? -.7f : .7f);

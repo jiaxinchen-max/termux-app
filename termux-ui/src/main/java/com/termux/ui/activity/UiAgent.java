@@ -125,7 +125,7 @@ public final class UiAgent implements Application.ActivityLifecycleCallbacks,Sha
                     public IdeAgentClient client(boolean fresh)throws Exception{return owner(fresh);}
                     public IdeAgentClient resume(String id)throws Exception{IdeAgentClient old=owner(false);if(old.running)throw new IllegalStateException("请先停止当前任务");old.store.activate(id);old.close();client=null;return owner(false);}
                     public void beforeSend(Runnable send){try{if(scope==null||!scope.id.equals(UiAgentScope.of(scene(activity)).id))throw new IllegalStateException("页面已变化，请重新打开本页助手");if(client.running&&!tools.matches(activity))throw new IllegalStateException("任务仍绑定原页面，请先停止任务再连接此页面");if(!client.running)tools.bind(activity);send.run();}catch(Exception e){Toast.makeText(context,e.getMessage(),Toast.LENGTH_LONG).show();}}
-                    public IdeAgentKeysBar keyboard(EditText input,java.util.function.BooleanSupplier visible,java.util.function.Predicate<String> navigate){return new IdeAgentKeysBar(activity,card,input,visible,ime,navigate);}
+                    public IdeAgentKeysBar keyboard(EditText input,java.util.function.BooleanSupplier visible,java.util.function.Predicate<String> navigate){IdeAgentKeysBar bar=new IdeAgentKeysBar(activity,card,input,visible,ime,navigate);bar.global(true);return bar;}
                     public void runningChanged(){}
                     public void finished(){}
                     public String selection(){try{return scene(activity).toString(2);}catch(Exception e){return "";}}

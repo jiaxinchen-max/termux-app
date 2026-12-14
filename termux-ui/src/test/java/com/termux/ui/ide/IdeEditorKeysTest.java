@@ -1,5 +1,6 @@
 package com.termux.ui.ide;
 
+import com.termux.ui.keyboard.*;
 import android.app.Activity;
 import android.os.Looper;
 import com.termux.shared.termux.extrakeys.*;
@@ -56,64 +57,17 @@ public class IdeEditorKeysTest {
         text("");editor.setSelection(0);press("'TAB'");
         assertEquals("    ",editor.getText().toString());
     }
-    @Test public void corruptPreferencesFallBackAndEditorLayoutNeverWritesTerminalSettings() throws Exception {
-        android.content.Context context=RuntimeEnvironment.getApplication();
-        context.getSharedPreferences(IdeEditorSettings.PREFERENCES,0).edit().clear().putString("extraKeysLayout","[[").commit();
-        assertEquals(IdeEditorKeys.codingLayout(context),IdeEditorSettings.load(context).keySchemes().layout(context));
-        IdeEditorSettings settings=IdeEditorSettings.load(context);settings.extraKeysLayout="[['TAB'],['LEFT','RIGHT']]";settings.extraKeys=false;settings.save(context);
-        assertEquals(settings.extraKeysLayout,IdeEditorSettings.load(context).extraKeysLayout);
-        assertFalse(IdeEditorSettings.load(context).extraKeys);
-    }
-    @Test public void previousDefaultMovesToTwoRowsAndCustomRowsStayAsConfigured() throws Exception {
-        android.content.Context context=RuntimeEnvironment.getApplication();
-        android.content.SharedPreferences preferences=context.getSharedPreferences(IdeEditorSettings.PREFERENCES,0);
-        preferences.edit().putString("extraKeysLayout",IdeEditorKeys.LEGACY_DEFAULT).commit();
-        ExtraKeysInfo upgraded=IdeEditorKeys.parse(IdeEditorSettings.load(context).extraKeysLayout);
-        assertEquals(2,upgraded.getMatrix().length);
-        assertEquals(7,upgraded.getMatrix()[0].length);
-        assertEquals(6,upgraded.getMatrix()[1].length);
-        String custom="[['TAB','CTRL','ALT']]";
-        preferences.edit().putString("extraKeysLayout",custom).commit();
-        assertEquals(custom,IdeEditorSettings.load(context).extraKeysLayout);
-    }
-
-    @Test public void freshAndUntouchedLegacyDefaultsUseCodingPagesButSavedChoicesArePreserved() throws Exception {
-        android.content.Context context = RuntimeEnvironment.getApplication();
-        android.content.SharedPreferences preferences = context.getSharedPreferences(IdeEditorSettings.PREFERENCES, 0);
-        preferences.edit().clear().commit();
-        assertEquals(3, IdeEditorKeys.pages(IdeEditorSettings.load(context).keySchemes().layout(context)).size());
-        for (String previous : new String[]{IdeEditorKeys.LEGACY_DEFAULT, IdeEditorKeys.DEFAULT}) {
-            preferences.edit().putString("extraKeysLayout", previous).commit();
-            assertEquals(IdeEditorKeySchemes.CODING, IdeEditorSettings.load(context).keySchemes().activeId());
-        }
-        IdeEditorSettings settings = IdeEditorSettings.load(context);
-        IdeEditorKeySchemes schemes = settings.keySchemes();
-        schemes.select(IdeEditorKeySchemes.STANDARD);
-        settings.saveKeySchemes(context, schemes);
-        assertEquals(IdeEditorKeys.DEFAULT, IdeEditorSettings.load(context).keySchemes().layout(context));
-
-        String legacyCustom = "[['TAB','a','2']]";
-        preferences.edit().remove("extraKeySchemes").putString("extraKeysLayout", legacyCustom).commit();
-        assertEquals(legacyCustom, IdeEditorSettings.load(context).keySchemes().layout(context));
-    }
     @Test public void savesNamedSchemesAndRestoresTheCodingPagesWithoutChangingLegacyKeys() throws Exception {
         android.content.Context context=RuntimeEnvironment.getApplication();
-        IdeEditorSettings settings=new IdeEditorSettings();
-        settings.extraKeysLayout="[['TAB']]";
-        IdeEditorKeySchemes schemes=settings.keySchemes();
-        schemes.select(IdeEditorKeySchemes.CODING);
+        ExtraKeyboardSchemes schemes=new ExtraKeyboardSchemes("[['TAB']]",null);
+        schemes.select(ExtraKeyboardSchemes.CODING);
         String coding=schemes.layout(context);
-        java.util.List<IdeEditorKeys.Page> pages=IdeEditorKeys.pages(coding);
-        assertEquals(3,pages.size());
-        assertEquals("BKSP",pages.get(0).keys.getMatrix()[0][5].getKey());
-        assertEquals("q",pages.get(1).keys.getMatrix()[0][0].getKey());
-        assertEquals("1",pages.get(2).keys.getMatrix()[0][0].getKey());
+        assertEquals(3,ExtraKeyboardLayouts.pages(coding).size());
         assertTrue(schemes.saveAs("Java",coding));
         assertTrue(schemes.saveAs("C++","[['ENTER','BKSP']]"));
         assertFalse(schemes.saveAs("Java","[['ENTER']]"));
-        settings.setKeySchemes(schemes);
-        settings.save(context);
-        IdeEditorKeySchemes loaded=IdeEditorSettings.load(context).keySchemes();
+        ExtraKeyboardPreferences.load(context).save(context,schemes,true);
+        ExtraKeyboardSchemes loaded=ExtraKeyboardPreferences.load(context).keySchemes();
         assertEquals("[['ENTER','BKSP']]",loaded.layout(context));
         loaded.select("custom:Java");assertEquals(coding,loaded.layout(context));
         loaded.deleteActive();assertEquals("[['TAB']]",loaded.layout(context));

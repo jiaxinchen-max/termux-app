@@ -1,4 +1,5 @@
 <resources>
+    <string name="ide_agent_copy_message">Copy entire message</string>
     <string name="ide_agent">Agent</string>
     <string name="ide_agent_settings">Agent settings</string>
     <string name="ide_agent_new_chat">New conversation</string>

@@ -34,6 +34,80 @@ public class UiAgentDeviceTest {
         manager=field(null,UiAgent.class,"instance");assertNotNull(manager);oldStore=(File)field(manager,UiAgent.class,"storeRoot");base=Files.createTempDirectory(app.getCacheDir().toPath(),"ui-agent-test-").toFile();set(manager,UiAgent.class,"storeRoot",new File(base,"private"));
     }
     @After public void restore()throws Exception{UiAgent.setEnabled(app,false);InstrumentationRegistry.getInstrumentation().waitForIdleSync();if(manager!=null)set(manager,UiAgent.class,"storeRoot",oldStore);if(base!=null)IdeAgentMemoryDeviceTest.remove(base.toPath());}
+    @Test(timeout=60000) public void globalKeyboardUsesSharedConfigurationAndKeepsItsOwnPage()throws Exception{
+        com.termux.ui.keyboard.ExtraKeyboardSchemes schemes=new com.termux.ui.keyboard.ExtraKeyboardSchemes("[[['a']],[['b']],[['c']]]",null);
+        com.termux.ui.keyboard.ExtraKeyboardPreferences.load(app).save(app,schemes,true);
+        for(String host:new String[]{"editor","ide_agent","terminal"})com.termux.ui.keyboard.ExtraKeyboardPreferences.savePage(app,host,schemes.activeId(),2);
+        com.termux.ui.keyboard.ExtraKeyboardPreferences.savePage(app,"global_agent",schemes.activeId(),0);
+        try(IdeAgentMemoryDeviceTest.Model model=new IdeAgentMemoryDeviceTest.Model()){
+            model.reply=request->{throw new AssertionError("Keyboard must not send a model request");};
+            new IdeAgentSettings(model.url(),"fixture-model","fixture",0).save(app);
+            try(ActivityScenario<LocalGamesActivity> scenario=ActivityScenario.launch(new Intent(app,LocalGamesActivity.class).putExtra(UiNavigation.EXTRA_DESTINATION,R.id.local_games_navigation_settings))){
+                scenario.onActivity(a->UiAgent.setEnabled(a,true));open(scenario);
+                scenario.onActivity(a->{EditText input=a.findViewById(R.id.ide_agent_prompt);input.requestFocus();});
+                await(scenario,a->{View keys=a.findViewById(R.id.ide_agent_extra_keys);return keys!=null&&keys.isShown()&&keys.getHeight()>0;},10000);
+                scenario.onActivity(a->{
+                    com.termux.ui.keyboard.ExtraKeyboardView keys=(com.termux.ui.keyboard.ExtraKeyboardView)((ViewGroup)a.findViewById(R.id.ide_agent_extra_keys)).getChildAt(0);
+                    assertEquals(3,keys.getAdapter().getCount());assertEquals(0,keys.getCurrentItem());
+                    View conversation=a.findViewById(R.id.ide_agent_scroll),bar=a.findViewById(R.id.ide_agent_extra_keys);
+                    int[] conversationAt=new int[2],barAt=new int[2];conversation.getLocationOnScreen(conversationAt);bar.getLocationOnScreen(barAt);
+                    assertEquals("Keyboard left must match conversation",conversationAt[0],barAt[0]);
+                    assertEquals("Keyboard right must match conversation",conversationAt[0]+conversation.getWidth(),barAt[0]+bar.getWidth());
+
+                    View key=keys.keys().getChildAt(0);assertEquals("a",key.getContentDescription().toString());key.performClick();
+                    assertEquals("a",((EditText)a.findViewById(R.id.ide_agent_prompt)).getText().toString());keys.setCurrentItem(1,false);
+                });
+                InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+                scenario.onActivity(a->{
+                    com.termux.ui.keyboard.ExtraKeyboardPreferences prefs=com.termux.ui.keyboard.ExtraKeyboardPreferences.load(a);
+                    assertEquals(1,prefs.page(a,"global_agent",schemes.activeId(),3));
+                    for(String host:new String[]{"editor","ide_agent","terminal"})assertEquals(host,2,prefs.page(a,host,schemes.activeId(),3));
+                    com.termux.ui.keyboard.ExtraKeyboardPreferences.setVisible(a,false);
+                });
+                await(scenario,a->a.findViewById(R.id.ide_agent_extra_keys).getVisibility()!=View.VISIBLE,10000);
+                scenario.onActivity(a->com.termux.ui.keyboard.ExtraKeyboardPreferences.setVisible(a,true));
+                await(scenario,a->a.findViewById(R.id.ide_agent_extra_keys).isShown(),10000);
+                scenario.recreate();open(scenario);
+                scenario.onActivity(a->{
+                    ((EditText)a.findViewById(R.id.ide_agent_prompt)).requestFocus();
+                    com.termux.ui.keyboard.ExtraKeyboardView keys=(com.termux.ui.keyboard.ExtraKeyboardView)((ViewGroup)a.findViewById(R.id.ide_agent_extra_keys)).getChildAt(0);
+                    assertEquals(1,keys.getCurrentItem());assertEquals(0,model.requests.get());
+                });
+            }
+        }
+    }
+    @Test(timeout=60000) public void terminalPresetTypesPipeThroughSwipeInGlobalAgent() throws Exception {
+        com.termux.ui.keyboard.ExtraKeyboardSchemes schemes=new com.termux.ui.keyboard.ExtraKeyboardSchemes(
+            com.termux.ui.keyboard.ExtraKeyboardLayouts.DEFAULT,null);
+        schemes.select(com.termux.ui.keyboard.ExtraKeyboardSchemes.TERMINAL);
+        com.termux.ui.keyboard.ExtraKeyboardPreferences.load(app).save(app,schemes,true);
+        try(IdeAgentMemoryDeviceTest.Model model=new IdeAgentMemoryDeviceTest.Model()) {
+            model.reply=request->{throw new AssertionError("Keyboard must not send a model request");};
+            new IdeAgentSettings(model.url(),"fixture-model","fixture",0).save(app);
+            try(ActivityScenario<LocalGamesActivity> scenario=ActivityScenario.launch(new Intent(app,LocalGamesActivity.class)
+                .putExtra(UiNavigation.EXTRA_DESTINATION,R.id.local_games_navigation_settings))) {
+                scenario.onActivity(a->UiAgent.setEnabled(a,true));open(scenario);
+                scenario.onActivity(a->((EditText)a.findViewById(R.id.ide_agent_prompt)).requestFocus());
+                await(scenario,a->{View keys=a.findViewById(R.id.ide_agent_extra_keys);return keys!=null&&keys.isShown()&&keys.getHeight()>0;},10000);
+                scenario.onActivity(a->{
+                    com.termux.ui.keyboard.ExtraKeyboardView pager=(com.termux.ui.keyboard.ExtraKeyboardView)
+                        ((ViewGroup)a.findViewById(R.id.ide_agent_extra_keys)).getChildAt(0);
+                    assertEquals(1,pager.getAdapter().getCount());assertEquals(2,pager.keys().getRowCount());
+                    ((EditText)a.findViewById(R.id.ide_agent_prompt)).setText("");
+                });
+                androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withContentDescription("-"))
+                    .perform(new androidx.test.espresso.action.GeneralSwipeAction(androidx.test.espresso.action.Swipe.FAST,
+                        androidx.test.espresso.action.GeneralLocation.CENTER,view->{
+                            int[] at=new int[2];view.getLocationOnScreen(at);
+                            return new float[]{at[0]+view.getWidth()/2f,at[1]-view.getHeight()};
+                        },androidx.test.espresso.action.Press.FINGER));
+                scenario.onActivity(a->{
+                    assertEquals("|",((EditText)a.findViewById(R.id.ide_agent_prompt)).getText().toString());
+                    assertEquals(0,model.requests.get());
+                });
+            }
+        }
+    }
     @Test(timeout=90000) public void robotIsOptInAndTheRealSdkCanFindFilesFromTheBrowser()throws Exception{
         File folder=Files.createTempDirectory(new File(app.getFilesDir(),"home").toPath(),"UiAgentFiles-").toFile();Files.write(new File(folder,"verification-target.txt").toPath(),"fixture".getBytes(java.nio.charset.StandardCharsets.UTF_8));
         String id="files:"+folder.getCanonicalPath();

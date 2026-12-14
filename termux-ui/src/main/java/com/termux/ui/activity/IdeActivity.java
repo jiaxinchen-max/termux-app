@@ -1,5 +1,6 @@
 package com.termux.ui.activity;
 
+import com.termux.ui.keyboard.*;
 import android.content.*;
 import android.content.res.Configuration;
 import android.net.Uri;
@@ -3693,7 +3694,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             case APPEARANCE:
                 preferenceRow(R.string.ide_ui_font_size, this::showUiFontSettings);
                 preferenceRow(R.string.ide_editor_settings, this::showEditorSettings);
-                preferenceRow(R.string.ide_keys_layout, this::showEditorKeyboardSettings);
+                preferenceRow(R.string.extra_keyboard_title, this::showEditorKeyboardSettings);
                 break;
             case GRADLE:
                 preferenceRow(R.string.ide_gradle_preferences, this::showGradlePreferences);
@@ -3896,7 +3897,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     }
 
     private void showEditorKeyboardSettings() {
-        settingsDialog = IdeEditorKeysDialog.show(this, () -> {
+        settingsDialog = ExtraKeyboardDialog.show(this, () -> {
             if (editorKeys != null) editorKeys.reload();
         });
     }

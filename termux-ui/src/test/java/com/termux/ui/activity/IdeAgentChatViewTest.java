@@ -1,0 +1,89 @@
+package com.termux.ui.activity;
+
+import android.content.*;
+import android.view.*;
+import android.widget.*;
+import androidx.appcompat.view.ContextThemeWrapper;
+import androidx.appcompat.view.menu.MenuBuilder;
+import androidx.recyclerview.widget.*;
+import com.termux.ui.R;
+import com.termux.ui.ide.agent.IdeAgentChat;
+import org.junit.*;
+import org.junit.runner.RunWith;
+import org.robolectric.*;
+import org.robolectric.annotation.*;
+import org.robolectric.shadows.ShadowLooper;
+import java.util.*;
+import java.util.function.BooleanSupplier;
+import static org.junit.Assert.*;
+
+@RunWith(RobolectricTestRunner.class) @Config(sdk=28) @LooperMode(LooperMode.Mode.PAUSED)
+public class IdeAgentChatViewTest {
+    private IdeAgentChatView chat;
+    @Before public void create(){Context context=new ContextThemeWrapper(RuntimeEnvironment.getApplication(),R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);chat=new IdeAgentChatView(context,()->{});}
+    @After public void close(){chat.close();}
+    private void layout(){chat.measure(View.MeasureSpec.makeMeasureSpec(600,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(700,View.MeasureSpec.EXACTLY));chat.layout(0,0,600,700);}
+    private void await(BooleanSupplier condition)throws Exception{long end=System.nanoTime()+15_000_000_000L;do{ShadowLooper.idleMainLooper();layout();if(condition.getAsBoolean())return;Thread.sleep(10);}while(System.nanoTime()<end);fail("Chat snapshot did not complete");}
+    @Test public void virtualizesHistoryKeepsNearbyViewsAndRecomputesWarmWindow()throws Exception {
+        List<IdeAgentChat.Message> messages=new ArrayList<>();
+        for(int i=0;i<200;i++)messages.add(new IdeAgentChat.Message("m"+i,IdeAgentChat.ASSISTANT,"",i+" ordinary text ".repeat(50),false));
+        chat.show(null,messages);await(()->chat.getAdapter().getItemCount()==200);
+        LinearLayoutManager manager=(LinearLayoutManager)chat.getLayoutManager();manager.scrollToPositionWithOffset(100,0);layout();
+        assertTrue(chat.getChildCount()>1);assertTrue("Entire history inflated",chat.getChildCount()<60);
+        View anchor=manager.findViewByPosition(100);assertNotNull(anchor);
+        chat.scrollBy(0,1400);layout();chat.scrollBy(0,-1400);layout();
+        assertSame("Nearby history recreated its view",anchor,manager.findViewByPosition(100));
+        int anchorTop=anchor.getTop();
+        for(int i=200;i<205;i++)messages.add(new IdeAgentChat.Message("m"+i,IdeAgentChat.ASSISTANT,"",i+" ordinary text ".repeat(50),false));
+        chat.show(null,messages);
+        java.lang.reflect.Field current=chat.getClass().getDeclaredField("currentMessages");current.setAccessible(true);
+        await(()->((Map<?,?>)unchecked(current,chat)).containsKey("m204"));
+        assertSame(anchor,manager.findViewByPosition(95));assertEquals("Front eviction moved reading anchor",anchorTop,anchor.getTop());
+        int[] space=new int[2];java.lang.reflect.Method method=manager.getClass().getDeclaredMethod("calculateExtraLayoutSpace",RecyclerView.State.class,int[].class);method.setAccessible(true);
+        method.invoke(manager,new RecyclerView.State(),space);assertEquals((700-chat.getPaddingTop()-chat.getPaddingBottom())*2,space[0]);assertEquals(space[0],space[1]);
+        java.lang.reflect.Field memory=chat.getClass().getDeclaredField("memory");memory.setAccessible(true);((ComponentCallbacks2)memory.get(chat)).onLowMemory();
+        method.invoke(manager,new RecyclerView.State(),space);assertArrayEquals(new int[]{0,0},space);
+    }
+    @Test public void firstPaintPrecedesBackgroundHistoryPreparation()throws Exception {
+        List<Integer> publishedCounts=new ArrayList<>();
+        chat.getAdapter().registerAdapterDataObserver(new RecyclerView.AdapterDataObserver(){@Override public void onItemRangeInserted(int position,int count){publishedCounts.add(chat.getAdapter().getItemCount());}});
+        List<IdeAgentChat.Message> messages=new ArrayList<>();for(int i=0;i<200;i++)messages.add(new IdeAgentChat.Message("p"+i,IdeAgentChat.ASSISTANT,"",i+" text ".repeat(100),false));
+        chat.show(null,messages);await(()->chat.getAdapter().getItemCount()==200);
+        assertTrue(publishedCounts.toString(),publishedCounts.stream().anyMatch(n->n>1&&n<200));
+    }
+    @Test public void toolAndUserImagePreviewsKeepTheirInteractiveImageBinding()throws Exception {
+        List<IdeAgentChat.Message> messages=new ArrayList<>();
+        for(String role:Arrays.asList(IdeAgentChat.TOOL,IdeAgentChat.USER))messages.add(new IdeAgentChat.Message(role,role,"image","",false,false,Collections.singletonList("data:image/png;base64,AAAA")));
+        chat.show(null,messages);await(()->chat.getAdapter().getItemCount()==4);
+        int previews=0;
+        for(int i=0;i<chat.getChildCount();i++){
+            TextView image=chat.getChildAt(i).findViewById(R.id.ide_agent_message_images);if(image==null)continue;
+            previews++;assertTrue(image.getText() instanceof android.text.Spanned);
+            android.text.Spanned text=(android.text.Spanned)image.getText();
+            assertTrue("Image previews must support opening the viewer regardless of message role",text.getSpans(0,text.length(),android.text.style.ClickableSpan.class).length>0);
+            assertTrue(image.getMovementMethod() instanceof android.text.method.LinkMovementMethod);
+        }
+        assertEquals(2,previews);
+    }
+    @Test public void boundedLongMessageCopiesLatestOriginalFromUnchangedPrefix()throws Exception {
+        String prefix="**Original paragraph**\n\n";String source=prefix+"普通文本。".repeat(32000);
+        chat.show(null,Collections.singletonList(new IdeAgentChat.Message("long",IdeAgentChat.ASSISTANT,"",source,false)));
+        await(()->chat.getAdapter().getItemCount()>5);
+        TextView first=chat.getChildAt(0).findViewById(R.id.ide_agent_message_body);assertNotNull(first);
+        String next=source+" appended";
+        chat.show(null,Collections.singletonList(new IdeAgentChat.Message("long",IdeAgentChat.ASSISTANT,"",next,false)));
+        java.lang.reflect.Field messages=chat.getClass().getDeclaredField("currentMessages");messages.setAccessible(true);
+        await(()->next.equals(((Map<String,IdeAgentChat.Message>)unchecked(messages,chat)).get("long").text));
+        for(int i=0;i<chat.getChildCount();i++){TextView text=chat.getChildAt(i).findViewById(R.id.ide_agent_message_body);assertTrue(text.length()<=4096);}
+        MenuBuilder menu=new MenuBuilder(chat.getContext());MenuItem copy=menu.add(0,0x6167656e,0,"Copy");
+        assertTrue(first.getCustomSelectionActionModeCallback().onActionItemClicked(new EmptyActionMode(),copy));
+        ClipboardManager clipboard=(ClipboardManager)chat.getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        assertEquals(next,clipboard.getPrimaryClip().getItemAt(0).getText().toString());
+    }
+    private static Object unchecked(java.lang.reflect.Field field,Object value){try{return field.get(value);}catch(Exception error){throw new RuntimeException(error);}}
+    private static final class EmptyActionMode extends ActionMode {
+        public void setTitle(CharSequence value){}public void setTitle(int value){}public void setSubtitle(CharSequence value){}public void setSubtitle(int value){}
+        public void setCustomView(View value){}public void invalidate(){}public void finish(){}public Menu getMenu(){return null;}
+        public CharSequence getTitle(){return "";}public CharSequence getSubtitle(){return "";}public View getCustomView(){return null;}public MenuInflater getMenuInflater(){return null;}
+    }
+}

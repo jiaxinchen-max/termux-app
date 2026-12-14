@@ -1,5 +1,6 @@
 package com.termux.app;
 
+import com.termux.ui.keyboard.*;
 import android.content.*;
 import android.os.SystemClock;
 import android.text.InputType;
@@ -35,6 +36,7 @@ import static org.hamcrest.Matchers.*;
 @RunWith(AndroidJUnit4.class)
 @SdkSuppress(minSdkVersion = 26)
 public class IdeEditorSettingsUiTest {
+    @org.junit.Rule public final IdeAgentUiStateRule uiState=new IdeAgentUiStateRule();
     @Test public void programmingKeyboardAutoClosesOpeningBrackets() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         SharedPreferences preferences = context.getSharedPreferences(IdeEditorSettings.PREFERENCES, 0);
@@ -47,7 +49,7 @@ public class IdeEditorSettingsUiTest {
             IdePreference.setEnabled(context, true);
             assertTrue(preferences.edit().clear().commit());
             IdeEditorSettings settings = IdeEditorSettings.load(context);
-            settings.extraKeys = true;
+            ExtraKeyboardPreferences.load(context).save(context,new ExtraKeyboardSchemes(ExtraKeyboardLayouts.DEFAULT,null),true);
             settings.softKeyboard = false;
             settings.automaticJavaDiagnostics = false;
             settings.automaticJavaCompletion = false;
@@ -105,9 +107,9 @@ public class IdeEditorSettingsUiTest {
         }
     }
 
-    private static IdeEditorKeyboardView programmingKeyboard(IdeActivity activity) {
+    private static ExtraKeyboardView programmingKeyboard(IdeActivity activity) {
         ViewGroup overlay = activity.findViewById(R.id.ide_editor_extra_keys);
-        return (IdeEditorKeyboardView) overlay.getChildAt(0);
+        return (ExtraKeyboardView) overlay.getChildAt(0);
     }
 
     private static void replaceKeyboardDraft(IdeActivityScenario scenario, String draft) {

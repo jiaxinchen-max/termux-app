@@ -1,5 +1,6 @@
 package com.termux.app;
 
+import com.termux.ui.keyboard.ExtraKeyboardPreferences;
 import com.termux.x11.LorieViewRuntimeApi;
 
 import static com.termux.shared.termux.TermuxConstants.TERMUX_FILES_DIR_PATH;
@@ -217,6 +218,28 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
 
     private int mNavBarHeight;
 
+    private String extraKeyboardConfiguration;
+    private final Runnable refreshSharedKeyboardTask=this::refreshSharedKeyboard;
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener extraKeyboardListener=(preferences,key)->{
+        if(ExtraKeyboardPreferences.isConfigurationKey(key)){
+            View view=getTerminalToolbarViewPager();if(view!=null){view.removeCallbacks(refreshSharedKeyboardTask);view.post(refreshSharedKeyboardTask);}
+        }
+    };
+    private void refreshSharedKeyboard(){
+        if(mTermuxTerminalExtraKeys==null||isFinishing()||isDestroyed())return;
+        ExtraKeyboardPreferences settings=ExtraKeyboardPreferences.load(this);
+        String configuration=settings.configurationKey();if(configuration.equals(extraKeyboardConfiguration))return;
+        extraKeyboardConfiguration=configuration;
+        final ViewPager pager=getTerminalToolbarViewPager();if(pager==null)return;
+        String draft=pager.getAdapter() instanceof TerminalToolbarViewPager.PageAdapter?((TerminalToolbarViewPager.PageAdapter)pager.getAdapter()).textDraft():null;
+        boolean textPage=isTerminalToolbarTextInputViewSelected();
+        if(pager.getAdapter() instanceof TerminalToolbarViewPager.PageAdapter)((TerminalToolbarViewPager.PageAdapter)pager.getAdapter()).close();
+        TerminalToolbarViewPager.PageAdapter adapter=new TerminalToolbarViewPager.PageAdapter(this,draft);
+        pager.setAdapter(adapter);mExtraKeysView=null;
+        int page=textPage?adapter.keyPageCount():settings.page(this,ExtraKeyboardPreferences.TERMINAL,settings.keySchemes().activeId(),adapter.keyPageCount());
+        pager.setCurrentItem(page,false);adapter.restored();mExtraKeysView=adapter.grid(page);
+        setTerminalToolbarHeight();updateTerminalToolbarVisibilityForSurface();
+    }
     private float mTerminalToolbarDefaultHeight;
     private boolean mPendingTerminalExit;
     private boolean mPendingTerminalMoveToBack;
@@ -754,6 +777,7 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
         if (mIsInvalidState) return;
 
         updateMainSurfaceSettings();
+        refreshSharedKeyboard();
 
         if (mTermuxTerminalSessionActivityClient != null)
             mTermuxTerminalSessionActivityClient.onResume();
@@ -793,6 +817,9 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
 
     @Override
     public void onDestroy() {
+        ExtraKeyboardPreferences.preferences(this).unregisterOnSharedPreferenceChangeListener(extraKeyboardListener);
+        ViewPager keyboardPager=getTerminalToolbarViewPager();
+        if(keyboardPager!=null){keyboardPager.removeCallbacks(refreshSharedKeyboardTask);if(keyboardPager.getAdapter() instanceof TerminalToolbarViewPager.PageAdapter)((TerminalToolbarViewPager.PageAdapter)keyboardPager.getAdapter()).close();}
         if (mLorieViewRuntimeController != null)
             mLorieViewRuntimeController.destroy();
         super.onDestroy();
@@ -1177,8 +1204,14 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
         if (savedInstanceState != null)
             savedTextInput = savedInstanceState.getString(ARG_TERMINAL_TOOLBAR_TEXT_INPUT);
 
-        terminalToolbarViewPager.setAdapter(new TerminalToolbarViewPager.PageAdapter(this, savedTextInput));
+        TerminalToolbarViewPager.PageAdapter adapter=new TerminalToolbarViewPager.PageAdapter(this,savedTextInput);
+        terminalToolbarViewPager.setAdapter(adapter);
+        ExtraKeyboardPreferences settings=ExtraKeyboardPreferences.load(this);
+        extraKeyboardConfiguration=settings.configurationKey();
+        ExtraKeyboardPreferences.preferences(this).registerOnSharedPreferenceChangeListener(extraKeyboardListener);
         terminalToolbarViewPager.addOnPageChangeListener(new TerminalToolbarViewPager.OnPageChangeListener(this, terminalToolbarViewPager));
+        terminalToolbarViewPager.setCurrentItem(settings.page(this,ExtraKeyboardPreferences.TERMINAL,settings.keySchemes().activeId(),adapter.keyPageCount()),false);
+        adapter.restored();
         updateTerminalToolbarVisibilityForSurface();
     }
 
@@ -1186,8 +1219,9 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
         final ViewPager terminalToolbarViewPager = getTerminalToolbarViewPager();
         if (terminalToolbarViewPager == null) return;
 
-        terminalToolbarViewPager.setVisibility(!isDisplaySurfaceMode()
-            && mPreferences.shouldShowTerminalToolbar() ? View.VISIBLE : View.GONE);
+        ExtraKeyboardPreferences settings=ExtraKeyboardPreferences.load(this);
+        boolean visible=settings.visible&&mTermuxTerminalExtraKeys.sharedRowCount()>0;
+        terminalToolbarViewPager.setVisibility(!isDisplaySurfaceMode()&&visible?View.VISIBLE:View.GONE);
     }
 
     private void setTerminalToolbarHeight() {
@@ -1196,7 +1230,7 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
 
         ViewGroup.LayoutParams layoutParams = terminalToolbarViewPager.getLayoutParams();
         layoutParams.height = Math.round(mTerminalToolbarDefaultHeight *
-            (mTermuxTerminalExtraKeys.getExtraKeysInfo() == null ? 0 : mTermuxTerminalExtraKeys.getExtraKeysInfo().getMatrix().length) *
+            mTermuxTerminalExtraKeys.sharedRowCount() *
             mProperties.getTerminalToolbarHeightScaleFactor());
         terminalToolbarViewPager.setLayoutParams(layoutParams);
     }
@@ -1209,7 +1243,9 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
 
         final ViewPager terminalToolbarViewPager = getTerminalToolbarViewPager();
         if (terminalToolbarViewPager == null) return;
-        final boolean showNow = mPreferences.toogleShowTerminalToolbar();
+        ExtraKeyboardPreferences settings=ExtraKeyboardPreferences.load(this);
+        final boolean showNow=!settings.visible;
+        ExtraKeyboardPreferences.setVisible(this,showNow);
         Logger.showToast(this, (showNow ? getString(R.string.msg_enabling_terminal_toolbar) : getString(R.string.msg_disabling_terminal_toolbar)), true);
         terminalToolbarViewPager.setVisibility(showNow ? View.VISIBLE : View.GONE);
         if (showNow && isTerminalToolbarTextInputViewSelected()) {
@@ -1600,11 +1636,12 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
     }
 
     public boolean isTerminalViewSelected() {
-        return getTerminalToolbarViewPager().getCurrentItem() == 0;
+        return !isTerminalToolbarTextInputViewSelected();
     }
 
     public boolean isTerminalToolbarTextInputViewSelected() {
-        return getTerminalToolbarViewPager().getCurrentItem() == 1;
+        androidx.viewpager.widget.PagerAdapter adapter=getTerminalToolbarViewPager().getAdapter();
+        return adapter!=null&&getTerminalToolbarViewPager().getCurrentItem()==adapter.getCount()-1;
     }
 
 

@@ -1,4 +1,6 @@
-package com.termux.ui.ide;
+package com.termux.ui.keyboard;
+
+import com.termux.ui.ide.IdeHelp;
 
 import android.content.Context;
 import android.graphics.Typeface;
@@ -18,26 +20,27 @@ import java.util.Properties;
 import java.util.function.Consumer;
 
 /** Stages the terminal-compatible matrix; the same widget previews it without an input client. */
-public final class IdeEditorKeysDialog {
-    private IdeEditorKeysDialog() { }
+public final class ExtraKeyboardDialog {
+    private ExtraKeyboardDialog() { }
 
     public static AlertDialog show(Context context, Runnable applied) {
-        IdeEditorSettings settings = IdeEditorSettings.load(context);
+        ExtraKeyboardPreferences settings = ExtraKeyboardPreferences.load(context);
         return show(context, settings.keySchemes(), (schemes, visible) -> {
-            settings.saveKeySchemes(context, schemes, visible);
+            settings.save(context, schemes, visible);
             applied.run();
         });
     }
 
-    static AlertDialog show(Context context, IdeEditorKeySchemes draft, Consumer<IdeEditorKeySchemes> confirmed) {
+    public static AlertDialog show(Context context, ExtraKeyboardSchemes draft, Consumer<ExtraKeyboardSchemes> confirmed) {
         return show(context,draft,(schemes,visible)->confirmed.accept(schemes));
     }
-    private static AlertDialog show(Context context, IdeEditorKeySchemes draft, java.util.function.BiConsumer<IdeEditorKeySchemes,Boolean> confirmed) {
+    private static AlertDialog show(Context context, ExtraKeyboardSchemes draft, java.util.function.BiConsumer<ExtraKeyboardSchemes,Boolean> confirmed) {
         int unit=Math.round(context.getResources().getDisplayMetrics().density);
         LinearLayout body=new LinearLayout(context); body.setOrientation(LinearLayout.VERTICAL); body.setPadding(12*unit,0,12*unit,0);
         androidx.appcompat.widget.SwitchCompat visible=new androidx.appcompat.widget.SwitchCompat(context);
-        visible.setId(R.id.ide_editor_extra_keys);visible.setText(R.string.ide_editor_extra_keys);
-        visible.setChecked(IdeEditorSettings.load(context).extraKeys);
+        visible.setId(R.id.ide_editor_extra_keys);visible.setText(R.string.extra_keyboard_visible);
+        TooltipCompat.setTooltipText(visible,context.getText(R.string.extra_keyboard_scope));
+        visible.setChecked(ExtraKeyboardPreferences.load(context).visible);
         body.addView(visible,new LinearLayout.LayoutParams(-1,-2));
         LinearLayout header = new LinearLayout(context);
         Button scheme = new Button(context);
@@ -55,18 +58,18 @@ public final class IdeEditorKeysDialog {
         TextView swipeHint = new TextView(context);
         swipeHint.setText(R.string.ide_keys_preview_swipe);
         body.addView(swipeHint, new LinearLayout.LayoutParams(-1, -2));
-        IdeEditorKeyboardView preview = new IdeEditorKeyboardView(context);
+        ExtraKeyboardView preview = new ExtraKeyboardView(context);
         preview.setId(R.id.ide_keys_preview);
         body.addView(preview,new LinearLayout.LayoutParams(-1,0));
         EditText input=new EditText(context); input.setId(R.id.ide_keys_layout); input.setTypeface(Typeface.MONOSPACE);
         input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         input.setMinLines(4); input.setMaxLines(9); input.setText(draft.layout(context)); input.setSelectAllOnFocus(false);
-        input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(IdeEditorKeys.MAX_LAYOUT_LENGTH)});
+        input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(ExtraKeyboardLayouts.MAX_LAYOUT_LENGTH)});
         input.setContentDescription(context.getText(R.string.ide_keys_layout)); IdeHelp.bind(input,R.string.ide_keys_help);
         body.addView(input,new LinearLayout.LayoutParams(-1,-2));
         Consumer<Boolean> refresh = reportError -> {
             try {
-                java.util.List<IdeEditorKeys.Page> pages = IdeEditorKeys.pages(input.getText().toString());
+                java.util.List<ExtraKeyboardLayouts.Page> pages = ExtraKeyboardLayouts.pages(input.getText().toString());
                 int height = preview.load(pages, preview.getCurrentItem());
                 swipeHint.setVisibility(pages.size() > 1 ? View.VISIBLE : View.GONE);
                 preview.getLayoutParams().height=height; preview.requestLayout();
@@ -105,7 +108,7 @@ public final class IdeEditorKeysDialog {
             PopupMenu menu=new PopupMenu(context,more);
             menu.getMenu().add(R.string.ide_keys_save_scheme).setEnabled(draft.canSaveAs()).setOnMenuItemClickListener(item -> {
                 String layout = input.getText().toString();
-                try { IdeEditorKeys.pages(layout); }
+                try { ExtraKeyboardLayouts.pages(layout); }
                 catch (JSONException error) {
                     input.setError(context.getString(R.string.ide_keys_invalid,error.getMessage()));
                     return true;
@@ -130,13 +133,13 @@ public final class IdeEditorKeysDialog {
         });
         ScrollView scroll=new ScrollView(context); scroll.addView(body);
         AlertDialog dialog=new FrostedDialogBuilder(context,R.style.ThemeOverlay_TermuxLocalGames_Dialog)
-            .setTitle(R.string.ide_keys_layout).setView(scroll)
+            .setTitle(R.string.extra_keyboard_title).setView(scroll)
             .setPositiveButton(android.R.string.ok,null).setNeutralButton(R.string.ide_keys_preview,null)
             .setNegativeButton(android.R.string.cancel,null).create();
         dialog.setOnShowListener(ignored->{
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
                 try { draft.updateLayout(input.getText().toString()); confirmed.accept(draft,visible.isChecked()); dialog.dismiss(); }
-                catch (JSONException error) { input.setError(context.getString(R.string.ide_keys_invalid,error.getMessage())); }
+                catch (JSONException | IllegalStateException error) { input.setError(context.getString(R.string.ide_keys_invalid,error.getMessage())); }
             });
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->refresh.accept(true));
             refresh.accept(true);
@@ -145,7 +148,7 @@ public final class IdeEditorKeysDialog {
         dialog.show(); return dialog;
     }
 
-    private static void nameScheme(Context context, IdeEditorKeySchemes draft, String layout, Runnable saved) {
+    private static void nameScheme(Context context, ExtraKeyboardSchemes draft, String layout, Runnable saved) {
         EditText name = new EditText(context);
         name.setSingleLine();
         name.setHint(R.string.ide_keys_scheme_name);

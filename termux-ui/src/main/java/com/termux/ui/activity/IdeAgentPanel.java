@@ -10,6 +10,9 @@ import android.text.InputType;
 import android.view.*;
 import android.widget.*;
 import androidx.appcompat.app.AlertDialog;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import android.view.inputmethod.InputMethodManager;
 import com.termux.ui.R;
 import com.termux.ui.ide.agent.*;
 import org.json.JSONObject;
@@ -36,7 +39,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     private final TextView plan;
     private final EditText prompt;
     private final IdeAgentKeysBar keyboard;
-    private final ScrollView scroll;
+    private final IdeAgentChatView scroll;
     private final ImageButton send;
     private final Button stop;
     private final TextView queued;
@@ -56,7 +59,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
 
     IdeAgentPanel(Context context, Host host, Runnable settings) throws Exception {
         super(context); this.host=host; this.settings=settings;
-        setOrientation(VERTICAL);setId(R.id.ide_agent_panel);setPadding(dp(8),0,dp(8),dp(8));
+        setOrientation(VERTICAL);setFocusableInTouchMode(true);setId(R.id.ide_agent_panel);setPadding(dp(8),0,dp(8),dp(8));
         LinearLayout bar=new LinearLayout(context);bar.setGravity(Gravity.CENTER_VERTICAL);
         status=new TextView(context);status.setTextSize(11);status.setMaxLines(2);bar.addView(status,new LayoutParams(0,-2,1));
         tool(bar,R.string.ide_agent_history,R.drawable.local_games_ic_view_list,this::history).setId(R.id.ide_agent_history);
@@ -67,18 +70,21 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         tool(bar,R.string.ide_more,R.drawable.ide_ic_more_horizontal,()->{}).setOnClickListener(v->menu(v));
         addView(bar,new LayoutParams(-1,dp(36)));
         plan=new TextView(context);plan.setId(R.id.ide_agent_plan);plan.setTextSize(11);plan.setMaxLines(2);plan.setPadding(dp(4),0,dp(4),dp(4));plan.setOnClickListener(v->showPlan());addView(plan,new LayoutParams(-1,-2));
-        scroll=new ScrollView(context);scroll.setId(R.id.ide_agent_scroll);scroll.setFillViewport(true);
+        transcript=new IdeAgentChatView(context,this::followLatest);scroll=transcript;
+        if(host.global())transcript.introduction(context.getString(R.string.ui_agent_intro));
         scroll.setOnTouchListener((v,event)->{
             if(event.getActionMasked()==MotionEvent.ACTION_DOWN){scrolling=true;scrollTouchY=event.getY();}
             else if(event.getActionMasked()==MotionEvent.ACTION_MOVE){if(event.getY()-scrollTouchY>ViewConfiguration.get(context).getScaledTouchSlop())following=false;}
             else if(event.getActionMasked()==MotionEvent.ACTION_UP||event.getActionMasked()==MotionEvent.ACTION_CANCEL){scrolling=false;following=atBottom();}
             return false;
         });
-        scroll.setOnScrollChangeListener((v,x,y,oldX,oldY)->{if(atBottom())following=true;else if(scrolling&&y<oldY)following=false;});
+        scroll.addOnScrollListener(new RecyclerView.OnScrollListener(){
+            @Override public void onScrolled(RecyclerView view,int dx,int dy){if(atBottom())following=true;else if(scrolling&&dy<0)following=false;}
+            @Override public void onScrollStateChanged(RecyclerView view,int state){if(state==RecyclerView.SCROLL_STATE_IDLE){scrolling=false;following=atBottom();}}
+        });
         scroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->followLatest());
-        transcript=new IdeAgentChatView(context,this::followLatest);if(host.global())transcript.introduction(context.getString(R.string.ui_agent_intro));scroll.addView(transcript,new ScrollView.LayoutParams(-1,-2));
-        transcript.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->followLatest());
-        addView(scroll,new LayoutParams(-1,0,1));
+        FrameLayout viewport=new FrameLayout(context);viewport.setId(R.id.ide_agent_scroll);viewport.addView(transcript,new FrameLayout.LayoutParams(-1,-1));
+        addView(viewport,new LayoutParams(-1,0,1));
         queued=new TextView(context);queued.setId(R.id.ide_agent_queue);queued.setTextSize(11);queued.setTextColor(color(R.color.local_games_on_surface_secondary));addView(queued,new LayoutParams(-1,-2));
         LinearLayout composer=new LinearLayout(context);composer.setId(R.id.ide_agent_composer);composer.setOrientation(VERTICAL);
         composer.setPadding(dp(8),dp(6),dp(8),dp(6));
@@ -115,7 +121,11 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
             if(!client.configured()){settings.run();return;}
             host.beforeSend(()->{
                 try{if(client.closed()){client.listen(null);client=host.client(false);client.listen(this);}
-                    if(client.running)client.steer(text);else client.prompt(text);following=true;prompt.setText("");changed();}
+                    if(client.running)client.steer(text);else {client.prompt(text);if(!client.running)return;}
+                    following=true;prompt.setText("");
+                    InputMethodManager ime=(InputMethodManager)getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+                    if(ime!=null)ime.hideSoftInputFromWindow(prompt.getWindowToken(),0);
+                    prompt.clearFocus();requestFocus();changed();}
                 catch(Exception e){error(e);}
             });
         }catch(Exception e){error(e);}
@@ -312,18 +322,20 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_agent_plan).setMessage(text.length()==0?getContext().getString(R.string.ide_agent_no_plan):text.toString()).setPositiveButton(android.R.string.ok,null).show();
     }
     private boolean navigateConversation(String key){
-        int bottom=Math.max(0,transcript.getHeight()-scroll.getHeight()),target=scroll.getScrollY();
+        int delta=0;boolean edge=false;
         switch(key){
-            case "UP":target-=dp(48);break;case "DOWN":target+=dp(48);break;
-            case "PGUP":target-=Math.max(dp(48),scroll.getHeight()*4/5);break;
-            case "PGDN":target+=Math.max(dp(48),scroll.getHeight()*4/5);break;
-            case "HOME":target=0;break;case "END":target=bottom;break;default:return false;
+            case "UP":delta=-dp(48);break;case "DOWN":delta=dp(48);break;
+            case "PGUP":delta=-Math.max(dp(48),scroll.getHeight()*4/5);break;
+            case "PGDN":delta=Math.max(dp(48),scroll.getHeight()*4/5);break;
+            case "HOME":edge=true;break;case "END":edge=true;break;default:return false;
         }
-        following=false;scroll.removeCallbacks(followBottom);scroll.scrollTo(0,Math.max(0,Math.min(bottom,target)));
-        following=atBottom();return true;
+        following=false;scroll.removeCallbacks(followBottom);
+        if(edge){if(key.equals("END")){following=true;scrollToBottom();}else {LinearLayoutManager layout=(LinearLayoutManager)scroll.getLayoutManager();layout.setStackFromEnd(false);layout.scrollToPositionWithOffset(0,0);}}
+        else scroll.scrollBy(0,delta);
+        if(!edge)following=atBottom();return true;
     }
-    private boolean atBottom(){return transcript.getHeight()-scroll.getHeight()-scroll.getScrollY()<=dp(24);}
-    private void scrollToBottom(){scroll.scrollTo(0,Math.max(0,transcript.getHeight()-scroll.getHeight()));}
+    private boolean atBottom(){return !scroll.canScrollVertically(1);}
+    private void scrollToBottom(){int count=scroll.getAdapter()==null?0:scroll.getAdapter().getItemCount();if(count>0){LinearLayoutManager layout=(LinearLayoutManager)scroll.getLayoutManager();layout.setStackFromEnd(true);if(!atBottom())layout.scrollToPosition(count-1);}}
     private void followLatest(){scroll.removeCallbacks(followBottom);if(following)scroll.post(followBottom);}
     void detach(){detached=true;if(modelPicker!=null)modelPicker.close();keyboard.close();transcript.close();scroll.removeCallbacks(followBottom);client.listen(null);if(approval!=null)approval.dismiss();if(auxiliary!=null)auxiliary.dismiss();}
     private void error(Exception error){Toast.makeText(getContext(),String.valueOf(error.getMessage()),Toast.LENGTH_LONG).show();}

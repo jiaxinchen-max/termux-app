@@ -1,4 +1,4 @@
-package com.termux.ui.ide;
+package com.termux.ui.keyboard;
 
 import android.content.Context;
 import android.util.SparseArray;
@@ -18,14 +18,14 @@ import java.util.List;
 import java.util.function.IntConsumer;
 
 /** Swipes between terminal key grids without adding controls to the keyboard. */
-public final class IdeEditorKeyboardView extends ViewPager {
+public final class ExtraKeyboardView extends ViewPager {
     private final SparseArray<ExtraKeysView> grids = new SparseArray<>();
     private ExtraKeysView.IExtraKeysView client;
     private IntConsumer pageChanged;
     private boolean loading, scrolling;
     private int modifiers;
 
-    public IdeEditorKeyboardView(Context context) {
+    public ExtraKeyboardView(Context context) {
         super(context);
         setFocusable(false);
         setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
@@ -80,7 +80,7 @@ public final class IdeEditorKeyboardView extends ViewPager {
             ExtraKeysView grid = grids.valueAt(i);
             for (int k = 0; k < grid.getChildCount(); k++) {
                 TextView button = (TextView) grid.getChildAt(k);
-                int modifier = IdeEditorKeys.modifier(String.valueOf(button.getContentDescription()));
+                int modifier = ExtraKeyboardLayouts.modifier(String.valueOf(button.getContentDescription()));
                 if (modifier == 0) continue;
                 boolean selected = (modifiers & modifier) != 0;
                 button.setSelected(selected);
@@ -90,7 +90,7 @@ public final class IdeEditorKeyboardView extends ViewPager {
         }
     }
 
-    public int load(List<IdeEditorKeys.Page> pages, int preferredPage) {
+    public int load(List<ExtraKeyboardLayouts.Page> pages, int preferredPage) {
         cancelInteractions();
         loading = true;
         try {
@@ -101,8 +101,8 @@ public final class IdeEditorKeyboardView extends ViewPager {
             loading = false;
         }
         int rows = 0;
-        for (IdeEditorKeys.Page page : pages) rows = Math.max(rows, page.keys.getMatrix().length);
-        return rows * IdeEditorKeys.rowHeight(getContext());
+        for (ExtraKeyboardLayouts.Page page : pages) rows = Math.max(rows, page.keys.getMatrix().length);
+        return rows * ExtraKeyboardLayouts.rowHeight(getContext());
     }
 
     private static final class KeyRowScroller extends HorizontalScrollView {
@@ -131,9 +131,9 @@ public final class IdeEditorKeyboardView extends ViewPager {
     }
 
     private final class KeyPages extends PagerAdapter {
-        private final List<IdeEditorKeys.Page> pages;
+        private final List<ExtraKeyboardLayouts.Page> pages;
 
-        KeyPages(List<IdeEditorKeys.Page> pages) { this.pages = pages; }
+        KeyPages(List<ExtraKeyboardLayouts.Page> pages) { this.pages = pages; }
 
         @Override public int getCount() { return pages.size(); }
 
@@ -151,10 +151,10 @@ public final class IdeEditorKeyboardView extends ViewPager {
             frame.setFillViewport(true);
             ViewCompat.setAccessibilityPaneTitle(frame, getPageTitle(position));
             ExtraKeysView keys = new ExtraKeysView(getContext(), null);
-            // Editor modifiers are shared across pages and toggled until the user releases them.
+            // Input modifiers are shared across pages and toggled until the user releases them.
             keys.setSpecialButtons(java.util.Collections.emptyMap());
             keys.setExtraKeysViewClient(client);
-            int height = IdeEditorKeys.layoutKeys(keys, pages.get(position).keys);
+            int height = ExtraKeyboardLayouts.layoutKeys(keys, pages.get(position).keys);
             frame.addView(keys, new HorizontalScrollView.LayoutParams(-2, height, Gravity.TOP));
             grids.put(position, keys);
             updateModifiers();

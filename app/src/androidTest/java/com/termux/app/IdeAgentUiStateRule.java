@@ -13,6 +13,7 @@ public final class IdeAgentUiStateRule extends ExternalResource {
     private Context app;
     private File config,backup;
     private boolean existed;
+    private final Set<String> absentPreferences=new HashSet<>();
     private final Map<String,Map<String,?>> preferences=new LinkedHashMap<>();
     public IdeAgentUiStateRule(){}
     IdeAgentUiStateRule(Context context){app=context;}
@@ -22,7 +23,10 @@ public final class IdeAgentUiStateRule extends ExternalResource {
         // Only encrypted settings are copied. A process-level failure leaves a durable recovery file.
         backup=new File(app.getNoBackupFilesDir(),"ide-agent-ui-recovery-"+UUID.randomUUID()+".json");
         Files.write(backup.toPath(),existed?Files.readAllBytes(config.toPath()):new byte[0]);
-        for(String name:Arrays.asList("termux_ide","termux_ide_recent_projects","local_games_settings","termux_ide_editor","games_x11_session_preferences","termux_ui_agent"))preferences.put(name,new HashMap<>(app.getSharedPreferences(name,0).getAll()));
+        for(String name:Arrays.asList("termux_ide","termux_ide_recent_projects","local_games_settings","termux_ide_editor","games_x11_session_preferences","termux_ui_agent","termux_extra_keyboard","com.termux_preferences","termux_app_experience")){
+            if(!new File(app.getApplicationInfo().dataDir,"shared_prefs/"+name+".xml").isFile())absentPreferences.add(name);
+            preferences.put(name,new HashMap<>(app.getSharedPreferences(name,0).getAll()));
+        }
     }
     @Override protected void after(){
         try {
@@ -37,6 +41,7 @@ public final class IdeAgentUiStateRule extends ExternalResource {
                 }
                 if(!edit.commit())throw new java.io.IOException("Could not restore Agent UI preferences");
             }
+            if(android.os.Build.VERSION.SDK_INT>=24)for(String name:absentPreferences)app.deleteSharedPreferences(name);
             Files.delete(backup.toPath());
         }catch(Exception error){throw new AssertionError("Agent UI state recovery failed; encrypted recovery file retained",error);}
     }

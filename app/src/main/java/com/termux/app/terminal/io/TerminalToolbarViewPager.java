@@ -10,6 +10,10 @@ import androidx.viewpager.widget.PagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
 import com.termux.R;
+import com.termux.ui.keyboard.*;
+import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import com.termux.app.TermuxActivity;
 import com.termux.shared.termux.extrakeys.ExtraKeysView;
 import com.termux.terminal.TerminalSession;
@@ -20,15 +24,27 @@ public class TerminalToolbarViewPager {
 
         final TermuxActivity mActivity;
         String mSavedTextInput;
+        final List<ExtraKeyboardLayouts.Page> pages;
+        final Map<Integer,ExtraKeysView> grids=new HashMap<>();
+        private boolean restoring=true;
+        public void restored(){restoring=false;}
+        public int keyPageCount(){return pages.size();}
+        public ExtraKeysView grid(int page){return grids.get(page);}
+        public void close(){for(ExtraKeysView grid:grids.values()){grid.cancelInteractions();grid.setExtraKeysViewClient(null);}grids.clear();}
+        public String textDraft(){
+            EditText input=mActivity.findViewById(R.id.terminal_toolbar_text_input);
+            return input==null?mSavedTextInput:input.getText().toString();
+        }
 
         public PageAdapter(TermuxActivity activity, String savedTextInput) {
             this.mActivity = activity;
             this.mSavedTextInput = savedTextInput;
+            this.pages=activity.getTermuxTerminalExtraKeys().sharedPages();
         }
 
         @Override
         public int getCount() {
-            return 2;
+            return keyPageCount()+1;
         }
 
         @Override
@@ -41,14 +57,15 @@ public class TerminalToolbarViewPager {
         public Object instantiateItem(@NonNull ViewGroup collection, int position) {
             LayoutInflater inflater = LayoutInflater.from(mActivity);
             View layout;
-            if (position == 0) {
+            if (position < keyPageCount()) {
                 layout = inflater.inflate(R.layout.view_terminal_toolbar_extra_keys, collection, false);
                 ExtraKeysView extraKeysView = (ExtraKeysView) layout;
                 extraKeysView.setExtraKeysViewClient(mActivity.getTermuxTerminalExtraKeys());
                 extraKeysView.setButtonTextAllCaps(mActivity.getProperties().shouldExtraKeysTextBeAllCaps());
-                mActivity.setExtraKeysView(extraKeysView);
+                grids.put(position,extraKeysView);
+                if(position==mActivity.getTerminalToolbarViewPager().getCurrentItem())mActivity.setExtraKeysView(extraKeysView);
                 mActivity.styleTerminalToolbar(layout);
-                extraKeysView.reload(mActivity.getTermuxTerminalExtraKeys().getExtraKeysInfo(),
+                extraKeysView.reload(pages.get(position).keys,
                         mActivity.getTerminalToolbarDefaultHeight());
 
                 // apply extra keys fix if enabled in prefs
@@ -87,6 +104,12 @@ public class TerminalToolbarViewPager {
 
         @Override
         public void destroyItem(@NonNull ViewGroup collection, int position, @NonNull Object view) {
+            if(position==keyPageCount()){
+                EditText input=((View)view).findViewById(R.id.terminal_toolbar_text_input);
+                if(input!=null)mSavedTextInput=input.getText().toString();
+            }
+            ExtraKeysView grid=grids.remove(position);
+            if(grid!=null){grid.cancelInteractions();grid.setExtraKeysViewClient(null);}
             collection.removeView((View) view);
         }
 
@@ -105,9 +128,18 @@ public class TerminalToolbarViewPager {
 
         @Override
         public void onPageSelected(int position) {
-            if (position == 0) {
+            PageAdapter adapter=(PageAdapter)mTerminalToolbarViewPager.getAdapter();
+            if(adapter==null)return;
+            for(ExtraKeysView grid:adapter.grids.values())grid.cancelInteractions();
+            if (position < adapter.keyPageCount()) {
+                mActivity.setExtraKeysView(adapter.grid(position));
+                if(!adapter.restoring){
+                    ExtraKeyboardPreferences settings=ExtraKeyboardPreferences.load(mActivity);
+                    ExtraKeyboardPreferences.savePage(mActivity,ExtraKeyboardPreferences.TERMINAL,settings.keySchemes().activeId(),position);
+                }
                 mActivity.getTerminalView().requestFocus();
             } else {
+                mActivity.setExtraKeysView(null);
 //                final EditText editText = mTerminalToolbarViewPager.findViewById(R.id.terminal_toolbar_text_input);
                 // this lead screen flicker
 //                if (editText != null) editText.requestFocus();

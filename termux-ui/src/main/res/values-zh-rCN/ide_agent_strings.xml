@@ -1,4 +1,5 @@
 <resources>
+    <string name="ide_agent_copy_message">复制整条消息</string>
     <string name="ide_agent">Agent</string>
     <string name="ide_agent_settings">Agent 设置</string>
     <string name="ide_agent_new_chat">新对话</string>

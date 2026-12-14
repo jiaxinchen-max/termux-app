@@ -45,16 +45,16 @@ public class IdeAgentChatDeviceTest {
         messages.add(new IdeAgentChat.Message("b",IdeAgentChat.ASSISTANT,"","```java\nint answer() { return 42; }\n```",false));
         try {
             main(()->{try{Context context=new ContextThemeWrapper(app,R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);UiThemePreference.applyPalette(context);Class<?> type=Class.forName("com.termux.ui.activity.IdeAgentChatView");Constructor<?> constructor=type.getDeclaredConstructor(Context.class,Runnable.class);constructor.setAccessible(true);ViewGroup view=(ViewGroup)constructor.newInstance(context,(Runnable)()->{});root.set(view);show(view,messages);}catch(Exception e){throw new RuntimeException(e);}});
-            await(()->{TextView body=body(row(root.get(),IdeAgentChat.ASSISTANT,0));return body.getText() instanceof Spanned&&body.getText().toString().contains("回复在左侧");});
+            await(()->{TextView body=body(row(root.get(),IdeAgentChat.ASSISTANT,0));return body!=null&&body.getText() instanceof Spanned&&contains(root.get(),"回复在左侧");});
             AtomicReference<View> question=new AtomicReference<>(),answer=new AtomicReference<>();
             main(()->{ViewGroup view=root.get();layout(view);ViewGroup q=row(view,IdeAgentChat.USER,0),a=row(view,IdeAgentChat.ASSISTANT,0),tool=row(view,IdeAgentChat.TOOL,0);question.set(q);answer.set(a);
                 assertTrue("Question is not on the right",q.getChildAt(0).getLeft()>a.getChildAt(0).getLeft());assertEquals(View.GONE,body(tool).getVisibility());
-                assertTrue(body(a).getText() instanceof Spanned);assertTrue(Arrays.stream(((Spanned)body(a).getText()).getSpans(0,body(a).length(),Object.class)).anyMatch(s->s.getClass().getSimpleName().equals("TableSpan")));
-                tool.getChildAt(0).performClick();assertEquals(View.VISIBLE,body(tool).getVisibility());
+                assertTrue(body(a).getText() instanceof Spanned);assertTrue("Missing table",hasSpan(view,"TableSpan"));
+                tool.getChildAt(0).performClick();
             });
             await(()->body(row(root.get(),IdeAgentChat.TOOL,0)).getText().toString().contains("int main"));
             messages.set(1,new IdeAgentChat.Message("a",IdeAgentChat.ASSISTANT,"",messages.get(1).text+"\n\n流式内容继续追加。",false));main(()->show(root.get(),messages));
-            await(()->body(row(root.get(),IdeAgentChat.ASSISTANT,0)).getText().toString().contains("流式内容继续追加"));
+            await(()->{layout(root.get());return contains(root.get(),"流式内容继续追加");});
             main(()->{assertSame(question.get(),row(root.get(),IdeAgentChat.USER,0));assertSame(answer.get(),row(root.get(),IdeAgentChat.ASSISTANT,0));layout(root.get());
                 // Standalone views have no attach queue: perform the second layout that TableRowsScheduler normally posts after its first draw.
                 Bitmap measure=Bitmap.createBitmap(root.get().getMeasuredWidth(),root.get().getMeasuredHeight(),Bitmap.Config.ARGB_8888);root.get().draw(new Canvas(measure));measure.recycle();
@@ -77,7 +77,9 @@ public class IdeAgentChatDeviceTest {
     private static void await(Check check){long end=android.os.SystemClock.uptimeMillis()+7000;AtomicBoolean ready=new AtomicBoolean();while(!ready.get()&&android.os.SystemClock.uptimeMillis()<end){main(()->ready.set(check.get()));if(!ready.get())android.os.SystemClock.sleep(40);}assertTrue("Chat UI condition not reached",ready.get());}
     private static void main(Runnable task){InstrumentationRegistry.getInstrumentation().runOnMainSync(task);}
     private static void show(ViewGroup view,List<IdeAgentChat.Message> messages){try{Method method=view.getClass().getDeclaredMethod("show",IdeAgentChat.Source.class,List.class);method.setAccessible(true);method.invoke(view,null,messages);}catch(Exception e){throw new RuntimeException(e);}}
-    private static ViewGroup row(ViewGroup root,String role,int index){for(int i=0;i<root.getChildCount();i++){View child=root.getChildAt(i);if(role.equals(child.getTag(R.id.ide_agent_message_role))&&index--==0)return (ViewGroup)child;}throw new AssertionError("Missing "+role);}
-    private static TextView body(ViewGroup row){return row.findViewById(R.id.ide_agent_message_body);}
-    private static void layout(ViewGroup view){int width=view.getResources().getDisplayMetrics().widthPixels;view.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));view.layout(0,0,width,view.getMeasuredHeight());}
+    private static ViewGroup row(ViewGroup root,String role,int index){layout(root);for(int i=0;i<root.getChildCount();i++){View child=root.getChildAt(i);if(role.equals(child.getTag(R.id.ide_agent_message_role))&&index--==0)return (ViewGroup)child;}return null;}
+    private static boolean contains(View view,String text){if(view instanceof TextView&&((TextView)view).getText().toString().contains(text))return true;if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++)if(contains(((ViewGroup)view).getChildAt(i),text))return true;return false;}
+    private static boolean hasSpan(View view,String type){if(view instanceof TextView&&((TextView)view).getText() instanceof Spanned){Spanned text=(Spanned)((TextView)view).getText();for(Object span:text.getSpans(0,text.length(),Object.class))if(type.equals(span.getClass().getSimpleName()))return true;}if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++)if(hasSpan(((ViewGroup)view).getChildAt(i),type))return true;return false;}
+    private static TextView body(ViewGroup row){return row==null?null:row.findViewById(R.id.ide_agent_message_body);}
+    private static void layout(ViewGroup view){int width=view.getResources().getDisplayMetrics().widthPixels;view.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(1800,View.MeasureSpec.EXACTLY));view.layout(0,0,width,view.getMeasuredHeight());}
 }

@@ -1,10 +1,13 @@
 package com.termux.app;
 
+import com.termux.ui.keyboard.*;
 import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.test.core.app.ActivityScenario;
@@ -141,7 +144,10 @@ public class IdeAgentInteractionDeviceTest {
                     ((InputMethodManager)a.getSystemService(Context.INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(composer.getWindowToken(),0);
                 });
                 await(scenario,a->!ViewCompat.getRootWindowInsets(a.findViewById(R.id.ide_agent_prompt)).isVisible(WindowInsetsCompat.Type.ime())&&a.findViewById(R.id.ide_agent_extra_keys).isShown(),10000);
+                scenario.onActivity(a->{EditText input=a.findViewById(R.id.ide_agent_prompt);input.requestFocus();((InputMethodManager)a.getSystemService(Context.INPUT_METHOD_SERVICE)).showSoftInput(input,InputMethodManager.SHOW_IMPLICIT);});
+                await(scenario,a->ViewCompat.getRootWindowInsets(a.findViewById(R.id.ide_agent_prompt)).isVisible(WindowInsetsCompat.Type.ime()),10000);
                 scenario.onActivity(a->{((EditText)a.findViewById(R.id.ide_agent_prompt)).setText("FIRST");a.findViewById(R.id.ide_agent_send).performClick();});
+                await(scenario,a->!ViewCompat.getRootWindowInsets(a.findViewById(R.id.ide_agent_prompt)).isVisible(WindowInsetsCompat.Type.ime())&&!a.findViewById(R.id.ide_agent_prompt).hasFocus(),5000);
                 await(scenario,a->messageText(a.findViewById(R.id.ide_agent_transcript),"line 015")!=null&&owner.running,20000);
                 scenario.onActivity(a->{
                     assertTrue(model.streaming);
@@ -154,18 +160,23 @@ public class IdeAgentInteractionDeviceTest {
                     assertTrue("Fenced Java code has no syntax colors",((android.text.Spanned)text).getSpans(start,end,android.text.style.ForegroundColorSpan.class).length>0);
                     assertTrue(text.toString().contains("plain_block()"));assertTrue(text.toString().contains("int answer(void)"));
                     assertEquals(View.VISIBLE,a.findViewById(R.id.ide_agent_stop_button).getVisibility());
-                    EditText input=a.findViewById(R.id.ide_agent_prompt);assertTrue(input.hasFocus());input.setText("CHANGE");
+                    EditText input=a.findViewById(R.id.ide_agent_prompt);assertFalse("Sending must release composer focus",input.hasFocus());input.requestFocus();input.setText("CHANGE");
                     assertEquals(0,owner.pendingMessages()); // Drafts do not enter model context.
-                    a.findViewById(R.id.ide_agent_send).performClick();assertEquals("",input.getText().toString());assertTrue(owner.running);assertEquals(1,owner.pendingMessages());
+                    ((InputMethodManager)a.getSystemService(Context.INPUT_METHOD_SERVICE)).showSoftInput(input,InputMethodManager.SHOW_IMPLICIT);
                 });
+                await(scenario,a->ViewCompat.getRootWindowInsets(a.findViewById(R.id.ide_agent_prompt)).isVisible(WindowInsetsCompat.Type.ime()),10000);
+                scenario.onActivity(a->{EditText input=a.findViewById(R.id.ide_agent_prompt);
+                    a.findViewById(R.id.ide_agent_send).performClick();assertEquals("",input.getText().toString());assertFalse(input.hasFocus());assertTrue(owner.running);assertEquals(1,owner.pendingMessages());
+                });
+                await(scenario,a->!ViewCompat.getRootWindowInsets(a.findViewById(R.id.ide_agent_prompt)).isVisible(WindowInsetsCompat.Type.ime()),5000);
                 await(scenario,a->messageText(a.findViewById(R.id.ide_agent_transcript),"line 050")!=null,10000);
-                scenario.onActivity(a->{ScrollView scroll=a.findViewById(R.id.ide_agent_scroll);assertTrue("Stream did not follow bottom",bottom(scroll)<60);});
-                onView(withId(R.id.ide_agent_scroll)).perform(swipeDown());SystemClock.sleep(600); // Wait for the ScrollView edge spring, not stream completion.
-                AtomicInteger paused=new AtomicInteger();scenario.onActivity(a->paused.set(((ScrollView)a.findViewById(R.id.ide_agent_scroll)).getScrollY()));SystemClock.sleep(400);
-                scenario.onActivity(a->{ScrollView scroll=a.findViewById(R.id.ide_agent_scroll);assertEquals("Reading history must not jump",paused.get(),scroll.getScrollY());scroll.scrollTo(0,scroll.getChildAt(0).getHeight());});
+                scenario.onActivity(a->{RecyclerView scroll=a.findViewById(R.id.ide_agent_transcript);assertTrue("Stream did not follow bottom",bottom(scroll)<60);});
+                onView(withId(R.id.ide_agent_scroll)).perform(swipeDown());SystemClock.sleep(600); // Let the RecyclerView gesture settle while the stream continues.
+                AtomicInteger paused=new AtomicInteger();scenario.onActivity(a->paused.set(((RecyclerView)a.findViewById(R.id.ide_agent_transcript)).computeVerticalScrollOffset()));SystemClock.sleep(400);
+                scenario.onActivity(a->{RecyclerView scroll=a.findViewById(R.id.ide_agent_transcript);assertEquals("Reading history must not jump",paused.get(),scroll.computeVerticalScrollOffset());end(scroll);});
                 await(scenario,a->!owner.running,20000);model.check();assertTrue(appended.get());assertTrue(owner.transcript(),owner.transcript().contains("CHANGED_OK"));
-                await(scenario,a->bottom((ScrollView)a.findViewById(R.id.ide_agent_scroll))<10,5000);
-                SystemClock.sleep(200);scenario.onActivity(a->((ScrollView)a.findViewById(R.id.ide_agent_scroll)).scrollTo(0,0));SystemClock.sleep(100);
+                await(scenario,a->bottom((RecyclerView)a.findViewById(R.id.ide_agent_transcript))<10,5000);
+                SystemClock.sleep(200);scenario.onActivity(a->home((RecyclerView)a.findViewById(R.id.ide_agent_transcript)));SystemClock.sleep(100);
                 android.graphics.Bitmap shot=InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
                 try(OutputStream out=new FileOutputStream(new File(app.getExternalFilesDir(null),"ide-agent-markdown.png"))){shot.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);}finally{shot.recycle();}
             }
@@ -182,7 +193,7 @@ public class IdeAgentInteractionDeviceTest {
         try(IdeAgentMemoryDeviceTest.Model model=new IdeAgentMemoryDeviceTest.Model()){
             model.reply=request->{throw new AssertionError("Keyboard input must not send model requests");};
             com.termux.ui.ide.IdeEditorSettings keyboardSettings=new com.termux.ui.ide.IdeEditorSettings();
-            keyboardSettings.extraKeys=true;keyboardSettings.extraKeysLayout="[[['CTRL','SHIFT','a','ENTER','BKSP'],['UP','DOWN','HOME','END']],[['z','1']]]";
+            ExtraKeyboardPreferences.load(app).save(app,new ExtraKeyboardSchemes("[[['CTRL','SHIFT','a','ENTER','BKSP'],['UP','DOWN','HOME','END']],[['z','1']]]",null),true);
             keyboardSettings.save(app);
             IdeAgentSettings cfg=new IdeAgentSettings(model.url(),"fixture-model","fixture",1024);
             client=new IdeAgentClient(app,project,false,cfg,null);IdeAgentClient owner=client;
@@ -205,8 +216,13 @@ public class IdeAgentInteractionDeviceTest {
                     int gap=keyAt[1]-at[1]-composer.getHeight();assertTrue("Composer overlaps virtual keys",gap>=0);assertTrue("Unexpected blank space above virtual keys: "+gap,gap<=Math.ceil(12*a.getResources().getDisplayMetrics().density));
                     assertTrue("Keys do not sit above the system IME",Math.abs(keyAt[1]+keys.getHeight()-(origin[1]+root.getHeight()-ime))<=2);
                     EditText input=a.findViewById(R.id.ide_agent_prompt);input.setText("ab");input.setSelection(2);
-                    com.termux.ui.ide.IdeEditorKeyboardView pager=(com.termux.ui.ide.IdeEditorKeyboardView)((ViewGroup)keys).getChildAt(0);
+                    com.termux.ui.keyboard.ExtraKeyboardView pager=(com.termux.ui.keyboard.ExtraKeyboardView)((ViewGroup)keys).getChildAt(0);
                     assertEquals(2,pager.getAdapter().getCount());pager.setCurrentItem(0,false);
+                    View conversation=a.findViewById(R.id.ide_agent_scroll),bar=a.findViewById(R.id.ide_agent_extra_keys);
+                    int[] conversationAt=new int[2],barAt=new int[2];conversation.getLocationOnScreen(conversationAt);bar.getLocationOnScreen(barAt);
+                    assertEquals("Keyboard left must match conversation",conversationAt[0],barAt[0]);
+                    assertEquals("Keyboard right must match conversation",conversationAt[0]+conversation.getWidth(),barAt[0]+bar.getWidth());
+
                     press(pager,"a");assertEquals("aba",input.getText().toString());
                     press(pager,"CTRL");press(pager,"a");assertEquals(0,input.getSelectionStart());assertEquals(3,input.getSelectionEnd());press(pager,"CTRL");
                     press(pager,"SHIFT");press(pager,"a");press(pager,"a");assertEquals("AA",input.getText().toString());press(pager,"SHIFT");
@@ -214,26 +230,26 @@ public class IdeAgentInteractionDeviceTest {
                     assertEquals(0,model.requests.get());
                 });
                 scenario.onActivity(a->showConversation(a,longAnswer()));
-                await(scenario,a->bottom((ScrollView)a.findViewById(R.id.ide_agent_scroll))<10&&((ScrollView)a.findViewById(R.id.ide_agent_scroll)).getScrollY()>200,10000);
+                await(scenario,a->bottom((RecyclerView)a.findViewById(R.id.ide_agent_transcript))<10&&((RecyclerView)a.findViewById(R.id.ide_agent_transcript)).computeVerticalScrollOffset()>200,10000);
                 scenario.onActivity(a->{
-                    ScrollView chat=a.findViewById(R.id.ide_agent_scroll);
-                    com.termux.ui.ide.IdeEditorKeyboardView pager=(com.termux.ui.ide.IdeEditorKeyboardView)((ViewGroup)a.findViewById(R.id.ide_agent_extra_keys)).getChildAt(0);
-                    int bottom=chat.getScrollY();press(pager,"UP");assertTrue(chat.getScrollY()<bottom);int up=chat.getScrollY();press(pager,"DOWN");assertTrue(chat.getScrollY()>up);
-                    press(pager,"HOME");assertEquals(0,chat.getScrollY());showConversation(a,longAnswer()+"\nAPPENDED_WHILE_READING");
+                    RecyclerView chat=a.findViewById(R.id.ide_agent_transcript);
+                    com.termux.ui.keyboard.ExtraKeyboardView pager=(com.termux.ui.keyboard.ExtraKeyboardView)((ViewGroup)a.findViewById(R.id.ide_agent_extra_keys)).getChildAt(0);
+                    int bottom=chat.computeVerticalScrollOffset();press(pager,"UP");assertTrue(chat.computeVerticalScrollOffset()<bottom);int up=chat.computeVerticalScrollOffset();press(pager,"DOWN");assertTrue(chat.computeVerticalScrollOffset()>up);
+                    press(pager,"HOME");showConversation(a,longAnswer()+"\nAPPENDED_WHILE_READING");
                 });
                 await(scenario,a->messageText(a.findViewById(R.id.ide_agent_transcript),"APPENDED_WHILE_READING")!=null,10000);
                 scenario.onActivity(a->{
-                    ScrollView chat=a.findViewById(R.id.ide_agent_scroll);assertEquals("New output interrupted reading",0,chat.getScrollY());
-                    com.termux.ui.ide.IdeEditorKeyboardView pager=(com.termux.ui.ide.IdeEditorKeyboardView)((ViewGroup)a.findViewById(R.id.ide_agent_extra_keys)).getChildAt(0);
-                    press(pager,"END");assertTrue(bottom(chat)<10);showConversation(a,longAnswer()+"\nAPPENDED_AFTER_END");
+                    RecyclerView chat=a.findViewById(R.id.ide_agent_transcript);assertEquals("New output interrupted reading",0,chat.computeVerticalScrollOffset());
+                    com.termux.ui.keyboard.ExtraKeyboardView pager=(com.termux.ui.keyboard.ExtraKeyboardView)((ViewGroup)a.findViewById(R.id.ide_agent_extra_keys)).getChildAt(0);
+                    press(pager,"END");showConversation(a,longAnswer()+"\nAPPENDED_AFTER_END");
                     assertEquals("AA",((EditText)a.findViewById(R.id.ide_agent_prompt)).getText().toString());
                 });
-                await(scenario,a->messageText(a.findViewById(R.id.ide_agent_transcript),"APPENDED_AFTER_END")!=null&&bottom((ScrollView)a.findViewById(R.id.ide_agent_scroll))<10,10000);
+                await(scenario,a->messageText(a.findViewById(R.id.ide_agent_transcript),"APPENDED_AFTER_END")!=null&&bottom((RecyclerView)a.findViewById(R.id.ide_agent_transcript))<10,10000);
                 onView(withId(R.id.ide_agent_extra_keys)).perform(androidx.test.espresso.action.ViewActions.swipeLeft());
-                await(scenario,a->!((com.termux.ui.ide.IdeEditorKeyboardView)((ViewGroup)a.findViewById(R.id.ide_agent_extra_keys)).getChildAt(0)).isPaging(),3000);
+                await(scenario,a->!((com.termux.ui.keyboard.ExtraKeyboardView)((ViewGroup)a.findViewById(R.id.ide_agent_extra_keys)).getChildAt(0)).isPaging(),3000);
                 scenario.onActivity(a->{
                     ViewGroup keys=a.findViewById(R.id.ide_agent_extra_keys);
-                    com.termux.ui.ide.IdeEditorKeyboardView pager=(com.termux.ui.ide.IdeEditorKeyboardView)keys.getChildAt(0);
+                    com.termux.ui.keyboard.ExtraKeyboardView pager=(com.termux.ui.keyboard.ExtraKeyboardView)keys.getChildAt(0);
                     assertEquals(1,pager.getCurrentItem());press(pager,"z");
                     EditText input=a.findViewById(R.id.ide_agent_prompt);assertEquals("AAz",input.getText().toString());assertEquals(0,model.requests.get());
                     // Exercise the actual Activity touch path after typing, freezing the active pan.
@@ -250,9 +266,9 @@ public class IdeAgentInteractionDeviceTest {
                     assertEquals("Sidebar did not return to its original top",railTop.get(),rail[1]);assertEquals(dimensions[0],layer.getWidth());assertEquals(dimensions[1],layer.getHeight());
                     int gap=keys[1]-composer[1]-a.findViewById(R.id.ide_agent_composer).getHeight();assertTrue("Virtual keys cover composer: "+gap,gap>=0);assertTrue(gap<=Math.ceil(12*a.getResources().getDisplayMetrics().density));
                 });
-                scenario.onActivity(a->app.getSharedPreferences(com.termux.ui.ide.IdeEditorSettings.PREFERENCES,0).edit().putBoolean("extraKeys",false).apply());
+                scenario.onActivity(a->ExtraKeyboardPreferences.setVisible(app,false));
                 await(scenario,a->layer(a).getTranslationY()==0&&a.findViewById(R.id.ide_agent_extra_keys).getVisibility()!=View.VISIBLE,10000);
-                scenario.onActivity(a->app.getSharedPreferences(com.termux.ui.ide.IdeEditorSettings.PREFERENCES,0).edit().putBoolean("extraKeys",true).apply());
+                scenario.onActivity(a->ExtraKeyboardPreferences.setVisible(app,true));
                 await(scenario,a->a.findViewById(R.id.ide_agent_extra_keys).isShown()&&a.findViewById(R.id.ide_agent_extra_keys).getHeight()>0,5000);
             }
         }finally{
@@ -267,11 +283,24 @@ public class IdeAgentInteractionDeviceTest {
             method.invoke(transcript,null,Collections.singletonList(new IdeAgentChat.Message("keyboard-navigation",IdeAgentChat.ASSISTANT,"Agent",text,false)));
         }catch(Exception error){throw new RuntimeException(error);}
     }
-    private static void press(com.termux.ui.ide.IdeEditorKeyboardView pager,String key){
+    private static void press(com.termux.ui.keyboard.ExtraKeyboardView pager,String key){
         ViewGroup grid=pager.keys();for(int i=0;i<grid.getChildCount();i++)if(key.contentEquals(grid.getChildAt(i).getContentDescription())){grid.getChildAt(i).performClick();return;}fail("Missing key "+key);
     }
-    private static CharSequence messageText(View view,String marker){if(view instanceof TextView&&view.getId()==R.id.ide_agent_message_body&&((TextView)view).getText().toString().contains(marker))return ((TextView)view).getText();if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){CharSequence value=messageText(group.getChildAt(i),marker);if(value!=null)return value;}}return null;}
-    private static int bottom(ScrollView scroll){return scroll.getChildAt(0).getHeight()-scroll.getHeight()-scroll.getScrollY();}
+    private static CharSequence messageText(View view,String marker){
+        if(view instanceof RecyclerView){try{Object adapter=((RecyclerView)view).getAdapter();if(adapter==null)return null;Field items=adapter.getClass().getDeclaredField("items");items.setAccessible(true);android.text.SpannableStringBuilder document=new android.text.SpannableStringBuilder();int position=0;for(Object item:(List<?>)items.get(adapter)){Field text=item.getClass().getDeclaredField("text");text.setAccessible(true);CharSequence styled=(CharSequence)text.get(item);RecyclerView.ViewHolder holder=((RecyclerView)view).findViewHolderForAdapterPosition(position++);if(holder!=null){TextView body=holder.itemView.findViewById(R.id.ide_agent_message_body);if(body==null)body=holder.itemView.findViewById(R.id.ide_agent_message_images);if(body!=null)styled=body.getText();}document.append(styled);}return document.toString().contains(marker)?document:null;}catch(Exception error){throw new RuntimeException(error);}}
+        if(view instanceof TextView&&view.getId()==R.id.ide_agent_message_body&&((TextView)view).getText().toString().contains(marker))return ((TextView)view).getText();if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){CharSequence value=messageText(group.getChildAt(i),marker);if(value!=null)return value;}}return null;}
+    private static int bottom(RecyclerView scroll){return scroll.canScrollVertically(1)?1000:0;}
+    private static void home(RecyclerView scroll){navigate(scroll,"HOME");}
+    private static void end(RecyclerView scroll){navigate(scroll,"END");}
+    // Use the panel's navigation command, including its follow-state transition.
+    // Direct LayoutManager offsets bypass that state and align oversized rows at the wrong edge.
+    private static void navigate(RecyclerView scroll,String key){
+        View panel=scroll;
+        while(panel.getId()!=R.id.ide_agent_panel&&panel.getParent() instanceof View)panel=(View)panel.getParent();
+        assertEquals("Conversation panel missing",R.id.ide_agent_panel,panel.getId());
+        try{java.lang.reflect.Method command=panel.getClass().getDeclaredMethod("navigateConversation",String.class);command.setAccessible(true);assertEquals(Boolean.TRUE,command.invoke(panel,key));}
+        catch(ReflectiveOperationException error){throw new RuntimeException(error);}
+    }
     private interface Check{boolean get(IdeWorkspaceActivity activity);}
     private static void await(ActivityScenario<IdeWorkspaceActivity> scenario,Check check,long timeout){AtomicBoolean done=new AtomicBoolean();long end=SystemClock.uptimeMillis()+timeout;while(!done.get()&&SystemClock.uptimeMillis()<end){scenario.onActivity(a->done.set(check.get(a)));if(!done.get())SystemClock.sleep(80);}assertTrue("UI condition timed out",done.get());}
     private static Object field(Object instance,Class<?> type,String name){try{Field f=type.getDeclaredField(name);f.setAccessible(true);return f.get(instance);}catch(Exception e){throw new RuntimeException(e);}}

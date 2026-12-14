@@ -68,8 +68,6 @@ public final class TermuxUiTerminalActivity extends TermuxActivity {
         View surface = findViewById(R.id.terminal_surface_container);
         if (surface != null) surface.setBackgroundColor(background);
         if (getTerminalToolbarViewPager() != null) styleTerminalToolbar(getTerminalToolbarViewPager());
-        if (getExtraKeysView() != null) getExtraKeysView().reload(
-            getTermuxTerminalExtraKeys().getExtraKeysInfo(), getTerminalToolbarDefaultHeight());
     }
 
     @Override public void styleTerminalToolbar(View view) {
