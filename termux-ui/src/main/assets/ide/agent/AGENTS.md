@@ -35,7 +35,7 @@ bash ./gradlew --no-daemon --console=plain --max-workers=2 --no-watch-fs \
 # 同样的参数可用于 :实际模块:assembleDebug、test 等任务。
 ```
 
-只有缓存完整或用户要求离线时才加 --offline；不要并发启动多组 Gradle，也不要用 killall java 回收别人的任务。Agent 单次 Shell 有 300 秒上限、单轮有 15 分钟上限；超出时使用 IDE 构建任务入口并如实报告进度。
+只有缓存完整或用户要求离线时才加 --offline；不要并发启动多组 Gradle，也不要用 killall java 回收别人的任务。任务时限和模型 API 超时在 Settings → Agent → 模型连接中设置，留空或 0 不限制；Shell 默认也不设超时，仅显式指定的 timeout 生效。长构建优先使用 IDE 构建任务入口并如实报告进度。
 
 SDK 平台、sources、build-tools 和 side-by-side NDK 以当前 SDK 目录实际内容为准。NDK 是能在 Android/Termux 执行的社区适配包；官方桌面 Linux/macOS NDK 压缩包不能直接替代。IDE 按工程请求的 ndkVersion 从已配置的兼容版本来源安装，不要把所有工程强制改成同一个版本。缺少兼容版本时明确报告，不要用改目录名或 source.properties 伪装版本。
 

@@ -92,7 +92,7 @@ it is neither embedded in the APK nor loaded as an ART/JVM plugin.
   is handled by pi. This is bounded local memory, without a separate vector index.
 - The existing native process supervisor owns the engine/install process trees.
   Closing, stopping, process death and deadlines do not terminate shared IDE or
-  terminal processes. A turn is bounded to 15 minutes; commands to 300 seconds.
+  terminal processes. Task and API response budgets default to unlimited; per-connection positive seconds enable limits. Shell commands have no injected default timeout. Explicit command timeouts remain supported.
 
 This is a project coding agent, not inline completion. Android, Linux and
 Algorithm projects use the same tool window. Users can pin it within the existing
@@ -162,7 +162,7 @@ run and inspect/debug it through the same IDE paths used by the user.
 thinking settings, separate in-memory context and shared read-only project files.
 It has no edit/shell/build/control or nested delegation tools. Spawn returns an
 ID; wait/list/cancel collect and control it. Limits are two concurrent sessions,
-eight retained results, three minutes and eight model requests per child, with
+eight retained results and eight model requests per child, with
 the same optional user-selected output limit as the parent. Parent completion/stop cancels outstanding
 children; sessions are aborted and disposed. The UI shows the active count and
 offers a child-status list. Child conclusions are reports, not verified edits.
@@ -184,7 +184,7 @@ settings are sent without the former 32768 ceiling. Zero/blank means server
 default; it does not send zero. Legacy unversioned 8192 defaults migrate to zero
 without rewriting credentials; new explicit 8192 values remain explicit. The
 model metadata used by SDK bookkeeping is not a wire-output cap. Provider
-constraints and the existing whole-turn/child time deadlines remain separate.
+constraints and explicitly configured whole-turn/child time deadlines remain separate.
 
 During a turn, Send queues an additional instruction using pi's public `steer()`
 API. It joins the next model step after the current response/tool calls; typing
@@ -342,6 +342,40 @@ still has normal Termux privileges; page isolation is not an OS sandbox, and
 stopping the Agent cannot undo already-submitted terminal input.
 
 Hiding an idle floating client closes it after 30 seconds. Disabling the feature
-stops its floating client. SDK supervisor cleanup and whole-turn deadlines are
+stops its floating client. SDK supervisor cleanup and optional whole-turn deadlines are
 unchanged. `node --test tools/ide/agent/test-ui-tools.mjs` covers permissions and
 page-specific action lists.
+
+## Optional timeouts and screen-on preference
+
+Settings → Agent → Model connections → Edit contains task and API response limits
+in seconds. Blank/zero means unlimited, including legacy configurations. Task
+limits stop the whole turn and its children; API limits cover the whole response,
+including streamed bodies and compaction requests. Unset approval waits and child
+jobs have no implicit timer. IDE tool polling and cleanup deadlines remain bounded.
+
+The pinned OpenAI client uses a ten-minute header timer and treats zero as an
+immediate timeout. request-policy.mjs adapts only its fetchWithTimeout zero branch,
+retains upstream streaming/retry handling and request AbortSignals, and uses the
+already installed Undici dispatcher with connect/header/body deadlines disabled.
+No upstream files or engine package were modified. Configured API deadlines use an
+abort controller until the response stream completes; large durations are chunked
+to avoid Node timer overflow. Stop/cancellation remains available without budgets.
+
+Settings → Keep screen on reuses the original Termux screen_always_on preference.
+Foreground UI activities apply its window flag on resume and when changed; the
+terminal menu and UI Settings therefore share one value. Terminal resume also
+refreshes its view flag. This uses no CPU wake lock or background screen service.
+
+## Approval presentation
+
+File write/edit approvals show only the operation and project-relative target;
+source bodies, replacement texts and raw JSON are excluded. Shell previews show a
+bounded first line and its actual context (project working directory or current
+terminal). Multiline/long commands offer a separate read-only details dialog;
+opening/closing details does not resolve the pending permission. Execution and
+native grant matching continue to use the unchanged original arguments.
+
+Agent connection management/editing and tool approvals opt into a fully opaque
+theme-colored dialog surface. The shared frosted builder remains unchanged for
+other dialogs unless opaque() is explicitly selected.

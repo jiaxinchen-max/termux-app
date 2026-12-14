@@ -4,6 +4,15 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class IdeAgentSettingsTest {
+    @Test public void timeoutDefaultsAndCopiesKeepUnlimitedOrExplicitBudgets()throws Exception {
+        IdeAgentSettings base=new IdeAgentSettings("https://example.com/v1","a","fixture",0);
+        assertEquals(0,base.taskTimeoutSeconds);assertEquals(0,base.apiTimeoutSeconds);
+        IdeAgentSettings saved=base.withTimeouts(3600,120).withMode("auto").withReasoning("high","qwen").withChoices(java.util.Arrays.asList("a","b"),java.util.Collections.emptyList()).withModel("b");
+        assertEquals(3600,saved.taskTimeoutSeconds);assertEquals(120,saved.apiTimeoutSeconds);
+        assertEquals(3600,saved.wire().getInt("taskTimeoutSeconds"));assertEquals(120,saved.wire().getInt("apiTimeoutSeconds"));
+        assertEquals(0,saved.withTimeouts(0,0).apiTimeoutSeconds);
+        assertThrows(IllegalArgumentException.class,()->base.withTimeouts(-1,0));assertThrows(IllegalArgumentException.class,()->base.withTimeouts(0,-1));
+    }
     @Test public void noServiceIsPreconfigured() {
         IdeAgentSettings settings = IdeAgentSettings.unconfigured();
         assertEquals("",settings.baseUrl);assertEquals("",settings.model);assertEquals("",settings.apiKey);

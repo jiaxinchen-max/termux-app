@@ -29,6 +29,8 @@ final class IdeAgentSettingsDialog {
             choices.setId(R.id.ide_agent_models_input);
             url.setId(R.id.ide_agent_url_input);model.setId(R.id.ide_agent_model_input);key.setId(R.id.ide_agent_key_input);
             EditText tokens=field(context,body,R.string.ide_agent_max_tokens,current.maxTokens==0?"":Integer.toString(current.maxTokens),false);tokens.setInputType(InputType.TYPE_CLASS_NUMBER);tokens.setId(R.id.ide_agent_max_tokens_input);
+            EditText taskTimeout=field(context,body,R.string.ide_agent_task_timeout,current.taskTimeoutSeconds==0?"":Integer.toString(current.taskTimeoutSeconds),false);taskTimeout.setInputType(InputType.TYPE_CLASS_NUMBER);taskTimeout.setId(R.id.ide_agent_task_timeout);
+            EditText apiTimeout=field(context,body,R.string.ide_agent_api_timeout,current.apiTimeoutSeconds==0?"":Integer.toString(current.apiTimeoutSeconds),false);apiTimeout.setInputType(InputType.TYPE_CLASS_NUMBER);apiTimeout.setId(R.id.ide_agent_api_timeout);
             TextView formatLabel=new TextView(context);formatLabel.setText(R.string.ide_agent_reasoning_format);formatLabel.setTextSize(12);body.addView(formatLabel);
             Spinner format=new Spinner(context);format.setId(R.id.ide_agent_reasoning_format);format.setContentDescription(formatLabel.getText());
             format.setAdapter(new ArrayAdapter<>(context,android.R.layout.simple_spinner_dropdown_item,context.getResources().getStringArray(R.array.ide_agent_reasoning_formats)));
@@ -53,15 +55,15 @@ final class IdeAgentSettingsDialog {
             androidx.appcompat.widget.TooltipCompat.setTooltipText(level,context.getText(R.string.ide_agent_reasoning_hint));
             TextView note=new TextView(context);note.setText(R.string.ide_agent_settings_note);note.setTextSize(12);body.addView(note);
             ScrollView scroll=new ScrollView(context);scroll.addView(body);
-            AlertDialog dialog=new FrostedDialogBuilder(context,R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            AlertDialog dialog=new FrostedDialogBuilder(context,R.style.ThemeOverlay_TermuxLocalGames_Dialog).opaque()
                 .setTitle(connection==null?R.string.ui_agent_add_connection:R.string.ui_agent_edit_connection).setView(scroll).setPositiveButton(android.R.string.ok,null)
                 .setNegativeButton(android.R.string.cancel,null).create();
-            ModelLookup lookup=new ModelLookup(context,current,url,key,model,choices,fetch,status);
+            ModelLookup lookup=new ModelLookup(context,current,url,key,model,choices,fetch,status,apiTimeout);
             dialog.setOnDismissListener(d->lookup.close());
             dialog.show();dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
                 try {
                     IdeAgentSettings value=new IdeAgentSettings(url.getText().toString(),model.getText().toString(),credential(current,url,key),
-                        tokens.getText().toString().trim().isEmpty()?0:Integer.parseInt(tokens.getText().toString().trim())).withChoices(Arrays.asList(choices.getText().toString().split("[\\n,]+")),current.tools).withReasoning(levels.get(level.getSelectedItemPosition()),IdeAgentSettings.REASONING_FORMATS.get(format.getSelectedItemPosition())).withMode(current.mode);
+                        tokens.getText().toString().trim().isEmpty()?0:Integer.parseInt(tokens.getText().toString().trim())).withChoices(Arrays.asList(choices.getText().toString().split("[\\n,]+")),current.tools).withReasoning(levels.get(level.getSelectedItemPosition()),IdeAgentSettings.REASONING_FORMATS.get(format.getSelectedItemPosition())).withMode(current.mode).withTimeouts(seconds(taskTimeout),seconds(apiTimeout));
                     IdeAgentConnections.put(context,connection==null?null:connection.id,name.getText().toString(),value);
                     saved.run();dialog.dismiss();
                 }catch(Exception e){status.setText(String.valueOf(e.getMessage()));Toast.makeText(context,String.valueOf(e.getMessage()),Toast.LENGTH_LONG).show();}
@@ -70,6 +72,7 @@ final class IdeAgentSettingsDialog {
             if(current.configured())lookup.schedule();return dialog;
         }catch(Exception e){Toast.makeText(context,"Agent 配置读取失败："+e.getClass().getSimpleName(),Toast.LENGTH_LONG).show();return null;}
     }
+    private static int seconds(EditText input){String value=input.getText().toString().trim();return value.isEmpty()?0:Integer.parseInt(value);}
     static String[] reasoningLabels(Context context,String format){return context.getResources().getStringArray("reasoning_effort".equals(format)?R.array.ide_agent_reasoning_labels:R.array.ide_agent_reasoning_switch_labels);}
     static String reasoningLabel(Context context,IdeAgentSettings settings){return reasoningLabels(context,settings.reasoningFormat)[IdeAgentSettings.reasoningLevels(settings.reasoningFormat).indexOf(settings.reasoningLevel)];}
     private static String credential(IdeAgentSettings current,EditText url,EditText key) {
@@ -78,15 +81,15 @@ final class IdeAgentSettingsDialog {
         throw new IllegalArgumentException(key.getContext().getString(R.string.ide_agent_models_key_required));
     }
     private static final class ModelLookup implements AutoCloseable {
-        final Context context;final IdeAgentSettings current;final EditText url,key,choices;final AutoCompleteTextView model;
+        final Context context;final IdeAgentSettings current;final EditText url,key,choices,apiTimeout;final AutoCompleteTextView model;
         final Button button;final TextView status;final Handler main=new Handler(Looper.getMainLooper());
         final Runnable auto=()->start(true);ArrayAdapter<String> adapter;IdeAgentModelDiscovery request;
         boolean closed;int generation;String attempted="";
-        ModelLookup(Context context,IdeAgentSettings current,EditText url,EditText key,AutoCompleteTextView model,EditText choices,Button button,TextView status){
-            this.context=context;this.current=current;this.url=url;this.key=key;this.model=model;this.choices=choices;this.button=button;this.status=status;
+        ModelLookup(Context context,IdeAgentSettings current,EditText url,EditText key,AutoCompleteTextView model,EditText choices,Button button,TextView status,EditText apiTimeout){
+            this.context=context;this.current=current;this.url=url;this.key=key;this.model=model;this.choices=choices;this.button=button;this.status=status;this.apiTimeout=apiTimeout;
             candidates(current.models);model.setText(current.model,false);
             TextWatcher invalidated=new TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){cancel();attempted="";status.setText("");}public void afterTextChanged(Editable e){}};
-            url.addTextChangedListener(invalidated);key.addTextChangedListener(invalidated);
+            url.addTextChangedListener(invalidated);key.addTextChangedListener(invalidated);apiTimeout.addTextChangedListener(invalidated);
             url.setOnFocusChangeListener((v,focus)->{if(!focus)schedule();});key.setOnFocusChangeListener((v,focus)->{if(!focus)schedule();});
             button.setOnClickListener(v->start(false));
             model.setOnFocusChangeListener((v,focus)->{if(focus){start(true);showChoices();}});
@@ -105,7 +108,7 @@ final class IdeAgentSettingsDialog {
             String signature=base+"\n"+secret;if(automatic&&signature.equals(attempted))return;
             cancel();attempted=signature;int version=generation;
             final IdeAgentModelDiscovery fetching;
-            try{fetching=new IdeAgentModelDiscovery(context,base,secret);}catch(Exception e){status.setText(e.getMessage());return;}
+            try{fetching=new IdeAgentModelDiscovery(context,base,secret,seconds(apiTimeout));}catch(Exception e){status.setText(e.getMessage());return;}
             request=fetching;button.setEnabled(false);status.setText(R.string.ide_agent_models_fetching);
             new Thread(()->{
                 List<String> found=null;String failure=null;

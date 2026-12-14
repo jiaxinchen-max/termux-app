@@ -1,0 +1,26 @@
+{
+  "apk": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+  "bytes": 46936547,
+  "sha256": "565660b1f8f8904b1ddb9923e6ff6ec3daf712b4c640ec43a8d3811f83ade552",
+  "previousBytes": 46932451,
+  "hostGrowthBytes": 4096,
+  "newEnginePayloadBytes": 0,
+  "unitTests": 2,
+  "deviceTests": 2,
+  "deviceSeconds": 18.029,
+  "checks": [
+    "large write summary omits source",
+    "deny preserves absent target",
+    "allow writes complete original body",
+    "command detail viewing does not grant permission",
+    "approval and connection backgrounds alpha 255"
+  ],
+  "phoneVisualReviewed": true,
+  "phoneConfigUnchanged": true,
+  "installedDevices": [
+    "emulator-5554",
+    "d779997b"
+  ],
+  "committed": false,
+  "pushed": false
+}

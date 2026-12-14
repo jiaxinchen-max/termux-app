@@ -1,0 +1,35 @@
+{
+  "apk": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+  "bytes": 46932451,
+  "sha256": "6dd768297a32d5fc19ca25efeed2c8c97bf3d5eb1914df869d4d4797b64afd9b",
+  "previousBytes": 46928274,
+  "hostGrowthBytes": 4177,
+  "newEnginePayloadBytes": 0,
+  "settingsUnitTests": 8,
+  "scriptChecks": 8,
+  "deviceUniqueChecks": 4,
+  "timeoutScenarios": [
+    "unlimited delayed response",
+    "explicit API timeout with visible error",
+    "explicit task timeout",
+    "manual stop"
+  ],
+  "phoneUi": {
+    "screenOnEntry": true,
+    "timeoutFields": true,
+    "legacyTimeoutsUnlimited": true,
+    "shortLabels": true,
+    "backToSettings": true,
+    "connections": 1,
+    "oneActive": true,
+    "addEditControls": true,
+    "configBytesUnchanged": true,
+    "noPromptSent": true
+  },
+  "installedDevices": [
+    "emulator-5554",
+    "d779997b"
+  ],
+  "committed": false,
+  "pushed": false
+}

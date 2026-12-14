@@ -44,7 +44,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     private float scrollTouchY;
     private final Button modelChoice, toolChoice, modeChoice;
     private IdeAgentModelPicker modelPicker;
-    private AlertDialog approval;
+    private AlertDialog approval,approvalDetail;
     private AlertDialog auxiliary;
     private String shownApproval;
     private boolean detached;
@@ -144,16 +144,25 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         if(approval!=null)approval.dismiss();
         shownApproval=request.optString("id");String id=shownApproval;
         JSONObject input=request.optJSONObject("input");String tool=request.optString("tool");
-        TextView detail=new TextView(getContext());detail.setTextSize(12);detail.setTypeface(Typeface.MONOSPACE);detail.setTextIsSelectable(true);detail.setPadding(dp(14),dp(8),dp(14),dp(8));
-        String body;
-        try{body=input==null?"":input.toString(2);}catch(Exception e){body="";}
+        TextView detail=new TextView(getContext());detail.setId(R.id.ide_agent_approval_summary);detail.setTextSize(14);detail.setTextColor(color(R.color.local_games_on_surface));detail.setTextIsSelectable(true);detail.setPadding(dp(14),dp(8),dp(14),dp(8));
+        String body=IdeAgentApprovalSummary.describe(getContext(),tool,input,client.project);
         detail.setText(("bash".equals(tool)?getContext().getString(R.string.ide_agent_shell_notice)+"\n\n":"memory".equals(tool)?getContext().getString(host.global()?R.string.ui_agent_page_memory_notice:R.string.ide_agent_memory_notice)+"\n\n":"")+client.redact(body));
         ScrollView content=new ScrollView(getContext());content.addView(detail);
-        approval=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+        FrostedDialogBuilder builder=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).opaque();
+        boolean moreCommand=IdeAgentApprovalSummary.hasMoreCommand(tool,input);
+        if(moreCommand)builder.setNeutralButton(R.string.ide_agent_approval_view_command,null);
+        approval=builder
             .setTitle(getContext().getString(R.string.ide_agent_allow_tool,tool)).setView(content)
             .setPositiveButton(R.string.ide_agent_allow,(d,w)->client.approve(id,true))
             .setNegativeButton(R.string.ide_agent_deny,(d,w)->client.approve(id,false))
-            .setOnCancelListener(d->client.approve(id,false)).create();approval.show();
+            .setOnCancelListener(d->client.approve(id,false)).create();
+        approval.setOnDismissListener(d->{if(approvalDetail!=null){approvalDetail.dismiss();approvalDetail=null;}});
+        approval.show();
+        if(moreCommand)approval.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{
+            TextView command=new TextView(getContext());command.setText(client.redact(IdeAgentApprovalSummary.commandText(input)));command.setTypeface(Typeface.MONOSPACE);command.setTextIsSelectable(true);command.setPadding(dp(16),dp(12),dp(16),dp(12));
+            ScrollView scrollCommand=new ScrollView(getContext());scrollCommand.addView(command);
+            approvalDetail=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).opaque().setTitle(R.string.ide_agent_approval_command).setView(scrollCommand).setPositiveButton(android.R.string.ok,null).show();
+        });
     }
     @Override public void finished(){if(approval!=null){approval.dismiss();approval=null;}shownApproval=null;host.finished();changed();}
     private void menu(View anchor){

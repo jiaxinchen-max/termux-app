@@ -1,3 +1,4 @@
+import {deadline} from './request-policy.mjs';
 import {uiReadOnly} from './ui-tools.mjs';
 import {randomUUID} from 'node:crypto';
 
@@ -55,23 +56,23 @@ export function ideDefinitions(Type,channel,child=false){
 }
 
 /** Independent read-only SDK sessions, capped for phones; no nested delegation or edit races. */
-export function subagents(Type,create,emit,redact){
+export function subagents(Type,create,emit,redact,timeoutSeconds=0){
   const children=new Map();let closing=false;
   const snapshot=e=>({id:e.id,task:e.task,state:e.state,text:e.text,error:e.error});
   function update(e){emit({type:'subagent',...snapshot(e)});}
   async function cancel(e){e.cancelled=true;if(e.session)await e.session.abort();}
   async function run(e){
-    let timer;
+    let cancelDeadline=()=>{};
     try{
       e.session=await create(e.id);if(e.cancelled||closing)throw new Error('子 Agent 已取消');
-      timer=setTimeout(()=>{e.error='子任务超过三分钟';void cancel(e);},180000);
+      cancelDeadline=deadline(timeoutSeconds,()=>{e.error='子任务超时';void cancel(e);});
       await e.session.prompt(e.task,{expandPromptTemplates:false});
       if(e.cancelled)throw new Error(e.error||'子 Agent 已取消');
       const message=[...e.session.messages].reverse().find(m=>m.role==='assistant');
       if(message?.stopReason==='error')throw new Error(message.errorMessage||'子 Agent 请求失败');
       e.text=redact(message?.content?.filter(c=>c.type==='text').map(c=>c.text).join('\n')||'无文本结果').slice(0,12000);e.state='completed';
     }catch(error){e.error=redact(error.message||String(error));e.state=e.cancelled?'cancelled':'failed';}
-    finally{clearTimeout(timer);e.session?.dispose();e.session=null;update(e);}
+    finally{cancelDeadline();e.session?.dispose();e.session=null;update(e);}
   }
   async function execute(id,args){
     if(closing)throw new Error('Agent 正在停止');

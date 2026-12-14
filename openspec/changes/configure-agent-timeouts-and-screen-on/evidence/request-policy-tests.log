@@ -1,0 +1,36 @@
+TAP version 13
+# (node:18817) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: unset deadlines survive a day; explicit and large deadlines do not overflow
+ok 1 - unset deadlines survive a day; explicit and large deadlines do not overflow
+  ---
+  duration_ms: 1.209625
+  type: 'test'
+  ...
+# Subtest: SDK zero bypasses its immediate timer while retaining cancellation and dispatcher
+ok 2 - SDK zero bypasses its immediate timer while retaining cancellation and dispatcher
+  ---
+  duration_ms: 0.952875
+  type: 'test'
+  ...
+# Subtest: optional API budget covers stream completion, not only response headers
+ok 3 - optional API budget covers stream completion, not only response headers
+  ---
+  duration_ms: 1002.505417
+  type: 'test'
+  ...
+# Subtest: unlimited requests still honor manual stop
+ok 4 - unlimited requests still honor manual stop
+  ---
+  duration_ms: 0.892625
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1094.052416

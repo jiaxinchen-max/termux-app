@@ -1,6 +1,7 @@
 // MIT pi coding agent SDK adapter. The upstream engine and dependencies are installed on demand.
 // stdin/stdout use bounded JSONL. Credentials arrive through stdin and remain in memory.
 import fs from 'node:fs';
+import {unlimitedRequests,requestTransport} from './request-policy.mjs';
 import {UI_TOOLS,uiDefinitions} from './ui-tools.mjs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -23,8 +24,7 @@ const ide=ideChannel(emit,errorText);
 function approve(tool, input) {
   const id = randomUUID();
   return new Promise(resolve => {
-    const timer = setTimeout(() => { approvals.delete(id);emit({type:"approval_expired",id});resolve(false); }, 120000);
-    approvals.set(id, allowed => { clearTimeout(timer); resolve(allowed); });
+    approvals.set(id, allowed => resolve(allowed));
     emit({type: 'approval', id, tool, input});
   });
 }
@@ -48,6 +48,9 @@ async function configure(config) {
   const sdk = await import(pathToFileURL(path.join(config.engine, 'node_modules/@mariozechner/pi-coding-agent/dist/index.js')).href);
   const require=createRequire(path.join(config.engine,'package.json'));
   const types=await import(pathToFileURL(require.resolve('typebox')).href);
+  const {OpenAI}=await import(pathToFileURL(path.join(path.dirname(require.resolve('openai')),'client.mjs')).href);
+  const {Agent}=require('undici');
+  unlimitedRequests(OpenAI,new Agent({connect:{timeout:0},headersTimeout:0,bodyTimeout:0}));
   const {streamSimpleOpenAICompletions}=await import(pathToFileURL(path.join(config.engine,'node_modules/@mariozechner/pi-ai/dist/providers/openai-completions.js')).href);
   const Type=types.Type||types.default.Type;
   const memory=memoryContext(config,checkedPath,redact);
@@ -60,7 +63,7 @@ async function configure(config) {
     apiKey: 'managed-in-memory', // Required provider metadata; AuthStorage runtime override takes priority.
     // The pinned SDK can inject its own defaults outside extension hooks (for example
     // compaction). Reuse its transport and remove caps at the final payload boundary.
-    streamSimple:outputTransport(streamSimpleOpenAICompletions,config.maxTokens),
+    streamSimple:requestTransport(outputTransport(streamSimpleOpenAICompletions,config.maxTokens),config.apiTimeoutSeconds??0,()=>{if(!closing)emit({type:'error',message:'模型 API 响应超时'});}),
     models: [{id: config.model, name: config.model, reasoning,
       thinkingLevelMap: {off:'none',minimal:'minimal',low:'low',medium:'medium',high:'high',xhigh:'xhigh'}, input: ['text','image'],
       contextWindow: 131072, maxTokens: config.maxTokens>0?config.maxTokens:32768, // SDK metadata only; no implicit wire limit.
@@ -82,8 +85,7 @@ async function configure(config) {
         if(changed.length&&['write','edit'].includes(event.toolName))return {block:true,reason:'先读取适用的项目指令，再重新检查修改：'+changed.map(c=>path.relative(root,c.path)).join(', ')};
       }
       if(event.toolName==='grep')event.input.glob=GREP_GLOB;
-      if(event.toolName==='bash')event.input.timeout=Math.min(Math.max(event.input.timeout||120,1),300);
-      if(permission==='ask'&&!await approve(event.toolName,event.input))return {block:true,reason:'用户拒绝或许可已超时；不要重复请求同一操作'};
+      if(permission==='ask'&&!await approve(event.toolName,event.input))return {block:true,reason:'用户拒绝或任务已停止；不要重复请求同一操作'};
     }catch(error){return {block:true,reason:errorText(error)};}
   }
   function payload(event,context=memory){
@@ -102,7 +104,7 @@ async function configure(config) {
     const child=await sdk.createAgentSession({cwd:root,agentDir:config.state,authStorage,modelRegistry,settingsManager:childSettings,model:modelRegistry.find('termux-ide',config.model),thinkingLevel:reasoning?reasoningLevel:'off',
       tools:[...allowedTools].filter(name=>['read','ls','find','grep','ide_status','ide_logs','ui_context','ui_logs','ui_files'].includes(name)),customTools:[...ideDefinitions(Type,ide,true),...uiDefinitions(Type,ide,true,config.pageKind)],resourceLoader:childLoader,sessionManager:sdk.SessionManager.inMemory(root)});
     return child.session;
-  },emit,redact);
+  },emit,redact,config.taskTimeoutSeconds??0);
   const loader = new sdk.DefaultResourceLoader({
     cwd: root, agentDir: config.state, settingsManager,
     noExtensions: true, noSkills: true, noPromptTemplates: true, noThemes: true, noContextFiles: true,

@@ -115,6 +115,18 @@ public final class FrostedWindow {
         applyBlur(window, context.getResources().getDisplayMetrics().density);
     }
 
+    /** Text-heavy forms and approvals need a solid fill, regardless of platform blur support. */
+    public static void applyOpaqueDialogSurface(@Nullable Window window, @NonNull Context context) {
+        if (window == null) return;
+        GradientDrawable background = surface(context, R.color.local_games_dialog_surface, PANEL_RADIUS_DP);
+        background.setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(
+            ContextCompat.getColor(context, R.color.local_games_dialog_surface), 255));
+        window.setBackgroundDrawable(background);
+        WindowManager.LayoutParams attributes = window.getAttributes();
+        attributes.alpha = 1f;
+        window.setAttributes(attributes);
+    }
+
     /**
      * Window surface of a self-drawn dialog (console dialogs): the rounded 8 dp panel shape with the
      * given fill and the hairline as the window background, so the API 31+ blur region is rounded

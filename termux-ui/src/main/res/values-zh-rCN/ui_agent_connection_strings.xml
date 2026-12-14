@@ -9,4 +9,13 @@
     <string name="ui_agent_switch_connection">切换模型连接</string>
     <string name="ui_agent_switch_notice">将所有页面切换到 %1$s？正在运行的 Agent 请求会停止，会话和记忆保留。</string>
     <string name="ui_agent_delete_notice">删除 %1$s？若为当前连接，将使用下一个连接并停止正在运行的 Agent 请求；会话和记忆保留。</string>
+    <string name="ide_agent_task_timeout">任务时限（秒，留空不限制）</string>
+    <string name="ide_agent_api_timeout">API 超时（秒，留空不限制）</string>
+    <string name="ui_keep_screen_on">屏幕常亮</string>
+    <string name="ide_agent_approval_write">写入文件</string>
+    <string name="ide_agent_approval_edit">修改文件</string>
+    <string name="ide_agent_approval_command">执行命令</string>
+    <string name="ide_agent_approval_directory">工作目录：%1$s</string>
+    <string name="ide_agent_approval_view_command">查看命令</string>
+    <string name="ide_agent_approval_terminal">当前终端会话</string>
 </resources>

@@ -15,6 +15,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
  * shape, and the page behind gets the warm light-mode scrim ({@link FrostedWindow#applyScrim}).
  */
 public final class FrostedDialogBuilder extends MaterialAlertDialogBuilder {
+    private boolean opaque;
+
+    public FrostedDialogBuilder opaque() { opaque = true; return this; }
 
     public FrostedDialogBuilder(@NonNull Context context) {
         super(context);
@@ -37,7 +40,8 @@ public final class FrostedDialogBuilder extends MaterialAlertDialogBuilder {
     @Override
     public AlertDialog create() {
         AlertDialog dialog = super.create();
-        FrostedWindow.applyDialogSurface(dialog.getWindow(), getContext());
+        if (opaque) FrostedWindow.applyOpaqueDialogSurface(dialog.getWindow(), getContext());
+        else FrostedWindow.applyDialogSurface(dialog.getWindow(), getContext());
         FrostedWindow.applyScrim(dialog);
         return dialog;
     }

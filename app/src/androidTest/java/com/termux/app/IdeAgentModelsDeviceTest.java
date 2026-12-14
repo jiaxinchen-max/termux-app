@@ -59,9 +59,11 @@ public class IdeAgentModelsDeviceTest {
     @Test(timeout=120000) public void settingsAutomaticallyFetchAndSelectWithoutPreexistingModel()throws Exception {
         File config=new File(app.getNoBackupFilesDir(),"ide-agent-settings.json");Files.deleteIfExists(config.toPath());UiAgent.setEnabled(app,false);
         try(Server server=new Server();Server changed=new Server();ActivityScenario<LocalGamesActivity> scenario=ActivityScenario.launch(new Intent(app,LocalGamesActivity.class).putExtra(UiNavigation.EXTRA_DESTINATION,R.id.local_games_navigation_settings))){
+            scenario.onActivity(a->{a.findViewById(R.id.local_games_navigation_settings).performClick();try{Method open=LocalGamesActivity.class.getDeclaredMethod("openSettingsPage",com.termux.ui.data.SettingsPage.class);open.setAccessible(true);open.invoke(a,com.termux.ui.data.SettingsPage.ROOT);}catch(Exception e){throw new RuntimeException(e);}});
             onView(withText(R.string.ide_agent)).perform(click());
             onView(withText(R.string.ui_agent_connections)).perform(click());
             onView(withText(R.string.ui_agent_add_connection)).perform(click());
+            onView(withId(R.id.ui_agent_connection_name)).check((view,error)->{if(error!=null)throw error;assertEquals(255,android.graphics.Color.alpha(((android.graphics.drawable.GradientDrawable)view.getRootView().getBackground()).getColor().getDefaultColor()));});
             onView(withId(R.id.ui_agent_connection_name)).perform(replaceText("Fixture"));
             onView(withId(R.id.ide_agent_url_input)).perform(replaceText(server.url()));
             onView(withId(R.id.ide_agent_key_input)).perform(replaceText(KEY));

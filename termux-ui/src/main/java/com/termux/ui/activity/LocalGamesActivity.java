@@ -1407,6 +1407,11 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         if (android.os.Build.VERSION.SDK_INT >= 26) {
             menu.row(getString(R.string.ide_agent),null,view->openSettingsPage(SettingsPage.AGENT));
         }
+        menu.choice(getString(R.string.ui_keep_screen_on),
+            new String[]{getString(R.string.settings_tab_off),getString(R.string.settings_tab_on)},
+            com.termux.ui.platform.UiScreenOn.enabled(this)?1:0,which->{
+                com.termux.ui.platform.UiScreenOn.setEnabled(this,which==1);renderSettingsMenu();
+            });
         XServerSettings.render(this, menu, this::renderSettingsMenu);
         UiThemePreference[] themes = UiThemePreference.values();
         String[] themeLabels = new String[themes.length];

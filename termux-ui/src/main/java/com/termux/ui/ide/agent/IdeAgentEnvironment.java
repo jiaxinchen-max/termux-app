@@ -28,7 +28,7 @@ public final class IdeAgentEnvironment {
             byte[] before=Files.readAllBytes(target);StringBuilder hash=new StringBuilder();
             try{for(byte b:java.security.MessageDigest.getInstance("SHA-256").digest(before))hash.append(String.format(Locale.ROOT,"%02x",b&255));}
             catch(java.security.NoSuchAlgorithmException impossible){throw new IOException(impossible);}
-            if(!Arrays.asList("5b1066eb447070cddd8ef1bc395cb1c0ef61c69d6524e17acf7fd07ea1fbad63","c2b593f4118b958b9cd67b3ba70347d5b5282f3b26b6e4d89dfb5c64e023dca1","52c7b49975efc76c0dc7c423723797d0baae478de692512394e01a566f5e3c91").contains(hash.toString()))return;
+            if(!Arrays.asList("b8431ae57ad7279a22d7c7c4e40e3c237eeef7a1704e1c280f2f4dfb95fae354","5b1066eb447070cddd8ef1bc395cb1c0ef61c69d6524e17acf7fd07ea1fbad63","c2b593f4118b958b9cd67b3ba70347d5b5282f3b26b6e4d89dfb5c64e023dca1","52c7b49975efc76c0dc7c423723797d0baae478de692512394e01a566f5e3c91").contains(hash.toString()))return;
             Path temporary=Files.createTempFile(target.getParent(),".ide-guide-",".tmp");
             try{Files.write(temporary,guide(context));if(Arrays.equals(before,Files.readAllBytes(target)))try{Files.move(temporary,target,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}catch(AtomicMoveNotSupportedException unsupported){Files.move(temporary,target,StandardCopyOption.REPLACE_EXISTING);}}
             finally{Files.deleteIfExists(temporary);}return;

@@ -11,4 +11,16 @@
     <string name="ui_agent_delete_notice">Delete %1$s? If active, the next connection becomes active and running Agent requests stop. Conversations and memory are kept.</string>
     <item name="ui_agent_connections" type="id"/>
     <item name="ui_agent_connection_name" type="id"/>
+    <string name="ide_agent_task_timeout">Task limit (seconds, blank: unlimited)</string>
+    <string name="ide_agent_api_timeout">API timeout (seconds, blank: unlimited)</string>
+    <string name="ui_keep_screen_on">Keep screen on</string>
+    <item name="ide_agent_task_timeout" type="id"/>
+    <item name="ide_agent_api_timeout" type="id"/>
+    <string name="ide_agent_approval_write">Write file</string>
+    <string name="ide_agent_approval_edit">Modify file</string>
+    <string name="ide_agent_approval_command">Run command</string>
+    <string name="ide_agent_approval_directory">Working directory: %1$s</string>
+    <string name="ide_agent_approval_view_command">View command</string>
+    <item name="ide_agent_approval_summary" type="id"/>
+    <string name="ide_agent_approval_terminal">Current terminal session</string>
 </resources>

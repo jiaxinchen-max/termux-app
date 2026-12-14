@@ -148,7 +148,7 @@ public final class IdeAgentClient implements AutoCloseable {
         try{configured=settings();if(!configured.configured())throw new IOException("请先配置模型服务");secret=configured.apiKey;}
         catch(Exception error){failed(error);return;}
         activeSettings=effective(configured);incompleteResponse=false;running=true;lastPrompt=message;append("你",message); append("Agent", "");
-        main.removeCallbacks(deadline); main.postDelayed(deadline, 15*60*1000L);
+        main.removeCallbacks(deadline); if(configured.taskTimeoutSeconds>0)main.postDelayed(deadline, configured.taskTimeoutSeconds*1000L);
         if (ready) { persist("running",true);if(closed)return;try { send(new JSONObject().put("type","prompt").put("text",message)); } catch(Exception e){ failed(e); } return; }
         pending=message; status("准备 Agent");
         worker.execute(() -> {

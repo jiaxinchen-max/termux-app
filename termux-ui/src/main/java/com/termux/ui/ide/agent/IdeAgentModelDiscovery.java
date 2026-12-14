@@ -17,9 +17,12 @@ import java.util.concurrent.atomic.AtomicReference;
 public final class IdeAgentModelDiscovery implements AutoCloseable {
     private final Context context;
     private final String url, key;
+    private final int timeoutSeconds;
     private volatile boolean cancelled;
     private volatile File job;
-    public IdeAgentModelDiscovery(Context context,String url,String key) {
+    public IdeAgentModelDiscovery(Context context,String url,String key) {this(context,url,key,0);}
+    public IdeAgentModelDiscovery(Context context,String url,String key,int timeoutSeconds) {
+        if(timeoutSeconds<0)throw new IllegalArgumentException("API 超时不能为负数");this.timeoutSeconds=timeoutSeconds;
         this.context=context.getApplicationContext();this.url=IdeAgentSettings.normalizeBaseUrl(url);this.key=key.trim();
         if(this.key.isEmpty()||key.length()>4096||key.indexOf('\n')>=0||key.indexOf('\r')>=0||key.indexOf('\0')>=0)
             throw new IllegalArgumentException(context.getString(R.string.ide_agent_models_key_required));
@@ -37,7 +40,7 @@ public final class IdeAgentModelDiscovery implements AutoCloseable {
             if(cancelled)throw new InterruptedException();
             // -q must be first: user curlrc must not enable verbose credential logging or redirects.
             List<String> args=Arrays.asList(curl.getPath(),"-q","--config","-","--silent","--show-error","--request","GET",
-                "--connect-timeout","8","--max-time","15","--max-filesize","1048576","--max-redirs","0","--proto","=http,https",
+                "--connect-timeout",Integer.toString(timeoutSeconds),"--max-time",Integer.toString(timeoutSeconds),"--max-filesize","1048576","--max-redirs","0","--proto","=http,https",
                 "--header","Accept: application/json","--url",url+"/models","--write-out","\n%{http_code}");
             ProcessBuilder builder=new ProcessBuilder(IdeSupervisor.command(context,owned,args)).redirectErrorStream(true);
             builder.environment().clear();builder.environment().putAll(tools.environment(context));
@@ -52,7 +55,11 @@ public final class IdeAgentModelDiscovery implements AutoCloseable {
                 input.write("header = \"Authorization: Bearer "+key.replace("\\","\\\\").replace("\"","\\\"")+"\"\n");
             }
             if(cancelled)IdeSupervisor.stop(owned);
-            if(!child.waitFor(22,TimeUnit.SECONDS))throw error(R.string.ide_agent_models_network_error);
+            long deadline=timeoutSeconds>0?android.os.SystemClock.elapsedRealtime()+timeoutSeconds*1000L:0;
+            while(!child.waitFor(200,TimeUnit.MILLISECONDS)){
+                if(cancelled)throw new InterruptedException();
+                if(deadline>0&&android.os.SystemClock.elapsedRealtime()>=deadline)throw error(R.string.ide_agent_models_network_error);
+            }
             reader.join(1500);
             if(cancelled)throw new InterruptedException();
             if(reader.isAlive())throw error(R.string.ide_agent_models_network_error);
