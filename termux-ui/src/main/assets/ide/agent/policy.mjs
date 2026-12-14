@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const GREP_GLOB = '!**/{.git/**,.env,.env.*,.npmrc,.netrc,.pypirc,*.jks,*.keystore,*.pem,*.key}';
+export const GREP_GLOB = '!**/{.git/**,.ssh/**,.env,.env.*,.npmrc,.netrc,.pypirc,*.jks,*.keystore,*.pem,*.key}';
 
 export function projectPolicy(directory) {
   const root = fs.realpathSync(directory);

@@ -303,6 +303,7 @@ public class TermuxTerminalSessionActivityClient extends TermuxTerminalSessionCl
         if (mActivity.getTerminalView().attachSession(session)) {
             // notify about switched session if not already displaying the session
             notifyOfSessionChange();
+            com.termux.ui.activity.UiAgent.pageChanged(mActivity);
         }
 
         // We call the following even when the session is already being displayed since config may

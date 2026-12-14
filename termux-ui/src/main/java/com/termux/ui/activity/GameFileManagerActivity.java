@@ -59,7 +59,7 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 
 /** Browser with explicit file operations and temporary read-only system-open grants. */
-public final class GameFileManagerActivity extends AppUiActivity {
+public final class GameFileManagerActivity extends AppUiActivity implements com.termux.ui.agent.UiAgentTarget {
     public static final String EXTRA_IMPORT_BACKEND = "com.termux.ui.extra.IMPORT_BACKEND";
     public static final String EXTRA_ENTRY_GAME_ID = "com.termux.ui.extra.ENTRY_GAME_ID";
     @Nullable private String entryGameId;
@@ -250,6 +250,7 @@ public final class GameFileManagerActivity extends AppUiActivity {
 
     @Override
     public void onBackPressed() {
+        if(com.termux.ui.activity.UiAgent.dismiss(this))return;
         if (selecting) exitSelection();
         else if (isHome()) super.onBackPressed();
         else navigateUp();
@@ -1134,4 +1135,10 @@ public final class GameFileManagerActivity extends AppUiActivity {
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
+    @Override public org.json.JSONObject agentContext()throws Exception {
+        return new org.json.JSONObject().put("kind","files").put("target_id","files:"+(localCurrent==null?"home":localCurrent.getCanonicalPath())).put("selected_paths",new org.json.JSONArray(selectedPaths));
+    }
+    @Override public File agentDirectory(){return localCurrent==null?new File(getFilesDir(),"home"):localCurrent;}
+    @Override public boolean agentOpenDirectory(File directory){if(rootFor(directory)==null)return false;showLocal(directory);return true;}
+
 }

@@ -1,3 +1,4 @@
+import {uiReadOnly} from './ui-tools.mjs';
 import {randomUUID} from 'node:crypto';
 
 const reads=new Set(['read','ls','find','grep','ide_status','ide_logs','ide_wait','ide_screenshot','update_plan','subagent']);
@@ -11,7 +12,7 @@ export function outputLimit(payload,limit=0){
 export function outputTransport(transport,limit=0){return(model,context,options)=>transport(model,context,{...options,onPayload:async(value,wireModel)=>outputLimit(await options?.onPayload?.(value,wireModel)??value,limit)});}
 export function decision(mode,tool,args={},child=false){
   if(!['manual','accept_edits','auto','plan'].includes(mode))throw new Error('运行模式无效');
-  const read=reads.has(tool)||tool==='memory'&&args.action==='read'||tool==='ide_debug'&&(args.action??'status')==='status';
+  const read=uiReadOnly(tool,args)||reads.has(tool)||tool==='memory'&&args.action==='read'||tool==='ide_debug'&&(args.action??'status')==='status';
   if(child||mode==='plan')return read?'allow':'deny';
   if(read)return 'allow';
   if(tool==='ide_run'&&args.action==='install')return 'ask';

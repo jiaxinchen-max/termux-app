@@ -1,0 +1,13 @@
+<resources>
+    <string name="ui_agent_connections">Agent 模型连接</string>
+    <string name="ui_agent_connections_summary">添加和管理多个连接；统一选择所有页面使用的模型服务</string>
+    <string name="ui_agent_connection_name">连接名称</string>
+    <string name="ui_agent_add_connection">添加连接</string>
+    <string name="ui_agent_edit_connection">编辑连接</string>
+    <string name="ui_agent_delete_connection">删除连接</string>
+    <string name="ui_agent_connections_empty">尚未配置连接，请添加你的模型服务。</string>
+    <string name="ui_agent_use_connection">使用 %1$s</string>
+    <string name="ui_agent_switch_connection">切换模型连接</string>
+    <string name="ui_agent_switch_notice">将所有页面切换到 %1$s？正在运行的 Agent 请求会停止，会话和记忆保留。</string>
+    <string name="ui_agent_delete_notice">删除 %1$s？若为当前连接，将使用下一个连接并停止正在运行的 Agent 请求；会话和记忆保留。</string>
+</resources>

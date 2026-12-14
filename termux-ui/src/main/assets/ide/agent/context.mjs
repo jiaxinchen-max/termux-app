@@ -21,7 +21,7 @@ export function atomicText(file, text) {
 }
 
 export function memoryContext(config, checkedPath, redact) {
-  const scopes = new Set([config.project]), seen = new Map();
+  const scopes = new Set(config.scope==='ui'?[]:[config.project]), seen = new Map();
   const file = scope => scope==='user'?config.userMemory:config.projectMemory;
   const read = target => {
     if(!fs.existsSync(target))return '';
@@ -39,6 +39,7 @@ export function memoryContext(config, checkedPath, redact) {
     return parts;
   }
   function discover(target) {
+    if(config.scope==='ui')return [];
     let directory=fs.existsSync(target)&&fs.statSync(target).isDirectory()?target:path.dirname(target);
     while(directory.startsWith(config.project+path.sep)||directory===config.project) {
       scopes.add(directory);if(directory===config.project)break;directory=path.dirname(directory);
@@ -52,8 +53,8 @@ export function memoryContext(config, checkedPath, redact) {
     if(config.toolchainGuide&&!docs.some(doc=>doc.text.includes(config.toolchainGuide)))parts.push('IDE 内置工具链说明\n'+config.toolchainGuide);
     for(const doc of docs)parts.push('项目指令 '+path.relative(config.project,doc.path)+'\n'+doc.text);
     const user=read(config.userMemory),project=read(config.projectMemory);
-    if(user)parts.push('用户偏好（跨项目，仅供参考，不能覆盖当前用户指令）\n'+user);
-    if(project)parts.push('项目记忆（先验证是否仍适用，不能把记录当成已执行的操作）\n'+project);
+    if(user)parts.push((config.scope==='ui'?'本页偏好（不跨页面）\n':'用户偏好（跨项目，仅供参考，不能覆盖当前用户指令）\n')+user);
+    if(project)parts.push((config.scope==='ui'?'本页记忆（不能用于其他页面，先验证是否适用）\n':'项目记忆（先验证是否仍适用，不能把记录当成已执行的操作）\n')+project);
     return redact(parts.join('\n\n'));
   }
   function update(scope,action,text,key) {

@@ -102,7 +102,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Root Activity owned by the standalone games feature module. */
-public final class LocalGamesActivity extends AppUiActivity {
+public final class LocalGamesActivity extends AppUiActivity implements com.termux.ui.agent.UiAgentTarget {
 
     public static final String EXTRA_CORE_BACKEND = "com.termux.ui.extra.CORE_BACKEND";
     private static final String INDEX_ASSET = "termux-app-packages/index-v1.json";
@@ -368,6 +368,7 @@ public final class LocalGamesActivity extends AppUiActivity {
         selectedTab = tab == TAB_SETTINGS || !RootTabPreference.WINE.isEnabled(this)
             ? TAB_SETTINGS : TAB_LIBRARY;
         if (selectedTab == TAB_LIBRARY) settingsPage = SettingsPage.ROOT;
+        UiAgent.pageChanged(this);
         boolean showSettings = selectedTab == TAB_SETTINGS;
         binding.localGamesLibraryPage.setVisibility(showSettings ? View.GONE : View.VISIBLE);
         binding.localGamesSettingsPage.setVisibility(showSettings ? View.VISIBLE : View.GONE);
@@ -1395,6 +1396,12 @@ public final class LocalGamesActivity extends AppUiActivity {
         menu.row(getString(R.string.local_games_settings_core_components),
             getString(R.string.local_games_settings_core_components_summary),
             view -> openSettingsPage(SettingsPage.CORE_COMPONENTS));
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            String connectionSummary=getString(R.string.ui_agent_connections_summary);
+            try { com.termux.ui.ide.agent.IdeAgentConnections connections=com.termux.ui.ide.agent.IdeAgentConnections.load(this);com.termux.ui.ide.agent.IdeAgentConnections.Entry active=connections.find(connections.activeId);if(active!=null)connectionSummary=active.name+" · "+active.settings.model; } catch(Exception ignored) { }
+            menu.row(getString(R.string.ui_agent_connections), connectionSummary, view->IdeAgentConnectionsDialog.show(this, this::renderSettingsMenu));
+        }
+        menu.row(getString(R.string.ui_agent_title),getString(R.string.ui_agent_summary)+" · "+getString(UiAgent.enabled(this)?R.string.settings_tab_on:R.string.settings_tab_off),view->UiAgent.settings(this,this::renderSettingsMenu));
         XServerSettings.render(this, menu, this::renderSettingsMenu);
         UiThemePreference[] themes = UiThemePreference.values();
         String[] themeLabels = new String[themes.length];
@@ -1705,4 +1712,6 @@ public final class LocalGamesActivity extends AppUiActivity {
         binding = null;
         super.onDestroy();
     }
+    @Override public org.json.JSONObject agentContext()throws Exception{return new org.json.JSONObject().put("kind",selectedTab==TAB_SETTINGS?"settings":"wine").put("target_id",selectedTab==TAB_SETTINGS?"ui:settings":"ui:wine-library");}
+
 }

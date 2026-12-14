@@ -96,8 +96,14 @@ it is neither embedded in the APK nor loaded as an ART/JVM plugin.
 
 This is a project coding agent, not inline completion. Android, Linux and
 Algorithm projects use the same tool window. Users can pin it within the existing
-eight-tool limit or open it from More. Connection settings are also under
-Preferences → Agent.
+eight-tool limit or open it from More. Model service connections are managed only
+under Termux UI Settings → Agent model connections. Add/edit/delete named services
+and select one global active connection there. Chats can choose models from that
+connection, but cannot add or switch service connections. Switching stops old
+clients and preserves page/project histories and memories. The original encrypted
+settings file stores the active connection plus encrypted inactive profiles;
+legacy single-service settings migrate on the first write. Stale option saves
+carry a connection ID and cannot overwrite a newly activated service.
 
 Updating the engine requires auditing the npm package/revision/license, regenerating
 the dependency lock on the device or remote builder, updating pins, and rerunning
@@ -289,3 +295,53 @@ embedded IDE bottom Program pane as the GTK/Qt presentation target. Existing
 AGENTS.md is upgraded only when its full SHA256 matches a known untouched shipped
 template; custom/unknown files are preserved. The current runtime snapshot takes
 precedence over outdated project environment descriptions in model context.
+
+
+## Page-local Termux UI assistants
+
+Settings > Global Agent enables the app-local draggable robot (off by default).
+Only the model connection/credentials and optional pi engine are common. Every
+page has its own conversation history, plan, persistent memories, selected model,
+reasoning choice, tools and permission mode. New page profiles start in Manual.
+A page-specific option change does not overwrite the common connection or IDE
+settings. The robot in an open IDE project opens its existing project Agent pane,
+retaining the project's build/run/debug context and history.
+
+UI page identity uses the functional page and its entity: Terminal sessions are
+separate by session handle, Wine/desktop entity pages by game/distribution, and
+Settings and Wine library remain distinct despite sharing LocalGamesActivity.
+File-browser navigation stays within the file page; stale directory requests
+still require a fresh binding. View recreation preserves the stable page key.
+On a page switch the old floating client is stopped; returning loads that page's
+saved history, not the previous page's messages. Agent-triggered navigation never
+moves an active conversation into a different page.
+
+State lives at `no_backup/ui-agent/pages/<scope-sha256>/`: each page has its own
+SDK journals, memories and non-secret options. Earlier mixed global records stay
+at their original paths for preservation and are not automatically loaded into
+any page. UI sessions do not automatically inject HOME/other projects' AGENTS.md;
+IDE project instruction discovery is unchanged. Memory's `project`/`user` labels
+mean page facts/page preferences within a UI scope, and never cross pages.
+
+Native tool profiles are explicit: Terminal offers its terminal context/read/send;
+Files offers bounded file lookup and opening a directory; Wine offers its own
+inventory/logs/start/stop/configuration/X11 capture; Desktop offers its equivalent
+desktop functions. Settings/help only offer their context, plan and page memory.
+Provider schemas and the Android host both reject controls belonging to other
+pages. Wine/desktop inventories do not appear in File or Settings context.
+
+The shared renderer/composer retains streaming Markdown, history, automatic
+compaction and reasoning/model selection. The robot requests focus for its input;
+Back minimizes it before the underlying page handles navigation. No system
+overlay/accessibility permission or OS-wide screenshot/tap tool is introduced.
+Terminal send targets the same existing user session and acknowledges submission,
+not completion; it never creates or terminates that session. Wine configuration
+exposes resolution; desktop configuration exposes resolution, refresh and host/
+guest GL modes. Other authorized changes use existing file/Shell tools. Shell
+still has normal Termux privileges; page isolation is not an OS sandbox, and
+stopping the Agent cannot undo already-submitted terminal input.
+
+Hiding an idle floating client closes it after 30 seconds. Disabling the feature
+stops its floating client. SDK supervisor cleanup and whole-turn deadlines are
+unchanged. `node --test tools/ide/agent/test-ui-tools.mjs` covers permissions and
+page-specific action lists.

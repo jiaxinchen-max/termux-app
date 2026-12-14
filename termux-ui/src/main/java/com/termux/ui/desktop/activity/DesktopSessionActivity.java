@@ -71,7 +71,7 @@ import java.util.concurrent.RejectedExecutionException;
  * bridge is listening; only then is the desktop started and KWin's libtermux-render connects to
  * it.
  */
-public final class DesktopSessionActivity extends AppCompatActivity {
+public final class DesktopSessionActivity extends AppCompatActivity implements com.termux.ui.agent.UiAgentTarget {
 
     private static final String EXTRA_DISTRO_ID = "com.termux.ui.extra.DESKTOP_ID";
     private static final long POLL_INTERVAL_MS = 1000;
@@ -160,7 +160,7 @@ public final class DesktopSessionActivity extends AppCompatActivity {
     private boolean refreshingChoices;
     /** Polls left that wake the desktop: the renderer reports a first frame even for a black one. */
 
-    static Intent createIntent(Context context, String distroId) {
+    public static Intent createIntent(Context context, String distroId) {
         return new Intent(context, DesktopSessionActivity.class).putExtra(EXTRA_DISTRO_ID, distroId);
     }
 
@@ -739,6 +739,7 @@ public final class DesktopSessionActivity extends AppCompatActivity {
      * milliseconds is the same press.
      */
     private void handleSessionBack() {
+        if(com.termux.ui.activity.UiAgent.dismiss(this))return;
         if (binding == null || exitRequested || exitConfirmationVisible) return;
         long now = SystemClock.uptimeMillis();
         if (GameSessionBackPolicy.isDuplicate(lastBackHandledAtMs, now)) return;
@@ -1103,4 +1104,10 @@ public final class DesktopSessionActivity extends AppCompatActivity {
         binding = null;
         super.onDestroy();
     }
+    @Override public org.json.JSONObject agentContext()throws Exception {
+        return new org.json.JSONObject().put("kind","desktop").put("target_id","desktop:"+(distro==null?"none":distro.getId())).put("desktop_id",distro==null?"":distro.getId()).put("mode",distro==null?"":distro.getRunMode().getStorageValue());
+    }
+    @Override public File agentLog(){return distro==null?null:new GameStoragePaths(getFilesDir()).getDesktopLogFile(distro.getId());}
+    @Override public com.termux.x11.X11SessionView agentDisplay(){return binding==null?null:binding.desktopSessionX11;}
+
 }

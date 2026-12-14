@@ -32,6 +32,7 @@ final class IdeAgentChatView extends LinearLayout implements AutoCloseable {
         intro=new TextView(context);intro.setText(R.string.ide_agent_intro);intro.setTextSize(12);intro.setGravity(Gravity.CENTER);intro.setTextColor(color(R.color.local_games_on_surface_secondary));
         markdown=new IdeAgentMarkdown(intro,changed);addView(intro,new LayoutParams(-1,-2));
     }
+    void introduction(CharSequence value){intro.setText(value);}
     void show(IdeAgentChat.Source value,List<IdeAgentChat.Message> messages){
         if(closed)return;live=messages;
         if(source!=value){

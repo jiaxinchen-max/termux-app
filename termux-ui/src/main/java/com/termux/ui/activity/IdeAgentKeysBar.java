@@ -19,13 +19,13 @@ final class IdeAgentKeysBar extends FrameLayout implements AutoCloseable,SharedP
     private final View composer;private final int composerMargin;
     private ExtraKeysView configured;private String scheme;private int keysHeight;private boolean closed;
     IdeAgentKeysBar(Activity activity,FrameLayout host,EditText input,BooleanSupplier available,IdeImeController controller,java.util.function.Predicate<String> navigate){
-        super(activity);this.activity=activity;this.host=host;this.input=input;this.available=available;this.controller=controller;
+        super(host.getContext());this.activity=activity;this.host=host;this.input=input;this.available=available;this.controller=controller;
         View parent=input;
         while(parent.getId()!=R.id.ide_agent_composer&&parent.getParent() instanceof View)parent=(View)parent.getParent();
         composer=parent.getId()==R.id.ide_agent_composer?parent:null;
         composerMargin=composer!=null&&composer.getLayoutParams() instanceof ViewGroup.MarginLayoutParams?((ViewGroup.MarginLayoutParams)composer.getLayoutParams()).bottomMargin:0;
         setId(R.id.ide_agent_extra_keys);setFocusable(false);setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
-        keyboard=new IdeEditorKeyboardView(activity);addView(keyboard,new FrameLayout.LayoutParams(-1,-1));setVisibility(GONE);
+        keyboard=new IdeEditorKeyboardView(host.getContext());addView(keyboard,new FrameLayout.LayoutParams(-1,-1));setVisibility(GONE);
         preferences=activity.getSharedPreferences(IdeEditorSettings.PREFERENCES,Activity.MODE_PRIVATE);
         keyboard.setKeyClient(new ExtraKeysView.IExtraKeysView(){
             @Override public void onExtraKeyButtonClick(View view,ExtraKeyButton key,MaterialButton button){

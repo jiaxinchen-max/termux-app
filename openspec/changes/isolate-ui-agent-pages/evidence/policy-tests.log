@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: read operations remain available in each mode
+ok 1 - read operations remain available in each mode
+  ---
+  duration_ms: 0.523208
+  type: 'test'
+  ...
+# Subtest: terminal input and entity controls obey the same approval modes
+ok 2 - terminal input and entity controls obey the same approval modes
+  ---
+  duration_ms: 0.074792
+  type: 'test'
+  ...
+# Subtest: delegates cannot mutate native entities even in Auto
+ok 3 - delegates cannot mutate native entities even in Auto
+  ---
+  duration_ms: 0.061958
+  type: 'test'
+  ...
+# Subtest: page-specific tool and action lists exclude other domains
+ok 4 - page-specific tool and action lists exclude other domains
+  ---
+  duration_ms: 0.654125
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64.912833

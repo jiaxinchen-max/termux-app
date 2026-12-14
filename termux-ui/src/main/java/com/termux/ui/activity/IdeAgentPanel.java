@@ -20,6 +20,7 @@ import java.text.DateFormat;
 /** Compact project tool window, with tool approval separate from model text. */
 final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listener {
     interface Host {
+        default boolean global(){return false;}
         IdeAgentClient client(boolean fresh) throws Exception;
         IdeAgentClient resume(String id) throws Exception;
         void beforeSend(Runnable send);
@@ -51,6 +52,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     private boolean deleting;
     private final Runnable settings;
     private IdeAgentSettings preferences;
+    private long connectionRevision=-1;
 
     IdeAgentPanel(Context context, Host host, Runnable settings) throws Exception {
         super(context); this.host=host; this.settings=settings;
@@ -74,7 +76,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         });
         scroll.setOnScrollChangeListener((v,x,y,oldX,oldY)->{if(atBottom())following=true;else if(scrolling&&y<oldY)following=false;});
         scroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->followLatest());
-        transcript=new IdeAgentChatView(context,this::followLatest);scroll.addView(transcript,new ScrollView.LayoutParams(-1,-2));
+        transcript=new IdeAgentChatView(context,this::followLatest);if(host.global())transcript.introduction(context.getString(R.string.ui_agent_intro));scroll.addView(transcript,new ScrollView.LayoutParams(-1,-2));
         transcript.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->followLatest());
         addView(scroll,new LayoutParams(-1,0,1));
         queued=new TextView(context);queued.setId(R.id.ide_agent_queue);queued.setTextSize(11);queued.setTextColor(color(R.color.local_games_on_surface_secondary));addView(queued,new LayoutParams(-1,-2));
@@ -82,7 +84,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         composer.setPadding(dp(8),dp(6),dp(8),dp(6));
         GradientDrawable card=new GradientDrawable();card.setColor(color(R.color.ide_agent_composer_surface));card.setCornerRadius(dp(22));card.setStroke(dp(1),color(R.color.local_games_outline));
         composer.setBackground(card);composer.setElevation(dp(2));
-        prompt=new EditText(context);prompt.setId(R.id.ide_agent_prompt);prompt.setTextSize(14);prompt.setHint(R.string.ide_agent_prompt_hint);
+        prompt=new EditText(context);prompt.setId(R.id.ide_agent_prompt);prompt.setTextSize(14);prompt.setHint(host.global()?R.string.ui_agent_prompt:R.string.ide_agent_prompt_hint);
         prompt.setTextColor(color(R.color.local_games_on_surface));prompt.setHintTextColor(color(R.color.local_games_on_surface_secondary));
         prompt.setBackgroundColor(Color.TRANSPARENT);prompt.setPadding(dp(8),dp(6),dp(8),dp(6));
         prompt.setMinLines(2);prompt.setMaxLines(5);prompt.setGravity(Gravity.TOP);prompt.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
@@ -145,7 +147,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         TextView detail=new TextView(getContext());detail.setTextSize(12);detail.setTypeface(Typeface.MONOSPACE);detail.setTextIsSelectable(true);detail.setPadding(dp(14),dp(8),dp(14),dp(8));
         String body;
         try{body=input==null?"":input.toString(2);}catch(Exception e){body="";}
-        detail.setText(("bash".equals(tool)?getContext().getString(R.string.ide_agent_shell_notice)+"\n\n":"memory".equals(tool)?getContext().getString(R.string.ide_agent_memory_notice)+"\n\n":"")+client.redact(body));
+        detail.setText(("bash".equals(tool)?getContext().getString(R.string.ide_agent_shell_notice)+"\n\n":"memory".equals(tool)?getContext().getString(host.global()?R.string.ui_agent_page_memory_notice:R.string.ide_agent_memory_notice)+"\n\n":"")+client.redact(body));
         ScrollView content=new ScrollView(getContext());content.addView(detail);
         approval=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog)
             .setTitle(getContext().getString(R.string.ide_agent_allow_tool,tool)).setView(content)
@@ -156,9 +158,8 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     @Override public void finished(){if(approval!=null){approval.dismiss();approval=null;}shownApproval=null;host.finished();changed();}
     private void menu(View anchor){
         androidx.appcompat.widget.PopupMenu popup=new androidx.appcompat.widget.PopupMenu(new androidx.appcompat.view.ContextThemeWrapper(getContext(),R.style.ThemeOverlay_TermuxLocalGames_IdePopup),anchor);
-        popup.getMenu().add(R.string.ide_agent_settings).setEnabled(!client.running).setOnMenuItemClickListener(i->{settings.run();return true;});
-        popup.getMenu().add(R.string.ide_agent_project_memory).setEnabled(!client.running).setOnMenuItemClickListener(i->{memory(false);return true;});
-        popup.getMenu().add(R.string.ide_agent_user_memory).setEnabled(!client.running).setOnMenuItemClickListener(i->{memory(true);return true;});
+        popup.getMenu().add(host.global()?R.string.ui_agent_device_memory:R.string.ide_agent_project_memory).setEnabled(!client.running).setOnMenuItemClickListener(i->{memory(false);return true;});
+        popup.getMenu().add(host.global()?R.string.ui_agent_page_preferences:R.string.ide_agent_user_memory).setEnabled(!client.running).setOnMenuItemClickListener(i->{memory(true);return true;});
         popup.getMenu().add(R.string.ide_agent_subagents).setOnMenuItemClickListener(i->{children();return true;});
         popup.getMenu().add(R.string.ide_agent_plan).setOnMenuItemClickListener(i->{showPlan();return true;});
         popup.getMenu().add(R.string.ide_agent_rename).setEnabled(!client.running).setOnMenuItemClickListener(i->{rename(client.conversationId);return true;});
@@ -169,7 +170,8 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     }
     private void refreshChoices(){
         try{
-            if(preferences==null)preferences=IdeAgentSettings.load(getContext());
+            long revision=IdeAgentConnections.revision();if(revision!=connectionRevision){preferences=null;connectionRevision=revision;}
+            if(preferences==null)preferences=client.settings();
             IdeAgentSettings cfg=preferences;
             String model=cfg.model.isEmpty()?getContext().getString(R.string.ide_agent_model):cfg.model;
             String reasoningLabel=IdeAgentSettingsDialog.reasoningLabel(getContext(),cfg);
@@ -183,41 +185,41 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
             androidx.appcompat.widget.TooltipCompat.setTooltipText(modelChoice,modelChoice.getContentDescription());
             int mode=IdeAgentSettings.MODES.indexOf(cfg.mode);modeChoice.setText(getResources().getStringArray(R.array.ide_agent_mode_short)[mode]+" ⌄");modeChoice.setContentDescription(getContext().getString(R.string.ide_agent_mode)+": "+cfg.mode);
             androidx.appcompat.widget.TooltipCompat.setTooltipText(modeChoice,getResources().getStringArray(R.array.ide_agent_mode_labels)[mode]);
-            toolChoice.setText(getContext().getString(R.string.ide_agent_tools_count,cfg.tools.size())+" ⌄");
+            toolChoice.setText(getContext().getString(R.string.ide_agent_tools_count,(int)cfg.tools.stream().filter(client.availableTools()::contains).count())+" ⌄");
         }catch(Exception e){error(e);}
     }
     private void contextMenu(View anchor){
         androidx.appcompat.widget.PopupMenu popup=new androidx.appcompat.widget.PopupMenu(new androidx.appcompat.view.ContextThemeWrapper(getContext(),R.style.ThemeOverlay_TermuxLocalGames_IdePopup),anchor);
         String selection=host.selection();
-        popup.getMenu().add(R.string.ide_agent_attach_selection).setIcon(R.drawable.ide_ic_selection).setEnabled(!selection.isEmpty()).setOnMenuItemClickListener(i->{prompt.append((prompt.length()==0?"":"\n")+selection);return true;});
+        popup.getMenu().add(host.global()?R.string.ui_agent_attach_context:R.string.ide_agent_attach_selection).setIcon(R.drawable.ide_ic_selection).setEnabled(!selection.isEmpty()).setOnMenuItemClickListener(i->{prompt.append((prompt.length()==0?"":"\n")+selection);return true;});
         popup.setForceShowIcon(true);popup.show();
     }
     private void models(View anchor){
         if(client.running||deleting)return;
         try{
-            IdeAgentSettings cfg=IdeAgentSettings.load(getContext());if(!cfg.configured()){settings.run();return;}
+            IdeAgentSettings cfg=client.settings();if(!cfg.configured()){settings.run();return;}
             androidx.appcompat.widget.PopupMenu popup=new androidx.appcompat.widget.PopupMenu(new androidx.appcompat.view.ContextThemeWrapper(getContext(),R.style.ThemeOverlay_TermuxLocalGames_IdePopup),anchor);
             for(String model:cfg.models)popup.getMenu().add(1,popup.getMenu().size(),0,model).setCheckable(true).setChecked(model.equals(cfg.model)).setOnMenuItemClickListener(i->{
-                try{cfg.withModel(model).save(getContext());configurationChanged();}catch(Exception e){error(e);}return true;
+                try{client.saveSettings(cfg.withModel(model));configurationChanged();}catch(Exception e){error(e);}return true;
             });
             popup.getMenu().setGroupCheckable(1,true,true);
-            popup.getMenu().add(2,1000,1,R.string.ide_agent_manage_models).setOnMenuItemClickListener(i->{settings.run();return true;});popup.show();
+            popup.show();
         }catch(Exception e){error(e);}
     }
     private void modelPicker(){
         if(client.running||deleting)return;
         try{
             if(modelPicker!=null)modelPicker.close();
-            modelPicker=new IdeAgentModelPicker(getContext(),IdeAgentSettings.load(getContext()),cfg->{cfg.save(getContext());configurationChanged();},()->models(modelChoice));
+            modelPicker=new IdeAgentModelPicker(getContext(),client.settings(),cfg->{client.saveSettings(cfg);configurationChanged();},()->models(modelChoice));
             modelPicker.show(modelChoice);
         }catch(Exception error){error(error);}
     }
     private void modes(){
         if(client.running||deleting)return;
-        try{IdeAgentSettings cfg=IdeAgentSettings.load(getContext());
+        try{IdeAgentSettings cfg=client.settings();
             auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_agent_mode)
                 .setSingleChoiceItems(getResources().getStringArray(R.array.ide_agent_mode_labels),IdeAgentSettings.MODES.indexOf(cfg.mode),(dialog,which)->{
-                    try{cfg.withMode(IdeAgentSettings.MODES.get(which)).save(getContext());configurationChanged();dialog.dismiss();}catch(Exception error){error(error);}
+                    try{client.saveSettings(cfg.withMode(IdeAgentSettings.MODES.get(which)));configurationChanged();dialog.dismiss();}catch(Exception error){error(error);}
                 }).setNegativeButton(android.R.string.cancel,null).create();auxiliary.show();
             TextView notice=new TextView(getContext());notice.setText(R.string.ide_agent_mode_hint);notice.setTextSize(12);notice.setTextColor(color(R.color.local_games_on_surface_secondary));notice.setPadding(dp(16),dp(10),dp(16),dp(12));auxiliary.getListView().addFooterView(notice,null,false);
         }catch(Exception error){error(error);}
@@ -229,14 +231,14 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     private void tools(){
         if(client.running||deleting)return;
         try{
-            IdeAgentSettings cfg=IdeAgentSettings.load(getContext());
-            String[] labels=getResources().getStringArray(R.array.ide_agent_tool_labels);boolean[] checked=new boolean[labels.length];
-            for(int i=0;i<checked.length;i++)checked[i]=cfg.tools.contains(IdeAgentSettings.TOOL_NAMES.get(i));
+            IdeAgentSettings cfg=client.settings();
+            List<String> names=client.availableTools();String[] allLabels=getResources().getStringArray(R.array.ide_agent_tool_labels),labels=new String[names.size()];boolean[] checked=new boolean[names.size()];
+            for(int i=0;i<checked.length;i++){labels[i]=allLabels[IdeAgentSettings.TOOL_NAMES.indexOf(names.get(i))];checked[i]=cfg.tools.contains(names.get(i));}
             auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_agent_tools)
                 .setMultiChoiceItems(labels,checked,(d,i,value)->checked[i]=value)
                 .setPositiveButton(android.R.string.ok,(d,w)->{
-                    try{List<String> enabled=new ArrayList<>();for(int i=0;i<checked.length;i++)if(checked[i])enabled.add(IdeAgentSettings.TOOL_NAMES.get(i));
-                        cfg.withChoices(cfg.models,enabled).save(getContext());configurationChanged();}catch(Exception e){error(e);}
+                    try{List<String> enabled=new ArrayList<>(cfg.tools);enabled.removeAll(names);for(int i=0;i<checked.length;i++)if(checked[i])enabled.add(names.get(i));
+                        client.saveSettings(cfg.withChoices(cfg.models,enabled));configurationChanged();}catch(Exception e){error(e);}
                 }).setNegativeButton(android.R.string.cancel,null).create();auxiliary.show();
         }catch(Exception e){error(e);}
     }
@@ -282,16 +284,16 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     private void memory(boolean user){
         try{
             LinearLayout body=new LinearLayout(getContext());body.setOrientation(VERTICAL);body.setPadding(dp(12),0,dp(12),0);
-            TextView note=new TextView(getContext());note.setText(R.string.ide_agent_memory_notice);note.setTextSize(12);body.addView(note);
+            TextView note=new TextView(getContext());note.setText(host.global()?R.string.ui_agent_page_memory_notice:R.string.ide_agent_memory_notice);note.setTextSize(12);body.addView(note);
             EditText value=new EditText(getContext());value.setId(R.id.ide_agent_memory_input);value.setGravity(Gravity.TOP);value.setTextSize(13);value.setMinLines(5);value.setMaxLines(12);
             value.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
             value.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(IdeAgentStore.MEMORY_LIMIT)});value.setText(client.store.memory(user));body.addView(value,new LayoutParams(-1,-2));
-            auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(user?R.string.ide_agent_user_memory:R.string.ide_agent_project_memory)
+            auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(user?(host.global()?R.string.ui_agent_page_preferences:R.string.ide_agent_user_memory):host.global()?R.string.ui_agent_device_memory:R.string.ide_agent_project_memory)
                 .setView(body).setPositiveButton(android.R.string.ok,null).setNegativeButton(android.R.string.cancel,null).setNeutralButton(R.string.ide_agent_clear_memory,null).create();
             auxiliary.show();AlertDialog dialog=auxiliary;
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->value.setText(""));
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{try{
-                    String text=value.getText().toString(),key=IdeAgentSettings.load(getContext()).apiKey;
+                    String text=value.getText().toString(),key=client.settings().apiKey;
                     if(!key.isEmpty()&&text.contains(key))throw new java.io.IOException("请勿在记忆中保存 API 密钥");client.store.memory(user,text);dialog.dismiss();
                 }catch(Exception e){error(e);}});
         }catch(Exception e){error(e);}

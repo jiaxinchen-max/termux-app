@@ -43,7 +43,7 @@
     <string name="ide_agent_tools">Tools</string>
     <string name="ide_agent_tools_count">Tools · %1$d</string>
     <string name="ide_agent_context">Add context</string>
-    <string-array name="ide_agent_tool_labels"><item>Read files</item><item>List directory</item><item>Find files</item><item>Search text</item><item>Write files</item><item>Edit files</item><item>Shell commands</item><item>Persistent memory</item><item>Task plan</item><item>IDE status</item><item>IDE build</item><item>IDE run/install</item><item>IDE debugging</item><item>IDE diagnostics/logs</item><item>Wait for IDE job</item><item>Subagents</item><item>View running graphics</item></string-array>
+    <string-array name="ide_agent_tool_labels"><item>Read files</item><item>List directory</item><item>Find files</item><item>Search text</item><item>Write files</item><item>Edit files</item><item>Shell commands</item><item>Persistent memory</item><item>Task plan</item><item>IDE status</item><item>IDE build</item><item>IDE run/install</item><item>IDE debugging</item><item>IDE diagnostics/logs</item><item>Wait for IDE job</item><item>Subagents</item><item>View running graphics</item><item>UI context</item><item>Program logs</item><item>Terminal interaction</item><item>Find UI files</item><item>Control programs</item><item>Wine/desktop screenshot</item></string-array>
     <item name="ide_agent_composer" type="id"/>
     <item name="ide_agent_model" type="id"/>
     <item name="ide_agent_tools" type="id"/>

@@ -155,7 +155,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private enum PreferenceCategory {
         APPEARANCE(R.string.ide_preferences_appearance), GRADLE(R.string.ide_preferences_gradle),
         TOOLCHAIN(R.string.ide_preferences_toolchain), PROJECT(R.string.ide_preferences_project),
-        AGENT(R.string.ide_agent), ABOUT(R.string.ide_preferences_about);
+        ABOUT(R.string.ide_preferences_about);
 
         final int title;
         PreferenceCategory(int title) { this.title = title; }
@@ -252,7 +252,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         } catch (IOException e) { fail(e); finish(); return; }
         if (state != null) {
             String category = state.getString("preferenceCategory");
-            if (category != null) preferenceCategory = PreferenceCategory.valueOf(category);
+            if (category != null && !"AGENT".equals(category)) preferenceCategory = PreferenceCategory.valueOf(category);
             String sidebarPane = state.getString("activePane");
             String bottomPane = state.getString("activeBottomPane", state.getString("activeLog"));
             if ("TERMINAL".equals(sidebarPane) || "DEBUG".equals(sidebarPane)) {
@@ -3525,6 +3525,12 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         refreshWorkspaceActions();
     }
 
+    boolean openProjectAgentFromRobot(){
+        if(!inWorkspace)return false;
+        if(busy||session.projectClose!=null||session.fileMutation!=null||session.pendingSave!=null)return true;
+        editorFullscreen=false;sidebarHidden=false;session.treeVisible=true;applyFullscreen();openTool(ProjectPane.AGENT);if(agentPanel!=null){View input=agentPanel.findViewById(R.id.ide_agent_prompt);if(input!=null)input.requestFocus();}return true;
+    }
+
     @androidx.annotation.RequiresApi(26)
     private void showAgent() {
         try {
@@ -3552,7 +3558,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                     String code = editor.getText().toString();
                     return "文件：" + editing.getName() + (right > left ? "\n```\n" + code.substring(left, Math.min(right, left + 12000)) + "\n```" : "");
                 }
-            }, this::showAgentSettings);
+            }, ()->UiNavigation.openDestination(this,R.id.local_games_navigation_settings));
             showTool(ProjectPane.AGENT, agentPanel);
         } catch (Exception error) { fail(error); }
     }
@@ -3637,15 +3643,6 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         });
     }
 
-    private void showAgentSettings() {
-        if (Build.VERSION.SDK_INT < 26) return;
-        settingsDialog = IdeAgentSettingsDialog.show(this, () -> {
-            if (session.agent != null) session.agent.close();
-            if (agentPanel != null) agentPanel.configurationChanged();
-            updateAgentEditorState();
-        });
-    }
-
     private void showPreferences() {
         if (inWorkspace) { openTool(ProjectPane.TOOLS); return; }
         reset(getString(R.string.ide_preferences));
@@ -3714,9 +3711,6 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                 break;
             case PROJECT:
                 preferenceRow(R.string.ide_project_startup_settings, this::showProjectStartupSettings);
-                break;
-            case AGENT:
-                preferenceRow(R.string.ide_agent_settings, this::showAgentSettings);
                 break;
             case ABOUT:
                 preferenceRow(R.string.ide_editor_license, this::showIdeLicenses);

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.ide.agent.IdeAgentSettingsTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-14T03:41:57" hostname="FW97X1MQVQ" time="0.005">
+  <properties/>
+  <testcase name="reasoningIsValidatedAndPreservedAcrossModelAndToolChanges" classname="com.termux.ui.ide.agent.IdeAgentSettingsTest" time="0.003"/>
+  <testcase name="serverDefaultAndExplicitLimitsMigrateWithoutReintroducingTheOldDefault" classname="com.termux.ui.ide.agent.IdeAgentSettingsTest" time="0.001"/>
+  <testcase name="noServiceIsPreconfigured" classname="com.termux.ui.ide.agent.IdeAgentSettingsTest" time="0.0"/>
+  <testcase name="selectionsAreImmutableAndAllowNoTools" classname="com.termux.ui.ide.agent.IdeAgentSettingsTest" time="0.0"/>
+  <testcase name="acceptsChatEndpointAndPreservesCustomModel" classname="com.termux.ui.ide.agent.IdeAgentSettingsTest" time="0.0"/>
+  <testcase name="modesSurviveEveryConfigurationUpdate" classname="com.termux.ui.ide.agent.IdeAgentSettingsTest" time="0.0"/>
+  <testcase name="rejectsCredentialUrlsAndNegativeOutputs" classname="com.termux.ui.ide.agent.IdeAgentSettingsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

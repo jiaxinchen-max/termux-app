@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.activity.UiAgentToolsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-14T03:06:56" hostname="FW97X1MQVQ" time="1.571">
+  <properties/>
+  <testcase name="searchIsBoundedAndCancellable" classname="com.termux.ui.activity.UiAgentToolsTest" time="1.507"/>
+  <testcase name="searchKeepsTheBoundDirectoryAndSkipsCredentialsAndSymlinks" classname="com.termux.ui.activity.UiAgentToolsTest" time="0.024"/>
+  <testcase name="pageOptionsDoNotMutateProviderOrOtherPageDefaults" classname="com.termux.ui.activity.UiAgentToolsTest" time="0.024"/>
+  <testcase name="scopesSeparatePagesEntitiesAndNativeCapabilities" classname="com.termux.ui.activity.UiAgentToolsTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -45,7 +45,9 @@ public class IdeAgentInteractionDeviceTest {
             client=new IdeAgentClient(app,project,false,new IdeAgentSettings(model.url(),"fixture-model","stream-test-key-89a23e",512).withChoices(Collections.singletonList("fixture-model"),Collections.emptyList()),null);IdeAgentClient owner=client;
             try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
                 await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,10000);
-                scenario.onActivity(a->{try{Object s=field(a,IdeActivity.class,"session");Field f=s.getClass().getDeclaredField("agent");f.setAccessible(true);f.set(s,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception e){throw new RuntimeException(e);}});
+                scenario.onActivity(a->{try{Object s=field(a,IdeActivity.class,"session");Field f=s.getClass().getDeclaredField("agent");f.setAccessible(true);f.set(s,owner);com.termux.ui.activity.UiAgent.setEnabled(a,true);}catch(Exception e){throw new RuntimeException(e);}});
+                await(scenario,a->a.getWindow().getDecorView().findViewById(R.id.ui_agent_robot)!=null,5000);
+                scenario.onActivity(a->a.getWindow().getDecorView().findViewById(R.id.ui_agent_robot).performClick());
                 client.prompt("THINKING_STREAM");await(scenario,a->owner.running&&messageText(a.findViewById(R.id.ide_agent_transcript),"PRIVATE_REASONING_TEST")!=null,20000);
                 assertTrue(model.streaming);await(scenario,a->!owner.running,15000);model.check();assertTrue(owner.status,owner.status.contains("未完成"));
                 await(scenario,a->messageText(a.findViewById(R.id.ide_agent_transcript),"输出长度上限")!=null,5000);assertFalse(client.transcript().contains("PRIVATE_REASONING_TEST"));

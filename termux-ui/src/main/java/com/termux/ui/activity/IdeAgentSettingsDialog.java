@@ -13,10 +13,11 @@ import java.util.*;
 
 @androidx.annotation.RequiresApi(26)
 final class IdeAgentSettingsDialog {
-    static AlertDialog show(Context context, Runnable saved) {
+    static AlertDialog edit(Context context, IdeAgentConnections.Entry connection, Runnable saved) {
         try {
-            IdeAgentSettings current=IdeAgentSettings.load(context);
+            IdeAgentSettings current=connection==null?IdeAgentSettings.unconfigured():connection.settings;
             LinearLayout body=new LinearLayout(context);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(24,8,24,8);
+            EditText name=field(context,body,R.string.ui_agent_connection_name,connection==null?"":connection.name,false);name.setId(R.id.ui_agent_connection_name);
             EditText url=field(context,body,R.string.ide_agent_url,current.baseUrl,false);
             EditText key=field(context,body,R.string.ide_agent_key,"",true);
             Button fetch=new Button(context);fetch.setId(R.id.ide_agent_fetch_models);fetch.setText(R.string.ide_agent_fetch_models);fetch.setAllCaps(false);body.addView(fetch);
@@ -53,18 +54,17 @@ final class IdeAgentSettingsDialog {
             TextView note=new TextView(context);note.setText(R.string.ide_agent_settings_note);note.setTextSize(12);body.addView(note);
             ScrollView scroll=new ScrollView(context);scroll.addView(body);
             AlertDialog dialog=new FrostedDialogBuilder(context,R.style.ThemeOverlay_TermuxLocalGames_Dialog)
-                .setTitle(R.string.ide_agent_settings).setView(scroll).setPositiveButton(android.R.string.ok,null)
-                .setNeutralButton(R.string.ide_agent_clear_settings,(d,w)->{
-                    try{IdeAgentSettings.clear(context);saved.run();}catch(Exception e){Toast.makeText(context,"Agent 配置清除失败",Toast.LENGTH_LONG).show();}
-                }).setNegativeButton(android.R.string.cancel,null).create();
+                .setTitle(connection==null?R.string.ui_agent_add_connection:R.string.ui_agent_edit_connection).setView(scroll).setPositiveButton(android.R.string.ok,null)
+                .setNegativeButton(android.R.string.cancel,null).create();
             ModelLookup lookup=new ModelLookup(context,current,url,key,model,choices,fetch,status);
             dialog.setOnDismissListener(d->lookup.close());
             dialog.show();dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
                 try {
-                    new IdeAgentSettings(url.getText().toString(),model.getText().toString(),credential(current,url,key),
-                        tokens.getText().toString().trim().isEmpty()?0:Integer.parseInt(tokens.getText().toString().trim())).withChoices(Arrays.asList(choices.getText().toString().split("[\\n,]+")),current.tools).withReasoning(levels.get(level.getSelectedItemPosition()),IdeAgentSettings.REASONING_FORMATS.get(format.getSelectedItemPosition())).withMode(current.mode).save(context);
+                    IdeAgentSettings value=new IdeAgentSettings(url.getText().toString(),model.getText().toString(),credential(current,url,key),
+                        tokens.getText().toString().trim().isEmpty()?0:Integer.parseInt(tokens.getText().toString().trim())).withChoices(Arrays.asList(choices.getText().toString().split("[\\n,]+")),current.tools).withReasoning(levels.get(level.getSelectedItemPosition()),IdeAgentSettings.REASONING_FORMATS.get(format.getSelectedItemPosition())).withMode(current.mode);
+                    IdeAgentConnections.put(context,connection==null?null:connection.id,name.getText().toString(),value);
                     saved.run();dialog.dismiss();
-                }catch(Exception e){Toast.makeText(context,String.valueOf(e.getMessage()),Toast.LENGTH_LONG).show();}
+                }catch(Exception e){status.setText(String.valueOf(e.getMessage()));Toast.makeText(context,String.valueOf(e.getMessage()),Toast.LENGTH_LONG).show();}
             });
             // Saved connections can refresh immediately; new credentials refresh after focus leaves them.
             if(current.configured())lookup.schedule();return dialog;

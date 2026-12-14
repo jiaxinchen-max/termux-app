@@ -1,0 +1,12 @@
+<resources>
+    <string name="ui_agent_title">全局 Agent</string>
+    <string name="ui_agent_hint">拖动移动，点击帮助处理当前页面</string>
+    <string name="ui_agent_summary">悬浮助手连接 Wine、桌面、终端和文件，复用 Agent 模型配置。</string>
+    <string name="ui_agent_minimize">收起助手</string>
+    <string name="ui_agent_intro">本页对话和记忆独立，请描述当前页面的任务。</string>
+    <string name="ui_agent_prompt">描述你想完成的任务…</string>
+    <string name="ui_agent_attach_context">附加当前上下文</string>
+    <string name="ui_agent_device_memory">页面记忆</string>
+    <string name="ui_agent_page_preferences">本页偏好</string>
+    <string name="ui_agent_page_memory_notice">记忆和偏好仅限本页，不会注入其他页面。</string>
+</resources>

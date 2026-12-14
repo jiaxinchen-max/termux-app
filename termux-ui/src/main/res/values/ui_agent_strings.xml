@@ -1,0 +1,16 @@
+<resources>
+    <string name="ui_agent_title">Global Agent</string>
+    <string name="ui_agent_hint">Drag to move; tap for help with this page</string>
+    <string name="ui_agent_summary">Floating assistant for Wine, desktops, terminals and files. Uses your Agent model settings.</string>
+    <string name="ui_agent_minimize">Minimize assistant</string>
+    <item name="ui_agent_overlay" type="id"/>
+    <item name="ui_agent_robot" type="id"/>
+    <item name="ui_agent_window" type="id"/>
+    <item name="ui_agent_minimize" type="id"/>
+    <string name="ui_agent_intro">This page has its own conversation and memory. Describe a task for this page.</string>
+    <string name="ui_agent_prompt">Describe what you want to do…</string>
+    <string name="ui_agent_attach_context">Attach current context</string>
+    <string name="ui_agent_device_memory">Page memory</string>
+    <string name="ui_agent_page_preferences">Page preferences</string>
+    <string name="ui_agent_page_memory_notice">Memory and preferences belong only to this page. Other pages never receive them.</string>
+</resources>

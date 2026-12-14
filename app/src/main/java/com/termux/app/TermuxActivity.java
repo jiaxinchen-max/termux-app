@@ -113,7 +113,7 @@ import java.util.Arrays;
  * </ul>
  * about memory leaks.
  */
-public class TermuxActivity extends AppCompatActivity implements ServiceConnection, LoriePreferences.TerminalActions, PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
+public class TermuxActivity extends AppCompatActivity implements com.termux.ui.agent.UiAgentTarget, ServiceConnection, LoriePreferences.TerminalActions, PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
 
     public static final String EXTRA_SESSION_ONLY =
         "com.termux.app.extra.SESSION_ONLY";
@@ -1261,6 +1261,7 @@ public class TermuxActivity extends AppCompatActivity implements ServiceConnecti
     }
 
     private void handleBackPressed() {
+        if(com.termux.ui.activity.UiAgent.dismiss(this))return;
         if (getDrawer().isDrawerOpen(GravityCompat.START)) {
             getDrawer().closeDrawers();
         } else if (getDrawer().isDrawerOpen(GravityCompat.END)) {
@@ -1275,6 +1276,7 @@ public class TermuxActivity extends AppCompatActivity implements ServiceConnecti
     @SuppressLint("RtlHardcoded")
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if(com.termux.ui.activity.UiAgent.dispatchBack(this,event))return true;
         if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && getDrawer().isDrawerOpen(GravityCompat.END)) {
             if (event.getAction() == KeyEvent.ACTION_UP)
                 navigateX11PreferencesBack();
@@ -1789,4 +1791,12 @@ public class TermuxActivity extends AppCompatActivity implements ServiceConnecti
         b.setNegativeButton(android.R.string.no, null);
         b.show();
     }
+    @Override public org.json.JSONObject agentContext()throws Exception {
+        TerminalSession session=getCurrentSession();
+        return new org.json.JSONObject().put("kind","terminal").put("target_id",session==null?"terminal:none":"terminal:"+session.mHandle)
+            .put("session_name",session==null?"":session.mSessionName).put("running",session!=null&&session.isRunning()).put("cwd",session==null?null:session.getCwd());
+    }
+    @Override public TerminalSession agentTerminal(){return getCurrentSession();}
+    @Override public java.io.File agentDirectory(){TerminalSession session=getCurrentSession();String cwd=session==null?null:session.getCwd();return cwd==null?new java.io.File(getFilesDir(),"home"):new java.io.File(cwd);}
+
 }

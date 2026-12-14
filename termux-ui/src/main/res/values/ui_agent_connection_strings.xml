@@ -1,0 +1,15 @@
+<resources>
+    <string name="ui_agent_connections">Agent model connections</string>
+    <string name="ui_agent_connections_summary">Add and manage connections; select the active service for all pages</string>
+    <string name="ui_agent_connection_name">Connection name</string>
+    <string name="ui_agent_add_connection">Add connection</string>
+    <string name="ui_agent_edit_connection">Edit connection</string>
+    <string name="ui_agent_delete_connection">Delete connection</string>
+    <string name="ui_agent_connections_empty">No connections. Add your model service to get started.</string>
+    <string name="ui_agent_use_connection">Use %1$s</string>
+    <string name="ui_agent_switch_connection">Switch model connection</string>
+    <string name="ui_agent_switch_notice">Switch all pages to %1$s? Running Agent requests will stop. Conversations and memory are kept.</string>
+    <string name="ui_agent_delete_notice">Delete %1$s? If active, the next connection becomes active and running Agent requests stop. Conversations and memory are kept.</string>
+    <item name="ui_agent_connections" type="id"/>
+    <item name="ui_agent_connection_name" type="id"/>
+</resources>

@@ -1,0 +1,33 @@
+{
+  "apk": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+  "bytes": 46928274,
+  "sha256": "bbbae0fdac8204b9255e6a195738727d8c6239552f28f2dcb5f6ddcd25840d66",
+  "previousBytes": 46920082,
+  "hostGrowthBytes": 8192,
+  "newEnginePayloadBytes": 0,
+  "unitTests": 11,
+  "deviceUniqueChecks": 5,
+  "deviceCoreChecks": [
+    "legacy migration, CRUD, encrypted keys, stale saves",
+    "Settings switch routes real SDK requests to the selected service",
+    "automatic models discovery, selection, save and credential-bound editing"
+  ],
+  "compatibilityChecks": [
+    "page conversations/memory/options remain separate",
+    "model discovery authentication, HTTP errors, redirect and cancellation"
+  ],
+  "phoneUi": {
+    "settingsEntry": true,
+    "connections": 1,
+    "oneActive": true,
+    "addEditControls": true,
+    "configBytesUnchanged": true,
+    "noPromptSent": true
+  },
+  "installedDevices": [
+    "emulator-5554",
+    "d779997b"
+  ],
+  "committed": false,
+  "pushed": false
+}

@@ -32,7 +32,7 @@
     <string name="ide_agent_tools">工具</string>
     <string name="ide_agent_tools_count">工具 · %1$d</string>
     <string name="ide_agent_context">添加上下文</string>
-    <string-array name="ide_agent_tool_labels"><item>读取文件</item><item>列出目录</item><item>查找文件</item><item>搜索内容</item><item>写入文件</item><item>编辑文件</item><item>Shell 命令</item><item>持久记忆</item><item>任务计划</item><item>IDE 状态</item><item>IDE 构建</item><item>IDE 运行/安装</item><item>IDE 调试</item><item>IDE 诊断日志</item><item>等待 IDE 任务</item><item>子 Agent</item><item>查看运行画面</item></string-array>
+    <string-array name="ide_agent_tool_labels"><item>读取文件</item><item>列出目录</item><item>查找文件</item><item>搜索内容</item><item>写入文件</item><item>编辑文件</item><item>Shell 命令</item><item>持久记忆</item><item>任务计划</item><item>IDE 状态</item><item>IDE 构建</item><item>IDE 运行/安装</item><item>IDE 调试</item><item>IDE 诊断日志</item><item>等待 IDE 任务</item><item>子 Agent</item><item>查看运行画面</item><item>当前界面与实体</item><item>程序诊断日志</item><item>终端交互</item><item>查找文件</item><item>控制程序与配置</item><item>Wine/桌面截图</item></string-array>
     <string name="ide_agent_fetch_models">获取模型</string>
     <string name="ide_agent_models_fetching">正在读取模型列表…</string>
     <string name="ide_agent_models_found">发现 %1$d 个模型，点击模型输入框选择。</string>

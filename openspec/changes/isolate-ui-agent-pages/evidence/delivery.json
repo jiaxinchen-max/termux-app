@@ -1,0 +1,29 @@
+{
+  "apk": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+  "bytes": 46920082,
+  "sha256": "b897c6a91d1e89f732e3373c1db9cfb652c97446fa1b189e39689a168cfe5488",
+  "previousGlobalBytes": 46915986,
+  "hostGrowthBytes": 4096,
+  "newEnginePayloadBytes": 0,
+  "unitTests": 11,
+  "scriptChecks": 4,
+  "emulatorTests": 5,
+  "emulatorSeconds": 39.336,
+  "installedDevices": [
+    "emulator-5554",
+    "d779997b"
+  ],
+  "phoneUi": {
+    "terminalRobotBounds": "[1215,1782][1376,1943]",
+    "settingsTools": 3,
+    "terminalTools": 12,
+    "returnedToSettings": true,
+    "noPromptSent": true,
+    "enabledBefore": false
+  },
+  "phonePreferencesRestored": true,
+  "providerCredentialsChanged": false,
+  "legacyGlobalRecords": "preserved, not loaded into page contexts",
+  "committed": false,
+  "pushed": false
+}

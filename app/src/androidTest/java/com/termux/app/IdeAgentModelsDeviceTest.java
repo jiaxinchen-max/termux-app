@@ -25,9 +25,10 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import static org.junit.Assert.*;
 import static androidx.test.espresso.Espresso.onView;
-import static androidx.test.espresso.matcher.ViewMatchers.withText;
+import static androidx.test.espresso.matcher.ViewMatchers.*;
+import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.RootMatchers.isPlatformPopup;
-import static androidx.test.espresso.action.ViewActions.click;
+import static androidx.test.espresso.action.ViewActions.*;
 
 @RunWith(AndroidJUnit4.class)
 public class IdeAgentModelsDeviceTest {
@@ -56,42 +57,35 @@ public class IdeAgentModelsDeviceTest {
         }
     }
     @Test(timeout=120000) public void settingsAutomaticallyFetchAndSelectWithoutPreexistingModel()throws Exception {
-        File config=new File(app.getNoBackupFilesDir(),"ide-agent-settings.json");byte[] saved=config.exists()?Files.readAllBytes(config.toPath()):null;
-        SharedPreferences prefs=app.getSharedPreferences("termux_ide",0);Map<String,?> previous=new HashMap<>(prefs.getAll());boolean enabled=IdePreference.isEnabled(app);
-        IdeWorkspace workspace=new IdeWorkspace(new File(app.getFilesDir(),"home/projects"));File project=workspace.project("AgentModels-"+UUID.randomUUID());assertTrue(project.mkdirs());workspace.markCreated(project);
-        IdeAgentStore store=new IdeAgentStore(new File(app.getNoBackupFilesDir(),"ide-agent"),project);
-        try(Server server=new Server();Server changed=new Server()){
-            Files.deleteIfExists(config.toPath());IdePreference.setEnabled(app,true);prefs.edit().putString("workspace_shortcuts","FILES,AGENT").apply();
-            try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
-                AtomicBoolean opened=new AtomicBoolean();long deadline=SystemClock.uptimeMillis()+10000;
-                while(!opened.get()&&SystemClock.uptimeMillis()<deadline){scenario.onActivity(a->{View v=description(a.getWindow().getDecorView(),"Agent");if(v!=null){v.performClick();opened.set(true);}});SystemClock.sleep(100);}assertTrue(opened.get());
-                scenario.onActivity(a->{a.findViewById(R.id.ide_agent_model).performClick();AlertDialog d=dialog(a);
-                    ((EditText)d.findViewById(R.id.ide_agent_url_input)).setText(server.url());((EditText)d.findViewById(R.id.ide_agent_key_input)).setText(KEY);
-                    d.findViewById(R.id.ide_agent_model_input).requestFocus();});
-                AtomicBoolean found=new AtomicBoolean();deadline=SystemClock.uptimeMillis()+15000;
-                while(!found.get()&&SystemClock.uptimeMillis()<deadline){scenario.onActivity(a->{AlertDialog d=dialog(a);TextView state=d.findViewById(R.id.ide_agent_models_status);if(app.getString(R.string.ide_agent_models_found,2).contentEquals(state.getText()))found.set(true);});SystemClock.sleep(100);}assertTrue("Auto-discovery did not return fixture models",found.get());
-                assertFalse("Lookup must not save config",config.exists());assertEquals(1,server.requests.get());server.check();
-                scenario.onActivity(a->{View input=dialog(a).findViewById(R.id.ide_agent_model_input);input.requestFocus();input.performClick();});SystemClock.sleep(600);
-                android.graphics.Bitmap shot=InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();try(OutputStream output=new FileOutputStream(new File(app.getExternalFilesDir(null),"ide-agent-model-dropdown.png"))){shot.compress(android.graphics.Bitmap.CompressFormat.PNG,100,output);}finally{shot.recycle();}
-                scenario.onActivity(a->assertTrue("Model dropdown must be visible with an empty model field",((AutoCompleteTextView)dialog(a).findViewById(R.id.ide_agent_model_input)).isPopupShowing()));
-                onView(withText("fixture/chat-b")).inRoot(isPlatformPopup()).perform(click());
-                scenario.onActivity(a->dialog(a).getButton(AlertDialog.BUTTON_POSITIVE).performClick());
-                IdeAgentSettings selected=IdeAgentSettings.load(app);assertEquals("fixture/chat-b",selected.model);assertEquals(KEY,selected.apiKey);assertTrue(selected.models.contains("fixture/chat-a"));
-                scenario.onActivity(a->{openSettings(a);AlertDialog d=dialog(a);((EditText)d.findViewById(R.id.ide_agent_url_input)).setText(changed.url());d.findViewById(R.id.ide_agent_fetch_models).performClick();
-                    assertEquals(app.getString(R.string.ide_agent_models_key_required),((TextView)d.findViewById(R.id.ide_agent_models_status)).getText().toString());
-                    d.getButton(AlertDialog.BUTTON_POSITIVE).performClick();});
-                SystemClock.sleep(500);assertEquals("Saved credential leaked to new service",0,changed.requests.get());assertEquals(server.url(),IdeAgentSettings.load(app).baseUrl);
-                scenario.onActivity(a->dialog(a).getButton(AlertDialog.BUTTON_NEGATIVE).performClick());
-            }
-        }finally{
-            if(saved==null)Files.deleteIfExists(config.toPath());else Files.write(config.toPath(),saved);
-            IdePreference.setEnabled(app,enabled);SharedPreferences.Editor edit=prefs.edit().clear();for(Map.Entry<String,?> e:previous.entrySet()){Object v=e.getValue();String k=e.getKey();if(v instanceof String)edit.putString(k,(String)v);else if(v instanceof Boolean)edit.putBoolean(k,(Boolean)v);else if(v instanceof Integer)edit.putInt(k,(Integer)v);else if(v instanceof Long)edit.putLong(k,(Long)v);else if(v instanceof Float)edit.putFloat(k,(Float)v);else if(v instanceof Set)edit.putStringSet(k,(Set<String>)v);}edit.commit();
-            workspace.deleteTree(project);IdeAgentMemoryDeviceTest.remove(store.projectDirectory.toPath());
+        File config=new File(app.getNoBackupFilesDir(),"ide-agent-settings.json");Files.deleteIfExists(config.toPath());UiAgent.setEnabled(app,false);
+        try(Server server=new Server();Server changed=new Server();ActivityScenario<LocalGamesActivity> scenario=ActivityScenario.launch(new Intent(app,LocalGamesActivity.class).putExtra(UiNavigation.EXTRA_DESTINATION,R.id.local_games_navigation_settings))){
+            onView(withText(R.string.ui_agent_connections)).perform(click());
+            onView(withText(R.string.ui_agent_add_connection)).perform(click());
+            onView(withId(R.id.ui_agent_connection_name)).perform(replaceText("Fixture"));
+            onView(withId(R.id.ide_agent_url_input)).perform(replaceText(server.url()));
+            onView(withId(R.id.ide_agent_key_input)).perform(replaceText(KEY));
+            onView(withId(R.id.ide_agent_model_input)).perform(click());
+            long deadline=SystemClock.uptimeMillis()+15000;boolean found=false;
+            while(SystemClock.uptimeMillis()<deadline){try{onView(withId(R.id.ide_agent_models_status)).check(matches(withText(app.getString(R.string.ide_agent_models_found,2))));found=true;break;}catch(AssertionError waiting){SystemClock.sleep(100);}}
+            assertTrue("Auto-discovery did not return fixture models",found);assertFalse("Lookup must not save config",config.exists());assertEquals(1,server.requests.get());server.check();
+            onView(withId(R.id.ide_agent_model_input)).perform(click());
+            onView(withText("fixture/chat-b")).inRoot(isPlatformPopup()).perform(click());
+            onView(withId(R.id.ui_agent_connection_name)).check(matches(withText("Fixture")));
+            onView(withId(R.id.ide_agent_model_input)).check(matches(withText("fixture/chat-b")));
+            onView(withId(R.id.ide_agent_model_input)).perform(closeSoftKeyboard());
+            onView(withId(android.R.id.button1)).perform(click());
+            if(!IdeAgentSettings.load(app).configured())onView(withId(R.id.ide_agent_models_status)).check((view,error)->{if(error!=null)throw error;fail("Save failed: "+((TextView)view).getText());});
+            IdeAgentSettings selected=IdeAgentSettings.load(app);assertEquals("fixture/chat-b",selected.model);assertEquals(KEY,selected.apiKey);assertTrue(selected.models.contains("fixture/chat-a"));
+            onView(withContentDescription(R.string.ui_agent_edit_connection)).perform(click());
+            onView(withId(R.id.ide_agent_url_input)).perform(replaceText(changed.url()));
+            onView(withId(R.id.ide_agent_url_input)).perform(closeSoftKeyboard());
+            onView(withId(R.id.ide_agent_fetch_models)).perform(click());
+            onView(withId(R.id.ide_agent_models_status)).check(matches(withText(R.string.ide_agent_models_key_required)));
+            onView(withText(android.R.string.ok)).perform(click());
+            SystemClock.sleep(500);assertEquals("Saved credential leaked to new service",0,changed.requests.get());assertEquals(server.url(),IdeAgentSettings.load(app).baseUrl);
+            onView(withText(android.R.string.cancel)).perform(click());
         }
     }
-    static AlertDialog dialog(Object a){try{Field f=IdeActivity.class.getDeclaredField("settingsDialog");f.setAccessible(true);return (AlertDialog)f.get(a);}catch(Exception e){throw new RuntimeException(e);}}
-    static void openSettings(Object a){try{Method m=IdeActivity.class.getDeclaredMethod("showAgentSettings");m.setAccessible(true);m.invoke(a);}catch(Exception e){throw new RuntimeException(e);}}
-    static View description(View view,String value){if(view.getContentDescription()!=null&&value.contentEquals(view.getContentDescription()))return view;if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){View v=description(g.getChildAt(i),value);if(v!=null)return v;}}return null;}
     static final class Server implements AutoCloseable {
         final ServerSocket socket=new ServerSocket(0,8,InetAddress.getByName("127.0.0.1"));final Set<Socket> active=Collections.synchronizedSet(new HashSet<>());
         final AtomicInteger requests=new AtomicInteger();volatile boolean closed,delay;volatile Throwable failure;volatile int status=200;volatile String location,auth,requestLine;

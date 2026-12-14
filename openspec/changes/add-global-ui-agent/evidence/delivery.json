@@ -1,0 +1,22 @@
+{
+  "apk": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+  "bytes": 46915986,
+  "sha256": "309896be82a50239baeb6927d73b1bc8a489cbb768b2395391ba794c54f38f93",
+  "previousBytes": 46887162,
+  "hostGrowthBytes": 28824,
+  "newEnginePayloadBytes": 0,
+  "engine": "pi 0.73.1 shared existing optional component",
+  "unitTests": 10,
+  "scriptChecks": 3,
+  "emulatorTests": 4,
+  "phoneUi": {
+    "settingsEntry": true,
+    "robot": true,
+    "chatComposer": true,
+    "modelPicker": true,
+    "toolsPicker": true,
+    "noPromptSent": true,
+    "enabledBefore": false
+  },
+  "ideRobot": "opens existing project Agent with build/run/debug tools"
+}

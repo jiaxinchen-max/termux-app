@@ -61,7 +61,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 
 /** Game session shell for one persisted launch task; process ownership remains in the Service. */
-public final class GameSessionActivity extends AppCompatActivity {
+public final class GameSessionActivity extends AppCompatActivity implements com.termux.ui.agent.UiAgentTarget {
 
     private static final String STATE_CATEGORY = "session-control-category";
     private static final String STATE_INPUT_SELECTION = "session-input-selection";
@@ -670,6 +670,7 @@ public final class GameSessionActivity extends AppCompatActivity {
      * a few milliseconds is the same press (without the guard open and close would cancel out).
      */
     private void handleSessionBack() {
+        if(com.termux.ui.activity.UiAgent.dismiss(this))return;
         if (binding == null) return;
         long now = SystemClock.uptimeMillis();
         if (GameSessionBackPolicy.isDuplicate(lastBackHandledAtMs, now)) return;
@@ -1041,4 +1042,10 @@ public final class GameSessionActivity extends AppCompatActivity {
         @Override public void onStartTrackingTouch(SeekBar seekBar) { }
         @Override public void onStopTrackingTouch(SeekBar seekBar) { }
     }
+    @Override public org.json.JSONObject agentContext()throws Exception {
+        return new org.json.JSONObject().put("kind","wine").put("target_id","wine:"+taskId).put("task_id",taskId).put("game_id",gameId).put("state",currentTask==null?"unknown":currentTask.getState().name());
+    }
+    @Override public File agentLog(){return currentTask==null||currentTask.getLogRef()==null?null:new File(currentTask.getLogRef());}
+    @Override public com.termux.x11.X11SessionView agentDisplay(){return binding==null?null:binding.gameSessionX11;}
+
 }
