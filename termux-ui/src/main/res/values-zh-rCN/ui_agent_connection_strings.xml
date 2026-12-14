@@ -1,6 +1,5 @@
 <resources>
-    <string name="ui_agent_connections">Agent 模型连接</string>
-    <string name="ui_agent_connections_summary">添加和管理多个连接；统一选择所有页面使用的模型服务</string>
+    <string name="ui_agent_connections">模型连接</string>
     <string name="ui_agent_connection_name">连接名称</string>
     <string name="ui_agent_add_connection">添加连接</string>
     <string name="ui_agent_edit_connection">编辑连接</string>

@@ -53,11 +53,6 @@ public final class UiAgent implements Application.ActivityLifecycleCallbacks,Sha
         for(String[] pair:new String[][]{{"game_id","com.termux.ui.extra.GAME_ID"},{"desktop_id","com.termux.ui.extra.DESKTOP_ID"},{"task_id","com.termux.ui.extra.LAUNCH_TASK_ID"}}){String id=activity.getIntent()==null?null:activity.getIntent().getStringExtra(pair[1]);if(id!=null&&id.matches("[A-Za-z0-9._-]{1,128}"))value.put(pair[0],id);}if(activity instanceof UiAgentTarget){File directory=((UiAgentTarget)activity).agentDirectory();if(directory!=null)value.put("directory",directory.getCanonicalPath());}
         return value;
     }
-    public static void settings(Activity activity,Runnable changed){
-        new FrostedDialogBuilder(activity,R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ui_agent_title)
-            .setSingleChoiceItems(new String[]{activity.getString(R.string.settings_tab_off),activity.getString(R.string.settings_tab_on)},enabled(activity)?1:0,(d,which)->{setEnabled(activity,which==1);d.dismiss();changed.run();})
-            .setNegativeButton(android.R.string.cancel,null).show();
-    }
     private static boolean supports(Activity a){String name=a.getClass().getName();return a instanceof UiAgentTarget||name.startsWith("com.termux.ui.activity.")||name.startsWith("com.termux.ui.desktop.activity.")||name.startsWith("com.termux.ui.wine.activity.");}
     @Override public void onActivityResumed(Activity a){if(!supports(a))return;detach();current=new WeakReference<>(a);switchPage(a);if(tools!=null&&client!=null&&client.running)tools.follow(a);if(enabled(app))a.getWindow().getDecorView().post(()->{if(isCurrent(a)&&enabled(app)&&overlay==null)overlay=new Overlay(a);});}
     @Override public void onActivityPaused(Activity a){if(current.get()==a){detach();current.clear();}}

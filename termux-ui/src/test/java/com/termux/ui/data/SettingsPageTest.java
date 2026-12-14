@@ -15,6 +15,7 @@ public final class SettingsPageTest {
         assertEquals(SettingsPage.CORE_COMPONENTS, SettingsPage.PROOT.parent());
         assertEquals(SettingsPage.ROOT, SettingsPage.CORE_COMPONENTS.parent());
         assertEquals(SettingsPage.ROOT, SettingsPage.ADVANCED.parent());
+        assertEquals(SettingsPage.ROOT, SettingsPage.AGENT.parent());
     }
 
     @Test
@@ -32,6 +33,7 @@ public final class SettingsPageTest {
         assertEquals(SettingsPage.CORE_COMPONENTS, SettingsPage.fromOrdinal(1));
         assertEquals(SettingsPage.NATIVE, SettingsPage.fromOrdinal(2));
         assertEquals(SettingsPage.PROOT, SettingsPage.fromOrdinal(3));
+        assertEquals(SettingsPage.ADVANCED, SettingsPage.fromOrdinal(4));
     }
 
     @Test

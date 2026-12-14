@@ -59,6 +59,7 @@ public class IdeAgentModelsDeviceTest {
     @Test(timeout=120000) public void settingsAutomaticallyFetchAndSelectWithoutPreexistingModel()throws Exception {
         File config=new File(app.getNoBackupFilesDir(),"ide-agent-settings.json");Files.deleteIfExists(config.toPath());UiAgent.setEnabled(app,false);
         try(Server server=new Server();Server changed=new Server();ActivityScenario<LocalGamesActivity> scenario=ActivityScenario.launch(new Intent(app,LocalGamesActivity.class).putExtra(UiNavigation.EXTRA_DESTINATION,R.id.local_games_navigation_settings))){
+            onView(withText(R.string.ide_agent)).perform(click());
             onView(withText(R.string.ui_agent_connections)).perform(click());
             onView(withText(R.string.ui_agent_add_connection)).perform(click());
             onView(withId(R.id.ui_agent_connection_name)).perform(replaceText("Fixture"));

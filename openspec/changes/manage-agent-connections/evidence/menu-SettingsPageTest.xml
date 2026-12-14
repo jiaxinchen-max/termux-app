@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.data.SettingsPageTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-14T04:18:47" hostname="FW97X1MQVQ" time="0.002">
+  <properties/>
+  <testcase name="unknownSavedOrdinalFallsBackToTheFirstLevel" classname="com.termux.ui.data.SettingsPageTest" time="0.002"/>
+  <testcase name="savedOrdinalRoundTrips" classname="com.termux.ui.data.SettingsPageTest" time="0.0"/>
+  <testcase name="firstLevelHasNowhereToGoBack" classname="com.termux.ui.data.SettingsPageTest" time="0.0"/>
+  <testcase name="addingAdvancedPreservesPreviouslySavedPages" classname="com.termux.ui.data.SettingsPageTest" time="0.0"/>
+  <testcase name="runtimePagesReturnThroughCoreComponents" classname="com.termux.ui.data.SettingsPageTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

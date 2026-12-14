@@ -1273,6 +1273,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
 
     private String settingsPageTitle(SettingsPage page) {
         switch (page) {
+            case AGENT: return getString(R.string.ide_agent);
             case ADVANCED: return getString(R.string.settings_advanced);
             case CORE_COMPONENTS: return getString(R.string.local_games_settings_core_components);
             case NATIVE: return getString(R.string.collection_mode_native);
@@ -1347,6 +1348,13 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
             menu.heading(pageTitle);
         }
         switch (settingsPage) {
+            case AGENT:
+                menu.choice(getString(R.string.ui_agent_floating),
+                    new String[]{getString(R.string.settings_tab_off),getString(R.string.settings_tab_on)},
+                    UiAgent.enabled(this)?1:0, which->{UiAgent.setEnabled(this,which==1);renderSettingsMenu();});
+                menu.row(getString(R.string.ui_agent_connections),null,
+                    view->IdeAgentConnectionsDialog.show(this,this::renderSettingsMenu));
+                break;
             case ADVANCED:
                 String[] tabChoices = {getString(R.string.settings_tab_off), getString(R.string.settings_tab_on)};
                 for (RootTabPreference tab : RootTabPreference.values()) {
@@ -1397,11 +1405,8 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
             getString(R.string.local_games_settings_core_components_summary),
             view -> openSettingsPage(SettingsPage.CORE_COMPONENTS));
         if (android.os.Build.VERSION.SDK_INT >= 26) {
-            String connectionSummary=getString(R.string.ui_agent_connections_summary);
-            try { com.termux.ui.ide.agent.IdeAgentConnections connections=com.termux.ui.ide.agent.IdeAgentConnections.load(this);com.termux.ui.ide.agent.IdeAgentConnections.Entry active=connections.find(connections.activeId);if(active!=null)connectionSummary=active.name+" · "+active.settings.model; } catch(Exception ignored) { }
-            menu.row(getString(R.string.ui_agent_connections), connectionSummary, view->IdeAgentConnectionsDialog.show(this, this::renderSettingsMenu));
+            menu.row(getString(R.string.ide_agent),null,view->openSettingsPage(SettingsPage.AGENT));
         }
-        menu.row(getString(R.string.ui_agent_title),getString(R.string.ui_agent_summary)+" · "+getString(UiAgent.enabled(this)?R.string.settings_tab_on:R.string.settings_tab_off),view->UiAgent.settings(this,this::renderSettingsMenu));
         XServerSettings.render(this, menu, this::renderSettingsMenu);
         UiThemePreference[] themes = UiThemePreference.values();
         String[] themeLabels = new String[themes.length];

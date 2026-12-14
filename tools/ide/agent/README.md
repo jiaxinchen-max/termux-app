@@ -97,7 +97,7 @@ it is neither embedded in the APK nor loaded as an ART/JVM plugin.
 This is a project coding agent, not inline completion. Android, Linux and
 Algorithm projects use the same tool window. Users can pin it within the existing
 eight-tool limit or open it from More. Model service connections are managed only
-under Termux UI Settings → Agent model connections. Add/edit/delete named services
+under Termux UI Settings → Agent → Model connections. Add/edit/delete named services
 and select one global active connection there. Chats can choose models from that
 connection, but cannot add or switch service connections. Switching stops old
 clients and preserves page/project histories and memories. The original encrypted
@@ -299,7 +299,7 @@ precedence over outdated project environment descriptions in model context.
 
 ## Page-local Termux UI assistants
 
-Settings > Global Agent enables the app-local draggable robot (off by default).
+Settings > Agent > Floating assistant enables the app-local draggable robot (off by default).
 Only the model connection/credentials and optional pi engine are common. Every
 page has its own conversation history, plan, persistent memories, selected model,
 reasoning choice, tools and permission mode. New page profiles start in Manual.

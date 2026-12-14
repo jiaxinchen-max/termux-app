@@ -1,6 +1,5 @@
 <resources>
-    <string name="ui_agent_connections">Agent model connections</string>
-    <string name="ui_agent_connections_summary">Add and manage connections; select the active service for all pages</string>
+    <string name="ui_agent_connections">Model connections</string>
     <string name="ui_agent_connection_name">Connection name</string>
     <string name="ui_agent_add_connection">Add connection</string>
     <string name="ui_agent_edit_connection">Edit connection</string>

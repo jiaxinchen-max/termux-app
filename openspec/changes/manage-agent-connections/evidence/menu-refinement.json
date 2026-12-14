@@ -1,0 +1,28 @@
+{
+  "menu": {
+    "Settings": {
+      "Agent": [
+        "悬浮助手",
+        "模型连接"
+      ]
+    }
+  },
+  "descriptiveSubtitles": false,
+  "settingsHierarchyTests": 5,
+  "phoneUi": {
+    "agentSubmenu": true,
+    "shortLabels": true,
+    "backToSettings": true,
+    "connections": 1,
+    "oneActive": true,
+    "addEditControls": true,
+    "configBytesUnchanged": true,
+    "noPromptSent": true
+  },
+  "installedDevices": [
+    "emulator-5554",
+    "d779997b"
+  ],
+  "bytes": 46928274,
+  "sha256": "5f167bb05c1d738fb5cb6ef8245d96dff008120f7fabb77aed169e00fed7dceb"
+}

@@ -1,7 +1,7 @@
 <resources>
+    <string name="ui_agent_floating">Floating assistant</string>
     <string name="ui_agent_title">Global Agent</string>
     <string name="ui_agent_hint">Drag to move; tap for help with this page</string>
-    <string name="ui_agent_summary">Floating assistant for Wine, desktops, terminals and files. Uses your Agent model settings.</string>
     <string name="ui_agent_minimize">Minimize assistant</string>
     <item name="ui_agent_overlay" type="id"/>
     <item name="ui_agent_robot" type="id"/>

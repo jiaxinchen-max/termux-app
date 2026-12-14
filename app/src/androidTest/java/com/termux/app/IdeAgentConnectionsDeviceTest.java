@@ -57,6 +57,7 @@ public class IdeAgentConnectionsDeviceTest {
             String idB=IdeAgentConnections.put(app,null,"Service B",new IdeAgentSettings(b.url(),"route-b","fixture-b",0).withChoices(Collections.singletonList("route-b"),Collections.emptyList()).withMode("plan"));
             first=new IdeAgentClient(app,base,false,null,new File(base,"private"));first.prompt("ROUTE_A");await(first,"SERVICE_A_OK");
             try(ActivityScenario<LocalGamesActivity> settings=ActivityScenario.launch(new Intent(app,LocalGamesActivity.class).putExtra(UiNavigation.EXTRA_DESTINATION,R.id.local_games_navigation_settings))){
+                onView(withText(R.string.ide_agent)).perform(click());
                 onView(withText(R.string.ui_agent_connections)).perform(click());
                 onView(withContentDescription(app.getString(R.string.ui_agent_use_connection,"Service B"))).perform(click());
                 onView(withText(android.R.string.ok)).perform(click());

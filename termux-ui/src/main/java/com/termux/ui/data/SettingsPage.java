@@ -2,13 +2,14 @@ package com.termux.ui.data;
 
 import androidx.annotation.Nullable;
 
-/** Settings > Core components > Native / Proot. */
+/** Settings hierarchy; append pages to preserve saved ordinals. */
 public enum SettingsPage {
     ROOT(null),
     CORE_COMPONENTS(ROOT),
     NATIVE(CORE_COMPONENTS),
     PROOT(CORE_COMPONENTS),
-    ADVANCED(ROOT);
+    ADVANCED(ROOT),
+    AGENT(ROOT);
 
     @Nullable private final SettingsPage parent;
 
