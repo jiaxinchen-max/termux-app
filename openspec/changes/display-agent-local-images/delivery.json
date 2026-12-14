@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-14",
+  "apk": "build/ide-delivery/termux-app-androidide-arm64-debug.apk",
+  "bytes": 46940643,
+  "sha256": "261c9a227cda54f3c37755d485d91cfa7978a2937402b5c66787cab16c3d86e5",
+  "previous": {
+    "bytes": 46936547,
+    "sha256": "565660b1f8f8904b1ddb9923e6ff6ec3daf712b4c640ec43a8d3811f83ade552"
+  },
+  "apkGrowthBytes": 4096,
+  "enginePayloadGrowthBytes": 0,
+  "hostTests": [
+    {
+      "suite": "com.termux.ui.activity.IdeAgentLocalImagesTest",
+      "tests": 1
+    },
+    {
+      "suite": "com.termux.ui.ide.agent.IdeAgentImagesTest",
+      "tests": 2
+    },
+    {
+      "suite": "com.termux.ui.ide.agent.IdeAgentChatTest",
+      "tests": 6
+    }
+  ],
+  "deviceTests": {
+    "passed": 2,
+    "serial": "emulator-5554",
+    "seconds": 45.468,
+    "screenshotBoundary": "Android Bitmap fixture; real X11 capture backend unchanged, not revalidated"
+  },
+  "installedDevices": [
+    {
+      "serial": "emulator-5554",
+      "result": "candidate used by passing instrumentation"
+    },
+    {
+      "serial": "d779997b",
+      "server": "120.24.191.156:8037",
+      "result": "adb-run install -r -t: Success",
+      "preInstallAgentStates": [
+        "idle",
+        "interrupted",
+        "idle",
+        "idle",
+        "idle"
+      ]
+    }
+  ],
+  "packagingChecks": [
+    "same signing certificate as previous delivery",
+    "zipalign 16 KiB check passed",
+    "all non-signature ZIP entry hashes match Gradle APK"
+  ],
+  "committed": false,
+  "pushed": false
+}

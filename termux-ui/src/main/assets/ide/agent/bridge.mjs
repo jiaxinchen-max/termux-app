@@ -159,7 +159,8 @@ async function configure(config) {
     if (event.type === 'tool_execution_start') emit({type: 'tool_start', tool: event.toolName});
     if (event.type === 'tool_execution_end') {
       const text = event.result?.content?.filter(c => c.type === 'text').map(c => c.text).join('\n') || '';
-      emit({type: 'tool_end', tool: event.toolName, error: event.isError, text: text.slice(0, 12000)});
+      const images=['ide_screenshot','ui_screenshot'].includes(event.toolName)?event.result?.content?.filter(c=>c.type==='image')||[]:[];
+      emit({type: 'tool_end', tool: event.toolName, error: event.isError, text: text.slice(0, 12000),images});
     }
     if (event.type === 'message_end' && event.message?.role === 'assistant' && event.message.stopReason === 'error')
       emit({type: 'error', message: event.message.errorMessage || '模型请求失败'});

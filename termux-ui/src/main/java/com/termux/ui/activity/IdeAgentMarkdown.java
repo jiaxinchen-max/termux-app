@@ -6,6 +6,13 @@ import android.os.Looper;
 import android.text.Spanned;
 import android.text.SpannableStringBuilder;
 import android.widget.TextView;
+import android.widget.ImageView;
+import android.text.style.ClickableSpan;
+import android.text.method.LinkMovementMethod;
+import android.text.TextPaint;
+import android.view.View;
+import android.graphics.Rect;
+import org.commonmark.node.*;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
@@ -49,6 +56,7 @@ final class IdeAgentMarkdown implements AutoCloseable {
     private final Map<TextView,State> states=new IdentityHashMap<>();
     private final LinkedHashMap<TextView,Snapshot> pending=new LinkedHashMap<>();
     private boolean working,closed;
+    private androidx.appcompat.app.AlertDialog viewer;
     private static final class State {String source="";File directory;long generation;boolean streaming;}
     private static final class Snapshot {
         final String text;final long generation;final File directory;final List<IdeAgentToolOutput> tools;
@@ -57,7 +65,8 @@ final class IdeAgentMarkdown implements AutoCloseable {
             this.target=target;this.rendered=rendered;this.text=text;this.directory=directory;this.tools=tools;this.state=state;generation=state.generation;streaming=state.streaming;
         }
     }
-    IdeAgentMarkdown(TextView output,Runnable rendered){
+    IdeAgentMarkdown(TextView output,Runnable rendered){this(output,rendered,null,null);}
+    IdeAgentMarkdown(TextView output,Runnable rendered,File project,File conversation){
         this.output=output;this.rendered=rendered;Context context=output.getContext();
         int foreground=ContextCompat.getColor(context,R.color.local_games_on_surface);
         int background=ColorUtils.compositeColors(ContextCompat.getColor(context,R.color.local_games_surface_pressed),
@@ -68,12 +77,14 @@ final class IdeAgentMarkdown implements AutoCloseable {
             .tableHeaderRowBackgroundColor(background).tableOddRowBackgroundColor(background)
             .tableEvenRowBackgroundColor(android.graphics.Color.TRANSPARENT).build();
         boolean dark=ColorUtils.calculateLuminance(ContextCompat.getColor(context,R.color.local_games_background))<.5;
+        IdeAgentLocalImages localImages=new IdeAgentLocalImages(project,conversation);
         ImagesPlugin imagePlugin=ImagesPlugin.create(plugin->plugin.executorService(images).addSchemeHandler(DataUriSchemeHandler.create())
-            .addSchemeHandler(new IdeAgentImageHandler()).defaultMediaDecoder(DefaultDownScalingMediaDecoder.create(context.getResources(),1024,1024)));
+            .addSchemeHandler(new IdeAgentImageHandler()).addSchemeHandler(localImages).defaultMediaDecoder(DefaultDownScalingMediaDecoder.create(context.getResources(),1024,1024)));
         markwon=Markwon.builder(context).usePlugin(SoftBreakAddsNewLinePlugin.create())
             .usePlugin(StrikethroughPlugin.create()).usePlugin(TablePlugin.create(table))
             .usePlugin(new AbstractMarkwonPlugin(){
-                @Override public void configureConfiguration(@NonNull MarkwonConfiguration.Builder builder){imagePlugin.configureConfiguration(builder);}
+                @Override public void configureConfiguration(@NonNull MarkwonConfiguration.Builder builder){imagePlugin.configureConfiguration(builder);builder.imageSizeResolver(new ImageSizeResolverDef(){@Override public Rect resolveImageSize(@NonNull AsyncDrawable drawable){Rect size=super.resolveImageSize(drawable);int max=Math.round(240*context.getResources().getDisplayMetrics().density);if(size.height()>max){float scale=(float)max/size.height();return new Rect(0,0,Math.max(1,Math.round(size.width()*scale)),max);}return size;}});}
+                @Override public void beforeRender(@NonNull Node node){node.accept(new AbstractVisitor(){@Override public void visit(org.commonmark.node.Image image){String raw=image.getDestination();String scheme=android.net.Uri.parse(raw).getScheme();if(scheme==null||scheme.equals("file"))try{image.setDestination(localImages.destination(raw));}catch(java.io.IOException blocked){image.setDestination("agent-image-unavailable:");}}});}
                 @Override public void configureSpansFactory(@NonNull MarkwonSpansFactory.Builder builder){imagePlugin.configureSpansFactory(builder);}
                 // Retained image spans keep their in-flight loader; only removed spans are cancelled.
                 @Override public void afterSetText(@NonNull TextView view){imagePlugin.afterSetText(view);}
@@ -111,9 +122,22 @@ final class IdeAgentMarkdown implements AutoCloseable {
             Spanned styled=markwon.toMarkdown(formatted);
             synchronized(this){if(closed)return;
                 main.post(()->{synchronized(this){if(closed||states.get(snapshot.target)!=snapshot.state||snapshot.generation!=snapshot.state.generation)return;}
-                    markwon.setParsedMarkdown(snapshot.target,retainImages(snapshot.target,styled));snapshot.rendered.run();});
+                    markwon.setParsedMarkdown(snapshot.target,clickableImages(snapshot.target,retainImages(snapshot.target,styled)));snapshot.target.setMovementMethod(LinkMovementMethod.getInstance());snapshot.rendered.run();});
             }
         }
+    }
+    private Spanned clickableImages(TextView target,Spanned text){
+        SpannableStringBuilder result=new SpannableStringBuilder(text);
+        for(AsyncDrawableSpan span:text.getSpans(0,text.length(),AsyncDrawableSpan.class))result.setSpan(new ClickableSpan(){
+            @Override public void onClick(@NonNull View view){AsyncDrawable drawable=span.getDrawable();if(!drawable.hasResult())return;
+                android.graphics.drawable.Drawable image=drawable.getResult();if(image.getConstantState()!=null)image=image.getConstantState().newDrawable(target.getResources()).mutate();
+                ImageView preview=new ImageView(target.getContext());preview.setId(R.id.ide_agent_image_viewer);preview.setContentDescription(target.getContext().getString(R.string.ide_agent_image));preview.setImageDrawable(image);preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                preview.setMinimumHeight(Math.round(target.getResources().getDisplayMetrics().heightPixels*.72f));
+                if(viewer!=null)viewer.dismiss();viewer=new FrostedDialogBuilder(target.getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).opaque().setView(preview).setPositiveButton(android.R.string.ok,null).show();
+            }
+            @Override public void updateDrawState(@NonNull TextPaint paint){paint.setUnderlineText(false);}
+        },text.getSpanStart(span),text.getSpanEnd(span),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return result;
     }
     private static Spanned retainImages(TextView target,Spanned styled){
         CharSequence previous=target.getText();if(!(previous instanceof Spanned))return styled;
@@ -131,5 +155,5 @@ final class IdeAgentMarkdown implements AutoCloseable {
         for(ArrayDeque<AsyncDrawableSpan> removed:retained.values())for(AsyncDrawableSpan span:removed)span.getDrawable().setCallback2(null);
         return result;
     }
-    @Override public synchronized void close(){closed=true;for(TextView target:states.keySet())AsyncDrawableScheduler.unschedule(target);pending.clear();states.clear();main.removeCallbacksAndMessages(null);worker.shutdownNow();images.shutdownNow();}
+    @Override public synchronized void close(){closed=true;if(viewer!=null){viewer.dismiss();viewer=null;}for(TextView target:states.keySet())AsyncDrawableScheduler.unschedule(target);pending.clear();states.clear();main.removeCallbacksAndMessages(null);worker.shutdownNow();images.shutdownNow();}
 }

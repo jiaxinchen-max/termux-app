@@ -23,4 +23,7 @@
     <string name="ide_agent_approval_view_command">View command</string>
     <item name="ide_agent_approval_summary" type="id"/>
     <string name="ide_agent_approval_terminal">Current terminal session</string>
+    <string name="ide_agent_image">Image · tap to enlarge</string>
+    <item name="ide_agent_message_images" type="id"/>
+    <item name="ide_agent_image_viewer" type="id"/>
 </resources>

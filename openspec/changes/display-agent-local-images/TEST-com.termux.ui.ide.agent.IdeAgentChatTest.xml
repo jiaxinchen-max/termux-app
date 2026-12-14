@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.termux.ui.ide.agent.IdeAgentChatTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-14T11:17:48" hostname="FW97X1MQVQ" time="0.017">
+  <properties/>
+  <testcase name="activityIsTransientAndNeverPrefixesTheAnswer" classname="com.termux.ui.ide.agent.IdeAgentChatTest" time="0.004"/>
+  <testcase name="restoresSelectedSdkBranchAndIgnoresLaterLiveAppend" classname="com.termux.ui.ide.agent.IdeAgentChatTest" time="0.008"/>
+  <testcase name="missingSdkJournalRetainsExistingHistory" classname="com.termux.ui.ide.agent.IdeAgentChatTest" time="0.0"/>
+  <testcase name="thinkingOnlyLengthRestoresThinkingAndExplicitFailureSeparately" classname="com.termux.ui.ide.agent.IdeAgentChatTest" time="0.003"/>
+  <testcase name="thinkingIsASeparateStreamingChannelAndNeverPrefixesTheAnswer" classname="com.termux.ui.ide.agent.IdeAgentChatTest" time="0.0"/>
+  <testcase name="toolResultsDoNotMergeWithAssistantReplies" classname="com.termux.ui.ide.agent.IdeAgentChatTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -95,7 +95,7 @@ public final class IdeAgentClient implements AutoCloseable {
         state=store.directory(conversationId);transcript.append(saved.transcript);plan=saved.plan;
         title=saved.title;
         lastPrompt=saved.lastPrompt;interrupted="running".equals(saved.status)||"interrupted".equals(saved.status);
-        chatHistory=new IdeAgentChat.Source(state,saved.transcript,interrupted?saved.lastPrompt:null);
+        chatHistory=new IdeAgentChat.Source(state,saved.transcript,interrupted?saved.lastPrompt:null,this.project);
         if(interrupted)status="上次任务已中断，发送消息继续";
         synchronized(clients){clients.add(this);}
     }
@@ -223,7 +223,9 @@ public final class IdeAgentClient implements AutoCloseable {
             case "message_complete":synchronized(this){chat.finish();}changed();break;
             case "response_end":incompleteResponse=true;append("错误",IdeAgentChat.responseNotice(event.optString("reason")));persist("running",false);break;
             case "tool_start": status("工具："+event.optString("tool"));break;
-            case "tool_end": synchronized(this){toolOutputs.add(new IdeAgentToolOutput(event.optString("tool"),event.optBoolean("error"),redact(event.optString("text"))));if(toolOutputs.size()>256)toolOutputs.remove(0);}append(event.optBoolean("error")?"工具失败":"工具 · "+event.optString("tool"),event.optString("text"));persist("running",false);break;
+            case "tool_end": synchronized(this){toolOutputs.add(new IdeAgentToolOutput(event.optString("tool"),event.optBoolean("error"),redact(event.optString("text"))));if(toolOutputs.size()>256)toolOutputs.remove(0);}append(event.optBoolean("error")?"工具失败":"工具 · "+event.optString("tool"),event.optString("text"));
+                try{List<String> images=IdeAgentImages.save(state,event.optJSONArray("images"));if(!images.isEmpty()){synchronized(this){chat.attachImages(images);}changed();}}catch(IOException unavailable){append("错误","截图预览保存失败："+unavailable.getMessage());}
+                persist("running",false);break;
             case "checkpoint": persist(running?"running":"idle",false);break;
             case "plan": plan=event.getJSONArray("steps");persist(running?"running":"idle",false);changed();break;
             case "status": status(event.optString("text"));break;

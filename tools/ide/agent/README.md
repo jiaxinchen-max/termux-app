@@ -252,12 +252,24 @@ snapshot; completed streaming snapshots are displayed even while newer tokens
 arrive. Replaced history invalidates older results, and detaching cancels work.
 Image spans are retained across appended snapshots, so later text cannot cancel
 an image that is still loading. Removed spans and closed panels cancel loading.
-Images reuse Markwon image 4.6.2 (Apache-2.0), with data URI and bounded HTTP(S)
-handlers. HTTP follows the existing Android network policy; file/content paths
-and URLs embedding credentials are unsupported. Network images have 10-second
+Images reuse Markwon image 4.6.2 (Apache-2.0), with data URI, bounded HTTP(S)
+and project-local file handlers. Local Markdown images accept project-relative
+paths, absolute paths and `file:` URIs, including encoded spaces. Canonical paths
+must stay inside the current project or the current conversation's private image
+cache; protected credential paths and symlink escapes are rejected. Arbitrary
+`content:` URIs and URLs embedding credentials are unsupported. HTTP follows the
+existing Android network policy. Network images have 10-second
 connect/read deadlines, a 4 MiB response limit and a 4 MiB byte cache; decoded
 images use Markwon's downsampling decoder with a 1024 × 1024 target. Two panel-owned image workers and
 drawable callbacks are released when the panel closes. No WebView is introduced.
+Local files are limited to 4 MiB. Chat thumbnails fit the available width and a
+240 dp height; tapping a loaded image opens a larger, opaque viewer. Live
+`ide_screenshot` and `ui_screenshot` results display thumbnails even while tool
+text is collapsed. Typed PNG/JPEG images (up to four per result, 4 MiB each) are
+stored in a SHA-256-deduplicated private conversation cache. History rebuilds
+missing previews from the original SDK journal without modifying it; deleting
+the conversation also deletes its previews. Image bytes are never appended to
+the displayed transcript text.
 Code and table colors use the IDE palette. Raw transcripts and pi's actual model
 context retain their data.
 
