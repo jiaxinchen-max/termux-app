@@ -108,3 +108,63 @@ test('overflow is passed unchanged to SDK compaction and retry budgets count log
   for(let i=0;i<2;i++){const stream=run({},{});for await(const e of stream){}assert.equal((await stream.result()).stopReason,'error');}
   assert.equal(wire,1);assert.equal(requests,2);
 });
+
+// Deterministic clock: exercise real budget accounting without waiting minutes.
+import {thinkingBudget,correctionContext} from '../../../termux-ui/src/main/assets/ide/agent/reasoning-budget.mjs';
+function clock(){
+  let time=0,id=0;const timers=new Map();
+  return {now:()=>time,schedule:(fn,ms)=>{timers.set(++id,{fn,at:time+ms});return id;},unschedule:key=>timers.delete(key),
+    advance(ms){time+=ms;for(const [key,timer] of [...timers])if(timer.at<=time){timers.delete(key);timer.fn();}},get pending(){return timers.size;}};
+}
+const flush=()=>new Promise(resolve=>setImmediate(resolve));
+const collect=async stream=>{const events=[];for await(const e of stream)events.push(e);return {events,message:await stream.result()};};
+function thinkingStream(options){
+  const stream=eventStream(),partial={...message(),content:[{type:'thinking',thinking:'same logic'}]};
+  options.signal.addEventListener('abort',()=>{stream.push({...fail(),error:{...partial,stopReason:'aborted',errorMessage:'Request was aborted'}});stream.end();},{once:true});
+  queueMicrotask(()=>{stream.push({type:'start',partial});stream.push({type:'thinking_delta',delta:'same logic',contentIndex:0,partial});});return stream;
+}
+test('visible thinking accumulates across pauses; text, tools and disabled budgets do not run timers',()=>{
+  const c=clock();let hits=0;const budget=thinkingBudget(1,()=>hits++,c);
+  budget.observe({type:'thinking_delta',delta:'a'});c.advance(600);budget.pause();c.advance(5000);assert.equal(hits,0);
+  budget.observe({type:'thinking_delta',delta:'b'});c.advance(399);assert.equal(hits,0);c.advance(1);assert.equal(hits,1);budget.dispose();assert.equal(c.pending,0);
+  for(const event of [{type:'text_delta',delta:'code'},{type:'toolcall_delta',delta:'arguments'}]){
+    const b=thinkingBudget(1,()=>hits++,c);b.observe({type:'thinking_delta',delta:'a'});c.advance(100);b.observe(event);c.advance(5000);b.dispose();
+  }
+  const off=thinkingBudget(0,()=>hits++,c);off.observe({type:'thinking_delta',delta:'a'});c.advance(1e9);assert.equal(hits,1);assert.equal(c.pending,0);
+});
+test('one correction preserves completed context and images without finalizing failed thinking',async()=>{
+  const c=clock(),task={corrections:0},states=[],contexts=[];let calls=0;
+  const original={messages:[{role:'user',content:[{type:'image',data:'attachment'},{type:'text',text:'goal'}]},{role:'assistant',content:[{type:'toolCall',id:'done'}]},{role:'toolResult',toolCallId:'done',content:'completed edit'}]};
+  const run=recoveringTransport((m,context,o)=>{contexts.push(context);return ++calls===1?thinkingStream(o):response([{type:'start',partial:message()},{type:'done',message:message('new strategy')}]);},eventStream,{reasoning:()=>({seconds:1,task}),budgetFactory:(s,cb)=>thinkingBudget(s,cb,c),onState:e=>states.push(e),sleep:()=>assert.fail('must not enter network retry')});
+  const promise=collect(run({},original));await flush();c.advance(1000);const {events,message:final}=await promise;
+  assert.equal(calls,2);assert.equal(task.corrections,1);assert.equal(events.filter(e=>e.type==='start').length,1);assert.equal(events.filter(e=>e.type==='error').length,0);assert.equal(final.content[0].text,'new strategy');
+  assert.equal(contexts[0],original);assert.equal(contexts[1].messages.length,4);assert.equal(contexts[1].messages[0],original.messages[0]);assert.equal(contexts[1].messages[2],original.messages[2]);assert.equal(original.messages.length,3);
+  assert.match(contexts[1].messages.at(-1).content[0].text,/换一种/);assert.ok(!JSON.stringify(contexts[1]).includes('same logic'));assert.equal(states.filter(e=>e.phase==='correcting').length,1);assert.equal(c.pending,0);
+});
+test('a second exhausted budget pauses; the allowance is shared across logical requests',async()=>{
+  const c=clock(),task={corrections:0},states=[];let calls=0;
+  const run=recoveringTransport((m,context,o)=>{calls++;return thinkingStream(o);},eventStream,{reasoning:()=>({seconds:1,task}),budgetFactory:(s,cb)=>thinkingBudget(s,cb,c),onState:e=>states.push(e)});
+  const first=collect(run({},{}));await flush();c.advance(1000);await flush();assert.equal(calls,2);c.advance(1000);const a=await first;
+  assert.equal(a.message.stopReason,'aborted');assert.equal(a.message.reasoningBudgetExhausted,true);assert.match(a.message.errorMessage,/纠偏额度已用完/);assert.deepEqual(a.message.content,[]);assert.equal(calls,2);
+  const second=collect(withRequestOwner({id:'child'},()=>run({},{})));await flush();c.advance(1000);const b=await second;
+  assert.equal(calls,3);assert.match(b.message.errorMessage,/额度已用完/);assert.equal(task.corrections,1);assert.equal(states.filter(e=>e.phase==='paused').length,2);assert.equal(c.pending,0);
+});
+test('network retries retain accumulated thinking time without consuming the correction allowance',async()=>{
+  const c=clock(),task={corrections:0};let calls=0,first;const states=[];
+  const run=recoveringTransport((m,context,o)=>{calls++;if(calls===1){first=thinkingStream(o);return first;}if(calls===2)return thinkingStream(o);return response([{type:'done',message:message('ok')}]);},eventStream,{reasoning:()=>({seconds:1,task}),budgetFactory:(s,cb)=>thinkingBudget(s,cb,c),sleep:async()=>c.advance(5000),onState:e=>states.push(e)});
+  const done=collect(run({},{}));await flush();c.advance(600);first.push(fail());first.end();await flush();assert.equal(calls,2);assert.equal(task.corrections,0);
+  c.advance(400);await done;assert.equal(calls,3);assert.equal(task.corrections,1);assert.equal(states.filter(e=>e.phase==='waiting').length,1);assert.equal(c.pending,0);
+});
+test('caller stop wins over a thinking timeout and never consumes a correction',async()=>{
+  const c=clock(),task={corrections:0},stop=new AbortController();let calls=0;
+  const run=recoveringTransport((m,ctx,o)=>{calls++;return thinkingStream(o);},eventStream,{reasoning:()=>({seconds:1,task}),budgetFactory:(s,cb)=>thinkingBudget(s,cb,c)});
+  const done=collect(run({}, {}, {signal:stop.signal}));await flush();c.advance(1000);stop.abort();const result=await done;
+  assert.equal(calls,1);assert.equal(task.corrections,0);assert.equal(result.message.stopReason,'aborted');assert.equal(c.pending,0);
+});
+test('long code streams and unfinished tool arguments do not consume visible thinking time',async()=>{
+  const c=clock(),task={corrections:0};let stream;
+  const run=recoveringTransport(()=>{stream=eventStream();return stream;},eventStream,{reasoning:()=>({seconds:1,task}),budgetFactory:(s,cb)=>thinkingBudget(s,cb,c)});
+  const done=collect(run({},{}));await flush();stream.push({type:'start',partial:message()});stream.push({type:'thinking_delta',delta:'brief',partial:message()});await flush();c.advance(100);
+  stream.push({type:'toolcall_delta',delta:'{"content":"large code',partial:message()});await flush();c.advance(1e6);stream.push({type:'done',message:message('code completed')});stream.end();
+  const result=await done;assert.equal(result.message.stopReason,'stop');assert.equal(task.corrections,0);assert.equal(c.pending,0);
+});

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_agent_thinking_timeout">Thinking time limit (seconds)</string>
+    <string name="ide_agent_thinking_timeout_hint">Visible thinking time per model response, including network retries. Disabled by default; blank or 0 keeps it disabled. Set a positive number to enable one automatic correction per task; further exhaustion pauses the response. Hidden reasoning requires the API timeout.</string>
+    <item name="ide_agent_thinking_timeout" type="id" />
+</resources>

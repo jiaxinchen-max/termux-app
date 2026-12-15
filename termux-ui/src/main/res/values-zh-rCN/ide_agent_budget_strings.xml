@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ide_agent_thinking_timeout">单次思考时限（秒）</string>
+    <string name="ide_agent_thinking_timeout_hint">累计每次模型响应中的可见思考时间，跨网络重试保留。默认关闭，留空或0保持关闭。设为正整数后启用，每个任务最多自动纠偏一次，再次超限暂停。隐藏思考需配合API超时。</string>
+</resources>

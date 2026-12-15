@@ -24,6 +24,16 @@ public class IdeAgentRetryTest {
     private void retry(String id,int attempt)throws Exception {event("request_state","phase","waiting","request_id",id,"attempt",attempt,"retry",attempt+1,"delay_ms",4000,"reason","模型服务暂不可用（HTTP 503）");}
     private void advance(int seconds){Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(seconds));}
     private String visible(){StringBuilder text=new StringBuilder();for(IdeAgentChat.Message m:client.chatMessages())text.append(m.text);return text.toString();}
+    @Test public void correctionResetsOnlyFailedOutputAndExhaustionRemainsPausedAfterDone()throws Exception {
+        event("text","text","completed earlier response");request("a",0);event("thinking","text","repeated logic","request_id","a","attempt",0);
+        event("request_state","phase","correcting","request_id","a","attempt",0,"reason","正在自动纠偏（1/1）");
+        event("request_state","phase","attempt","request_id","a","attempt",1,"correction",1);event("activity","phase","connecting","request_id","a","attempt",1);
+        assertTrue(client.status.contains("自动纠偏"));assertTrue(visible().contains("completed earlier response"));assertFalse(visible().contains("repeated logic"));
+        event("request_state","phase","paused","request_id","a","attempt",1,"reason","思考时限再次用尽，工程进度已保留");
+        event("error","message","思考时限再次用尽，工程进度已保留","request_id","a","attempt",1);event("message_complete","request_id","a","attempt",1);event("done");advance(5);
+        assertFalse(client.running);assertTrue(client.status.startsWith("已暂停"));assertTrue(client.status.contains("工程进度已保留"));
+        event("request_state","phase","correcting","request_id","a","attempt",0,"reason","stale");assertFalse(client.status.contains("stale"));
+    }
     @Test public void countdownKeepsTurnRunningAndDoesNotPersistTransientFailure()throws Exception {
         request("a",0);String row=client.chatMessages().get(0).id;retry("a",0);
         assertTrue(client.running);assertTrue(client.status.contains("第 1 次重试"));assertTrue(client.status.contains("4 秒后"));
@@ -66,6 +76,30 @@ public class IdeAgentRetryTest {
         buffer.delta("discarded");buffer.thinking("discarded thinking");buffer.resetRequest();buffer.activity("retry");
         assertEquals(id,buffer.snapshot(true).get(1).id);assertEquals("attachments/prior.jpg",buffer.snapshot(true).get(0).images.get(0));
         buffer.delta("recovered");assertEquals(2,buffer.snapshot(true).size());assertEquals("recovered",buffer.snapshot(true).get(1).text);
+    }
+    @Test public void pausedQueuedInstructionsRemainVisibleInRestoredHistory()throws Exception {
+        java.io.File conversation=temporary.newFolder("pending-history"),sdk=new java.io.File(conversation,"sdk");assertTrue(sdk.mkdir());
+        JSONObject entry=new JSONObject().put("type","custom").put("id","pending").put("customType","termux-unprocessed-steering").put("data",new JSONObject().put("text","queued requirement").put("reason","任务已暂停，尚未执行"));
+        java.nio.file.Files.write(new java.io.File(sdk,"session.jsonl").toPath(),(entry.toString()+"\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        java.util.List<IdeAgentChat.Message> rows=new IdeAgentChat.Source(conversation,"",null).read();assertEquals(1,rows.size());assertTrue(rows.get(0).text.contains("queued requirement"));assertTrue(rows.get(0).text.contains("尚未执行"));
+    }
+    @Test public void pauseKeepsRejectedQueuedInstructionsVisibleAfterClearingPartialOutput()throws Exception {
+        request("a",0);event("thinking","text","failed thinking","request_id","a","attempt",0);
+        java.lang.reflect.Field pending=IdeAgentClient.class.getDeclaredField("steering");pending.setAccessible(true);
+        ((java.util.Map<String,String>)pending.get(client)).put("queued","queued requirement");
+        event("request_state","phase","paused","request_id","a","attempt",0,"reason","任务已暂停");
+        event("steering_rejected","id","queued","message","追加指令尚未执行，请重新发送。","idle",false);
+        event("error","message","思考时限再次用尽","request_id","a","attempt",0);
+        event("message_complete","request_id","a","attempt",0);event("done");
+        assertFalse(client.running);assertEquals(0,client.pendingMessages());assertFalse(visible().contains("failed thinking"));
+        assertTrue(visible().contains("queued requirement"));assertTrue(visible().contains("尚未执行"));assertTrue(client.transcript().contains("queued requirement"));
+    }
+    @Test public void historyRetainsTheReasonWhenThinkingProtectionAbortsTheResponse()throws Exception {
+        java.io.File conversation=temporary.newFolder("paused-history"),sdk=new java.io.File(conversation,"sdk");assertTrue(sdk.mkdir());
+        JSONObject message=new JSONObject().put("role","assistant").put("stopReason","aborted").put("reasoningBudgetExhausted",true).put("errorMessage","思考时限再次用尽，工程进度已保留").put("content",new org.json.JSONArray());
+        String entry=new JSONObject().put("type","message").put("id","paused").put("message",message).toString();
+        java.nio.file.Files.write(new java.io.File(sdk,"session.jsonl").toPath(),(entry+"\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        java.util.List<IdeAgentChat.Message> rows=new IdeAgentChat.Source(conversation,"",null).read();assertEquals(1,rows.size());assertTrue(rows.get(0).text.contains("工程进度已保留"));
     }
     @Test public void historyMarksPartialFinalErrorsAsIncomplete()throws Exception {
         java.io.File conversation=temporary.newFolder("history"),sdk=new java.io.File(conversation,"sdk");assertTrue(sdk.mkdir());

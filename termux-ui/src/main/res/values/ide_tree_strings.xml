@@ -9,4 +9,6 @@
     <item name="ide_tree_locate" type="id"/>
     <item name="ide_tree_expand" type="id"/>
     <item name="ide_tree_collapse" type="id"/>
+    <string name="ide_tree_refresh">Refresh file tree</string>
+    <item name="ide_tree_refresh" type="id"/>
 </resources>

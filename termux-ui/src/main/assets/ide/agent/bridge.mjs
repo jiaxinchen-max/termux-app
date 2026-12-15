@@ -13,7 +13,7 @@ import { memoryContext, persistentSession, credentialSafeJson } from './context.
 import { createRequire } from 'node:module';
 import {decision,IDE_TOOLS,ideChannel,ideDefinitions,subagents,outputTransport} from './ide-tools.mjs';
 
-let session, key = '', root, checkedPath, active = false, closing = false;
+let session, key = '', root, checkedPath, active = false, closing = false, reasoningPaused=false, resetRecovery=()=>{};
 const approvals = new Map();
 const steering = new Map();
 let initialUser = false,delegates,conversation;
@@ -64,6 +64,8 @@ async function configure(config) {
   authStorage.setRuntimeApiKey('termux-ide', key);
   const modelRegistry = sdk.ModelRegistry.inMemory(authStorage);
   let currentRequest={},codePreview,thinkingChars=0,argumentChars=0,lastActivity=0,responseStarted=0;
+  let taskRecovery={corrections:0};
+  resetRecovery=()=>{taskRecovery={corrections:0};};
   const mainEmit=event=>emit({...event,...currentRequest});
   modelRegistry.registerProvider('termux-ide', {
     name: 'IDE', baseUrl: config.baseUrl, api: 'openai-completions', authHeader: true,
@@ -72,13 +74,25 @@ async function configure(config) {
     // compaction). Reuse its transport and remove caps at the final payload boundary.
     streamSimple:recoveringTransport(outputTransport(streamSimpleOpenAICompletions,config.maxTokens),createAssistantMessageEventStream,{
       seconds:config.apiTimeoutSeconds??0,onRequest:owner=>owner?.request(),isOverflow:(message,model)=>isContextOverflow(message,model.contextWindow),
+      reasoning:()=>({seconds:config.thinkingTimeoutSeconds??0,task:taskRecovery}),
       onState:(event,owner)=>{
         if(closing)return;
         if(owner){delegates?.activity(owner.id,event);return;}
+        if(event.phase==='paused'){
+          reasoningPaused=true;session.clearQueue();
+        }
         currentRequest={request_id:event.request_id,attempt:event.attempt};
-        if(event.phase==='waiting')codePreview?.discard();
+        if(['waiting','correcting','paused'].includes(event.phase))codePreview?.discard();
         if(event.phase==='attempt'){codePreview?.discard();thinkingChars=argumentChars=lastActivity=0;responseStarted=Date.now();}
         emit(event);
+        if(event.phase==='paused'){
+          // Reset unfinished UI output before appending durable queued-instruction notices.
+          for(const [id,text] of steering){
+            manager.appendCustomEntry('termux-unprocessed-steering',{text,reason:'任务已暂停，追加指令尚未执行，请重新发送。'});
+            emit({type:'steering_rejected',id,message:'任务已暂停，追加指令尚未执行，请重新发送。',idle:false});
+          }
+          steering.clear();queuedImages.clear();
+        }
         if(event.phase==='attempt'||event.phase==='connected')mainEmit({type:'activity',phase:event.phase==='attempt'?'connecting':'connected'});
       }
     }),
@@ -184,7 +198,7 @@ async function configure(config) {
       const images=['ide_screenshot','ui_screenshot'].includes(event.toolName)?event.result?.content?.filter(c=>c.type==='image')||[]:[];
       emit({type: 'tool_end', tool: event.toolName, error: event.isError, text: text.slice(0, 12000),images});
     }
-    if (event.type === 'message_end' && event.message?.role === 'assistant' && event.message.stopReason === 'error')
+    if (event.type === 'message_end' && event.message?.role === 'assistant' && (event.message.stopReason === 'error'||event.message.reasoningBudgetExhausted))
       mainEmit({type: 'error', message: event.message.errorMessage || '模型请求失败'});
     if(event.type==='message_end'&&event.message?.role==='assistant'){
       codePreview.finish();
@@ -219,13 +233,16 @@ async function command(value) {
   }
   if (!['prompt','steer'].includes(value.type) || !session) throw new Error('Agent 尚未就绪');
   if (!value.text?.trim() || value.text.length > 64000) throw new Error('消息为空或过长');
+  if(active&&reasoningPaused)throw new Error('任务已暂停，追加指令尚未执行，请重新发送。');
   const text=redact(value.text),images=attachmentImages(conversation,value.images??[]);
   if(value.type==='steer'){steering.set(value.id,text);queuedImages.set(text,images);}
   if(active){queuedImages.set(text,images);await session.steer(text,images);return;}
   active = true;
+  reasoningPaused=false;
+  resetRecovery();
   try {
     initialUser=value.type==='prompt';
-    await runAttachedPrompt(session,text,images,next=>({text:next,images:queuedImages.get(next)||[]}),()=>!closing);
+    await runAttachedPrompt(session,text,images,next=>({text:next,images:queuedImages.get(next)||[]}),()=>!closing&&!reasoningPaused);
   }
   finally { await delegates?.stop();queuedImages.clear();active = false; initialUser=false; emit({type: 'done'}); }
 }

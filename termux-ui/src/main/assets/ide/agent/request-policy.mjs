@@ -1,5 +1,6 @@
 import {AsyncLocalStorage} from 'node:async_hooks';
 import {randomUUID} from 'node:crypto';
+import {thinkingBudget,correctionContext} from './reasoning-budget.mjs';
 
 // Scoped to one provider attempt, including concurrent read-only agents.
 const requestScope=new AsyncLocalStorage();
@@ -86,27 +87,35 @@ function addUsage(total,usage){
 }
 
 /** One logical SDK response, many abortable attempts. SDK alone parses SSE and executes tools. */
-export function recoveringTransport(transport,createStream,{seconds=0,onState=()=>{},onRequest=()=>{},sleep=retrySleep,random=Math.random,isOverflow=()=>false}={}){
+export function recoveringTransport(transport,createStream,{seconds=0,onState=()=>{},onRequest=()=>{},sleep=retrySleep,random=Math.random,isOverflow=()=>false,reasoning=()=>({seconds:0,task:{corrections:0}}),budgetFactory=thinkingBudget}={}){
   return(model,context,options={})=>{
     const output=createStream(),request_id=randomUUID(),usage={},owner=requestOwner.getStore();let started=false,last;
+    let activeController,budget,exhausted=false,corrected=false,networkRetries=0,currentContext=context;
     const state=event=>onState(event,owner);
     const failure=(error,reason='error')=>({...last,role:'assistant',api:model.api,provider:model.provider,model:model.id,content:last?.content||[],timestamp:Date.now(),stopReason:reason,errorMessage:String(error?.message||error),usage:last?.usage||{}});
     // Keep failed-attempt accounting separate: SDK uses the final input usage to
     // estimate context size, so summing retries there would trigger false compaction.
-    const final=(message,type)=>{const value={...message,...(Object.keys(usage).length?{retryUsage:usage}:{})};output.push(type==='done'?{type:'done',reason:value.stopReason,message:value}:{type:'error',reason:value.stopReason,error:value});output.end();};
+    const final=(message,type)=>{const value={...message,...(corrected?{reasoningCorrection:1}:{}),...(Object.keys(usage).length?{retryUsage:usage}:{})};output.push(type==='done'?{type:'done',reason:value.stopReason,message:value}:{type:'error',reason:value.stopReason,error:value});output.end();};
     void(async()=>{
       try{
         onRequest(owner);
+        const protection=reasoning(owner);
+        const newBudget=()=>budgetFactory(protection.seconds,()=>{exhausted=true;activeController?.abort(new Error('可见思考预算已用尽'));});
+        budget=newBudget();
         for(let attempt=0;;attempt++){
           if(options.signal?.aborted){final(failure('已停止','aborted'),'error');return;}
           const metadata={};let terminal;
-          state({type:'request_state',phase:'attempt',request_id,attempt});
+          state({type:'request_state',phase:'attempt',request_id,attempt,correction:corrected?1:0});
+          activeController=new AbortController();
+          const signal=options.signal?AbortSignal.any([options.signal,activeController.signal]):activeController.signal;
           const once=requestTransport(transport,seconds,()=>{metadata.timedOut=true;});
           try{
-            const stream=requestScope.run(metadata,()=>once(model,context,{...options,maxRetries:0}));
+            const stream=requestScope.run(metadata,()=>once(model,currentContext,{...options,signal,maxRetries:0}));
             for await(const event of stream){
               if(event.type==='error'||event.type==='done'){terminal=event;last=event.message??event.error;break;}
-              if(options.signal?.aborted)continue;
+              if(options.signal?.aborted||exhausted)continue;
+              budget.observe(event);
+              if(exhausted)continue;
               if(event.partial)last=event.partial;
               if(event.type==='start'){
                 state({type:'request_state',phase:'connected',request_id,attempt});
@@ -116,18 +125,34 @@ export function recoveringTransport(transport,createStream,{seconds=0,onState=()
             }
             if(!terminal)last=failure('stream ended without final response');
           }catch(error){last=failure(error);metadata.error??=error;}
+          finally{budget.pause();activeController=undefined;}
           await metadata.details;
           metadata.cancelled=!!options.signal?.aborted;
           if(metadata.cancelled){final({...last,stopReason:'aborted',errorMessage:'已停止'},'error');return;}
+          if(exhausted){
+            addUsage(usage,last?.usage);
+            // This allowance belongs to the user turn, shared with read-only children.
+            if(protection.task.corrections>=1){
+              const reason='思考时限再次用尽，自动纠偏额度已用完。工程进度已保留，请调整要求或模型后继续。';
+              state({type:'request_state',phase:'paused',request_id,attempt,reason});
+              // An aborted marker also prevents SDK auto-compaction from resuming a paused turn.
+              last=undefined;final({...failure(reason,'aborted'),reasoningBudgetExhausted:true},'error');return;
+            }
+            protection.task.corrections++;corrected=true;
+            state({type:'request_state',phase:'correcting',request_id,attempt,reason:'思考时限已到，正在更换策略继续（1/1）'});
+            currentContext=correctionContext(context);last=undefined;networkRetries=0;
+            budget.dispose();exhausted=false;budget=newBudget();continue;
+          }
           if(terminal?.type==='done'){final(last,'done');return;}
           const decision=isOverflow(last,model)?{retry:false}:retryDecision(last,metadata);
           if(!decision.retry){final(last,'error');return;}
           addUsage(usage,last.usage);last=undefined;
-          const delay_ms=retryDelay(attempt+1,metadata.headers,random);
-          state({type:'request_state',phase:'waiting',request_id,attempt,retry:attempt+1,delay_ms,reason:decision.reason});
+          const retry=++networkRetries,delay_ms=retryDelay(retry,metadata.headers,random);
+          state({type:'request_state',phase:'waiting',request_id,attempt,retry,delay_ms,reason:decision.reason});
           await sleep(delay_ms,options.signal);
         }
       }catch(error){final(failure(error,options.signal?.aborted?'aborted':'error'),'error');}
+      finally{budget?.dispose();}
     })();
     return output;
   };

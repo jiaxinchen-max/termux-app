@@ -173,8 +173,9 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private enum Page { DIRECTORY, TOOLS, TASK }
     private Page page = Page.DIRECTORY;
     private int treeGeneration, treeLimit = 500;
-    private LinearLayout treeToolbar;
-    private Button treeLocate, treeExpand, treeCollapse;
+    private LinearLayout treeToolbar, treeTools;
+    private Button treeRefresh, treeLocate, treeExpand, treeCollapse;
+    private int treeScrollInteraction;
     private boolean treeExpandAll, treeCollapsed;
     private String treeReveal;
     private final Runnable poll = new Runnable() {
@@ -1329,6 +1330,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             }
             LinearLayout body = new LinearLayout(this);
             treeScroll = new ScrollView(this); treeScroll.setId(R.id.ide_file_tree); treeScroll.setFillViewport(true);
+            treeScroll.setOnTouchListener((view,event)->{treeScrollInteraction++;return false;});
+            treeScroll.setOnGenericMotionListener((view,event)->{treeScrollInteraction++;return false;});
             treeScroll.setBackgroundResource(R.color.local_games_surface);
             treeRows = new LinearLayout(this); treeRows.setOrientation(LinearLayout.VERTICAL); treeScroll.addView(treeRows);
             int screen = getResources().getConfiguration().screenWidthDp;
@@ -1347,6 +1350,12 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             treeHeading.setSingleLine(); treeHeading.setEllipsize(android.text.TextUtils.TruncateAt.END);
             treeHeading.setTypeface(null, Typeface.BOLD); treeHeading.setPadding(dp(4),0,0,0);
             treeToolbar.addView(treeHeading, new LinearLayout.LayoutParams(0,-2,1));
+            treeTools = null;
+            treeRefresh = treeTool(R.id.ide_tree_refresh, R.string.ide_tree_refresh, R.drawable.local_games_ic_refresh, this::refreshFileTree);
+            HorizontalScrollView treeToolScroll = new HorizontalScrollView(this);
+            treeToolScroll.setHorizontalScrollBarEnabled(false);
+            treeTools = new LinearLayout(this); treeToolScroll.addView(treeTools);
+            treeToolbar.addView(treeToolScroll,new LinearLayout.LayoutParams(0,-1,3));
             treeLocate = treeTool(R.id.ide_tree_locate, R.string.ide_tree_locate, R.drawable.ide_ic_tree_locate, this::locateTreeFile);
             treeExpand = treeTool(R.id.ide_tree_expand, R.string.ide_tree_expand, R.drawable.ide_ic_tree_expand, () -> {
                 treeCollapsed = false; treeExpandAll = true; treeReveal = null;
@@ -1615,10 +1624,12 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     }
 
     private void showFileTree() {
+        boolean returning = activePane != null;
         activePane = null;
         session.treeVisible = true;
         displayProjectPane();
         applySidebarVisibility();
+        if (returning) refreshFileTree();
         scheduleSidebarHide();
     }
 
@@ -2862,18 +2873,23 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         button.setCompoundDrawablesRelative(IdeWorkspaceToolbar.icon(this,icon,18),null,null,null);
         button.setPadding(dp(6),0,dp(6),0);
         button.setOnClickListener(v -> { if (!busy && session.projectClose == null && inWorkspace) action.run(); });
-        treeToolbar.addView(button,new LinearLayout.LayoutParams(dp(30),dp(32)));return button;
+        (treeTools == null ? treeToolbar : treeTools).addView(button,new LinearLayout.LayoutParams(dp(30),dp(32)));return button;
     }
     private void refreshTreeTools() {
-        if (treeLocate == null || treeExpand == null || treeCollapse == null) return;
+        if (treeRefresh == null || treeLocate == null || treeExpand == null || treeCollapse == null) return;
         boolean available = inWorkspace && toolProject != null && !busy && session.projectClose == null;
         IdeEditorSession.Document active = session.active == null ? null : session.documents.get(session.active);
         boolean local = editing != null && editing.isFile() && toolProject != null
             && editing.getAbsolutePath().startsWith(toolProject.getAbsolutePath() + File.separator)
             && (active == null || active.dependencySource == null);
         treeLocate.setEnabled(available && local);
-        treeExpand.setEnabled(available); treeCollapse.setEnabled(available);
-        for (Button button : new Button[]{treeLocate,treeExpand,treeCollapse}) button.setAlpha(button.isEnabled()?1f:.35f);
+        treeRefresh.setEnabled(available); treeExpand.setEnabled(available); treeCollapse.setEnabled(available);
+        for (Button button : new Button[]{treeRefresh,treeLocate,treeExpand,treeCollapse}) button.setAlpha(button.isEnabled()?1f:.35f);
+    }
+    private void refreshFileTree() {
+        if (!inWorkspace || toolProject == null || busy || session.projectClose != null) return;
+        treeExpandAll = false; treeReveal = null;
+        renderTree(toolProject, true);
     }
     private void locateTreeFile() {
         if (editing == null || toolProject == null) return;
@@ -2889,6 +2905,9 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         } catch (IOException error) { fail(error); }
     }
     private void renderTree(File project) {
+        renderTree(project, false);
+    }
+    private void renderTree(File project, boolean preserveViewport) {
         final int generation = ++treeGeneration, initialLimit = treeLimit;
         final boolean expandAll = treeExpandAll;
         final String reveal = treeReveal;
@@ -2910,6 +2929,18 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                 if (isDestroyed() || !inWorkspace || generation != treeGeneration || !project.equals(toolProject)) return;
                 if (expandAll) session.expanded.addAll(expanded);
                 treeLimit = Math.max(treeLimit, loadedLimit);
+                final int oldScroll = treeScroll.getScrollY(), interaction = treeScrollInteraction;
+                final List<String> anchors = new ArrayList<>();
+                final List<Integer> offsets = new ArrayList<>();
+                if (preserveViewport) {
+                    int first = 0;
+                    while (first < treeRows.getChildCount() && treeRows.getChildAt(first).getBottom() <= oldScroll) first++;
+                    for (int index : new int[]{first,first+1,first-1,first+2,first-2}) {
+                        if (index < 0 || index >= treeRows.getChildCount()) continue;
+                        View row = treeRows.getChildAt(index);
+                        if (row.getTag() instanceof String) { anchors.add((String)row.getTag()); offsets.add(row.getTop()-oldScroll); }
+                    }
+                }
                 treeRows.removeAllViews();
                 for (int i = 0; i < files.size(); i++) {
                     File file = files.get(i); boolean folder = file.isDirectory();
@@ -2952,6 +2983,19 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                         }
                     });
                 }
+                if (preserveViewport) treeRows.getViewTreeObserver().addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+                    @Override public void onGlobalLayout() {
+                        treeRows.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                        if (isDestroyed() || !inWorkspace || generation != treeGeneration || !project.equals(toolProject)
+                                || interaction != treeScrollInteraction) return;
+                        int target = oldScroll;
+                        for (int i=0;i<anchors.size();i++) {
+                            View anchor = treeRows.findViewWithTag(anchors.get(i));
+                            if (anchor != null) { target=anchor.getTop()-offsets.get(i); break; }
+                        }
+                        treeScroll.scrollTo(0,Math.max(0,target));
+                    }
+                });
                 refreshTreeTools();
             });
         });

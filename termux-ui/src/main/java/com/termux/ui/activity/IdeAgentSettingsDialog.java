@@ -31,6 +31,9 @@ final class IdeAgentSettingsDialog {
             EditText tokens=field(context,body,R.string.ide_agent_max_tokens,current.maxTokens==0?"":Integer.toString(current.maxTokens),false);tokens.setInputType(InputType.TYPE_CLASS_NUMBER);tokens.setId(R.id.ide_agent_max_tokens_input);
             EditText taskTimeout=field(context,body,R.string.ide_agent_task_timeout,current.taskTimeoutSeconds==0?"":Integer.toString(current.taskTimeoutSeconds),false);taskTimeout.setInputType(InputType.TYPE_CLASS_NUMBER);taskTimeout.setId(R.id.ide_agent_task_timeout);
             EditText apiTimeout=field(context,body,R.string.ide_agent_api_timeout,current.apiTimeoutSeconds==0?"":Integer.toString(current.apiTimeoutSeconds),false);apiTimeout.setInputType(InputType.TYPE_CLASS_NUMBER);apiTimeout.setId(R.id.ide_agent_api_timeout);
+            EditText thinkingTimeout=field(context,body,R.string.ide_agent_thinking_timeout,current.thinkingTimeoutSeconds==0?"":Integer.toString(current.thinkingTimeoutSeconds),false);thinkingTimeout.setInputType(InputType.TYPE_CLASS_NUMBER);thinkingTimeout.setId(R.id.ide_agent_thinking_timeout);
+            thinkingTimeout.setContentDescription(context.getText(R.string.ide_agent_thinking_timeout));
+            androidx.appcompat.widget.TooltipCompat.setTooltipText(thinkingTimeout,context.getText(R.string.ide_agent_thinking_timeout_hint));
             TextView formatLabel=new TextView(context);formatLabel.setText(R.string.ide_agent_reasoning_format);formatLabel.setTextSize(12);body.addView(formatLabel);
             Spinner format=new Spinner(context);format.setId(R.id.ide_agent_reasoning_format);format.setContentDescription(formatLabel.getText());
             format.setAdapter(new ArrayAdapter<>(context,android.R.layout.simple_spinner_dropdown_item,context.getResources().getStringArray(R.array.ide_agent_reasoning_formats)));
@@ -63,7 +66,7 @@ final class IdeAgentSettingsDialog {
             dialog.show();dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
                 try {
                     IdeAgentSettings value=new IdeAgentSettings(url.getText().toString(),model.getText().toString(),credential(current,url,key),
-                        tokens.getText().toString().trim().isEmpty()?0:Integer.parseInt(tokens.getText().toString().trim())).withChoices(Arrays.asList(choices.getText().toString().split("[\\n,]+")),current.tools).withReasoning(levels.get(level.getSelectedItemPosition()),IdeAgentSettings.REASONING_FORMATS.get(format.getSelectedItemPosition())).withMode(current.mode).withTimeouts(seconds(taskTimeout),seconds(apiTimeout));
+                        tokens.getText().toString().trim().isEmpty()?0:Integer.parseInt(tokens.getText().toString().trim())).withChoices(Arrays.asList(choices.getText().toString().split("[\\n,]+")),current.tools).withReasoning(levels.get(level.getSelectedItemPosition()),IdeAgentSettings.REASONING_FORMATS.get(format.getSelectedItemPosition())).withMode(current.mode).withTimeouts(seconds(taskTimeout),seconds(apiTimeout)).withThinkingTimeout(seconds(thinkingTimeout));
                     IdeAgentConnections.put(context,connection==null?null:connection.id,name.getText().toString(),value);
                     saved.run();dialog.dismiss();
                 }catch(Exception e){status.setText(String.valueOf(e.getMessage()));Toast.makeText(context,String.valueOf(e.getMessage()),Toast.LENGTH_LONG).show();}

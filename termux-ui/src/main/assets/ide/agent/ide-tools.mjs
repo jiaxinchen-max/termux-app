@@ -64,6 +64,7 @@ export function subagents(Type,create,emit,redact,timeoutSeconds=0){
   function activity(id,event){
     const e=children.get(id);if(!e||e.cancelled||e.state!=='running')return;
     clearProgress(e);
+    if(['correcting','paused'].includes(event.phase)){e.progress=redact(event.reason);update(e);return;}
     if(event.phase!=='waiting'){update(e);return;}
     const until=performance.now()+event.delay_ms;
     const tick=()=>{if(e.cancelled||e.state!=='running')return;e.progress='连接暂时中断 · 第 '+event.retry+' 次重试 · '+Math.max(0,Math.ceil((until-performance.now())/1000))+' 秒后重试';update(e);e.retryTimer=setTimeout(tick,1000);};tick();
@@ -77,7 +78,7 @@ export function subagents(Type,create,emit,redact,timeoutSeconds=0){
       await e.session.prompt(e.task,{expandPromptTemplates:false});
       if(e.cancelled)throw new Error(e.error||'子 Agent 已取消');
       const message=[...e.session.messages].reverse().find(m=>m.role==='assistant');
-      if(message?.stopReason==='error')throw new Error(message.errorMessage||'子 Agent 请求失败');
+      if(message?.stopReason==='error'||message?.reasoningBudgetExhausted)throw new Error(message.errorMessage||'子 Agent 请求失败');
       e.text=redact(message?.content?.filter(c=>c.type==='text').map(c=>c.text).join('\n')||'无文本结果').slice(0,12000);e.state='completed';
     }catch(error){e.error=redact(error.message||String(error));e.state=e.cancelled?'cancelled':'failed';}
     finally{cancelDeadline();clearProgress(e);e.session?.dispose();e.session=null;update(e);}

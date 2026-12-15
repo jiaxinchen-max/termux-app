@@ -120,13 +120,20 @@ public final class IdeAgentChat {
         }
         private List<Message> decode(JSONObject entry,boolean imagesReady){
             List<Message> out=new ArrayList<>();String leaf=entry.optString("id");JSONObject message=entry.optJSONObject("message");
+                if("custom".equals(entry.optString("type"))&&"termux-unprocessed-steering".equals(entry.optString("customType"))){
+                    JSONObject data=entry.optJSONObject("data");if(data==null)return out;
+                    String text=data.optString("text");List<String> previews=Collections.emptyList();
+                    if(imagesReady){IdeAgentAttachments.Message attached=IdeAgentAttachments.restore(conversation,text);if(attached!=null){text=attached.display;previews=attached.previews;}}
+                    out.add(new Message("sdk:"+leaf,USER,"追加指令未处理",text+"\n"+data.optString("reason"),true,false,previews));return out;
+                }
                 if("message".equals(entry.optString("type"))&&message!=null){
                     String role=message.optString("role"),text=content(message.opt("content"));
+                    boolean failed="error".equals(message.optString("stopReason"))||message.optBoolean("reasoningBudgetExhausted");
                     List<String> images=Collections.emptyList();try{if(!ASSISTANT.equals(role)){JSONArray blocks=message.optJSONArray("content");if(imagesReady)images=IdeAgentImages.save(conversation,blocks);else if(blocks!=null)for(int i=0;i<blocks.length();i++)if(blocks.optJSONObject(i)!=null&&"image".equals(blocks.optJSONObject(i).optString("type"))){images=Collections.singletonList("deferred");break;}}}catch(IOException unavailable){/* Original SDK image blocks remain recoverable. */}
                     if(USER.equals(role)&&imagesReady){IdeAgentAttachments.Message attached=IdeAgentAttachments.restore(conversation,text);if(attached!=null){text=attached.display;images=attached.previews;}}
                     if(ASSISTANT.equals(role)&&"length".equals(message.optString("stopReason")))out.add(new Message("sdk:"+leaf+":notice",SYSTEM,"错误",responseNotice("length"),true));
-                    if(ASSISTANT.equals(role)&&!text.isEmpty()&&"error".equals(message.optString("stopReason")))out.add(new Message("sdk:"+leaf+":notice",SYSTEM,"错误",message.optString("errorMessage","模型请求失败"),true));
-                    if(ASSISTANT.equals(role)&&text.isEmpty()&&"error".equals(message.optString("stopReason"))){role=SYSTEM;text=message.optString("errorMessage");}
+                    if(ASSISTANT.equals(role)&&!text.isEmpty()&&failed)out.add(new Message("sdk:"+leaf+":notice",SYSTEM,"错误",message.optString("errorMessage","模型请求失败"),true));
+                    if(ASSISTANT.equals(role)&&text.isEmpty()&&failed){role=SYSTEM;text=message.optString("errorMessage");}
                     if(ASSISTANT.equals(role)&&message.optJSONArray("content")!=null){
                         JSONArray blocks=message.optJSONArray("content");for(int i=blocks.length()-1;i>=0;i--){JSONObject block=blocks.optJSONObject(i);if(block==null)continue;
                             String kind=block.optString("type"),value="thinking".equals(kind)?block.optString("thinking"):"text".equals(kind)?block.optString("text"):"";

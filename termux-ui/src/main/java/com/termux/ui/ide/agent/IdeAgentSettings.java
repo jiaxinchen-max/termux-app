@@ -26,16 +26,16 @@ public final class IdeAgentSettings {
     public static final List<String> REASONING_LEVELS=Collections.unmodifiableList(Arrays.asList("default","off","minimal","low","medium","high","xhigh"));
     public static final List<String> REASONING_FORMATS=Collections.unmodifiableList(Arrays.asList("reasoning_effort","qwen","qwen-chat-template"));
     public static List<String> reasoningLevels(String format){return "reasoning_effort".equals(format)?REASONING_LEVELS:Arrays.asList("default","off","high");}
-    public final int maxTokens, taskTimeoutSeconds, apiTimeoutSeconds;
+    public final int maxTokens, taskTimeoutSeconds, apiTimeoutSeconds, thinkingTimeoutSeconds;
     public static final int MAX_MODELS=1000;
     public static final List<String> TOOL_NAMES = Collections.unmodifiableList(Arrays.asList(
         "read", "ls", "find", "grep", "write", "edit", "bash", "memory", "update_plan", "ide_status", "ide_build", "ide_run", "ide_debug", "ide_logs", "ide_wait", "subagent", "ide_screenshot", "ui_context", "ui_logs", "ui_terminal", "ui_files", "ui_control", "ui_screenshot"));
     public final List<String> models, tools;
 
-    private IdeAgentSettings() { this("", "", "", 0, Collections.emptyList(), TOOL_NAMES,"default","reasoning_effort","manual","",0,0); }
-    private IdeAgentSettings(String url, String model, String key, int tokens, Collection<String> models, Collection<String> tools, String level, String format, String mode, String connectionId, int taskTimeoutSeconds, int apiTimeoutSeconds) {
-        if(taskTimeoutSeconds<0||apiTimeoutSeconds<0)throw new IllegalArgumentException("超时时间应为正整数，或留空不限制");
-        this.taskTimeoutSeconds=taskTimeoutSeconds;this.apiTimeoutSeconds=apiTimeoutSeconds;
+    private IdeAgentSettings() { this("", "", "", 0, Collections.emptyList(), TOOL_NAMES,"default","reasoning_effort","manual","",0,0,0); }
+    private IdeAgentSettings(String url, String model, String key, int tokens, Collection<String> models, Collection<String> tools, String level, String format, String mode, String connectionId, int taskTimeoutSeconds, int apiTimeoutSeconds, int thinkingTimeoutSeconds) {
+        if(taskTimeoutSeconds<0||apiTimeoutSeconds<0||thinkingTimeoutSeconds<0)throw new IllegalArgumentException("超时时间应为正整数，或留空不限制");
+        this.taskTimeoutSeconds=taskTimeoutSeconds;this.apiTimeoutSeconds=apiTimeoutSeconds;this.thinkingTimeoutSeconds=thinkingTimeoutSeconds;
         this.connectionId=connectionId;
         if(!REASONING_FORMATS.contains(format)||!reasoningLevels(format).contains(level))throw new IllegalArgumentException("思考级别或协议无效");
         if(!MODES.contains(mode))throw new IllegalArgumentException("运行模式无效");this.mode=mode;
@@ -51,21 +51,22 @@ public final class IdeAgentSettings {
         this.tools=Collections.unmodifiableList(new ArrayList<>(allowed));
     }
     public IdeAgentSettings withChoices(Collection<String> models, Collection<String> tools) {
-        return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode,connectionId,taskTimeoutSeconds,apiTimeoutSeconds);
+        return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode,connectionId,taskTimeoutSeconds,apiTimeoutSeconds,thinkingTimeoutSeconds);
     }
     public IdeAgentSettings withModel(String selected) {
         if(!models.contains(selected))throw new IllegalArgumentException("请先添加模型");
-        return new IdeAgentSettings(baseUrl,selected,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode,connectionId,taskTimeoutSeconds,apiTimeoutSeconds);
+        return new IdeAgentSettings(baseUrl,selected,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode,connectionId,taskTimeoutSeconds,apiTimeoutSeconds,thinkingTimeoutSeconds);
     }
     public IdeAgentSettings withReasoning(String level,String format){
-        return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,level,format,mode,connectionId,taskTimeoutSeconds,apiTimeoutSeconds);
+        return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,level,format,mode,connectionId,taskTimeoutSeconds,apiTimeoutSeconds,thinkingTimeoutSeconds);
     }
-    public IdeAgentSettings withMode(String mode){return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode,connectionId,taskTimeoutSeconds,apiTimeoutSeconds);}
+    public IdeAgentSettings withMode(String mode){return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode,connectionId,taskTimeoutSeconds,apiTimeoutSeconds,thinkingTimeoutSeconds);}
     private static List<String> strings(JSONArray values, List<String> fallback) {
         if(values==null)return fallback;
         List<String> result=new ArrayList<>();for(int i=0;i<values.length();i++)result.add(values.optString(i));return result;
     }
-    public IdeAgentSettings withTimeouts(int taskSeconds,int apiSeconds){return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode,connectionId,taskSeconds,apiSeconds);}
+    public IdeAgentSettings withTimeouts(int taskSeconds,int apiSeconds){return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode,connectionId,taskSeconds,apiSeconds,thinkingTimeoutSeconds);}
+    public IdeAgentSettings withThinkingTimeout(int seconds){return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode,connectionId,taskTimeoutSeconds,apiTimeoutSeconds,seconds);}
     public static IdeAgentSettings unconfigured() { return new IdeAgentSettings(); }
     public boolean configured() { return !baseUrl.isEmpty() && !model.isEmpty() && !apiKey.isEmpty(); }
 
@@ -74,7 +75,7 @@ public final class IdeAgentSettings {
         if (!validModelId(model.trim()) || key.length() > 4096 || key.chars().anyMatch(Character::isISOControl))
             throw new IllegalArgumentException("模型或密钥无效");
         if (tokens < 0) throw new IllegalArgumentException("输出上限应为正整数，或留空使用服务端默认");
-        this.connectionId="";this.taskTimeoutSeconds=0;this.apiTimeoutSeconds=0;
+        this.connectionId="";this.taskTimeoutSeconds=0;this.apiTimeoutSeconds=0;this.thinkingTimeoutSeconds=0;
         this.baseUrl = normalized; this.model = model.trim(); this.apiKey = key.trim(); this.maxTokens = tokens;
         this.models=Collections.singletonList(this.model); this.tools=TOOL_NAMES;this.reasoningLevel="default";this.reasoningFormat="reasoning_effort";this.mode="manual";
     }
@@ -92,7 +93,7 @@ public final class IdeAgentSettings {
         return normalized;
     }
     public static IdeAgentSettings load(Context context) throws Exception {return IdeAgentConnections.load(context).active();}
-    IdeAgentSettings withConnection(String id){return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode,id,taskTimeoutSeconds,apiTimeoutSeconds);}
+    IdeAgentSettings withConnection(String id){return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode,id,taskTimeoutSeconds,apiTimeoutSeconds,thinkingTimeoutSeconds);}
     static IdeAgentSettings decode(JSONObject json)throws Exception {
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, Base64.decode(json.getString("iv"), Base64.NO_WRAP)));
@@ -102,13 +103,13 @@ public final class IdeAgentSettings {
         if(json.optInt("toolSchemaVersion",1)<2&&new HashSet<>(enabled).equals(new HashSet<>(TOOL_NAMES.subList(0,9))))enabled=TOOL_NAMES;
         if(json.optInt("toolSchemaVersion",1)<3&&new HashSet<>(enabled).equals(new HashSet<>(TOOL_NAMES.subList(0,16))))enabled=TOOL_NAMES;
         if(json.optInt("toolSchemaVersion",1)<4&&new HashSet<>(enabled).equals(new HashSet<>(TOOL_NAMES.subList(0,17))))enabled=TOOL_NAMES;
-        return result.withChoices(strings(json.optJSONArray("models"),result.models),enabled).withReasoning(json.optString("reasoningLevel","default"),json.optString("reasoningFormat","reasoning_effort")).withMode(json.optString("mode","manual")).withTimeouts(json.optInt("taskTimeoutSeconds",0),json.optInt("apiTimeoutSeconds",0));
+        return result.withChoices(strings(json.optJSONArray("models"),result.models),enabled).withReasoning(json.optString("reasoningLevel","default"),json.optString("reasoningFormat","reasoning_effort")).withMode(json.optString("mode","manual")).withTimeouts(json.optInt("taskTimeoutSeconds",0),json.optInt("apiTimeoutSeconds",0)).withThinkingTimeout(json.optInt("thinkingTimeoutSeconds",0));
     }
     public void save(Context context) throws Exception {IdeAgentConnections.saveActive(context,this);}
     JSONObject encode() throws Exception {
         if (!configured() && !(baseUrl.isEmpty() && model.isEmpty() && apiKey.isEmpty())) throw new IllegalArgumentException("请填写 API 地址、模型和密钥");
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding"); cipher.init(Cipher.ENCRYPT_MODE, key());
-        JSONObject json = new JSONObject().put("toolSchemaVersion",4).put("outputLimitVersion",1).put("baseUrl", baseUrl).put("model", model).put("maxTokens", maxTokens).put("taskTimeoutSeconds",taskTimeoutSeconds).put("apiTimeoutSeconds",apiTimeoutSeconds)
+        JSONObject json = new JSONObject().put("toolSchemaVersion",4).put("outputLimitVersion",1).put("baseUrl", baseUrl).put("model", model).put("maxTokens", maxTokens).put("taskTimeoutSeconds",taskTimeoutSeconds).put("apiTimeoutSeconds",apiTimeoutSeconds).put("thinkingTimeoutSeconds",thinkingTimeoutSeconds)
             .put("models",new JSONArray(models)).put("tools",new JSONArray(tools)).put("reasoningLevel",reasoningLevel).put("reasoningFormat",reasoningFormat).put("mode",mode)
             .put("iv", Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP))
             .put("credential", Base64.encodeToString(cipher.doFinal(apiKey.getBytes(StandardCharsets.UTF_8)), Base64.NO_WRAP));
@@ -130,6 +131,6 @@ public final class IdeAgentSettings {
         return generator.generateKey();
     }
     public JSONObject wire() throws Exception {
-        return new JSONObject().put("baseUrl", baseUrl).put("model", model).put("apiKey", apiKey).put("maxTokens", maxTokens).put("taskTimeoutSeconds",taskTimeoutSeconds).put("apiTimeoutSeconds",apiTimeoutSeconds).put("tools",new JSONArray(tools)).put("reasoningLevel",reasoningLevel).put("reasoningFormat",reasoningFormat).put("mode",mode);
+        return new JSONObject().put("baseUrl", baseUrl).put("model", model).put("apiKey", apiKey).put("maxTokens", maxTokens).put("taskTimeoutSeconds",taskTimeoutSeconds).put("apiTimeoutSeconds",apiTimeoutSeconds).put("thinkingTimeoutSeconds",thinkingTimeoutSeconds).put("tools",new JSONArray(tools)).put("reasoningLevel",reasoningLevel).put("reasoningFormat",reasoningFormat).put("mode",mode);
     }
 }

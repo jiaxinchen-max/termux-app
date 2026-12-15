@@ -4,6 +4,23 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class IdeAgentSettingsTest {
+    @Test public void thinkingProtectionDefaultsAndCopiesSurviveConnectionChanges()throws Exception {
+        IdeAgentSettings base=new IdeAgentSettings("https://example.com/v1","a","fixture",0);
+        for(IdeAgentSettings defaults:new IdeAgentSettings[]{base,IdeAgentSettings.unconfigured()}){
+            assertEquals(0,defaults.maxTokens);assertEquals(0,defaults.taskTimeoutSeconds);
+            assertEquals(0,defaults.apiTimeoutSeconds);assertEquals(0,defaults.thinkingTimeoutSeconds);
+            for(String field:new String[]{"maxTokens","taskTimeoutSeconds","apiTimeoutSeconds","thinkingTimeoutSeconds"})assertEquals(0,defaults.wire().getInt(field));
+        }
+        for(int limit:new int[]{0,120,2147483647}) {
+            IdeAgentSettings next=base.withThinkingTimeout(limit).withChoices(java.util.Arrays.asList("a","b"),java.util.Collections.singletonList("read"))
+                .withModel("b").withMode("plan").withReasoning("high","qwen").withTimeouts(3600,200).withConnection("connection");
+            assertEquals(limit,next.thinkingTimeoutSeconds);assertEquals(limit,next.wire().getInt("thinkingTimeoutSeconds"));
+            assertEquals(3600,next.taskTimeoutSeconds);assertEquals(200,next.apiTimeoutSeconds);assertEquals("fixture",next.apiKey);
+            assertEquals("plan",next.mode);assertEquals("b",next.model);assertEquals(1,next.tools.size());
+        }
+        assertThrows(IllegalArgumentException.class,()->base.withThinkingTimeout(-1));
+    }
+
     @Test public void timeoutDefaultsAndCopiesKeepUnlimitedOrExplicitBudgets()throws Exception {
         IdeAgentSettings base=new IdeAgentSettings("https://example.com/v1","a","fixture",0);
         assertEquals(0,base.taskTimeoutSeconds);assertEquals(0,base.apiTimeoutSeconds);

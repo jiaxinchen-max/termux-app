@@ -5,4 +5,5 @@
     <string name="ide_tree_expand">全部展开</string>
     <string name="ide_tree_collapse">全部收起</string>
     <string name="ide_tree_reveal_limited">当前文件位于尚未加载的部分，请加载更多文件。</string>
+    <string name="ide_tree_refresh">刷新文件树</string>
 </resources>

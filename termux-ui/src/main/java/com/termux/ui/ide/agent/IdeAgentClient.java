@@ -73,6 +73,7 @@ public final class IdeAgentClient implements AutoCloseable {
     private final AtomicBoolean refreshPending = new AtomicBoolean();
     private String waitingPhase="";private long waitingSince;private boolean receivedContent=true;
     private String requestId="",requestTranscript="",retryReason="";private int requestAttempt=-1,retryNumber;
+    private String reasoningPause="";private boolean correctingRequest;
     private boolean requestOpen;private long retryUntil;
     private final LinkedHashSet<String> retiredRequests=new LinkedHashSet<>();
     private final Set<String> generatingCode=new HashSet<>();
@@ -159,7 +160,7 @@ public final class IdeAgentClient implements AutoCloseable {
         if(closed||!running||waitingPhase.isEmpty())return;
         long now=android.os.SystemClock.elapsedRealtime(),seconds=Math.max(0,(now-waitingSince)/1000);
         status=waitingPhase.equals("retry")?retryReason+" · 第 "+retryNumber+" 次重试 · "+Math.max(0,(retryUntil-now+999)/1000)+" 秒后重试":
-            (waitingPhase.equals("connecting")?"连接模型服务":"已连接，等待内容")+" · "+seconds+"秒";
+            (correctingRequest?"自动纠偏（1/1） · ":"")+(waitingPhase.equals("connecting")?"连接模型服务":"已连接，等待内容")+" · "+seconds+"秒";
         chat.activity(status);changed();main.postDelayed(waitingTick,1000);
     }
     private synchronized void waitFor(String phase,boolean newRequest){
@@ -180,7 +181,11 @@ public final class IdeAgentClient implements AutoCloseable {
             }
             if(!requestOpen||attempt<=requestAttempt)return;
             if(requestAttempt>=0)resetRequest();
-            requestAttempt=attempt;incompleteResponse=false;stopWaiting();
+            requestAttempt=attempt;correctingRequest=event.optInt("correction")>0;incompleteResponse=false;stopWaiting();
+        }else if(("correcting".equals(phase)||"paused".equals(phase))&&requestOpen&&id.equals(requestId)&&attempt==requestAttempt){
+            resetRequest();
+            if("paused".equals(phase))reasoningPause=redact(event.optString("reason"));
+            status(event.optString("reason"));
         }else if("waiting".equals(phase)&&requestOpen&&id.equals(requestId)&&attempt==requestAttempt){
             resetRequest();stopWaiting();waitingPhase="retry";receivedContent=false;retryNumber=event.optInt("retry",attempt+1);
             retryReason=redact(event.optString("reason","连接暂时中断"));if(retryReason.length()>240)retryReason=retryReason.substring(0,240);
@@ -195,7 +200,7 @@ public final class IdeAgentClient implements AutoCloseable {
         final IdeAgentSettings configured;
         try{configured=settings();if(!configured.configured())throw new IOException("请先配置模型服务");secret=configured.apiKey;}
         catch(Exception error){failed(error);return;}
-        activeSettings=effective(configured);incompleteResponse=false;running=true;lastPrompt=message;append("你",message); append("Agent", "");
+        activeSettings=effective(configured);reasoningPause="";correctingRequest=false;incompleteResponse=false;running=true;lastPrompt=message;append("你",message); append("Agent", "");
         main.removeCallbacks(deadline); if(configured.taskTimeoutSeconds>0)main.postDelayed(deadline, configured.taskTimeoutSeconds*1000L);
         if (ready) { persist("running",true);if(closed)return;try { send(command("prompt",message)); } catch(Exception e){ failed(e); } return; }
         pending=message; status("准备 Agent");
@@ -322,7 +327,7 @@ public final class IdeAgentClient implements AutoCloseable {
     }
     private synchronized void completeTurn() {
         if(!steering.isEmpty()||closed)return;
-        attachmentImages.clear();chat.finish();running=false;interrupted=false;approval=null;approvals.clear();ideGrants.clear();persist("idle",false);main.removeCallbacks(deadline);status(incompleteResponse?"未完成：模型未返回完整回答":"就绪");
+        attachmentImages.clear();chat.finish();running=false;interrupted=false;approval=null;approvals.clear();ideGrants.clear();persist("idle",false);main.removeCallbacks(deadline);status(!reasoningPause.isEmpty()?"已暂停："+reasoningPause:incompleteResponse?"未完成：模型未返回完整回答":"就绪");
         main.post(()->{Listener target=listener;if(target!=null&&!running)target.finished();});
     }
     private synchronized void showApproval(){
