@@ -45,8 +45,9 @@ public class IdeAgentSendKeyboardTest {
                 assertFalse("Following a visible tail must let the window become idle",chat.isLayoutRequested());
                 chat.show(null,java.util.Collections.singletonList(new IdeAgentChat.Message("long-tail",IdeAgentChat.ASSISTANT,"","history line\n".repeat(1200),false)));
                 deadline=System.nanoTime()+10_000_000_000L;
-                while(chat.getAdapter().getItemCount()<3&&System.nanoTime()<deadline){Shadows.shadowOf(android.os.Looper.getMainLooper()).runOneTask();Thread.sleep(10);}
-                assertTrue(chat.getAdapter().getItemCount()>=3);
+                while((chat.getChildCount()==0||!((TextView)chat.getChildAt(0).findViewById(R.id.ide_agent_message_body)).getText().toString().startsWith("history line"))&&System.nanoTime()<deadline){Shadows.shadowOf(android.os.Looper.getMainLooper()).runOneTask();Thread.sleep(10);}
+                assertEquals("A long natural message remains one bubble",1,chat.getAdapter().getItemCount());
+                assertTrue(((TextView)chat.getChildAt(0).findViewById(R.id.ide_agent_message_body)).length()>4096);
                 root.measure(View.MeasureSpec.makeMeasureSpec(600,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(1000,View.MeasureSpec.EXACTLY));root.layout(0,0,600,1000);
                 follow.invoke(panel);
                 root.measure(View.MeasureSpec.makeMeasureSpec(600,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(1000,View.MeasureSpec.EXACTLY));root.layout(0,0,600,1000);

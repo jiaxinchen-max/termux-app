@@ -35,3 +35,31 @@ test('path metadata cannot overflow the bounded JSONL channel',()=>{
  const events=[],stream=toolCodeStream(e=>events.push(e));stream.update(event('toolcall_end',0,'write',{path:'\\'.repeat(600000),content:'code'}));
  assert(events.every(e=>Buffer.byteLength(JSON.stringify(e))<100000));stream.finish();
 });
+
+test('SDK edits array streams every replacement in one call including empty values',async()=>{
+ const events=[],stream=toolCodeStream(e=>events.push(e),x=>x,5);
+ stream.update(event('toolcall_delta',0,'edit',{path:'a.cpp',edits:[{oldText:'BEFORE_0',newText:'AFTER_0'},{oldText:'BEFORE_1',newText:'AF'}]}));
+ await new Promise(r=>setTimeout(r,15));const id=events[0].id;
+ const value=(field,index)=>{let text='';for(const e of events.filter(e=>e.field===field&&e.editIndex===index))text=(e.reset?'':text)+e.text;return text;};
+ assert.equal(value('oldText',0),'BEFORE_0');assert.equal(value('newText',1),'AF');assert(!events.some(e=>e.done));
+ stream.update(event('toolcall_end',0,'edit',{path:'a.cpp',edits:[{oldText:'BEFORE_0',newText:''},{oldText:'BEFORE_1',newText:'AFTER_1'}]}));
+ assert.equal(value('newText',0),'');assert.equal(value('newText',1),'AFTER_1');assert.equal(new Set(events.map(e=>e.id)).size,1);assert.equal(events.at(-1).id,id);assert.equal(events.at(-1).editCount,2);assert(events.at(-1).done);stream.finish();
+});
+test('SDK stringified edits and legacy additions are display-only decoded',()=>{
+ const events=[],stream=toolCodeStream(e=>events.push(e));stream.update(event('toolcall_end',0,'edit',{path:'a.cpp',edits:JSON.stringify([{oldText:'A',newText:'B'}]),oldText:'C',newText:'D',secret:'DO_NOT_FORWARD'}));
+ assert(events.some(e=>e.editIndex===0&&e.field==='oldText'&&e.text==='A'));assert(events.some(e=>e.editIndex===1&&e.field==='newText'&&e.text==='D'));assert.equal(events.at(-1).editCount,2);assert(!JSON.stringify(events).includes('DO_NOT_FORWARD'));stream.finish();
+});
+test('corrected edit arrays discard removed replacements and resend reintroduced fields',()=>{
+ const events=[],stream=toolCodeStream(e=>events.push(e));
+ stream.update(event('toolcall_end',0,'edit',{path:'a.cpp',edits:[{oldText:'A',newText:'B'},{oldText:'C',newText:'D'}]}));
+ stream.update(event('toolcall_end',0,'edit',{path:'a.cpp',edits:[{oldText:'A',newText:'B'}]}));assert.equal(events.at(-1).editCount,1);
+ const offset=events.length;stream.update(event('toolcall_end',0,'edit',{path:'a.cpp',edits:[{oldText:'A',newText:'B'},{oldText:'C',newText:'D'}]}));
+ assert(events.slice(offset).some(e=>e.editIndex===1&&e.field==='newText'&&e.text==='D'));stream.finish();
+});
+
+test('array shrink and regrowth within one throttle interval cannot duplicate code',async()=>{
+ const events=[],stream=toolCodeStream(e=>events.push(e),x=>x,5);const args={path:'a.cpp',edits:[{oldText:'A',newText:'B'},{oldText:'C',newText:'D'}]};
+ stream.update(event('toolcall_end',0,'edit',args));
+ stream.update(event('toolcall_delta',0,'edit',{path:'a.cpp',edits:args.edits.slice(0,1)}));stream.update(event('toolcall_delta',0,'edit',args));await new Promise(r=>setTimeout(r,15));
+ let value='';for(const e of events.filter(e=>e.editIndex===1&&e.field==='newText'))value=(e.reset?'':value)+e.text;assert.equal(value,'D');stream.finish();
+});

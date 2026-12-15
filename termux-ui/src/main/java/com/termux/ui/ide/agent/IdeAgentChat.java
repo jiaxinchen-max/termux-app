@@ -13,8 +13,28 @@ public final class IdeAgentChat {
     public static final int LIMIT=160000,MAX_MESSAGES=200;
     private IdeAgentChat(){}
     public static String responseNotice(String reason){return "length".equals(reason)?"模型达到输出长度上限，本轮未完成。若没有正文，请降低或关闭思考，或提高输出上限。":"模型结束了响应，但未返回正文。请检查模型的思考设置及服务端输出。";}
-    private static String codeText(String tool,String path,String content,String before,String after){
-        return path+"\n\n"+("write".equals(tool)?content:"修改前\n"+before+"\n\n修改后\n"+after);
+    private static final class Edit {
+        final String before,after;
+        Edit(String before,String after){this.before=before;this.after=after;}
+    }
+    private static String string(JSONObject value,String field){Object text=value==null?null:value.opt(field);return text instanceof String?(String)text:null;}
+    private static List<Edit> editArguments(JSONObject args){
+        List<Edit> out=new ArrayList<>();Object edits=args.opt("edits");
+        if(edits instanceof String)try{edits=new JSONArray((String)edits);}catch(org.json.JSONException incomplete){edits=null;}
+        if(edits instanceof JSONArray){JSONArray values=(JSONArray)edits;for(int i=0;i<values.length();i++){JSONObject value=values.optJSONObject(i);out.add(new Edit(string(value,"oldText"),string(value,"newText")));}}
+        String before=string(args,"oldText"),after=string(args,"newText");if(before!=null||after!=null)out.add(new Edit(before,after));
+        return out;
+    }
+    private static String editValue(String value,boolean streaming){return value==null?(streaming?"（正在接收）":"（未收到内容）"):value.isEmpty()?"（空内容）":value;}
+    private static String codeText(String tool,String path,String content,List<Edit> edits,boolean streaming){
+        if("write".equals(tool))return path+"\n\n"+content;
+        StringBuilder text=new StringBuilder(path).append("\n\n");
+        if(edits.isEmpty())return text.append(streaming?"正在接收修改内容…":"未收到可显示的修改内容").toString();
+        for(int i=0;i<edits.size();i++){
+            if(i>0)text.append("\n\n");if(edits.size()>1)text.append("修改 ").append(i+1).append('\n');
+            Edit edit=edits.get(i);text.append("修改前\n").append(editValue(edit.before,streaming)).append("\n\n修改后\n").append(editValue(edit.after,streaming));
+        }
+        return text.toString();
     }
     public static final class Message {
         public final String id,role,title,text;public final boolean error,streaming;public final List<String> images;
@@ -119,7 +139,7 @@ public final class IdeAgentChat {
                             }
                             if(kind.equals("image")){List<String> preview=Collections.emptyList();if(imagesReady)try{preview=IdeAgentImages.save(conversation,new JSONArray().put(block));}catch(IOException unavailable){/* Recoverable derived preview. */}out.add(new Message("sdk:"+leaf+":"+i,ASSISTANT,"Agent",imagesReady&&preview.isEmpty()?"图片暂时无法读取":"",false,false,preview));}
                             if(kind.equals("toolCall")&&Arrays.asList("write","edit").contains(block.optString("name"))){
-                                JSONObject args=block.optJSONObject("arguments");if(args!=null)out.add(new Message("sdk:"+leaf+":"+i,TOOL_CODE,"工具 · "+block.optString("name"),codeText(block.optString("name"),args.optString("path"),args.optString("content"),args.optString("oldText"),args.optString("newText")),false));
+                                JSONObject args=block.optJSONObject("arguments");if(args!=null)out.add(new Message("sdk:"+leaf+":"+i,TOOL_CODE,"工具 · "+block.optString("name"),codeText(block.optString("name"),args.optString("path"),args.optString("content"),editArguments(args),false),false));
                             }
                             if(!value.isEmpty()){out.add(new Message("sdk:"+leaf+":"+i,"thinking".equals(kind)?THINKING:ASSISTANT,"thinking".equals(kind)?"思考":"Agent",value,false));}
                         }
@@ -147,9 +167,11 @@ public final class IdeAgentChat {
     public static final class Buffer {
         private final List<Mutable> messages=new ArrayList<>();private int length;
         private static final class Code {
-            final Mutable row;final String tool;final Map<String,StringBuilder> fields=new HashMap<>();String path="";boolean dirty;
+            final Mutable row;final String tool;final Map<String,StringBuilder> fields=new HashMap<>();final TreeMap<Integer,Map<String,StringBuilder>> edits=new TreeMap<>();String path="";int editCount;boolean dirty,renderedStreaming;
             Code(String id,String tool){this.tool=tool;row=new Mutable("tool-code:"+id,TOOL_CODE,"工具 · "+tool,"",false);}
             String value(String field){StringBuilder value=fields.get(field);return value==null?"":value.toString();}
+            List<Edit> replacements(){List<Edit> values=new ArrayList<>();for(int i=0;i<editCount;i++){Map<String,StringBuilder> fields=edits.get(i);values.add(new Edit(part(fields,"oldText"),part(fields,"newText")));}return values;}
+            private String part(Map<String,StringBuilder> fields,String key){return fields==null||!fields.containsKey(key)?null:fields.get(key).toString();}
         }
         private final Map<String,Code> codes=new HashMap<>();
         public void toolCode(JSONObject event){
@@ -161,9 +183,13 @@ public final class IdeAgentChat {
                 code=new Code(id,tool);codes.put(id,code);messages.add(code.row);
             }
             code.path=event.optString("path",code.path);String field=event.optString("field");
-            if((tool.equals("write")&&field.equals("content"))||(tool.equals("edit")&&Arrays.asList("oldText","newText").contains(field))){
-                StringBuilder text=code.fields.computeIfAbsent(field,ignored->new StringBuilder());if(event.optBoolean("reset"))text.setLength(0);text.append(event.optString("text"));
+            if(tool.equals("edit")&&event.has("editCount")){int count=event.optInt("editCount",code.editCount);if(count>=0){code.editCount=count;code.edits.tailMap(count).clear();}}
+            Map<String,StringBuilder> fields=null;
+            if(tool.equals("write")&&field.equals("content"))fields=code.fields;
+            else if(tool.equals("edit")&&Arrays.asList("oldText","newText").contains(field)){
+                int index=event.optInt("editIndex",0);if(index>=0){code.editCount=Math.max(code.editCount,index+1);fields=code.edits.computeIfAbsent(index,ignored->new HashMap<>());}
             }
+            if(fields!=null){StringBuilder text=fields.computeIfAbsent(field,ignored->new StringBuilder());if(event.optBoolean("reset"))text.setLength(0);text.append(event.optString("text"));}
             code.row.streaming=!event.optBoolean("done");code.row.revision++;code.dirty=true;
         }
         public void append(String label,String text){
@@ -190,7 +216,7 @@ public final class IdeAgentChat {
         // the journal safety budget, including the beginning of a single long response.
         private void trim(){while(messages.size()>1&&length+messages.size()*128L>32L*1024*1024){Mutable removed=messages.remove(0);length-=removed.text.length();codes.values().removeIf(code->code.row==removed);}}
         public List<Message> snapshot(boolean running){
-            for(Code code:codes.values())if(code.dirty){length-=code.row.text.length();code.row.text.setLength(0);code.row.text.append(codeText(code.tool,code.path,code.value("content"),code.value("oldText"),code.value("newText")));length+=code.row.text.length();code.dirty=false;}trim();
+            for(Code code:codes.values()){boolean active=running&&code.row.streaming;if(code.dirty||code.renderedStreaming!=active){length-=code.row.text.length();code.row.text.setLength(0);code.row.text.append(codeText(code.tool,code.path,code.value("content"),code.replacements(),active));length+=code.row.text.length();code.row.revision++;code.renderedStreaming=active;code.dirty=false;}}trim();
             List<Message> out=new ArrayList<>();for(int i=0;i<messages.size();i++){Mutable value=messages.get(i);
                 if(value.text.length()==0&&value.images.isEmpty()&&(!running||i!=messages.size()-1))continue;
                 boolean streaming=running&&value.streaming;

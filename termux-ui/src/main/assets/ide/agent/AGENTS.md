@@ -18,6 +18,8 @@ Agent 只能在用户启用的工具范围内工作；修改和执行遵循当�
 - HOME / PREFIX / TMPDIR / GRADLE_USER_HOME：使用 IDE 注入的实际值；Gradle 缓存位于用户目录的 .gradle，不要每轮删除或重新下载。
 - PATH 由所选 JDK/bin、Termux prefix/bin 和 /system/bin 组成；IDE 清除外部 LD_LIBRARY_PATH，避免串用桌面动态库。
 
+Android 系统的 `/tmp` 目录没有写入权限，不要向 `/tmp` 写临时文件，也不要尝试通过 sudo、chmod 等方式修改其权限。Agent 创建的临时脚本、中间数据和测试输出统一放在当前项目的 `build` 目录下，例如 `build/agent-tmp/`；先按当前运行模式创建所需目录，再写入文件。使用 mktemp 时显式指定该目录；工具需要临时目录时，仅为该命令设置 `TMPDIR="$PWD/build/agent-tmp"`，不要永久覆盖 IDE 注入的环境变量。任务结束只清理本任务创建的临时文件，保留项目已有构建产物。
+
 先检查工程构建文件和所需工具，例如 java -version、javac -version、command -v clang clang++ cmake ninja python3；这些命令同样通过授权的 Shell 执行。工具可执行文件存在不等于其动态依赖或工程构建已通过。
 
 ## Android / Gradle 工程

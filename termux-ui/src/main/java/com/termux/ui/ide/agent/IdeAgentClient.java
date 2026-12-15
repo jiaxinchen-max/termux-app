@@ -71,7 +71,10 @@ public final class IdeAgentClient implements AutoCloseable {
     private final Map<String,JSONArray> attachmentImages=new HashMap<>();
     private final LinkedHashMap<String,String> steering = new LinkedHashMap<>();
     private final AtomicBoolean refreshPending = new AtomicBoolean();
+    private String waitingPhase="";private long waitingSince;private boolean receivedContent=true;
+    private final Set<String> generatingCode=new HashSet<>();
     private BufferedWriter input;
+    private final Runnable waitingTick=this::refreshWaiting;
     private final Runnable deadline = () -> { append("系统", "本轮超时，已停止 Agent"); close(); };
     private final Runnable notifyChanged = () -> { refreshPending.set(false); Listener target=listener; if(target!=null)target.changed(); };
 
@@ -148,7 +151,20 @@ public final class IdeAgentClient implements AutoCloseable {
         catch(Exception error){steering.remove(id);throw error;}
         changed();
     }
-    private void status(String value) { status=redact(value); changed(); }
+    private synchronized void stopWaiting(){receivedContent=true;waitingPhase="";main.removeCallbacks(waitingTick);}
+    private synchronized void refreshWaiting(){
+        if(closed||!running||waitingPhase.isEmpty())return;
+        long seconds=Math.max(0,(android.os.SystemClock.elapsedRealtime()-waitingSince)/1000);
+        status=(waitingPhase.equals("connecting")?"连接模型服务":"已连接，等待内容")+" · "+seconds+"秒";
+        chat.activity(status);changed();main.postDelayed(waitingTick,1000);
+    }
+    private synchronized void waitFor(String phase,boolean newRequest){
+        if(closed||!running||approval!=null)return;
+        if(newRequest){receivedContent=false;generatingCode.clear();}
+        if(receivedContent||!newRequest&&phase.equals(waitingPhase))return;
+        waitingPhase=phase;waitingSince=android.os.SystemClock.elapsedRealtime();main.removeCallbacks(waitingTick);refreshWaiting();
+    }
+    private synchronized void status(String value) { stopWaiting();status=redact(value); changed(); }
     public synchronized void prompt(String message) {
         if (closed || running || message.trim().isEmpty()) return;
         final IdeAgentSettings configured;
@@ -221,16 +237,24 @@ public final class IdeAgentClient implements AutoCloseable {
                 synchronized(this){String message=steering.remove(event.optString("id"));attachmentImages.remove(message);if(message!=null){lastPrompt=message;append("你 · 追加指令",message);append("Agent","");persist("running",true);}}
                 changed();break;
             case "activity":{
-                if("waiting".equals(event.optString("phase")))incompleteResponse=false;
-                String phase=event.optString("phase"),value="thinking".equals(phase)?"正在思考":"tool_arguments".equals(phase)?"正在准备工具调用":"等待模型响应";
-                synchronized(this){chat.activity(value);}status(value);break;
+                String phase=event.optString("phase");
+                if("connecting".equals(phase)){incompleteResponse=false;waitFor(phase,true);}
+                else if("connected".equals(phase))waitFor(phase,false);
+                else if("thinking".equals(phase)||"tool_arguments".equals(phase)){
+                    synchronized(this){String value="thinking".equals(phase)?"正在思考":generatingCode.isEmpty()?"正在准备工具调用":"正在生成代码";chat.activity(value);status(value);}
+                }
+                break;
             }
             case "text": text(event.getString("text"));status("正在输出");break;
             case "thinking":synchronized(this){chat.thinking(redact(event.getString("text")));}status("正在思考");break;
-            case "tool_code":synchronized(this){chat.toolCode(new JSONObject(event.toString()).put("path",redact(event.optString("path"))).put("text",redact(event.optString("text"))));}changed();break;
-            case "message_complete":synchronized(this){chat.finish();}changed();break;
-            case "response_end":incompleteResponse=true;append("错误",IdeAgentChat.responseNotice(event.optString("reason")));persist("running",false);break;
-            case "tool_start": status("工具："+event.optString("tool"));break;
+            case "tool_code":synchronized(this){
+                chat.toolCode(new JSONObject(event.toString()).put("path",redact(event.optString("path"))).put("text",redact(event.optString("text"))));
+                if(event.optBoolean("done"))generatingCode.remove(event.optString("id"));
+                else{generatingCode.add(event.optString("id"));status("正在生成代码");}
+            }changed();break;
+            case "message_complete":synchronized(this){chat.finish();stopWaiting();generatingCode.clear();}changed();break;
+            case "response_end":incompleteResponse=true;status("模型响应未完成");append("错误",IdeAgentChat.responseNotice(event.optString("reason")));persist("running",false);break;
+            case "tool_start":synchronized(this){String value="工具："+event.optString("tool");chat.activity(value);status(value);}break;
             case "tool_end": synchronized(this){toolOutputs.add(new IdeAgentToolOutput(event.optString("tool"),event.optBoolean("error"),redact(event.optString("text"))));if(toolOutputs.size()>256)toolOutputs.remove(0);}append(event.optBoolean("error")?"工具失败":"工具 · "+event.optString("tool"),event.optString("text"));
                 try{List<String> images=IdeAgentImages.save(state,event.optJSONArray("images"));if(!images.isEmpty()){synchronized(this){chat.attachImages(images);}changed();}}catch(IOException unavailable){append("错误","截图预览保存失败："+unavailable.getMessage());}
                 persist("running",false);break;
@@ -257,6 +281,7 @@ public final class IdeAgentClient implements AutoCloseable {
             case "approval_expired":synchronized(this){approvals.remove(event.optString("id"));approval=null;showApproval();}break;
             case "error":
                 incompleteResponse=true;
+                status("模型请求失败");
                 append("错误",event.optString("message"));
                 if(event.optBoolean("fatal"))close();
                 break;

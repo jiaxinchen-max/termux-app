@@ -63,6 +63,15 @@ public class IdeAgentChatViewTest {
         chat.show(null,Collections.singletonList(new IdeAgentChat.Message("history",IdeAgentChat.TOOL_CODE,"工具 · edit","ti84.cpp\n\n修改后\nvalue = 2;",false,false)));
         await(()->{TextView row=chat.findViewById(R.id.ide_agent_message_body);return row!=null&&row.getVisibility()==View.GONE;});
     }
+    @Test public void batchedEditContentIsVisibleBeforeExecutionAndSurvivesManualExpansion()throws Exception {
+        IdeAgentChat.Buffer buffer=new IdeAgentChat.Buffer();
+        for(int i=0;i<2;i++)for(String field:new String[]{"oldText","newText"})buffer.toolCode(new org.json.JSONObject().put("id","edit-array").put("tool","edit").put("path","a.cpp").put("editCount",2).put("editIndex",i).put("field",field).put("text",field+"_"+i));
+        chat.show(null,buffer.snapshot(true));await(()->chat.findViewById(R.id.ide_agent_message_body)!=null&&((TextView)chat.findViewById(R.id.ide_agent_message_body)).getText().toString().contains("newText_1"));
+        assertEquals(1,chat.getAdapter().getItemCount());TextView body=chat.findViewById(R.id.ide_agent_message_body);assertTrue(body.getText().toString().contains("oldText_0"));
+        ((View)body.getParent()).performClick();await(()->body.getVisibility()==View.GONE);
+        buffer.toolCode(new org.json.JSONObject().put("id","edit-array").put("tool","edit").put("done",true).put("editCount",2));chat.show(null,buffer.snapshot(false));await(()->body.getVisibility()==View.GONE);
+        ((View)body.getParent()).performClick();await(()->body.getVisibility()==View.VISIBLE&&body.getText().toString().contains("newText_1"));assertTrue(body.getText().toString().contains("oldText_1"));assertEquals(1,chat.getAdapter().getItemCount());
+    }
     @Test public void firstPaintPrecedesBackgroundHistoryPreparation()throws Exception {
         List<Integer> publishedCounts=new ArrayList<>();
         chat.getAdapter().registerAdapterDataObserver(new RecyclerView.AdapterDataObserver(){@Override public void onItemRangeInserted(int position,int count){publishedCounts.add(chat.getAdapter().getItemCount());}});

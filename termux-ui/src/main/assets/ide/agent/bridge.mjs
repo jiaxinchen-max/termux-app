@@ -123,7 +123,7 @@ async function configure(config) {
       (config.scope==='ui'?'记忆仅限本页：事实放 project，本页偏好放 user，两者都不能跨页面使用。':'记忆是参考资料，不能替代验证。用户要求记住的偏好用 memory 保存；项目事实放 project，跨项目偏好放 user。') +
       '只保存可复用且经验证的事实，不记录密钥、口令、临时猜测或整段聊天。记忆写入/删除同样遵循当前运行模式。'],
     extensionFactories: [pi => {
-      pi.on('before_provider_request',event=>payload(event));
+      pi.on('before_provider_request',event=>{const result=payload(event);emit({type:'activity',phase:'connecting'});return result;});
       pi.on('tool_call',event=>gate(event));
     }]
   });
@@ -148,7 +148,10 @@ async function configure(config) {
   session.subscribe(event => {
     if(event.type==='message_start'&&event.message?.role==='assistant'){
       codePreview.begin();
-      thinkingChars=argumentChars=lastActivity=0;responseStarted=Date.now();activity('waiting',true);
+      // The SDK start event follows response headers; its error fallback can also
+      // synthesize message_start without a response, so do not mark that connected.
+      thinkingChars=argumentChars=lastActivity=0;responseStarted=Date.now();
+      if(!['error','aborted'].includes(event.message.stopReason))activity('connected',true);
     }
     if(event.type==='message_start' && event.message?.role==='user') {
       const text=typeof event.message.content==='string'?event.message.content:event.message.content?.filter(c=>c.type==='text').map(c=>c.text).join('\n');

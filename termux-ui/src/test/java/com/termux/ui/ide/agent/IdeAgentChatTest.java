@@ -99,4 +99,31 @@ public class IdeAgentChatTest {
         File dir=temporary.newFolder(),sdk=new File(dir,"sdk");assertTrue(sdk.mkdir());Files.write(new File(sdk,"history.jsonl").toPath(),("{\"type\":\"message\",\"id\":\"a\",\"parentId\":null,\"message\":{\"role\":\"assistant\",\"stopReason\":\"length\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"PRIVATE_REASONING\"}]}}\n").getBytes(StandardCharsets.UTF_8));
         List<IdeAgentChat.Message> messages=new IdeAgentChat.Source(dir,"",null).read();assertEquals(2,messages.size());assertEquals(IdeAgentChat.THINKING,messages.get(0).role);assertEquals("PRIVATE_REASONING",messages.get(0).text);assertTrue(messages.get(1).error);assertTrue(messages.get(1).text.contains("输出长度上限"));
     }
+    @Test public void restoresSdkEditArraysAndStringifiedArraysAsOnePairedMessage()throws Exception {
+        for(boolean stringified:new boolean[]{false,true}){
+            File dir=temporary.newFolder(),sdk=new File(dir,"sdk");assertTrue(sdk.mkdir());File journal=new File(sdk,"history.jsonl");
+            org.json.JSONArray edits=new org.json.JSONArray().put(new org.json.JSONObject().put("oldText","BEFORE_0").put("newText",""))
+                .put(new org.json.JSONObject().put("oldText","BEFORE_1").put("newText","AFTER_1"));
+            org.json.JSONObject args=new org.json.JSONObject().put("path","a.cpp").put("edits",stringified?edits.toString():edits);
+            String original=new org.json.JSONObject().put("id","a").put("type","message").put("message",new org.json.JSONObject().put("role","assistant").put("content",new org.json.JSONArray().put(new org.json.JSONObject().put("type","toolCall").put("name","edit").put("arguments",args))))+"\n";
+            Files.write(journal.toPath(),original.getBytes(StandardCharsets.UTF_8));List<IdeAgentChat.Message> rows=new IdeAgentChat.Source(dir,"",null).indexed();assertEquals(1,rows.size());String text=rows.get(0).text;
+            assertTrue(text,text.contains("BEFORE_0"));assertTrue(text,text.contains("（空内容）"));assertTrue(text,text.indexOf("BEFORE_0")<text.indexOf("BEFORE_1"));assertTrue(text,text.contains("AFTER_1"));assertEquals(original,new String(Files.readAllBytes(journal.toPath()),StandardCharsets.UTF_8));
+        }
+    }
+    @Test public void liveEditPairsKeepTheirFieldsAndStableRowWhenArrayIsCorrected()throws Exception {
+        IdeAgentChat.Buffer b=new IdeAgentChat.Buffer();
+        for(int i=0;i<2;i++)for(String field:new String[]{"oldText","newText"})b.toolCode(new org.json.JSONObject().put("id","e").put("tool","edit").put("path","a.cpp").put("editCount",2).put("editIndex",i).put("field",field).put("text",field+i));
+        List<IdeAgentChat.Message> first=b.snapshot(true);assertEquals(1,first.size());String id=first.get(0).id,text=first.get(0).text;
+        assertTrue(text,text.indexOf("oldText0")<text.indexOf("newText0"));assertTrue(text,text.indexOf("newText0")<text.indexOf("oldText1"));assertTrue(text,text.contains("newText1"));
+        b.toolCode(new org.json.JSONObject().put("id","e").put("tool","edit").put("editCount",1).put("editIndex",0).put("field","newText").put("reset",true).put("text",""));
+        b.toolCode(new org.json.JSONObject().put("id","e").put("tool","edit").put("editCount",1).put("done",true));
+        IdeAgentChat.Message last=b.snapshot(false).get(0);assertEquals(id,last.id);assertFalse(last.streaming);assertTrue(last.text,last.text.contains("oldText0"));assertFalse(last.text,last.text.contains("oldText1"));assertTrue(last.text,last.text.contains("（空内容）"));
+    }
+    @Test public void emptyAndMissingEditParametersHaveExplicitDifferentPreviews()throws Exception {
+        IdeAgentChat.Buffer b=new IdeAgentChat.Buffer();b.toolCode(new org.json.JSONObject().put("id","e").put("tool","edit").put("path","a.cpp"));
+        assertTrue(b.snapshot(true).get(0).text.contains("正在接收修改内容"));b.toolCode(new org.json.JSONObject().put("id","e").put("tool","edit").put("done",true));
+        assertTrue(b.snapshot(false).get(0).text.contains("未收到可显示的修改内容"));
+        IdeAgentChat.Buffer cancelled=new IdeAgentChat.Buffer();cancelled.toolCode(new org.json.JSONObject().put("id","e").put("tool","edit"));assertTrue(cancelled.snapshot(true).get(0).text.contains("正在接收修改内容"));assertTrue(cancelled.snapshot(false).get(0).text.contains("未收到可显示的修改内容"));
+    }
+
 }
