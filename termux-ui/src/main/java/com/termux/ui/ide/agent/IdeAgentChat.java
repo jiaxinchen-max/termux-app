@@ -22,29 +22,85 @@ public final class IdeAgentChat {
     /** Captured before a new prompt can append to the journal, preventing history/live duplication. */
     public static final class Source {
         public final File project,conversation;
-        private final File journal;private final long length;private final String fallback,pending;
+        private final File journal;private final long length;private final String fallback,pending;private final boolean oversized;
         public Source(File conversation,String fallback,String pending){this(conversation,fallback,pending,null);}
         public Source(File conversation,String fallback,String pending,File project){
             this.conversation=conversation;this.project=project;
             File[] files=conversation==null?null:new File(conversation,"sdk").listFiles(f->f.isFile()&&f.getName().endsWith(".jsonl"));
             if(files!=null)Arrays.sort(files,Comparator.comparingLong(File::lastModified).reversed());
-            journal=files==null||files.length==0||files[0].length()>32L*1024*1024?null:files[0];
+            oversized=files!=null&&files.length>0&&files[0].length()>32L*1024*1024;
+            journal=files==null||files.length==0||oversized?null:files[0];
             length=journal==null?0:journal.length();this.fallback=fallback;this.pending=pending;
         }
+        /** Compatibility tail for callers which only need the latest display snapshot. */
         public List<Message> read(){
-            LinkedHashMap<String,JSONObject> entries=new LinkedHashMap<>();String leaf=null;
-            if(journal!=null)try(FileInputStream input=new FileInputStream(journal);BufferedReader reader=new BufferedReader(new InputStreamReader(new BoundedInputStream(input,length),StandardCharsets.UTF_8))){
-                for(String line;!Thread.currentThread().isInterrupted()&&(line=reader.readLine())!=null;)try{
-                    JSONObject entry=new JSONObject(line);String id=entry.optString("id");if(!id.isEmpty()){entries.put(id,entry);leaf=id;}
-                }catch(org.json.JSONException incomplete){/* An interrupted journal can end with an incomplete line. */}
-            }catch(IOException unavailable){/* Keep the human-readable transcript available. */}
-            List<Message> out=new ArrayList<>();Set<String> seen=new HashSet<>();int total=0;
-            while(leaf!=null&&!leaf.isEmpty()&&seen.add(leaf)&&out.size()<MAX_MESSAGES&&total<LIMIT){
-                JSONObject entry=entries.get(leaf);if(entry==null)break;JSONObject message=entry.optJSONObject("message");
+            List<Message> all=indexed();int first=all.size(),characters=0;
+            while(first>0&&all.size()-first<MAX_MESSAGES){int n=all.get(first-1).text.length();if(first<all.size()&&characters+n>LIMIT)break;characters+=n;first--;}
+            return new ArrayList<>(all.subList(first,all.size()));
+        }
+        private List<Message> index;
+        private static final class Entry {
+            final long offset;final int bytes,count;final String id,parent;
+            Entry(long offset,int bytes,JSONObject value,int count){this.offset=offset;this.bytes=bytes;id=value.optString("id");parent=value.optString("parentId");this.count=count;}
+        }
+        /** Worker-only lazy list: retain byte offsets, not the entire journal or rendered history. */
+        public synchronized List<Message> indexed(){
+            if(index!=null)return index;
+            Map<String,Entry> entries=new HashMap<>();List<Message> tail=new ArrayList<>();String leaf=null;
+            if(oversized)tail.add(new Message("history-too-large",SYSTEM,"错误","会话记录超过 32 MiB，无法继续读取历史。",true));
+            if(journal!=null)try(InputStream input=new BufferedInputStream(new BoundedInputStream(new FileInputStream(journal),length))){
+                ByteArrayOutputStream line=new ByteArrayOutputStream();byte[] buffer=new byte[8192];long offset=0;
+                for(int n;(n=input.read(buffer))!=-1;){
+                    if(Thread.currentThread().isInterrupted())throw new java.util.concurrent.CancellationException();
+                    int start=0;
+                    for(int i=0;i<n;i++)if(buffer[i]=='\n'){
+                        line.write(buffer,start,i-start);Entry e=entry(line.toByteArray(),offset);if(e!=null){entries.put(e.id,e);leaf=e.id;}
+                        offset+=line.size()+1;line.reset();start=i+1;
+                    }
+                    line.write(buffer,start,n-start);
+                }
+                if(line.size()>0){Entry e=entry(line.toByteArray(),offset);if(e!=null){entries.put(e.id,e);leaf=e.id;}}
+            }catch(IOException unavailable){tail.add(new Message("history-error",SYSTEM,"错误","历史消息读取失败，请重新打开会话重试。",true));}
+            List<Entry> chain=new ArrayList<>();Set<String> seen=new HashSet<>();String lastUser="";
+            while(leaf!=null&&!leaf.isEmpty()&&seen.add(leaf)){
+                Entry e=entries.get(leaf);if(e==null)break;if(e.count>0)chain.add(e);leaf=e.parent;
+            }
+            Collections.reverse(chain);
+            if(chain.isEmpty()&&fallback!=null&&!fallback.isEmpty())tail.add(0,new Message("legacy",ASSISTANT,"",fallback,false));
+            if(pending!=null&&!pending.isEmpty()){
+                for(int i=chain.size()-1;i>=0;i--){List<Message> rows=load(chain.get(i));for(int j=rows.size()-1;j>=0;j--)if(USER.equals(rows.get(j).role)){lastUser=rows.get(j).text;break;}if(!lastUser.isEmpty())break;}
+                if(!lastUser.equals(pending))tail.add(new Message("pending",USER,"",pending,false));
+            }
+            int[] ends=new int[chain.size()];int size=0;for(int i=0;i<ends.length;i++){size+=chain.get(i).count;ends[i]=size;}
+            final int historySize=size;
+            index=new AbstractList<Message>(){
+                final LinkedHashMap<Integer,List<Message>> cache=new LinkedHashMap<>(16,.75f,true);int characters;
+                @Override public int size(){return historySize+tail.size();}
+                @Override public Message get(int position){
+                    if(position<0||position>=size())throw new IndexOutOfBoundsException();if(position>=historySize)return tail.get(position-historySize);
+                    int lo=0,hi=ends.length-1;while(lo<hi){int mid=(lo+hi)>>>1;if(position<ends[mid])hi=mid;else lo=mid+1;}
+                    List<Message> rows=cache.get(lo);if(rows==null){rows=load(chain.get(lo));cache.put(lo,rows);for(Message row:rows)characters+=row.text.length();
+                        Iterator<List<Message>> it=cache.values().iterator();while(cache.size()>1&&(cache.size()>64||characters>LIMIT*2)){for(Message row:it.next())characters-=row.text.length();it.remove();}}
+                    int part=position-(lo==0?0:ends[lo-1]);
+                    return part<rows.size()?rows.get(part):new Message("sdk:"+chain.get(lo).id+":unavailable:"+part,SYSTEM,"错误","此条历史消息暂时无法读取，请重新打开会话重试。",true);
+                }
+            };
+            return index;
+        }
+        private Entry entry(byte[] bytes,long offset){
+            try{JSONObject value=new JSONObject(new String(bytes,StandardCharsets.UTF_8));if(value.optString("id").isEmpty())return null;return new Entry(offset,bytes.length,value,decode(value,false).size());}
+            catch(org.json.JSONException incomplete){return null;}
+        }
+        private List<Message> load(Entry entry){
+            try(RandomAccessFile input=new RandomAccessFile(journal,"r")){input.seek(entry.offset);byte[] bytes=new byte[entry.bytes];input.readFully(bytes);return decode(new JSONObject(new String(bytes,StandardCharsets.UTF_8)),true);}
+            catch(IOException|org.json.JSONException unavailable){return Collections.emptyList();}
+        }
+        private List<Message> decode(JSONObject entry,boolean imagesReady){
+            List<Message> out=new ArrayList<>();String leaf=entry.optString("id");JSONObject message=entry.optJSONObject("message");
                 if("message".equals(entry.optString("type"))&&message!=null){
                     String role=message.optString("role"),text=content(message.opt("content"));
-                    List<String> images=Collections.emptyList();try{if(!ASSISTANT.equals(role))images=IdeAgentImages.save(conversation,message.optJSONArray("content"));}catch(IOException unavailable){/* Original SDK image blocks remain recoverable. */}
-                    if(USER.equals(role)){IdeAgentAttachments.Message attached=IdeAgentAttachments.restore(conversation,text);if(attached!=null){text=attached.display;images=attached.previews;}}
+                    List<String> images=Collections.emptyList();try{if(!ASSISTANT.equals(role)){JSONArray blocks=message.optJSONArray("content");if(imagesReady)images=IdeAgentImages.save(conversation,blocks);else if(blocks!=null)for(int i=0;i<blocks.length();i++)if(blocks.optJSONObject(i)!=null&&"image".equals(blocks.optJSONObject(i).optString("type"))){images=Collections.singletonList("deferred");break;}}}catch(IOException unavailable){/* Original SDK image blocks remain recoverable. */}
+                    if(USER.equals(role)&&imagesReady){IdeAgentAttachments.Message attached=IdeAgentAttachments.restore(conversation,text);if(attached!=null){text=attached.display;images=attached.previews;}}
                     if(ASSISTANT.equals(role)&&"length".equals(message.optString("stopReason")))out.add(new Message("sdk:"+leaf+":notice",SYSTEM,"错误",responseNotice("length"),true));
                     if(ASSISTANT.equals(role)&&text.isEmpty()&&"error".equals(message.optString("stopReason"))){role=SYSTEM;text=message.optString("errorMessage");}
                     if(ASSISTANT.equals(role)&&message.optJSONArray("content")!=null){
@@ -58,22 +114,15 @@ public final class IdeAgentChat {
                                 StringBuilder joined=new StringBuilder();for(int j=first;j<=i;j++)joined.append(blocks.optJSONObject(j).optString("thinking".equals(kind)?"thinking":"text"));
                                 value=joined.toString();i=first;
                             }
-                            if(kind.equals("image"))try{List<String> preview=IdeAgentImages.save(conversation,new JSONArray().put(block));if(!preview.isEmpty())out.add(new Message("sdk:"+leaf+":"+i,ASSISTANT,"Agent","",false,false,preview));}catch(IOException unavailable){/* Recoverable derived preview. */}
-                            if(!value.isEmpty()){out.add(new Message("sdk:"+leaf+":"+i,"thinking".equals(kind)?THINKING:ASSISTANT,"thinking".equals(kind)?"思考":"Agent",value,false));total+=value.length();}
+                            if(kind.equals("image")){List<String> preview=Collections.emptyList();if(imagesReady)try{preview=IdeAgentImages.save(conversation,new JSONArray().put(block));}catch(IOException unavailable){/* Recoverable derived preview. */}out.add(new Message("sdk:"+leaf+":"+i,ASSISTANT,"Agent",imagesReady&&preview.isEmpty()?"图片暂时无法读取":"",false,false,preview));}
+                            if(!value.isEmpty()){out.add(new Message("sdk:"+leaf+":"+i,"thinking".equals(kind)?THINKING:ASSISTANT,"thinking".equals(kind)?"思考":"Agent",value,false));}
                         }
                     }else if((!text.isEmpty()||!images.isEmpty())&&(USER.equals(role)||ASSISTANT.equals(role)||SYSTEM.equals(role)||"toolResult".equals(role))){
                         boolean tool="toolResult".equals(role);if(tool&&text.length()>12000)text=text.substring(0,12000);
-                        out.add(new Message("sdk:"+leaf,tool?TOOL:role,SYSTEM.equals(role)?"错误":message.optString("toolName"),text,SYSTEM.equals(role)||message.optBoolean("isError"),false,images));total+=text.length();
+                        out.add(new Message("sdk:"+leaf,tool?TOOL:role,SYSTEM.equals(role)?"错误":message.optString("toolName"),text,SYSTEM.equals(role)||message.optBoolean("isError"),false,images));
                     }
                 }
-                leaf=entry.isNull("parentId")?null:entry.optString("parentId");
-            }
             Collections.reverse(out);
-            if(out.isEmpty()&&!fallback.isEmpty())out.add(new Message("legacy",ASSISTANT,"",fallback,false));
-            if(pending!=null&&!pending.isEmpty()){
-                String last="";for(int i=out.size()-1;i>=0;i--)if(USER.equals(out.get(i).role)){last=out.get(i).text;break;}
-                if(!last.equals(pending))out.add(new Message("pending",USER,"",pending,false));
-            }
             return out;
         }
         private static String content(Object value){
@@ -85,6 +134,7 @@ public final class IdeAgentChat {
     }
     private static final class Mutable {
         final String id=UUID.randomUUID().toString(),role,title;final boolean error;final StringBuilder text;String activity="";boolean streaming;List<String> images=Collections.emptyList();
+        Message cached;long revision,cachedRevision=-1;
         Mutable(String role,String title,String text,boolean error){this.role=role;this.title=title;this.text=new StringBuilder(text);this.error=error;}
     }
     public static final class Buffer {
@@ -94,29 +144,30 @@ public final class IdeAgentChat {
             String role=label.startsWith("你")?USER:"Agent".equals(label)?ASSISTANT:label.startsWith("工具")?TOOL:SYSTEM;
             messages.add(new Mutable(role,label,text,"工具失败".equals(label)||"错误".equals(label)));length+=text.length();trim();
         }
-        public void attachImages(List<String> images){if(!messages.isEmpty())messages.get(messages.size()-1).images=new ArrayList<>(images);}
+        public void attachImages(List<String> images){if(!messages.isEmpty()){Mutable row=messages.get(messages.size()-1);row.images=new ArrayList<>(images);row.revision++;}}
         public void delta(String text){
             channel(ASSISTANT,"Agent",text);
         }
         public void thinking(String text){channel(THINKING,"思考",text);}
         private void channel(String role,String title,String value){
             if(messages.isEmpty()||!role.equals(messages.get(messages.size()-1).role)){finish();messages.add(new Mutable(role,title,"",false));}
-            Mutable last=messages.get(messages.size()-1);last.streaming=true;last.text.append(value);length+=value.length();trim();
+            Mutable last=messages.get(messages.size()-1);last.streaming=true;last.text.append(value);last.revision++;length+=value.length();trim();
         }
         public void finish(){for(Mutable row:messages)row.streaming=false;}
         public void activity(String value){
             if(!messages.isEmpty()&&THINKING.equals(messages.get(messages.size()-1).role))return;
             if(messages.isEmpty()||!ASSISTANT.equals(messages.get(messages.size()-1).role))messages.add(new Mutable(ASSISTANT,"Agent","",false));
-            Mutable last=messages.get(messages.size()-1);if(last.text.length()==0)last.activity=value;
+            Mutable last=messages.get(messages.size()-1);if(last.text.length()==0&&!last.activity.equals(value)){last.activity=value;last.revision++;}
         }
-        private void trim(){while(messages.size()>MAX_MESSAGES||length>LIMIT){Mutable first=messages.get(0);int excess=length-LIMIT;
-            if(messages.size()==1&&excess>0){first.text.delete(0,excess);length-=excess;break;}
-            length-=first.text.length();messages.remove(0);
-        }}
+        // Display budgets belong to the sliding window. Keep live natural messages up to
+        // the journal safety budget, including the beginning of a single long response.
+        private void trim(){while(messages.size()>1&&length+messages.size()*128L>32L*1024*1024){length-=messages.remove(0).text.length();}}
         public List<Message> snapshot(boolean running){
             List<Message> out=new ArrayList<>();for(int i=0;i<messages.size();i++){Mutable value=messages.get(i);
                 if(value.text.length()==0&&value.images.isEmpty()&&(!running||i!=messages.size()-1))continue;
-                out.add(new Message(value.id,value.role,value.title,value.text.length()==0&&running?value.activity:value.text.toString(),value.error,running&&value.streaming,value.images));
+                boolean streaming=running&&value.streaming;
+                if(value.cached==null||value.cachedRevision!=value.revision||value.cached.streaming!=streaming){value.cached=new Message(value.id,value.role,value.title,value.text.length()==0&&running?value.activity:value.text.toString(),value.error,streaming,value.images);value.cachedRevision=value.revision;}
+                out.add(value.cached);
             }return out;
         }
     }

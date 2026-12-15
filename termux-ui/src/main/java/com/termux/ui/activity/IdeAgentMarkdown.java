@@ -12,6 +12,8 @@ import android.text.style.ClickableSpan;
 import android.text.method.LinkMovementMethod;
 import android.text.TextPaint;
 import android.view.View;
+import android.view.MotionEvent;
+import android.view.ViewConfiguration;
 import android.graphics.Rect;
 import org.commonmark.node.*;
 import androidx.annotation.NonNull;
@@ -134,15 +136,15 @@ final class IdeAgentMarkdown implements AutoCloseable {
             Spanned styled=markwon.toMarkdown(formatted);
             synchronized(this){if(closed)return;
                 main.post(()->{synchronized(this){if(closed||states.get(snapshot.target)!=snapshot.state||snapshot.generation!=snapshot.state.generation)return;}
-                    markwon.setParsedMarkdown(snapshot.target,clickableImages(snapshot.target,retainImages(snapshot.target,styled)));snapshot.target.setMovementMethod(LinkMovementMethod.getInstance());snapshot.rendered.run();});
+                    markwon.setParsedMarkdown(snapshot.target,clickableImages(snapshot.target,retainImages(snapshot.target,styled)));snapshot.target.setMovementMethod(LinkMovementMethod.getInstance());imageTouch(snapshot.target);snapshot.rendered.run();});
             }
         }
     }
     private Spanned clickableImages(TextView target,Spanned text){
         SpannableStringBuilder result=new SpannableStringBuilder(text);
         for(AsyncDrawableSpan span:text.getSpans(0,text.length(),AsyncDrawableSpan.class))result.setSpan(new ClickableSpan(){
-            @Override public void onClick(@NonNull View view){AsyncDrawable drawable=span.getDrawable();if(!drawable.hasResult())return;
-                android.graphics.drawable.Drawable image=drawable.getResult();if(image.getConstantState()!=null)image=image.getConstantState().newDrawable(target.getResources()).mutate();
+            @Override public void onClick(@NonNull View view){AsyncDrawable drawable=span.getDrawable();if(!drawable.hasResult()){android.widget.Toast.makeText(target.getContext(),"图片尚未加载或加载失败，请稍后重试",android.widget.Toast.LENGTH_SHORT).show();return;}
+                android.graphics.drawable.Drawable image=previewDrawable(target,drawable.getResult());
                 ImageView preview=new ImageView(target.getContext());preview.setId(R.id.ide_agent_image_viewer);preview.setContentDescription(target.getContext().getString(R.string.ide_agent_image));preview.setImageDrawable(image);preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 preview.setMinimumHeight(Math.round(target.getResources().getDisplayMetrics().heightPixels*.72f));
                 if(viewer!=null)viewer.dismiss();viewer=new FrostedDialogBuilder(target.getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).opaque().setView(preview).setPositiveButton(android.R.string.ok,null).show();
@@ -151,6 +153,40 @@ final class IdeAgentMarkdown implements AutoCloseable {
         },text.getSpanStart(span),text.getSpanEnd(span),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return result;
     }
+    private static android.graphics.drawable.Drawable previewDrawable(TextView target,android.graphics.drawable.Drawable image){
+        if(image instanceof android.graphics.drawable.BitmapDrawable)return new android.graphics.drawable.BitmapDrawable(target.getResources(),((android.graphics.drawable.BitmapDrawable)image).getBitmap());
+        if(image.getConstantState()!=null)return image.getConstantState().newDrawable(target.getResources()).mutate();
+        // Rare custom drawables have no ConstantState: copy pixels, then restore their bounds.
+        Rect bounds=new Rect(image.getBounds());int w=Math.max(1,image.getIntrinsicWidth()),h=Math.max(1,image.getIntrinsicHeight());float scale=Math.min(1f,2048f/Math.max(w,h));w=Math.max(1,Math.round(w*scale));h=Math.max(1,Math.round(h*scale));
+        android.graphics.Bitmap copy=android.graphics.Bitmap.createBitmap(w,h,android.graphics.Bitmap.Config.ARGB_8888);
+        try{image.setBounds(0,0,w,h);image.draw(new android.graphics.Canvas(copy));}finally{image.setBounds(bounds);}
+        return new android.graphics.drawable.BitmapDrawable(target.getResources(),copy);
+    }
+    /** Consume image taps before selectable TextView moves its cursor and scrolls its parent. */
+    private static final class ImageTouch implements View.OnTouchListener {
+        ClickableSpan pressed;int pressedStart;float downX,downY;
+        @Override public boolean onTouch(View view,MotionEvent event){
+            TextView text=(TextView)view;int action=event.getActionMasked();
+            if(action==MotionEvent.ACTION_DOWN){pressed=hit(text,event);pressedStart=pressed==null?-1:((Spanned)text.getText()).getSpanStart(pressed);downX=event.getX();downY=event.getY();return pressed!=null;}
+            if(pressed==null)return false;
+            if(action==MotionEvent.ACTION_UP){ClickableSpan clicked=hit(text,event);pressed=null;float slop=ViewConfiguration.get(view.getContext()).getScaledTouchSlop();if(clicked!=null&&Math.abs(event.getX()-downX)<=slop&&Math.abs(event.getY()-downY)<=slop&&((Spanned)text.getText()).getSpanStart(clicked)==pressedStart)clicked.onClick(view);return true;}
+            if(action==MotionEvent.ACTION_CANCEL){pressed=null;return true;}
+            return true;
+        }
+        private static ClickableSpan hit(TextView view,MotionEvent event){
+            if(!(view.getText() instanceof Spanned)||view.getLayout()==null)return null;
+            android.text.Layout layout=view.getLayout();float x=event.getX()-view.getTotalPaddingLeft()+view.getScrollX(),y=event.getY()-view.getTotalPaddingTop()+view.getScrollY();
+            if(y<0||y>=layout.getHeight())return null;int line=layout.getLineForVertical((int)y);
+            if(x<layout.getLineLeft(line)||x>layout.getLineRight(line))return null;
+            int offset=layout.getOffsetForHorizontal(line,x);Spanned text=(Spanned)view.getText();
+            for(AsyncDrawableSpan image:text.getSpans(offset,Math.min(text.length(),offset+1),AsyncDrawableSpan.class)){
+                int start=text.getSpanStart(image),end=text.getSpanEnd(image);
+                for(ClickableSpan click:text.getSpans(start,end,ClickableSpan.class))if(text.getSpanStart(click)==start&&text.getSpanEnd(click)==end)return click;
+            }
+            return null;
+        }
+    }
+    private static void imageTouch(TextView target){if(!(target.getTag(R.id.ide_agent_image_viewer) instanceof ImageTouch)){ImageTouch touch=new ImageTouch();target.setTag(R.id.ide_agent_image_viewer,touch);target.setOnTouchListener(touch);}}
     private static Spanned retainImages(TextView target,Spanned styled){
         CharSequence previous=target.getText();if(!(previous instanceof Spanned))return styled;
         Map<String,ArrayDeque<AsyncDrawableSpan>> retained=new HashMap<>();
@@ -206,9 +242,10 @@ final class IdeAgentMarkdown implements AutoCloseable {
             AsyncDrawable drawable=new AsyncDrawable(old.getDestination(),markwon.configuration().asyncDrawableLoader(),old.getImageSizeResolver(),old.getImageSize());
             fresh.removeSpan(span);fresh.setSpan(new AsyncDrawableSpan(markwon.configuration().theme(),drawable,AsyncDrawableSpan.ALIGN_BOTTOM,false),text.getSpanStart(span),text.getSpanEnd(span),text.getSpanFlags(span));
         }
-        markwon.setParsedMarkdown(target,clickableImages(target,fresh));
+        markwon.setParsedMarkdown(target,clickableImages(target,retainImages(target,fresh)));
         target.setMovementMethod(LinkMovementMethod.getInstance());
+        imageTouch(target);
     }
-    void unbind(TextView target){AsyncDrawableScheduler.unschedule(target);markwon.setParsedMarkdown(target,new SpannedString(""));}
+    void unbind(TextView target){target.setTag(R.id.ide_agent_image_viewer,null);target.setOnTouchListener(null);AsyncDrawableScheduler.unschedule(target);markwon.setParsedMarkdown(target,new SpannedString(""));}
     @Override public synchronized void close(){closed=true;if(viewer!=null){viewer.dismiss();viewer=null;}for(TextView target:states.keySet())AsyncDrawableScheduler.unschedule(target);pending.clear();states.clear();fragments.clear();fragmentCharacters=0;main.removeCallbacksAndMessages(null);worker.shutdownNow();images.shutdownNow();}
 }

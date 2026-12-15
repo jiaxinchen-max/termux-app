@@ -37,6 +37,62 @@ import static androidx.test.espresso.action.ViewActions.swipeDown;
 public class IdeAgentInteractionDeviceTest {
     @org.junit.Rule public final IdeAgentUiStateRule uiState=new IdeAgentUiStateRule();
     private final Context app=InstrumentationRegistry.getInstrumentation().getTargetContext();
+    @Test(timeout=45000) public void imageTapKeepsMessageLayoutAndOpensPreview()throws Exception {
+        IdeWorkspace ws=new IdeWorkspace(new File(app.getFilesDir(),"home/projects"));File project=ws.project("AgentImageTap-"+UUID.randomUUID());assertTrue(project.mkdir());ws.markCreated(project);
+        android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(640,400,android.graphics.Bitmap.Config.ARGB_8888);bitmap.eraseColor(android.graphics.Color.BLUE);
+        File png=new File(project,"image.png");try(OutputStream output=new FileOutputStream(png)){bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,output);}finally{bitmap.recycle();}
+        AtomicReference<RecyclerView> chat=new AtomicReference<>();AtomicReference<TextView> preview=new AtomicReference<>();int[] point=new int[2],height=new int[1];
+        try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
+            scenario.onActivity(a->{try{RecyclerView view=fixtureChat(a);chat.set(view);a.setContentView(view);fixtureShow(view,new IdeAgentChat.Source(project,"",null,project),Collections.singletonList(new IdeAgentChat.Message("image",IdeAgentChat.USER,"","Image attachment",false,false,Collections.singletonList(png.toURI().toString()))));}catch(Exception e){throw new RuntimeException(e);}});
+            await(scenario,a->{TextView v=chat.get().findViewById(R.id.ide_agent_message_images);if(v==null||!(v.getText() instanceof android.text.Spanned))return false;io.noties.markwon.image.AsyncDrawableSpan[] spans=((android.text.Spanned)v.getText()).getSpans(0,v.length(),io.noties.markwon.image.AsyncDrawableSpan.class);return spans.length==1&&spans[0].getDrawable().hasResult();},10000);
+            scenario.onActivity(a->{TextView v=chat.get().findViewById(R.id.ide_agent_message_images);preview.set(v);v.getLocationOnScreen(point);point[0]+=v.getTotalPaddingLeft()+Math.max(2,v.getWidth()/3);point[1]+=v.getTotalPaddingTop()+Math.max(2,v.getHeight()/2);height[0]=v.getHeight();});
+            android.app.Instrumentation instrumentation=InstrumentationRegistry.getInstrumentation();long now=SystemClock.uptimeMillis();
+            instrumentation.sendPointerSync(MotionEvent.obtain(now,now,MotionEvent.ACTION_DOWN,point[0],point[1],0));SystemClock.sleep(80);instrumentation.sendPointerSync(MotionEvent.obtain(now,now+80,MotionEvent.ACTION_UP,point[0],point[1],0));
+            onView(withId(R.id.ide_agent_image_viewer)).check(androidx.test.espresso.assertion.ViewAssertions.matches(androidx.test.espresso.matcher.ViewMatchers.isDisplayed()));
+            scenario.onActivity(a->assertEquals("Opening viewer changed the source image layout",height[0],preview.get().getHeight()));
+            onView(androidx.test.espresso.matcher.ViewMatchers.withText(android.R.string.ok)).perform(androidx.test.espresso.action.ViewActions.click());
+            scenario.onActivity(a->{assertEquals(height[0],preview.get().getHeight());assertFalse("Image tap selected text",preview.get().hasSelection());});
+        }finally{InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{if(chat.get()!=null)try{((AutoCloseable)chat.get()).close();}catch(Exception e){throw new RuntimeException(e);}});ws.deleteTree(project);}
+    }
+    @Test(timeout=45000) public void streamingThoughtKeepsVisibleTextAndImageBinding()throws Exception {
+        IdeWorkspace ws=new IdeWorkspace(new File(app.getFilesDir(),"home/projects"));File project=ws.project("AgentFlicker-"+UUID.randomUUID());assertTrue(project.mkdir());ws.markCreated(project);
+        AtomicReference<RecyclerView> chat=new AtomicReference<>();AtomicReference<TextView> body=new AtomicReference<>();AtomicInteger blanks=new AtomicInteger();StringBuilder content=new StringBuilder("THOUGHT_START\n\n"+"A stable thought paragraph.\n\n".repeat(70));
+        try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
+            scenario.onActivity(a->{try{RecyclerView v=fixtureChat(a);chat.set(v);a.setContentView(v);fixtureShow(v,null,Collections.singletonList(new IdeAgentChat.Message("thought",IdeAgentChat.THINKING,"思考",content.toString(),false,true)));}catch(Exception e){throw new RuntimeException(e);}});
+            await(scenario,a->{TextView v=chat.get().findViewById(R.id.ide_agent_message_body);return v!=null&&v.getText().toString().contains("THOUGHT_START");},10000);
+            scenario.onActivity(a->{TextView v=chat.get().findViewById(R.id.ide_agent_message_body);body.set(v);v.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){if(s.length()==0)blanks.incrementAndGet();}public void afterTextChanged(android.text.Editable text){}});});
+            for(int i=0;i<40;i++){content.append("TOKEN_").append(i).append(" next thought\n");String snapshot=content.toString();scenario.onActivity(a->fixtureShow(chat.get(),null,Collections.singletonList(new IdeAgentChat.Message("thought",IdeAgentChat.THINKING,"思考",snapshot,false,true))));SystemClock.sleep(80);}
+            await(scenario,a->body.get().getText().toString().contains("TOKEN_39"),5000);
+            scenario.onActivity(a->{assertSame("Streaming replaced its message body",body.get(),chat.get().findViewById(R.id.ide_agent_message_body));assertEquals("Streaming temporarily erased already visible thought",0,blanks.get());});
+        }finally{InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{if(chat.get()!=null)try{((AutoCloseable)chat.get()).close();}catch(Exception e){throw new RuntimeException(e);}});ws.deleteTree(project);}
+    }
+    private static RecyclerView fixtureChat(Context context)throws Exception {Class<?> type=Class.forName("com.termux.ui.activity.IdeAgentChatView");java.lang.reflect.Constructor<?> c=type.getDeclaredConstructor(Context.class,Runnable.class);c.setAccessible(true);return (RecyclerView)c.newInstance(context,(Runnable)()->{});}
+    private static void fixtureShow(RecyclerView chat,IdeAgentChat.Source source,List<IdeAgentChat.Message> messages){try{java.lang.reflect.Method show=chat.getClass().getDeclaredMethod("show",IdeAgentChat.Source.class,List.class);show.setAccessible(true);show.invoke(chat,source,messages);}catch(Exception e){throw new RuntimeException(e);}}
+    @Test(timeout=120000) public void historyWindowSlidesAcrossAllMessagesWithoutDuplicates()throws Exception {
+        IdeWorkspace ws=new IdeWorkspace(new File(app.getFilesDir(),"home/projects"));File project=ws.project("AgentHistoryWindow-"+UUID.randomUUID());assertTrue(project.mkdir());ws.markCreated(project);File sdk=new File(project,"sdk");assertTrue(sdk.mkdir());
+        try(Writer output=new OutputStreamWriter(new FileOutputStream(new File(sdk,"history.jsonl")),java.nio.charset.StandardCharsets.UTF_8)){
+            for(int i=0;i<650;i++)output.write(new org.json.JSONObject().put("type","message").put("id","history"+i).put("parentId",i==0?org.json.JSONObject.NULL:"history"+(i-1)).put("message",new org.json.JSONObject().put("role",i%2==0?"user":"assistant").put("content",i+" History message. "+"Stable paragraph. ".repeat(25))).toString()+"\n");
+        }
+        AtomicReference<RecyclerView> chat=new AtomicReference<>();Set<String> seen=new HashSet<>();
+        try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
+            scenario.onActivity(a->{try{RecyclerView v=fixtureChat(a);chat.set(v);a.setContentView(v);fixtureShow(v,new IdeAgentChat.Source(project,"",null,project),Collections.emptyList());}catch(Exception e){throw new RuntimeException(e);}});
+            await(scenario,a->chat.get().getAdapter().getItemCount()==200,15000);
+            for(int page=0;page<20;page++){
+                AtomicInteger before=new AtomicInteger();scenario.onActivity(a->{before.set(windowStart(chat.get()));collectWindow(chat.get(),seen);((LinearLayoutManager)chat.get().getLayoutManager()).scrollToPositionWithOffset(0,0);});
+                if(before.get()==0)break;
+                onView(withId(R.id.ide_agent_transcript)).perform(swipeDown());await(scenario,a->windowStart(chat.get())<before.get(),8000);
+            }
+            scenario.onActivity(a->{assertEquals(0,windowStart(chat.get()));collectWindow(chat.get(),seen);});assertEquals("Skipped persisted historical messages",650,seen.size());
+            for(int page=0;page<20;page++){
+                AtomicBoolean latest=new AtomicBoolean();AtomicInteger before=new AtomicInteger();scenario.onActivity(a->{try{latest.set((Boolean)field(chat.get(),chat.get().getClass(),"latestWindow"));}catch(Exception e){throw new RuntimeException(e);}before.set(windowStart(chat.get()));collectWindow(chat.get(),seen);((LinearLayoutManager)chat.get().getLayoutManager()).scrollToPositionWithOffset(chat.get().getAdapter().getItemCount()-1,0);});
+                if(latest.get())break;
+                onView(withId(R.id.ide_agent_transcript)).perform(androidx.test.espresso.action.ViewActions.swipeUp());await(scenario,a->windowStart(chat.get())>before.get(),8000);
+            }
+            scenario.onActivity(a->{assertEquals(450,windowStart(chat.get()));collectWindow(chat.get(),seen);});
+        }finally{InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{if(chat.get()!=null)try{((AutoCloseable)chat.get()).close();}catch(Exception e){throw new RuntimeException(e);}});ws.deleteTree(project);}
+    }
+    private static int windowStart(RecyclerView chat){try{return (Integer)field(chat,chat.getClass(),"windowStart");}catch(Exception e){throw new RuntimeException(e);}}
+    private static void collectWindow(RecyclerView chat,Set<String> seen){try{List<?> rows=(List<?>)field(chat.getAdapter(),chat.getAdapter().getClass(),"items");Set<String> ids=new HashSet<>();for(Object row:rows){IdeAgentChat.Message message=(IdeAgentChat.Message)field(row,row.getClass(),"message");assertTrue("Duplicate in display window",ids.add(message.id));seen.add(message.id);}assertTrue("Entire journal rendered at once",rows.size()<=200);}catch(Exception e){throw new RuntimeException(e);}}
     private static String longAnswer(){StringBuilder s=new StringBuilder("# Markdown 标题\n\n**粗体** 和 `inline()`\n\n- 项目一\n- 项目二\n\n> 引用\n\n```java\nint sum(int a, int b) {\n    return a + b;\n}\n```\n\n[链接](https://example.com)\n\n~~删除线~~\n\n~~~c\nint answer(void) { return 42; }\n~~~\n\n```\nplain_block()\n```\n\n| 语言 | 能力 |\n| :--- | ---: |\n| Java | **高亮** |\n| C++ | `native` |\n\n");for(int i=0;i<100;i++)s.append(String.format(Locale.ROOT,"line %03d\n",i));return s.toString();}
 
     @Test(timeout=90000) public void thinkingStreamShowsProgressAndLengthLimitInsteadOfBlankSuccess()throws Exception {

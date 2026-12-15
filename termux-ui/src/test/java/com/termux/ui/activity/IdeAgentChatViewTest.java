@@ -109,6 +109,47 @@ public class IdeAgentChatViewTest {
         await(()->{TextView body=chat.getChildCount()==0?null:chat.getChildAt(0).findViewById(R.id.ide_agent_message_body);return body!=null&&body.getText().toString().contains("already received");});
         assertEquals(1,chat.getAdapter().getItemCount());
     }
+    @Test public void growingThoughtNeverClearsTextOrRebindsUnchangedImages()throws Exception {
+        List<String> images=Collections.singletonList("data:image/png;base64,AAAA");
+        chat.show(null,Collections.singletonList(new IdeAgentChat.Message("thought",IdeAgentChat.THINKING,"思考","Initial thought",false,true,images)));
+        await(()->chat.getAdapter().getItemCount()==1&&chat.getChildCount()>0);
+        TextView body=chat.getChildAt(0).findViewById(R.id.ide_agent_message_body),preview=chat.getChildAt(0).findViewById(R.id.ide_agent_message_images);
+        CharSequence boundImage=preview.getText();List<String> observed=new ArrayList<>();
+        body.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){observed.add(s.toString());}public void afterTextChanged(android.text.Editable e){}});
+        for(int i=1;i<=5;i++){String text="Initial thought "+"growing ".repeat(i);chat.show(null,Collections.singletonList(new IdeAgentChat.Message("thought",IdeAgentChat.THINKING,"思考",text,false,true,images)));await(()->body.getText().toString().contains(text.trim()));assertSame(boundImage,preview.getText());}
+        assertFalse("Update temporarily cleared the visible thought: "+observed,observed.contains(""));assertEquals(5,observed.size());
+    }
+    @Test public void scrollEdgesMoveWindowBothWaysAndPreserveVisibleAnchor()throws Exception {
+        List<IdeAgentChat.Message> messages=new ArrayList<>();for(int i=0;i<650;i++)messages.add(new IdeAgentChat.Message("w"+i,IdeAgentChat.ASSISTANT,"",i+" short text",false));
+        chat.show(null,messages);await(()->chat.getAdapter().getItemCount()==200);
+        LinearLayoutManager lm=(LinearLayoutManager)chat.getLayoutManager();lm.scrollToPositionWithOffset(2,chat.getPaddingTop());layout();
+        View old=lm.findViewByPosition(2);int oldTop=old.getTop();
+        java.lang.reflect.Method edge=chat.getClass().getDeclaredMethod("edge",int.class);edge.setAccessible(true);edge.invoke(chat,-1);
+        java.lang.reflect.Field first=chat.getClass().getDeclaredField("windowStart");first.setAccessible(true);
+        await(()->(int)unchecked(first,chat)==400);assertFalse(chat.atLatestWindow());assertEquals(200,chat.getAdapter().getItemCount());
+        assertEquals(oldTop,lm.findViewByPosition(52).getTop());
+        chat.following(false);messages.add(new IdeAgentChat.Message("w650",IdeAgentChat.ASSISTANT,"","new output",false));chat.show(null,messages);
+        Thread.sleep(30);ShadowLooper.idleMainLooper();layout();assertEquals(400,(int)first.get(chat));
+        lm.scrollToPositionWithOffset(198,0);layout();edge.invoke(chat,1);await(()->(int)unchecked(first,chat)==450);assertFalse(chat.atLatestWindow());
+        lm.scrollToPositionWithOffset(198,0);layout();edge.invoke(chat,1);await(chat::atLatestWindow);assertEquals(451,(int)first.get(chat));
+    }
+    @Test public void explicitLatestLeavesHistoricalWindowAndIncludesNewPrompt()throws Exception {
+        List<IdeAgentChat.Message> messages=new ArrayList<>();for(int i=0;i<450;i++)messages.add(new IdeAgentChat.Message("p"+i,IdeAgentChat.USER,"","question "+i,false));
+        chat.show(null,messages);await(()->chat.getAdapter().getItemCount()==200);
+        ((LinearLayoutManager)chat.getLayoutManager()).scrollToPositionWithOffset(0,0);layout();
+        java.lang.reflect.Method edge=chat.getClass().getDeclaredMethod("edge",int.class);edge.setAccessible(true);edge.invoke(chat,-1);await(()->!chat.atLatestWindow());
+        chat.following(false);messages.add(new IdeAgentChat.Message("new",IdeAgentChat.USER,"","new prompt",false));chat.show(null,messages);chat.following(true);chat.latest();
+        java.lang.reflect.Field current=chat.getClass().getDeclaredField("currentMessages");current.setAccessible(true);
+        await(()->chat.atLatestWindow()&&((Map<?,?>)unchecked(current,chat)).containsKey("new"));assertEquals(200,chat.getAdapter().getItemCount());
+    }
+    @Test public void explicitLatestSupersedesAnOlderPageStillQueued()throws Exception {
+        List<IdeAgentChat.Message> messages=new ArrayList<>();for(int i=0;i<450;i++)messages.add(new IdeAgentChat.Message("q"+i,IdeAgentChat.USER,"","question "+i,false));chat.show(null,messages);await(()->chat.getAdapter().getItemCount()==200);
+        java.lang.reflect.Field worker=chat.getClass().getDeclaredField("documents");worker.setAccessible(true);java.util.concurrent.CountDownLatch entered=new java.util.concurrent.CountDownLatch(1),release=new java.util.concurrent.CountDownLatch(1);
+        ((java.util.concurrent.ExecutorService)worker.get(chat)).submit(()->{entered.countDown();try{release.await();}catch(InterruptedException ignored){Thread.currentThread().interrupt();}});assertTrue(entered.await(2,java.util.concurrent.TimeUnit.SECONDS));
+        try{((LinearLayoutManager)chat.getLayoutManager()).scrollToPositionWithOffset(0,0);layout();java.lang.reflect.Method edge=chat.getClass().getDeclaredMethod("edge",int.class);edge.setAccessible(true);edge.invoke(chat,-1);chat.latest();}finally{release.countDown();}
+        java.lang.reflect.Field paging=chat.getClass().getDeclaredField("paging"),start=chat.getClass().getDeclaredField("windowStart");paging.setAccessible(true);start.setAccessible(true);
+        await(()->!(boolean)unchecked(paging,chat)&&chat.atLatestWindow()&&(int)unchecked(start,chat)==250);
+    }
     private static Object unchecked(java.lang.reflect.Field field,Object value){try{return field.get(value);}catch(Exception error){throw new RuntimeException(error);}}
     private static final class EmptyActionMode extends ActionMode {
         public void setTitle(CharSequence value){}public void setTitle(int value){}public void setSubtitle(CharSequence value){}public void setSubtitle(int value){}

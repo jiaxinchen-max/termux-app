@@ -40,6 +40,27 @@ public class IdeAgentChatTest {
         assertEquals(original,new String(Files.readAllBytes(journal.toPath()),StandardCharsets.UTF_8));
     }
     @Test public void missingSdkJournalRetainsExistingHistory(){List<IdeAgentChat.Message> messages=new IdeAgentChat.Source(temporary.getRoot(),"legacy history",null).read();assertEquals(1,messages.size());assertEquals("legacy history",messages.get(0).text);}
+    @Test public void indexesWholeBranchBeyondDisplayBudgetAndKeepsUtf8Snapshot()throws Exception {
+        File dir=temporary.newFolder(),sdk=new File(dir,"sdk");assertTrue(sdk.mkdir());File journal=new File(sdk,"history.jsonl");StringBuilder lines=new StringBuilder();
+        for(int i=0;i<650;i++)lines.append(new org.json.JSONObject().put("type","message").put("id","m"+i).put("parentId",i==0?org.json.JSONObject.NULL:"m"+(i-1)).put("message",new org.json.JSONObject().put("role",i%2==0?"user":"assistant").put("content",i+" 中文😀 "+"body ".repeat(100)))).append("\r\n");
+        Files.write(journal.toPath(),lines.toString().getBytes(StandardCharsets.UTF_8));IdeAgentChat.Source source=new IdeAgentChat.Source(dir,"",null);
+        Files.write(journal.toPath(),"{\"type\":\"message\",\"id\":\"later\",\"parentId\":\"m649\",\"message\":{\"role\":\"user\",\"content\":\"NOT_IN_SNAPSHOT\"}}\n".getBytes(StandardCharsets.UTF_8),java.nio.file.StandardOpenOption.APPEND);
+        List<IdeAgentChat.Message> all=source.indexed();assertEquals(650,all.size());
+        for(int i:new int[]{649,300,0,500,1,648}){assertEquals("sdk:m"+i,all.get(i).id);assertTrue(all.get(i).text.startsWith(i+" 中文😀 "));}
+        assertTrue(source.read().size()<=200);assertEquals(650,source.indexed().size());assertTrue(all.get(0).text.startsWith("0 "));
+    }
+    @Test public void lazyReadFailureRemainsAnExplicitMessageRatherThanHistoryEnd()throws Exception {
+        File dir=temporary.newFolder(),sdk=new File(dir,"sdk");assertTrue(sdk.mkdir());File journal=new File(sdk,"history.jsonl");
+        Files.write(journal.toPath(),"{\"type\":\"message\",\"id\":\"a\",\"parentId\":null,\"message\":{\"role\":\"user\",\"content\":\"saved\"}}\n".getBytes(StandardCharsets.UTF_8));
+        List<IdeAgentChat.Message> history=new IdeAgentChat.Source(dir,"",null).indexed();assertEquals(1,history.size());assertTrue(journal.delete());
+        assertEquals(1,history.size());assertTrue(history.get(0).error);assertTrue(history.get(0).text.contains("重试"));
+    }
+    @Test public void liveHistoryUsesDisplayWindowWithoutDroppingMessagesOrLongResponsePrefix(){
+        IdeAgentChat.Buffer b=new IdeAgentChat.Buffer();for(int i=0;i<450;i++)b.append("你","question "+i);
+        String response="START "+"a".repeat(180000)+" END";b.delta(response);
+        List<IdeAgentChat.Message> first=b.snapshot(true);assertEquals(451,first.size());assertEquals("question 0",first.get(0).text);assertEquals(response,first.get(450).text);
+        b.delta(" more");List<IdeAgentChat.Message> second=b.snapshot(true);assertSame("Completed text should not be copied on every token",first.get(0),second.get(0));assertEquals(response+" more",second.get(450).text);
+    }
     @Test public void activityIsTransientAndNeverPrefixesTheAnswer(){
         IdeAgentChat.Buffer b=new IdeAgentChat.Buffer();b.append("Agent","");b.activity("正在思考 · 已接收 200 字符");assertTrue(b.snapshot(true).get(0).text.contains("200"));assertTrue(b.snapshot(false).isEmpty());b.delta("answer");assertEquals("answer",b.snapshot(true).get(0).text);
     }

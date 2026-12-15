@@ -77,13 +77,13 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
             if(event.getActionMasked()==MotionEvent.ACTION_DOWN){scrolling=true;scrollTouchY=event.getY();}
             else if(event.getActionMasked()==MotionEvent.ACTION_MOVE){if(event.getY()-scrollTouchY>ViewConfiguration.get(context).getScaledTouchSlop())following=false;}
             else if(event.getActionMasked()==MotionEvent.ACTION_UP||event.getActionMasked()==MotionEvent.ACTION_CANCEL){scrolling=false;following=atBottom();}
-            return false;
+            transcript.following(following);return false;
         });
         scroll.addOnScrollListener(new RecyclerView.OnScrollListener(){
-            @Override public void onScrolled(RecyclerView view,int dx,int dy){if(atBottom())following=true;else if(scrolling&&dy<0)following=false;}
-            @Override public void onScrollStateChanged(RecyclerView view,int state){if(state==RecyclerView.SCROLL_STATE_IDLE){scrolling=false;following=atBottom();}}
+            @Override public void onScrolled(RecyclerView view,int dx,int dy){if(atBottom())following=true;else if(scrolling&&dy<0)following=false;transcript.following(following);}
+            @Override public void onScrollStateChanged(RecyclerView view,int state){if(state==RecyclerView.SCROLL_STATE_IDLE){scrolling=false;following=atBottom();transcript.following(following);}}
         });
-        scroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->followLatest());
+        scroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{if(b-t!=ob-ot||r-l!=or-ol)followLatest();});
         FrameLayout viewport=new FrameLayout(context);viewport.setId(R.id.ide_agent_scroll);viewport.addView(transcript,new FrameLayout.LayoutParams(-1,-1));
         addView(viewport,new LayoutParams(-1,0,1));
         queued=new TextView(context);queued.setId(R.id.ide_agent_queue);queued.setTextSize(11);queued.setTextColor(color(R.color.local_games_on_surface_secondary));addView(queued,new LayoutParams(-1,-2));
@@ -127,7 +127,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
                     IdeAgentAttachments.Message message=attachments.message(text);
                     if(client.running)client.steer(message);else {client.prompt(message);if(!client.running)return;}
                     attachments.sent();
-                    following=true;prompt.setText("");
+                    following=true;transcript.following(true);transcript.latest();prompt.setText("");
                     InputMethodManager ime=(InputMethodManager)getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
                     if(ime!=null)ime.hideSoftInputFromWindow(prompt.getWindowToken(),0);
                     prompt.clearFocus();requestFocus();changed();}
@@ -338,13 +338,20 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
             case "HOME":edge=true;break;case "END":edge=true;break;default:return false;
         }
         following=false;scroll.removeCallbacks(followBottom);
-        if(edge){if(key.equals("END")){following=true;scrollToBottom();}else {LinearLayoutManager layout=(LinearLayoutManager)scroll.getLayoutManager();layout.setStackFromEnd(false);layout.scrollToPositionWithOffset(0,0);}}
+        transcript.following(false);
+        if(edge){if(key.equals("END")){following=true;transcript.following(true);transcript.latest();scrollToBottom();}else {LinearLayoutManager layout=(LinearLayoutManager)scroll.getLayoutManager();layout.scrollToPositionWithOffset(0,0);}}
         else scroll.scrollBy(0,delta);
         if(!edge)following=atBottom();return true;
     }
-    private boolean atBottom(){return !scroll.canScrollVertically(1);}
-    private void scrollToBottom(){int count=scroll.getAdapter()==null?0:scroll.getAdapter().getItemCount();if(count>0){LinearLayoutManager layout=(LinearLayoutManager)scroll.getLayoutManager();layout.setStackFromEnd(true);if(!atBottom())layout.scrollToPosition(count-1);}}
-    private void followLatest(){scroll.removeCallbacks(followBottom);if(following)scroll.post(followBottom);}
+    private boolean atBottom(){return transcript.atLatestWindow()&&!scroll.canScrollVertically(1);}
+    private void scrollToBottom(){
+        if(!transcript.atLatestWindow()||scroll.isComputingLayout())return;
+        int count=scroll.getAdapter()==null?0:scroll.getAdapter().getItemCount();if(count==0)return;
+        LinearLayoutManager layout=(LinearLayoutManager)scroll.getLayoutManager();View last=layout.findViewByPosition(count-1);
+        if(last!=null){int delta=layout.getDecoratedBottom(last)-(scroll.getHeight()-scroll.getPaddingBottom());if(delta>0)scroll.scrollBy(0,delta);}
+        else{layout.scrollToPosition(count-1);scroll.postOnAnimation(followBottom);}
+    }
+    private void followLatest(){transcript.following(following);scroll.removeCallbacks(followBottom);if(following&&!scrolling)scroll.postOnAnimation(followBottom);}
     void detach(){detached=true;attachments.close();if(modelPicker!=null)modelPicker.close();keyboard.close();transcript.close();scroll.removeCallbacks(followBottom);client.listen(null);if(approval!=null)approval.dismiss();if(auxiliary!=null)auxiliary.dismiss();}
     private void error(Exception error){Toast.makeText(getContext(),String.valueOf(error.getMessage()),Toast.LENGTH_LONG).show();}
     private Button tool(LinearLayout row,int title,int icon,Runnable click){

@@ -57,6 +57,14 @@ public class IdeAgentMarkdownBlocksTest {
         assertNotSame(original.getDrawable(),a.getDrawable());assertNotSame(a.getDrawable(),b.getDrawable());
         markdown.unbind(first);assertEquals(0,first.length());assertEquals(cached.toString(),second.getText().toString());markdown.unbind(second);
     }
+    @Test public void incrementalTextRetainsTheAlreadyLoadedImage(){
+        TextView target=new TextView(RuntimeEnvironment.getApplication());String image="![fixture](data:image/png;base64,AAAA)";
+        markdown.bind(target,markdown.blocks(image+"\n\nfirst",true,false).get(0));
+        io.noties.markwon.image.AsyncDrawable drawable=((Spanned)target.getText()).getSpans(0,target.length(),io.noties.markwon.image.AsyncDrawableSpan.class)[0].getDrawable();
+        markdown.bind(target,markdown.blocks(image+"\n\nfirst and more text",true,false).get(0));
+        io.noties.markwon.image.AsyncDrawable retained=((Spanned)target.getText()).getSpans(0,target.length(),io.noties.markwon.image.AsyncDrawableSpan.class)[0].getDrawable();
+        assertSame("Appending text restarted the image loader",drawable,retained);markdown.unbind(target);
+    }
     @Test public void tableCallbacksAreIsolatedPerMessageAndReleasedOnRecycle()throws Exception {
         String source="| A | B |\n| --- | --- |\n| v | x |";
         Spanned left=markdown.blocks(source,false,false,new Object()).get(0);
