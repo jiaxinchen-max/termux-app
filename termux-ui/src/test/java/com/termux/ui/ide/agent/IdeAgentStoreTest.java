@@ -22,6 +22,16 @@ public class IdeAgentStoreTest {
         store.rename(first,"自定名称");assertEquals("自定名称",again.load(first).title);
         store.delete(second);assertEquals(1,store.list().size());assertEquals("first transcript",store.load(first).transcript);
     }
+    @Test public void attachmentTitlesExcludeModelEnvelopeAndKeepRecoveryPrompt()throws Exception {
+        IdeAgentStore store=new IdeAgentStore(temp.newFolder(),temp.newFolder());
+        for(String user:new String[]{"请分析以下附件。","请比较这两个文档"}){
+            String id=store.current(true).id;
+            String prompt=user+"\n\n[附件消息 "+java.util.UUID.randomUUID()+"]\n以下是用户选择的附件内容：\n[文件 \"sample.txt\"]\nPRIVATE_DOCUMENT_BODY";
+            store.snapshot(id,"text","running",prompt,true,null);
+            IdeAgentStore.Conversation saved=store.load(id);assertEquals(user,saved.title);assertEquals(prompt,saved.lastPrompt);
+            store.rename(id,"自定附件标题");store.snapshot(id,"text","running",prompt,true,null);assertEquals("自定附件标题",store.load(id).title);
+        }
+    }
     @Test public void scopesProjectFactsButSharesUserPreferencesAndPreservesThemWhenDeletingChats()throws Exception {
         File root=temp.newFolder();IdeAgentStore a=new IdeAgentStore(root,temp.newFolder()),b=new IdeAgentStore(root,temp.newFolder());
         a.memory(false,"只属于项目 A");a.memory(true,"使用中文回答");assertEquals("",b.memory(false));assertEquals("使用中文回答",b.memory(true));

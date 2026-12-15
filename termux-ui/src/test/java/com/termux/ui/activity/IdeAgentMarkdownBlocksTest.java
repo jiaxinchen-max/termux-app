@@ -17,28 +17,35 @@ public class IdeAgentMarkdownBlocksTest {
     private IdeAgentMarkdown markdown;
     @Before public void create(){Context context=new ContextThemeWrapper(RuntimeEnvironment.getApplication(),R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);markdown=new IdeAgentMarkdown(new TextView(context),()->{});}
     @After public void close(){markdown.close();}
-    @Test public void preservesFormattedLongCodeTablesLinksAndUnicodeInBoundedViews(){
+    @Test public void preservesWholeFormattedMessageTablesLinksAndUnicode(){
         String code="int number = 42;\n".repeat(2000);
         List<Spanned> blocks=markdown.blocks("```java\n"+code+"```\n\n[link][r]\n\n[r]: https://example.org",false,false);
         StringBuilder plain=new StringBuilder();Set<String> spans=new HashSet<>();
-        for(Spanned block:blocks){assertTrue("Unbounded text view",block.length()<=4096);plain.append(block);for(Object span:block.getSpans(0,block.length(),Object.class))spans.add(span.getClass().getSimpleName());}
+        for(Spanned block:blocks){assertEquals(1,blocks.size());plain.append(block);for(Object span:block.getSpans(0,block.length(),Object.class))spans.add(span.getClass().getSimpleName());}
         assertTrue(plain.toString(),plain.toString().contains(code.trim()));assertTrue(spans.toString(),spans.contains("CodeBlockSpan"));assertTrue(spans.contains("LinkSpan"));assertTrue(spans.contains("ForegroundColorSpan"));
         blocks=markdown.blocks("😀正文".repeat(20000),false,true);plain.setLength(0);
-        for(Spanned block:blocks){assertTrue(block.length()<=4096);assertFalse(Character.isHighSurrogate(block.charAt(block.length()-1)));plain.append(block);}
+        for(Spanned block:blocks){assertEquals(1,blocks.size());assertFalse(Character.isHighSurrogate(block.charAt(block.length()-1)));plain.append(block);}
         assertEquals("😀正文".repeat(20000),plain.toString());
         assertTrue(markdown.blocks("| A | B |\n| --- | --- |\n| v | x |",false,false).stream().anyMatch(b->b.getSpans(0,b.length(),io.noties.markwon.ext.tables.TableSpan.class).length>0));
     }
-    @Test public void completedBlocksDoNotReparseWhenTailGrowsAndCacheShrinks(){
-        String prefix="**completed**\n\n```java\nint n=1;\n```\n\n";
-        markdown.blocks(prefix+"tail",false,false);long before=markdown.statistics()[0];
-        markdown.blocks(prefix+"tail grows",false,false);long[] after=markdown.statistics();
-        assertEquals("Only active tail should be parsed",10,after[0]-before);assertTrue(after[1]>=2);
+    @Test public void completedMessagesReuseCacheWhileChangedMessagesReparse(){
+        String source="**completed**\n\n```java\nint n=1;\n```\n\ntail";
+        markdown.blocks(source,false,false);long before=markdown.statistics()[0];
+        markdown.blocks(source,false,false);long[] after=markdown.statistics();
+        assertEquals(before,after[0]);assertTrue(after[1]>0);
         markdown.trimFragments(1);assertTrue(markdown.statistics()[2]<=1);
     }
-    @Test public void incompleteStructuredStreamingBlocksStayHidden(){
-        String source="visible\n\n```java\nint unfinished";
-        StringBuilder text=new StringBuilder();for(Spanned part:markdown.blocks(source,true,false))text.append(part);
-        assertTrue(text.toString().contains("visible"));assertFalse(text.toString().contains("unfinished"));
+    @Test public void unfinishedCodeAndTableAreVisibleDuringStreaming()throws Exception {
+        for(String source:Arrays.asList("visible\n\n```java\nint unfinished", "| Name | Value |\n| --- | --- |\n| received | text |\n")){
+            List<Spanned> blocks=markdown.blocks(source,true,false);assertEquals(1,blocks.size());
+            Spanned text=blocks.get(0);
+            if(source.contains("unfinished"))assertTrue(text.toString().contains("unfinished"));
+            else{
+                java.lang.reflect.Field field=io.noties.markwon.ext.tables.TableRowSpan.class.getDeclaredField("cells");field.setAccessible(true);
+                StringBuilder cells=new StringBuilder();for(io.noties.markwon.ext.tables.TableRowSpan row:text.getSpans(0,text.length(),io.noties.markwon.ext.tables.TableRowSpan.class))for(Object cell:(List<?>)field.get(row))cells.append(((io.noties.markwon.ext.tables.TableRowSpan.Cell)cell).text());
+                assertTrue(cells.toString(),cells.toString().contains("received"));
+            }
+        }
     }
     @Test public void recycledImagesNeverShareTheirDrawableOrViewCallbacks(){
         Spanned cached=markdown.blocks("![fixture](data:image/png;base64,AAAA)",false,false).get(0);
@@ -52,8 +59,8 @@ public class IdeAgentMarkdownBlocksTest {
     }
     @Test public void tableCallbacksAreIsolatedPerMessageAndReleasedOnRecycle()throws Exception {
         String source="| A | B |\n| --- | --- |\n| v | x |";
-        Spanned left=markdown.blocks(source,false,false,new com.termux.ui.ide.agent.IdeAgentTextBlocks.Cursor()).get(0);
-        Spanned right=markdown.blocks(source,false,false,new com.termux.ui.ide.agent.IdeAgentTextBlocks.Cursor()).get(0);
+        Spanned left=markdown.blocks(source,false,false,new Object()).get(0);
+        Spanned right=markdown.blocks(source,false,false,new Object()).get(0);
         io.noties.markwon.ext.tables.TableRowSpan a=left.getSpans(0,left.length(),io.noties.markwon.ext.tables.TableRowSpan.class)[0];
         io.noties.markwon.ext.tables.TableRowSpan b=right.getSpans(0,right.length(),io.noties.markwon.ext.tables.TableRowSpan.class)[0];assertNotSame(a,b);
         TextView target=new TextView(RuntimeEnvironment.getApplication());markdown.bind(target,left);

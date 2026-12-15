@@ -9,8 +9,8 @@ import java.util.*;
 
 /** Local Markdown images are restricted to this project and this conversation's previews. */
 final class IdeAgentLocalImages extends SchemeHandler {
-    private final File project,previews;
-    IdeAgentLocalImages(File project,File conversation){this.project=project;previews=conversation==null?null:new File(conversation,"images");}
+    private final File project,previews,attachments;
+    IdeAgentLocalImages(File project,File conversation){this.project=project;previews=conversation==null?null:new File(conversation,"images");attachments=conversation==null?null:new File(conversation,"attachments");}
     @Override public Collection<String> supportedSchemes(){return Collections.singletonList("file");}
     String destination(String raw)throws IOException{return checked(raw).toURI().toASCIIString();}
     File checked(String raw)throws IOException {
@@ -18,7 +18,7 @@ final class IdeAgentLocalImages extends SchemeHandler {
         if(scheme!=null&&!scheme.equals("file")||uri.getAuthority()!=null&&!uri.getAuthority().isEmpty()||uri.getQuery()!=null||uri.getFragment()!=null)throw new IOException("Unsupported local image URI");
         String path=uri.getPath();if(path==null||path.isEmpty())throw new IOException("Missing image path");
         File file=new File(path);if(!file.isAbsolute()){if(project==null)throw new IOException("No project image root");file=new File(project,path);}file=file.getCanonicalFile();
-        if(!within(project,file)&&!within(previews,file))throw new IOException("Image is outside this project/conversation");
+        if(!within(project,file)&&!within(previews,file)&&!within(attachments,file))throw new IOException("Image is outside this project/conversation");
         if(within(project,file))for(String part:file.getPath().substring(project.getCanonicalPath().length()).split("/"))if(Arrays.asList(".git",".ssh",".npmrc",".netrc",".pypirc").contains(part)||part.equals(".env")||part.startsWith(".env.")||part.matches(".*\\.(jks|keystore|pem|key)$"))throw new IOException("Protected image path");
         return file;
     }

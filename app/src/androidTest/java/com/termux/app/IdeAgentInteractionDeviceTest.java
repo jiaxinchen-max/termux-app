@@ -59,7 +59,7 @@ public class IdeAgentInteractionDeviceTest {
         }finally{if(client!=null){client.close();client.awaitClosed(12000);}ws.deleteTree(project);IdeAgentMemoryDeviceTest.remove(new IdeAgentStore(new File(app.getNoBackupFilesDir(),"ide-agent"),project).projectDirectory.toPath());}
     }
 
-    @Test(timeout=90000) public void thinkingAndProseStreamWhileStructuredBlocksWait()throws Exception {
+    @Test(timeout=90000) public void thinkingAndProseStreamWhileCodeAndTablesStayVisible()throws Exception {
         IdeWorkspace ws=new IdeWorkspace(new File(app.getFilesDir(),"home/projects"));File project=ws.project("AgentBlocks-"+UUID.randomUUID());assertTrue(project.mkdir());ws.markCreated(project);IdeAgentClient client=null;
         android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(4,4,android.graphics.Bitmap.Config.ARGB_8888);bitmap.eraseColor(android.graphics.Color.BLUE);ByteArrayOutputStream png=new ByteArrayOutputStream();bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,png);bitmap.recycle();
         String image=android.util.Base64.encodeToString(png.toByteArray(),android.util.Base64.NO_WRAP);
@@ -75,9 +75,9 @@ public class IdeAgentInteractionDeviceTest {
                 scenario.onActivity(a->{try{Object session=field(a,IdeActivity.class,"session");Field f=session.getClass().getDeclaredField("agent");f.setAccessible(true);IdeAgentClient old=(IdeAgentClient)f.get(session);if(old!=null)old.close();f.set(session,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception e){throw new RuntimeException(e);}});
                 client.prompt("BLOCK_STREAM");await(scenario,a->owner.running&&messageText(a.findViewById(R.id.ide_agent_transcript),"THOUGHT_LIVE")!=null,20000);
                 await(scenario,a->owner.transcript().contains("CODE_PENDING")&&!owner.transcript().contains("CODE_DONE")&&messageText(a.findViewById(R.id.ide_agent_transcript),"PROSE_LIVE")!=null,10000);
-                scenario.onActivity(a->assertNull("Unclosed code was rendered",messageText(a.findViewById(R.id.ide_agent_transcript),"CODE_PENDING")));codeGate.countDown();
+                await(scenario,a->messageText(a.findViewById(R.id.ide_agent_transcript),"CODE_PENDING")!=null,5000);assertTrue(owner.running);codeGate.countDown();
                 await(scenario,a->owner.transcript().contains("TABLE_PENDING")&&!owner.transcript().contains("TABLE_DONE")&&messageText(a.findViewById(R.id.ide_agent_transcript),"CODE_DONE")!=null,10000);
-                scenario.onActivity(a->{assertNull("Incomplete table was rendered",messageText(a.findViewById(R.id.ide_agent_transcript),"TABLE_PENDING"));assertTrue(hasSpan(messageText(a.findViewById(R.id.ide_agent_transcript),"CODE_DONE"),"CodeBlockSpan"));});tableGate.countDown();
+                await(scenario,a->messageText(a.findViewById(R.id.ide_agent_transcript),"TABLE_PENDING")!=null,5000);scenario.onActivity(a->assertTrue(hasSpan(messageText(a.findViewById(R.id.ide_agent_transcript),"CODE_DONE"),"CodeBlockSpan")));assertTrue(owner.running);tableGate.countDown();
                 await(scenario,a->owner.transcript().contains("IMAGE_PENDING")&&!owner.transcript().contains("IMAGE_DONE")&&messageText(a.findViewById(R.id.ide_agent_transcript),"TABLE_DONE")!=null,10000);
                 scenario.onActivity(a->{CharSequence text=messageText(a.findViewById(R.id.ide_agent_transcript),"TABLE_DONE");assertTrue(hasSpan(text,"TableSpan"));assertFalse("Partial image was rendered",hasSpan(text,"AsyncDrawableSpan"));});imageGate.countDown();
                 AtomicReference<String> imageState=new AtomicReference<>();
@@ -117,6 +117,12 @@ public class IdeAgentInteractionDeviceTest {
         IdeAgentClient client=null;
         try(IdeAgentMemoryDeviceTest.Model model=new IdeAgentMemoryDeviceTest.Model()){
             model.tokenDelayMillis=10;AtomicBoolean appended=new AtomicBoolean();
+            CountDownLatch firstCheckpoint=new CountDownLatch(1),scrollCheckpoint=new CountDownLatch(1);AtomicBoolean firstPaused=new AtomicBoolean(),scrollPaused=new AtomicBoolean();
+            model.onStream=(field,sent)->{
+                if(!field.equals("content"))return;
+                CountDownLatch gate=sent.contains("line 020")&&firstPaused.compareAndSet(false,true)?firstCheckpoint:sent.contains("line 070")&&scrollPaused.compareAndSet(false,true)?scrollCheckpoint:null;
+                if(gate!=null)try{assertTrue("UI checkpoint was not released",gate.await(30,TimeUnit.SECONDS));}catch(InterruptedException error){throw new RuntimeException(error);}
+            };
             model.reply=request->{
                 if(model.requests.get()==1)return IdeAgentMemoryDeviceTest.answer(longAnswer());
                 assertEquals("CHANGE",IdeAgentMemoryDeviceTest.lastUser(request));appended.set(true);model.tokenDelayMillis=0;return IdeAgentMemoryDeviceTest.answer("CHANGED_OK");
@@ -166,12 +172,13 @@ public class IdeAgentInteractionDeviceTest {
                 });
                 await(scenario,a->ViewCompat.getRootWindowInsets(a.findViewById(R.id.ide_agent_prompt)).isVisible(WindowInsetsCompat.Type.ime()),10000);
                 scenario.onActivity(a->{EditText input=a.findViewById(R.id.ide_agent_prompt);
-                    a.findViewById(R.id.ide_agent_send).performClick();assertEquals("",input.getText().toString());assertFalse(input.hasFocus());assertTrue(owner.running);assertEquals(1,owner.pendingMessages());
+                    a.findViewById(R.id.ide_agent_send).performClick();assertEquals("",input.getText().toString());assertFalse(input.hasFocus());assertTrue(owner.running); // The SDK may already have consumed steering; CHANGED_OK below verifies delivery.
                 });
                 await(scenario,a->!ViewCompat.getRootWindowInsets(a.findViewById(R.id.ide_agent_prompt)).isVisible(WindowInsetsCompat.Type.ime()),5000);
+                firstCheckpoint.countDown();
                 await(scenario,a->messageText(a.findViewById(R.id.ide_agent_transcript),"line 050")!=null,10000);
                 scenario.onActivity(a->{RecyclerView scroll=a.findViewById(R.id.ide_agent_transcript);assertTrue("Stream did not follow bottom",bottom(scroll)<60);});
-                onView(withId(R.id.ide_agent_scroll)).perform(swipeDown());SystemClock.sleep(600); // Let the RecyclerView gesture settle while the stream continues.
+                onView(withId(R.id.ide_agent_scroll)).perform(swipeDown());scrollCheckpoint.countDown();SystemClock.sleep(600); // Let the RecyclerView gesture settle while the stream continues.
                 AtomicInteger paused=new AtomicInteger();scenario.onActivity(a->paused.set(((RecyclerView)a.findViewById(R.id.ide_agent_transcript)).computeVerticalScrollOffset()));SystemClock.sleep(400);
                 scenario.onActivity(a->{RecyclerView scroll=a.findViewById(R.id.ide_agent_transcript);assertEquals("Reading history must not jump",paused.get(),scroll.computeVerticalScrollOffset());end(scroll);});
                 await(scenario,a->!owner.running,20000);model.check();assertTrue(appended.get());assertTrue(owner.transcript(),owner.transcript().contains("CHANGED_OK"));
@@ -287,8 +294,19 @@ public class IdeAgentInteractionDeviceTest {
         ViewGroup grid=pager.keys();for(int i=0;i<grid.getChildCount();i++)if(key.contentEquals(grid.getChildAt(i).getContentDescription())){grid.getChildAt(i).performClick();return;}fail("Missing key "+key);
     }
     private static CharSequence messageText(View view,String marker){
-        if(view instanceof RecyclerView){try{Object adapter=((RecyclerView)view).getAdapter();if(adapter==null)return null;Field items=adapter.getClass().getDeclaredField("items");items.setAccessible(true);android.text.SpannableStringBuilder document=new android.text.SpannableStringBuilder();int position=0;for(Object item:(List<?>)items.get(adapter)){Field text=item.getClass().getDeclaredField("text");text.setAccessible(true);CharSequence styled=(CharSequence)text.get(item);RecyclerView.ViewHolder holder=((RecyclerView)view).findViewHolderForAdapterPosition(position++);if(holder!=null){TextView body=holder.itemView.findViewById(R.id.ide_agent_message_body);if(body==null)body=holder.itemView.findViewById(R.id.ide_agent_message_images);if(body!=null)styled=body.getText();}document.append(styled);}return document.toString().contains(marker)?document:null;}catch(Exception error){throw new RuntimeException(error);}}
-        if(view instanceof TextView&&view.getId()==R.id.ide_agent_message_body&&((TextView)view).getText().toString().contains(marker))return ((TextView)view).getText();if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){CharSequence value=messageText(group.getChildAt(i),marker);if(value!=null)return value;}}return null;}
+        if(view instanceof RecyclerView){try{Object adapter=((RecyclerView)view).getAdapter();if(adapter==null)return null;Field items=adapter.getClass().getDeclaredField("items");items.setAccessible(true);android.text.SpannableStringBuilder document=new android.text.SpannableStringBuilder();int position=0;for(Object item:(List<?>)items.get(adapter)){Field text=item.getClass().getDeclaredField("text");text.setAccessible(true);CharSequence styled=(CharSequence)text.get(item);RecyclerView.ViewHolder holder=((RecyclerView)view).findViewHolderForAdapterPosition(position++);if(holder!=null){TextView body=holder.itemView.findViewById(R.id.ide_agent_message_body);if(body==null)body=holder.itemView.findViewById(R.id.ide_agent_message_images);if(body!=null)styled=body.getText();}document.append(styled);}return containsRenderedText(document,marker)?document:null;}catch(Exception error){throw new RuntimeException(error);}}
+        if(view instanceof TextView&&view.getId()==R.id.ide_agent_message_body&&containsRenderedText(((TextView)view).getText(),marker))return ((TextView)view).getText();if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){CharSequence value=messageText(group.getChildAt(i),marker);if(value!=null)return value;}}return null;}
+    private static boolean containsRenderedText(CharSequence value,String marker){
+        if(value.toString().contains(marker))return true;
+        if(value instanceof android.text.Spanned)try{
+            for(Object span:((android.text.Spanned)value).getSpans(0,value.length(),Object.class)){
+                if(!span.getClass().getName().equals("io.noties.markwon.ext.tables.TableRowSpan"))continue;
+                Field cells=span.getClass().getDeclaredField("cells");cells.setAccessible(true);
+                for(Object cell:(List<?>)cells.get(span))if(cell.getClass().getMethod("text").invoke(cell).toString().contains(marker))return true;
+            }
+        }catch(Exception error){throw new RuntimeException(error);}
+        return false;
+    }
     private static int bottom(RecyclerView scroll){return scroll.canScrollVertically(1)?1000:0;}
     private static void home(RecyclerView scroll){navigate(scroll,"HOME");}
     private static void end(RecyclerView scroll){navigate(scroll,"END");}

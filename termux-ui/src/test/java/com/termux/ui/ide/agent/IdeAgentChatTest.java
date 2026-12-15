@@ -25,6 +25,20 @@ public class IdeAgentChatTest {
         Files.write(journal.toPath(),"{\"type\":\"message\",\"id\":\"d\",\"parentId\":\"c\",\"message\":{\"role\":\"user\",\"content\":\"live\"}}\n".getBytes(StandardCharsets.UTF_8),java.nio.file.StandardOpenOption.APPEND);
         List<IdeAgentChat.Message> messages=source.read();assertEquals(2,messages.size());assertEquals("question",messages.get(0).text);assertEquals("selected",messages.get(1).text);
     }
+    @Test public void adjacentSdkTextBlocksMergeOnlyWithinNaturalBoundaries()throws Exception {
+        File dir=temporary.newFolder(),sdk=new File(dir,"sdk");assertTrue(sdk.mkdir());File journal=new File(sdk,"history.jsonl");
+        org.json.JSONArray blocks=new org.json.JSONArray();
+        for(String[] part:new String[][]{{"thinking","think "},{"thinking","more"},{"text","first\n\n"},{"text","1. one\n\n2. two"},{"toolCall","read"},{"text","after tool"},{"thinking","second thought"},{"text","final"}}){
+            blocks.put(new org.json.JSONObject().put("type",part[0]).put(part[0].equals("thinking")?"thinking":"text",part[1]));
+        }
+        String original=new org.json.JSONObject().put("type","message").put("id","a").put("parentId",org.json.JSONObject.NULL).put("message",new org.json.JSONObject().put("role","assistant").put("content",blocks)).toString()+"\n";
+        Files.write(journal.toPath(),original.getBytes(StandardCharsets.UTF_8));
+        List<IdeAgentChat.Message> messages=new IdeAgentChat.Source(dir,"",null).read();
+        assertEquals(5,messages.size());assertEquals(IdeAgentChat.THINKING,messages.get(0).role);assertEquals("think more",messages.get(0).text);
+        assertEquals("first\n\n1. one\n\n2. two",messages.get(1).text);assertEquals("after tool",messages.get(2).text);
+        assertEquals(IdeAgentChat.THINKING,messages.get(3).role);assertEquals("final",messages.get(4).text);
+        assertEquals(original,new String(Files.readAllBytes(journal.toPath()),StandardCharsets.UTF_8));
+    }
     @Test public void missingSdkJournalRetainsExistingHistory(){List<IdeAgentChat.Message> messages=new IdeAgentChat.Source(temporary.getRoot(),"legacy history",null).read();assertEquals(1,messages.size());assertEquals("legacy history",messages.get(0).text);}
     @Test public void activityIsTransientAndNeverPrefixesTheAnswer(){
         IdeAgentChat.Buffer b=new IdeAgentChat.Buffer();b.append("Agent","");b.activity("正在思考 · 已接收 200 字符");assertTrue(b.snapshot(true).get(0).text.contains("200"));assertTrue(b.snapshot(false).isEmpty());b.delta("answer");assertEquals("answer",b.snapshot(true).get(0).text);

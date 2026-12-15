@@ -1,6 +1,7 @@
 // MIT pi coding agent SDK adapter. The upstream engine and dependencies are installed on demand.
 // stdin/stdout use bounded JSONL. Credentials arrive through stdin and remain in memory.
 import fs from 'node:fs';
+import {attachmentImages,runAttachedPrompt} from './attachments.mjs';
 import {unlimitedRequests,requestTransport} from './request-policy.mjs';
 import {UI_TOOLS,uiDefinitions} from './ui-tools.mjs';
 import path from 'node:path';
@@ -14,7 +15,8 @@ import {decision,IDE_TOOLS,ideChannel,ideDefinitions,subagents,outputTransport} 
 let session, key = '', root, checkedPath, active = false, closing = false;
 const approvals = new Map();
 const steering = new Map();
-let initialUser = false,delegates;
+let initialUser = false,delegates,conversation;
+const queuedImages=new Map();
 const redact = value => key ? String(value).split(key).join('[REDACTED]') : String(value);
 const safeJson = value => credentialSafeJson(value,redact);
 const emit = event => process.stdout.write(safeJson(event) + '\n');
@@ -31,7 +33,7 @@ function approve(tool, input) {
 
 async function configure(config) {
   if (session) throw new Error('Agent 已配置');
-  key = config.apiKey;
+  key = config.apiKey;conversation=config.conversation;
   const knownTools=['read','ls','find','grep','write','edit','bash','memory','update_plan',...IDE_TOOLS,...UI_TOOLS,'subagent'];
   if(config.tools!==undefined&&(!Array.isArray(config.tools)||config.tools.some(name=>!knownTools.includes(name))))throw new Error('工具配置无效');
   const allowedTools=new Set(config.tools??knownTools),mode=config.mode??'manual';
@@ -149,6 +151,7 @@ async function configure(config) {
       const text=typeof event.message.content==='string'?event.message.content:event.message.content?.filter(c=>c.type==='text').map(c=>c.text).join('\n');
       if(initialUser)initialUser=false;
       else for(const [id,value] of steering)if(value===text){steering.delete(id);emit({type:'steering_consumed',id});break;}
+      queuedImages.delete(text);
     }
     if(event.type==='message_update'){
       const delta=event.assistantMessageEvent;
@@ -196,24 +199,15 @@ async function command(value) {
   }
   if (!['prompt','steer'].includes(value.type) || !session) throw new Error('Agent 尚未就绪');
   if (!value.text?.trim() || value.text.length > 64000) throw new Error('消息为空或过长');
-  const text=redact(value.text);
-  if(value.type==='steer')steering.set(value.id,text);
-  if(active){await session.steer(text);return;}
+  const text=redact(value.text),images=attachmentImages(conversation,value.images??[]);
+  if(value.type==='steer'){steering.set(value.id,text);queuedImages.set(text,images);}
+  if(active){queuedImages.set(text,images);await session.steer(text,images);return;}
   active = true;
   try {
     initialUser=value.type==='prompt';
-    await session.prompt(text,{expandPromptTemplates:false});
-    // A message may arrive after the SDK's last queue check but before prompt() returns.
-    // Reuse its public queue API and run that message rather than strand it until another turn.
-    while(!closing && session.pendingMessageCount>0){
-      const queued=session.clearQueue().steering;
-      if(!queued.length)break;
-      const next=session.prompt(queued[0],{expandPromptTemplates:false});
-      for(const message of queued.slice(1))await session.steer(message);
-      await next;
-    }
+    await runAttachedPrompt(session,text,images,next=>({text:next,images:queuedImages.get(next)||[]}),()=>!closing);
   }
-  finally { await delegates?.stop();active = false; initialUser=false; emit({type: 'done'}); }
+  finally { await delegates?.stop();queuedImages.clear();active = false; initialUser=false; emit({type: 'done'}); }
 }
 
 let buffer = Buffer.alloc(0);
@@ -225,7 +219,7 @@ process.stdin.on('data', chunk => {
     buffer = buffer.subarray(newline + 1);
     if (line.length > 524288) { emit({type: 'error', message: 'Agent 指令过长'}); continue; }
     try { const value=JSON.parse(line);command(value).catch(e => {
-      if(value.type==='steer'){steering.delete(value.id);emit({type:'steering_rejected',id:value.id,message:errorText(e),idle:!active});}
+      if(value.type==='steer'){steering.delete(value.id);queuedImages.delete(value.text);emit({type:'steering_rejected',id:value.id,message:errorText(e),idle:!active});}
       else emit({type:'error',message:errorText(e),fatal:!session});
     }); }
     catch (e) { emit({type: 'error', message: errorText(e)}); }

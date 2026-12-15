@@ -1,12 +1,15 @@
+import {imagePersistence} from './attachments.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 /** Typed raster payloads are binary, not text; redacting base64 corrupts short-key sessions. */
 export function credentialSafeJson(value,redact){
-  const raster=data=>typeof data==='string'&&data.length<=327680&&/^(?:\/9j\/|iVBORw0KGgo)/.test(data)&&/^[A-Za-z0-9+/]+={0,2}$/.test(data);
+  const raster=data=>typeof data==='string'&&data.length<=Math.ceil(4*1024*1024/3)*4&&/^(?:\/9j\/|iVBORw0KGgo)/.test(data)&&/^[A-Za-z0-9+/]+={0,2}$/.test(data);
   return JSON.stringify(value,function(name,entry){
     if(typeof entry!=='string')return entry;
+    if(this.type==='image'&&((name==='type'&&entry==='image')||(name==='mimeType'&&['image/jpeg','image/png'].includes(entry))))return entry;
+    if(name==='termuxImage'&&this.type==='image'&&/^images\/[a-f0-9]{64}\.(png|jpg)$/.test(entry))return entry;
     if(name==='data'&&this.type==='image'&&['image/jpeg','image/png'].includes(this.mimeType)&&raster(entry))return entry;
     if(name==='url'&&/^data:image\/(?:jpeg|png);base64,/.test(entry)&&raster(entry.slice(entry.indexOf(',')+1)))return entry;
     return redact(entry);
@@ -93,5 +96,5 @@ export function persistentSession(sdk, config, redact) {
     const text=typeof previous?.content==='string'?previous.content:previous?.content?.filter(c=>c.type==='text').map(c=>c.text).join('\n');
     if(text!==config.recoverPrompt)manager.appendMessage({role:'user',content:config.recoverPrompt,timestamp:Date.now()});
   }
-  return manager;
+  return imagePersistence(manager,config.conversation);
 }

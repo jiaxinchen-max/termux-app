@@ -37,7 +37,7 @@ public final class UiAgent implements Application.ActivityLifecycleCallbacks,Sha
     private UiAgentTools tools;
     private UiAgentScope scope;
     private File storeRoot;
-    private final Runnable reap=new Runnable(){public void run(){if(client!=null&&(overlay==null||overlay.panel==null)){if(client.running)main.postDelayed(this,30000);else{client.close();client=null;}}}};
+    private final Runnable reap=new Runnable(){public void run(){if(client!=null&&(overlay==null||overlay.panel==null)){boolean attaching=false;try{IdeAgentAttachments.Draft draft=IdeAgentAttachments.draft(client.transcriptDirectory());attaching=draft.returning||draft.busy||draft.pdf!=null;}catch(Exception ignored){}if(client.running||attaching)main.postDelayed(this,30000);else{client.close();client=null;}}}};
     private UiAgent(Application app){this.app=app;storeRoot=new File(app.getNoBackupFilesDir(),"ui-agent");prefs=app.getSharedPreferences(PREFERENCES,0);prefs.registerOnSharedPreferenceChangeListener(this);app.registerActivityLifecycleCallbacks(this);}
     public static synchronized void install(Application app){if(instance==null&&Build.VERSION.SDK_INT>=26)instance=new UiAgent(app);}
     public static boolean dismiss(Activity activity){if(instance==null||instance.overlay==null||instance.overlay.activity!=activity||instance.overlay.card==null)return false;instance.overlay.minimize();return true;}
@@ -54,10 +54,10 @@ public final class UiAgent implements Application.ActivityLifecycleCallbacks,Sha
         return value;
     }
     private static boolean supports(Activity a){String name=a.getClass().getName();return a instanceof UiAgentTarget||name.startsWith("com.termux.ui.activity.")||name.startsWith("com.termux.ui.desktop.activity.")||name.startsWith("com.termux.ui.wine.activity.");}
-    @Override public void onActivityResumed(Activity a){if(!supports(a))return;detach();current=new WeakReference<>(a);switchPage(a);if(tools!=null&&client!=null&&client.running)tools.follow(a);if(enabled(app))a.getWindow().getDecorView().post(()->{if(isCurrent(a)&&enabled(app)&&overlay==null)overlay=new Overlay(a);});}
+    @Override public void onActivityResumed(Activity a){if(!supports(a))return;detach();current=new WeakReference<>(a);switchPage(a);if(tools!=null&&client!=null&&client.running)tools.follow(a);if(enabled(app))a.getWindow().getDecorView().post(()->{if(isCurrent(a)&&enabled(app)&&overlay==null){overlay=new Overlay(a);try{if(client!=null){IdeAgentAttachments.Draft draft=IdeAgentAttachments.draft(client.transcriptDirectory());if(draft.returning){draft.returning=false;overlay.open();}}}catch(Exception error){android.util.Log.w("TermuxUiAgent","Cannot restore attachment draft",error);}}});}
     @Override public void onActivityPaused(Activity a){if(current.get()==a){detach();current.clear();}}
     @Override public void onActivityDestroyed(Activity a){if(current.get()==a){detach();current.clear();}}
-    @Override public void onSharedPreferenceChanged(SharedPreferences p,String key){if(!"enabled".equals(key))return;main.post(()->{Activity a=current.get();detach();if(!enabled(app)){if(client!=null)client.close();client=null;}else if(a!=null&&isCurrent(a))overlay=new Overlay(a);});}
+    @Override public void onSharedPreferenceChanged(SharedPreferences p,String key){if(!"enabled".equals(key))return;main.post(()->{Activity a=current.get();detach();if(!enabled(app)){if(client!=null)client.close();client=null;}else if(a!=null&&isCurrent(a)){overlay=new Overlay(a);try{if(client!=null){IdeAgentAttachments.Draft draft=IdeAgentAttachments.draft(client.transcriptDirectory());if(draft.returning){draft.returning=false;overlay.open();}}}catch(Exception error){android.util.Log.w("TermuxUiAgent","Cannot restore attachment draft",error);}}});}
     private void detach(){if(overlay!=null){overlay.close();overlay=null;}main.removeCallbacks(reap);main.postDelayed(reap,30000);}
     public static void pageChanged(Activity activity){if(instance!=null&&isCurrent(activity))instance.switchPage(activity);}
     private void switchPage(Activity activity){

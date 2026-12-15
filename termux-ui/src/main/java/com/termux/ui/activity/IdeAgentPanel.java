@@ -39,6 +39,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     private final TextView plan;
     private final EditText prompt;
     private final IdeAgentKeysBar keyboard;
+    private final IdeAgentAttachmentComposer attachments;
     private final IdeAgentChatView scroll;
     private final ImageButton send;
     private final Button stop;
@@ -95,6 +96,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         prompt.setBackgroundColor(Color.TRANSPARENT);prompt.setPadding(dp(8),dp(6),dp(8),dp(6));
         prompt.setMinLines(2);prompt.setMaxLines(5);prompt.setGravity(Gravity.TOP);prompt.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         composer.addView(prompt,new LayoutParams(-1,-2));
+        attachments=new IdeAgentAttachmentComposer(context,prompt,composer);
         LinearLayout actions=new LinearLayout(context);actions.setGravity(Gravity.CENTER_VERTICAL);
         Button attach=tool(actions,R.string.ide_agent_context,R.drawable.local_games_ic_add,()->{});attach.setId(R.id.ide_agent_context);
         attach.setOnClickListener(v->contextMenu(v));
@@ -114,14 +116,17 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         client=host.client(false);keyboard=host.keyboard(prompt,()->!detached&&isShown(),this::navigateConversation);client.listen(this);
     }
     private void send() {
-        String text=prompt.getText().toString().trim();if(text.isEmpty())return;
+        String text=prompt.getText().toString().trim();if(text.isEmpty()&&!attachments.hasAttachments())return;
+        if(attachments.importing()){Toast.makeText(getContext(),"附件仍在导入，请稍候",Toast.LENGTH_LONG).show();return;}
         if(deleting)return;
         if(text.length()>64000){Toast.makeText(getContext(),"消息不能超过 64000 字符",Toast.LENGTH_LONG).show();return;}
         try{
             if(!client.configured()){settings.run();return;}
             host.beforeSend(()->{
                 try{if(client.closed()){client.listen(null);client=host.client(false);client.listen(this);}
-                    if(client.running)client.steer(text);else {client.prompt(text);if(!client.running)return;}
+                    IdeAgentAttachments.Message message=attachments.message(text);
+                    if(client.running)client.steer(message);else {client.prompt(message);if(!client.running)return;}
+                    attachments.sent();
                     following=true;prompt.setText("");
                     InputMethodManager ime=(InputMethodManager)getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
                     if(ime!=null)ime.hideSoftInputFromWindow(prompt.getWindowToken(),0);
@@ -132,6 +137,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     }
     @Override public void changed() {
         if(detached)return;
+        attachments.bind(client);
         if(approval!=null&&client.approval==null){approval.dismiss();approval=null;shownApproval=null;}
         status.setText(client.title+"\n"+client.status);send.setEnabled(!deleting);
         android.graphics.drawable.Drawable action=androidx.appcompat.content.res.AppCompatResources.getDrawable(getContext(),R.drawable.ide_agent_ic_send).mutate();
@@ -209,6 +215,8 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     }
     private void contextMenu(View anchor){
         androidx.appcompat.widget.PopupMenu popup=new androidx.appcompat.widget.PopupMenu(new androidx.appcompat.view.ContextThemeWrapper(getContext(),R.style.ThemeOverlay_TermuxLocalGames_IdePopup),anchor);
+        popup.getMenu().add("选择图片").setIcon(android.R.drawable.ic_menu_gallery).setOnMenuItemClickListener(i->{attachments.choose(true);return true;});
+        popup.getMenu().add("选择文件").setIcon(android.R.drawable.ic_menu_upload).setOnMenuItemClickListener(i->{attachments.choose(false);return true;});
         String selection=host.selection();
         popup.getMenu().add(host.global()?R.string.ui_agent_attach_context:R.string.ide_agent_attach_selection).setIcon(R.drawable.ide_ic_selection).setEnabled(!selection.isEmpty()).setOnMenuItemClickListener(i->{prompt.append((prompt.length()==0?"":"\n")+selection);return true;});
         popup.setForceShowIcon(true);popup.show();
@@ -337,7 +345,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     private boolean atBottom(){return !scroll.canScrollVertically(1);}
     private void scrollToBottom(){int count=scroll.getAdapter()==null?0:scroll.getAdapter().getItemCount();if(count>0){LinearLayoutManager layout=(LinearLayoutManager)scroll.getLayoutManager();layout.setStackFromEnd(true);if(!atBottom())layout.scrollToPosition(count-1);}}
     private void followLatest(){scroll.removeCallbacks(followBottom);if(following)scroll.post(followBottom);}
-    void detach(){detached=true;if(modelPicker!=null)modelPicker.close();keyboard.close();transcript.close();scroll.removeCallbacks(followBottom);client.listen(null);if(approval!=null)approval.dismiss();if(auxiliary!=null)auxiliary.dismiss();}
+    void detach(){detached=true;attachments.close();if(modelPicker!=null)modelPicker.close();keyboard.close();transcript.close();scroll.removeCallbacks(followBottom);client.listen(null);if(approval!=null)approval.dismiss();if(auxiliary!=null)auxiliary.dismiss();}
     private void error(Exception error){Toast.makeText(getContext(),String.valueOf(error.getMessage()),Toast.LENGTH_LONG).show();}
     private Button tool(LinearLayout row,int title,int icon,Runnable click){
         Button button=IdeWorkspaceToolbar.iconButton(getContext(),title,icon);button.setPadding(dp(6),0,dp(6),0);button.setOnClickListener(v->click.run());row.addView(button,new LayoutParams(dp(36),dp(36)));return button;

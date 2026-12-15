@@ -68,6 +68,7 @@ public final class IdeAgentClient implements AutoCloseable {
     public volatile String title;
     public volatile JSONObject approval;
     private String pending, secret = "";
+    private final Map<String,JSONArray> attachmentImages=new HashMap<>();
     private final LinkedHashMap<String,String> steering = new LinkedHashMap<>();
     private final AtomicBoolean refreshPending = new AtomicBoolean();
     private BufferedWriter input;
@@ -118,7 +119,8 @@ public final class IdeAgentClient implements AutoCloseable {
     public synchronized List<IdeAgentToolOutput> toolOutputs(){return new ArrayList<>(toolOutputs);}
     public String redact(String value) { return secret.isEmpty() ? value : value.replace(secret,"[REDACTED]"); }
     private synchronized void append(String role, String value) {
-        chat.append(role,redact(value));transcript.append('\n').append(role).append("\n").append(redact(value)).append('\n'); trim(); changed();
+        IdeAgentAttachments.Message attached=role.startsWith("你")?IdeAgentAttachments.restore(state,value):null;
+        chat.append(role,attached==null?redact(value):redact(attached.display));if(attached!=null)chat.attachImages(attached.previews);transcript.append('\n').append(role).append("\n").append(redact(value)).append('\n'); trim(); changed();
     }
     private synchronized void text(String value) { chat.delta(redact(value));transcript.append(redact(value)); trim(); changed(); }
     private synchronized void persist(String status,boolean newTurn) {
@@ -130,6 +132,11 @@ public final class IdeAgentClient implements AutoCloseable {
     private void changed() { if (refreshPending.compareAndSet(false,true)) main.postDelayed(notifyChanged,60); }
     public synchronized int pendingMessages() { return steering.size(); }
     /** SDK steering is delivered between model/tool steps; an unsent draft is never submitted. */
+    public synchronized void steer(IdeAgentAttachments.Message message)throws Exception {
+        attachmentImages.put(message.text,message.images);try{steer(message.text);}catch(Exception error){attachmentImages.remove(message.text);throw error;}
+    }
+    public synchronized void prompt(IdeAgentAttachments.Message message){attachmentImages.put(message.text,message.images);prompt(message.text);}
+    private JSONObject command(String type,String text)throws Exception{return new JSONObject().put("type",type).put("text",text).put("images",attachmentImages.getOrDefault(text,new JSONArray()));}
     public synchronized void steer(String message) throws Exception {
         if(closed)throw new IOException("Agent 已停止，请重新发送");
         if(!running){prompt(message);return;}
@@ -137,7 +144,7 @@ public final class IdeAgentClient implements AutoCloseable {
         int length=message.length();for(String text:steering.values())length+=text.length();
         if(steering.size()>=8||length>64000)throw new IOException("待处理消息已满，请等待后再发送");
         String id=UUID.randomUUID().toString();steering.put(id,message);
-        try{if(ready)send(new JSONObject().put("type","steer").put("id",id).put("text",message));}
+        try{if(ready)send(command("steer",message).put("id",id));}
         catch(Exception error){steering.remove(id);throw error;}
         changed();
     }
@@ -149,7 +156,7 @@ public final class IdeAgentClient implements AutoCloseable {
         catch(Exception error){failed(error);return;}
         activeSettings=effective(configured);incompleteResponse=false;running=true;lastPrompt=message;append("你",message); append("Agent", "");
         main.removeCallbacks(deadline); if(configured.taskTimeoutSeconds>0)main.postDelayed(deadline, configured.taskTimeoutSeconds*1000L);
-        if (ready) { persist("running",true);if(closed)return;try { send(new JSONObject().put("type","prompt").put("text",message)); } catch(Exception e){ failed(e); } return; }
+        if (ready) { persist("running",true);if(closed)return;try { send(command("prompt",message)); } catch(Exception e){ failed(e); } return; }
         pending=message; status("准备 Agent");
         worker.execute(() -> {
             try {
@@ -205,13 +212,13 @@ public final class IdeAgentClient implements AutoCloseable {
                 if(event.optInt("protocol")!=1)throw new IOException("Agent 协议不匹配");
                 synchronized(this){
                     ready=true;status("处理中");
-                    send(new JSONObject().put("type","prompt").put("text",pending));pending=null;
-                    for(Map.Entry<String,String> entry:steering.entrySet())send(new JSONObject().put("type","steer").put("id",entry.getKey()).put("text",entry.getValue()));
+                    send(command("prompt",pending));attachmentImages.remove(pending);pending=null;
+                    for(Map.Entry<String,String> entry:steering.entrySet())send(command("steer",entry.getValue()).put("id",entry.getKey()));
                 }break;
             case "steering_rejected":
-                synchronized(this){String message=steering.remove(event.optString("id"));if(message!=null)append("追加指令未处理",message+"\n"+event.optString("message"));if(event.optBoolean("idle"))completeTurn();}break;
+                synchronized(this){String message=steering.remove(event.optString("id"));attachmentImages.remove(message);if(message!=null)append("追加指令未处理",message+"\n"+event.optString("message"));if(event.optBoolean("idle"))completeTurn();}break;
             case "steering_consumed":
-                synchronized(this){String message=steering.remove(event.optString("id"));if(message!=null){lastPrompt=message;append("你 · 追加指令",message);append("Agent","");persist("running",true);}}
+                synchronized(this){String message=steering.remove(event.optString("id"));attachmentImages.remove(message);if(message!=null){lastPrompt=message;append("你 · 追加指令",message);append("Agent","");persist("running",true);}}
                 changed();break;
             case "activity":{
                 if("waiting".equals(event.optString("phase")))incompleteResponse=false;
@@ -259,7 +266,7 @@ public final class IdeAgentClient implements AutoCloseable {
     }
     private synchronized void completeTurn() {
         if(!steering.isEmpty()||closed)return;
-        chat.finish();running=false;interrupted=false;approval=null;approvals.clear();ideGrants.clear();persist("idle",false);main.removeCallbacks(deadline);status(incompleteResponse?"未完成：模型未返回完整回答":"就绪");
+        attachmentImages.clear();chat.finish();running=false;interrupted=false;approval=null;approvals.clear();ideGrants.clear();persist("idle",false);main.removeCallbacks(deadline);status(incompleteResponse?"未完成：模型未返回完整回答":"就绪");
         main.post(()->{Listener target=listener;if(target!=null&&!running)target.finished();});
     }
     private synchronized void showApproval(){

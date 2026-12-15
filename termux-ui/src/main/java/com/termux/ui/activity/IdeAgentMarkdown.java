@@ -6,8 +6,6 @@ import android.os.Looper;
 import android.text.Spanned;
 import android.text.SpannableStringBuilder;
 import android.text.SpannedString;
-import android.text.style.LeadingMarginSpan;
-import android.text.style.ReplacementSpan;
 import android.widget.TextView;
 import android.widget.ImageView;
 import android.text.style.ClickableSpan;
@@ -39,7 +37,6 @@ import io.noties.prism4j.Prism4j;
 import io.noties.prism4j.annotations.PrismBundle;
 import com.termux.ui.ide.agent.IdeAgentToolOutput;
 import com.termux.ui.ide.agent.IdeStreamingMarkdown;
-import com.termux.ui.ide.agent.IdeAgentTextBlocks;
 import java.io.File;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
@@ -61,13 +58,13 @@ final class IdeAgentMarkdown implements AutoCloseable {
     private final LinkedHashMap<TextView,Snapshot> pending=new LinkedHashMap<>();
     private boolean working,closed;
     private androidx.appcompat.app.AlertDialog viewer;
-    // Worker-confined rendered fragments, independent of recycled TextViews.
+    // Worker-confined completed messages; table spans are isolated by message identity.
     private final LinkedHashMap<FragmentKey,Spanned> fragments=new LinkedHashMap<>(32,.75f,true);
     private static final class FragmentKey {
-        final Object owner;final int offset;final String source;
-        FragmentKey(Object owner,int offset,String source){this.owner=owner;this.offset=offset;this.source=source;}
-        @Override public boolean equals(Object other){if(!(other instanceof FragmentKey))return false;FragmentKey key=(FragmentKey)other;return owner==key.owner&&offset==key.offset&&source.equals(key.source);}
-        @Override public int hashCode(){return 31*(31*System.identityHashCode(owner)+offset)+source.hashCode();}
+        final Object owner;final String source;
+        FragmentKey(Object owner,String source){this.owner=owner;this.source=source;}
+        @Override public boolean equals(Object other){if(!(other instanceof FragmentKey))return false;FragmentKey key=(FragmentKey)other;return Objects.equals(owner,key.owner)&&source.equals(key.source);}
+        @Override public int hashCode(){return Objects.hash(owner,source);}
     }
     private int fragmentCharacters;
     private int fragmentBudget=480000;
@@ -171,54 +168,26 @@ final class IdeAgentMarkdown implements AutoCloseable {
         return result;
     }
 
-    /** Called only by the chat's document worker; legacy renderInto keeps its own worker. */
+    /** One complete message per result. Parsing stays on the document worker. */
     List<Spanned> blocks(String source,boolean streaming,boolean literal) {
         return blocks(source,streaming,literal,null);
     }
-    List<Spanned> blocks(String source,boolean streaming,boolean literal,IdeAgentTextBlocks.Cursor cursor) {
-        String visible=literal?source:IdeStreamingMarkdown.visible(source,streaming);
-        List<Spanned> result=new ArrayList<>();
-        List<IdeAgentTextBlocks.Part> parts=literal?Collections.emptyList():cursor==null?IdeAgentTextBlocks.split(visible):cursor.split(visible);
-        if(literal){slice(new SpannedString(source),result);return result;}
-        for(int i=0;i<parts.size();i++){
-            IdeAgentTextBlocks.Part part=parts.get(i);
-            FragmentKey key=new FragmentKey(cursor==null?null:cursor.cacheIdentity(),part.start,part.text);
-            Spanned styled;
-            synchronized(this){if(closed)return Collections.emptyList();styled=fragments.get(key);if(styled!=null)cacheHits++;}
-            if(styled==null){styled=markwon.toMarkdown(part.text);
-                synchronized(this){parsedCharacters+=part.text.length();if(!closed&&part.text.length()<=160000){fragments.put(key,styled);fragmentCharacters+=part.text.length();}}
+    List<Spanned> blocks(String source,boolean streaming,boolean literal,Object identity) {
+        if(literal)return Collections.singletonList(new SpannedString(source));
+        String visible=IdeStreamingMarkdown.visible(source,streaming);
+        FragmentKey key=new FragmentKey(identity,visible);
+        Spanned styled;
+        synchronized(this){if(closed)return Collections.emptyList();styled=fragments.get(key);if(styled!=null)cacheHits++;}
+        if(styled==null){
+            styled=markwon.toMarkdown(visible);
+            synchronized(this){
+                parsedCharacters+=visible.length();
+                // Streaming snapshots are transient: cache only completed messages.
+                if(!closed&&!streaming&&visible.length()<=fragmentBudget){fragments.put(key,styled);fragmentCharacters+=visible.length();}
             }
-            CharSequence text=styled;
-            if(styled.length()>0&&part.paragraph&&i<parts.size()-1)text=new SpannableStringBuilder(styled).append("\n\n");
-            slice((Spanned)text,result);
         }
         trimFragments(fragmentBudget);
-        if(result.isEmpty())result.add(new SpannedString(""));
-        return result;
-    }
-
-    private static void slice(Spanned styled,List<Spanned> out){
-        for(int start=0;start<styled.length();){
-            int end=IdeAgentTextBlocks.unicodeBoundary(styled,Math.min(styled.length(),start+IdeAgentTextBlocks.TARGET));
-            if(end<styled.length()){
-                int line=android.text.TextUtils.lastIndexOf(styled,'\n',start+IdeAgentTextBlocks.TARGET/2,end-1);
-                if(line>=0)end=line+1;
-                for(ReplacementSpan span:styled.getSpans(end,end,ReplacementSpan.class)){
-                    int from=styled.getSpanStart(span),to=styled.getSpanEnd(span);
-                    if(from<end&&to>end)end=from>start?from:to;
-                }
-            }
-            SpannableStringBuilder piece=new SpannableStringBuilder(styled,start,end);
-            // A list item spanning two visual rows keeps indentation, without repeating its bullet.
-            for(LeadingMarginSpan span:piece.getSpans(0,piece.length(),LeadingMarginSpan.class)){
-                String type=span.getClass().getSimpleName();
-                if(styled.getSpanStart(span)<start&&(type.equals("BulletListItemSpan")||type.equals("OrderedListItemSpan"))){
-                    int to=piece.getSpanEnd(span),flags=piece.getSpanFlags(span);piece.removeSpan(span);
-                    piece.setSpan(new LeadingMarginSpan.Standard(span.getLeadingMargin(false)),0,to,flags);
-                }
-            }
-            out.add(new SpannedString(piece));start=end;
-        }
+        return Collections.singletonList(styled);
     }
 
     synchronized long[] statistics(){return new long[]{parsedCharacters,cacheHits,fragmentCharacters};}

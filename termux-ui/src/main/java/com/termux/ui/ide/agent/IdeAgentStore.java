@@ -67,7 +67,7 @@ public final class IdeAgentStore {
     public synchronized void snapshot(String id,String transcript,String status,String prompt,boolean newTurn,JSONArray plan)throws Exception {
         JSONObject value=loadMetadata(id);
         if(newTurn){
-            value.put("turns",value.optInt("turns")+1);String title=prompt.replaceAll("\\s+"," ").trim();
+            value.put("turns",value.optInt("turns")+1);String title=prompt.replaceFirst("\\n\\n\\[附件消息 [a-f0-9-]{36}\\][\\s\\S]*$","").replaceAll("\\s+"," ").trim();
             if(value.optInt("turns")==1&&!value.optBoolean("manualTitle"))value.put("title",title.substring(0,Math.min(64,title.length())));
             value.put("lastPrompt",prompt);
         }
@@ -87,7 +87,7 @@ public final class IdeAgentStore {
         File dir=directory(id);Files.createDirectories(dir.toPath());return new Lease(new File(dir,"owner.lock"));
     }
     public synchronized void delete(String id)throws Exception {
-        try(Lease lease=lease(id)){deleteTree(directory(id).toPath());}
+        try(Lease lease=lease(id)){deleteTree(directory(id).toPath());IdeAgentAttachments.forget(directory(id));}
         File active=new File(projectDirectory,"active");if(active.isFile()&&read(active,128).trim().equals(id))Files.delete(active.toPath());
     }
     private void deleteTree(Path file)throws IOException {

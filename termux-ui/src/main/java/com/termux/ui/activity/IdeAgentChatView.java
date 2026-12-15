@@ -12,11 +12,10 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.*;
 import com.termux.ui.R;
 import com.termux.ui.ide.agent.IdeAgentChat;
-import com.termux.ui.ide.agent.IdeAgentTextBlocks;
 import java.util.*;
 import java.util.concurrent.*;
 
-/** Virtualized message fragments; the document worker owns parsing, history and diffs. */
+/** Virtualized natural messages; the document worker owns parsing, history and diffs. */
 final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
     private final Runnable changed;
     private final Handler main=new Handler(Looper.getMainLooper());
@@ -49,7 +48,6 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
         final IdeAgentChat.Source source;final IdeAgentMarkdown markdown;
         List<IdeAgentChat.Message> history;boolean contentPrepared;
         List<Item> rows=Collections.emptyList();
-        final Map<String,IdeAgentTextBlocks.Cursor> cursors=new HashMap<>();
         final Map<String,Prepared> prepared=new HashMap<>();
         Document(IdeAgentChat.Source source,IdeAgentMarkdown markdown){this.source=source;this.markdown=markdown;}
     }
@@ -67,11 +65,11 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
         }
     }
     private static final class Item {
-        final String id;final IdeAgentChat.Message message;final Spanned text;final boolean first,preview,expanded;
-        Item(String id,IdeAgentChat.Message message,Spanned text,boolean first,boolean preview,boolean expanded){
-            this.id=id;this.message=message;this.text=text;this.first=first;this.preview=preview;this.expanded=expanded;
+        final String id;final IdeAgentChat.Message message;final Spanned text,images;final boolean expanded;
+        Item(IdeAgentChat.Message message,Spanned text,Spanned images,boolean expanded){
+            id=message.id;this.message=message;this.text=text;this.images=images;this.expanded=expanded;
         }
-        boolean same(Item other){return first==other.first&&preview==other.preview&&expanded==other.expanded&&Objects.equals(text,other.text)
+        boolean same(Item other){return expanded==other.expanded&&Objects.equals(text,other.text)&&Objects.equals(images,other.images)
             &&message.role.equals(other.message.role)&&message.title.equals(other.message.title);}
     }
     IdeAgentChatView(Context context,Runnable changed){
@@ -124,7 +122,7 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
             }
             List<Item> rows=prepare(doc,request,window);
             Set<String> retainedMessages=new HashSet<>();for(IdeAgentChat.Message message:window)retainedMessages.add(message.id);
-            doc.cursors.keySet().retainAll(retainedMessages);doc.prepared.keySet().retainAll(retainedMessages);
+            doc.prepared.keySet().retainAll(retainedMessages);
             publish(doc,rows);
             } catch(CancellationException cancelled) {
                 synchronized(this){working=false;}return;
@@ -138,7 +136,7 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
             List<Item> rows=new ArrayList<>();
             if(messages.isEmpty()){
                 IdeAgentChat.Message intro=new IdeAgentChat.Message("introduction",IdeAgentChat.SYSTEM,"",request.intro,false);
-                rows.add(new Item("introduction",intro,new SpannedString(request.intro),true,false,true));
+                rows.add(new Item(intro,new SpannedString(request.intro),new SpannedString(""),true));
             }
             for(IdeAgentChat.Message message:messages){
                 if(Thread.currentThread().isInterrupted())throw new CancellationException();
@@ -147,16 +145,18 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
                 Prepared cached=doc.prepared.get(message.id);
                 if(cached!=null&&cached.matches(message,open)){rows.addAll(cached.rows);continue;}
                 int rowStart=rows.size();
-                IdeAgentTextBlocks.Cursor cursor=doc.cursors.computeIfAbsent(message.id,key->new IdeAgentTextBlocks.Cursor());
-                List<Spanned> blocks=open?doc.markdown.blocks(message.text,message.streaming,tool||message.role.equals(IdeAgentChat.USER),cursor):Collections.emptyList();
-                if(open&&!tool&&!message.role.equals(IdeAgentChat.USER)&&message.text.isEmpty()&&message.images.isEmpty())blocks=Collections.singletonList(new SpannedString(waiting));
-                if(blocks.isEmpty())blocks=Collections.singletonList(new SpannedString(""));
-                for(int i=0;i<blocks.size();i++)rows.add(new Item(message.id+":"+i,message,blocks.get(i),i==0,false,open));
+                Spanned text=new SpannedString(""),preview=new SpannedString("");
+                if(open){
+                    List<Spanned> rendered=doc.markdown.blocks(message.text,message.streaming,tool||message.role.equals(IdeAgentChat.USER),message.id);
+                    if(!rendered.isEmpty())text=rendered.get(0);
+                    if(!tool&&!message.role.equals(IdeAgentChat.USER)&&message.text.isEmpty()&&message.images.isEmpty())text=new SpannedString(waiting);
+                }
                 if(!message.images.isEmpty()){
                     StringBuilder images=new StringBuilder();for(String uri:message.images)images.append("![image](<").append(uri).append(">)\n\n");
-                    List<Spanned> previews=doc.markdown.blocks(images.toString(),false,false);
-                    for(int i=0;i<previews.size();i++)rows.add(new Item(message.id+":image:"+i,message,previews.get(i),false,true,open));
+                    List<Spanned> previews=doc.markdown.blocks(images.toString(),false,false,message.id+":images");
+                    if(!previews.isEmpty())preview=previews.get(0);
                 }
+                rows.add(new Item(message,text,preview,open));
                 doc.prepared.put(message.id,new Prepared(message,open,new ArrayList<>(rows.subList(rowStart,rows.size()))));
             }
             return rows;
@@ -186,7 +186,7 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
         @Override public void onViewRecycled(Holder holder){holder.release();}
     }
     private final class Holder extends ViewHolder {
-        final FrameLayout frame;final LinearLayout bubble;final TextView label,body;Item item;
+        final FrameLayout frame;final LinearLayout bubble;final TextView label,body,previews;Item item;
         IdeAgentMarkdown owner;
         Holder(){
             super(new FrameLayout(getContext()));frame=(FrameLayout)itemView;
@@ -195,6 +195,7 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
             frame.addView(bubble,new FrameLayout.LayoutParams(-2,-2,Gravity.LEFT));
             label=new TextView(getContext());label.setTextSize(10);label.setSingleLine();label.setEllipsize(TextUtils.TruncateAt.END);bubble.addView(label);
             body=new TextView(getContext());body.setTextSize(12);body.setTextIsSelectable(true);body.setLineSpacing(dp(2),1);bubble.addView(body,new LinearLayout.LayoutParams(-2,-2));
+            previews=new TextView(getContext());previews.setId(R.id.ide_agent_message_images);previews.setContentDescription(getContext().getString(R.string.ide_agent_image));bubble.addView(previews,new LinearLayout.LayoutParams(-2,-2));
             bubble.setOnClickListener(v->{
                 if(item==null)return;String id=item.message.id;
                 if(item.message.role.equals(IdeAgentChat.TOOL)||item.message.role.equals(IdeAgentChat.THINKING)){
@@ -217,21 +218,23 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
             release();item=value;owner=markdown;
             boolean user=value.message.role.equals(IdeAgentChat.USER),tool=value.message.role.equals(IdeAgentChat.TOOL),thinking=value.message.role.equals(IdeAgentChat.THINKING);
             frame.setTag(R.id.ide_agent_message_role,value.message.role);
-            frame.setPadding(0,value.first?dp(4):0,0,0);bubble.setPadding(dp(10),value.first?dp(7):0,dp(10),dp(2));
+            frame.setPadding(0,dp(4),0,0);bubble.setPadding(dp(10),dp(7),dp(10),dp(2));
             FrameLayout.LayoutParams placement=(FrameLayout.LayoutParams)bubble.getLayoutParams();placement.gravity=user?Gravity.RIGHT:Gravity.LEFT;bubble.setLayoutParams(placement);
             GradientDrawable background=new GradientDrawable();background.setCornerRadius(dp(12));background.setColor(tool?Color.TRANSPARENT:color(user?R.color.ide_agent_send_surface:R.color.local_games_surface_high));if(!user&&!tool)background.setStroke(dp(1),color(R.color.local_games_outline));bubble.setBackground(background);
             String caption=user?getContext().getString(R.string.ide_agent_you):thinking?"思考":tool?(value.message.title.startsWith("工具")?value.message.title:"工具 · "+value.message.title):value.message.role.equals(IdeAgentChat.ASSISTANT)?"Agent":value.message.title;
-            label.setText((tool||thinking?(value.expanded?"▾ ":"▸ "):"")+caption);label.setVisibility(!value.first||user||caption.isEmpty()?GONE:VISIBLE);
+            label.setText((tool||thinking?(value.expanded?"▾ ":"▸ "):"")+caption);label.setVisibility(user||caption.isEmpty()?GONE:VISIBLE);
             label.setTextColor(color(R.color.local_games_on_surface_secondary));frame.setContentDescription(caption);
-            body.setId(value.preview?R.id.ide_agent_message_images:R.id.ide_agent_message_body);
+            body.setId(R.id.ide_agent_message_body);
             body.setTextColor(color(user?R.color.ide_agent_send_foreground:thinking?R.color.local_games_on_surface_secondary:R.color.local_games_on_surface));
             int width=Math.max(dp(80),(int)((getWidth()>0?getWidth():getResources().getDisplayMetrics().widthPixels)*.88f)-dp(26));
-            body.setMaxWidth(width);label.setMaxWidth(width);body.setMinWidth(0);body.setVisibility(value.text.length()==0?GONE:VISIBLE);
+            body.setMaxWidth(width);label.setMaxWidth(width);previews.setMaxWidth(width);body.setMinWidth(0);body.setVisibility(value.text.length()==0?GONE:VISIBLE);
             body.setTypeface(tool?android.graphics.Typeface.MONOSPACE:android.graphics.Typeface.DEFAULT);
-            if((user||tool)&&!value.preview)body.setText(value.text);else owner.bind(body,value.text);
+            if(user||tool)body.setText(value.text);else owner.bind(body,value.text);
+            previews.setVisibility(value.images.length()==0?GONE:VISIBLE);
+            if(value.images.length()>0)owner.bind(previews,value.images);
             if(value.text.getSpans(0,value.text.length(),io.noties.markwon.ext.tables.TableSpan.class).length>0)body.setMinWidth(width);
         }
-        void release(){if(owner!=null)owner.unbind(body);else body.setText("");owner=null;item=null;}
+        void release(){if(owner!=null){owner.unbind(body);owner.unbind(previews);}else{body.setText("");previews.setText("");}owner=null;item=null;}
     }
     private void releaseChildren(){for(int i=0;i<getChildCount();i++){ViewHolder holder=getChildViewHolder(getChildAt(i));if(holder instanceof Holder)((Holder)holder).release();}}
     private void trimMemory(){

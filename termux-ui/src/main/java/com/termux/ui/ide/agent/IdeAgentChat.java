@@ -44,11 +44,20 @@ public final class IdeAgentChat {
                 if("message".equals(entry.optString("type"))&&message!=null){
                     String role=message.optString("role"),text=content(message.opt("content"));
                     List<String> images=Collections.emptyList();try{if(!ASSISTANT.equals(role))images=IdeAgentImages.save(conversation,message.optJSONArray("content"));}catch(IOException unavailable){/* Original SDK image blocks remain recoverable. */}
+                    if(USER.equals(role)){IdeAgentAttachments.Message attached=IdeAgentAttachments.restore(conversation,text);if(attached!=null){text=attached.display;images=attached.previews;}}
                     if(ASSISTANT.equals(role)&&"length".equals(message.optString("stopReason")))out.add(new Message("sdk:"+leaf+":notice",SYSTEM,"错误",responseNotice("length"),true));
                     if(ASSISTANT.equals(role)&&text.isEmpty()&&"error".equals(message.optString("stopReason"))){role=SYSTEM;text=message.optString("errorMessage");}
                     if(ASSISTANT.equals(role)&&message.optJSONArray("content")!=null){
                         JSONArray blocks=message.optJSONArray("content");for(int i=blocks.length()-1;i>=0;i--){JSONObject block=blocks.optJSONObject(i);if(block==null)continue;
                             String kind=block.optString("type"),value="thinking".equals(kind)?block.optString("thinking"):"text".equals(kind)?block.optString("text"):"";
+                            // SDK content chunks are transport details. Keep adjacent text of
+                            // one channel together, but never cross thinking/tool/image boundaries.
+                            if("text".equals(kind)||"thinking".equals(kind)){
+                                int first=i;
+                                while(first>0){JSONObject previous=blocks.optJSONObject(first-1);if(previous==null||!kind.equals(previous.optString("type")))break;first--;}
+                                StringBuilder joined=new StringBuilder();for(int j=first;j<=i;j++)joined.append(blocks.optJSONObject(j).optString("thinking".equals(kind)?"thinking":"text"));
+                                value=joined.toString();i=first;
+                            }
                             if(kind.equals("image"))try{List<String> preview=IdeAgentImages.save(conversation,new JSONArray().put(block));if(!preview.isEmpty())out.add(new Message("sdk:"+leaf+":"+i,ASSISTANT,"Agent","",false,false,preview));}catch(IOException unavailable){/* Recoverable derived preview. */}
                             if(!value.isEmpty()){out.add(new Message("sdk:"+leaf+":"+i,"thinking".equals(kind)?THINKING:ASSISTANT,"thinking".equals(kind)?"思考":"Agent",value,false));total+=value.length();}
                         }

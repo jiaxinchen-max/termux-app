@@ -12,9 +12,15 @@ public final class IdeAgentImages {
     private IdeAgentImages(){}
     public static List<String> save(File conversation,JSONArray blocks)throws IOException {
         List<String> images=new ArrayList<>();if(conversation==null||blocks==null)return images;
-        for(int i=0;i<blocks.length()&&images.size()<4;i++){
+        for(int i=0;i<blocks.length()&&images.size()<20;i++){
             JSONObject block=blocks.optJSONObject(i);if(block==null||!"image".equals(block.optString("type")))continue;
             String mime=block.optString("mimeType"),data=block.optString("data");
+            String reference=block.optString("termuxImage");
+            if(reference.matches("images/[a-f0-9]{64}\\.(png|jpg)")){
+                File image=new File(conversation,reference),root=new File(conversation,"images");
+                if(!Files.isSymbolicLink(root.toPath())&&!Files.isSymbolicLink(image.toPath())&&image.getCanonicalPath().startsWith(root.getCanonicalPath()+File.separator)&&image.isFile()&&image.length()<=MAX_BYTES)images.add(image.toURI().toASCIIString());
+                continue;
+            }
             if(!Arrays.asList("image/png","image/jpeg").contains(mime)||data.length()>((MAX_BYTES+2)/3)*4)continue;
             byte[] bytes;try{bytes=Base64.getDecoder().decode(data);}catch(IllegalArgumentException malformed){continue;}
             if(bytes.length>MAX_BYTES||bytes.length<8)continue;

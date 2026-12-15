@@ -54,7 +54,7 @@ public class IdeAgentChatViewTest {
     @Test public void toolAndUserImagePreviewsKeepTheirInteractiveImageBinding()throws Exception {
         List<IdeAgentChat.Message> messages=new ArrayList<>();
         for(String role:Arrays.asList(IdeAgentChat.TOOL,IdeAgentChat.USER))messages.add(new IdeAgentChat.Message(role,role,"image","",false,false,Collections.singletonList("data:image/png;base64,AAAA")));
-        chat.show(null,messages);await(()->chat.getAdapter().getItemCount()==4);
+        chat.show(null,messages);await(()->chat.getAdapter().getItemCount()==2);
         int previews=0;
         for(int i=0;i<chat.getChildCount();i++){
             TextView image=chat.getChildAt(i).findViewById(R.id.ide_agent_message_images);if(image==null)continue;
@@ -65,20 +65,49 @@ public class IdeAgentChatViewTest {
         }
         assertEquals(2,previews);
     }
-    @Test public void boundedLongMessageCopiesLatestOriginalFromUnchangedPrefix()throws Exception {
+    @Test public void longMessageStaysInOneBubbleAndCopiesLatestOriginal()throws Exception {
         String prefix="**Original paragraph**\n\n";String source=prefix+"普通文本。".repeat(32000);
         chat.show(null,Collections.singletonList(new IdeAgentChat.Message("long",IdeAgentChat.ASSISTANT,"",source,false)));
-        await(()->chat.getAdapter().getItemCount()>5);
+        await(()->chat.getAdapter().getItemCount()==1&&chat.getChildCount()>0&&((TextView)chat.getChildAt(0).findViewById(R.id.ide_agent_message_body)).length()>4096);
         TextView first=chat.getChildAt(0).findViewById(R.id.ide_agent_message_body);assertNotNull(first);
         String next=source+" appended";
         chat.show(null,Collections.singletonList(new IdeAgentChat.Message("long",IdeAgentChat.ASSISTANT,"",next,false)));
         java.lang.reflect.Field messages=chat.getClass().getDeclaredField("currentMessages");messages.setAccessible(true);
         await(()->next.equals(((Map<String,IdeAgentChat.Message>)unchecked(messages,chat)).get("long").text));
-        for(int i=0;i<chat.getChildCount();i++){TextView text=chat.getChildAt(i).findViewById(R.id.ide_agent_message_body);assertTrue(text.length()<=4096);}
+        assertEquals(1,chat.getAdapter().getItemCount());assertTrue(first.length()>4096);
         MenuBuilder menu=new MenuBuilder(chat.getContext());MenuItem copy=menu.add(0,0x6167656e,0,"Copy");
         assertTrue(first.getCustomSelectionActionModeCallback().onActionItemClicked(new EmptyActionMode(),copy));
         ClipboardManager clipboard=(ClipboardManager)chat.getContext().getSystemService(Context.CLIPBOARD_SERVICE);
         assertEquals(next,clipboard.getPrimaryClip().getItemAt(0).getText().toString());
+    }
+    @Test public void streamingParagraphsAndListsKeepOneRowAcrossNaturalBoundaries()throws Exception {
+        IdeAgentChat.Buffer buffer=new IdeAgentChat.Buffer();buffer.thinking("检查一下");buffer.delta("First paragraph\n\n");
+        String answer="First paragraph\n\n1. one\n\n2. two\n\n3. three";
+        for(String part:Arrays.asList("1", ". one\n\n2", ". two\n\n3. three")){
+            buffer.delta(part);String received=buffer.snapshot(true).get(1).text;chat.show(null,buffer.snapshot(true));
+            java.lang.reflect.Field current=chat.getClass().getDeclaredField("currentMessages");current.setAccessible(true);
+            await(()->chat.getAdapter().getItemCount()==2&&((Map<String,IdeAgentChat.Message>)unchecked(current,chat)).values().stream().anyMatch(m->received.equals(m.text)));
+        }
+        buffer.append("工具 · read","tool result");buffer.delta("After tool");buffer.finish();
+        chat.show(null,buffer.snapshot(false));await(()->chat.getAdapter().getItemCount()==4);
+        assertEquals(answer,buffer.snapshot(false).get(1).text);
+    }
+    @Test public void growingReplyDoesNotReparseCompletedHistory()throws Exception {
+        List<IdeAgentChat.Message> messages=new ArrayList<>();for(int i=0;i<20;i++)messages.add(new IdeAgentChat.Message("history"+i,IdeAgentChat.ASSISTANT,"","Completed history "+i+" text".repeat(40),false));
+        String first="Streaming answer\n\n"+"内容。".repeat(2000);
+        messages.add(new IdeAgentChat.Message("active",IdeAgentChat.ASSISTANT,"",first,false,true));
+        chat.show(null,messages);await(()->chat.getAdapter().getItemCount()==21);
+        java.lang.reflect.Field field=chat.getClass().getDeclaredField("markdown");field.setAccessible(true);IdeAgentMarkdown renderer=(IdeAgentMarkdown)field.get(chat);long parsed=renderer.statistics()[0];
+        String next=first+" more";messages.set(20,new IdeAgentChat.Message("active",IdeAgentChat.ASSISTANT,"",next,false,true));chat.show(null,messages);
+        java.lang.reflect.Field current=chat.getClass().getDeclaredField("currentMessages");current.setAccessible(true);
+        await(()->next.equals(((Map<String,IdeAgentChat.Message>)unchecked(current,chat)).get("active").text));
+        assertEquals("Only the growing message should be parsed",next.length(),renderer.statistics()[0]-parsed);assertEquals(21,chat.getAdapter().getItemCount());
+    }
+    @Test public void unfinishedCodeIsVisibleBeforeCompletion()throws Exception {
+        String source="```python\nprint('already received')\n";
+        chat.show(null,Collections.singletonList(new IdeAgentChat.Message("code",IdeAgentChat.ASSISTANT,"",source,false,true)));
+        await(()->{TextView body=chat.getChildCount()==0?null:chat.getChildAt(0).findViewById(R.id.ide_agent_message_body);return body!=null&&body.getText().toString().contains("already received");});
+        assertEquals(1,chat.getAdapter().getItemCount());
     }
     private static Object unchecked(java.lang.reflect.Field field,Object value){try{return field.get(value);}catch(Exception error){throw new RuntimeException(error);}}
     private static final class EmptyActionMode extends ActionMode {
