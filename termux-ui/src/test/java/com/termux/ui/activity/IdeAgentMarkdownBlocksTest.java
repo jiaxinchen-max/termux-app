@@ -65,6 +65,20 @@ public class IdeAgentMarkdownBlocksTest {
         io.noties.markwon.image.AsyncDrawable retained=((Spanned)target.getText()).getSpans(0,target.length(),io.noties.markwon.image.AsyncDrawableSpan.class)[0].getDrawable();
         assertSame("Appending text restarted the image loader",drawable,retained);markdown.unbind(target);
     }
+    @Test public void tableRowsHaveFullHeightBeforeTheirFirstVisibleDrawAndAfterWidthChanges()throws Exception {
+        TextView target=new TextView(RuntimeEnvironment.getApplication());target.setTextSize(18);
+        String table="| Name | Description |\n| --- | --- |\n| A | "+"Wrapped cell content. ".repeat(10)+" |\n\nTAIL";
+        java.lang.reflect.Field layouts=io.noties.markwon.ext.tables.TableRowSpan.class.getDeclaredField("layouts");layouts.setAccessible(true);
+        for(int width:Arrays.asList(480,260,480)){
+            target.setMinWidth(width);target.setMaxWidth(width);
+            for(int update=0;update<3;update++){
+                markdown.bind(target,markdown.blocks(table+" word".repeat(update),true,false,"table").get(0));
+                Spanned bound=(Spanned)target.getText();io.noties.markwon.ext.tables.TableRowSpan[] rows=bound.getSpans(0,bound.length(),io.noties.markwon.ext.tables.TableRowSpan.class);assertEquals(2,rows.length);
+                for(io.noties.markwon.ext.tables.TableRowSpan row:rows){assertFalse("First measure has no cell layouts",((List<?>)layouts.get(row)).isEmpty());android.graphics.Paint.FontMetricsInt metrics=new android.graphics.Paint.FontMetricsInt();assertEquals(width,row.getSize(target.getPaint(),bound,bound.getSpanStart(row),bound.getSpanEnd(row),metrics));assertTrue(metrics.descent-metrics.ascent>0);}
+            }
+        }
+        markdown.unbind(target);
+    }
     @Test public void tableCallbacksAreIsolatedPerMessageAndReleasedOnRecycle()throws Exception {
         String source="| A | B |\n| --- | --- |\n| v | x |";
         Spanned left=markdown.blocks(source,false,false,new Object()).get(0);

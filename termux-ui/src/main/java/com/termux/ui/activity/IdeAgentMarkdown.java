@@ -29,6 +29,7 @@ import io.noties.markwon.core.MarkwonTheme;
 import io.noties.markwon.ext.strikethrough.StrikethroughPlugin;
 import io.noties.markwon.ext.tables.TablePlugin;
 import io.noties.markwon.ext.tables.TableTheme;
+import io.noties.markwon.ext.tables.TableRowSpan;
 import io.noties.markwon.syntax.SyntaxHighlightPlugin;
 import io.noties.markwon.syntax.Prism4jThemeDefault;
 import io.noties.markwon.syntax.Prism4jThemeDarkula;
@@ -100,6 +101,7 @@ final class IdeAgentMarkdown implements AutoCloseable {
                 @Override public void configureConfiguration(@NonNull MarkwonConfiguration.Builder builder){imagePlugin.configureConfiguration(builder);builder.imageSizeResolver(new ImageSizeResolverDef(){@Override public Rect resolveImageSize(@NonNull AsyncDrawable drawable){Rect size=super.resolveImageSize(drawable);int max=Math.round(240*context.getResources().getDisplayMetrics().density);if(size.height()>max){float scale=(float)max/size.height();return new Rect(0,0,Math.max(1,Math.round(size.width()*scale)),max);}return size;}});}
                 @Override public void beforeRender(@NonNull Node node){node.accept(new AbstractVisitor(){@Override public void visit(org.commonmark.node.Image image){String raw=image.getDestination();String scheme=android.net.Uri.parse(raw).getScheme();if(scheme==null||scheme.equals("file"))try{image.setDestination(localImages.destination(raw));}catch(java.io.IOException blocked){image.setDestination("agent-image-unavailable:");}}});}
                 @Override public void configureSpansFactory(@NonNull MarkwonSpansFactory.Builder builder){imagePlugin.configureSpansFactory(builder);}
+                @Override public void beforeSetText(@NonNull TextView view,@NonNull Spanned text){prepareTables(view,text);}
                 // Retained image spans keep their in-flight loader; only removed spans are cancelled.
                 @Override public void afterSetText(@NonNull TextView view){imagePlugin.afterSetText(view);}
             })
@@ -233,6 +235,21 @@ final class IdeAgentMarkdown implements AutoCloseable {
         while(iterator.hasNext()&&(fragmentCharacters>budget||fragments.size()>512)){
             Map.Entry<FragmentKey,Spanned> item=iterator.next();fragmentCharacters-=item.getKey().source.length();iterator.remove();
         }
+    }
+    /** Markwon rows learn their height in draw(); do that before the first visible measure. */
+    private static void prepareTables(TextView target,Spanned text){
+        TableRowSpan[] rows=text.getSpans(0,text.length(),TableRowSpan.class);if(rows.length==0)return;
+        int width=target.getMinWidth()>0&&target.getMinWidth()==target.getMaxWidth()?target.getMinWidth():target.getWidth();
+        width-=target.getPaddingLeft()+target.getPaddingRight();if(width<=0)return;
+        SpannableStringBuilder measuring=new SpannableStringBuilder(text);
+        // Cached render output must not borrow the old holder/layout width during a rebind.
+        for(Object span:measuring.getSpans(0,measuring.length(),io.noties.markwon.core.spans.TextViewSpan.class))measuring.removeSpan(span);
+        for(Object span:measuring.getSpans(0,measuring.length(),io.noties.markwon.core.spans.TextLayoutSpan.class))measuring.removeSpan(span);
+        android.graphics.Bitmap strip=android.graphics.Bitmap.createBitmap(width,1,android.graphics.Bitmap.Config.ARGB_8888);
+        try{
+            android.graphics.Canvas canvas=new android.graphics.Canvas(strip);
+            for(TableRowSpan row:rows)row.draw(canvas,measuring,text.getSpanStart(row),text.getSpanEnd(row),0,0,0,1,target.getPaint());
+        }finally{strip.recycle();}
     }
     void bind(TextView target,Spanned text){
         // Cached spans never acquire a View callback: each bound image owns its drawable.

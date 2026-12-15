@@ -270,12 +270,13 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
             body.setId(R.id.ide_agent_message_body);
             body.setTextColor(color(user?R.color.ide_agent_send_foreground:thinking?R.color.local_games_on_surface_secondary:R.color.local_games_on_surface));
             int width=Math.max(dp(80),(int)((getWidth()>0?getWidth():getResources().getDisplayMetrics().widthPixels)*.88f)-dp(26));
-            body.setMaxWidth(width);label.setMaxWidth(width);previews.setMaxWidth(width);body.setMinWidth(0);body.setVisibility(value.text.length()==0?GONE:VISIBLE);
+            body.setMaxWidth(width);label.setMaxWidth(width);previews.setMaxWidth(width);
+            boolean table=value.text.getSpans(0,value.text.length(),io.noties.markwon.ext.tables.TableSpan.class).length>0;
+            body.setMinWidth(table?width:0);body.setVisibility(value.text.length()==0?GONE:VISIBLE);
             body.setTypeface(tool?android.graphics.Typeface.MONOSPACE:android.graphics.Typeface.DEFAULT);
             if(!reuse||before.expanded!=value.expanded||!before.message.text.equals(value.message.text)||before.message.streaming!=value.message.streaming){if(user||tool)body.setText(value.text);else owner.bind(body,value.text);}
             previews.setVisibility(value.images.length()==0?GONE:VISIBLE);
             if(!reuse||!before.message.images.equals(value.message.images)){if(value.images.length()>0)owner.bind(previews,value.images);else owner.unbind(previews);}
-            if(value.text.getSpans(0,value.text.length(),io.noties.markwon.ext.tables.TableSpan.class).length>0)body.setMinWidth(width);
         }
         void release(){if(owner!=null){owner.unbind(body);owner.unbind(previews);}else{body.setText("");previews.setText("");}owner=null;item=null;}
     }
