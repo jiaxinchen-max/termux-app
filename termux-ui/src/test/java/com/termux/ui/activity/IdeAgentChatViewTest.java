@@ -44,6 +44,14 @@ public class IdeAgentChatViewTest {
         java.lang.reflect.Field memory=chat.getClass().getDeclaredField("memory");memory.setAccessible(true);((ComponentCallbacks2)memory.get(chat)).onLowMemory();
         method.invoke(manager,new RecyclerView.State(),space);assertArrayEquals(new int[]{0,0},space);
     }
+    @Test public void transientParentMeasurementKeepsTheVisibleReadingAnchor()throws Exception {
+        List<IdeAgentChat.Message> messages=new ArrayList<>();for(int i=0;i<40;i++)messages.add(new IdeAgentChat.Message("measure"+i,IdeAgentChat.USER,"","paragraph ".repeat(45),false));
+        chat.show(null,messages);await(()->chat.getAdapter().getItemCount()==40);
+        LinearLayoutManager manager=(LinearLayoutManager)chat.getLayoutManager();manager.scrollToPositionWithOffset(20,40);layout();
+        View anchor=manager.findViewByPosition(20);assertNotNull(anchor);int top=anchor.getTop();
+        chat.requestLayout();chat.measure(View.MeasureSpec.makeMeasureSpec(600,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(1200,View.MeasureSpec.AT_MOST));
+        layout();assertSame(anchor,manager.findViewByPosition(20));assertEquals("Temporary parent height changed the reading position",top,anchor.getTop());
+    }
     @Test public void firstPaintPrecedesBackgroundHistoryPreparation()throws Exception {
         List<Integer> publishedCounts=new ArrayList<>();
         chat.getAdapter().registerAdapterDataObserver(new RecyclerView.AdapterDataObserver(){@Override public void onItemRangeInserted(int position,int count){publishedCounts.add(chat.getAdapter().getItemCount());}});

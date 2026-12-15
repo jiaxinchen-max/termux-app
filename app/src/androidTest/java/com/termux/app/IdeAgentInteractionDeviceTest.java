@@ -37,6 +37,40 @@ import static androidx.test.espresso.action.ViewActions.swipeDown;
 public class IdeAgentInteractionDeviceTest {
     @org.junit.Rule public final IdeAgentUiStateRule uiState=new IdeAgentUiStateRule();
     private final Context app=InstrumentationRegistry.getInstrumentation().getTargetContext();
+    @Test(timeout=90000) public void thinkingWithImageInRealPanelNeverJumpsBackDuringGrowth()throws Exception {
+        IdeWorkspace workspace=new IdeWorkspace(new File(app.getFilesDir(),"home/projects"));File project=workspace.project("AgentTI84Replay-"+UUID.randomUUID());assertTrue(project.mkdir());workspace.markCreated(project);
+        android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(636,1334,android.graphics.Bitmap.Config.ARGB_8888);bitmap.eraseColor(android.graphics.Color.BLUE);File image=new File(project,"ti84.png");try(OutputStream output=new FileOutputStream(image)){bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,output);}finally{bitmap.recycle();}
+        File recorded=new File(app.getExternalFilesDir(null),"ti84-recorded-thinking.txt");String thought=recorded.isFile()?new String(Files.readAllBytes(recorded.toPath()),java.nio.charset.StandardCharsets.UTF_8):"The TI-84 calculator needs a complete keyboard, display and graphing behavior. We should implement the physical layout, secondary functions, plotting, table and expression editing.\n\n".repeat(45);
+        IdeAgentClient client=null;AtomicReference<RecyclerView> chat=new AtomicReference<>();org.json.JSONArray frames=new org.json.JSONArray(),layouts=new org.json.JSONArray();AtomicReference<android.view.ViewTreeObserver.OnPreDrawListener> watcher=new AtomicReference<>();long started=SystemClock.uptimeMillis();
+        try{
+            client=new IdeAgentClient(app,project,true,new IdeAgentSettings("http://127.0.0.1:1/v1","replay","unused",0),null);IdeAgentClient owner=client;
+            IdeAgentChat.Buffer buffer=(IdeAgentChat.Buffer)field(owner,IdeAgentClient.class,"chat");buffer.append("你","按照提供的ti-84的图片，实现完整的外观和功能");buffer.attachImages(Collections.singletonList(image.toURI().toString()));
+            buffer.thinking("Let's take a look at the project to understand what's there.");for(int i=0;i<5;i++)buffer.append("工具 · read","project file "+i);owner.running=true;
+            IdePreference.setEnabled(app,true);app.getSharedPreferences("termux_ide",0).edit().putString("workspace_shortcuts","FILES,AGENT").commit();
+            try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
+                await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,10000);
+                scenario.onActivity(a->{try{Object session=field(a,IdeActivity.class,"session");Field f=session.getClass().getDeclaredField("agent");f.setAccessible(true);IdeAgentClient old=(IdeAgentClient)f.get(session);if(old!=null)old.close();f.set(session,owner);description(a.getWindow().getDecorView(),"Agent").performClick();chat.set(a.findViewById(R.id.ide_agent_transcript));}catch(Exception error){throw new RuntimeException(error);}});
+                await(scenario,a->chat.get()!=null&&chat.get().getAdapter().getItemCount()>=7,10000);SystemClock.sleep(500);
+                boolean trace="true".equals(InstrumentationRegistry.getArguments().getString("trace-layout")),disableAuto="true".equals(InstrumentationRegistry.getArguments().getString("disable-auto-measure"));
+                if(trace||disableAuto){scenario.onActivity(a->{LinearLayoutManager probe=new LinearLayoutManager(a){
+                    @Override public boolean isAutoMeasureEnabled(){return !disableAuto;}
+                    @Override protected void calculateExtraLayoutSpace(RecyclerView.State state,int[] space){space[0]=space[1]=Math.max(0,getHeight()-getPaddingTop()-getPaddingBottom())*2;}
+                    @Override public void onLayoutChildren(RecyclerView.Recycler recycler,RecyclerView.State state){try{layouts.put(new org.json.JSONObject().put("ms",SystemClock.uptimeMillis()-started).put("managerHeight",getHeight()).put("viewportHeight",chat.get().getHeight()).put("measuring",state.isMeasuring()));}catch(Exception error){throw new RuntimeException(error);}super.onLayoutChildren(recycler,state);}
+                };probe.setStackFromEnd(true);chat.get().setLayoutManager(probe);});SystemClock.sleep(400);}
+                scenario.onActivity(a->{android.view.ViewTreeObserver.OnPreDrawListener listener=()->{try{frames.put(IdeAgentRealModelDeviceTest.ti84Frame(chat.get()).put("ms",SystemClock.uptimeMillis()-started));}catch(Exception error){throw new RuntimeException(error);}return true;};watcher.set(listener);chat.get().getViewTreeObserver().addOnPreDrawListener(listener);});
+                for(int start=0;start<thought.length();start+=70){String token=thought.substring(start,Math.min(thought.length(),start+70));scenario.onActivity(a->{buffer.thinking(token);((IdeAgentClient.Listener)a.findViewById(R.id.ide_agent_panel)).changed();});SystemClock.sleep(130);}
+                SystemClock.sleep(500);scenario.onActivity(a->chat.get().getViewTreeObserver().removeOnPreDrawListener(watcher.get()));
+                org.json.JSONArray jumps=new org.json.JSONArray();for(int i=1;i<frames.length();i++){
+                    org.json.JSONObject before=frames.getJSONObject(i-1),after=frames.getJSONObject(i);org.json.JSONArray old=before.getJSONArray("rows"),rows=after.getJSONArray("rows");
+                    for(int j=0;j<rows.length();j++){org.json.JSONObject row=rows.getJSONObject(j);if(!row.getBoolean("streaming")||row.getInt("bodyHeight")<after.getInt("height"))continue;
+                        for(int k=0;k<old.length();k++){org.json.JSONObject previous=old.getJSONObject(k);if(row.getString("id").equals(previous.getString("id"))&&previous.getBoolean("streaming")&&row.getInt("bodyLength")>=previous.getInt("bodyLength")&&row.getInt("bodyHeight")>=previous.getInt("bodyHeight")&&row.getInt("top")>previous.getInt("top")+20)jumps.put(new org.json.JSONObject().put("before",before).put("after",after));}
+                    }
+                }
+                Files.write(new File(app.getExternalFilesDir(null),"ti84-replay-proof.json").toPath(),new org.json.JSONObject().put("kind","actual-panel-thinking-image-replay").put("disableAutoMeasurePrototype",disableAuto).put("frames",frames).put("layouts",layouts).put("downwardJumps",jumps).put("count",jumps.length()).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                assertTrue("No frames captured",frames.length()>3);assertEquals("Growing thought jumped back before draw; see ti84-replay-proof.json",0,jumps.length());
+            }
+        }finally{if(client!=null){client.running=false;client.close();}workspace.deleteTree(project);IdeAgentMemoryDeviceTest.remove(new IdeAgentStore(new File(app.getNoBackupFilesDir(),"ide-agent"),project).projectDirectory.toPath());}
+    }
     @Test(timeout=90000) public void historicalTableAndImageAttachmentStayStableWhileThinkingStreams()throws Exception {
         IdeWorkspace ws=new IdeWorkspace(new File(app.getFilesDir(),"home/projects"));File project=ws.project("AgentHistoryTableAttachment-"+UUID.randomUUID());assertTrue(project.mkdir());ws.markCreated(project);
         android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(320,200,android.graphics.Bitmap.Config.ARGB_8888);bitmap.eraseColor(android.graphics.Color.BLUE);File png=new File(project,"attachment.png");try(OutputStream output=new FileOutputStream(png)){bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,output);}finally{bitmap.recycle();}

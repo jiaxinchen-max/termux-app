@@ -42,6 +42,9 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
     };
     private final class WarmLayout extends LinearLayoutManager {
         WarmLayout(Context context){super(context);}
+        // The panel supplies the viewport. Auto-measure lays out against temporary parent
+        // heights and carries those offsets into the final viewport on streaming updates.
+        @Override public boolean isAutoMeasureEnabled(){return false;}
         @Override protected void calculateExtraLayoutSpace(State state,int[] space){
             int height=Math.max(0,getHeight()-getPaddingTop()-getPaddingBottom());
             space[0]=space[1]=constrained?0:height*2;

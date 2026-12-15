@@ -30,6 +30,68 @@ import static org.junit.Assert.*;
 public class IdeAgentRealModelDeviceTest {
     @Rule public final IdeAgentUiStateRule state=new IdeAgentUiStateRule();
     private final Context app=InstrumentationRegistry.getInstrumentation().getTargetContext();
+    /** Explicit, bounded reproduction of the user's TI-84 attachment task on the installed APK. */
+    @Test(timeout=360000) public void ti84AttachmentTaskRecordsRealLayoutAndScroll()throws Exception {
+        Assume.assumeTrue("Requires explicit real-model opt-in", "true".equals(InstrumentationRegistry.getArguments().getString("real-model")));
+        File evidence=app.getExternalFilesDir(null),picture=new File(evidence,"ti84-product.png");assertTrue("Push the user's product image first",picture.isFile());
+        IdeAgentSettings configured=IdeAgentSettings.load(app);assertTrue(configured.configured());
+        // Leave connection, reasoning, approval mode and ordinary project tools intact. Do not
+        // write account memory or start other agents as a side effect of a rendering diagnostic.
+        List<String> tools=new ArrayList<>(configured.tools);tools.remove("memory");tools.remove("subagent");
+        IdeAgentSettings effective=configured.withChoices(configured.models,tools);
+        IdeWorkspace workspace=new IdeWorkspace(new File(app.getFilesDir(),"home/projects"));File project=workspace.project("AgentTI84Repro-"+UUID.randomUUID());assertTrue(project.mkdir());workspace.markCreated(project);
+        Files.write(new File(project,"CMakeLists.txt").toPath(),("cmake_minimum_required(VERSION 3.16)\nproject(Calculator LANGUAGES CXX)\nset(CMAKE_CXX_STANDARD 17)\nfind_package(Qt6 REQUIRED COMPONENTS Widgets)\nadd_executable(calculator main.cpp)\ntarget_link_libraries(calculator PRIVATE Qt6::Widgets)\n").getBytes(StandardCharsets.UTF_8));
+        Files.write(new File(project,"main.cpp").toPath(),("#include <QApplication>\n#include <QWidget>\n#include <QVBoxLayout>\n#include <QLineEdit>\n#include <QPushButton>\nint main(int argc,char**argv){QApplication app(argc,argv);QWidget window;QVBoxLayout layout(&window);QLineEdit display;QPushButton button(\"1\");layout.addWidget(&display);layout.addWidget(&button);QObject::connect(&button,&QPushButton::clicked,[&]{display.setText(display.text()+\"1\");});window.setWindowTitle(\"Calculator\");window.resize(400,700);window.show();return app.exec();}\n").getBytes(StandardCharsets.UTF_8));
+        AtomicReference<RecyclerView> chat=new AtomicReference<>();JSONArray frames=new JSONArray(),scrolls=new JSONArray(),snapshots=new JSONArray();AtomicReference<String> lastFrame=new AtomicReference<>("");long started=SystemClock.uptimeMillis();
+        boolean layoutPrototype="true".equals(InstrumentationRegistry.getArguments().getString("disable-auto-measure"));
+        JSONObject proof=new JSONObject().put("kind","actual-ti84-product-image-and-exact-user-prompt").put("prompt","按照提供的ti-84的图片，实现完整的外观和功能").put("model",configured.model).put("reasoning",configured.reasoningLevel).put("mode",configured.mode).put("runtimeLayoutPrototype",layoutPrototype).put("disabledDiagnosticTools",new JSONArray(Arrays.asList("memory","subagent"))).put("frames",frames).put("scrolls",scrolls).put("snapshots",snapshots);
+        IdeAgentClient client=null;AtomicReference<ViewTreeObserver.OnPreDrawListener> observer=new AtomicReference<>();
+        try{
+            client=new IdeAgentClient(app,project,true,effective,null);IdeAgentClient owner=client;IdePreference.setEnabled(app,true);app.getSharedPreferences("termux_ide",0).edit().putString("workspace_shortcuts","FILES,AGENT").commit();
+            try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
+                await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,15000);
+                scenario.onActivity(a->{try{Object session=field(a,IdeActivity.class,"session");Field agent=session.getClass().getDeclaredField("agent");agent.setAccessible(true);IdeAgentClient old=(IdeAgentClient)agent.get(session);if(old!=null)old.close();agent.set(session,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception error){throw new RuntimeException(error);}});
+                await(scenario,a->a.findViewById(R.id.ide_agent_prompt)!=null,15000);
+                scenario.onActivity(a->{try{
+                    RecyclerView view=a.findViewById(R.id.ide_agent_transcript);chat.set(view);
+                    if(layoutPrototype){androidx.recyclerview.widget.LinearLayoutManager probe=new androidx.recyclerview.widget.LinearLayoutManager(a){
+                        @Override public boolean isAutoMeasureEnabled(){return false;}
+                        @Override protected void calculateExtraLayoutSpace(RecyclerView.State state,int[] space){space[0]=space[1]=Math.max(0,getHeight()-getPaddingTop()-getPaddingBottom())*2;}
+                    };probe.setStackFromEnd(true);view.setLayoutManager(probe);}
+                    ViewTreeObserver.OnPreDrawListener watch=()->{try{JSONObject frame=ti84Frame(view);String signature=frame.toString();if(!signature.equals(lastFrame.getAndSet(signature))){frame.put("ms",SystemClock.uptimeMillis()-started);frames.put(frame);}}catch(Exception error){throw new RuntimeException(error);}return true;};observer.set(watch);view.getViewTreeObserver().addOnPreDrawListener(watch);
+                    view.addOnScrollListener(new RecyclerView.OnScrollListener(){@Override public void onScrolled(RecyclerView v,int dx,int dy){if(dy!=0)try{scrolls.put(new JSONObject().put("ms",SystemClock.uptimeMillis()-started).put("dy",dy).put("state",v.getScrollState()));}catch(JSONException error){throw new RuntimeException(error);}}});
+                    IdeAgentAttachments.draft(owner.transcriptDirectory()).add(app,Collections.singletonList(android.net.Uri.fromFile(picture)));
+                }catch(Exception error){throw new RuntimeException(error);}});
+                await(scenario,a->{try{IdeAgentAttachments.Draft draft=IdeAgentAttachments.draft(owner.transcriptDirectory());return !draft.busy&&draft.entries().size()==1;}catch(Exception error){throw new RuntimeException(error);}},15000);
+                saveScreenshot(evidence,"ti84-before-send.png");
+                scenario.onActivity(a->{((android.widget.EditText)a.findViewById(R.id.ide_agent_prompt)).setText("按照提供的ti-84的图片，实现完整的外观和功能");a.findViewById(R.id.ide_agent_send).performClick();});
+                long deadline=SystemClock.uptimeMillis()+210000;String previous="";long nextSave=0;
+                do{
+                    SystemClock.sleep(120);
+                    List<IdeAgentChat.Message> messages=owner.chatMessages();JSONArray snapshot=new JSONArray();for(IdeAgentChat.Message message:messages)snapshot.put(new JSONObject().put("id",message.id).put("role",message.role).put("title",message.title).put("text",owner.redact(message.text)).put("streaming",message.streaming).put("images",new JSONArray(message.images)));
+                    String current=snapshot.toString();if(!current.equals(previous)){snapshots.put(new JSONObject().put("ms",SystemClock.uptimeMillis()-started).put("messages",snapshot));previous=current;}
+                    // Ordinary read/project write approvals may proceed inside the isolated fixture.
+                    JSONObject approval=owner.approval;if(approval!=null){String tool=approval.optString("tool");JSONObject args=approval.optJSONObject("input");String path=args==null?"":args.optString("path");boolean safe=(tool.equals("write")||tool.equals("edit"))&&!new File(path).isAbsolute()&&!Arrays.asList(path.split("/")).contains("..");owner.approve(approval.optString("id"),safe);}
+                    if(SystemClock.uptimeMillis()>nextSave){scenario.onActivity(a->{try{proof.put("running",owner.running).put("status",owner.status);Files.write(new File(evidence,"ti84-layout-proof.json").toPath(),proof.toString().getBytes(StandardCharsets.UTF_8));}catch(Exception error){throw new RuntimeException(error);}});nextSave=SystemClock.uptimeMillis()+10000;}
+                }while(owner.running&&SystemClock.uptimeMillis()<deadline);
+                proof.put("taskCompleted",!owner.running).put("boundedDiagnosticStop",owner.running).put("status",owner.status).put("durationMs",SystemClock.uptimeMillis()-started);
+                JSONArray finalMessages=new JSONArray();for(IdeAgentChat.Message message:owner.chatMessages())finalMessages.put(new JSONObject().put("id",message.id).put("role",message.role).put("title",message.title).put("text",owner.redact(message.text)).put("streaming",message.streaming).put("images",new JSONArray(message.images)));snapshots.put(new JSONObject().put("ms",SystemClock.uptimeMillis()-started).put("messages",finalMessages));
+                owner.close();owner.awaitClosed(12000);SystemClock.sleep(1000);saveScreenshot(evidence,"ti84-final.png");
+                scenario.onActivity(a->{chat.get().getViewTreeObserver().removeOnPreDrawListener(observer.get());try{Files.write(new File(evidence,"ti84-layout-proof.json").toPath(),proof.toString().getBytes(StandardCharsets.UTF_8));}catch(Exception error){throw new RuntimeException(error);}});
+                assertTrue("No streamed snapshots collected",snapshots.length()>1);assertTrue("No draw frames collected",frames.length()>1);
+            }
+        }finally{if(client!=null){client.close();client.awaitClosed(12000);}workspace.deleteTree(project);IdeAgentMemoryDeviceTest.remove(new IdeAgentStore(new File(app.getNoBackupFilesDir(),"ide-agent"),project).projectDirectory.toPath());}
+    }
+    static JSONObject ti84Frame(RecyclerView view)throws Exception {
+        androidx.recyclerview.widget.LinearLayoutManager layout=(androidx.recyclerview.widget.LinearLayoutManager)view.getLayoutManager();JSONArray rows=new JSONArray();
+        for(int i=0;i<view.getChildCount();i++){
+            View child=view.getChildAt(i);RecyclerView.ViewHolder holder=view.getChildViewHolder(child);Object item=field(holder,holder.getClass(),"item");if(item==null)continue;IdeAgentChat.Message message=(IdeAgentChat.Message)field(item,item.getClass(),"message");
+            TextView body=child.findViewById(R.id.ide_agent_message_body),pictures=child.findViewById(R.id.ide_agent_message_images);JSONArray images=new JSONArray();
+            if(pictures.getText() instanceof android.text.Spanned)for(io.noties.markwon.image.AsyncDrawableSpan span:((android.text.Spanned)pictures.getText()).getSpans(0,pictures.length(),io.noties.markwon.image.AsyncDrawableSpan.class))images.put(new JSONObject().put("id",System.identityHashCode(span.getDrawable())).put("loaded",span.getDrawable().hasResult()).put("bounds",span.getDrawable().getBounds().toShortString()));
+            rows.put(new JSONObject().put("id",message.id).put("role",message.role).put("streaming",message.streaming).put("position",holder.getAdapterPosition()).put("top",child.getTop()).put("bottom",child.getBottom()).put("rowHeight",child.getHeight()).put("bodyWidth",body.getWidth()).put("bodyHeight",body.getHeight()).put("bodyScrollY",body.getScrollY()).put("bodyFocused",body.hasFocus()).put("selectionStart",body.getSelectionStart()).put("selectionEnd",body.getSelectionEnd()).put("bodyLength",body.length()).put("bodyHash",body.getText().toString().hashCode()).put("layoutWidth",body.getLayout()==null?0:body.getLayout().getWidth()).put("layoutHeight",body.getLayout()==null?0:body.getLayout().getHeight()).put("lines",body.getLineCount()).put("imageWidth",pictures.getWidth()).put("imageHeight",pictures.getHeight()).put("images",images));
+        }
+        return new JSONObject().put("width",view.getWidth()).put("height",view.getHeight()).put("managerHeight",layout.getHeight()).put("measuredHeight",view.getMeasuredHeight()).put("follow",field(view,view.getClass(),"follow")).put("first",layout.findFirstVisibleItemPosition()).put("last",layout.findLastVisibleItemPosition()).put("down",view.canScrollVertically(1)).put("rows",rows);
+    }
     @Test(timeout=360000) public void realConfiguredModelStreamsAndContinuesNaturalMessages()throws Exception {
         Assume.assumeTrue("Requires explicit real-model opt-in", "true".equals(InstrumentationRegistry.getArguments().getString("real-model")));
         IdeAgentSettings configured=IdeAgentSettings.load(app);assertTrue("No configured model connection",configured.configured());
