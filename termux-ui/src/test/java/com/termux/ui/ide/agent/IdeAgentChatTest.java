@@ -39,6 +39,34 @@ public class IdeAgentChatTest {
         assertEquals(IdeAgentChat.THINKING,messages.get(3).role);assertEquals("final",messages.get(4).text);
         assertEquals(original,new String(Files.readAllBytes(journal.toPath()),StandardCharsets.UTF_8));
     }
+    @Test public void restoresWriteAndEditCodeAlongsideResultsWithoutChangingTheJournal()throws Exception {
+        File dir=temporary.newFolder(),sdk=new File(dir,"sdk");assertTrue(sdk.mkdir());File journal=new File(sdk,"history.jsonl");
+        String code="#include <iostream>\n// 中文😀 \"quoted\"\n"+"int value = 1;\n".repeat(12000);
+        org.json.JSONArray blocks=new org.json.JSONArray().put(new org.json.JSONObject().put("type","text").put("text","Creating source"))
+            .put(new org.json.JSONObject().put("type","toolCall").put("id","w").put("name","write").put("arguments",new org.json.JSONObject().put("path","ti84.cpp").put("content",code)))
+            .put(new org.json.JSONObject().put("type","toolCall").put("id","e").put("name","edit").put("arguments",new org.json.JSONObject().put("path","ti84.cpp").put("oldText","value = 1").put("newText","value = 2")));
+        String original=new org.json.JSONObject().put("type","message").put("id","a").put("message",new org.json.JSONObject().put("role","assistant").put("content",blocks))+"\n"+
+            new org.json.JSONObject().put("type","message").put("id","b").put("parentId","a").put("message",new org.json.JSONObject().put("role","toolResult").put("toolName","write").put("toolCallId","w").put("content","Successfully wrote source"))+"\n";
+        Files.write(journal.toPath(),original.getBytes(StandardCharsets.UTF_8));List<IdeAgentChat.Message> rows=new IdeAgentChat.Source(dir,"",null).indexed();
+        assertEquals(4,rows.size());assertEquals("tool_code",rows.get(1).role);assertTrue(rows.get(1).text.contains(code));assertFalse(rows.get(1).streaming);
+        assertEquals("tool_code",rows.get(2).role);assertTrue(rows.get(2).text.contains("value = 1"));assertTrue(rows.get(2).text.contains("value = 2"));
+        assertEquals(IdeAgentChat.TOOL,rows.get(3).role);assertEquals("Successfully wrote source",rows.get(3).text);
+        assertEquals(original,new String(Files.readAllBytes(journal.toPath()),StandardCharsets.UTF_8));
+    }
+    @Test public void toolCodeKeepsStableNaturalRowsAndResetsOnlyTheCorrectField()throws Exception {
+        IdeAgentChat.Buffer buffer=new IdeAgentChat.Buffer();buffer.append("Agent","");
+        buffer.toolCode(new org.json.JSONObject().put("id","w").put("tool","write").put("path","ti84.cpp").put("field","content").put("text","first\n"));
+        List<IdeAgentChat.Message> first=buffer.snapshot(true);assertEquals(1,first.size());assertTrue(first.get(0).streaming);String id=first.get(0).id;
+        buffer.activity("正在准备工具调用");buffer.toolCode(new org.json.JSONObject().put("id","w").put("tool","write").put("field","content").put("text","last"));
+        assertEquals(id,buffer.snapshot(true).get(0).id);assertTrue(buffer.snapshot(true).get(0).text.endsWith("first\nlast"));
+        buffer.toolCode(new org.json.JSONObject().put("id","e").put("tool","edit").put("path","ti84.cpp").put("field","oldText").put("text","old"));
+        buffer.toolCode(new org.json.JSONObject().put("id","e").put("tool","edit").put("field","newText").put("text","new"));
+        buffer.toolCode(new org.json.JSONObject().put("id","e").put("tool","edit").put("field","newText").put("reset",true).put("text","corrected"));
+        List<IdeAgentChat.Message> parallel=buffer.snapshot(true);assertEquals(2,parallel.size());assertTrue(parallel.get(1).text.contains("old"));assertTrue(parallel.get(1).text.contains("corrected"));assertFalse(parallel.get(1).text.contains("new"));
+        buffer.toolCode(new org.json.JSONObject().put("id","w").put("tool","write").put("done",true));assertFalse(buffer.snapshot(true).get(0).streaming);assertTrue(buffer.snapshot(true).get(1).streaming);
+        buffer.finish();assertFalse(buffer.snapshot(true).get(1).streaming);assertEquals(2,buffer.snapshot(false).size());
+        assertSame(buffer.snapshot(false).get(0),buffer.snapshot(false).get(0));
+    }
     @Test public void missingSdkJournalRetainsExistingHistory(){List<IdeAgentChat.Message> messages=new IdeAgentChat.Source(temporary.getRoot(),"legacy history",null).read();assertEquals(1,messages.size());assertEquals("legacy history",messages.get(0).text);}
     @Test public void indexesWholeBranchBeyondDisplayBudgetAndKeepsUtf8Snapshot()throws Exception {
         File dir=temporary.newFolder(),sdk=new File(dir,"sdk");assertTrue(sdk.mkdir());File journal=new File(sdk,"history.jsonl");StringBuilder lines=new StringBuilder();

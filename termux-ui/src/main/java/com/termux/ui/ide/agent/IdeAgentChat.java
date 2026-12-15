@@ -9,10 +9,13 @@ import java.util.*;
 
 /** Small display adapter for pi's typed messages. It never rewrites model or transcript storage. */
 public final class IdeAgentChat {
-    public static final String USER="user",ASSISTANT="assistant",THINKING="thinking",TOOL="tool",SYSTEM="system";
+    public static final String USER="user",ASSISTANT="assistant",THINKING="thinking",TOOL="tool",TOOL_CODE="tool_code",SYSTEM="system";
     public static final int LIMIT=160000,MAX_MESSAGES=200;
     private IdeAgentChat(){}
     public static String responseNotice(String reason){return "length".equals(reason)?"模型达到输出长度上限，本轮未完成。若没有正文，请降低或关闭思考，或提高输出上限。":"模型结束了响应，但未返回正文。请检查模型的思考设置及服务端输出。";}
+    private static String codeText(String tool,String path,String content,String before,String after){
+        return path+"\n\n"+("write".equals(tool)?content:"修改前\n"+before+"\n\n修改后\n"+after);
+    }
     public static final class Message {
         public final String id,role,title,text;public final boolean error,streaming;public final List<String> images;
         public Message(String id,String role,String title,String text,boolean error){this(id,role,title,text,error,false);}
@@ -115,6 +118,9 @@ public final class IdeAgentChat {
                                 value=joined.toString();i=first;
                             }
                             if(kind.equals("image")){List<String> preview=Collections.emptyList();if(imagesReady)try{preview=IdeAgentImages.save(conversation,new JSONArray().put(block));}catch(IOException unavailable){/* Recoverable derived preview. */}out.add(new Message("sdk:"+leaf+":"+i,ASSISTANT,"Agent",imagesReady&&preview.isEmpty()?"图片暂时无法读取":"",false,false,preview));}
+                            if(kind.equals("toolCall")&&Arrays.asList("write","edit").contains(block.optString("name"))){
+                                JSONObject args=block.optJSONObject("arguments");if(args!=null)out.add(new Message("sdk:"+leaf+":"+i,TOOL_CODE,"工具 · "+block.optString("name"),codeText(block.optString("name"),args.optString("path"),args.optString("content"),args.optString("oldText"),args.optString("newText")),false));
+                            }
                             if(!value.isEmpty()){out.add(new Message("sdk:"+leaf+":"+i,"thinking".equals(kind)?THINKING:ASSISTANT,"thinking".equals(kind)?"思考":"Agent",value,false));}
                         }
                     }else if((!text.isEmpty()||!images.isEmpty())&&(USER.equals(role)||ASSISTANT.equals(role)||SYSTEM.equals(role)||"toolResult".equals(role))){
@@ -133,12 +139,33 @@ public final class IdeAgentChat {
         }
     }
     private static final class Mutable {
-        final String id=UUID.randomUUID().toString(),role,title;final boolean error;final StringBuilder text;String activity="";boolean streaming;List<String> images=Collections.emptyList();
+        final String id,role,title;final boolean error;final StringBuilder text;String activity="";boolean streaming;List<String> images=Collections.emptyList();
         Message cached;long revision,cachedRevision=-1;
-        Mutable(String role,String title,String text,boolean error){this.role=role;this.title=title;this.text=new StringBuilder(text);this.error=error;}
+        Mutable(String role,String title,String text,boolean error){this(UUID.randomUUID().toString(),role,title,text,error);}
+        Mutable(String id,String role,String title,String text,boolean error){this.id=id;this.role=role;this.title=title;this.text=new StringBuilder(text);this.error=error;}
     }
     public static final class Buffer {
         private final List<Mutable> messages=new ArrayList<>();private int length;
+        private static final class Code {
+            final Mutable row;final String tool;final Map<String,StringBuilder> fields=new HashMap<>();String path="";boolean dirty;
+            Code(String id,String tool){this.tool=tool;row=new Mutable("tool-code:"+id,TOOL_CODE,"工具 · "+tool,"",false);}
+            String value(String field){StringBuilder value=fields.get(field);return value==null?"":value.toString();}
+        }
+        private final Map<String,Code> codes=new HashMap<>();
+        public void toolCode(JSONObject event){
+            String id=event.optString("id"),tool=event.optString("tool");if(id.isEmpty()||!Arrays.asList("write","edit").contains(tool))return;
+            Code code=codes.get(id);
+            if(code==null){
+                if(!messages.isEmpty()){Mutable last=messages.get(messages.size()-1);if(ASSISTANT.equals(last.role)&&last.text.length()==0)messages.remove(messages.size()-1);}
+                for(Mutable row:messages)if(!TOOL_CODE.equals(row.role))row.streaming=false;
+                code=new Code(id,tool);codes.put(id,code);messages.add(code.row);
+            }
+            code.path=event.optString("path",code.path);String field=event.optString("field");
+            if((tool.equals("write")&&field.equals("content"))||(tool.equals("edit")&&Arrays.asList("oldText","newText").contains(field))){
+                StringBuilder text=code.fields.computeIfAbsent(field,ignored->new StringBuilder());if(event.optBoolean("reset"))text.setLength(0);text.append(event.optString("text"));
+            }
+            code.row.streaming=!event.optBoolean("done");code.row.revision++;code.dirty=true;
+        }
         public void append(String label,String text){
             finish();
             String role=label.startsWith("你")?USER:"Agent".equals(label)?ASSISTANT:label.startsWith("工具")?TOOL:SYSTEM;
@@ -155,14 +182,15 @@ public final class IdeAgentChat {
         }
         public void finish(){for(Mutable row:messages)row.streaming=false;}
         public void activity(String value){
-            if(!messages.isEmpty()&&THINKING.equals(messages.get(messages.size()-1).role))return;
+            if(!messages.isEmpty()&&(THINKING.equals(messages.get(messages.size()-1).role)||TOOL_CODE.equals(messages.get(messages.size()-1).role)))return;
             if(messages.isEmpty()||!ASSISTANT.equals(messages.get(messages.size()-1).role))messages.add(new Mutable(ASSISTANT,"Agent","",false));
             Mutable last=messages.get(messages.size()-1);if(last.text.length()==0&&!last.activity.equals(value)){last.activity=value;last.revision++;}
         }
         // Display budgets belong to the sliding window. Keep live natural messages up to
         // the journal safety budget, including the beginning of a single long response.
-        private void trim(){while(messages.size()>1&&length+messages.size()*128L>32L*1024*1024){length-=messages.remove(0).text.length();}}
+        private void trim(){while(messages.size()>1&&length+messages.size()*128L>32L*1024*1024){Mutable removed=messages.remove(0);length-=removed.text.length();codes.values().removeIf(code->code.row==removed);}}
         public List<Message> snapshot(boolean running){
+            for(Code code:codes.values())if(code.dirty){length-=code.row.text.length();code.row.text.setLength(0);code.row.text.append(codeText(code.tool,code.path,code.value("content"),code.value("oldText"),code.value("newText")));length+=code.row.text.length();code.dirty=false;}trim();
             List<Message> out=new ArrayList<>();for(int i=0;i<messages.size();i++){Mutable value=messages.get(i);
                 if(value.text.length()==0&&value.images.isEmpty()&&(!running||i!=messages.size()-1))continue;
                 boolean streaming=running&&value.streaming;

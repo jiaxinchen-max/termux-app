@@ -2,6 +2,7 @@
 // stdin/stdout use bounded JSONL. Credentials arrive through stdin and remain in memory.
 import fs from 'node:fs';
 import {attachmentImages,runAttachedPrompt} from './attachments.mjs';
+import {toolCodeStream} from './tool-code.mjs';
 import {unlimitedRequests,requestTransport} from './request-policy.mjs';
 import {UI_TOOLS,uiDefinitions} from './ui-tools.mjs';
 import path from 'node:path';
@@ -142,9 +143,11 @@ async function configure(config) {
     sessionManager: manager
   }));
   let thinkingChars=0,argumentChars=0,lastActivity=0,responseStarted=0;
+  const codePreview=toolCodeStream(emit,redact);
   const activity=(phase,force=false)=>{const now=Date.now();if(force||now-lastActivity>=200){lastActivity=now;emit({type:'activity',phase,thinking_chars:thinkingChars,argument_chars:argumentChars,elapsed_ms:now-responseStarted});}};
   session.subscribe(event => {
     if(event.type==='message_start'&&event.message?.role==='assistant'){
+      codePreview.begin();
       thinkingChars=argumentChars=lastActivity=0;responseStarted=Date.now();activity('waiting',true);
     }
     if(event.type==='message_start' && event.message?.role==='user') {
@@ -155,6 +158,7 @@ async function configure(config) {
     }
     if(event.type==='message_update'){
       const delta=event.assistantMessageEvent;
+      codePreview.update(delta);
       if(delta?.type==='text_delta')emit({type:'text',text:delta.delta});
       if(delta?.type==='thinking_delta'){thinkingChars+=delta.delta.length;emit({type:'thinking',text:delta.delta});activity('thinking');}
       if(delta?.type==='toolcall_delta'){argumentChars+=(delta.delta||'').length;activity('tool_arguments');}
@@ -168,6 +172,7 @@ async function configure(config) {
     if (event.type === 'message_end' && event.message?.role === 'assistant' && event.message.stopReason === 'error')
       emit({type: 'error', message: event.message.errorMessage || '模型请求失败'});
     if(event.type==='message_end'&&event.message?.role==='assistant'){
+      codePreview.finish();
       emit({type:'message_complete'});
       const message=event.message,hasText=message.content?.some(c=>c.type==='text'&&c.text?.trim()),hasTool=message.content?.some(c=>c.type==='toolCall');
       if(message.stopReason==='length'||message.stopReason==='stop'&&!hasText&&!hasTool)

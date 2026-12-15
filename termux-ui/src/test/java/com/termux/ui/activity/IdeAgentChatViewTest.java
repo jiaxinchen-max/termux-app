@@ -52,6 +52,17 @@ public class IdeAgentChatViewTest {
         chat.requestLayout();chat.measure(View.MeasureSpec.makeMeasureSpec(600,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(1200,View.MeasureSpec.AT_MOST));
         layout();assertSame(anchor,manager.findViewByPosition(20));assertEquals("Temporary parent height changed the reading position",top,anchor.getTop());
     }
+    @Test public void toolCodeStreamsOpenAndHonorsManualExpansionAcrossCompletion()throws Exception {
+        IdeAgentChat.Message live=new IdeAgentChat.Message("code",IdeAgentChat.TOOL_CODE,"工具 · write","ti84.cpp\n\nint value = 1;",false,true);
+        chat.show(null,Collections.singletonList(live));await(()->chat.findViewById(R.id.ide_agent_message_body)!=null&&((TextView)chat.findViewById(R.id.ide_agent_message_body)).getText().toString().contains("value = 1"));
+        TextView body=chat.findViewById(R.id.ide_agent_message_body);View bubble=(View)body.getParent();bubble.performClick();
+        await(()->body.getVisibility()==View.GONE);
+        chat.show(null,Collections.singletonList(new IdeAgentChat.Message("code",IdeAgentChat.TOOL_CODE,"工具 · write",live.text+"\nvalue++;",false,true)));await(()->body.getVisibility()==View.GONE);
+        bubble.performClick();await(()->body.getVisibility()==View.VISIBLE&&body.getText().toString().contains("value++"));
+        chat.show(null,Collections.singletonList(new IdeAgentChat.Message("code",IdeAgentChat.TOOL_CODE,"工具 · write",live.text+"\nvalue++;",false,false)));await(()->body.getVisibility()==View.VISIBLE);
+        chat.show(null,Collections.singletonList(new IdeAgentChat.Message("history",IdeAgentChat.TOOL_CODE,"工具 · edit","ti84.cpp\n\n修改后\nvalue = 2;",false,false)));
+        await(()->{TextView row=chat.findViewById(R.id.ide_agent_message_body);return row!=null&&row.getVisibility()==View.GONE;});
+    }
     @Test public void firstPaintPrecedesBackgroundHistoryPreparation()throws Exception {
         List<Integer> publishedCounts=new ArrayList<>();
         chat.getAdapter().registerAdapterDataObserver(new RecyclerView.AdapterDataObserver(){@Override public void onItemRangeInserted(int position,int count){publishedCounts.add(chat.getAdapter().getItemCount());}});

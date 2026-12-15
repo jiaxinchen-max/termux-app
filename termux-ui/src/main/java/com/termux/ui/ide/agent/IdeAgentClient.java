@@ -227,6 +227,7 @@ public final class IdeAgentClient implements AutoCloseable {
             }
             case "text": text(event.getString("text"));status("正在输出");break;
             case "thinking":synchronized(this){chat.thinking(redact(event.getString("text")));}status("正在思考");break;
+            case "tool_code":synchronized(this){chat.toolCode(new JSONObject(event.toString()).put("path",redact(event.optString("path"))).put("text",redact(event.optString("text"))));}changed();break;
             case "message_complete":synchronized(this){chat.finish();}changed();break;
             case "response_end":incompleteResponse=true;append("错误",IdeAgentChat.responseNotice(event.optString("reason")));persist("running",false);break;
             case "tool_start": status("工具："+event.optString("tool"));break;

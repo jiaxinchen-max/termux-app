@@ -142,6 +142,42 @@ public class IdeAgentRealModelDeviceTest {
             }
         }finally{if(client!=null){client.close();client.awaitClosed(12000);}workspace.deleteTree(project);IdeAgentMemoryDeviceTest.remove(new IdeAgentStore(new File(app.getNoBackupFilesDir(),"ide-agent"),project).projectDirectory.toPath());}
     }
+    @Test(timeout=210000) public void realConfiguredModelShowsWriteCodeInAcceptEdits()throws Exception {
+        Assume.assumeTrue("Requires explicit real-model opt-in", "true".equals(InstrumentationRegistry.getArguments().getString("real-model")));
+        IdeAgentSettings configured=IdeAgentSettings.load(app);assertTrue(configured.configured());
+        IdeWorkspace workspace=new IdeWorkspace(new File(app.getFilesDir(),"home/projects"));File project=workspace.project("AgentRealCode-"+UUID.randomUUID());assertTrue(project.mkdir());workspace.markCreated(project);
+        String source="BEGIN_REAL_TOOL_CODE\n"+"A code preview must be visible while the tool arguments arrive.\n".repeat(80)+"END_REAL_TOOL_CODE\n";
+        File output=new File(project,"preview.txt"),evidence=app.getExternalFilesDir(null);IdeAgentClient client=null;
+        AtomicBoolean streaming=new AtomicBoolean(),visible=new AtomicBoolean(),beforeWrite=new AtomicBoolean();AtomicInteger samples=new AtomicInteger();
+        JSONObject proof=new JSONObject().put("kind","configured-model-write-actual-installed-ui").put("mode","accept_edits");
+        try{
+            IdeAgentSettings effective=configured.withChoices(configured.models,Collections.singletonList("write")).withMode("accept_edits");
+            client=new IdeAgentClient(app,project,true,effective,null);IdeAgentClient owner=client;
+            IdePreference.setEnabled(app,true);app.getSharedPreferences("termux_ide",0).edit().putString("workspace_shortcuts","FILES,AGENT").commit();
+            try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
+                await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,15000);
+                scenario.onActivity(a->{try{Object session=field(a,IdeActivity.class,"session");Field agent=session.getClass().getDeclaredField("agent");agent.setAccessible(true);IdeAgentClient old=(IdeAgentClient)agent.get(session);if(old!=null)old.close();agent.set(session,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception error){throw new RuntimeException(error);}});
+                long started=SystemClock.uptimeMillis();owner.prompt("Use write immediately to create preview.txt with the exact text below. No project inspection or other work is needed. After writing reply REAL_WRITE_OK. File content:\n"+source);
+                await(scenario,a->{
+                    for(IdeAgentChat.Message message:owner.chatMessages())if(message.role.equals(IdeAgentChat.TOOL_CODE)&&message.streaming&&message.text.contains("BEGIN_REAL_TOOL_CODE")){streaming.set(true);samples.incrementAndGet();if(!output.exists())beforeWrite.set(true);}
+                    RecyclerView view=a.findViewById(R.id.ide_agent_transcript);
+                    if(view!=null)for(int i=0;i<view.getChildCount();i++){TextView body=view.getChildAt(i).findViewById(R.id.ide_agent_message_body);if(body!=null&&body.isShown()&&body.getText().toString().contains("BEGIN_REAL_TOOL_CODE")&&owner.running)visible.set(true);}
+                    return !owner.running;
+                },165000);
+                assertNull("Unexpected approval in accept edits",owner.approval);
+                List<IdeAgentChat.Message> live=owner.chatMessages();assertEquals(1,live.stream().filter(m->m.role.equals(IdeAgentChat.TOOL_CODE)).count());
+                assertTrue("File missing",output.isFile());String written=new String(Files.readAllBytes(output.toPath()),StandardCharsets.UTF_8);assertTrue(written.contains("BEGIN_REAL_TOOL_CODE")&&written.contains("END_REAL_TOOL_CODE"));assertTrue(live.stream().anyMatch(m->m.role.equals(IdeAgentChat.TOOL_CODE)&&m.text.contains(written)));
+                List<IdeAgentChat.Message> history=new IdeAgentChat.Source(owner.transcriptDirectory(),"",null,project).indexed();assertEquals(1,history.stream().filter(m->m.role.equals(IdeAgentChat.TOOL_CODE)&&m.text.contains(written)).count());
+                await(scenario,a->{RecyclerView view=a.findViewById(R.id.ide_agent_transcript);for(int i=0;i<view.getChildCount();i++){View row=view.getChildAt(i);try{Object item=field(view.getChildViewHolder(row),view.getChildViewHolder(row).getClass(),"item");IdeAgentChat.Message message=(IdeAgentChat.Message)field(item,item.getClass(),"message");TextView body=row.findViewById(R.id.ide_agent_message_body);if(message.role.equals(IdeAgentChat.TOOL_CODE)&&!message.streaming&&body.getVisibility()==View.GONE)return true;}catch(Exception error){throw new RuntimeException(error);}}return false;},10000);
+                AtomicBoolean clicked=new AtomicBoolean();scenario.onActivity(a->{RecyclerView view=a.findViewById(R.id.ide_agent_transcript);for(int i=0;i<view.getChildCount();i++){View row=view.getChildAt(i);try{Object item=field(view.getChildViewHolder(row),view.getChildViewHolder(row).getClass(),"item");IdeAgentChat.Message message=(IdeAgentChat.Message)field(item,item.getClass(),"message");if(message.role.equals(IdeAgentChat.TOOL_CODE)){TextView body=row.findViewById(R.id.ide_agent_message_body);assertEquals(View.GONE,body.getVisibility());((View)body.getParent()).performClick();clicked.set(true);break;}}catch(Exception error){throw new RuntimeException(error);}}});assertTrue("Completed code preview not attached",clicked.get());
+                await(scenario,a->{RecyclerView view=a.findViewById(R.id.ide_agent_transcript);for(int i=0;i<view.getChildCount();i++){TextView body=view.getChildAt(i).findViewById(R.id.ide_agent_message_body);if(body!=null&&body.isShown()&&body.getText().toString().contains("END_REAL_TOOL_CODE"))return true;}return false;},10000);
+                saveScreenshot(evidence,"agent-real-tool-code-expanded.png");
+                proof.put("elapsedMs",SystemClock.uptimeMillis()-started).put("streamingSamples",samples.get()).put("streamingCodeObserved",streaming.get()).put("visibleWhileRunning",visible.get()).put("codeBeforeFileWrite",beforeWrite.get()).put("fileMatches",true).put("historyRestored",true).put("completedPreviewExpanded",true);
+                Files.write(new File(evidence,"agent-real-tool-code-proof.json").toPath(),proof.toString(2).getBytes(StandardCharsets.UTF_8));
+                assertTrue("Configured provider did not expose streamed tool arguments",streaming.get());assertTrue("Streaming tool code not rendered",visible.get());
+            }
+        }finally{if(client!=null){client.close();client.awaitClosed(12000);}workspace.deleteTree(project);IdeAgentMemoryDeviceTest.remove(new IdeAgentStore(new File(app.getNoBackupFilesDir(),"ide-agent"),project).projectDirectory.toPath());}
+    }
     private interface Check{boolean get(IdeWorkspaceActivity activity);}
     private static void await(ActivityScenario<IdeWorkspaceActivity> scenario,Check check,long timeout){long end=SystemClock.uptimeMillis()+timeout;AtomicBoolean done=new AtomicBoolean();while(!done.get()&&SystemClock.uptimeMillis()<end){scenario.onActivity(a->done.set(check.get(a)));if(!done.get())SystemClock.sleep(100);}assertTrue("Real-model UI condition timed out",done.get());}
     private static Object field(Object value,Class<?> type,String name)throws Exception{Field field=type.getDeclaredField(name);field.setAccessible(true);return field.get(value);}

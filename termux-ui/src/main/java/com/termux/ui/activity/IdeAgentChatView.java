@@ -177,8 +177,8 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
             }
             for(IdeAgentChat.Message message:messages){
                 if(Thread.currentThread().isInterrupted())throw new CancellationException();
-                boolean thinking=message.role.equals(IdeAgentChat.THINKING),tool=message.role.equals(IdeAgentChat.TOOL);
-                boolean open=(!thinking&&!tool)||request.expanded.contains(message.id)||(thinking&&message.streaming&&!request.collapsed.contains(message.id));
+                boolean thinking=message.role.equals(IdeAgentChat.THINKING),code=message.role.equals(IdeAgentChat.TOOL_CODE),tool=message.role.equals(IdeAgentChat.TOOL)||code;
+                boolean open=(!thinking&&!tool)||request.expanded.contains(message.id)||((thinking||code)&&message.streaming&&!request.collapsed.contains(message.id));
                 Prepared cached=doc.prepared.get(message.id);
                 if(cached!=null&&cached.matches(message,open)){rows.addAll(cached.rows);continue;}
                 int rowStart=rows.size();
@@ -243,7 +243,7 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
             previews=new TextView(getContext());previews.setId(R.id.ide_agent_message_images);previews.setContentDescription(getContext().getString(R.string.ide_agent_image));bubble.addView(previews,new LinearLayout.LayoutParams(-2,-2));
             bubble.setOnClickListener(v->{
                 if(item==null)return;String id=item.message.id;
-                if(item.message.role.equals(IdeAgentChat.TOOL)||item.message.role.equals(IdeAgentChat.THINKING)){
+                if(item.message.role.equals(IdeAgentChat.TOOL)||item.message.role.equals(IdeAgentChat.TOOL_CODE)||item.message.role.equals(IdeAgentChat.THINKING)){
                     if(item.expanded){expanded.remove(id);collapsedThinking.add(id);}else{expanded.add(id);collapsedThinking.remove(id);}request();
                 }
             });
@@ -262,7 +262,7 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
         void bind(Item value){
             Item before=item;boolean reuse=before!=null&&before.id.equals(value.id)&&owner==markdown;
             if(!reuse)release();item=value;owner=markdown;
-            boolean user=value.message.role.equals(IdeAgentChat.USER),tool=value.message.role.equals(IdeAgentChat.TOOL),thinking=value.message.role.equals(IdeAgentChat.THINKING);
+            boolean user=value.message.role.equals(IdeAgentChat.USER),tool=value.message.role.equals(IdeAgentChat.TOOL)||value.message.role.equals(IdeAgentChat.TOOL_CODE),thinking=value.message.role.equals(IdeAgentChat.THINKING);
             frame.setTag(R.id.ide_agent_message_role,value.message.role);
             frame.setPadding(0,dp(4),0,0);bubble.setPadding(dp(10),dp(7),dp(10),dp(2));
             FrameLayout.LayoutParams placement=(FrameLayout.LayoutParams)bubble.getLayoutParams();placement.gravity=user?Gravity.RIGHT:Gravity.LEFT;bubble.setLayoutParams(placement);
