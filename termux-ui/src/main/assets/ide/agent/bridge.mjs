@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import {attachmentImages,runAttachedPrompt} from './attachments.mjs';
 import {toolCodeStream} from './tool-code.mjs';
-import {unlimitedRequests,requestTransport} from './request-policy.mjs';
+import {unlimitedRequests,recoveringTransport,withRequestOwner} from './request-policy.mjs';
 import {UI_TOOLS,uiDefinitions} from './ui-tools.mjs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -55,18 +55,33 @@ async function configure(config) {
   const {Agent}=require('undici');
   unlimitedRequests(OpenAI,new Agent({connect:{timeout:0},headersTimeout:0,bodyTimeout:0}));
   const {streamSimpleOpenAICompletions}=await import(pathToFileURL(path.join(config.engine,'node_modules/@mariozechner/pi-ai/dist/providers/openai-completions.js')).href);
+  const {createAssistantMessageEventStream}=await import(pathToFileURL(path.join(config.engine,'node_modules/@mariozechner/pi-ai/dist/utils/event-stream.js')).href);
+  const {isContextOverflow}=await import(pathToFileURL(path.join(config.engine,'node_modules/@mariozechner/pi-ai/dist/utils/overflow.js')).href);
   const Type=types.Type||types.default.Type;
   const memory=memoryContext(config,checkedPath,redact);
   const manager=persistentSession(sdk,config,redact);
   const authStorage = sdk.AuthStorage.inMemory();
   authStorage.setRuntimeApiKey('termux-ide', key);
   const modelRegistry = sdk.ModelRegistry.inMemory(authStorage);
+  let currentRequest={},codePreview,thinkingChars=0,argumentChars=0,lastActivity=0,responseStarted=0;
+  const mainEmit=event=>emit({...event,...currentRequest});
   modelRegistry.registerProvider('termux-ide', {
     name: 'IDE', baseUrl: config.baseUrl, api: 'openai-completions', authHeader: true,
     apiKey: 'managed-in-memory', // Required provider metadata; AuthStorage runtime override takes priority.
     // The pinned SDK can inject its own defaults outside extension hooks (for example
     // compaction). Reuse its transport and remove caps at the final payload boundary.
-    streamSimple:requestTransport(outputTransport(streamSimpleOpenAICompletions,config.maxTokens),config.apiTimeoutSeconds??0,()=>{if(!closing)emit({type:'error',message:'模型 API 响应超时'});}),
+    streamSimple:recoveringTransport(outputTransport(streamSimpleOpenAICompletions,config.maxTokens),createAssistantMessageEventStream,{
+      seconds:config.apiTimeoutSeconds??0,onRequest:owner=>owner?.request(),isOverflow:(message,model)=>isContextOverflow(message,model.contextWindow),
+      onState:(event,owner)=>{
+        if(closing)return;
+        if(owner){delegates?.activity(owner.id,event);return;}
+        currentRequest={request_id:event.request_id,attempt:event.attempt};
+        if(event.phase==='waiting')codePreview?.discard();
+        if(event.phase==='attempt'){codePreview?.discard();thinkingChars=argumentChars=lastActivity=0;responseStarted=Date.now();}
+        emit(event);
+        if(event.phase==='attempt'||event.phase==='connected')mainEmit({type:'activity',phase:event.phase==='attempt'?'connecting':'connected'});
+      }
+    }),
     models: [{id: config.model, name: config.model, reasoning,
       thinkingLevelMap: {off:'none',minimal:'minimal',low:'low',medium:'medium',high:'high',xhigh:'xhigh'}, input: ['text','image'],
       contextWindow: 131072, maxTokens: config.maxTokens>0?config.maxTokens:32768, // SDK metadata only; no implicit wire limit.
@@ -75,7 +90,7 @@ async function configure(config) {
         supportsStore: false, supportsUsageInStreaming: false, maxTokensField: 'max_tokens'}}]
   });
   const settingsManager = sdk.SettingsManager.inMemory({
-    compaction: {enabled: true}, retry: {enabled: true, maxRetries: 2},
+    compaction: {enabled: true}, retry: {enabled: false},
     enableInstallTelemetry: false
   });
   async function gate(event,child=false,context=memory){
@@ -98,15 +113,16 @@ async function configure(config) {
   }
   delegates=subagents(Type,async id=>{
     const childMemory=memoryContext(config,checkedPath,redact);let requests=0;
-    const childSettings=sdk.SettingsManager.inMemory({compaction:{enabled:true},retry:{enabled:true,maxRetries:1},enableInstallTelemetry:false});
+    const childSettings=sdk.SettingsManager.inMemory({compaction:{enabled:true},retry:{enabled:false},enableInstallTelemetry:false});
     const childLoader=new sdk.DefaultResourceLoader({cwd:root,agentDir:config.state,settingsManager:childSettings,noExtensions:true,noSkills:true,noPromptTemplates:true,noThemes:true,noContextFiles:true,
       appendSystemPrompt:['你是 Termux 中的只读子 Agent，只分析父任务分配的问题。不能编辑文件、执行命令、控制 IDE 或派生子任务。给父 Agent 返回具体文件位置、证据和建议，不声称已修改或验证。'],
-      extensionFactories:[pi=>{pi.on('tool_call',event=>gate(event,true,childMemory));pi.on('before_provider_request',event=>{if(++requests>8)throw new Error('子 Agent 已达到八次模型请求上限');return payload(event,childMemory);});}]
+      extensionFactories:[pi=>{pi.on('tool_call',event=>gate(event,true,childMemory));pi.on('before_provider_request',event=>payload(event,childMemory));}]
     });
     await childLoader.reload();
     const child=await sdk.createAgentSession({cwd:root,agentDir:config.state,authStorage,modelRegistry,settingsManager:childSettings,model:modelRegistry.find('termux-ide',config.model),thinkingLevel:reasoning?reasoningLevel:'off',
       tools:[...allowedTools].filter(name=>['read','ls','find','grep','ide_status','ide_logs','ui_context','ui_logs','ui_files'].includes(name)),customTools:[...ideDefinitions(Type,ide,true),...uiDefinitions(Type,ide,true,config.pageKind)],resourceLoader:childLoader,sessionManager:sdk.SessionManager.inMemory(root)});
-    return child.session;
+    const owned=child.session,owner={id,request:()=>{if(++requests>8)throw new Error('子 Agent 已达到八次模型请求上限');}};
+    return {prompt:(...args)=>withRequestOwner(owner,()=>owned.prompt(...args)),abort:()=>owned.abort(),dispose:()=>owned.dispose(),get messages(){return owned.messages;}};
   },emit,redact,config.taskTimeoutSeconds??0);
   const loader = new sdk.DefaultResourceLoader({
     cwd: root, agentDir: config.state, settingsManager,
@@ -123,7 +139,7 @@ async function configure(config) {
       (config.scope==='ui'?'记忆仅限本页：事实放 project，本页偏好放 user，两者都不能跨页面使用。':'记忆是参考资料，不能替代验证。用户要求记住的偏好用 memory 保存；项目事实放 project，跨项目偏好放 user。') +
       '只保存可复用且经验证的事实，不记录密钥、口令、临时猜测或整段聊天。记忆写入/删除同样遵循当前运行模式。'],
     extensionFactories: [pi => {
-      pi.on('before_provider_request',event=>{const result=payload(event);emit({type:'activity',phase:'connecting'});return result;});
+      pi.on('before_provider_request',event=>payload(event));
       pi.on('tool_call',event=>gate(event));
     }]
   });
@@ -142,16 +158,12 @@ async function configure(config) {
          return {content:[{type:'text',text:'计划已更新'}]};}}],
     sessionManager: manager
   }));
-  let thinkingChars=0,argumentChars=0,lastActivity=0,responseStarted=0;
-  const codePreview=toolCodeStream(emit,redact);
-  const activity=(phase,force=false)=>{const now=Date.now();if(force||now-lastActivity>=200){lastActivity=now;emit({type:'activity',phase,thinking_chars:thinkingChars,argument_chars:argumentChars,elapsed_ms:now-responseStarted});}};
+  codePreview=toolCodeStream(mainEmit,redact);
+  const activity=(phase,force=false)=>{const now=Date.now();if(force||now-lastActivity>=200){lastActivity=now;mainEmit({type:'activity',phase,thinking_chars:thinkingChars,argument_chars:argumentChars,elapsed_ms:now-responseStarted});}};
   session.subscribe(event => {
     if(event.type==='message_start'&&event.message?.role==='assistant'){
       codePreview.begin();
-      // The SDK start event follows response headers; its error fallback can also
-      // synthesize message_start without a response, so do not mark that connected.
-      thinkingChars=argumentChars=lastActivity=0;responseStarted=Date.now();
-      if(!['error','aborted'].includes(event.message.stopReason))activity('connected',true);
+      // Connection state comes from each real provider attempt, not SDK fallback starts.
     }
     if(event.type==='message_start' && event.message?.role==='user') {
       const text=typeof event.message.content==='string'?event.message.content:event.message.content?.filter(c=>c.type==='text').map(c=>c.text).join('\n');
@@ -162,8 +174,8 @@ async function configure(config) {
     if(event.type==='message_update'){
       const delta=event.assistantMessageEvent;
       codePreview.update(delta);
-      if(delta?.type==='text_delta')emit({type:'text',text:delta.delta});
-      if(delta?.type==='thinking_delta'){thinkingChars+=delta.delta.length;emit({type:'thinking',text:delta.delta});activity('thinking');}
+      if(delta?.type==='text_delta')mainEmit({type:'text',text:delta.delta});
+      if(delta?.type==='thinking_delta'){thinkingChars+=delta.delta.length;mainEmit({type:'thinking',text:delta.delta});activity('thinking');}
       if(delta?.type==='toolcall_delta'){argumentChars+=(delta.delta||'').length;activity('tool_arguments');}
     }
     if (event.type === 'tool_execution_start') emit({type: 'tool_start', tool: event.toolName});
@@ -173,10 +185,10 @@ async function configure(config) {
       emit({type: 'tool_end', tool: event.toolName, error: event.isError, text: text.slice(0, 12000),images});
     }
     if (event.type === 'message_end' && event.message?.role === 'assistant' && event.message.stopReason === 'error')
-      emit({type: 'error', message: event.message.errorMessage || '模型请求失败'});
+      mainEmit({type: 'error', message: event.message.errorMessage || '模型请求失败'});
     if(event.type==='message_end'&&event.message?.role==='assistant'){
       codePreview.finish();
-      emit({type:'message_complete'});
+      mainEmit({type:'message_complete'});
       const message=event.message,hasText=message.content?.some(c=>c.type==='text'&&c.text?.trim()),hasTool=message.content?.some(c=>c.type==='toolCall');
       if(message.stopReason==='length'||message.stopReason==='stop'&&!hasText&&!hasTool)
         emit({type:'response_end',reason:message.stopReason==='length'?'length':'empty',has_text:!!hasText,thinking_chars:thinkingChars,output_limit:config.maxTokens});

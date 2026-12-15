@@ -1,3 +1,20 @@
+import {AsyncLocalStorage} from 'node:async_hooks';
+import {randomUUID} from 'node:crypto';
+
+// Scoped to one provider attempt, including concurrent read-only agents.
+const requestScope=new AsyncLocalStorage();
+const requestOwner=new AsyncLocalStorage();
+export const withRequestOwner=(owner,run)=>requestOwner.run(owner,run);
+async function errorCode(response){
+  const reader=response.clone().body?.getReader();if(!reader)return '';
+  const chunks=[];let size=0;
+  try{
+    while(size<=16384){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>16384)return '';chunks.push(Buffer.from(value));}
+    const value=JSON.parse(Buffer.concat(chunks).toString('utf8'));return [value?.error?.code,value?.error?.type].filter(v=>typeof v==='string').join(' ').slice(0,256);
+  }catch{return '';}
+  finally{void reader.cancel().catch(()=>{});}
+}
+
 /** Zero means no timer, including SDK requests and streamed response bodies. */
 export function deadline(seconds,expire){
   if(!Number.isSafeInteger(seconds)||seconds<0)throw new Error('超时时间无效');
@@ -15,9 +32,104 @@ export function unlimitedRequests(OpenAI,dispatcher){
   const original=OpenAI.prototype.fetchWithTimeout;
   if(typeof original!=='function')throw new Error('OpenAI SDK 超时适配接口已变化');
   OpenAI.prototype.fetchWithTimeout=function(url,init,ms,controller){
-    if(ms!==0)return original.call(this,url,init,ms,controller);
+    const metadata=requestScope.getStore();
     const signal=init?.signal?AbortSignal.any([init.signal,controller.signal]):controller.signal;
-    return this.fetch.call(undefined,url,{...init,signal,dispatcher});
+    const result=ms!==0?original.call(this,url,init,ms,controller):this.fetch.call(undefined,url,{...init,signal,dispatcher});
+    if(!metadata)return result;
+    return Promise.resolve(result).then(response=>{
+      metadata.status=response.status;metadata.headers={'retry-after':response.headers?.get('retry-after'),'retry-after-ms':response.headers?.get('retry-after-ms')};
+      if(response.status>=400)metadata.details=errorCode(response).then(code=>{metadata.code=code;});
+      return response;
+    },error=>{metadata.error=error;throw error;});
+  };
+}
+
+export function retryDelay(retry,headers={},random=Math.random,wallNow=Date.now()){
+  const base=Math.min(60000,2000*2**Math.min(5,Math.max(0,retry-1)));
+  let delay=Math.min(60000,Math.round(base*(.8+.4*random())));
+  for(const name of ['retry-after','retry-after-ms']){
+    const raw=headers[name];if(typeof raw!=='string'||!raw.trim())continue;
+    const number=Number(raw);let value;
+    if(Number.isFinite(number)&&number>=0)value=number*(name==='retry-after'?1000:1);
+    else if(name==='retry-after'&&/^[A-Za-z]{3},/.test(raw))value=Date.parse(raw)-wallNow;
+    if(Number.isFinite(value)&&value>=0&&value<=Number.MAX_SAFE_INTEGER)delay=Math.max(delay,value);
+  }
+  return delay;
+}
+export function retryDecision(message,metadata={}){
+  if(metadata.cancelled)return {retry:false,reason:'已停止'};
+  const text=String(message?.errorMessage||''),codes=[metadata.code];let error=metadata.error;
+  for(let i=0;error&&i<6;i++,error=error.cause)codes.push(error.code);
+  const details=codes.filter(Boolean).join(' ');
+  if(/insufficient_quota|quota_exceeded|billing_hard_limit|CERT_|CERTIFICATE|UNABLE_TO_VERIFY|ERR_TLS|DEPTH_ZERO_SELF_SIGNED|ENOTFOUND|ERR_INVALID_URL|EPROTO/i.test(details+' '+text))return {retry:false,reason:'模型配置或额度错误'};
+  if(metadata.timedOut)return {retry:true,reason:'模型 API 响应超时'};
+  if(message?.stopReason==='aborted')return {retry:false,reason:'已停止'};
+  const status=metadata.status>=400?metadata.status:Number(text.match(/^(?:Error:\s*)?(\d{3})\b/)?.[1]);
+  if(status)return {retry:[408,429,500,502,503,504].includes(status),reason:'模型服务暂不可用（HTTP '+status+'）'};
+  const network=/ECONNREFUSED|ECONNRESET|EAI_AGAIN|ENETUNREACH|EHOSTUNREACH|ETIMEDOUT|UND_ERR_(?:SOCKET|CONNECT_TIMEOUT|HEADERS_TIMEOUT|BODY_TIMEOUT)/.test(details)||
+    /^(?:connection error\.?|fetch failed|terminated)$|network.?error|connection.?(?:refused|lost|reset)|socket hang up|other side closed|upstream.?connect|reset before headers|ended without|http2 request did not get a response|websocket.?(?:closed|error)|timed? out|timeout|overloaded|service.?unavailable/i.test(text);
+  return {retry:network,reason:network?'模型连接暂时中断':'模型请求失败'};
+}
+export function retrySleep(ms,signal){
+  return new Promise((resolve,reject)=>{
+    let timer;const until=performance.now()+ms;
+    const finish=error=>{clearTimeout(timer);signal?.removeEventListener('abort',abort);error?reject(error):resolve();};
+    const abort=()=>finish(new Error('已停止'));
+    const tick=()=>{const remaining=until-performance.now();if(remaining<=0)finish();else timer=setTimeout(tick,Math.min(remaining,2147483647));};
+    if(signal?.aborted){abort();return;}signal?.addEventListener('abort',abort,{once:true});tick();
+  });
+}
+function addUsage(total,usage){
+  if(!usage)return;
+  for(const [key,value] of Object.entries(usage))if(typeof value==='number'&&Number.isFinite(value))total[key]=(total[key]||0)+value;
+  total.cost??={};for(const [key,value] of Object.entries(usage.cost||{}))if(typeof value==='number'&&Number.isFinite(value))total.cost[key]=(total.cost[key]||0)+value;
+}
+
+/** One logical SDK response, many abortable attempts. SDK alone parses SSE and executes tools. */
+export function recoveringTransport(transport,createStream,{seconds=0,onState=()=>{},onRequest=()=>{},sleep=retrySleep,random=Math.random,isOverflow=()=>false}={}){
+  return(model,context,options={})=>{
+    const output=createStream(),request_id=randomUUID(),usage={},owner=requestOwner.getStore();let started=false,last;
+    const state=event=>onState(event,owner);
+    const failure=(error,reason='error')=>({...last,role:'assistant',api:model.api,provider:model.provider,model:model.id,content:last?.content||[],timestamp:Date.now(),stopReason:reason,errorMessage:String(error?.message||error),usage:last?.usage||{}});
+    // Keep failed-attempt accounting separate: SDK uses the final input usage to
+    // estimate context size, so summing retries there would trigger false compaction.
+    const final=(message,type)=>{const value={...message,...(Object.keys(usage).length?{retryUsage:usage}:{})};output.push(type==='done'?{type:'done',reason:value.stopReason,message:value}:{type:'error',reason:value.stopReason,error:value});output.end();};
+    void(async()=>{
+      try{
+        onRequest(owner);
+        for(let attempt=0;;attempt++){
+          if(options.signal?.aborted){final(failure('已停止','aborted'),'error');return;}
+          const metadata={};let terminal;
+          state({type:'request_state',phase:'attempt',request_id,attempt});
+          const once=requestTransport(transport,seconds,()=>{metadata.timedOut=true;});
+          try{
+            const stream=requestScope.run(metadata,()=>once(model,context,{...options,maxRetries:0}));
+            for await(const event of stream){
+              if(event.type==='error'||event.type==='done'){terminal=event;last=event.message??event.error;break;}
+              if(options.signal?.aborted)continue;
+              if(event.partial)last=event.partial;
+              if(event.type==='start'){
+                state({type:'request_state',phase:'connected',request_id,attempt});
+                if(started)output.push({type:'text_start',contentIndex:0,partial:event.partial});
+                else{started=true;output.push(event);}
+              }else output.push(event);
+            }
+            if(!terminal)last=failure('stream ended without final response');
+          }catch(error){last=failure(error);metadata.error??=error;}
+          await metadata.details;
+          metadata.cancelled=!!options.signal?.aborted;
+          if(metadata.cancelled){final({...last,stopReason:'aborted',errorMessage:'已停止'},'error');return;}
+          if(terminal?.type==='done'){final(last,'done');return;}
+          const decision=isOverflow(last,model)?{retry:false}:retryDecision(last,metadata);
+          if(!decision.retry){final(last,'error');return;}
+          addUsage(usage,last.usage);last=undefined;
+          const delay_ms=retryDelay(attempt+1,metadata.headers,random);
+          state({type:'request_state',phase:'waiting',request_id,attempt,retry:attempt+1,delay_ms,reason:decision.reason});
+          await sleep(delay_ms,options.signal);
+        }
+      }catch(error){final(failure(error,options.signal?.aborted?'aborted':'error'),'error');}
+    })();
+    return output;
   };
 }
 

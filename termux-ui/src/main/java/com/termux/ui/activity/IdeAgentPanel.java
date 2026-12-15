@@ -252,7 +252,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         }catch(Exception error){error(error);}
     }
     private void children(){
-        JSONArray states=client.subagents();StringBuilder text=new StringBuilder();for(int i=0;i<states.length();i++){JSONObject child=states.optJSONObject(i);text.append(child.optString("state")).append(" · ").append(child.optString("task")).append("\n").append(child.optString("error")).append('\n');}
+        JSONArray states=client.subagents();StringBuilder text=new StringBuilder();for(int i=0;i<states.length();i++){JSONObject child=states.optJSONObject(i);text.append(child.optString("state")).append(" · ").append(child.optString("task")).append("\n").append(child.optString("progress")).append('\n').append(child.optString("error")).append('\n');}
         auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_agent_subagents).setMessage(text.length()==0?getContext().getString(R.string.ide_agent_no_subagents):text.toString()).setPositiveButton(android.R.string.ok,null).show();
     }
     private void tools(){

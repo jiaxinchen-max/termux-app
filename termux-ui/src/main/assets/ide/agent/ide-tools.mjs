@@ -58,9 +58,17 @@ export function ideDefinitions(Type,channel,child=false){
 /** Independent read-only SDK sessions, capped for phones; no nested delegation or edit races. */
 export function subagents(Type,create,emit,redact,timeoutSeconds=0){
   const children=new Map();let closing=false;
-  const snapshot=e=>({id:e.id,task:e.task,state:e.state,text:e.text,error:e.error});
+  const snapshot=e=>({id:e.id,task:e.task,state:e.state,text:e.text,error:e.error,progress:e.progress||''});
   function update(e){emit({type:'subagent',...snapshot(e)});}
-  async function cancel(e){e.cancelled=true;if(e.session)await e.session.abort();}
+  function clearProgress(e){clearTimeout(e.retryTimer);e.progress='';}
+  function activity(id,event){
+    const e=children.get(id);if(!e||e.cancelled||e.state!=='running')return;
+    clearProgress(e);
+    if(event.phase!=='waiting'){update(e);return;}
+    const until=performance.now()+event.delay_ms;
+    const tick=()=>{if(e.cancelled||e.state!=='running')return;e.progress='连接暂时中断 · 第 '+event.retry+' 次重试 · '+Math.max(0,Math.ceil((until-performance.now())/1000))+' 秒后重试';update(e);e.retryTimer=setTimeout(tick,1000);};tick();
+  }
+  async function cancel(e){e.cancelled=true;clearProgress(e);if(e.session)await e.session.abort();}
   async function run(e){
     let cancelDeadline=()=>{};
     try{
@@ -72,7 +80,7 @@ export function subagents(Type,create,emit,redact,timeoutSeconds=0){
       if(message?.stopReason==='error')throw new Error(message.errorMessage||'子 Agent 请求失败');
       e.text=redact(message?.content?.filter(c=>c.type==='text').map(c=>c.text).join('\n')||'无文本结果').slice(0,12000);e.state='completed';
     }catch(error){e.error=redact(error.message||String(error));e.state=e.cancelled?'cancelled':'failed';}
-    finally{cancelDeadline();e.session?.dispose();e.session=null;update(e);}
+    finally{cancelDeadline();clearProgress(e);e.session?.dispose();e.session=null;update(e);}
   }
   async function execute(id,args){
     if(closing)throw new Error('Agent 正在停止');
@@ -95,5 +103,5 @@ export function subagents(Type,create,emit,redact,timeoutSeconds=0){
   const tool={name:'subagent',label:'子 Agent',description:'启动独立上下文的只读分析子 Agent；共享当前工程文件，不能编辑、执行命令、构建或继续派生。最多两个并发；spawn 返回 ID 后可并行分工，必须 wait 收集结果。父任务结束或停止会取消未完成子任务。',
     parameters:Type.Object({action:Type.Union(['spawn','wait','list','cancel'].map(v=>Type.Literal(v))),task:Type.Optional(Type.String({maxLength:12000})),id:Type.Optional(Type.String({maxLength:100})),timeout_seconds:Type.Optional(Type.Integer({minimum:0,maximum:30}))}),
     execute:async(id,args)=>({content:[{type:'text',text:JSON.stringify(await execute(id,args))}]})};
-  return {tool,stop,close};
+  return {tool,stop,close,activity};
 }

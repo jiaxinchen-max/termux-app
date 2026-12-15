@@ -72,6 +72,9 @@ public final class IdeAgentClient implements AutoCloseable {
     private final LinkedHashMap<String,String> steering = new LinkedHashMap<>();
     private final AtomicBoolean refreshPending = new AtomicBoolean();
     private String waitingPhase="";private long waitingSince;private boolean receivedContent=true;
+    private String requestId="",requestTranscript="",retryReason="";private int requestAttempt=-1,retryNumber;
+    private boolean requestOpen;private long retryUntil;
+    private final LinkedHashSet<String> retiredRequests=new LinkedHashSet<>();
     private final Set<String> generatingCode=new HashSet<>();
     private BufferedWriter input;
     private final Runnable waitingTick=this::refreshWaiting;
@@ -154,8 +157,9 @@ public final class IdeAgentClient implements AutoCloseable {
     private synchronized void stopWaiting(){receivedContent=true;waitingPhase="";main.removeCallbacks(waitingTick);}
     private synchronized void refreshWaiting(){
         if(closed||!running||waitingPhase.isEmpty())return;
-        long seconds=Math.max(0,(android.os.SystemClock.elapsedRealtime()-waitingSince)/1000);
-        status=(waitingPhase.equals("connecting")?"连接模型服务":"已连接，等待内容")+" · "+seconds+"秒";
+        long now=android.os.SystemClock.elapsedRealtime(),seconds=Math.max(0,(now-waitingSince)/1000);
+        status=waitingPhase.equals("retry")?retryReason+" · 第 "+retryNumber+" 次重试 · "+Math.max(0,(retryUntil-now+999)/1000)+" 秒后重试":
+            (waitingPhase.equals("connecting")?"连接模型服务":"已连接，等待内容")+" · "+seconds+"秒";
         chat.activity(status);changed();main.postDelayed(waitingTick,1000);
     }
     private synchronized void waitFor(String phase,boolean newRequest){
@@ -165,6 +169,27 @@ public final class IdeAgentClient implements AutoCloseable {
         waitingPhase=phase;waitingSince=android.os.SystemClock.elapsedRealtime();main.removeCallbacks(waitingTick);refreshWaiting();
     }
     private synchronized void status(String value) { stopWaiting();status=redact(value); changed(); }
+    private synchronized void requestState(JSONObject event){
+        String id=event.optString("request_id"),phase=event.optString("phase");int attempt=event.optInt("attempt",-1);
+        if(id.isEmpty()||attempt<0||closed||!running||approval!=null||retiredRequests.contains(id))return;
+        if("attempt".equals(phase)){
+            if(!id.equals(requestId)){
+                if(!requestId.isEmpty())retiredRequests.add(requestId);
+                while(retiredRequests.size()>64)retiredRequests.remove(retiredRequests.iterator().next());
+                requestId=id;requestAttempt=-1;requestOpen=true;requestTranscript=transcript.toString();chat.beginRequest();
+            }
+            if(!requestOpen||attempt<=requestAttempt)return;
+            if(requestAttempt>=0)resetRequest();
+            requestAttempt=attempt;incompleteResponse=false;stopWaiting();
+        }else if("waiting".equals(phase)&&requestOpen&&id.equals(requestId)&&attempt==requestAttempt){
+            resetRequest();stopWaiting();waitingPhase="retry";receivedContent=false;retryNumber=event.optInt("retry",attempt+1);
+            retryReason=redact(event.optString("reason","连接暂时中断"));if(retryReason.length()>240)retryReason=retryReason.substring(0,240);
+            long delay=Math.max(0,Math.min(event.optLong("delay_ms"),Long.MAX_VALUE/4));retryUntil=android.os.SystemClock.elapsedRealtime()+delay;refreshWaiting();
+        }
+    }
+    private synchronized void resetRequest(){
+        chat.resetRequest();generatingCode.clear();transcript.setLength(0);transcript.append(requestTranscript);changed();
+    }
     public synchronized void prompt(String message) {
         if (closed || running || message.trim().isEmpty()) return;
         final IdeAgentSettings configured;
@@ -223,7 +248,12 @@ public final class IdeAgentClient implements AutoCloseable {
         }catch(IOException ignored){}
     }
     private void event(JSONObject event) throws Exception {
+        if(closed)return;
+        if(!"request_state".equals(event.optString("type"))&&event.has("request_id"))synchronized(this){
+            if(!requestOpen||!requestId.equals(event.optString("request_id"))||requestAttempt!=event.optInt("attempt",-1))return;
+        }
         switch(event.getString("type")) {
+            case "request_state":requestState(event);break;
             case "ready":
                 if(event.optInt("protocol")!=1)throw new IOException("Agent 协议不匹配");
                 synchronized(this){
@@ -252,7 +282,7 @@ public final class IdeAgentClient implements AutoCloseable {
                 if(event.optBoolean("done"))generatingCode.remove(event.optString("id"));
                 else{generatingCode.add(event.optString("id"));status("正在生成代码");}
             }changed();break;
-            case "message_complete":synchronized(this){chat.finish();stopWaiting();generatingCode.clear();}changed();break;
+            case "message_complete":synchronized(this){requestOpen=false;chat.finish();stopWaiting();generatingCode.clear();}changed();break;
             case "response_end":incompleteResponse=true;status("模型响应未完成");append("错误",IdeAgentChat.responseNotice(event.optString("reason")));persist("running",false);break;
             case "tool_start":synchronized(this){String value="工具："+event.optString("tool");chat.activity(value);status(value);}break;
             case "tool_end": synchronized(this){toolOutputs.add(new IdeAgentToolOutput(event.optString("tool"),event.optBoolean("error"),redact(event.optString("text"))));if(toolOutputs.size()>256)toolOutputs.remove(0);}append(event.optBoolean("error")?"工具失败":"工具 · "+event.optString("tool"),event.optString("text"));

@@ -37,6 +37,7 @@ export function toolCodeStream(emit,redact=value=>value,delay=100){
   }
   function finish(){for(const call of calls.values())if(!call.done){call.done=true;call.dirty=true;}flush();calls.clear();}
   function begin(){finish();turn=randomUUID();}
+  function discard(){clearTimeout(timer);timer=null;calls.clear();turn=randomUUID();}
   function update(event){
     if(['text_start','thinking_start','text_delta','thinking_delta'].includes(event?.type)){flush();return;}
     if(!['toolcall_start','toolcall_delta','toolcall_end'].includes(event?.type))return;
@@ -59,5 +60,5 @@ export function toolCodeStream(emit,redact=value=>value,delay=100){
     call.done=event.type==='toolcall_end';call.dirty=true;
     if(call.done)flush();else if(timer===null)timer=setTimeout(flush,delay);
   }
-  return {begin,update,finish};
+  return {begin,update,finish,discard};
 }

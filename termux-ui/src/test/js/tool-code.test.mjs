@@ -3,6 +3,13 @@ import assert from 'node:assert/strict';
 import {toolCodeStream} from '../../main/assets/ide/agent/tool-code.mjs';
 function event(type,index,name,args){return {type,contentIndex:index,partial:{content:Array.from({length:index+1},(_,i)=>i===index?{type:'toolCall',name,arguments:args}:null)}};}
 function decoded(events,id,field){let value='';for(const e of events.filter(e=>e.id===id&&e.field===field))value=(e.reset?'':value)+e.text;return value;}
+test('discarding a failed attempt cancels pending previews without flushing stale code',async()=>{
+ const events=[],stream=toolCodeStream(e=>events.push(e),x=>x,10);
+ stream.update(event('toolcall_delta',0,'edit',{path:'a.cpp',edits:[{oldText:'old',newText:'FAILED'}]}));stream.discard();
+ await new Promise(r=>setTimeout(r,25));assert.deepEqual(events,[]);
+ stream.update(event('toolcall_end',0,'edit',{path:'a.cpp',edits:[{oldText:'old',newText:'RECOVERED'}]}));stream.finish();
+ assert(!JSON.stringify(events).includes('FAILED'));assert.equal(decoded(events,events[0].id,'newText'),'RECOVERED');
+});
 test('decoded code streams before execution, is throttled, and fragments remain bounded',async()=>{
  const events=[],stream=toolCodeStream(e=>events.push(e),x=>x,10);const code='// 中文😀 "quoted" \\ path\n'.repeat(18000);
  stream.update(event('toolcall_delta',0,'write',{path:'ti84.cpp',content:code.slice(0,20)}));

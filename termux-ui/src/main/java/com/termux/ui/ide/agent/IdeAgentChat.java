@@ -125,6 +125,7 @@ public final class IdeAgentChat {
                     List<String> images=Collections.emptyList();try{if(!ASSISTANT.equals(role)){JSONArray blocks=message.optJSONArray("content");if(imagesReady)images=IdeAgentImages.save(conversation,blocks);else if(blocks!=null)for(int i=0;i<blocks.length();i++)if(blocks.optJSONObject(i)!=null&&"image".equals(blocks.optJSONObject(i).optString("type"))){images=Collections.singletonList("deferred");break;}}}catch(IOException unavailable){/* Original SDK image blocks remain recoverable. */}
                     if(USER.equals(role)&&imagesReady){IdeAgentAttachments.Message attached=IdeAgentAttachments.restore(conversation,text);if(attached!=null){text=attached.display;images=attached.previews;}}
                     if(ASSISTANT.equals(role)&&"length".equals(message.optString("stopReason")))out.add(new Message("sdk:"+leaf+":notice",SYSTEM,"错误",responseNotice("length"),true));
+                    if(ASSISTANT.equals(role)&&!text.isEmpty()&&"error".equals(message.optString("stopReason")))out.add(new Message("sdk:"+leaf+":notice",SYSTEM,"错误",message.optString("errorMessage","模型请求失败"),true));
                     if(ASSISTANT.equals(role)&&text.isEmpty()&&"error".equals(message.optString("stopReason"))){role=SYSTEM;text=message.optString("errorMessage");}
                     if(ASSISTANT.equals(role)&&message.optJSONArray("content")!=null){
                         JSONArray blocks=message.optJSONArray("content");for(int i=blocks.length()-1;i>=0;i--){JSONObject block=blocks.optJSONObject(i);if(block==null)continue;
@@ -174,6 +175,21 @@ public final class IdeAgentChat {
             private String part(Map<String,StringBuilder> fields,String key){return fields==null||!fields.containsKey(key)?null:fields.get(key).toString();}
         }
         private final Map<String,Code> codes=new HashMap<>();
+        private int requestStart;private Mutable requestRow;
+        /** Only the unfinished model request is replaced; prior tool results and images survive. */
+        public void beginRequest(){
+            finish();requestStart=messages.size();requestRow=new Mutable(ASSISTANT,"Agent","",false);
+            if(!messages.isEmpty()){
+                Mutable last=messages.get(messages.size()-1);
+                if(ASSISTANT.equals(last.role)&&last.text.length()==0&&last.images.isEmpty()){requestStart--;requestRow=last;}
+            }
+            if(requestStart==messages.size())messages.add(requestRow);
+        }
+        public void resetRequest(){
+            if(requestRow==null)return;
+            while(messages.size()>requestStart){Mutable removed=messages.remove(messages.size()-1);length-=removed.text.length();codes.values().removeIf(code->code.row==removed);}
+            requestRow.text.setLength(0);requestRow.activity="";requestRow.streaming=false;requestRow.revision++;messages.add(requestRow);
+        }
         public void toolCode(JSONObject event){
             String id=event.optString("id"),tool=event.optString("tool");if(id.isEmpty()||!Arrays.asList("write","edit").contains(tool))return;
             Code code=codes.get(id);
@@ -214,7 +230,7 @@ public final class IdeAgentChat {
         }
         // Display budgets belong to the sliding window. Keep live natural messages up to
         // the journal safety budget, including the beginning of a single long response.
-        private void trim(){while(messages.size()>1&&length+messages.size()*128L>32L*1024*1024){Mutable removed=messages.remove(0);length-=removed.text.length();codes.values().removeIf(code->code.row==removed);}}
+        private void trim(){while(messages.size()>1&&length+messages.size()*128L>32L*1024*1024){Mutable removed=messages.remove(0);requestStart=Math.max(0,requestStart-1);length-=removed.text.length();codes.values().removeIf(code->code.row==removed);}}
         public List<Message> snapshot(boolean running){
             for(Code code:codes.values()){boolean active=running&&code.row.streaming;if(code.dirty||code.renderedStreaming!=active){length-=code.row.text.length();code.row.text.setLength(0);code.row.text.append(codeText(code.tool,code.path,code.value("content"),code.replacements(),active));length+=code.row.text.length();code.row.revision++;code.renderedStreaming=active;code.dirty=false;}}trim();
             List<Message> out=new ArrayList<>();for(int i=0;i<messages.size();i++){Mutable value=messages.get(i);
