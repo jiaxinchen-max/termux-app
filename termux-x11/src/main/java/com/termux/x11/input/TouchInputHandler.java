@@ -503,12 +503,12 @@ public class TouchInputHandler {
         }
     }
 
-    public void reloadPreferences(Prefs p) {
-        setInputMode(Integer.parseInt(p.touchMode.get()));
+    public void reloadPreferences(Prefs p, @InputMode int inputMode) {
+        setInputMode(inputMode);
         mInjector.tapToMove = p.tapToMove.get();
         mInjector.preferScancodes = p.preferScancodes.get();
         mInjector.pointerCapture = p.pointerCapture.get();
-        mInjector.scaleTouchpad = p.scaleTouchpad.get() && "1".equals(p.touchMode.get());
+        mInjector.scaleTouchpad = p.scaleTouchpad.get() && inputMode == InputMode.TRACKPAD;
         mInjector.capturedPointerSpeedFactor = ((float) p.capturedPointerSpeedFactor.get())/100;
         mInjector.dexMetaKeyCapture = p.dexMetaKeyCapture.get();
         mInjector.stylusIsMouse = p.stylusIsMouse.get();
@@ -548,7 +548,7 @@ public class TouchInputHandler {
         mediaKeysAction = extractUserActionFromPreferences(p, "mediaKeys");
 
         if(mTouchpadHandler != null)
-            mTouchpadHandler.reloadPreferences(p);
+            mTouchpadHandler.reloadPreferences(p, inputMode);
     }
 
     public BiConsumer<Integer, Boolean> extractUserActionFromPreferences(Prefs p, String name) {

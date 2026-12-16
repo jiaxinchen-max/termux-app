@@ -1,0 +1,7 @@
+<resources>
+    <string name="ide_linux_input_mouse">Mouse</string>
+    <string name="ide_linux_input_touch">Touch</string>
+    <string name="ide_linux_input_touchpad">Touchpad</string>
+    <string name="ide_linux_input_mode_action">Input mode: %1$s; tap to switch to %2$s</string>
+    <string name="ide_linux_input_mode_failed">Could not switch input mode</string>
+</resources>

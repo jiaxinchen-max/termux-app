@@ -81,6 +81,7 @@ public final class X11SessionView extends FrameLayout {
     private boolean immersive = false;
     private boolean manageHostWindow = true;
     private boolean embeddedHost;
+    @Nullable private X11TouchInputMode touchInputModeOverride;
     @NonNull private Listener listener = new Listener() { };
     private TermuxScreenView displayView;
 
@@ -144,6 +145,7 @@ public final class X11SessionView extends FrameLayout {
         this.listener = listener == null ? new Listener() { } : listener;
         hostAdapter = new HostAdapter();
         runtime = new LorieViewRuntimeController(hostAdapter, PREFERENCE_NAMESPACE, embeddedHost);
+        runtime.setTouchInputModeOverride(touchInputModeOverride);
         displayView.setVisibility(VISIBLE);
         runtime.setX11ActivityIntegration(hostAdapter);
         runtime.setManageHostOrientation(false);
@@ -470,6 +472,22 @@ public final class X11SessionView extends FrameLayout {
     public void setTouchModeValue(@NonNull String value) {
         getSessionPreferences().edit().putString("touchMode", value).commit();
         if (runtime != null) runtime.applyX11PreferenceChange("touchMode");
+    }
+
+    /** The ordinary GUI mode for this view, including a local override when selected. */
+    @NonNull public X11TouchInputMode getEffectiveTouchInputMode() {
+        if (runtime != null) return runtime.getEffectiveTouchInputMode();
+        if (touchInputModeOverride != null) return touchInputModeOverride;
+        try { return X11TouchInputMode.resolve(getTouchModeValue()); }
+        catch (ClassCastException corruptPreference) { return X11TouchInputMode.TOUCHPAD; }
+    }
+
+    /** Instance-only choice, retained across bind/unbind; null resumes following shared settings. */
+    public void setTouchInputModeOverride(@Nullable X11TouchInputMode mode) {
+        X11Automation.mainThread();
+        releaseEmbeddedInput();
+        if (runtime != null) runtime.setTouchInputModeOverride(mode);
+        touchInputModeOverride = mode;
     }
 
     /** Whether the active profile's touchscreen controls are shown (true while not bound). */

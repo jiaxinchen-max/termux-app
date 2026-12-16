@@ -84,8 +84,8 @@ final class X11InputController {
         mTouchInputHandler.handleClientSizeChanged(screenWidth, screenHeight);
     }
 
-    void reloadPreferences(@NonNull Prefs prefs) {
-        mTouchInputHandler.reloadPreferences(prefs);
+    void reloadPreferences(@NonNull Prefs prefs, @NonNull X11TouchInputMode mode) {
+        mTouchInputHandler.reloadPreferences(prefs, Integer.parseInt(mode.value));
     }
 
     void setTouchSensitivity(int sensitivity) {
@@ -561,6 +561,7 @@ final class X11WindowModeController {
 
 final class X11PreferencesController {
     interface Host extends LorieViewRuntimeApi.LorieHost {
+        @NonNull X11TouchInputMode getEffectiveTouchInputMode();
         @NonNull
         X11InputController getX11InputController();
 
@@ -624,7 +625,7 @@ final class X11PreferencesController {
         mHost.applyX11WindowPreferences();
         LorieView lorieView = mHost.getLorieView();
 
-        mHost.getX11InputController().reloadPreferences(prefs);
+        mHost.getX11InputController().reloadPreferences(prefs, mHost.getEffectiveTouchInputMode());
         lorieView.reloadPreferences(prefs);
 
         mHost.refreshX11TerminalToolbar();

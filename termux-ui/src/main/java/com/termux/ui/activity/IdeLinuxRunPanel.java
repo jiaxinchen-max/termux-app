@@ -28,6 +28,8 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final ExecutorService io=Executors.newSingleThreadExecutor();
     private X11SessionView display;
+    private IdeLinuxInputModeControl inputMode;
+    private boolean connected;
     private TerminalView terminal;
     private FrameLayout consoleHost;
     private TextView consolePlaceholder;
@@ -79,7 +81,7 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
         runMode = IdeLinuxRunMode.require(launch.getString("linuxRunMode", IdeLinuxRunMode.GRAPHICS));
         String size = launch.getString("displaySize"); if (IdeLinuxWindow.parse(size) != null) displaySize = size;
         submitted = getSharedPreferences("ide_linux_requests", 0).getBoolean(request, false);
-        createWindow();
+        createWindow(launch);
         if (graphics != null) graphics.restore(launch);
         io.execute(()-> {
             boolean leased=false;
@@ -105,6 +107,7 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
                         updateGeometry(attachedSize);
                         if(!isConsole()) {
                         display.bind(host,displaySize,60,new X11SessionView.Listener() {
+                            @Override public void onConnectionChanged(boolean ready){connected=ready;refreshStop();}
                             @Override public void onExitRequested(){hide.run();}
                         });
                         bound=true;
@@ -126,7 +129,7 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
         });
     }
 
-    private void createWindow() {
+    private void createWindow(Bundle launch) {
         setOrientation(VERTICAL);
         LinearLayout controls=new LinearLayout(getContext()); controls.setGravity(Gravity.CENTER_VERTICAL);
         title=new TextView(getContext());title.setText(project+" · "+(target==null?getString(R.string.ide_linux_run):target));
@@ -156,6 +159,8 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
             addView(consoleHost,new LinearLayout.LayoutParams(-1,0,1));
         } else {
             graphics=new IdeLinuxGraphicsView(getContext());display=graphics.display;graphics.geometry(displaySize);
+            inputMode=new IdeLinuxInputModeControl(getContext(),display,launch);
+            controls.addView(inputMode.button,1,new LinearLayout.LayoutParams(dp(40),dp(40)));
             addView(graphics,new LinearLayout.LayoutParams(-1,0,1));
         }
         refreshStop();
@@ -181,6 +186,7 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
 
     private void refreshStop() {
         stop.setEnabled(active&&!stopRequested);stop.setAlpha(stop.isEnabled()?1f:0.4f);
+        if(inputMode!=null)inputMode.setAvailable(active&&bound&&connected&&!stopRequested);
     }
 
     private void showError(Exception error) {
@@ -188,12 +194,13 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
         unbindDisplay();
     }
 
-    private void unbindDisplay() { bound=false;if(display!=null)display.unbind(); }
+    private void unbindDisplay() { bound=false;connected=false;if(display!=null)display.unbind(); }
 
     private void updateGeometry(String size) {
         if(isConsole()||size==null||size.equals(displaySize))return;
         displaySize=size;if(graphics!=null)graphics.geometry(size);
         if(bound)display.bind(host,displaySize,60,new X11SessionView.Listener() {
+            @Override public void onConnectionChanged(boolean ready){connected=ready;refreshStop();}
             @Override public void onExitRequested(){hide.run();}
         });
     }
@@ -203,6 +210,7 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
         Bundle state = new Bundle(); state.putString("project", project);state.putString("target",target);
         state.putString("request",request);state.putString("displaySize",displaySize);state.putString("linuxRunMode",runMode);
         state.putString("presentationJob",presentation.job());state.putBoolean("presentationConsumed",presentation.consumed());
+        if(inputMode!=null)inputMode.save(state);
         state.putBoolean("debug",debugging);state.putBoolean("restoreOnly",true);if(graphics!=null)graphics.save(state);return state;
     }
     String request() { return request; }

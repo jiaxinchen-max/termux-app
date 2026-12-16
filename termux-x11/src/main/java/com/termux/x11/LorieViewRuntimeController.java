@@ -180,7 +180,6 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
         liveInstanceCount.incrementAndGet();
         LorieViewRuntimeRegistry.register(this);
         KeyInterceptor.setActivity(this);
-        initializeLorieViewRuntimePreferences();
     }
 
     public static boolean hasLiveInstance() {
@@ -265,11 +264,29 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
         return mExtraKeys;
     }
 
-    private void initializeLorieViewRuntimePreferences() {
-        int modeValue = Integer.parseInt(prefs.touchMode.get()) - 1;
-        if (modeValue > 2) {
-            prefs.touchMode.put("1");
+    @Nullable private X11TouchInputMode touchInputModeOverride;
+
+    @Override @NonNull public X11TouchInputMode getEffectiveTouchInputMode() {
+        if (touchInputModeOverride != null) return touchInputModeOverride;
+        try { return X11TouchInputMode.resolve(prefs.touchMode.get()); }
+        catch (ClassCastException corruptPreference) { return X11TouchInputMode.TOUCHPAD; }
+    }
+
+    void setTouchInputModeOverride(@Nullable X11TouchInputMode mode) {
+        X11TouchInputMode previous = touchInputModeOverride;
+        touchInputModeOverride = mode;
+        try { applyTouchInputMode(); }
+        catch (RuntimeException failure) {
+            touchInputModeOverride = previous;
+            try { applyTouchInputMode(); } catch (RuntimeException rollback) { failure.addSuppressed(rollback); }
+            throw failure;
         }
+    }
+
+    private void applyTouchInputMode() {
+        if (mX11InputController == null) return;
+        mX11InputController.reloadPreferences(prefs, getEffectiveTouchInputMode());
+        showMouseAuxButtons(prefs.showMouseHelper.get());
     }
 
     public void attachTermuxScreenView(@NonNull TermuxScreenView displayView) {
@@ -787,7 +804,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
         LinearLayout secondaryLayer = findViewById(R.id.mouse_buttons_secondary_layer);
 
         SharedPreferences p = runtimePreferences;
-        boolean mouseHelperEnabled = p.getBoolean("showMouseHelper", false) && "1".equals(p.getString("touchMode", "1"));
+        boolean mouseHelperEnabled = p.getBoolean("showMouseHelper", false) && getEffectiveTouchInputMode() == X11TouchInputMode.TOUCHPAD;
         primaryLayer.setVisibility(mouseHelperEnabled ? VISIBLE : View.GONE);
 
         pos.setOnClickListener((v) -> {
@@ -1217,7 +1234,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
             if(destroyed)return;
             boolean connected = LorieView.connected();
             setTerminalToolbarView();
-            findViewById(R.id.mouse_buttons).setVisibility(prefs.showMouseHelper.get() && "1".equals(prefs.touchMode.get()) && connected ? VISIBLE : View.GONE);
+            findViewById(R.id.mouse_buttons).setVisibility(prefs.showMouseHelper.get() && getEffectiveTouchInputMode() == X11TouchInputMode.TOUCHPAD && connected ? VISIBLE : View.GONE);
             findViewById(R.id.stub).setVisibility(connected ? View.INVISIBLE : VISIBLE);
             getLorieView().setVisibility(connected ? VISIBLE : View.INVISIBLE);
             updateInputControlsVisibilityForConnection(connected);
@@ -1312,7 +1329,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
 
     private void showMouseAuxButtons(boolean show) {
         View v = findViewById(R.id.mouse_buttons);
-        v.setVisibility((LorieView.connected() && show && "1".equals(prefs.touchMode.get())) ? VISIBLE : View.GONE);
+        v.setVisibility((LorieView.connected() && show && getEffectiveTouchInputMode() == X11TouchInputMode.TOUCHPAD) ? VISIBLE : View.GONE);
         v.setAlpha(isInPictureInPictureMode ? 0.f : 0.7f);
         makeSureHelpersAreVisibleAndInScreenBounds();
     }
