@@ -59,6 +59,8 @@ public final class IdeCodeEditor extends CodeEditor {
         folding = new IdeEditorFolding(this);
         setTypefaceText(Typeface.MONOSPACE);
         setLineNumberEnabled(true);
+        setLineNumberMarginLeft(2 * getDpUnit());
+        setDividerMargin(2 * getDpUnit(), 2 * getDpUnit());
         setUndoEnabled(true);
         // Keep code and identifiers out of keyboard fullscreen/personalized learning.
         getProps().disallowSuggestions = true;
@@ -83,12 +85,23 @@ public final class IdeCodeEditor extends CodeEditor {
         });
         requestLayout();invalidate();
     }
-    private float debugGutterWidth(){return 18*getResources().getDisplayMetrics().density;}
-    float foldingGutterStart(){return toggleBreakpoint==null?0:debugGutterWidth();}
-    @Override public float measureLineNumber(){return super.measureLineNumber()+(toggleBreakpoint==null?0:debugGutterWidth())+(folding==null?0:folding.width());}
+    float debugGutterWidth(){return toggleBreakpoint==null||!isLineNumberEnabled()?0:12*getDpUnit();}
+    float numberGutterWidth(){return super.measureLineNumber();}
+    float foldingGutterStart(){return debugGutterWidth()+numberGutterWidth();}
+    @Override public float measureLineNumber(){return isLineNumberEnabled()?foldingGutterStart()+(folding==null?0:folding.width()):0;}
+    @Override protected io.github.rosemoe.sora.widget.EditorRenderer onCreateRenderer(){return new GutterRenderer(this);}
+    /** Keep upstream backgrounds/divider/sticky rows, but draw digits only in their own column. */
+    private static final class GutterRenderer extends io.github.rosemoe.sora.widget.EditorRenderer {
+        private final IdeCodeEditor host;
+        GutterRenderer(IdeCodeEditor host){super(host);this.host=host;}
+        @Override protected void drawLineNumber(android.graphics.Canvas canvas,int line,int row,float offset,float width,int color){
+            float breakpoint=host.debugGutterWidth(),fold=host.folding==null?0:host.folding.width();
+            super.drawLineNumber(canvas,line,row,offset+breakpoint,Math.max(0,width-breakpoint-fold),color);
+        }
+    }
     public void debugLines(java.util.Map<Integer,String> points,int execution){debugLines=new java.util.HashMap<>(points);executionLine=execution;invalidate();}
     @Override protected void onDraw(android.graphics.Canvas canvas) {
-        super.onDraw(canvas);if(folding!=null)folding.draw(canvas);if(toggleBreakpoint==null)return;
+        super.onDraw(canvas);if(!isLineNumberEnabled())return;if(folding!=null)folding.draw(canvas);if(toggleBreakpoint==null)return;
         float width=debugGutterWidth(),x=width/2-(isLineNumberPinned()?0:getOffsetX());
         if(executionLine>0&&executionLine<=getText().getLineCount()) {
             float y=getCharOffsetY(executionLine-1,0);debugPaint.setColor(0x334da6ff);canvas.drawRect(0,y-getRowHeight(),getWidth(),y,debugPaint);

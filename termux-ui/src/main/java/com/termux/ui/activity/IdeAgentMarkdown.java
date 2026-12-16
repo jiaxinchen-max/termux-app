@@ -40,6 +40,7 @@ import io.noties.prism4j.Prism4j;
 import io.noties.prism4j.annotations.PrismBundle;
 import com.termux.ui.ide.agent.IdeAgentToolOutput;
 import com.termux.ui.ide.agent.IdeStreamingMarkdown;
+import com.termux.ui.ide.agent.IdeAgentChat;
 import java.io.File;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
@@ -108,6 +109,7 @@ final class IdeAgentMarkdown implements AutoCloseable {
             .usePlugin(SyntaxHighlightPlugin.create(new Prism4j(new IdeAgentGrammarLocator()),
                 dark?Prism4jThemeDarkula.create():Prism4jThemeDefault.create()))
             .usePlugin(new AbstractMarkwonPlugin(){
+                @Override public void beforeRender(@NonNull Node node){node.accept(new AbstractVisitor(){@Override public void visit(FencedCodeBlock code){code.setInfo(language(code.getInfo()));}});}
                 @Override public void configureTheme(@NonNull MarkwonTheme.Builder theme){
                     theme.codeTypeface(android.graphics.Typeface.MONOSPACE).codeBlockTypeface(android.graphics.Typeface.MONOSPACE)
                         .codeTextColor(foreground).codeBlockTextColor(foreground)
@@ -226,6 +228,49 @@ final class IdeAgentMarkdown implements AutoCloseable {
         }
         trimFragments(fragmentBudget);
         return Collections.singletonList(styled);
+    }
+
+    /** Literal nodes keep embedded fences, image syntax and headings inside the source. */
+    List<Spanned> toolBlocks(IdeAgentChat.Message message){
+        IdeAgentChat.CodePreview code=message.code;
+        if(code==null)return Collections.singletonList(new SpannedString(message.text));
+        FragmentKey key=new FragmentKey(Arrays.asList(message.id,code),message.text);
+        Spanned styled;
+        synchronized(this){if(closed)return Collections.emptyList();styled=fragments.get(key);if(styled!=null)cacheHits++;}
+        if(styled==null){
+            Document document=new Document();paragraph(document,code.path);
+            String language=fileLanguage(code.path);
+            if("write".equals(code.tool))codeNode(document,language,code.content,message.streaming);
+            else if(code.edits.isEmpty())paragraph(document,message.streaming?"正在接收修改内容…":"未收到可显示的修改内容");
+            else for(int i=0;i<code.edits.size();i++){
+                if(code.edits.size()>1)paragraph(document,"修改 "+(i+1));
+                IdeAgentChat.Edit edit=code.edits.get(i);
+                paragraph(document,"修改前");codeNode(document,language,edit.before,message.streaming);
+                paragraph(document,"修改后");codeNode(document,language,edit.after,message.streaming);
+            }
+            styled=markwon.render(document);
+            synchronized(this){parsedCharacters+=message.text.length();if(!closed&&!message.streaming&&message.text.length()<=fragmentBudget){fragments.put(key,styled);fragmentCharacters+=message.text.length();}}
+        }
+        trimFragments(fragmentBudget);return Collections.singletonList(styled);
+    }
+    private static void paragraph(Document document,String text){if(text.isEmpty())return;Paragraph node=new Paragraph();node.appendChild(new Text(text));document.appendChild(node);}
+    private static void codeNode(Document document,String language,String value,boolean streaming){
+        if(value==null||value.isEmpty()){paragraph(document,value==null?(streaming?"（正在接收）":"（未收到内容）"):"（空内容）");return;}
+        FencedCodeBlock node=new FencedCodeBlock();node.setInfo(language);node.setLiteral(value);document.appendChild(node);
+    }
+    private static String fileLanguage(String path){int dot=path.lastIndexOf('.');return dot<0?"":language(path.substring(dot+1));}
+    private static String language(String info){
+        if(info==null)return "";String value=info.trim().toLowerCase(Locale.ROOT).split("\\s+",2)[0];
+        switch(value){
+            case "js":case "mjs":case "cjs":case "jsx":return "javascript";
+            case "kt":case "kts":return "kotlin";
+            case "py":return "python";
+            case "cc":case "cxx":case "hxx":case "hpp":case "c++":return "cpp";
+            case "h":return "c";
+            case "xml":case "html":case "htm":case "svg":return "markup";
+            case "gradle":return "groovy";
+            default:return value;
+        }
     }
 
     synchronized long[] statistics(){return new long[]{parsedCharacters,cacheHits,fragmentCharacters};}

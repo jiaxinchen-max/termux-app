@@ -21,7 +21,7 @@ final class IdeEditorFolding implements IdeFoldLayout.HiddenLines {
             if(enabled&&x>=left&&x<left+width()&&toggle(event.getLine()))event.intercept();
         });
     }
-    float width(){return enabled?18*editor.getResources().getDisplayMetrics().density:0;}
+    float width(){return enabled&&editor.isLineNumberEnabled()?12*editor.getDpUnit():0;}
     void configure(boolean enabled,boolean comments){
         boolean newlyDefault=comments&&!defaultComments;this.enabled=enabled;defaultComments=comments;
         if(newlyDefault)for(IdeFoldRegions.Region r:regions)if(r.comment)r.collapsed=true;

@@ -61,7 +61,7 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
         final IdeAgentChat.Message message;final boolean open;final List<Item> rows;
         Prepared(IdeAgentChat.Message message,boolean open,List<Item> rows){this.message=message;this.open=open;this.rows=rows;}
         boolean matches(IdeAgentChat.Message value,boolean expanded){return open==expanded&&message.streaming==value.streaming
-            &&message.role.equals(value.role)&&message.title.equals(value.title)&&message.text.equals(value.text)&&message.images.equals(value.images);}
+            &&message.role.equals(value.role)&&message.title.equals(value.title)&&message.text.equals(value.text)&&message.images.equals(value.images)&&Objects.equals(message.code,value.code);}
     }
     private static final class Request {
         final Document document;final List<IdeAgentChat.Message> live;final Set<String> expanded,collapsed;
@@ -79,7 +79,7 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
             id=message.id;this.message=message;this.text=text;this.images=images;this.expanded=expanded;
         }
         boolean same(Item other){return expanded==other.expanded&&message.text.equals(other.message.text)&&message.images.equals(other.message.images)&&message.streaming==other.message.streaming
-            &&message.role.equals(other.message.role)&&message.title.equals(other.message.title);}
+            &&message.role.equals(other.message.role)&&message.title.equals(other.message.title)&&Objects.equals(message.code,other.message.code);}
     }
     IdeAgentChatView(Context context,Runnable changed){
         super(context);this.changed=changed;setId(R.id.ide_agent_transcript);setPadding(dp(3),dp(4),dp(3),dp(8));
@@ -184,7 +184,7 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
                 int rowStart=rows.size();
                 Spanned text=new SpannedString(""),preview=new SpannedString("");
                 if(open){
-                    List<Spanned> rendered=doc.markdown.blocks(message.text,message.streaming,tool||message.role.equals(IdeAgentChat.USER),message.id);
+                    List<Spanned> rendered=code?doc.markdown.toolBlocks(message):doc.markdown.blocks(message.text,message.streaming,tool||message.role.equals(IdeAgentChat.USER),message.id);
                     if(!rendered.isEmpty())text=rendered.get(0);
                     if(!tool&&!message.role.equals(IdeAgentChat.USER)&&message.text.isEmpty()&&message.images.isEmpty())text=new SpannedString(waiting);
                 }
@@ -276,8 +276,9 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
             body.setMaxWidth(width);label.setMaxWidth(width);previews.setMaxWidth(width);
             boolean table=value.text.getSpans(0,value.text.length(),io.noties.markwon.ext.tables.TableSpan.class).length>0;
             body.setMinWidth(table?width:0);body.setVisibility(value.text.length()==0?GONE:VISIBLE);
-            body.setTypeface(tool?android.graphics.Typeface.MONOSPACE:android.graphics.Typeface.DEFAULT);
-            if(!reuse||before.expanded!=value.expanded||!before.message.text.equals(value.message.text)||before.message.streaming!=value.message.streaming){if(user||tool)body.setText(value.text);else owner.bind(body,value.text);}
+            boolean code=value.message.role.equals(IdeAgentChat.TOOL_CODE)&&value.message.code!=null;
+            body.setTypeface(tool&&!code?android.graphics.Typeface.MONOSPACE:android.graphics.Typeface.DEFAULT);
+            if(!reuse||before.expanded!=value.expanded||!before.message.text.equals(value.message.text)||before.message.streaming!=value.message.streaming||!Objects.equals(before.message.code,value.message.code)){if(user||tool&&!code)body.setText(value.text);else owner.bind(body,value.text);}
             previews.setVisibility(value.images.length()==0?GONE:VISIBLE);
             if(!reuse||!before.message.images.equals(value.message.images)){if(value.images.length()>0)owner.bind(previews,value.images);else owner.unbind(previews);}
         }

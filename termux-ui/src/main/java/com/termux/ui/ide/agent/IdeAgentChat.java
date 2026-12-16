@@ -13,9 +13,18 @@ public final class IdeAgentChat {
     public static final int LIMIT=160000,MAX_MESSAGES=200;
     private IdeAgentChat(){}
     public static String responseNotice(String reason){return "length".equals(reason)?"模型达到输出长度上限，本轮未完成。若没有正文，请降低或关闭思考，或提高输出上限。":"模型结束了响应，但未返回正文。请检查模型的思考设置及服务端输出。";}
-    private static final class Edit {
-        final String before,after;
+    public static final class Edit {
+        public final String before,after;
         Edit(String before,String after){this.before=before;this.after=after;}
+        @Override public boolean equals(Object other){if(!(other instanceof Edit))return false;Edit edit=(Edit)other;return Objects.equals(before,edit.before)&&Objects.equals(after,edit.after);}
+        @Override public int hashCode(){return Objects.hash(before,after);}
+    }
+    /** Derived display metadata only; never serialized into the SDK journal or tool arguments. */
+    public static final class CodePreview {
+        public final String tool,path,content;public final List<Edit> edits;
+        private CodePreview(String tool,String path,String content,List<Edit> edits){this.tool=tool;this.path=path;this.content=content;this.edits=Collections.unmodifiableList(new ArrayList<>(edits));}
+        @Override public boolean equals(Object other){if(!(other instanceof CodePreview))return false;CodePreview code=(CodePreview)other;return tool.equals(code.tool)&&path.equals(code.path)&&Objects.equals(content,code.content)&&edits.equals(code.edits);}
+        @Override public int hashCode(){return Objects.hash(tool,path,content,edits);}
     }
     private static String string(JSONObject value,String field){Object text=value==null?null:value.opt(field);return text instanceof String?(String)text:null;}
     private static List<Edit> editArguments(JSONObject args){
@@ -37,10 +46,11 @@ public final class IdeAgentChat {
         return text.toString();
     }
     public static final class Message {
-        public final String id,role,title,text;public final boolean error,streaming;public final List<String> images;
+        public final String id,role,title,text;public final boolean error,streaming;public final List<String> images;public final CodePreview code;
         public Message(String id,String role,String title,String text,boolean error){this(id,role,title,text,error,false);}
         public Message(String id,String role,String title,String text,boolean error,boolean streaming){this(id,role,title,text,error,streaming,Collections.emptyList());}
-        public Message(String id,String role,String title,String text,boolean error,boolean streaming,List<String> images){this.images=Collections.unmodifiableList(new ArrayList<>(images));this.id=id;this.role=role;this.title=title;this.text=text;this.error=error;this.streaming=streaming;}
+        public Message(String id,String role,String title,String text,boolean error,boolean streaming,List<String> images){this(id,role,title,text,error,streaming,images,null);}
+        private Message(String id,String role,String title,String text,boolean error,boolean streaming,List<String> images,CodePreview code){this.images=Collections.unmodifiableList(new ArrayList<>(images));this.id=id;this.role=role;this.title=title;this.text=text;this.error=error;this.streaming=streaming;this.code=code;}
     }
     /** Captured before a new prompt can append to the journal, preventing history/live duplication. */
     public static final class Source {
@@ -147,7 +157,10 @@ public final class IdeAgentChat {
                             }
                             if(kind.equals("image")){List<String> preview=Collections.emptyList();if(imagesReady)try{preview=IdeAgentImages.save(conversation,new JSONArray().put(block));}catch(IOException unavailable){/* Recoverable derived preview. */}out.add(new Message("sdk:"+leaf+":"+i,ASSISTANT,"Agent",imagesReady&&preview.isEmpty()?"图片暂时无法读取":"",false,false,preview));}
                             if(kind.equals("toolCall")&&Arrays.asList("write","edit").contains(block.optString("name"))){
-                                JSONObject args=block.optJSONObject("arguments");if(args!=null)out.add(new Message("sdk:"+leaf+":"+i,TOOL_CODE,"工具 · "+block.optString("name"),codeText(block.optString("name"),args.optString("path"),args.optString("content"),editArguments(args),false),false));
+                                JSONObject args=block.optJSONObject("arguments");if(args!=null){
+                                    String tool=block.optString("name"),path=args.optString("path");List<Edit> edits=editArguments(args);
+                                    out.add(new Message("sdk:"+leaf+":"+i,TOOL_CODE,"工具 · "+tool,codeText(tool,path,args.optString("content"),edits,false),false,false,Collections.emptyList(),new CodePreview(tool,path,string(args,"content"),edits)));
+                                }
                             }
                             if(!value.isEmpty()){out.add(new Message("sdk:"+leaf+":"+i,"thinking".equals(kind)?THINKING:ASSISTANT,"thinking".equals(kind)?"思考":"Agent",value,false));}
                         }
@@ -168,7 +181,7 @@ public final class IdeAgentChat {
     }
     private static final class Mutable {
         final String id,role,title;final boolean error;final StringBuilder text;String activity="";boolean streaming;List<String> images=Collections.emptyList();
-        Message cached;long revision,cachedRevision=-1;
+        Message cached;CodePreview code;long revision,cachedRevision=-1;
         Mutable(String role,String title,String text,boolean error){this(UUID.randomUUID().toString(),role,title,text,error);}
         Mutable(String id,String role,String title,String text,boolean error){this.id=id;this.role=role;this.title=title;this.text=new StringBuilder(text);this.error=error;}
     }
@@ -239,11 +252,11 @@ public final class IdeAgentChat {
         // the journal safety budget, including the beginning of a single long response.
         private void trim(){while(messages.size()>1&&length+messages.size()*128L>32L*1024*1024){Mutable removed=messages.remove(0);requestStart=Math.max(0,requestStart-1);length-=removed.text.length();codes.values().removeIf(code->code.row==removed);}}
         public List<Message> snapshot(boolean running){
-            for(Code code:codes.values()){boolean active=running&&code.row.streaming;if(code.dirty||code.renderedStreaming!=active){length-=code.row.text.length();code.row.text.setLength(0);code.row.text.append(codeText(code.tool,code.path,code.value("content"),code.replacements(),active));length+=code.row.text.length();code.row.revision++;code.renderedStreaming=active;code.dirty=false;}}trim();
+            for(Code code:codes.values()){boolean active=running&&code.row.streaming;if(code.dirty||code.renderedStreaming!=active){length-=code.row.text.length();code.row.text.setLength(0);List<Edit> edits=code.replacements();code.row.text.append(codeText(code.tool,code.path,code.value("content"),edits,active));code.row.code=new CodePreview(code.tool,code.path,code.fields.containsKey("content")?code.value("content"):null,edits);length+=code.row.text.length();code.row.revision++;code.renderedStreaming=active;code.dirty=false;}}trim();
             List<Message> out=new ArrayList<>();for(int i=0;i<messages.size();i++){Mutable value=messages.get(i);
                 if(value.text.length()==0&&value.images.isEmpty()&&(!running||i!=messages.size()-1))continue;
                 boolean streaming=running&&value.streaming;
-                if(value.cached==null||value.cachedRevision!=value.revision||value.cached.streaming!=streaming){value.cached=new Message(value.id,value.role,value.title,value.text.length()==0&&running?value.activity:value.text.toString(),value.error,streaming,value.images);value.cachedRevision=value.revision;}
+                if(value.cached==null||value.cachedRevision!=value.revision||value.cached.streaming!=streaming){value.cached=new Message(value.id,value.role,value.title,value.text.length()==0&&running?value.activity:value.text.toString(),value.error,streaming,value.images,value.code);value.cachedRevision=value.revision;}
                 out.add(value.cached);
             }return out;
         }

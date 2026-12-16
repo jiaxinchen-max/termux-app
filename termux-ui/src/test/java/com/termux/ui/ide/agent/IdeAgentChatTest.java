@@ -10,6 +10,16 @@ import java.util.List;
 import static org.junit.Assert.*;
 
 public class IdeAgentChatTest {
+    @Test public void structuredPreviewKeepsMissingEmptyAndImmutableSnapshotsDistinct()throws Exception{
+        IdeAgentChat.Buffer buffer=new IdeAgentChat.Buffer();
+        buffer.toolCode(new org.json.JSONObject().put("id","write").put("tool","write").put("path","Demo.java"));
+        IdeAgentChat.Message missing=buffer.snapshot(true).get(0);assertNull(missing.code.content);
+        buffer.toolCode(new org.json.JSONObject().put("id","write").put("tool","write").put("field","content").put("text",""));
+        IdeAgentChat.Message empty=buffer.snapshot(true).get(0);assertEquals(missing.text,empty.text);assertNotEquals(missing.code,empty.code);assertEquals("",empty.code.content);
+        buffer.toolCode(new org.json.JSONObject().put("id","write").put("tool","write").put("field","content").put("text","int value = 42;"));
+        assertNull(missing.code.content);assertEquals("",empty.code.content);assertEquals("int value = 42;",buffer.snapshot(true).get(0).code.content);
+        buffer.finish();assertFalse(buffer.snapshot(false).get(0).streaming);assertEquals("int value = 42;",buffer.snapshot(false).get(0).code.content);
+    }
     @Rule public TemporaryFolder temporary=new TemporaryFolder();
     @Test public void toolResultsDoNotMergeWithAssistantReplies(){
         IdeAgentChat.Buffer buffer=new IdeAgentChat.Buffer();buffer.append("你","question");buffer.append("Agent","");buffer.delta("plan");buffer.append("工具 · read","int main() {}");buffer.delta("answer");
@@ -49,6 +59,8 @@ public class IdeAgentChatTest {
             new org.json.JSONObject().put("type","message").put("id","b").put("parentId","a").put("message",new org.json.JSONObject().put("role","toolResult").put("toolName","write").put("toolCallId","w").put("content","Successfully wrote source"))+"\n";
         Files.write(journal.toPath(),original.getBytes(StandardCharsets.UTF_8));List<IdeAgentChat.Message> rows=new IdeAgentChat.Source(dir,"",null).indexed();
         assertEquals(4,rows.size());assertEquals("tool_code",rows.get(1).role);assertTrue(rows.get(1).text.contains(code));assertFalse(rows.get(1).streaming);
+        assertNotNull(rows.get(1).code);assertEquals(code,rows.get(1).code.content);assertEquals("ti84.cpp",rows.get(1).code.path);
+        assertEquals("value = 1",rows.get(2).code.edits.get(0).before);assertEquals("value = 2",rows.get(2).code.edits.get(0).after);
         assertEquals("tool_code",rows.get(2).role);assertTrue(rows.get(2).text.contains("value = 1"));assertTrue(rows.get(2).text.contains("value = 2"));
         assertEquals(IdeAgentChat.TOOL,rows.get(3).role);assertEquals("Successfully wrote source",rows.get(3).text);
         assertEquals(original,new String(Files.readAllBytes(journal.toPath()),StandardCharsets.UTF_8));

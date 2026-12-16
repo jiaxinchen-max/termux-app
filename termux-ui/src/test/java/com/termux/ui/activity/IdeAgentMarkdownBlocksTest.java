@@ -17,6 +17,28 @@ public class IdeAgentMarkdownBlocksTest {
     private IdeAgentMarkdown markdown;
     @Before public void create(){Context context=new ContextThemeWrapper(RuntimeEnvironment.getApplication(),R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);markdown=new IdeAgentMarkdown(new TextView(context),()->{});}
     @After public void close(){markdown.close();}
+    private com.termux.ui.ide.agent.IdeAgentChat.Message code(String path,String... fields)throws Exception{
+        com.termux.ui.ide.agent.IdeAgentChat.Buffer buffer=new com.termux.ui.ide.agent.IdeAgentChat.Buffer();String tool=fields.length==1?"write":"edit";
+        if(fields.length==1)buffer.toolCode(new org.json.JSONObject().put("id","preview").put("tool",tool).put("path",path).put("field","content").put("text",fields[0]));
+        else for(int i=0;i<fields.length;i++)buffer.toolCode(new org.json.JSONObject().put("id","preview").put("tool",tool).put("path",path).put("editIndex",i/2).put("field",i%2==0?"oldText":"newText").put("text",fields[i]));
+        buffer.finish();return buffer.snapshot(false).get(0);
+    }
+    @Test public void toolSourceHasCodeBlocksAndTokenColorsWithoutParsingEmbeddedMarkdown()throws Exception{
+        String source="public class Demo {\n String s = \"```java\\n修改前\\n![image](file:///blocked.png)\";\n}\n";
+        com.termux.ui.ide.agent.IdeAgentChat.Message message=code("Demo.java",source);Spanned styled=markdown.toolBlocks(message).get(0);
+        assertTrue(styled.toString(),styled.toString().contains(source.trim()));
+        assertEquals(1,styled.getSpans(0,styled.length(),io.noties.markwon.core.spans.CodeBlockSpan.class).length);
+        assertTrue(styled.getSpans(0,styled.length(),android.text.style.ForegroundColorSpan.class).length>0);
+        assertEquals(0,styled.getSpans(0,styled.length(),io.noties.markwon.image.AsyncDrawableSpan.class).length);
+        assertEquals("Demo.java\n\n"+source,message.text);long parsed=markdown.statistics()[0];assertSame(styled,markdown.toolBlocks(message).get(0));assertEquals(parsed,markdown.statistics()[0]);
+    }
+    @Test public void editSectionsKeepSourceBoundariesAndUnknownLanguagesRemainCode()throws Exception{
+        com.termux.ui.ide.agent.IdeAgentChat.Message message=code("code.unknown","修改后\n```\nold","new\n![x](x)","","last");Spanned styled=markdown.toolBlocks(message).get(0);
+        assertEquals(3,styled.getSpans(0,styled.length(),io.noties.markwon.core.spans.CodeBlockSpan.class).length);
+        assertTrue(styled.toString().contains("（空内容）"));assertTrue(styled.toString().contains("修改后\n```\nold"));assertTrue(styled.toString().contains("![x](x)"));
+        assertEquals(0,styled.getSpans(0,styled.length(),io.noties.markwon.image.AsyncDrawableSpan.class).length);
+    }
+    @Test public void aliasesInNormalFencesUseExistingGrammar(){Spanned styled=markdown.blocks("```js\nconst value = 42;\n```",false,false).get(0);assertTrue(styled.getSpans(0,styled.length(),android.text.style.ForegroundColorSpan.class).length>0);}
     @Test public void preservesWholeFormattedMessageTablesLinksAndUnicode(){
         String code="int number = 42;\n".repeat(2000);
         List<Spanned> blocks=markdown.blocks("```java\n"+code+"```\n\n[link][r]\n\n[r]: https://example.org",false,false);

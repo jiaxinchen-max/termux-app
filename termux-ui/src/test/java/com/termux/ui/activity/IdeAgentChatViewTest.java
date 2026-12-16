@@ -22,6 +22,15 @@ public class IdeAgentChatViewTest {
     private IdeAgentChatView chat;
     @Before public void create(){Context context=new ContextThemeWrapper(RuntimeEnvironment.getApplication(),R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);chat=new IdeAgentChatView(context,()->{});}
     @After public void close(){chat.close();}
+    @Test public void actualToolCodeViewKeepsHighlightingAndExpansionAfterStreamingCompletes()throws Exception {
+        IdeAgentChat.Buffer buffer=new IdeAgentChat.Buffer();buffer.toolCode(new org.json.JSONObject().put("id","code").put("tool","write").put("path","Demo.java").put("field","content").put("text","public class Demo {\n int value = 42;\n}"));
+        chat.show(null,buffer.snapshot(true));await(()->{TextView body=chat.findViewById(R.id.ide_agent_message_body);return body!=null&&body.getText().toString().contains("value = 42");});
+        TextView body=chat.findViewById(R.id.ide_agent_message_body);android.text.Spanned text=(android.text.Spanned)body.getText();
+        assertEquals(1,text.getSpans(0,text.length(),io.noties.markwon.core.spans.CodeBlockSpan.class).length);assertTrue(text.getSpans(0,text.length(),android.text.style.ForegroundColorSpan.class).length>0);
+        View bubble=(View)body.getParent();bubble.performClick();await(()->body.getVisibility()==View.GONE);bubble.performClick();await(()->body.getVisibility()==View.VISIBLE);
+        buffer.finish();chat.show(null,buffer.snapshot(false));await(()->((TextView)chat.findViewById(R.id.ide_agent_message_body)).getVisibility()==View.VISIBLE);
+        assertSame(body,chat.findViewById(R.id.ide_agent_message_body));assertEquals(1,chat.getAdapter().getItemCount());assertTrue(buffer.snapshot(false).get(0).text.endsWith("int value = 42;\n}"));
+    }
     private void layout(){chat.measure(View.MeasureSpec.makeMeasureSpec(600,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(700,View.MeasureSpec.EXACTLY));chat.layout(0,0,600,700);}
     private void await(BooleanSupplier condition)throws Exception{long end=System.nanoTime()+15_000_000_000L;do{ShadowLooper.idleMainLooper();layout();if(condition.getAsBoolean())return;Thread.sleep(10);}while(System.nanoTime()<end);fail("Chat snapshot did not complete");}
     @Test public void virtualizesHistoryKeepsNearbyViewsAndRecomputesWarmWindow()throws Exception {
