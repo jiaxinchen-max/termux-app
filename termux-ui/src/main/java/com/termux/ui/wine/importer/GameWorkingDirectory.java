@@ -29,6 +29,7 @@ public final class GameWorkingDirectory {
         File target = (input.isAbsolute() ? input : new File(base, displayed.trim())).getCanonicalFile();
         requireContained(base, target);
         if (!target.isDirectory()) throw new IOException("game_working_directory_missing");
+        if (!target.canRead()) throw new IOException("game_working_directory_unreadable");
         String relative = target.equals(base) ? "."
             : target.getPath().substring(base.getPath().length() + 1);
         if (!GameImportValidation.isSafeRelativeDirectory(relative)) {

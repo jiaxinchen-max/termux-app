@@ -287,6 +287,15 @@
     <string name="local_game_runtime_page_environment">环境</string>
     <string name="local_game_runtime_general_game_name">程序名称</string>
     <string name="local_game_runtime_general_working_dir">工作目录</string>
+    <string name="local_game_runtime_general_root_dir">游戏根目录</string>
+    <string name="local_game_directory_outside_root">目录超出游戏根目录，请先修改游戏根目录。</string>
+    <string name="local_game_directory_outside_authorized_root">请选择当前已授权游戏目录内部的目录。</string>
+    <string name="local_game_root_excludes_target">新根目录必须同时包含原可执行文件和工作目录。</string>
+    <string name="local_game_root_requires_absolute_path">请输入目录的绝对路径。</string>
+    <string name="local_game_directory_missing">该目录不存在。</string>
+    <string name="local_game_directory_invalid">请输入有效目录路径，不要使用上级目录跳转（..）。</string>
+    <string name="local_game_directory_unavailable">无法访问该目录，请检查权限及存储是否可用。</string>
+    <string name="local_game_executable_unreadable">原可执行文件不存在或无法读取。</string>
     <string name="local_game_runtime_general_launch_args">启动参数</string>
     <string name="local_game_runtime_general_launch_args_invalid">启动参数无效</string>
     <string name="local_game_runtime_general_executable">可执行文件</string>

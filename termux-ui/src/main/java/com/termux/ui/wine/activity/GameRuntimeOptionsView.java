@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Typeface;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
@@ -18,6 +19,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -49,6 +51,8 @@ import com.termux.ui.wine.domain.RuntimeProfilePresets;
 import com.termux.ui.wine.domain.RuntimeProfileDiff;
 import com.termux.ui.wine.domain.RuntimeTranslator;
 import com.termux.ui.wine.importer.LaunchArguments;
+import com.termux.ui.wine.importer.GameLaunchPaths;
+import com.termux.ui.wine.importer.GameWorkingDirectory;
 import com.termux.ui.wine.runtime.GameContainerProfileResolver;
 import com.termux.ui.wine.runtime.HangoverEmulationMode;
 
@@ -101,6 +105,8 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     private Page page = Page.ROOT;
     private boolean destroyed;
     private boolean saving;
+    private boolean validatingDirectory;
+    private AlertDialog directoryDialog;
     private Intent restoredComponentSelection;
     private Bundle restoredDraft;
 
@@ -365,16 +371,13 @@ public final class GameRuntimeOptionsView extends LinearLayout {
                 game.getWorkingDirectory(), game.getArguments());
             listener.onRuntimeOptionsChanged();
         });
-        addEdit(s(R.string.local_game_runtime_general_working_dir), workingDirectoryDisplay(), false, value -> {
-            try {
-                String relative = com.termux.ui.wine.importer.GameWorkingDirectory.relative(resolvedGameRoot(), value);
-                game = game.withLaunchDetails(game.getName(), relative, game.getArguments());
-                listener.onRuntimeOptionsChanged();
-            } catch (IOException error) {
-                Toast.makeText(getContext(), R.string.local_game_import_invalid_working_directory,
-                    Toast.LENGTH_LONG).show();
-            }
-        });
+        String rootDisplay = Uri.parse(game.getRootUri()).getPath();
+        if (canEditRoot()) {
+            addRow(s(R.string.local_game_runtime_general_root_dir), rootDisplay, true,
+                view -> editDirectory(true));
+        }
+        addRow(s(R.string.local_game_runtime_general_working_dir), workingDirectoryDisplay(), true,
+            view -> editDirectory(false));
         addEdit(s(R.string.local_game_runtime_general_launch_args), LaunchArguments.format(game.getArguments()), false, value -> {
             try {
                 game = game.withLaunchDetails(game.getName(), game.getWorkingDirectory(),
@@ -394,10 +397,117 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     }
 
     private File resolvedGameRoot() throws IOException {
+        return resolvedGameRoot(game);
+    }
+
+    private File resolvedGameRoot(Game snapshot) throws IOException {
         com.termux.ui.wine.api.ResolvedGameDirectory resolved =
-            LocalGames.requireHost(getContext()).resolveGameDirectory(game.getRootUri());
+            LocalGames.requireHost(getContext()).resolveGameDirectory(snapshot.getRootUri());
         if (!resolved.isResolved()) throw new IOException("game_directory_unavailable");
         return new File(resolved.getPath());
+    }
+
+    private boolean canEditRoot() {
+        return !game.isWineFileBrowser() && !game.isNativeDesktop()
+            && "file".equals(Uri.parse(game.getRootUri()).getScheme());
+    }
+
+    private void editDirectory(boolean rootDirectory) {
+        if (saving || directoryDialog != null || (rootDirectory && !canEditRoot())) return;
+        EditText input = new EditText(getContext());
+        input.setText(rootDirectory ? Uri.parse(game.getRootUri()).getPath() : workingDirectoryDisplay());
+        input.setTextColor(color(R.color.local_games_on_surface));
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        input.setSingleLine(true);
+        AlertDialog dialog = new FrostedDialogBuilder(getContext(), R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(rootDirectory ? R.string.local_game_runtime_general_root_dir
+                : R.string.local_game_runtime_general_working_dir)
+            .setView(scrollable(input))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.local_game_runtime_env_apply, null)
+            .create();
+        directoryDialog = dialog;
+        dialog.setOnDismissListener(ignored -> {
+            if (directoryDialog == dialog) {
+                directoryDialog = null;
+                validatingDirectory = false;
+                listener.onRuntimeOptionsChanged();
+            }
+        });
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+            if (validatingDirectory) return;
+            String value = input.getText().toString().trim();
+            Game snapshot = game;
+            validatingDirectory = true;
+            input.setError(null);
+            input.setEnabled(false);
+            dialog.setCancelable(false);
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(false);
+            saveFab.setEnabled(false);
+            listener.onRuntimeOptionsChanged();
+            ioExecutor.execute(() -> {
+                Game updated = null;
+                Exception failure = null;
+                try {
+                    File originalRoot = resolvedGameRoot(snapshot);
+                    if (rootDirectory) {
+                        if (value.isEmpty() || !new File(value).isAbsolute()) {
+                            throw new IOException("game_root_requires_absolute_path");
+                        }
+                        File candidate = new File(value).getCanonicalFile();
+                        if (!candidate.isDirectory()) throw new IOException("game_root_missing");
+                        com.termux.ui.wine.api.ResolvedGameDirectory resolved =
+                            LocalGames.requireHost(getContext()).resolveGameDirectory(Uri.fromFile(candidate).toString());
+                        if (!resolved.isResolved()) throw new IOException("game_root_unreadable");
+                        updated = GameLaunchPaths.rebase(snapshot, originalRoot, new File(resolved.getPath()));
+                    } else {
+                        String relative = GameWorkingDirectory.relative(originalRoot, value);
+                        updated = snapshot.withLaunchDetails(snapshot.getName(), relative, snapshot.getArguments());
+                    }
+                } catch (IOException | RuntimeException error) {
+                    failure = error;
+                }
+                Game result = updated;
+                Exception error = failure;
+                post(() -> {
+                    if (destroyed || directoryDialog != dialog || !dialog.isShowing()) return;
+                    validatingDirectory = false;
+                    saveFab.setEnabled(!saving);
+                    input.setEnabled(true);
+                    dialog.setCancelable(true);
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                    dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(true);
+                    if (error != null || game != snapshot) {
+                        input.setError(directoryError(error));
+                        input.requestFocus();
+                        listener.onRuntimeOptionsChanged();
+                        return;
+                    }
+                    game = result;
+                    dialog.dismiss();
+                    render();
+                    listener.onRuntimeOptionsChanged();
+                });
+            });
+        });
+    }
+
+    private String directoryError(@Nullable Exception error) {
+        String code = error == null ? "" : error.getMessage();
+        if ("game_working_directory_outside_root".equals(code)) {
+            return s(canEditRoot() ? R.string.local_game_directory_outside_root
+                : R.string.local_game_directory_outside_authorized_root);
+        }
+        if ("game_root_excludes_launch_target".equals(code)) return s(R.string.local_game_root_excludes_target);
+        if ("game_root_requires_absolute_path".equals(code)) return s(R.string.local_game_root_requires_absolute_path);
+        if ("game_root_missing".equals(code) || "game_working_directory_missing".equals(code)) {
+            return s(R.string.local_game_directory_missing);
+        }
+        if ("invalid_game_working_directory".equals(code)) return s(R.string.local_game_directory_invalid);
+        if ("game_executable_unreadable".equals(code)) return s(R.string.local_game_executable_unreadable);
+        return s(R.string.local_game_directory_unavailable);
     }
 
     private String workingDirectoryDisplay() {
@@ -642,6 +752,8 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         state.putString("execution", profile.getLaunchExecutionMode().name());
         state.putBundle("environment", mapBundle(profile.getEnvironment()));
         state.putString("name", game.getName());
+        state.putString("rootUri", game.getRootUri());
+        state.putString("executable", game.getExecutable());
         state.putString("directory", game.getWorkingDirectory());
         state.putString("arguments", LaunchArguments.format(game.getArguments()));
         state.putString("page", page.name());
@@ -667,9 +779,12 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         replace(state.getString("wine"), state.getString("graphics"), state.getString("dx"),
             state.getString("audio"), state.getString("resolution"), state.getString("box64"),
             environment, state.getString("input"), LaunchExecutionMode.valueOf(state.getString("execution")));
-        game = game.withLaunchDetails(state.getString("name"), state.getString("directory"),
-            LaunchArguments.parse(state.getString("arguments")));
+        game = new Game(game.getId(), state.getString("name"),
+            state.getString("rootUri", game.getRootUri()), state.getString("executable", game.getExecutable()),
+            state.getString("directory"), LaunchArguments.parse(state.getString("arguments")),
+            game.getArtworkUri(), game.getLastPlayedAt(), game.getCreatedAt());
         page = Page.valueOf(state.getString("page"));
+        listener.onRuntimeOptionsChanged();
     }
 
     private static Bundle mapBundle(Map<String, String> map) {
@@ -1016,12 +1131,12 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     }
 
     public boolean hasUnsavedChanges() {
-        return saving || (baseline != null && profile != null
+        return isBusy() || (baseline != null && profile != null
             && !RuntimeProfileDiff.between(baseline, profile).isEmpty()) || gameChanged();
     }
 
     public void navigateBack() {
-        if (saving) return;
+        if (isBusy()) return;
         if (page != Page.ROOT) {
             page = Page.ROOT;
             render();
@@ -1049,12 +1164,14 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     private boolean gameChanged() {
         return gameBaseline != null && (!gameBaseline.getName().equals(game.getName()) ||
+            !gameBaseline.getRootUri().equals(game.getRootUri()) ||
+            !gameBaseline.getExecutable().equals(game.getExecutable()) ||
             !gameBaseline.getWorkingDirectory().equals(game.getWorkingDirectory()) ||
             !gameBaseline.getArguments().equals(game.getArguments()));
     }
 
     private void saveAndFinish() {
-        if (saving || profile == null || game == null) return;
+        if (isBusy() || profile == null || game == null) return;
         saving = true;
         listener.onRuntimeOptionsChanged();
         saveFab.setEnabled(false);
@@ -1065,8 +1182,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
             + toSave.getRuntimeBackendType() + " containerId=" + toSave.getContainerId());
         ioExecutor.execute(() -> {
             try {
-                com.termux.ui.wine.importer.GameWorkingDirectory.relative(resolvedGameRoot(),
-                    com.termux.ui.wine.importer.GameWorkingDirectory.display(resolvedGameRoot(), gameToSave.getWorkingDirectory()));
+                GameLaunchPaths.validate(gameToSave, resolvedGameRoot(gameToSave));
                 com.termux.ui.wine.api.WineCDriveBackupTasks.requireAvailable(getContext().getFilesDir());
                 RuntimeProfile before = new com.termux.ui.wine.data.FileRuntimeProfileRepository(
                     new com.termux.ui.data.GameStoragePaths(getContext().getFilesDir()).getProfilesDirectory())
@@ -1093,6 +1209,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     public void release() {
         destroyed = true;
+        if (directoryDialog != null) directoryDialog.dismiss();
         ioExecutor.shutdownNow();
     }
 
@@ -1109,6 +1226,10 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     }
 
     @Nullable public RuntimeProfile getProfileForSave() { return profile; }
+
+    @Nullable public Game getGameForSave() { return game; }
+
+    public boolean isBusy() { return saving || validatingDirectory; }
 
     private void discardAndClose() {
         if (saving) return;

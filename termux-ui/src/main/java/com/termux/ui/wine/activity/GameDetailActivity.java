@@ -573,8 +573,12 @@ public final class GameDetailActivity extends AppUiActivity {
 
     private void saveDetails() {
         if (game == null) return;
+        if (runtimeOptionsView != null && runtimeOptionsView.isBusy()) return;
+        Game runtimeGame = runtimeOptionsView == null ? null : runtimeOptionsView.getGameForSave();
+        Game launchDraft = runtimeGame == null ? game : runtimeGame;
         clearErrors();
         String name = textOf(binding.gameDetailName).trim();
+        if (name.equals(game.getName())) name = launchDraft.getName();
         String workingDirectory = null;
         List<String> arguments;
         boolean valid = true;
@@ -583,8 +587,10 @@ public final class GameDetailActivity extends AppUiActivity {
             valid = false;
         }
         try {
-            workingDirectory = com.termux.ui.wine.importer.GameWorkingDirectory.relative(
-                resolvedGameRoot(), textOf(binding.gameDetailWorkingDirectory));
+            workingDirectory = savedWorkingDirectoryDisplay.equals(textOf(binding.gameDetailWorkingDirectory))
+                ? launchDraft.getWorkingDirectory()
+                : com.termux.ui.wine.importer.GameWorkingDirectory.relative(
+                    resolvedGameRoot(launchDraft), textOf(binding.gameDetailWorkingDirectory));
         } catch (IOException error) {
             binding.gameDetailWorkingDirectoryLayout.setError(
                 getString(R.string.local_game_import_invalid_working_directory));
@@ -592,6 +598,7 @@ public final class GameDetailActivity extends AppUiActivity {
         }
         try {
             arguments = LaunchArguments.parse(textOf(binding.gameDetailArguments));
+            if (arguments.equals(game.getArguments())) arguments = launchDraft.getArguments();
         } catch (IllegalArgumentException error) {
             arguments = new ArrayList<>();
             binding.gameDetailArgumentsLayout.setError(
@@ -600,13 +607,17 @@ public final class GameDetailActivity extends AppUiActivity {
         }
         if (!valid) return;
 
-        Game updated = new Game(game.getId(), name, game.getRootUri(), game.getExecutable(),
+        Game updated = new Game(game.getId(), name, launchDraft.getRootUri(), launchDraft.getExecutable(),
             workingDirectory, arguments, game.getArtworkUri(), game.getLastPlayedAt(), game.getCreatedAt());
         persistGame(updated);
     }
 
     private File resolvedGameRoot() throws IOException {
-        ResolvedGameDirectory resolved = appHost.resolveGameDirectory(game.getRootUri());
+        return resolvedGameRoot(game);
+    }
+
+    private File resolvedGameRoot(Game snapshot) throws IOException {
+        ResolvedGameDirectory resolved = appHost.resolveGameDirectory(snapshot.getRootUri());
         if (!resolved.isResolved()) throw new IOException("game_directory_unavailable");
         return new File(resolved.getPath());
     }
@@ -635,6 +646,7 @@ public final class GameDetailActivity extends AppUiActivity {
             String preparationTaskId = null;
             boolean rootfs = false;
             try {
+                com.termux.ui.wine.importer.GameLaunchPaths.validate(updated, resolvedGameRoot(updated));
                 com.termux.ui.wine.importer.GameImportDrafts drafts =
                     new com.termux.ui.wine.importer.GameImportDrafts(getFilesDir());
                 RuntimeProfile profile = selectedProfile != null ? selectedProfile
@@ -832,6 +844,8 @@ public final class GameDetailActivity extends AppUiActivity {
 
     private void updatePreparedActions() {
         if (binding == null) return;
+        binding.gameDetailSave.setEnabled(formEnabled
+            && (runtimeOptionsView == null || !runtimeOptionsView.isBusy()));
         boolean enabled = preparedActionsAllowed();
         binding.gameDetailLaunch.setEnabled(enabled);
         binding.gameDetailAssets.setEnabled(formEnabled && !isImportDraft());

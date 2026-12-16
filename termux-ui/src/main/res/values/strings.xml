@@ -320,6 +320,15 @@
     <string name="local_game_runtime_page_environment">Environment</string>
     <string name="local_game_runtime_general_game_name">Program name</string>
     <string name="local_game_runtime_general_working_dir">Working directory</string>
+    <string name="local_game_runtime_general_root_dir">Game root directory</string>
+    <string name="local_game_directory_outside_root">Outside the game root. Change the game root directory first.</string>
+    <string name="local_game_directory_outside_authorized_root">Choose a directory inside the currently authorized game folder.</string>
+    <string name="local_game_root_excludes_target">This root must contain both the current executable and working directory.</string>
+    <string name="local_game_root_requires_absolute_path">Enter an absolute directory path.</string>
+    <string name="local_game_directory_missing">This directory does not exist.</string>
+    <string name="local_game_directory_invalid">Enter a directory path without parent traversal (..).</string>
+    <string name="local_game_directory_unavailable">Cannot access this directory. Check its permissions and storage availability.</string>
+    <string name="local_game_executable_unreadable">The current executable is missing or cannot be read.</string>
     <string name="local_game_runtime_general_launch_args">Launch arguments</string>
     <string name="local_game_runtime_general_launch_args_invalid">Launch arguments are invalid</string>
     <string name="local_game_runtime_general_executable">Executable</string>
