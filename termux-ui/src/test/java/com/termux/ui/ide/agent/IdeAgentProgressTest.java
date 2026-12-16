@@ -22,13 +22,63 @@ public class IdeAgentProgressTest {
     private void event(String type,String... fields)throws Exception {JSONObject value=new JSONObject().put("type",type);for(int i=0;i<fields.length;i+=2)value.put(fields[i],fields[i+1]);Method m=IdeAgentClient.class.getDeclaredMethod("event",JSONObject.class);m.setAccessible(true);m.invoke(client,value);}
     private void activity(String phase)throws Exception {event("activity","phase",phase);}
     private void advance(int seconds){Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(seconds));}
+    @Test public void contextRecoveryUpdatesOneTemporaryRowAndPersistsOnlyTheOutcome()throws Exception {
+        event("context_compaction","phase","start","text","正在整理会话上下文");String id=client.chatMessages().get(0).id;
+        event("context_compaction","phase","progress","text","已保存进度");
+        event("context_compaction","phase","recovering","text","缩小分块后恢复整理");
+        assertEquals(1,client.chatMessages().size());assertEquals(id,client.chatMessages().get(0).id);
+        assertEquals("缩小分块后恢复整理",client.chatMessages().get(0).text);
+        assertFalse(client.transcript().contains("已保存进度"));assertFalse(client.transcript().contains("缩小分块"));
+        event("context_compaction","phase","complete","text","已恢复并整理完成");
+        assertEquals(1,client.chatMessages().size());assertEquals("已恢复并整理完成",client.chatMessages().get(0).text);
+        assertTrue(client.transcript().contains("已恢复并整理完成"));
+    }
     @Test public void contextUsageAndCompletionAreVisibleWithoutAddingModelText()throws Exception {
         event("context_usage","tokens","14000","trigger","32768","window","131072","source","estimated");
         assertTrue(client.contextInfo().contains("14000"));assertTrue(client.contextInfo().contains("本地估算"));
+        activity("thinking");assertEquals("正在思考",client.chatMessages().get(0).text);
         event("context_compaction","phase","start","text","正在整理会话上下文");assertTrue(client.status.contains("正在整理"));
+        assertEquals(1,client.chatMessages().size());assertEquals("正在整理会话上下文",client.chatMessages().get(0).text);
+        assertFalse(client.transcript().contains("正在整理会话上下文"));
         event("context_compaction","phase","complete","text","已整理：38000 → 14000");
         assertTrue(client.chatMessages().stream().anyMatch(m->m.text.contains("38000 → 14000")));
+        assertFalse(client.chatMessages().stream().anyMatch(m->m.text.equals("正在整理会话上下文")));
         assertTrue(client.running);
+    }
+    @Test public void contextProgressPreservesThinkingAndCodeAndClearsOnFailure()throws Exception {
+        event("thinking","text","已有的思考内容");
+        event("tool_code","id","w","tool","write","path","main.c","field","content","text","int main() {}","done","true");
+        event("context_compaction","phase","start","text","正在整理会话上下文");
+        java.util.List<IdeAgentChat.Message> rows=client.chatMessages();assertEquals(3,rows.size());
+        assertEquals("已有的思考内容",rows.get(0).text);assertEquals(IdeAgentChat.THINKING,rows.get(0).role);
+        assertEquals("int main() {}",rows.get(1).code.content);assertEquals(IdeAgentChat.SYSTEM,rows.get(2).role);
+        String progressId=rows.get(2).id;
+        event("context_compaction","phase","start","text","正在整理会话上下文");
+        assertEquals(3,client.chatMessages().size());assertEquals(progressId,client.chatMessages().get(2).id);
+        event("context_compaction","phase","failed","text","整理失败，原始记录已保留");
+        rows=client.chatMessages();assertEquals(3,rows.size());assertEquals("整理失败，原始记录已保留",rows.get(2).text);
+        event("text","text","继续回答");assertEquals("继续回答",client.chatMessages().get(3).text);
+        assertFalse(client.transcript().contains("正在整理会话上下文"));
+    }
+    @Test public void stoppingHidesTransientContextProgress()throws Exception {
+        event("context_compaction","phase","start","text","正在整理会话上下文");
+        assertTrue(client.chatMessages().stream().anyMatch(m->m.text.equals("正在整理会话上下文")));
+        client.close();assertFalse(client.chatMessages().stream().anyMatch(m->m.text.equals("正在整理会话上下文")));
+        assertFalse(client.transcript().contains("正在整理会话上下文"));
+    }
+    @Test public void preProviderContextFailureIsVisibleAndTheNextCommandCanBeSent()throws Exception {
+        java.io.StringWriter output=new java.io.StringWriter();
+        for(String name:new String[]{"ready","input"}){java.lang.reflect.Field f=IdeAgentClient.class.getDeclaredField(name);f.setAccessible(true);f.set(client,name.equals("ready")?Boolean.TRUE:new java.io.BufferedWriter(output));}
+        event("request_state","phase","attempt","request_id","previous","attempt","0");event("message_complete","request_id","previous","attempt","0");
+        event("context_compaction","phase","start","text","正在整理会话上下文");
+        event("context_compaction","phase","failed","text","上下文整理失败，原始记录已保留");
+        event("error","message","会话内容超过模型可用上下文，本轮未发送到模型");event("done");
+        assertFalse(client.running);assertFalse(client.compacting());assertFalse(client.closed());
+        assertTrue(client.transcript().contains("本轮未发送到模型"));
+        assertFalse(client.chatMessages().stream().anyMatch(m->m.text.equals("正在整理会话上下文")));
+        client.prompt("继续当前任务");assertTrue(client.running);assertTrue(output.toString().contains("\"type\":\"prompt\""));
+        event("text","text","恢复后的回答");event("done");assertFalse(client.running);
+        assertTrue(client.chatMessages().stream().anyMatch(m->m.text.equals("恢复后的回答")));
     }
     @Test public void manualCompactionUsesProtocolCommandAndDoesNotInventUserTurns()throws Exception {
         client.running=false;java.io.StringWriter output=new java.io.StringWriter();

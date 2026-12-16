@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {contextWindow,contextLimits,textTokens,estimate} from '../../../termux-ui/src/main/assets/ide/agent/context-window.mjs';
+import {contextWindow,contextLimits,textTokens,estimate,summaryTransport,summaryContext} from '../../../termux-ui/src/main/assets/ide/agent/context-window.mjs';
 
 const user=(text,timestamp=1)=>({role:'user',content:[{type:'text',text}],timestamp});
 const assistant=(text,timestamp=2)=>({role:'assistant',content:[{type:'text',text}],timestamp,stopReason:'stop',usage:{input:0,output:0}});
@@ -14,6 +14,32 @@ function fixture(t,options={}){
   const make=(extra={})=>contextWindow({file,emit:e=>events.push(e),summarize:async args=>{calls++;return good(args);},...options,...extra});
   return {file,events,make,get calls(){return calls;}};
 }
+test('maintenance explicitly disables thinking even when the interactive model uses provider defaults',async()=>{
+  for(const format of ['reasoning_effort','qwen','qwen-chat-template']){
+    const model={id:'test',reasoning:false,compat:{thinkingFormat:format,supportsReasoningEffort:false}},snapshot=structuredClone(model);let request;
+    const send=summaryTransport((m,c,o)=>({result:async()=>{request={model:m,options:o};return {stopReason:'stop'};}}));
+    await send(model,{}, {maxTokens:2048});
+    assert.equal(request.model.reasoning,true);assert.equal(request.model.compat.supportsReasoningEffort,format==='reasoning_effort');
+    assert.equal(request.options.reasoning,'off');assert.equal(request.options.maxTokens,2048);assert.equal(request.options.maxRetries,0);assert.deepEqual(model,snapshot);
+  }
+});
+test('only an explicit unsupported reasoning field gets one compatibility retry, remembered for later blocks',async()=>{
+  let calls=0;const seen=[],model={reasoning:false,compat:{thinkingFormat:'reasoning_effort'}};
+  const send=summaryTransport((m,c,o)=>({result:async()=>{seen.push(m);return ++calls===1?{stopReason:'error',errorMessage:"400 Unsupported parameter: 'reasoning_effort'"}:{stopReason:'stop'};}}));
+  assert.equal((await send(model,{},{})).stopReason,'stop');assert.equal(calls,2);
+  await send(model,{},{});assert.equal(calls,3);assert.equal(seen[0].reasoning,true);assert.equal(seen[1].reasoning,false);assert.equal(seen[2].compat.supportsReasoningEffort,false);
+});
+test('summary compatibility never retries other failures, cancellation, or more than once',async()=>{
+  for(const message of ['401 reasoning_effort unsupported','429 reasoning_effort unsupported','500 reasoning_effort unsupported','400 context length exceeded',"400 Invalid parameter: max_tokens"]){
+    let calls=0;const send=summaryTransport(()=>({result:async()=>{calls++;return {stopReason:'error',errorMessage:message};}}));
+    await send({compat:{thinkingFormat:'reasoning_effort'}},{},{});assert.equal(calls,1,message);
+  }
+  const abort=new AbortController();let calls=0;
+  const send=summaryTransport(()=>({result:async()=>{calls++;abort.abort();return {stopReason:'error',errorMessage:'400 reasoning_effort unsupported'};}}));
+  await send({compat:{thinkingFormat:'reasoning_effort'}},{},{signal:abort.signal});assert.equal(calls,1);
+  let repeats=0;const rejects=summaryTransport(()=>({result:async()=>{repeats++;return {stopReason:'error',errorMessage:'400 reasoning_effort unsupported'};}}));
+  assert.equal((await rejects({compat:{thinkingFormat:'reasoning_effort'}},{},{})).stopReason,'error');assert.equal(repeats,2);
+});
 test('zero usage compacts before the next request, preserves current request and original history',async t=>{
   const f=fixture(t),messages=history(),original=structuredClone(messages),view=await f.make().transform(messages);
   assert.ok(f.calls>0);assert.deepEqual(messages,original);assert.deepEqual(view.at(-1),messages.at(-1));
@@ -68,6 +94,45 @@ test('summary transport failure preserves a previous committed checkpoint',async
   const control=f.make({summarize:async()=>{throw new Error('offline');}});await control.transform(messages);
   assert.equal(fs.readFileSync(f.file,'utf8'),saved);assert.ok(f.events.some(e=>e.phase==='failed'));
 });
+test('SDK error results preserve the real failure and redact credentials instead of reporting empty summary',async t=>{
+  const f=fixture(t,{redact:value=>value.replaceAll('private-key','[REDACTED]'),summarize:async()=>({text:'',stopReason:'error',errorMessage:'HTTP 400: reasoning_effort none unsupported; private-key'})});
+  const messages=history();await f.make().transform(messages);
+  const failure=f.events.find(e=>e.phase==='failed');
+  assert.match(failure.text,/HTTP 400: reasoning_effort none unsupported/);assert.ok(!failure.text.includes('private-key'));
+  assert.ok(!failure.text.includes('摘要为空'));assert.ok(!fs.existsSync(f.file));
+});
+test('summary truncation, empty text and oversized text report distinct reasons without leaking thinking',async t=>{
+  const cases=[
+    [{text:'',stopReason:'length',thinkingChars:6000,outputTokens:2048},/输出额度用尽.*2048.*思考字符.*6000/],
+    [{text:'',stopReason:'stop',thinkingChars:120},/正文为空.*思考字符.*120/],
+    [{text:'中'.repeat(3000),stopReason:'stop'},/摘要过长.*6000.*4096/]
+  ];
+  for(const [result,reason] of cases){
+    const f=fixture(t,{summarize:async()=>({...result,thinking:'private thinking'})});
+    await f.make().transform(history());const failure=f.events.find(e=>e.phase==='failed');
+    assert.match(failure.text,reason);assert.ok(!failure.text.includes('private thinking'));assert.ok(!fs.existsSync(f.file));
+  }
+});
+test('a new user command retries immediately after summary failure while tool rounds keep cooldown',async t=>{
+  let available=false,calls=0;const f=fixture(t,{summarize:async()=>{calls++;if(!available)throw new Error('offline');return good();}});
+  const control=f.make(),messages=history(),original=structuredClone(messages);
+  assert.equal((await control.transform(messages)).length,messages.length);assert.equal(calls,1);
+  messages.push({role:'assistant',content:[{type:'toolCall',id:'r',name:'read',arguments:{path:'src/main.c'}}],stopReason:'toolUse'},
+    {role:'toolResult',toolCallId:'r',toolName:'read',content:[{type:'text',text:'结果'}]});
+  await control.transform(messages);assert.equal(calls,1);
+  available=true;messages.push(user('继续',100));
+  const view=await control.transform(messages);
+  assert.ok(calls>1);assert.ok(estimate(view)<estimate(messages)/2);
+  assert.deepEqual(messages.slice(0,original.length),original);assert.deepEqual(view.at(-1),messages.at(-1));
+});
+test('hard capacity failure can recover on a short new command without rebuilding the session',async t=>{
+  let available=false,calls=0;const f=fixture(t,{summarize:async()=>{calls++;if(!available)throw new Error('offline');return good();}});
+  const control=f.make(),messages=history();for(const m of messages)if(m.role==='assistant')m.content[0].text=m.content[0].text.repeat(4);
+  const original=structuredClone(messages);
+  await assert.rejects(control.transform(messages),/超过模型可用上下文/);assert.equal(calls,1);assert.ok(!fs.existsSync(f.file));
+  available=true;messages.push(user('继续',100));const view=await control.transform(messages);
+  assert.ok(calls>1);assert.ok(estimate(view)<control.limits.capacity);assert.deepEqual(messages.slice(0,original.length),original);
+});
 test('manual cancellation aborts summary and never replaces a successful checkpoint',async t=>{
   const f=fixture(t),messages=history();await f.make().transform(messages);const saved=fs.readFileSync(f.file,'utf8');
   messages.push(assistant('later'.repeat(30000),101),user('continue',102));const abort=new AbortController();
@@ -114,4 +179,127 @@ test('images read from source files are not treated as replaceable GUI screensho
   const messages=Array.from({length:4},(_,i)=>({role:'toolResult',toolName:'read',content:[{type:'image',data:'source'+i}]}));
   const view=await contextWindow({summarize:good}).transform(messages);
   assert.equal(view.flatMap(m=>m.content).filter(c=>c.type==='image').length,4);
+});
+
+test('a late failure durably saves sub-block progress without hiding an unfinished message',async t=>{
+  let calls=0;const f=fixture(t,{summarize:async()=>++calls===1?{text:'已处理第一块，目标与约束保留。',stopReason:'stop'}:{stopReason:'error',errorMessage:'401 invalid key'}});
+  const messages=[user('first'),assistant('HEADER '+ 'a'.repeat(150000)+' TAIL'),user('now')],original=structuredClone(messages);
+  const view=await f.make().transform(messages);
+  assert.deepEqual(view,messages);assert.deepEqual(messages,original);
+  const saved=JSON.parse(fs.readFileSync(f.file,'utf8'));assert.ok(saved.pending.cursor>0);assert.ok(!saved.committed);
+  let resumed;await f.make({summarize:async args=>{resumed??=args;return good();}}).transform(messages);
+  assert.ok(resumed.previous.includes('第一块'));assert.ok(!resumed.text.includes('HEADER'));assert.ok(resumed.text.includes('a'));
+  assert.ok(JSON.parse(fs.readFileSync(f.file,'utf8')).committed.cut>0);
+});
+test('safe prefixes commit before a later failure and are reused after appending a command',async t=>{
+  let calls=0;const f=fixture(t,{summarize:async()=>++calls<3?good():{stopReason:'error',errorMessage:'403 forbidden'}}),messages=history();
+  const view=await f.make().transform(messages),state=JSON.parse(fs.readFileSync(f.file,'utf8'));
+  assert.ok(state.committed.cut>0);assert.ok(view.length<messages.length);assert.deepEqual(view.at(-1),messages.at(-1));
+  messages.push(user('new command'));let previous;
+  await f.make({summarize:async args=>{previous??=args.previous;return good();}}).transform(messages);
+  assert.ok(previous.includes('目标'));assert.deepEqual(messages.at(-1),user('new command'));
+});
+test('changed unfinished source invalidates only pending progress, never the raw history',async t=>{
+  let calls=0;const f=fixture(t,{summarize:async()=>++calls===1?good():{stopReason:'error',errorMessage:'401 key'}});
+  const messages=[user('first'),assistant('a'.repeat(150000)),user('now')];await f.make().transform(messages);
+  assert.ok(fs.existsSync(f.file));messages[1]=assistant('CHANGED '+ 'b'.repeat(150000));let first;
+  await f.make({summarize:async args=>{first??=args;return good();}}).transform(messages);
+  assert.equal(first.previous,'');assert.ok(first.text.includes('CHANGED'));assert.ok(f.events.some(e=>e.phase==='invalid'));
+});
+test('input capacity repair shrinks a block and resumes all remaining text',async t=>{
+  const seen=[];let accepted='';const f=fixture(t,{summarize:async args=>{
+    seen.push(textTokens(args.text));if(textTokens(args.text)>4000)return {stopReason:'error',errorMessage:'400 maximum context length exceeded'};
+    accepted+=args.text;return good();
+  }}),messages=[user('goal'),assistant('a'.repeat(120000)+'END_OF_OLD'),user('current')];
+  await f.make().transform(messages);assert.ok(seen[0]>4000);assert.ok(accepted.includes('END_OF_OLD'));
+  assert.ok(f.events.some(e=>e.phase==='recovering'));assert.ok(f.events.some(e=>e.phase==='complete'));
+});
+test('output truncation uses a shorter prompt then an independently bounded allowance',async t=>{
+  const requests=[];const f=fixture(t,{summaryOutputLimit:()=>4096,summarize:async args=>{
+    requests.push({maxTokens:args.maxTokens,compact:args.compact});return args.maxTokens<4096?{stopReason:'length',text:'truncated'}:good();
+  }});
+  await f.make().transform(history());assert.equal(requests[0].maxTokens,2048);
+  assert.ok(requests.some(r=>r.compact));assert.ok(requests.some(r=>r.maxTokens===4096));assert.ok(f.events.some(e=>e.phase==='complete'));
+});
+test('all recovery and compatibility attempts share one budget at the unprocessed cursor',async t=>{
+  let calls=0;const f=fixture(t,{summarize:async args=>{
+    calls++;args.onCompatibilityRetry();return {stopReason:'length',text:'bad'};
+  }});await f.make().transform(history());assert.equal(calls,3);assert.ok(f.events.some(e=>e.phase==='failed'));
+  assert.ok(!fs.existsSync(f.file));
+});
+test('transient retries respect Retry-After and authentication never enters retry',async t=>{
+  const delays=[];let calls=0;const f=fixture(t,{sleep:async ms=>delays.push(ms),summarize:async()=>++calls===1?{stopReason:'error',errorMessage:'429 busy',metadata:{status:429,headers:{'retry-after':'2'}}}:good()});
+  await f.make().transform(history());assert.deepEqual(delays,[2000]);assert.ok(f.events.some(e=>e.phase==='complete'));
+  const forbidden=fixture(t,{summarize:async()=>({stopReason:'error',errorMessage:'401 unauthorized'})});let n=0;
+  await forbidden.make({summarize:async()=>{n++;return {stopReason:'error',errorMessage:'401 unauthorized'};}}).transform(history());assert.equal(n,1);
+});
+test('stopping backoff preserves saved progress and emits no final failure',async t=>{
+  const abort=new AbortController();let calls=0;
+  const f=fixture(t,{sleep:async(ms,signal)=>{abort.abort(new Error('stop'));signal.throwIfAborted();},summarize:async()=>++calls===1?good():{stopReason:'error',errorMessage:'503 overloaded'}});
+  await assert.rejects(f.make().transform([user('x'),assistant('a'.repeat(150000)),user('now')],{signal:abort.signal}),/stop/);
+  assert.ok(JSON.parse(fs.readFileSync(f.file,'utf8')).pending.cursor>0);assert.ok(!f.events.some(e=>e.phase==='failed'));
+});
+test('existing memory absorbs new safe history below the original trigger; zero still disables maintenance',async t=>{
+  const f=fixture(t),messages=history();await f.make().transform(messages);const saved=JSON.parse(fs.readFileSync(f.file,'utf8')),oldCut=saved.committed.cut;
+  messages.push(assistant('新增已验证结果。'.repeat(800)),user('继续'));
+  const control=f.make();assert.ok(estimate(messages.slice(oldCut))<32768);const count=f.calls;
+  await control.transform(messages);assert.ok(f.calls>count);assert.ok(JSON.parse(fs.readFileSync(f.file,'utf8')).committed.cut>oldCut);
+  const off=f.make({config:{contextTriggerTokens:0}}),before=f.calls;
+  messages.push(assistant('以后'.repeat(2500)),user('继续'));await off.transform(messages);assert.equal(f.calls,before);
+});
+test('a giant parallel tool group is never partly replaced by an unfinished summary',async t=>{
+  let calls=0;const f=fixture(t,{summarize:async()=>++calls===1?good():{stopReason:'error',errorMessage:'401 key'}});
+  const messages=[user('old'),{role:'assistant',stopReason:'toolUse',content:[{type:'toolCall',id:'x',name:'read',arguments:{}},{type:'toolCall',id:'y',name:'read',arguments:{}}]},
+    {role:'toolResult',toolCallId:'x',toolName:'read',content:[{type:'text',text:'a'.repeat(150000)}]},
+    {role:'toolResult',toolCallId:'y',toolName:'read',content:[{type:'text',text:'tail'}]},assistant('done'),user('now')];
+  const view=await f.make().transform(messages);assert.ok(view.some(m=>m.toolCallId==='x'));assert.ok(view.some(m=>m.toolCallId==='y'));
+  assert.ok(view.some(m=>m.content?.some(c=>c.type==='toolCall'&&c.id==='x')));
+});
+test('an existing v1 checkpoint is readable and upgrades only when new progress is saved',async t=>{
+  const f=fixture(t),messages=history();await f.make().transform(messages);
+  const {committed}=JSON.parse(fs.readFileSync(f.file,'utf8'));fs.writeFileSync(f.file,JSON.stringify({version:1,...committed}));
+  const saved=fs.readFileSync(f.file,'utf8'),count=f.calls;await f.make().transform(messages);assert.equal(f.calls,count);assert.equal(fs.readFileSync(f.file,'utf8'),saved);
+  messages.push(assistant('新结果。'.repeat(1400)),user('继续'));await f.make().transform(messages);
+  assert.equal(JSON.parse(fs.readFileSync(f.file,'utf8')).version,2);
+});
+test('small-window summary requests reserve both the exact prompt and output',async t=>{
+  const f=fixture(t,{config:{contextWindow:8192,contextTriggerTokens:6000},summarize:async args=>{
+    assert.ok(estimate(summaryContext(args.previous,args.text,args.compact))+args.maxTokens<=Math.floor(8192*.9));return good();
+  }});
+  await f.make().transform(history());assert.ok(f.events.some(e=>e.phase==='complete'));
+});
+test('long server backoff ends maintenance without sleeping or looping',async t=>{
+  let calls=0;const f=fixture(t,{sleep:async()=>assert.fail('must not sleep'),summarize:async()=>{calls++;return {stopReason:'error',errorMessage:'429 wait',metadata:{status:429,headers:{'retry-after':'61'}}};}});
+  await f.make().transform(history());assert.equal(calls,1);assert.ok(f.events.find(e=>e.phase==='failed').text.includes('超过 30 秒'));
+});
+test('authentication and invalid parameters win over misleading context-limit wording',async t=>{
+  for(const reason of ['401 maximum context length exceeded','400 Invalid parameter: context length limit','403 context limit','400 insufficient_quota context limit']){
+    let calls=0;const f=fixture(t,{summarize:async()=>{calls++;return {stopReason:'error',errorMessage:reason};}});
+    await f.make().transform(history());assert.equal(calls,1,reason);
+  }
+});
+test('writing the next progress fails without advancing the previously durable cursor',async t=>{
+  let calls=0,saved;const f=fixture(t,{summarize:async()=>{
+    if(++calls===2){saved=fs.readFileSync(f.file,'utf8');fs.renameSync(f.file,f.file+'.saved');fs.mkdirSync(f.file);}return good();
+  }}),messages=[user('old'),assistant('a'.repeat(150000)),user('current')];
+  const view=await f.make().transform(messages);assert.deepEqual(view,messages);assert.ok(saved);
+  fs.rmdirSync(f.file);fs.renameSync(f.file+'.saved',f.file);let first;
+  const cursor=JSON.parse(saved).pending.cursor;
+  await f.make({summarize:async args=>{first??=args;return good();}}).transform(messages);
+  assert.equal(textTokens(first.text),12000);assert.ok(cursor>0);assert.ok(f.events.some(e=>e.phase==='failed'));
+});
+test('UTF-16 progress never divides a surrogate pair when resuming an image-heavy history',async t=>{
+  let calls=0;const messages=[user('old'),assistant('😀'.repeat(40000)),user('now')];
+  const f=fixture(t,{summarize:async()=>++calls===1?good():{stopReason:'error',errorMessage:'401 key'}});
+  await f.make().transform(messages);const state=JSON.parse(fs.readFileSync(f.file,'utf8'));assert.ok(state.pending.cursor>0);
+  let resumed;await f.make({summarize:async args=>{resumed??=args.text;return good();}}).transform(messages);
+  assert.ok(!/^[\uDC00-\uDFFF]/.test(resumed));
+});
+test('a malformed pending cursor at the end is rejected instead of spinning without progress',async t=>{
+  let calls=0;const f=fixture(t,{summarize:async()=>++calls===1?good():{stopReason:'error',errorMessage:'401 key'}});
+  const messages=[user('old'),assistant('a'.repeat(150000)),user('now')];await f.make().transform(messages);
+  const state=JSON.parse(fs.readFileSync(f.file,'utf8'));state.pending.cursor=('[user]\nold\n\n[assistant]\n'+'a'.repeat(150000)).length;
+  fs.writeFileSync(f.file,JSON.stringify(state));let previous;
+  await f.make({summarize:async args=>{previous??=args.previous;return good();}}).transform(messages);
+  assert.equal(previous,'');assert.ok(f.events.some(e=>e.phase==='invalid'));
 });

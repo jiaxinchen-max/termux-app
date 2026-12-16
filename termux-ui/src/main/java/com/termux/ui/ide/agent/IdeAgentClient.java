@@ -304,9 +304,11 @@ public final class IdeAgentClient implements AutoCloseable {
             case "plan": plan=event.getJSONArray("steps");persist(running?"running":"idle",false);changed();break;
             case "context_usage":
                 contextInfo="上下文约 "+event.optInt("tokens")+" token（"+("calibrated".equals(event.optString("source"))?"用量校准估算":"本地估算")+"），整理阈值 "+event.optInt("trigger")+"，模型窗口 "+event.optInt("window");changed();break;
-            case "context_compaction":
-                status(event.optString("text"));
-                if(!"start".equals(event.optString("phase"))){append("系统",event.optString("text"));persist(running?"running":"idle",false);}break;
+            case "context_compaction":synchronized(this){
+                String value=redact(event.optString("text")),phase=event.optString("phase");
+                boolean active="start".equals(phase)||"progress".equals(phase)||"recovering".equals(phase);
+                if(active)chat.contextActivity(value);status(value);
+                if(!active){append("系统",value);persist(running?"running":"idle",false);}}break;
             case "status": status(event.optString("text"));break;
             case "subagent":synchronized(this){children.put(event.getString("id"),event);while(children.size()>8)children.remove(children.keySet().iterator().next());}changed();break;
             case "ide_request":

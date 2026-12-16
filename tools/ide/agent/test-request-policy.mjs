@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {deadline,unlimitedRequests,requestTransport,retryDelay,retryDecision,recoveringTransport,withRequestOwner} from '../../../termux-ui/src/main/assets/ide/agent/request-policy.mjs';
+import {deadline,unlimitedRequests,requestTransport,retryDelay,retryDecision,recoveringTransport,withRequestOwner,withResponseMetadata} from '../../../termux-ui/src/main/assets/ide/agent/request-policy.mjs';
 
 test('unset deadlines survive a day; explicit and large deadlines do not overflow',t=>{
   t.mock.timers.enable({apis:['setTimeout','Date'],now:0});let hits=0;
@@ -13,6 +13,19 @@ test('SDK zero bypasses its immediate timer while retaining cancellation and dis
   const dispatcher={};unlimitedRequests(Client,dispatcher);let received;
   const client=new Client();client.fetch=async(url,init)=>{received=init;return 'ok';};const user=new AbortController(),sdk=new AbortController();
   assert.equal(await client.fetchWithTimeout('http://fixture',{signal:user.signal},0,sdk),'ok');assert.equal(received.dispatcher,dispatcher);assert.equal(received.signal.aborted,false);user.abort();assert.equal(received.signal.aborted,true);
+});
+test('maintenance HTTP metadata stays isolated across concurrent summary calls',async()=>{
+  class Client{fetchWithTimeout(){throw new Error('unexpected timeout');}}
+  unlimitedRequests(Client,{});const client=new Client();
+  client.fetch=async url=>new Response(JSON.stringify({error:{code:url==='quota'?'insufficient_quota':'unavailable'}}),{status:url==='quota'?429:503,headers:{'retry-after':url==='quota'?'60':'2'}});
+  const run=url=>withResponseMetadata(async()=>{
+    const response=await client.fetchWithTimeout(url,{},0,new AbortController());await response.text();return {stopReason:'error'};
+  });
+  const [quota,temporary]=await Promise.all([run('quota'),run('temporary')]);
+  assert.equal(quota.metadata.status,429);assert.equal(quota.metadata.code,'insufficient_quota');
+  assert.equal(temporary.metadata.status,503);assert.equal(temporary.metadata.headers['retry-after'],'2');
+  assert.equal(retryDecision(temporary.response,temporary.metadata).retry,true);
+  assert.equal(retryDecision(quota.response,quota.metadata).retry,false);
 });
 test('optional API budget covers stream completion, not only response headers',async()=>{
   let received;const transport=(m,c,options)=>{received=options;const done=new Promise(resolve=>options.signal.addEventListener('abort',()=>resolve('aborted'),{once:true}));return {result:()=>done};};

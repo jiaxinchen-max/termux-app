@@ -6,6 +6,13 @@ import {thinkingBudget,correctionContext} from './reasoning-budget.mjs';
 const requestScope=new AsyncLocalStorage();
 const requestOwner=new AsyncLocalStorage();
 export const withRequestOwner=(owner,run)=>requestOwner.run(owner,run);
+/** Isolated maintenance calls need HTTP status/Retry-After without joining a main attempt. */
+export async function withResponseMetadata(run){
+  const metadata={};
+  const response=await requestScope.run(metadata,run);
+  await metadata.details;
+  return {response,metadata};
+}
 async function errorCode(response){
   const reader=response.clone().body?.getReader();if(!reader)return '';
   const chunks=[];let size=0;

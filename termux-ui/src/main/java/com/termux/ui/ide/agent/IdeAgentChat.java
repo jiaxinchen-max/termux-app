@@ -189,7 +189,7 @@ public final class IdeAgentChat {
         Mutable(String id,String role,String title,String text,boolean error){this.id=id;this.role=role;this.title=title;this.text=new StringBuilder(text);this.error=error;}
     }
     public static final class Buffer {
-        private final List<Mutable> messages=new ArrayList<>();private int length;
+        private final List<Mutable> messages=new ArrayList<>();private int length;private Message contextProgress;
         private static final class Code {
             final Mutable row;final String tool;final Map<String,StringBuilder> fields=new HashMap<>();final TreeMap<Integer,Map<String,StringBuilder>> edits=new TreeMap<>();String path="";int editCount;boolean dirty,renderedStreaming;
             Code(String id,String tool){this.tool=tool;row=new Mutable("tool-code:"+id,TOOL_CODE,"工具 · "+tool,"",false);}
@@ -245,7 +245,11 @@ public final class IdeAgentChat {
             if(messages.isEmpty()||!role.equals(messages.get(messages.size()-1).role)){finish();messages.add(new Mutable(role,title,"",false));}
             Mutable last=messages.get(messages.size()-1);last.streaming=true;last.text.append(value);last.revision++;length+=value.length();trim();
         }
-        public void finish(){for(Mutable row:messages)row.streaming=false;}
+        public void finish(){for(Mutable row:messages)row.streaming=false;contextProgress=null;}
+        /** Maintenance has its own transient row; real reasoning and code remain intact. */
+        public void contextActivity(String value){
+            finish();if(value!=null&&!value.isEmpty())contextProgress=new Message("live:context-compaction",SYSTEM,"系统",value,false);
+        }
         public void activity(String value){
             if(!messages.isEmpty()&&(THINKING.equals(messages.get(messages.size()-1).role)||TOOL_CODE.equals(messages.get(messages.size()-1).role)))return;
             if(messages.isEmpty()||!ASSISTANT.equals(messages.get(messages.size()-1).role))messages.add(new Mutable(ASSISTANT,"Agent","",false));
@@ -257,11 +261,11 @@ public final class IdeAgentChat {
         public List<Message> snapshot(boolean running){
             for(Code code:codes.values()){boolean active=running&&code.row.streaming;if(code.dirty||code.renderedStreaming!=active){length-=code.row.text.length();code.row.text.setLength(0);List<Edit> edits=code.replacements();code.row.text.append(codeText(code.tool,code.path,code.value("content"),edits,active));code.row.code=new CodePreview(code.tool,code.path,code.fields.containsKey("content")?code.value("content"):null,edits);length+=code.row.text.length();code.row.revision++;code.renderedStreaming=active;code.dirty=false;}}trim();
             List<Message> out=new ArrayList<>();for(int i=0;i<messages.size();i++){Mutable value=messages.get(i);
-                if(value.text.length()==0&&value.images.isEmpty()&&(!running||i!=messages.size()-1))continue;
+                if(value.text.length()==0&&value.images.isEmpty()&&(!running||i!=messages.size()-1||contextProgress!=null))continue;
                 boolean streaming=running&&value.streaming;
                 if(value.cached==null||value.cachedRevision!=value.revision||value.cached.streaming!=streaming){value.cached=new Message(value.id,value.role,value.title,value.text.length()==0&&running?value.activity:value.text.toString(),value.error,streaming,value.images,value.code);value.cachedRevision=value.revision;}
                 out.add(value.cached);
-            }return out;
+            }if(running&&contextProgress!=null)out.add(contextProgress);return out;
         }
     }
 }
