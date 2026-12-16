@@ -144,9 +144,17 @@ public final class GameLaunchActivity extends AppUiActivity {
                     } else shared = "com.android.externalstorage.documents".equals(uri.getAuthority());
                 }
                 boolean needsStorage = shared;
+                boolean active = new FileLaunchTaskRepository(new GameStoragePaths(getFilesDir())
+                    .getLaunchTasksDirectory()).findActiveForGame(gameId).isPresent();
                 runOnUiThread(() -> {
                     if (destroyed) return;
-                    if (needsStorage) com.termux.ui.platform.ExternalStorageAccess.ensure(this, this::createOrReuseTaskReady);
+                    if (active) createOrReuseTaskReady();
+                    else if (needsStorage) com.termux.ui.platform.ExternalStorageAccess.ensure(this, this::createOrReuseTaskReady);
+                    else if (desktop) com.termux.ui.platform.ExternalStorageAccess.ensure(this,
+                        this::createOrReuseTaskReady, () -> {
+                            Toast.makeText(this, R.string.wine_shared_storage_unavailable, Toast.LENGTH_LONG).show();
+                            createOrReuseTaskReady();
+                        });
                     else createOrReuseTaskReady();
                 });
             } catch (IOException | RuntimeException error) { showFailure("game_root_not_posix_accessible"); }

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="wine_shared_storage_unavailable">共享存储 G: 不可用，仍可使用私有 Wine 桌面。授予存储权限后重新打开桌面重试。</string>
     <string name="ide_designer_images_needed">加载设计器资源后预览此内容。</string>
     <string name="ide_designer_images_local_theme">带局部主题的此类资源请使用系统预览。</string>
     <string name="ide_designer_dependency_build_required">依赖资源尚未生成，请先构建所选变体再预览。</string>

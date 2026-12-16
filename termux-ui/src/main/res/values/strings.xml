@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="wine_shared_storage_unavailable">Shared storage G: is unavailable. The private Wine desktop can still run. Grant storage access and reopen the desktop to retry.</string>
     <string name="ide_designer_images_needed">Load designer resources to preview this content.</string>
     <string name="ide_designer_images_local_theme">Use system preview for these locally themed resources.</string>
     <string name="ide_designer_dependency_build_required">Dependency resource output is missing. Build the selected variant before previewing.</string>

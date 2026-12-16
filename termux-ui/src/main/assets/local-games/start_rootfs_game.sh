@@ -453,6 +453,9 @@ export WINEESYNC=0
 export WINEFSYNC=0
 unset LD_PRELOAD
 
+. "$(dirname "$SCRIPT_PATH")/wine_shared_storage.sh"
+wine_shared_storage_resolve "$TERMUX_FILES_DIR/home" || true
+
 # NOTE: run_rootfs_command `exec`s proot, so a backgrounded call has $! == proot's own pid (kill and the
 # wait loops below then act on proot itself, not on an intermediate subshell). Never call it as a bare
 # foreground command -- that would replace this whole script; use a ( ... ) subshell, as run_rootfs_wine does.
@@ -460,7 +463,7 @@ run_rootfs_command() {
     # Export only in the PRoot subshell: host cleanup helpers must not acquire it.
     export GAMES_LAUNCH_TOKEN
     if [ "$GUEST_PULSE_SERVER" = 1 ]; then
-        proot_exec_bound --kill-on-exit --link2symlink --sysvipc -0 \
+        wine_shared_proot_exec --kill-on-exit --link2symlink --sysvipc -0 \
             -r "$ROOTFS_CANONICAL" \
             -b /dev -b /proc -b /sys \
             -b "$TERMUX_FILES_DIR/usr/tmp:/tmp" \
@@ -477,7 +480,7 @@ run_rootfs_command() {
             BOX64_LD_LIBRARY_PATH="$GUEST_BOX64_LIBRARY_PATH" \
             "$@"
     else
-        proot_exec_bound --kill-on-exit --link2symlink --sysvipc -0 \
+        wine_shared_proot_exec --kill-on-exit --link2symlink --sysvipc -0 \
             -r "$ROOTFS_CANONICAL" \
             -b /dev -b /proc -b /sys \
             -b "$TERMUX_FILES_DIR/usr/tmp:/tmp" \
@@ -708,6 +711,11 @@ case "$DX_WRAPPER" in
 esac
 
 apply_rootfs_game_options
+if [ "$DESKTOP_ONLY" = 1 ]; then
+    shared_guest_target=
+    [ -z "$WINE_SHARED_SOURCE" ] || shared_guest_target=/sdcard
+    wine_shared_storage_drive "$PREFIX_PATH" "$shared_guest_target" "$GAME_ROOT" >> "$LOG_PATH" 2>&1 || true
+fi
 [ -n "${GAMES_DLL_D3D:-}" ] && export WINEDLLOVERRIDES="d3d8,d3d9,d3d10core,d3d11,dxgi=${GAMES_DLL_D3D}"
 [ -n "${GAMES_DLL_DSOUND:-}" ] && export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}dsound=${GAMES_DLL_DSOUND}"
 [ -n "${GAMES_DLL_DMUSIC:-}" ] && export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}dmusic=${GAMES_DLL_DMUSIC}"

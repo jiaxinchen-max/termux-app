@@ -549,16 +549,21 @@ GAME_MOUNT="$GAME_MOUNT_ROOT/$TERMUX_BOX_GAME_ID"
 mkdir -p "$GAME_MOUNT_ROOT"
 rm -f "$GAME_MOUNT" 2>/dev/null || true
 ln -s "$TERMUX_BOX_GAME_ROOT" "$GAME_MOUNT" || exit 2
-rm -f "$WINEPREFIX/dosdevices/g:" 2>/dev/null || true
-ln -s "$TERMUX_BOX_GAME_ROOT" "$WINEPREFIX/dosdevices/g:" || exit 2
-GAME_EXECUTABLE=$(printf '%s' "$TERMUX_BOX_GAME_EXECUTABLE" | sed 's|/|\\|g')
-WINDOWS_TARGET="G:\\$GAME_EXECUTABLE"
 cd "$TERMUX_BOX_GAME_WORKDIR" || exit 2
 # Desktop-only launch: open the bare Wine virtual desktop and do NOT run the game executable.
 if [ "${TERMUX_BOX_DESKTOP_ONLY:-0}" = 1 ]; then
+    . "$GAMES_RUNTIME_SCRIPT_DIR/wine_shared_storage.sh"
+    wine_shared_storage_resolve "$TERMUX_FILES_DIR/home" || true
+    wine_shared_storage_drive "$WINEPREFIX" "$WINE_SHARED_SOURCE" "$TERMUX_BOX_GAME_ROOT" \
+        >>"${TERMUX_BOX_LAUNCH_LOG:-/dev/null}" 2>&1 || true
     DISPLAY=:0 LC_ALL="$LC_ALL" run_container_wine explorer /desktop=shell,"$RESOLUTION" \
         >>"${TERMUX_BOX_LAUNCH_LOG:-/dev/null}" 2>&1 &
 else
+    # Direct game launches still address their executable through the original G: game root.
+    rm -f "$WINEPREFIX/dosdevices/g:" 2>/dev/null || true
+    ln -s "$TERMUX_BOX_GAME_ROOT" "$WINEPREFIX/dosdevices/g:" || exit 2
+    GAME_EXECUTABLE=$(printf '%s' "$TERMUX_BOX_GAME_EXECUTABLE" | sed 's|/|\\|g')
+    WINDOWS_TARGET="G:\\$GAME_EXECUTABLE"
     # The game is started through wine-bridge.exe (the Wine end of the controller bridge) when it is installed.
     DISPLAY=:0 LC_ALL="$LC_ALL" run_container_wine explorer /desktop=shell,"$RESOLUTION" \
         ${CONTROLLER_WRAPPER:+"$CONTROLLER_WRAPPER"} "$WINDOWS_TARGET" "$@" >>"${TERMUX_BOX_LAUNCH_LOG:-/dev/null}" 2>&1 &

@@ -84,6 +84,8 @@ public final class LaunchScriptInstaller {
         if (backend == null) throw new IllegalArgumentException("runtime_backend_required");
         File launcher = new File(runtimeDirectory, backend.getLauncherFileName());
         installAsset(backend.getLauncherAssetPath(), launcher);
+        installAsset("local-games/wine_shared_storage.sh",
+            new File(runtimeDirectory, "wine_shared_storage.sh"));
         if (backend instanceof GlibcTermuxBoxBackend) {
             installAsset(TERMUX_BOX_GAME_ASSET,
                 new File(runtimeDirectory, "start_termux_box_game.sh"));

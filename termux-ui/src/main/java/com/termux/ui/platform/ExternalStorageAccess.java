@@ -37,8 +37,13 @@ public final class ExternalStorageAccess {
     }
 
     public static void ensure(Activity activity, Runnable operation) {
+        ensure(activity, operation, null);
+    }
+
+    /** Optional shared drives can keep private functionality usable after denied access. */
+    public static void ensure(Activity activity, Runnable operation, Runnable unavailable) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
-            MAIN.post(() -> ensure(activity, operation));
+            MAIN.post(() -> ensure(activity, operation, unavailable));
             return;
         }
         if (activity.isFinishing() || activity.isDestroyed()) return;
@@ -46,7 +51,7 @@ public final class ExternalStorageAccess {
             operation.run();
             return;
         }
-        PENDING.add(new Pending(activity, operation));
+        PENDING.add(new Pending(activity, operation, unavailable));
         if (requesting) return;
         requesting = true;
         try { activity.startActivity(new Intent(activity, ExternalStoragePermissionActivity.class)
@@ -62,10 +67,11 @@ public final class ExternalStorageAccess {
         List<Pending> pending = new ArrayList<>(PENDING);
         PENDING.clear();
         requesting = false;
-        if (success) for (Pending request : pending) {
+        for (Pending request : pending) {
             Activity owner = request.owner.get();
-            if (owner != null && !owner.isFinishing() && !owner.isDestroyed()) {
-                try { request.operation.run(); }
+            Runnable callback = success ? request.operation : request.unavailable;
+            if (callback != null && owner != null && !owner.isFinishing() && !owner.isDestroyed()) {
+                try { callback.run(); }
                 catch (RuntimeException error) {
                     android.widget.Toast.makeText(owner, error.toString(), android.widget.Toast.LENGTH_LONG).show();
                 }
@@ -123,9 +129,11 @@ public final class ExternalStorageAccess {
     private static final class Pending {
         final WeakReference<Activity> owner;
         final Runnable operation;
-        Pending(Activity owner, Runnable operation) {
+        final Runnable unavailable;
+        Pending(Activity owner, Runnable operation, Runnable unavailable) {
             this.owner = new WeakReference<>(owner);
             this.operation = operation;
+            this.unavailable = unavailable;
         }
     }
 }
