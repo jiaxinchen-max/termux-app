@@ -8,8 +8,11 @@
 - [x] 5. 完成聚焦 Node/Java 测试及直接代码审查；验收：非零行为覆盖，无未解决 MUST_FIX。最终聚焦 Java 73 项、Node 39 项通过；直接自审，不冒充独立审查。
 - [x] 6. 编译并检查 APK，在真实固定 SDK 与模拟器验证；验收：记录真实结果与未验证项，主 APK 不静默安装。新增10组思考保护场景通过；签名、test-only缺失、对齐、ZIP完整性、所有Agent脚本与源码一致性通过；沿用既有X11原生库，5份arm64库与上一包一致。
 - [ ] 6.1 用户手动安装后验证候选正式界面：连接设置、纠偏/暂停状态、未处理追加指令、停止和历史恢复；当前 Pending，不以隔离SDK验证替代。
+- [x] 6.2 修复已批准功能的运行时交付遗漏：将 reasoning-budget.mjs 加入 copyBridge 清单；两项回归在旧代码失败、修复后通过，聚焦 Java 共24项通过；模拟器执行旧/新 APK 中原始 DEX 的实际复制方法，旧包复现 ERR_MODULE_NOT_FOUND，新包首次释放、升级补齐、Node 导入与桥接启动通过，10份设备配置哈希不变；重建原文件名 APK，签名、无 test-only、资源及5份原生库一致性核查通过，主包未自动安装。证据：build/agent-tmp/agent-runtime-assets/verification-proof.json。
 - [ ] 7. 最终用户验收后更新产品能力文档；验收：一致性核对完成，提交/推送/归档分别授权。
 
 证据位于 `build/agent-tmp/agent-safety/`，台账位于 `.harness/runs/bound-agent-reasoning/`。严格Harness脚本、OpenSpec CLI和基线产品文档缺失，严格门禁不可用。APK保留原文件名；未提交、推送、归档或安装主包。
 
 默认值修正证据位于 `build/agent-tmp/agent-defaults/`：73项Java、39项Node及3组真实SDK默认关闭/显式开启场景通过；源码与APK脚本、签名、无test-only、对齐、ZIP完整性、5份arm64原生库核验通过。此前23组SDK证据对应上一个默认300秒候选；不冒充本修正版已重新跑完23组。候选正式安装UI仍待用户手动安装。
+
+运行时交付补漏证据位于 `build/agent-tmp/agent-runtime-assets/`。前述变更已在58f16351提交并推送；本次补漏尚未提交推送。上次 APK ZIP 检查和手工复制脚本的隔离 SDK 验证没有覆盖生产 copyBridge 清单，此次已补齐。正式安装 UI 与最终验收仍 Pending，不能用隔离安装代码验证替代；严格 Harness 门禁仍不可用，X11原生源码 after_flip 问题未修复，本包沿用既有库。
