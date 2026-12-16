@@ -344,6 +344,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
 
         LorieView previousLorieView = mX11DisplayController.getLorieView();
         if (previousLorieView != null) {
+            if (mX11InputController != null) mX11InputController.releaseInput();
             if (embeddedHost && mX11InputController != null) mX11InputController.dispose();
             previousLorieView.releaseDisplaySurface();
             previousLorieView.clearCallback();
@@ -466,6 +467,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
         if(destroyed)return;
         destroyed=true;
         mFirstFrameListener = null;
+        if (mX11InputController != null) mX11InputController.releaseInput();
         if (embeddedHost && mX11InputController != null) mX11InputController.dispose();
         // Preference application is posted asynchronously.  A standalone session can be
         // unbound before that callback runs, at which point its LorieView no longer has a host.
@@ -959,6 +961,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     }
 
     public void onPause() {
+        if (mX11InputController != null) mX11InputController.releaseInput();
     }
 
     public LorieView getLorieView() {
@@ -1138,6 +1141,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
 
     @SuppressLint("WrongConstant")
     public void onWindowFocusChanged(boolean hasFocus) {
+        if (!hasFocus && mX11InputController != null) mX11InputController.releaseInput();
         mX11WindowModeController.applyWindowPreferences(hasFocus);
     }
 
@@ -1233,6 +1237,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
         runOnUiThread(() -> {
             if(destroyed)return;
             boolean connected = LorieView.connected();
+            if (!connected && mX11InputController != null) mX11InputController.releaseInput();
             setTerminalToolbarView();
             findViewById(R.id.mouse_buttons).setVisibility(prefs.showMouseHelper.get() && getEffectiveTouchInputMode() == X11TouchInputMode.TOUCHPAD && connected ? VISIBLE : View.GONE);
             findViewById(R.id.stub).setVisibility(connected ? View.INVISIBLE : VISIBLE);

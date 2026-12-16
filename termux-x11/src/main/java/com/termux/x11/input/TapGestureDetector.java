@@ -32,8 +32,9 @@ public class TapGestureDetector {
          * @param pointerCount The number of fingers that were tapped.
          * @param x The x coordinate of the initial finger tapped.
          * @param y The y coordinate of the initial finger tapped.
+         * @param pressDurationMs Time between the original touch down and up.
          */
-        void onTap(int pointerCount, float x, float y);
+        void onTap(int pointerCount, float x, float y, long pressDurationMs);
 
         /**
          * Notified when a long-touch event occurs.
@@ -133,7 +134,8 @@ public class TapGestureDetector {
             case MotionEvent.ACTION_UP:
                 cancelLongTouchNotification();
                 if (!mTapCancelled)
-                    mListener.onTap(mPointerCount, mInitialPoint.x, mInitialPoint.y);
+                    mListener.onTap(mPointerCount, mInitialPoint.x, mInitialPoint.y,
+                        Math.max(0, event.getEventTime() - event.getDownTime()));
                 mInitialPoint = null;
                 break;
 
@@ -144,6 +146,8 @@ public class TapGestureDetector {
 
             case MotionEvent.ACTION_CANCEL:
                 cancelLongTouchNotification();
+                mTapCancelled = true;
+                mInitialPoint = null;
                 break;
 
             default:

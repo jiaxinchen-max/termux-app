@@ -11,6 +11,8 @@ import static com.termux.x11.input.InputStub.*;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import android.graphics.PointF;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
@@ -29,6 +31,8 @@ public final class InputEventSender {
     private static final int XI_TouchEnd = 20;
 
     private final InputStub mInjector;
+    private final MouseClickScheduler mouseClicks;
+    private final boolean[] heldMouseButtons = new boolean[4];
 
     /**
      * Last absolute pointer position sent. Button events carry coordinates too; receivers that
@@ -64,16 +68,37 @@ public final class InputEventSender {
         mInjector = injector;
         mPressedTextKeys = new TreeSet<>();
         mPressedKeys = new TreeSet<>();
+        mouseClicks = new MouseClickScheduler(new MouseClickScheduler.Scheduler() {
+            private Handler handler;
+
+            @Override public void postDelayed(Runnable task, long delayMs) {
+                if (handler == null) handler = new Handler(Looper.getMainLooper());
+                handler.postDelayed(task, delayMs);
+            }
+
+            @Override public void removeCallbacks(Runnable task) {
+                if (handler != null) handler.removeCallbacks(task);
+            }
+        }, (x, y, button, down, relative) -> {
+            // Queued absolute clicks retain their target. Releases must not warp the cursor back.
+            if (down && !relative) sendCursorMove(x, y, false);
+            mInjector.sendMouseEvent(down ? x : buttonX(relative), down ? y : buttonY(relative),
+                button, down, relative);
+        });
     }
 
     /** Release the exact hardware identities, not synthetic text-event keys. */
     public void releaseInput() {
+        cancelMouseClicks();
         cancelActiveTouchEvents();
         for (long key : pressedHardwareKeys) mInjector.sendKeyEvent((int)(key >> 32), (int)key, false);
         mPressedKeys.clear(); pressedHardwareKeys.clear(); mPressedTextKeys.clear();
         for (int button : new int[]{BUTTON_LEFT, BUTTON_MIDDLE, BUTTON_RIGHT})
             mInjector.sendMouseEvent(0, 0, button, false, true);
+        Arrays.fill(heldMouseButtons, false);
     }
+
+    public void cancelMouseClicks() { mouseClicks.cancel(); }
 
     public void setReleaseCaptureCallback(Runnable releaseCaptureCallback) {
         mReleaseCaptureCallback = releaseCaptureCallback;
@@ -83,6 +108,7 @@ public final class InputEventSender {
     public void sendMouseEvent(PointF pos, int button, boolean down, boolean relative) {
         if (!buttons.contains(button))
             return;
+        takeMouseButton(button, down);
         if (pos != null && !relative) {
             knownAbsolutePointer = new PointF(pos.x, pos.y);
             mLastX = (int) pos.x;
@@ -99,7 +125,14 @@ public final class InputEventSender {
     public void sendMouseDown(int button, boolean relative) {
         if (!buttons.contains(button))
             return;
+        takeMouseButton(button, true);
         mInjector.sendMouseEvent(buttonX(relative), buttonY(relative), button, true, relative);
+    }
+
+    private void takeMouseButton(int button, boolean down) {
+        if (button == BUTTON_UNDEFINED) return;
+        cancelMouseClicks();
+        heldMouseButtons[button] = down;
     }
 
     private float buttonX(boolean relative) { return relative ? 0 : mLastX; }
@@ -108,14 +141,17 @@ public final class InputEventSender {
     public void sendMouseUp(int button, boolean relative) {
         if (!buttons.contains(button))
             return;
+        takeMouseButton(button, false);
         mInjector.sendMouseEvent(buttonX(relative), buttonY(relative), button, false, relative);
     }
 
     public void sendMouseClick(int button, boolean relative) {
-        if (!buttons.contains(button))
-            return;
-        mInjector.sendMouseEvent(buttonX(relative), buttonY(relative), button, true, relative);
-        mInjector.sendMouseEvent(buttonX(relative), buttonY(relative), button, false, relative);
+        sendMouseClick(button, relative, MouseClickScheduler.MIN_PRESS_MS);
+    }
+
+    public void sendMouseClick(int button, boolean relative, long pressDurationMs) {
+        if (button < BUTTON_LEFT || button > BUTTON_RIGHT || heldMouseButtons[button]) return;
+        mouseClicks.click(buttonX(relative), buttonY(relative), button, relative, pressDurationMs);
     }
 
     public void sendCursorMove(float x, float y, boolean relative) {

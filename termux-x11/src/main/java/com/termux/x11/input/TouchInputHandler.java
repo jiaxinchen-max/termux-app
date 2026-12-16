@@ -323,8 +323,11 @@ public class TouchInputHandler {
         if (event.getAction() == MotionEvent.ACTION_UP)
             setCapturingEnabled(true);
 
-        if (event.getActionMasked() == MotionEvent.ACTION_CANCEL)
+        if (event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+            gestureListener.mGestureListenerHandler.removeCallbacksAndMessages(null);
+            mInjector.cancelMouseClicks();
             mInjector.cancelActiveTouchEvents();
+        }
 
         if (event.getToolType(event.getActionIndex()) == MotionEvent.TOOL_TYPE_STYLUS
             || event.getToolType(event.getActionIndex()) == MotionEvent.TOOL_TYPE_ERASER)
@@ -463,6 +466,18 @@ public class TouchInputHandler {
 
     public void setInputMode(@InputMode int inputMode) {
         directTouchAnchor = null;
+        if (mInputStrategy != null) {
+            long now = android.os.SystemClock.uptimeMillis();
+            MotionEvent cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0, 0, 0);
+            try {
+                gestureListener.mGestureListenerHandler.removeCallbacksAndMessages(null);
+                mInputStrategy.onMotionEvent(cancel);
+                mScroller.onTouchEvent(cancel);
+                mTapDetector.onTouchEvent(cancel);
+                mSwipePinchDetector.onTouchEvent(cancel);
+                mInjector.cancelMouseClicks();
+            } finally { cancel.recycle(); }
+        }
         if (mInputStrategy instanceof InputStrategyInterface.NullInputStrategy
             && (inputMode != InputMode.TOUCH || mTouchpadHandler == null))
             mInjector.cancelActiveTouchEvents();
@@ -669,7 +684,7 @@ public class TouchInputHandler {
         implements TapGestureDetector.OnTapListener {
         private final Handler mGestureListenerHandler = new Handler(msg -> {
             if (msg.what == InputStub.BUTTON_LEFT)
-                mInputStrategy.onTap(InputStub.BUTTON_LEFT);
+                mInputStrategy.onTap(InputStub.BUTTON_LEFT, (Long) msg.obj);
             return true;
         });
 
@@ -759,7 +774,7 @@ public class TouchInputHandler {
          * Called when the user taps the screen with one or more fingers.
          */
         @Override
-        public void onTap(int pointerCount, float x, float y) {
+        public void onTap(int pointerCount, float x, float y, long pressDurationMs) {
             int button = mouseButtonFromPointerCount(pointerCount);
             if (button == InputStub.BUTTON_UNDEFINED)
                 return;
@@ -772,9 +787,11 @@ public class TouchInputHandler {
             }
 
             if (button != InputStub.BUTTON_LEFT || !(mInjector.tapToMove && mInputStrategy instanceof InputStrategyInterface.TrackpadInputStrategy))
-                mInputStrategy.onTap(button);
+                mInputStrategy.onTap(button, pressDurationMs);
             else
-                mGestureListenerHandler.sendEmptyMessageDelayed(InputStub.BUTTON_LEFT, ViewConfiguration.getDoubleTapTimeout());
+                mGestureListenerHandler.sendMessageDelayed(
+                    mGestureListenerHandler.obtainMessage(InputStub.BUTTON_LEFT, Long.valueOf(pressDurationMs)),
+                    ViewConfiguration.getDoubleTapTimeout());
         }
 
         private float mLastFocusX;

@@ -20,8 +20,9 @@ public interface InputStrategyInterface {
      * Called when a user tap has been detected.
      *
      * @param button The button value for the tap event.
+     * @param pressDurationMs Duration of the original touch gesture, before recognition.
      */
-    void onTap(int button);
+    void onTap(int button, long pressDurationMs);
 
     /**
      * Called when the user has put one or more fingers down on the screen for a period of time.
@@ -48,7 +49,7 @@ public interface InputStrategyInterface {
     void onScroll(float distanceX, float distanceY);
 
     class NullInputStrategy implements InputStrategyInterface {
-        @Override public void onTap(int button) {}
+        @Override public void onTap(int button, long pressDurationMs) {}
         @Override public boolean onPressAndHold(int button, boolean force) { return false; }
         @Override public void onScroll(float distanceX, float distanceY) {}
         @Override public void onMotionEvent(MotionEvent event) {}
@@ -124,7 +125,7 @@ public interface InputStrategyInterface {
         }
 
         @Override
-        public void onTap(int button) {
+        public void onTap(int button, long pressDurationMs) {
             PointF currentTapPoint = mRenderData.getCursorPosition();
             if (button == InputStub.BUTTON_LEFT) {
                 // Left clicks are handled a little differently than the events for other buttons.
@@ -148,7 +149,7 @@ public interface InputStrategyInterface {
                 mLastTapTimeInMs = 0;
             }
 
-            mInjector.sendMouseClick(button, false);
+            mInjector.sendMouseClick(button, false, pressDurationMs);
         }
 
         @Override
@@ -165,7 +166,8 @@ public interface InputStrategyInterface {
 
         @Override
         public void onMotionEvent(MotionEvent event) {
-            if (event.getActionMasked() == MotionEvent.ACTION_UP && mHeldButton != InputStub.BUTTON_UNDEFINED) {
+            if ((event.getActionMasked() == MotionEvent.ACTION_UP || event.getActionMasked() == MotionEvent.ACTION_CANCEL)
+                && mHeldButton != InputStub.BUTTON_UNDEFINED) {
                 mInjector.sendMouseUp(mHeldButton, false);
                 mHeldButton = InputStub.BUTTON_UNDEFINED;
             }
@@ -205,8 +207,8 @@ public interface InputStrategyInterface {
         }
 
         @Override
-        public void onTap(int button) {
-            mInjector.sendMouseClick(button, true);
+        public void onTap(int button, long pressDurationMs) {
+            mInjector.sendMouseClick(button, true, pressDurationMs);
         }
 
         @Override
@@ -226,7 +228,8 @@ public interface InputStrategyInterface {
 
         @Override
         public void onMotionEvent(MotionEvent event) {
-            if (event.getActionMasked() == MotionEvent.ACTION_UP && mHeldButton != InputStub.BUTTON_UNDEFINED) {
+            if ((event.getActionMasked() == MotionEvent.ACTION_UP || event.getActionMasked() == MotionEvent.ACTION_CANCEL)
+                && mHeldButton != InputStub.BUTTON_UNDEFINED) {
                 mInjector.sendMouseUp(mHeldButton, true);
                 mHeldButton = InputStub.BUTTON_UNDEFINED;
             }
