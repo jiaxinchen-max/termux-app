@@ -110,6 +110,9 @@ public class TermuxRuntimeComponentProbeTest {
         write(new File(files, "usr/glibc/lib/libXrender.so.1"), "xrender");
         assertFalse(probe.isAvailable("termux-glibc"));
         write(new File(files, "usr/glibc/lib/libfreetype.so.6"), "freetype");
+        String[] gameLibraries = {"libvulkan.so", "libvulkan.so.1", "libxshmfence.so.1",
+            "libpulse.so.0", "libasound.so.2"};
+        for (String name : gameLibraries) write(new File(files, "usr/glibc/lib/" + name), "library");
         assertFalse(probe.isAvailable("termux-glibc"));
         File python = new File(files, "usr/bin/python");
         write(python, "python");
@@ -128,6 +131,22 @@ public class TermuxRuntimeComponentProbeTest {
         assertFalse("A stale marker with empty GBK data is not ready", probe.isAvailable("termux-glibc"));
         write(gbk, "gbk");
         assertTrue(probe.isAvailable("termux-glibc"));
+        for (String name : gameLibraries) {
+            File library = new File(files, "usr/glibc/lib/" + name);
+            assertTrue(library.delete());
+            assertFalse(name, probe.isAvailable("termux-glibc"));
+            write(library, "");
+            assertFalse(name, probe.isAvailable("termux-glibc"));
+            assertTrue(library.delete());
+            assertTrue(library.mkdir());
+            assertFalse(name, probe.isAvailable("termux-glibc"));
+            assertTrue(library.delete());
+            File target = new File(library.getParentFile(), name + ".fixture");
+            java.nio.file.Files.createSymbolicLink(library.toPath(), target.toPath().getFileName());
+            assertFalse(name, probe.isAvailable("termux-glibc"));
+            write(target, "library");
+            assertTrue(name, probe.isAvailable("termux-glibc"));
+        }
         assertTrue(xrandr.delete());
         assertFalse("Without XRandR the base runtime is incomplete", probe.isAvailable("termux-glibc"));
         assertTrue(xrandr.mkdir());

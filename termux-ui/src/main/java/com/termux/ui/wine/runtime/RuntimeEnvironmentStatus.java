@@ -18,7 +18,8 @@ public final class RuntimeEnvironmentStatus {
 
     /** Checks base markers and required tools verified by install_termux_glibc_runtime.sh.
      *  No base markers is NOT_READY even if shared tools are preinstalled; READY also
-     *  requires nonempty XRandR, executable Python/archive tools and verified shared Chinese locale data.
+     *  requires nonempty XRandR/Vulkan/audio libraries, executable Python/archive tools
+     *  and verified shared Chinese locale data.
      *  Partial or missing prerequisites are INCOMPLETE. */
     public RuntimeReadinessState glibcState() {
         File prefix = paths.getTermuxPrefixDirectory();
@@ -36,6 +37,11 @@ public final class RuntimeEnvironmentStatus {
         int present = 0;
         for (boolean marker : markers) if (marker) present++;
         if (present == 0) return RuntimeReadinessState.NOT_READY;
+        for (String library : new String[] {"libvulkan.so", "libvulkan.so.1",
+            "libxshmfence.so.1", "libpulse.so.0", "libasound.so.2"}) {
+            File file = new File(glibc, "lib/" + library);
+            if (!file.isFile() || file.length() == 0) return RuntimeReadinessState.INCOMPLETE;
+        }
         for (String tool : new String[] {"7z", "zip", "unzip", "tar", "gzip", "bzip2", "xz", "zstd"}) {
             File command = new File(prefix, "bin/" + tool);
             if (!command.isFile() || command.length() == 0 || !command.canExecute()) return RuntimeReadinessState.INCOMPLETE;

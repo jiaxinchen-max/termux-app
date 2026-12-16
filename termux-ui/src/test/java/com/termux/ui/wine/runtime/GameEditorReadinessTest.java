@@ -161,7 +161,8 @@ public class GameEditorReadinessTest {
         task(paths, p, "success", RuntimeSetupTaskState.SUCCEEDED, 1);
         File usr = paths.getTermuxPrefixDirectory();
         for (String name : new String[] {"ld-linux-aarch64.so.1", "libc.so.6", "libX11.so.6",
-                "libXrender.so.1", "libXrandr.so.2", "libfreetype.so.6"}) write(new File(usr, "glibc/lib/" + name), "x");
+                "libXrender.so.1", "libXrandr.so.2", "libfreetype.so.6", "libvulkan.so", "libvulkan.so.1",
+                "libxshmfence.so.1", "libpulse.so.0", "libasound.so.2"}) write(new File(usr, "glibc/lib/" + name), "x");
         for (String name : new String[] {"grun", "python", "7z", "zip", "unzip", "tar", "gzip", "bzip2", "xz", "zstd"}) {
             File command = new File(usr, "bin/" + name); write(command, "x"); assertTrue(command.setExecutable(true));
         }

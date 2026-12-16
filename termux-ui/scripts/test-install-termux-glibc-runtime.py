@@ -9,6 +9,12 @@ import tempfile
 import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'src/main/assets/local-games/install_termux_glibc_runtime.sh'
+GAME_LIBRARIES = {
+    'vulkan-icd-loader-glibc': ['libvulkan.so', 'libvulkan.so.1'],
+    'libxshmfence-glibc': ['libxshmfence.so.1'],
+    'libpulse-glibc': ['libpulse.so.0'],
+    'alsa-lib-glibc': ['libasound.so.2'],
+}
 
 class InstallTests(unittest.TestCase):
     def execute(self, mode):
@@ -31,6 +37,18 @@ if 'install' in sys.argv and not index.exists():
 if mode=='package-failure' and 'glibc-repo' in sys.argv: sys.exit(23)
 if mode=='archive-package-failure' and 'zip' in sys.argv: sys.exit(25)
 if mode=='xrandr-package-failure' and 'libxrandr-glibc' in sys.argv: sys.exit(24)
+for package,names in json.loads(os.environ['GAME_LIBRARIES']).items():
+ if package not in sys.argv: continue
+ if mode=='game-package-failure:'+package: sys.exit(29)
+ for name in names:
+  target=p/'glibc/lib'/name; target.parent.mkdir(parents=True,exist_ok=True)
+  if mode=='missing-library:'+name: continue
+  if mode=='directory-library:'+name: target.mkdir(); continue
+  if mode=='broken-library:'+name: target.symlink_to(name+'.missing'); continue
+  if mode=='valid-library-links':
+   target.with_name(name+'.fixture').write_text('library')
+   target.symlink_to(name+'.fixture'); continue
+  target.write_text('' if mode=='empty-library:'+name else 'library')
 if 'libx11-glibc' in sys.argv:
  for name in ['glibc/lib/ld-linux-aarch64.so.1','glibc/lib/libc.so.6','bin/grun','bin/python','bin/7z','glibc/lib/libX11.so.6','glibc/lib/libXrender.so.1','glibc/lib/libXrandr.so.2','glibc/lib/libfreetype.so.6']+['bin/'+tool for tool in ['zip','unzip','tar','gzip','bzip2','xz','zstd']]:
   if mode=='missing-python' and name=='bin/python': continue
@@ -89,7 +107,7 @@ for name in ['zh_CN.utf8','zh_CN.gbk']:
             event = root / 'result'
             spec = root / 'install.conf'
             spec.write_text(f"TERMUX_GLIBC_EVENT_FILE='{event}'\nTERMUX_GLIBC_LOG_FILE='{root / 'install.log'}'\n")
-            result = subprocess.run(['sh', str(SCRIPT), str(spec)], env=dict(os.environ, PREFIX=str(prefix), FIXTURE_MODE=mode), capture_output=True, text=True)
+            result = subprocess.run(['sh', str(SCRIPT), str(spec)], env=dict(os.environ, PREFIX=str(prefix), FIXTURE_MODE=mode, GAME_LIBRARIES=json.dumps(GAME_LIBRARIES)), capture_output=True, text=True)
             calls = [json.loads(line) for line in (prefix / 'calls.jsonl').read_text().splitlines()]
             generated=prefix/'locale-calls.jsonl'
             self.locale_calls=len(generated.read_text().splitlines()) if generated.exists() else 0
@@ -105,6 +123,36 @@ for name in ['zh_CN.utf8','zh_CN.gbk']:
         self.assertIn(['install', '-y', 'glibc', 'glibc-runner', 'python',
                        '7zip', 'zip', 'unzip', 'tar', 'gzip', 'bzip2', 'xz-utils', 'zstd'], calls)
         self.assertTrue(any('libxrandr-glibc' in call for call in calls))
+        for package in GAME_LIBRARIES:
+            self.assertTrue(any(call[:2] == ['install', '-y'] and package in call
+                                for call in calls), package)
+
+    def test_game_dependency_package_failure_stops_before_locale(self):
+        for package in GAME_LIBRARIES:
+            with self.subTest(package=package):
+                code, event, calls = self.execute('game-package-failure:'+package)
+                self.assertNotEqual(code, 0)
+                self.assertEqual(event, 'FAILED')
+                self.assertIn(package, calls[-1])
+                self.assertEqual(self.locale_calls, 0)
+                self.assertFalse(self.marker_published)
+
+    def test_invalid_game_libraries_cannot_report_success(self):
+        for names in GAME_LIBRARIES.values():
+            for name in names:
+                for failure in ['missing', 'empty', 'directory', 'broken']:
+                    with self.subTest(library=name, failure=failure):
+                        code, event, _ = self.execute(failure+'-library:'+name)
+                        self.assertNotEqual(code, 0)
+                        self.assertEqual(event, 'FAILED')
+                        self.assertIn(name, self.output)
+                        self.assertEqual(self.locale_calls, 0)
+                        self.assertFalse(self.marker_published)
+
+    def test_valid_game_library_symlinks_are_accepted(self):
+        code, event, _ = self.execute('valid-library-links')
+        self.assertEqual((code, event), (0, 'SUCCEEDED'), self.output)
+        self.assertEqual(self.locale_calls, 1)
 
     def test_initial_update_failure_stops_before_installing_any_package(self):
         code, event, calls = self.execute('initial-update-failure')

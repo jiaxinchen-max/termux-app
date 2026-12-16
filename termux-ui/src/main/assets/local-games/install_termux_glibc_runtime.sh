@@ -50,7 +50,18 @@ run "$PACKAGE_MANAGER" install -y glibc glibc-runner python \
 run "$PACKAGE_MANAGER" install -y \
     libx11-glibc libxext-glibc libxrender-glibc libxrandr-glibc libxfixes-glibc libxcursor-glibc \
     libxi-glibc libxcomposite-glibc libxinerama-glibc libxxf86vm-glibc \
-    freetype-glibc fontconfig-glibc libgnutls-glibc || { emit FAILED; exit 1; }
+    freetype-glibc fontconfig-glibc libgnutls-glibc \
+    vulkan-icd-loader-glibc libxshmfence-glibc libpulse-glibc alsa-lib-glibc || { emit FAILED; exit 1; }
+
+# Native Wine/Box64 uses glibc clients, independently of the host's Bionic audio
+# service. Accept official library symlinks, but not empty files or broken links.
+for library in libvulkan.so libvulkan.so.1 libxshmfence.so.1 libpulse.so.0 libasound.so.2; do
+    if [ ! -f "$PREFIX/glibc/lib/$library" ] || [ ! -s "$PREFIX/glibc/lib/$library" ]; then
+        printf 'Required glibc library is unavailable: %s\n' "$library" | tee -a "$TERMUX_GLIBC_LOG_FILE"
+        emit FAILED
+        exit 1
+    fi
+done
 
 if [ ! -f "$PREFIX/glibc/lib/ld-linux-aarch64.so.1" ] || \
    [ ! -f "$PREFIX/glibc/lib/libc.so.6" ] || \

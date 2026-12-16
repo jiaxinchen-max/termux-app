@@ -52,6 +52,11 @@ public class RuntimeEnvironmentStatusTest {
         }
         File xrandr = new File(glibc, "libXrandr.so.2");
         java.nio.file.Files.write(xrandr.toPath(), new byte[] {1});
+        String[] gameLibraries = {"libvulkan.so", "libvulkan.so.1", "libxshmfence.so.1",
+            "libpulse.so.0", "libasound.so.2"};
+        for (String name : gameLibraries) {
+            java.nio.file.Files.write(new File(glibc, name).toPath(), new byte[] {1});
+        }
         File bin = new File(paths.getTermuxPrefixDirectory(), "bin");
         assertTrue(bin.mkdirs());
         for (String tool : new String[] {"zip", "unzip", "tar", "gzip", "bzip2", "xz", "zstd"}) {
@@ -84,6 +89,27 @@ public class RuntimeEnvironmentStatusTest {
         }
         assertEquals(RuntimeReadinessState.READY,
             new RuntimeEnvironmentStatus(paths).glibcState());
+        for (String name : gameLibraries) {
+            File library = new File(glibc, name);
+            assertTrue(library.delete());
+            assertEquals(name, RuntimeReadinessState.INCOMPLETE,
+                new RuntimeEnvironmentStatus(paths).glibcState());
+            assertTrue(library.createNewFile());
+            assertEquals(name, RuntimeReadinessState.INCOMPLETE,
+                new RuntimeEnvironmentStatus(paths).glibcState());
+            assertTrue(library.delete());
+            assertTrue(library.mkdir());
+            assertEquals(name, RuntimeReadinessState.INCOMPLETE,
+                new RuntimeEnvironmentStatus(paths).glibcState());
+            assertTrue(library.delete());
+            File target = new File(glibc, name + ".fixture");
+            java.nio.file.Files.createSymbolicLink(library.toPath(), target.toPath().getFileName());
+            assertEquals(name, RuntimeReadinessState.INCOMPLETE,
+                new RuntimeEnvironmentStatus(paths).glibcState());
+            java.nio.file.Files.write(target.toPath(), new byte[] {1});
+            assertEquals(name, RuntimeReadinessState.READY,
+                new RuntimeEnvironmentStatus(paths).glibcState());
+        }
         assertTrue(xrandr.delete());
         assertEquals(RuntimeReadinessState.INCOMPLETE,
             new RuntimeEnvironmentStatus(paths).glibcState());
@@ -118,6 +144,19 @@ public class RuntimeEnvironmentStatusTest {
             assertEquals(tool, RuntimeReadinessState.READY,
                 new RuntimeEnvironmentStatus(paths).glibcState());
         }
+    }
+
+    @Test
+    public void gameLibrariesAloneDoNotMakeGlibcInstalled() throws Exception {
+        GameStoragePaths paths = new GameStoragePaths(temporary.newFolder("files-game-libraries-only"));
+        File lib = new File(paths.getTermuxPrefixDirectory(), "glibc/lib");
+        assertTrue(lib.mkdirs());
+        for (String name : new String[] {"libvulkan.so", "libvulkan.so.1", "libxshmfence.so.1",
+            "libpulse.so.0", "libasound.so.2"}) {
+            java.nio.file.Files.write(new File(lib, name).toPath(), new byte[] {1});
+        }
+        assertEquals(RuntimeReadinessState.NOT_READY,
+            new RuntimeEnvironmentStatus(paths).glibcState());
     }
 
     @Test

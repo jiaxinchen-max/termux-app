@@ -54,6 +54,10 @@ final class TermuxRuntimeComponentProbe {
             for (String tool : new String[] {"7z", "zip", "unzip", "tar", "gzip", "bzip2", "xz", "zstd"}) {
                 if (!executable(new File(termuxFilesDirectory, "usr/bin/" + tool))) return false;
             }
+            for (String library : new String[] {"libvulkan.so", "libvulkan.so.1",
+                "libxshmfence.so.1", "libpulse.so.0", "libasound.so.2"}) {
+                if (!nonEmpty(new File(glibcDirectory, "lib/" + library))) return false;
+            }
             // Wine's X11 driver needs libX11/libXrender/XRandR/FreeType beyond the base glibc
             // loader to render a visible window against Xlorie; require them here so an
             // incomplete runtime is reported as not-ready instead of appearing available.
