@@ -30,7 +30,7 @@ final class IdeLogDock extends LinearLayout {
     private final FrameLayout grip;
     private final LayoutParams dragHandle;
     private float height, dragStartY, dragStartHeight;
-    private boolean maximized;
+    private boolean maximized, programMaximized;
 
     IdeLogDock(Context context, View workspace, Runnable toggleFilter, Runnable clearLog) {
         super(context);
@@ -68,7 +68,7 @@ final class IdeLogDock extends LinearLayout {
         filter = action(header, R.id.ide_log_filter_toggle, R.string.ide_log_filter, R.drawable.ide_ic_filter, toggleFilter);
         clear = action(header, R.id.ide_log_clear, R.string.ide_log_clear, R.drawable.local_games_ic_delete, clearLog);
         maximize = action(header, R.id.ide_log_maximize, R.string.ide_log_maximize, R.drawable.ide_ic_fullscreen, () -> {
-            maximized = !maximized;
+            if (program) programMaximized = !programMaximized; else maximized = !maximized;
             applyHeight();
         });
         content = new FrameLayout(context);
@@ -126,7 +126,10 @@ final class IdeLogDock extends LinearLayout {
     }
 
     float savedHeight() { return height; }
-    boolean isMaximized() { return maximized; }
+    boolean isMaximized() { return program ? programMaximized : maximized; }
+    boolean savedLogMaximized() { return maximized; }
+    boolean savedProgramMaximized() { return programMaximized; }
+    void programMaximized(boolean value) { programMaximized = value; if (getLayoutParams() != null) applyHeight(); }
 
     void restore(float height, boolean maximized) {
         this.height = height;
@@ -134,14 +137,14 @@ final class IdeLogDock extends LinearLayout {
     }
 
     boolean restoreHeight() {
-        if (!maximized) return false;
-        maximized = false;
+        if (!isMaximized()) return false;
+        if (program) programMaximized = false; else maximized = false;
         applyHeight();
         return true;
     }
 
     private void applyHeight() {
-        boolean full = maximized && getVisibility() == VISIBLE;
+        boolean full = isMaximized() && getVisibility() == VISIBLE;
         workspace.setVisibility(full ? GONE : VISIBLE);
         dividerView.setVisibility(getVisibility() == VISIBLE && !full ? VISIBLE : GONE);
         float fraction = program ? (side ? programWidth : programHeight) : height > 0 ? height : MIN_HEIGHT;
@@ -172,7 +175,7 @@ final class IdeLogDock extends LinearLayout {
             case MotionEvent.ACTION_MOVE:
                 float delta = side ? dragStartX - event.getRawX() : dragStartY - event.getRawY();
                 if (Math.abs(delta) > ViewConfiguration.get(getContext()).getScaledTouchSlop()) {
-                    maximized = false;
+                    if (program) programMaximized = false; else maximized = false;
                     float dimension = side ? parent.getWidth() : parent.getHeight();
                     float min = program ? Math.min(0.5f, Math.max(0.25f, dp(120) / dimension)) : MIN_HEIGHT;
                     float fraction = Math.max(min, Math.min(program ? 1f - min : MAX_DRAG_HEIGHT, dragStartHeight + delta / dimension));

@@ -13,6 +13,7 @@ public final class TermuxLauncherActivity extends Activity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (TermuxTaskResume.restore(this)) { finish(); return; }
         startActivity(new Intent(this, TermuxActivity.class)
             .setAction(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_LAUNCHER)

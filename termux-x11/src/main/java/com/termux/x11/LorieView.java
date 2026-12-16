@@ -29,6 +29,7 @@ import android.util.AttributeSet;
 import android.util.Log;
 import android.view.InputDevice;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.Surface;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -380,6 +381,45 @@ public class LorieView extends SurfaceView implements InputStub {
     private final Point p = new Point();
     private final Rect contentInsets = new Rect();
     private final Rect viewport = new Rect();
+    private final java.util.Set<Integer> automationManualKeys = new java.util.HashSet<>();
+    private boolean automationManualTouch;
+    private int automationManualButtons;
+    boolean automationManualBusy() { return automationManualTouch || automationManualButtons != 0 || !automationManualKeys.isEmpty(); }
+    private void observeManualKey(KeyEvent event) {
+        if(event.getAction()==KeyEvent.ACTION_DOWN)automationManualKeys.add(event.getKeyCode());
+        if(event.getAction()==KeyEvent.ACTION_UP)automationManualKeys.remove(event.getKeyCode());
+        invalidateAutomation();
+    }
+    private static long automationConnectionEpoch;
+    static long automationConnectionEpoch() { return automationConnectionEpoch; }
+    static void automationConnectionChanged() { automationConnectionEpoch++; }
+    private long automationRevision;
+    private int automationSourceWidth,automationSourceHeight;
+    private Runnable automationInvalidation;
+    void setAutomationInvalidation(Runnable observer) { automationInvalidation = observer; }
+    void invalidateAutomation() {
+        automationRevision++;
+        if (automationInvalidation != null) automationInvalidation.run();
+    }
+    X11FrameGeometry automationGeometry() {
+        Rect frame = getHolder().getSurfaceFrame();
+        // The renderer uses view pixels. A fixed-size Surface must be reconfigured before input.
+        if (frame.width() != getWidth() || frame.height() != getHeight())
+            throw new IllegalStateException("X11 Surface is resizing; capture again");
+        return new X11FrameGeometry(frame.width(), frame.height(), p.x, p.y,
+            viewport.left, viewport.top, viewport.width(), viewport.height(), automationRevision);
+    }
+    @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        int action=event.getActionMasked();
+        if(action==MotionEvent.ACTION_DOWN)automationManualTouch=true;
+        if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL)automationManualTouch=false;
+        automationManualButtons=event.getButtonState();
+        invalidateAutomation(); return super.dispatchTouchEvent(event);
+    }
+    @Override public boolean dispatchGenericMotionEvent(MotionEvent event) {
+        automationManualButtons=event.getButtonState();
+        invalidateAutomation(); return super.dispatchGenericMotionEvent(event);
+    }
     private EmbeddedViewport embeddedViewport;
     private int embeddedX, embeddedY;
 
@@ -391,6 +431,7 @@ public class LorieView extends SurfaceView implements InputStub {
     }
 
     public void releaseEmbeddedInput() {
+        automationManualKeys.clear();automationManualTouch=false;automationManualButtons=0;
         for (int code = 0; code < 256; code++) keyboard.setKeyRelease((byte)code);
         for (com.termux.x11.controller.xserver.Pointer.Button button : com.termux.x11.controller.xserver.Pointer.Button.values())
             if (pointer.isButtonPressed(button)) pointer.setButton(button, false);
@@ -478,6 +519,7 @@ public class LorieView extends SurfaceView implements InputStub {
         }
 
         @Override public boolean deleteSurroundingText(int beforeLength, int afterLength) {
+            invalidateAutomation();
             if (requestedPos != -1 && requestedPos > currentPos && beforeLength > 0) {
                 // sometimes gboard sees following whitespace and wants to remove it.
                 // but we do not want to send backspace key events
@@ -511,6 +553,7 @@ public class LorieView extends SurfaceView implements InputStub {
          *
          * @noinspection SameReturnValue*/
         boolean replaceText(CharSequence newText, boolean reuse) {
+            invalidateAutomation();
             int oldLen = currentComposingText != null ? currentComposingText.length() : 0;
             int newLen = newText != null ? newText.length() : 0;
             if (oldLen > 0 && newLen > 0 && (currentComposingText.toString().startsWith(newText.toString())
@@ -604,10 +647,12 @@ public class LorieView extends SurfaceView implements InputStub {
     });
     private final SurfaceHolder.Callback mSurfaceCallback = new SurfaceHolder.Callback() {
         @Override public void surfaceCreated(@NonNull SurfaceHolder holder) {
+            invalidateAutomation();
             holder.setFormat(PixelFormat.BGRA_8888);
         }
 
         @Override public void surfaceChanged(@NonNull SurfaceHolder holder, int f, int width, int height) {
+            invalidateAutomation();
             if (!isActiveDisplay()) return;
             LorieView.this.surfaceChanged(holder.getSurface());
             width = getMeasuredWidth();
@@ -618,6 +663,7 @@ public class LorieView extends SurfaceView implements InputStub {
         }
 
         @Override public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
+            invalidateAutomation();
             if (isActiveDisplay()) LorieView.this.surfaceChanged(null);
         }
     };
@@ -839,6 +885,9 @@ public class LorieView extends SurfaceView implements InputStub {
             left = availableLeft + embeddedViewport.left(); top = availableTop + embeddedViewport.top();
         }
 
+        if (automationSourceWidth != p.x || automationSourceHeight != p.y || viewport.left != left || viewport.top != top || viewport.width() != drawW || viewport.height() != drawH)
+            invalidateAutomation();
+        automationSourceWidth=p.x;automationSourceHeight=p.y;
         viewport.set(left, top, left + drawW, top + drawH);
         String geometry = "surface=" + surfaceW + "x" + surfaceH
             + " source=" + p.x + "x" + p.y + " viewport=" + viewport.toShortString();
@@ -871,6 +920,7 @@ public class LorieView extends SurfaceView implements InputStub {
     }
 
     void releaseDisplaySurface() {
+        invalidateAutomation();
         if (isActiveDisplay()) surfaceChanged(null);
     }
 
@@ -917,6 +967,7 @@ public class LorieView extends SurfaceView implements InputStub {
 
     @Override
     public boolean dispatchKeyEventPreIme(KeyEvent event) {
+        observeManualKey(event);
         if (imeBuggyKeys.contains(event.getKeyCode())) {
             // IME does not handle/send events for some keys correctly correctly.
             // So we should send key release manually in the case if IME will not send it...
@@ -934,6 +985,7 @@ public class LorieView extends SurfaceView implements InputStub {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        observeManualKey(event);
         if (imeBuggyKeys.contains(event.getKeyCode())) {
             // remove messages we posted in dispatchKeyEventPreIme
             int action = event.getAction();

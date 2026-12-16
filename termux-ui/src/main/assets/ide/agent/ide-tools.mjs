@@ -3,7 +3,7 @@ import {uiReadOnly} from './ui-tools.mjs';
 import {randomUUID} from 'node:crypto';
 
 const reads=new Set(['read','ls','find','grep','ide_status','ide_logs','ide_wait','ide_screenshot','update_plan','subagent']);
-export const IDE_TOOLS=['ide_status','ide_build','ide_run','ide_debug','ide_logs','ide_wait','ide_screenshot'];
+export const IDE_TOOLS=['ide_status','ide_build','ide_run','ide_debug','ide_logs','ide_wait','ide_screenshot','ide_input'];
 /** Apply after every SDK payload hook, including autonomous compaction requests. */
 export function outputLimit(payload,limit=0){
   const result={...payload};delete result.max_tokens;delete result.max_completion_tokens;delete result.max_output_tokens;
@@ -33,7 +33,7 @@ export function ideChannel(emit,redact){
   function close(){for(const wait of pending.values()){clearTimeout(wait.timer);wait.reject(new Error('Agent 已停止'));}pending.clear();}
   return {request,response,close};
 }
-export function ideDefinitions(Type,channel,child=false){
+export function ideDefinitions(Type,channel,child=false,mode='manual'){
   const action=(...values)=>Type.Optional(Type.Union(values.map(value=>Type.Literal(value))));
   const optionalString=()=>Type.Optional(Type.String({maxLength:500}));
   const definitions=[
@@ -43,12 +43,13 @@ export function ideDefinitions(Type,channel,child=false){
     ['ide_debug','IDE 调试','复用 IDE Java/C/C++ 调试后端。status 返回暂停位置、线程、栈和局部变量；断点行从 1 开始。操作后重新查询状态，command_submitted 不代表命令已完成。Android 应用调试未接通。',Type.Object({action:action('status','start','stop','pause','continue','step-over','step-into','step-out','breakpoint','thread','frame','children'),target:optionalString(),path:optionalString(),line:Type.Optional(Type.Integer({minimum:1,maximum:1000000})),enabled:Type.Optional(Type.Boolean()),thread:optionalString(),frame:optionalString(),handle:optionalString(),offset:Type.Optional(Type.Integer({minimum:0,maximum:100000})),pause_id:Type.Optional(Type.Number())})],
     ['ide_logs','IDE 诊断日志','读取当前工程构建/运行任务真实日志。source=runtime 读取工程应用的 IDE 日志桥接，其他情况读取构建及控制台输出。filter 为普通子串；分析编译错误时取日志后修改文件，不把启动请求当作成功。',Type.Object({source:action('build','runtime'),job_id:optionalString(),filter:optionalString(),max_chars:Type.Optional(Type.Integer({minimum:1000,maximum:16000}))})],
     ['ide_wait','等待 IDE 任务','等待指定任务完成，最多 60 秒。仍 active 时继续等待；失败时读取日志后修复，不能声称成功。',Type.Object({job_id:Type.String({maxLength:100}),timeout_seconds:Type.Optional(Type.Integer({minimum:0,maximum:60}))})],
+    ['ide_input','操作运行界面','仅操作当前工程的内置 Linux GUI。先 ide_screenshot，再使用该图片最新 frame_id 和整数像素坐标；每帧仅可执行一次，黑边与过期帧拒绝。鼠标 move/click/double_click/drag/scroll，真实单指 touch_tap/touch_swipe，text 输入 UTF-8，key 支持字母数字、Enter/Tab/Escape/Backspace/Delete/Space/ArrowLeft/ArrowRight/ArrowUp/ArrowDown/Home/End/PageUp/PageDown/F1–F12，可组合 Ctrl/Alt/Shift/Meta。scroll delta 为刻度，正值向右/下；viewport fit/native/pan 调整视口，pan delta 单位为截图像素。动作后返回新图；completed 仅表示输入序列完成。若 screenshot_error，重新截图，禁止重放副作用动作。仅传对应动作的字段。',Type.Object({frame_id:Type.String({maxLength:100}),action:Type.Union(['move','click','double_click','drag','scroll','touch_tap','touch_swipe','text','key','viewport'].map(v=>Type.Literal(v))),x:Type.Optional(Type.Integer({minimum:0})),y:Type.Optional(Type.Integer({minimum:0})),to_x:Type.Optional(Type.Integer({minimum:0})),to_y:Type.Optional(Type.Integer({minimum:0})),button:action('left','middle','right'),duration_ms:Type.Optional(Type.Integer({minimum:50,maximum:5000})),delta_x:Type.Optional(Type.Integer()),delta_y:Type.Optional(Type.Integer()),text:Type.Optional(Type.String({maxLength:4096})),key:optionalString(),modifiers:Type.Optional(Type.Array(Type.Union(['Ctrl','Alt','Shift','Meta'].map(v=>Type.Literal(v))),{maxItems:4,uniqueItems:true})),mode:action('fit','native','pan')})],
     ['ide_screenshot','查看运行画面','截取当前工程内置 X11 图形运行窗口的实际 GPU 画面，并以图片返回，供视觉模型检查布局、渲染与运行状态。自动展开程序面板；范围为当前可见渲染视口，原生尺寸滚动时不包含视口外内容。不截取其他应用或系统屏幕；控制台使用 ide_logs。需先 ide_run 启动图形目标，模型服务必须支持图片输入。',Type.Object({max_edge:Type.Optional(Type.Integer({minimum:256,maximum:1600}))})]
   ];
-  return definitions.filter(([name])=>!child||['ide_status','ide_logs'].includes(name)).map(([name,label,description,parameters])=>({name,label,description,parameters,
+  return definitions.filter(([name])=>(!child||['ide_status','ide_logs'].includes(name))&&(mode!=='plan'||name!=='ide_input')).map(([name,label,description,parameters])=>({name,label,description,parameters,
     execute:async(id,args)=>{
       const value=await channel.request(name,args,child);
-      if(name!=='ide_screenshot')return {content:[{type:'text',text:JSON.stringify(value)}]};
+      if(!['ide_screenshot','ide_input'].includes(name)||name==='ide_input'&&value.screenshot_error)return {content:[{type:'text',text:JSON.stringify(value)}]};
       const {data,mime_type,...metadata}=value;
       if(mime_type!=='image/jpeg'||typeof data!=='string'||data.length>327680||!data.startsWith('/9j/')||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))throw new Error('IDE 截图数据无效');
       return {content:[{type:'text',text:JSON.stringify(metadata)},{type:'image',data,mimeType:mime_type}]};

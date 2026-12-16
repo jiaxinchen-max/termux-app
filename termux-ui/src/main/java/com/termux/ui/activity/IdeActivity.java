@@ -121,7 +121,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private EditText buildLogFilter;
     private String buildLogQuery = "", buildLogOutput = "";
     private IdeJobStore.LogPosition buildLogEnd;
-    private boolean logFiltersExpanded, restoredLogMaximized;
+    private boolean logFiltersExpanded, restoredLogMaximized, restoredProgramMaximized;
     private float restoredLogHeight;
     private IdeWorkspaceToolbar workspaceToolbar;
     private IdeEditorToolbar editorToolbar;
@@ -267,6 +267,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             lastDebugLocation = state.getString("lastDebugLocation", "");
             logFiltersExpanded = state.getBoolean("logFiltersExpanded");
             restoredLogMaximized = state.getBoolean("logMaximized");
+            restoredProgramMaximized = state.getBoolean("programMaximized");
             restoredLogHeight = state.getFloat("logHeight");
             buildLogQuery = state.getString("buildLogQuery", "");
         }
@@ -478,6 +479,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if (runLogWindow != null) runLogWindow.setVisible(inWorkspace && !editorFullscreen && activeBottomPane == BottomPane.RUN);
     }
     @Override protected void onPause() {
+        if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null)linuxRunPanel.abandonPresentation();
         resetExitConfirmation();
         languageSession.setPaused(true);
         if(imeController!=null)imeController.active(false);
@@ -566,7 +568,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         state.putString("shownDebugPause", shownDebugPause);
         state.putString("lastDebugLocation", lastDebugLocation);
         state.putBoolean("logFiltersExpanded", logFiltersExpanded);
-        state.putBoolean("logMaximized", logDock == null ? restoredLogMaximized : logDock.isMaximized());
+        state.putBoolean("logMaximized", logDock == null ? restoredLogMaximized : logDock.savedLogMaximized());
+        state.putBoolean("programMaximized", logDock == null ? restoredProgramMaximized : logDock.savedProgramMaximized());
         state.putFloat("logHeight", logDock == null ? restoredLogHeight : logDock.savedHeight());
         state.putString("buildLogQuery", buildLogQuery);
         if (directory != null) state.putString("directory", directory.getPath());
@@ -594,6 +597,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private void reset(String heading) {
         resetExitConfirmation();
         clearStandaloneTask();
+        if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null)linuxRunPanel.abandonPresentation();
         captureDocument(); inWorkspace = false; treeGeneration++;
         clearProjectPanes();
         if (editorFullscreen) {
@@ -1433,6 +1437,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             surface.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
             logDock = new IdeLogDock(this, body, this::toggleLogFilters, this::clearLogOutput);
             logDock.restore(restoredLogHeight, restoredLogMaximized);
+            logDock.programMaximized(restoredProgramMaximized);
             surface.addView(logDock.dividerView, new LinearLayout.LayoutParams(-1, dp(6)));
             surface.addView(logDock, new LinearLayout.LayoutParams(-1, 0, 0.5f));
             surface.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->logDock.adapt(
@@ -1586,6 +1591,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
 
     private void openTool(ProjectPane pane) {
         if (!inWorkspace || busy) return;
+        if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null)linuxRunPanel.abandonPresentation();
         activePane = pane; session.treeVisible = true; sidebarHidden = false;
         View existing = projectPanes.get(pane);
         if (existing != null) {
@@ -3130,8 +3136,10 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     }
     private void showBottomPane(@Nullable BottomPane pane) {
         if (!inWorkspace) return;
-        if (pane == null) logDock.restoreHeight();
-        else {
+        if (Build.VERSION.SDK_INT >= 26 && linuxRunPanel != null && pane != BottomPane.BUILD && pane != BottomPane.PROGRAM)
+            linuxRunPanel.abandonPresentation();
+        if (pane == null && activeBottomPane != BottomPane.PROGRAM) logDock.restoreHeight();
+        else if (pane != null) {
             lastBottomPane = pane;
             closeProjectOverlay();
         }
@@ -3369,6 +3377,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                     || linuxRunPanel == null || !request.equals(linuxRunPanel.request())) return false;
             editorFullscreen=false;applyFullscreen();
             showBottomPane(destination == IdeRunPresentation.Destination.PROGRAM ? BottomPane.PROGRAM : BottomPane.BUILD);
+            if (destination == IdeRunPresentation.Destination.PROGRAM && !linuxRunPanel.isConsole()) logDock.programMaximized(true);
             return true;
         });
         logDock.content.addView(linuxRunPanel,new FrameLayout.LayoutParams(-1,-1));
@@ -3376,6 +3385,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     }
     @androidx.annotation.RequiresApi(26)
     private void showLinuxRun(Bundle launch) throws Exception {
+        if (linuxRunPanel == null || !linuxRunPanel.request().equals(launch.getString("request"))) logDock.programMaximized(false);
         mountLinuxRun(launch);editorFullscreen=false;applyFullscreen();showBottomPane(BottomPane.BUILD);
         refreshWorkspaceActions();
     }
@@ -3610,12 +3620,12 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
 
     private void bindAgentIdeTools(IdeAgentClient client,File project){
         java.lang.ref.WeakReference<IdeActivity> reference=new java.lang.ref.WeakReference<>(this);
-        client.ideUi((action,args)->{
+        client.ideUi((action,args,cancelled)->{
             java.util.concurrent.CompletableFuture<org.json.JSONObject> result=new java.util.concurrent.CompletableFuture<>();
             IdeActivity owner=reference.get();if(owner==null){result.completeExceptionally(new IOException("IDE 界面已关闭"));return result;}
             owner.handler.post(()->{
                 try{
-                    if(client.closed()||owner.isDestroyed()||!owner.inWorkspace||!project.equals(owner.currentProject()))throw new IOException("当前工程界面已变化或 Agent 已停止");
+                    if(cancelled.getAsBoolean()||client.closed()||owner.isDestroyed()||!owner.inWorkspace||!project.equals(owner.currentProject()))throw new IOException("当前工程界面已变化或 Agent 已停止");
                     if("console".equals(action)){
                         IdeLinuxConsole.Session console=IdeLinuxConsole.find(args.getString("request"));String text="";
                         if(console!=null){if(console.result!=null)text=console.result.output;else if(console.terminal!=null&&console.terminal.getEmulator()!=null)text=console.terminal.getEmulator().getScreen().getTranscriptText();}
@@ -3623,10 +3633,14 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                     }else if("screenshot".equals(action)){
                         if(owner.linuxRunPanel==null||!owner.linuxRunPanel.request().equals(args.getString("request")))throw new IOException("当前工程没有匹配的运行窗口");
                         owner.editorFullscreen=false;owner.applyFullscreen();owner.showBottomPane(BottomPane.PROGRAM);
-                        owner.linuxRunPanel.screenshot(args.getString("request"),args.optInt("max_edge",1280)).whenComplete((image,error)->{
+                        owner.linuxRunPanel.screenshot(args.getString("request"),args.optInt("max_edge",1280),client).whenComplete((image,error)->{
                             if(error!=null)result.completeExceptionally(error);
                             else owner.handler.post(()->{try{if(client.closed()||owner.isDestroyed()||!project.equals(owner.currentProject()))throw new IOException("工程已变化或 Agent 已停止");result.complete(image);}catch(Exception changed){result.completeExceptionally(changed);}});
                         });
+                    }else if("input".equals(action)){
+                        if(owner.linuxRunPanel==null||owner.activeBottomPane!=BottomPane.PROGRAM||owner.editorFullscreen||!owner.automaticResumed||!owner.hasWindowFocus())throw new IOException("程序视口不可操作，请先重新截图");
+                        owner.linuxRunPanel.input(args.getString("request"),args.getJSONObject("input"),client,()->{try{return cancelled.getAsBoolean()||client.closed()||owner.isDestroyed()||!owner.inWorkspace||!project.equals(owner.currentProject());}catch(Exception changed){return true;}})
+                            .whenComplete((value,error)->{if(error!=null)result.completeExceptionally(error);else result.complete(value);});
                     }else if("logs".equals(action)){owner.showBottomPane(BottomPane.BUILD);result.complete(new org.json.JSONObject().put("shown",true));}
                     else if("run".equals(action)||"debug".equals(action)){
                         Bundle launch=IdeLinuxRunPanel.prepare(owner,project.getName(),args.optString("target",null),"debug".equals(action));

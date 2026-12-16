@@ -1204,9 +1204,14 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     }
 
     void onRenderConnectionChanged(){
-        refreshConnectionState(false);
+        runOnUiThread(()->{
+            if(destroyed)return;
+            LorieView.automationConnectionChanged();getLorieView().invalidateAutomation();
+            refreshConnectionState(false);
+        });
     }
 
+    long automationConnection() { return LorieView.automationConnectionEpoch(); }
     private void refreshConnectionState(boolean reconnectIfDisconnected) {
         runOnUiThread(() -> {
             if(destroyed)return;

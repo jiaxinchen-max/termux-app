@@ -4,6 +4,17 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class IdeAgentSettingsTest {
+    @Test public void historicalDefaultsNeverGrantGuiInputAndExplicitChoicesArePreserved()throws Exception {
+        for(int[] legacy:new int[][]{{1,9},{2,16},{3,17}}) {
+            org.json.JSONObject json=new org.json.JSONObject().put("toolSchemaVersion",legacy[0]).put("tools",new org.json.JSONArray(IdeAgentSettings.TOOL_NAMES.subList(0,legacy[1])));
+            assertFalse(IdeAgentSettings.toolChoices(json).contains("ide_input"));
+        }
+        for(java.util.List<String> selected:java.util.Arrays.asList(java.util.Collections.<String>emptyList(),java.util.Arrays.asList("read","ide_screenshot"),java.util.Arrays.asList("read","ide_input"))) {
+            org.json.JSONObject json=new org.json.JSONObject().put("toolSchemaVersion",4).put("tools",new org.json.JSONArray(selected));
+            assertEquals(selected,IdeAgentSettings.toolChoices(json));
+        }
+        assertTrue(IdeAgentSettings.toolChoices(new org.json.JSONObject()).contains("ide_input"));
+    }
     @Test public void thinkingProtectionDefaultsAndCopiesSurviveConnectionChanges()throws Exception {
         IdeAgentSettings base=new IdeAgentSettings("https://example.com/v1","a","fixture",0);
         for(IdeAgentSettings defaults:new IdeAgentSettings[]{base,IdeAgentSettings.unconfigured()}){

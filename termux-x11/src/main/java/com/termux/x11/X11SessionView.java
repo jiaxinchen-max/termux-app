@@ -152,6 +152,7 @@ public final class X11SessionView extends FrameLayout {
         runtime.setTerminalToolbarEnabled(false);
         runtime.setExplicitRefreshRate(refreshRate);
         runtime.attachTermuxScreenView(displayView);
+        if (embeddedHost) runtime.getLorieView().setAutomationInvalidation(this::invalidateAutomation);
         runtime.setX11ConnectionStateListener(this.listener::onConnectionChanged);
         runtime.setX11FirstFrameListener(this.listener::onFirstFramePresented);
     }
@@ -194,6 +195,51 @@ public final class X11SessionView extends FrameLayout {
 
     public View inputView() { return displayView.getLorieView(); }
 
+    private X11Automation automation;
+    private long automationEpoch;
+    private void invalidateAutomation() {
+        if (automation != null) automation.close();
+    }
+    /** Snapshot tokens are local objects tied to the runtime, connection and manual-input epoch. */
+    public final class AutomationFrame {
+        public final X11FrameGeometry geometry;
+        private final LorieViewRuntimeController bound;
+        private final long connection,epoch;
+        private AutomationFrame() {
+            bound=runtime;connection=bound.automationConnection();epoch=automationEpoch;geometry=bound.getLorieView().automationGeometry();
+        }
+        public boolean current() {
+            X11Automation.mainThread();
+            try { return epoch==automationEpoch && connectionCurrent() && readyForAutomation() && geometry.same(bound.getLorieView().automationGeometry()); }
+            catch(IllegalStateException resizing) { return false; }
+        }
+        private boolean connectionCurrent() {
+            return runtime==bound && bound.isActiveX11Display() && LorieView.connected()
+                && connection==bound.automationConnection();
+        }
+    }
+    private boolean readyForAutomation() {
+        return embeddedHost && runtime!=null && activity!=null && !activity.isFinishing() && !activity.isDestroyed()
+            && activity.hasWindowFocus() && isShown() && displayView.getLorieView().isShown()
+            && runtime.isActiveX11Display() && LorieView.connected()
+            && displayView.getLorieView().getHolder().getSurface().isValid();
+    }
+    public AutomationFrame automationFrame() {
+        X11Automation.mainThread();
+        if(automation!=null||!readyForAutomation())throw new IllegalStateException("当前 X11 视口不可操作，请先显示程序并重新截图");
+        return new AutomationFrame();
+    }
+    public X11Automation beginAutomation(AutomationFrame frame) {
+        X11Automation.mainThread();
+        if(frame==null||!frame.current())throw new IllegalStateException("截图已失效，请重新截图");
+        if(automation!=null)throw new IllegalStateException("已有图形输入动作正在执行");
+        if(runtime.getLorieView().automationManualBusy())throw new IllegalStateException("请等人工输入释放后重新截图");
+        automationEpoch++;
+        AutomationFrame execution=new AutomationFrame();
+        automation=new X11Automation(runtime.getLorieView(),execution::current,execution::connectionCurrent,()->{automation=null;automationEpoch++;});
+        return automation;
+    }
+
     /** Copies only this session's presented GPU surface, without capturing host UI or other apps. */
     @androidx.annotation.RequiresApi(26)
     public java.util.concurrent.CompletableFuture<android.graphics.Bitmap> captureFrame(int maxEdge) {
@@ -212,14 +258,19 @@ public final class X11SessionView extends FrameLayout {
                 if(result.isDone())return;
                 if(bound==null||runtime!=bound){result.completeExceptionally(new java.io.IOException("X11 session changed or closed"));return;}
                 LorieView view=displayView.getLorieView();
-                if(!LorieView.connected()||!view.isShown()||view.getWidth()<1||view.getHeight()<1||!view.getHolder().getSurface().isValid()){
+                if(!bound.isActiveX11Display()||!LorieView.connected()||!view.isShown()||view.getWidth()<1||view.getHeight()<1||!view.getHolder().getSurface().isValid()){
                     retry("X11 surface is not ready; run a graphical target first");return;
                 }
+                X11FrameGeometry geometry;
+                // Only IDE embedded captures participate in the input-frame protocol. Desktop/Wine
+                // can deliberately use a fixed-size Surface independent of their Android view.
+                try { geometry=embeddedHost?view.automationGeometry():null; } catch(IllegalStateException resizing) { retry(resizing.getMessage());return; }
+                long connection=bound.automationConnection();
                 float scale=Math.min(1f,maxEdge/(float)Math.max(view.getWidth(),view.getHeight()));
                 android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(Math.max(1,Math.round(view.getWidth()*scale)),Math.max(1,Math.round(view.getHeight()*scale)),android.graphics.Bitmap.Config.ARGB_8888);
                 try{
                     android.view.PixelCopy.request(view,bitmap,status->{
-                        if(result.isDone()||runtime!=bound||!view.isShown()){
+                        if(result.isDone()||runtime!=bound||!bound.isActiveX11Display()||connection!=bound.automationConnection()||!view.isShown()||geometry!=null&&!sameGeometry(view,geometry)){
                             bitmap.recycle();if(!result.isDone())result.completeExceptionally(new java.io.IOException("X11 presentation changed during capture"));return;
                         }
                         if(status==android.view.PixelCopy.SUCCESS){if(!result.complete(bitmap))bitmap.recycle();}
@@ -230,7 +281,17 @@ public final class X11SessionView extends FrameLayout {
         });return result;
     }
 
+    private static boolean sameGeometry(LorieView view,X11FrameGeometry expected) {
+        try { return expected.same(view.automationGeometry()); } catch(IllegalStateException resizing) { return false; }
+    }
+
+    public void noteManualInput() {
+        if (embeddedHost) displayView.getLorieView().invalidateAutomation();
+    }
+
     public void releaseEmbeddedInput() {
+        noteManualInput();
+        invalidateAutomation();
         if (runtime != null) runtime.releaseEmbeddedInput();
         displayView.getLorieView().releaseEmbeddedInput();
     }
@@ -258,6 +319,7 @@ public final class X11SessionView extends FrameLayout {
     }
 
     public void onHostPause() {
+        if (embeddedHost) { invalidateAutomation(); displayView.getLorieView().invalidateAutomation(); }
         if (runtime != null) runtime.onPause();
     }
 
@@ -278,6 +340,7 @@ public final class X11SessionView extends FrameLayout {
     }
 
     public void onHostWindowFocusChanged(boolean hasFocus) {
+        if (!hasFocus && embeddedHost) { invalidateAutomation(); displayView.getLorieView().invalidateAutomation(); }
         if (runtime != null) runtime.onWindowFocusChanged(hasFocus);
     }
 

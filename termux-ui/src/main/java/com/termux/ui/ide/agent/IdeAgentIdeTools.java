@@ -13,7 +13,7 @@ import java.util.function.BooleanSupplier;
 /** Project-scoped adapter to the existing foreground job store, build service and debugger. */
 @androidx.annotation.RequiresApi(26)
 public final class IdeAgentIdeTools {
-    public interface Ui { CompletableFuture<JSONObject> perform(String action,JSONObject args); }
+    public interface Ui { CompletableFuture<JSONObject> perform(String action,JSONObject args,BooleanSupplier cancelled); }
     private final Context context;private final File project;private final IdeJobStore jobs;
     private final Set<String> owned=Collections.newSetFromMap(new ConcurrentHashMap<String,Boolean>());
     private volatile Ui ui;private volatile boolean stopped;
@@ -25,7 +25,7 @@ public final class IdeAgentIdeTools {
     public void ui(Ui value){ui=value;}
     public static boolean readOnly(String tool,JSONObject args){return Arrays.asList("ide_status","ide_logs","ide_wait","ide_screenshot").contains(tool)||"ide_debug".equals(tool)&&"status".equals(args.optString("action","status"));}
     private CompletableFuture<JSONObject> present(String action,JSONObject args)throws IOException{
-        Ui target=ui;if(target==null)throw new IOException("需要打开当前工程的 IDE 界面执行此操作");return target.perform(action,args);
+        Ui target=ui;if(target==null)throw new IOException("需要打开当前工程的 IDE 界面执行此操作");return target.perform(action,args,()->stopped);
     }
     private void workspace()throws Exception{
         IdeWorkspace ws=new IdeWorkspace(new File(context.getFilesDir(),"home/projects"));
@@ -89,15 +89,23 @@ public final class IdeAgentIdeTools {
                 return job(p);
             }
             case "ide_build":return build(args,cancelled);
-            case "ide_screenshot":{
+            case "ide_screenshot":case "ide_input":{
                 workspace();Properties p=task(null);
                 if(!IdeLinuxProject.isLinux(project)||!IdeJobStore.active(p)||!p.containsKey("linuxRequest")||!Arrays.asList("running","debugging").contains(p.getProperty("linuxPhase")))
-                    throw new IOException("当前工程没有活动的内置图形运行任务；不支持截取其他应用或系统屏幕");
+                    throw new IOException("当前工程没有活动的内置图形运行任务；不支持操作其他应用或系统屏幕");
                 int edge=args.optInt("max_edge",1280);if(edge<256||edge>1600)throw new IOException("截图边长范围为 256–1600");
-                JSONObject image=present("screenshot",new JSONObject().put("request",p.getProperty("linuxRequest")).put("max_edge",edge)).get(10,TimeUnit.SECONDS);
-                if(cancelled.getAsBoolean())throw new InterruptedException("Agent 已停止");
-                Properties after=task(p.getProperty("id"));if(!IdeJobStore.active(after))throw new IOException("运行任务已结束，丢弃截图");
-                return image.put("job_id",p.getProperty("id"));
+                JSONObject request=new JSONObject().put("request",p.getProperty("linuxRequest"));
+                if("ide_input".equals(tool))request.put("input",args);else request.put("max_edge",edge);
+                Ui target=ui;if(target==null)throw new IOException("需要打开当前工程的 IDE 界面执行此操作");
+                java.util.concurrent.atomic.AtomicBoolean finished=new java.util.concurrent.atomic.AtomicBoolean();
+                try {
+                    JSONObject image=target.perform("ide_input".equals(tool)?"input":"screenshot",request,()->finished.get()||stopped||cancelled.getAsBoolean()).get(25,TimeUnit.SECONDS);
+                    if("ide_screenshot".equals(tool)) {
+                        if(cancelled.getAsBoolean())throw new InterruptedException("Agent 已停止");
+                        Properties after=task(p.getProperty("id"));if(!IdeJobStore.active(after))throw new IOException("运行任务已结束，丢弃截图");
+                    }
+                    return image.put("job_id",p.getProperty("id"));
+                } finally { finished.set(true); }
             }
             case "ide_run":{
                 workspace();String action=args.optString("action","start");
@@ -133,7 +141,7 @@ public final class IdeAgentIdeTools {
                 IdeBuildService.startAgent(context,"build-action",project.getName(),null,selected,target,targets.syncedAt,request);
             }
         }
-        Ui targetUi=ui;if(targetUi!=null)targetUi.perform("logs",new JSONObject());
+        Ui targetUi=ui;if(targetUi!=null)targetUi.perform("logs",new JSONObject(),cancelled);
         return acknowledge(request,false,cancelled);
     }
     private JSONObject acknowledge(String request,boolean linux,BooleanSupplier cancelled)throws Exception{

@@ -23,6 +23,7 @@ final class IdeLinuxGraphicsView extends FrameLayout {
 
     IdeLinuxGraphicsView(Context context) {
         super(context);
+        viewport.fit = true;
         display = new X11SessionView(context);
         display.setManageHostWindow(false); display.setEmbeddedHost(true);
         addView(display, new LayoutParams(-1, -1));
@@ -43,7 +44,7 @@ final class IdeLinuxGraphicsView extends FrameLayout {
         state.putInt("scrollX", viewport.offsetX); state.putInt("scrollY", viewport.offsetY);
     }
     void restore(Bundle state) {
-        viewport.fit = state.getBoolean("fit"); pan = state.getBoolean("pan");
+        viewport.fit = state.getBoolean("fit", true); pan = state.getBoolean("pan");
         viewport.scroll(state.getInt("scrollX"), state.getInt("scrollY")); apply();
     }
     Rect inputAnchor() {
@@ -56,10 +57,16 @@ final class IdeLinuxGraphicsView extends FrameLayout {
     private void apply() {
         display.setEmbeddedViewport(viewport.fit, viewport.offsetX, viewport.offsetY); invalidate();
     }
+    void agentViewport(String mode, float dx, float dy) {
+        if ("fit".equals(mode)) setFit(true);
+        else if ("native".equals(mode)) setFit(false);
+        else { viewport.scroll(viewport.offsetX + Math.round(dx), viewport.offsetY + Math.round(dy)); apply(); }
+    }
     @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh); viewport.resize(w, h); apply();
     }
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        display.noteManualInput();
         float x = event.getX(), y = event.getY(); int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
             gesture = viewport.maxX() > 0 && y >= getHeight() - dp(20) ? 1

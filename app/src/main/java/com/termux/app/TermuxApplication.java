@@ -34,6 +34,7 @@ public class TermuxApplication extends Application {
 
         // Register the app-owned Termux runtime bridge for the independently packaged local-games feature.
         LocalGames.install(new TermuxLocalGamesHostFactory());
+        com.termux.app.localgames.TermuxTaskResume.install(this);
         com.termux.ui.platform.UiScreenOn.install(this);
         com.termux.ui.activity.UiAgent.install(this);
         EmbeddedUsbApi.initialize(this);

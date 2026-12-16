@@ -15,6 +15,11 @@ public final class LorieViewRuntimeRegistry {
     private LorieViewRuntimeRegistry() { }
 
     static synchronized void register(LorieViewRuntimeController controller) {
+        LorieViewRuntimeController previous=currentLocked();
+        if(previous!=null && previous!=controller) {
+            LorieView view=previous.getLorieView();
+            if(view!=null)view.invalidateAutomation();
+        }
         removeLocked(controller);
         pruneLocked();
         RUNTIMES.add(new WeakReference<>(controller));

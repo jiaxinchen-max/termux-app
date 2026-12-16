@@ -24,8 +24,9 @@ public class X11EmbeddedWindowPolicyTest {
     }
 
     @Test public void embeddedHostKeepsWindowPolicyWhileDefaultHostsStillApplyPreferences() {
-        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()) {
+        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class)) {
             Activity activity=controller.get();
+            activity.setTheme(android.R.style.Theme_Material); controller.setup();
             Prefs prefs=new Prefs(activity,activity.getSharedPreferences("embedded-policy",0),activity.getSharedPreferences("embedded-secondary",0));
             prefs.fullscreen.put(true);prefs.Reseed.put(false);prefs.forceOrientation.put("landscape");
             LorieView surface=new LorieView(activity);

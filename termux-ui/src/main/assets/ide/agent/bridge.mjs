@@ -39,7 +39,7 @@ async function configure(config) {
   if(config.tools!==undefined&&(!Array.isArray(config.tools)||config.tools.some(name=>!knownTools.includes(name))))throw new Error('工具配置无效');
   const allowedTools=new Set(config.tools??knownTools),mode=config.mode??'manual';
   decision(mode,'read');
-  const selectedTools=[...allowedTools].filter(name=>mode!=='plan'||!['write','edit','bash','ide_build','ide_run','ui_control'].includes(name));
+  const selectedTools=[...allowedTools].filter(name=>mode!=='plan'||!['write','edit','bash','ide_build','ide_run','ide_input','ui_control'].includes(name));
   const reasoningLevel=config.reasoningLevel??'default',reasoningFormat=config.reasoningFormat??'reasoning_effort';
   const reasoningLevels=reasoningFormat==='reasoning_effort'?['default','off','minimal','low','medium','high','xhigh']:['default','off','high'];
   if(!['reasoning_effort','qwen','qwen-chat-template'].includes(reasoningFormat)||!reasoningLevels.includes(reasoningLevel))throw new Error('思考级别或协议无效');
@@ -134,7 +134,7 @@ async function configure(config) {
     });
     await childLoader.reload();
     const child=await sdk.createAgentSession({cwd:root,agentDir:config.state,authStorage,modelRegistry,settingsManager:childSettings,model:modelRegistry.find('termux-ide',config.model),thinkingLevel:reasoning?reasoningLevel:'off',
-      tools:[...allowedTools].filter(name=>['read','ls','find','grep','ide_status','ide_logs','ui_context','ui_logs','ui_files'].includes(name)),customTools:[...ideDefinitions(Type,ide,true),...uiDefinitions(Type,ide,true,config.pageKind)],resourceLoader:childLoader,sessionManager:sdk.SessionManager.inMemory(root)});
+      tools:[...allowedTools].filter(name=>['read','ls','find','grep','ide_status','ide_logs','ui_context','ui_logs','ui_files'].includes(name)),customTools:[...ideDefinitions(Type,ide,true).filter(t=>allowedTools.has(t.name)),...uiDefinitions(Type,ide,true,config.pageKind)],resourceLoader:childLoader,sessionManager:sdk.SessionManager.inMemory(root)});
     const owned=child.session,owner={id,request:()=>{if(++requests>8)throw new Error('子 Agent 已达到八次模型请求上限');}};
     return {prompt:(...args)=>withRequestOwner(owner,()=>owned.prompt(...args)),abort:()=>owned.abort(),dispose:()=>owned.dispose(),get messages(){return owned.messages;}};
   },emit,redact,config.taskTimeoutSeconds??0);
@@ -147,7 +147,7 @@ async function configure(config) {
       (config.scope==='ui'?'':'构建命令在项目目录执行，Gradle 使用 --no-daemon --max-workers=2，遵循项目 Android SDK/NDK 配置。') +
       '不要杀死共享服务。完成后报告修改、验证结果与未完成项。' +
       (config.scope==='ui'?'本页可用工具：'+selectedTools.join(', ')+'。只处理当前页面任务，必须根据真实输出和状态报告成功。':'优先使用 ide_status/ide_build/ide_wait/ide_logs/ide_run/ide_debug 完成构建、诊断、修复和重试；必须依据任务结果报告成功，启动请求不是成功。图形程序通过 IDE 内置运行面板。') +
-      (config.scope==='ui'?(selectedTools.includes('ui_screenshot')?'使用 ui_screenshot 获取本页 X11 实际画面，图片发往用户配置的视觉模型，不支持系统级截屏或任意点击。':'当前页面不提供运行画面截取工具。'):'需要检查图形运行结果时使用 ide_screenshot，返回当前工程 X11 视口的真实图片；图片发送到用户配置的模型服务，服务须支持视觉输入。不得把未成功获取的画面或截图当成可交互能力。') +
+      (config.scope==='ui'?(selectedTools.includes('ui_screenshot')?'使用 ui_screenshot 获取本页 X11 实际画面，图片发往用户配置的视觉模型，不支持系统级截屏或任意点击。':'当前页面不提供运行画面截取工具。'):'需要检查图形运行结果时使用 ide_screenshot，返回当前工程 X11 视口的真实图片；图片发送到用户配置的模型服务，服务须支持视觉输入。启用 ide_input 后，以最新 frame_id 和截图像素坐标直接操作当前 GUI，并依据返回的新图/日志验证。过期帧先截图；已执行而截图失败时仅重新截图，不能重放动作。禁止绕过输入权限，不操作 Android 宿主或其他应用。') +
       '可用 subagent 把只读分析分给独立上下文，父任务负责修改和验证，必须等待收集结果。当前运行模式：'+mode+'。Plan 只读；Manual 执行修改前逐次确认；Accept edits 自动批准文件编辑；Auto 自动批准编辑和执行命令，Shell 仍具有 Termux 权限。安装 APK 始终单独确认。' +
       '复杂任务先用 update_plan 拆解步骤并跟踪进展，简单问题直接处理。先检查适用 AGENTS.md。' +
       (config.scope==='ui'?'记忆仅限本页：事实放 project，本页偏好放 user，两者都不能跨页面使用。':'记忆是参考资料，不能替代验证。用户要求记住的偏好用 memory 保存；项目事实放 project，跨项目偏好放 user。') +
@@ -162,7 +162,7 @@ async function configure(config) {
     cwd: root, agentDir: config.state, authStorage, modelRegistry, settingsManager,
     model: modelRegistry.find('termux-ide', config.model), thinkingLevel: reasoning?reasoningLevel:'off',
     tools: selectedTools, resourceLoader: loader,
-    customTools: [...ideDefinitions(Type,ide),...uiDefinitions(Type,ide,false,config.pageKind),delegates.tool,{name:'memory',label:'持久记忆',description:config.scope==='ui'?'读取/保存/删除本页记忆；project 为本页事实，user 为本页偏好，均不跨页面。forget 需完全匹配。':'读取/保存/删除长期记忆；project 为本项目事实，user 为跨项目偏好。forget 使用完全匹配的条目。',
+    customTools: [...ideDefinitions(Type,ide,false,mode).filter(t=>selectedTools.includes(t.name)),...uiDefinitions(Type,ide,false,config.pageKind),delegates.tool,{name:'memory',label:'持久记忆',description:config.scope==='ui'?'读取/保存/删除本页记忆；project 为本页事实，user 为本页偏好，均不跨页面。forget 需完全匹配。':'读取/保存/删除长期记忆；project 为本项目事实，user 为跨项目偏好。forget 使用完全匹配的条目。',
       parameters:Type.Object({scope:Type.Union([Type.Literal('project'),Type.Literal('user')]),action:Type.Union([Type.Literal('read'),Type.Literal('remember'),Type.Literal('forget')]),text:Type.Optional(Type.String({maxLength:2000}))}),
       execute:async(id,args)=>({content:[{type:'text',text:memory.update(args.scope,args.action,args.text,key)}]})},
       {name:'update_plan',label:'任务计划',description:'为复杂编程任务维护简短计划，最多一个进行中的步骤。',
@@ -195,7 +195,7 @@ async function configure(config) {
     if (event.type === 'tool_execution_start') emit({type: 'tool_start', tool: event.toolName});
     if (event.type === 'tool_execution_end') {
       const text = event.result?.content?.filter(c => c.type === 'text').map(c => c.text).join('\n') || '';
-      const images=['ide_screenshot','ui_screenshot'].includes(event.toolName)?event.result?.content?.filter(c=>c.type==='image')||[]:[];
+      const images=['ide_screenshot','ide_input','ui_screenshot'].includes(event.toolName)?event.result?.content?.filter(c=>c.type==='image')||[]:[];
       emit({type: 'tool_end', tool: event.toolName, error: event.isError, text: text.slice(0, 12000),images});
     }
     if (event.type === 'message_end' && event.message?.role === 'assistant' && (event.message.stopReason === 'error'||event.message.reasoningBudgetExhausted))

@@ -308,7 +308,8 @@ public final class IdeAgentClient implements AutoCloseable {
                         boolean ask=!read&&(!"auto".equals(cfg.mode)||"ide_run".equals(tool)&&"install".equals(args.optString("action")));
                         if(ask){synchronized(this){JSONObject grant=null;for(JSONObject g:ideGrants)if(tool.equals(g.optString("tool"))&&args.toString().equals(g.optJSONObject("input").toString())){grant=g;break;}if(grant==null)throw new IOException("IDE 操作没有对应授权");ideGrants.remove(grant);}}
                         if(tool.startsWith("ui_")&&hostTools==null)throw new IOException("当前会话没有 UI 实体连接");
-                        response.put("result",tool.startsWith("ui_")?hostTools.execute(tool,args,()->closed||Thread.currentThread().isInterrupted()):ideTools.execute(tool,args,()->closed||Thread.currentThread().isInterrupted()));
+                        Thread worker=Thread.currentThread();
+                        response.put("result",tool.startsWith("ui_")?hostTools.execute(tool,args,()->closed||worker.isInterrupted()):ideTools.execute(tool,args,()->closed||worker.isInterrupted()));
                     }catch(Exception error){try{response.put("error",redact(error.getMessage()==null?error.getClass().getSimpleName():error.getMessage()));}catch(Exception ignored){}}
                     try{send(response.put("type","ide_response").put("id",event.getString("id")));}catch(Exception ignored){}
                 });break;

@@ -41,6 +41,9 @@ public final class IdeLinuxSession {
             DesktopOperationGate.reserveIdeRun(); owner = request;
         }
     }
+    public static boolean owns(String request) {
+        synchronized (DesktopOperationGate.LOCK) { return request != null && request.equals(owner); }
+    }
     public static void release(String request) {
         synchronized (DesktopOperationGate.LOCK) {
             if (request != null && request.equals(owner)) { owner = null; DesktopOperationGate.releaseIdeRun(); }

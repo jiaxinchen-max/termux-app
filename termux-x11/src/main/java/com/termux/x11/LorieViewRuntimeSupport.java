@@ -247,6 +247,7 @@ final class X11ServerConnector {
                     if(detached||mService!=connection)return;
                     mService = null;
                     Log.v("Lorie", "Disconnected");
+                    mHost.getLorieView().invalidateAutomation();LorieView.automationConnectionChanged();
                     LorieView.connect(-1);
                     mHost.onX11ServerConnectionChanged();
                 });
@@ -292,6 +293,7 @@ final class X11ServerConnector {
             ParcelFileDescriptor fd = mService.getXConnection();
             if (fd != null) {
                 Log.v("X11ServerConnector", "Extracting X connection socket.");
+                mHost.getLorieView().invalidateAutomation();LorieView.automationConnectionChanged();
                 LorieView.connect(fd.detachFd());
                 mHost.getLorieView().triggerCallback();
                 mHost.onX11ServerConnectionChanged();
