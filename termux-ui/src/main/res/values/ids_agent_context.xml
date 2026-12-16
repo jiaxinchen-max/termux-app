@@ -1,0 +1,5 @@
+<resources>
+    <item name="ide_agent_context_window" type="id"/>
+    <item name="ide_agent_context_trigger" type="id"/>
+    <item name="ide_agent_compact" type="id"/>
+</resources>

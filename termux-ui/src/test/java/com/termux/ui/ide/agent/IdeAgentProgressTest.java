@@ -22,6 +22,33 @@ public class IdeAgentProgressTest {
     private void event(String type,String... fields)throws Exception {JSONObject value=new JSONObject().put("type",type);for(int i=0;i<fields.length;i+=2)value.put(fields[i],fields[i+1]);Method m=IdeAgentClient.class.getDeclaredMethod("event",JSONObject.class);m.setAccessible(true);m.invoke(client,value);}
     private void activity(String phase)throws Exception {event("activity","phase",phase);}
     private void advance(int seconds){Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(seconds));}
+    @Test public void contextUsageAndCompletionAreVisibleWithoutAddingModelText()throws Exception {
+        event("context_usage","tokens","14000","trigger","32768","window","131072","source","estimated");
+        assertTrue(client.contextInfo().contains("14000"));assertTrue(client.contextInfo().contains("本地估算"));
+        event("context_compaction","phase","start","text","正在整理会话上下文");assertTrue(client.status.contains("正在整理"));
+        event("context_compaction","phase","complete","text","已整理：38000 → 14000");
+        assertTrue(client.chatMessages().stream().anyMatch(m->m.text.contains("38000 → 14000")));
+        assertTrue(client.running);
+    }
+    @Test public void manualCompactionUsesProtocolCommandAndDoesNotInventUserTurns()throws Exception {
+        client.running=false;java.io.StringWriter output=new java.io.StringWriter();
+        for(String name:new String[]{"ready","input"}){java.lang.reflect.Field f=IdeAgentClient.class.getDeclaredField(name);f.setAccessible(true);f.set(client,name.equals("ready")?Boolean.TRUE:new java.io.BufferedWriter(output));}
+        int turns=client.store.load(client.conversationId).turns;client.compactContext();
+        assertTrue(client.compacting());assertThrows(java.io.IOException.class,()->client.steer("draft"));
+        assertTrue(output.toString().contains("compact"));assertFalse(output.toString().contains("prompt"));assertTrue(client.running);
+        event("done");assertFalse(client.running);assertEquals(turns,client.store.load(client.conversationId).turns);
+        assertFalse(client.chatMessages().stream().anyMatch(m->IdeAgentChat.USER.equals(m.role)));
+    }
+    @Test public void stoppingManualCompactionPreservesPriorTaskRecoveryState()throws Exception {
+        client.running=false;
+        for(String name:new String[]{"ready","input","lease"}){
+            java.lang.reflect.Field field=IdeAgentClient.class.getDeclaredField(name);field.setAccessible(true);
+            field.set(client,name.equals("ready")?Boolean.TRUE:name.equals("input")?new java.io.BufferedWriter(new java.io.StringWriter()):client.store.lease(client.conversationId));
+        }
+        client.compactContext();client.close();
+        assertEquals("idle",client.store.load(client.conversationId).status);
+        assertEquals(0,client.store.load(client.conversationId).turns);
+    }
     @Test public void connectingAndConnectedCountOnlyTheirOwnWaitWithoutPersistingIt()throws Exception {
         activity("connecting");assertEquals("连接模型服务 · 0秒",client.status);String row=client.chatMessages().get(0).id;
         advance(2);assertEquals("连接模型服务 · 2秒",client.status);assertEquals(row,client.chatMessages().get(0).id);assertEquals(client.status,client.chatMessages().get(0).text);

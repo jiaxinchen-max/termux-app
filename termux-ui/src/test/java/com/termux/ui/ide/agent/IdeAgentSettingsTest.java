@@ -4,6 +4,19 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class IdeAgentSettingsTest {
+    @Test public void contextBudgetsSurviveModelModeToolAndConnectionCopies()throws Exception {
+        IdeAgentSettings base=new IdeAgentSettings("https://example.com/v1","a","fixture",0);
+        assertEquals(131072,base.contextWindow);assertEquals(32768,base.contextTriggerTokens);
+        IdeAgentSettings saved=base.withContext(65536,16384).withChoices(java.util.Arrays.asList("a","b"),java.util.Collections.singletonList("read"))
+            .withModel("b").withMode("plan").withTimeouts(0,0).withThinkingTimeout(0).withReasoning("off","reasoning_effort").withConnection("test");
+        assertEquals(65536,saved.contextWindow);assertEquals(16384,saved.contextTriggerTokens);
+        assertEquals(65536,saved.wire().getInt("contextWindow"));assertEquals(16384,saved.wire().getInt("contextTriggerTokens"));
+        assertEquals(0,saved.maxTokens);assertEquals(0,saved.apiTimeoutSeconds);assertEquals(0,saved.taskTimeoutSeconds);
+        assertEquals(0,saved.withContext(65536,0).contextTriggerTokens);
+        assertThrows(IllegalArgumentException.class,()->base.withContext(4096,0));
+        assertThrows(IllegalArgumentException.class,()->base.withContext(32768,32769));
+        assertThrows(IllegalArgumentException.class,()->base.withContext(65536,-1));
+    }
     @Test public void historicalDefaultsNeverGrantGuiInputAndExplicitChoicesArePreserved()throws Exception {
         for(int[] legacy:new int[][]{{1,9},{2,16},{3,17}}) {
             org.json.JSONObject json=new org.json.JSONObject().put("toolSchemaVersion",legacy[0]).put("tools",new org.json.JSONArray(IdeAgentSettings.TOOL_NAMES.subList(0,legacy[1])));

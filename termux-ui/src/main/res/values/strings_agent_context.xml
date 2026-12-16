@@ -1,0 +1,8 @@
+<resources>
+    <string name="ide_agent_context_window">Model context window (tokens)</string>
+    <string name="ide_agent_context_trigger">Context compaction threshold (tokens)</string>
+    <string name="ide_agent_context_window_hint">Set the actual capacity of the selected model. Output and a safety margin are reserved separately.</string>
+    <string name="ide_agent_context_trigger_hint">Default 32768. 0 disables proactive compaction; model capacity protection remains. Full chat history is preserved.</string>
+    <string name="ide_agent_compact">Compact context now</string>
+    <string name="ide_agent_context_unknown">Context usage will be estimated before the next request.</string>
+</resources>

@@ -51,7 +51,9 @@ public final class IdeAgentClient implements AutoCloseable {
     private volatile IdeAgentStore.Lease lease;
     private volatile JSONArray plan = new JSONArray();
     private String lastPrompt = "";
-    private boolean interrupted;
+    private boolean interrupted,maintenanceOnly,maintenanceInterrupted;
+    private volatile String contextInfo="下一次请求前将估算上下文用量";
+    public String contextInfo(){return contextInfo;}
     private volatile boolean incompleteResponse;
     private volatile boolean persistenceFailed;
     private final CountDownLatch stopped = new CountDownLatch(1);
@@ -112,6 +114,7 @@ public final class IdeAgentClient implements AutoCloseable {
         if (value != null) { value.changed(); if (approval != null) value.approval(approval); }
     }
     public boolean closed() { return closed; }
+    public synchronized boolean compacting(){return running&&maintenanceOnly;}
     public void ideUi(IdeAgentIdeTools.Ui value){ideTools.ui(value);}
     public void ideRunRequest(String request){ideTools.runRequest(request);}
     public synchronized JSONArray subagents(){return new JSONArray(new ArrayList<>(children.values()));}
@@ -145,6 +148,7 @@ public final class IdeAgentClient implements AutoCloseable {
     public synchronized void prompt(IdeAgentAttachments.Message message){attachmentImages.put(message.text,message.images);prompt(message.text);}
     private JSONObject command(String type,String text)throws Exception{return new JSONObject().put("type",type).put("text",text).put("images",attachmentImages.getOrDefault(text,new JSONArray()));}
     public synchronized void steer(String message) throws Exception {
+        if(maintenanceOnly)throw new IOException("正在整理上下文，请完成后再发送；草稿已保留");
         if(closed)throw new IOException("Agent 已停止，请重新发送");
         if(!running){prompt(message);return;}
         if(message.trim().isEmpty()||message.length()>64000)throw new IOException("消息为空或超过 64000 字符");
@@ -195,14 +199,17 @@ public final class IdeAgentClient implements AutoCloseable {
     private synchronized void resetRequest(){
         chat.resetRequest();generatingCode.clear();transcript.setLength(0);transcript.append(requestTranscript);changed();
     }
-    public synchronized void prompt(String message) {
-        if (closed || running || message.trim().isEmpty()) return;
+    public synchronized void prompt(String message) { start(message,false); }
+    public synchronized void compactContext() { start("",true); }
+    private synchronized void start(String message,boolean maintenance) {
+        if (closed || running || !maintenance&&message.trim().isEmpty()) return;
+        maintenanceOnly=maintenance;maintenanceInterrupted=interrupted;
         final IdeAgentSettings configured;
         try{configured=settings();if(!configured.configured())throw new IOException("请先配置模型服务");secret=configured.apiKey;}
         catch(Exception error){failed(error);return;}
-        activeSettings=effective(configured);reasoningPause="";correctingRequest=false;incompleteResponse=false;running=true;lastPrompt=message;append("你",message); append("Agent", "");
+        activeSettings=effective(configured);reasoningPause="";correctingRequest=false;incompleteResponse=false;running=true;if(!maintenance){lastPrompt=message;append("你",message);append("Agent", "");}
         main.removeCallbacks(deadline); if(configured.taskTimeoutSeconds>0)main.postDelayed(deadline, configured.taskTimeoutSeconds*1000L);
-        if (ready) { persist("running",true);if(closed)return;try { send(command("prompt",message)); } catch(Exception e){ failed(e); } return; }
+        if (ready) { persist("running",!maintenance);if(closed)return;try { send(maintenance?new JSONObject().put("type","compact"):command("prompt",message)); } catch(Exception e){ failed(e); } return; }
         pending=message; status("准备 Agent");
         worker.execute(() -> {
             try {
@@ -213,8 +220,8 @@ public final class IdeAgentClient implements AutoCloseable {
                 while(lease==null&&!closed)try{lease=store.lease(conversationId);}catch(IOException busy){if(android.os.SystemClock.elapsedRealtime()>waitUntil)throw busy;Thread.sleep(100);}
                 if(closed)return;
                 IdeAgentStore.Conversation latest=store.load(conversationId);
-                String recovery="running".equals(latest.status)||"interrupted".equals(latest.status)?latest.lastPrompt:"";
-                synchronized(this){transcript.setLength(0);transcript.append(latest.transcript).append("\n你\n").append(redact(message)).append("\n\nAgent\n\n");persist("running",true);title=store.load(conversationId).title;}
+                String recovery=!maintenance&&("running".equals(latest.status)||"interrupted".equals(latest.status))?latest.lastPrompt:"";
+                synchronized(this){transcript.setLength(0);transcript.append(latest.transcript);if(!maintenance)transcript.append("\n你\n").append(redact(message)).append("\n\nAgent\n\n");persist("running",!maintenance);title=store.load(conversationId).title;}
                 if(closed)return;
                 File engine=runtime.prepare(this::status);
                 if(closed)return;
@@ -263,7 +270,7 @@ public final class IdeAgentClient implements AutoCloseable {
                 if(event.optInt("protocol")!=1)throw new IOException("Agent 协议不匹配");
                 synchronized(this){
                     ready=true;status("处理中");
-                    send(command("prompt",pending));attachmentImages.remove(pending);pending=null;
+                    send(maintenanceOnly?new JSONObject().put("type","compact"):command("prompt",pending));attachmentImages.remove(pending);pending=null;
                     for(Map.Entry<String,String> entry:steering.entrySet())send(command("steer",entry.getValue()).put("id",entry.getKey()));
                 }break;
             case "steering_rejected":
@@ -295,6 +302,11 @@ public final class IdeAgentClient implements AutoCloseable {
                 persist("running",false);break;
             case "checkpoint": persist(running?"running":"idle",false);break;
             case "plan": plan=event.getJSONArray("steps");persist(running?"running":"idle",false);changed();break;
+            case "context_usage":
+                contextInfo="上下文约 "+event.optInt("tokens")+" token（"+("calibrated".equals(event.optString("source"))?"用量校准估算":"本地估算")+"），整理阈值 "+event.optInt("trigger")+"，模型窗口 "+event.optInt("window");changed();break;
+            case "context_compaction":
+                status(event.optString("text"));
+                if(!"start".equals(event.optString("phase"))){append("系统",event.optString("text"));persist(running?"running":"idle",false);}break;
             case "status": status(event.optString("text"));break;
             case "subagent":synchronized(this){children.put(event.getString("id"),event);while(children.size()>8)children.remove(children.keySet().iterator().next());}changed();break;
             case "ide_request":
@@ -328,7 +340,7 @@ public final class IdeAgentClient implements AutoCloseable {
     }
     private synchronized void completeTurn() {
         if(!steering.isEmpty()||closed)return;
-        attachmentImages.clear();chat.finish();running=false;interrupted=false;approval=null;approvals.clear();ideGrants.clear();persist("idle",false);main.removeCallbacks(deadline);status(!reasoningPause.isEmpty()?"已暂停："+reasoningPause:incompleteResponse?"未完成：模型未返回完整回答":"就绪");
+        attachmentImages.clear();chat.finish();running=false;interrupted=maintenanceOnly&&maintenanceInterrupted;maintenanceOnly=false;approval=null;approvals.clear();ideGrants.clear();persist(interrupted?"interrupted":"idle",false);main.removeCallbacks(deadline);status(!reasoningPause.isEmpty()?"已暂停："+reasoningPause:incompleteResponse?"未完成：模型未返回完整回答":"就绪");
         main.post(()->{Listener target=listener;if(target!=null&&!running)target.finished();});
     }
     private synchronized void showApproval(){
@@ -354,7 +366,7 @@ public final class IdeAgentClient implements AutoCloseable {
     @Override public void close() {
         if(closed)return;boolean wasRunning=running;closed=true;running=false;ready=false;approval=null;
         synchronized(clients){clients.remove(this);}
-        synchronized(this){for(String message:steering.values())append("追加指令未处理 · 已停止",message);steering.clear();}if(lease!=null)persist(wasRunning||interrupted?"interrupted":"idle",false);status("已停止");
+        synchronized(this){for(String message:steering.values())append("追加指令未处理 · 已停止",message);steering.clear();}if(lease!=null)persist((maintenanceOnly?maintenanceInterrupted:wasRunning||interrupted)?"interrupted":"idle",false);status("已停止");
         main.removeCallbacks(deadline);runtime.cancel();ideTools.close(wasRunning);toolWorker.shutdownNow();
         synchronized(this){approvals.clear();ideGrants.clear();}
         File owned=job;if(owned!=null)IdeSupervisor.stop(owned);

@@ -10,6 +10,14 @@ import java.util.List;
 import static org.junit.Assert.*;
 
 public class IdeAgentChatTest {
+    @Test public void contextNoticesRestoreWithoutHidingOriginalHistory()throws Exception {
+        File dir=temporary.newFolder(),sdk=new File(dir,"sdk");assertTrue(sdk.mkdir());File journal=new File(sdk,"history.jsonl");
+        String original=new org.json.JSONObject().put("type","message").put("id","a").put("message",new org.json.JSONObject().put("role","user").put("content","original task"))+"\n"+
+            new org.json.JSONObject().put("type","custom").put("id","b").put("parentId","a").put("customType","termux-context-notice").put("data",new org.json.JSONObject().put("phase","complete").put("text","上下文已整理 38000 → 14000"))+"\n";
+        Files.write(journal.toPath(),original.getBytes(StandardCharsets.UTF_8));List<IdeAgentChat.Message> rows=new IdeAgentChat.Source(dir,"",null).read();
+        assertEquals(2,rows.size());assertEquals("original task",rows.get(0).text);assertTrue(rows.get(1).text.contains("14000"));assertFalse(rows.get(1).error);
+        assertEquals(original,new String(Files.readAllBytes(journal.toPath()),StandardCharsets.UTF_8));
+    }
     @Test public void structuredPreviewKeepsMissingEmptyAndImmutableSnapshotsDistinct()throws Exception{
         IdeAgentChat.Buffer buffer=new IdeAgentChat.Buffer();
         buffer.toolCode(new org.json.JSONObject().put("id","write").put("tool","write").put("path","Demo.java"));

@@ -118,7 +118,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     private void send() {
         String text=prompt.getText().toString().trim();if(text.isEmpty()&&!attachments.hasAttachments())return;
         if(attachments.importing()){Toast.makeText(getContext(),"附件仍在导入，请稍候",Toast.LENGTH_LONG).show();return;}
-        if(deleting)return;
+        if(deleting||client.compacting())return;
         if(text.length()>64000){Toast.makeText(getContext(),"消息不能超过 64000 字符",Toast.LENGTH_LONG).show();return;}
         try{
             if(!client.configured()){settings.run();return;}
@@ -139,7 +139,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         if(detached)return;
         attachments.bind(client);
         if(approval!=null&&client.approval==null){approval.dismiss();approval=null;shownApproval=null;}
-        status.setText(client.title+"\n"+client.status);send.setEnabled(!deleting);
+        status.setText(client.title+"\n"+client.status);androidx.appcompat.widget.TooltipCompat.setTooltipText(status,client.contextInfo());status.setContentDescription(client.title+"，"+client.status+"，"+client.contextInfo());send.setEnabled(!deleting&&!client.compacting());
         android.graphics.drawable.Drawable action=androidx.appcompat.content.res.AppCompatResources.getDrawable(getContext(),R.drawable.ide_agent_ic_send).mutate();
         action.setTint(color(R.color.ide_agent_send_foreground));send.setImageDrawable(action);send.setAlpha(deleting?.4f:1f);
         send.setContentDescription(getContext().getString(client.running?R.string.ide_agent_steer:R.string.ide_agent_send));
@@ -185,6 +185,9 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         androidx.appcompat.widget.PopupMenu popup=new androidx.appcompat.widget.PopupMenu(new androidx.appcompat.view.ContextThemeWrapper(getContext(),R.style.ThemeOverlay_TermuxLocalGames_IdePopup),anchor);
         popup.getMenu().add(host.global()?R.string.ui_agent_device_memory:R.string.ide_agent_project_memory).setEnabled(!client.running).setOnMenuItemClickListener(i->{memory(false);return true;});
         popup.getMenu().add(host.global()?R.string.ui_agent_page_preferences:R.string.ide_agent_user_memory).setEnabled(!client.running).setOnMenuItemClickListener(i->{memory(true);return true;});
+        popup.getMenu().add(R.string.ide_agent_compact).setEnabled(!client.running&&!deleting).setOnMenuItemClickListener(i->{
+            try{if(client.closed()){client.listen(null);client=host.client(false);client.listen(this);}client.compactContext();}catch(Exception error){error(error);}return true;
+        });
         popup.getMenu().add(R.string.ide_agent_subagents).setOnMenuItemClickListener(i->{children();return true;});
         popup.getMenu().add(R.string.ide_agent_plan).setOnMenuItemClickListener(i->{showPlan();return true;});
         popup.getMenu().add(R.string.ide_agent_rename).setEnabled(!client.running).setOnMenuItemClickListener(i->{rename(client.conversationId);return true;});

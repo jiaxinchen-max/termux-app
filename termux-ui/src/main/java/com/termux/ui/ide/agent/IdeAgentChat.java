@@ -130,6 +130,9 @@ public final class IdeAgentChat {
         }
         private List<Message> decode(JSONObject entry,boolean imagesReady){
             List<Message> out=new ArrayList<>();String leaf=entry.optString("id");JSONObject message=entry.optJSONObject("message");
+                if("custom".equals(entry.optString("type"))&&"termux-context-notice".equals(entry.optString("customType"))){
+                    JSONObject data=entry.optJSONObject("data");if(data!=null)out.add(new Message("sdk:"+leaf,SYSTEM,"系统",data.optString("text"),"failed".equals(data.optString("phase")),false));return out;
+                }
                 if("custom".equals(entry.optString("type"))&&"termux-unprocessed-steering".equals(entry.optString("customType"))){
                     JSONObject data=entry.optJSONObject("data");if(data==null)return out;
                     String text=data.optString("text");List<String> previews=Collections.emptyList();
