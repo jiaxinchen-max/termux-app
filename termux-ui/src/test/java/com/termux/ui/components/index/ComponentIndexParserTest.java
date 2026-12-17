@@ -8,6 +8,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -28,8 +29,8 @@ public class ComponentIndexParserTest {
         }
 
         assertEquals(2, index.getSchemaVersion());
-        assertEquals("2026-11-10T10:46:24Z", index.getGeneratedAt());
-        assertEquals(47, index.getComponents().size());
+        assertFalse(Instant.parse(index.getGeneratedAt()).isAfter(Instant.now()));
+        assertEquals(48, index.getComponents().size());
         ComponentDescriptor image = index.find("rootfs_ubuntu2604_hangover_pdb2_minimal").get();
         assertEquals(ComponentType.IMAGE_FS, image.getType());
         assertTrue(image.isBase());

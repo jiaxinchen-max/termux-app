@@ -122,8 +122,7 @@ public final class GlibcTermuxBoxBackend implements GameRuntimeBackend {
     }
 
     public static boolean isNativeTurnip(String value) {
-        return Arrays.asList("native-turnip-v2", "native-turnip-v3.5", "native-turnip-v4",
-            "native-turnip-v5", "native-turnip-v6.5").contains(value);
+        return NativeTurnipVersions.contains(value);
     }
 
     public static boolean isNativeDx(String value) {

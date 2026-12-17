@@ -56,6 +56,17 @@ public class TermuxInstalledRuntimeVariantsTest {
             GameRuntimeBackendType.GLIBC_TERMUX_BOX).isEmpty());
     }
 
+    @Test public void mesa24And27AreSelectableIndependentVersions() throws Exception {
+        File files = temporary.newFolder();
+        archive(files, "mesa/turnip-v6.5.7z");
+        archive(files, "mesa/turnip-mesa-27.0.0-20261129-r1.7z");
+        List<RuntimeComponentVariant> variants = new TermuxInstalledRuntimeVariants(files)
+            .list(CustomRuntimeComponent.Kind.TURNIP, GameRuntimeBackendType.GLIBC_TERMUX_BOX);
+        assertEquals(2, variants.size());
+        assertEquals("native-turnip-v6.5", variants.get(0).getId());
+        assertEquals(com.termux.ui.wine.runtime.NativeTurnipVersions.MESA_27, variants.get(1).getId());
+    }
+
     private static void archive(File files, String relative) throws Exception {
         File archive = new File(files, "usr/glibc/opt/libs/" + relative);
         if (!archive.getParentFile().isDirectory()) assertTrue(archive.getParentFile().mkdirs());

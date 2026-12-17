@@ -86,7 +86,7 @@ native_dx_archive_name() {
 
 native_turnip_archive_name() {
     case "$1" in
-        native-turnip-v2|native-turnip-v3.5|native-turnip-v4|native-turnip-v5|native-turnip-v6.5)
+        native-turnip-v2|native-turnip-v3.5|native-turnip-v4|native-turnip-v5|native-turnip-v6.5|native-turnip-mesa-27.0.0-20261129-r1)
             printf '%s.7z\n' "${1#native-}" ;;
         *) native_component_error "renderer_unsupported:$1"; return 1 ;;
     esac
@@ -116,6 +116,26 @@ native_unpack_archive() {
     [ -f "$native_destination/.unpacked" ] || { native_component_error component_archive_publish_failed; return 1; }
 }
 
+native_turnip_api_version() {
+    native_api_file="$NATIVE_TURNIP_ROOT/lib/vulkan-api-version"
+    NATIVE_TURNIP_API_VERSION=1.3.255
+    if [ -e "$native_api_file" ] || [ -L "$native_api_file" ]; then
+        [ -f "$native_api_file" ] && [ ! -L "$native_api_file" ] &&
+            [ "$(wc -c < "$native_api_file")" -le 16 ] || {
+            native_component_error turnip_api_metadata_invalid; return 1;
+        }
+        NATIVE_TURNIP_API_VERSION=$(cat "$native_api_file") || return 1
+        case "$NATIVE_TURNIP_API_VERSION" in
+            *[!0-9.]*) native_component_error turnip_api_metadata_invalid; return 1 ;;
+        esac
+        printf '%s\n' "$NATIVE_TURNIP_API_VERSION" | LC_ALL=C grep -Eq '^1\.[0-4]\.[0-9]{1,5}$' || {
+            native_component_error turnip_api_metadata_invalid; return 1;
+        }
+    elif [ "$TERMUX_BOX_GRAPHICS_DRIVER" = native-turnip-mesa-27.0.0-20261129-r1 ]; then
+        native_component_error turnip_api_metadata_missing; return 1
+    fi
+}
+
 apply_native_graphics_component() {
     NATIVE_VIRGL=0
     case "$TERMUX_BOX_GRAPHICS_DRIVER" in
@@ -140,14 +160,17 @@ apply_native_graphics_component() {
         *) native_component_error "renderer_unsupported:$TERMUX_BOX_GRAPHICS_DRIVER"; return 1 ;;
     esac
     [ -s "$NATIVE_TURNIP_ROOT/lib/libvulkan_freedreno.so" ] || { native_component_error turnip_selected_library_missing; return 1; }
+    native_turnip_api_version || return 1
     # The ICD lives in this prefix, so two profiles can select different drivers without a
     # shared freedreno_icd.json or libvulkan_freedreno.so being overwritten.
     mkdir -p "$WINEPREFIX/termux-boxmeta" || return 1
     NATIVE_TURNIP_ICD="$WINEPREFIX/termux-boxmeta/turnip-icd.json"
-    printf '{"file_format_version":"1.0.0","ICD":{"library_path":"%s/lib/libvulkan_freedreno.so","api_version":"1.3.255"}}\n' \
-        "$NATIVE_TURNIP_ROOT" > "$NATIVE_TURNIP_ICD" || return 1
+    printf '{"file_format_version":"1.0.0","ICD":{"library_path":"%s/lib/libvulkan_freedreno.so","api_version":"%s"}}\n' \
+        "$NATIVE_TURNIP_ROOT" "$NATIVE_TURNIP_API_VERSION" > "$NATIVE_TURNIP_ICD" || return 1
     export VK_ICD_FILENAMES="$NATIVE_TURNIP_ICD"
     export VK_DRIVER_FILES="$NATIVE_TURNIP_ICD"
+    printf 'Native Vulkan: component=%s api_manifest=%s driver=%s/lib/libvulkan_freedreno.so\n' \
+        "$TERMUX_BOX_GRAPHICS_DRIVER" "$NATIVE_TURNIP_API_VERSION" "$NATIVE_TURNIP_ROOT"
     unset GALLIUM_DRIVER
 }
 

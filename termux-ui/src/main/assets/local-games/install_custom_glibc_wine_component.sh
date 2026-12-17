@@ -246,8 +246,17 @@ case "$KIND" in
     turnip)
         unique_file libvulkan_freedreno.so
         require_aarch64 "$FOUND"
+        run_logged python "$(dirname "$SCRIPT_PATH")/validate_turnip_component.py" \
+            "$FOUND" "$TERMUX_GLIBC_DIR/lib" || fail custom_turnip_glibc_incompatible 64
+        # The target loader checks the transitive dependency closure and symbol versions;
+        # --list resolves libraries without running the imported driver's constructors.
+        run_logged env -u LD_PRELOAD timeout 15 "$TERMUX_GLIBC_DIR/lib/ld-linux-aarch64.so.1" \
+            --library-path "$TERMUX_GLIBC_DIR/lib" --list "$FOUND" || fail custom_turnip_dependencies_incompatible 64
         mkdir "$PUBLISH/lib"
         cp "$FOUND" "$PUBLISH/lib/libvulkan_freedreno.so"
+        if [ -f "${FOUND%/*}/vulkan-api-version" ]; then
+            cp "${FOUND%/*}/vulkan-api-version" "$PUBLISH/lib/vulkan-api-version"
+        fi
         ;;
 esac
 validate_links "$PUBLISH"

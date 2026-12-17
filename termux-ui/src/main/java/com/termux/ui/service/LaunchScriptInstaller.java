@@ -203,6 +203,8 @@ public final class LaunchScriptInstaller {
      *  header comment). */
     public File installCustomGlibcWineComponentScript() throws IOException {
         installRootfsScriptCommon();
+        installAsset("local-games/validate_turnip_component.py",
+            new File(runtimeDirectory, "validate_turnip_component.py"));
         File script = new File(runtimeDirectory, "install_custom_glibc_wine_component.sh");
         installAsset(CUSTOM_GLIBC_WINE_INSTALL_ASSET, script);
         return script;

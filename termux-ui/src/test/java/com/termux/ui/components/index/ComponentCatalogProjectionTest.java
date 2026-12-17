@@ -117,7 +117,7 @@ public class ComponentCatalogProjectionTest {
         }
         assertTrue(glibcContainers.contains("glibc_wine_9.3-vanilla"));
         assertEquals("recommended Wine must be offered first",
-            "glibc_wine_9.3-vanilla", glibcContainers.get(0));
+            "glibc_wine_10.0", glibcContainers.get(0));
         assertTrue("RootFS ImageFS source is not a selectable container",
             index.selectable(ComponentType.CONTAINER,
                 GameRuntimeBackendType.ROOTFS_PROOT).isEmpty());

@@ -37,8 +37,8 @@ final class TermuxInstalledRuntimeVariants {
                 break;
             case TURNIP:
                 relativeDirectory = "opt/libs/mesa";
-                basenames = new String[]{"turnip-v2", "turnip-v3.5", "turnip-v4", "turnip-v5",
-                    "turnip-v6.5"};
+                basenames = com.termux.ui.wine.runtime.NativeTurnipVersions.IDS.stream()
+                    .map(id -> id.substring("native-".length())).toArray(String[]::new);
                 break;
             default:
                 return Collections.emptyList();
@@ -48,7 +48,10 @@ final class TermuxInstalledRuntimeVariants {
         for (String basename : basenames) {
             File archive = new File(directory, basename + ".7z");
             if (archive.isFile() && archive.length() > 0) {
-                variants.add(new RuntimeComponentVariant("native-" + basename, basename,
+                String id = "native-" + basename;
+                String label = kind == CustomRuntimeComponent.Kind.TURNIP
+                    ? com.termux.ui.wine.runtime.NativeTurnipVersions.displayName(id) : basename;
+                variants.add(new RuntimeComponentVariant(id, label,
                     kind, backend));
             }
         }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-19T03:36:40.179755Z",
+  "generatedAt": "2026-12-17T04:27:17.341187Z",
   "packages": [
     {
       "id": "glibc_box64_0.2.8",
@@ -487,7 +487,7 @@
       "category": "wine",
       "type": "container",
       "displayName": "wine_10.0",
-      "versionName": "10.0 WoW64",
+      "versionName": "Wine 10.0 WoW64 Vulkan r1",
       "summary": "Default upstream-style Wine container with WoW64 support.",
       "framework": "Wine WoW64",
       "base": false,
@@ -497,10 +497,10 @@
       "runtimeBackends": [
         "glibc_termux_box"
       ],
-      "version": 1,
-      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/glibc_wine_10.0-v1/glibc_wine_10.0.tar.xz",
-      "size": 82258916,
-      "sha256": "c1b9d8dfe6917dd1c50373cb1419533df59666497a2bfaa1d206a0ace5a41b00"
+      "version": 2,
+      "size": 267223952,
+      "sha256": "428b30596f4e962bc172696924eeb8e989233276ea19f79ee49f104bbf507a0b",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-wine-vulkan-20261217-r1/glibc-wine-10.0-vulkan-r1.tar.xz"
     },
     {
       "id": "glibc_proton_11.0",
@@ -826,8 +826,8 @@
       "id": "native_prefix_wine_10.0",
       "category": "runtime",
       "type": "runtime_support",
-      "displayName": "Wine environment",
-      "versionName": "1",
+      "displayName": "Wine 10.0 Vulkan environment",
+      "versionName": "Wine 10.0 Vulkan environment",
       "summary": "Automatically prepared Wine environment.",
       "framework": "Termux GLIBC",
       "base": false,
@@ -837,10 +837,10 @@
       "runtimeBackends": [
         "glibc_termux_box"
       ],
-      "version": 1,
-      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native_prefix_wine_10.0-v1/native_prefix_wine_10.0-v1.tar.gz",
-      "size": 3891955,
-      "sha256": "65e106e34eaf34dacccba8308d2020aa27715df4a7c72542d68cc51ba6c0ab55"
+      "version": 2,
+      "size": 3893660,
+      "sha256": "13e47ef167108ab3d8e36bd4e2bbad68e8ae6dc7d7b958abfa010c1f16835a10",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-wine-vulkan-20261217-r1/native-prefix-wine-10.0-vulkan-r1.tar.gz"
     },
     {
       "id": "native_prefix_proton_11.0",
@@ -941,6 +941,26 @@
       "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/rootfs-prefix-proton11-wow64-ubuntu2604-v1/rootfs-prefix-proton11-wow64-ubuntu2604-v1.tar.gz",
       "size": 2507393,
       "sha256": "db95c3ab286b52140bb48b4f57cdfcca3030e5e83a0031a6e8ee1131a3517601"
+    },
+    {
+      "id": "native-turnip-mesa-27.0.0-20261129-r1",
+      "category": "runtime",
+      "type": "gpu_driver",
+      "displayName": "Mesa 27.0-devel (20261129-r1)",
+      "versionName": "Mesa 27.0-devel (20261129-r1)",
+      "summary": "Vulkan driver for supported Qualcomm Adreno GPUs.",
+      "framework": "Termux GLIBC",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "native-turnip-mesa-27.0.0-20261129-r1",
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ],
+      "version": 1,
+      "size": 2031972,
+      "sha256": "71e2b27c74160e1e3ce98db22c66acab32133aa01d97d68047417fdeadd2bd2e",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-wine-vulkan-20261217-r1/native-turnip-mesa-27.0.0-20261129-r1.tar.xz"
     }
   ]
 }
