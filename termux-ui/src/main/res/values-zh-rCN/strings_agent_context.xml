@@ -1,8 +1,8 @@
 <resources>
     <string name="ide_agent_context_window">模型上下文窗口（token）</string>
-    <string name="ide_agent_context_trigger">上下文整理阈值（token）</string>
-    <string name="ide_agent_context_window_hint">填写所选模型的真实容量；发送前另外预留输出和安全余量。</string>
-    <string name="ide_agent_context_trigger_hint">默认 32768；0 关闭主动整理，仍保留容量保护。完整聊天历史不删除。</string>
+    <string name="ide_agent_context_trigger">上下文整理阈值（token，留空自动）</string>
+    <string name="ide_agent_context_window_hint">优先读取服务端模型容量；检测不可用时使用此回退值。另行预留输出和安全余量。</string>
+    <string name="ide_agent_context_trigger_hint">留空时按预留输出和安全余量后可用容量的 75% 自动整理；正整数为自定义阈值，0 关闭主动整理。仍保留容量保护和完整聊天历史。</string>
     <string name="ide_agent_compact">立即整理上下文</string>
     <string name="ide_agent_context_unknown">下一次请求前将估算上下文用量。</string>
 </resources>

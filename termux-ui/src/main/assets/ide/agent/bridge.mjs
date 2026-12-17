@@ -150,7 +150,7 @@ async function configure(config) {
     }catch(error){return {block:true,reason:errorText(error)};}
   }
   function payload(event,context=memory){
-    const result={...event.payload};if(!reasoning)result.temperature=0;
+    const result={...event.payload};
     result.messages=result.messages.map(message=>message.role==='system'?{...message,content:Array.isArray(message.content)?[...message.content,{type:'text',text:context.prompt()}]:message.content+'\n\n'+context.prompt()}:message);
     return JSON.parse(safeJson(result));
   }

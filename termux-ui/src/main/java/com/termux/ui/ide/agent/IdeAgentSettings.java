@@ -32,7 +32,7 @@ public final class IdeAgentSettings {
         "read", "ls", "find", "grep", "write", "edit", "bash", "memory", "update_plan", "ide_status", "ide_build", "ide_run", "ide_debug", "ide_logs", "ide_wait", "subagent", "ide_screenshot", "ide_input", "ui_context", "ui_logs", "ui_terminal", "ui_files", "ui_control", "ui_screenshot"));
     public final List<String> models, tools;
 
-    private IdeAgentSettings() { this("", "", "", 0, Collections.emptyList(), TOOL_NAMES,"default","reasoning_effort","manual","",0,0,0,131072,32768); }
+    private IdeAgentSettings() { this("", "", "", 0, Collections.emptyList(), TOOL_NAMES,"default","reasoning_effort","manual","",0,0,0,131072,-1); }
     private IdeAgentSettings(String url, String model, String key, int tokens, Collection<String> models, Collection<String> tools, String level, String format, String mode, String connectionId, int taskTimeoutSeconds, int apiTimeoutSeconds, int thinkingTimeoutSeconds, int contextWindow, int contextTriggerTokens) {
         validateContext(contextWindow,contextTriggerTokens);this.contextWindow=contextWindow;this.contextTriggerTokens=contextTriggerTokens;
         if(taskTimeoutSeconds<0||apiTimeoutSeconds<0||thinkingTimeoutSeconds<0)throw new IllegalArgumentException("超时时间应为正整数，或留空不限制");
@@ -69,8 +69,11 @@ public final class IdeAgentSettings {
     public IdeAgentSettings withTimeouts(int taskSeconds,int apiSeconds){return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode,connectionId,taskSeconds,apiSeconds,thinkingTimeoutSeconds,contextWindow,contextTriggerTokens);}
     public IdeAgentSettings withThinkingTimeout(int seconds){return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode,connectionId,taskTimeoutSeconds,apiTimeoutSeconds,seconds,contextWindow,contextTriggerTokens);}
     public IdeAgentSettings withContext(int window,int trigger){if(maxTokens>=window)throw new IllegalArgumentException("输出上限必须小于模型上下文窗口");return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode,connectionId,taskTimeoutSeconds,apiTimeoutSeconds,thinkingTimeoutSeconds,window,trigger);}
+    IdeAgentSettings withDetectedContextWindow(int window){
+        return window==0?this:withContext(window,contextTriggerTokens>0?Math.min(contextTriggerTokens,window):contextTriggerTokens);
+    }
     private static void validateContext(int window,int trigger){
-        if(window<8192||window>2097152||trigger<0||trigger>window)throw new IllegalArgumentException("模型窗口应为 8192～2097152，整理阈值应为 0～窗口");
+        if(window<8192||window>2097152||trigger< -1||trigger>window)throw new IllegalArgumentException("模型窗口应为 8192～2097152，整理阈值应为自动或 0～窗口");
     }
     public static IdeAgentSettings unconfigured() { return new IdeAgentSettings(); }
     public boolean configured() { return !baseUrl.isEmpty() && !model.isEmpty() && !apiKey.isEmpty(); }
@@ -80,7 +83,7 @@ public final class IdeAgentSettings {
         if (!validModelId(model.trim()) || key.length() > 4096 || key.chars().anyMatch(Character::isISOControl))
             throw new IllegalArgumentException("模型或密钥无效");
         if (tokens < 0) throw new IllegalArgumentException("输出上限应为正整数，或留空使用服务端默认");
-        this.contextWindow=131072;this.contextTriggerTokens=32768;validateContext(contextWindow,contextTriggerTokens);
+        this.contextWindow=131072;this.contextTriggerTokens=-1;validateContext(contextWindow,contextTriggerTokens);
         this.connectionId="";this.taskTimeoutSeconds=0;this.apiTimeoutSeconds=0;this.thinkingTimeoutSeconds=0;
         this.baseUrl = normalized; this.model = model.trim(); this.apiKey = key.trim(); this.maxTokens = tokens;
         this.models=Collections.singletonList(this.model); this.tools=TOOL_NAMES;this.reasoningLevel="default";this.reasoningFormat="reasoning_effort";this.mode="manual";
@@ -106,7 +109,7 @@ public final class IdeAgentSettings {
         String secret = new String(cipher.doFinal(Base64.decode(json.getString("credential"), Base64.NO_WRAP)), StandardCharsets.UTF_8);
         IdeAgentSettings result=json.optString("baseUrl").isEmpty()?unconfigured():new IdeAgentSettings(json.getString("baseUrl"), json.getString("model"), secret, outputLimit(json));
         List<String> enabled=toolChoices(json);
-        return result.withChoices(strings(json.optJSONArray("models"),result.models),enabled).withReasoning(json.optString("reasoningLevel","default"),json.optString("reasoningFormat","reasoning_effort")).withMode(json.optString("mode","manual")).withTimeouts(json.optInt("taskTimeoutSeconds",0),json.optInt("apiTimeoutSeconds",0)).withThinkingTimeout(json.optInt("thinkingTimeoutSeconds",0)).withContext(json.optInt("contextWindow",131072),json.optInt("contextTriggerTokens",32768));
+        return result.withChoices(strings(json.optJSONArray("models"),result.models),enabled).withReasoning(json.optString("reasoningLevel","default"),json.optString("reasoningFormat","reasoning_effort")).withMode(json.optString("mode","manual")).withTimeouts(json.optInt("taskTimeoutSeconds",0),json.optInt("apiTimeoutSeconds",0)).withThinkingTimeout(json.optInt("thinkingTimeoutSeconds",0)).withContext(json.optInt("contextWindow",131072),contextTrigger(json));
     }
     static List<String> toolChoices(JSONObject json) {
         List<String> enabled=strings(json.optJSONArray("tools"),TOOL_NAMES);
@@ -121,7 +124,7 @@ public final class IdeAgentSettings {
     JSONObject encode() throws Exception {
         if (!configured() && !(baseUrl.isEmpty() && model.isEmpty() && apiKey.isEmpty())) throw new IllegalArgumentException("请填写 API 地址、模型和密钥");
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding"); cipher.init(Cipher.ENCRYPT_MODE, key());
-        JSONObject json = new JSONObject().put("toolSchemaVersion",4).put("outputLimitVersion",1).put("baseUrl", baseUrl).put("model", model).put("maxTokens", maxTokens).put("taskTimeoutSeconds",taskTimeoutSeconds).put("apiTimeoutSeconds",apiTimeoutSeconds).put("thinkingTimeoutSeconds",thinkingTimeoutSeconds).put("contextWindow",contextWindow).put("contextTriggerTokens",contextTriggerTokens)
+        JSONObject json = new JSONObject().put("toolSchemaVersion",4).put("outputLimitVersion",1).put("contextPolicyVersion",1).put("baseUrl", baseUrl).put("model", model).put("maxTokens", maxTokens).put("taskTimeoutSeconds",taskTimeoutSeconds).put("apiTimeoutSeconds",apiTimeoutSeconds).put("thinkingTimeoutSeconds",thinkingTimeoutSeconds).put("contextWindow",contextWindow).put("contextTriggerTokens",contextTriggerTokens)
             .put("models",new JSONArray(models)).put("tools",new JSONArray(tools)).put("reasoningLevel",reasoningLevel).put("reasoningFormat",reasoningFormat).put("mode",mode)
             .put("iv", Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP))
             .put("credential", Base64.encodeToString(cipher.doFinal(apiKey.getBytes(StandardCharsets.UTF_8)), Base64.NO_WRAP));
@@ -133,6 +136,10 @@ public final class IdeAgentSettings {
         if (store.containsAlias(ALIAS)) store.deleteEntry(ALIAS);
     }
     static int outputLimit(JSONObject json){int value=json.optInt("maxTokens",0);return json.optInt("outputLimitVersion",0)==0&&value==8192?0:value;}
+    static int contextTrigger(JSONObject json){
+        int value=json.optInt("contextTriggerTokens",-1);
+        return json.optInt("contextPolicyVersion",0)==0&&value==32768?-1:value;
+    }
     static AtomicFile file(Context context) { return new AtomicFile(new File(context.getNoBackupFilesDir(), "ide-agent-settings.json")); }
     private static synchronized SecretKey key() throws Exception {
         KeyStore store = KeyStore.getInstance("AndroidKeyStore"); store.load(null);

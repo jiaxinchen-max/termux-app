@@ -6,7 +6,7 @@ import static org.junit.Assert.*;
 public class IdeAgentSettingsTest {
     @Test public void contextBudgetsSurviveModelModeToolAndConnectionCopies()throws Exception {
         IdeAgentSettings base=new IdeAgentSettings("https://example.com/v1","a","fixture",0);
-        assertEquals(131072,base.contextWindow);assertEquals(32768,base.contextTriggerTokens);
+        assertEquals(131072,base.contextWindow);assertEquals(-1,base.contextTriggerTokens);
         IdeAgentSettings saved=base.withContext(65536,16384).withChoices(java.util.Arrays.asList("a","b"),java.util.Collections.singletonList("read"))
             .withModel("b").withMode("plan").withTimeouts(0,0).withThinkingTimeout(0).withReasoning("off","reasoning_effort").withConnection("test");
         assertEquals(65536,saved.contextWindow);assertEquals(16384,saved.contextTriggerTokens);
@@ -15,7 +15,17 @@ public class IdeAgentSettingsTest {
         assertEquals(0,saved.withContext(65536,0).contextTriggerTokens);
         assertThrows(IllegalArgumentException.class,()->base.withContext(4096,0));
         assertThrows(IllegalArgumentException.class,()->base.withContext(32768,32769));
-        assertThrows(IllegalArgumentException.class,()->base.withContext(65536,-1));
+        assertThrows(IllegalArgumentException.class,()->base.withContext(65536,-2));
+    }
+    @Test public void automaticCompressionMigratesOnlyLegacyDefaults()throws Exception {
+        assertEquals(-1,IdeAgentSettings.unconfigured().contextTriggerTokens);
+        assertEquals(-1,IdeAgentSettings.contextTrigger(new org.json.JSONObject()));
+        assertEquals(-1,IdeAgentSettings.contextTrigger(new org.json.JSONObject().put("contextTriggerTokens",32768)));
+        for(int value:new int[]{0,16384,100000})assertEquals(value,IdeAgentSettings.contextTrigger(new org.json.JSONObject().put("contextTriggerTokens",value)));
+        assertEquals(32768,IdeAgentSettings.contextTrigger(new org.json.JSONObject().put("contextPolicyVersion",1).put("contextTriggerTokens",32768)));
+        IdeAgentSettings automatic=new IdeAgentSettings("https://example.com/v1","a","fixture",0).withContext(1000000,-1).withMode("auto").withReasoning("default","reasoning_effort");
+        assertEquals(1000000,automatic.wire().getInt("contextWindow"));assertEquals(-1,automatic.wire().getInt("contextTriggerTokens"));
+        assertEquals(0,automatic.maxTokens);assertEquals(0,automatic.thinkingTimeoutSeconds);assertEquals(0,automatic.apiTimeoutSeconds);assertEquals(0,automatic.taskTimeoutSeconds);
     }
     @Test public void historicalDefaultsNeverGrantGuiInputAndExplicitChoicesArePreserved()throws Exception {
         for(int[] legacy:new int[][]{{1,9},{2,16},{3,17}}) {

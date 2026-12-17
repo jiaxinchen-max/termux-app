@@ -11,7 +11,7 @@ const good=async()=>({text:'目标：完成当前用户任务。\n约束：保�
 function fixture(t,options={}){
   const dir=fs.mkdtempSync(path.join('build/agent-tmp/','context-test-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   const file=path.join(dir,'checkpoint.json'),events=[];let calls=0;
-  const make=(extra={})=>contextWindow({file,emit:e=>events.push(e),summarize:async args=>{calls++;return good(args);},...options,...extra});
+  const make=(extra={})=>contextWindow({file,emit:e=>events.push(e),summarize:async args=>{calls++;return good(args);},config:{contextTriggerTokens:32768},...options,...extra});
   return {file,events,make,get calls(){return calls;}};
 }
 test('maintenance explicitly disables thinking even when the interactive model uses provider defaults',async()=>{
@@ -51,7 +51,7 @@ test('CJK, tool schemas and images contribute without counting base64 as text',(
   assert.equal(estimate({type:'image',data:'a'.repeat(100000)}),4096);
   assert.ok(estimate({tools:[{description:'说明'.repeat(1000)}]})>3000);
   assert.throws(()=>contextLimits({contextWindow:8192,maxTokens:8192}));
-  assert.throws(()=>contextLimits({contextWindow:131072,contextTriggerTokens:-1}));
+  assert.throws(()=>contextLimits({contextWindow:131072,contextTriggerTokens:-2}));
 });
 test('checkpoint reopens without another summary and invalid prefix never discards changed history',async t=>{
   const f=fixture(t),messages=history(),a=await f.make().transform(messages),count=f.calls;
@@ -239,11 +239,11 @@ test('stopping backoff preserves saved progress and emits no final failure',asyn
   await assert.rejects(f.make().transform([user('x'),assistant('a'.repeat(150000)),user('now')],{signal:abort.signal}),/stop/);
   assert.ok(JSON.parse(fs.readFileSync(f.file,'utf8')).pending.cursor>0);assert.ok(!f.events.some(e=>e.phase==='failed'));
 });
-test('existing memory absorbs new safe history below the original trigger; zero still disables maintenance',async t=>{
+test('existing memory waits below the original trigger; zero still disables maintenance',async t=>{
   const f=fixture(t),messages=history();await f.make().transform(messages);const saved=JSON.parse(fs.readFileSync(f.file,'utf8')),oldCut=saved.committed.cut;
   messages.push(assistant('新增已验证结果。'.repeat(800)),user('继续'));
   const control=f.make();assert.ok(estimate(messages.slice(oldCut))<32768);const count=f.calls;
-  await control.transform(messages);assert.ok(f.calls>count);assert.ok(JSON.parse(fs.readFileSync(f.file,'utf8')).committed.cut>oldCut);
+  await control.transform(messages);assert.equal(f.calls,count);assert.equal(JSON.parse(fs.readFileSync(f.file,'utf8')).committed.cut,oldCut);
   const off=f.make({config:{contextTriggerTokens:0}}),before=f.calls;
   messages.push(assistant('以后'.repeat(2500)),user('继续'));await off.transform(messages);assert.equal(f.calls,before);
 });
@@ -257,9 +257,9 @@ test('a giant parallel tool group is never partly replaced by an unfinished summ
 });
 test('an existing v1 checkpoint is readable and upgrades only when new progress is saved',async t=>{
   const f=fixture(t),messages=history();await f.make().transform(messages);
-  const {committed}=JSON.parse(fs.readFileSync(f.file,'utf8'));fs.writeFileSync(f.file,JSON.stringify({version:1,...committed}));
+  const {committed}=JSON.parse(fs.readFileSync(f.file,'utf8'));delete committed.serializer;fs.writeFileSync(f.file,JSON.stringify({version:1,...committed}));
   const saved=fs.readFileSync(f.file,'utf8'),count=f.calls;await f.make().transform(messages);assert.equal(f.calls,count);assert.equal(fs.readFileSync(f.file,'utf8'),saved);
-  messages.push(assistant('新结果。'.repeat(1400)),user('继续'));await f.make().transform(messages);
+  messages.push(assistant('新结果。'.repeat(6000)),user('继续'));await f.make().transform(messages);
   assert.equal(JSON.parse(fs.readFileSync(f.file,'utf8')).version,2);
 });
 test('small-window summary requests reserve both the exact prompt and output',async t=>{
@@ -298,7 +298,7 @@ test('UTF-16 progress never divides a surrogate pair when resuming an image-heav
 test('a malformed pending cursor at the end is rejected instead of spinning without progress',async t=>{
   let calls=0;const f=fixture(t,{summarize:async()=>++calls===1?good():{stopReason:'error',errorMessage:'401 key'}});
   const messages=[user('old'),assistant('a'.repeat(150000)),user('now')];await f.make().transform(messages);
-  const state=JSON.parse(fs.readFileSync(f.file,'utf8'));state.pending.cursor=('[user]\nold\n\n[assistant]\n'+'a'.repeat(150000)).length;
+  const state=JSON.parse(fs.readFileSync(f.file,'utf8'));state.pending.cursor=('[user]\nold\n\n[assistant 未经工具验证的模型陈述]\n'+'a'.repeat(150000)).length;
   fs.writeFileSync(f.file,JSON.stringify(state));let previous;
   await f.make({summarize:async args=>{previous??=args.previous;return good();}}).transform(messages);
   assert.equal(previous,'');assert.ok(f.events.some(e=>e.phase==='invalid'));

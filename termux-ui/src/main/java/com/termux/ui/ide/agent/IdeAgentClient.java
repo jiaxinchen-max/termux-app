@@ -42,6 +42,7 @@ public final class IdeAgentClient implements AutoCloseable {
     private final IdeAgentIdeTools ideTools;
     private final ExecutorService toolWorker=Executors.newSingleThreadExecutor(r->new Thread(r,"ide-agent-tools"));
     private volatile IdeAgentSettings activeSettings;
+    private volatile IdeAgentModelDiscovery modelDiscovery;
     private final LinkedHashMap<String,JSONObject> approvals=new LinkedHashMap<>(),children=new LinkedHashMap<>();
     private final ArrayDeque<JSONObject> ideGrants=new ArrayDeque<>();
     private final File state;
@@ -225,6 +226,15 @@ public final class IdeAgentClient implements AutoCloseable {
                 if(closed)return;
                 File engine=runtime.prepare(this::status);
                 if(closed)return;
+                status("读取模型上下文窗口");
+                IdeAgentModelDiscovery discovery=new IdeAgentModelDiscovery(context,settings.baseUrl,settings.apiKey,settings.apiTimeoutSeconds);
+                modelDiscovery=discovery;
+                try{
+                    if(closed){discovery.close();return;}
+                    settings=settings.withDetectedContextWindow(discovery.fetchContextWindow(settings.model));
+                    activeSettings=settings;
+                }finally{discovery.close();modelDiscovery=null;}
+                if(closed)return;
                 Files.createDirectories(state.toPath());
                 IdeToolchain tools=new IdeToolchain(context);
                 File owned=new File(runtime.root,"run-"+UUID.randomUUID()); job=owned;
@@ -369,7 +379,7 @@ public final class IdeAgentClient implements AutoCloseable {
         if(closed)return;boolean wasRunning=running;closed=true;running=false;ready=false;approval=null;
         synchronized(clients){clients.remove(this);}
         synchronized(this){for(String message:steering.values())append("追加指令未处理 · 已停止",message);steering.clear();}if(lease!=null)persist((maintenanceOnly?maintenanceInterrupted:wasRunning||interrupted)?"interrupted":"idle",false);status("已停止");
-        main.removeCallbacks(deadline);runtime.cancel();ideTools.close(wasRunning);toolWorker.shutdownNow();
+        main.removeCallbacks(deadline);runtime.cancel();IdeAgentModelDiscovery discovery=modelDiscovery;if(discovery!=null)discovery.close();ideTools.close(wasRunning);toolWorker.shutdownNow();
         synchronized(this){approvals.clear();ideGrants.clear();}
         File owned=job;if(owned!=null)IdeSupervisor.stop(owned);
         synchronized(this){if(input!=null)try{input.close();}catch(IOException ignored){}}

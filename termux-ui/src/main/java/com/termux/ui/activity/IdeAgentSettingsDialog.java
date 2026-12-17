@@ -30,7 +30,7 @@ final class IdeAgentSettingsDialog {
             url.setId(R.id.ide_agent_url_input);model.setId(R.id.ide_agent_model_input);key.setId(R.id.ide_agent_key_input);
             EditText tokens=field(context,body,R.string.ide_agent_max_tokens,current.maxTokens==0?"":Integer.toString(current.maxTokens),false);tokens.setInputType(InputType.TYPE_CLASS_NUMBER);tokens.setId(R.id.ide_agent_max_tokens_input);
             EditText window=field(context,body,R.string.ide_agent_context_window,Integer.toString(current.contextWindow),false);window.setInputType(InputType.TYPE_CLASS_NUMBER);window.setId(R.id.ide_agent_context_window);
-            EditText trigger=field(context,body,R.string.ide_agent_context_trigger,Integer.toString(current.contextTriggerTokens),false);trigger.setInputType(InputType.TYPE_CLASS_NUMBER);trigger.setId(R.id.ide_agent_context_trigger);
+            EditText trigger=field(context,body,R.string.ide_agent_context_trigger,current.contextTriggerTokens<0?"":Integer.toString(current.contextTriggerTokens),false);trigger.setInputType(InputType.TYPE_CLASS_NUMBER);trigger.setId(R.id.ide_agent_context_trigger);
             androidx.appcompat.widget.TooltipCompat.setTooltipText(window,context.getText(R.string.ide_agent_context_window_hint));
             androidx.appcompat.widget.TooltipCompat.setTooltipText(trigger,context.getText(R.string.ide_agent_context_trigger_hint));
             EditText taskTimeout=field(context,body,R.string.ide_agent_task_timeout,current.taskTimeoutSeconds==0?"":Integer.toString(current.taskTimeoutSeconds),false);taskTimeout.setInputType(InputType.TYPE_CLASS_NUMBER);taskTimeout.setId(R.id.ide_agent_task_timeout);
@@ -70,7 +70,7 @@ final class IdeAgentSettingsDialog {
             dialog.show();dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
                 try {
                     IdeAgentSettings value=new IdeAgentSettings(url.getText().toString(),model.getText().toString(),credential(current,url,key),
-                        tokens.getText().toString().trim().isEmpty()?0:Integer.parseInt(tokens.getText().toString().trim())).withChoices(Arrays.asList(choices.getText().toString().split("[\\n,]+")),current.tools).withReasoning(levels.get(level.getSelectedItemPosition()),IdeAgentSettings.REASONING_FORMATS.get(format.getSelectedItemPosition())).withMode(current.mode).withTimeouts(seconds(taskTimeout),seconds(apiTimeout)).withThinkingTimeout(seconds(thinkingTimeout)).withContext(Integer.parseInt(window.getText().toString().trim()),seconds(trigger));
+                        tokens.getText().toString().trim().isEmpty()?0:Integer.parseInt(tokens.getText().toString().trim())).withChoices(Arrays.asList(choices.getText().toString().split("[\\n,]+")),current.tools).withReasoning(levels.get(level.getSelectedItemPosition()),IdeAgentSettings.REASONING_FORMATS.get(format.getSelectedItemPosition())).withMode(current.mode).withTimeouts(seconds(taskTimeout),seconds(apiTimeout)).withThinkingTimeout(seconds(thinkingTimeout)).withContext(Integer.parseInt(window.getText().toString().trim()),trigger.getText().toString().trim().isEmpty()?-1:Integer.parseInt(trigger.getText().toString().trim()));
                     IdeAgentConnections.put(context,connection==null?null:connection.id,name.getText().toString(),value);
                     saved.run();dialog.dismiss();
                 }catch(Exception e){status.setText(String.valueOf(e.getMessage()));Toast.makeText(context,String.valueOf(e.getMessage()),Toast.LENGTH_LONG).show();}

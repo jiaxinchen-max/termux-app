@@ -14,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.termux.ui.R;
 import com.termux.ui.ide.agent.IdeAgentClient;
+import com.termux.ui.ide.agent.IdeAgentConnections;
 import com.termux.ui.ide.agent.IdeAgentSettings;
 import org.json.JSONObject;
 import org.junit.Test;
@@ -27,9 +28,9 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
-import static androidx.test.espresso.Espresso.onView;
+import static androidx.test.espresso.Espresso.onData;
 import static androidx.test.espresso.action.ViewActions.click;
-import static androidx.test.espresso.matcher.ViewMatchers.withText;
+import static org.hamcrest.Matchers.hasToString;
 import static org.junit.Assert.*;
 
 /** Production controls in the isolated library test APK; no user connections are changed. */
@@ -73,7 +74,7 @@ public class IdeAgentContextDeviceTest {
                     Method menu=IdeAgentPanel.class.getDeclaredMethod("menu",View.class);menu.setAccessible(true);menu.invoke(panel[0],panel[0].findViewById(R.id.ide_agent_history));
                 }catch(Exception error){throw new RuntimeException(error);}
             });
-            onView(withText(R.string.ide_agent_compact)).perform(click());
+            onData(hasToString(context.getString(R.string.ide_agent_compact))).perform(click());
             assertTrue(commands.toString(),commands.toString().contains("\"type\":\"compact\""));
             assertFalse(commands.toString().contains("\"type\":\"prompt\""));
             scenario.onActivity(activity->{
@@ -135,11 +136,43 @@ public class IdeAgentContextDeviceTest {
             scenario.onActivity(activity->{
                 AtomicBoolean saved=new AtomicBoolean();AlertDialog dialog=IdeAgentSettingsDialog.edit(activity,null,()->saved.set(true));assertNotNull(dialog);
                 assertEquals("131072",((EditText)dialog.findViewById(R.id.ide_agent_context_window)).getText().toString());
-                assertEquals("32768",((EditText)dialog.findViewById(R.id.ide_agent_context_trigger)).getText().toString());
+                assertEquals("",((EditText)dialog.findViewById(R.id.ide_agent_context_trigger)).getText().toString());
                 assertNotNull(dialog.findViewById(R.id.ide_agent_context_trigger).getTooltipText());
+                assertEquals(activity.getString(R.string.ide_agent_context_window_hint),dialog.findViewById(R.id.ide_agent_context_window).getTooltipText().toString());
                 dialog.dismiss();assertFalse(saved.get());
             });
         }finally{if(panel[0]!=null)panel[0].detach();if(ime[0]!=null)ime[0].close();if(client[0]!=null)client[0].close();delete(directory);}
+    }
+    @Test public void automaticThresholdPersistsWithMillionTokenWindow() throws Exception {
+        Context context=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        assertEquals("Isolate settings from the installed application", "com.termux.ui.test",context.getPackageName());
+        String name="context-policy-"+UUID.randomUUID();String[] id={null};
+        try(ActivityScenario<IdeActivity> scenario=ActivityScenario.launch(new Intent(context,IdeActivity.class))){
+            for(int threshold:new int[]{-1,0,32768,-1})scenario.onActivity(activity->{
+                try{
+                    activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+                    IdeAgentConnections.Entry entry=id[0]==null?null:IdeAgentConnections.load(context).find(id[0]);
+                    AtomicBoolean saved=new AtomicBoolean();
+                    AlertDialog dialog=IdeAgentSettingsDialog.edit(activity,entry,()->saved.set(true));assertNotNull(dialog);
+                    if(entry==null){
+                        ((EditText)dialog.findViewById(R.id.ui_agent_connection_name)).setText(name);
+                        ((EditText)dialog.findViewById(R.id.ide_agent_url_input)).setText("http://127.0.0.1:1/v1");
+                        ((EditText)dialog.findViewById(R.id.ide_agent_key_input)).setText("isolated-context-test-key");
+                        ((EditText)dialog.findViewById(R.id.ide_agent_model_input)).setText("context-test");
+                    }else assertEquals(entry.settings.contextTriggerTokens<0?"":Integer.toString(entry.settings.contextTriggerTokens),((EditText)dialog.findViewById(R.id.ide_agent_context_trigger)).getText().toString());
+                    ((EditText)dialog.findViewById(R.id.ide_agent_context_window)).setText("1000000");
+                    ((EditText)dialog.findViewById(R.id.ide_agent_context_trigger)).setText(threshold<0?"":Integer.toString(threshold));
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                    assertTrue("Settings dialog must accept the threshold",saved.get());
+                    for(IdeAgentConnections.Entry candidate:IdeAgentConnections.load(context).entries)if(candidate.name.equals(name))id[0]=candidate.id;
+                    assertNotNull(id[0]);IdeAgentSettings actual=IdeAgentConnections.load(context).find(id[0]).settings;
+                    assertEquals(1000000,actual.contextWindow);assertEquals(threshold,actual.contextTriggerTokens);
+                    assertEquals(threshold,actual.wire().getInt("contextTriggerTokens"));
+                    assertEquals(0,actual.maxTokens);assertEquals(0,actual.taskTimeoutSeconds);
+                    assertEquals(0,actual.apiTimeoutSeconds);assertEquals(0,actual.thinkingTimeoutSeconds);
+                }catch(Exception error){throw new RuntimeException(error);}
+            });
+        }finally{if(id[0]!=null)IdeAgentConnections.remove(context,id[0]);}
     }
     private static void awaitTranscriptText(ActivityScenario<IdeActivity> scenario,IdeAgentPanel[] panel,String text)throws InterruptedException{
         AtomicBoolean found=new AtomicBoolean();long deadline=android.os.SystemClock.uptimeMillis()+5000;
