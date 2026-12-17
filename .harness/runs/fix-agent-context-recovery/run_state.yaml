@@ -1,0 +1,12 @@
+change_id: fix-agent-context-recovery
+stage: AwaitingAcceptance
+approval: Authorized_CurrentUserRepairRequest
+implementation: Complete
+verification: Passed_92Node_27Java_2DeviceUI_ProductionCompile_ControlledClientAndSDK
+strict_gate: Unavailable_MissingHarnessInfrastructure
+review: Approved_DirectSelfReview_WithWorkflowLimitations
+product_consistency: PendingUserAcceptance
+main_apk_deployment: NotPerformed
+user_conversation_or_settings_modified: false
+git: NotAuthorized_NotPerformed
+archive: NotAuthorized_NotPerformed

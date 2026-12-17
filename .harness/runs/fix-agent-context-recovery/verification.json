@@ -1,0 +1,120 @@
+{
+  "change_id": "fix-agent-context-recovery",
+  "baseline": "bfb4cd42cee76caba247a792c88715474ae00a79",
+  "source_sha256": {
+    "termux-ui/src/main/java/com/termux/ui/ide/agent/IdeAgentContextResolver.java": "37d2521b54dd0d83b97234edf92086df9be89fe4e0935ae44561a586cbc603aa",
+    "termux-ui/src/main/java/com/termux/ui/ide/agent/IdeAgentClient.java": "896667f90cbc30f6c425f22ff2e4a20f553ec514e33388412835d14f4ed915b3",
+    "termux-ui/src/main/assets/ide/agent/context-window.mjs": "13b01ebaf6c206b40e7995dfa7bd9e115374f4827b8e3b9ac6634078dd916367",
+    "termux-ui/src/main/assets/ide/agent/bridge.mjs": "4aa8b559a7ad0e46b27b0e05d6228fec82677ce74026f8d5f5067a08fed7de49",
+    "termux-ui/src/test/java/com/termux/ui/ide/agent/IdeAgentContextResolverTest.java": "f2fbdbbe6a957f812cb17b73e5c838b8c5ea04b1d697abe59291bc1cad1873ab",
+    "termux-ui/src/androidTest/java/com/termux/ui/activity/IdeAgentContextDeviceTest.java": "01d5c4c54187985b710d5294f76879c894bff6c697cd041a94745fbdb8b52f70",
+    "tools/ide/agent/test-context-recovery.mjs": "c62cad126fc754626010f08fc3e019156bd1539318cd28cb879e8ac439e15e7b",
+    "be/apis/agent-model-discovery.md": "07ee19e3ff96f015e1a827cf7d5bbbcbfe32b2461ee16c4b3eed3410f6fe7059"
+  },
+  "checks": {
+    "node": {
+      "passed": 92,
+      "log": "build/agent-tmp/fix-agent-context-recovery/node-final.log"
+    },
+    "java": {
+      "passed": 27,
+      "suites": {
+        "IdeAgentContextResolverTest": {
+          "tests": 8,
+          "failures": 0,
+          "errors": 0
+        },
+        "IdeAgentModelDiscoveryTest": {
+          "tests": 7,
+          "failures": 0,
+          "errors": 0
+        },
+        "IdeAgentSettingsTest": {
+          "tests": 12,
+          "failures": 0,
+          "errors": 0
+        }
+      },
+      "log": "build/agent-tmp/fix-agent-context-recovery/java-final.log"
+    },
+    "production_compile_and_test_apk": {
+      "result": "Passed_NativeOutputsReused",
+      "log": "build/agent-tmp/fix-agent-context-recovery/device-apk-isolated-final.log",
+      "test_apk_sha256": "3e5983ed5bed6f61498da9ed63235d1e884da5bbc418aec1249e128faf2ea77c",
+      "packaged_assets_match_source": {
+        "bridge.mjs": true,
+        "context-window.mjs": true
+      }
+    },
+    "device_ui": {
+      "passed": 2,
+      "device": "120.24.191.156:8055",
+      "test_package": "com.termux.ui.test",
+      "log": "build/agent-tmp/fix-agent-context-recovery/device-ui-tests.log",
+      "screenshot": "build/agent-tmp/fix-agent-context-recovery/context-recovery-ui.png",
+      "visual_review": "Confirmed_recovery_response_and_enabled_send"
+    },
+    "device_client_sdk": {
+      "result": "Passed",
+      "proof": "build/agent-tmp/fix-agent-context-recovery/device-recovery-proof.json",
+      "production_client_overrides_in_small_dex": true,
+      "fixture_removed": true,
+      "client": {
+        "sameInstanceTurns": 4,
+        "sources": [
+          "configured",
+          "detected",
+          "cached",
+          "detected"
+        ],
+        "windows": [
+          131072,
+          1048576,
+          1048576,
+          32768
+        ],
+        "queuedSteeringOrderPreserved": true,
+        "settingsUnchanged": true
+      },
+      "sdkHotRefresh": {
+        "sameBridgeProcess": true,
+        "failedLocalCapacityThenRecovered": true,
+        "recoveredMainRequests": 1,
+        "smallerWindowEnforced": true
+      },
+      "sdkMigration": {
+        "belowMillionTokenThreshold": true,
+        "durableTargetAndCursor": true,
+        "untrustedReasoningExcluded": true,
+        "resumedToCompletion": true
+      }
+    },
+    "strict_gate": {
+      "result": "Unavailable",
+      "exit": 127,
+      "reason": "Missing .harness/scripts/verify.sh",
+      "log": "build/agent-tmp/fix-agent-context-recovery/strict-gate.log"
+    },
+    "direct_review": {
+      "result": "Approved_WithWorkflowLimitations",
+      "findings": ".harness/runs/fix-agent-context-recovery/code-review-findings.yaml",
+      "independent_review": false
+    }
+  },
+  "boundaries": {
+    "main_apk_replaced": false,
+    "user_conversation_modified": false,
+    "user_settings_modified": false,
+    "real_provider_inference": false,
+    "git_stage_commit_push": false,
+    "archive": false,
+    "product_acceptance": "Pending",
+    "prior_qt_source_unchanged": true
+  },
+  "verification_history": [
+    "First resolver test run failed due missing module-local temporary root; fixed fixture root, 8 tests then passed",
+    "Unrelated existing Android tests reference missing ide_tools resource; compiled only the context UI tests and test runner/application via task-local Gradle init script",
+    "First two remote test APK install attempts timed out/failed at slow transfer; serial-only ADB reconnect and final longer isolated install succeeded in 59.7 seconds",
+    "Initial interrupted empty device fixture cleaned after reconnect; successful small-probe fixture and forwarding removed"
+  ]
+}

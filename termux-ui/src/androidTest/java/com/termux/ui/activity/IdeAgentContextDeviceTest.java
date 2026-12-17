@@ -59,7 +59,7 @@ public class IdeAgentContextDeviceTest {
                         public void runningChanged(){} public void finished(){} public String selection(){return "";}
                     },()->{});
                     root.addView(panel[0],new FrameLayout.LayoutParams(-1,-1));
-                    event(client[0],new JSONObject().put("type","context_usage").put("tokens",14000).put("trigger",32768).put("window",131072).put("source","estimated"));
+                    event(client[0],new JSONObject().put("type","context_usage").put("tokens",14000).put("trigger",32768).put("window",131072).put("source","estimated").put("windowSource","cached"));
                 }catch(Exception error){throw new RuntimeException(error);}
             });
             long deadline=android.os.SystemClock.uptimeMillis()+5000;
@@ -71,14 +71,18 @@ public class IdeAgentContextDeviceTest {
             scenario.onActivity(activity->{
                 try{
                     assertTrue("Context estimate must be accessible",hasDescription(panel[0],"14000"));
+                    assertTrue("Cached metadata must be identified",hasDescription(panel[0],"最近验证缓存"));
                     Method menu=IdeAgentPanel.class.getDeclaredMethod("menu",View.class);menu.setAccessible(true);menu.invoke(panel[0],panel[0].findViewById(R.id.ide_agent_history));
                 }catch(Exception error){throw new RuntimeException(error);}
             });
             onData(hasToString(context.getString(R.string.ide_agent_compact))).perform(click());
+            awaitCommand(commands,"compact",1);
             assertTrue(commands.toString(),commands.toString().contains("\"type\":\"compact\""));
             assertFalse(commands.toString().contains("\"type\":\"prompt\""));
             scenario.onActivity(activity->{
                 try{
+                    event(client[0],new JSONObject().put("type","context_usage").put("tokens",14000).put("trigger",702258).put("window",1048576).put("source","estimated").put("windowSource","detected"));
+                    assertTrue(client[0].contextInfo().contains("模型接口"));
                     event(client[0],new JSONObject().put("type","activity").put("phase","thinking"));
                     event(client[0],new JSONObject().put("type","context_compaction").put("phase","start").put("text","正在整理会话上下文"));
                 }catch(Exception error){throw new RuntimeException(error);}
@@ -112,6 +116,11 @@ public class IdeAgentContextDeviceTest {
             scenario.onActivity(activity->{
                 try{
                     client[0].compactContext();
+                }catch(Exception error){throw new RuntimeException(error);}
+            });
+            awaitCommand(commands,"compact",2);
+            scenario.onActivity(activity->{
+                try{
                     event(client[0],new JSONObject().put("type","context_compaction").put("phase","start").put("text","正在整理会话上下文"));
                     event(client[0],new JSONObject().put("type","context_compaction").put("phase","failed").put("text","上下文整理失败，原始记录已保留"));
                     event(client[0],new JSONObject().put("type","error").put("message","会话内容超过模型可用上下文，本轮未发送到模型"));
@@ -124,7 +133,11 @@ public class IdeAgentContextDeviceTest {
                 assertTrue(panel[0].findViewById(R.id.ide_agent_send).isEnabled());
                 ((EditText)panel[0].findViewById(R.id.ide_agent_prompt)).setText("失败后继续当前任务");
                 panel[0].findViewById(R.id.ide_agent_send).performClick();
-                assertTrue(client[0].running);assertTrue(commands.toString().contains("\"type\":\"prompt\""));
+                assertTrue(client[0].running);
+            });
+            awaitCommand(commands,"prompt",1);
+            scenario.onActivity(activity->{
+                assertTrue(commands.toString().contains("\"type\":\"context_config\""));
                 assertFalse(commands.toString().contains("\"type\":\"steer\""));
                 try{
                     event(client[0],new JSONObject().put("type","text").put("text","失败恢复后的回答"));
@@ -179,6 +192,11 @@ public class IdeAgentContextDeviceTest {
         do{scenario.onActivity(activity->found.set(hasText(panel[0].findViewById(R.id.ide_agent_transcript),text)));if(!found.get())Thread.sleep(30);}
         while(!found.get()&&android.os.SystemClock.uptimeMillis()<deadline);
         assertTrue("Missing body text: "+text,found.get());
+    }
+    private static void awaitCommand(StringWriter commands,String type,int count)throws InterruptedException{
+        String marker="\"type\":\""+type+"\"";long deadline=android.os.SystemClock.uptimeMillis()+10000;
+        while(commands.toString().split(java.util.regex.Pattern.quote(marker),-1).length-1<count&&android.os.SystemClock.uptimeMillis()<deadline)Thread.sleep(30);
+        assertTrue("Missing command "+type,commands.toString().split(java.util.regex.Pattern.quote(marker),-1).length-1>=count);
     }
     private static boolean hasText(View view,String text){if(view instanceof TextView&&((TextView)view).getText().toString().contains(text))return true;if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++)if(hasText(((ViewGroup)view).getChildAt(i),text))return true;return false;}
     private static void screenshot(Context context,String name)throws Exception{

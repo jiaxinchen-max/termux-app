@@ -41,7 +41,12 @@ public final class IdeAgentClient implements AutoCloseable {
     private final IdeAgentRuntime runtime;
     private final IdeAgentIdeTools ideTools;
     private final ExecutorService toolWorker=Executors.newSingleThreadExecutor(r->new Thread(r,"ide-agent-tools"));
+    private final ExecutorService metadataWorker=Executors.newSingleThreadExecutor(r->new Thread(r,"ide-agent-metadata"));
+    private final IdeAgentContextResolver contextResolver;
     private volatile IdeAgentSettings activeSettings;
+    private volatile String contextWindowSource="configured";
+    private boolean refreshingContext;
+    private String lastWindowState="";
     private volatile IdeAgentModelDiscovery modelDiscovery;
     private final LinkedHashMap<String,JSONObject> approvals=new LinkedHashMap<>(),children=new LinkedHashMap<>();
     private final ArrayDeque<JSONObject> ideGrants=new ArrayDeque<>();
@@ -102,6 +107,7 @@ public final class IdeAgentClient implements AutoCloseable {
         if(hostTools==null&&!"plan".equals(initial.mode))IdeAgentEnvironment.ensureProjectInstructions(this.context,this.project);
         runtime = new IdeAgentRuntime(this.context);ideTools=new IdeAgentIdeTools(this.context,this.project);
         store=new IdeAgentStore(testStorage==null?new File(context.getNoBackupFilesDir(),"ide-agent"):testStorage,this.project);
+        contextResolver=new IdeAgentContextResolver(store.root);
         IdeAgentStore.Conversation saved=store.current(fresh);conversationId=saved.id;
         state=store.directory(conversationId);transcript.append(saved.transcript);plan=saved.plan;
         title=saved.title;
@@ -156,7 +162,7 @@ public final class IdeAgentClient implements AutoCloseable {
         int length=message.length();for(String text:steering.values())length+=text.length();
         if(steering.size()>=8||length>64000)throw new IOException("待处理消息已满，请等待后再发送");
         String id=UUID.randomUUID().toString();steering.put(id,message);
-        try{if(ready)send(command("steer",message).put("id",id));}
+        try{if(ready&&!refreshingContext)send(command("steer",message).put("id",id));}
         catch(Exception error){steering.remove(id);throw error;}
         changed();
     }
@@ -202,15 +208,47 @@ public final class IdeAgentClient implements AutoCloseable {
     }
     public synchronized void prompt(String message) { start(message,false); }
     public synchronized void compactContext() { start("",true); }
+    private IdeAgentContextResolver.Resolution resolveContext(IdeAgentSettings settings)throws Exception {
+        if(closed)throw new InterruptedException();
+        status("读取模型上下文窗口");
+        IdeAgentModelDiscovery discovery=new IdeAgentModelDiscovery(context,settings.baseUrl,settings.apiKey,settings.apiTimeoutSeconds);
+        modelDiscovery=discovery;
+        try{
+            if(closed)throw new InterruptedException();
+            return contextResolver.resolve(settings,()->discovery.fetchContextWindow(settings.model));
+        }finally{discovery.close();modelDiscovery=null;}
+    }
+    private synchronized void applyContext(IdeAgentContextResolver.Resolution result){
+        if(closed)return;
+        activeSettings=result.settings;contextWindowSource=result.source;
+        String state=result.source+":"+result.settings.contextWindow;
+        if(!state.equals(lastWindowState)){
+            if(!"detected".equals(result.source))append("系统","本次未读取到模型窗口，使用"+("cached".equals(result.source)?"最近验证缓存":"连接设置")+"："+result.settings.contextWindow+" token；下次发送前会重新探测");
+            else if(!lastWindowState.isEmpty()&&!lastWindowState.startsWith("detected:"))append("系统","已重新读取模型窗口："+result.settings.contextWindow+" token");
+            lastWindowState=state;
+        }
+    }
+    private synchronized void sendTurn(String message,boolean maintenance,boolean updateContext)throws Exception {
+        if(closed)return;
+        if(updateContext)send(new JSONObject().put("type","context_config").put("contextWindow",activeSettings.contextWindow)
+            .put("contextTriggerTokens",activeSettings.contextTriggerTokens).put("contextWindowSource",contextWindowSource));
+        refreshingContext=false;status("处理中");
+        send(maintenance?new JSONObject().put("type","compact"):command("prompt",message));attachmentImages.remove(message);
+        for(Map.Entry<String,String> entry:steering.entrySet())send(command("steer",entry.getValue()).put("id",entry.getKey()));
+    }
     private synchronized void start(String message,boolean maintenance) {
         if (closed || running || !maintenance&&message.trim().isEmpty()) return;
         maintenanceOnly=maintenance;maintenanceInterrupted=interrupted;
         final IdeAgentSettings configured;
         try{configured=settings();if(!configured.configured())throw new IOException("请先配置模型服务");secret=configured.apiKey;}
         catch(Exception error){failed(error);return;}
-        activeSettings=effective(configured);reasoningPause="";correctingRequest=false;incompleteResponse=false;running=true;if(!maintenance){lastPrompt=message;append("你",message);append("Agent", "");}
+        activeSettings=effective(configured);reasoningPause="";correctingRequest=false;incompleteResponse=false;running=true;refreshingContext=true;if(!maintenance){lastPrompt=message;append("你",message);append("Agent", "");}
         main.removeCallbacks(deadline); if(configured.taskTimeoutSeconds>0)main.postDelayed(deadline, configured.taskTimeoutSeconds*1000L);
-        if (ready) { persist("running",!maintenance);if(closed)return;try { send(maintenance?new JSONObject().put("type","compact"):command("prompt",message)); } catch(Exception e){ failed(e); } return; }
+        if (ready) {
+            persist("running",!maintenance);if(closed)return;
+            metadataWorker.execute(()->{try{applyContext(resolveContext(effective(configured)));sendTurn(message,maintenance,true);}catch(Exception error){if(!closed)failed(error);}});
+            return;
+        }
         pending=message; status("准备 Agent");
         worker.execute(() -> {
             try {
@@ -226,14 +264,8 @@ public final class IdeAgentClient implements AutoCloseable {
                 if(closed)return;
                 File engine=runtime.prepare(this::status);
                 if(closed)return;
-                status("读取模型上下文窗口");
-                IdeAgentModelDiscovery discovery=new IdeAgentModelDiscovery(context,settings.baseUrl,settings.apiKey,settings.apiTimeoutSeconds);
-                modelDiscovery=discovery;
-                try{
-                    if(closed){discovery.close();return;}
-                    settings=settings.withDetectedContextWindow(discovery.fetchContextWindow(settings.model));
-                    activeSettings=settings;
-                }finally{discovery.close();modelDiscovery=null;}
+                IdeAgentContextResolver.Resolution resolution=resolveContext(settings);
+                applyContext(resolution);settings=resolution.settings;
                 if(closed)return;
                 Files.createDirectories(state.toPath());
                 IdeToolchain tools=new IdeToolchain(context);
@@ -248,7 +280,7 @@ public final class IdeAgentClient implements AutoCloseable {
                 Process child=builder.start(); process=child;
                 synchronized(this){ input=new BufferedWriter(new OutputStreamWriter(child.getOutputStream(),StandardCharsets.UTF_8)); }
                 Thread errors=new Thread(()->drainErrors(child),"ide-agent-stderr");errors.setDaemon(true);errors.start();
-                send(settings.wire().put("type","configure").put("project",project.getPath()).put("state",state.getPath()).put("engine",engine.getPath())
+                send(resolution.wire().put("type","configure").put("project",project.getPath()).put("state",state.getPath()).put("engine",engine.getPath())
                     .put("conversation",state.getPath()).put("userMemory",store.userMemory.getPath()).put("projectMemory",store.projectMemory.getPath())
                     .put("recoverPrompt",recovery).put("scope",hostTools==null?"ide":"ui").put("pageKind",hostTools==null?"":hostTools.pageKind()).put("hostGuide",hostTools==null?"":hostTools.guide()).put("environment",hostTools==null?IdeAgentEnvironment.snapshot(context,project,tools,environment):hostTools.guide()).put("toolchainGuide",hostTools==null?IdeAgentEnvironment.guideText(context):""));
                 try(InputStream stdout=child.getInputStream()) {
@@ -279,9 +311,7 @@ public final class IdeAgentClient implements AutoCloseable {
             case "ready":
                 if(event.optInt("protocol")!=1)throw new IOException("Agent 协议不匹配");
                 synchronized(this){
-                    ready=true;status("处理中");
-                    send(maintenanceOnly?new JSONObject().put("type","compact"):command("prompt",pending));attachmentImages.remove(pending);pending=null;
-                    for(Map.Entry<String,String> entry:steering.entrySet())send(command("steer",entry.getValue()).put("id",entry.getKey()));
+                    ready=true;sendTurn(pending,maintenanceOnly,false);pending=null;
                 }break;
             case "steering_rejected":
                 synchronized(this){String message=steering.remove(event.optString("id"));attachmentImages.remove(message);if(message!=null)append("追加指令未处理",message+"\n"+event.optString("message"));if(event.optBoolean("idle"))completeTurn();}break;
@@ -313,7 +343,8 @@ public final class IdeAgentClient implements AutoCloseable {
             case "checkpoint": persist(running?"running":"idle",false);break;
             case "plan": plan=event.getJSONArray("steps");persist(running?"running":"idle",false);changed();break;
             case "context_usage":
-                contextInfo="上下文约 "+event.optInt("tokens")+" token（"+("calibrated".equals(event.optString("source"))?"用量校准估算":"本地估算")+"），整理阈值 "+event.optInt("trigger")+"，模型窗口 "+event.optInt("window");changed();break;
+                String windowSource=event.optString("windowSource",contextWindowSource);
+                contextInfo="上下文约 "+event.optInt("tokens")+" token（"+("calibrated".equals(event.optString("source"))?"用量校准估算":"本地估算")+"），整理阈值 "+event.optInt("trigger")+"，模型窗口 "+event.optInt("window")+"，窗口来源："+("detected".equals(windowSource)?"模型接口":"cached".equals(windowSource)?"最近验证缓存（本次未读到）":"连接设置（本次未读到）");changed();break;
             case "context_compaction":synchronized(this){
                 String value=redact(event.optString("text")),phase=event.optString("phase");
                 boolean active="start".equals(phase)||"progress".equals(phase)||"recovering".equals(phase);
@@ -379,7 +410,7 @@ public final class IdeAgentClient implements AutoCloseable {
         if(closed)return;boolean wasRunning=running;closed=true;running=false;ready=false;approval=null;
         synchronized(clients){clients.remove(this);}
         synchronized(this){for(String message:steering.values())append("追加指令未处理 · 已停止",message);steering.clear();}if(lease!=null)persist((maintenanceOnly?maintenanceInterrupted:wasRunning||interrupted)?"interrupted":"idle",false);status("已停止");
-        main.removeCallbacks(deadline);runtime.cancel();IdeAgentModelDiscovery discovery=modelDiscovery;if(discovery!=null)discovery.close();ideTools.close(wasRunning);toolWorker.shutdownNow();
+        main.removeCallbacks(deadline);runtime.cancel();IdeAgentModelDiscovery discovery=modelDiscovery;if(discovery!=null)discovery.close();metadataWorker.shutdownNow();ideTools.close(wasRunning);toolWorker.shutdownNow();
         synchronized(this){approvals.clear();ideGrants.clear();}
         File owned=job;if(owned!=null)IdeSupervisor.stop(owned);
         synchronized(this){if(input!=null)try{input.close();}catch(IOException ignored){}}

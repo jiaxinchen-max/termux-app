@@ -1,0 +1,36 @@
+change_id: fix-agent-context-recovery
+baseline: bfb4cd42cee76caba247a792c88715474ae00a79
+stage: AwaitingAcceptance
+approval:
+  planning: 用户确认服务重启恢复，并要求补齐上一轮明确列出的窗口缓存、恢复重探测和检查点重建短板；四份规划落实该已确认范围
+  implementation: Authorized_CurrentUserRequest
+  git: Authorized_UserRequestedPush
+  deployment_main_apk: NotAuthorized
+  archive: NotAuthorized
+api_docs:
+  status: N/A
+  reason: 不新增或改变HTTP接口契约；仅补充现有be/apis/agent-model-discovery.md的客户端生命周期说明
+product_docs:
+  status: Required
+  documents: [docs/product/agent-context.md]
+  consistency:
+    status: Pending
+    evidence: .harness/runs/fix-agent-context-recovery/product-consistency-evidence.json
+    findings: .harness/runs/fix-agent-context-recovery/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable
+  impact: Agent本地上下文控制与私有容量缓存；不修改认证存储或用户会话
+  approval: 用户明确授权已说明的修复范围
+  rollback: 撤销本次代码；缓存可忽略，原始SDK日志不变
+strict_gate:
+  status: Unavailable
+  reason: 仓库缺少Harness引导、规则、strict verifier及OpenSpecCLI
+remote_refresh:
+  status: Unavailable_CurrentReadOnlyAuthFailure
+  previous_verified_baseline: bfb4cd42cee76caba247a792c88715474ae00a79
+verification:
+  status: Passed_WithWorkflowLimitations
+  evidence: .harness/runs/fix-agent-context-recovery/verification.json
+review:
+  status: Approved_DirectSelfReview
+  findings: .harness/runs/fix-agent-context-recovery/code-review-findings.yaml

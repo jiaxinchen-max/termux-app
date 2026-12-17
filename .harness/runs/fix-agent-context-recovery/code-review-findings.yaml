@@ -1,0 +1,10 @@
+schema: review_findings_v1
+change_id: fix-agent-context-recovery
+review_type: Implementation
+reviewer: DirectSelfReview
+result: APPROVED_WITH_WORKFLOW_LIMITATIONS
+findings: []
+limitations:
+  - IndependentReviewerNotUsed
+  - MissingHarnessBootstrapAndStrictVerifier
+  - ProductConsistencyPendingUserAcceptance

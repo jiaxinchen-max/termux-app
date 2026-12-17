@@ -134,7 +134,7 @@ function summaryFailure(result,maxTokens){
 
 /** The journal remains authoritative and complete. Only the provider's view changes. */
 export function contextWindow({config={},file,fixed=()=>({}),summarize,emit=()=>{},redact=value=>value,sleep=retrySleep,summaryOutputLimit=()=>2048}){
-  const limits=contextLimits(config);let checkpoint,pending,invalid=false,failedAt=-Infinity,failedTime=0,failedUser=-1,ratio=1,lastEstimate=0;
+  const limits=contextLimits(config);let checkpoint,pending,rebuild,invalid=false,migration=false,failedAt=-Infinity,failedTime=0,failedUser=-1,ratio=1,lastEstimate=0,lastFailure='';
   if(file&&fs.existsSync(file))try{
     const stat=fs.lstatSync(file);if(!stat.isFile()||stat.isSymbolicLink()||stat.size>128000)throw new Error('检查点无效');
     const saved=JSON.parse(fs.readFileSync(file,'utf8'));
@@ -142,13 +142,16 @@ export function contextWindow({config={},file,fixed=()=>({}),summarize,emit=()=>
     else if(saved.version===2){
       if(saved.committed!=null&&!commitValid(saved.committed))throw new Error('检查点格式无效');
       checkpoint=saved.committed??undefined;pending=saved.pending??undefined;
+      rebuild=saved.rebuild??undefined;
+      if(rebuild&&(!Number.isSafeInteger(rebuild.end)||rebuild.end<1||rebuild.serializer!==2||!digestValid(rebuild.digest))){rebuild=undefined;invalid=true;}
       if(pending&&(!Number.isSafeInteger(pending.start)||pending.start<0||!Number.isSafeInteger(pending.end)||pending.end<=pending.start||
         !Number.isSafeInteger(pending.cursor)||pending.cursor<1||pending.serializer!==2||!digestValid(pending.digest)||!digestValid(pending.basis)||!summaryValid(pending.summary))){pending=undefined;invalid=true;}
     }else throw new Error('检查点版本无效');
   }catch{checkpoint=undefined;invalid=true;}
   function save(committed,progress){
-    if(file)atomicText(file,JSON.stringify({version:2,committed:committed??null,pending:progress??null}));
-    checkpoint=committed;pending=progress;
+    const remaining=rebuild&&(committed?.cut??0)<rebuild.end?rebuild:undefined;
+    if(file)atomicText(file,JSON.stringify({version:2,committed:committed??null,pending:progress??null,...(remaining?{rebuild:remaining}:{})}));
+    checkpoint=committed;pending=progress;rebuild=remaining;
   }
   function apply(messages,state=checkpoint){
     if(!state)return messages;
@@ -159,18 +162,22 @@ export function contextWindow({config={},file,fixed=()=>({}),summarize,emit=()=>
     const local=estimate(fixed())+estimate(requestView(messages));lastEstimate=local;
     return Math.ceil(local*ratio);
   }
-  function report(tokens){emit({type:'context_usage',tokens,source:ratio>1?'calibrated':'estimated',window:limits.window,trigger:Number.isFinite(limits.trigger)?limits.trigger:limits.capacity});}
+  function report(tokens){emit({type:'context_usage',tokens,source:ratio>1?'calibrated':'estimated',window:limits.window,windowSource:config.contextWindowSource??'configured',trigger:Number.isFinite(limits.trigger)?limits.trigger:limits.capacity});}
   async function transform(messages,{signal,force=false}={}){
     signal?.throwIfAborted();
     const boundaries=safeBoundaries(messages);
     if(checkpoint&&(messages.length<checkpoint.cut||!boundaries.includes(checkpoint.cut)||fingerprint(messages,checkpoint.cut)!==checkpoint.digest)){
-      checkpoint=undefined;pending=undefined;invalid=true;
+      checkpoint=undefined;pending=undefined;rebuild=undefined;invalid=true;
     }
     // Old summaries may have laundered unfinished reasoning into durable facts.
     // Rebuild from the untouched journal; leave the disk checkpoint until a save succeeds.
     if(checkpoint&&checkpoint.serializer!==2&&messages.slice(0,checkpoint.cut).some(m=>
       failedAssistant(m)||Array.isArray(m.content)&&m.content.some(c=>c.type==='thinking'&&c.thinking?.trim()))){
-      checkpoint=undefined;pending=undefined;invalid=true;
+      rebuild={end:checkpoint.cut,digest:checkpoint.digest,serializer:2};
+      checkpoint=undefined;pending=undefined;invalid=true;migration=true;
+    }
+    if(rebuild&&(rebuild.end>=messages.length||!boundaries.includes(rebuild.end)||fingerprint(messages,rebuild.end)!==rebuild.digest)){
+      rebuild=undefined;pending=undefined;invalid=true;
     }
     if(pending){
       const source=serialize(messages.slice(pending.start,pending.end));
@@ -180,16 +187,17 @@ export function contextWindow({config={},file,fixed=()=>({}),summarize,emit=()=>
         pending=undefined;invalid=true;
       }
     }
-    if(invalid){emit({type:'context_compaction',phase:'invalid',text:'上下文整理检查点不可用，已保留完整历史并重新计算'});invalid=false;}
+    if(invalid){emit({type:'context_compaction',phase:'invalid',reason:migration?'serializer_upgrade':'checkpoint_invalid',text:migration?'旧版上下文摘要需要安全升级，将从原始记录重建；历史已保留':'上下文整理检查点不可用，已保留完整历史并重新计算'});invalid=false;migration=false;}
     let view=apply(messages),before=usage(view);const minimum=checkpoint?.cut??0,user=latestUser(messages);
     const fixedTokens=estimate(fixed()),keep=Math.max(1024,Math.min(32768,Math.floor(((Number.isFinite(limits.trigger)?limits.trigger:limits.capacity)-fixedTokens-MAX_SUMMARY)/3)));
-    const cut=Math.max(safeCut(messages,minimum,keep),pending?.end??minimum);
+    const overLimit=before>limits.trigger||before>limits.capacity;
+    const cut=Math.max(force||overLimit?safeCut(messages,minimum,keep):minimum,pending?.end??minimum,rebuild?.end??minimum);
     // Cool down repeated tool requests, never a new user command after a failure.
-    if((force||before>limits.trigger||before>limits.capacity)&&(force||user!==failedUser||before-failedAt>=4096&&Date.now()-failedTime>=30000)){
+    if((force||overLimit||rebuild&&Number.isFinite(limits.trigger))&&(force||user!==failedUser||before-failedAt>=4096&&Date.now()-failedTime>=30000)){
       if(cut>minimum){
         const original=before,started=Date.now();
         const progress=(phase,text)=>emit({type:'context_compaction',phase,before:original,text});
-        progress('start',pending?'正在恢复会话上下文整理，复用已保存进度':'正在整理会话上下文');
+        progress('start',pending?'正在恢复会话上下文整理，复用已保存进度':rebuild?'正在从原始记录安全重建旧版上下文摘要':'正在整理会话上下文');
         try{
           let learnedBudget=12000,learnedCompact=false,learnedOutput=Math.min(SUMMARY_BUDGET,Math.max(1,summaryOutputLimit()));
           const boundarySet=new Set(boundaries);
@@ -261,25 +269,33 @@ export function contextWindow({config={},file,fixed=()=>({}),summarize,emit=()=>
                     progress('recovering','正在恢复会话上下文整理：'+(overflow?'缩小输入分块':'缩短摘要并调整分块/输出预留')+'（剩余最多 '+(6-attempts)+' 次）');continue;
                   }
                 }
+                if(transient){
+                  const codes=[];for(let cause=metadata.error,n=0;cause&&n<6;cause=cause.cause,n++)if(/^(?:ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENETUNREACH|EHOSTUNREACH|ETIMEDOUT|UND_ERR_[A-Z_]+)$/.test(cause.code??''))codes.push(cause.code);
+                  throw new Error('模型连接暂时中断'+(codes.length?'（'+[...new Set(codes)].join('、')+'）':'')+'：'+reason);
+                }
                 throw error;
               }
             }
           }
           const after=usage(apply(messages));
-          failedAt=-Infinity;view=apply(messages);before=after;
+          failedAt=-Infinity;lastFailure='';view=apply(messages);before=after;
           emit({type:'context_compaction',phase:'complete',before:original,after,elapsed_ms:Date.now()-started,text:'会话上下文已整理：约 '+original+' → '+after+' token'});
         }catch(error){
           if(signal?.aborted)throw error;
-          view=apply(messages);before=usage(view);failedAt=before;failedTime=Date.now();failedUser=user;
+          view=apply(messages);before=usage(view);failedAt=before;failedTime=Date.now();failedUser=user;lastFailure=redact(String(error.message||error)).slice(0,300);
           emit({type:'context_compaction',phase:'failed',before,text:'上下文整理失败，'+(checkpoint||pending?'已完成进度已保存，下次从断点继续；':'')+'原始记录已保留：'+redact(String(error.message||error)).slice(0,300)});
         }
       }else if(force)emit({type:'context_compaction',phase:'skipped',before,text:'当前内容无需整理；当前用户要求和最新工具结果已保留'});
     }
     const tokens=usage(view);report(tokens);
-    if(tokens>limits.capacity)throw new Error('会话内容超过模型可用上下文，本轮未发送到模型。原始历史已保留，可重试整理或改用更大窗口模型；若最新输入、附件或固定提示本身超限，需减少内容后继续。');
+    if(tokens>limits.capacity)throw new Error((lastFailure?'上下文整理尚未完成：'+lastFailure+'。':'')+'会话内容超过模型可用上下文，本轮未发送到模型。当前本地窗口 '+limits.window+'，可用容量 '+limits.capacity+'，估算 '+tokens+' token。原始历史已保留，可在服务恢复后重试整理或确认模型窗口；若最新输入、附件或固定提示本身超限，需减少内容后继续。');
     return requestView(view);
   }
-  return {transform,limits,observe(usage){
+  return {transform,limits,configure(next){
+    const candidate={...config,...next},updated=contextLimits(candidate);
+    Object.assign(config,candidate);Object.assign(limits,updated);
+    failedAt=-Infinity;failedUser=-1;failedTime=0;
+  },observe(usage){
     const input=(usage?.input||0)+(usage?.cacheRead||0)+(usage?.cacheWrite||0);
     if(input>0&&lastEstimate>0)ratio=Math.max(ratio,Math.min(4,input/lastEstimate*1.1));
   }};

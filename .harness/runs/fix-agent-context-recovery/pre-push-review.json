@@ -1,0 +1,13 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "fix-agent-context-recovery",
+  "review_type": "PrePushDirectSelfReview",
+  "authorization": "用户明确要求推送代码",
+  "target": "refs/heads/master-x11-submodule-tmp",
+  "source_verification": "Recorded passing verification source fingerprints matched current files",
+  "findings": [],
+  "strict_gate": "Unavailable_MissingVerifier",
+  "remote_refresh": "Blocked_GitHubNotConfiguredInConnector",
+  "force_push": false,
+  "deployment": "NotAuthorized"
+}

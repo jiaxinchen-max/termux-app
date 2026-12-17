@@ -14,7 +14,7 @@ import { memoryContext, persistentSession, credentialSafeJson } from './context.
 import { createRequire } from 'node:module';
 import {decision,IDE_TOOLS,ideChannel,ideDefinitions,subagents,outputTransport} from './ide-tools.mjs';
 
-let contextControl,manualCompaction;
+let contextControl,manualCompaction,refreshContext;
 let session, key = '', root, checkedPath, active = false, closing = false, reasoningPaused=false, resetRecovery=()=>{};
 const approvals = new Map();
 const steering = new Map();
@@ -209,6 +209,16 @@ async function configure(config) {
     }
     emit(event);
   });
+  refreshContext=value=>{
+    const next={contextWindow:value.contextWindow,contextTriggerTokens:value.contextTriggerTokens,
+      contextWindowSource:value.contextWindowSource};
+    if(!Number.isSafeInteger(next.contextWindow)||!Number.isSafeInteger(next.contextTriggerTokens)||
+      !['detected','cached','configured'].includes(next.contextWindowSource))throw new Error('上下文配置无效');
+    const updated=contextLimits({...config,...next});
+    contextControl.configure(next);Object.assign(config,next);Object.assign(limits,updated);
+    modelRegistry.find('termux-ide',config.model).contextWindow=updated.window;
+    session.agent.state.model={...session.agent.state.model,contextWindow:updated.window};
+  };
   codePreview=toolCodeStream(mainEmit,redact);
   const activity=(phase,force=false)=>{const now=Date.now();if(force||now-lastActivity>=200){lastActivity=now;mainEmit({type:'activity',phase,thinking_chars:thinkingChars,argument_chars:argumentChars,elapsed_ms:now-responseStarted});}};
   session.subscribe(event => {
@@ -255,6 +265,10 @@ async function configure(config) {
 
 async function command(value) {
   if (value.type === 'configure') return configure(value);
+  if(value.type==='context_config'){
+    if(!session||active||manualCompaction)throw new Error('只能在空闲时更新上下文窗口');
+    refreshContext(value);return;
+  }
   if (value.type === 'ide_response') {ide.response(value);return;}
   if (value.type === 'approval_response') {
     const resolve = approvals.get(value.id);
