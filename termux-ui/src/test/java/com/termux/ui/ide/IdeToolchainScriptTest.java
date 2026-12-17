@@ -184,25 +184,152 @@ public class IdeToolchainScriptTest {
         assertEquals(0, runTarget("prepare-linux-native", "0", "qt6"));
         assertEquals(0, calls.length());
     }
-    @Test public void unprovisionedQtUsesTheRepositoryPackageForDevelopmentAndRuntime() throws Exception {
-        executable(new File(prefix, "bin/dpkg-query"), "test \"$3\" = x11-repo && echo installed\n");
+    private void qtInstallationPackages(boolean x11RepoInstalled) throws Exception {
+        if (x11RepoInstalled) Files.write(prefix.toPath().resolve("x11-repo-ready"), new byte[]{1});
+        executable(new File(prefix, "bin/dpkg-query"),
+            "test \"$3\" = x11-repo && test -f \"$PREFIX/x11-repo-ready\" && echo installed\n");
+        executable(new File(prefix, "package-uic"), oldOpenSslUic());
         executable(new File(prefix, "bin/apt-get"),
             "printf '%s\\n' \"$@\" >> \"$IDE_CALLS\"\n"
             + "if test \"$1\" = install; then\n"
+            + "  case \" $* \" in\n"
+            + "  *' x11-repo '*) touch \"$PREFIX/x11-repo-ready\" ;;\n"
+            + "  *' qt6-qtbase '*)\n"
+            + "  test -f \"$PREFIX/x11-repo-ready\" || exit 43\n"
             + "  mkdir -p \"$PREFIX/lib/cmake/Qt6Widgets\" \"$PREFIX/lib/qt6/plugins/platformthemes\" \"$PREFIX/include/vulkan\" \"$PREFIX/include/X11\"\n"
             + "  echo '# Qt Widgets config' > \"$PREFIX/lib/cmake/Qt6Widgets/Qt6WidgetsConfig.cmake\"\n"
             + "  echo theme > \"$PREFIX/lib/qt6/plugins/platformthemes/libqgtk3.so\"\n"
             + "  echo header > \"$PREFIX/include/vulkan/vulkan.h\"\n"
             + "  echo header > \"$PREFIX/include/X11/Xlib.h\"\n"
             + "  echo library > \"$PREFIX/lib/libX11.so\"\n"
-            + "  printf '#!/bin/bash\\nexit 0\\n' > \"$PREFIX/lib/qt6/uic\"\n"
-            + "  chmod +x \"$PREFIX/lib/qt6/uic\"\n"
+            + "  cp \"$PREFIX/package-uic\" \"$PREFIX/lib/qt6/uic\"\n"
+            + "  case \" $* \" in *' openssl '*) touch \"$PREFIX/openssl-ready\" ;; esac\n"
+            + "  ;;\n"
+            + "  esac\n"
             + "fi\n");
+    }
+    @Test public void unprovisionedQtUsesTheRepositoryPackageForDevelopmentAndRuntime() throws Exception {
+        qtInstallationPackages(true);
+        assertEquals(1, runTarget("check-linux-native", "0", "qt6"));
+        assertEquals(0, calls.length());
         assertEquals(0, runTarget("prepare-linux-native", "0", "qt6"));
         List<String> args = Files.readAllLines(calls.toPath());
-        assertTrue(args.containsAll(Arrays.asList("qt6-qtbase", "qt6-qtbase-gtk-platformtheme", "vulkan-headers", "libx11", "libc++")));
+        assertTrue(args.containsAll(Arrays.asList("qt6-qtbase", "qt6-qtbase-gtk-platformtheme", "vulkan-headers", "openssl", "libx11", "libc++")));
         assertFalse(args.contains("qt6-qtbase-cross-tools"));
         assertFalse(args.contains("gtk3"));
+        assertFalse(args.contains("full-upgrade"));
+        assertEquals(0, runTarget("check-linux-native", "0", "qt6"));
+        assertEquals(0, runTarget("prepare-linux-native", "0", "qt6"));
+        assertEquals(args, Files.readAllLines(calls.toPath()));
+    }
+    @Test public void qtFirstInstallationEnablesX11BeforeInstallingQtAndOpenSsl() throws Exception {
+        qtInstallationPackages(false);
+        assertEquals(0, runTarget("prepare-linux-native", "0", "qt6"));
+        List<String> args = Files.readAllLines(calls.toPath());
+        assertEquals(2, Collections.frequency(args, "update"));
+        assertEquals(2, Collections.frequency(args, "install"));
+        assertTrue(args.toString(), args.indexOf("x11-repo") < args.lastIndexOf("update"));
+        assertTrue(args.toString(), args.lastIndexOf("update") < args.indexOf("qt6-qtbase"));
+        assertTrue(args.containsAll(Arrays.asList("openssl", "--no-remove", "APT::Update::Error-Mode=any")));
+        assertEquals(0, runTarget("check-linux-native", "0", "qt6"));
+        assertEquals(0, runTarget("prepare-linux-native", "0", "qt6"));
+        assertEquals(args, Files.readAllLines(calls.toPath()));
+    }
+    @Test public void qtFirstInstallationStopsIfNewX11IndexCannotBeRefreshed() throws Exception {
+        executable(new File(prefix, "bin/dpkg-query"), "exit 1\n");
+        executable(new File(prefix, "bin/apt-get"),
+            "printf '%s\\n' \"$@\" >> \"$IDE_CALLS\"\n"
+            + "if test \"$1\" = install; then touch \"$PREFIX/x11-repo-added\"; fi\n"
+            + "if test \"$1\" = update && test -f \"$PREFIX/x11-repo-added\"; then\n"
+            + "  echo 'X11 index refresh failed' >&2; exit 44\n"
+            + "fi\n");
+        assertEquals(44, runTarget("prepare-linux-native", "0", "qt6"));
+        assertTrue(output, output.contains("X11 index refresh failed"));
+        List<String> args = Files.readAllLines(calls.toPath());
+        assertEquals(2, Collections.frequency(args, "update"));
+        assertEquals(1, Collections.frequency(args, "install"));
+        assertTrue(args.contains("x11-repo"));
+        assertFalse(args.contains("qt6-qtbase"));
+        assertFalse(args.contains("openssl"));
+    }
+    private void installedQt(String uic) throws Exception {
+        for (String path : Arrays.asList("lib/cmake/Qt6Widgets/Qt6WidgetsConfig.cmake",
+                "lib/qt6/plugins/platformthemes/libqgtk3.so", "include/vulkan/vulkan.h",
+                "include/X11/Xlib.h", "lib/libX11.so")) {
+            Path file = prefix.toPath().resolve(path);
+            Files.createDirectories(file.getParent());
+            Files.write(file, new byte[]{1});
+        }
+        executable(new File(prefix, "lib/qt6/uic"), uic);
+        executable(new File(prefix, "bin/dpkg-query"), "echo installed\n");
+    }
+    private String oldOpenSslUic() {
+        return "test -f \"$PREFIX/openssl-ready\" || { echo 'CANNOT LINK EXECUTABLE uic: libcrypto.so.4 not found' >&2; exit 127; }\necho 'uic 6.12.1'\n";
+    }
+    @Test public void qtWithOldOpenSslReportsLoaderErrorAndPreparationRepairsItOnce() throws Exception {
+        installedQt(oldOpenSslUic());
+        executable(new File(prefix, "bin/apt-get"),
+            "printf '%s\\n' \"$@\" >> \"$IDE_CALLS\"\n"
+            + "if test \"$1\" = install; then\n"
+            + "  case \" $* \" in *' openssl '*) touch \"$PREFIX/openssl-ready\" ;; esac\n"
+            + "fi\n");
+        assertEquals(1, runTarget("check-linux-native", "0", "qt6"));
+        assertTrue(output, output.contains("libcrypto.so.4 not found"));
+        assertTrue(output, output.contains(new File(prefix, "lib/qt6/uic").getPath()));
+        assertEquals(0, calls.length());
+        assertEquals(0, runTarget("prepare-linux-native", "0", "qt6"));
+        List<String> args = Files.readAllLines(calls.toPath());
+        assertTrue(args.toString(), args.containsAll(Arrays.asList("openssl", "qt6-qtbase", "libc++", "--no-remove",
+            "Dpkg::Options::=--force-confold", "APT::Update::Error-Mode=any")));
+        assertFalse(args.contains("full-upgrade"));
+        assertEquals(0, runTarget("check-linux-native", "0", "qt6"));
+        assertFalse(output, output.contains("libcrypto.so.4"));
+        assertEquals(0, runTarget("prepare-linux-native", "0", "qt6"));
+        assertTrue(output, output.contains("Existing qt6 development tools reused"));
+        assertEquals(args, Files.readAllLines(calls.toPath()));
+    }
+    @Test public void qtMissingOnlyVulkanDoesNotSelectQtOrOpenSsl() throws Exception {
+        installedQt("exit 0\n");
+        Files.delete(prefix.toPath().resolve("include/vulkan/vulkan.h"));
+        executable(new File(prefix, "bin/apt-get"),
+            "printf '%s\\n' \"$@\" >> \"$IDE_CALLS\"\n"
+            + "if test \"$1\" = install; then echo header > \"$PREFIX/include/vulkan/vulkan.h\"; fi\n");
+        assertEquals(0, runTarget("prepare-linux-native", "0", "qt6"));
+        List<String> args = Files.readAllLines(calls.toPath());
+        assertTrue(args.contains("vulkan-headers"));
+        assertFalse(args.contains("openssl"));
+        assertFalse(args.contains("qt6-qtbase"));
+        assertFalse(args.contains("full-upgrade"));
+    }
+    @Test public void qtPackageFailuresStopPreparationWithoutReportingReady() throws Exception {
+        installedQt(oldOpenSslUic());
+        for (String phase : Arrays.asList("update", "install")) {
+            Files.write(calls.toPath(), new byte[0]);
+            executable(new File(prefix, "bin/apt-get"),
+                "echo \"$1\" >> \"$IDE_CALLS\"\n"
+                + "if test \"$1\" = " + phase + "; then echo 'qt package maintenance failed' >&2; exit 42; fi\n");
+            assertEquals(42, runTarget("prepare-linux-native", "0", "qt6"));
+            assertEquals("update".equals(phase) ? Arrays.asList("update") : Arrays.asList("update", "install"),
+                Files.readAllLines(calls.toPath()));
+            assertTrue(output, output.contains("qt package maintenance failed"));
+            assertFalse(output, output.contains("development tools reused"));
+        }
+    }
+    @Test public void successfulAptMustNotMaskStillUnusableQt() throws Exception {
+        installedQt(oldOpenSslUic());
+        executable(new File(prefix, "bin/apt-get"), "echo \"$1\" >> \"$IDE_CALLS\"\n");
+        assertEquals(1, runTarget("prepare-linux-native", "0", "qt6"));
+        assertTrue(output, output.contains("libcrypto.so.4 not found"));
+        assertTrue(output, output.contains("Missing or unusable qt6"));
+        assertEquals(Arrays.asList("update", "install"), Files.readAllLines(calls.toPath()));
+    }
+    @Test public void customDesktopQtWithLoaderFailureIsNotUpgradedOrReplaced() throws Exception {
+        installedQt(oldOpenSslUic());
+        executable(new File(prefix, "bin/dpkg-query"), "echo '6.12.0-1+termuxkwin1'\n");
+        assertEquals(1, runTarget("prepare-linux-native", "0", "qt6"));
+        assertTrue(output, output.contains("Repair it from Desktop"));
+        assertTrue(output, output.contains("libcrypto.so.4 not found"));
+        assertEquals(0, calls.length());
     }
     @Test public void unpackedButUnusableClangdRepairsTheCppRuntimeBeforeReusingTools() throws Exception {
         executable(new File(prefix, "bin/clangd"), "test -f \"$PREFIX/cpp-runtime-ready\"\n");

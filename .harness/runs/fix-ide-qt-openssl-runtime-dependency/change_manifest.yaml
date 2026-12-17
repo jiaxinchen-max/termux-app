@@ -1,0 +1,40 @@
+change_id: fix-ide-qt-openssl-runtime-dependency
+baseline: bfb4cd42cee76caba247a792c88715474ae00a79
+remote_branch: master-x11-submodule-tmp
+remote_baseline_verified: bfb4cd42cee76caba247a792c88715474ae00a79
+stage: AwaitingAcceptance
+approval:
+  planning: 已说明定向升级及兼容包、依赖补齐、真实诊断和模拟器验证，用户明确要求据此修复；四项规划落实该已确认范围
+  implementation: Authorized_CurrentUserRequest
+  installation_integration: 用户明确要求将修复落实到工具链安装链路，覆盖首次安装与正常准备入口；不扩展到全量升级或APK部署
+  emulator_package_repair: Authorized_CurrentUserRequest_8055Only
+  git: Authorized_UserRequestedPush
+  apk_deployment: NotAuthorized
+  archive: NotAuthorized
+api_docs:
+  status: N/A
+  reason: 本地工具链脚本和错误诊断，不变更HTTP契约
+product_docs:
+  status: Required
+  documents: [docs/product/android-development.md]
+  planned_knowledge: Qt依赖定向同步、检查错误和健康环境复用
+  consistency:
+    status: Pending
+    evidence: .harness/runs/fix-ide-qt-openssl-runtime-dependency/product-consistency-evidence.json
+    findings: .harness/runs/fix-ide-qt-openssl-runtime-dependency/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable
+  impact: 仅原生工具链脚本及测试；8055包维护影响Termux共用库
+  approval: 用户明确批准前述修复范围，包含模拟器定向OpenSSL升级
+  rollback: 撤销源码差异；不自动降级或卸载设备共享包
+  verification: 脚本隔离测试、编译和8055真实Qt项目编译
+strict_gate:
+  status: Unavailable
+  reason: 仓库缺少Harness引导、规则、strict verifier及OpenSpecCLI
+verification:
+  status: Passed_51Tests_PackagedAssets_CurrentScriptEmulatorReuse_WithWorkflowLimitations
+  evidence: .harness/runs/fix-ide-qt-openssl-runtime-dependency/installation-integration-verification.json
+  prior_device_repair_evidence: .harness/runs/fix-ide-qt-openssl-runtime-dependency/verification.json
+review:
+  status: Approved_DirectSelfReview
+  findings: .harness/runs/fix-ide-qt-openssl-runtime-dependency/code-review-findings.yaml

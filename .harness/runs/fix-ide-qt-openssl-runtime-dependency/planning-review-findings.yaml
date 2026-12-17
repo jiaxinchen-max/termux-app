@@ -1,0 +1,5 @@
+schema: review_findings_v1
+change_id: fix-ide-qt-openssl-runtime-dependency
+review_type: DirectSelfReview
+decision: ApprovedWithinConfirmedScope_WithWorkflowLimitations
+findings: []

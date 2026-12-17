@@ -51,9 +51,18 @@ check_android() {
   "$IDE_AAPT2" version
 }
 check_qt_runtime() {
-  test -s "$PREFIX/lib/cmake/Qt6Widgets/Qt6WidgetsConfig.cmake" &&
-    test -s "$PREFIX/lib/qt6/plugins/platformthemes/libqgtk3.so" &&
-    test -x "$PREFIX/lib/qt6/uic" && "$PREFIX/lib/qt6/uic" --version >/dev/null 2>&1
+  local diagnostic
+  test -s "$PREFIX/lib/cmake/Qt6Widgets/Qt6WidgetsConfig.cmake" || {
+    echo "Missing Qt Widgets configuration: $PREFIX/lib/cmake/Qt6Widgets/Qt6WidgetsConfig.cmake"; return 1;
+  }
+  test -s "$PREFIX/lib/qt6/plugins/platformthemes/libqgtk3.so" || {
+    echo "Missing Qt GTK platform theme: $PREFIX/lib/qt6/plugins/platformthemes/libqgtk3.so"; return 1;
+  }
+  test -x "$PREFIX/lib/qt6/uic" || { echo "Missing executable Qt uic: $PREFIX/lib/qt6/uic"; return 1; }
+  if ! diagnostic=$("$PREFIX/lib/qt6/uic" --version 2>&1); then
+    printf 'Cannot run Qt uic: %s\n%s\n' "$PREFIX/lib/qt6/uic" "$diagnostic"
+    return 1
+  fi
 }
 check_graphics() {
   case "$1" in
@@ -93,12 +102,13 @@ prepare_linux_native() {
   case "$profile" in
     java-console|c-console|cpp-console) graphics=() ;;
     gtk3) graphics=(pkg-config gtk3 glib) ;;
-    qt6) graphics=(qt6-qtbase qt6-qtbase-gtk-platformtheme vulkan-headers) ;;
+    # Select OpenSSL explicitly: older releases can satisfy Qt's unversioned dependency but lack its ABI.
+    qt6) graphics=(qt6-qtbase qt6-qtbase-gtk-platformtheme vulkan-headers openssl) ;;
     *) echo 'Unknown Linux graphics profile.'; return 2 ;;
   esac
   if test "${#graphics[@]}" -gt 0 && ! check_graphics "$profile"; then
     if test "$profile" = qt6; then
-      if check_qt_runtime; then
+      if check_qt_runtime >/dev/null 2>&1; then
         graphics=(vulkan-headers)
       else
         version=$(dpkg-query -W -f='${Version}' qt6-qtbase 2>/dev/null || true)

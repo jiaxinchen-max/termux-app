@@ -1,0 +1,12 @@
+change_id: fix-ide-qt-openssl-runtime-dependency
+stage: AwaitingAcceptance
+planning: Complete_ConfirmedScope_ManualArtifacts
+implementation: Complete
+verification: Passed_51Tests_Compilation_PackagedAssets_CurrentScriptEmulatorReuse
+review: Approved_DirectSelfReview
+strict_gate: Unavailable_MissingRepositoryWorkflowAndVerifier
+product_consistency: Pending_UserAcceptance
+device: 8055_Repaired_ActualProductionScript_RegularAPKNotReplaced
+git: Authorized_PendingCommitAndPush
+archive: NotAuthorized
+installation_integration: Complete_ExplicitQtOpenSslDependencies_UIAndAgentShareProductionScript

@@ -1,0 +1,74 @@
+{
+  "change_id": "fix-ide-qt-openssl-runtime-dependency",
+  "baseline": "bfb4cd42cee76caba247a792c88715474ae00a79",
+  "approval": "User_据此修复",
+  "tests": {
+    "suite": "com.termux.ui.ide.IdeToolchainScriptTest",
+    "tests": 49,
+    "failures": 0,
+    "errors": 0,
+    "new_tests": 5,
+    "before_fix_failures": 3,
+    "gradle": "Passed_Offline_TestDebugUnitTest_AndRequiredCompilation",
+    "xml": "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.ide.IdeToolchainScriptTest.xml"
+  },
+  "shell_syntax": "Passed_bash_n",
+  "device": {
+    "serial": "120.24.191.156:8055",
+    "packages": {
+      "openssl": "1:4.1.1",
+      "openssl3": "3.6.5",
+      "qt6-qtbase": "6.12.1-1"
+    },
+    "pre_repair_production_script": "Failed_WithActual_libcrypto.so.4_Diagnostic",
+    "production_script_preparation": "Passed_ActualPackageRepair",
+    "repeat_preparation": "Passed_ExistingToolsReused",
+    "tools": {
+      "uic": "6.12.1",
+      "moc": "6.12.1",
+      "rcc": "6.12.1"
+    },
+    "exact_ide_qt_template": "CMake_Ninja_CompiledAndLinked",
+    "extended_generators": "Passed_AUTOUIC_AUTOMOC_AUTORCC_CompiledLinkedAndOffscreenRuntime",
+    "apk": "NotReplaced",
+    "user_projects": "NotModified",
+    "xiaomi11": "NotAccessed",
+    "package_audit": "Passed_NoOutput",
+    "source_script_sha256_matched": true,
+    "ui_click_regression": "NotPerformed_UsedRealProductionScriptAndNativeCMake"
+  },
+  "fixture_correction": {
+    "initial_failure": "Extra probe header used a single-line Q_OBJECT; CMake AUTOMOC did not recognize it; missing vtable/metaObject at link",
+    "correction": "Put Q_OBJECT on a separate line in the temporary probe header; no business code changed for this correction",
+    "evidence": [
+      "build/agent-tmp/qt-dependencies/device-build-verification.log",
+      "build/agent-tmp/qt-dependencies/generator-probe-fixed.h"
+    ],
+    "result": "Passed_AfterTemporaryHeaderCorrection"
+  },
+  "strict_gate": {
+    "status": "Unavailable",
+    "reason": "MissingRepositoryHarnessBootstrapAndVerifier_OpenSpecCLI"
+  },
+  "product_consistency": "Pending_UserAcceptance",
+  "review": "DirectSelfReview_NoOpenFindings",
+  "git": "NotCommittedOrPushed",
+  "sha256": {
+    "termux-ui/src/main/assets/ide/toolchain.sh": "f186e21f39b526e2d44f3b54f79480cc019e55c12e19d018e180c0162450609c",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeToolchainScriptTest.java": "922370cfe5050be19056494eafb2b88b457263108a7484722f1f84723bb24f95",
+    "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.ide.IdeToolchainScriptTest.xml": "38b3cb7a906ee8d3a5556ebc3c4af6b18cbc63e964d97873fe03205db618f181",
+    "build/agent-tmp/qt-dependencies/junit-before-fix.log": "4b0243c8249b4cfaeffc723df0d7e97cb0755e52d2e401fe74ad0fa90733cc45",
+    "build/agent-tmp/qt-dependencies/junit-after-fix.log": "d51d4aa5c625806bcdb424223745854b9e4138c61b9748cd8f1ac5c56a8efbca",
+    "build/agent-tmp/qt-dependencies/gradle-focused.log": "bb884c4ee1b64d32529d0387234269fc89da9940a02ab16d1feecc1cf45a5ca7",
+    "build/agent-tmp/qt-dependencies/device-fixed-script-before-repair.log": "e8c708354bc28041bd0fe091b9c154652a54c31f8e58c175b69c1899b81c2faf",
+    "build/agent-tmp/qt-dependencies/device-prepare-fixed-script.log": "8870dafbdaad4f94e1d6187e417fea52601d380c443e996053e4ee270dd97129",
+    "build/agent-tmp/qt-dependencies/device-build-verification.log": "17715a1289be7c7d6385303df9ed39d103615e1f8c952cdbec46eddabd0407a7",
+    "build/agent-tmp/qt-dependencies/generator-probe-fixed.h": "7b4d5d426e16a571449d839851fd24828946ecc678842284668119417ce0bc73",
+    "build/agent-tmp/qt-dependencies/device-generator-rebuild.log": "aaae7100e4f655eb6fd6380ff05b47da4e930e285dc52965838204cb22042d50",
+    "build/agent-tmp/qt-dependencies/device-final-state.log": "1035937757df8fffbdb7ab0ee5a8b39267b04be0f7e17015b183ecc533c9b93a",
+    "openspec/changes/fix-ide-qt-openssl-runtime-dependency/design.md": "467463311f75ffaec2c3595979b489817171e06d080793a3896832f0f8785875",
+    "openspec/changes/fix-ide-qt-openssl-runtime-dependency/proposal.md": "84dbea42f1bbc8d3de5c89793d10b0a84b1c5a8326eb02e06b0f15fcaa32d001",
+    "openspec/changes/fix-ide-qt-openssl-runtime-dependency/tasks.md": "7317ecc5102038549b7a51064221c5860e9c6f445bb81ddcf4f5efc2bfbf12e9",
+    "openspec/changes/fix-ide-qt-openssl-runtime-dependency/specs/ide-toolchain-preparation/spec.md": "a025c44bc12ef4c847535991747adfa479564f593e62a711a1aa82d3454e16f9"
+  }
+}
