@@ -32,8 +32,12 @@ ensure_games_wine_fonts() {
         [ "${_registered_font##*/}" = NotoSansCJK-Regular.ttc ] &&
             [ -f "$_registered_font" ] && [ -r "$_registered_font" ]
     }
-    [ -f "$_font_marker" ] && _font_registry_is_persisted && return 0
-    echo "ERROR: Native prebuilt prefix font state is invalid."
+    _font_helper_dir="${GAMES_RUNTIME_SCRIPT_DIR:-${SCRIPT_DIR:-}}"
+    if [ -f "$_font_marker" ] && _font_registry_is_persisted &&
+       PYTHONDONTWRITEBYTECODE=1 "$PREFIX/bin/python" "$_font_helper_dir/repair_wine_fonts.py" --check --prefix "$WINEPREFIX"; then
+        return 0
+    fi
+    echo "ERROR: Native font repair required. Stop Wine and use Repair fonts in Wine settings."
     return 1
 }
 

@@ -15,6 +15,29 @@ FONT_PATHS = ['drive_c/windows/Fonts/'+filename for filename in
 
 
 class ProtonFontTests(unittest.TestCase):
+    def test_all_native_candidates_drop_guest_paths_and_cover_monospace_without_changing_payloads(self):
+        for source in sorted((HERE/'native-prefix-assets').iterdir()):
+            with self.subTest(engine=source.name), tempfile.TemporaryDirectory() as folder:
+                candidate = Path(folder)/'candidate'
+                metadata = fonts.repair_bundle(source, candidate)
+                self.assertEqual(metadata['provenance']['fontConfigurationVersion'], 3)
+                original = json.loads((source/'bundle.json').read_text())
+                for key in ('winePackage', 'prefixComponentId', 'componentVersion',
+                            'sourceComponentSha256', 'wineRuntimeFiles'):
+                    self.assertEqual(metadata[key], original[key])
+                self.assertEqual(metadata['prefixComponentVersion'], original.get('prefixComponentVersion', 1))
+                records = {r['path']: r for r in json.loads((candidate/'manifest.json').read_text())}
+                with tarfile.open(candidate/'delta.tgz') as tar:
+                    for hive in ('system.reg', 'user.reg'):
+                        text = tar.extractfile(hive).read().decode()
+                        self.assertNotIn('Z:\\\\usr\\\\share\\\\fonts', text)
+                        self.assertNotIn('Z:\\\\home\\\\', text)
+                        parsed = fonts.sections(text)
+                        for base in (fonts.BASE, fonts.WOW):
+                            for family in ('Courier New', 'Consolas', 'Lucida Console'):
+                                self.assertIn('NotoSansCJK-Regular.ttc', parsed[base+'FontLink\\\\SystemLink'][fonts.quote(family)])
+                        self.assertEqual(text, fonts.normalize(text, hive, records))
+
     def test_stale_paths_are_relocated_only_when_font_is_packaged(self):
         text = ('WINE REGISTRY Version 2\n#arch=win64\n\n['+fonts.BASE+'Fonts]\n'
                 '"Arial (TrueType)"="Z:\\\\usr\\\\share\\\\fonts\\\\arial.ttf"\n'
@@ -73,7 +96,7 @@ class ProtonFontTests(unittest.TestCase):
                 text = raw.decode()
                 self.assertNotIn('Z:\\\\usr\\\\share\\\\fonts', text)
                 self.assertNotIn('Z:\\\\home\\\\user\\\\workspace', text)
-                result = fonts.sections(text)
+                result = fonts.sections(fonts.normalize(text, hive, manifest))
                 for base in (fonts.BASE, fonts.WOW):
                     links = result[base+'FontLink\\\\SystemLink']
                     for family in fonts.SANS_FAMILIES+fonts.SERIF_FAMILIES:

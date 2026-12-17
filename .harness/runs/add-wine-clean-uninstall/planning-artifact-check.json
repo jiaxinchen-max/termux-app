@@ -1,0 +1,77 @@
+{
+  "change_id": "add-wine-clean-uninstall",
+  "scope": "PlanningAndRunEvidenceIntegrity_NotStrictGate",
+  "status": "Passed",
+  "checks": [
+    {
+      "path": "openspec/changes/add-wine-clean-uninstall/design.md",
+      "bytes": 3824,
+      "sha256": "317ab560c0c7ea7dc4674990e7d1716fd485cca157601a758e601188de8135c2"
+    },
+    {
+      "path": "openspec/changes/add-wine-clean-uninstall/proposal.md",
+      "bytes": 1574,
+      "sha256": "f50d7347de57fbbe5c837485c50adca1d7e4c00baa269c266058da943691b222"
+    },
+    {
+      "path": "openspec/changes/add-wine-clean-uninstall/specs/wine-clean-uninstall/spec.md",
+      "bytes": 2796,
+      "sha256": "24622babbbaa28aaf3e150872e90f5df4dd6db5f334bbffb1a302e4bf97baa9b"
+    },
+    {
+      "path": "openspec/changes/add-wine-clean-uninstall/tasks.md",
+      "bytes": 1570,
+      "sha256": "6a26bbab70db0663a96aed4540ccd36bcbff435556df61bc144f1489ea37c8b1"
+    },
+    {
+      "path": ".harness/runs/add-wine-clean-uninstall/change_manifest.yaml",
+      "bytes": 2573,
+      "sha256": "f82108ec71b1f9883fd336926831256015bea06fae29a9fdd0ffc7833aa163aa"
+    },
+    {
+      "path": ".harness/runs/add-wine-clean-uninstall/implementation-review-findings.yaml",
+      "bytes": 522,
+      "sha256": "141f72d1743124f41233ee0ed9e65205edb209adbaf81c6691a71d6465eaefd8"
+    },
+    {
+      "path": ".harness/runs/add-wine-clean-uninstall/implementation-review.md",
+      "bytes": 2874,
+      "sha256": "c340c9de21f12b0d79d85e8db98217c9d1716789aa7e2c181280e6e099304255"
+    },
+    {
+      "path": ".harness/runs/add-wine-clean-uninstall/planning-review-findings.yaml",
+      "bytes": 532,
+      "sha256": "bcf7bd02c5e92e22fd7ac89376dca4638630c5fe03b76ac20fc6971aac6d4f86"
+    },
+    {
+      "path": ".harness/runs/add-wine-clean-uninstall/planning-review.md",
+      "bytes": 411,
+      "sha256": "20e10913a6e728f14d7d25ca727d3f4759459499f9fdbfed654966c6ebe13892"
+    },
+    {
+      "path": ".harness/runs/add-wine-clean-uninstall/pre-push-review-findings.yaml",
+      "bytes": 265,
+      "sha256": "bd38c2f932fa6ad3d25d9d0860488beda56b7ff5cb24b8c80d56dca1e2f3e749"
+    },
+    {
+      "path": ".harness/runs/add-wine-clean-uninstall/pre-push-review.json",
+      "bytes": 12336,
+      "sha256": "73117836506d84a8a0f1d52ac3d31200fd4751270ee9f87f87691c8559e4fa44"
+    },
+    {
+      "path": ".harness/runs/add-wine-clean-uninstall/run_state.yaml",
+      "bytes": 561,
+      "sha256": "dea27d4f51b1fd02683770b6248f54cf156f2b88880ef011946d0ee92b8597a8"
+    },
+    {
+      "path": ".harness/runs/add-wine-clean-uninstall/summary.md",
+      "bytes": 1566,
+      "sha256": "660694a88dd0c5f3f799fa23ae261a1aa449325e42aee53b5192501927023268"
+    }
+  ],
+  "limitations": [
+    "NotOpenSpecCliValidation",
+    "NotHarnessStrictGate",
+    "ProductConsistencyPendingFinalAcceptance"
+  ]
+}

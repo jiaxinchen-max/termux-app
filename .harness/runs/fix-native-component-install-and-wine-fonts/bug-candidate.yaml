@@ -1,0 +1,16 @@
+change_id: fix-native-component-install-and-wine-fonts
+repair_requested: true
+observations:
+  openssl: 截图显示openssl.cnf配置冲突提示，生产Native安装缺少dpkg配置决策
+  wine10: 新打包配方生成四处TAR硬链接；小米11正式任务与正常应用域SELinux审计确认link操作被拒绝；旧正式包无硬链接
+  fonts: 截图中文标题可见而部分正文方框；预制registry确有无效PRoot字体路径和不完整回退
+not_confirmed:
+  - 不能认定Wine10压缩包损坏或空间不足
+  - 不能认定hex7序列化是字体根因，上游Wine10明确支持
+  - 安装回归原因已确认，但修正包的隔离提取与正式安装、实际游戏兼容需分别验证
+implementation:
+  approval: Approved_User_批准
+  openssl: Implemented_NoninteractivePreserveLocalConfig_24TestsPassed
+  wine10: Implemented_AndroidCompatibleNoHardlinkPackager_VulkanBytesPreserved_Published_ExactArchiveJvmPassed_AndroidPending
+  fonts: Implemented_NewPrefixNormalizationAndExplicitBackedUpRepair
+next: 修正运行时和五个环境包已原地发布，组件库索引及匹配APK已更新；用户手动安装后验证小米11正式提取、游戏与原安装器视觉效果

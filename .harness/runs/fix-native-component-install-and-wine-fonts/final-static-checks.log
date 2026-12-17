@@ -1,0 +1,4 @@
+PASS git diff --check
+PASS sh -n termux-ui/src/main/assets/local-games/install_termux_glibc_runtime.sh
+PASS sh -n termux-ui/src/main/assets/local-games/glibc_prefix_extras.sh
+PASS bash -n termux-ui/scripts/test-start-local-game.sh

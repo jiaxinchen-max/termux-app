@@ -1,0 +1,48 @@
+change_id: add-wine-clean-uninstall
+baseline: b51a2c9fabc99feadd61c8c522f61da7cb0bc4d8
+checkout: DetachedHead_PreserveExistingChanges
+remote_branch: master-x11-submodule-tmp
+remote_baseline_verified: b51a2c9fabc99feadd61c8c522f61da7cb0bc4d8
+stage: AwaitingFinalAcceptance
+approval:
+  planning: Authorized_UserRequestedWineCleanUninstall
+  implementation: Authorized_UserCorrection_UninstallMeansCompleteRemoval
+  device_data_deletion: NotAuthorized
+  deployment: NotAuthorized
+  git: Authorized_User_好了推送代码
+  archive: NotAuthorized
+api_docs:
+  status: N/A
+  reason: 仅本地Android组件卸载界面与Intent命令扩展，不增加或修改HTTP契约
+product_docs:
+  status: Required
+  documents: [docs/product/wine-runtime.md]
+  planned_knowledge: 各Wine彻底清除范围、C盘数据删除提示、共享依赖保留、重试恢复及重装行为
+  consistency:
+    status: Pending
+    evidence: .harness/runs/add-wine-clean-uninstall/product-consistency-evidence.json
+    findings: .harness/runs/add-wine-clean-uninstall/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable
+  impact: 涉及运行时进程停止与不可恢复的prefix文件删除；精确归属、确认范围及共享文件保护为实施约束
+  approval: Authorized_UserCorrection_EngineOwnedDataDeletion
+  rollback: 业务代码可回退，已删除C盘不能由代码恢复；仅可使用用户事先备份
+  verification: 非Wine卸载不变、归属安全、互斥恢复、部分失败、模板重装及Robolectric界面验证；真机未验证
+strict_gate:
+  status: Unavailable
+  reason: 仓库缺少Harness引导文件与严格脚本、OpenSpecCLI及基线specs
+review:
+  status: ImplementationDirectSelfReviewComplete_NotIndependent
+  findings: .harness/runs/add-wine-clean-uninstall/implementation-review-findings.yaml
+dependencies:
+  related_change: fix-native-wine-prefix-audio-drivers
+  boundary: 不将此前音频规划视为已批准；本变更只保证用户明确清除后的新安装路径
+verification:
+  implementation_tests: Passed_34JVM_34Python
+  evidence: build/agent-tmp/wine-clean-uninstall/apk-verification.json
+  apk_build: Passed_Arm64Debug_ExistingX11NativeOutputReused
+  apk_signature_alignment_testOnly: Passed_SameSigner_TestOnlyFalse
+  ui: RobolectricPassed_NotPhysicalDevice
+  baseline_limitation: 既有RuntimeComponentVersionsTest断言Native默认Box64为0.2.8，与未修改的HEAD默认0.4.4冲突；不声明全量测试通过
+  device_clean_uninstall: NotRun_NotAuthorized
+  actual_game_sound: Unresolved

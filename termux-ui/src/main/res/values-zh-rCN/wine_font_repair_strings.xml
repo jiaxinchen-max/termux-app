@@ -1,0 +1,9 @@
+<resources>
+    <string name="wine_font_repair">修复字体</string>
+    <string name="wine_font_repair_tooltip">停止 Wine 后，修复此容器的中文字体路径和回退，并保留注册表备份。</string>
+    <string name="wine_font_repair_confirmation">请先停止 Wine。是否备份并修复此容器的受管理字体注册表项？保留游戏、存档与自定义字体。</string>
+    <string name="wine_font_repair_save_first">请先保存运行参数，再修复字体。</string>
+    <string name="wine_font_repair_running">正在修复字体…</string>
+    <string name="wine_font_repair_success">字体修复完成。注册表备份保存在容器的 termux-boxmeta/font-repair-backups 目录。</string>
+    <string name="wine_font_repair_error">字体修复失败。请停止 Wine 和其他维护任务后重试。注册表备份会保留；中断的修复会在重试前恢复。</string>
+</resources>

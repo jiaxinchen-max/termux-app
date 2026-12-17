@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="component_uninstall_wine_confirm">Uninstall %1$s and delete all its C drives, installed dependencies, registry data and saves? Its runtime, prefix templates and downloads will also be removed. External game files and shared system components will be kept. This cannot be undone.</string>
+    <string name="component_actions_clear_wine_data">Clear Wine data</string>
+    <string name="component_clear_wine_data_confirm">Delete all C drives, dependencies, registry data, saves and cached templates for %1$s? The built-in engine and shared system will be kept. This cannot be undone.</string>
+    <string name="component_wine_data_cleared">Wine data cleared</string>
+</resources>

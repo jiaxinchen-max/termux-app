@@ -1,0 +1,11 @@
+schema: review_findings_v1
+change_id: add-wine-clean-uninstall
+review_type: Implementation_DirectSelfReview
+status: Complete_NoOpenMustFix
+findings: []
+limitations:
+  - 直接源码自审，非独立审查
+  - 严格Harness门禁缺失，不能以局部校验代替
+  - 界面仅Robolectric验证；未在模拟器或小米11安装/卸载
+  - 扩展测试存在既有Box64默认值断言不一致，详见baseline-test-limitation.md
+  - 实际游戏声音未经验证；通用模板版本匹配属于另一未实施变更

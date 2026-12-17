@@ -16,7 +16,10 @@ import java.nio.file.Files;
 public final class ComponentMaintenance {
     private final File files;
     private final ComponentStoragePaths storage;
-    public ComponentMaintenance(File files) { this.files = files; storage = new ComponentStoragePaths(files); }
+    public ComponentMaintenance(File files) { this(files, null); }
+    public ComponentMaintenance(File files, File downloads) {
+        this.files = files; storage = new ComponentStoragePaths(files, downloads);
+    }
 
     public static String sourceId(String id) {
         return id;
@@ -32,13 +35,28 @@ public final class ComponentMaintenance {
         if (id == null || !id.matches("[A-Za-z0-9._-]{1,128}") ||
             !(id.startsWith("custom-") || id.startsWith("glibc_wine_") || id.startsWith("glibc_proton_") ||
               NativeBox64Versions.isBuiltIn(id) || id.startsWith("rootfs_wine_") || id.startsWith("rootfs_proton_") ||
-              ProotBox64Versions.isBuiltIn(id) || id.startsWith("rootfs_dxvk_") ||
+              ProotBox64Versions.isBuiltIn(id) || id.startsWith("rootfs_dxvk_") || WineComponentCleanup.HANGOVER.equals(id) ||
               variantArchive(id) != null)) {
             throw new IOException("component_not_independently_manageable:" + id);
         }
     }
 
     public void uninstall(String id) throws IOException {
+        requireManageable(id);
+        if (!WineComponentCleanup.isWine(id)) { removePayload(id); return; }
+        WineComponentCleanup cleanup = new WineComponentCleanup(files, id);
+        cleanup.begin();
+        cleanup.removeData(this);
+        if (!WineComponentCleanup.HANGOVER.equals(id)) removePayload(id);
+        for (String component : WineComponentCleanup.componentIds(id)) {
+            delete(new File(storage.getInstallDirectory(), component));
+            clearOwnedDownload(component, storage.getDownloadsDirectory());
+        }
+        cleanup.complete(this);
+    }
+
+    /** Internal payload replacement is separate from the user-requested destructive uninstall. */
+    public void removePayload(String id) throws IOException {
         requireManageable(id);
         File glibc = new File(files, "usr/glibc");
         String archive = variantArchive(id);
@@ -103,7 +121,12 @@ public final class ComponentMaintenance {
 
     public void clearDownload(String id, File downloads) throws IOException {
         requireManageable(id);
+        clearOwnedDownload(id, downloads);
+    }
+
+    private void clearOwnedDownload(String id, File downloads) throws IOException {
         String source = sourceId(id);
+        if (Files.isSymbolicLink(downloads.toPath())) throw new IOException("component_path_escape");
         File[] entries = downloads.listFiles();
         if (entries == null) {
             if (downloads.exists()) throw new IOException("component_downloads_unreadable");
@@ -117,7 +140,7 @@ public final class ComponentMaintenance {
         }
     }
 
-    private void delete(File target) throws IOException {
+    void delete(File target) throws IOException {
         requireChild(files, target);
         // Unlink symlinks, including dangling links; never traverse their targets.
         if (!Files.isSymbolicLink(target.toPath()) && target.isDirectory()) {
@@ -130,7 +153,7 @@ public final class ComponentMaintenance {
         }
     }
 
-    private static void requireChild(File root, File target) throws IOException {
+    static void requireChild(File root, File target) throws IOException {
         File parent = target.getAbsoluteFile().getParentFile();
         File cursor = parent;
         File absoluteRoot = root.getAbsoluteFile();

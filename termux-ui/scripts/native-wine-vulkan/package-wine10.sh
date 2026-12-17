@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Also usable to resume validation/packaging of a completed build without recompiling it.
 set -euo pipefail
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 WORK=${1:?completed isolated Wine build required}
 case "$WORK" in /*) ;; *) exit 64 ;; esac
 RUNTIME="$WORK/stage/data/data/com.termux/files/usr/glibc"
@@ -48,9 +49,9 @@ PY
 cp "$WORK/source/COPYING.LIB" "$COMPONENT/LICENSE"
 cp "$WORK/source-sha256.txt" "$COMPONENT/source-sha256.txt"
 printf 'version=10.0\nrevision=vulkan-r1\nlibc=glibc\nunix_arch=x86_64\nwindows_archs=i386,x86_64\nvulkan_soname=libvulkan.so.1\n' > "$COMPONENT/build.properties"
-tar -C "$WORK/output" -cJf "$WORK/output/wine-10.0-vulkan-r1.tar.xz" wine-10.0-vulkan-r1
+bash "$SCRIPT_DIR/package-wine-archive.sh" "$WORK/output" "$WORK/output/wine-10.0-vulkan-r1.tar.xz" wine-10.0-vulkan-r1
 mkdir -p "$WORK/output/catalog/glibc"
 ln -s ../../wine-10.0-vulkan-r1 "$WORK/output/catalog/glibc/glibc_wine_10.0"
-tar -h -C "$WORK/output/catalog" -cJf "$WORK/output/glibc-wine-10.0-vulkan-r1.tar.xz" glibc
+bash "$SCRIPT_DIR/package-wine-archive.sh" "$WORK/output/catalog" "$WORK/output/glibc-wine-10.0-vulkan-r1.tar.xz" glibc --dereference
 sha256sum "$WORK/output/"*.tar.xz > "$WORK/output/SHA256SUMS"
 printf 'WINE_VULKAN_BUILD_SUCCEEDED\n'

@@ -1,0 +1,10 @@
+schema: review_findings_v1
+change_id: add-wine-clean-uninstall
+review_type: Planning_DirectSelfReview
+status: Authorized_UserCorrection_UninstallMeansCompleteRemoval
+findings: []
+limitations:
+  - 非独立规划自审；实现与测试证据另见implementation-review.md
+  - 仓库缺少Harness严格验证基础设施、OpenSpecCLI与基线specs
+  - PRoot无归属的可再生模板与配方缓存允许统一清空；保护其他Wine的C盘和共享系统
+  - 未获准删除小米11数据；实际游戏声音仍待修复验收

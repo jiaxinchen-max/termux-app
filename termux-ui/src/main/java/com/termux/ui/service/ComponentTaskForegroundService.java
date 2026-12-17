@@ -142,7 +142,11 @@ public final class ComponentTaskForegroundService extends Service {
                 if (current != null) for (String running : runningTasks) {
                     try {
                         ComponentTask task = current.find(running).orElse(null);
-                        if (task != null && task.getPackageName().equals(componentId)) current.signalCancel(running);
+                        if (task != null && (task.getPackageName().equals(componentId) ||
+                            (ComponentTasks.ACTION_UNINSTALL.equals(action) &&
+                                com.termux.ui.components.install.WineComponentCleanup.isWine(componentId) &&
+                                com.termux.ui.components.install.WineComponentCleanup.componentIds(componentId)
+                                    .contains(task.getPackageName())))) current.signalCancel(running);
                     } catch (IOException error) { Log.w(TAG, "Unable to signal component cancellation", error); }
                 }
             }
@@ -170,12 +174,7 @@ public final class ComponentTaskForegroundService extends Service {
         try {
             ComponentDeliveryCoordinator current = requireCoordinator();
             if (ComponentTasks.ACTION_UNINSTALL.equals(action)) {
-                com.termux.ui.components.install.ComponentMaintenance.requireManageable(componentId);
-                synchronized (com.termux.ui.wine.runtime.RuntimeEditingStop.LOCK) {
-                    cancelComponentTasks(current, componentId);
-                    ComponentMutationStop.stop(getFilesDir(), LocalGames.requireHost(this), componentId);
-                    new com.termux.ui.components.install.ComponentMaintenance(getFilesDir()).uninstall(componentId);
-                }
+                uninstallComponent(current, componentId, taskId);
                 if (receiver != null) receiver.send(0, null);
             } else if (ComponentTasks.ACTION_INSTALL.equals(action) || ComponentTasks.ACTION_REINSTALL.equals(action)) {
                 com.termux.ui.components.install.ComponentMaintenance.requireManageable(componentId);
@@ -283,9 +282,37 @@ public final class ComponentTaskForegroundService extends Service {
         }
     }
 
+    private void uninstallComponent(ComponentDeliveryCoordinator current, String componentId, String taskId) throws Exception {
+        com.termux.ui.components.install.ComponentMaintenance.requireManageable(componentId);
+        File downloads = retainedDownloadDirectory();
+        com.termux.ui.components.install.ComponentMaintenance maintenance =
+            new com.termux.ui.components.install.ComponentMaintenance(getFilesDir(), downloads);
+        boolean wine = com.termux.ui.components.install.WineComponentCleanup.isWine(componentId);
+        synchronized (com.termux.ui.wine.runtime.RuntimeEditingStop.LOCK) {
+            if (wine) {
+                for (String related : com.termux.ui.components.install.WineComponentCleanup.componentIds(componentId))
+                    cancelComponentTasks(current, related);
+                RuntimeInstallationGate.requireWineUninstallSlot(getFilesDir(), taskId);
+            } else cancelComponentTasks(current, componentId);
+            ComponentMutationStop.stop(getFilesDir(), LocalGames.requireHost(this), componentId);
+            if (wine) for (com.termux.ui.domain.CustomComponentInstallTask custom :
+                new com.termux.ui.data.FileCustomComponentInstallTaskRepository(new GameStoragePaths(getFilesDir())
+                    .getCustomComponentInstallTasksDirectory()).list()) {
+                if (!custom.getState().isTerminal()) throw new IOException("runtime_installation_busy");
+            }
+            if (!wine) { maintenance.uninstall(componentId); return; }
+            new com.termux.ui.components.install.WineComponentCleanup(getFilesDir(), componentId).begin();
+        }
+        // The durable marker blocks publishers. Do not hold the UI admission lock while
+        // reclaiming potentially multi-gigabyte C drives on the background serial worker.
+        maintenance.uninstall(componentId);
+    }
+
     private void recoverTasks() {
         try {
             ComponentDeliveryCoordinator current = requireCoordinator();
+            for (String id : com.termux.ui.components.install.WineComponentCleanup.pendingIds(getFilesDir()))
+                uninstallComponent(current, id, null);
             for (String taskId : current.recoverableTaskIds()) executeTask(taskId);
         } catch (Exception error) {
             publishFailure(error);

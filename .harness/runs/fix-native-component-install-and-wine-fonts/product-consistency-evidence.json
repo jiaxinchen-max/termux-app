@@ -1,0 +1,9 @@
+{
+  "change_id": "fix-native-component-install-and-wine-fonts",
+  "status": "Pending",
+  "reason": "最终用户验收及目标设备验证尚未完成，不发布规范性产品声明",
+  "planned_document": "docs/product/wine-runtime.md",
+  "canonical_document_updated": false,
+  "pinned_gitnexus_review": "NotPerformed",
+  "implementation_report": "openspec/changes/fix-native-component-install-and-wine-fonts/verification.md"
+}

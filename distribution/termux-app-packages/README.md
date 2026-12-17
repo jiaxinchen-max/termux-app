@@ -34,7 +34,7 @@ python3 -m pip install -r distribution/termux-app-packages/prefix-tools-test-req
 python3 distribution/termux-app-packages/test_proot_prefix_tools.py
 ```
 
-`proton_prefix_fonts.py` applies Proton-only CJK font defaults at asset build time.
+`proton_prefix_fonts.py` applies shared Native Wine/Proton CJK font defaults at asset build time.
 The Native prefix packager invokes the same transform after collecting font files.
 To regenerate the registries of an existing build artifact without executing Wine:
 
@@ -46,9 +46,17 @@ python3 distribution/termux-app-packages/proton_prefix_fonts.py \
 The tool preserves DLLs, user account data and non-registry resources, relocates
 font registrations to packaged files, maps missing Segoe UI families to the
 existing Noto Sans CJK collection and adds CJK links for Latin fonts. It marks the
-prefix resource version separately from the Wine runtime version. It neither
+font configuration revision separately from the component versions. Repacking an
+existing bundle preserves its component version, while the full packager CLI
+uses the existing prefix component version from the supplied catalog. It neither
 migrates installed prefixes nor publishes assets. Font rendering requires manual
 App verification; build checks alone do not establish game compatibility.
+
+本次字体修复的五套 Native 环境包已生成本地替换候选，保留原 ID、版本、
+发布文件名与 URL，仅同步包内容、大小、摘要和 APK bundle；尚未覆盖线上资产。
+Wine 10 使用当前 Vulkan 正式环境包作为输入，不回退至旧的非 Vulkan 描述。
+组件控制台的 `<组件ID>-<版本>.archive` 是下载缓存，并不表示新增组件。
+已有用户 prefix 不随组件重装重建，仍需停止 Wine 后主动执行“修复字体”。
 
 `migrate-app-release-assets.py` copies historical runtime assets using explicit `--source`, `--target`, and `--work-dir` arguments. It preserves names and contents, verifies uploaded SHA-256 values, and retains source assets.
 

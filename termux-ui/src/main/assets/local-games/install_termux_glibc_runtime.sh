@@ -14,7 +14,7 @@ run() {
     status_file="$TERMUX_GLIBC_LOG_FILE.status.$$"
     rm -f "$status_file"
     (
-        "$@"
+        "$@" </dev/null
         command_status=$?
         printf '%s\n' "$command_status" > "$status_file"
     ) 2>&1 | tee -a "$TERMUX_GLIBC_LOG_FILE"
@@ -37,17 +37,25 @@ else
         | tee -a "$TERMUX_GLIBC_LOG_FILE"
     PACKAGE_MANAGER="$PREFIX/bin/apt"
 fi
+# -y and DEBIAN_FRONTEND do not answer dpkg conffile questions. Keep local
+# configuration (including openssl.cnf), disallow removals, and never wait for stdin.
+install_packages() {
+    run "$PACKAGE_MANAGER" install -y --no-remove \
+        -o Dpkg::Use-Pty=0 -o APT::Color=0 \
+        -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$@"
+}
+
 # A fresh bootstrap has no APT indexes. Load the main repository before looking
 # up glibc-repo, then refresh again below to include the newly enabled repository.
 run "$PACKAGE_MANAGER" update || { emit FAILED; exit 1; }
-run "$PACKAGE_MANAGER" install -y glibc-repo || { emit FAILED; exit 1; }
+install_packages glibc-repo || { emit FAILED; exit 1; }
 run "$PACKAGE_MANAGER" update || { emit FAILED; exit 1; }
-run "$PACKAGE_MANAGER" install -y glibc glibc-runner python \
+install_packages glibc glibc-runner python \
     7zip zip unzip tar gzip bzip2 xz-utils zstd || { emit FAILED; exit 1; }
 
 # Wine's X11 driver (winex11.drv) loads these native libraries for Xlorie rendering
 # and X11 extensions. Missing libraries can disable capabilities or prevent rendering.
-run "$PACKAGE_MANAGER" install -y \
+install_packages \
     libx11-glibc libxext-glibc libxrender-glibc libxrandr-glibc libxfixes-glibc libxcursor-glibc \
     libxi-glibc libxcomposite-glibc libxinerama-glibc libxxf86vm-glibc \
     freetype-glibc fontconfig-glibc libgnutls-glibc \

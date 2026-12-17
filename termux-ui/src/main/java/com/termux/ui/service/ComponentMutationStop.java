@@ -40,6 +40,10 @@ public final class ComponentMutationStop {
             scopes.add(new File(paths.getCustomComponentInstallSpecsDirectory(), task.getTaskId() + ".installspec").getAbsolutePath());
         }
         // Include component paths to terminate untracked descendants before deleting files.
+        if (com.termux.ui.components.install.WineComponentCleanup.isWine(id)) {
+            for (File prefix : new com.termux.ui.components.install.WineComponentCleanup(files, id).prefixDirectories())
+                scopes.add(prefix.getAbsolutePath());
+        }
         scopes.add(new File(files, "usr/glibc/components/" + id).getAbsolutePath());
         scopes.add(new File(files, "usr/glibc/" + id).getAbsolutePath());
         scopes.add(new File(new ComponentStoragePaths(files).getInstallDirectory(), id).getAbsolutePath());

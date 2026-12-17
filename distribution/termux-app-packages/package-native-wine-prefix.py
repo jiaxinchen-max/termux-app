@@ -67,11 +67,16 @@ def registry_overlay(data, hive):
 
 
 def build(skeleton, wine_archive, descriptor, fonts_archive, fonts_descriptor, output,
-          scripts_archive, scripts_descriptor, apps_archive, apps_descriptor):
+          scripts_archive, scripts_descriptor, apps_archive, apps_descriptor,
+          prefix_component_version=None):
     standard = module('package-standard-wine-prefix')
     package = descriptor['id']
     require(package in ('glibc_wine_8.18-staging', 'glibc_wine_9.0-staging',
                        'glibc_wine_9.3-vanilla', 'glibc_wine_10.0', 'glibc_proton_11.0'), 'unsupported_native_wine')
+    if prefix_component_version is None:
+        prefix_component_version = 2 if package == 'glibc_proton_11.0' else 1
+    require(type(prefix_component_version) is int and prefix_component_version >= 1,
+            'prefix_component_version_invalid')
     base = json.loads((skeleton / 'bundle.json').read_text())
     require(base['schemaVersion'] == 2 and base['backend'] == 'rootfs_proot' and
             base['translator'] == 'box64' and base['prefixArch'] == 'wow64', 'skeleton_invalid')
@@ -170,10 +175,10 @@ def build(skeleton, wine_archive, descriptor, fonts_archive, fonts_descriptor, o
             require(member.isfile() and member.name.startswith('Fonts/') and
                     '..' not in PurePosixPath(member.name).parts, 'font_overlay_invalid')
             add('drive_c/windows/' + member.name, archive.extractfile(member).read())
-    if package == 'glibc_proton_11.0':
-        font_defaults = module('proton_prefix_fonts')
-        for hive in ('system.reg', 'user.reg'):
-            add(hive, font_defaults.normalize(delta[hive].decode(), hive, records).encode())
+    # Every Native Wine template needs host-independent font paths.
+    font_defaults = module('proton_prefix_fonts')
+    for hive in ('system.reg', 'user.reg'):
+        add(hive, font_defaults.normalize(delta[hive].decode(), hive, records).encode())
     for name in ('system.reg', 'user.reg', 'userdef.reg', '.update-timestamp',
                  'drive_c/windows/system32/ntdll.dll', 'drive_c/windows/syswow64/ntdll.dll'):
         require(name in records, 'native_core_file_missing')
@@ -210,9 +215,8 @@ def build(skeleton, wine_archive, descriptor, fonts_archive, fonts_descriptor, o
                                     scriptsComponentSha256=scripts_descriptor['sha256'],
                                     appsComponentSha256=apps_descriptor['sha256'],
                                     omittedStartupEntries=omitted, nativeAcceptance='Pending'))
-    if package == 'glibc_proton_11.0':
-        metadata['prefixComponentVersion'] = 2
-        metadata['provenance']['fontConfigurationVersion'] = 2
+    metadata['prefixComponentVersion'] = prefix_component_version
+    metadata['provenance']['fontConfigurationVersion'] = 3
     (output / 'bundle.json').write_text(json.dumps(metadata, indent=2) + '\n')
     return metadata
 
@@ -226,5 +230,6 @@ if __name__ == '__main__':
     index = {d['id']: d for d in json.loads(a.index.read_text())['packages']}
     result = build(a.skeleton, a.wine_archive, index[a.component], a.fonts_archive,
                    index['glibc_fonts_1'], a.output, a.scripts_archive, index['glibc_scripts_29'],
-                   a.apps_archive, index['glibc_prefix-apps_3'])
+                   a.apps_archive, index['glibc_prefix-apps_3'],
+                   prefix_component_version=index.get('native_prefix_' + a.component[6:], {}).get('version'))
     print(json.dumps(dict(package=a.component, expandedBytes=result['expandedBytes'], assets=result['assets'])))

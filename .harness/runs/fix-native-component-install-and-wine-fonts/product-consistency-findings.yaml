@@ -1,0 +1,10 @@
+schema: review_findings_v1
+change_id: fix-native-component-install-and-wine-fonts
+review_type: ProductConsistency
+reviewer: NotPerformed
+result: PENDING_USER_ACCEPTANCE
+findings: []
+limitations:
+  - CanonicalProductDocumentationNotFinalized
+  - TargetArchiveAndOriginalInstallerValidationPending
+  - PinnedGitNexusConsistencyReviewNotPerformed

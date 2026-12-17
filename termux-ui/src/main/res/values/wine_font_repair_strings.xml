@@ -1,0 +1,9 @@
+<resources>
+    <string name="wine_font_repair">Repair fonts</string>
+    <string name="wine_font_repair_tooltip">Repair Chinese font paths and fallbacks in this container after stopping Wine. Registry backups are retained.</string>
+    <string name="wine_font_repair_confirmation">Stop Wine before continuing. Back up and repair managed font registry entries in this container? Games, saves and custom fonts are preserved.</string>
+    <string name="wine_font_repair_save_first">Save runtime changes before repairing fonts.</string>
+    <string name="wine_font_repair_running">Repairing fonts…</string>
+    <string name="wine_font_repair_success">Font repair completed. Registry backups are in the container’s termux-boxmeta/font-repair-backups directory.</string>
+    <string name="wine_font_repair_error">Font repair failed. Stop Wine and other maintenance tasks, then retry. Registry backups are retained; an interrupted repair is recovered before retrying.</string>
+</resources>

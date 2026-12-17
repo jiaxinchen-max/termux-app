@@ -71,7 +71,7 @@ public final class SafeTarXzExtractor {
         } catch (ComponentInstallException e) {
             throw e;
         } catch (IOException e) {
-            throw new ComponentInstallException("extract_failed", "Unable to extract component", e);
+            throw ExtractionDiagnostic.failure("open_archive", null, e);
         }
     }
 
@@ -81,11 +81,15 @@ public final class SafeTarXzExtractor {
         long totalBytes = 0;
         Set<String> seenPaths = new HashSet<>();
         List<DirectoryMode> directoryModes = new ArrayList<>();
+        String phase = "read_archive";
+        String entryName = null;
         try {
             TarArchiveInputStream tarInput = new TarArchiveInputStream(payload);
             TarArchiveEntry entry;
             byte[] buffer = new byte[32 * 1024];
             while ((entry = tarInput.getNextTarEntry()) != null) {
+                entryName = entry.getName();
+                phase = "validate_entry";
                 checkControl(control);
                 entries++;
                 if (entries > maxEntries) throw failure("archive_limit", "Too many archive entries");
@@ -100,53 +104,70 @@ public final class SafeTarXzExtractor {
                     throw failure("reserved_entry", "Archive uses reserved receipt path");
                 }
                 if (entry.isDirectory()) {
+                    phase = "create_directory";
                     ensureDirectory(output);
                     if (!output.getCanonicalPath().equals(destination.getCanonicalPath())) {
                         directoryModes.add(new DirectoryMode(output, entry.getMode()));
                     }
                 } else if (entry.isSymbolicLink()) {
+                    phase = "prepare_parent";
                     ensureParent(output);
                     validateLinkTarget(output.getParentFile(), root, entry.getLinkName());
+                    phase = "create_symlink";
                     fileOperations.createSymbolicLink(entry.getLinkName(), output);
                 } else if (entry.isLink()) {
+                    phase = "prepare_parent";
                     ensureParent(output);
                     File target = safeEntry(destination, root, entry.getLinkName());
                     if (!target.isFile()) {
                         throw failure("invalid_hard_link", "Hard-link target is unavailable");
                     }
+                    phase = "create_hardlink";
                     fileOperations.createHardLink(target, output);
                 } else if (entry.isFile()) {
                     long size = entry.getSize();
                     if (size < 0 || size > maxBytes - totalBytes) {
                         throw failure("archive_limit", "Expanded archive exceeds byte limit");
                     }
+                    phase = "prepare_parent";
                     ensureParent(output);
                     long written = 0;
+                    phase = "create_file";
                     try (OutputStream stream = new BufferedOutputStream(
                         new FileOutputStream(output, false))) {
                         while (written < size) {
                             checkControl(control);
+                            phase = "read_payload";
                             int count = tarInput.read(buffer, 0,
                                 (int) Math.min(buffer.length, size - written));
                             if (count < 0) throw failure("truncated_archive", "Archive entry is truncated");
+                            phase = "write_file";
                             stream.write(buffer, 0, count);
                             written += count;
                         }
                     }
                     totalBytes += written;
+                    phase = "apply_mode";
                     fileOperations.applyMode(output, entry.getMode());
                 } else {
                     throw failure("unsupported_entry", "Unsupported archive entry type");
                 }
+                phase = "read_entry";
+                entryName = null;
             }
             for (int i = directoryModes.size() - 1; i >= 0; i--) {
                 DirectoryMode mode = directoryModes.get(i);
+                phase = "apply_directory_mode";
+                entryName = destination.toURI().relativize(mode.file.toURI()).getPath();
                 fileOperations.applyMode(mode.file, mode.mode);
             }
         } catch (ComponentInstallException e) {
+            if ("storage_error".equals(e.getErrorCode())) {
+                throw ExtractionDiagnostic.failure(phase, entryName, e);
+            }
             throw e;
         } catch (IOException e) {
-            throw new ComponentInstallException("extract_failed", "Unable to extract component", e);
+            throw ExtractionDiagnostic.failure(phase, entryName, e);
         }
         if (entries == 0) throw failure("empty_archive", "Component archive is empty");
         return new Result(entries, totalBytes);

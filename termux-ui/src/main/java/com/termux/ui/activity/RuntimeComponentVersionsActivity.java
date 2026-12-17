@@ -352,7 +352,8 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
     }
 
     private void addActions(LinearLayout item, Row row) {
-        if (row.descriptor == null && row.custom == null) return;
+        if (row.descriptor == null && row.custom == null &&
+            !com.termux.ui.components.install.WineComponentCleanup.HANGOVER.equals(row.id)) return;
         android.widget.ImageButton button = new android.widget.ImageButton(this);
         button.setImageResource(R.drawable.local_games_ic_overflow);
         button.setImageTintList(android.content.res.ColorStateList.valueOf(color(R.color.local_games_on_surface)));
@@ -364,10 +365,13 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
 
     private void showActions(View anchor, Row row) {
         android.widget.PopupMenu popup = new android.widget.PopupMenu(this, anchor);
-        if (row.available) {
-            popup.getMenu().add(0, 1, 0, R.string.component_actions_uninstall);
+        boolean bundled = com.termux.ui.components.install.WineComponentCleanup.HANGOVER.equals(row.id);
+        if (kind == CustomRuntimeComponent.Kind.WINE || row.available) {
+            popup.getMenu().add(0, 1, 0, bundled ? R.string.component_actions_clear_wine_data : R.string.component_actions_uninstall);
+        }
+        if (!bundled && row.available) {
             popup.getMenu().add(0, 2, 1, R.string.local_games_component_reinstall);
-        } else popup.getMenu().add(0, 3, 0, R.string.local_games_component_install);
+        } else if (!bundled) popup.getMenu().add(0, 3, 0, R.string.local_games_component_install);
         popup.setOnMenuItemClickListener(action -> {
             if (action.getItemId() == 1) uninstall(row);
             else if (row.custom != null) {
@@ -383,7 +387,18 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
     }
 
     private void uninstall(Row row) {
-        com.termux.ui.platform.ExternalStorageAccess.ensure(this, () -> uninstallReady(row));
+        if (kind != CustomRuntimeComponent.Kind.WINE) {
+            com.termux.ui.platform.ExternalStorageAccess.ensure(this, () -> uninstallReady(row));
+            return;
+        }
+        boolean bundled = com.termux.ui.components.install.WineComponentCleanup.HANGOVER.equals(row.id);
+        new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(bundled ? R.string.component_actions_clear_wine_data : R.string.component_actions_uninstall)
+            .setMessage(getString(bundled ? R.string.component_clear_wine_data_confirm : R.string.component_uninstall_wine_confirm, row.name))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(bundled ? R.string.component_actions_clear_wine_data : R.string.component_actions_uninstall,
+                (dialog, which) -> com.termux.ui.platform.ExternalStorageAccess.ensure(this, () -> uninstallReady(row)))
+            .show();
     }
 
     private void uninstallReady(Row row) {
@@ -392,7 +407,9 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
             @Override protected void onReceiveResult(int result, Bundle data) {
                 if (isDestroyed() || isFinishing()) return;
                 if (result != 0) fail(new IOException(data == null ? "component_uninstall_failed" : data.getString(ComponentTasks.EXTRA_COMMAND_ERROR)));
-                else Toast.makeText(RuntimeComponentVersionsActivity.this, R.string.component_actions_removed, Toast.LENGTH_SHORT).show();
+                else Toast.makeText(RuntimeComponentVersionsActivity.this,
+                    com.termux.ui.components.install.WineComponentCleanup.HANGOVER.equals(row.id)
+                        ? R.string.component_wine_data_cleared : R.string.component_actions_removed, Toast.LENGTH_SHORT).show();
                 signature = null;
                 reload();
             }

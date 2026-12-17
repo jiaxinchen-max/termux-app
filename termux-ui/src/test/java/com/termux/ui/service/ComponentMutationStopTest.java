@@ -37,4 +37,17 @@ public class ComponentMutationStopTest {
         assertTrue(stopped.contains(paths.getContainerPrefixDirectory(profile.getContainerId(),
             profile.getRuntimeBackendType(), profile.getWinePackage()).getAbsolutePath()));
     }
+
+    @Test public void wineUninstallStopsOrphanPrefixProcessesWithoutAGameProfile() throws Exception {
+        File files = temp.newFolder();
+        File prefix = new GameStoragePaths(files).getNativePrefixDirectory("old", "glibc_wine_10.0");
+        assertTrue(prefix.mkdirs());
+        List<String> stopped = new ArrayList<>();
+        LocalGamesHost host = new LocalGamesHost() {
+            public boolean isRuntimeAvailable() { return true; }
+            public void forceStopRuntimeProcesses(List<String> scopes) { stopped.addAll(scopes); }
+        };
+        ComponentMutationStop.stop(files, host, "glibc_wine_10.0");
+        assertTrue(stopped.contains(prefix.getAbsolutePath()));
+    }
 }

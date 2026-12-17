@@ -17,6 +17,7 @@ import unittest
 from unittest.mock import patch
 
 ASSETS = Path(__file__).resolve().parents[1] / 'src/main/assets/local-games'
+sys.path.insert(0, str(ASSETS))
 spec = importlib.util.spec_from_file_location('restore_native', ASSETS / 'restore_wine_prefix.py')
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
@@ -108,6 +109,23 @@ class NativeRestoreTests(unittest.TestCase):
     def test_bundle_digest_difference_is_accepted(self):
         self.restore(bundle_sha256='f'*64)
         self.assertTrue((self.target/'system.reg').is_file())
+
+    def test_fresh_restore_from_reinstalled_template_includes_both_audio_architectures(self):
+        audio = {}
+        for windows, runtime in [('system32', 'x86_64-windows'), ('syswow64', 'i386-windows')]:
+            for driver in ['winepulse.drv', 'winealsa.drv']:
+                target = f'drive_c/windows/{windows}/{driver}'
+                source = f'lib/wine/{runtime}/{driver}'
+                data = f'current-{runtime}-{driver}'.encode()
+                self.sources[target] = ('wine', source, data)
+                (self.wine / source).write_bytes(data)
+                self.records.append(dict(path=target, bytes=len(data), mode=0o600, mtime=0,
+                                         sha256=hashlib.sha256(data).hexdigest(), source=source, sourceRoot='wine'))
+                audio[target] = data
+        self.pack()
+        self.restore()
+        for target, data in audio.items():
+            self.assertEqual((self.target / target).read_bytes(), data)
     def test_bundle_cannot_be_omitted(self): self.reject('bundle_identity_invalid', bundle_sha256=None)
     def test_proot_bundle_cannot_cross_backend(self):
         self.meta['backend'] = 'rootfs_proot'; self.pin(); self.reject('identity_mismatch')
@@ -147,8 +165,8 @@ class NativeRestoreTests(unittest.TestCase):
         (self.resource / 'bundle.json').write_text(json.dumps(self.meta))
         self.restore()
         for name in ('user.reg', 'userdef.reg'):
-            self.assertEqual((self.target / name).read_bytes(), self.data[name].replace(
-                b'@NATIVE_PREFIX@', str(self.target).encode()))
+            self.assertTrue((self.target / name).read_bytes().startswith(self.data[name].replace(
+                b'@NATIVE_PREFIX@', str(self.target).encode())))
     def test_wrong_pe_architecture_metadata_rejected(self):
         self.meta['peMachine'] = 0xaa64; self.pin(); self.reject('identity_mismatch')
     def test_unsafe_source_rejected(self):
@@ -187,14 +205,14 @@ class NativeRestoreTests(unittest.TestCase):
         script = root / 'app/src/main/assets/bootstrap_termux_box.sh'
         (runtime / script.name).write_text(script.read_text().replace('/data/data/com.termux/files',
                                                                    str(self.base / 'files')))
-        for name in ('native_runtime_components.sh', 'glibc_prefix_extras.sh', 'restore_wine_prefix.py'):
+        for name in ('native_runtime_components.sh', 'glibc_prefix_extras.sh', 'restore_wine_prefix.py', 'wine_font_registry.py', 'repair_wine_fonts.py'):
             (runtime / name).write_bytes((ASSETS / name).read_bytes())
         if asynchronous:
             helper = runtime / 'restore_wine_prefix.py'
             # Hold inside the real restoration transaction so SIGTERM exercises cleanup.
             helper.write_text(helper.read_text().replace('def copy_entry(source, target, record):\n',
                 'def copy_entry(source, target, record):\n    import time\n    time.sleep(30)\n', 1))
-        for path in ('lib/ld-linux-aarch64.so.1', 'components/glibc_box64_0.2.8/bin/box64', 'opt/virgl/libvirgl_test_server.so',
+        for path in ('lib/ld-linux-aarch64.so.1', 'components/glibc_box64_0.4.4/bin/box64', 'opt/virgl/libvirgl_test_server.so',
                      'glibc_wine_10.0/bin/wine', 'glibc_wine_10.0/bin/wineserver'):
             p = self.glibc / path; p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text('#!/bin/sh\necho forbidden-wine-execution >&2\nexit 99\n'); p.chmod(0o700)
@@ -284,7 +302,7 @@ class NativeRestoreTests(unittest.TestCase):
         (self.target / 'termux-boxmeta/wine-fonts-v2').unlink()
         result = self.bootstrap(preparation_identity='c' * 64)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('font state is invalid', result.stdout)
+        self.assertIn('font repair required', result.stdout.lower())
         self.assertEqual((self.target / '.games-runtime/preparation-script-identity').read_text(), 'b' * 64 + '\n')
         self.assertFalse(list(self.target.glob('.games-runtime/*.tmp.*')))
         self.assertNotIn('forbidden-wine-execution', result.stderr)
@@ -324,7 +342,7 @@ class NativeRestoreTests(unittest.TestCase):
                 before = registry.read_bytes()
                 result = self.bootstrap(preparation_identity='c' * 64)
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn('font state is invalid', result.stdout)
+                self.assertIn('font repair required', result.stdout.lower())
                 self.assertEqual(registry.read_bytes(), before)
                 self.assertEqual((self.target / '.games-runtime/preparation-script-identity').read_text(), 'b' * 64 + '\n')
 

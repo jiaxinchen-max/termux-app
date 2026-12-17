@@ -126,6 +126,7 @@ public final class CustomComponentInstallForegroundService extends Service {
             GameRuntimeBackendType backendType)
             throws Exception {
         synchronized (com.termux.ui.wine.runtime.RuntimeEditingStop.LOCK) {
+        com.termux.ui.components.install.WineComponentCleanup.requireAvailable(getFilesDir());
         if (tasks.find(taskId).isPresent()) return;
         // The UI stages the SAF-drained file at a path of its own choosing (it does not know
         // taskId yet, since that is minted inside CustomComponentInstallTasks.enqueue()) -- move
@@ -149,7 +150,7 @@ public final class CustomComponentInstallForegroundService extends Service {
         }
         if (new FileCustomRuntimeComponentRepository(paths.getCustomRuntimeComponentsDirectory()).find(componentId).isPresent()) {
             ComponentMutationStop.stop(getFilesDir(), host, componentId);
-            new com.termux.ui.components.install.ComponentMaintenance(getFilesDir()).uninstall(componentId);
+            new com.termux.ui.components.install.ComponentMaintenance(getFilesDir()).removePayload(componentId);
         }
         CustomComponentInstallTask task = CustomComponentInstallTask.queued(taskId, componentId,
             kind, translator, displayName, sha256, System.currentTimeMillis(), backendType);
@@ -160,6 +161,7 @@ public final class CustomComponentInstallForegroundService extends Service {
 
     private void prepareAndStart(CustomComponentInstallTask task, File payload) throws Exception {
         synchronized (com.termux.ui.wine.runtime.RuntimeEditingStop.LOCK) {
+        com.termux.ui.components.install.WineComponentCleanup.requireAvailable(getFilesDir());
         if (requiredTask(task.getTaskId()).getState().isTerminal()) return;
         if (!submitted.add(task.getTaskId())) return;
         try {

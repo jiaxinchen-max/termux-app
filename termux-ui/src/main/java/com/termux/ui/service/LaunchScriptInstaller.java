@@ -96,6 +96,7 @@ public final class LaunchScriptInstaller {
                 new File(runtimeDirectory, "glibc_prefix_extras.sh"));
             installAsset("local-games/native_runtime_components.sh",
                 new File(runtimeDirectory, "native_runtime_components.sh"));
+            installWineFontRepair();
             installAsset("local-games/restore_wine_prefix.py",
                 new File(runtimeDirectory, "restore_wine_prefix.py"));
         } else if (backend instanceof RootfsProotBackend) {
@@ -274,6 +275,14 @@ public final class LaunchScriptInstaller {
         File script = new File(runtimeDirectory, "reset_termux_glibc_runtime.sh");
         installAsset(TERMUX_GLIBC_RESET_ASSET, script);
         return script;
+    }
+
+    /** Installs only the font helpers; explicit font repair does not republish launchers. */
+    public File installWineFontRepair() throws IOException {
+        for (String helper : new String[]{"wine_font_registry.py", "repair_wine_fonts.py"}) {
+            installAsset("local-games/" + helper, new File(runtimeDirectory, helper));
+        }
+        return new File(runtimeDirectory, "repair_wine_fonts.py");
     }
 
     private void installAsset(String asset, File target) throws IOException {

@@ -1,0 +1,13 @@
+change_id: add-wine-clean-uninstall
+stage: AwaitingFinalAcceptance
+planning_review: DirectSelfReview_UpdatedForExplicitUserCorrection
+implementation: Complete
+implementation_review: DirectSelfReviewComplete_NotIndependent
+focused_jvm_tests: Passed_34
+template_restore_tests: Passed_34
+apk: BuiltSignedAndVerified_OriginalFilename
+ui: RobolectricOnly_NoDeviceValidation
+device_mutation: NotAuthorized
+strict_gate: Unavailable_MissingRepositoryInfrastructure
+product_consistency: Pending_FinalAcceptance
+git: CommitAndPushAuthorized_UserSuppliedCurrentCredential

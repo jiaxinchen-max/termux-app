@@ -61,6 +61,10 @@ if os.environ.get('NATIVE_LAUNCHER_UNDER_TEST'):
     source = Path(os.environ['NATIVE_LAUNCHER_UNDER_TEST'])
     (runtime/'start_termux_box_game.sh').write_text(source.read_text().replace('/data/data/com.termux/files', str(termux)).replace('/sdcard/termux-boxtrace', str(temporary/'trace')))
 PYFIXTURE
+cp "$PROJECT_ROOT/termux-ui/src/main/assets/local-games/wine_font_registry.py" "$RUNTIME_DIR/"
+cp "$PROJECT_ROOT/termux-ui/src/main/assets/local-games/repair_wine_fonts.py" "$RUNTIME_DIR/"
+mkdir -p "$TERMUX_ROOT/usr/bin"
+ln -s "$(command -v python3)" "$TERMUX_ROOT/usr/bin/python"
 mkdir -p "$PREFIX_PATH/drive_c/windows/system32" "$PREFIX_PATH/drive_c/windows/syswow64" \
     "$TERMUX_ROOT/usr/glibc/$WINE_PACKAGE/lib/wine/x86_64-windows" \
     "$TERMUX_ROOT/usr/glibc/$WINE_PACKAGE/lib/wine/i386-windows"
@@ -92,6 +96,20 @@ mkdir -p "$PREFIX_PATH/drive_c/windows/Fonts"
 touch "$PREFIX_PATH/drive_c/windows/Fonts/NotoSansCJK-Regular.ttc" \
     "$PREFIX_PATH/drive_c/windows/Fonts/NotoSerifCJK-Regular.ttc"
 printf '%s\n' '"Tahoma"="Noto Sans CJK SC"' '"Noto Sans CJK SC (TrueType)"="NotoSansCJK-Regular.ttc"' > "$PREFIX_PATH/system.reg"
+printf 'WINE REGISTRY Version 2\n' > "$PREFIX_PATH/user.reg"
+printf font > "$PREFIX_PATH/drive_c/windows/Fonts/NotoSansCJK-Regular.ttc"
+printf font > "$PREFIX_PATH/drive_c/windows/Fonts/NotoSerifCJK-Regular.ttc"
+PYTHONPATH="$RUNTIME_DIR" PYTHONDONTWRITEBYTECODE=1 python3 - "$PREFIX_PATH" <<'PYFONTS'
+from pathlib import Path
+import sys
+from wine_font_registry import normalize
+prefix=Path(sys.argv[1])
+paths=['drive_c/windows/Fonts/'+p.name for p in (prefix/'drive_c/windows/Fonts').iterdir()]
+for hive in ('system.reg','user.reg'):
+    path=prefix/hive
+    path.write_text(normalize(path.read_text(),hive,paths))
+(prefix/'termux-boxmeta/wine-fonts-v3').write_text('3\n')
+PYFONTS
 printf '#!/bin/sh\n[ "$1" = --library-path ] || exit 64\nshift 2\nexec "$@"\n' > "$TERMUX_ROOT/usr/glibc/lib/ld-linux-aarch64.so.1"
 chmod 700 "$TERMUX_ROOT/usr/glibc/lib/ld-linux-aarch64.so.1"
 printf '#!/bin/sh\nexec "$@"\n' > "$TERMUX_ROOT/usr/glibc/components/glibc_box64_0.4.4/bin/box64"

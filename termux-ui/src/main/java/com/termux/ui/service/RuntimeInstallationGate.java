@@ -14,8 +14,22 @@ public final class RuntimeInstallationGate {
     private RuntimeInstallationGate() { }
 
     public static void requireComponentSlot(File filesDirectory, String selfTaskId) throws Exception {
+        com.termux.ui.components.install.WineComponentCleanup.requireAvailable(filesDirectory);
+        requireWineUninstallSlot(filesDirectory, selfTaskId);
+    }
+
+    /** A retry must be able to finish its own persistent uninstall before installations resume. */
+    public static void requireWineUninstallSlot(File filesDirectory, String selfTaskId) throws Exception {
         com.termux.ui.wine.api.WineCDriveBackupTasks.requireAvailable(filesDirectory);
         GameStoragePaths games = new GameStoragePaths(filesDirectory);
+        for (com.termux.ui.wine.domain.ResetTask task : new com.termux.ui.wine.data.FileResetTaskRepository(
+            games.getResetTasksDirectory()).list()) {
+            if (!task.getState().isTerminal()) throw new Exception("runtime_installation_busy");
+        }
+        for (com.termux.ui.wine.domain.RootfsBackupTask task : new com.termux.ui.wine.data.FileRootfsBackupTaskRepository(
+            games.getBackupTasksDirectory()).list()) {
+            if (!task.getState().isTerminal()) throw new Exception("runtime_installation_busy");
+        }
         requirePrefixSlot(filesDirectory, selfTaskId, true);
         for (RuntimeSetupTask task : new FileRuntimeSetupTaskRepository(
             games.getRuntimeSetupTasksDirectory()).list()) {
@@ -33,6 +47,7 @@ public final class RuntimeInstallationGate {
     }
 
     public static void requireRootfsSlot(File filesDirectory, String selfTaskId) throws Exception {
+        com.termux.ui.components.install.WineComponentCleanup.requireAvailable(filesDirectory);
         requirePrefixSlot(filesDirectory, selfTaskId, false);
         com.termux.ui.wine.api.WineCDriveBackupTasks.requireAvailable(filesDirectory);
         for (ComponentTask task : new FileComponentTaskRepository(new ComponentStoragePaths(
@@ -52,6 +67,7 @@ public final class RuntimeInstallationGate {
     }
 
     public static void requireResetSlot(File filesDirectory, String selfTaskId) throws Exception {
+        com.termux.ui.components.install.WineComponentCleanup.requireAvailable(filesDirectory);
         requirePrefixSlot(filesDirectory, selfTaskId, false);
         com.termux.ui.wine.api.WineCDriveBackupTasks.requireAvailable(filesDirectory);
         for (ComponentTask task : new FileComponentTaskRepository(new ComponentStoragePaths(

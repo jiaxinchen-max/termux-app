@@ -1,0 +1,52 @@
+change_id: fix-native-component-install-and-wine-fonts
+baseline: b51a2c9fabc99feadd61c8c522f61da7cb0bc4d8
+remote_branch: master-x11-submodule-tmp
+remote_baseline_verified: b51a2c9fabc99feadd61c8c522f61da7cb0bc4d8
+stage: Verification_Partial_TargetValidationPending
+approval:
+  repair_intent: 用户明确要求分析修复三个问题
+  concrete_planning: Approved_User_批准
+  implementation: Approved_User_批准
+  device_package_mutation: NotAuthorizedForNewPlan
+  apk_deployment: UserWillInstall_APKBuildAuthorized
+  component_publication: Approved_User_发布修正组件并更新APK
+  git: MainApplicationCommitAndPushAuthorized_User_好了推送代码
+  archive: NotAuthorized
+api_docs:
+  status: N/A
+  reason: 仅本地组件维护、提取诊断和Wine字体；不改变HTTP契约
+product_docs:
+  status: Required
+  documents: [docs/product/wine-runtime.md]
+  planned_knowledge: Native非交互安装、可诊断提取失败、新旧prefix字体维护
+  consistency:
+    status: Pending
+    evidence: .harness/runs/fix-native-component-install-and-wine-fonts/product-consistency-evidence.json
+    findings: .harness/runs/fix-native-component-install-and-wine-fonts/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable
+  impact: Native共享包维护、组件归档安全边界和存量prefix注册表；保留所有安全检查和用户数据
+  approval: Approved_User_批准
+  rollback: 撤销源码，prefix仅恢复本次字体键备份；不自动降级共享包
+  verification: 隔离安装回归、错误与事务测试、字体幂等和运行中保护、受控Android和GUI复核
+strict_gate:
+  status: Unavailable
+  reason: 仓库缺少Harness引导、严格验证脚本和OpenSpecCLI
+review:
+  status: DirectSelfReviewComplete_TargetValidationPending
+  findings: .harness/runs/fix-native-component-install-and-wine-fonts/implementation-review-findings.yaml
+verification:
+  report: openspec/changes/fix-native-component-install-and-wine-fonts/verification.md
+  evidence: .harness/runs/fix-native-component-install-and-wine-fonts/verification-evidence.json
+  focused_tests: Passed
+  extended_tests: ExistingPRootAssetDigestMismatch_35of36Passed
+  android_new_wine10_archive: Passed_ExactCorrectedArchiveFormalInstallation
+  original_installer_visual: Pending
+  full_native_rebuild: NotRun
+delivery:
+  source_changes: ImplementedWithExplicitValidationGaps
+  component_assets: Published_SixAnonymousDownloadsVerified
+  component_catalog_commit: 70d31b18ac220edac8b7a7fe68448aa701972a97
+  apk: BuiltAndDelivered_UserWillInstall
+  apk_sha256: 46b986c7b4fbd11433c76b5e47e67b067720f077da0bf1737a225ef04827b6e1
+  final_acceptance: Pending

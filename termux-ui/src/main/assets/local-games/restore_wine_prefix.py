@@ -248,12 +248,20 @@ def restore(rootfs, assets, destination, identity, runtime, package, wine_root=N
                     user = metadata['windowsUser']
                     require(user in ('root', 'steamuser'), 'native_user_invalid')
                     (markers / 'native-user').write_text(user + '\n')
+                    # Normalize the new staging prefix as well as build recipes. This supports
+                    # already published skeleton components without changing their identities.
+                    from wine_font_registry import normalize
+                    font_paths = [r['path'] for r in records if r['path'].startswith('drive_c/windows/Fonts/')]
+                    for hive in ('system.reg', 'user.reg'):
+                        registry = stage / hive
+                        registry.write_text(normalize(registry.read_text(), hive, font_paths))
                     # The font registry is already initialized in the build asset.
                     require('"Tahoma"="Noto Sans CJK SC"' in (stage / 'system.reg').read_text() and
                             '"Noto Sans CJK SC (TrueType)"="NotoSansCJK-Regular.ttc"' in
                             (stage / 'system.reg').read_text(), 'native_fonts_invalid')
                     (stage / 'termux-boxmeta').mkdir(exist_ok=True)
                     (stage / 'termux-boxmeta/wine-fonts-v2').touch()
+                    (stage / 'termux-boxmeta/wine-fonts-v3').write_text('3\n')
                 # rename replaces only an empty directory; an intervening nonempty target fails.
                 require(not destination.is_symlink(), 'destination_invalid')
                 os.rename(stage, destination)

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="component_uninstall_wine_confirm">卸载 %1$s 并删除它在所有容器中的 C 盘、已安装依赖、注册表和存档？引擎、预制模板及下载缓存也会清除。外部游戏文件和共享系统组件将保留。此操作不可恢复。</string>
+    <string name="component_actions_clear_wine_data">清除 Wine 数据</string>
+    <string name="component_clear_wine_data_confirm">删除 %1$s 的所有 C 盘、依赖、注册表、存档和模板缓存？内置引擎和共享系统将保留。此操作不可恢复。</string>
+    <string name="component_wine_data_cleared">Wine 数据已清除</string>
+</resources>

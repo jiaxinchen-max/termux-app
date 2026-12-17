@@ -16,6 +16,10 @@ bash build-wine10.sh /absolute/prepared-wine-source /absolute/new-build-work
 
 输出 `wine-10.0-vulkan-r1.tar.xz` 用于既有自定义 Wine 导入；`glibc-wine-10.0-vulkan-r1.tar.xz` 是 `glibc/glibc_wine_10.0` 的待发布目录归档。正式目录发布还需要与该成品摘要绑定的预置 prefix 资源及索引配套验证，不能只替换 Wine 下载地址。`rebind-prefix.py` 使用 Python 3.11+，从摘要锁定的已发布 Native Wine 10.0 skeleton 生成新 revision 的配套 prefix 元数据；输入仅限构建归档，禁止使用用户游戏 prefix。输出使用现有生产 restorer 在隔离路径验证。当前配方没有修改线上索引或用户 prefix，也未证明自定义 Wine 在 UI 中的 prefix 准备链完整可用。
 
+## Android 安装归档兼容
+
+两种 Wine 归档共用 `package-wine-archive.sh`，将硬链接写入独立普通文件；自定义导入归档保留原有相对符号链接，组件目录归档沿用解引用目录入口的方式。GNU tar 的 `-h` 本身仍会输出硬链接；必须同时使用 `--hard-dereference`，避免 Android SELinux 拒绝 `link(2)`。这只改变归档表示，Vulkan/PE 字节与可执行权限不变。回归测试：`PYTHONDONTWRITEBYTECODE=1 python3 termux-ui/scripts/test-wine-archive-packaging.py`。
+
 ## Turnip
 
 固定来源 `https://github.com/lfdevs/mesa-for-android-container`，标签 `mesa-27.0.0-devel-20261129-r1`，提交 `406c855703729224ee9eb2cbe9334f687167f99d`，源码归档 SHA256 `00cf67dfb00b2b070322ab515eeef07b1cd1175dbad491304a6ecf1055ac9b61`。此版本是开发版；不能用 VERSION 不同的 main 替换。

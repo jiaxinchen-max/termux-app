@@ -8,7 +8,7 @@
   "winePackage": "glibc_wine_10.0",
   "windowsUser": "root",
   "componentVersion": 2,
-  "sourceComponentSha256": "428b30596f4e962bc172696924eeb8e989233276ea19f79ee49f104bbf507a0b",
+  "sourceComponentSha256": "add0620896ebfc39257574a87f8a758ac6bc21173e37396c66786f5938164acf",
   "prefixComponentId": "native_prefix_wine_10.0",
   "runtimeFiles": {},
   "wineRuntimeFiles": {
@@ -17,10 +17,10 @@
     "lib/wine/x86_64-windows/ntdll.dll": "fe9240c301284093bf3bee16d40d2f804672dd286a1b02e932ccf9e882711959",
     "lib/wine/i386-windows/ntdll.dll": "c4dabd69bb596effbcd33b3a1cb89957ad2ef52b5fab6e9117896095d0dc07f9"
   },
-  "expandedBytes": 1642716209,
+  "expandedBytes": 1642695781,
   "assets": {
-    "manifest.json": "5681b2eebe1df741e03b2ef061b62bd0ede8e08c54d4050de39ca8adfecadf6d",
-    "delta.tgz": "e69fd5598d0e796fbd13cd561b94aa0408ca97546060c8b5f064ee49af4f8dfc"
+    "manifest.json": "c14ef080a50ee275ea153dd9df654d8220a3d7ce3bc431b44af651e8f6b92f08",
+    "delta.tgz": "dc2ae0612dea1a7a526f5e9dbd2d0fdcdaaaf2fa21f5bff416c8ea13561c5ffa"
   },
   "provenance": {
     "skeletonBundleSha256": "2d61b35348b1428b02e3bb366d61f8e06413ec00738d870f2a8651bb5fe3090b",
@@ -31,7 +31,8 @@
     "omittedStartupEntries": [],
     "nativeAcceptance": "Pending",
     "baseNativePrefixArchiveSha256": "65e106e34eaf34dacccba8308d2020aa27715df4a7c72542d68cc51ba6c0ab55",
-    "revision": "wine-10.0-vulkan-r1"
+    "revision": "wine-10.0-vulkan-r1",
+    "fontConfigurationVersion": 3
   },
   "prefixComponentVersion": 2
 }

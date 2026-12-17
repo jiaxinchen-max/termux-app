@@ -1,0 +1,13 @@
+schema: review_findings_v1
+change_id: fix-native-component-install-and-wine-fonts
+review_type: PlanningAndTestDesign
+reviewer: DirectSelfReview
+result: READY_FOR_HUMAN_CONFIRMATION
+findings: []
+limitations:
+  - MissingHarnessBootstrapAndStrictVerifier
+  - OpenSpecCLINotInstalled
+  - NoIndependentReviewer
+  - AffectedDeviceConfirmationPending
+  - Wine10AndroidRootCausePending
+  - ScreenshotFontCausalProofPending

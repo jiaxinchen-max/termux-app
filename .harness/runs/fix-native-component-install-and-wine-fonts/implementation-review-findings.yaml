@@ -1,0 +1,23 @@
+schema: review_findings_v1
+change_id: fix-native-component-install-and-wine-fonts
+review_type: ImplementationAndVerification
+reviewer: DirectSelfReview
+result: PENDING_TARGET_VALIDATION
+findings: []
+reviewed_boundaries:
+  - Native安装非交互策略与失败传播
+  - 提取安全检查、受限诊断及active版本事务
+  - 字体注册规范化、自定义数据保留及备份恢复
+  - Java维护准入、Python会话锁及Android进程检查
+  - UI确认与取消、后台执行、生命周期清理
+limitations:
+  - NoIndependentReviewer
+  - ScreenshotDeviceNewWine10ArchiveRootCausePending
+  - OriginalInstallerUnicodeCp936VisualValidationPending
+  - ExistingPRootAssetDigestMismatchInExpandedSuite
+  - FullNativeRebuildNotRun
+  - HarnessBootstrapAndStrictVerifierUnavailable
+  - ProductConsistencyPendingFinalUserAcceptance
+evidence:
+  report: openspec/changes/fix-native-component-install-and-wine-fonts/verification.md
+  hashes: .harness/runs/fix-native-component-install-and-wine-fonts/verification-evidence.json

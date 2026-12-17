@@ -17,10 +17,10 @@
     "lib/wine/x86_64-windows/ntdll.dll": "fba93ba78d7908e37b42c49515d2ef26f3db8178a87fc91ae8e83efd5dee4600",
     "lib/wine/i386-windows/ntdll.dll": "c1b249085bfb7833fc2fe7de88f00216acf922a8b35280f33a5cbd5c3db11884"
   },
-  "expandedBytes": 756621308,
+  "expandedBytes": 756600880,
   "assets": {
-    "manifest.json": "6893d57896f8c15fa08571d48f631ff790a7fb9eb22fca04456beba0fde9a80e",
-    "delta.tgz": "e69fd5598d0e796fbd13cd561b94aa0408ca97546060c8b5f064ee49af4f8dfc"
+    "manifest.json": "f70b19ef4c17fdb74f92ecf3daea8e509f8b53ff3c4029e6f9b5cc3cbb297cff",
+    "delta.tgz": "dc2ae0612dea1a7a526f5e9dbd2d0fdcdaaaf2fa21f5bff416c8ea13561c5ffa"
   },
   "provenance": {
     "skeletonBundleSha256": "2d61b35348b1428b02e3bb366d61f8e06413ec00738d870f2a8651bb5fe3090b",
@@ -29,6 +29,8 @@
     "scriptsComponentSha256": "c6bd6c3a712f1657a7a0cdfac5af45cf7d7d0a1f042549ea05dfab69a62c26ef",
     "appsComponentSha256": "248d960f54f292496ed1b2f48ead53a5b0db697f8fc08d42a5f86e8ce9f22775",
     "omittedStartupEntries": [],
-    "nativeAcceptance": "Pending"
-  }
+    "nativeAcceptance": "Pending",
+    "fontConfigurationVersion": 3
+  },
+  "prefixComponentVersion": 1
 }

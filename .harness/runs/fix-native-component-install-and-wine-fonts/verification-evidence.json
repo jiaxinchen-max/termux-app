@@ -1,0 +1,273 @@
+{
+  "change_id": "fix-native-component-install-and-wine-fonts",
+  "recorded_at_utc": "2026-12-17T15:32:52.477502+00:00",
+  "baseline": "b51a2c9fabc99feadd61c8c522f61da7cb0bc4d8",
+  "status": "Partial_TargetValidationPending",
+  "review": "DirectSelfReview_NoIndependentReviewer",
+  "focused_jvm_suites": [
+    {
+      "file": "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.components.install.ComponentInstallerRuntimeLinkTest.xml",
+      "class": "com.termux.ui.components.install.ComponentInstallerRuntimeLinkTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.components.install.ComponentInstallerTest.xml",
+      "class": "com.termux.ui.components.install.ComponentInstallerTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.components.install.ComponentMaintenanceTest.xml",
+      "class": "com.termux.ui.components.install.ComponentMaintenanceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.components.install.ExtractionDiagnosticTest.xml",
+      "class": "com.termux.ui.components.install.ExtractionDiagnosticTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.wine.activity.WineFontRepairViewTest.xml",
+      "class": "com.termux.ui.wine.activity.WineFontRepairViewTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.wine.service.NativePrefixAssetsTest.xml",
+      "class": "com.termux.ui.wine.service.NativePrefixAssetsTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "python_suites": {
+    "glibc_installer": 24,
+    "font_repair": 10,
+    "native_prebuilt_prefix": 33,
+    "native_font_builder": 8,
+    "standard_prefix_builder": 13
+  },
+  "android_font_suite": {
+    "tests": 10,
+    "status": "Passed"
+  },
+  "android_real_prefix_copy": {
+    "status": "Passed_Idempotent",
+    "engine": "Wine9.3",
+    "main_prefix_mutated_by_repair": false,
+    "nonexclusive_main_prefix_snapshots": "NotPreservationOrCausalityEvidence"
+  },
+  "formal_archive_jvm": {
+    "status": "Passed",
+    "entries": 3861,
+    "regular_bytes": 1542665129,
+    "archive_sha256": "428b30596f4e962bc172696924eeb8e989233276ea19f79ee49f104bbf507a0b"
+  },
+  "android_other_archive": {
+    "status": "Passed_NotFormalNewArchive",
+    "entries": 3860,
+    "regular_bytes": 672517903,
+    "archive_sha256": "b616a3d5690e30137050c563416851aea42d08fb965de1c004620c16f4651f43"
+  },
+  "extended_prebuilt_suite": {
+    "passed": 35,
+    "failed": 1,
+    "failure": "ExistingPRootAssetDigestMismatch"
+  },
+  "pending": [
+    "CorrectedArchiveAndroidFormalInstallation",
+    "OriginalInstallerVisualValidation",
+    "FinalUserAcceptanceAndProductConsistency"
+  ],
+  "unavailable": [
+    "HarnessBootstrap",
+    "StrictVerifier",
+    "OpenSpecCLI"
+  ],
+  "not_performed": [
+    "FullNativeRebuild",
+    "MainApkDeployment",
+    "GitStageCommitPush",
+    "Archive"
+  ],
+  "source_sha256": {
+    "distribution/termux-app-packages/package-native-wine-prefix.py": "515796db3a1f1a58f1c864eeb9c48ccf12b2900b3b9d075dc2132a04e6a49695",
+    "distribution/termux-app-packages/proton_prefix_fonts.py": "375786bb00b97258f1e84ccb5b3a0817b79abcec4a4e783e8b0709a992653cea",
+    "distribution/termux-app-packages/test_proton_prefix_fonts.py": "953f04e465d03d7d2fa648296707f6f29c6899041a846642cf8ceed02c5bccf1",
+    "openspec/changes/fix-native-component-install-and-wine-fonts/design.md": "9535ba2055cfc87f1f837cacaac764e2bcd5298e98260ade2e90beb63bf6b778",
+    "openspec/changes/fix-native-component-install-and-wine-fonts/proposal.md": "67b6610478f554220f670056e52f06115e78010a9e38bb0791c4c51cb92f4f5b",
+    "openspec/changes/fix-native-component-install-and-wine-fonts/specs/native-runtime-maintenance/spec.md": "dc1be63781e1ddbb849a508ea528bc540f0daef46dd87d8260d67b2458ca063d",
+    "openspec/changes/fix-native-component-install-and-wine-fonts/tasks.md": "baf7bb785f5f681e553643c7e4deb0e482c6f9f3fa9cfb6d6f6316904fc62e51",
+    "openspec/changes/fix-native-component-install-and-wine-fonts/verification.md": "3d5443e00472cfd6de367bf8fc49711b8960acc3afcce3838fda464a0a0e0579",
+    "termux-ui/scripts/test-install-termux-glibc-runtime.py": "d409772944278a262550e6c28f0aa4f5ea5f8208b71fc12f40cbc160ab11cbe1",
+    "termux-ui/scripts/test-native-prebuilt-prefix.py": "f80483f22c22e450ac6a58fc5aa41f98831930a82314da62a4970dfcf58d28ce",
+    "termux-ui/scripts/test-start-local-game.sh": "84052effbfd993555013d6904b8ec0658e4dddec3d179fcb2c599a00339107bd",
+    "termux-ui/scripts/test-wine-font-repair.py": "17aa11798a39505a22dc0aff9b576e1a842b35c9d4724e9230e9c398b6d412d3",
+    "termux-ui/src/main/assets/local-games/glibc_prefix_extras.sh": "bb7a5fd974f308f520a2c00681023a6e3d17aa1e5e2e1a8186c17b6444baa7cc",
+    "termux-ui/src/main/assets/local-games/install_termux_glibc_runtime.sh": "544db8d577598a18ee78e513b91c63a9ae567714ef0bec4b0047712513a522cd",
+    "termux-ui/src/main/assets/local-games/repair_wine_fonts.py": "7367c4743e9f65214861e9fd3d235a817b085fdb076f0e003fe3115b0325efc1",
+    "termux-ui/src/main/assets/local-games/restore_wine_prefix.py": "36cee71be669891766899acf701653d30bd41c91b2db3a61c5226f5106b20c49",
+    "termux-ui/src/main/assets/local-games/wine_font_registry.py": "fc474375b0a1debe57103bb699c174b338a70472294ac62c19deaf1dabc960e8",
+    "termux-ui/src/main/java/com/termux/ui/components/install/ExtractionDiagnostic.java": "901c426619c2760e09c4d0bf1dcf15bbdecc2ea2024ac8930f4c240d143b1c33",
+    "termux-ui/src/main/java/com/termux/ui/components/install/SafeTarXzExtractor.java": "28d325cb5148b7c4931d66cfe520019720318a91659173d45e2427c0c9c54d6f",
+    "termux-ui/src/main/java/com/termux/ui/service/LaunchScriptInstaller.java": "ae7063252d6aa619277f504fcad3d0d7399bdfee24b14c6d6c8ce4ebcacae601",
+    "termux-ui/src/main/java/com/termux/ui/wine/activity/GameRuntimeOptionsView.java": "99d5e2c8d8b3d1c0bd4f7f35b1134f8b2422505c792ff3f764ba67f9f750c5ff",
+    "termux-ui/src/main/java/com/termux/ui/wine/api/WineFontRepair.java": "599fbb79a2555f0c31bd32e85af714973fe0a81d018f65364167aa46c437b114",
+    "termux-ui/src/main/res/values-zh-rCN/wine_font_repair_strings.xml": "09bb82071e10c6c1ee95fad49ec79739cdb056aa6a888daa87c3ad074d53494f",
+    "termux-ui/src/main/res/values/wine_font_repair_strings.xml": "bb7aa7c926a1d77d26e27313dfe2354c608199448491283b2cfca7c528ec8113",
+    "termux-ui/src/test/java/com/termux/ui/components/install/ExtractionDiagnosticTest.java": "32b01d8c741b03e7b9946a956f82240a9b1f43edb1fe74b108f8ac69e7a97dff",
+    "termux-ui/src/test/java/com/termux/ui/wine/activity/WineFontRepairViewTest.java": "c290c22e73797f48664922c54994ea91e8de0a84099a91f29e2290a6d3033d20",
+    "termux-ui/scripts/native-wine-vulkan/package-wine-archive.sh": "31112ba8415e5099236f117fe2c581eb6b1e5790d92d23108331d600d2e3e3a2",
+    "termux-ui/scripts/native-wine-vulkan/package-wine10.sh": "584804c31242c58ec2005cd997f91c7e50687c9d2c11ff9d3b42ed91dad2e2aa",
+    "termux-ui/scripts/test-wine-archive-packaging.py": "31461db83b5db8b8e0658457270c461d8258004813b73ad4b1a3b49f2ee655d8",
+    "termux-ui/src/main/assets/termux-app-packages/index-v1.json": "825a89a7fa4d15f18a856fc098bda7eab5d1b6433e7300682cab0fb1a89d42e2",
+    "termux-ui/src/main/assets/local-games/native-prefix/glibc_wine_10.0/bundle.json": "ac96c1805e9ca8d9218b5c8b2f3b70a307756163a215d8e18389f47461e08ee6"
+  },
+  "evidence_sha256": {
+    "build/agent-tmp/fix-component-install-wine-text/test-install-termux-glibc-runtime.log": "7292f516f9af85ab24c14881062e1bd777c380ee14b57212a9bf08c22a4594cb",
+    "build/agent-tmp/fix-component-install-wine-text/test-wine-font-repair.log": "ac5fee068a0bf92129a66cdcd92e93cf5c5fb4ed2e11813fceeaa751fcff273c",
+    "build/agent-tmp/fix-component-install-wine-text/test-native-prebuilt-prefix.log": "3de02504ba541268562ec6dad56b955d00b144356586ae52013d894f11970b9b",
+    "build/agent-tmp/fix-component-install-wine-text/test_proton_prefix_fonts.log": "e11df5e1b924a12e4339612217aea7a0ee84ccd36cbf65f5a7cb490fe2df4891",
+    "build/agent-tmp/fix-component-install-wine-text/test_standard_wine_prefix.log": "d6fd68b9fce6ac8d8c8711a56be51e9d2b75a6137a51e83fb92dd917b7ca0e0c",
+    "build/agent-tmp/fix-component-install-wine-text/launch-fixture.log": "024e465e160667bc772c0ae31c8c2a069b491643307b2f696db90f7baa3043ec",
+    "build/agent-tmp/fix-component-install-wine-text/compile.log": "5dc19831a4d9fa698549ebdf1c2db4366d1dbaf55d2549be87fcf1c5a5b37f14",
+    "build/agent-tmp/fix-component-install-wine-text/final-unit-tests.log": "251a9ff320ca0640450bba1fa1d7e8a404afc804860e808caf19bbaec6c39254",
+    "build/agent-tmp/fix-component-install-wine-text/final-formal-archive-jvm.log": "a93b48800e829d9e28d3fbff4474eac18c71580f81a58d29ae13b52a735c5131",
+    "build/agent-tmp/fix-component-install-wine-text/test-prebuilt-prefix.log": "79d7d23e98a0a1b7b805b3de597a343552c55c14154ab36b7f71198fb56e3f9c",
+    "build/agent-tmp/fix-component-install-wine-text/android-font-tests.log": "ff9a18361965317227f68e1e2f6484c175bddf5ab3c2088c47d7de9214be4c46",
+    "build/agent-tmp/fix-component-install-wine-text/android-real-prefix-font-repair.log": "802860570924518741ae0ad489e85db310aeb0525b20f394a2714248b8bf61dc",
+    "build/agent-tmp/fix-component-install-wine-text/android-real-prefix-font-repair-idempotent.log": "90a44073bf9141146e1df3a6d2916d7e910c20ef2824658b5177b88b124bfb54",
+    "build/agent-tmp/fix-component-install-wine-text/android-dalvik-extract.log": "89fc0d708659171d9ab2e206c3ecbd210fdf484e7729e2a1df12ed6de270c1d3",
+    "build/agent-tmp/fix-component-install-wine-text/gdi-device.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/agent-tmp/fix-component-install-wine-text/gdi-device-interpreter.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/agent-tmp/fix-component-install-wine-text/gdi-device-box028.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/agent-tmp/fix-component-install-wine-text/device-final-cleanup.log": "82d3a146009e2cc0a7d124f21044bd50cfcd93f8f6c7e38f0b867e5287d857a4",
+    "build/agent-tmp/fix-component-install-wine-text/source-prefix-preservation.json": "4ddbe5565cf35a9e8926af96c3fd11da6d6bada04cacc8bf7b49d5e13a12bc54",
+    "build/agent-tmp/fix-component-install-wine-text/source-registry-differences.json": "0eacd1f524307346b6a2821879494144eeff08dcd05b7a796750e329a0cca097",
+    "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.components.install.ComponentInstallerRuntimeLinkTest.xml": "f67e06c75cac03b13c9eeeb2a9e7e196f0a22e5cf9bfb586d18fe6651b05ec94",
+    "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.components.install.ComponentInstallerTest.xml": "e2a6651fbcafe66e2b2fcff24851fd952c57969419eeafdfcead11af10e940fa",
+    "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.components.install.ComponentMaintenanceTest.xml": "01afba4f7825044645641984d0178c0118f4f0e66c8f2fd5963ca23495706228",
+    "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.components.install.ExtractionDiagnosticTest.xml": "65a84eb8c62ad03a9422cc8101b25839d4688432244c4f0a0ef3a7f62b74e653",
+    "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.wine.activity.WineFontRepairViewTest.xml": "b0acdd0d1e61e4b659950f3d1a4fc4c0e69d3385423adc011d2bc35e85a9a6c0",
+    "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.wine.service.NativePrefixAssetsTest.xml": "759a15478cb38fb63b206bb6c15f89a26f82d5230c9ffbd3b76be08a2761a814",
+    ".harness/runs/fix-native-component-install-and-wine-fonts/bug-candidate.yaml": "eec1b857bdc0f53a37eb2fb01530ca5c651212050b161eb303d1e7440fe743fa",
+    ".harness/runs/fix-native-component-install-and-wine-fonts/change_manifest.yaml": "95cbf290af23c2d9d376d6c991d0f43207fba42e0eb2c4fab001dba8496803bc",
+    ".harness/runs/fix-native-component-install-and-wine-fonts/final-static-checks.log": "8bdec31b8aa90059c6323e321e93eae62086cec0383c13fcb1dbb7f74dfe9bfa",
+    ".harness/runs/fix-native-component-install-and-wine-fonts/implementation-review-findings.yaml": "b338bad60977398c33aa5e8577a19819c2bd814ab62f9c04b73c66fc34e2f688",
+    ".harness/runs/fix-native-component-install-and-wine-fonts/investigation-evidence.json": "9fbdc8c92e1e40f4c3bec642ad7a395a4b5ffc2f10d93527b1541416d2725cb5",
+    ".harness/runs/fix-native-component-install-and-wine-fonts/planning-review-findings.yaml": "834f9e487c8156d057a07dbdc5f7acb7dc510933fcb94ebef9786a3870f160ee",
+    ".harness/runs/fix-native-component-install-and-wine-fonts/planning-review.md": "ac1bb44957b6534b2250062b7b970be6a67936242a4da30fd7d3ebbbe593d09b",
+    ".harness/runs/fix-native-component-install-and-wine-fonts/product-consistency-evidence.json": "c9f4cf8856544b8b56714cc9506e377ea85cfbec18da9cf3f8484aebcc3bad8d",
+    ".harness/runs/fix-native-component-install-and-wine-fonts/product-consistency-findings.yaml": "cc86e309783d336e232f66a76d81e5d0d5024f221e238f2750dc7f0c80abda77",
+    ".harness/runs/fix-native-component-install-and-wine-fonts/run_state.yaml": "03512bc51df86cf49e7b5a6487f8d05b32812026f7610c6bedba99ff7439e939",
+    ".harness/runs/fix-native-component-install-and-wine-fonts/summary.md": "1fb7e3d8fb61be7f126256cec6f822b406118a3bbb6fb4b61c4247cf518a0aa4",
+    "build/agent-tmp/wine10-hardlink-compat/publication-result.json": "d1320fff29bfbd61947904a2f2b034bb7f355b4c543bfb78b063d4577c1a87d5",
+    "build/agent-tmp/wine10-hardlink-compat/published-catalog-verification.json": "9c3710588683174a33960e4e0edce421a01f31f8dbfd1b4d9418552c5904ecc0",
+    "build/agent-tmp/wine10-hardlink-compat/apk-verification.json": "b6ae686a5b54a72b0eea777991ed452e24d006cdb605fd716a0902d81919b690",
+    "build/agent-tmp/wine10-hardlink-compat/jvm-production-extraction.log": "8f9ac571b1a63aa24fe971281c8acee403d87d0b860e9131024be6b25d86984a",
+    "build/agent-tmp/wine10-hardlink-compat/gradle-build.log": "7e4189b5567ba41fc8b37dd715a0d332ff1739df398eac75d792742414109c92",
+    "build/agent-tmp/wine10-hardlink-compat/packaging-test.log": "8b32e06e12a00c7d93f7af96d4974eb6ab8cfb9054a6b175fc0081bde8b4a3ab"
+  },
+  "component_publication": {
+    "status": "Published_AllSixAssetsAnonymousVerified_CatalogUpdated",
+    "repository": "jiaxinchen-max/termux-app-packages",
+    "assets": [
+      {
+        "id": "glibc_wine_10.0",
+        "version": 2,
+        "file": "glibc-wine-10.0-vulkan-r1.tar.xz",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-wine-vulkan-20261217-r1/glibc-wine-10.0-vulkan-r1.tar.xz",
+        "size": 311828080,
+        "sha256": "add0620896ebfc39257574a87f8a758ac6bc21173e37396c66786f5938164acf",
+        "anonymous": true
+      },
+      {
+        "id": "native_prefix_wine_8.18-staging",
+        "version": 1,
+        "file": "native_prefix_wine_8.18-staging-v1.tar.gz",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native_prefix_wine_8.18-staging-v1/native_prefix_wine_8.18-staging-v1.tar.gz",
+        "size": 3884021,
+        "sha256": "4c19fcaf69f37cb7dbd804dd9e699012ccf89c3af72ad72ddacb40839fe7843e",
+        "anonymous": true
+      },
+      {
+        "id": "native_prefix_wine_9.0-staging",
+        "version": 1,
+        "file": "native_prefix_wine_9.0-staging-v1.tar.gz",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native_prefix_wine_9.0-staging-v1/native_prefix_wine_9.0-staging-v1.tar.gz",
+        "size": 3884391,
+        "sha256": "4c0e58ffc6d06d59e9b3932aefd3a86eef9a4d67c58f79a20d9aa8a1a34efdfe",
+        "anonymous": true
+      },
+      {
+        "id": "native_prefix_wine_9.3-vanilla",
+        "version": 1,
+        "file": "native_prefix_wine_9.3-vanilla-v1.tar.gz",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native_prefix_wine_9.3-vanilla-v1/native_prefix_wine_9.3-vanilla-v1.tar.gz",
+        "size": 3884205,
+        "sha256": "4c99a5e8857538c47e284dda48bc8422fec4e71c5b4778ab2be534dfa5220274",
+        "anonymous": true
+      },
+      {
+        "id": "native_prefix_wine_10.0",
+        "version": 2,
+        "file": "native-prefix-wine-10.0-vulkan-r1.tar.gz",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-wine-vulkan-20261217-r1/native-prefix-wine-10.0-vulkan-r1.tar.gz",
+        "size": 3891771,
+        "sha256": "b3d84baa7a7f8c578758b8aa16e2bd573f2d83491f4949f4c6c30e9190978732",
+        "anonymous": true
+      },
+      {
+        "id": "native_prefix_proton_11.0",
+        "version": 2,
+        "file": "native_prefix_proton_11.0-v1.tar.gz",
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native_prefix_proton_11.0-v1/native_prefix_proton_11.0-v1.tar.gz",
+        "size": 4185832,
+        "sha256": "fd2a1253117d6ec4863464f8bb19acb6163ee166d4506bdf5d21646f90e5f11c",
+        "anonymous": true
+      }
+    ],
+    "catalog": {
+      "branch": "main",
+      "commit": "70d31b18ac220edac8b7a7fe68448aa701972a97",
+      "paths": [
+        "catalog-v1.json",
+        "repository/index-v1.json"
+      ]
+    },
+    "startedAtUtc": "2026-12-17T15:28:35.244024+00:00",
+    "finishedAtUtc": "2026-12-17T15:29:40.871213+00:00"
+  },
+  "latest_apk": {
+    "artifact": "/home/user/workspace/artifacts/wine10-verification/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "sha256": "46b986c7b4fbd11433c76b5e47e67b067720f077da0bf1737a225ef04827b6e1",
+    "bytes": 48371430,
+    "testCount": 34,
+    "testOnly": false,
+    "signature": "Verified",
+    "alignment": "Verified",
+    "installation": "NotInstalled_UserWillVerify",
+    "nativeBuild": "X11ExistingNativeReused",
+    "httpDownloadSha256Verified": true
+  },
+  "corrected_archive_jvm": {
+    "status": "Passed",
+    "entries": 3861,
+    "regular_bytes": 1542815227,
+    "archive_sha256": "add0620896ebfc39257574a87f8a758ac6bc21173e37396c66786f5938164acf"
+  }
+}

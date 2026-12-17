@@ -1,0 +1,36 @@
+{
+  "archive": {
+    "component": "glibc_wine_10.0",
+    "size": 267223952,
+    "sha256": "428b30596f4e962bc172696924eeb8e989233276ea19f79ee49f104bbf507a0b",
+    "entries": 3861,
+    "expandedBytes": 1542665129,
+    "jvm_decode": "Passed_CurrentXz17AndCommonsCompress120",
+    "jvm_production_extractor": "Passed",
+    "android_affected_device_reproduction": "NotYetAvailable"
+  },
+  "openssl": {
+    "confirmed": "Native core installer passes install -y without dpkg conffile decision options; screenshot shows modified openssl.cnf conffile prompt",
+    "ide_route": "Already uses force-confdef and force-confold"
+  },
+  "fonts": {
+    "confirmed": "Wine10 and Wine9.3 shipped native prefix registries retain PRoot Z:\\usr\\share\\fonts paths in font registration and external font cache; fallback does not cover all common families",
+    "screenshot_causal_proof": "Pending_Reproduction_OnAffectedDevice",
+    "hex7_is_not_root_cause": "Upstream Wine10 parser explicitly accepts hex(type) values"
+  },
+  "device_observations": {
+    "xiaomi_11": "ReadOnly;157GiB free;installed Wine10 v1, not the new v2 failing in the screenshot",
+    "emulator": "ReadOnly;23GiB free;no corresponding component task observed",
+    "implementation_validation": "Isolated font tests and real Wine9.3 prefix copy repaired; Android extraction used a different older archive. No new main APK deployment or main package maintenance."
+  },
+  "business_code_changed": true,
+  "planning_review": "Approved_User_批准",
+  "planning_files_at_initial_review": {
+    "openspec/changes/fix-native-component-install-and-wine-fonts/design.md": "c41a2f1421078577864179478e962fcd674bd30862ff5f9f876115d297e6eeee",
+    "openspec/changes/fix-native-component-install-and-wine-fonts/proposal.md": "0a79ccc513af013a9a12f0633dd4fe4823c3a9a86642cc8e716a4033bccca8ae",
+    "openspec/changes/fix-native-component-install-and-wine-fonts/tasks.md": "d754cb262764e53542704bd11cf8f5b2c1af6a1c931f1e5eeadd1885088a5428",
+    "openspec/changes/fix-native-component-install-and-wine-fonts/specs/native-runtime-maintenance/spec.md": "dc3c5042b83a9f83915691fec22039b713a3b868b1259ecef7cb8660be65a669"
+  },
+  "planning_files_note": "Historical initial-review hashes; current source and planning hashes are in verification-evidence.json.",
+  "current_evidence": ".harness/runs/fix-native-component-install-and-wine-fonts/verification-evidence.json"
+}

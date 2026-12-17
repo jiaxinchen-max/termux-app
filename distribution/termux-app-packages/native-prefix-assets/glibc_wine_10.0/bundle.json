@@ -7,20 +7,20 @@
   "translator": "box64",
   "winePackage": "glibc_wine_10.0",
   "windowsUser": "root",
-  "componentVersion": 1,
-  "sourceComponentSha256": "c1b9d8dfe6917dd1c50373cb1419533df59666497a2bfaa1d206a0ace5a41b00",
+  "componentVersion": 2,
+  "sourceComponentSha256": "add0620896ebfc39257574a87f8a758ac6bc21173e37396c66786f5938164acf",
   "prefixComponentId": "native_prefix_wine_10.0",
   "runtimeFiles": {},
   "wineRuntimeFiles": {
-    "bin/wine": "a94d20651fca0dc258810b83dc7cc75343f21e110f0a0c0dbeb688a65f579fa0",
-    "bin/wineserver": "023ece704418661c5b9a9511754ae8b9543834515fa9ec4fe3bb909512f4e72c",
-    "lib/wine/x86_64-windows/ntdll.dll": "758cc199dab85826a263ad3f5265a331096ffa42c8e5ac4115cc245559923645",
-    "lib/wine/i386-windows/ntdll.dll": "35cd249744d2174cbfb6fd2381d879a1fe645b728c8df1396cfc0ea6d0aaa993"
+    "bin/wine": "c7b9c9adee4634d3c3cac3887a6ed984eb4fb3d54a717b490981abcb91e93cf4",
+    "bin/wineserver": "c10b262bafe859ce4d239071a72d6345c911f1f5856b4a527cbd8a55009488ff",
+    "lib/wine/x86_64-windows/ntdll.dll": "fe9240c301284093bf3bee16d40d2f804672dd286a1b02e932ccf9e882711959",
+    "lib/wine/i386-windows/ntdll.dll": "c4dabd69bb596effbcd33b3a1cb89957ad2ef52b5fab6e9117896095d0dc07f9"
   },
-  "expandedBytes": 856330933,
+  "expandedBytes": 1642695781,
   "assets": {
-    "manifest.json": "7178643c81b1d1dca7e251f337a0f4ade912e3d8485c1bba32dbac84d185c96f",
-    "delta.tgz": "e69fd5598d0e796fbd13cd561b94aa0408ca97546060c8b5f064ee49af4f8dfc"
+    "manifest.json": "c14ef080a50ee275ea153dd9df654d8220a3d7ce3bc431b44af651e8f6b92f08",
+    "delta.tgz": "dc2ae0612dea1a7a526f5e9dbd2d0fdcdaaaf2fa21f5bff416c8ea13561c5ffa"
   },
   "provenance": {
     "skeletonBundleSha256": "2d61b35348b1428b02e3bb366d61f8e06413ec00738d870f2a8651bb5fe3090b",
@@ -29,6 +29,10 @@
     "scriptsComponentSha256": "c6bd6c3a712f1657a7a0cdfac5af45cf7d7d0a1f042549ea05dfab69a62c26ef",
     "appsComponentSha256": "248d960f54f292496ed1b2f48ead53a5b0db697f8fc08d42a5f86e8ce9f22775",
     "omittedStartupEntries": [],
-    "nativeAcceptance": "Pending"
-  }
+    "nativeAcceptance": "Pending",
+    "baseNativePrefixArchiveSha256": "65e106e34eaf34dacccba8308d2020aa27715df4a7c72542d68cc51ba6c0ab55",
+    "revision": "wine-10.0-vulkan-r1",
+    "fontConfigurationVersion": 3
+  },
+  "prefixComponentVersion": 2
 }

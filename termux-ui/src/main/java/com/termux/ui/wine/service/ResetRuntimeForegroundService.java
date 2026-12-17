@@ -116,12 +116,15 @@ public final class ResetRuntimeForegroundService extends Service {
     }
 
     private void enqueue(String taskId, ResetTarget target, String resetKey) throws Exception {
-        if (tasks.find(taskId).isPresent()) return;
-        RuntimeInstallationGate.requireResetSlot(getFilesDir(), taskId);
-        ResetTask task = ResetTask.queued(taskId, target, resetKey, System.currentTimeMillis());
-        tasks.save(task);
-        transition(task, ResetTaskState.RUNNING, "");
-        publish(task);
+        ResetTask task;
+        synchronized (com.termux.ui.wine.runtime.RuntimeEditingStop.LOCK) {
+            if (tasks.find(taskId).isPresent()) return;
+            RuntimeInstallationGate.requireResetSlot(getFilesDir(), taskId);
+            task = ResetTask.queued(taskId, target, resetKey, System.currentTimeMillis());
+            tasks.save(task);
+            transition(task, ResetTaskState.RUNNING, "");
+            publish(task);
+        }
         runGlibcReset(taskId);
         transition(requiredTask(taskId), ResetTaskState.SUCCEEDED, "");
     }

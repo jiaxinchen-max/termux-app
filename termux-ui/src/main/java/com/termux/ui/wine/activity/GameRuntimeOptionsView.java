@@ -105,8 +105,10 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     private Page page = Page.ROOT;
     private boolean destroyed;
     private boolean saving;
+    private boolean repairingFonts;
     private boolean validatingDirectory;
     private AlertDialog directoryDialog;
+    private AlertDialog fontRepairProgress;
     private Intent restoredComponentSelection;
     private Bundle restoredDraft;
 
@@ -574,6 +576,11 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         addChoice(s(R.string.local_game_runtime_wine_font), labels("Tahoma", "Arial", "Segoe UI"),
             choiceIndex(option("GAMES_WINE_FONT"), "Tahoma", "Arial", "Segoe UI"),
             which -> setOption("GAMES_WINE_FONT", labels("Tahoma", "Arial", "Segoe UI")[which]));
+        if (profile.getRuntimeBackendType() == GameRuntimeBackendType.GLIBC_TERMUX_BOX) {
+            View repair = FrostedMenuRow.add(getContext(), content, s(R.string.wine_font_repair),
+                "", 1, true, view -> confirmFontRepair());
+            androidx.appcompat.widget.TooltipCompat.setTooltipText(repair, s(R.string.wine_font_repair_tooltip));
+        }
         addChoice("DPI", labels("96", "120", "144", "192"),
             choiceIndex(option("GAMES_WINE_DPI"), "96", "120", "144", "192"),
             which -> setOption("GAMES_WINE_DPI", labels("96", "120", "144", "192")[which]));
@@ -582,6 +589,45 @@ public final class GameRuntimeOptionsView extends LinearLayout {
                 s(R.string.local_game_runtime_wine_mouse_force)),
             "force".equals(option("GAMES_MOUSE_WARP")) ? 1 : 0,
             which -> setOption("GAMES_MOUSE_WARP", which == 1 ? "force" : "disable"));
+    }
+
+    private void confirmFontRepair() {
+        if (isBusy()) return;
+        if (hasUnsavedChanges()) {
+            Toast.makeText(getContext(), R.string.wine_font_repair_save_first, Toast.LENGTH_LONG).show();
+            return;
+        }
+        new FrostedDialogBuilder(getContext(), R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(R.string.wine_font_repair)
+            .setMessage(R.string.wine_font_repair_confirmation)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.wine_font_repair, (dialog, which) -> {
+                repairingFonts = true;
+                saveFab.setEnabled(false);
+                listener.onRuntimeOptionsChanged();
+                AlertDialog progressDialog = new FrostedDialogBuilder(getContext(),
+                    R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                    .setMessage(R.string.wine_font_repair_running).setCancelable(false).show();
+                fontRepairProgress = progressDialog;
+                ioExecutor.execute(() -> {
+                    Exception failure = null;
+                    try { com.termux.ui.wine.api.WineFontRepair.repair(getContext(), gameId); }
+                    catch (Exception error) { failure = error; }
+                    Exception result = failure;
+                    post(() -> {
+                        progressDialog.dismiss();
+                        fontRepairProgress = null;
+                        repairingFonts = false;
+                        if (destroyed) return;
+                        saveFab.setEnabled(true);
+                        listener.onRuntimeOptionsChanged();
+                        new FrostedDialogBuilder(getContext(), R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                            .setMessage(result == null ? s(R.string.wine_font_repair_success)
+                                : s(R.string.wine_font_repair_error) + "\n" + result.getMessage())
+                            .setPositiveButton(android.R.string.ok, null).show();
+                    });
+                });
+            }).show();
     }
 
     private void renderLibraries() {
@@ -1210,6 +1256,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     public void release() {
         destroyed = true;
         if (directoryDialog != null) directoryDialog.dismiss();
+        if (fontRepairProgress != null) fontRepairProgress.dismiss();
         ioExecutor.shutdownNow();
     }
 
@@ -1229,7 +1276,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     @Nullable public Game getGameForSave() { return game; }
 
-    public boolean isBusy() { return saving || validatingDirectory; }
+    public boolean isBusy() { return saving || validatingDirectory || repairingFonts; }
 
     private void discardAndClose() {
         if (saving) return;

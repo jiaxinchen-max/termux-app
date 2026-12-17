@@ -1,0 +1,9 @@
+schema: review_findings_v1
+change_id: add-wine-clean-uninstall
+review_type: PrePush_DirectSelfReview
+status: ApprovedForCommitAndPush
+findings: []
+limitations:
+  - DirectSelfReview_NotIndependent
+  - StrictHarnessUnavailable
+  - NoPhysicalDeviceUninstallValidation

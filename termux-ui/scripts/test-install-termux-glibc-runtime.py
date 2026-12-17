@@ -17,7 +17,7 @@ GAME_LIBRARIES = {
 }
 
 class InstallTests(unittest.TestCase):
-    def execute(self, mode):
+    def execute(self, mode, manager="apt"):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             prefix = root / 'usr'
@@ -27,6 +27,13 @@ class InstallTests(unittest.TestCase):
 from pathlib import Path
 p=Path(os.environ['PREFIX']); mode=os.environ['FIXTURE_MODE']
 with (p/'calls.jsonl').open('a') as f: f.write(json.dumps(sys.argv[1:])+'\\n')
+if 'install' in sys.argv:
+ assert os.environ['DEBIAN_FRONTEND']=='noninteractive'
+ assert '--no-remove' in sys.argv
+ for option in ['Dpkg::Use-Pty=0','Dpkg::Options::=--force-confdef','Dpkg::Options::=--force-confold']:
+  assert option in sys.argv, 'dpkg would prompt for openssl.cnf'
+ assert sys.stdin.read()==''
+ assert (p/'etc/tls/openssl.cnf').read_text()=='user configuration'
 index=p/'main-index-ready'
 if sys.argv[1:]==['update']:
  if mode=='initial-update-failure' and not index.exists(): sys.exit(26)
@@ -66,6 +73,12 @@ if 'libx11-glibc' in sys.argv:
   if mode=='empty-tool:'+name: target.write_bytes(b'')
 ''')
             apt.chmod(0o700)
+            conffile=prefix/'etc/tls/openssl.cnf'
+            conffile.parent.mkdir(parents=True)
+            conffile.write_text('user configuration')
+            if manager == 'pkg':
+                (prefix/'bin/termux-setup-package-manager').symlink_to(apt)
+                (prefix/'bin/pkg').symlink_to(apt)
             locale_script = prefix / 'glibc/bin/locale-gen'
             locale_script.parent.mkdir(parents=True, exist_ok=True)
             if mode != 'missing-locale-gen':
@@ -107,8 +120,12 @@ for name in ['zh_CN.utf8','zh_CN.gbk']:
             event = root / 'result'
             spec = root / 'install.conf'
             spec.write_text(f"TERMUX_GLIBC_EVENT_FILE='{event}'\nTERMUX_GLIBC_LOG_FILE='{root / 'install.log'}'\n")
-            result = subprocess.run(['sh', str(SCRIPT), str(spec)], env=dict(os.environ, PREFIX=str(prefix), FIXTURE_MODE=mode, GAME_LIBRARIES=json.dumps(GAME_LIBRARIES)), capture_output=True, text=True)
+            result = subprocess.run(['sh', str(SCRIPT), str(spec)], env=dict(os.environ, PREFIX=str(prefix), FIXTURE_MODE=mode, GAME_LIBRARIES=json.dumps(GAME_LIBRARIES)), input='unexpected terminal input', capture_output=True, text=True, timeout=15)
+            self.conffile=conffile.read_text()
             calls = [json.loads(line) for line in (prefix / 'calls.jsonl').read_text().splitlines()]
+            # Compare package sequences independently of APT options, which the
+            # fixture above validates on every install for both manager paths.
+            calls = [[arg for arg in call if arg not in ('--no-remove', '-o') and not arg.startswith(('Dpkg::', 'APT::'))] for call in calls]
             generated=prefix/'locale-calls.jsonl'
             self.locale_calls=len(generated.read_text().splitlines()) if generated.exists() else 0
             self.marker_published=marker.is_file()
@@ -126,6 +143,18 @@ for name in ['zh_CN.utf8','zh_CN.gbk']:
         for package in GAME_LIBRARIES:
             self.assertTrue(any(call[:2] == ['install', '-y'] and package in call
                                 for call in calls), package)
+
+    def test_pkg_and_apt_preserve_configuration_and_never_read_terminal_input(self):
+        for manager in ('pkg', 'apt'):
+            with self.subTest(manager=manager):
+                code, event, _ = self.execute('success', manager)
+                self.assertEqual((code, event), (0, 'SUCCEEDED'), self.output)
+                self.assertEqual(self.conffile, 'user configuration')
+                code, event, calls = self.execute('package-failure', manager)
+                self.assertNotEqual(code, 0)
+                self.assertEqual(event, 'FAILED')
+                self.assertEqual(len(calls), 2)
+                self.assertEqual(self.locale_calls, 0)
 
     def test_game_dependency_package_failure_stops_before_locale(self):
         for package in GAME_LIBRARIES:

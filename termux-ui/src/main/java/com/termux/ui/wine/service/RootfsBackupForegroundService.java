@@ -136,22 +136,25 @@ public final class RootfsBackupForegroundService extends Service {
     }
 
     private void prepareAndStart(RootfsBackupTask task) throws Exception {
-        ExternalBackupLocation.requireArchive(new File(task.getArchivePath()));
-        com.termux.ui.wine.api.WineCDriveBackupTasks.requireAvailable(getFilesDir());
-        if (!submitted.add(task.getTaskId())) return;
-        try {
-            File script = new LaunchScriptInstaller(this, paths).installBackupRestoreRootfs();
-            File spec = new File(paths.getBackupSpecsDirectory(), task.getTaskId() + ".backupspec");
-            File events = eventFile(task.getTaskId());
-            File log = new File(paths.getBackupLogsDirectory(), task.getTaskId() + ".log");
-            new RootfsBackupSpecCodec().write(spec, task, new File(task.getArchivePath()), events, log);
-            host.startRuntimeSetup(new RuntimeSetupRequest(task.getTaskId(),
-                script.getCanonicalPath(), spec.getCanonicalPath(),
-                paths.getBackupDirectory().getCanonicalPath()));
-            transition(task, RootfsBackupTaskState.RUNNING, "");
-        } catch (Exception error) {
-            submitted.remove(task.getTaskId());
-            throw error;
+        synchronized (com.termux.ui.wine.runtime.RuntimeEditingStop.LOCK) {
+            com.termux.ui.components.install.WineComponentCleanup.requireAvailable(getFilesDir());
+            ExternalBackupLocation.requireArchive(new File(task.getArchivePath()));
+            com.termux.ui.wine.api.WineCDriveBackupTasks.requireAvailable(getFilesDir());
+            if (!submitted.add(task.getTaskId())) return;
+            try {
+                File script = new LaunchScriptInstaller(this, paths).installBackupRestoreRootfs();
+                File spec = new File(paths.getBackupSpecsDirectory(), task.getTaskId() + ".backupspec");
+                File events = eventFile(task.getTaskId());
+                File log = new File(paths.getBackupLogsDirectory(), task.getTaskId() + ".log");
+                new RootfsBackupSpecCodec().write(spec, task, new File(task.getArchivePath()), events, log);
+                host.startRuntimeSetup(new RuntimeSetupRequest(task.getTaskId(),
+                    script.getCanonicalPath(), spec.getCanonicalPath(),
+                    paths.getBackupDirectory().getCanonicalPath()));
+                transition(task, RootfsBackupTaskState.RUNNING, "");
+            } catch (Exception error) {
+                submitted.remove(task.getTaskId());
+                throw error;
+            }
         }
     }
 
