@@ -1,0 +1,20 @@
+schema: review_findings_v1
+change_id: fix-game-controller-option-persistence
+stage: PrePush
+review_mode: DirectSelfReview_NotIndependent
+decision: APPROVED_FOR_AUTHORIZED_PUSH
+open_must_fix: 0
+findings: []
+authorization: 用户本轮明确要求推送代码
+remote: https://github.com/jiaxinchen-max/termux-app.git
+branch: master-x11-submodule-tmp
+expected_remote_head: 13b4d968b4e3dd2e3be55a952f85897f8bfb6044
+checks:
+  - 当前代码与通过58项聚焦回归及APK编译的源码哈希一致，未重复执行无变化测试
+  - 复用实施审查，检查独立按游戏存储、失败回滚、锁定生命周期及既有输入配置兼容
+  - 没有暂存既有无关OpenSpec目录或__pycache__
+  - 用户Git身份已配置，使用无内嵌凭据HTTPS远端且不执行force push
+limitations:
+  - 真机和完整GLIBC/PRoot任务链待用户手动安装验证
+  - 缺失严格Harness脚本，未声称strict-run通过
+  - 产品文档和归档等待最终用户接受；推送不视为归档授权

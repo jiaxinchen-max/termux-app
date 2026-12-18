@@ -1,0 +1,14 @@
+change_id: fix-game-controller-option-persistence
+stage: AwaitingManualDeviceVerification
+planning: Complete_ManuallyAuthored
+review: ImplementationDirectSelfReviewComplete_NotIndependent
+user_confirmation: Approved
+implementation: Complete
+implementation_tests: Passed_58_ZeroFailures_ZeroSkipped
+apk_build: Passed_SignatureArm64NoTestOnlyAndFullGetVerified
+device_mutation: NotPerformed
+git_operations: LocalCommitComplete_PushBlockedMissingGitHubAuthentication
+strict_gate: Unavailable_MissingRepositoryInfrastructure
+product_consistency: Pending_FinalAcceptance
+device_verification: Pending_ManualUserInstallation
+final_acceptance: Pending

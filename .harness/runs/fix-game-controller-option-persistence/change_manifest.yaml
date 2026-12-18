@@ -1,0 +1,41 @@
+change_id: fix-game-controller-option-persistence
+baseline: 13b4d968b4e3dd2e3be55a952f85897f8bfb6044
+remote_branch: master-x11-submodule-tmp
+remote_baseline_verified: 13b4d968b4e3dd2e3be55a952f85897f8bfb6044
+checkout: DetachedHead_PreserveExistingFiles
+stage: AwaitingManualDeviceVerification
+approval:
+  investigation_and_planning: Authorized_UserReportedControllerOptionsLost
+  planning: Approved_UserExplicitApproval
+  implementation: Authorized_UserExplicitApproval
+  git: Authorized_LocalCommitComplete_PushBlockedMissingGitHubAuthentication
+  device_install: ManualUserInstallationOnly
+api_docs:
+  status: N/A
+  reason: 仅本地游戏控制器偏好读写与恢复，不改变HTTP接口契约
+product_docs:
+  status: Required
+  documents: [docs/product/wine-runtime.md]
+  planned_knowledge: 游戏控制器输入选项按游戏保存、启动和生命周期恢复、失败与默认兼容
+  consistency:
+    status: Pending
+    evidence: .harness/runs/fix-game-controller-option-persistence/product-consistency-evidence.json
+    findings: .harness/runs/fix-game-controller-option-persistence/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable_ProposedDocumentedScope
+  proposed_scope: GameControllerPanel、GameSessionActivity、X11SessionOverrides及必要X11会话恢复入口与测试
+  impact: 控制器偏好持久化、鼠标模式和光标锁定恢复时机
+  rollback: 撤销本次增量，保留未使用新键；不删除用户prefix、存档与历史偏好
+  verification: 真实SharedPreferences和会话路径聚焦单测、编译、用户手动安装后UI验证
+  human_approval: Approved_ProposedScope
+strict_gate:
+  status: Unavailable
+  reason: 缺少Harness与Hermes引导及verify.sh、OpenSpecCLI和baseline specs
+review:
+  status: ImplementationDirectSelfReviewComplete_NotIndependent
+  evidence: .harness/runs/fix-game-controller-option-persistence/implementation-review-findings.yaml
+verification:
+  business_code_changed: true
+  implementation_tests: Passed_58_ZeroFailures_ZeroSkipped
+  apk_build: Passed_SignatureArm64NoTestOnlyAndFullGetVerified
+  device_mutation: NotPerformed

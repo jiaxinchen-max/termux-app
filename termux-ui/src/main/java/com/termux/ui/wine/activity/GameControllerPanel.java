@@ -40,7 +40,7 @@ import java.util.List;
  * "Edit controls" menu row that opens the editor, so Off and Edit stay visible however long the list
  * is. Choosing a row applies it at once and reports the new {@code inputProfileId} (mapper prefix
  * kept, see {@link GameInputProfileChoices}) to the {@link Listener} for persistence. Below them an "Input options" section holds the Lock cursor, Touch screen
- * mode and Show touchscreen controls switches, read live from the session and applied at once; they
+ * mode and Show touchscreen controls switches, read from session intent and saved/applied at once; they
  * only mean something while a controller is active and are disabled while Off is selected. Problems
  * are reported as an inline notice on the page, never as a popup.</p>
  */
@@ -55,6 +55,8 @@ final class GameControllerPanel {
     interface SettingsListener {
         void onMapperSelected(@NonNull String mapper);
         void onInputApiSelected(boolean xinputApi, boolean enabled);
+        boolean onPointerModeSelected(@NonNull PointerMode mode);
+        boolean onShowControlsSelected(boolean show);
     }
 
     enum Setting { LOAD, MAPPING, XINPUT, DINPUT, TOUCH_PROFILE }
@@ -384,10 +386,10 @@ final class GameControllerPanel {
         });
     }
 
-    /** The Input options section: three switches over the live pointer mode / overlay state. */
+    /** The Input options section shows user intent, including temporarily released cursor locks. */
     private void renderOptions() {
         boolean controllerActive = session.getActiveInputProfileId() != 0;
-        PointerMode mode = session.getPointerMode();
+        PointerMode mode = session.getGameControllerPointerMode();
         pageList.addView(sectionText(R.string.local_game_pointer_options_title, true));
         FrostedMenuRow.addToggle(activity, pageList,
             activity.getString(R.string.local_game_pointer_lock_cursor), null,
@@ -400,7 +402,7 @@ final class GameControllerPanel {
             (button, on) -> applyPointerMode(GamePointerOptions.modeFor(false, on)));
         FrostedMenuRow.addToggle(activity, pageList,
             activity.getString(R.string.local_game_pointer_show_controls), null,
-            session.isShowTouchscreenControls(), controllerActive,
+            session.getGameControllerShowControls(), controllerActive,
             (button, on) -> applyShowControls(on));
     }
 
@@ -431,7 +433,7 @@ final class GameControllerPanel {
     private void applyPointerMode(@NonNull PointerMode mode) {
         boolean applied;
         try {
-            applied = session.setPointerMode(mode);
+            applied = settingsListener.onPointerModeSelected(mode);
         } catch (IllegalStateException error) {
             applied = false;
         }
@@ -441,14 +443,14 @@ final class GameControllerPanel {
     private void applyShowControls(boolean show) {
         boolean applied;
         try {
-            applied = session.setShowTouchscreenControls(show);
+            applied = settingsListener.onShowControlsSelected(show);
         } catch (IllegalStateException error) {
             applied = false;
         }
         finishOptionChange(applied);
     }
 
-    /** Re-reads the real state into the page; a failed change leaves the inline notice. */
+    /** Re-reads retained session intent; a failed change leaves the inline notice. */
     private void finishOptionChange(boolean applied) {
         if (applied) clearNotice();
         render();

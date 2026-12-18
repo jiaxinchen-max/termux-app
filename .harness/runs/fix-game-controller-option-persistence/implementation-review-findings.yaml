@@ -1,0 +1,21 @@
+schema: review_findings_v1
+change_id: fix-game-controller-option-persistence
+stage: Implementation
+review_mode: DirectSelfReview_NotIndependent
+decision: APPROVED_FOR_MANUAL_DEVICE_VERIFICATION
+open_must_fix: 0
+findings: []
+evidence: .harness/runs/fix-game-controller-option-persistence/implementation-evidence.json
+reviewed:
+  - 按gameId保存稳定模式字符串，独立于X11 touchMode和方向键；两后端共用GameSessionActivity
+  - 选择立即commit且返回真实结果，不经Activity销毁时取消的executor；失败恢复偏好内存映射及实时选项
+  - 初始化在profile应用前注入选项，profile启用和编辑器回调重新应用；Off保留保存值
+  - 仅Games选择启用运行时意图恢复；光标锁定受前台、焦点、连接、profile及overlay显示条件限制
+  - onPause、断开、隐藏与销毁释放真实锁定；这些清理均不写偏好
+  - 58项聚焦测试通过，包括实际页面开关、编辑器返回、真实视图、生命周期和写盘失败
+tradeoffs:
+  - 每次手动切换执行一次两个小字段的同步commit；保障关闭即持久化，慢存储设备仍需UI验证
+limitations:
+  - 原生渲染及WinHandler由Robolectric替代；设备端与GameSessionActivity完整任务链未验证
+  - 严格Harness脚本缺失，未执行strict-run；无独立审查代理
+  - 产品文档一致性等待最终用户接受，不标记Verified

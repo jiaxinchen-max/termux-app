@@ -1,0 +1,119 @@
+{
+  "change_id": "fix-game-controller-option-persistence",
+  "approval": "User explicitly approved planning and implementation",
+  "sources": {
+    "termux-ui/src/main/java/com/termux/ui/platform/X11SessionOverrides.java": "d336996e724c453586a396e55ca90ba918e1e9a7d964336feeb70e93d8edf805",
+    "termux-ui/src/main/java/com/termux/ui/wine/activity/GameControllerOptions.java": "0e85577cb0441dbe6046ad253b2f7453416efbf30fdd11105b26d28cfff96936",
+    "termux-ui/src/main/java/com/termux/ui/wine/activity/GameControllerPanel.java": "b397480c07654ed106d4398f96583f0d0db7e8543e4b0cd66955c9110a4e8cdc",
+    "termux-ui/src/main/java/com/termux/ui/wine/activity/GameSessionActivity.java": "245cf925f045900a3f964fdb5b7e6966e86037c3c41f39d31f5106d405de1c91",
+    "termux-x11/src/main/java/com/termux/x11/X11SessionView.java": "4ef4115ed3dc0582936e7f58e62a31db8ff781a962a50ba026a124876f739cda",
+    "termux-x11/src/main/java/com/termux/x11/LorieViewRuntimeController.java": "cf622a17b93661caeffde1298c29d181c709d8a9f97049e3cdc88fa1040a8d8d",
+    "termux-ui/src/main/res/values/strings.xml": "52d43233558f09372feb32d30074d08b3aba1ed323740b5943f58b2d52b2e792",
+    "termux-ui/src/main/res/values-zh-rCN/strings.xml": "c70182294c67b450945f4898a51368ffcaade2d45d600a2d83fdd06e4977e3c0",
+    "termux-ui/src/test/java/com/termux/ui/wine/activity/GameControllerOptionsTest.java": "f21fdf044e7bc43dafb3e1a3853cf5d2413eb839c5778bbbb9b04b403038ff3a",
+    "build/agent-tmp/game-controller-option-persistence/tests.log": "b437d410abf91e738a0e35932065446d1ff33443328ce1e7e6d67e6a397f6a96",
+    "build/agent-tmp/game-controller-option-persistence/focused.gradle": "d067b12683d6592a299b4869b059265672f582f50b22ba4f6241ef5908282eb2",
+    "build/agent-tmp/wine-virtual-desktop/apk.gradle": "88c7343368481ee168fb83726545bd972ab839927b721b267f6a872ae1ac6bb5",
+    "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.platform.X11SessionOverridesTest.xml": "d3278568f915933d17ea4a4346c787ff718b179c6ce785c39bcf3372f5d65f3f",
+    "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.wine.activity.GameControllerListSizingTest.xml": "91918ee0e9b50a6be22e33e1fdef53b90cd3b6590e42ca93bdda3832f51e6e5c",
+    "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.wine.activity.GameControllerOptionsTest.xml": "2e45a1dde4809808d168770285b87d18c74f6e95e18e872b919bbe6639e548ec",
+    "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.wine.activity.GameControllerSettingsTest.xml": "17452b5676ee8a5530bf1b3896e8cc70fc900edf3a6c5007679bf5e6d9aa991c",
+    "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.wine.activity.GameInputProfileChoicesTest.xml": "4334bd8eddb3999214688e3587b20a44cbf6f5520bd19e59d1caddcd0e6a5f98",
+    "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.wine.activity.GamePointerOptionsTest.xml": "cc786106de8f06fa43a676d940b430c9777ac4dcbd3f4ac00a4b444878f4ec3b",
+    "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.wine.domain.RuntimeProfileInputProfileTest.xml": "58cbf25837a104c576a88ed1377105b92665a7e3ea0e39092c6752264dd85a50",
+    "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.wine.runtime.WineDisplayPolicyTest.xml": "905438417d9188f3c7e6e99b3ea08bbc9fdd78a31957faf4c1cdc695170b7bd6",
+    "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.wine.runtime.WineSessionDisplayTest.xml": "091a385bc150037ba6aeeb1ca47ad16efee60bd34b52402ecce8fe655a457250",
+    "build/agent-tmp/game-controller-option-persistence/apk-build.log": "47bca986098b14dd4dce30db38ffc9392a1b9bb26f1d9299e9ffc4014163b9fc",
+    "build/agent-tmp/game-controller-option-persistence/apk-manifest.txt": "8f5ec238724b7a06f32d393baf0d74ca4b2c13e4b9a8abe9c3aacf2d5e5a2fd8",
+    "build/agent-tmp/game-controller-option-persistence/apk-signature.txt": "87223ec24fbdadd61b8b947e36f037ff22bb35ff9c29d3fe078da9db607b186a",
+    "build/agent-tmp/game-controller-option-persistence/apk-badging.txt": "1f94cc474a09ec61e5df2fcb1dd076784296e490ead352b97c5e82c6abd34d97"
+  },
+  "tests": [
+    {
+      "name": "com.termux.ui.platform.X11SessionOverridesTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.activity.GameControllerListSizingTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.activity.GameControllerOptionsTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.activity.GameControllerSettingsTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.activity.GameInputProfileChoicesTest",
+      "tests": "21",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.activity.GamePointerOptionsTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.domain.RuntimeProfileInputProfileTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.WineDisplayPolicyTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.WineSessionDisplayTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "total": 58,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "limits": [
+    "Robolectric replaces native display rendering and WinHandler only; controller/runtime/prefs/page callbacks execute real code",
+    "GameSessionActivity task orchestration and Android process restart are not end-to-end tested",
+    "Real GLIBC/PRoot UI verification awaits manual user APK installation",
+    "Strict harness scripts and OpenSpec CLI unavailable"
+  ],
+  "apk": {
+    "path": "/home/user/workspace/artifacts/game-controller-option-persistence/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "sha256": "271372e6201509a9e63efbe799c18b9107702e10036d8a9b072f63f947f948bf",
+    "size": 53234361,
+    "signer_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+    "testOnly": false,
+    "abi": "arm64-v8a",
+    "package": "com.termux",
+    "native_lib": "Identical to previous APK; Java-only change reused verified native output",
+    "task_id": "2132456807624601600",
+    "download_url": "https://de.shopee.io/api/platform/agent_task/v1/sandbox_proxy/task/2132456807624601600/port/8936/termux-app_apt-android-7-debug_arm64-v8a.apk?v=271372e6",
+    "local_full_get_verified": true
+  }
+}

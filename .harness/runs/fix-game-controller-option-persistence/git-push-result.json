@@ -1,0 +1,12 @@
+{
+  "remote": "https://github.com/jiaxinchen-max/termux-app.git",
+  "branch": "master-x11-submodule-tmp",
+  "status": "Blocked_MissingGitHubAuthentication",
+  "push_exit_code": 128,
+  "reason": "could not read Username for 'https://github.com': terminal prompts disabled",
+  "github_cli_authenticated": false,
+  "connected_github_connectors": 0,
+  "historical_credentials_used": false,
+  "remote_updated": false,
+  "user_action_required": "Configure current GitHub authentication with repository write access"
+}

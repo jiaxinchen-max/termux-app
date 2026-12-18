@@ -1,0 +1,11 @@
+schema: review_findings_v1
+change_id: fix-game-controller-option-persistence
+stage: Planning
+review_mode: DirectSelfReview_NotIndependent
+decision: READY_FOR_USER_CONFIRMATION
+open_must_fix: 0
+findings: []
+limitations:
+  - 直接源码确认缺口，尚未在设备执行修改选项和重新启动的复现
+  - Harness与Hermes严格流程及OpenSpecCLI缺失，strict-run不可用
+  - 用户确认前没有业务实现、单测或新APK证据

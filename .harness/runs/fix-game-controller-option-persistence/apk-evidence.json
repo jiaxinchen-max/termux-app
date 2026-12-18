@@ -1,0 +1,13 @@
+{
+  "path": "/home/user/workspace/artifacts/game-controller-option-persistence/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "sha256": "271372e6201509a9e63efbe799c18b9107702e10036d8a9b072f63f947f948bf",
+  "size": 53234361,
+  "signer_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+  "testOnly": false,
+  "abi": "arm64-v8a",
+  "package": "com.termux",
+  "native_lib": "Identical to previous APK; Java-only change reused verified native output",
+  "task_id": "2132456807624601600",
+  "download_url": "https://de.shopee.io/api/platform/agent_task/v1/sandbox_proxy/task/2132456807624601600/port/8936/termux-app_apt-android-7-debug_arm64-v8a.apk?v=271372e6",
+  "local_full_get_verified": true
+}

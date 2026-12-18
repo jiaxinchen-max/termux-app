@@ -361,7 +361,7 @@
     <string name="local_game_pointer_lock_cursor">锁定光标</string>
     <string name="local_game_pointer_touch_screen">触屏模式</string>
     <string name="local_game_pointer_show_controls">显示触屏控件</string>
-    <string name="local_game_pointer_apply_failed">无法应用这些选项。</string>
+    <string name="local_game_pointer_apply_failed">无法保存或应用这些选项。</string>
     <string name="local_game_controller_unnamed">控制器 %1$d</string>
     <string name="local_game_controller_landscape">横屏</string>
     <string name="local_game_controller_portrait">竖屏</string>

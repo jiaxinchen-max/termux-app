@@ -395,7 +395,7 @@
     <string name="local_game_pointer_lock_cursor">Lock cursor</string>
     <string name="local_game_pointer_touch_screen">Touch screen mode</string>
     <string name="local_game_pointer_show_controls">Show touchscreen controls</string>
-    <string name="local_game_pointer_apply_failed">These options could not be applied.</string>
+    <string name="local_game_pointer_apply_failed">These options could not be saved or applied.</string>
     <string name="local_game_controller_unnamed">Controller %1$d</string>
     <string name="local_game_controller_landscape">Landscape</string>
     <string name="local_game_controller_portrait">Portrait</string>

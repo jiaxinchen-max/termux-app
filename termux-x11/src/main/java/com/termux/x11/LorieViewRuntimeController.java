@@ -125,6 +125,11 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     private Runnable editInputControlsCallback;
     /** Set by {@link #setInputControlsVisible(boolean)}: keeps the active profile but hides the overlay. */
     private boolean inputControlsSuppressed;
+    // Opt-in for Games only. Lifecycle cleanup must never overwrite the user's choice.
+    @Nullable private TouchpadView.TouchMode gamePointerMode;
+    private boolean gameShowControls = true;
+    private boolean gameHostResumed;
+    private boolean gameHostFocused;
     private DownloadProgressDialog preloaderDialog;
     private float globalCursorSpeed = 1.0f;
     private ControlsProfile profile;
@@ -466,6 +471,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     public void destroy() {
         if(destroyed)return;
         destroyed=true;
+        if (gamePointerMode != null) resetLockedCursorMode();
         mFirstFrameListener = null;
         if (mX11InputController != null) mX11InputController.releaseInput();
         if (embeddedHost && mX11InputController != null) mX11InputController.dispose();
@@ -945,6 +951,9 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     }
 
     public void onResume() {
+        gameHostResumed = true;
+        gameHostFocused = hasWindowFocus();
+        if (gamePointerMode != null) restoreGameControllerOptions(LorieView.connected());
         LorieViewRuntimeRegistry.register(this);
         LoriePreferences.prefs = prefs;
         KeyInterceptor.setActivity(this);
@@ -961,6 +970,9 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     }
 
     public void onPause() {
+        gameHostResumed = false;
+        gameHostFocused = false;
+        if (gamePointerMode != null) resetLockedCursorMode();
         if (mX11InputController != null) mX11InputController.releaseInput();
     }
 
@@ -1141,6 +1153,8 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
 
     @SuppressLint("WrongConstant")
     public void onWindowFocusChanged(boolean hasFocus) {
+        gameHostFocused = hasFocus;
+        if (gamePointerMode != null) restoreGameControllerOptions(LorieView.connected());
         if (!hasFocus && mX11InputController != null) mX11InputController.releaseInput();
         mX11WindowModeController.applyWindowPreferences(hasFocus);
     }
@@ -1418,6 +1432,41 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
         return touchpadView == null ? TouchpadView.TouchMode.TOUCH_SCREEN : touchpadView.getTouchMode();
     }
 
+    /** Retains Games intent even while Off, disconnected, or temporarily in the background. */
+    public boolean applyGameControllerOptions(@NonNull TouchpadView.TouchMode mode, boolean show) {
+        if (destroyed || touchpadView == null || inputControlsView == null
+            || xServer == null || xServer.cursorLocker == null) return false;
+        gamePointerMode = mode;
+        gameShowControls = show;
+        restoreGameControllerOptions(LorieView.connected());
+        return true;
+    }
+
+    public TouchpadView.TouchMode getGameControllerPointerMode() {
+        return gamePointerMode == null ? getTouchMode() : gamePointerMode;
+    }
+
+    public boolean getGameControllerShowControls() {
+        return gamePointerMode == null ? isShowTouchscreenControls() : gameShowControls;
+    }
+
+    private void restoreGameControllerOptions(boolean connected) {
+        if (gamePointerMode == null || inputControlsView == null || touchpadView == null) return;
+        boolean active = inputControlsView.getProfile() != null;
+        boolean lock = !destroyed && active && connected && !inputControlsSuppressed
+            && gameHostResumed && gameHostFocused
+            && gamePointerMode == TouchpadView.TouchMode.LOCKED_CURSOR;
+        TouchpadView.TouchMode mode = gamePointerMode == TouchpadView.TouchMode.LOCKED_CURSOR && !lock
+            ? TouchpadView.TouchMode.TRACK_PAD : gamePointerMode;
+        if (xServer != null && xServer.cursorLocker != null
+            && xServer.cursorLocker.isEnabled() != lock) xServer.cursorLocker.setEnabled(lock);
+        if (touchpadView.getTouchMode() != mode) touchpadView.setTouchMode(mode);
+        if (active) {
+            inputControlsView.setShowTouchscreenControls(gameShowControls);
+            inputControlsView.invalidate();
+        }
+    }
+
     /**
      * Sets the pointer mode the way the Input dialog did on confirm: the cursor locker follows the
      * locked-cursor mode and the overlay's touchpad takes the mode. Does nothing and returns false
@@ -1595,6 +1644,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
             touchpadView.setSensitivity(profile.getCursorSpeed() * globalCursorSpeed);
         touchpadView.setVisibility(connected ? View.VISIBLE : View.GONE);
 
+        restoreGameControllerOptions(connected);
         inputControlsView.invalidate();
         if (termuxActivityListener != null)
             termuxActivityListener.onX11PreferenceSwitchChange(false);
@@ -1610,6 +1660,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
             resetLockedCursorMode();
         inputControlsView.setVisibility(show ? View.VISIBLE : View.GONE);
         touchpadView.setVisibility(show ? View.VISIBLE : View.GONE);
+        restoreGameControllerOptions(connected);
     }
 
     public void hideInputControls() {

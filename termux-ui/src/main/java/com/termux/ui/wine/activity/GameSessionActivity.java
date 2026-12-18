@@ -120,6 +120,7 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
     private int selectedCategory = CATEGORY_OPERATION;
     private AudioManager audioManager;
     private GameControllerPanel controllerPanel;
+    private GameControllerOptions controllerOptions;
     @Nullable private GameSessionInteractionPanel interactionPanel;
     /** True while the Controller sub-page (third drawer level) replaces the Operation panel. */
     private boolean controllerPageOpen;
@@ -180,6 +181,9 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
             @Override public void onExitRequested() { requestSafeExitConfirmation(); }
             @Override public boolean onProcessManagerRequested() { return showPerformancePage(); }
         });
+        controllerOptions = new GameControllerOptions(new X11SessionOverrides(this), gameId,
+            binding.gameSessionX11);
+        if (!controllerOptions.restore()) binding.gameSessionInputWarning.setVisibility(View.VISIBLE);
         metricsExpanded = savedInstanceState != null
             && savedInstanceState.getBoolean(STATE_METRICS_EXPANDED, false);
         // FPS = frames the X11/Lorie renderer presented (cumulative counter, differenced per second).
@@ -307,6 +311,12 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
         controllerPanel = new GameControllerPanel(this, binding.gameSessionX11, host,
             binding.gameSessionControllerList, binding.gameSessionControllerNotice, inputSelection,
             this::persistInputSelection, new GameControllerPanel.SettingsListener() {
+                @Override public boolean onPointerModeSelected(@NonNull X11SessionView.PointerMode mode) {
+                    return controllerOptions.setPointerMode(mode);
+                }
+                @Override public boolean onShowControlsSelected(boolean show) {
+                    return controllerOptions.setShowControls(show);
+                }
                 @Override public void onMapperSelected(@NonNull String mapper) {
                     updateControllerSettings(settings -> settings.setMapper(mapper), false,
                         GameControllerPanel.Setting.MAPPING);

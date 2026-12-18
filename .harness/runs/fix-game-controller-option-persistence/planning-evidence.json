@@ -1,0 +1,21 @@
+{
+  "change": "fix-game-controller-option-persistence",
+  "timestamp": "2026-12-18T17:00:22.685144+00:00",
+  "baseline": "13b4d968b4e3dd2e3be55a952f85897f8bfb6044",
+  "requirements": 4,
+  "scenarios": 10,
+  "planning_artifacts_checked": true,
+  "source_sha256": {
+    "termux-ui/src/main/java/com/termux/ui/wine/activity/GameControllerPanel.java": "ab0d861365ce869c2edeaba2464e55d9d7cfbce0af76710ad49a72464a05098b",
+    "termux-ui/src/main/java/com/termux/ui/wine/activity/GameSessionActivity.java": "fa02f18f672e0e9faed4a784e72f08e4a416e89109422f65dba54f2b7feb8fb4",
+    "termux-ui/src/main/java/com/termux/ui/wine/activity/GameSessionInteractionPanel.java": "725a13ddd476d049de8e4c6ff868ac517d33bb04c82592758754fd48f301ba46",
+    "termux-ui/src/main/java/com/termux/ui/platform/X11SessionOverrides.java": "eb0c7778631cc716b6ba216f8aa86d0bcab837c3aada46527649e555e4c9971f",
+    "termux-x11/src/main/java/com/termux/x11/LorieViewRuntimeController.java": "4612e6f465a76d1be150227de0b6217eee5937b646a3876c13a950df2b8f3172",
+    "termux-x11/src/main/java/com/termux/x11/X11SessionView.java": "022c98bd376120d793ff583eb1dabc3a536d9630f842fe68e56ff7fc131a8738",
+    "termux-x11/src/main/java/com/termux/x11/controller/widget/TouchpadView.java": "89c24e6f00ce5fd979d0300b79d621119ae55264e6764996ffc1030a42e04e80"
+  },
+  "code_changes": false,
+  "tests": "NotRun_PlanningOnly",
+  "device_changes": false,
+  "strict_gate": "Unavailable"
+}

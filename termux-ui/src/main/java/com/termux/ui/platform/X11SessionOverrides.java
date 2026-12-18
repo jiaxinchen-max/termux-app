@@ -6,6 +6,11 @@ import android.content.SharedPreferences;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.termux.x11.X11SessionView.PointerMode;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
 /**
  * Per-game and per-desktop settings. Only desktops can inherit the X11 touch mode or
  * {@link X11OrientationSettings}. Games keep independent touch and orientation choices.
@@ -30,6 +35,65 @@ public final class X11SessionOverrides {
     public X11SessionOverrides(@NonNull Context context) {
         preferences = context.getApplicationContext().getSharedPreferences(PREFERENCES,
             Context.MODE_PRIVATE);
+    }
+
+    /** Controller intent is separate from the ordinary X11 touchMode setting. */
+    public static final class ControllerOptions {
+        public final PointerMode pointerMode;
+        public final boolean showControls;
+
+        public ControllerOptions(PointerMode pointerMode, boolean showControls) {
+            this.pointerMode = Objects.requireNonNull(pointerMode);
+            this.showControls = showControls;
+        }
+    }
+
+    @NonNull
+    public ControllerOptions getGameControllerOptions(@NonNull String gameId) {
+        Map<String, ?> values = preferences.getAll();
+        String base = gameKey(gameId);
+        Object mode = values.get(base + ".controllerPointerMode");
+        PointerMode pointer = PointerMode.TOUCH_SCREEN;
+        if ("touchpad".equals(mode)) pointer = PointerMode.TOUCHPAD;
+        if ("locked_cursor".equals(mode)) pointer = PointerMode.LOCKED_CURSOR;
+        Object show = values.get(base + ".controllerShowTouchscreenControls");
+        return new ControllerOptions(pointer, !(show instanceof Boolean) || (Boolean) show);
+    }
+
+    /** Small, synchronous user transaction: complete before the Activity can be destroyed. */
+    public boolean setGameControllerOptions(@NonNull String gameId, @NonNull ControllerOptions options) {
+        String base = gameKey(gameId);
+        String modeKey = base + ".controllerPointerMode";
+        String showKey = base + ".controllerShowTouchscreenControls";
+        Map<String, ?> previous = preferences.getAll();
+        String mode;
+        switch (options.pointerMode) {
+            case TOUCHPAD: mode = "touchpad"; break;
+            case LOCKED_CURSOR: mode = "locked_cursor"; break;
+            default: mode = "touch_screen"; break;
+        }
+        try {
+            if (preferences.edit().putString(modeKey, mode).putBoolean(showKey, options.showControls).commit())
+                return true;
+        } catch (RuntimeException failure) {
+            // A failed commit may already have changed SharedPreferences' in-memory map.
+        }
+        SharedPreferences.Editor rollback = preferences.edit();
+        restoreControllerValue(rollback, modeKey, previous.get(modeKey));
+        restoreControllerValue(rollback, showKey, previous.get(showKey));
+        rollback.commit();
+        return false;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void restoreControllerValue(SharedPreferences.Editor editor, String key, Object value) {
+        if (value instanceof String) editor.putString(key, (String) value);
+        else if (value instanceof Boolean) editor.putBoolean(key, (Boolean) value);
+        else if (value instanceof Integer) editor.putInt(key, (Integer) value);
+        else if (value instanceof Long) editor.putLong(key, (Long) value);
+        else if (value instanceof Float) editor.putFloat(key, (Float) value);
+        else if (value instanceof Set) editor.putStringSet(key, (Set<String>) value);
+        else editor.remove(key);
     }
 
     /** Game keys never overlap desktop IDs or another game's settings. */

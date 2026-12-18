@@ -446,6 +446,30 @@ public final class X11SessionView extends FrameLayout {
         }
     }
 
+    /** Installs per-game intent; actual cursor locking waits for an interactive host. */
+    public boolean setGameControllerOptions(@NonNull PointerMode mode, boolean show) {
+        com.termux.x11.controller.widget.TouchpadView.TouchMode touchMode;
+        switch (mode) {
+            case TOUCHPAD: touchMode = com.termux.x11.controller.widget.TouchpadView.TouchMode.TRACK_PAD; break;
+            case LOCKED_CURSOR: touchMode = com.termux.x11.controller.widget.TouchpadView.TouchMode.LOCKED_CURSOR; break;
+            default: touchMode = com.termux.x11.controller.widget.TouchpadView.TouchMode.TOUCH_SCREEN; break;
+        }
+        return runtime != null && runtime.applyGameControllerOptions(touchMode, show);
+    }
+
+    @NonNull public PointerMode getGameControllerPointerMode() {
+        if (runtime == null) return PointerMode.TOUCH_SCREEN;
+        switch (runtime.getGameControllerPointerMode()) {
+            case TRACK_PAD: return PointerMode.TOUCHPAD;
+            case LOCKED_CURSOR: return PointerMode.LOCKED_CURSOR;
+            default: return PointerMode.TOUCH_SCREEN;
+        }
+    }
+
+    public boolean getGameControllerShowControls() {
+        return runtime == null || runtime.getGameControllerShowControls();
+    }
+
     /** Applies a pointer mode; false (nothing changed) while no controller profile is active. */
     public boolean setPointerMode(@NonNull PointerMode mode) {
         com.termux.x11.controller.widget.TouchpadView.TouchMode touchMode;
