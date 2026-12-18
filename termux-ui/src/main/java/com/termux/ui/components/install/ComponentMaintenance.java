@@ -27,7 +27,7 @@ public final class ComponentMaintenance {
 
     public static String variantArchive(String id) {
         if (GlibcTermuxBoxBackend.isNativeTurnip(id)) return "glibc/opt/libs/mesa/" + id.substring(7) + ".7z";
-        if (GlibcTermuxBoxBackend.isNativeDx(id)) return "glibc/opt/libs/d3d/" + id.substring(7) + ".7z";
+        if (!com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(id) && GlibcTermuxBoxBackend.isNativeDx(id)) return "glibc/opt/libs/d3d/" + id.substring(7) + ".7z";
         return null;
     }
 
@@ -35,7 +35,7 @@ public final class ComponentMaintenance {
         if (id == null || !id.matches("[A-Za-z0-9._-]{1,128}") ||
             !(id.startsWith("custom-") || id.startsWith("glibc_wine_") || id.startsWith("glibc_proton_") ||
               NativeBox64Versions.isBuiltIn(id) || id.startsWith("rootfs_wine_") || id.startsWith("rootfs_proton_") ||
-              ProotBox64Versions.isBuiltIn(id) || id.startsWith("rootfs_dxvk_") || WineComponentCleanup.HANGOVER.equals(id) ||
+              ProotBox64Versions.isBuiltIn(id) || com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(id) || id.startsWith("rootfs_dxvk_") || WineComponentCleanup.HANGOVER.equals(id) ||
               variantArchive(id) != null)) {
             throw new IOException("component_not_independently_manageable:" + id);
         }
@@ -62,6 +62,8 @@ public final class ComponentMaintenance {
         String archive = variantArchive(id);
         if (archive != null) {
             delete(new File(new File(files, "usr"), archive));
+            delete(new File(glibc, "components/" + id));
+        } else if (com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(id)) {
             delete(new File(glibc, "components/" + id));
         } else if (id.startsWith("custom-")) {
             CustomRuntimeComponent component = new FileCustomRuntimeComponentRepository(

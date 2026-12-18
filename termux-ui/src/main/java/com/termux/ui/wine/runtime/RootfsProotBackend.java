@@ -150,7 +150,7 @@ public final class RootfsProotBackend implements GameRuntimeBackend {
     /** Every versioned DXVK dxWrapper (rootfs_dxvk_2.7, rootfs_dxvk_3.1, ...) is a selectable
      *  Vulkan Direct3D layer; the component id equals the dxWrapper value. */
     private static boolean isDxvk(String dx) {
-        return dx != null && (dx.startsWith("rootfs_dxvk_") || dx.startsWith("custom-dxvk-"));
+        return dx != null && (dx.startsWith("rootfs_dxvk_") || dx.startsWith("custom-dxvk-") || com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(dx));
     }
 
     private static void verifyManifest(File rootfs, RuntimeProfile profile) throws IOException {
@@ -182,7 +182,8 @@ public final class RootfsProotBackend implements GameRuntimeBackend {
         }
         requireCapability(properties, "graphicsDrivers", profile.getGraphicsDriver(),
             "rootfs_graphics_driver_missing");
-        if (!"3".equals(schemaVersion) && !profile.getDxWrapper().startsWith("custom-dxvk-")) {
+        if (!"3".equals(schemaVersion) && !profile.getDxWrapper().startsWith("custom-dxvk-") &&
+            !com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(profile.getDxWrapper())) {
             requireCapability(properties, "dxWrappers", profile.getDxWrapper(),
                 "rootfs_dx_wrapper_missing");
         }

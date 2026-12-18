@@ -263,6 +263,10 @@ public final class TermuxBoxRepository {
 
     private void installPreparedPackage(TermuxBoxPackageSpec spec, File preparedDirectory,
                                         ProgressListener listener) throws IOException {
+        if (com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(spec.name)) {
+            installSharedDxvk(spec, preparedDirectory, listener);
+            return;
+        }
         File glibcSource = new File(preparedDirectory, "glibc");
         if (!glibcSource.isDirectory()) {
             throw new IOException("Invalid package archive: missing glibc directory");
@@ -296,6 +300,25 @@ public final class TermuxBoxRepository {
         // $PREFIX, so its contents must land under $PREFIX/glibc.
         copyDirectory(glibcSource, glibcDir, listener);
         writeInstalledMetadata(spec, glibcSource);
+    }
+
+    private void installSharedDxvk(TermuxBoxPackageSpec spec, File preparedDirectory,
+                                   ProgressListener listener) throws IOException {
+        File source = com.termux.ui.wine.domain.SharedDxvkComponents.payloadRoot(preparedDirectory);
+        String relative = "components/" + spec.name;
+        File destination = new File(glibcDir, relative);
+        ensureDir(destination.getParentFile());
+        File stage = new File(destination.getParentFile(), spec.name + ".stage." + java.util.UUID.randomUUID());
+        try {
+            copyDirectory(source, stage, listener);
+            com.termux.ui.wine.domain.SharedDxvkComponents.payloadRoot(stage);
+            // A component owns only this version directory, never a global D3D location.
+            deleteRecursively(destination);
+            if (!stage.renameTo(destination)) throw new IOException("shared_dxvk_publish_failed:" + spec.name);
+            writeInstalledMetadata(spec, source, "glibc/" + relative);
+        } finally {
+            deleteRecursively(stage);
+        }
     }
 
     private void installBox64Version(TermuxBoxPackageSpec spec, File source,

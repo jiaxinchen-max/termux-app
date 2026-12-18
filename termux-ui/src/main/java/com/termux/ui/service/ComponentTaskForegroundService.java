@@ -469,7 +469,7 @@ public final class ComponentTaskForegroundService extends Service {
         installer.setRuntimeComponentActivator(this::activateRuntimeComponent);
         installer.setInstallationPublisher((task, directory) -> {
             if (freshFile(task.getTaskId()).isFile() &&
-                !requiredDescriptor(task.getPackageName()).supportsBackend(GameRuntimeBackendType.GLIBC_TERMUX_BOX)) {
+                requiredDescriptor(task.getPackageName()).supportsBackend(GameRuntimeBackendType.ROOTFS_PROOT)) {
                 synchronized (com.termux.ui.wine.runtime.RuntimeEditingStop.LOCK) {
                     new com.termux.ui.components.install.ComponentMaintenance(getFilesDir()).refreshProotBindings(task.getPackageName());
                 }

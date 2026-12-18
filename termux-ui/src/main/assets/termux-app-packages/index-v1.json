@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-17T04:27:17.341187Z",
+  "generatedAt": "2026-12-18T09:56:06.706102Z",
   "packages": [
     {
       "id": "glibc_box64_0.2.8",
@@ -961,6 +961,405 @@
       "size": 2031972,
       "sha256": "71e2b27c74160e1e3ce98db22c66acab32133aa01d97d68047417fdeadd2bd2e",
       "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-wine-vulkan-20261217-r1/native-turnip-mesa-27.0.0-20261129-r1.tar.xz"
+    },
+    {
+      "id": "shared-dxvk-3.2.1",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK 3.2.1",
+      "versionName": "3.2.1",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-3.2.1",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-v3.2.1/dxvk-3.2.1.tar.gz",
+      "size": 18671440,
+      "sha256": "18798917339c189a6b310f7f72a52fb85bbffc3b2c947b7934b5d271e522405c"
+    },
+    {
+      "id": "shared-dxvk-3.1.1",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK 3.1.1",
+      "versionName": "3.1.1",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-3.1.1",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-v3.1.1/dxvk-3.1.1.tar.gz",
+      "size": 18041512,
+      "sha256": "40565b4a724aadc4433fa4e010b4b23916d9b1f1baeee64e17186db94f54e608"
+    },
+    {
+      "id": "shared-dxvk-3.0.2",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK 3.0.2",
+      "versionName": "3.0.2",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-3.0.2",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-v3.0.2/dxvk-3.0.2.tar.gz",
+      "size": 17999049,
+      "sha256": "9c538924110a7cdef871ca36dee218c0774124374ffdeb38af4b76be55bdf7c2"
+    },
+    {
+      "id": "shared-dxvk-2.7.1",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK 2.7.1",
+      "versionName": "2.7.1",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-2.7.1",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-v2.7.1/dxvk-2.7.1.tar.gz",
+      "size": 10310666,
+      "sha256": "d85ce7c79f57ecd765aaa1b9e7007cb875e6fde9f6d331df799bce73d513ce87"
+    },
+    {
+      "id": "shared-dxvk-2.6.2",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK 2.6.2",
+      "versionName": "2.6.2",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-2.6.2",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-v2.6.2/dxvk-2.6.2.tar.gz",
+      "size": 10107492,
+      "sha256": "17761876556afd55736cb895d184f5a1c55d43350f1b1e3b129f8d28706d7992"
+    },
+    {
+      "id": "shared-dxvk-2.5.3",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK 2.5.3",
+      "versionName": "2.5.3",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-2.5.3",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-v2.5.3/dxvk-2.5.3.tar.gz",
+      "size": 9881540,
+      "sha256": "d8e6ef7d1168095165e1f8a98c7d5a4485b080467bb573d2a9ef3e3d79ea1eb8"
+    },
+    {
+      "id": "shared-dxvk-2.4.1",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK 2.4.1",
+      "versionName": "2.4.1",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-2.4.1",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-v2.4.1/dxvk-2.4.1.tar.gz",
+      "size": 9276868,
+      "sha256": "7b23db4e1386b5d9a3ec0d83daa8b06096b758639185c11a673373a5ae478d54"
+    },
+    {
+      "id": "shared-dxvk-2.3.1",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK 2.3.1",
+      "versionName": "2.3.1",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-2.3.1",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-v2.3.1/dxvk-2.3.1.tar.gz",
+      "size": 7993514,
+      "sha256": "c51416d873ced17a6a52d1fb288f887148e9ab7841f25233b6aae24853956d2c"
+    },
+    {
+      "id": "shared-dxvk-2.2",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK 2.2",
+      "versionName": "2.2",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-2.2",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-v2.2/dxvk-2.2.tar.gz",
+      "size": 7935306,
+      "sha256": "fcbede6da370d138f275ca05bc887f5a562f27cd8bd00f436706a7142cb51630"
+    },
+    {
+      "id": "shared-dxvk-2.1",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK 2.1",
+      "versionName": "2.1",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-2.1",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-v2.1/dxvk-2.1.tar.gz",
+      "size": 7832410,
+      "sha256": "329940b0c01226459f073d91ff1276d4d9c1c4c017303afe06193eb064502cde"
+    },
+    {
+      "id": "shared-dxvk-2.0",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK 2.0",
+      "versionName": "2.0",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-2.0",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-v2.0/dxvk-2.0.tar.gz",
+      "size": 7623654,
+      "sha256": "3852f8b4a0c23fd723c9ce06ba8c36d8f84d891755a5d00bec1cd7f609a62477"
+    },
+    {
+      "id": "shared-dxvk-gplasync-3.1.1-1",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK GPLAsync 3.1.1-1",
+      "versionName": "3.1.1-1",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-gplasync-3.1.1-1",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-gplasync-v3.1.1-1/dxvk-gplasync-v3.1.1-1.tar.gz",
+      "size": 18054024,
+      "sha256": "11b888a49e9f8724a950d19bfef2f5866f91f86a9fb1b31ce0160411271af115"
+    },
+    {
+      "id": "shared-dxvk-gplasync-3.0-1",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK GPLAsync 3.0-1",
+      "versionName": "3.0-1",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-gplasync-3.0-1",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-gplasync-v3.0-1/dxvk-gplasync-v3.0-1.tar.gz",
+      "size": 17873192,
+      "sha256": "f3d13925baa8124a3b0a6b7cd46ff57e9204426beb42f243dcc17267f7c2c0dc"
+    },
+    {
+      "id": "shared-dxvk-gplasync-2.7.1-1",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK GPLAsync 2.7.1-1",
+      "versionName": "2.7.1-1",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-gplasync-2.7.1-1",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-gplasync-v2.7.1-1/dxvk-gplasync-v2.7.1-1.tar.gz",
+      "size": 10327207,
+      "sha256": "590050b88be7b156cf641abe762e1ad47ebbe828f7f0edb2970aa4716ee3af6d"
+    },
+    {
+      "id": "shared-dxvk-gplasync-2.6.2-1",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK GPLAsync 2.6.2-1",
+      "versionName": "2.6.2-1",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-gplasync-2.6.2-1",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-gplasync-v2.6.2-1/dxvk-gplasync-v2.6.2-1.tar.gz",
+      "size": 10125029,
+      "sha256": "c645d3f2550ff66d0a51ba27a535aaa7351fd087feb7b298e7283cb2a3ee173b"
+    },
+    {
+      "id": "shared-dxvk-gplasync-2.5.3-1",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK GPLAsync 2.5.3-1",
+      "versionName": "2.5.3-1",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-gplasync-2.5.3-1",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-gplasync-v2.5.3-1/dxvk-gplasync-v2.5.3-1.tar.gz",
+      "size": 9896445,
+      "sha256": "510046f5bc142d9f9e51a8e6a6e88974a2b290c0035da955668d0e8d7b425943"
+    },
+    {
+      "id": "shared-dxvk-gplasync-2.4.1-1",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK GPLAsync 2.4.1-1",
+      "versionName": "2.4.1-1",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-gplasync-2.4.1-1",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-gplasync-v2.4.1-1/dxvk-gplasync-v2.4.1-1.tar.gz",
+      "size": 9282347,
+      "sha256": "ee96eaf60d3d924434cced411b80d7f0669d97b7121db1890bf2b18e71f8a1f4"
+    },
+    {
+      "id": "shared-dxvk-gplasync-2.3.1-1",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK GPLAsync 2.3.1-1",
+      "versionName": "2.3.1-1",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-gplasync-2.3.1-1",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-gplasync-v2.3.1-1/dxvk-gplasync-v2.3.1-1.tar.gz",
+      "size": 8002738,
+      "sha256": "763bb5bd22c1f56925afbab3a4590c84b6d4776f2d6bdd2cdda943c3cb66d9b6"
+    },
+    {
+      "id": "shared-dxvk-gplasync-2.1-4",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "DXVK GPLAsync 2.1-4",
+      "versionName": "2.1-4",
+      "summary": "上游 Windows Direct3D DLL，glibc / PRoot Wine 共用；需要该版本要求的 Wine 与 Vulkan 驱动。",
+      "framework": "SHARED",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-dxvk-gplasync-2.1-4",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-gplasync-v2.1-4/dxvk-gplasync-v2.1-4.tar.gz",
+      "size": 8717976,
+      "sha256": "85c547af3f1330ac1d3f9f92e1fac74fc3143a6b19fe441f77b687237171b844"
     }
   ]
 }

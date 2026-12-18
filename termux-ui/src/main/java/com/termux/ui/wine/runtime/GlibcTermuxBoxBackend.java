@@ -126,7 +126,7 @@ public final class GlibcTermuxBoxBackend implements GameRuntimeBackend {
     }
 
     public static boolean isNativeDx(String value) {
-        return Arrays.asList("native-dxvk-0.96", "native-dxvk-1.6.1", "native-dxvk-async-1.10.3",
+        return com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(value) || Arrays.asList("native-dxvk-0.96", "native-dxvk-1.6.1", "native-dxvk-async-1.10.3",
             "native-dxvk-async-2.0", "native-dxvk-dev", "native-dxvk-gplasync-2.2",
             "native-dxvk-gplasync-2.3", "native-vkd3d").contains(value);
     }

@@ -1,0 +1,78 @@
+{
+  "javaTestSuites": [
+    {
+      "name": "com.termux.ui.components.install.ComponentMaintenanceTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.SharedDxvkComponentsTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.activity.RuntimeComponentVersionsTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.ProotBindingResolverTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.app.activities.termuxbox.SharedDxvkActivationTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "javaTestsPassed": 27,
+  "shellTests": {
+    "sharedDxvk": {
+      "passed": 4
+    },
+    "prootBindings": {
+      "passed": 14
+    },
+    "fullRootfsLauncher": {
+      "exitCode": 0
+    }
+  },
+  "upstreamArchives": {
+    "count": 19,
+    "bothPEArchitectures": "PassedByProductionJavaValidator"
+  },
+  "publicDownloads": {
+    "count": 19,
+    "sha256AndSize": "Passed",
+    "evidence": "https://github.com/jiaxinchen-max/termux-app-packages/blob/be721721a6ee3c80f73d5fa50ae17efd415e0a5a/repository/shared-dxvk/public-download-verification.json"
+  },
+  "apk": {
+    "apk": "app/build/intermediates/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "size": 50646057,
+    "sha256": "9b019ce6e9220fc12e002378f241046f66de857ad4fd70b7338b511093ba4023",
+    "index": "ExactMatch_19SharedEntries",
+    "scripts": "ExactMatch",
+    "xlorie": "ExistingNativeOutputPresent",
+    "signature": "Verified_v1_v2",
+    "testOnly": "Absent_False",
+    "zipAlignment": "Passed_16KiB",
+    "deliverable": "artifacts/shared-dxvk/termux-app_apt-android-7-debug_arm64-v8a.apk"
+  },
+  "limitations": [
+    "One unchanged Box64 default test expects 0.2.8, while existing HEAD uses 0.4.4; excluded after confirming baseline mismatch.",
+    "Harness strict tooling unavailable.",
+    "X11 native build reused existing libXlorie.so; Java and APK assets rebuilt.",
+    "No device installation or real-game validation; active emulator preserved."
+  ]
+}

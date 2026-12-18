@@ -71,6 +71,14 @@ final class TermuxRuntimeComponentProbe {
                 nonEmpty(new File(glibcDirectory, "lib/libXrandr.so.2")) &&
                 nonEmpty(new File(glibcDirectory, "lib/libfreetype.so.6"));
         }
+        if (com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(componentId)) {
+            if (!hasInstallMetadata(componentId, expectedVersion)) return false;
+            try {
+                com.termux.ui.wine.domain.SharedDxvkComponents.payloadRoot(
+                    new File(glibcDirectory, "components/" + componentId));
+                return true;
+            } catch (IOException error) { return false; }
+        }
         String graphicsArchive = com.termux.ui.components.install.ComponentMaintenance.variantArchive(componentId);
         if (graphicsArchive != null) return nonEmpty(new File(termuxFilesDirectory, "usr/" + graphicsArchive));
         return hasInstallMetadata(componentId, expectedVersion) &&

@@ -1,0 +1,16 @@
+schema: review_findings_v1
+review_type: implementation
+reviewer: DirectSelfReview_NotIndependent
+result: APPROVED_WITH_VALIDATION_LIMITATIONS
+findings: []
+limitations:
+  - 缺少Harness严格脚本，未执行严格门禁
+  - 未在真机运行游戏，不声明Wine或Vulkan实际游戏兼容性已通过
+  - 既有Box64默认值测试断言过时，已记录并仅排除此方法
+reviewed:
+  - 两套后端均使用精确组件ID，不修改默认选择或旧ID
+  - 原始归档双PE架构、缺失文件、歧义与链接验证
+  - glibc独立发布目录与元数据，PRoot不可变版本绑定和重装刷新
+  - DLL切换清理及按ID卸载，不删除其他版本
+  - 19个发布附件服务端摘要与公开下载字节核验
+  - APK内置索引与脚本、签名、testOnly和16KiB对齐核验

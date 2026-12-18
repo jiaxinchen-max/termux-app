@@ -1,0 +1,39 @@
+change_id: sync-shared-dxvk-release-components
+baseline: a54d5d369b3d66a1b0f62f14c9b8ddfd9534740e
+component_baseline: 70d31b18ac220edac8b7a7fe68448aa701972a97
+remote_branch: master-x11-submodule-tmp
+approval:
+  planning: Authorized_ExplicitUserRequestedSelectedReleasesAndBothBackends
+  implementation: Authorized_SameScope
+  git: Authorized_UserRequestedPush
+  component_publication: Authorized_UserRequestedSyncToComponentRepository
+  device_install: NotAuthorized_ActiveSessionPreserved
+api_docs:
+  status: N/A
+  reason: 使用现有Release下载协议与本地索引，不改变HTTP接口契约
+product_docs:
+  status: Required
+  documents: [docs/product/wine-components.md]
+  consistency:
+    status: Pending
+    evidence: .harness/runs/sync-shared-dxvk-release-components/product-consistency-evidence.json
+    findings: .harness/runs/sync-shared-dxvk-release-components/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable
+  impact: 双后端组件识别、激活与绑定、单组件卸载和索引；不改签名权限与默认版本
+  rollback: 回退本次代码和索引提交；不删除旧组件
+  verification: 双位数与双后端聚焦回归，归档真实输入检查和APK编译
+strict_gate:
+  status: Unavailable
+  reason: 仓库缺少Harness引导文件、严格脚本和OpenSpecCLI
+review:
+  status: DirectSelfReviewComplete_NotIndependent
+  evidence: implementation-review-findings.yaml
+verification:
+  status: FocusedPassed_WithRecordedBaselineExclusion
+  evidence: verification.json
+  apk: Built_Signed_TestOnlyFalse_16KiBAligned
+  real_device: NotRun_ActiveSessionPreserved
+component_push:
+  status: Succeeded_RemoteVerified
+  commit: be721721a6ee3c80f73d5fa50ae17efd415e0a5a

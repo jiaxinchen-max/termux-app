@@ -357,13 +357,13 @@ else
     case "$WINE_PACKAGE" in custom-wine-?*) ;; *)
         manifest_has runtimePackages "$WINE_PACKAGE" || terminal_failure rootfs_runtime_package_missing ;;
     esac
-    case "$DX_WRAPPER" in custom-dxvk-?*) ;; *)
+    case "$DX_WRAPPER" in custom-dxvk-?*|shared-dxvk-3.2.1|shared-dxvk-3.1.1|shared-dxvk-3.0.2|shared-dxvk-2.7.1|shared-dxvk-2.6.2|shared-dxvk-2.5.3|shared-dxvk-2.4.1|shared-dxvk-2.3.1|shared-dxvk-2.2|shared-dxvk-2.1|shared-dxvk-2.0|shared-dxvk-gplasync-3.1.1-1|shared-dxvk-gplasync-3.0-1|shared-dxvk-gplasync-2.7.1-1|shared-dxvk-gplasync-2.6.2-1|shared-dxvk-gplasync-2.5.3-1|shared-dxvk-gplasync-2.4.1-1|shared-dxvk-gplasync-2.3.1-1|shared-dxvk-gplasync-2.1-4) ;; *)
         manifest_has dxWrappers "$DX_WRAPPER" || terminal_failure rootfs_dx_wrapper_missing ;;
     esac
 fi
 manifest_has graphicsDrivers "$GRAPHICS_DRIVER" || terminal_failure rootfs_graphics_driver_missing
 case "$GRAPHICS_DRIVER:$DX_WRAPPER" in
-    rootfs-virgl-mesa:rootfs_dxvk_*|rootfs-virgl-mesa:custom-dxvk-*)
+    rootfs-virgl-mesa:rootfs_dxvk_*|rootfs-virgl-mesa:custom-dxvk-*|rootfs-virgl-mesa:shared-dxvk-*)
         terminal_failure runtime_combination_unsupported:virgl_dxvk ;;
 esac
 warmup_fail() { terminal_failure "$1" null true; }
@@ -664,7 +664,7 @@ clear_rootfs_dx_dlls() {
     done
 }
 case "$DX_WRAPPER" in
-    rootfs_dxvk_*|custom-dxvk-?*)
+    rootfs_dxvk_*|custom-dxvk-?*|shared-dxvk-3.2.1|shared-dxvk-3.1.1|shared-dxvk-3.0.2|shared-dxvk-2.7.1|shared-dxvk-2.6.2|shared-dxvk-2.5.3|shared-dxvk-2.4.1|shared-dxvk-2.3.1|shared-dxvk-2.2|shared-dxvk-2.1|shared-dxvk-2.0|shared-dxvk-gplasync-3.1.1-1|shared-dxvk-gplasync-3.0-1|shared-dxvk-gplasync-2.7.1-1|shared-dxvk-gplasync-2.6.2-1|shared-dxvk-gplasync-2.5.3-1|shared-dxvk-gplasync-2.4.1-1|shared-dxvk-gplasync-2.3.1-1|shared-dxvk-gplasync-2.1-4)
         # The dxWrapper value doubles as the install dir name set up by setup-container.sh.
         case "$DX_WRAPPER" in custom-dxvk-*)
             case "$DX_WRAPPER" in *[!A-Za-z0-9._-]*) terminal_failure custom_dxvk_id_invalid ;; esac

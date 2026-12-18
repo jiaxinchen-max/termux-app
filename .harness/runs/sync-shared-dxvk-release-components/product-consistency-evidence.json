@@ -1,0 +1,7 @@
+{
+  "status": "Pending_FinalUserAcceptance",
+  "scope": "shared-wine-dxvk",
+  "plannedDocument": "docs/product/wine-components.md",
+  "implementationEvidence": "verification.json",
+  "note": "未验收，不将变更描述为已完成的规范产品文档或归档。"
+}

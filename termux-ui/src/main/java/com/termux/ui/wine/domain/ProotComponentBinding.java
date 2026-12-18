@@ -61,7 +61,7 @@ public final class ProotComponentBinding {
                 expected = "/opt/box64/" + componentId;
                 break;
             default:
-                if (!(componentId.matches("rootfs_dxvk_[0-9.]+") || componentId.matches("custom-dxvk-[A-Za-z0-9._-]+"))) {
+                if (!(componentId.matches("rootfs_dxvk_[0-9.]+") || SharedDxvkComponents.isBuiltIn(componentId) || componentId.matches("custom-dxvk-[A-Za-z0-9._-]+"))) {
                     throw new IllegalArgumentException("invalid_proot_binding_role");
                 }
                 String base = componentId.startsWith("custom-") ? "/opt/dxvk/" : "/opt/games-runtime/";

@@ -58,8 +58,10 @@ public final class ProotBindingResolver {
             } else if (ProotBox64Versions.isBuiltIn(id)) {
                 add(result, component, contentRoot(component, "bin/box64"),
                     "/opt/box64/" + id, ProotComponentBinding.Role.BOX64);
-            } else if (id.startsWith("rootfs_dxvk_")) {
-                File root = contentRoot(component, "x64/d3d11.dll");
+            } else if (id.startsWith("rootfs_dxvk_") || com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(id)) {
+                File root = com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(id)
+                    ? com.termux.ui.wine.domain.SharedDxvkComponents.payloadRoot(component.getDirectory())
+                    : contentRoot(component, "x64/d3d11.dll");
                 File bits32 = new File(root, "x32");
                 if (!new File(bits32, "d3d11.dll").isFile()) bits32 = new File(root, "x86");
                 if (!new File(bits32, "d3d11.dll").isFile()) {

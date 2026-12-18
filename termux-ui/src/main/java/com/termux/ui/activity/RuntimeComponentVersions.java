@@ -71,7 +71,7 @@ public final class RuntimeComponentVersions {
                     return (id.startsWith("rootfs_wine_") || id.startsWith("rootfs_proton_")) &&
                         (locked == null || locked == RuntimeTranslator.BOX64);
                 case BOX64: return prootBox64 && (locked == null || locked == RuntimeTranslator.BOX64);
-                case DXVK: return id.startsWith("rootfs_dxvk_");
+                case DXVK: return id.startsWith("rootfs_dxvk_") || com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(id);
                 default: return false;
             }
         }

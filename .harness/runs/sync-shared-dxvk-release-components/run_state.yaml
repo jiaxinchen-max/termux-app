@@ -1,0 +1,13 @@
+change_id: sync-shared-dxvk-release-components
+planning: Confirmed_ExplicitUserScope
+implementation: Complete
+review: DirectSelfReviewComplete_NotIndependent
+verification: Passed_27Java_18Shell_AndFullRootfsLauncher_WithBaselineExclusion
+upstream_archive_validation: Passed_19_BothPEArchitectures
+public_downloads: Passed_19_FullGET_SHA256_Size
+component_push: Succeeded_be721721a6ee3c80f73d5fa50ae17efd415e0a5a
+app_git: ReadyToCommitAndPush_UserAuthorized
+apk: Built_Signed_TestOnlyFalse_16KiBAligned
+product_consistency: Pending_FinalAcceptance
+strict_gate: Unavailable_MissingRepositoryInfrastructure
+real_device: NotRun_ActiveSessionPreserved
