@@ -551,7 +551,7 @@ public class LocalGamesApiInstrumentedTest {
         for (int attempt = 0; attempt < 80; attempt++) {
             scenario.onActivity(activity -> {
                 android.widget.TextView title = activity.findViewById(
-                    com.termux.ui.R.id.game_detail_name);
+                    com.termux.ui.R.id.game_detail_title_name);
                 View launch = activity.findViewById(com.termux.ui.R.id.game_detail_launch);
                 // The detail screen no longer shows an access label; a game whose folder
                 // permission is lost is rendered with Launch blocked.

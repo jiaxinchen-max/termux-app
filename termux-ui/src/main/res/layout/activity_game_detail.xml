@@ -202,33 +202,6 @@
                         android:textColor="@color/local_games_on_surface_secondary"
                         android:textSize="11sp" />
 
-                    <TextView
-                        android:id="@+id/game_detail_name"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:textIsSelectable="true"
-                        android:textColor="@color/local_games_on_surface_secondary"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/game_detail_working_directory"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:textIsSelectable="true"
-                        android:textColor="@color/local_games_on_surface_secondary"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/game_detail_arguments"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:textIsSelectable="true"
-                        android:textColor="@color/local_games_on_surface_secondary"
-                        android:textSize="12sp" />
-
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/game_detail_virtual_desktop"
                         android:layout_width="match_parent"

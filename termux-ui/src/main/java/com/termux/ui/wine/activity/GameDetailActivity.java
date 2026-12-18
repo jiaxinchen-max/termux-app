@@ -41,7 +41,6 @@ import com.termux.ui.wine.domain.Game;
 import com.termux.ui.wine.domain.GameRuntimeBackendType;
 import com.termux.ui.wine.domain.RuntimeProfile;
 import com.termux.ui.wine.runtime.GameEditorReadiness;
-import com.termux.ui.wine.importer.LaunchArguments;
 import com.termux.ui.wine.importer.SafGameAccessProbe;
 import com.termux.ui.wine.recovery.GameAssetCategory;
 import com.termux.ui.wine.recovery.GameAssetInventory;
@@ -351,7 +350,6 @@ public final class GameDetailActivity extends AppUiActivity {
                 ? getString(R.string.local_game_wine_file_browser) : game.getExecutable()));
         binding.gameDetailRootUri.setText(getString(
             R.string.local_game_detail_root, game.getRootUri()));
-        renderLaunchSummary(game);
         binding.gameDetailVirtualDesktop.setVisibility(game.isNativeDesktop() ? View.GONE : View.VISIBLE);
         binding.gameDetailVirtualDesktop.setChecked(applyRestoredForm && restoredVirtualDesktop != null
             ? restoredVirtualDesktop : savedVirtualDesktop);
@@ -573,23 +571,6 @@ public final class GameDetailActivity extends AppUiActivity {
         ResolvedGameDirectory resolved = appHost.resolveGameDirectory(snapshot.getRootUri());
         if (!resolved.isResolved()) throw new IOException("game_directory_unavailable");
         return new File(resolved.getPath());
-    }
-
-    private void renderLaunchSummary(Game snapshot) {
-        binding.gameDetailName.setText(getString(R.string.local_game_detail_side_panel_row,
-            getString(R.string.local_game_runtime_general_game_name), snapshot.getName()));
-        String directory;
-        try {
-            directory = com.termux.ui.wine.importer.GameWorkingDirectory.display(
-                resolvedGameRoot(snapshot), snapshot.getWorkingDirectory());
-        } catch (IOException error) {
-            directory = getString(R.string.local_game_import_working_directory_missing);
-        }
-        binding.gameDetailWorkingDirectory.setText(getString(R.string.local_game_detail_side_panel_row,
-            getString(R.string.local_game_runtime_general_working_dir), directory));
-        String arguments = LaunchArguments.format(snapshot.getArguments());
-        binding.gameDetailArguments.setText(getString(R.string.local_game_detail_side_panel_row,
-            getString(R.string.local_game_runtime_general_launch_args), arguments.isEmpty() ? "—" : arguments));
     }
 
     private void persistGame(Game updated) {

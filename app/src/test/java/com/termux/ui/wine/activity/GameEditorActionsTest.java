@@ -75,7 +75,7 @@ public class GameEditorActionsTest {
                 int disabledColor = launch.getBackgroundTintList().getColorForState(new int[] {-android.R.attr.state_enabled}, 0);
                 int enabledColor = launch.getBackgroundTintList().getColorForState(new int[] {android.R.attr.state_enabled}, 0);
                 assertNotEquals("disabled Launch must look disabled", enabledColor, disabledColor);
-                for (int view : new int[] {R.id.game_detail_name, R.id.game_detail_runtime_profile,
+                for (int view : new int[] {R.id.game_detail_virtual_desktop, R.id.game_detail_runtime_profile,
                         R.id.game_detail_assets, R.id.game_detail_save, R.id.game_detail_delete})
                     assertTrue(activity.findViewById(view).isEnabled());
                 activity.findViewById(R.id.game_detail_launch).performClick(); flush(activity);
@@ -123,7 +123,16 @@ public class GameEditorActionsTest {
         }
     }
 
-    @Test public void editorShowsReadonlySummaryAndSavesDesktopChoiceOnBothBackends() throws Exception {
+    @Test public void compactEditorSavesDesktopChoiceOnBothBackends() throws Exception {
+        assertCompactEditorSavesDesktopChoiceOnBothBackends();
+    }
+
+    @Test @Config(qualifiers = "w400dp-h800dp-port")
+    public void compactPortraitEditorSavesDesktopChoiceOnBothBackends() throws Exception {
+        assertCompactEditorSavesDesktopChoiceOnBothBackends();
+    }
+
+    private void assertCompactEditorSavesDesktopChoiceOnBothBackends() throws Exception {
         for (GameRuntimeBackendType backend : GameRuntimeBackendType.values()) {
             String id = createGame(backend);
             try (ActivityController<GameDetailActivity> controller = open(id)) {
@@ -131,10 +140,7 @@ public class GameEditorActionsTest {
                 GameStoragePaths paths = new GameStoragePaths(activity.getFilesDir());
                 FileRuntimeProfileRepository profiles = new FileRuntimeProfileRepository(paths.getProfilesDirectory());
                 Game before = new FileGameRepository(paths.getLibraryDirectory()).find(id).get();
-                for (int view : new int[] {R.id.game_detail_name, R.id.game_detail_working_directory, R.id.game_detail_arguments}) {
-                    assertTrue(activity.findViewById(view) instanceof android.widget.TextView);
-                    assertFalse(activity.findViewById(view) instanceof android.widget.EditText);
-                }
+                assertCompactEditorLayout(activity, before);
                 android.widget.CompoundButton toggle = activity.findViewById(R.id.game_detail_virtual_desktop);
                 assertTrue(toggle.isChecked());
                 toggle.setChecked(false);
@@ -142,6 +148,7 @@ public class GameEditorActionsTest {
                 Configuration rotated = new Configuration(activity.getResources().getConfiguration());
                 rotated.orientation = Configuration.ORIENTATION_PORTRAIT;
                 activity.onConfigurationChanged(rotated); flush(activity);
+                assertCompactEditorLayout(activity, before);
                 assertFalse(((android.widget.CompoundButton) activity.findViewById(R.id.game_detail_virtual_desktop)).isChecked());
                 activity.findViewById(R.id.game_detail_save).performClick(); flush(activity);
                 assertFalse(profiles.find(id).get().isVirtualDesktopEnabled());
@@ -153,7 +160,26 @@ public class GameEditorActionsTest {
         }
     }
 
-    @Test public void mainEditorSummaryDoesNotOverwriteRuntimeLaunchDraft() throws Exception {
+    private static void assertCompactEditorLayout(GameDetailActivity activity, Game game) {
+        for (String name : new String[] {"game_detail_name", "game_detail_working_directory", "game_detail_arguments"}) {
+            int id = activity.getResources().getIdentifier(name, "id", activity.getPackageName());
+            assertTrue("duplicate field must be absent: " + name, id == 0 || activity.findViewById(id) == null);
+        }
+        android.widget.TextView title = activity.findViewById(R.id.game_detail_title_name);
+        android.widget.TextView executable = activity.findViewById(R.id.game_detail_executable);
+        android.widget.TextView directory = activity.findViewById(R.id.game_detail_root_uri);
+        assertEquals(game.getName(), title.getText().toString());
+        assertTrue(executable.getText().toString().contains(game.getExecutable()));
+        assertTrue(directory.getText().toString().contains(game.getRootUri()));
+        android.view.ViewGroup card = (android.view.ViewGroup) directory.getParent();
+        View toggle = activity.findViewById(R.id.game_detail_virtual_desktop);
+        assertEquals(card, toggle.getParent());
+        assertEquals("desktop switch must immediately follow the existing small text",
+            card.indexOfChild(directory) + 1, card.indexOfChild(toggle));
+        assertTrue(card.indexOfChild(toggle) < card.indexOfChild(activity.findViewById(R.id.game_detail_save)));
+    }
+
+    @Test public void mainEditorSaveDoesNotOverwriteRuntimeLaunchDraft() throws Exception {
         String id = createGame(GameRuntimeBackendType.GLIBC_TERMUX_BOX);
         try (ActivityController<GameDetailActivity> controller = open(id)) {
             GameDetailActivity activity = controller.get(); flush(activity);
@@ -486,9 +512,9 @@ public class GameEditorActionsTest {
             assertNotNull(findText(decor, "box64_0.2.8"));
             assertNull(findText(decor, "box64_0.4.5"));
             clickText(decor, "box64_0.4.4");
-            android.widget.PopupMenu actions = org.robolectric.shadows.ShadowPopupMenu.getLatestPopupMenu();
-            assertEquals(1, actions.getMenu().size());
-            assertEquals(activity.getString(R.string.local_games_component_install), actions.getMenu().getItem(0).getTitle());
+            assertNotNull(findText(decor, activity.getString(R.string.local_games_component_install)));
+            assertNull(findText(decor, activity.getString(R.string.component_actions_uninstall)));
+            assertNotNull(field(activity, "operationId"));
             assertEquals(android.app.Activity.RESULT_CANCELED, Shadows.shadowOf(activity).getResultCode());
         }
     }
@@ -523,12 +549,11 @@ public class GameEditorActionsTest {
                 View actionButton = row.getChildAt(row.getChildCount() - 1);
                 assertTrue(actionButton instanceof android.widget.ImageButton);
                 assertTrue(actionButton.performClick());
-                android.widget.PopupMenu actions = org.robolectric.shadows.ShadowPopupMenu.getLatestPopupMenu();
-                assertEquals(2, actions.getMenu().size());
-                assertEquals(activity.getString(R.string.component_actions_uninstall), actions.getMenu().getItem(0).getTitle());
-                assertEquals(activity.getString(R.string.local_games_component_reinstall), actions.getMenu().getItem(1).getTitle());
+                assertNotNull(findText(decor, activity.getString(R.string.component_actions_uninstall)));
+                assertNotNull(findText(decor, activity.getString(R.string.local_games_component_reinstall)));
+                assertNotNull(field(activity, "operationId"));
                 assertEquals(android.app.Activity.RESULT_CANCELED, Shadows.shadowOf(activity).getResultCode());
-                actions.dismiss();
+                activity.onBackPressed();
                 clickText(decor, "box64_0.4.4");
                 assertEquals(android.app.Activity.RESULT_OK, Shadows.shadowOf(activity).getResultCode());
                 assertEquals("rootfs_box64_0.4.4", Shadows.shadowOf(activity).getResultIntent()
@@ -664,10 +689,7 @@ public class GameEditorActionsTest {
 
     private static void chooseHangoverMode(GameRuntimeOptionsView options, int modeIndex) {
         clickText(options, options.getContext().getString(R.string.local_game_runtime_hangover_emulator));
-        androidx.appcompat.app.AlertDialog dialog = (androidx.appcompat.app.AlertDialog)
-            org.robolectric.shadows.ShadowDialog.getLatestDialog();
-        android.widget.ListView choices = dialog.getListView();
-        choices.performItemClick(choices.getChildAt(modeIndex), modeIndex, choices.getAdapter().getItemId(modeIndex));
+        clickText(options, modeIndex == 1 ? "FEX" : "WowBox64");
     }
 
     @Test public void preinstalledHangoverIsSelectableBeforeImageSetupWithoutInstallAction() throws Exception {

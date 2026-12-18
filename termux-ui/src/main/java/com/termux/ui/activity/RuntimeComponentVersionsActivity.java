@@ -100,6 +100,13 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
     private FileCustomRuntimeComponentRepository customComponents;
     private LinearLayout content;
     private ScrollView scroll;
+    private Toolbar toolbar;
+    private String operationId;
+    private int listScrollY;
+    private int operationScrollY;
+    private boolean restoreScroll;
+    private List<Row> installedRows = new ArrayList<>();
+    private List<Row> onlineRows = new ArrayList<>();
     private boolean loading;
     private boolean resumed;
     private String signature;
@@ -144,6 +151,12 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
         }
         selected = getIntent().getStringExtra(EXTRA_SELECTION_ID);
         pendingCustomId = state == null ? null : state.getString("pendingCustomId");
+        if (state != null) {
+            operationId = state.getString("operationId");
+            listScrollY = state.getInt("listScrollY");
+            operationScrollY = state.getInt("operationScrollY");
+            restoreScroll = true;
+        }
         if (kind == CustomRuntimeComponent.Kind.BOX64) {
             selected = RuntimeComponentVersions.selectedBox64Id(backend, selected);
         }
@@ -152,7 +165,7 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(color(R.color.local_games_background));
-        Toolbar toolbar = new Toolbar(this);
+        toolbar = new Toolbar(this);
         toolbar.setTitle(getString(R.string.component_versions_title, RuntimeComponentVersions.displayName(kind)));
         toolbar.setSubtitle(backend == GameRuntimeBackendType.ROOTFS_PROOT ? "PRoot" : "Native");
         toolbar.setTitleTextColor(color(R.color.local_games_on_surface));
@@ -160,7 +173,7 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
         toolbar.setNavigationIcon(R.drawable.local_games_ic_back);
         if (toolbar.getNavigationIcon() != null) toolbar.getNavigationIcon().setTint(color(R.color.local_games_on_surface));
         toolbar.setNavigationContentDescription(androidx.appcompat.R.string.abc_action_bar_up_description);
-        toolbar.setNavigationOnClickListener(view -> finish());
+        toolbar.setNavigationOnClickListener(view -> onBackPressed());
         root.addView(toolbar, new LinearLayout.LayoutParams(-1, getResources().getDimensionPixelSize(R.dimen.local_games_toolbar_height)));
         scroll = new ScrollView(this);
         content = new LinearLayout(this);
@@ -180,6 +193,10 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
     @Override protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         state.putString("pendingCustomId", pendingCustomId);
+        rememberScroll();
+        state.putString("operationId", operationId);
+        state.putInt("listScrollY", listScrollY);
+        state.putInt("operationScrollY", operationScrollY);
     }
 
     @Override protected void onResume() {
@@ -288,6 +305,20 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
     }
 
     private void render(List<Row> installed, List<Row> online) {
+        installedRows = new ArrayList<>(installed);
+        onlineRows = new ArrayList<>(online);
+        if (operationId != null) {
+            Row operation = findOperation();
+            if (operation != null) {
+                renderOperations(operation);
+                return;
+            }
+            operationId = null;
+            restoreScroll = true;
+            signature = null;
+            Toast.makeText(this, R.string.component_versions_selection_unavailable, Toast.LENGTH_LONG).show();
+        }
+        toolbar.setTitle(getString(R.string.component_versions_title, RuntimeComponentVersions.displayName(kind)));
         StringBuilder next = new StringBuilder();
         for (Row row : installed) next.append(row.id).append(row.name).append(row.description).append(row.task == null ? "" : row.task.getState());
         for (Row row : online) next.append(row.id).append(row.available)
@@ -295,7 +326,9 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
         next.append(selected).append(mode);
         if (next.toString().equals(signature)) return;
         signature = next.toString();
-        int scrollY = scroll.getScrollY();
+        if (!restoreScroll) rememberScroll();
+        int scrollY = listScrollY;
+        restoreScroll = false;
         SettingsMenuBuilder menu = new SettingsMenuBuilder(this, content);
         List<Row> preinstalled = new ArrayList<>();
         List<Row> separate = new ArrayList<>();
@@ -308,9 +341,10 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
                 currentFound |= current;
                 String description = getString(row.description);
                 if (current) description += " · " + getString(R.string.component_versions_current);
-                if (mode == Mode.SELECT) FrostedMenuRow.addChoice(this, content, row.name, description,
-                    current, view -> choose(row.id));
-                else menu.row(row.name, description, null);
+                LinearLayout item = mode == Mode.SELECT
+                    ? FrostedMenuRow.addChoice(this, content, row.name, description, current, view -> choose(row.id))
+                    : FrostedMenuRow.add(this, content, row.name, description, 1, false, null);
+                addActions(item, row);
             }
         }
         installed = separate;
@@ -341,49 +375,93 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
         if (!online.isEmpty()) {
             menu.heading(getString(R.string.component_actions_available));
             for (Row row : online) {
-                LinearLayout item = FrostedMenuRow.add(this, content, row.name,
+                FrostedMenuRow.add(this, content, row.name,
                     getString(row.task != null && row.task.getState().shouldRecoverAutomatically()
                         ? R.string.component_versions_in_progress : R.string.component_versions_download),
-                    1, true, view -> showActions(view, row));
-                addActions(item, row);
+                    1, true, view -> openOperations(row));
             }
         }
-        scroll.post(() -> scroll.scrollTo(0, scrollY));
+        scroll.post(() -> { if (operationId == null) scroll.scrollTo(0, scrollY); });
     }
 
     private void addActions(LinearLayout item, Row row) {
         if (row.descriptor == null && row.custom == null &&
             !com.termux.ui.components.install.WineComponentCleanup.HANGOVER.equals(row.id)) return;
         android.widget.ImageButton button = new android.widget.ImageButton(this);
-        button.setImageResource(R.drawable.local_games_ic_overflow);
+        button.setImageResource(R.drawable.local_games_ic_chevron_right);
         button.setImageTintList(android.content.res.ColorStateList.valueOf(color(R.color.local_games_on_surface)));
         button.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         button.setContentDescription(getString(R.string.component_actions_menu, row.name));
-        button.setOnClickListener(view -> showActions(view, row));
+        button.setOnClickListener(view -> openOperations(row));
         item.addView(button, new LinearLayout.LayoutParams(dp(48), dp(48)));
     }
 
-    private void showActions(View anchor, Row row) {
-        android.widget.PopupMenu popup = new android.widget.PopupMenu(this, anchor);
+    private void openOperations(Row row) {
+        rememberScroll();
+        operationId = row.id;
+        operationScrollY = 0;
+        restoreScroll = true;
+        signature = null;
+        render(installedRows, onlineRows);
+    }
+
+    @Nullable private Row findOperation() {
+        // Downloadable metadata takes precedence over legacy host-only rows with the same id.
+        for (Row row : onlineRows) if (row.id.equals(operationId)) return row;
+        for (Row row : installedRows) if (row.id.equals(operationId)) return row;
+        return null;
+    }
+
+    private void rememberScroll() {
+        if (scroll == null || restoreScroll) return;
+        if (operationId == null) listScrollY = scroll.getScrollY();
+        else operationScrollY = scroll.getScrollY();
+    }
+
+    @Override public void onBackPressed() {
+        if (operationId == null) { super.onBackPressed(); return; }
+        rememberScroll();
+        operationId = null;
+        signature = null;
+        restoreScroll = true;
+        render(installedRows, onlineRows);
+    }
+
+    private void renderOperations(Row row) {
         boolean bundled = com.termux.ui.components.install.WineComponentCleanup.HANGOVER.equals(row.id);
+        String next = "operation:" + row.id + ":" + row.available + ":" + row.description + ":"
+            + (row.task == null ? "" : row.task.getState().name());
+        if (next.equals(signature)) return;
+        signature = next;
+        if (!restoreScroll) rememberScroll();
+        int scrollY = operationScrollY;
+        restoreScroll = false;
+        toolbar.setTitle(row.name);
+        SettingsMenuBuilder menu = new SettingsMenuBuilder(this, content);
+        menu.row(getString(row.available ? R.string.component_versions_installed
+            : R.string.component_versions_not_installed), null, null);
         if (kind == CustomRuntimeComponent.Kind.WINE || row.available) {
-            popup.getMenu().add(0, 1, 0, bundled ? R.string.component_actions_clear_wine_data : R.string.component_actions_uninstall);
+            menu.row(getString(bundled ? R.string.component_actions_clear_wine_data : R.string.component_actions_uninstall),
+                null, view -> runOperation(1));
         }
-        if (!bundled && row.available) {
-            popup.getMenu().add(0, 2, 1, R.string.local_games_component_reinstall);
-        } else if (!bundled) popup.getMenu().add(0, 3, 0, R.string.local_games_component_install);
-        popup.setOnMenuItemClickListener(action -> {
-            if (action.getItemId() == 1) uninstall(row);
-            else if (row.custom != null) {
-                pendingCustomId = row.custom.getId();
-                filePicker.launch(new String[]{"application/octet-stream", "application/x-xz", "application/x-tar", "application/zstd", "application/gzip"});
-            } else if (action.getItemId() == 2) {
-                com.termux.ui.platform.ExternalStorageAccess.ensure(this, () ->
-                    ComponentTaskConsoleDialog.show(this, ComponentTasks.install(this, row.descriptor.getId(), true)));
-            } else install(row);
-            return true;
+        if (!bundled) menu.row(getString(row.available ? R.string.local_games_component_reinstall
+            : R.string.local_games_component_install), null, view -> runOperation(row.available ? 2 : 3));
+        scroll.post(() -> {
+            if (row.id.equals(operationId)) scroll.scrollTo(0, scrollY);
         });
-        popup.show();
+    }
+
+    private void runOperation(int action) {
+        Row row = findOperation();
+        if (row == null) { onBackPressed(); return; }
+        if (action == 1) uninstall(row);
+        else if (row.custom != null) {
+            pendingCustomId = row.custom.getId();
+            filePicker.launch(new String[]{"application/octet-stream", "application/x-xz", "application/x-tar", "application/zstd", "application/gzip"});
+        } else if (action == 2 && row.available && row.descriptor != null) {
+            com.termux.ui.platform.ExternalStorageAccess.ensure(this, () ->
+                ComponentTaskConsoleDialog.show(this, ComponentTasks.install(this, row.descriptor.getId(), true)));
+        } else if (action == 3 && !row.available && row.descriptor != null) install(row);
     }
 
     private void uninstall(Row row) {
