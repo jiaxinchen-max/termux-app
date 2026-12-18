@@ -19,6 +19,7 @@ import java.util.function.Consumer;
 public final class GameRuntimeOptionsActivity extends AppUiActivity {
 
     public static final String EXTRA_GAME_ID = "com.termux.ui.extra.RUNTIME_OPTIONS_GAME_ID";
+    public static final String EXTRA_VIRTUAL_DESKTOP = "com.termux.ui.extra.WINE_VIRTUAL_DESKTOP";
 
     private Consumer<String> pendingComponentSelection;
     private final ActivityResultLauncher<Intent> componentSelector = registerForActivityResult(
@@ -53,6 +54,9 @@ public final class GameRuntimeOptionsActivity extends AppUiActivity {
                 }
             });
         setContentView(optionsView);
+        if (savedInstanceState == null && getIntent().hasExtra(EXTRA_VIRTUAL_DESKTOP)) {
+            optionsView.setVirtualDesktopEnabled(getIntent().getBooleanExtra(EXTRA_VIRTUAL_DESKTOP, true));
+        }
         if (savedInstanceState != null) optionsView.restoreDraftState(
             savedInstanceState.getBundle("runtime_options.draft"));
     }

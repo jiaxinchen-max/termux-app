@@ -150,6 +150,7 @@ if [ "$PROOT_BINDINGS_PRESENT" = 0 ]; then
 fi
 [ "$RUNTIME_BACKEND_TYPE" = rootfs_proot ] || fail_before_events runtime_backend_script_mismatch
 case "$DESKTOP_ONLY" in 0|1) ;; *) fail_before_events invalid_desktop_only ;; esac
+case "${GAMES_WINE_VIRTUAL_DESKTOP:-1}" in 0|1) ;; *) fail_before_events invalid_wine_virtual_desktop ;; esac
 case "$TASK_ID" in ''|*[!A-Za-z0-9._-]*) fail_before_events invalid_task_id ;; esac
 case "$GAME_ID" in ''|*[!A-Za-z0-9._-]*) fail_before_events invalid_game_id ;; esac
 case "$ROOTFS_PACKAGE" in ''|*[!A-Za-z0-9._-]*) fail_before_events invalid_rootfs_package ;; esac
@@ -756,11 +757,9 @@ if [ "$CANCELLED" = 1 ]; then
 fi
 
 emit RUNNING STARTING_GAME 80 null '' false starting_game
-# A RootFS session deliberately has no standalone Linux window manager.  Wine's
-# virtual desktop supplies the desktop surface and window decoration instead,
-# while keeping every game window inside the LaunchSpec resolution.
-printf 'Launching Wine virtual desktop at %s\n' "$RESOLUTION" >> "$LOG_PATH"
+# X11 is needed in either mode; only the Wine desktop wrapper is optional.
 if [ "$DESKTOP_ONLY" = 1 ]; then
+    printf 'Wine launch mode: desktop-only (%s)\n' "$RESOLUTION" >> "$LOG_PATH"
     # Desktop-only launch: open the bare Wine virtual desktop, do NOT run the game executable.
     if [ "$RUNTIME_TRANSLATOR" = hangover ]; then
         set -- explorer "/desktop=shell,$RESOLUTION"
@@ -777,11 +776,14 @@ else
     if [ "$WINE_FILE_BROWSER" = 0 ] && [ -n "$CONTROLLER_WRAPPER" ]; then
         GAME_TARGET=$(games_controller_windows_target "$GUEST_EXECUTABLE")
     fi
-    if [ "$RUNTIME_TRANSLATOR" = hangover ]; then
-        set -- explorer "/desktop=shell,$RESOLUTION" ${CONTROLLER_WRAPPER:+"$CONTROLLER_WRAPPER"} "$GAME_TARGET" "$@"
+    set -- ${CONTROLLER_WRAPPER:+"$CONTROLLER_WRAPPER"} "$GAME_TARGET" "$@"
+    if [ "${GAMES_WINE_VIRTUAL_DESKTOP:-1}" = 1 ]; then
+        printf 'Wine launch mode: virtual-desktop (%s)\n' "$RESOLUTION" >> "$LOG_PATH"
+        set -- explorer "/desktop=shell,$RESOLUTION" "$@"
     else
-        set -- "$GUEST_WINE" explorer "/desktop=shell,$RESOLUTION" ${CONTROLLER_WRAPPER:+"$CONTROLLER_WRAPPER"} "$GAME_TARGET" "$@"
+        printf 'Wine launch mode: program-only\n' >> "$LOG_PATH"
     fi
+    if [ "$RUNTIME_TRANSLATOR" != hangover ]; then set -- "$GUEST_WINE" "$@"; fi
 fi
 GAMES_EFFECTIVE_CPU_CORES="${GAMES_CPU_CORES:-${GAMES_CPU_CORES_32:-}}"
 if [ -n "$GAMES_EFFECTIVE_CPU_CORES" ]; then

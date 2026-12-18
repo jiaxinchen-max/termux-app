@@ -552,6 +552,7 @@ ln -s "$TERMUX_BOX_GAME_ROOT" "$GAME_MOUNT" || exit 2
 cd "$TERMUX_BOX_GAME_WORKDIR" || exit 2
 # Desktop-only launch: open the bare Wine virtual desktop and do NOT run the game executable.
 if [ "${TERMUX_BOX_DESKTOP_ONLY:-0}" = 1 ]; then
+    printf 'Wine launch mode: desktop-only (%s)\n' "$RESOLUTION"
     . "$GAMES_RUNTIME_SCRIPT_DIR/wine_shared_storage.sh"
     wine_shared_storage_resolve "$TERMUX_FILES_DIR/home" || true
     wine_shared_storage_drive "$WINEPREFIX" "$WINE_SHARED_SOURCE" "$TERMUX_BOX_GAME_ROOT" \
@@ -565,8 +566,14 @@ else
     GAME_EXECUTABLE=$(printf '%s' "$TERMUX_BOX_GAME_EXECUTABLE" | sed 's|/|\\|g')
     WINDOWS_TARGET="G:\\$GAME_EXECUTABLE"
     # The game is started through wine-bridge.exe (the Wine end of the controller bridge) when it is installed.
-    DISPLAY=:0 LC_ALL="$LC_ALL" run_container_wine explorer /desktop=shell,"$RESOLUTION" \
-        ${CONTROLLER_WRAPPER:+"$CONTROLLER_WRAPPER"} "$WINDOWS_TARGET" "$@" >>"${TERMUX_BOX_LAUNCH_LOG:-/dev/null}" 2>&1 &
+    set -- ${CONTROLLER_WRAPPER:+"$CONTROLLER_WRAPPER"} "$WINDOWS_TARGET" "$@"
+    case "${GAMES_WINE_VIRTUAL_DESKTOP:-1}" in
+        1) printf 'Wine launch mode: virtual-desktop (%s)\n' "$RESOLUTION"
+           set -- explorer "/desktop=shell,$RESOLUTION" "$@" ;;
+        0) printf 'Wine launch mode: program-only\n' ;;
+        *) printf 'invalid_wine_virtual_desktop\n' >&2; exit 2 ;;
+    esac
+    DISPLAY=:0 LC_ALL="$LC_ALL" run_container_wine "$@" >>"${TERMUX_BOX_LAUNCH_LOG:-/dev/null}" 2>&1 &
 fi
 WINE_PID=$!
 

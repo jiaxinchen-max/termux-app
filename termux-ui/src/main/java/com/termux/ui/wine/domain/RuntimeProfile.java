@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
 public final class RuntimeProfile {
 
     public static final int SCHEMA_VERSION = 5;
+    public static final String VIRTUAL_DESKTOP_ENV = "GAMES_WINE_VIRTUAL_DESKTOP";
     private static final Pattern ENVIRONMENT_KEY =
         Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
     private static final Pattern COMPONENT_ID = Pattern.compile("[A-Za-z0-9._-]+");
@@ -180,6 +181,21 @@ public final class RuntimeProfile {
             componentVersions, runtimeBackendType, rootfsPackage, containerId, xinput, dinput);
     }
 
+    /** Missing values retain the original virtual-desktop launch behavior. */
+    public boolean isVirtualDesktopEnabled() {
+        return !"0".equals(environment.get(VIRTUAL_DESKTOP_ENV));
+    }
+
+    public RuntimeProfile withVirtualDesktopEnabled(boolean enabled) {
+        if (enabled == isVirtualDesktopEnabled()) return this;
+        Map<String, String> updated = new java.util.LinkedHashMap<>(environment);
+        if (enabled) updated.remove(VIRTUAL_DESKTOP_ENV);
+        else updated.put(VIRTUAL_DESKTOP_ENV, "0");
+        return new RuntimeProfile(id, winePackage, graphicsDriver, dxWrapper, audioDriver,
+            resolution, box64Preset, updated, inputProfileId, launchExecutionMode,
+            componentVersions, runtimeBackendType, rootfsPackage, containerId, xinputEnabled, dinputEnabled);
+    }
+
     private static String requireContainerId(String value) {
         if (value == null || !value.matches("[A-Za-z0-9._-]{1,128}")) {
             throw new IllegalArgumentException("invalidContainerId");
@@ -188,6 +204,10 @@ public final class RuntimeProfile {
     }
 
     private void validateMaps() {
+        String desktop = environment.get(VIRTUAL_DESKTOP_ENV);
+        if (desktop != null && !desktop.isEmpty() && !"0".equals(desktop) && !"1".equals(desktop)) {
+            throw new IllegalArgumentException("invalid_wine_virtual_desktop");
+        }
         if (environment.size() > 256 || componentVersions.size() > 256) {
             throw new IllegalArgumentException("runtime profile map is too large");
         }

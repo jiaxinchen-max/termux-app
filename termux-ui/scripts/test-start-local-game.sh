@@ -191,11 +191,13 @@ encode() {
     printf 'lockPath=%s\n' "$(encode "$LOCK_PATH")"
     printf 'cancelPath=%s\n' "$(encode "$CANCEL_PATH")"
     printf 'timeoutSeconds=600\n'
-    printf 'argumentCount=4\n'
+    printf 'argumentCount=6\n'
     printf 'argument.0=%s\n' "$(encode "hello world")"
     printf 'argument.1=%s\n' "$(encode '$HOME')"
     printf 'argument.2=%s\n' "$(encode "it's-safe")"
     printf 'argument.3=%s\n' "$(encode 'back\slash')"
+    printf 'argument.4=%s\n' "$(encode '中文 文件')"
+    printf 'argument.5=%s\n' "$(encode '')"
     printf 'environmentCount=3\n'
     printf 'environment.0.key=%s\n' "$(encode CAPTURE_FILE)"
     printf 'environment.0.value=%s\n' "$(encode "$CAPTURE_FILE")"
@@ -204,6 +206,19 @@ encode() {
     printf 'environment.2.key=%s\n' "$(encode GAMES_CPU_CORES)"
     printf 'environment.2.value=%s\n' "$(encode 2-3)"
 } > "$SPEC_FILE"
+
+# Exercise the real environment transport without changing the launch schema.
+if [ "${TEST_WINE_VIRTUAL_DESKTOP+x}" = x ]; then
+    python3 - "$SPEC_FILE" "$TEST_WINE_VIRTUAL_DESKTOP" <<'PYDESKTOPMODE'
+from pathlib import Path
+import base64,sys
+p=Path(sys.argv[1]); fields=dict(line.split('=',1) for line in p.read_text().splitlines())
+n=int(fields['environmentCount']);fields['environmentCount']=str(n+1)
+fields[f'environment.{n}.key']=base64.b64encode(b'GAMES_WINE_VIRTUAL_DESKTOP').decode()
+fields[f'environment.{n}.value']=base64.b64encode(sys.argv[2].encode()).decode()
+p.write_text(''.join(f'{k}={v}\n' for k,v in fields.items()))
+PYDESKTOPMODE
+fi
 
 if [ "${TEST_BUILTIN_NATIVE_DESKTOP:-0}" = 1 ]; then
     python3 - "$SPEC_FILE" <<'PYDESKTOP'
@@ -216,6 +231,15 @@ p.write_text(''.join(f'{k}={v}\n' for k,v in fields.items() if not k.startswith(
 PYDESKTOP
     [ ! -e "$GAME_ROOT/.wine-builtins/desktop" ]
 fi
+
+case "${TEST_WINE_VIRTUAL_DESKTOP:-1}" in
+    0|1) ;;
+    *)
+        if PATH="$FAKE_BIN:$PATH" "$LAUNCH_SCRIPT" "$SPEC_FILE" > "$TEST_ROOT/rejected" 2>&1; then exit 1; fi
+        grep -qx invalid_wine_virtual_desktop "$TEST_ROOT/rejected"
+        [ ! -e "$CAPTURE_FILE" ] && [ ! -e "$EVENT_FILE" ]
+        printf 'Invalid Native desktop option rejected.\n'; exit 0 ;;
+esac
 
 # Missing installed launcher and obsolete input schemas must fail before events.
 mv "$RUNTIME_DIR/start_termux_box_game.sh" "$RUNTIME_DIR/start_termux_box_game.disabled"
@@ -264,14 +288,18 @@ if [ "${TEST_BUILTIN_NATIVE_DESKTOP:-0}" = 1 ]; then
     printf 'Builtin Native desktop launcher test passed.\n'; exit 0
 fi
 {
-    encode explorer; printf '\n'
-    encode /desktop=shell,1280x720; printf '\n'
+    if [ "${TEST_WINE_VIRTUAL_DESKTOP:-1}" != 0 ]; then
+        encode explorer; printf '\n'
+        encode /desktop=shell,1280x720; printf '\n'
+    fi
     encode 'C:\windows\wine-bridge.exe'; printf '\n'
     encode "G:\\bin folder\\it's game.exe"; printf '\n'
     encode "hello world"; printf '\n'
     encode '$HOME'; printf '\n'
     encode "it's-safe"; printf '\n'
     encode 'back\slash'; printf '\n'
+    encode '中文 文件'; printf '\n'
+    encode ''; printf '\n'
 } > "$EXPECTED_FILE"
 
 if ! cmp "$EXPECTED_FILE" "$CAPTURE_FILE"; then

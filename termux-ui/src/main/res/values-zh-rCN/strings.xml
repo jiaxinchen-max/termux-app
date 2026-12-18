@@ -272,8 +272,8 @@
     <string name="local_game_runtime_load_failed">无法加载运行参数</string>
     <string name="local_game_runtime_save">保存</string>
     <string name="local_game_runtime_title_root">%1$s · 运行环境</string>
-    <string name="local_game_runtime_menu_general">常规</string>
-    <string name="local_game_runtime_menu_common">通用</string>
+    <string name="local_game_runtime_menu_general">通用</string>
+    <string name="local_game_runtime_menu_common">运行环境</string>
     <string name="local_game_runtime_menu_wine">Wine 配置</string>
     <string name="local_game_runtime_menu_wine_summary">主题、背景、字体、DPI 和鼠标叠加偏移</string>
     <string name="local_game_runtime_menu_libraries">函数库</string>
@@ -641,4 +641,6 @@
     <string name="ide_debug_empty">未开始调试</string>
     <string name="local_games_theme_cream">米白</string>
     <string name="local_games_theme_glossy_black">亮黑</string>
+    <string name="wine_virtual_desktop">Wine 虚拟桌面</string>
+    <string name="wine_virtual_desktop_tooltip">关闭后直接启动此程序，下次启动生效；主动进入桌面仍会打开桌面。</string>
 </resources>

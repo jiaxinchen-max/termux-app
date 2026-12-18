@@ -306,7 +306,7 @@
     <string name="local_game_runtime_save">Save</string>
     <string name="local_game_runtime_title_root">%1$s · Runtime</string>
     <string name="local_game_runtime_menu_general">General</string>
-    <string name="local_game_runtime_menu_common">Common</string>
+    <string name="local_game_runtime_menu_common">Runtime environment</string>
     <string name="local_game_runtime_menu_wine">Wine configuration</string>
     <string name="local_game_runtime_menu_wine_summary">Theme, background, font, DPI and mouse overlay</string>
     <string name="local_game_runtime_menu_libraries">Function libraries</string>
@@ -673,4 +673,6 @@
     <string name="ide_debug_empty">No debug session</string>
     <string name="local_games_theme_cream">Ivory</string>
     <string name="local_games_theme_glossy_black">Glossy black</string>
+    <string name="wine_virtual_desktop">Wine virtual desktop</string>
+    <string name="wine_virtual_desktop_tooltip">Turn off to launch only this program. Takes effect on the next launch; Enter desktop still opens the desktop.</string>
 </resources>

@@ -42,6 +42,10 @@ public final class GameContainerProfileResolver {
             environment.putAll(container.getEnvironment());
         }
         environment.putAll(gameProfile.getEnvironment());
+        // This program-level choice must agree with the editor, including legacy defaults.
+        environment.remove(RuntimeProfile.VIRTUAL_DESKTOP_ENV);
+        String desktop = gameProfile.getEnvironment().get(RuntimeProfile.VIRTUAL_DESKTOP_ENV);
+        if (desktop != null && !desktop.isEmpty()) environment.put(RuntimeProfile.VIRTUAL_DESKTOP_ENV, desktop);
         // Derived from the profile's current winePackage, matching GameContainerFactory's own
         // derivation -- not read from container.getTranslator(), which is only set once at
         // container-creation time and would otherwise go stale the moment the profile's "Wine

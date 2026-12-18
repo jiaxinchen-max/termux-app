@@ -33,7 +33,7 @@ import org.robolectric.annotation.Config;
 import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28, qualifiers = "w840dp-h660dp-land")
+@Config(sdk = 30, qualifiers = "w840dp-h660dp-land")
 public class GameEditorActionsTest {
     private Object oldFactory;
     private int kills;
@@ -43,6 +43,8 @@ public class GameEditorActionsTest {
         oldFactory = field.get(null);
         root = new File(RuntimeEnvironment.getApplication().getFilesDir(), "test-game-root");
         assertTrue(root.isDirectory() || root.mkdirs());
+        assertTrue(new File(root, "game.exe").isFile() || new File(root, "game.exe").createNewFile());
+        Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions("com.termux.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION");
         LocalGames.install(context -> new LocalGamesHost() {
             public boolean isRuntimeAvailable() { return true; }
             public List<RuntimeComponentVariant> listInstalledRuntimeComponentVariants(
@@ -109,15 +111,88 @@ public class GameEditorActionsTest {
             Field ready = GameDetailActivity.class.getDeclaredField("runtimeReady"); ready.setAccessible(true); ready.set(activity, true);
             Method update = GameDetailActivity.class.getDeclaredMethod("updatePreparedActions"); update.setAccessible(true); update.invoke(activity);
             assertTrue(activity.findViewById(R.id.game_detail_launch).isEnabled());
-            android.widget.TextView name = activity.findViewById(R.id.game_detail_name);
-            String original = name.getText().toString(); name.setText("Unsaved name");
+            android.widget.CompoundButton desktop = activity.findViewById(R.id.game_detail_virtual_desktop);
+            desktop.setChecked(false);
             assertFalse(activity.findViewById(R.id.game_detail_launch).isEnabled());
             assertTrue(activity.findViewById(R.id.game_detail_delete).isEnabled());
-            name.setText(original);
+            desktop.setChecked(true);
             assertTrue(activity.findViewById(R.id.game_detail_launch).isEnabled());
             // A stale enabled button still cannot bypass the fresh filesystem check.
             activity.findViewById(R.id.game_detail_launch).performClick(); flush(activity);
             assertNull(Shadows.shadowOf(activity).getNextStartedActivity());
+        }
+    }
+
+    @Test public void editorShowsReadonlySummaryAndSavesDesktopChoiceOnBothBackends() throws Exception {
+        for (GameRuntimeBackendType backend : GameRuntimeBackendType.values()) {
+            String id = createGame(backend);
+            try (ActivityController<GameDetailActivity> controller = open(id)) {
+                GameDetailActivity activity = controller.get(); flush(activity);
+                GameStoragePaths paths = new GameStoragePaths(activity.getFilesDir());
+                FileRuntimeProfileRepository profiles = new FileRuntimeProfileRepository(paths.getProfilesDirectory());
+                Game before = new FileGameRepository(paths.getLibraryDirectory()).find(id).get();
+                for (int view : new int[] {R.id.game_detail_name, R.id.game_detail_working_directory, R.id.game_detail_arguments}) {
+                    assertTrue(activity.findViewById(view) instanceof android.widget.TextView);
+                    assertFalse(activity.findViewById(view) instanceof android.widget.EditText);
+                }
+                android.widget.CompoundButton toggle = activity.findViewById(R.id.game_detail_virtual_desktop);
+                assertTrue(toggle.isChecked());
+                toggle.setChecked(false);
+                assertTrue("a draft must not write the profile", profiles.find(id).get().isVirtualDesktopEnabled());
+                Configuration rotated = new Configuration(activity.getResources().getConfiguration());
+                rotated.orientation = Configuration.ORIENTATION_PORTRAIT;
+                activity.onConfigurationChanged(rotated); flush(activity);
+                assertFalse(((android.widget.CompoundButton) activity.findViewById(R.id.game_detail_virtual_desktop)).isChecked());
+                activity.findViewById(R.id.game_detail_save).performClick(); flush(activity);
+                assertFalse(profiles.find(id).get().isVirtualDesktopEnabled());
+                Game after = new FileGameRepository(paths.getLibraryDirectory()).find(id).get();
+                assertEquals(before.getName(), after.getName());
+                assertEquals(before.getWorkingDirectory(), after.getWorkingDirectory());
+                assertEquals(before.getArguments(), after.getArguments());
+            }
+        }
+    }
+
+    @Test public void mainEditorSummaryDoesNotOverwriteRuntimeLaunchDraft() throws Exception {
+        String id = createGame(GameRuntimeBackendType.GLIBC_TERMUX_BOX);
+        try (ActivityController<GameDetailActivity> controller = open(id)) {
+            GameDetailActivity activity = controller.get(); flush(activity);
+            ((android.widget.CompoundButton) activity.findViewById(R.id.game_detail_virtual_desktop)).setChecked(false);
+            activity.findViewById(R.id.game_detail_runtime_profile).performClick();
+            GameRuntimeOptionsView options = (GameRuntimeOptionsView) field(activity, "runtimeOptionsView"); flushIo(options);
+            assertFalse(profile(options).isVirtualDesktopEnabled());
+            Field game = GameRuntimeOptionsView.class.getDeclaredField("game"); game.setAccessible(true);
+            game.set(options, ((Game) game.get(options)).withLaunchDetails("Edited in General", ".", Arrays.asList("hello world", "$HOME")));
+            activity.findViewById(R.id.game_detail_save).performClick(); flush(activity);
+            GameStoragePaths paths = new GameStoragePaths(activity.getFilesDir());
+            Game saved = new FileGameRepository(paths.getLibraryDirectory()).find(id).get();
+            assertEquals("Edited in General", saved.getName());
+            assertEquals(Arrays.asList("hello world", "$HOME"), saved.getArguments());
+            assertFalse(new FileRuntimeProfileRepository(paths.getProfilesDirectory()).find(id).get().isVirtualDesktopEnabled());
+        }
+    }
+
+    @Test @Config(qualifiers = "w400dp-h800dp-port")
+    public void standaloneRuntimeReceivesDesktopDraftAndRecreationKeepsItUnpublished() throws Exception {
+        String id = createGame(GameRuntimeBackendType.GLIBC_TERMUX_BOX);
+        try (ActivityController<GameDetailActivity> parent = open(id)) {
+            GameDetailActivity activity = parent.get(); flush(activity);
+            ((android.widget.CompoundButton) activity.findViewById(R.id.game_detail_virtual_desktop)).setChecked(false);
+            activity.findViewById(R.id.game_detail_runtime_profile).performClick();
+            Intent child = Shadows.shadowOf(activity).getNextStartedActivity(); assertNotNull(child);
+            assertFalse(child.getBooleanExtra(GameRuntimeOptionsActivity.EXTRA_VIRTUAL_DESKTOP, true));
+            parent.pause().stop();
+            try (ActivityController<GameRuntimeOptionsActivity> editor = Robolectric.buildActivity(GameRuntimeOptionsActivity.class, child)
+                    .create().start().resume().visible()) {
+                // Recreate before draining the loader to cover pending Intent-only drafts too.
+                editor.recreate();
+                GameRuntimeOptionsView options = (GameRuntimeOptionsView) field(editor.get(), "optionsView"); flushIo(options);
+                assertFalse(profile(options).isVirtualDesktopEnabled());
+                assertTrue(new FileRuntimeProfileRepository(new GameStoragePaths(activity.getFilesDir()).getProfilesDirectory())
+                    .find(id).get().isVirtualDesktopEnabled());
+            }
+            parent.start().resume(); flush(activity);
+            assertFalse(((android.widget.CompoundButton) activity.findViewById(R.id.game_detail_virtual_desktop)).isChecked());
         }
     }
 
@@ -126,7 +201,11 @@ public class GameEditorActionsTest {
         String id = "test-" + UUID.randomUUID();
         new FileGameRepository(paths.getLibraryDirectory()).save(new Game(id, "Game", Uri.fromFile(root).toString(),
             "game.exe", ".", Collections.emptyList(), "", 0));
-        RuntimeProfile preset = RuntimeProfilePresets.create(id, RuntimeProfilePreset.RECOMMENDED);
+        RuntimeProfile defaults = RuntimeProfilePresets.create(id, RuntimeProfilePreset.RECOMMENDED);
+        // Picker assertions deliberately use the fixture host's Wine 9.3, independently of product defaults.
+        RuntimeProfile preset = new RuntimeProfile(id, "glibc_wine_9.3-vanilla", defaults.getGraphicsDriver(),
+            defaults.getDxWrapper(), defaults.getAudioDriver(), defaults.getResolution(), defaults.getBox64Preset(),
+            defaults.getEnvironment(), defaults.getInputProfileId(), defaults.getComponentVersions());
         RuntimeProfile profile = backend == GameRuntimeBackendType.GLIBC_TERMUX_BOX ? preset
             : new RuntimeProfile(id, "rootfs_hangover_11.16", "rootfs-llvmpipe", "rootfs-wined3d", "pulseaudio",
                 preset.getResolution(), preset.getBox64Preset(), preset.getEnvironment(), preset.getInputProfileId(),

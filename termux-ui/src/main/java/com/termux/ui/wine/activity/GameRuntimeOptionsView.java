@@ -111,6 +111,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     private AlertDialog fontRepairProgress;
     private Intent restoredComponentSelection;
     private Bundle restoredDraft;
+    @Nullable private Boolean virtualDesktopDraft;
 
     private enum Page {
         ROOT, GENERAL, BASE, WINE, LIBRARIES, ENVIRONMENT, FOLDERS, ADVANCED
@@ -291,6 +292,9 @@ public final class GameRuntimeOptionsView extends LinearLayout {
                     baseline = loaded;
                     profile = loaded;
                     applyRestoredDraft();
+                    if (virtualDesktopDraft != null) {
+                        profile = profile.withVirtualDesktopEnabled(virtualDesktopDraft);
+                    }
                     customEntries = entries;
                     installedVariants = variants;
                     progressHost.setVisibility(View.GONE);
@@ -781,8 +785,13 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     /** Keep editor changes in Activity state, never in the saved runtime configuration. */
     @Nullable public Bundle saveDraftState() {
-        if (profile == null || game == null) return restoredDraft;
+        if (profile == null || game == null) {
+            Bundle pending = restoredDraft == null ? new Bundle() : new Bundle(restoredDraft);
+            if (virtualDesktopDraft != null) pending.putBoolean("virtualDesktopEnabled", virtualDesktopDraft);
+            return pending;
+        }
         Bundle state = new Bundle();
+        state.putBoolean("virtualDesktopEnabled", profile.isVirtualDesktopEnabled());
         state.putString("game", gameId);
         state.putString("backend", profile.getRuntimeBackendType().getStorageValue());
         state.putString("container", profile.getContainerId());
@@ -806,9 +815,25 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         return state;
     }
 
+    /** Carries the main editor's switch into the same save transaction as runtime edits. */
+    public void setVirtualDesktopEnabled(boolean enabled) {
+        virtualDesktopDraft = enabled;
+        if (profile != null) {
+            profile = profile.withVirtualDesktopEnabled(enabled);
+            listener.onRuntimeOptionsChanged();
+        }
+    }
+
     public void restoreDraftState(@Nullable Bundle state) {
         restoredDraft = state;
-        if (profile != null && game != null) { applyRestoredDraft(); render(); }
+        if (state != null && state.containsKey("virtualDesktopEnabled")) {
+            virtualDesktopDraft = state.getBoolean("virtualDesktopEnabled");
+        }
+        if (profile != null && game != null) {
+            applyRestoredDraft();
+            if (virtualDesktopDraft != null) profile = profile.withVirtualDesktopEnabled(virtualDesktopDraft);
+            render();
+        }
     }
 
     private void applyRestoredDraft() {
@@ -1092,9 +1117,13 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         Map<String, String> environment = new LinkedHashMap<>(profile.getEnvironment());
         if (value == null || value.trim().isEmpty()) environment.remove(key);
         else environment.put(key, value.trim());
-        replace(profile.getWinePackage(), profile.getGraphicsDriver(), profile.getDxWrapper(),
-            profile.getAudioDriver(), profile.getResolution(), profile.getBox64Preset(), environment,
-            profile.getInputProfileId(), profile.getLaunchExecutionMode());
+        try {
+            replace(profile.getWinePackage(), profile.getGraphicsDriver(), profile.getDxWrapper(),
+                profile.getAudioDriver(), profile.getResolution(), profile.getBox64Preset(), environment,
+                profile.getInputProfileId(), profile.getLaunchExecutionMode());
+        } catch (IllegalArgumentException error) {
+            Toast.makeText(getContext(), R.string.local_game_runtime_env_invalid, Toast.LENGTH_LONG).show();
+        }
     }
 
     private static int choiceIndex(String value, String... labels) {

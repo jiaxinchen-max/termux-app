@@ -7,8 +7,6 @@ import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.FileObserver;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.text.TextUtils;
 import android.text.format.Formatter;
 import android.view.View;
@@ -67,9 +65,7 @@ public final class GameDetailActivity extends AppUiActivity {
 
     public static final String EXTRA_GAME_ID = "com.termux.ui.extra.GAME_ID";
 
-    private static final String STATE_NAME = "game_detail.name";
-    private static final String STATE_WORKING_DIRECTORY = "game_detail.working_directory";
-    private static final String STATE_ARGUMENTS = "game_detail.arguments";
+    private static final String STATE_VIRTUAL_DESKTOP = "game_detail.virtual_desktop";
     private static final String STATE_SIDE_PANEL = "game_detail.side_panel";
     private static final String SIDE_PANEL_EDITOR = "editor";
     private static final String SIDE_PANEL_STORAGE = "storage";
@@ -109,9 +105,9 @@ public final class GameDetailActivity extends AppUiActivity {
     private GameAccessState accessState;
     private int operationGeneration;
     private boolean destroyed;
-    private String restoredName;
-    private String restoredWorkingDirectory;
-    private String restoredArguments;
+    @Nullable private Boolean restoredVirtualDesktop;
+    private boolean savedVirtualDesktop = true;
+    private boolean runtimeEditorOpened;
     private String sidePanel = SIDE_PANEL_EDITOR;
     private int sidePanelGeneration;
     private GameRuntimeOptionsView runtimeOptionsView;
@@ -123,7 +119,6 @@ public final class GameDetailActivity extends AppUiActivity {
     private boolean runtimeReady;
     private boolean resumed;
     private boolean saveFailed;
-    private String savedWorkingDirectoryDisplay = "";
     private int readinessGeneration;
     private final List<FileObserver> readinessObservers = new ArrayList<>();
 
@@ -142,9 +137,10 @@ public final class GameDetailActivity extends AppUiActivity {
         if (savedInstanceState != null) {
             saveFailed = savedInstanceState.getBoolean("game_detail.save_failed");
             restoredRuntimeDraft = savedInstanceState.getBundle("game_detail.runtime_draft");
-            restoredName = savedInstanceState.getString(STATE_NAME);
-            restoredWorkingDirectory = savedInstanceState.getString(STATE_WORKING_DIRECTORY);
-            restoredArguments = savedInstanceState.getString(STATE_ARGUMENTS);
+            if (savedInstanceState.containsKey(STATE_VIRTUAL_DESKTOP)) {
+                restoredVirtualDesktop = savedInstanceState.getBoolean(STATE_VIRTUAL_DESKTOP);
+            }
+            runtimeEditorOpened = savedInstanceState.getBoolean("game_detail.runtime_opened");
             sidePanel = savedInstanceState.getString(STATE_SIDE_PANEL, SIDE_PANEL_EDITOR);
         }
         if (TextUtils.isEmpty(gameId)) {
@@ -173,16 +169,12 @@ public final class GameDetailActivity extends AppUiActivity {
             runPreparedAction(() -> startActivity(LocalGames.createGameLaunchIntent(this, game.getId())));
         });
         binding.gameDetailDelete.setOnClickListener(view -> confirmDelete());
-        TextWatcher edits = new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
-                updatePreparedActions();
-            }
-            @Override public void afterTextChanged(Editable s) {}
-        };
-        binding.gameDetailName.addTextChangedListener(edits);
-        binding.gameDetailWorkingDirectory.addTextChangedListener(edits);
-        binding.gameDetailArguments.addTextChangedListener(edits);
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(binding.gameDetailVirtualDesktop,
+            getString(R.string.wine_virtual_desktop_tooltip));
+        binding.gameDetailVirtualDesktop.setOnCheckedChangeListener((button, checked) -> {
+            if (runtimeOptionsView != null) runtimeOptionsView.setVirtualDesktopEnabled(checked);
+            updatePreparedActions();
+        });
         updatePreparedActions();
         if (!hasEmbeddedSidePanels()) {
             int maxWidth = getResources().getDimensionPixelSize(
@@ -206,12 +198,7 @@ public final class GameDetailActivity extends AppUiActivity {
     private void rebindForConfiguration() {
         if (destroyed || binding == null) return;
         ActivityGameDetailBinding old = binding;
-        String name = textOf(old.gameDetailName);
-        String workingDirectory = textOf(old.gameDetailWorkingDirectory);
-        String arguments = textOf(old.gameDetailArguments);
-        CharSequence nameError = old.gameDetailNameLayout.getError();
-        CharSequence workingDirectoryError = old.gameDetailWorkingDirectoryLayout.getError();
-        CharSequence argumentsError = old.gameDetailArgumentsLayout.getError();
+        boolean desktop = old.gameDetailVirtualDesktop.isChecked();
         GameRuntimeOptionsView runtime = runtimeOptionsView;
         if (runtime != null && runtime.getParent() instanceof ViewGroup) {
             ((ViewGroup) runtime.getParent()).removeView(runtime);
@@ -219,13 +206,8 @@ public final class GameDetailActivity extends AppUiActivity {
         bindContent();
         setProgressVisible(progressShown);
         if (game != null) {
-            restoredName = name;
-            restoredWorkingDirectory = workingDirectory;
-            restoredArguments = arguments;
+            restoredVirtualDesktop = desktop;
             renderGame(currentCover, true);
-            binding.gameDetailNameLayout.setError(nameError);
-            binding.gameDetailWorkingDirectoryLayout.setError(workingDirectoryError);
-            binding.gameDetailArgumentsLayout.setError(argumentsError);
             if (errorMessage != null) showError(errorMessage);
             if (!hasEmbeddedSidePanels() && storageLoading) {
                 // No storage panel in this layout: drop the pending scan and its progress bar.
@@ -268,11 +250,10 @@ public final class GameDetailActivity extends AppUiActivity {
         outState.putBoolean("game_detail.save_failed", saveFailed);
         outState.putBundle("game_detail.runtime_draft", runtimeOptionsView == null
             ? restoredRuntimeDraft : runtimeOptionsView.saveDraftState());
+        if (restoredVirtualDesktop != null) outState.putBoolean(STATE_VIRTUAL_DESKTOP, restoredVirtualDesktop);
         if (game != null && binding != null) {
-            outState.putString(STATE_NAME, textOf(binding.gameDetailName));
-            outState.putString(STATE_WORKING_DIRECTORY,
-                textOf(binding.gameDetailWorkingDirectory));
-            outState.putString(STATE_ARGUMENTS, textOf(binding.gameDetailArguments));
+            outState.putBoolean(STATE_VIRTUAL_DESKTOP, binding.gameDetailVirtualDesktop.isChecked());
+            outState.putBoolean("game_detail.runtime_opened", runtimeEditorOpened);
             outState.putString(STATE_SIDE_PANEL, sidePanel);
         }
         super.onSaveInstanceState(outState);
@@ -290,6 +271,7 @@ public final class GameDetailActivity extends AppUiActivity {
             Bitmap cover = null;
             String error = null;
             GameRuntimeBackendType loadedBackend = null;
+            boolean loadedDesktop = true;
             try {
                 com.termux.ui.wine.api.ActiveWineInstallation installation =
                     com.termux.ui.wine.api.ActiveWineInstallation.find(getFilesDir(), gameId);
@@ -307,8 +289,12 @@ public final class GameDetailActivity extends AppUiActivity {
                 found = gameRepository.find(gameId);
                 if (found.isPresent()) {
                     try {
-                        loadedBackend = new com.termux.ui.wine.importer.GameImportDrafts(getFilesDir()).editingProfiles(gameId)
-                            .find(gameId).map(RuntimeProfile::getRuntimeBackendType).orElse(null);
+                        RuntimeProfile loadedProfile = new com.termux.ui.wine.importer.GameImportDrafts(getFilesDir())
+                            .editingProfiles(gameId).find(gameId).orElse(null);
+                        if (loadedProfile != null) {
+                            loadedBackend = loadedProfile.getRuntimeBackendType();
+                            loadedDesktop = loadedProfile.isVirtualDesktopEnabled();
+                        }
                     } catch (IOException | RuntimeException profileError) {
                         android.util.Log.w("GameDetail", "Unable to read runtime backend", profileError);
                     }
@@ -327,6 +313,7 @@ public final class GameDetailActivity extends AppUiActivity {
             Bitmap artwork = cover;
             String failure = error;
             GameRuntimeBackendType backend = loadedBackend;
+            boolean desktop = loadedDesktop;
             runOnUiThread(() -> {
                 if (!isCurrent(generation)) return;
                 setProgressVisible(false);
@@ -341,6 +328,7 @@ public final class GameDetailActivity extends AppUiActivity {
                 } else {
                     game = loaded.get();
                     runtimeBackend = backend;
+                    savedVirtualDesktop = desktop;
                     accessState = state;
                     renderGame(artwork, applyRestoredForm);
                 }
@@ -363,17 +351,11 @@ public final class GameDetailActivity extends AppUiActivity {
                 ? getString(R.string.local_game_wine_file_browser) : game.getExecutable()));
         binding.gameDetailRootUri.setText(getString(
             R.string.local_game_detail_root, game.getRootUri()));
-        binding.gameDetailName.setText(applyRestoredForm && restoredName != null
-            ? restoredName : game.getName());
-        savedWorkingDirectoryDisplay = workingDirectoryDisplay();
-        binding.gameDetailWorkingDirectory.setText(
-            applyRestoredForm && restoredWorkingDirectory != null
-                ? restoredWorkingDirectory : savedWorkingDirectoryDisplay);
-        binding.gameDetailArguments.setText(applyRestoredForm && restoredArguments != null
-            ? restoredArguments : LaunchArguments.format(game.getArguments()));
-        restoredName = null;
-        restoredWorkingDirectory = null;
-        restoredArguments = null;
+        renderLaunchSummary(game);
+        binding.gameDetailVirtualDesktop.setVisibility(game.isNativeDesktop() ? View.GONE : View.VISIBLE);
+        binding.gameDetailVirtualDesktop.setChecked(applyRestoredForm && restoredVirtualDesktop != null
+            ? restoredVirtualDesktop : savedVirtualDesktop);
+        restoredVirtualDesktop = null;
         renderCover(cover);
         binding.gameDetailRemoveCover.setVisibility(
             game.getArtworkUri().isEmpty() ? View.GONE : View.VISIBLE);
@@ -391,7 +373,10 @@ public final class GameDetailActivity extends AppUiActivity {
         if (hasEmbeddedSidePanels()) {
             showRuntimePanel();
         } else {
-            startActivity(LocalGames.createRuntimeOptionsIntent(this, current.getId()));
+            runtimeEditorOpened = true;
+            startActivity(LocalGames.createRuntimeOptionsIntent(this, current.getId())
+                .putExtra(GameRuntimeOptionsActivity.EXTRA_VIRTUAL_DESKTOP,
+                    binding.gameDetailVirtualDesktop.isChecked()));
         }
     }
 
@@ -507,6 +492,7 @@ public final class GameDetailActivity extends AppUiActivity {
             });
         runtimeOptionsView.setShowHeader(false);
         runtimeOptionsView.restoreDraftState(restoredRuntimeDraft);
+        runtimeOptionsView.setVirtualDesktopEnabled(binding.gameDetailVirtualDesktop.isChecked());
         restoredRuntimeDraft = null;
         if (restoredComponentSelection != null) {
             runtimeOptionsView.restoreComponentSelection(restoredComponentSelection);
@@ -577,43 +563,10 @@ public final class GameDetailActivity extends AppUiActivity {
         Game runtimeGame = runtimeOptionsView == null ? null : runtimeOptionsView.getGameForSave();
         Game launchDraft = runtimeGame == null ? game : runtimeGame;
         clearErrors();
-        String name = textOf(binding.gameDetailName).trim();
-        if (name.equals(game.getName())) name = launchDraft.getName();
-        String workingDirectory = null;
-        List<String> arguments;
-        boolean valid = true;
-        if (name.isEmpty()) {
-            binding.gameDetailNameLayout.setError(getString(R.string.local_game_import_invalid_name));
-            valid = false;
-        }
-        try {
-            workingDirectory = savedWorkingDirectoryDisplay.equals(textOf(binding.gameDetailWorkingDirectory))
-                ? launchDraft.getWorkingDirectory()
-                : com.termux.ui.wine.importer.GameWorkingDirectory.relative(
-                    resolvedGameRoot(launchDraft), textOf(binding.gameDetailWorkingDirectory));
-        } catch (IOException error) {
-            binding.gameDetailWorkingDirectoryLayout.setError(
-                getString(R.string.local_game_import_invalid_working_directory));
-            valid = false;
-        }
-        try {
-            arguments = LaunchArguments.parse(textOf(binding.gameDetailArguments));
-            if (arguments.equals(game.getArguments())) arguments = launchDraft.getArguments();
-        } catch (IllegalArgumentException error) {
-            arguments = new ArrayList<>();
-            binding.gameDetailArgumentsLayout.setError(
-                getString(R.string.local_game_import_invalid_arguments));
-            valid = false;
-        }
-        if (!valid) return;
-
-        Game updated = new Game(game.getId(), name, launchDraft.getRootUri(), launchDraft.getExecutable(),
-            workingDirectory, arguments, game.getArtworkUri(), game.getLastPlayedAt(), game.getCreatedAt());
+        Game updated = new Game(game.getId(), launchDraft.getName(), launchDraft.getRootUri(),
+            launchDraft.getExecutable(), launchDraft.getWorkingDirectory(), launchDraft.getArguments(),
+            game.getArtworkUri(), game.getLastPlayedAt(), game.getCreatedAt());
         persistGame(updated);
-    }
-
-    private File resolvedGameRoot() throws IOException {
-        return resolvedGameRoot(game);
     }
 
     private File resolvedGameRoot(Game snapshot) throws IOException {
@@ -622,15 +575,21 @@ public final class GameDetailActivity extends AppUiActivity {
         return new File(resolved.getPath());
     }
 
-    private String workingDirectoryDisplay() {
+    private void renderLaunchSummary(Game snapshot) {
+        binding.gameDetailName.setText(getString(R.string.local_game_detail_side_panel_row,
+            getString(R.string.local_game_runtime_general_game_name), snapshot.getName()));
+        String directory;
         try {
-            return com.termux.ui.wine.importer.GameWorkingDirectory.display(
-                resolvedGameRoot(), game.getWorkingDirectory());
+            directory = com.termux.ui.wine.importer.GameWorkingDirectory.display(
+                resolvedGameRoot(snapshot), snapshot.getWorkingDirectory());
         } catch (IOException error) {
-            binding.gameDetailWorkingDirectoryLayout.setError(
-                getString(R.string.local_game_import_working_directory_missing));
-            return "";
+            directory = getString(R.string.local_game_import_working_directory_missing);
         }
+        binding.gameDetailWorkingDirectory.setText(getString(R.string.local_game_detail_side_panel_row,
+            getString(R.string.local_game_runtime_general_working_dir), directory));
+        String arguments = LaunchArguments.format(snapshot.getArguments());
+        binding.gameDetailArguments.setText(getString(R.string.local_game_detail_side_panel_row,
+            getString(R.string.local_game_runtime_general_launch_args), arguments.isEmpty() ? "—" : arguments));
     }
 
     private void persistGame(Game updated) {
@@ -639,6 +598,7 @@ public final class GameDetailActivity extends AppUiActivity {
         ++readinessGeneration;
         int generation = ++operationGeneration;
         RuntimeProfile selectedProfile = runtimeOptionsView == null ? null : runtimeOptionsView.getProfileForSave();
+        boolean virtualDesktop = binding.gameDetailVirtualDesktop.isChecked();
         setFormEnabled(false);
         setProgressVisible(true);
         ioExecutor.execute(() -> {
@@ -652,6 +612,7 @@ public final class GameDetailActivity extends AppUiActivity {
                 RuntimeProfile profile = selectedProfile != null ? selectedProfile
                     : drafts.editingProfiles(updated.getId()).find(updated.getId())
                         .orElseThrow(() -> new IOException("runtime_profile_missing"));
+                profile = profile.withVirtualDesktopEnabled(virtualDesktop);
                 com.termux.ui.wine.api.WineCDriveBackupTasks.requireAvailable(getFilesDir());
                 RuntimeProfile before = new com.termux.ui.wine.data.FileRuntimeProfileRepository(
                     new com.termux.ui.data.GameStoragePaths(getFilesDir()).getProfilesDirectory())
@@ -822,9 +783,7 @@ public final class GameDetailActivity extends AppUiActivity {
 
     private void setFormEnabled(boolean enabled) {
         formEnabled = enabled;
-        binding.gameDetailName.setEnabled(enabled);
-        binding.gameDetailWorkingDirectory.setEnabled(enabled);
-        binding.gameDetailArguments.setEnabled(enabled);
+        binding.gameDetailVirtualDesktop.setEnabled(enabled && runtimeBackend != null);
         binding.gameDetailChangeCover.setEnabled(enabled);
         binding.gameDetailRemoveCover.setEnabled(enabled);
         binding.gameDetailSave.setEnabled(enabled);
@@ -836,9 +795,7 @@ public final class GameDetailActivity extends AppUiActivity {
     private boolean preparedActionsAllowed() {
         if (destroyed || !resumed || binding == null || game == null || !formEnabled
             || saveFailed || !runtimeReady || accessState != GameAccessState.ACCESSIBLE) return false;
-        return game.getName().equals(textOf(binding.gameDetailName).trim())
-            && savedWorkingDirectoryDisplay.equals(textOf(binding.gameDetailWorkingDirectory))
-            && LaunchArguments.format(game.getArguments()).equals(textOf(binding.gameDetailArguments))
+        return savedVirtualDesktop == binding.gameDetailVirtualDesktop.isChecked()
             && (runtimeOptionsView == null || !runtimeOptionsView.hasUnsavedChanges());
     }
 
@@ -912,7 +869,12 @@ public final class GameDetailActivity extends AppUiActivity {
             observer.startWatching();
             readinessObservers.add(observer);
         }
-        refreshReadiness(null);
+        if (runtimeEditorOpened && game != null) {
+            runtimeEditorOpened = false;
+            if (savedVirtualDesktop != binding.gameDetailVirtualDesktop.isChecked())
+                restoredVirtualDesktop = binding.gameDetailVirtualDesktop.isChecked();
+            loadGame(true);
+        } else refreshReadiness(null);
     }
 
     @Override
@@ -927,17 +889,8 @@ public final class GameDetailActivity extends AppUiActivity {
     }
 
     private void clearErrors() {
-        binding.gameDetailNameLayout.setError(null);
-        binding.gameDetailWorkingDirectoryLayout.setError(null);
-        binding.gameDetailArgumentsLayout.setError(null);
         binding.gameDetailError.setVisibility(View.GONE);
         errorMessage = null;
-    }
-
-    private void captureFormForRestore() {
-        restoredName = textOf(binding.gameDetailName);
-        restoredWorkingDirectory = textOf(binding.gameDetailWorkingDirectory);
-        restoredArguments = textOf(binding.gameDetailArguments);
     }
 
     private void showError(String error) {
@@ -959,10 +912,6 @@ public final class GameDetailActivity extends AppUiActivity {
             game.getWorkingDirectory(), game.getArguments(), artworkUri, game.getLastPlayedAt(), game.getCreatedAt());
     }
 
-    private static String textOf(android.widget.TextView view) {
-        return view.getText() == null ? "" : view.getText().toString();
-    }
-
     private static String safeMessage(Throwable error) {
         return error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage();
     }
@@ -978,13 +927,13 @@ public final class GameDetailActivity extends AppUiActivity {
             showEditorPanel();
             return;
         }
-        if (isImportDraft()) {
+        if (isImportDraft() || savedVirtualDesktop != binding.gameDetailVirtualDesktop.isChecked()) {
             if (game == null) { discardImport(); return; }
             new FrostedDialogBuilder(this)
                 .setTitle(R.string.local_game_runtime_save_dialog_title)
                 .setMessage(getString(R.string.local_game_runtime_save_dialog_message, game.getName()))
                 .setNegativeButton(R.string.local_game_runtime_save_dialog_discard,
-                    (dialog, which) -> discardImport())
+                    (dialog, which) -> { if (isImportDraft()) discardImport(); else finish(); })
                 .setNeutralButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.local_game_runtime_save, (dialog, which) -> saveDetails())
                 .show();

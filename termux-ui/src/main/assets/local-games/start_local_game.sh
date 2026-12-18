@@ -125,6 +125,7 @@ done < "$SPEC_PATH"
 case "$TASK_ID" in ''|*[!A-Za-z0-9._-]*) fail_before_events invalid_task_id ;; esac
 [ "$SPEC_SCHEMA" = 6 ] || fail_before_events unsupported_launch_spec_schema
 case "$DESKTOP_ONLY" in 0|1) ;; *) fail_before_events invalid_desktop_only ;; esac
+case "${GAMES_WINE_VIRTUAL_DESKTOP:-1}" in 0|1) ;; *) fail_before_events invalid_wine_virtual_desktop ;; esac
 [ "$RUNTIME_BACKEND_TYPE" = glibc_termux_box ] || fail_before_events runtime_backend_script_mismatch
 [ -z "$ROOTFS_PACKAGE" ] || fail_before_events unexpected_rootfs_package
 [ -z "$RUNTIME_ROOT_PATH" ] || fail_before_events unexpected_runtime_root_path

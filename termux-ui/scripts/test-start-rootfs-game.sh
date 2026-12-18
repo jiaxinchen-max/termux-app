@@ -49,7 +49,7 @@ done
 touch "$ROOTFS/opt/games-runtime/dxvk/system32/dxgi.dll" \
     "$ROOTFS/opt/games-runtime/dxvk/syswow64/dxgi.dll"
 ln -s "$TERMUX_ROOT" "$TERMUX_ALIAS"
-for asset in start_rootfs_game.sh proot_component_bindings.sh rootfs_prefix_warmup.sh controller_runtime.sh x_server_common.sh x_server_legacy.sh x_server_xlorie.sh x_server_dimensions.py; do
+for asset in start_rootfs_game.sh proot_component_bindings.sh rootfs_prefix_warmup.sh controller_runtime.sh wine_shared_storage.sh x_server_common.sh x_server_legacy.sh x_server_xlorie.sh x_server_dimensions.py; do
     cp "$PROJECT_ROOT/termux-ui/src/main/assets/local-games/$asset" "$RUNTIME_DIR/$asset"
 done
 gzip -dc "$PROJECT_ROOT/termux-x11/src/main/assets/wine.tar.gz" > "$RUNTIME_DIR/controller_wine.tar"
@@ -166,11 +166,13 @@ encode() { printf '%s' "$1" | base64 | tr -d '\n'; }
     printf 'lockPath=%s\n' "$(encode "$LOCK")"
     printf 'cancelPath=%s\n' "$(encode "$CANCEL")"
     printf 'timeoutSeconds=60\n'
-    printf 'argumentCount=4\n'
+    printf 'argumentCount=6\n'
     printf 'argument.0=%s\n' "$(encode 'hello world')"
     printf 'argument.1=%s\n' "$(encode '$HOME')"
     printf 'argument.2=%s\n' "$(encode "it's-safe")"
     printf 'argument.3=%s\n' "$(encode 'back\slash')"
+    printf 'argument.4=%s\n' "$(encode '中文 文件')"
+    printf 'argument.5=%s\n' "$(encode '')"
     printf 'environmentCount=1\n'
     printf 'environment.0.key=%s\n' "$(encode CAPTURE_FILE)"
     printf 'environment.0.value=%s\n' "$(encode "$CAPTURE")"
@@ -188,16 +190,51 @@ grep -qx "$(encode "$ROOTFS")" "$CAPTURE"
 # Verify the complete guest argv, including ordering and literal special characters.
 assert_guest_argv() {
     python3 - "$CAPTURE" "$@" <<'PYARGV'
-import base64,sys
+import base64,sys,os
 from pathlib import Path
 args=[base64.b64decode(line).decode() for line in Path(sys.argv[1]).read_text().splitlines()]
 actual=args[args.index('game-session')+1:]
-expected=sys.argv[2:]+['explorer','/desktop=shell,1280x720',r'C:\windows\wine-bridge.exe',r'Z:\mnt\games\game\bin folder\game.exe',
-                       'hello world','$HOME',"it's-safe",r'back\slash']
+desktop=[] if os.environ.get('ASSERT_DIRECT_PROGRAM')=='1' else ['explorer','/desktop=shell,1280x720']
+expected=sys.argv[2:]+desktop+[r'C:\windows\wine-bridge.exe',r'Z:\mnt\games\game\bin folder\game.exe',
+                       'hello world','$HOME',"it's-safe",r'back\slash','中文 文件','']
 assert actual==expected, ('RootFS argv changed',actual,expected)
 PYARGV
 }
 assert_guest_argv /usr/bin/wine
+# Reuse each real translator path for direct launch and explicit-desktop precedence.
+assert_desktop_modes() {
+    python3 - "$SPEC" <<'PYMODE'
+from pathlib import Path
+import base64,sys
+p=Path(sys.argv[1]);fields=dict(line.split('=',1) for line in p.read_text().splitlines())
+n=int(fields['environmentCount']);fields['environmentCount']=str(n+1)
+fields[f'environment.{n}.key']=base64.b64encode(b'GAMES_WINE_VIRTUAL_DESKTOP').decode()
+fields[f'environment.{n}.value']=base64.b64encode(b'0').decode()
+Path(str(p)+'.direct').write_text(''.join(f'{k}={v}\n' for k,v in fields.items()))
+fields['desktopOnly']='1'
+Path(str(p)+'.desktop').write_text(''.join(f'{k}={v}\n' for k,v in fields.items()))
+fields['environment.'+str(n)+'.value']=base64.b64encode(b'invalid').decode()
+Path(str(p)+'.invalid-desktop').write_text(''.join(f'{k}={v}\n' for k,v in fields.items()))
+PYMODE
+    FIXTURE_SESSION_SPEC="$SPEC.direct" PATH="$FAKE_BIN:$PATH" "$SCRIPT" "$SPEC.direct"
+    ASSERT_DIRECT_PROGRAM=1 assert_guest_argv "$@"
+    grep -Fxq 'Wine launch mode: program-only' "$LOG"
+    FIXTURE_SESSION_SPEC="$SPEC.desktop" PATH="$FAKE_BIN:$PATH" "$SCRIPT" "$SPEC.desktop"
+    python3 - "$CAPTURE" "$@" <<'PYDESKTOPARGV'
+import base64,sys
+from pathlib import Path
+args=[base64.b64decode(line).decode() for line in Path(sys.argv[1]).read_text().splitlines()]
+actual=args[args.index('game-session')+1:]
+assert actual==sys.argv[2:]+['explorer','/desktop=shell,1280x720'],actual
+PYDESKTOPARGV
+    rm -f "$CAPTURE"
+    if PATH="$FAKE_BIN:$PATH" "$SCRIPT" "$SPEC.invalid-desktop" > "$TEST_ROOT/invalid-desktop" 2>&1; then exit 1; fi
+    grep -qx invalid_wine_virtual_desktop "$TEST_ROOT/invalid-desktop"
+    [ ! -e "$CAPTURE" ]
+}
+assert_desktop_modes /usr/bin/wine
+# Restore the successful legacy case expected by subsequent regression checks.
+PATH="$FAKE_BIN:$PATH" "$SCRIPT" "$SPEC"
 # Missing protocol payload must stop before a game process is launched.
 mv "$RUNTIME_DIR/controller_wine.tar" "$RUNTIME_DIR/controller_wine.saved"
 rm -f "$CAPTURE"
@@ -324,8 +361,38 @@ PATH="$FAKE_BIN:$PATH" "$SCRIPT" "$SPEC"
 grep -qx "$(encode /opt/box64/rootfs_box64_0.4.4/bin/box64)" "$CAPTURE"
 grep -qx "$(encode /opt/box64-wine/bin/wine64)" "$CAPTURE"
 assert_guest_argv /opt/box64/rootfs_box64_0.4.4/bin/box64 /opt/box64-wine/bin/wine64
+assert_desktop_modes /opt/box64/rootfs_box64_0.4.4/bin/box64 /opt/box64-wine/bin/wine64
+PATH="$FAKE_BIN:$PATH" "$SCRIPT" "$SPEC"
 grep -q '"state":"SUCCEEDED".*"stage":"COMPLETE"' "$EVENT"
 [ ! -e "$LOCK" ]
+
+# The standalone FEX path has its own interpreter/Wine argv shape and CPU-affinity prefix.
+cp "$SPEC" "$SPEC.before-fex"
+FEX_PREFIX="$TERMUX_ROOT/front/wine/fex/prefix"
+seed_prefix "$FEX_PREFIX" rootfs_wine_10.0
+cp "$ROOTFS/opt/box64-wine/bin/wine64" "$ROOTFS/opt/box64-wine/bin/wine"
+printf '#!/bin/sh\nexit 0\n' > "$ROOTFS/usr/bin/FEXInterpreter"
+chmod 700 "$ROOTFS/usr/bin/FEXInterpreter"
+python3 - "$SPEC" "$FEX_PREFIX" <<'PYFEXMODE'
+from pathlib import Path
+import base64,sys
+p=Path(sys.argv[1]);fields=dict(line.split('=',1) for line in p.read_text().splitlines())
+enc=lambda x:base64.b64encode(x.encode()).decode()
+fields['prefixPath']=enc(sys.argv[2]);n=int(fields['environmentCount'])
+for key,value in [('GAMES_RUNTIME_TRANSLATOR','fex'),('GAMES_CPU_CORES','2-3')]:
+ fields[f'environment.{n}.key']=enc(key);fields[f'environment.{n}.value']=enc(value);n+=1
+fields['environmentCount']=str(n)
+p.write_text(''.join(f'{k}={v}\n' for k,v in fields.items()))
+PYFEXMODE
+PATH="$FAKE_BIN:$PATH" "$SCRIPT" "$SPEC"
+assert_guest_argv /usr/bin/taskset -c 2-3 /usr/bin/FEXInterpreter /opt/box64-wine/bin/wine
+assert_desktop_modes /usr/bin/taskset -c 2-3 /usr/bin/FEXInterpreter /opt/box64-wine/bin/wine
+mv "$SPEC.before-fex" "$SPEC"
+if [ "${TEST_DESKTOP_MODES_ONLY:-0}" = 1 ]; then
+    printf 'PRoot Wine desktop modes passed: Hangover, Box64, FEX, CPU affinity, explicit desktop and invalid values.\n'
+    exit 0
+fi
+PATH="$FAKE_BIN:$PATH" "$SCRIPT" "$SPEC"
 
 # v7 reads the same frozen source for host executable checks and every guest session.
 # Empty guest mountpoints prove that none of these checks secretly use embedded payloads.
