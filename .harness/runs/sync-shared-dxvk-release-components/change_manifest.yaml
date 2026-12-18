@@ -30,7 +30,7 @@ review:
   status: DirectSelfReviewComplete_NotIndependent
   evidence: implementation-review-findings.yaml
 verification:
-  status: FocusedPassed_WithRecordedBaselineExclusion
+  status: FocusedPassed_NoBaselineExclusions
   evidence: verification.json
   apk: Built_Signed_TestOnlyFalse_16KiBAligned
   real_device: NotRun_ActiveSessionPreserved
@@ -41,3 +41,11 @@ app_push:
   status: Succeeded_RemoteHeadVerified
   code_commit: 751d8cf3652b6585cab4f2fbf3d813429ab0ba3f
   branch: master-x11-submodule-tmp
+test_followup:
+  scope: 仅修正既有默认版本断言，增加空值与显式旧版本覆盖，移除本地验证排除项
+  authorization: Authorized_UserRequestedFix
+  api_docs: N/A_测试修正不改变HTTP契约
+  product_docs: N/A_测试修正不改变用户能力与运行行为
+  verification: 28Passed_ZeroFailed_ZeroSkipped_NoExclusions
+  review: DirectSelfReview_NoFindings
+  git: Authorized_UserRequestedPush

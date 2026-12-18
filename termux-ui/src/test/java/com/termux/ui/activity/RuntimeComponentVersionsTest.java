@@ -101,7 +101,9 @@ public class RuntimeComponentVersionsTest {
     @Test public void box64DefaultsMatchEachRuntimeAndExplicitSelectionsRemainExact() {
         assertEquals("rootfs_box64_0.4.4", RuntimeComponentVersions.selectedBox64Id(prootBackend, ""));
         assertEquals("rootfs_box64_0.4.4", RuntimeComponentVersions.selectedBox64Id(prootBackend, null));
-        assertEquals("glibc_box64_0.2.8", RuntimeComponentVersions.selectedBox64Id(nativeBackend, ""));
+        assertEquals("glibc_box64_0.4.4", RuntimeComponentVersions.selectedBox64Id(nativeBackend, ""));
+        assertEquals("glibc_box64_0.4.4", RuntimeComponentVersions.selectedBox64Id(nativeBackend, null));
+        assertEquals("glibc_box64_0.2.8", RuntimeComponentVersions.selectedBox64Id(nativeBackend, "glibc_box64_0.2.8"));
         assertEquals("glibc_box64_0.4.4", RuntimeComponentVersions.selectedBox64Id(nativeBackend, "glibc_box64_0.4.4"));
         assertEquals("custom-box64-test", RuntimeComponentVersions.selectedBox64Id(prootBackend, "custom-box64-test"));
     }

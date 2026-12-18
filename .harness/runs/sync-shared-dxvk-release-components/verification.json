@@ -16,7 +16,7 @@
     },
     {
       "name": "com.termux.ui.activity.RuntimeComponentVersionsTest",
-      "tests": "7",
+      "tests": "8",
       "failures": "0",
       "errors": "0",
       "skipped": "0"
@@ -36,7 +36,7 @@
       "skipped": "0"
     }
   ],
-  "javaTestsPassed": 27,
+  "javaTestsPassed": 28,
   "shellTests": {
     "sharedDxvk": {
       "passed": 4
@@ -70,9 +70,25 @@
     "deliverable": "artifacts/shared-dxvk/termux-app_apt-android-7-debug_arm64-v8a.apk"
   },
   "limitations": [
-    "One unchanged Box64 default test expects 0.2.8, while existing HEAD uses 0.4.4; excluded after confirming baseline mismatch.",
     "Harness strict tooling unavailable.",
     "X11 native build reused existing libXlorie.so; Java and APK assets rebuilt.",
     "No device installation or real-game validation; active emulator preserved."
-  ]
+  ],
+  "testFollowup": {
+    "verifiedAt": "2026-12-18T10:08:28.977444+00:00",
+    "authorization": "User explicitly requested fixing the stale default-version regression",
+    "scope": "Test only; no runtime behavior change",
+    "source": "termux-ui/src/test/java/com/termux/ui/activity/RuntimeComponentVersionsTest.java",
+    "sourceSha256": "2bd2cbe9358746ffb770ab96a72c8d61d86717ab55ce31e5d00b2568b4ad9443",
+    "coverage": [
+      "Native empty and null selection defaults to glibc_box64_0.4.4",
+      "Explicit glibc_box64_0.2.8 remains unchanged",
+      "Existing PRoot/default/custom selections remain covered"
+    ],
+    "excludedTests": [],
+    "result": "28 passed, 0 failed, 0 skipped",
+    "log": "build/agent-tmp/shared-dxvk/box64-default-test-followup.log",
+    "review": "DirectSelfReview_NoFindings",
+    "git": "Authorized_UserRequestedPush"
+  }
 }
