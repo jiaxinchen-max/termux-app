@@ -37,3 +37,7 @@ verification:
 component_push:
   status: Succeeded_RemoteVerified
   commit: be721721a6ee3c80f73d5fa50ae17efd415e0a5a
+app_push:
+  status: Succeeded_RemoteHeadVerified
+  code_commit: 751d8cf3652b6585cab4f2fbf3d813429ab0ba3f
+  branch: master-x11-submodule-tmp
