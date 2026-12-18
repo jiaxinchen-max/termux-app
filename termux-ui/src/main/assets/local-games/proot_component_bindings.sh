@@ -100,8 +100,15 @@ proot_binding_validate() {
         BOX64)
             case "$PB_ID" in rootfs_box64_0.2.8|rootfs_box64_0.3.8|rootfs_box64_0.4.4|custom-box64-?*) ;; *) return 2 ;; esac
             pb_expected="/opt/box64/$PB_ID" ;;
+        VIRGL_CLIENT)
+            case "$PB_ID" in mesa-virgl-24.0.0-devel|mesa-virgl-22.1.7|mesa-virgl-19.1.8|mesa-virgl-18.3.0-devel) ;; *) return 2 ;; esac
+            pb_expected="/opt/games-runtime/$PB_ID/lib" ;;
         DXVK64|DXVK32)
             case "$PB_ID" in
+                shared-wined3d-10.0|shared-wined3d-8.20|shared-wined3d-8.0.2|shared-wined3d-7.21|shared-wined3d-7.8|shared-wined3d-7.2|shared-wined3d-4.21|shared-wined3d-4.13)
+                    pb_expected="/opt/games-runtime/$PB_ID"
+                    [ "$PB_ROLE" != DXVK64 ] || pb_expected="$pb_expected/system32"
+                    [ "$PB_ROLE" != DXVK32 ] || pb_expected="$pb_expected/syswow64" ;;
                 rootfs_dxvk_?*)
                     case "${PB_ID#rootfs_dxvk_}" in *[!0-9.]*) return 2 ;; esac
                     pb_expected="/opt/games-runtime/$PB_ID"
@@ -165,6 +172,25 @@ proot_exec_bound() {
 $PROOT_COMPONENT_BINDS
 BINDINGS
     exec "$PROOT_BIN" "$@"
+}
+
+# Runs as a child: validates actual ELF dependencies without guest apt/dpkg or an X server.
+proot_probe_client_dependencies() {
+    ppc_library_path=
+    while IFS= read -r ppc_bind; do
+        case "${ppc_bind##*:}" in
+            /opt/games-runtime/mesa-virgl-*/lib) ppc_library_path=${ppc_bind##*:} ;;
+        esac
+    done <<PROBE_GL_BINDINGS
+$PROOT_COMPONENT_BINDS
+PROBE_GL_BINDINGS
+    [ -n "$ppc_library_path" ] && [ -x "$2/glxinfo" ] || return 1
+    proot_exec_bound --kill-on-exit --link2symlink --sysvipc -0 \
+        -r "$1" -b /dev -b /proc -b /sys -w /root \
+        -b "$2:/opt/games-runtime/diagnostics" \
+        /usr/bin/env -i HOME=/root PATH=/usr/bin:/bin \
+        /lib/ld-linux-aarch64.so.1 --library-path "$ppc_library_path:/usr/lib/aarch64-linux-gnu" \
+        --list /opt/games-runtime/diagnostics/glxinfo
 }
 
 proot_component_receipt_root() {

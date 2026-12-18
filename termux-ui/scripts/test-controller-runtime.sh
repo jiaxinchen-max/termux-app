@@ -228,7 +228,8 @@ launcher_overrides() {
         for _assignment in "$@"; do export "$_assignment"; done
         TERMUX_BOX_GAMEPAD_MAPPER=$_mapper
         NATIVE_D3D_OVERRIDES=$D3D_BASE
-        . "$OVERRIDES_BLOCK"
+        # Keep launcher diagnostics separate from the exported-value assertion.
+        . "$OVERRIDES_BLOCK" > "$WORK/override-diagnostics.log"
         _value=$(env | sed -n 's/^WINEDLLOVERRIDES=//p')
         printf '%s' "${_value:-<unset>}"
     )

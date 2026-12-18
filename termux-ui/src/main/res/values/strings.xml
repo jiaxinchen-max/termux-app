@@ -675,4 +675,9 @@
     <string name="local_games_theme_glossy_black">Glossy black</string>
     <string name="wine_virtual_desktop">Wine virtual desktop</string>
     <string name="wine_virtual_desktop_tooltip">Turn off to launch only this program. Takes effect on the next launch; Enter desktop still opens the desktop.</string>
+    <string name="component_virgl_client">Mesa client</string>
+    <string name="component_virgl_host">Renderer server</string>
+    <string name="component_environment_builtin">Current environment</string>
+    <string name="component_wine_builtin">Wine built-in</string>
+    <string name="component_virgl_host_default">Automatic (client default)</string>
 </resources>

@@ -149,7 +149,8 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
             finish();
             return;
         }
-        selected = getIntent().getStringExtra(EXTRA_SELECTION_ID);
+        selected = RuntimeComponentVersions.selectionForKind(kind,
+            getIntent().getStringExtra(EXTRA_SELECTION_ID));
         pendingCustomId = state == null ? null : state.getString("pendingCustomId");
         if (state != null) {
             operationId = state.getString("operationId");
@@ -250,6 +251,19 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
                     if (available) unique.put(entry.getId(), row);
                     else online.add(row);
                 }
+                if (kind == CustomRuntimeComponent.Kind.WINED3D) {
+                    String builtin = backend == GameRuntimeBackendType.ROOTFS_PROOT ? "rootfs-wined3d" : "wined3d";
+                    unique.put(builtin, new Row(builtin, getString(R.string.component_wine_builtin), null, null, true));
+                } else if (kind == CustomRuntimeComponent.Kind.VIRGL_CLIENT) {
+                    String builtin = backend == GameRuntimeBackendType.ROOTFS_PROOT ? "rootfs-virgl-mesa" : "virgl";
+                    boolean available = backend == GameRuntimeBackendType.ROOTFS_PROOT
+                        ? new File(paths.getSharedRootfsDirectory(), "usr/lib/aarch64-linux-gnu/libGL.so.1").isFile()
+                        : LocalGames.requireHost(this).isRuntimeComponentAvailable("virgl-mesa");
+                    if (available) unique.put(builtin,
+                        new Row(builtin, getString(R.string.component_environment_builtin), null, null, true));
+                } else if (kind == CustomRuntimeComponent.Kind.VIRGL_HOST) {
+                    unique.put("", new Row("", getString(R.string.component_virgl_host_default), null, null, true));
+                }
                 ComponentStoragePaths storage = new ComponentStoragePaths(getFilesDir());
                 ComponentInstallationReader receipts = new ComponentInstallationReader(storage.getInstallDirectory());
                 ComponentIndex index;
@@ -275,9 +289,14 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
                     InstalledComponent receipt = receipts.read(descriptor.getId()).getActive().orElse(null);
                     boolean available = receipt != null &&
                         receipt.getDirectory().isDirectory();
-                    if (backend == GameRuntimeBackendType.GLIBC_TERMUX_BOX) {
+                    if (backend == GameRuntimeBackendType.GLIBC_TERMUX_BOX || com.termux.ui.wine.domain.OpenGLComponents.isHost(descriptor.getId())) {
                         available = LocalGames.requireHost(this).isRuntimeComponentAvailable(descriptor.getId(),
                             descriptor.getVersion(), descriptor.getSha256());
+                    }
+                    if (available && com.termux.ui.wine.domain.OpenGLComponents.contains(descriptor.getId())) {
+                        try { if (receipt == null) throw new IOException("opengl_receipt_missing");
+                            com.termux.ui.wine.domain.OpenGLComponents.validatePayload(receipt.getDirectory(), descriptor.getId()); }
+                        catch (IOException error) { available = false; }
                     }
                     String selectionId = RuntimeComponentVersions.catalogSelectionId(descriptor, kind, backend);
                     ComponentTask task = item.getTask().orElse(null);
@@ -387,6 +406,7 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
     private void addActions(LinearLayout item, Row row) {
         if (row.descriptor == null && row.custom == null &&
             !com.termux.ui.components.install.WineComponentCleanup.HANGOVER.equals(row.id)) return;
+        if (row.descriptor != null) androidx.appcompat.widget.TooltipCompat.setTooltipText(item, row.descriptor.getSummary());
         android.widget.ImageButton button = new android.widget.ImageButton(this);
         button.setImageResource(R.drawable.local_games_ic_chevron_right);
         button.setImageTintList(android.content.res.ColorStateList.valueOf(color(R.color.local_games_on_surface)));

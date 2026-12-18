@@ -62,7 +62,8 @@ public final class RootfsSetupAssetInstaller {
             copyAsset(recipe.getAssetDirectory() + "/" + name, target, digest);
         }
         if (recipe.getVersion() == RootfsSetupRecipe.EXTERNAL_COMPONENTS_VERSION) {
-            for (String helper : new String[]{"rootfs_prefix_warmup.sh", "proot_component_bindings.sh"}) {
+            for (String helper : new String[]{"rootfs_prefix_warmup.sh", "proot_component_bindings.sh",
+                    "virgl_glxinfo_aarch64.bin"}) {
                 try (InputStream input = context.getAssets().open("local-games/" + helper)) {
                     byte[] buffer = new byte[32768]; int count;
                     while ((count = input.read(buffer)) != -1) digest.update(buffer, 0, count);

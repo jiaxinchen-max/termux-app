@@ -12,7 +12,7 @@ import java.util.Set;
 public final class ProotComponentBinding {
     public static final int REVISION = 1;
     public static final int MAX_BINDINGS = 16;
-    public enum Role { WINE, BOX64, DXVK64, DXVK32 }
+    public enum Role { WINE, BOX64, DXVK64, DXVK32, VIRGL_CLIENT }
 
     private final String componentId;
     private final int version;
@@ -60,8 +60,12 @@ public final class ProotComponentBinding {
                 }
                 expected = "/opt/box64/" + componentId;
                 break;
+            case VIRGL_CLIENT:
+                if (!OpenGLComponents.isClient(componentId)) throw new IllegalArgumentException("invalid_proot_binding_role");
+                expected = "/opt/games-runtime/" + componentId + "/lib";
+                break;
             default:
-                if (!(componentId.matches("rootfs_dxvk_[0-9.]+") || SharedDxvkComponents.isBuiltIn(componentId) || componentId.matches("custom-dxvk-[A-Za-z0-9._-]+"))) {
+                if (!(componentId.matches("rootfs_dxvk_[0-9.]+") || SharedDxvkComponents.isBuiltIn(componentId) || OpenGLComponents.isWineD3d(componentId) || componentId.matches("custom-dxvk-[A-Za-z0-9._-]+"))) {
                     throw new IllegalArgumentException("invalid_proot_binding_role");
                 }
                 String base = componentId.startsWith("custom-") ? "/opt/dxvk/" : "/opt/games-runtime/";

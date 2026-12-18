@@ -37,6 +37,10 @@ public final class RootfsProotBackend implements GameRuntimeBackend {
                     // Read exact prepared versions below; a newer catalog/active pointer cannot
                     // redirect a launch or force an unrelated update/download.
                     ProotPreparedRuntime.require(paths, profile);
+                    if (com.termux.ui.wine.domain.OpenGLComponents.usesVirgl(profile.getGraphicsDriver())) {
+                        String host = com.termux.ui.wine.domain.OpenGLComponents.host(profile);
+                        if (!host.isEmpty()) result.add(host);
+                    }
                     return result;
                 }
             } catch (IOException error) {
@@ -58,7 +62,8 @@ public final class RootfsProotBackend implements GameRuntimeBackend {
         Set<String> result = new LinkedHashSet<>();
         result.add(XServerBackendSelection.hostCapabilityId(paths));
         result.add("proot");
-        if ("rootfs-virgl-mesa".equals(profile.getGraphicsDriver())) {
+        if (com.termux.ui.wine.domain.OpenGLComponents.usesVirgl(profile.getGraphicsDriver()) &&
+            com.termux.ui.wine.domain.OpenGLComponents.host(profile).isEmpty()) {
             result.add("virgl-server");
         }
         return result;
@@ -105,6 +110,10 @@ public final class RootfsProotBackend implements GameRuntimeBackend {
             throw new IllegalArgumentException("runtime_backend_profile_mismatch");
         }
         CustomComponentSelection.validate(profile, paths);
+        com.termux.ui.wine.domain.OpenGLComponents.validateCombination(profile);
+        if (paths != null && com.termux.ui.wine.domain.OpenGLComponents.isWineD3d(profile.getDxWrapper()) &&
+            GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths) != com.termux.ui.wine.domain.RuntimeTranslator.BOX64)
+            throw new IllegalArgumentException("wined3d_requires_box64");
         String runtime = profile.getWinePackage();
         String graphics = profile.getGraphicsDriver();
         String dx = profile.getDxWrapper();
@@ -122,10 +131,10 @@ public final class RootfsProotBackend implements GameRuntimeBackend {
             throw new IllegalArgumentException("runtime_engine_not_installed:" + runtime);
         }
         if (!("rootfs-virgl-mesa".equals(graphics) || "rootfs-llvmpipe".equals(graphics) ||
-            "rootfs-turnip".equals(graphics))) {
+            "rootfs-turnip".equals(graphics) || com.termux.ui.wine.domain.OpenGLComponents.isClient(graphics))) {
             throw new IllegalArgumentException("renderer_unsupported:" + graphics);
         }
-        if (!("rootfs-wined3d".equals(dx) || isDxvk(dx))) {
+        if (!("rootfs-wined3d".equals(dx) || com.termux.ui.wine.domain.OpenGLComponents.isWineD3d(dx) || isDxvk(dx))) {
             throw new IllegalArgumentException("dx_wrapper_unsupported:" + dx);
         }
         if (!"pulseaudio".equals(audio)) {
@@ -180,10 +189,12 @@ public final class RootfsProotBackend implements GameRuntimeBackend {
             requireCapability(properties, "runtimePackages", profile.getWinePackage(),
                 "rootfs_runtime_package_missing");
         }
-        requireCapability(properties, "graphicsDrivers", profile.getGraphicsDriver(),
+        if (!com.termux.ui.wine.domain.OpenGLComponents.isClient(profile.getGraphicsDriver()))
+            requireCapability(properties, "graphicsDrivers", profile.getGraphicsDriver(),
             "rootfs_graphics_driver_missing");
         if (!"3".equals(schemaVersion) && !profile.getDxWrapper().startsWith("custom-dxvk-") &&
-            !com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(profile.getDxWrapper())) {
+            !com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(profile.getDxWrapper()) &&
+            !com.termux.ui.wine.domain.OpenGLComponents.isWineD3d(profile.getDxWrapper())) {
             requireCapability(properties, "dxWrappers", profile.getDxWrapper(),
                 "rootfs_dx_wrapper_missing");
         }

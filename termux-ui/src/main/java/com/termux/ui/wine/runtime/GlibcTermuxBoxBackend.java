@@ -46,18 +46,21 @@ public final class GlibcTermuxBoxBackend implements GameRuntimeBackend {
     public Set<String> requiredComponentIds(RuntimeProfile profile, GameStoragePaths paths) {
         requireProfile(profile);
         CustomComponentSelection.validate(profile, paths);
-        if (("virgl".equals(profile.getGraphicsDriver()) ||
-            "virgl-mesa".equals(profile.getGraphicsDriver())) &&
-            !"wined3d".equals(profile.getDxWrapper())) {
-            throw new IllegalArgumentException("runtime_combination_unsupported:virgl_vulkan");
-        }
+        com.termux.ui.wine.domain.OpenGLComponents.validateCombination(profile);
+        if (paths != null && com.termux.ui.wine.domain.OpenGLComponents.isWineD3d(profile.getDxWrapper()) &&
+            GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths) != com.termux.ui.wine.domain.RuntimeTranslator.BOX64)
+            throw new IllegalArgumentException("wined3d_requires_box64");
         Set<String> result = new LinkedHashSet<>(BASE_COMPONENTS);
+        if (com.termux.ui.wine.domain.OpenGLComponents.usesVirgl(profile.getGraphicsDriver())) {
+            String host = com.termux.ui.wine.domain.OpenGLComponents.host(profile);
+            if (!host.isEmpty()) result.add(host);
+        }
         String box64 = NativeBox64Versions.selectedId(profile.getEnvironment().get("GAMES_CUSTOM_BOX64_ID"));
         if (NativeBox64Versions.isBuiltIn(box64)) result.add(box64);
         if (!profile.getGraphicsDriver().startsWith("custom-")) {
             result.add(graphicsComponent(profile.getGraphicsDriver()));
         }
-        if (!profile.getDxWrapper().startsWith("custom-")) {
+        if (!profile.getDxWrapper().startsWith("custom-") && !"wined3d".equals(profile.getDxWrapper())) {
             result.add(dxComponent(profile.getDxWrapper()));
         }
         // A "custom-wine-*" package is installed by install_custom_glibc_wine_component.sh
@@ -110,6 +113,7 @@ public final class GlibcTermuxBoxBackend implements GameRuntimeBackend {
     }
 
     private static String graphicsComponent(String selection) {
+        if (com.termux.ui.wine.domain.OpenGLComponents.isClient(selection)) return selection;
         if ("virgl".equals(selection) || "virgl-mesa".equals(selection)) return "virgl-mesa";
         if (isNativeTurnip(selection)) return selection;
         throw new IllegalArgumentException("renderer_unsupported:" + selection);
@@ -117,6 +121,7 @@ public final class GlibcTermuxBoxBackend implements GameRuntimeBackend {
 
     private static String dxComponent(String selection) {
         if ("wined3d".equals(selection)) return "wined3d";
+        if (com.termux.ui.wine.domain.OpenGLComponents.isWineD3d(selection)) return selection;
         if (isNativeDx(selection)) return selection;
         throw new IllegalArgumentException("dxWrapper:" + selection);
     }

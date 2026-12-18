@@ -22,12 +22,23 @@ public final class RuntimeComponentVersions {
 
     public static final String PREINSTALLED_HANGOVER = "rootfs_hangover_11.16";
 
+    /** An unrelated graphics family is not a missing selection on this version page. */
+    public static String selectionForKind(CustomRuntimeComponent.Kind kind, String current) {
+        if (kind == CustomRuntimeComponent.Kind.WINED3D &&
+            !com.termux.ui.wine.domain.OpenGLComponents.usesWineD3d(current)) return "";
+        if (kind == CustomRuntimeComponent.Kind.VIRGL_CLIENT &&
+            !com.termux.ui.wine.domain.OpenGLComponents.usesVirgl(current)) return "";
+        return current;
+    }
+
     public static boolean isPreinstalled(String id, GameRuntimeBackendType backend) {
         return backend == GameRuntimeBackendType.ROOTFS_PROOT && PREINSTALLED_HANGOVER.equals(id);
     }
 
     public static boolean allowsManualInstall(CustomRuntimeComponent.Kind kind,
             GameRuntimeBackendType backend, RuntimeTranslator locked) {
+        if (kind == CustomRuntimeComponent.Kind.WINED3D || kind == CustomRuntimeComponent.Kind.VIRGL_CLIENT ||
+            kind == CustomRuntimeComponent.Kind.VIRGL_HOST) return false;
         return !(kind == CustomRuntimeComponent.Kind.WINE && backend == GameRuntimeBackendType.ROOTFS_PROOT
             && locked == RuntimeTranslator.HANGOVER);
     }
@@ -37,6 +48,9 @@ public final class RuntimeComponentVersions {
             case WINE: return "Wine";
             case BOX64: return "Box64";
             case TURNIP: return "Turnip";
+            case WINED3D: return "WineD3D";
+            case VIRGL_CLIENT: return "Mesa VirGL";
+            case VIRGL_HOST: return "VirGLRenderer";
             default: return kind.name();
         }
     }
@@ -46,7 +60,8 @@ public final class RuntimeComponentVersions {
         return backend == GameRuntimeBackendType.GLIBC_TERMUX_BOX ||
             (backend == GameRuntimeBackendType.ROOTFS_PROOT &&
                 (kind == CustomRuntimeComponent.Kind.WINE || kind == CustomRuntimeComponent.Kind.BOX64 ||
-                    kind == CustomRuntimeComponent.Kind.DXVK));
+                    kind == CustomRuntimeComponent.Kind.DXVK || kind == CustomRuntimeComponent.Kind.WINED3D ||
+                    kind == CustomRuntimeComponent.Kind.VIRGL_CLIENT || kind == CustomRuntimeComponent.Kind.VIRGL_HOST));
     }
 
     public static boolean accepts(CustomRuntimeComponent entry, CustomRuntimeComponent.Kind kind,
@@ -65,6 +80,10 @@ public final class RuntimeComponentVersions {
             backend == GameRuntimeBackendType.ROOTFS_PROOT && ProotBox64Versions.isBuiltIn(entry.getId());
         if ((entry.isHidden() && !nativeBox64 && !prootBox64) || !supports(kind, backend) || !entry.supportsBackend(backend)) return false;
         String id = entry.getId();
+        if (kind == CustomRuntimeComponent.Kind.WINED3D) return locked != RuntimeTranslator.HANGOVER &&
+            com.termux.ui.wine.domain.OpenGLComponents.isWineD3d(id);
+        if (kind == CustomRuntimeComponent.Kind.VIRGL_CLIENT) return com.termux.ui.wine.domain.OpenGLComponents.isClient(id);
+        if (kind == CustomRuntimeComponent.Kind.VIRGL_HOST) return com.termux.ui.wine.domain.OpenGLComponents.isHost(id);
         if (backend == GameRuntimeBackendType.ROOTFS_PROOT) {
             switch (kind) {
                 case WINE:

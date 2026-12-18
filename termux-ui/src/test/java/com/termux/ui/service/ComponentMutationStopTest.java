@@ -38,6 +38,25 @@ public class ComponentMutationStopTest {
             profile.getRuntimeBackendType(), profile.getWinePackage()).getAbsolutePath()));
     }
 
+    @Test public void versionedOpenGLMaintenanceRequiresStoppingConsumerBeforeAnyMutation() throws Exception {
+        File files=temp.newFolder();GameStoragePaths paths=new GameStoragePaths(files);
+        RuntimeProfile profile=new RuntimeProfile("game","glibc_wine_10.0",OpenGLComponents.CLIENTS.get(0),
+            OpenGLComponents.WINED3D.get(0),"pulseaudio","1280x720","INTERMEDIATE",Collections.emptyMap(),
+            "xinput",com.termux.ui.domain.LaunchExecutionMode.APP_SHELL,Collections.emptyMap(),
+            GameRuntimeBackendType.GLIBC_TERMUX_BOX,"","container");
+        new FileRuntimeProfileRepository(paths.getProfilesDirectory()).save(profile);
+        new com.termux.ui.wine.data.FileLaunchTaskRepository(paths.getLaunchTasksDirectory())
+            .save(LaunchTask.queued("launch","game",System.currentTimeMillis()));
+        List<String> stopped=new ArrayList<>();
+        LocalGamesHost host=new LocalGamesHost(){public boolean isRuntimeAvailable(){return true;}
+            public void forceStopRuntimeProcesses(List<String> scopes){stopped.addAll(scopes);}};
+        for(String id:new String[]{profile.getGraphicsDriver(),profile.getDxWrapper(),OpenGLComponents.DEFAULT_HOST}){
+            try{ComponentMutationStop.stop(files,host,id);fail();}
+            catch(java.io.IOException expected){assertEquals("component_in_use_stop_session:"+id,expected.getMessage());}
+        }
+        assertTrue(stopped.isEmpty());
+    }
+
     @Test public void wineUninstallStopsOrphanPrefixProcessesWithoutAGameProfile() throws Exception {
         File files = temp.newFolder();
         File prefix = new GameStoragePaths(files).getNativePrefixDirectory("old", "glibc_wine_10.0");

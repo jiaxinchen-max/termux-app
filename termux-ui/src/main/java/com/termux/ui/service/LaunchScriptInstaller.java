@@ -84,6 +84,7 @@ public final class LaunchScriptInstaller {
         if (backend == null) throw new IllegalArgumentException("runtime_backend_required");
         File launcher = new File(runtimeDirectory, backend.getLauncherFileName());
         installAsset(backend.getLauncherAssetPath(), launcher);
+        installAsset("local-games/opengl_runtime.sh", new File(runtimeDirectory, "opengl_runtime.sh"));
         installAsset("local-games/wine_shared_storage.sh",
             new File(runtimeDirectory, "wine_shared_storage.sh"));
         if (backend instanceof GlibcTermuxBoxBackend) {
@@ -151,6 +152,8 @@ public final class LaunchScriptInstaller {
      *  container's Wine prefix -- see rootfs_prefix_warmup.sh. */
     public File installRootfsPrefixWarmup() throws IOException {
         installProotComponentBindings();
+        installAsset("local-games/virgl_glxinfo_aarch64.bin",
+            new File(runtimeDirectory, "opengl-tools/glxinfo"));
         File script = new File(runtimeDirectory, "rootfs_prefix_warmup.sh");
         installAsset(ROOTFS_PREFIX_WARMUP_ASSET, script);
         return script;
@@ -267,6 +270,7 @@ public final class LaunchScriptInstaller {
     public File installTermuxGlibcRuntime() throws IOException {
         File script = new File(runtimeDirectory, "install_termux_glibc_runtime.sh");
         installAsset(TERMUX_GLIBC_INSTALL_ASSET, script);
+        installAsset("local-games/prepare_virgl_sensors.py", new File(runtimeDirectory, "prepare_virgl_sensors.py"));
         return script;
     }
 

@@ -133,7 +133,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     @Nullable private Boolean virtualDesktopDraft;
 
     private enum Page {
-        ROOT, GENERAL, BASE, WINE, LIBRARIES, ENVIRONMENT, FOLDERS, ADVANCED, GRAPHICS, DIRECTX, CHOICE, CORES
+        ROOT, GENERAL, BASE, WINE, LIBRARIES, ENVIRONMENT, FOLDERS, ADVANCED, GRAPHICS, VIRGL, DIRECTX, CHOICE, CORES
     }
 
     public interface Listener {
@@ -370,6 +370,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
             case ADVANCED: renderAdvanced(); break;
             case ENVIRONMENT: renderEnvironment(); break;
             case GRAPHICS: renderGraphicsFamily(); break;
+            case VIRGL: renderVirglFamily(); break;
             case DIRECTX: renderDxFamily(); break;
             default: renderRoot();
         }
@@ -621,7 +622,8 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     private void renderBase() {
         pageTitle(s(R.string.local_game_runtime_menu_common));
-        String[] resolutions = com.termux.ui.wine.runtime.WineDisplayPolicy.resolutions(profile.getResolution());
+        String[] resolutions = com.termux.ui.wine.runtime.WineDisplayPolicy.resolutions(
+            profile.getResolution(), getResources().getStringArray(com.termux.x11.R.array.displayResolution));
         String[] resolutionLabels = new String[resolutions.length];
         for (int i = 0; i < resolutions.length; i++) resolutionLabels[i] = resolutionLabel(resolutions[i]);
         addChoice("resolution", s(R.string.local_game_runtime_common_resolution), resolutionLabels,
@@ -824,9 +826,10 @@ public final class GameRuntimeOptionsView extends LinearLayout {
                 case WINE:
                     replace(id, profile.getGraphicsDriver(), profile.getDxWrapper(), profile.getAudioDriver(),
                         profile.getResolution(), profile.getBox64Preset(), profile.getEnvironment(), profile.getInputProfileId(), profile.getLaunchExecutionMode()); break;
-                case DXVK: case VKD3D:
+                case DXVK: case VKD3D: case WINED3D:
                     selectDx(id); break;
-                case TURNIP:
+                case VIRGL_HOST: setOption(com.termux.ui.wine.domain.OpenGLComponents.HOST_KEY, id); break;
+                case TURNIP: case VIRGL_CLIENT:
                     selectGraphics(id, false); break;
                 case BOX64: setOption("GAMES_CUSTOM_BOX64_ID", id); break;
             }
@@ -991,7 +994,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     private boolean usesVulkanWrapper() {
         String dx = profile.getDxWrapper();
-        return !"wined3d".equals(dx) && !"rootfs-wined3d".equals(dx);
+        return !com.termux.ui.wine.domain.OpenGLComponents.usesWineD3d(dx);
     }
 
     private void renderGraphicsFamily() {
@@ -1002,11 +1005,23 @@ public final class GameRuntimeOptionsView extends LinearLayout {
                 true, view -> openVersions(CustomRuntimeComponent.Kind.TURNIP, profile.getGraphicsDriver(), null,
                     value -> selectGraphics(value, false)));
         }
-        String virgl = rootfs ? "rootfs-virgl-mesa" : "virgl";
-        FrostedMenuRow.addChoice(getContext(), content, "VirGL", null,
-            virgl.equals(profile.getGraphicsDriver()), view -> selectGraphics(virgl, true));
+        addRow("VirGL", com.termux.ui.wine.domain.OpenGLComponents.usesVirgl(profile.getGraphicsDriver())
+            ? componentLabel(profile.getGraphicsDriver()) : "", true, view -> { page = Page.VIRGL; render(); });
         if (rootfs) FrostedMenuRow.addChoice(getContext(), content, "LLVMpipe", null,
             "rootfs-llvmpipe".equals(profile.getGraphicsDriver()), view -> selectGraphics("rootfs-llvmpipe", true));
+    }
+
+    private void renderVirglFamily() {
+        pageTitle("VirGL");
+        String client = com.termux.ui.activity.RuntimeComponentVersions.selectionForKind(
+            CustomRuntimeComponent.Kind.VIRGL_CLIENT, profile.getGraphicsDriver());
+        addRow(s(R.string.component_virgl_client), client.isEmpty() ? "" : componentLabel(client), true,
+            view -> openVersions(CustomRuntimeComponent.Kind.VIRGL_CLIENT, profile.getGraphicsDriver(), null,
+                value -> selectGraphics(value, false)));
+        String host = com.termux.ui.wine.domain.OpenGLComponents.host(profile);
+        addRow(s(R.string.component_virgl_host), host.isEmpty() ? s(R.string.component_environment_builtin) : componentLabel(host), true,
+            view -> openVersions(CustomRuntimeComponent.Kind.VIRGL_HOST, host, null,
+                value -> setOption(com.termux.ui.wine.domain.OpenGLComponents.HOST_KEY, value)));
     }
 
     private void selectGraphics(String value, boolean returnToParent) {
@@ -1029,12 +1044,10 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         if (!rootfs) addRow("VKD3D", componentSummary(CustomRuntimeComponent.Kind.VKD3D), true,
             view -> selectDxVersions(CustomRuntimeComponent.Kind.VKD3D));
         String builtin = rootfs ? "rootfs-wined3d" : "wined3d";
-        FrostedMenuRow.addChoice(getContext(), content, "WineD3D", null, builtin.equals(profile.getDxWrapper()),
-            view -> {
-                selectDx(builtin);
-                page = Page.BASE;
-                render();
-            });
+        addRow("WineD3D", com.termux.ui.wine.domain.OpenGLComponents.usesWineD3d(profile.getDxWrapper())
+            ? (builtin.equals(profile.getDxWrapper()) ? s(R.string.component_wine_builtin) : componentLabel(profile.getDxWrapper())) : "", true,
+            view -> openVersions(CustomRuntimeComponent.Kind.WINED3D, profile.getDxWrapper(),
+                GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths), this::selectDx));
     }
 
     private String componentSummary(CustomRuntimeComponent.Kind kind) {
@@ -1058,7 +1071,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     }
 
     private void selectDx(String value) {
-        if (!"wined3d".equals(value) && !"rootfs-wined3d".equals(value)
+        if (!com.termux.ui.wine.domain.OpenGLComponents.usesWineD3d(value)
             && profile.getGraphicsDriver().contains("virgl")) {
             Toast.makeText(getContext(), R.string.component_versions_vulkan_required, Toast.LENGTH_LONG).show();
             return;
@@ -1340,6 +1353,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         if (page != Page.ROOT) {
             if (page == Page.CHOICE) page = choiceParent;
             else if (page == Page.CORES) { pendingCores = null; page = Page.ADVANCED; }
+            else if (page == Page.VIRGL) page = Page.GRAPHICS;
             else if (page == Page.GRAPHICS || page == Page.DIRECTX) page = Page.BASE;
             else page = Page.ROOT;
             render();

@@ -26,6 +26,7 @@ public final class ProotBindingResolver {
         throws IOException {
         List<ProotComponentBinding> result = new ArrayList<>();
         for (String id : new ProotDependencyResolver().requiredComponentIds(profile, paths)) {
+            if (com.termux.ui.wine.domain.OpenGLComponents.isHost(id)) continue;
             if (id.equals(RootfsSetupRecipe.IMAGE_COMPONENT)) continue; // installed in guest /usr
             InstalledComponent component = installations.read(id).getActive()
                 .orElseThrow(() -> new IOException("rootfs_component_prepare_required:" + id));
@@ -38,7 +39,14 @@ public final class ProotBindingResolver {
     public List<ProotComponentBinding> bind(InstalledComponent component) throws IOException {
         List<ProotComponentBinding> result = new ArrayList<>();
         String id = component.getPackageName();
-            if (id.startsWith("custom-wine-")) {
+            if (com.termux.ui.wine.domain.OpenGLComponents.isClient(id)) {
+                com.termux.ui.wine.domain.OpenGLComponents.validatePayload(component.getDirectory(), id);
+                add(result, component, new File(component.getDirectory(), "lib"), "/opt/games-runtime/" + id + "/lib", ProotComponentBinding.Role.VIRGL_CLIENT);
+            } else if (com.termux.ui.wine.domain.OpenGLComponents.isWineD3d(id)) {
+                com.termux.ui.wine.domain.OpenGLComponents.validatePayload(component.getDirectory(), id);
+                add(result, component, new File(component.getDirectory(), "system32"), "/opt/games-runtime/" + id + "/system32", ProotComponentBinding.Role.DXVK64);
+                add(result, component, new File(component.getDirectory(), "syswow64"), "/opt/games-runtime/" + id + "/syswow64", ProotComponentBinding.Role.DXVK32);
+            } else if (id.startsWith("custom-wine-")) {
                 add(result, component, component.getDirectory(), "/opt/custom-wine/" + id,
                     ProotComponentBinding.Role.WINE);
             } else if (id.startsWith("custom-box64-")) {

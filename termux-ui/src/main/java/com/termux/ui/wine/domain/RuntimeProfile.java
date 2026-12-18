@@ -204,6 +204,9 @@ public final class RuntimeProfile {
     }
 
     private void validateMaps() {
+        String virglHost = environment.get(OpenGLComponents.HOST_KEY);
+        if (virglHost != null && !virglHost.isEmpty() && !OpenGLComponents.isHost(virglHost))
+            throw new IllegalArgumentException("virgl_host_selection_invalid");
         String desktop = environment.get(VIRTUAL_DESKTOP_ENV);
         if (desktop != null && !desktop.isEmpty() && !"0".equals(desktop) && !"1".equals(desktop)) {
             throw new IllegalArgumentException("invalid_wine_virtual_desktop");
@@ -212,7 +215,8 @@ public final class RuntimeProfile {
             throw new IllegalArgumentException("runtime profile map is too large");
         }
         for (String key : environment.keySet()) {
-            if (!ENVIRONMENT_KEY.matcher(key).matches()) {
+            if (!ENVIRONMENT_KEY.matcher(key).matches() || key.startsWith("OPENGL_") || key.startsWith("ogl_") ||
+                key.startsWith("NATIVE_GL_") || key.startsWith("GUEST_GL_")) {
                 throw new IllegalArgumentException("invalid environment key: " + key);
             }
         }

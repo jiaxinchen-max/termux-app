@@ -32,9 +32,10 @@ public final class ComponentMaintenance {
     }
 
     public static void requireManageable(String id) throws IOException {
+        if ("virgl-mesa".equals(id) || "wined3d".equals(id)) return;
         if (id == null || !id.matches("[A-Za-z0-9._-]{1,128}") ||
             !(id.startsWith("custom-") || id.startsWith("glibc_wine_") || id.startsWith("glibc_proton_") ||
-              NativeBox64Versions.isBuiltIn(id) || id.startsWith("rootfs_wine_") || id.startsWith("rootfs_proton_") ||
+              com.termux.ui.wine.domain.OpenGLComponents.contains(id) || NativeBox64Versions.isBuiltIn(id) || id.startsWith("rootfs_wine_") || id.startsWith("rootfs_proton_") ||
               ProotBox64Versions.isBuiltIn(id) || com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(id) || id.startsWith("rootfs_dxvk_") || WineComponentCleanup.HANGOVER.equals(id) ||
               variantArchive(id) != null)) {
             throw new IOException("component_not_independently_manageable:" + id);
@@ -60,7 +61,15 @@ public final class ComponentMaintenance {
         requireManageable(id);
         File glibc = new File(files, "usr/glibc");
         String archive = variantArchive(id);
-        if (archive != null) {
+        if (com.termux.ui.wine.domain.OpenGLComponents.contains(id)) {
+            delete(com.termux.ui.wine.domain.OpenGLComponents.publishedDirectory(files, id));
+        } else if ("virgl-mesa".equals(id)) {
+            delete(new File(glibc, "opt/libs/mesa/virgl-mesa-24.7z"));
+            delete(new File(glibc, "components/virgl-mesa-legacy"));
+        } else if ("wined3d".equals(id)) {
+            // Historical archive only: never delete Wine's builtin DLLs or prefixes.
+            delete(new File(glibc, "opt/libs/d3d/wined3d.7z"));
+        } else if (archive != null) {
             delete(new File(new File(files, "usr"), archive));
             delete(new File(glibc, "components/" + id));
         } else if (com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(id)) {
@@ -114,6 +123,15 @@ public final class ComponentMaintenance {
                 snapshot.getWinePackage(), snapshot.getDxWrapper(), snapshot.getTranslator(),
                 snapshot.getBox64ComponentId(), snapshot.getRecipeSha256(), bindings));
         }
+    }
+
+    /** Publication only; immutable sources and other IDs remain available for rollback. */
+    public void removeOpenGLPublication(String id) throws IOException {
+        if (!com.termux.ui.wine.domain.OpenGLComponents.contains(id)) throw new IOException("opengl_component_unknown");
+        delete(com.termux.ui.wine.domain.OpenGLComponents.publishedDirectory(files, id));
+        File glibc = new File(files, "usr/glibc");
+        for (String root : new String[]{"termux-box/package-manager/installed", "opt/package-manager/installed"})
+            for (String suffix : new String[]{"", "_lists", "_md5"}) delete(new File(glibc, root + "/" + id + suffix));
     }
 
     public void clearExpandedVariant(String id) throws IOException {

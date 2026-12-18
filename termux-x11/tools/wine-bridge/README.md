@@ -13,10 +13,14 @@ sh termux-x11/tools/wine-bridge/build.sh /tmp/wine-bridge-build
 输出`wine-bridge.exe`、完整PE、独立`wine-bridge.debug`及编译器版本。运行PE不包含调试符号，PE时间戳固定为零。验证后的运行PE复制到`termux-x11/src/main/assets/wine-bridge.exe`。APK不打包完整PE或调试符号。
 
 ```text
-wine-bridge.exe [/dir DIRECTORY] [/affinity HEXMASK] PROGRAM [ARGUMENTS...]
+wine-bridge.exe [/dir DIRECTORY] [/affinity HEXMASK] [/borderless WxH] PROGRAM [ARGUMENTS...]
 ```
 
 目标先挂起创建，加入Job并设置可选亲和性后恢复。Job完成端口自然等待目标及派生进程全部退出；EXIT或桥接关闭时清理所属进程，没有运行超时或旧程序回退。返回根目标退出码；参数错误为2，准备失败为3，创建目标失败为4。
+
+`/borderless` 仅供关闭虚拟桌面的程序直启使用。尺寸必须为 `1..32767` 的两个十进制整数，以小写 `x` 分隔。桥接每250毫秒观察所属Job中的可见主窗口，候选稳定500毫秒后去边框并设置客户区为容器尺寸；菜单对象保持原样，将菜单等非客户区移出容器显示范围，避免跨进程摘除菜单后无法恢复。跟踪派生进程与替换窗口，不依赖Linux窗口管理器。排除owner窗口、工具窗口和标准对话框，不调整无法证明归属的窗口。每个被选中的窗口最多尝试三次调整，拒绝尺寸变化时记录实际几何并停止重试；客户区小于容器时按原尺寸居中，保留游戏和退出能力。不增加UDP命令、不改写prefix注册表，也不替代游戏自己的独占全屏设置。
+
+窗口位置与样式使用临时所有权属性标记，切换主窗口或关闭策略时只恢复仍有相同PID、Job与属性的窗口，避免句柄复用后修改其他窗口。Hangover仍通过既有翻译路径运行此AMD64启动EXE，不安装或替换ARM64 Wine的builtin DLL。
 
 ## 协议
 
@@ -46,3 +50,14 @@ DISPLAY=:92 WINEARCH=win64 WINEPREFIX=/absolute/path/to/isolated-prefix WINEDEBU
 ```
 
 集成覆盖参数／Unicode／目录、进程字段、亲和性设置及继承、窗口／真实输入、异常报文、端口冲突、UDP执行及终止、自然退出、快速启动器派生链、无关进程隔离、EXIT及失败退出。主机Wine通过不等于设备上所有运行时已经验收，Native Wine／Proton／PRoot Wine／Hangover仍需手动验证。
+
+同一隔离环境下运行无边框回归（需先结束上述测试，避免7946/7947端口冲突）：
+
+```sh
+DISPLAY=:92 WINEARCH=win64 WINEPREFIX=/absolute/path/to/isolated-prefix WINEDEBUG=-all \
+  python3 termux-x11/tools/wine-bridge/tests/borderless_integration.py \
+  --wine /usr/lib/wine/wine64 --bridge /tmp/wine-bridge-build/wine-bridge.exe \
+  --probe /tmp/wine-bridge-build/probe.exe --output /tmp/wine-borderless-results.json
+```
+
+无边框回归检查真实客户区与装饰、完整参数、边缘点击与键盘、对话框保留、无关进程隔离、尺寸变化和窗口重建、启动器派生、拒绝resize时的有界重试与非法尺寸拒绝。测试探针和调试资产不打进APK。

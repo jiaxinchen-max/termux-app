@@ -19,6 +19,7 @@
 #include <wchar.h>
 #include <errno.h>
 #include "protocol.h"
+#include "window_policy.h"
 
 #define COMPLETION_JOB 1
 #define COMPLETION_STOP 2
@@ -272,6 +273,7 @@ static wchar_t *command_line(int count, wchar_t **arguments) {
 
 int wmain(int argc, wchar_t **argv) {
     struct bridge bridge = {INVALID_SOCKET, NULL, 0, NULL};
+    struct wb_window_policy window_policy = {0};
     WSADATA wsa;
     HANDLE job = NULL, thread = NULL;
     PROCESS_INFORMATION child = {0};
@@ -283,10 +285,14 @@ int wmain(int argc, wchar_t **argv) {
     DWORD affinity = 0, result = 3;
     int target = 1, winsock = 0;
     wchar_t *line = NULL;
-    while (target < argc && (!wcscmp(argv[target], L"/dir") || !wcscmp(argv[target], L"/affinity"))) {
+    while (target < argc && (!wcscmp(argv[target], L"/dir") || !wcscmp(argv[target], L"/affinity")
+                            || !wcscmp(argv[target], L"/borderless"))) {
         if (target + 1 >= argc) goto usage;
         if (!wcscmp(argv[target], L"/dir")) bridge.directory = argv[target + 1];
-        else {
+        else if (!wcscmp(argv[target], L"/borderless")) {
+            if (window_policy.width || !wb_parse_geometry(argv[target + 1], &window_policy.width,
+                                                          &window_policy.height)) goto usage;
+        } else {
             wchar_t *end;
             unsigned long long value;
             errno = 0;
@@ -297,10 +303,14 @@ int wmain(int argc, wchar_t **argv) {
         target += 2;
     }
     if (target >= argc) goto usage;
+    // Geometry is expressed in X11 pixels, even when a prefix uses 120/144/192 DPI.
+    // This changes only the bridge's coordinate interpretation, not the game's DPI policy.
+    if (window_policy.width && !SetProcessDPIAware()) failure("set borderless DPI awareness");
     line = command_line(argc - target, argv + target);
     if (!line) { fprintf(stderr, "wine-bridge: command line too long or allocation failed\n"); return 2; }
     job = CreateJobObjectW(NULL, NULL);
     if (!job) { failure("create job"); goto cleanup; }
+    window_policy.job = job;
     limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
     if (!SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limits, sizeof(limits))) {
         failure("set job limits"); goto cleanup;
@@ -344,7 +354,12 @@ int wmain(int argc, wchar_t **argv) {
         DWORD message;
         ULONG_PTR key;
         OVERLAPPED *value;
-        if (!GetQueuedCompletionStatus(bridge.completion, &message, &key, &value, INFINITE)) {
+        if (!GetQueuedCompletionStatus(bridge.completion, &message, &key, &value,
+                                      window_policy.width ? 250 : INFINITE)) {
+            if (window_policy.width && GetLastError() == WAIT_TIMEOUT) {
+                wb_window_policy_tick(&window_policy);
+                continue;
+            }
             failure("wait for job completion"); break;
         }
         if (key == COMPLETION_STOP) { result = 0; break; }
@@ -353,12 +368,14 @@ int wmain(int argc, wchar_t **argv) {
             if (!GetExitCodeProcess(child.hProcess, &result)) { failure("get target exit code"); result = 3; }
             break;
         }
+        wb_window_policy_tick(&window_policy);
     }
     goto cleanup;
 startup_failure:
     // Assignment may have failed; terminate the still-suspended target explicitly.
     TerminateProcess(child.hProcess, 3);
 cleanup:
+    wb_window_policy_close(&window_policy);
     InterlockedExchange(&bridge.stopping, 1);
     if (bridge.socket != INVALID_SOCKET) {
         shutdown(bridge.socket, SD_BOTH);
@@ -373,6 +390,6 @@ cleanup:
     free(line);
     return (int)result;
 usage:
-    fprintf(stderr, "Usage: wine-bridge.exe [/dir DIRECTORY] [/affinity HEXMASK] PROGRAM [ARGUMENTS...]\n");
+    fprintf(stderr, "Usage: wine-bridge.exe [/dir DIRECTORY] [/affinity HEXMASK] [/borderless WxH] PROGRAM [ARGUMENTS...]\n");
     return 2;
 }

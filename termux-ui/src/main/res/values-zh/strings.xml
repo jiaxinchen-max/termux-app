@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="component_virgl_client">Mesa 客户端</string>
+    <string name="component_virgl_host">渲染服务端</string>
+    <string name="component_environment_builtin">当前环境内置</string>
+    <string name="component_wine_builtin">跟随 Wine 内置</string>
+    <string name="component_virgl_host_default">自动（客户端默认）</string>
+</resources>

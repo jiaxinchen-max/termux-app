@@ -425,6 +425,25 @@ CANCEL_PATH=
 TERMUX_FILES_DIR="$TERMUX_FILES_ROOT"
 PROOT_BIN="$PREFIX/bin/proot"
 mkdir -p "$PREFIX_PATH" "$HOME_PATH"
+# The preinstalled minimal image intentionally has no guest package manager. Its native
+# dependencies are pinned with the image; validate the selected client's actual closure.
+# The APK supplies only the diagnostic binary, bound outside guest /usr.
+GL_DIAGNOSTICS="$(dirname "$PREFIX_WARMUP_SCRIPT")/opengl-tools"
+[ -x "$GL_DIAGNOSTICS/glxinfo" ] || fail virgl_diagnostics_missing 70
+mkdir -p "$ROOTFS_CANONICAL/opt/games-runtime/diagnostics"
+case " $PROOT_BINDING_ROLES " in *' VIRGL_CLIENT '*)
+    progress '==> Checking VirGL client diagnostics and native dependencies'
+    DEBIAN_FRONTEND=noninteractive "$PREFIX/bin/pkg" install -y --no-remove \
+        -o Dpkg::Use-Pty=0 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
+        libdrm libglvnd mesa libepoxy libx11 >> "$LOG_PATH" 2>&1 || fail virgl_host_dependencies_failed 70
+    (
+        proot_probe_client_dependencies "$ROOTFS_CANONICAL" "$GL_DIAGNOSTICS"
+    ) >> "$LOG_PATH" 2>&1 &
+    IMAGE_PID=$!
+    wait "$IMAGE_PID" || fail virgl_client_dependencies_failed 70
+    IMAGE_PID=
+    ;;
+esac
 resolve_rootfs_translator
 # Bundled Hangover/Wine/Proton prefixes only copy files, without a maintenance X server.
 # Unbundled custom runtimes still need a display for their initializer.

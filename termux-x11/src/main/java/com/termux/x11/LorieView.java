@@ -373,7 +373,8 @@ public class LorieView extends SurfaceView implements InputStub {
     private long lastClipboardTimestamp = System.currentTimeMillis();
     private static boolean clipboardSyncEnabled = false;
     private static boolean hardwareKbdScancodesWorkaround = false;
-    private static int rendererZoom = 100;
+    // Each display starts fitted; another terminal/game must not leave this view zoomed in.
+    private int rendererZoom = 100;
     private final InputMethodManager mIMM = (InputMethodManager)getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
     private Callback mCallback;
     @Nullable

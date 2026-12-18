@@ -30,6 +30,9 @@ public final class ComponentInstaller {
     private final SafeTarXzExtractor extractor;
     private RuntimeComponentActivator activator = RuntimeComponentActivator.NONE;
     private RuntimeComponentActivator publisher = RuntimeComponentActivator.NONE;
+    private File openGLTools;
+
+    public void setOpenGLToolsDirectory(File tools) { openGLTools = tools; }
 
     /** Runs after publishing the active pointer, before reporting installation complete. */
     public void setInstallationPublisher(RuntimeComponentActivator value) {
@@ -113,6 +116,9 @@ public final class ComponentInstaller {
         ComponentTask task = initialTask;
         File staging = new File(stagingRoot(), task.getTaskId());
         boolean activated = false;
+        boolean publicationStarted = false;
+        ActivePointer originalPointer = null;
+        boolean controlledOpenGL = com.termux.ui.wine.domain.OpenGLComponents.contains(task.getPackageName());
         try {
             String verifiedSha256 = identifyArchive(archive, task);
             if (!verifiedSha256.equals(task.getSha256())) {
@@ -134,7 +140,9 @@ public final class ComponentInstaller {
                 }
                 deleteTree(staging);
             } else {
-                SafeTarXzExtractor.Result result = SafeTarXzExtractor.isExtractableArchive(archive)
+                SafeTarXzExtractor.Result result = com.termux.ui.wine.domain.OpenGLComponents.contains(task.getPackageName())
+                    ? new OpenGLComponentExtractor(openGLTools, fileOperations).extract(archive, staging, task.getPackageName(), control)
+                    : SafeTarXzExtractor.isExtractableArchive(archive)
                     ? extractor.extract(archive, staging, control)
                     : copyRawPayload(archive, staging, task, control);
                 writeReceipt(staging, task, result);
@@ -156,10 +164,13 @@ public final class ComponentInstaller {
             // The catalog reports INSTALLED purely from that pointer, so activating first keeps
             // a component that never reached the launcher from showing up as installed.
             // `activated` also stays false until this succeeds, so the task still fails.
+            originalPointer = readPointer(packageRoot);
+            checkControl(control);
+            publicationStarted = true;
             activator.activate(task, versionDirectory);
 
             ActivePointer pointer = readPointer(packageRoot);
-            checkControl(control);
+            if (!controlledOpenGL) checkControl(control);
             if (!versionDirectoryName.equals(pointer.activeDirectory)) {
                 writePointer(packageRoot, new ActivePointer(versionDirectoryName,
                     pointer.activeDirectory));
@@ -169,6 +180,12 @@ public final class ComponentInstaller {
             task = transition(task, ComponentTaskState.INSTALLED, "", "", listener);
             return installed(versionDirectory, task);
         } catch (IOException error) {
+            if (controlledOpenGL && publicationStarted && !activated) {
+                try {
+                    if (originalPointer != null) writePointer(packageRoot(task.getPackageName()), originalPointer);
+                    activator.restore(task, current.orElse(null));
+                } catch (IOException restoreError) { error.addSuppressed(restoreError); }
+            }
             try {
                 deleteTree(staging);
             } catch (IOException cleanupError) {
@@ -242,6 +259,8 @@ public final class ComponentInstaller {
                 "Component archive size changed");
         }
         String actual = sha256(archive);
+        if (com.termux.ui.wine.domain.OpenGLComponents.contains(task.getPackageName()) && !actual.equals(task.getSha256()))
+            throw new ComponentInstallException("archive_digest_mismatch", "Reviewed OpenGL archive SHA256 does not match");
         return actual;
     }
 
@@ -348,6 +367,11 @@ public final class ComponentInstaller {
             component.getVersion() != task.getVersion()) {
             return false;
         }
+        if (com.termux.ui.wine.domain.OpenGLComponents.contains(task.getPackageName())) {
+            if (!component.getSha256().equals(task.getSha256())) return false;
+            try { com.termux.ui.wine.domain.OpenGLComponents.validatePayload(component.getDirectory(), task.getPackageName()); }
+            catch (IOException error) { return false; }
+        }
         return true;
     }
 
@@ -436,7 +460,8 @@ public final class ComponentInstaller {
     }
 
     private static String versionDirectoryName(ComponentTask task) {
-        return "v" + task.getVersion() + "-" + task.getSha256().substring(0, 12);
+        return "v" + task.getVersion() + "-" + task.getSha256().substring(0, 12) +
+            (com.termux.ui.wine.domain.OpenGLComponents.isClient(task.getPackageName()) ? "-runpath1" : "");
     }
 
     private static String safeDirectory(String value) throws IOException {

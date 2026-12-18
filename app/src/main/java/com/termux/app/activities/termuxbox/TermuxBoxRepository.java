@@ -263,6 +263,10 @@ public final class TermuxBoxRepository {
 
     private void installPreparedPackage(TermuxBoxPackageSpec spec, File preparedDirectory,
                                         ProgressListener listener) throws IOException {
+        if (com.termux.ui.wine.domain.OpenGLComponents.contains(spec.name)) {
+            installOpenGL(spec, preparedDirectory, listener);
+            return;
+        }
         if (com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(spec.name)) {
             installSharedDxvk(spec, preparedDirectory, listener);
             return;
@@ -300,6 +304,36 @@ public final class TermuxBoxRepository {
         // $PREFIX, so its contents must land under $PREFIX/glibc.
         copyDirectory(glibcSource, glibcDir, listener);
         writeInstalledMetadata(spec, glibcSource);
+    }
+
+    private void installOpenGL(TermuxBoxPackageSpec spec, File source, ProgressListener listener) throws IOException {
+        com.termux.ui.wine.domain.OpenGLComponents.validatePayload(source, spec.name);
+        File destination = com.termux.ui.wine.domain.OpenGLComponents.publishedDirectory(prefixDir.getParentFile(), spec.name);
+        ensureDir(destination.getParentFile());
+        File stage = new File(destination.getParentFile(), spec.name + ".stage." + java.util.UUID.randomUUID());
+        File backup = new File(destination.getParentFile(), spec.name + ".previous." + java.util.UUID.randomUUID());
+        boolean previous = false, published = false, complete = false;
+        try {
+            copyDirectory(source, stage, listener);
+            com.termux.ui.wine.domain.OpenGLComponents.validatePayload(stage, spec.name);
+            if (destination.exists()) {
+                if (!destination.renameTo(backup)) throw new IOException("opengl_previous_move_failed");
+                previous = true;
+            }
+            if (!stage.renameTo(destination)) throw new IOException("opengl_publish_failed");
+            published = true;
+            String relative = com.termux.ui.wine.domain.OpenGLComponents.isHost(spec.name)
+                ? "opt/virglrenderer/" + spec.name : "glibc/components/" + spec.name;
+            writeInstalledMetadata(spec, source, relative);
+            complete = true;
+        } finally {
+            if (!complete) {
+                if (published) deleteRecursively(destination);
+                if (previous && !backup.renameTo(destination)) throw new IOException("opengl_previous_restore_failed");
+            }
+            deleteRecursively(stage);
+            if (complete) deleteRecursively(backup);
+        }
     }
 
     private void installSharedDxvk(TermuxBoxPackageSpec spec, File preparedDirectory,

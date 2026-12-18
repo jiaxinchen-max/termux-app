@@ -73,7 +73,7 @@ resolve_native_box64() {
 }
 
 native_run_box64() {
-    "$NATIVE_GLIBC_LOADER" --library-path "$TERMUX_GLIBC_DIR/lib" "$NATIVE_BOX64_BIN" "$@"
+    "$NATIVE_GLIBC_LOADER" --library-path "${NATIVE_GL_LIBRARY_PATH:-$TERMUX_GLIBC_DIR/lib}" "$NATIVE_BOX64_BIN" "$@"
 }
 
 native_dx_archive_name() {
@@ -149,12 +149,27 @@ apply_native_graphics_component() {
             NATIVE_TURNIP_ROOT="$TERMUX_GLIBC_DIR/components/$TERMUX_BOX_GRAPHICS_DRIVER"
             native_unpack_archive "$TERMUX_OPT_DIR/libs/mesa/$native_turnip_archive" "$NATIVE_TURNIP_ROOT" || return 1
             ;;
-        virgl|virgl-mesa)
-            [ -x "$TERMUX_OPT_DIR/virgl/libvirgl_test_server.so" ] || { native_component_error virgl_selected_binary_missing; return 1; }
-            case "$TERMUX_BOX_DXWRAPPER" in wined3d) ;; *) native_component_error runtime_combination_unsupported:virgl_vulkan; return 1 ;; esac
+        mesa-virgl-24.0.0-devel|mesa-virgl-22.1.7|mesa-virgl-19.1.8|mesa-virgl-18.3.0-devel|virgl|virgl-mesa)
+            case "$TERMUX_BOX_DXWRAPPER" in wined3d|shared-wined3d-*) ;; *) native_component_error runtime_combination_unsupported:virgl_vulkan; return 1 ;; esac
+            case "$TERMUX_BOX_GRAPHICS_DRIVER" in
+                mesa-virgl-*) NATIVE_VIRGL_ROOT="$TERMUX_GLIBC_DIR/components/$TERMUX_BOX_GRAPHICS_DRIVER" ;;
+                *) NATIVE_VIRGL_ROOT="$TERMUX_GLIBC_DIR/components/virgl-mesa-legacy"
+                   native_unpack_archive "$TERMUX_OPT_DIR/libs/mesa/virgl-mesa-24.7z" "$NATIVE_VIRGL_ROOT" || return 1 ;;
+            esac
+            [ -s "$NATIVE_VIRGL_ROOT/lib/libGL.so.1" ] && [ -s "$NATIVE_VIRGL_ROOT/lib/libglapi.so.0" ] || {
+                native_component_error virgl_client_library_missing; return 1;
+            }
+            NATIVE_GL_LIBRARY_PATH="$NATIVE_VIRGL_ROOT/lib:$TERMUX_GLIBC_DIR/lib"
+            # --list checks GLIBC version requirements and the transitive NEEDED closure.
+            "$NATIVE_GLIBC_LOADER" --library-path "$NATIVE_GL_LIBRARY_PATH" --list "$NATIVE_VIRGL_ROOT/lib/libGL.so.1" || {
+                native_component_error "virgl_client_dependencies_missing:$TERMUX_BOX_GRAPHICS_DRIVER; reinstall GLIBC core dependencies"; return 1;
+            }
             NATIVE_VIRGL=1
-            unset VK_ICD_FILENAMES VK_DRIVER_FILES
-            export GALLIUM_DRIVER=virpipe
+            unset VK_ICD_FILENAMES VK_DRIVER_FILES LIBGL_ALWAYS_SOFTWARE MESA_LOADER_DRIVER_OVERRIDE
+            export GALLIUM_DRIVER=virpipe BOX64_LIBGL="$NATIVE_VIRGL_ROOT/lib/libGL.so.1"
+            export VTEST_SOCKET_NAME="$TERMUX_FILES_DIR/usr/tmp/.virgl_test"
+            export NATIVE_GL_LIBRARY_PATH
+            printf 'VirGL client: id=%s libGL=%s\n' "$TERMUX_BOX_GRAPHICS_DRIVER" "$BOX64_LIBGL"
             return 0
             ;;
         *) native_component_error "renderer_unsupported:$TERMUX_BOX_GRAPHICS_DRIVER"; return 1 ;;
@@ -171,7 +186,7 @@ apply_native_graphics_component() {
     export VK_DRIVER_FILES="$NATIVE_TURNIP_ICD"
     printf 'Native Vulkan: component=%s api_manifest=%s driver=%s/lib/libvulkan_freedreno.so\n' \
         "$TERMUX_BOX_GRAPHICS_DRIVER" "$NATIVE_TURNIP_API_VERSION" "$NATIVE_TURNIP_ROOT"
-    unset GALLIUM_DRIVER
+    unset GALLIUM_DRIVER BOX64_LIBGL VTEST_SOCKET_NAME NATIVE_GL_LIBRARY_PATH
 }
 
 native_copy_dlls() {
@@ -193,7 +208,7 @@ native_copy_dlls() {
 clear_native_dx_dlls() {
     # Remove every managed layer first. Wine builtin loading is explicit in WineD3D mode;
     # stale DXVK/VKD3D DLLs must never survive a version/family switch.
-    for native_dll_name in d3d8 d3d9 d3d10 d3d10_1 d3d10core d3d11 dxgi d3d12 d3d12core; do
+    for native_dll_name in d3d8 d3d9 d3d10 d3d10_1 d3d10core d3d11 dxgi d3d12 d3d12core ddraw wined3d; do
         rm -f "$WINEPREFIX/drive_c/windows/system32/$native_dll_name.dll" \
             "$WINEPREFIX/drive_c/windows/syswow64/$native_dll_name.dll" || return 1
     done
@@ -203,9 +218,18 @@ apply_native_dx_component() {
     native_system32="$WINEPREFIX/drive_c/windows/system32"
     native_syswow64="$WINEPREFIX/drive_c/windows/syswow64"
     case "$TERMUX_BOX_DXWRAPPER" in
+        shared-wined3d-10.0|shared-wined3d-8.20|shared-wined3d-8.0.2|shared-wined3d-7.21|shared-wined3d-7.8|shared-wined3d-7.2|shared-wined3d-4.21|shared-wined3d-4.13)
+            [ "${TERMUX_BOX_TRANSLATOR:-box64}" = box64 ] || { native_component_error wined3d_requires_box64; return 1; }
+            native_dx_root="$TERMUX_GLIBC_DIR/components/$TERMUX_BOX_DXWRAPPER"
+            opengl_require_dll_pair "$native_dx_root/system32" "$native_dx_root/syswow64" || return 1
+            clear_native_dx_dlls || return 1
+            opengl_copy_dll_pair "$native_dx_root/system32" "$native_dx_root/syswow64" "$WINEPREFIX" || return 1
+            NATIVE_D3D_OVERRIDES='d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi,ddraw,wined3d=n;d3d12,d3d12core=b'
+            return 0
+            ;;
         wined3d)
             clear_native_dx_dlls || return 1
-            NATIVE_D3D_OVERRIDES='d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi,d3d12,d3d12core=b'
+            NATIVE_D3D_OVERRIDES='d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi,d3d12,d3d12core,ddraw,wined3d=b'
             return 0
             ;;
         shared-dxvk-3.2.1|shared-dxvk-3.1.1|shared-dxvk-3.0.2|shared-dxvk-2.7.1|shared-dxvk-2.6.2|shared-dxvk-2.5.3|shared-dxvk-2.4.1|shared-dxvk-2.3.1|shared-dxvk-2.2|shared-dxvk-2.1|shared-dxvk-2.0|shared-dxvk-gplasync-3.1.1-1|shared-dxvk-gplasync-3.0-1|shared-dxvk-gplasync-2.7.1-1|shared-dxvk-gplasync-2.6.2-1|shared-dxvk-gplasync-2.5.3-1|shared-dxvk-gplasync-2.4.1-1|shared-dxvk-gplasync-2.3.1-1|shared-dxvk-gplasync-2.1-4)
@@ -240,7 +264,7 @@ apply_native_dx_component() {
     native_copy_dlls "$native_dx_64" "$native_system32" || return 1
     native_copy_dlls "$native_dx_32" "$native_syswow64" || return 1
     case "$TERMUX_BOX_DXWRAPPER" in
-        *vkd3d*) NATIVE_D3D_OVERRIDES='d3d12,d3d12core=n;d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi=b' ;;
-        *) NATIVE_D3D_OVERRIDES='d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi=n;d3d12,d3d12core=b' ;;
+        *vkd3d*) NATIVE_D3D_OVERRIDES='d3d12,d3d12core=n;d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi,ddraw,wined3d=b' ;;
+        *) NATIVE_D3D_OVERRIDES='d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi=n;d3d12,d3d12core,ddraw,wined3d=b' ;;
     esac
 }

@@ -466,7 +466,23 @@ public final class ComponentTaskForegroundService extends Service {
         try (InputStream input = getAssets().open(INDEX_ASSET)) {
             componentIndex = new ComponentIndexParser().parse(input);
         }
-        installer.setRuntimeComponentActivator(this::activateRuntimeComponent);
+        installer.setOpenGLToolsDirectory(new File(getFilesDir(), "usr/bin"));
+        installer.setRuntimeComponentActivator(new com.termux.ui.components.install.RuntimeComponentActivator() {
+            @Override public void activate(ComponentTask task, File directory) throws IOException {
+                activateRuntimeComponent(task, directory);
+            }
+            @Override public void restore(ComponentTask task, InstalledComponent previous) throws IOException {
+                if (previous == null) new com.termux.ui.components.install.ComponentMaintenance(getFilesDir())
+                    .removeOpenGLPublication(task.getPackageName());
+                else {
+                    ComponentDescriptor descriptor = requiredDescriptor(previous.getPackageName());
+                    boolean restored = LocalGames.requireHost(ComponentTaskForegroundService.this).activateRuntimeComponent(
+                        new RuntimeComponentActivation(previous.getPackageName(), previous.getVersion(), descriptor.getCategory(),
+                            descriptor.getUrl(), descriptor.getSize(), previous.getSha256(), previous.getDirectory()));
+                    if (!restored) throw new IOException("opengl_publication_restore_failed");
+                }
+            }
+        });
         installer.setInstallationPublisher((task, directory) -> {
             if (freshFile(task.getTaskId()).isFile() &&
                 requiredDescriptor(task.getPackageName()).supportsBackend(GameRuntimeBackendType.ROOTFS_PROOT)) {

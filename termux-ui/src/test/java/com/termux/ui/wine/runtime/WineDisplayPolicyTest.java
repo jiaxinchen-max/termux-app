@@ -9,10 +9,22 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import java.io.File;
 import java.util.Arrays;
+import java.util.HashSet;
 import static org.junit.Assert.*;
 
 public class WineDisplayPolicyTest {
     @Rule public TemporaryFolder temporary = new TemporaryFolder();
+
+    @Test public void mergesX11ChoicesWithLegacyAndCustomWithoutDuplicates() {
+        String[] presets = {"320x200", "800x600", "1024x768", "1280x720", "1920x1080", "7680x4320"};
+        String[] choices = WineDisplayPolicy.resolutions("1440x900", presets);
+        assertEquals("native", choices[0]);
+        assertTrue(Arrays.asList(choices).containsAll(Arrays.asList(presets)));
+        assertTrue(Arrays.asList(choices).containsAll(Arrays.asList("960x540", "1600x900", "2560x1440", "1440x900")));
+        assertEquals(choices.length, new HashSet<>(Arrays.asList(choices)).size());
+        assertEquals(choices.length - 1, WineDisplayPolicy.resolutions("native", presets).length);
+        assertThrows(IllegalArgumentException.class, () -> WineDisplayPolicy.resolutions("broken", presets));
+    }
 
     @Test public void preservesCustomChoicesAndResolvesOnlyNewLaunches() throws Exception {
         assertTrue(Arrays.asList(WineDisplayPolicy.resolutions("1440x900")).contains("1440x900"));

@@ -49,7 +49,7 @@ done
 touch "$ROOTFS/opt/games-runtime/dxvk/system32/dxgi.dll" \
     "$ROOTFS/opt/games-runtime/dxvk/syswow64/dxgi.dll"
 ln -s "$TERMUX_ROOT" "$TERMUX_ALIAS"
-for asset in start_rootfs_game.sh proot_component_bindings.sh rootfs_prefix_warmup.sh controller_runtime.sh wine_shared_storage.sh x_server_common.sh x_server_legacy.sh x_server_xlorie.sh x_server_dimensions.py; do
+for asset in start_rootfs_game.sh proot_component_bindings.sh rootfs_prefix_warmup.sh controller_runtime.sh wine_shared_storage.sh opengl_runtime.sh x_server_common.sh x_server_legacy.sh x_server_xlorie.sh x_server_dimensions.py; do
     cp "$PROJECT_ROOT/termux-ui/src/main/assets/local-games/$asset" "$RUNTIME_DIR/$asset"
 done
 gzip -dc "$PROJECT_ROOT/termux-x11/src/main/assets/wine.tar.gz" > "$RUNTIME_DIR/controller_wine.tar"
@@ -195,7 +195,8 @@ from pathlib import Path
 args=[base64.b64decode(line).decode() for line in Path(sys.argv[1]).read_text().splitlines()]
 actual=args[args.index('game-session')+1:]
 desktop=[] if os.environ.get('ASSERT_DIRECT_PROGRAM')=='1' else ['explorer','/desktop=shell,1280x720']
-expected=sys.argv[2:]+desktop+[r'C:\windows\wine-bridge.exe',r'Z:\mnt\games\game\bin folder\game.exe',
+borderless=['/borderless','1280x720'] if os.environ.get('ASSERT_DIRECT_PROGRAM')=='1' else []
+expected=sys.argv[2:]+desktop+[r'C:\windows\wine-bridge.exe']+borderless+[r'Z:\mnt\games\game\bin folder\game.exe',
                        'hello world','$HOME',"it's-safe",r'back\slash','中文 文件','']
 assert actual==expected, ('RootFS argv changed',actual,expected)
 PYARGV
@@ -331,7 +332,8 @@ PATH="$FAKE_BIN:$PATH" "$SCRIPT" "$SPEC"
 STATUS=$?
 set -e
 [ "$STATUS" -ne 0 ]
-grep -q '"errorCode":"virgl_server_missing"' "$EVENT"
+grep -q '"errorCode":"virgl_server_not_ready"' "$EVENT"
+grep -Fq 'virgl_server_missing:' "$LOG"
 mv "$TERMUX_ROOT/usr/glibc/opt/virgl/libvirgl_test_server.so.disabled" \
     "$TERMUX_ROOT/usr/glibc/opt/virgl/libvirgl_test_server.so"
 sed "s|^graphicsDriver=.*$|graphicsDriver=$(encode rootfs-llvmpipe)|" "$SPEC" > "$SPEC.tmp"

@@ -22,4 +22,8 @@ public interface RuntimeComponentActivator {
      * @throws IOException when the component could not be made visible to the launcher.
      */
     void activate(ComponentTask task, File preparedDirectory) throws IOException;
+
+    /** Restore the publication if an OpenGL install transaction cannot commit its pointer. */
+    default void restore(ComponentTask attempted, InstalledComponent previous) throws IOException { }
+
 }

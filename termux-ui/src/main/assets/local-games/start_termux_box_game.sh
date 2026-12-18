@@ -45,6 +45,7 @@ mkdir -p "$TERMUX_BOX_ROOT" "$TERMUX_BOX_RUN_DIR"
 GAMES_RUNTIME_SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$GAMES_RUNTIME_SCRIPT_DIR/glibc_prefix_extras.sh"
 . "$GAMES_RUNTIME_SCRIPT_DIR/native_runtime_components.sh"
+. "$GAMES_RUNTIME_SCRIPT_DIR/opengl_runtime.sh"
 # install_games_controller_runtime / games_controller_dll_overrides: the patched xinput/dinput DLLs and wine-bridge.exe
 . "$GAMES_RUNTIME_SCRIPT_DIR/controller_runtime.sh"
 # x_server_start / x_server_kill_all: legacy termux-x11 or the Xlorie package
@@ -345,9 +346,7 @@ stop_all() {
     pulseaudio -k >/dev/null 2>&1 || true
     unset PULSE_SERVER
     pkill pulseaudio >/dev/null 2>&1 || true
-    rm -rf "$PREFIX/tmp/.virgl_test" >/dev/null 2>&1 || true
-    pkill virgl >/dev/null 2>&1 || true
-    rm -rf "$PREFIX/tmp/.virgl_test" >/dev/null 2>&1 || true
+    opengl_stop_server
 }
 
 # ---- Resolution ----
@@ -391,17 +390,20 @@ apply_native_graphics_component || exit 1
 stop_all
 
 echo "[2/4] Starting graphics and audio services"
-if [ "$NATIVE_VIRGL" = 1 ]; then
-    chmod +x "$PREFIX/glibc/opt/virgl/libvirgl_test_server.so" >/dev/null 2>&1 || true
-    TMPDIR="$PREFIX/tmp" "$PREFIX/glibc/opt/virgl/libvirgl_test_server.so" >/dev/null 2>&1 &
-fi
 if command -v pulseaudio >/dev/null 2>&1; then
     pulseaudio --start --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" --exit-idle-time=-1 || true
 fi
 start_x11_when_ready || exit 1
 x_server_log_dimensions :0 "$RESOLUTION" "$TERMUX_BOX_WINE_PACKAGE" "${TERMUX_BOX_LAUNCH_LOG:-/dev/null}"
 if [ "$NATIVE_VIRGL" = 1 ]; then
-    chmod 777 "$PREFIX/tmp/.virgl_test" >/dev/null 2>&1 || true
+    ogl_host=${GAMES_VIRGL_RENDERER_ID:-}
+    case "$TERMUX_BOX_GRAPHICS_DRIVER:$ogl_host" in mesa-virgl-*:*) [ -n "$ogl_host" ] || ogl_host=virglrenderer-host-1.3.0-3 ;; esac
+    opengl_start_server "$ogl_host" "${TERMUX_BOX_LAUNCH_LOG:-/dev/null}" || exit 1
+    native_probe_gl() {
+        [ -x "$TERMUX_GLIBC_DIR/bin/glxinfo" ] || { echo 'Install mesa-demos-glibc (glxinfo)'; return 1; }
+        DISPLAY=:0 timeout 15 "$NATIVE_GLIBC_LOADER" --library-path "$NATIVE_GL_LIBRARY_PATH" "$TERMUX_GLIBC_DIR/bin/glxinfo" -B
+    }
+    opengl_probe_renderer native_probe_gl || exit 1
 fi
 
 # Setup Wine binaries
@@ -416,7 +418,7 @@ run_container_wine() {
     if [ -n "$GAMES_EFFECTIVE_CPU_CORES" ] && command -v taskset >/dev/null 2>&1; then
         case "$GAMES_EFFECTIVE_CPU_CORES" in *[!0-9,-]*|'') echo "Invalid CPU affinity: $GAMES_EFFECTIVE_CPU_CORES"; return 2 ;; esac
         case "$TERMUX_BOX_TRANSLATOR" in
-            box64) taskset -c "$GAMES_EFFECTIVE_CPU_CORES" "$NATIVE_GLIBC_LOADER" --library-path "$TERMUX_GLIBC_DIR/lib" "$NATIVE_BOX64_BIN" "$WINE_PATH/bin/wine" "$@"; return $? ;;
+            box64) taskset -c "$GAMES_EFFECTIVE_CPU_CORES" "$NATIVE_GLIBC_LOADER" --library-path "${NATIVE_GL_LIBRARY_PATH:-$TERMUX_GLIBC_DIR/lib}" "$NATIVE_BOX64_BIN" "$WINE_PATH/bin/wine" "$@"; return $? ;;
             hangover) taskset -c "$GAMES_EFFECTIVE_CPU_CORES" "$TERMUX_GLIBC_DIR/bin/hangover" "$WINE_PATH/bin/wine" "$@"; return $? ;;
             fex) taskset -c "$GAMES_EFFECTIVE_CPU_CORES" "$TERMUX_GLIBC_DIR/bin/FEXInterpreter" "$WINE_PATH/bin/wine" "$@"; return $? ;;
         esac
@@ -527,6 +529,7 @@ fi
 
 # Apply both input library settings, independently of the axis/button mapper.
 WINE_DLL_OVERRIDES="${NATIVE_D3D_OVERRIDES};$(games_controller_dll_overrides)"
+[ -z "${GAMES_DLL_D3D:-}" ] || echo "Explicit Direct3D DLL override: $GAMES_DLL_D3D supersedes selected layer"
 [ -n "${GAMES_DLL_D3D:-}" ] && WINE_DLL_OVERRIDES="${WINE_DLL_OVERRIDES}d3d8,d3d9,d3d10core,d3d11,dxgi=${GAMES_DLL_D3D};"
 [ -n "${GAMES_DLL_DSOUND:-}" ] && WINE_DLL_OVERRIDES="${WINE_DLL_OVERRIDES}dsound=${GAMES_DLL_DSOUND};"
 [ -n "${GAMES_DLL_DMUSIC:-}" ] && WINE_DLL_OVERRIDES="${WINE_DLL_OVERRIDES}dmusic=${GAMES_DLL_DMUSIC};"
@@ -566,11 +569,12 @@ else
     GAME_EXECUTABLE=$(printf '%s' "$TERMUX_BOX_GAME_EXECUTABLE" | sed 's|/|\\|g')
     WINDOWS_TARGET="G:\\$GAME_EXECUTABLE"
     # The game is started through wine-bridge.exe (the Wine end of the controller bridge) when it is installed.
-    set -- ${CONTROLLER_WRAPPER:+"$CONTROLLER_WRAPPER"} "$WINDOWS_TARGET" "$@"
     case "${GAMES_WINE_VIRTUAL_DESKTOP:-1}" in
         1) printf 'Wine launch mode: virtual-desktop (%s)\n' "$RESOLUTION"
-           set -- explorer "/desktop=shell,$RESOLUTION" "$@" ;;
-        0) printf 'Wine launch mode: program-only\n' ;;
+           set -- explorer "/desktop=shell,$RESOLUTION" ${CONTROLLER_WRAPPER:+"$CONTROLLER_WRAPPER"} "$WINDOWS_TARGET" "$@" ;;
+        0) printf 'Wine launch mode: program-only\n'
+           [ -n "$CONTROLLER_WRAPPER" ] || { printf 'program_window_bridge_missing\n' >&2; exit 2; }
+           set -- "$CONTROLLER_WRAPPER" /borderless "$RESOLUTION" "$WINDOWS_TARGET" "$@" ;;
         *) printf 'invalid_wine_virtual_desktop\n' >&2; exit 2 ;;
     esac
     DISPLAY=:0 LC_ALL="$LC_ALL" run_container_wine "$@" >>"${TERMUX_BOX_LAUNCH_LOG:-/dev/null}" 2>&1 &

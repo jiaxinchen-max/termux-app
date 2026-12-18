@@ -77,7 +77,7 @@ public final class ComponentDescriptor {
         }
         this.runtimeBackends = Collections.unmodifiableSet(
             new LinkedHashSet<>(runtimeBackends));
-        if (isDebArtifact(url) && !(this.runtimeBackends.size() == 1 &&
+        if (isDebArtifact(url) && !com.termux.ui.wine.domain.OpenGLComponents.isHost(id) && !(this.runtimeBackends.size() == 1 &&
             this.runtimeBackends.contains(GameRuntimeBackendType.ROOTFS_PROOT))) {
             throw new IllegalArgumentException("deb components require the RootFS PRoot backend");
         }

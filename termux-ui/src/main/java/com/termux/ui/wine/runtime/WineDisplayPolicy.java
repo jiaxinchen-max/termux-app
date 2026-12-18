@@ -1,11 +1,11 @@
 package com.termux.ui.wine.runtime;
 
 import com.termux.ui.wine.domain.RuntimeProfile;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
-import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 
 /** Persist the selection; freeze only numeric geometry into a launch. */
 public final class WineDisplayPolicy {
@@ -14,10 +14,12 @@ public final class WineDisplayPolicy {
 
     private WineDisplayPolicy() { }
 
-    public static String[] resolutions(String current) {
-        List<String> values = new ArrayList<>(Arrays.asList(NATIVE, "960x540", DEFAULT,
-            "1600x900", "1920x1080", "2560x1440"));
-        if (!values.contains(current)) values.add(current);
+    public static String[] resolutions(String current, String... x11Presets) {
+        Set<String> values = new LinkedHashSet<>();
+        values.add(NATIVE);
+        for (String preset : x11Presets) values.add(requireNumeric(preset));
+        values.addAll(Arrays.asList("960x540", DEFAULT, "1600x900", "1920x1080", "2560x1440"));
+        values.add(NATIVE.equals(current) ? NATIVE : requireNumeric(current));
         return values.toArray(new String[0]);
     }
 

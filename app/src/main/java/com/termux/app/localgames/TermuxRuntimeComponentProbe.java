@@ -71,6 +71,14 @@ final class TermuxRuntimeComponentProbe {
                 nonEmpty(new File(glibcDirectory, "lib/libXrandr.so.2")) &&
                 nonEmpty(new File(glibcDirectory, "lib/libfreetype.so.6"));
         }
+        if (com.termux.ui.wine.domain.OpenGLComponents.contains(componentId)) {
+            if (!hasInstallMetadata(componentId, expectedVersion)) return false;
+            try {
+                com.termux.ui.wine.domain.OpenGLComponents.validatePayload(
+                    com.termux.ui.wine.domain.OpenGLComponents.publishedDirectory(termuxFilesDirectory, componentId), componentId);
+                return true;
+            } catch (IOException error) { return false; }
+        }
         if (com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(componentId)) {
             if (!hasInstallMetadata(componentId, expectedVersion)) return false;
             try {
@@ -121,8 +129,7 @@ final class TermuxRuntimeComponentProbe {
                 return nonEmpty(new File(glibcDirectory,
                     "share/fonts/NotoSansCJK-Regular.ttc"));
             case "virgl-mesa":
-                return nonEmpty(new File(glibcDirectory,
-                    "opt/virgl/libvirgl_test_server.so"));
+                return nonEmpty(new File(glibcDirectory, "opt/libs/mesa/virgl-mesa-24.7z"));
             case "wined3d":
                 return new File(glibcDirectory, "opt/libs/d3d").isDirectory() ||
                     new File(glibcDirectory, "opt/prefix/d3d").isDirectory();

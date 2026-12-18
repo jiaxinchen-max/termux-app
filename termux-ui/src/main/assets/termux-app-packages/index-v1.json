@@ -368,7 +368,7 @@
       "type": "dx_wrapper",
       "displayName": "vkd3d",
       "versionName": "vkd3d",
-      "summary": "Vulkan-based Direct3D 8, 9, 10 and 11 translation layer.",
+      "summary": "Direct3D 12 到 Vulkan 的转换组件；需要相应 Wine 与 Vulkan 支持。",
       "framework": "Termux GLIBC",
       "base": false,
       "recommended": false,
@@ -1360,6 +1360,321 @@
       "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/upstream-dxvk-gplasync-v2.1-4/dxvk-gplasync-v2.1-4.tar.gz",
       "size": 8717976,
       "sha256": "85c547af3f1330ac1d3f9f92e1fac74fc3143a6b19fe441f77b687237171b844"
+    },
+    {
+      "id": "virglrenderer-host-1.3.0-3",
+      "category": "runtime",
+      "type": "gpu_driver",
+      "displayName": "VirGLRenderer 1.3.0-3",
+      "versionName": "1.3.0-3",
+      "summary": "Termux 官方 Android Bionic vtest 服务端；使用含实际程序的 virglrenderer-bin 包。",
+      "framework": "VirGLRenderer",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "virglrenderer-host-1.3.0-3",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://packages.termux.dev/apt/termux-main/pool/main/v/virglrenderer-bin/virglrenderer-bin_1.3.0-3_aarch64.deb",
+      "size": 555136,
+      "sha256": "d181b1f318fa23fa7826b476a6a11ca7892f345643f4de1df9b66f1f55face5b"
+    },
+    {
+      "id": "mesa-virgl-18.3.0-devel",
+      "category": "runtime",
+      "type": "gpu_driver",
+      "displayName": "Mesa VirGL 18.3.0-devel",
+      "versionName": "18.3.0-devel",
+      "summary": "AArch64 GLIBC GLX/vtest 客户端；需匹配宿主服务端及 GLIBC 依赖。",
+      "framework": "Mesa VirGL",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "mesa-virgl-18.3.0-devel",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-opengl-resources-20261218-r1/virgl-mesa-18.7z",
+      "size": 2617716,
+      "sha256": "d2b725ffb78d140213f1a6c6830692e4cc6b8c6c3e63eb7118ad40dccca171f0"
+    },
+    {
+      "id": "mesa-virgl-19.1.8",
+      "category": "runtime",
+      "type": "gpu_driver",
+      "displayName": "Mesa VirGL 19.1.8",
+      "versionName": "19.1.8",
+      "summary": "AArch64 GLIBC GLX/vtest 客户端；需匹配宿主服务端及 GLIBC 依赖。",
+      "framework": "Mesa VirGL",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "mesa-virgl-19.1.8",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-opengl-resources-20261218-r1/virgl-mesa-19.7z",
+      "size": 2778834,
+      "sha256": "ae523c272a9b3a11563d6b8fe26f2c6c65c408aa865300eafe603378614448ea"
+    },
+    {
+      "id": "mesa-virgl-22.1.7",
+      "category": "runtime",
+      "type": "gpu_driver",
+      "displayName": "Mesa VirGL 22.1.7",
+      "versionName": "22.1.7",
+      "summary": "AArch64 GLIBC GLX/vtest 客户端；需匹配宿主服务端及 GLIBC 依赖。",
+      "framework": "Mesa VirGL",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "mesa-virgl-22.1.7",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-opengl-resources-20261218-r1/virgl-mesa-22.7z",
+      "size": 3124745,
+      "sha256": "1eb5f4e42eb4e0e5be9f6eebbe4a79a1c87b240bcbcfea30cd354c865bdc4be6"
+    },
+    {
+      "id": "mesa-virgl-24.0.0-devel",
+      "category": "runtime",
+      "type": "gpu_driver",
+      "displayName": "Mesa VirGL 24.0.0-devel",
+      "versionName": "24.0.0-devel",
+      "summary": "AArch64 GLIBC GLX/vtest 客户端；需匹配宿主服务端及 GLIBC 依赖。",
+      "framework": "Mesa VirGL",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "mesa-virgl-24.0.0-devel",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-opengl-resources-20261218-r1/virgl-mesa-24.7z",
+      "size": 2954291,
+      "sha256": "0a337e66d33dd6c3db1b8930a249c27038889da7f29c994f72da10378d643043"
+    },
+    {
+      "id": "virglrenderer-host-1.1.0-19",
+      "category": "runtime",
+      "type": "gpu_driver",
+      "displayName": "VirGLRenderer 1.1.0-19",
+      "versionName": "1.1.0-19",
+      "summary": "Android Bionic AArch64 vtest 服务端；宿主私有安装，需可用 EGL/OpenGL 实现。",
+      "framework": "VirGLRenderer",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "virglrenderer-host-1.1.0-19",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-opengl-resources-20261218-r1/virglrenderer_1.1.0-latest_aarch64.deb",
+      "size": 568724,
+      "sha256": "f8331243e9ee5db9c47f5977e0b51a3bc8307bb8cd4f94bac0a682f6bf89e503"
+    },
+    {
+      "id": "virglrenderer-host-1.1.1-5",
+      "category": "runtime",
+      "type": "gpu_driver",
+      "displayName": "VirGLRenderer 1.1.1-5",
+      "versionName": "1.1.1-5",
+      "summary": "Android Bionic AArch64 vtest 服务端；宿主私有安装，需可用 EGL/OpenGL 实现。",
+      "framework": "VirGLRenderer",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "virglrenderer-host-1.1.1-5",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-opengl-resources-20261218-r1/virglrenderer_1.1.1-latest_aarch64.deb",
+      "size": 584248,
+      "sha256": "46807fa5a12b06739662a8d53d809a11280eee0668a6a441c6b76ae3ecb198ab"
+    },
+    {
+      "id": "shared-wined3d-10.0",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "WineD3D 10.0",
+      "versionName": "10.0",
+      "summary": "独立 Windows OpenGL Direct3D DLL；x86/AMD64 Box64 Wine，需匹配 Wine OpenGL 桥接。",
+      "framework": "WineD3D",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-wined3d-10.0",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-opengl-resources-20261218-r1/wined3d-10.0.tzst",
+      "size": 3509091,
+      "sha256": "6b85af76c76ac11ca08fd96b4547eae3b4fbf11825a93f918fcd9b360b3bdb9e"
+    },
+    {
+      "id": "shared-wined3d-4.13",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "WineD3D 4.13",
+      "versionName": "4.13",
+      "summary": "独立 Windows OpenGL Direct3D DLL；x86/AMD64 Box64 Wine，需匹配 Wine OpenGL 桥接。",
+      "framework": "WineD3D",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-wined3d-4.13",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-opengl-resources-20261218-r1/wined3d-4.13.7z",
+      "size": 1680416,
+      "sha256": "2e130ac675d4530f2a8a2fc26269198b5f8dbc4a80f865a118720e26693695f8"
+    },
+    {
+      "id": "shared-wined3d-4.21",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "WineD3D 4.21",
+      "versionName": "4.21",
+      "summary": "独立 Windows OpenGL Direct3D DLL；x86/AMD64 Box64 Wine，需匹配 Wine OpenGL 桥接。",
+      "framework": "WineD3D",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-wined3d-4.21",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-opengl-resources-20261218-r1/wined3d-4.21.tzst",
+      "size": 2081266,
+      "sha256": "48f2479432faf7b92de35816e007cd5dc0592c4dd2a507872023b0925cf830f3"
+    },
+    {
+      "id": "shared-wined3d-7.2",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "WineD3D 7.2",
+      "versionName": "7.2",
+      "summary": "独立 Windows OpenGL Direct3D DLL；x86/AMD64 Box64 Wine，需匹配 Wine OpenGL 桥接。",
+      "framework": "WineD3D",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-wined3d-7.2",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-opengl-resources-20261218-r1/wined3d-7.2.7z",
+      "size": 1869507,
+      "sha256": "b364c3001ea188c441d88015e5edb334c0446bcc1367392263d620db1a129145"
+    },
+    {
+      "id": "shared-wined3d-7.21",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "WineD3D 7.21",
+      "versionName": "7.21",
+      "summary": "独立 Windows OpenGL Direct3D DLL；x86/AMD64 Box64 Wine，需匹配 Wine OpenGL 桥接。",
+      "framework": "WineD3D",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-wined3d-7.21",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-opengl-resources-20261218-r1/wined3d-7.21.7z",
+      "size": 2583989,
+      "sha256": "2e7db7d2cc9ce6ea3d58d51a0446343a1d2c0393ff4a1078d7be18dc15c37c36"
+    },
+    {
+      "id": "shared-wined3d-7.8",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "WineD3D 7.8",
+      "versionName": "7.8",
+      "summary": "独立 Windows OpenGL Direct3D DLL；x86/AMD64 Box64 Wine，需匹配 Wine OpenGL 桥接。",
+      "framework": "WineD3D",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-wined3d-7.8",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-opengl-resources-20261218-r1/wined3d-7.8.7z",
+      "size": 2474798,
+      "sha256": "c1b0819be33c1b69837154a3bceb73e9ae7d22848cd1fedc36229588312ac6b6"
+    },
+    {
+      "id": "shared-wined3d-8.0.2",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "WineD3D 8.0.2",
+      "versionName": "8.0.2",
+      "summary": "独立 Windows OpenGL Direct3D DLL；x86/AMD64 Box64 Wine，需匹配 Wine OpenGL 桥接。",
+      "framework": "WineD3D",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-wined3d-8.0.2",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-opengl-resources-20261218-r1/wined3d-8.0.2.7z",
+      "size": 2399353,
+      "sha256": "a8add74423d92b56ab0242c83150435be75b79a9f75846c097a36636a233df6b"
+    },
+    {
+      "id": "shared-wined3d-8.20",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "WineD3D 8.20",
+      "versionName": "8.20",
+      "summary": "独立 Windows OpenGL Direct3D DLL；x86/AMD64 Box64 Wine，需匹配 Wine OpenGL 桥接。",
+      "framework": "WineD3D",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-wined3d-8.20",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-opengl-resources-20261218-r1/wined3d-8.20.7z",
+      "size": 2623392,
+      "sha256": "8dcdd8f8d9074638443a861c7acc9295c798e1dde4c482867a45f97027dd981b"
     }
   ]
 }

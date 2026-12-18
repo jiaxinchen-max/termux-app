@@ -1,0 +1,12 @@
+{
+  "package": "mesa-demos-glibc_9.0.0_aarch64.deb",
+  "url": "https://packages-cf.termux.dev/apt/termux-glibc/pool/stable/m/mesa-demos-glibc/mesa-demos-glibc_9.0.0_aarch64.deb",
+  "archiveSha256": "c2c5dcf8fea396b6d693bd545aac77cad91b247f4ba5458905fd4d6aa9307465",
+  "member": "./data/data/com.termux/files/usr/glibc/bin/glxinfo",
+  "bytes": 526544,
+  "sha256": "72141f1fad646f15e65612ff9362ff50bab4368a6ce924d0bbd85e524b633960",
+  "architecture": "AArch64 GLIBC",
+  "upstream": "https://gitlab.freedesktop.org/mesa/demos/-/tree/mesa-demos-9.0.0",
+  "license": "virgl_glxinfo_LICENSE.txt",
+  "purpose": "PRoot minimal image GLX context and selected-client dependency diagnostics; bind outside guest /usr"
+}

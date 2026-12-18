@@ -59,7 +59,14 @@ install_packages \
     libx11-glibc libxext-glibc libxrender-glibc libxrandr-glibc libxfixes-glibc libxcursor-glibc \
     libxi-glibc libxcomposite-glibc libxinerama-glibc libxxf86vm-glibc \
     freetype-glibc fontconfig-glibc libgnutls-glibc \
-    vulkan-icd-loader-glibc libxshmfence-glibc libpulse-glibc alsa-lib-glibc || { emit FAILED; exit 1; }
+    vulkan-icd-loader-glibc libxshmfence-glibc libpulse-glibc alsa-lib-glibc \
+    libexpat-glibc zstd-glibc libdrm-glibc mesa-demos-glibc || { emit FAILED; exit 1; }
+
+# Versioned Bionic servers use host EGL/GL; never install a system virglrenderer
+# package over the private selected versions.
+install_packages libdrm libglvnd mesa libepoxy libx11 || { emit FAILED; exit 1; }
+
+run "$PREFIX/bin/python" "$(dirname "$0")/prepare_virgl_sensors.py" "$PREFIX/glibc" || { emit FAILED; exit 1; }
 
 # Native Wine/Box64 uses glibc clients, independently of the host's Bionic audio
 # service. Accept official library symlinks, but not empty files or broken links.

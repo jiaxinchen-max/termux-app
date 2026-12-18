@@ -293,6 +293,10 @@ fi
         encode /desktop=shell,1280x720; printf '\n'
     fi
     encode 'C:\windows\wine-bridge.exe'; printf '\n'
+    if [ "${TEST_WINE_VIRTUAL_DESKTOP:-1}" = 0 ]; then
+        encode /borderless; printf '\n'
+        encode 1280x720; printf '\n'
+    fi
     encode "G:\\bin folder\\it's game.exe"; printf '\n'
     encode "hello world"; printf '\n'
     encode '$HOME'; printf '\n'

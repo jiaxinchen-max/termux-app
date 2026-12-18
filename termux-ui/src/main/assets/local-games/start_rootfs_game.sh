@@ -25,6 +25,8 @@ SEQUENCE=0
 PROOT_PID=
 DISPLAY_PID=
 VIRGL_PID=
+GUEST_GL_LIBRARY_PATH=/usr/lib/aarch64-linux-gnu
+GUEST_PULSE_SERVER=0
 LOG_TAIL_PID=
 AUDIO_OWNED=0
 TASK_LOCK_OWNED=0
@@ -124,7 +126,7 @@ while IFS= read -r line || [ -n "$line" ]; do
             PENDING_ENV_KEY=$(decode_text "$value") || fail_before_events invalid_launch_spec_base64
             case "$PENDING_ENV_KEY" in ''|[0-9]*|*[!A-Za-z0-9_]*) fail_before_events invalid_launch_environment_key ;; esac
             case "$PENDING_ENV_KEY" in
-                PATH|HOME|USER|LOGNAME|TMPDIR|LD_*|PROOT_*|TERMUX_*|WINEPREFIX|DISPLAY|PULSE_SERVER|SCRIPT_PATH|SPEC_PATH|GAMES_SESSION_SPEC|GAMES_LAUNCH_TOKEN|PB_*|pb_*|pbf_*|pbd_*)
+                OPENGL_*|ogl_*|NATIVE_GL_*|GUEST_GL_*|PATH|HOME|USER|LOGNAME|TMPDIR|LD_*|PROOT_*|TERMUX_*|WINEPREFIX|DISPLAY|PULSE_SERVER|SCRIPT_PATH|SPEC_PATH|GAMES_SESSION_SPEC|GAMES_LAUNCH_TOKEN|PB_*|pb_*|pbf_*|pbd_*)
                     fail_before_events reserved_launch_environment_key
                     ;;
             esac
@@ -289,7 +291,7 @@ terminal_failure() {
 
 cleanup() {
     stop_owned_session || printf '%s\n' 'Session cleanup failed on launcher exit' >&2
-    [ -z "$VIRGL_PID" ] || kill "$VIRGL_PID" 2>/dev/null || true
+    if command -v opengl_stop_server >/dev/null 2>&1; then opengl_stop_server; fi
     [ -z "$DISPLAY_PID" ] || kill "$DISPLAY_PID" 2>/dev/null || true
     if [ "$AUDIO_OWNED" = 1 ]; then
         unset PULSE_SERVER
@@ -343,6 +345,7 @@ manifest_has() {
 MANIFEST_SCHEMA=$(manifest_value schemaVersion 2>/dev/null) || terminal_failure rootfs_runtime_manifest_unsupported
 [ "$(manifest_value baseImage 2>/dev/null)" = ubuntu:resolute ] &&
     [ "$(manifest_value recipeVersion 2>/dev/null)" = 13 ] || terminal_failure rootfs_ubuntu_setup_required
+. "$(dirname "$SCRIPT_PATH")/opengl_runtime.sh"
 case "$MANIFEST_SCHEMA" in 1|2|3) ;; *) terminal_failure rootfs_runtime_manifest_unsupported ;; esac
 if [ "$MANIFEST_SCHEMA" != 1 ]; then
     [ "$(manifest_value runtimeBackend 2>/dev/null)" = rootfs_proot ] || terminal_failure rootfs_runtime_backend_mismatch
@@ -358,13 +361,12 @@ else
         manifest_has runtimePackages "$WINE_PACKAGE" || terminal_failure rootfs_runtime_package_missing ;;
     esac
     case "$DX_WRAPPER" in custom-dxvk-?*|shared-dxvk-3.2.1|shared-dxvk-3.1.1|shared-dxvk-3.0.2|shared-dxvk-2.7.1|shared-dxvk-2.6.2|shared-dxvk-2.5.3|shared-dxvk-2.4.1|shared-dxvk-2.3.1|shared-dxvk-2.2|shared-dxvk-2.1|shared-dxvk-2.0|shared-dxvk-gplasync-3.1.1-1|shared-dxvk-gplasync-3.0-1|shared-dxvk-gplasync-2.7.1-1|shared-dxvk-gplasync-2.6.2-1|shared-dxvk-gplasync-2.5.3-1|shared-dxvk-gplasync-2.4.1-1|shared-dxvk-gplasync-2.3.1-1|shared-dxvk-gplasync-2.1-4) ;; *)
-        manifest_has dxWrappers "$DX_WRAPPER" || terminal_failure rootfs_dx_wrapper_missing ;;
+        opengl_is_wined3d "$DX_WRAPPER" || manifest_has dxWrappers "$DX_WRAPPER" || terminal_failure rootfs_dx_wrapper_missing ;;
     esac
 fi
-manifest_has graphicsDrivers "$GRAPHICS_DRIVER" || terminal_failure rootfs_graphics_driver_missing
-case "$GRAPHICS_DRIVER:$DX_WRAPPER" in
-    rootfs-virgl-mesa:rootfs_dxvk_*|rootfs-virgl-mesa:custom-dxvk-*|rootfs-virgl-mesa:shared-dxvk-*)
-        terminal_failure runtime_combination_unsupported:virgl_dxvk ;;
+opengl_is_client "$GRAPHICS_DRIVER" || manifest_has graphicsDrivers "$GRAPHICS_DRIVER" || terminal_failure rootfs_graphics_driver_missing
+case "$GRAPHICS_DRIVER" in rootfs-virgl-mesa|mesa-virgl-*)
+    case "$DX_WRAPPER" in rootfs-wined3d) ;; *) opengl_is_wined3d "$DX_WRAPPER" || terminal_failure runtime_combination_unsupported:virgl_vulkan ;; esac ;;
 esac
 warmup_fail() { terminal_failure "$1" null true; }
 . "$(dirname "$SCRIPT_PATH")/rootfs_prefix_warmup.sh"
@@ -468,6 +470,8 @@ run_rootfs_command() {
             -r "$ROOTFS_CANONICAL" \
             -b /dev -b /proc -b /sys \
             -b "$TERMUX_FILES_DIR/usr/tmp:/tmp" \
+            -b "$TERMUX_FILES_DIR/usr/tmp:/data/data/com.termux/files/usr/tmp" \
+            -b "$(dirname "$SCRIPT_PATH")/opengl-tools:/opt/games-runtime/diagnostics" \
             -b "$HOME_PATH:/root" \
             -b "$ROOT_CANONICAL:$GUEST_GAME_ROOT" \
             -b "$PREFIX_PATH:$GUEST_PREFIX" \
@@ -478,6 +482,7 @@ run_rootfs_command() {
             FONTCONFIG_PATH=/etc/fonts FONTCONFIG_FILE=/etc/fonts/fonts.conf \
             XDG_DATA_DIRS=/usr/local/share:/usr/share DISPLAY=:0 PULSE_SERVER=127.0.0.1 \
             WINEPREFIX="$GUEST_PREFIX" \
+            LD_LIBRARY_PATH="$GUEST_GL_LIBRARY_PATH" \
             BOX64_LD_LIBRARY_PATH="$GUEST_BOX64_LIBRARY_PATH" \
             "$@"
     else
@@ -485,6 +490,8 @@ run_rootfs_command() {
             -r "$ROOTFS_CANONICAL" \
             -b /dev -b /proc -b /sys \
             -b "$TERMUX_FILES_DIR/usr/tmp:/tmp" \
+            -b "$TERMUX_FILES_DIR/usr/tmp:/data/data/com.termux/files/usr/tmp" \
+            -b "$(dirname "$SCRIPT_PATH")/opengl-tools:/opt/games-runtime/diagnostics" \
             -b "$HOME_PATH:/root" \
             -b "$ROOT_CANONICAL:$GUEST_GAME_ROOT" \
             -b "$PREFIX_PATH:$GUEST_PREFIX" \
@@ -495,6 +502,7 @@ run_rootfs_command() {
             PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
             FONTCONFIG_PATH=/etc/fonts FONTCONFIG_FILE=/etc/fonts/fonts.conf \
             XDG_DATA_DIRS=/usr/local/share:/usr/share DISPLAY=:0 WINEPREFIX="$GUEST_PREFIX" \
+            LD_LIBRARY_PATH="$GUEST_GL_LIBRARY_PATH" \
             BOX64_LD_LIBRARY_PATH="$GUEST_BOX64_LIBRARY_PATH" \
             "$@"
     fi
@@ -575,12 +583,18 @@ apply_rootfs_game_options() {
 
 emit RUNNING STARTING_DISPLAY 45 null '' false starting_display
 case "$GRAPHICS_DRIVER" in
-    rootfs-virgl-mesa)
+    mesa-virgl-24.0.0-devel|mesa-virgl-22.1.7|mesa-virgl-19.1.8|mesa-virgl-18.3.0-devel|rootfs-virgl-mesa)
         export GALLIUM_DRIVER=virpipe
-        VIRGL_SERVER="$TERMUX_FILES_DIR/usr/glibc/opt/virgl/libvirgl_test_server.so"
-        [ -x "$VIRGL_SERVER" ] || terminal_failure virgl_server_missing null true
-        TMPDIR="$TERMUX_FILES_DIR/usr/tmp" "$VIRGL_SERVER" >> "$LOG_PATH" 2>&1 &
-        VIRGL_PID=$!
+        unset LIBGL_ALWAYS_SOFTWARE MESA_LOADER_DRIVER_OVERRIDE VK_ICD_FILENAMES VK_DRIVER_FILES
+        if opengl_is_client "$GRAPHICS_DRIVER"; then
+            GUEST_GL_LIBRARY_PATH="/opt/games-runtime/$GRAPHICS_DRIVER/lib:/usr/lib/aarch64-linux-gnu"
+            export BOX64_LIBGL="/opt/games-runtime/$GRAPHICS_DRIVER/lib/libGL.so.1"
+            ogl_client_host=$(proot_binding_host_path "$BOX64_LIBGL") || terminal_failure rootfs_binding_missing
+            [ -s "$ogl_client_host" ] || terminal_failure virgl_client_library_missing
+        else
+            export BOX64_LIBGL=libGL.so.1
+        fi
+        export VTEST_SOCKET_NAME=/data/data/com.termux/files/usr/tmp/.virgl_test
         ;;
     rootfs-llvmpipe)
         export LIBGL_ALWAYS_SOFTWARE=1
@@ -600,6 +614,17 @@ x_server_start :0 "$LOG_PATH"
 DISPLAY_PID=$X_SERVER_PID
 x_server_wait_ready :0 || terminal_failure x_server_not_ready null true
 x_server_log_dimensions :0 "$RESOLUTION" "$WINE_PACKAGE" "$LOG_PATH"
+case "$GRAPHICS_DRIVER" in rootfs-virgl-mesa|mesa-virgl-*)
+    ogl_host=${GAMES_VIRGL_RENDERER_ID:-}
+    if opengl_is_client "$GRAPHICS_DRIVER" && [ -z "$ogl_host" ]; then ogl_host=virglrenderer-host-1.3.0-3; fi
+    opengl_start_server "$ogl_host" "$LOG_PATH" || terminal_failure virgl_server_not_ready null true
+    printf 'VirGL client: id=%s libGL=%s\n' "$GRAPHICS_DRIVER" "$BOX64_LIBGL" >> "$LOG_PATH"
+    [ -x "$(dirname "$SCRIPT_PATH")/opengl-tools/glxinfo" ] || terminal_failure virgl_diagnostics_missing null true
+    # The original tool names Termux's GLIBC interpreter; execute with the guest loader.
+    rootfs_probe_gl() { (run_rootfs_command /usr/bin/timeout 15 /lib/ld-linux-aarch64.so.1 /opt/games-runtime/diagnostics/glxinfo -B); }
+    opengl_probe_renderer rootfs_probe_gl || terminal_failure virgl_context_probe_failed null true
+    ;;
+esac
 
 emit RUNNING STARTING_AUDIO 60 null '' false starting_audio
 GUEST_PULSE_SERVER=0
@@ -658,12 +683,21 @@ esac
 
 # Each launch rewrites only this profile's prefix, clearing the previous D3D layer.
 clear_rootfs_dx_dlls() {
-    for managed_dll in d3d8 d3d9 d3d10 d3d10_1 d3d10core d3d11 dxgi d3d12 d3d12core; do
+    for managed_dll in d3d8 d3d9 d3d10 d3d10_1 d3d10core d3d11 dxgi d3d12 d3d12core ddraw wined3d; do
         rm -f "$PREFIX_PATH/drive_c/windows/system32/$managed_dll.dll" \
             "$PREFIX_PATH/drive_c/windows/syswow64/$managed_dll.dll" || terminal_failure rootfs_dx_cleanup_failed
     done
 }
 case "$DX_WRAPPER" in
+    shared-wined3d-10.0|shared-wined3d-8.20|shared-wined3d-8.0.2|shared-wined3d-7.21|shared-wined3d-7.8|shared-wined3d-7.2|shared-wined3d-4.21|shared-wined3d-4.13)
+        [ "$RUNTIME_TRANSLATOR" = box64 ] || terminal_failure wined3d_requires_box64
+        ogl_64=$(rootfs_component_host "/opt/games-runtime/$DX_WRAPPER/system32") || terminal_failure rootfs_binding_missing
+        ogl_32=$(rootfs_component_host "/opt/games-runtime/$DX_WRAPPER/syswow64") || terminal_failure rootfs_binding_missing
+        opengl_require_dll_pair "$ogl_64" "$ogl_32" || terminal_failure wined3d_payload_missing
+        clear_rootfs_dx_dlls
+        opengl_copy_dll_pair "$ogl_64" "$ogl_32" "$PREFIX_PATH" || terminal_failure wined3d_activation_failed
+        export WINEDLLOVERRIDES='d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi,ddraw,wined3d=n;d3d12,d3d12core=b'
+        ;;
     rootfs_dxvk_*|custom-dxvk-?*|shared-dxvk-3.2.1|shared-dxvk-3.1.1|shared-dxvk-3.0.2|shared-dxvk-2.7.1|shared-dxvk-2.6.2|shared-dxvk-2.5.3|shared-dxvk-2.4.1|shared-dxvk-2.3.1|shared-dxvk-2.2|shared-dxvk-2.1|shared-dxvk-2.0|shared-dxvk-gplasync-3.1.1-1|shared-dxvk-gplasync-3.0-1|shared-dxvk-gplasync-2.7.1-1|shared-dxvk-gplasync-2.6.2-1|shared-dxvk-gplasync-2.5.3-1|shared-dxvk-gplasync-2.4.1-1|shared-dxvk-gplasync-2.3.1-1|shared-dxvk-gplasync-2.1-4)
         # The dxWrapper value doubles as the install dir name set up by setup-container.sh.
         case "$DX_WRAPPER" in custom-dxvk-*)
@@ -702,11 +736,11 @@ case "$DX_WRAPPER" in
             DXVK_FILE_COUNT=$((DXVK_FILE_COUNT + 1))
         done
         [ "$DXVK_FILE_COUNT" -gt 0 ] || terminal_failure rootfs_dxvk_payload_missing null true
-        export WINEDLLOVERRIDES='d3d8,d3d9,d3d10core,d3d11,dxgi=n;d3d12,d3d12core=b'
+        export WINEDLLOVERRIDES='d3d8,d3d9,d3d10core,d3d11,dxgi=n;d3d12,d3d12core,ddraw,wined3d=b'
         ;;
     rootfs-wined3d)
         clear_rootfs_dx_dlls
-        export WINEDLLOVERRIDES='d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi,d3d12,d3d12core=b'
+        export WINEDLLOVERRIDES='d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi,d3d12,d3d12core,ddraw,wined3d=b'
         ;;
     *) terminal_failure rootfs_dx_wrapper_missing null true ;;
 esac
@@ -717,7 +751,8 @@ if [ "$DESKTOP_ONLY" = 1 ]; then
     [ -z "$WINE_SHARED_SOURCE" ] || shared_guest_target=/sdcard
     wine_shared_storage_drive "$PREFIX_PATH" "$shared_guest_target" "$GAME_ROOT" >> "$LOG_PATH" 2>&1 || true
 fi
-[ -n "${GAMES_DLL_D3D:-}" ] && export WINEDLLOVERRIDES="d3d8,d3d9,d3d10core,d3d11,dxgi=${GAMES_DLL_D3D}"
+[ -z "${GAMES_DLL_D3D:-}" ] || printf 'Explicit Direct3D DLL override: %s supersedes selected layer\n' "$GAMES_DLL_D3D" >> "$LOG_PATH"
+[ -n "${GAMES_DLL_D3D:-}" ] && export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}d3d8,d3d9,d3d10core,d3d11,dxgi=${GAMES_DLL_D3D}"
 [ -n "${GAMES_DLL_DSOUND:-}" ] && export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}dsound=${GAMES_DLL_DSOUND}"
 [ -n "${GAMES_DLL_DMUSIC:-}" ] && export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}dmusic=${GAMES_DLL_DMUSIC}"
 [ -n "${GAMES_DLL_DSHOW:-}" ] && export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}quartz=${GAMES_DLL_DSHOW}"
@@ -776,12 +811,13 @@ else
     if [ "$WINE_FILE_BROWSER" = 0 ] && [ -n "$CONTROLLER_WRAPPER" ]; then
         GAME_TARGET=$(games_controller_windows_target "$GUEST_EXECUTABLE")
     fi
-    set -- ${CONTROLLER_WRAPPER:+"$CONTROLLER_WRAPPER"} "$GAME_TARGET" "$@"
     if [ "${GAMES_WINE_VIRTUAL_DESKTOP:-1}" = 1 ]; then
         printf 'Wine launch mode: virtual-desktop (%s)\n' "$RESOLUTION" >> "$LOG_PATH"
-        set -- explorer "/desktop=shell,$RESOLUTION" "$@"
+        set -- explorer "/desktop=shell,$RESOLUTION" ${CONTROLLER_WRAPPER:+"$CONTROLLER_WRAPPER"} "$GAME_TARGET" "$@"
     else
         printf 'Wine launch mode: program-only\n' >> "$LOG_PATH"
+        [ -n "$CONTROLLER_WRAPPER" ] || terminal_failure program_window_bridge_missing
+        set -- "$CONTROLLER_WRAPPER" /borderless "$RESOLUTION" "$GAME_TARGET" "$@"
     fi
     if [ "$RUNTIME_TRANSLATOR" != hangover ]; then set -- "$GUEST_WINE" "$@"; fi
 fi
