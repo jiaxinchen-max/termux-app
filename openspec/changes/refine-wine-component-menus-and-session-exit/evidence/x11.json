@@ -1,0 +1,26 @@
+{
+  "passed": [
+    {
+      "mode": "child",
+      "input": "XTest",
+      "events": "pid=784\naffinity=15\narg0=child\ncwd=Z:\\tmp\\wb-ywojrqnf\nhwnd=786578\nfocused=786578\nsize=0\ngeometry=784,786578,104,149,492,297,349110272,256,1\ngeometry=784,786578,0,0,492,297,2483027968,0,1\nmouse-down\nmouse-position=300,200\nmouse-foreground=1\nmouse-up\nkey-down=65\nkey-up=65\n",
+      "fixture": "/tmp/wb-ywojrqnf"
+    },
+    {
+      "mode": "inactive",
+      "input": "XTest",
+      "events": "pid=804\naffinity=15\narg0=inactive\ncwd=Z:\\tmp\\wb-2wrul69a\nhwnd=786572\nsize=0\ngeometry=804,786572,104,149,492,297,349110272,256,1\nfocused=786572\ngeometry=804,786572,0,0,492,297,2483027968,0,1\nmouse-down\nmouse-position=300,200\nmouse-foreground=1\nmouse-up\nkey-down=65\nkey-up=65\n",
+      "fixture": "/tmp/wb-2wrul69a"
+    },
+    {
+      "mode": "inactive",
+      "foreground_guard": "external",
+      "fixture": "/tmp/wb-_d0vsrcz"
+    },
+    {
+      "mode": "inactive",
+      "foreground_guard": "dialog",
+      "fixture": "/tmp/wb-hnt3t9rc"
+    }
+  ]
+}

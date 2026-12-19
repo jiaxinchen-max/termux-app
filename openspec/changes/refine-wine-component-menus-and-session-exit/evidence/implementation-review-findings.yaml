@@ -1,0 +1,16 @@
+schema: review_findings_v1
+change_id: refine-wine-component-menus-and-session-exit
+stage: Implementation
+review_mode: DirectSelfReview_NotIndependent
+decision: READY_FOR_MANUAL_DEVICE_ACCEPTANCE
+open_must_fix: 0
+findings: []
+reviewed:
+  - DXVK双入口的在线/Host/旧自定义候选、显式导入家族标识、当前选中与后端兼容约束
+  - 根目标退出、Job成员与完整系统路径、未知/隐藏后代保留、有限稳定确认、原退出码和所属清理
+  - 无桌面冻结配置、终态幂等处理、确认框并发和后台不抢前台
+  - Turnip新版v6.6展示、旧版名称/优先级恢复基线、资源身份保持、内置PE重编与APK字节核对
+limitations:
+  - 新APK尚未由用户手动安装，小米11/PRoot/Hangover最终验收待完成
+  - 主机Wine测试不等于Android端到端验收
+  - Harness严格脚本缺失；未执行独立评审

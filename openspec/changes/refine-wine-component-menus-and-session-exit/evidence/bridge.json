@@ -1,0 +1,24 @@
+{
+  "passed": [
+    "Executable path with spaces/Unicode, CLI quotes, empty arguments and working directory",
+    "Java-compatible process list, PID, memory and affinity fields",
+    "Second bridge fails before target launch and does not steal active UDP port",
+    "Malformed, oversized and unknown datagrams rejected; server remains usable",
+    "Set affinity by PID and process name",
+    "Window restore/foreground by name and HWND; mouse, wheel, key and cursor feedback",
+    "Absolute mouse coordinates preserve unsigned 16-bit range",
+    "UDP execute and force terminate by process name",
+    "Natural root completion and clean bridge exit",
+    "Job survives fast launcher/relay exit, tracks grandchild, ignores unrelated process; CLI affinity inherited",
+    "EXIT stops bridge and owned Job",
+    "Missing/invalid targets fail without alternate program or fallback",
+    "Target exit code is propagated"
+  ],
+  "fixture_directories": [
+    "/tmp/wb-grl0827h",
+    "/tmp/wb-0zng71re",
+    "/tmp/wb-ptm_q0kq",
+    "/tmp/wb-l9a1tvne"
+  ],
+  "wine": "/usr/lib/wine/wine64"
+}

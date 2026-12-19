@@ -1,0 +1,10 @@
+{
+  "passed": [
+    "Desktop mode still waits for its owned desktop helper",
+    "Program-only finishes with root exit47 despite a live owned Wine explorer",
+    "launcher: live game descendant/minimized or headless process keeps session alive",
+    "headless-launcher: live game descendant/minimized or headless process keeps session alive",
+    "window: live game descendant/minimized or headless process keeps session alive",
+    "A helper basename outside the Wine system directories never triggers automatic cleanup"
+  ]
+}

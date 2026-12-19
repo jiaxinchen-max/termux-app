@@ -1,0 +1,16 @@
+{
+  "apk": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "bytes": 55893175,
+  "sha256": "c4291c70b8a6e832138122764a21656f22a99a8163ccbeeaaba51b5a3ef503ab",
+  "native_abis": [
+    "arm64-v8a"
+  ],
+  "bridge_sha256": "d19bef36def11546b170eac75f8c0f9736cea3d8fc19be4da5d0a1b3cc34904f",
+  "packaged_assets_match": true,
+  "component_resource_fields_unchanged": true,
+  "legacy_turnip_entry_unchanged": true,
+  "mesa27_display_name": "Turnip v6.6",
+  "testOnly": false,
+  "signer_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+  "manual_device_acceptance": "Pending"
+}

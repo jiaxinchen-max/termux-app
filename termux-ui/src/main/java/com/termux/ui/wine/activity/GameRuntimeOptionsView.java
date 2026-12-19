@@ -843,8 +843,16 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     private void openVersions(CustomRuntimeComponent.Kind kind, String current,
             @Nullable RuntimeTranslator locked, ChoiceCallback callback) {
-        listener.onSelectRuntimeComponent(RuntimeComponentVersionsActivity.createSelectIntent(
-            getContext(), kind, profile.getRuntimeBackendType(), current, locked), value -> {
+        openVersions(kind, current, locked, callback, null);
+    }
+
+    private void openVersions(CustomRuntimeComponent.Kind kind, String current,
+            @Nullable RuntimeTranslator locked, ChoiceCallback callback,
+            @Nullable com.termux.ui.wine.domain.DxvkFamily family) {
+        Intent intent = RuntimeComponentVersionsActivity.createSelectIntent(
+            getContext(), kind, profile.getRuntimeBackendType(), current, locked);
+        if (family != null) intent.putExtra(RuntimeComponentVersionsActivity.EXTRA_DXVK_FAMILY, family.name());
+        listener.onSelectRuntimeComponent(intent, value -> {
                 callback.choose(value);
                 refreshComponentLabels(kind);
                 render();
@@ -986,6 +994,8 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     private String componentLabel(String value) {
         if (value == null || value.isEmpty()) return s(R.string.component_versions_default_translator);
+        if (com.termux.ui.wine.runtime.NativeTurnipVersions.MESA_27.equals(value))
+            return com.termux.ui.wine.runtime.NativeTurnipVersions.displayName(value);
         for (CustomRuntimeComponent entry : customEntries) if (entry.getId().equals(value)) return entry.getDisplayName();
         for (RuntimeComponentVariant entry : installedVariants) if (entry.getId().equals(value)) return entry.getDisplayName();
         if (componentIndex != null && componentIndex.find(value).isPresent()) return componentIndex.find(value).get().getDisplayName();
@@ -1039,8 +1049,17 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     private void renderDxFamily() {
         pageTitle(s(R.string.local_game_runtime_common_dx));
         boolean rootfs = profile.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT;
-        addRow("DXVK", componentSummary(CustomRuntimeComponent.Kind.DXVK), true,
-            view -> selectDxVersions(CustomRuntimeComponent.Kind.DXVK));
+        for (com.termux.ui.wine.domain.DxvkFamily family : com.termux.ui.wine.domain.DxvkFamily.values()) {
+            String summary = componentSummary(CustomRuntimeComponent.Kind.DXVK);
+            if (family != com.termux.ui.wine.domain.DxvkFamily.of(profile.getDxWrapper(), summary)) summary = "";
+            addRow(family.displayName(), summary, true, view -> {
+                if (profile.getGraphicsDriver().contains("virgl")) {
+                    Toast.makeText(getContext(), R.string.component_versions_vulkan_required, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                openVersions(CustomRuntimeComponent.Kind.DXVK, profile.getDxWrapper(), null, this::selectDx, family);
+            });
+        }
         if (!rootfs) addRow("VKD3D", componentSummary(CustomRuntimeComponent.Kind.VKD3D), true,
             view -> selectDxVersions(CustomRuntimeComponent.Kind.VKD3D));
         String builtin = rootfs ? "rootfs-wined3d" : "wined3d";

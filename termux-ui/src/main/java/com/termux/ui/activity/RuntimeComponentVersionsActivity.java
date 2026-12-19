@@ -46,6 +46,8 @@ import com.termux.ui.domain.CustomComponentInstallTaskState;
 import com.termux.ui.domain.CustomRuntimeComponent;
 import com.termux.ui.wine.domain.GameRuntimeBackendType;
 import com.termux.ui.wine.domain.RuntimeTranslator;
+import com.termux.ui.wine.domain.DxvkFamily;
+import com.termux.ui.wine.runtime.NativeTurnipVersions;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -69,6 +71,7 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
     public static final String EXTRA_SELECTION_ID = "com.termux.ui.extra.COMPONENT_SELECTION_ID";
     public static final String EXTRA_KIND = "component.kind";
     public static final String EXTRA_BACKEND = "component.backend";
+    public static final String EXTRA_DXVK_FAMILY = "component.dxvk_family";
     private static final String EXTRA_MODE = "component.mode";
     private static final String EXTRA_LOCKED_TRANSLATOR = "component.locked_translator";
     private enum Mode { MANAGE, SELECT }
@@ -94,6 +97,7 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
     private GameRuntimeBackendType backend;
     private RuntimeTranslator locked;
     private Mode mode;
+    private DxvkFamily dxvkFamily;
     private String selected;
     private String pendingCustomId;
     private GameStoragePaths paths;
@@ -141,6 +145,9 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
             kind = CustomRuntimeComponent.Kind.valueOf(getIntent().getStringExtra(EXTRA_KIND));
             backend = GameRuntimeBackendType.fromStorageValue(getIntent().getStringExtra(EXTRA_BACKEND));
             mode = Mode.valueOf(getIntent().getStringExtra(EXTRA_MODE));
+            String family = getIntent().getStringExtra(EXTRA_DXVK_FAMILY);
+            dxvkFamily = kind == CustomRuntimeComponent.Kind.DXVK && family != null
+                ? DxvkFamily.valueOf(family) : null;
             String value = getIntent().getStringExtra(EXTRA_LOCKED_TRANSLATOR);
             locked = value == null ? null : RuntimeTranslator.fromStorageValue(value);
             if (!RuntimeComponentVersions.supports(kind, backend)) throw new IllegalArgumentException("component_scope_unsupported");
@@ -167,7 +174,7 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(color(R.color.local_games_background));
         toolbar = new Toolbar(this);
-        toolbar.setTitle(getString(R.string.component_versions_title, RuntimeComponentVersions.displayName(kind)));
+        toolbar.setTitle(getString(R.string.component_versions_title, familyTitle()));
         toolbar.setSubtitle(backend == GameRuntimeBackendType.ROOTFS_PROOT ? "PRoot" : "Native");
         toolbar.setTitleTextColor(color(R.color.local_games_on_surface));
         toolbar.setSubtitleTextColor(color(R.color.local_games_on_surface_secondary));
@@ -230,6 +237,18 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
         }
     }
 
+    private String familyTitle() {
+        return dxvkFamily == null ? RuntimeComponentVersions.displayName(kind) : dxvkFamily.displayName();
+    }
+
+    private boolean acceptsFamily(String id, String name) {
+        return dxvkFamily == null || dxvkFamily == DxvkFamily.of(id, name);
+    }
+
+    private String componentName(String id, String name) {
+        return NativeTurnipVersions.MESA_27.equals(id) ? NativeTurnipVersions.displayName(id) : name;
+    }
+
     private void reload() {
         if (loading || isFinishing() || isDestroyed()) return;
         loading = true;
@@ -238,13 +257,18 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
                 List<Row> installed = new ArrayList<>();
                 List<Row> online = new ArrayList<>();
                 Map<String, Row> unique = new LinkedHashMap<>();
+                String selectedName = selected;
                 for (RuntimeComponentVariant entry : LocalGames.requireHost(this)
                     .listInstalledRuntimeComponentVariants(kind, backend)) {
                     if (entry.getKind() != kind || entry.getBackendType() != backend) throw new IOException("component_variant_scope_mismatch");
-                    unique.put(entry.getId(), new Row(entry.getId(), entry.getDisplayName(), null, null, true));
+                    if (entry.getId().equals(selected)) selectedName = entry.getDisplayName();
+                    if (!acceptsFamily(entry.getId(), entry.getDisplayName())) continue;
+                    unique.put(entry.getId(), new Row(entry.getId(), componentName(entry.getId(), entry.getDisplayName()), null, null, true));
                 }
                 for (CustomRuntimeComponent entry : customComponents.list()) {
                     if (!RuntimeComponentVersions.accepts(entry, kind, backend, locked)) continue;
+                    if (entry.getId().equals(selected)) selectedName = entry.getDisplayName();
+                    if (!acceptsFamily(entry.getId(), entry.getDisplayName())) continue;
                     boolean available = CustomComponentInstallation.isAvailable(paths, entry);
                     Row row = new Row(entry.getId(), entry.getDisplayName(), null, null, available);
                     row.custom = entry;
@@ -286,6 +310,8 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
                     new FileComponentTaskRepository(storage.getTasksDirectory()), receipts).load()) {
                     ComponentDescriptor descriptor = item.getDescriptor();
                     if (!RuntimeComponentVersions.accepts(descriptor, kind, backend, locked)) continue;
+                    if (descriptor.getId().equals(selected)) selectedName = descriptor.getDisplayName();
+                    if (!acceptsFamily(descriptor.getId(), descriptor.getDisplayName())) continue;
                     InstalledComponent receipt = receipts.read(descriptor.getId()).getActive().orElse(null);
                     boolean available = receipt != null &&
                         receipt.getDirectory().isDirectory();
@@ -300,13 +326,15 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
                     }
                     String selectionId = RuntimeComponentVersions.catalogSelectionId(descriptor, kind, backend);
                     ComponentTask task = item.getTask().orElse(null);
-                    Row row = new Row(selectionId, descriptor.getDisplayName(), descriptor, task, available);
+                    Row row = new Row(selectionId, componentName(selectionId, descriptor.getDisplayName()), descriptor, task, available);
                     if (selectionId != null && available) unique.put(selectionId, row);
                     else if (!available) online.add(row);
                 }
                 installed.addAll(unique.values());
+                String scopedSelection = acceptsFamily(selected, selectedName) ? selected : "";
                 runOnUiThread(() -> {
                     loading = false;
+                    selected = scopedSelection;
                     if (!isDestroyed() && !isFinishing()) render(installed, online);
                     if (resumed) handler.postDelayed(refresh, 1500);
                 });
@@ -337,7 +365,7 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
             signature = null;
             Toast.makeText(this, R.string.component_versions_selection_unavailable, Toast.LENGTH_LONG).show();
         }
-        toolbar.setTitle(getString(R.string.component_versions_title, RuntimeComponentVersions.displayName(kind)));
+        toolbar.setTitle(getString(R.string.component_versions_title, familyTitle()));
         StringBuilder next = new StringBuilder();
         for (Row row : installed) next.append(row.id).append(row.name).append(row.description).append(row.task == null ? "" : row.task.getState());
         for (Row row : online) next.append(row.id).append(row.available)
@@ -560,7 +588,7 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
         name.setHintTextColor(color(R.color.local_games_on_surface_secondary));
         form.addView(name);
         new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
-            .setTitle(getString(R.string.component_versions_title, RuntimeComponentVersions.displayName(kind)))
+            .setTitle(getString(R.string.component_versions_title, familyTitle()))
             .setView(scrollable(form))
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.local_games_custom_component_add_action, (dialog, which) -> {
@@ -583,7 +611,8 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
             .replaceAll("[^a-z0-9]+", "-").replaceAll("^-+|-+$", "");
         if (slug.isEmpty()) slug = "build";
         if (slug.length() > 64) slug = slug.substring(0, 64);
-        String componentId = "custom-" + kind.name().toLowerCase(Locale.ROOT) + "-"
+        String componentId = (kind == CustomRuntimeComponent.Kind.DXVK && dxvkFamily != null
+            ? dxvkFamily.customIdPrefix() : "custom-" + kind.name().toLowerCase(Locale.ROOT) + "-")
             + (backend == GameRuntimeBackendType.ROOTFS_PROOT ? "proot-" : "native-") + slug;
         try {
             if (customComponents.find(componentId).isPresent()) {

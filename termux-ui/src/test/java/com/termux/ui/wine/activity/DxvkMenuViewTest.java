@@ -1,0 +1,124 @@
+package com.termux.ui.wine.activity;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+import com.termux.ui.R;
+import com.termux.ui.activity.RuntimeComponentVersionsActivity;
+import com.termux.ui.api.*;
+import com.termux.ui.data.GameStoragePaths;
+import com.termux.ui.domain.CustomRuntimeComponent;
+import com.termux.ui.wine.data.*;
+import com.termux.ui.wine.domain.*;
+import java.io.File;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.Consumer;
+import org.junit.*;
+import org.junit.runner.RunWith;
+import org.robolectric.*;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.*;
+import org.robolectric.util.ReflectionHelpers;
+import static org.junit.Assert.*;
+
+@RunWith(RobolectricTestRunner.class) @Config(sdk=30) @LooperMode(LooperMode.Mode.PAUSED)
+public class DxvkMenuViewTest {
+    private ActivityController<Activity> host;
+    private GameRuntimeOptionsView options;
+    private ActivityController<RuntimeComponentVersionsActivity> versions;
+    private Intent opened;
+
+    @Before public void setup() {
+        LocalGames.install(context -> new LocalGamesHost() {
+            @Override public boolean isRuntimeAvailable() { return true; }
+            @Override public void forceStopRuntimeProcesses(List<String> scopes) { }
+            @Override public List<RuntimeComponentVariant> listInstalledRuntimeComponentVariants(
+                    CustomRuntimeComponent.Kind kind, GameRuntimeBackendType backend) {
+                if (kind != CustomRuntimeComponent.Kind.DXVK) return Collections.emptyList();
+                return Arrays.asList(new RuntimeComponentVariant("vendor-dxvk-one", "Vendor DXVK", kind, backend),
+                    new RuntimeComponentVariant("vendor-dxvk-gplasync-two", "Vendor GPL Async", kind, backend));
+            }
+        });
+        host = Robolectric.buildActivity(Activity.class);
+        host.get().setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+        host.setup();
+    }
+
+    private void settle(Object target) throws Exception {
+        ((ExecutorService) ReflectionHelpers.getField(target, "ioExecutor")).submit(() -> {}).get(10, TimeUnit.SECONDS);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    @After public void release() {
+        if (versions != null) versions.close();
+        if (options != null) options.release();
+        host.close();
+    }
+
+    @Test public void separateEntriesOpenTheCorrectFamilyWithoutChangingTheProfile() throws Exception {
+        GameStoragePaths paths = new GameStoragePaths(host.get().getFilesDir());
+        File root = new File(host.get().getFilesDir(), "dxvk-menu-test"); root.mkdirs();
+        new FileGameRepository(paths.getLibraryDirectory()).save(new Game("dxvk-menu", "Menu test",
+            root.toURI().toString(), "game.exe", ".", Collections.emptyList(), "", 0));
+        new FileRuntimeProfileRepository(paths.getProfilesDirectory()).save(
+            RuntimeProfilePresets.create("dxvk-menu", RuntimeProfilePreset.RECOMMENDED));
+        options = new GameRuntimeOptionsView(host.get(), "dxvk-menu", new GameRuntimeOptionsView.Listener() {
+            @Override public void onRuntimeOptionsClosed() { }
+            @Override public void onRuntimeOptionsSaved(String id, boolean rootfs) { }
+            @Override public void onSelectRuntimeComponent(Intent intent, Consumer<String> callback) { opened = intent; }
+        });
+        host.get().setContentView(options);
+        settle(options);
+        ReflectionHelpers.callInstanceMethod(options, "renderDxFamily");
+        String original = options.getProfileForSave().getDxWrapper();
+        for (DxvkFamily family : DxvkFamily.values()) {
+            View row = find(options, family.displayName());
+            assertNotNull(row);
+            while (!row.isClickable()) row = (View) row.getParent();
+            row.performClick();
+            assertEquals(family.name(), opened.getStringExtra(RuntimeComponentVersionsActivity.EXTRA_DXVK_FAMILY));
+            assertEquals(original, options.getProfileForSave().getDxWrapper());
+        }
+    }
+
+    @Test public void versionPickerFiltersOnlineAndHostItemsAndClearsOtherFamilySelection() throws Exception {
+        Intent intent = RuntimeComponentVersionsActivity.createSelectIntent(host.get(), CustomRuntimeComponent.Kind.DXVK,
+            GameRuntimeBackendType.GLIBC_TERMUX_BOX, "shared-dxvk-3.2.1", null)
+            .putExtra(RuntimeComponentVersionsActivity.EXTRA_DXVK_FAMILY, DxvkFamily.GPL_ASYNC.name());
+        versions = Robolectric.buildActivity(RuntimeComponentVersionsActivity.class, intent);
+        versions.setup();
+        RuntimeComponentVersionsActivity activity = versions.get();
+        settle(activity);
+        View content = activity.findViewById(android.R.id.content);
+        assertNotNull(find(content, "Vendor GPL Async"));
+        assertNull(find(content, "Vendor DXVK"));
+        assertNull(find(content, "DXVK 3.2.1"));
+        assertEquals("", ReflectionHelpers.getField(activity, "selected"));
+        assertTrue(text(content).contains("GPL"));
+        View row = find(content, "Vendor GPL Async");
+        while (!row.isClickable()) row = (View) row.getParent();
+        row.performClick();
+        Intent result = Shadows.shadowOf(activity).getResultIntent();
+        assertEquals("vendor-dxvk-gplasync-two", result.getStringExtra(RuntimeComponentVersionsActivity.EXTRA_SELECTION_ID));
+    }
+
+    private static TextView find(View view, String label) {
+        if (view instanceof TextView && label.contentEquals(((TextView)view).getText())) return (TextView)view;
+        if (view instanceof ViewGroup) for (int i=0;i<((ViewGroup)view).getChildCount();i++) {
+            TextView found = find(((ViewGroup)view).getChildAt(i), label);
+            if (found != null) return found;
+        }
+        return null;
+    }
+    private static String text(View view) {
+        StringBuilder value = new StringBuilder();
+        if (view instanceof TextView) value.append(((TextView)view).getText());
+        if (view instanceof ViewGroup) for (int i=0;i<((ViewGroup)view).getChildCount();i++)
+            value.append('\n').append(text(((ViewGroup)view).getChildAt(i)));
+        return value.toString();
+    }
+}

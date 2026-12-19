@@ -161,9 +161,41 @@ int wmain(int argc, wchar_t **argv) {
         CloseHandle(process);
         return state == WAIT_OBJECT_0 ? 0 : 99;
     }
+    if (!wcscmp(mode, L"process-path") && argc == 5) {
+        wchar_t image[32768]; DWORD size = 32768;
+        HANDLE process = OpenProcess(PROCESS_QUERY_INFORMATION | SYNCHRONIZE, FALSE, (DWORD)wcstoul(argv[4], NULL, 10));
+        if (!process) return 99;
+        if (QueryFullProcessImageNameW(process, 0, image, &size)) wide_event("image", image);
+        else event("image-error=%lu", GetLastError());
+        DWORD code = 0;
+        GetExitCodeProcess(process, &code);
+        event("process-state=%lu,%lu", WaitForSingleObject(process, 0), code);
+        CloseHandle(process);
+        return 0;
+    }
     if (!wcscmp(argv[3], L"launcher")) return spawn(L"relay");
     if (!wcscmp(argv[3], L"relay")) return spawn(L"child");
     if (!wcscmp(argv[3], L"exit47")) return 47;
+    if (!wcscmp(mode, L"helper-exit47")) {
+        wchar_t path[MAX_PATH], command[MAX_PATH + 128];
+        STARTUPINFOW startup = {0};
+        PROCESS_INFORMATION helper = {0};
+        if (!GetSystemDirectoryW(path, MAX_PATH)) return 94;
+        wcscat(path, L"\\explorer.exe");
+        swprintf(command, MAX_PATH + 128, L"\"%ls\" /desktop=WineBridgeExitTest,1024x768", path);
+        startup.cb = sizeof(startup);
+        if (!CreateProcessW(path, command, NULL, NULL, FALSE, 0, NULL, NULL, &startup, &helper)) return 94;
+        event("helper=%lu", helper.dwProcessId);
+        CloseHandle(helper.hThread); CloseHandle(helper.hProcess);
+        Sleep(1500);
+        event("root-exiting=47");
+        return 47;
+    }
+    if (!wcscmp(mode, L"headless-launcher")) return spawn(L"headless");
+    if (!wcscmp(mode, L"headless")) {
+        while (GetFileAttributesW(stop_path) == INVALID_FILE_ATTRIBUTES) Sleep(50);
+        return 0;
+    }
     WNDCLASSW type = {0};
     MSG message;
     type.lpfnWndProc = window_proc; type.hInstance = GetModuleHandleW(NULL);

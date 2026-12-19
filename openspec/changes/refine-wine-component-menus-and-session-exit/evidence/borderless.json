@@ -1,0 +1,145 @@
+{
+  "passed": [
+    {
+      "case": "Unchanged ordinary launch reproduces smaller offset client inside container",
+      "geometry": [
+        552,
+        524430,
+        104,
+        149,
+        492,
+        297,
+        349110272,
+        256,
+        1
+      ]
+    },
+    {
+      "case": "Bridge reports unchanged client and root for one shared display/input transform",
+      "viewport": [
+        0,
+        0,
+        492,
+        297,
+        1024,
+        768
+      ]
+    },
+    {
+      "case": "Borderless hides non-client area, preserves original client size, menu object and argv",
+      "geometry": [
+        572,
+        524424,
+        0,
+        0,
+        492,
+        297,
+        2483027968,
+        0,
+        1
+      ]
+    },
+    {
+      "case": "Unstretched client receives matching click and keyboard",
+      "client_click": [
+        299,
+        199
+      ]
+    },
+    {
+      "case": "Owned dialog retains its geometry and decorations",
+      "geometry": [
+        580,
+        327786,
+        303,
+        229,
+        294,
+        148,
+        2496135168,
+        257,
+        0
+      ]
+    },
+    {
+      "case": "Same-class unrelated process is never resized",
+      "geometry": [
+        604,
+        327798,
+        104,
+        149,
+        492,
+        297,
+        349110272,
+        256,
+        1
+      ]
+    },
+    {
+      "case": "Program resize and replacement keep their own client size without relaunch",
+      "geometry": [
+        572,
+        852042,
+        0,
+        0,
+        492,
+        297,
+        2483027968,
+        0,
+        1
+      ]
+    },
+    {
+      "case": "Hidden launcher stays hidden when fullscreen passes to its child",
+      "geometry": [
+        620,
+        458850,
+        0,
+        0,
+        492,
+        297,
+        2483027968,
+        0,
+        1
+      ]
+    },
+    {
+      "case": "Job policy follows grandchild after two intermediate launchers exit",
+      "geometry": [
+        664,
+        589972,
+        0,
+        0,
+        492,
+        297,
+        2483027968,
+        0,
+        1
+      ]
+    },
+    {
+      "case": "Rejected frame resize preserves original client at root origin; retries stop after three attempts",
+      "attempts": 3,
+      "geometry": [
+        684,
+        721038,
+        0,
+        0,
+        492,
+        297,
+        349110272,
+        256,
+        1
+      ]
+    },
+    {
+      "case": "Malformed and out-of-range geometry is rejected before target creation",
+      "inputs": 10
+    }
+  ],
+  "fixtures": [
+    "/tmp/wb-y934y8nq",
+    "/tmp/wb-003bf9n2",
+    "/tmp/wb-e95dlsiq",
+    "/tmp/wb-o6k2ygf3"
+  ]
+}

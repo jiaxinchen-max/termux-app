@@ -21,6 +21,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.button.MaterialButton;
@@ -88,6 +89,8 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
     private boolean exitConfirmationVisible;
     private volatile boolean exitConfirmationPending;
     private boolean libraryReturnStarted;
+    private boolean programOnly;
+    @Nullable private AlertDialog exitConfirmation;
     private long lastBackHandledAtMs = -1L;
     /** True while the drawer is a bottom sheet (compact window); false for the right-side drawer. */
     private boolean drawerBottomSheet;
@@ -154,6 +157,8 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
             return;
         }
         gameId = frozenSpec.getGameId();
+        programOnly = !frozenSpec.isDesktopOnly()
+            && "0".equals(frozenSpec.getEnvironment().get(RuntimeProfile.VIRTUAL_DESKTOP_ENV));
         setRequestedOrientation(GameSessionOrientation.requestedFor(
             new X11SessionOverrides(this).getGameOrientation(gameId)));
         // Immersive session: the content also covers the display cutout area (the system bars are
@@ -392,6 +397,10 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
         currentTask = task;
         if (logPanel != null) logPanel.setLogRef(task.getLogRef());
         if (task.getState().isTerminal()) {
+            if (programOnly) {
+                finishCompletedProgramSession();
+                return;
+            }
             if ((exitRequested || exitStopFailed) && task.getState() == com.termux.ui.wine.domain.LaunchTaskState.FAILED) {
                 showExitFailure();
                 return;
@@ -440,12 +449,13 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
     private void confirmSafeExit() {
         if (destroyed || exitRequested || exitConfirmationVisible || isFinishing()) return;
         exitConfirmationVisible = true;
-        new FrostedDialogBuilder(this)
+        exitConfirmation = new FrostedDialogBuilder(this)
             .setTitle(R.string.local_game_session_exit_title)
             .setMessage(R.string.local_game_session_exit_message)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.local_game_session_exit_confirm, (dialog, which) -> safeExit())
             .setOnDismissListener(dialog -> {
+                exitConfirmation = null;
                 exitConfirmationVisible = false;
                 exitConfirmationPending = false;
                 if (!exitRequested && currentTask != null && currentTask.getState().isTerminal()) {
@@ -453,6 +463,24 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
                 }
             })
             .show();
+    }
+
+    private void finishCompletedProgramSession() {
+        if (libraryReturnStarted || destroyed || isFinishing()) return;
+        libraryReturnStarted = true;
+        exitConfirmationPending = false;
+        exitConfirmationVisible = false;
+        if (exitConfirmation != null) {
+            exitConfirmation.setOnDismissListener(null);
+            exitConfirmation.dismiss();
+            exitConfirmation = null;
+        }
+        // Completing a background game must not bring the library over another app.
+        if (hostResumed) {
+            startActivity(LocalGames.createLaunchIntent(this)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        }
+        finish();
     }
 
     private void returnToGameLibrary() {
@@ -1025,6 +1053,11 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
 
     @Override protected void onDestroy() {
         destroyed = true;
+        if (exitConfirmation != null) {
+            exitConfirmation.setOnDismissListener(null);
+            exitConfirmation.dismiss();
+            exitConfirmation = null;
+        }
         if (interactionPanel != null) interactionPanel.pause();
         if (metricsRecorder != null) metricsRecorder.stop();
         if (processPanel != null) {

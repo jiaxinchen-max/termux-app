@@ -37,6 +37,60 @@ static void failure(const char *operation) {
     fflush(stderr);
 }
 
+/* Only system-directory Wine helpers may outlive a finished program-only game.
+   A hidden/windowless or unknown descendant is still a live program. */
+static int is_wine_helper(HANDLE process) {
+    wchar_t image[32768], directory[MAX_PATH];
+    DWORD length = sizeof(image) / sizeof(*image);
+    const wchar_t *name;
+    UINT count = GetWindowsDirectoryW(directory, MAX_PATH);
+    if (!count || count >= MAX_PATH || !QueryFullProcessImageNameW(process, 0, image, &length)) return 0;
+    if (_wcsnicmp(image, directory, count) || image[count] != L'\\') return 0;
+    name = image + count + 1;
+    if (!_wcsnicmp(name, L"system32\\", 9) || !_wcsnicmp(name, L"syswow64\\", 9)) name += 9;
+    else return 0;
+    return !_wcsicmp(name, L"explorer.exe") || !_wcsicmp(name, L"conhost.exe")
+        || !_wcsicmp(name, L"services.exe") || !_wcsicmp(name, L"winedevice.exe")
+        || !_wcsicmp(name, L"rpcss.exe") || !_wcsicmp(name, L"plugplay.exe")
+        || !_wcsicmp(name, L"svchost.exe");
+}
+
+static int only_wine_helpers(HANDLE job) {
+    JOBOBJECT_BASIC_PROCESS_ID_LIST *list = NULL;
+    int helpers_only = 0;
+    for (DWORD capacity = 64; capacity <= 4096; capacity *= 2) {
+        DWORD bytes = sizeof(*list) + (capacity - 1) * sizeof(ULONG_PTR);
+        list = calloc(1, bytes);
+        if (!list) return 0;
+        if (!QueryInformationJobObject(job, JobObjectBasicProcessIdList, list, bytes, NULL)) {
+            DWORD error = GetLastError();
+            free(list); list = NULL;
+            if (error == ERROR_MORE_DATA) continue;
+            return 0;
+        }
+        if (list->NumberOfProcessIdsInList > capacity
+            || list->NumberOfAssignedProcesses != list->NumberOfProcessIdsInList) {
+            free(list); return 0;
+        }
+        helpers_only = 1;
+        for (DWORD i = 0; i < list->NumberOfProcessIdsInList; ++i) {
+            DWORD pid = (DWORD)list->ProcessIdList[i];
+            HANDLE process = OpenProcess(PROCESS_QUERY_INFORMATION | SYNCHRONIZE, FALSE, pid);
+            BOOL member = FALSE;
+            // PID reuse, inaccessible identities or concurrent membership changes fail closed.
+            if (!process) { helpers_only = 0; break; }
+            int live = WaitForSingleObject(process, 0) != WAIT_OBJECT_0;
+            if (live && (!IsProcessInJob(process, job, &member) || !member || !is_wine_helper(process)))
+                helpers_only = 0;
+            CloseHandle(process);
+            if (!helpers_only) break;
+        }
+        free(list);
+        return helpers_only;
+    }
+    return 0;
+}
+
 static wchar_t *from_utf8(const char *text) {
     int count = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text, -1, NULL, 0);
     wchar_t *result;
@@ -309,6 +363,7 @@ int wmain(int argc, wchar_t **argv) {
     struct sockaddr_in address = {0}, android = {0};
     uint8_t init[WB_PACKET_SIZE] = {WB_INIT};
     DWORD affinity = 0, result = 3;
+    ULONGLONG helpers_since = 0;
     int target = 1, winsock = 0;
     wchar_t *line = NULL;
     while (target < argc && (!wcscmp(argv[target], L"/dir") || !wcscmp(argv[target], L"/affinity")
@@ -384,21 +439,29 @@ int wmain(int argc, wchar_t **argv) {
         DWORD message;
         ULONG_PTR key;
         OVERLAPPED *value;
-        if (!GetQueuedCompletionStatus(bridge.completion, &message, &key, &value,
-                                      window_policy.width ? 250 : INFINITE)) {
-            if (window_policy.width && GetLastError() == WAIT_TIMEOUT) {
-                wb_window_policy_tick(&window_policy);
-                continue;
-            }
+        BOOL received = GetQueuedCompletionStatus(bridge.completion, &message, &key, &value,
+                                                  window_policy.width ? 250 : INFINITE);
+        if (!received && (!window_policy.width || GetLastError() != WAIT_TIMEOUT)) {
             failure("wait for job completion"); break;
         }
-        if (key == COMPLETION_STOP) { result = 0; break; }
-        if (key == COMPLETION_FAILURE) break;
-        if (key == COMPLETION_JOB && message == JOB_OBJECT_MSG_ACTIVE_PROCESS_ZERO) {
+        if (received && key == COMPLETION_STOP) { result = 0; break; }
+        if (received && key == COMPLETION_FAILURE) break;
+        if (received && key == COMPLETION_JOB && message == JOB_OBJECT_MSG_ACTIVE_PROCESS_ZERO) {
             if (!GetExitCodeProcess(child.hProcess, &result)) { failure("get target exit code"); result = 3; }
             break;
         }
         wb_window_policy_tick(&window_policy);
+        if (window_policy.width && WaitForSingleObject(child.hProcess, 0) == WAIT_OBJECT_0
+            && only_wine_helpers(job)) {
+            ULONGLONG now = GetTickCount64();
+            if (!helpers_since) helpers_since = now;
+            if (now - helpers_since >= 1500) {
+                if (!GetExitCodeProcess(child.hProcess, &result)) { failure("get program exit code"); result = 3; }
+                fprintf(stderr, "wine-bridge: program exited (%lu); only Wine helpers remain; closing owned Job\n", result);
+                fflush(stderr);
+                break; /* KILL_ON_JOB_CLOSE cleans only this bridge's remaining helpers. */
+            }
+        } else helpers_since = 0;
     }
     goto cleanup;
 startup_failure:
