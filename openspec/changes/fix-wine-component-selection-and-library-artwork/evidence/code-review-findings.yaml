@@ -1,0 +1,17 @@
+schema: review_findings_v1
+change_id: fix-wine-component-selection-and-library-artwork
+stage: CodeReview
+review_mode: DirectSelfReview_NotIndependent
+decision: READY_FOR_MANUAL_ACCEPTANCE
+open_must_fix: 0
+findings: []
+resolved_during_review:
+  - 支持命名的RT_GROUP_ICON资源，增加有效MAINICON回归。
+  - 暂时读取失败负缓存可在显式刷新后重试，不依赖毫秒时间戳差值。
+  - 按512像素缓存提取结果，避免列表首次256像素请求降低后续大图质量。
+  - 清理临时文件并限制读取量、节点数、缓存项数和容量；无元数据Provider刷新后重试。
+limitations:
+  - 没有独立评审者；本结果是直接源码自审。
+  - 新APK尚未在真机或模拟器安装，UI手动验收待用户安装。
+  - 非seek Provider的受限临时副本经过源码评审，未在真实Provider验证。
+  - Harness严格脚本和OpenSpec CLI不可用，未标为通过。

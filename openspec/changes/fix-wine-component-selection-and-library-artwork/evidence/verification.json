@@ -1,0 +1,123 @@
+{
+  "timestamp_utc": "2026-12-19T10:19:22.613664+00:00",
+  "baseline": "d3f0c4f8d34cf93dc72a5ad30b545341280258b8",
+  "tests": {
+    "status": "Passed",
+    "total": 47,
+    "reports": [
+      {
+        "name": "com.termux.ui.activity.GameCardSummaryTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.termux.ui.activity.RuntimeComponentVersionsTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.termux.ui.wine.activity.DxvkMenuViewTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.termux.ui.wine.activity.LaunchPresentationTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.termux.ui.wine.artwork.ExeArtworkTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.termux.ui.wine.artwork.PeIconDecoderTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.termux.ui.wine.artwork.PeIconReaderTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.termux.ui.wine.data.GameLibraryRepositoryTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.termux.ui.wine.runtime.DirectXDisplayNamesTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.termux.ui.wine.runtime.DxvkFamilyTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.termux.ui.wine.runtime.WineDisplayNamesTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "build": {
+    "status": "Passed",
+    "log": "build/agent-tmp/game-library-component-polish/build-tests.log",
+    "native_build": "ReusedExistingUnchangedArm64X11Bridge"
+  },
+  "apk": {
+    "path": "app/build/outputs/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "size_bytes": 50727684,
+    "sha256": "e4169bab6cc38ae457ca45a44460f8031127325b18f2a18d285ad694dcd3c239",
+    "signer_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+    "test_only": false,
+    "abis": [
+      "arm64-v8a"
+    ],
+    "packaged_bridge_sha256": "c5598104ded3e80243006ec16c1e3299411736dabac932a1ff4dfb985e16397b",
+    "packaged_bridge_equals_previous_apk": true,
+    "packaged_index_equals_source": true,
+    "index_changed_fields": [
+      "/packages/47/displayName",
+      "/packages/47/versionName"
+    ]
+  },
+  "device": {
+    "new_apk_installed": false,
+    "new_ui_acceptance": "Pending_UserManualInstall",
+    "actual_exe_icon": "ProductionPeReaderAndDibDecoder_OfflineVerified256x256",
+    "actual_exe_icon_limit": "EmbeddedSteamLauncherIcon_NotGamePoster"
+  },
+  "harness_strict": "Unavailable_MissingInfrastructure",
+  "delivery": {
+    "artifact": "/home/user/workspace/artifacts/wine-library-artwork-fix/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "artifact_hash_matches_build": true,
+    "localhost_head_status": 200,
+    "anonymous_proxy_head_status": 401,
+    "browser_authenticated_download": "NotVerified_UseSyncedArtifactLink"
+  }
+}

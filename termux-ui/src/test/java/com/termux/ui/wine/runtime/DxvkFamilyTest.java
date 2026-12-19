@@ -57,7 +57,7 @@ public class DxvkFamilyTest {
             index = new ComponentIndexParser().parse(input);
         }
         ComponentDescriptor modern = index.find(NativeTurnipVersions.MESA_27).get();
-        assertEquals("Turnip v6.6", NativeTurnipVersions.displayName(modern.getId()));
+        assertEquals("turnip-v6.6", NativeTurnipVersions.displayName(modern.getId()));
         assertEquals(NativeTurnipVersions.displayName(modern.getId()), modern.getDisplayName());
         assertEquals("71e2b27c74160e1e3ce98db22c66acab32133aa01d97d68047417fdeadd2bd2e", modern.getSha256());
         ComponentDescriptor old = index.find("native-turnip-v6.5").get();

@@ -156,8 +156,7 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
             finish();
             return;
         }
-        selected = RuntimeComponentVersions.selectionForKind(kind,
-            getIntent().getStringExtra(EXTRA_SELECTION_ID));
+        selected = getIntent().getStringExtra(EXTRA_SELECTION_ID);
         pendingCustomId = state == null ? null : state.getString("pendingCustomId");
         if (state != null) {
             operationId = state.getString("operationId");
@@ -258,14 +257,20 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
                 List<Row> online = new ArrayList<>();
                 Map<String, Row> unique = new LinkedHashMap<>();
                 String selectedName = selected;
+                CustomRuntimeComponent.Kind selectedKind = com.termux.ui.wine.runtime.DirectXDisplayNames.kindOf(selected);
                 for (RuntimeComponentVariant entry : LocalGames.requireHost(this)
                     .listInstalledRuntimeComponentVariants(kind, backend)) {
                     if (entry.getKind() != kind || entry.getBackendType() != backend) throw new IOException("component_variant_scope_mismatch");
                     if (entry.getId().equals(selected)) selectedName = entry.getDisplayName();
+                    if (entry.getId().equals(selected)) selectedKind = entry.getKind();
                     if (!acceptsFamily(entry.getId(), entry.getDisplayName())) continue;
                     unique.put(entry.getId(), new Row(entry.getId(), componentName(entry.getId(), entry.getDisplayName()), null, null, true));
                 }
                 for (CustomRuntimeComponent entry : customComponents.list()) {
+                    if (entry.getBackendType() == backend && entry.getId().equals(selected)) {
+                        selectedName = entry.getDisplayName();
+                        selectedKind = entry.getKind();
+                    }
                     if (!RuntimeComponentVersions.accepts(entry, kind, backend, locked)) continue;
                     if (entry.getId().equals(selected)) selectedName = entry.getDisplayName();
                     if (!acceptsFamily(entry.getId(), entry.getDisplayName())) continue;
@@ -331,7 +336,8 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
                     else if (!available) online.add(row);
                 }
                 installed.addAll(unique.values());
-                String scopedSelection = acceptsFamily(selected, selectedName) ? selected : "";
+                String scopedSelection = acceptsFamily(selected, selectedName)
+                    ? RuntimeComponentVersions.selectionForKind(kind, selected, selectedKind) : "";
                 runOnUiThread(() -> {
                     loading = false;
                     selected = scopedSelection;

@@ -18,7 +18,7 @@ public final class NativeTurnipVersions {
     public static String displayName(String id) {
         if (!contains(id)) throw new IllegalArgumentException("renderer_unsupported:" + id);
         if ("native-turnip-v6.5".equals(id)) return "Mesa 24.1-devel (Turnip v6.5)";
-        if (MESA_27.equals(id)) return "Turnip v6.6";
+        if (MESA_27.equals(id)) return "turnip-v6.6";
         return id.substring("native-".length());
     }
 }

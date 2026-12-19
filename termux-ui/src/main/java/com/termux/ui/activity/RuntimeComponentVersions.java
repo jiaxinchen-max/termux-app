@@ -24,6 +24,13 @@ public final class RuntimeComponentVersions {
 
     /** An unrelated graphics family is not a missing selection on this version page. */
     public static String selectionForKind(CustomRuntimeComponent.Kind kind, String current) {
+        return selectionForKind(kind, current, com.termux.ui.wine.runtime.DirectXDisplayNames.kindOf(current));
+    }
+
+    public static String selectionForKind(CustomRuntimeComponent.Kind kind, String current,
+            CustomRuntimeComponent.Kind actualKind) {
+        if (com.termux.ui.wine.runtime.DirectXDisplayNames.isDirectX(kind) && actualKind != null
+                && kind != actualKind) return "";
         if (kind == CustomRuntimeComponent.Kind.WINED3D &&
             !com.termux.ui.wine.domain.OpenGLComponents.usesWineD3d(current)) return "";
         if (kind == CustomRuntimeComponent.Kind.VIRGL_CLIENT &&

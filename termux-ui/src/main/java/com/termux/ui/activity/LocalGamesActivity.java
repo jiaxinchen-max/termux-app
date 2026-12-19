@@ -156,6 +156,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     private Map<String, BuildingTask> buildingGameTasks = Collections.emptyMap();
     private Map<String, GameRuntimeBackendType> libraryBackends = Collections.emptyMap();
     private Map<String, String> libraryWines = Collections.emptyMap();
+    private Map<String, String> libraryDirectX = Collections.emptyMap();
     private Map<String, String> libraryProfileErrors = Collections.emptyMap();
     private static final long BUILDING_POLL_MS = 2500L;
     private final Runnable buildingPoll = () -> loadLibraryAsync(true);
@@ -360,7 +361,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         libraryRepository = new GameLibraryRepository(
             new FileGameRepository(paths.getLibraryDirectory()),
             new SafGameAccessProbe(getContentResolver()));
-        artworkLoader = new GameArtworkLoader(new GameArtworkStore(getFilesDir()));
+        artworkLoader = new GameArtworkLoader(new GameArtworkStore(getFilesDir()), this);
     }
 
     private void showPage(int tab) {
@@ -494,12 +495,14 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
             Map<String, BuildingTask> building = new HashMap<>();
             Map<String, GameRuntimeBackendType> backends = new HashMap<>();
             Map<String, String> wines = new HashMap<>();
+            Map<String, String> directX = new HashMap<>();
             Map<String, String> profileErrors = new HashMap<>();
             String error = null;
             try {
                 // Containers and profiles that removed games or abandoned edits left behind are reclaimed
                 // here; a failed sweep never keeps the library from loading.
                 if (!pollOnly) {
+                    artworkLoader.refreshUnknownMetadata();
                     try {
                         GameOrphanSweeper.sweep(getFilesDir());
                     } catch (IOException | RuntimeException sweepError) {
@@ -537,12 +540,21 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
                     if (savedProfile != null && loadedWineBackends.add(savedProfile.getRuntimeBackendType())) {
                         installedWines.addAll(LocalGames.requireHost(this).listInstalledRuntimeComponentVariants(
                             CustomRuntimeComponent.Kind.WINE, savedProfile.getRuntimeBackendType()));
+                        for (CustomRuntimeComponent.Kind dxKind : new CustomRuntimeComponent.Kind[] {
+                                CustomRuntimeComponent.Kind.DXVK, CustomRuntimeComponent.Kind.VKD3D,
+                                CustomRuntimeComponent.Kind.WINED3D }) {
+                            if (RuntimeComponentVersions.supports(dxKind, savedProfile.getRuntimeBackendType()))
+                                installedWines.addAll(LocalGames.requireHost(this).listInstalledRuntimeComponentVariants(
+                                    dxKind, savedProfile.getRuntimeBackendType()));
+                        }
                     }
                     if (savedProfile != null) {
                         RuntimeProfile profile = savedProfile;
                         backends.put(item.getGame().getId(), profile.getRuntimeBackendType());
                         wines.put(item.getGame().getId(), com.termux.ui.wine.runtime.WineDisplayNames.resolve(
                             profile, customWines, installedWines, wineIndex));
+                        directX.put(item.getGame().getId(), com.termux.ui.wine.runtime.DirectXDisplayNames.resolve(
+                            profile, customWines, installedWines, wineIndex, getString(R.string.component_wine_builtin)));
                         com.termux.ui.wine.api.ActiveWineInstallation installation =
                             com.termux.ui.wine.api.ActiveWineInstallation.find(getFilesDir(), item.getGame().getId());
                         if (installation != null) building.put(item.getGame().getId(),
@@ -565,10 +577,12 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
                 if (failure == null) {
                     boolean unchanged = pollOnly && sameBuilding(buildingGameTasks, loadedBuilding)
                         && libraryWines.equals(wines) && libraryBackends.equals(backends)
+                        && libraryDirectX.equals(directX)
                         && libraryProfileErrors.equals(profileErrors);
                     buildingGameTasks = loadedBuilding;
                     libraryBackends = backends;
                     libraryWines = wines;
+                    libraryDirectX = directX;
                     libraryProfileErrors = profileErrors;
                     if (!unchanged) renderLibrary(loaded, generation);
                     else binding.localGamesLibraryLoading.hide();
@@ -734,11 +748,11 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         String profileError = libraryProfileErrors.get(game.getId());
         row.localGameWine.setText(profileError == null ? getString(R.string.local_game_card_wine,
             libraryWines.get(game.getId())) : getString(R.string.local_game_profile_invalid));
-        row.localGameAccessStatus.setText(profileError == null ? getString(accessLabel(item.getAccessState()))
+        row.localGameAccessStatus.setText(profileError == null ? getString(R.string.local_game_card_d3d,
+            libraryDirectX.get(game.getId()))
             : getString(R.string.local_game_profile_invalid_action));
         row.localGameAccessStatus.setTextColor(ContextCompat.getColor(this,
-            profileError == null && item.getAccessState() == GameAccessState.ACCESSIBLE
-                ? R.color.local_games_success_text : R.color.local_games_error));
+            profileError == null ? R.color.local_games_on_surface_secondary : R.color.local_games_error));
         row.localGameLastPlayed.setText(game.getLastPlayedAt() == 0
             ? getString(R.string.local_game_never_played)
             : getString(R.string.local_game_last_played, DateUtils.formatDateTime(this,
@@ -760,17 +774,15 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
                     startActivity(LocalGames.createRuntimeOptionsIntent(this, game.getId())));
         });
         row.localGameMore.setOnClickListener(view -> showActionsTextMenu(item, view));
-        if (!game.getArtworkUri().isEmpty()) {
-            libraryExecutor.execute(() -> {
-                Bitmap cover = artworkLoader.load(game.getArtworkUri(), 256);
-                mainHandler.post(() -> {
-                    if (!started || binding == null || selectedTab != TAB_LIBRARY ||
-                        generation != libraryGeneration || cover == null) return;
-                    row.localGameCover.setPadding(0, 0, 0, 0);
-                    row.localGameCover.setImageBitmap(cover);
-                });
+        libraryExecutor.execute(() -> {
+            Bitmap cover = artworkLoader.load(game, 256);
+            mainHandler.post(() -> {
+                if (!started || binding == null || selectedTab != TAB_LIBRARY ||
+                    generation != libraryGeneration || cover == null) return;
+                row.localGameCover.setPadding(0, 0, 0, 0);
+                row.localGameCover.setImageBitmap(cover);
             });
-        }
+        });
     }
 
     private void showLaunchPresentation(GameLibraryItem item) {
@@ -802,16 +814,14 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         });
         dialog.show();
 
-        if (!game.getArtworkUri().isEmpty()) {
-            libraryExecutor.execute(() -> {
-                Bitmap cover = artworkLoader.load(game.getArtworkUri(), 512);
-                mainHandler.post(() -> {
-                    if (binding == null || !dialog.isShowing() || cover == null) return;
-                    content.gameLaunchSheetCover.setPadding(0, 0, 0, 0);
-                    content.gameLaunchSheetCover.setImageBitmap(cover);
-                });
+        libraryExecutor.execute(() -> {
+            Bitmap cover = artworkLoader.load(game, 512);
+            mainHandler.post(() -> {
+                if (binding == null || !dialog.isShowing() || cover == null) return;
+                content.gameLaunchSheetCover.setPadding(0, 0, 0, 0);
+                content.gameLaunchSheetCover.setImageBitmap(cover);
             });
-        }
+        });
     }
 
     private void showActionsPresentation(GameLibraryItem item) {

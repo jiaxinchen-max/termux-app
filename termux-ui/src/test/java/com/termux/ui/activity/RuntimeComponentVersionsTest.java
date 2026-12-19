@@ -14,6 +14,25 @@ public class RuntimeComponentVersionsTest {
     private final GameRuntimeBackendType nativeBackend = GameRuntimeBackendType.GLIBC_TERMUX_BOX;
     private final GameRuntimeBackendType prootBackend = GameRuntimeBackendType.ROOTFS_PROOT;
 
+    @Test public void otherDirectXFamiliesAreNotMissingSelectionsButRealSelectionsRemainExact() {
+        for (String dx : new String[]{"shared-dxvk-gplasync-2.7.1-1", "native-dxvk-async-2.0", "custom-dxvk-family-standard-native-one"}) {
+            assertEquals("", RuntimeComponentVersions.selectionForKind(CustomRuntimeComponent.Kind.VKD3D, dx));
+            assertEquals(dx, RuntimeComponentVersions.selectionForKind(CustomRuntimeComponent.Kind.DXVK, dx));
+        }
+        for (String vk : new String[]{"native-vkd3d", "custom-vkd3d-missing-build"}) {
+            assertEquals("", RuntimeComponentVersions.selectionForKind(CustomRuntimeComponent.Kind.DXVK, vk));
+            assertEquals(vk, RuntimeComponentVersions.selectionForKind(CustomRuntimeComponent.Kind.VKD3D, vk));
+        }
+        for (String builtin : new String[]{"wined3d", "rootfs-wined3d", "shared-wined3d-10.0"}) {
+            assertEquals("", RuntimeComponentVersions.selectionForKind(CustomRuntimeComponent.Kind.VKD3D, builtin));
+            assertEquals("", RuntimeComponentVersions.selectionForKind(CustomRuntimeComponent.Kind.DXVK, builtin));
+        }
+        assertEquals("", RuntimeComponentVersions.selectionForKind(CustomRuntimeComponent.Kind.VKD3D,
+            "vendor-one", CustomRuntimeComponent.Kind.DXVK));
+        assertEquals("vendor-missing", RuntimeComponentVersions.selectionForKind(CustomRuntimeComponent.Kind.VKD3D,
+            "vendor-missing", CustomRuntimeComponent.Kind.VKD3D));
+    }
+
     @Test public void installedComponentsNeverCrossRuntimeScopes() {
         CustomRuntimeComponent component = new CustomRuntimeComponent("custom-dxvk-native-one",
             CustomRuntimeComponent.Kind.DXVK, null, "DXVK one", 1, repeat('a'), nativeBackend);

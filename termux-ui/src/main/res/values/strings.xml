@@ -531,6 +531,7 @@
     <string name="local_game_runtime_backend_subtitle">Backend: %1$s</string>
     <string name="local_game_runtime_backend_unavailable">Backend unavailable</string>
     <string name="local_game_card_wine">Wine: %1$s</string>
+    <string name="local_game_card_d3d">D3D: %1$s</string>
     <string name="component_versions_preinstalled">Included with container</string>
     <string name="component_versions_preinstalled_ready">Preinstalled in the container</string>
     <string name="component_versions_preinstalled_pending">Included with container; saving prepares the container</string>

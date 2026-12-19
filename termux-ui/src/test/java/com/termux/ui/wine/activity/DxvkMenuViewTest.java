@@ -38,6 +38,8 @@ public class DxvkMenuViewTest {
             @Override public void forceStopRuntimeProcesses(List<String> scopes) { }
             @Override public List<RuntimeComponentVariant> listInstalledRuntimeComponentVariants(
                     CustomRuntimeComponent.Kind kind, GameRuntimeBackendType backend) {
+                if (kind == CustomRuntimeComponent.Kind.VKD3D) return Collections.singletonList(
+                    new RuntimeComponentVariant("native-vkd3d", "Installed VKD3D", kind, backend));
                 if (kind != CustomRuntimeComponent.Kind.DXVK) return Collections.emptyList();
                 return Arrays.asList(new RuntimeComponentVariant("vendor-dxvk-one", "Vendor DXVK", kind, backend),
                     new RuntimeComponentVariant("vendor-dxvk-gplasync-two", "Vendor GPL Async", kind, backend));
@@ -104,6 +106,31 @@ public class DxvkMenuViewTest {
         row.performClick();
         Intent result = Shadows.shadowOf(activity).getResultIntent();
         assertEquals("vendor-dxvk-gplasync-two", result.getStringExtra(RuntimeComponentVersionsActivity.EXTRA_SELECTION_ID));
+    }
+
+    @Test public void installedVkd3dPageDoesNotCallTheSavedDxvkMissing() throws Exception {
+        openVkd3d("shared-dxvk-gplasync-2.7.1-1");
+        RuntimeComponentVersionsActivity activity = versions.get();
+        View content = activity.findViewById(android.R.id.content);
+        assertNotNull(find(content, "Installed VKD3D"));
+        assertEquals("", ReflectionHelpers.getField(activity, "selected"));
+        assertFalse(text(content).contains("Selected version is not installed"));
+    }
+
+    @Test public void trulyMissingVkd3dSelectionStillShowsTheMissingVersion() throws Exception {
+        openVkd3d("custom-vkd3d-missing-build");
+        RuntimeComponentVersionsActivity activity = versions.get();
+        assertEquals("custom-vkd3d-missing-build", ReflectionHelpers.getField(activity, "selected"));
+        assertNotNull(find(activity.findViewById(android.R.id.content), activity.getString(
+            R.string.component_versions_missing, "custom-vkd3d-missing-build")));
+    }
+
+    private void openVkd3d(String current) throws Exception {
+        Intent intent = RuntimeComponentVersionsActivity.createSelectIntent(host.get(), CustomRuntimeComponent.Kind.VKD3D,
+            GameRuntimeBackendType.GLIBC_TERMUX_BOX, current, null);
+        versions = Robolectric.buildActivity(RuntimeComponentVersionsActivity.class, intent);
+        versions.setup();
+        settle(versions.get());
     }
 
     private static TextView find(View view, String label) {

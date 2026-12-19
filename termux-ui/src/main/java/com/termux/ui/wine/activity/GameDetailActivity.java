@@ -131,7 +131,7 @@ public final class GameDetailActivity extends AppUiActivity {
         appHost = LocalGames.requireHost(this);
         accessProbe = new SafGameAccessProbe(getContentResolver());
         artworkStore = new GameArtworkStore(getFilesDir());
-        artworkLoader = new GameArtworkLoader(artworkStore);
+        artworkLoader = new GameArtworkLoader(artworkStore, this);
         bindContent();
         if (savedInstanceState != null) {
             saveFailed = savedInstanceState.getBoolean("game_detail.save_failed");
@@ -302,7 +302,8 @@ public final class GameDetailActivity extends AppUiActivity {
                         artworkStore.recover(gameId);
                     } catch (IOException ignored) {
                     }
-                    cover = artworkLoader.load(found.get().getArtworkUri(), 512);
+                    artworkLoader.refreshUnknownMetadata();
+                    cover = artworkLoader.load(found.get(), 512);
                 }
             } catch (IOException | RuntimeException loadError) {
                 error = safeMessage(loadError);
@@ -644,7 +645,7 @@ public final class GameDetailActivity extends AppUiActivity {
                     updated = copyWithArtwork(current, mutation.getReference());
                     gameRepository.save(updated);
                     mutation.commit();
-                    cover = artworkLoader.load(updated.getArtworkUri(), 512);
+                    cover = artworkLoader.load(updated, 512);
                 }
             } catch (IOException | RuntimeException coverError) {
                 error = safeMessage(coverError);
@@ -676,15 +677,18 @@ public final class GameDetailActivity extends AppUiActivity {
         setProgressVisible(true);
         ioExecutor.execute(() -> {
             Game updated = null;
+            Bitmap defaultCover = null;
             String error = null;
             try (GameArtworkStore.Mutation mutation = artworkStore.stageRemoval(current.getId())) {
                 updated = copyWithArtwork(current, "");
                 gameRepository.save(updated);
                 mutation.commit();
+                defaultCover = artworkLoader.load(updated, 512);
             } catch (IOException | RuntimeException removeError) {
                 error = safeMessage(removeError);
             }
             Game saved = updated;
+            Bitmap loadedCover = defaultCover;
             String failure = error;
             runOnUiThread(() -> {
                 if (!isCurrent(generation)) return;
@@ -695,7 +699,7 @@ public final class GameDetailActivity extends AppUiActivity {
                 } else {
                     game = saved;
                     setResult(Activity.RESULT_OK);
-                    renderCover(null);
+                    renderCover(loadedCover);
                     binding.gameDetailRemoveCover.setVisibility(View.GONE);
                 }
             });

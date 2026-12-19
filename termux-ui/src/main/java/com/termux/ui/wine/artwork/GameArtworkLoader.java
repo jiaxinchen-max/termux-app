@@ -2,6 +2,8 @@ package com.termux.ui.wine.artwork;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.content.Context;
+import com.termux.ui.wine.domain.Game;
 
 import java.io.File;
 
@@ -9,9 +11,26 @@ import java.io.File;
 public final class GameArtworkLoader {
 
     private final GameArtworkStore store;
+    private final ExeIconCache exeIcons;
 
     public GameArtworkLoader(GameArtworkStore store) {
+        this(store, null);
+    }
+
+    public GameArtworkLoader(GameArtworkStore store, Context context) {
         this.store = store;
+        exeIcons = context == null ? null : new ExeIconCache(context.getApplicationContext());
+    }
+
+    /** Called on background executors. A manual reference always retains precedence. */
+    public Bitmap load(Game game, int targetPixels) {
+        if (targetPixels <= 0) throw new IllegalArgumentException("targetPixels must be positive");
+        if (!game.getArtworkUri().isEmpty()) return load(game.getArtworkUri(), targetPixels);
+        return exeIcons == null ? null : exeIcons.load(game, targetPixels);
+    }
+
+    public void refreshUnknownMetadata() {
+        if (exeIcons != null) exeIcons.refreshUnknownMetadata();
     }
 
     public Bitmap load(String reference, int targetPixels) {

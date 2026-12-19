@@ -498,6 +498,7 @@
     <string name="local_game_runtime_backend_unavailable">后端信息不可用</string>
     <string name="local_games_install_confirm_rootfs">将下载并安装已包含 Hangover 的容器运行环境。</string>
     <string name="local_game_card_wine">Wine：%1$s</string>
+    <string name="local_game_card_d3d">D3D：%1$s</string>
     <string name="component_versions_preinstalled">容器预装</string>
     <string name="component_versions_preinstalled_ready">已随容器预装</string>
     <string name="component_versions_preinstalled_pending">随容器预装，保存时准备容器</string>
