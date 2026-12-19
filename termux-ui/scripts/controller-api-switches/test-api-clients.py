@@ -28,12 +28,14 @@ program = r'''
 #include <string.h>
 #include <arpa/inet.h>
 #define BOOL int
+#define SOCKET int
 #define TRUE 1
 #define FALSE 0
 #define BUFFER_SIZE 64
 #define CLIENT_PORT 7947
 #define SOCKET_ERROR -1
 #define REQUEST_CODE_GET_GAMEPAD 8
+#define REQUEST_CODE_GET_GAMEPAD_STATE 9
 #define MAPPER_TYPE_XINPUT 1
 #define MAPPER_TYPE_STANDARD 0
 static int server_sock, connected_gamepad_id;
@@ -74,7 +76,7 @@ int main(void) {
         memcpy(response + 6, &length, sizeof length);
         memcpy(response + 10, "Pad", 3);
         connected_gamepad_id = 999;
-        assert(get_gamepad_request(TRUE, name) == (d && present));
+        assert(get_gamepad_request(server_sock, TRUE, name, &connected_gamepad_id, &mapper_type) == (d && present));
         assert(connected_gamepad_id == (d && present ? id : 0));
         if (d && present) { assert(mapper_type == mapper); assert(!strcmp(name, "Pad")); }
         controller.id = 999;

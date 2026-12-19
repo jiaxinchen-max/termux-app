@@ -4,6 +4,45 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class GamepadApiPolicyTest {
+    private static java.util.Set<Integer> subscriptions(GamepadApiPolicy policy) {
+        java.util.Set<Integer> result = new java.util.HashSet<>();
+        for (int port : policy.subscribedPorts()) result.add(port);
+        return result;
+    }
+
+    @Test public void enumerationDoesNotCancelAnAcquiredDeviceSubscription() {
+        GamepadApiPolicy policy = new GamepadApiPolicy();
+        assertTrue(policy.register(7948, false, true));
+        for (int i = 0; i < 3; i++) {
+            policy.register(7948, false, false);
+            policy.register(40000 + i, false, false);
+            policy.remove(40000 + i);
+            assertEquals(java.util.Collections.singleton(7948), subscriptions(policy));
+            assertTrue(policy.allows(7948));
+        }
+    }
+
+    @Test public void apiToggleRetainsSubscriptionUntilReleaseOrBridgeStop() {
+        GamepadApiPolicy policy = new GamepadApiPolicy();
+        policy.register(7948, false, true);
+        policy.setEnabled(true, false);
+        assertFalse(policy.allows(7948));
+        policy.register(7948, false, false);
+        assertEquals(java.util.Collections.singleton(7948), subscriptions(policy));
+        policy.setEnabled(false, true);
+        assertTrue(policy.allows(7948));
+        policy.remove(7948);
+        assertTrue(subscriptions(policy).isEmpty());
+        assertFalse(policy.allows(7948));
+        policy.register(7948, false, false);
+        assertTrue(subscriptions(policy).isEmpty());
+        policy.register(7948, false, true);
+        assertEquals(java.util.Collections.singleton(7948), subscriptions(policy));
+        policy.clear();
+        assertTrue(subscriptions(policy).isEmpty());
+        assertFalse(policy.allows(7948));
+    }
+
     @Test public void allApiCombinationsKeepMappingIndependent() {
         GamepadApiPolicy policy = new GamepadApiPolicy();
         for (boolean xinput : new boolean[] {false, true}) {

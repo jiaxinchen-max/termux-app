@@ -74,7 +74,7 @@ public class GamepadHandler {
 
     public void setInputApis(boolean xinput, boolean dinput) {
         inputApis.setEnabled(xinput, dinput);
-        for (int port : gamepadClients) {
+        for (int port : LEGACY_DLL_PROTOCOL ? inputApis.subscribedPorts() : gamepadClients) {
             if (!inputApis.allows(port)) {
                 if (LEGACY_DLL_PROTOCOL) resetLegacyGamepadClient(port);
                 else gamepadClients.remove(Integer.valueOf(port));
@@ -178,18 +178,13 @@ public class GamepadHandler {
 
     private void handleLegacyGetGamepadRequest(int port) {
         LegacyGamepadProtocol.Request request = LegacyGamepadProtocol.readRequest(winHandler.receiveData);
-        inputApis.register(port, request.xinput);
+        inputApis.register(port, request.xinput, request.notify);
         final ControlsProfile virtualProfile = legacyVirtualProfile();
         if (virtualProfile == null && (legacyController == null || !legacyController.isConnected())) {
             legacyController = ExternalController.getController(0);
         }
         final ExternalController controller = legacyController;
         final boolean enabled = inputApis.allows(port) && (virtualProfile != null || controller != null);
-
-        if (request.notify) {
-            if (!gamepadClients.contains(port)) gamepadClients.add(port);
-        }
-        else gamepadClients.remove(Integer.valueOf(port));
 
         final int deviceId = virtualProfile != null ? virtualProfile.id : controller != null ? controller.getDeviceId() : 0;
         final String name = virtualProfile != null ? virtualProfile.getName() : controller != null ? controller.getName() : "";
@@ -224,7 +219,7 @@ public class GamepadHandler {
 
     private void pushLegacyGamepadState() {
         if (!winHandler.isInitReceived()) return;
-        for (int port : gamepadClients) {
+        for (int port : inputApis.subscribedPorts()) {
             if (inputApis.allows(port)) sendLegacyGamepadState(port);
         }
     }
@@ -377,7 +372,6 @@ public class GamepadHandler {
     public void handleReleaseGamepadRequest(int port) {
         if (LEGACY_DLL_PROTOCOL) {
             inputApis.remove(port);
-            gamepadClients.remove(Integer.valueOf(port));
             return;
         }
         int index = gamepadClients.indexOf(port);
