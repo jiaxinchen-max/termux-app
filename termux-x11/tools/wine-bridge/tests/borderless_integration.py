@@ -16,9 +16,9 @@ def geometries(text, name="geometry"):
             for line in text.splitlines() if line.startswith(name + "=")]
 
 
-def full(geometry):
+def placed(geometry):
     # pid, HWND, client x/y/w/h, style, exstyle, has-menu
-    return geometry[2:6] == (0, 0, 1024, 768) and not geometry[6] & 0x00cf0000
+    return geometry[2:4] == (0, 0) and geometry[4]>0 and geometry[5]>0 and not geometry[6] & 0x00cf0000
 
 
 def main():
@@ -37,9 +37,9 @@ def main():
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
         return geometries(target.read_text(), "inspect")[-1]
 
-    def last_full(session):
+    def last_placed(session):
         values = [value for value in geometries(session.text()) if value[6] & 0x10000000]
-        return values[-1] if values and full(values[-1]) else None
+        return values[-1] if values and placed(values[-1]) else None
 
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as android:
         android.bind(("127.0.0.1", 7947))
@@ -62,15 +62,22 @@ def main():
         fixtures.append(str(session.directory))
         unrelated = None
         try:
-            first = wait_for(lambda: last_full(session), "borderless main client")
+            first = wait_for(lambda: last_placed(session), "borderless main client")
             assert "arg1=中文 参数\n" in session.text() and "arg2=\n" in session.text()
             assert 'arg3=quote"inside\n' in session.text()
             wait_for(lambda: "borderless applied" in (session.directory / "bridge.log").read_text(), "confirmed geometry")
+            assert first[4:6] == original[4:6], (original,first)
+            android.settimeout(3)
+            while True:
+                response,_=android.recvfrom(4096)
+                if response[0]==14 and struct.unpack_from('<6i',response,1)==(0,0,first[4],first[5],1024,768): break
+            passed.append({'case':'Bridge reports unchanged client and root for one shared display/input transform',
+                           'viewport':list(struct.unpack_from('<6i',response,1))})
             assert first[8] == 1  # The menu object remains intact; its row is above the visible container.
-            passed.append({"case": "Borderless hides non-client area, fills exact container, preserves menu object/argv", "geometry": first})
+            passed.append({"case": "Borderless hides non-client area, preserves original client size, menu object and argv", "geometry": first})
 
             # Absolute input near the bottom-right reaches the fullscreen client.
-            send(packet(7, struct.pack("<IIHHhB", 10, 0x8001, 900 * 65535 // 1024, 700 * 65535 // 768, 0, 0)))
+            send(packet(7, struct.pack("<IIHHhB", 10, 0x8001, 300 * 65535 // 1024, 200 * 65535 // 768, 0, 0)))
             for flags in (2, 4):
                 send(packet(7, struct.pack("<IIhhhB", 10, flags, 0, 0, 0, 0)))
             for flags in (0, 2):
@@ -78,16 +85,19 @@ def main():
             wait_for(lambda: all(value in session.text() for value in
                      ("mouse-down\n", "mouse-up\n", "key-down=65\n", "key-up=65\n")), "fullscreen input")
             position = next(line.split("=", 1)[1] for line in session.text().splitlines() if line.startswith("mouse-position="))
-            x, y = map(int, position.split(",")); assert abs(x - 900) <= 2 and abs(y - 700) <= 2, position
-            passed.append({"case": "Fullscreen client receives bottom-right click and keyboard", "client_click": [x, y]})
+            x, y = map(int, position.split(",")); assert abs(x - 300) <= 2 and abs(y - 200) <= 2, position
+            passed.append({"case": "Unstretched client receives matching click and keyboard", "client_click": [x, y]})
 
             Path(str(session.stop) + ".dialog").touch()
             dialog = wait_for(lambda: geometries(session.text(), "dialog-geometry"), "owned dialog")[-1]
             # Inspect after the policy has had several opportunities to process the modal.
             time.sleep(1)
             after = inspect(session, dialog[1])
-            assert after[2:9] == dialog[2:9] and not full(after), (dialog, after)
-            assert full(inspect(session, first[1]))
+            assert after[2:9] == dialog[2:9] and not placed(after), (dialog, after)
+            # The startup activation policy must never steal this modal's focus.
+            focus_checks = sorted(session.directory.glob('inspect-*'),key=lambda p:p.stat().st_mtime_ns)
+            assert f'foreground={dialog[1]}\n' in focus_checks[-1].read_text()
+            assert placed(inspect(session, first[1]))
             passed.append({"case": "Owned dialog retains its geometry and decorations", "geometry": after})
 
             other_log = session.directory / "unrelated"
@@ -98,19 +108,26 @@ def main():
             time.sleep(1)
             after = inspect(session, other[1])
             assert after[2:9] == other[2:9], (other, after)
+            focus_checks = sorted(session.directory.glob('inspect-*'), key=lambda p: p.stat().st_mtime_ns)
+            assert f'foreground={other[1]}\n' in focus_checks[-1].read_text()
             other_stop.touch(); assert unrelated.wait(timeout=10) == 0
             passed.append({"case": "Same-class unrelated process is never resized", "geometry": after})
 
-            count = len(geometries(session.text()))
+            applied = (session.directory / 'bridge.log').read_text().count('borderless applied')
             Path(str(session.stop) + ".resize").touch()
-            wait_for(lambda: len(geometries(session.text())) > count + 1 and last_full(session), "resize reconciliation")
+            # A 50ms probe timer can miss the transient size when reconciliation
+            # happens faster. Require a fresh policy confirmation and inspect the
+            # actual window instead of counting sampled geometry transitions.
+            wait_for(lambda: (session.directory / 'bridge.log').read_text().count('borderless applied') > applied,
+                     "resize reconciliation")
+            assert placed(inspect(session, first[1]))
             old_hwnd = first[1]
             Path(str(session.stop) + ".recreate").touch()
-            replacement = wait_for(lambda: value if (value := last_full(session)) and value[1] != old_hwnd else None,
+            replacement = wait_for(lambda: value if (value := last_placed(session)) and value[1] != old_hwnd else None,
                                    "recreated window")
-            passed.append({"case": "Resize and replacement window are reconciled without relaunch", "geometry": replacement})
+            passed.append({"case": "Program resize and replacement keep their own client size without relaunch", "geometry": replacement})
             Path(str(session.stop) + ".handoff").touch()
-            handed_off = wait_for(lambda: value if (value := last_full(session)) and value[0] != replacement[0] else None,
+            handed_off = wait_for(lambda: value if (value := last_placed(session)) and value[0] != replacement[0] else None,
                                  "hidden launcher handoff")
             parent = inspect(session, replacement[1])
             assert not parent[6] & 0x10000000, parent
@@ -125,7 +142,7 @@ def main():
         session = Session(base, mode="launcher", options=("/borderless", "1024x768"))
         fixtures.append(str(session.directory))
         try:
-            child = wait_for(lambda: last_full(session), "launcher descendant fullscreen")
+            child = wait_for(lambda: last_placed(session), "launcher descendant fullscreen")
             assert session.process.poll() is None
             assert session.text().count("pid=") == 3, session.text()
             passed.append({"case": "Job policy follows grandchild after two intermediate launchers exit", "geometry": child})
@@ -142,10 +159,10 @@ def main():
             attempts = log.read_text().count("borderless attempt=")
             time.sleep(1)
             assert log.read_text().count("borderless attempt=") == attempts == 3
-            assert session.process.poll() is None and not last_full(session)
+            assert session.process.poll() is None
             fixed = geometries(session.text())[-1]
-            assert fixed[2] == (1024 - fixed[4]) // 2 and fixed[3] == (768 - fixed[5]) // 2, fixed
-            passed.append({"case": "Fixed-size game stays centered/alive; retries stop after three attempts", "attempts": attempts,
+            assert fixed[2:4] == (0,0) and fixed[4:6]==original[4:6], (original,fixed)
+            passed.append({"case": "Rejected frame resize preserves original client at root origin; retries stop after three attempts", "attempts": attempts,
                            "geometry": fixed})
         finally:
             session.close()

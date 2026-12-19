@@ -18,22 +18,8 @@ ensure_games_wine_fonts() {
         echo "ERROR: Required Wine fonts runtime component is not activated."
         return 1
     }
-    _font_registry_is_persisted() {
-        grep -F '"Tahoma"="Noto Sans CJK SC"' "$WINEPREFIX/system.reg" >/dev/null 2>&1 || return 1
-        # Wine's font scan can replace the prebuilt filename with an NT Unix path.
-        # Decode path separators without executing registry text or rewriting it.
-        _registered_font=$(awk -F '"' '$2 == "Noto Sans CJK SC (TrueType)" { print $4; exit }' \
-            "$WINEPREFIX/system.reg" | tr '\\' '/' | sed 's#//*#/#g')
-        case "$_registered_font" in
-            NotoSansCJK-Regular.ttc) return 0 ;;
-            '/??/unix/'*) _registered_font=${_registered_font#'/??/unix'} ;;
-            *) return 1 ;;
-        esac
-        [ "${_registered_font##*/}" = NotoSansCJK-Regular.ttc ] &&
-            [ -f "$_registered_font" ] && [ -r "$_registered_font" ]
-    }
     _font_helper_dir="${GAMES_RUNTIME_SCRIPT_DIR:-${SCRIPT_DIR:-}}"
-    if [ -f "$_font_marker" ] && _font_registry_is_persisted &&
+    if [ -f "$_font_marker" ] &&
        PYTHONDONTWRITEBYTECODE=1 "$PREFIX/bin/python" "$_font_helper_dir/repair_wine_fonts.py" --check --prefix "$WINEPREFIX"; then
         return 0
     fi

@@ -106,8 +106,11 @@ static LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM wparam, LP
         break;
     case WM_KEYDOWN: event("key-down=%lu", (DWORD)wparam); break;
     case WM_KEYUP: event("key-up=%lu", (DWORD)wparam); break;
+    case WM_SETFOCUS: event("focused=%llu", (unsigned long long)(uintptr_t)window); break;
+    case WM_KILLFOCUS: event("unfocused=%llu", (unsigned long long)(uintptr_t)window); break;
     case WM_LBUTTONDOWN:
         event("mouse-down"); event("mouse-position=%d,%d", (short)LOWORD(lparam), (short)HIWORD(lparam));
+        event("mouse-foreground=%d", GetForegroundWindow() == window);
         break;
     case WM_LBUTTONUP: event("mouse-up"); break;
     case WM_MOUSEWHEEL: event("wheel=%d", (short)HIWORD(wparam)); break;
@@ -127,7 +130,8 @@ static HWND make_window(void) {
                                 100, 100, 500, 350, NULL, menu, GetModuleHandleW(NULL), NULL);
     if (!window) ExitProcess(97);
     event("hwnd=%llu", (unsigned long long)(uintptr_t)window);
-    ShowWindow(window, !wcscmp(mode, L"window") ? SW_SHOWMINIMIZED : SW_SHOWNORMAL);
+    ShowWindow(window, !wcscmp(mode, L"window") ? SW_SHOWMINIMIZED :
+        (!wcscmp(mode, L"inactive") ? SW_SHOWNOACTIVATE : SW_SHOWNORMAL));
     SetTimer(window, 1, 50, NULL);
     return window;
 }
@@ -145,6 +149,7 @@ int wmain(int argc, wchar_t **argv) {
     }
     if (!wcscmp(mode, L"inspect") && argc == 5) {
         geometry((HWND)(uintptr_t)wcstoull(argv[4], NULL, 10), "inspect");
+        event("foreground=%llu", (unsigned long long)(uintptr_t)GetForegroundWindow());
         return 0;
     }
     if (GetCurrentDirectoryW(1024, directory)) wide_event("cwd", directory);

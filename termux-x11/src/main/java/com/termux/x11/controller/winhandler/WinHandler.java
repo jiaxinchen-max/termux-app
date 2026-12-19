@@ -1,6 +1,7 @@
 package com.termux.x11.controller.winhandler;
 
 import com.termux.x11.LorieViewRuntimeApi;
+import com.termux.x11.ProgramViewport;
 
 import android.util.Log;
 import android.view.KeyEvent;
@@ -27,7 +28,7 @@ public class WinHandler {
     private static final short CLIENT_PORT = 7946;
     private static final short DEFAULT_PACKET_LENGTH = 64;
     private static final short GAMEPAD_PACKET_LENGTH = 256;
-    private DatagramSocket socket;
+    private volatile DatagramSocket socket;
     protected final ByteBuffer sendData = ByteBuffer.allocate(GAMEPAD_PACKET_LENGTH).order(ByteOrder.LITTLE_ENDIAN);
     protected final ByteBuffer receiveData = ByteBuffer.allocate(DEFAULT_PACKET_LENGTH).order(ByteOrder.LITTLE_ENDIAN);
     private final DatagramPacket sendPacket = new DatagramPacket(sendData.array(), sendData.capacity());
@@ -210,6 +211,7 @@ public class WinHandler {
 
     public void stop() {
         running = false;
+        host.getActivity().runOnUiThread(() -> { if (!running) host.setProgramViewport(null); });
         gamepadHandler.clearInputClients();
 
         if (socket != null) {
@@ -237,6 +239,10 @@ public class WinHandler {
         }
         switch (requestCode) {
             case RequestCodes.INIT: {
+                DatagramSocket owner=socket;
+                host.getActivity().runOnUiThread(() -> {
+                    if (running && socket==owner) host.setProgramViewport(null);
+                });
                 break;
             }
             case RequestCodes.GET_PROCESS: {
@@ -272,6 +278,21 @@ public class WinHandler {
                 gamepadHandler.handleSetGamepadStateRequest(port);
                 break;
             }
+            case RequestCodes.PROGRAM_VIEWPORT: {
+                if (port!=CLIENT_PORT || receivePacket.getLength()!=DEFAULT_PACKET_LENGTH
+                    || !receivePacket.getAddress().isLoopbackAddress()) return;
+                int x=receiveData.getInt(), y=receiveData.getInt();
+                int width=receiveData.getInt(), height=receiveData.getInt();
+                int rootWidth=receiveData.getInt(), rootHeight=receiveData.getInt();
+                boolean reset=(x|y|width|height|rootWidth|rootHeight)==0;
+                ProgramViewport viewport=ProgramViewport.create(x,y,width,height,rootWidth,rootHeight);
+                if (!reset && viewport==null) return;
+                DatagramSocket owner=socket;
+                host.getActivity().runOnUiThread(() -> {
+                    if (running && socket==owner) host.setProgramViewport(viewport);
+                });
+                break;
+            }
             case RequestCodes.CURSOR_POS_FEEDBACK: {
                 receiveData.getShort();
                 receiveData.getShort();
@@ -303,6 +324,7 @@ public class WinHandler {
 
                 while (running) {
                     try {
+                        receivePacket.setLength(receiveData.capacity());
                         server.receive(receivePacket);
                         synchronized (actions) {
                             receiveData.rewind();

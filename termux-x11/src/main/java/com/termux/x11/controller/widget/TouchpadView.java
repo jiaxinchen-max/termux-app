@@ -2,6 +2,7 @@ package com.termux.x11.controller.widget;
 
 
 import android.content.Context;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.InputDevice;
 import android.view.MotionEvent;
@@ -40,8 +41,10 @@ public class TouchpadView extends View {
     private Runnable fourFingersTapCallback;
     private final float[] xform = XForm.getInstance();
     private TouchMode touchMode = TouchMode.TOUCH_SCREEN;
+    private int externalButtonState;
 
     public void setTouchMode(TouchMode touchMode) {
+        if (this.touchMode != touchMode) releaseInput();
         this.touchMode = touchMode;
     }
 
@@ -92,7 +95,7 @@ public class TouchpadView extends View {
         public Finger(float x, float y) {
             this.x = this.startX = this.lastX = (int) x;
             this.y = this.startY = this.lastY = (int) y;
-            touchTime = System.currentTimeMillis();
+            touchTime = SystemClock.uptimeMillis();
         }
 
         public void update(float x, float y) {
@@ -116,9 +119,9 @@ public class TouchpadView extends View {
 
         private boolean isTap() {
             if (touchMode == TouchMode.TOUCH_SCREEN) {
-                return (System.currentTimeMillis() - touchTime) < MAX_TAP_MILLISECONDS * 5 && travelDistance() < MAX_TAP_TRAVEL_DISTANCE * 5;
+                return (SystemClock.uptimeMillis() - touchTime) < MAX_TAP_MILLISECONDS * 5 && travelDistance() < MAX_TAP_TRAVEL_DISTANCE * 5;
             }
-            return (System.currentTimeMillis() - touchTime) < MAX_TAP_MILLISECONDS && travelDistance() < MAX_TAP_TRAVEL_DISTANCE;
+            return (SystemClock.uptimeMillis() - touchTime) < MAX_TAP_MILLISECONDS && travelDistance() < MAX_TAP_TRAVEL_DISTANCE;
         }
 
         private float travelDistance() {
@@ -133,6 +136,7 @@ public class TouchpadView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
+        if (event.isFromSource(InputDevice.SOURCE_MOUSE)) return onExternalMouseEvent(event);
         int actionIndex = event.getActionIndex();
         int pointerId = event.getPointerId(actionIndex);
         int actionMasked = event.getActionMasked();
@@ -184,8 +188,7 @@ public class TouchpadView extends View {
                 }
                 break;
             case MotionEvent.ACTION_CANCEL:
-                for (byte i = 0; i < MAX_FINGERS; i++) fingers[i] = null;
-                numFingers = 0;
+                releaseInput();
                 break;
         }
         return true;
@@ -201,13 +204,15 @@ public class TouchpadView extends View {
         switch (numFingers) {
             case 1:
                 if (finger1.isTap()) {
-                    pressPointerButtonLeft(finger1);
+                    if (pointerButtonLeftEnabled)
+                        xServer.pointer.click(Pointer.Button.BUTTON_LEFT, SystemClock.uptimeMillis()-finger1.touchTime);
                 }
                 break;
             case 2:
                 Finger finger2 = findSecondFinger(finger1);
                 if (finger2 != null && finger1.isTap()) {
-                    pressPointerButtonRight(finger1);
+                    if (pointerButtonRightEnabled)
+                        xServer.pointer.click(Pointer.Button.BUTTON_RIGHT, SystemClock.uptimeMillis()-finger1.touchTime);
                 }
                 break;
             case 4:
@@ -288,19 +293,15 @@ public class TouchpadView extends View {
 
     private void releasePointerButtonLeft(final Finger finger) {
         if (pointerButtonLeftEnabled && finger == fingerPointerButtonLeft && xServer.pointer.isButtonPressed(Pointer.Button.BUTTON_LEFT)) {
-            postDelayed(() -> {
-                xServer.injectPointerButtonRelease(Pointer.Button.BUTTON_LEFT);
-                fingerPointerButtonLeft = null;
-            }, 30);
+            xServer.injectPointerButtonRelease(Pointer.Button.BUTTON_LEFT);
+            fingerPointerButtonLeft = null;
         }
     }
 
     private void releasePointerButtonRight(final Finger finger) {
         if (pointerButtonRightEnabled && finger == fingerPointerButtonRight && xServer.pointer.isButtonPressed(Pointer.Button.BUTTON_RIGHT)) {
-            postDelayed(() -> {
-                xServer.injectPointerButtonRelease(Pointer.Button.BUTTON_RIGHT);
-                fingerPointerButtonRight = null;
-            }, 30);
+            xServer.injectPointerButtonRelease(Pointer.Button.BUTTON_RIGHT);
+            fingerPointerButtonRight = null;
         }
     }
 
@@ -329,45 +330,43 @@ public class TouchpadView extends View {
     }
 
     public boolean onExternalMouseEvent(MotionEvent event) {
-        boolean handled = false;
-        if (event.isFromSource(InputDevice.SOURCE_MOUSE)) {
-            int actionButton = event.getActionButton();
-            switch (event.getAction()) {
-                case MotionEvent.ACTION_BUTTON_PRESS:
-                    if (actionButton == MotionEvent.BUTTON_PRIMARY) {
-                        xServer.injectPointerButtonPress(Pointer.Button.BUTTON_LEFT);
-                    } else if (actionButton == MotionEvent.BUTTON_SECONDARY) {
-                        xServer.injectPointerButtonPress(Pointer.Button.BUTTON_RIGHT);
-                    }
-                    handled = true;
-                    break;
-                case MotionEvent.ACTION_BUTTON_RELEASE:
-                    if (actionButton == MotionEvent.BUTTON_PRIMARY) {
-                        xServer.injectPointerButtonRelease(Pointer.Button.BUTTON_LEFT);
-                    } else if (actionButton == MotionEvent.BUTTON_SECONDARY) {
-                        xServer.injectPointerButtonRelease(Pointer.Button.BUTTON_RIGHT);
-                    }
-                    handled = true;
-                    break;
-                case MotionEvent.ACTION_HOVER_MOVE:
-                    float[] transformedPoint = XForm.transformPoint(xform, event.getX(), event.getY());
-                    xServer.injectPointerMove((int) transformedPoint[0], (int) transformedPoint[1]);
-                    handled = true;
-                    break;
-                case MotionEvent.ACTION_SCROLL:
-                    float scrollY = event.getAxisValue(MotionEvent.AXIS_VSCROLL);
-                    if (scrollY <= -1.0f) {
-                        xServer.injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_DOWN);
-                        xServer.injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_DOWN);
-                    } else if (scrollY >= 1.0f) {
-                        xServer.injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_UP);
-                        xServer.injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_UP);
-                    }
-                    handled = true;
-                    break;
-            }
+        if (!event.isFromSource(InputDevice.SOURCE_MOUSE)) return false;
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_CANCEL) { releaseInput(); return true; }
+        xServer.pointer.moveTo((int)event.getX(), (int)event.getY());
+        if (action == MotionEvent.ACTION_SCROLL) {
+            xServer.sendMouseWheelEvent(-120*event.getAxisValue(MotionEvent.AXIS_HSCROLL),
+                -120*event.getAxisValue(MotionEvent.AXIS_VSCROLL));
+            return true;
         }
-        return handled;
+        int state = event.getButtonState();
+        if (action == MotionEvent.ACTION_BUTTON_PRESS) state |= event.getActionButton();
+        if (action == MotionEvent.ACTION_BUTTON_RELEASE) state &= ~event.getActionButton();
+        if (action == MotionEvent.ACTION_DOWN && state == 0) state = MotionEvent.BUTTON_PRIMARY;
+        int[] masks = {MotionEvent.BUTTON_PRIMARY, MotionEvent.BUTTON_TERTIARY, MotionEvent.BUTTON_SECONDARY};
+        Pointer.Button[] buttons = {Pointer.Button.BUTTON_LEFT, Pointer.Button.BUTTON_MIDDLE, Pointer.Button.BUTTON_RIGHT};
+        for (int i = 0; i < masks.length; i++)
+            if (((state ^ externalButtonState) & masks[i]) != 0)
+                xServer.pointer.setButton(buttons[i], (state & masks[i]) != 0);
+        externalButtonState = state;
+        return true;
+    }
+
+    /** Called before another input channel takes over; no gesture may outlive the overlay. */
+    public void releaseInput() {
+        xServer.pointer.cancelClicks();
+        if (fingerPointerButtonLeft != null) xServer.injectPointerButtonRelease(Pointer.Button.BUTTON_LEFT);
+        if (fingerPointerButtonRight != null) xServer.injectPointerButtonRelease(Pointer.Button.BUTTON_RIGHT);
+        int[] masks = {MotionEvent.BUTTON_PRIMARY, MotionEvent.BUTTON_TERTIARY, MotionEvent.BUTTON_SECONDARY};
+        Pointer.Button[] buttons = {Pointer.Button.BUTTON_LEFT, Pointer.Button.BUTTON_MIDDLE, Pointer.Button.BUTTON_RIGHT};
+        for (int i = 0; i < masks.length; i++)
+            if ((externalButtonState & masks[i]) != 0) xServer.injectPointerButtonRelease(buttons[i]);
+        externalButtonState = 0;
+        fingerPointerButtonLeft = fingerPointerButtonRight = null;
+        for (int i = 0; i < MAX_FINGERS; i++) fingers[i] = null;
+        numFingers = 0;
+        scrolling = false;
+        scrollAccumY = 0;
     }
 
     public float[] computeDeltaPoint(float lastX, float lastY, float x, float y) {

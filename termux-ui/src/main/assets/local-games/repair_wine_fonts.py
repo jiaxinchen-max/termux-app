@@ -11,7 +11,7 @@ import signal
 import stat
 import uuid
 
-from wine_font_registry import normalize, sections, BASE, WOW, SANS, SERIF
+from wine_font_registry import normalize, sections, effective_section, multi_string, BASE, WOW, SANS, SERIF
 
 HIVES = ('system.reg', 'user.reg')
 MARKER = 'wine-fonts-v3'
@@ -118,25 +118,44 @@ def stopped_locks(prefix, run_directory):
 
 
 def ready(prefix, allow_pending=False):
+    return readiness_error(prefix, allow_pending) is None
+
+
+def readiness_error(prefix, allow_pending=False):
     require_prefix(prefix)
     meta = prefix/'termux-boxmeta'
-    if ((meta/'font-repair-pending').exists() and not allow_pending) or not (meta/MARKER).is_file():
-        return False
+    if (meta/'font-repair-pending').exists() and not allow_pending:
+        return 'font_repair_pending'
+    if not (meta/MARKER).is_file():
+        return 'font_marker_missing'
     available = [p for p in (prefix/'drive_c/windows/Fonts').iterdir() if p.is_file()]
     if not all(any(p.name.casefold() == filename.casefold() and p.stat().st_size > 0 for p in available)
                for filename, _ in (SANS, SERIF)):
-        return False
+        return 'font_file_missing'
     # Validate both registry views and actual fallback data, rather than trusting a marker.
+    try:
+        registry_ready(prefix)
+    except UnicodeError:
+        return 'font_registry_encoding_invalid'
+    except ValueError as error:
+        return str(error)
+    return None
+
+
+def registry_ready(prefix):
     data = sections((prefix/'system.reg').read_text())
     for base in (BASE, WOW):
         for filename, family in (SANS, SERIF):
-            value = data.get(base+'Fonts', {}).get('"'+family+' (TrueType)"', '')
+            values = effective_section(data, base+'Fonts')
+            value = next((v for k, v in values.items() if k.casefold() == ('"'+family+' (TrueType)"').casefold()), '')
             if not registered_font_exists(prefix, value, filename):
-                return False
+                raise ValueError('font_registered_file_missing')
         for family in ('Arial', 'Times New Roman', 'Courier New'):
-            value = data.get(base+'FontLink\\\\SystemLink', {}).get('"'+family+'"', '')
-            if 'Noto' not in value:
-                return False
+            values = effective_section(data, base+'FontLink\\\\SystemLink')
+            value = next((v for k, v in values.items() if k.casefold() == ('"'+family+'"').casefold()), '')
+            filename, fallback = SERIF if family == 'Times New Roman' else SANS
+            if (filename+','+fallback).casefold() not in {v.casefold() for v in multi_string(value)}:
+                raise ValueError('font_fallback_missing')
     return True
 
 
@@ -256,8 +275,9 @@ if __name__ == '__main__':
     args = parser.parse_args()
     try:
         if args.check:
-            if not ready(args.prefix):
-                raise ValueError('font_repair_required')
+            reason = readiness_error(args.prefix)
+            if reason:
+                raise ValueError('font_repair_required:'+reason)
         else:
             if args.shared_fonts is None or args.run_directory is None:
                 raise ValueError('font_arguments_missing')

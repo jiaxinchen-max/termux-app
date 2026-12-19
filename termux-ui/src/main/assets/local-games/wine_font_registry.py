@@ -34,6 +34,80 @@ def quote(value):
     return '"' + value.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
 
+def hex_bytes(value, kind):
+    prefix = 'hex('+str(kind)+'):'
+    if not value.lower().startswith(prefix):
+        raise ValueError('font_registry_type_invalid')
+    encoded = value[len(prefix):].strip()
+    if len(encoded) > 196608 or not re.fullmatch(r'[0-9a-fA-F]{2}(?:\s*,\s*[0-9a-fA-F]{2})*', encoded):
+        raise ValueError('font_registry_encoding_invalid')
+    return bytes.fromhex(encoded.replace(',', ''))
+
+
+def multi_string(value):
+    """Decode Wine's compact REG_MULTI_SZ and Windows hex form without executing text."""
+    if value.startswith('str(7):"') and value.endswith('"'):
+        text = value[len('str(7):"'):-1]
+        if len(text) > 65536:
+            raise ValueError('font_registry_encoding_invalid')
+        decoded = []
+        index = 0
+        escapes = {'0': '\0', '\\': '\\', '"': '"', 'n': '\n', 'r': '\r', 't': '\t'}
+        while index < len(text):
+            char = text[index]
+            index += 1
+            if char == '\\':
+                if index >= len(text) or text[index] not in escapes:
+                    raise ValueError('font_registry_encoding_invalid')
+                char = escapes[text[index]]
+                index += 1
+            decoded.append(char)
+        text = ''.join(decoded)
+    else:
+        text = hex_bytes(value, 7).decode('utf-16le')
+    if not text.endswith('\0'):
+        raise ValueError('font_registry_encoding_invalid')
+    values = text.rstrip('\0').split('\0')
+    if any(not item for item in values):
+        raise ValueError('font_registry_encoding_invalid')
+    return values
+
+
+def effective_section(data, key):
+    """Resolve only known in-hive font links, including a link on a parent key."""
+    lookup = {name.casefold(): values for name, values in data.items()}
+    allowed = {(base+name).casefold() for base in (BASE, WOW)
+               for name in ('Fonts', 'FontLink', 'FontSubstitutes')}
+    visited = set()
+    for _ in range(8):
+        folded = key.casefold()
+        if folded in visited:
+            raise ValueError('font_registry_link_cycle')
+        visited.add(folded)
+        parts = key.split('\\\\')
+        for index in range(1, len(parts)+1):
+            parent = '\\\\'.join(parts[:index]).casefold()
+            link = next((value for name, value in lookup.get(parent, {}).items()
+                         if name.casefold() == '"symboliclinkvalue"'), None)
+            if link is None:
+                continue
+            if parent not in allowed:
+                raise ValueError('font_registry_link_target_invalid')
+            target = hex_bytes(link, 6).decode('utf-16le').rstrip('\0')
+            machine = '\\Registry\\Machine\\'
+            if not target.casefold().startswith(machine.casefold()) or '\0' in target:
+                raise ValueError('font_registry_link_target_invalid')
+            target = target[len(machine):].replace('\\', '\\\\')
+            if target.casefold() not in allowed:
+                raise ValueError('font_registry_link_target_invalid')
+            suffix = '\\\\'.join(parts[index:])
+            key = target + ('\\\\'+suffix if suffix else '')
+            break
+        else:
+            return lookup.get(folded, {})
+    raise ValueError('font_registry_link_cycle')
+
+
 def replace_sections(text, replacements):
     """Keep unrelated hive bytes intact; emit each managed section exactly once."""
     headers = list(re.finditer(r'^\[([^\n]*)\][^\n]*\n', text, re.M))
@@ -105,7 +179,12 @@ def normalize(text, hive, font_paths, preserve_custom=False):
         # glyphs are handled by explicit links, not by replacing whole families.
         updates[REPLACEMENTS] = replacements
     for base in (BASE, WOW):
-        links = dict(existing.get(base+'FontLink\\\\SystemLink', {}))
+        # Wine shares WOW FontLink with the native view via REG_LINK. Writing a
+        # physical child under that link is discarded on the next Wine hive flush.
+        link_key = base+'FontLink\\\\SystemLink'
+        if preserve_custom and effective_section(existing, link_key) and link_key not in existing:
+            continue
+        links = dict(existing.get(link_key, {}))
         links.pop('"SymbolicLinkValue"', None)
         for families, (filename, family) in ((SANS_FAMILIES, SANS), (SERIF_FAMILIES, SERIF)):
             for name in families:

@@ -53,13 +53,8 @@ public class InputDeviceManager implements Pointer.OnPointerMotionListener, Keyb
 
     @Override
     public void onPointerMove(int x, int y) {
-//        Log.d("onPointerMove", "x:" + x + ", y:" + y);
-        if (xServer.pointer.getPointerButton() != null) {
-//            Log.d("onPointerMove", "x:" + x + ", y:" + y);
-            xServer.sendMouseEvent(x, y, xServer.pointer.getPointerButton().code(), false, false);
-        } else {
-            xServer.sendMouseEvent(x, y, BUTTON_UNDEFINED, false, false);
-        }
+        // Native treats a nonzero detail as a button transition and ignores x/y.
+        xServer.sendMouseEvent(x, y, BUTTON_UNDEFINED, false, false);
     }
 
     @Override

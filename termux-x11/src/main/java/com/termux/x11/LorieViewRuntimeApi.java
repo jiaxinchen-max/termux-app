@@ -247,6 +247,8 @@ public final class LorieViewRuntimeApi {
     }
 
     public interface WinHandlerHost extends Host {
+        default void setProgramViewport(@Nullable ProgramViewport viewport) {}
+
         @Nullable
         InputControlsView getInputControlsView();
 

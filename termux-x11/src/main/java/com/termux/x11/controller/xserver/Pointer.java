@@ -4,6 +4,9 @@ import static androidx.core.math.MathUtils.clamp;
 
 import com.termux.x11.LorieView;
 import com.termux.x11.controller.math.Mathf;
+import com.termux.x11.input.MouseClickScheduler;
+import android.os.Handler;
+import android.os.Looper;
 
 import java.util.ArrayList;
 
@@ -27,6 +30,8 @@ public class Pointer {
     private int x;
     private int y;
     private Button pointerButton;
+    private final Bitmask manualButtons = new Bitmask();
+    private final MouseClickScheduler clicks;
 
     public Button getPointerButton() {
         return pointerButton;
@@ -49,6 +54,19 @@ public class Pointer {
 
     public Pointer(LorieView xServer) {
         this.xServer = xServer;
+        clicks = new MouseClickScheduler(new MouseClickScheduler.Scheduler() {
+            private Handler handler;
+            public void postDelayed(Runnable task, long delay) {
+                if (handler == null) handler = new Handler(Looper.getMainLooper());
+                handler.postDelayed(task, delay);
+            }
+            public void removeCallbacks(Runnable task) {
+                if (handler != null) handler.removeCallbacks(task);
+            }
+        }, (x, y, button, down, relative) -> {
+            if (down) moveTo((int)x, (int)y);
+            setButtonInternal(Button.values()[button-1], down);
+        });
     }
 
     public void setX(int x) {
@@ -114,6 +132,28 @@ public class Pointer {
     }
 
     public void setButton(Button button, boolean pressed) {
+        // A real button/drag takes ownership before any old synthetic release can run.
+        clicks.cancel();
+        manualButtons.set(button.flag(), pressed);
+        setButtonInternal(button, pressed);
+    }
+
+    public void click(Button button, long durationMs) {
+        if (manualButtons.isSet(button.flag())) return;
+        clicks.click(x, y, button.code(), false, durationMs);
+    }
+
+    public void cancelClicks() { clicks.cancel(); }
+
+    public void releaseButtons() {
+        clicks.cancel();
+        for (Button button : Button.values()) {
+            manualButtons.set(button.flag(), false);
+            setButtonInternal(button, false);
+        }
+    }
+
+    private void setButtonInternal(Button button, boolean pressed) {
         boolean oldPressed = isButtonPressed(button);
         buttonMask.set(button.flag(), pressed);
         if (oldPressed != pressed) {

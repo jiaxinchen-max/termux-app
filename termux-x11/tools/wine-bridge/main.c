@@ -271,6 +271,32 @@ static wchar_t *command_line(int count, wchar_t **arguments) {
     return line;
 }
 
+/* One fixed-size, loopback-only response; heartbeat restores state after a host resume. */
+static void report_program_viewport(void *context, const RECT *client) {
+    static int32_t previous[6];
+    static ULONGLONG last_sent;
+    struct bridge *bridge=context;
+    if (bridge->socket==INVALID_SOCKET) return;
+    int32_t geometry[6]={0};
+    uint8_t packet[WB_PACKET_SIZE]={WB_VIEWPORT};
+    struct sockaddr_in android={0};
+    ULONGLONG now=GetTickCount64();
+    if (client && client->left>=0 && client->top>=0 && client->right<=GetSystemMetrics(SM_CXSCREEN)
+        && client->bottom<=GetSystemMetrics(SM_CYSCREEN)) {
+        geometry[0]=client->left; geometry[1]=client->top;
+        geometry[2]=client->right-client->left; geometry[3]=client->bottom-client->top;
+        geometry[4]=GetSystemMetrics(SM_CXSCREEN); geometry[5]=GetSystemMetrics(SM_CYSCREEN);
+    }
+    if (!memcmp(previous,geometry,sizeof(geometry)) && now-last_sent<1000) return;
+    for (int i=0;i<6;++i)
+        for (int b=0;b<4;++b) packet[1+i*4+b]=(uint8_t)((uint32_t)geometry[i]>>(b*8));
+    android.sin_family=AF_INET; android.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
+    android.sin_port=htons(WB_ANDROID_PORT);
+    if (send_packet(bridge,packet,&android)) {
+        memcpy(previous,geometry,sizeof(geometry)); last_sent=now;
+    }
+}
+
 int wmain(int argc, wchar_t **argv) {
     struct bridge bridge = {INVALID_SOCKET, NULL, 0, NULL};
     struct wb_window_policy window_policy = {0};
@@ -306,6 +332,10 @@ int wmain(int argc, wchar_t **argv) {
     // Geometry is expressed in X11 pixels, even when a prefix uses 120/144/192 DPI.
     // This changes only the bridge's coordinate interpretation, not the game's DPI policy.
     if (window_policy.width && !SetProcessDPIAware()) failure("set borderless DPI awareness");
+    if (window_policy.width) {
+        window_policy.viewport=report_program_viewport;
+        window_policy.viewport_context=&bridge;
+    }
     line = command_line(argc - target, argv + target);
     if (!line) { fprintf(stderr, "wine-bridge: command line too long or allocation failed\n"); return 2; }
     job = CreateJobObjectW(NULL, NULL);

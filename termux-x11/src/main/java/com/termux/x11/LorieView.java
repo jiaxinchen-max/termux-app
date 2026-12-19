@@ -375,6 +375,7 @@ public class LorieView extends SurfaceView implements InputStub {
     private static boolean hardwareKbdScancodesWorkaround = false;
     // Each display starts fitted; another terminal/game must not leave this view zoomed in.
     private int rendererZoom = 100;
+    private ProgramViewport programViewport;
     private final InputMethodManager mIMM = (InputMethodManager)getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
     private Callback mCallback;
     @Nullable
@@ -824,6 +825,14 @@ public class LorieView extends SurfaceView implements InputStub {
         updateViewport();
     }
 
+    /** Called on the UI thread by this runtime's Wine bridge; null restores the whole desktop. */
+    public void setProgramViewport(ProgramViewport value) {
+        if (value!=null && p.x>0 && p.y>0 && !value.matchesRoot(p.x,p.y)) return;
+        if (programViewport==null ? value==null : programViewport.sameGeometry(value)) return;
+        programViewport=value;
+        updateViewport();
+    }
+
     private void updateViewport() {
         if (mCallback == null || !isActiveDisplay())
             return;
@@ -886,6 +895,13 @@ public class LorieView extends SurfaceView implements InputStub {
             left = availableLeft + embeddedViewport.left(); top = availableTop + embeddedViewport.top();
         }
 
+        Rect programFit=embeddedViewport==null && programViewport!=null
+            ? programViewport.fit(availableLeft,availableTop,availableW,availableH,p.x,p.y,rendererZoom) : null;
+        if (programFit!=null) {
+            left=programFit.left; top=programFit.top;
+            drawW=programFit.width(); drawH=programFit.height();
+        }
+
         if (automationSourceWidth != p.x || automationSourceHeight != p.y || viewport.left != left || viewport.top != top || viewport.width() != drawW || viewport.height() != drawH)
             invalidateAutomation();
         automationSourceWidth=p.x;automationSourceHeight=p.y;
@@ -899,9 +915,9 @@ public class LorieView extends SurfaceView implements InputStub {
         screenInfo.handleViewportChanged(viewport.left, viewport.top, viewport.width(), viewport.height(), p.x, p.y);
         // The native renderer is shared by the exclusive display owner. Embedded zoom is
         // already represented by this instance viewport; preserve the legacy preference.
-        setRendererZoom(embeddedViewport == null ? rendererZoom : 100);
+        setRendererZoom(embeddedViewport == null && programFit==null ? rendererZoom : 100);
         setViewport(viewport.left, viewport.top, viewport.width(), viewport.height(), p.x, p.y);
-        if (embeddedViewport == null && cursorLocker != null && cursorLocker.isEnabled())
+        if (programFit==null && embeddedViewport == null && cursorLocker != null && cursorLocker.isEnabled())
             movePointerToVisibleCenter();
         mCallback.changed(availableW, availableH, p.x, p.y);
     }
@@ -1194,13 +1210,15 @@ public class LorieView extends SurfaceView implements InputStub {
     public void adjustRendererZoom(int delta) {
         if (embeddedViewport != null) return;
         rendererZoom = MathUtils.clamp(rendererZoom + delta, 100, 400);
-        setRendererZoom(rendererZoom);
+        if (programViewport!=null) updateViewport();
+        else setRendererZoom(rendererZoom);
     }
 
     public void resetRendererZoom() {
         if (embeddedViewport != null) return;
         rendererZoom = 100;
-        setRendererZoom(rendererZoom);
+        if (programViewport!=null) updateViewport();
+        else setRendererZoom(rendererZoom);
     }
     @FastNative public native void sendMouseEvent(float x, float y, int whichButton, boolean buttonDown, boolean relative);
     @FastNative public native void sendTouchEvent(int action, int id, int x, int y);

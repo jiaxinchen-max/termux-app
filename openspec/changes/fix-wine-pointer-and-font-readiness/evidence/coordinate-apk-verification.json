@@ -1,0 +1,16 @@
+{
+  "apk": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "bytes": 55892312,
+  "sha256": "637c6574bab3c578d491e542cfa9322eb34d03db81deca9e2e743a0b6b077556",
+  "native_abis": [
+    "arm64-v8a"
+  ],
+  "assets": {
+    "wine-bridge.exe": "902eae34d9dc75fd28c5d1b07e5e1af1724ac2e144c3ac7e600e940ef8b63db5",
+    "local-games/glibc_prefix_extras.sh": "0f33f6fe3aa90c8098ec4f462b03fc24bc184031bf73632de2b03a24da32336f",
+    "local-games/repair_wine_fonts.py": "32e19292216af83a27441832ad03829188f691e871c6ff749c24796d62c6025e",
+    "local-games/wine_font_registry.py": "1c9e192ef9a988085b93a59b371512095a0e1fb9423d63fec9c8a58c16ce52d5"
+  },
+  "testOnly": false,
+  "deliverable": "/home/user/workspace/artifacts/wine-pointer-scaling-fix/termux-app_apt-android-7-debug_arm64-v8a.apk"
+}

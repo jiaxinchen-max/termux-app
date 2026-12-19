@@ -298,6 +298,7 @@ public class InputControlsView extends View {
     }
 
     public synchronized void setProfile(ControlsProfile profile) {
+        if (this.profile != profile) releaseInput();
         if (profile != null) {
             this.profile = profile;
             deselectAllElements();
@@ -309,7 +310,21 @@ public class InputControlsView extends View {
     }
 
     public void setShowTouchscreenControls(boolean showTouchscreenControls) {
+        if (this.showTouchscreenControls && !showTouchscreenControls) releaseInput();
         this.showTouchscreenControls = showTouchscreenControls;
+    }
+
+    public void releaseInput() {
+        if (profile != null) {
+            for (int id = 0; id < 32; id++)
+                if (isControlPointer(id)) handleControlTouchUp(id, 0, 0);
+        }
+        controlPointerIdBits = 0;
+        if (touchpadView != null) {
+            touchpadView.releaseInput();
+            touchpadView.setPointerButtonLeftEnabled(true);
+            touchpadView.setPointerButtonRightEnabled(true);
+        }
     }
 
     public int getPrimaryColor() {
@@ -362,6 +377,8 @@ public class InputControlsView extends View {
     }
 
     private boolean dispatchPassthroughTouchEvent(MotionEvent event) {
+        if (event.isFromSource(InputDevice.SOURCE_MOUSE) && passthroughTouchDispatcher != null)
+            return passthroughTouchDispatcher.dispatchTouchEvent(event);
         if (touchpadView != null && touchpadView.handlesPassthroughInput()) {
             return touchpadView.onTouchEvent(event);
         }
@@ -548,6 +565,8 @@ public class InputControlsView extends View {
 
     @Override
     public boolean onGenericMotionEvent(MotionEvent event) {
+        if (!editMode && event.isFromSource(InputDevice.SOURCE_MOUSE))
+            return dispatchPassthroughTouchEvent(event);
         if (!editMode && profile != null) {
             ExternalController controller = profile.getController(event.getDeviceId());
             if (controller != null && controller.updateStateFromMotionEvent(event)) {

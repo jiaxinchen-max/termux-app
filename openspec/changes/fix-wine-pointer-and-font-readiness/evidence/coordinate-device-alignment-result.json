@@ -1,0 +1,34 @@
+{
+  "before": {
+    "root": [
+      1366,
+      768
+    ],
+    "client_forced": [
+      1366,
+      768
+    ],
+    "backbuffer": [
+      1164,
+      655
+    ],
+    "observed": "visible Settings missed; guest(580,480) opens Settings displayed around(683,560)"
+  },
+  "diagnostic_after": {
+    "client_preserved": [
+      0,
+      0,
+      1164,
+      655
+    ],
+    "android_trackpad_position": [
+      504,
+      163
+    ],
+    "android_tap": "Real Android swipe moved root pointer to (504,163); tap selected the keys tab under the cursor. Sound/game tabs also matched visible cursor positions.",
+    "apk_installed": false,
+    "panel_fit_verified": "Java mapping tests; candidate APK requires manual installation"
+  },
+  "changed_persistent_settings": false,
+  "cleanup": "Test session ended through app UI; no Wine game/bridge/server processes remain. Temporary diagnostic executables and result file removed."
+}

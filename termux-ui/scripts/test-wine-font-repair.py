@@ -156,6 +156,74 @@ class FontRepairTests(unittest.TestCase):
         self.assertIn('Custom.ttf,Custom\\0NotoSansCJK', result)
         self.assertEqual(result, fonts.normalize(result, 'system.reg', paths, preserve_custom=True))
 
+    def wine_shared_fontlink(self):
+        """Wine 10 persists WOW FontLink as a registry link, as on the Xiaomi 11."""
+        system = self.prefix/'system.reg'
+        text = system.read_text()
+        key = fonts.WOW+'FontLink\\\\SystemLink'
+        start = text.index('['+key+']')
+        end = text.find('\n[', start+1)
+        text = text[:start] + (text[end+1:] if end >= 0 else '')
+        target = r'\Registry\Machine\Software\Microsoft\Windows NT\CurrentVersion\FontLink'
+        raw = ','.join('%02x'%b for b in target.encode('utf-16le'))
+        system.write_text(text+'\n['+fonts.WOW+'FontLink]\n"SymbolicLinkValue"=hex(6):'+raw+'\n')
+
+    def test_wine_shared_wow_fontlink_is_ready_without_writing(self):
+        self.execute()
+        self.wine_shared_fontlink()
+        before = {p: (p.read_bytes(), p.stat().st_mtime_ns)
+                  for p in self.prefix.rglob('*') if p.is_file()}
+        self.assertTrue(repair.ready(self.prefix))
+        self.assertEqual(before, {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in before})
+        # Explicit maintenance must not re-create a shadow WOW child under a valid link.
+        self.execute()
+        self.assertNotIn(fonts.WOW+'FontLink\\\\SystemLink',
+                         fonts.sections((self.prefix/'system.reg').read_text()))
+        self.assertEqual(self.execute(), 'unchanged')
+
+    def test_semantically_equivalent_hex7_fontlinks_are_ready(self):
+        self.execute()
+        system = self.prefix/'system.reg'
+        text = system.read_text()
+        for filename, family in (fonts.SANS, fonts.SERIF):
+            old = 'str(7):"'+filename+','+family+'\\0"'
+            raw = (filename+','+family+'\0\0').encode('utf-16le')
+            text = text.replace(old, 'hex(7):'+','.join('%02x'%b for b in raw))
+        system.write_text(text)
+        self.assertTrue(repair.ready(self.prefix))
+
+    def test_fontlink_must_contain_the_required_font_not_just_noto_text(self):
+        self.execute()
+        system = self.prefix/'system.reg'
+        system.write_text(system.read_text().replace(
+            'NotoSansCJK-Regular.ttc,Noto Sans CJK SC', 'Missing.ttf,Noto Something'))
+        self.assertFalse(repair.ready(self.prefix))
+
+    def test_registry_links_reject_outside_targets_and_cycles(self):
+        self.execute()
+        self.wine_shared_fontlink()
+        system = self.prefix/'system.reg'
+        good = system.read_text()
+        link = fonts.WOW+'FontLink'
+        for target in (r'\Registry\Machine\Software\Elsewhere',
+                       r'\Registry\Machine\Software\Wow6432Node\Microsoft\Windows NT\CurrentVersion\FontLink'):
+            raw = ','.join('%02x'%b for b in target.encode('utf-16le'))
+            system.write_text(fonts.replace_sections(good, {link: {'"SymbolicLinkValue"': 'hex(6):'+raw}}))
+            self.assertFalse(repair.ready(self.prefix))
+        system.write_text(fonts.replace_sections(good, {link: {'"SymbolicLinkValue"': 'hex(6):ff'}}))
+        self.assertFalse(repair.ready(self.prefix))
+
+    def test_shared_link_does_not_hide_missing_base_fallback_or_font(self):
+        self.execute()
+        self.wine_shared_fontlink()
+        system = self.prefix/'system.reg'
+        good = system.read_text()
+        system.write_text(good.replace('"Arial"=str(7):', '"NotArial"=str(7):'))
+        self.assertFalse(repair.ready(self.prefix))
+        system.write_text(good)
+        (self.directory/fonts.SANS[0]).unlink()
+        self.assertFalse(repair.ready(self.prefix))
+
     def test_killed_worker_is_recovered_before_retry_without_losing_original_backup(self):
         before = {h: (self.prefix/h).read_bytes() for h in repair.HIVES}
         program = '''import os,sys

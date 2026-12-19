@@ -156,6 +156,10 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
      * Creates a runtime with an optional isolated preference namespace. The default constructor
      * remains the integrated terminal-X11 behavior.
      */
+    @Override public void setProgramViewport(@Nullable ProgramViewport viewport) {
+        if (!destroyed && xServer!=null) xServer.setProgramViewport(viewport);
+    }
+
     private boolean embeddedHost;
     private Intent embeddedIntent;
 
@@ -349,7 +353,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
 
         LorieView previousLorieView = mX11DisplayController.getLorieView();
         if (previousLorieView != null) {
-            if (mX11InputController != null) mX11InputController.releaseInput();
+            releaseSessionInput();
             if (embeddedHost && mX11InputController != null) mX11InputController.dispose();
             previousLorieView.releaseDisplaySurface();
             previousLorieView.clearCallback();
@@ -409,6 +413,8 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
         };
         lorieParent.setOnTouchListener(lorieTouchListener);
         lorieView.setOnTouchListener(lorieTouchListener);
+        lorieView.setOnGenericMotionListener(lorieTouchListener::onTouch);
+        lorieView.setOnCapturedPointerListener(lorieTouchListener::onTouch);
         lorieView.setOnHoverListener((v, e) -> {
             MotionEvent x11Event = MotionEvent.obtain(e);
             try {
@@ -473,7 +479,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
         destroyed=true;
         if (gamePointerMode != null) resetLockedCursorMode();
         mFirstFrameListener = null;
-        if (mX11InputController != null) mX11InputController.releaseInput();
+        releaseSessionInput();
         if (embeddedHost && mX11InputController != null) mX11InputController.dispose();
         // Preference application is posted asynchronously.  A standalone session can be
         // unbound before that callback runs, at which point its LorieView no longer has a host.
@@ -973,7 +979,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
         gameHostResumed = false;
         gameHostFocused = false;
         if (gamePointerMode != null) resetLockedCursorMode();
-        if (mX11InputController != null) mX11InputController.releaseInput();
+        releaseSessionInput();
     }
 
     public LorieView getLorieView() {
@@ -1155,7 +1161,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     public void onWindowFocusChanged(boolean hasFocus) {
         gameHostFocused = hasFocus;
         if (gamePointerMode != null) restoreGameControllerOptions(LorieView.connected());
-        if (!hasFocus && mX11InputController != null) mX11InputController.releaseInput();
+        if (!hasFocus) releaseSessionInput();
         mX11WindowModeController.applyWindowPreferences(hasFocus);
     }
 
@@ -1251,7 +1257,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
         runOnUiThread(() -> {
             if(destroyed)return;
             boolean connected = LorieView.connected();
-            if (!connected && mX11InputController != null) mX11InputController.releaseInput();
+            if (!connected) releaseSessionInput();
             setTerminalToolbarView();
             findViewById(R.id.mouse_buttons).setVisibility(prefs.showMouseHelper.get() && getEffectiveTouchInputMode() == X11TouchInputMode.TOUCHPAD && connected ? VISIBLE : View.GONE);
             findViewById(R.id.stub).setVisibility(connected ? View.INVISIBLE : VISIBLE);
@@ -1288,7 +1294,18 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     }
 
     public void releaseEmbeddedInput() {
-        if (embeddedHost && mX11InputController != null) mX11InputController.releaseInput();
+        if (embeddedHost) releaseSessionInput();
+    }
+
+    private void releaseSessionInput() {
+        releaseControllerInput();
+        if (mX11InputController != null) mX11InputController.releaseInput();
+    }
+
+    private void releaseControllerInput() {
+        if (inputControlsView != null) inputControlsView.releaseInput();
+        else if (touchpadView != null) touchpadView.releaseInput();
+        if (xServer != null) xServer.pointer.releaseButtons();
     }
 
     public boolean shouldInterceptKeys() {
@@ -1634,6 +1651,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     }
 
     private void showInputControls(ControlsProfile controlsProfile) {
+        releaseSessionInput();
         inputControlsSuppressed = false;
         boolean connected = LorieView.connected();
         inputControlsView.setVisibility(connected ? View.VISIBLE : View.GONE);
@@ -1656,6 +1674,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
 
         boolean hasProfile = inputControlsView.getProfile() != null;
         boolean show = connected && hasProfile && !inputControlsSuppressed;
+        if (!show) releaseControllerInput();
         if (!connected || !hasProfile || inputControlsSuppressed)
             resetLockedCursorMode();
         inputControlsView.setVisibility(show ? View.VISIBLE : View.GONE);
@@ -1664,6 +1683,8 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     }
 
     public void hideInputControls() {
+        // End both channels before the ordinary X11 view takes over again.
+        releaseSessionInput();
         inputControlsSuppressed = false;
         resetLockedCursorMode();
         if (inputControlsView == null || touchpadView == null)
@@ -1673,6 +1694,9 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
         inputControlsView.setProfile(null);
 
         touchpadView.setVisibility(View.GONE);
+
+        LorieView view = getLorieView();
+        if (view != null) view.requestFocus();
 
         inputControlsView.invalidate();
     }

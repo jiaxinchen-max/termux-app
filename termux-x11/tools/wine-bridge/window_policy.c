@@ -94,15 +94,40 @@ void wb_window_policy_close(struct wb_window_policy *policy) {
         RemovePropW(policy->window, OWNER_PROPERTY);
     }
     policy->window = NULL;
+    if (policy->viewport) policy->viewport(policy->viewport_context, NULL);
 }
 
 static int geometry_matches(struct wb_window_policy *policy, RECT *client, POINT *origin) {
     origin->x = origin->y = 0;
     return GetClientRect(policy->window, client) && ClientToScreen(policy->window, origin)
         && origin->x == 0 && origin->y == 0
-        && client->right == policy->width && client->bottom == policy->height
-        && !(GetWindowLongPtrW(policy->window, GWL_STYLE) & STYLE_FRAME)
-        && !(GetWindowLongPtrW(policy->window, GWL_EXSTYLE) & EXSTYLE_FRAME);
+        && client->right == policy->content_width && client->bottom == policy->content_height
+        && (policy->preserve_frame || (!(GetWindowLongPtrW(policy->window, GWL_STYLE) & STYLE_FRAME)
+        && !(GetWindowLongPtrW(policy->window, GWL_EXSTYLE) & EXSTYLE_FRAME)));
+}
+
+static void activate_initial_window(struct wb_window_policy *policy, ULONGLONG now) {
+    HWND foreground = GetForegroundWindow();
+    if (policy->activation_attempts >= MAX_ATTEMPTS || now < policy->next_activation) return;
+    if (foreground == policy->window || (foreground && IsChild(policy->window, foreground))) {
+        policy->activation_attempts = MAX_ATTEMPTS;
+        return;
+    }
+    /* A foreground-only DirectInput device can fail to acquire before the first
+       click when no desktop/WM activates the borderless window. Activate once
+       at startup/handoff, never run a perpetual focus-stealing loop. */
+    ++policy->activation_attempts;
+    policy->next_activation = now + 750;
+    if (!IsWindowEnabled(policy->window)) return;
+    if (foreground && foreground != GetDesktopWindow() && foreground != GetShellWindow()) {
+        if (!owned_window(policy, foreground, 0)) return;
+        if (GetAncestor(foreground, GA_ROOTOWNER) == policy->window) return; /* owned dialog */
+    }
+    BOOL activated = SetForegroundWindow(policy->window);
+    fprintf(stderr, "wine-bridge: borderless activation pid=%lu attempt=%d result=%d\n",
+        policy->pid, policy->activation_attempts, activated != FALSE);
+    fflush(stderr);
+    if (activated) policy->activation_attempts = MAX_ATTEMPTS;
 }
 
 void wb_window_policy_tick(struct wb_window_policy *policy) {
@@ -135,32 +160,59 @@ void wb_window_policy_tick(struct wb_window_policy *policy) {
             policy->window = NULL;
             return;
         }
+        if (!GetClientRect(policy->window, &client)) return;
+        policy->content_width = client.right; policy->content_height = client.bottom;
+        policy->preserve_frame=0;
         policy->attempts = 0; policy->confirmed = 0; policy->next_attempt = now;
+        policy->activation_attempts = 0; policy->next_activation = now;
         fprintf(stderr, "wine-bridge: borderless target pid=%lu hwnd=%p requested=%dx%d screen=%dx%d\n",
             policy->pid, policy->window, policy->width, policy->height,
             GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
     }
-    if (!tagged_window(policy) || now < policy->next_attempt) return;
+    if (!tagged_window(policy)) {
+        if (policy->viewport) policy->viewport(policy->viewport_context, NULL);
+        return;
+    }
+    activate_initial_window(policy, now);
+    if (now < policy->next_attempt) return;
     matches = geometry_matches(policy, &client, &origin);
+    if (policy->confirmed && !matches && client.right>0 && client.bottom>0) {
+        // A game may recreate/reset its own backbuffer or change resolution later.
+        // Follow the new client size instead of restoring an old container size.
+        policy->content_width=client.right; policy->content_height=client.bottom;
+        policy->attempts=0; policy->confirmed=0;
+        matches=geometry_matches(policy,&client,&origin);
+    }
     if (matches) {
         if (!policy->confirmed) {
             fprintf(stderr, "wine-bridge: borderless applied pid=%lu actual=%ld,%ld %ldx%ld\n",
                 policy->pid, origin.x, origin.y, client.right, client.bottom);
             fflush(stderr); policy->confirmed = 1;
         }
+        HWND foreground=GetForegroundWindow();
+        RECT visible={origin.x,origin.y,origin.x+client.right,origin.y+client.bottom};
+        // Preserve access to modal dialogs, other programs and their controls.
+        if (policy->viewport) policy->viewport(policy->viewport_context,
+            foreground==policy->window && IsWindowEnabled(policy->window) ? &visible : NULL);
         return;
     }
     if (policy->attempts > MAX_ATTEMPTS) return;
     if (policy->attempts == MAX_ATTEMPTS) {
-        RECT outer;
-        // A fixed-size application may reject WM_WINDOWPOSCHANGING. Stop
-        // resizing it; center its actual client when it fits, without stretching.
-        if (client.right > 0 && client.bottom > 0 && client.right <= policy->width
-            && client.bottom <= policy->height && GetWindowRect(policy->window, &outer))
-            SetWindowPos(policy->window, NULL,
-                (policy->width - client.right) / 2 - (origin.x - outer.left),
-                (policy->height - client.bottom) / 2 - (origin.y - outer.top), 0, 0,
-                SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOZORDER | SWP_ASYNCWINDOWPOS);
+        // Some fixed-size programs reject the outer-size change needed to hide
+        // decorations without changing their client. Restore the original frame
+        // outside the root, preserving the backbuffer rather than stretching it.
+        LONG_PTR mask=(LONG_PTR)(STYLE_FRAME | WS_POPUP | WS_MAXIMIZE);
+        LONG_PTR style=(GetWindowLongPtrW(policy->window,GWL_STYLE)&~mask) | (policy->style&mask);
+        LONG_PTR exstyle=(GetWindowLongPtrW(policy->window,GWL_EXSTYLE)&~(LONG_PTR)EXSTYLE_FRAME)
+            | (policy->exstyle&EXSTYLE_FRAME);
+        SetWindowLongPtrW(policy->window,GWL_STYLE,style);
+        SetWindowLongPtrW(policy->window,GWL_EXSTYLE,exstyle);
+        RECT frame={0,0,policy->content_width,policy->content_height};
+        if (AdjustWindowRectEx(&frame,(DWORD)style,GetMenu(policy->window)!=NULL,(DWORD)exstyle)) {
+            policy->preserve_frame=1;
+            SetWindowPos(policy->window,NULL,frame.left,frame.top,frame.right-frame.left,frame.bottom-frame.top,
+                SWP_NOACTIVATE|SWP_NOZORDER|SWP_ASYNCWINDOWPOS|SWP_FRAMECHANGED);
+        }
         fprintf(stderr, "wine-bridge: borderless adjustment stopped pid=%lu actual=%ld,%ld %ldx%ld requested=%dx%d\n",
             policy->pid, origin.x, origin.y, client.right, client.bottom, policy->width, policy->height);
         ++policy->attempts;
@@ -178,10 +230,11 @@ void wb_window_policy_tick(struct wb_window_policy *policy) {
     }
     LONG_PTR exstyle = GetWindowLongPtrW(policy->window, GWL_EXSTYLE) & ~EXSTYLE_FRAME;
     SetWindowLongPtrW(policy->window, GWL_EXSTYLE, exstyle);
-    RECT frame = {0, 0, policy->width, policy->height};
+    RECT frame = {0, 0, policy->content_width, policy->content_height};
     // A foreign HMENU cannot safely be detached and reattached. Preserve it and
-    // place the non-client area above/outside the container, leaving the exact
-    // requested client rectangle visible. Switching windows then loses no menu.
+    // place the non-client area above/outside the root. Keep the game's client
+    // unchanged: changing it can stretch its image without changing hit testing.
+    // Android fits the client and pointer together using one root viewport.
     if (!AdjustWindowRectEx(&frame, (DWORD)GetWindowLongPtrW(policy->window, GWL_STYLE),
                             GetMenu(policy->window) != NULL, (DWORD)exstyle)) {
         fprintf(stderr, "wine-bridge: borderless client calculation failed (%lu)\n", GetLastError());

@@ -3,16 +3,16 @@ package com.termux.x11.input;
 import java.util.ArrayDeque;
 
 /** Serializes recognized taps without blocking the UI or collapsing button states. */
-final class MouseClickScheduler {
+public final class MouseClickScheduler {
     static final long MIN_PRESS_MS = 60;
     static final long RELEASE_GAP_MS = 40;
 
-    interface Scheduler {
+    public interface Scheduler {
         void postDelayed(Runnable task, long delayMs);
         void removeCallbacks(Runnable task);
     }
 
-    interface Sink {
+    public interface Sink {
         void send(float x, float y, int button, boolean down, boolean relative);
     }
 
@@ -34,12 +34,12 @@ final class MouseClickScheduler {
     private Click active;
     private ScheduledTask pending;
 
-    MouseClickScheduler(Scheduler scheduler, Sink sink) {
+    public MouseClickScheduler(Scheduler scheduler, Sink sink) {
         this.scheduler = scheduler;
         this.sink = sink;
     }
 
-    void click(float x, float y, int button, boolean relative, long durationMs) {
+    public void click(float x, float y, int button, boolean relative, long durationMs) {
         queue.addLast(new Click(x, y, button, relative, durationMs));
         if (active == null && pending == null) startNext();
     }
@@ -60,7 +60,7 @@ final class MouseClickScheduler {
         sink.send(started.x, started.y, started.button, true, started.relative);
     }
 
-    void cancel() {
+    public void cancel() {
         if (pending != null) {
             scheduler.removeCallbacks(pending);
             pending = null;

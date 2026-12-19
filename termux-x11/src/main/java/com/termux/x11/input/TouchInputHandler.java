@@ -426,6 +426,9 @@ public class TouchInputHandler {
             mDexListener.onTap = false; mDexListener.mIsDragging = false; mDexListener.mIsScrolling = false;
             if (mTouchpadHandler != null) mTouchpadHandler.releaseInput();
             mInjector.releaseInput();
+            savedBS = currentBS = 0;
+            mHMListener.savedBS = mHMListener.currentBS = 0;
+            mIsDragging = mSuppressCursorMovement = mSwipeCompleted = false;
             setCapturingEnabled(false);
         } finally { cancel.recycle(); }
     }
@@ -1002,6 +1005,12 @@ public class TouchInputHandler {
             }
 
             currentBS = e.getButtonState();
+            // BUTTON_* notifications are generic events; some virtual mice omit
+            // buttonState on DOWN or retain the released bit on BUTTON_RELEASE.
+            if (e.getActionMasked() == MotionEvent.ACTION_BUTTON_PRESS) currentBS |= e.getActionButton();
+            if (e.getActionMasked() == MotionEvent.ACTION_BUTTON_RELEASE) currentBS &= ~e.getActionButton();
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN && currentBS == 0)
+                currentBS = MotionEvent.BUTTON_PRIMARY;
             for (int[] button: buttons)
                 if (isMouseButtonChanged(button[0]))
                     mInjector.sendMouseEvent(null, button[1], mouseButtonDown(button[0]), true);

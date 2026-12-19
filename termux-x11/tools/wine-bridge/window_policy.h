@@ -10,8 +10,11 @@ struct wb_window_policy {
     DWORD pid, candidate_pid, rejected_pid;
     LONG_PTR style, exstyle;
     RECT rectangle;
-    int width, height, attempts, confirmed;
-    ULONGLONG candidate_since, next_attempt;
+    int content_width, content_height, preserve_frame;
+    void (*viewport)(void *context, const RECT *client);
+    void *viewport_context;
+    int width, height, attempts, confirmed, activation_attempts;
+    ULONGLONG candidate_since, next_attempt, next_activation;
 };
 
 int wb_parse_geometry(const wchar_t *text, int *width, int *height);

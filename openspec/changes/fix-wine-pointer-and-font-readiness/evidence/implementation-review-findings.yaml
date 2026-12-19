@@ -1,0 +1,18 @@
+schema: review_findings_v1
+change_id: fix-wine-pointer-and-font-readiness
+stage: Implementation
+review_mode: DirectSelfReview_NotIndependent
+decision: READY_FOR_DEVICE_ACCEPTANCE
+open_must_fix: 0
+findings: []
+reviewed:
+  - Native EVENT_MOUSE的按钮与坐标消费；普通鼠标与控制器事件路由和生命周期清理
+  - 合成点击取消先于真实按键接管，延迟任务失效保护和偏好不变
+  - Job与窗口属性归属、启动激活预算、模态及外部前台保护、替换窗口
+  - 受限REG_LINK解析、原生与WOW有效值、实际字体路径、启动只读和显式修复幂等回滚
+  - LaunchScriptInstaller替换资源和controller_runtime.sh按内容替换prefix桥接程序
+  - APK原文件名、签名、arm64 native库、testOnly缺席及桥接/字体资源逐字节一致
+limitations:
+  - 尚未由用户安装新APK；小米11古剑奇谭2实际游戏、组件往返、Proton/PRoot/Hangover交互验收待完成
+  - XTest及窗口回归使用主机Wine10和隔离Xvfb；不等于Android端到端游戏验收
+  - Harness严格门禁和OpenSpecCLI缺失；未执行独立评审

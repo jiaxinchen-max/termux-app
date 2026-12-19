@@ -22,6 +22,8 @@ wine-bridge.exe [/dir DIRECTORY] [/affinity HEXMASK] [/borderless WxH] PROGRAM [
 
 窗口位置与样式使用临时所有权属性标记，切换主窗口或关闭策略时只恢复仍有相同PID、Job与属性的窗口，避免句柄复用后修改其他窗口。Hangover仍通过既有翻译路径运行此AMD64启动EXE，不安装或替换ARM64 Wine的builtin DLL。
 
+无桌面时，桥接在所属主窗口首次稳定或替换后有限尝试激活，保证前台输入不依赖第一次点击；不持续抢焦点，不抢占所属模态窗口或无关程序。几何调整本身继续使用不激活标记。
+
 ## 协议
 
 仅监听`127.0.0.1:7946`，仅接受Android端口7947的64字节小端报文。编码见`protocol.c`，与Android `WinHandler`相同，不能按统一长度头解释所有命令。支持INIT、EXIT、EXEC、KILL_PROCESS、LIST_PROCESSES／GET_PROCESS、SET_PROCESS_AFFINITY、MOUSE_EVENT／CURSOR_POS_FEEDBACK、KEYBOARD_EVENT、BRING_TO_FRONT。未知、截断及超长请求拒绝执行并保留诊断；后续合法请求仍能处理。UDP EXEC的文件名与参数合计最多51字节；命令行启动不受此UDP限制。7948／7949不属于本程序。
@@ -61,3 +63,7 @@ DISPLAY=:92 WINEARCH=win64 WINEPREFIX=/absolute/path/to/isolated-prefix WINEDEBU
 ```
 
 无边框回归检查真实客户区与装饰、完整参数、边缘点击与键盘、对话框保留、无关进程隔离、尺寸变化和窗口重建、启动器派生、拒绝resize时的有界重试与非法尺寸拒绝。测试探针和调试资产不打进APK。
+
+同一环境运行 `tests/x11_pointer_integration.py`（参数同无边框回归）可验证无桌面窗口的启动激活，以及通过 XTest 从 X11 侧发送的点击和键盘；它需要 libX11/libXtst，不能用 Wine SendInput 测试替代。主机通过仍不代表 Android 游戏实机验收通过。
+
+无桌面适应面板保留程序原始客户区（包括固定D3D后备缓冲），移除装饰并把客户区放在root原点，通过响应14报告 `x/y/width/height/rootWidth/rootHeight` 六个little-endian int32（总包长64字节；全零恢复完整root）。每秒重报供宿主恢复状态，窗口确认、替换、模态/外部前台和桥停止时重新计算。Android只接受本机7946端口、固定长度、合法且匹配当前root的范围，再以同一个root视口映射渲染、光标和点击；不强改游戏分辨率或prefix DPI。
