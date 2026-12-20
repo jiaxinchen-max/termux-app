@@ -506,7 +506,47 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
         openStartDrawerExplicitly();
     }
 
+    public boolean isBuiltInKeyboardShowing() { return com.termux.floatingime.AppKeyboard.showing(this); }
+    public void hideBuiltInKeyboard() { com.termux.floatingime.AppKeyboard.hide(this); }
+    private View keyboardTarget() {
+        if(isDisplaySurfaceMode()) {
+            LorieViewRuntimeController bound=getLorieViewRuntime();View view=bound.getLorieView();
+            com.termux.floatingime.AppKeyboard.bind(view,new com.termux.floatingime.AppKeyboard.Provider() {
+                public android.view.inputmethod.InputConnection connect(android.view.inputmethod.EditorInfo info) {
+                    return bound.createKeyboardInputConnection(info,this::current,()->{});
+                }
+                public boolean current(){return isDisplaySurfaceMode()&&getLorieViewRuntime()==bound;}
+            });return view;
+        }
+        if(mTermuxTerminalViewClient!=null)mTermuxTerminalViewClient.prepareBuiltInKeyboard();
+        TerminalSession bound=getCurrentSession();if(bound==null)return null;
+        com.termux.floatingime.AppKeyboard.bind(mTerminalView,new com.termux.floatingime.AppKeyboard.Provider() {
+            public android.view.inputmethod.InputConnection connect(android.view.inputmethod.EditorInfo info) {
+                android.view.inputmethod.InputConnection delegate=mTerminalView.onCreateInputConnection(info);
+                info.inputType=android.text.InputType.TYPE_NULL;
+                return new com.termux.app.terminal.TerminalKeyboardInputConnection(delegate,this::current,
+                    event->event.getAction()==KeyEvent.ACTION_DOWN?mTerminalView.onKeyDown(event.getKeyCode(),event):mTerminalView.onKeyUp(event.getKeyCode(),event));
+            }
+            public boolean current(){return getCurrentSession()==bound&&!isDisplaySurfaceMode();}
+        });return mTerminalView;
+    }
+    public void showAppKeyboard() {
+        View target=keyboardTarget();View focus=getCurrentFocus();
+        if(focus!=null&&focus.onCheckIsTextEditor()&&focus!=mTerminalView&&focus.isShown())target=focus;
+        if(target!=null&&!isBuiltInKeyboardShowing())com.termux.floatingime.AppKeyboard.show(target);
+    }
+    public void toggleBuiltInKeyboard() {
+        if(isFinishing()||isDestroyed())return;
+        getDrawer().closeDrawer(GravityCompat.START,false);getDrawer().closeDrawer(GravityCompat.END,false);
+        View target=keyboardTarget();
+        com.termux.floatingime.AppKeyboard.toggle(this,target,()->{
+            if(isDisplaySurfaceMode())getLorieViewRuntime().toggleSystemKeyboardVisibility();
+            else mTermuxTerminalViewClient.showSystemSoftKeyboard();
+        });
+    }
+
     public void showTerminalSurface() {
+        hideBuiltInKeyboard();
         lockDisplaySidePanels(false, 0);
         if (mTermuxTerminalViewClient != null) {
             mTermuxTerminalViewClient.suppressSoftKeyboardOnNextTerminalFocus();
@@ -518,6 +558,7 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
     }
 
     public void showDisplaySurface() {
+        hideBuiltInKeyboard();
         mPendingTerminalExit = false;
         mPendingTerminalMoveToBack = false;
         if (mMainSurfaceController != null) {
@@ -794,7 +835,14 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
     }
 
     @Override
+    protected void onPause() {
+        hideBuiltInKeyboard();
+        super.onPause();
+    }
+
+    @Override
     protected void onStop() {
+        hideBuiltInKeyboard();
         super.onStop();
 
         Logger.logDebug(LOG_TAG, "onStop");
@@ -817,6 +865,7 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
 
     @Override
     public void onDestroy() {
+        com.termux.floatingime.AppKeyboard.unregister(getWindow());
         ExtraKeyboardPreferences.preferences(this).unregisterOnSharedPreferenceChangeListener(extraKeyboardListener);
         ViewPager keyboardPager=getTerminalToolbarViewPager();
         if(keyboardPager!=null){keyboardPager.removeCallbacks(refreshSharedKeyboardTask);if(keyboardPager.getAdapter() instanceof TerminalToolbarViewPager.PageAdapter)((TerminalToolbarViewPager.PageAdapter)keyboardPager.getAdapter()).close();}
@@ -863,6 +912,7 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) hideBuiltInKeyboard();
         if (shouldSuppressX11WindowFocusChangeForFloatMenu(hasFocus))
             return;
         if (mLorieViewRuntimeController != null)
@@ -1159,6 +1209,7 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
         getLorieViewRuntime().attachTermuxScreenView(termuxScreenView);
         getLorieViewRuntime().setX11ConnectionStateListener(connected -> {
             mX11DisplayConnected = connected;
+            if (!connected) hideBuiltInKeyboard();
             if (connected)
                 showDisplaySurface();
             else
@@ -1297,6 +1348,7 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
     }
 
     private void handleBackPressed() {
+        if (isBuiltInKeyboardShowing()) { hideBuiltInKeyboard();return; }
         if(com.termux.ui.activity.UiAgent.dismiss(this))return;
         if (getDrawer().isDrawerOpen(GravityCompat.START)) {
             getDrawer().closeDrawers();
@@ -1312,6 +1364,10 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
     @SuppressLint("RtlHardcoded")
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && isBuiltInKeyboardShowing()) {
+            if (event.getAction() == KeyEvent.ACTION_UP) hideBuiltInKeyboard();
+            return true;
+        }
         if(com.termux.ui.activity.UiAgent.dispatchBack(this,event))return true;
         if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && getDrawer().isDrawerOpen(GravityCompat.END)) {
             if (event.getAction() == KeyEvent.ACTION_UP)

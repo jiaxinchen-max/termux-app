@@ -1,0 +1,38 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "compact-floating-keyboard-layout",
+  "stage": "PrePush",
+  "review_mode": "DirectSelfReview_NotIndependent",
+  "decision": "APPROVED_WITH_EXISTING_VALIDATION_LIMITATIONS",
+  "findings": [],
+  "open_must_fix": 0,
+  "scope": [
+    "Accumulated approved artwork and cover capture changes",
+    "Integrated offline keyboard, Wine Unicode bridge and T9",
+    "Application-wide keyboard and compact themed settings"
+  ],
+  "evidence": [
+    "Prior implementation and settings-entry reviews in related run directories",
+    "build/agent-tmp/compact-floating-keyboard/reviewed-source-hashes.json: 17 of 17 match",
+    "124 focused tests and successful APK build already recorded; no business code changed during push preparation",
+    "Staged credential/artifact scan: 224 files, no credential matches, no generated build outputs or submodule pointers",
+    "Whitespace check passed excluding pinned AOSP Pinyin sources and NOTICE; 3 upstream-only whitespace findings preserved unchanged"
+  ],
+  "git": {
+    "target": "master-x11-submodule-tmp",
+    "baseline": "73c77c65e1c84a37d637fda8352be8b98cf2ec12",
+    "remote_matches": true,
+    "force_push": false
+  },
+  "exclusions": [
+    "Nested submodule worktrees",
+    "Python caches and build outputs",
+    "APKs",
+    "Unrelated historical virgl evidence and audio planning"
+  ],
+  "limitations": [
+    "Device acceptance remains pending user manual install",
+    "Harness strict gate unavailable; no pass claimed",
+    "Self-review only"
+  ]
+}

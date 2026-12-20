@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_cover_capture">Capture screen as cover</string>
+    <string name="game_cover_capture_hint">Requires a connected game display. Capture only the game, then drag or pinch to crop its cover.</string>
+    <string name="game_cover_crop_title">Crop game cover</string>
+    <string name="game_cover_crop_gestures">Drag to position, pinch to zoom. In Free mode, drag a corner to resize the crop.</string>
+    <string name="game_cover_reset">Reset</string>
+    <string name="game_cover_save">Save</string>
+    <string name="game_cover_saving">Saving…</string>
+    <string name="game_cover_ratio_card">Card</string>
+    <string name="game_cover_ratio_original">Original</string>
+    <string name="game_cover_ratio_free">Free</string>
+    <string name="game_cover_saved">Game cover saved</string>
+    <string name="game_cover_capture_failed">Could not capture the current game. Check the game display and try again.</string>
+    <string name="game_cover_save_failed">Could not save the cover. The previous cover was kept.</string>
+    <item name="game_cover_capture" type="id" />
+    <item name="game_cover_editor" type="id" />
+    <item name="game_cover_save" type="id" />
+    <item name="game_cover_crop_preview" type="id" />
+</resources>

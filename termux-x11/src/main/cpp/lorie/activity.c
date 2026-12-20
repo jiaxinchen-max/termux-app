@@ -452,18 +452,19 @@ static void sendTextEvent(JNIEnv *env, __unused jobject thiz, jbyteArray text) {
     if ((conn_fd != -1 || waylandRenderConnected()) && text) {
         jsize length = (*env)->GetArrayLength(env, text);
         jbyte *str = (*env)->GetByteArrayElements(env, text, NULL);
+        if (!str) return;
         char *p = (char*) str;
+        const char *end = p + length;
         mbstate_t mbstate = { 0 };
         if (!length) {
             (*env)->ReleaseByteArrayElements(env, text, str, JNI_ABORT);
             return;
         }
 
-        log(DEBUG, "Parsing text: %.*s", length, str);
-
-        while (*p) {
+        /* JNI byte arrays are length-delimited, not NUL-terminated. */
+        while (p < end) {
             wchar_t wc;
-            size_t len = mbrtowc(&wc, p, MB_CUR_MAX, &mbstate);
+            size_t len = mbrtowc(&wc, p, (size_t)(end - p), &mbstate);
 
             if (len == (size_t)-1 || len == (size_t)-2) {
                 log(ERROR, "Invalid UTF-8 sequence encountered");
@@ -473,7 +474,6 @@ static void sendTextEvent(JNIEnv *env, __unused jobject thiz, jbyteArray text) {
             if (len == 0)
                 break;
 
-            log(DEBUG, "Sending unicode event: %lc (U+%X)", wc, wc);
             lorieEvent e = { .unicode = { .t = EVENT_UNICODE, .code = wc } };
             sendEventToActiveConnection(&e, NULL, 0);
             p += len;

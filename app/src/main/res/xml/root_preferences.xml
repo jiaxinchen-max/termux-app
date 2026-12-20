@@ -1,5 +1,7 @@
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <Preference app:key="keyboard" app:title="@string/fime_keyboard_short" app:persistent="false" />
+
     <Preference
         app:key="termux"
         app:title="@string/termux_preferences_title"

@@ -16,6 +16,8 @@ public final class SettingsPageTest {
         assertEquals(SettingsPage.ROOT, SettingsPage.CORE_COMPONENTS.parent());
         assertEquals(SettingsPage.ROOT, SettingsPage.ADVANCED.parent());
         assertEquals(SettingsPage.ROOT, SettingsPage.AGENT.parent());
+        assertEquals(SettingsPage.ROOT, SettingsPage.KEYBOARD.parent());
+        assertEquals(SettingsPage.KEYBOARD, SettingsPage.BUILTIN_KEYBOARD.parent());
     }
 
     @Test
@@ -34,6 +36,8 @@ public final class SettingsPageTest {
         assertEquals(SettingsPage.NATIVE, SettingsPage.fromOrdinal(2));
         assertEquals(SettingsPage.PROOT, SettingsPage.fromOrdinal(3));
         assertEquals(SettingsPage.ADVANCED, SettingsPage.fromOrdinal(4));
+        assertEquals(SettingsPage.AGENT, SettingsPage.fromOrdinal(5));
+        assertEquals(SettingsPage.KEYBOARD, SettingsPage.fromOrdinal(6));
     }
 
     @Test

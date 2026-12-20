@@ -1,0 +1,15 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "integrate-floating-keyboard-into-termux",
+  "stage": "Implementation",
+  "review_mode": "DirectSelfReview_NotIndependent",
+  "decision": "NO_OPEN_MUST_FIX_IN_REVIEWED_SCOPE",
+  "open_must_fix": 0,
+  "findings": [],
+  "limitations": [
+    "Wine真机与实际终端/旧X11交互仍待用户手动安装验证",
+    "Harness严格门禁基础设施缺失，不能宣称通过",
+    "聚焦测试不是全仓回归；一次误带历史测试class的批次已中止，最终结果只统计明确过滤的62项",
+    "lint六项提示为内部View构造器、触摸可访问性静态分析及物理坐标LEFT；按键performClick和真实触摸已测试，拖动有滑块替代"
+  ]
+}

@@ -1,0 +1,8 @@
+<resources>
+    <style name="fime_KeyboardSettingsTheme" parent="fime_KeyboardSettingsTheme.Base" />
+    <style name="fime_KeyboardSettingsTheme.Base" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#506CE8</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

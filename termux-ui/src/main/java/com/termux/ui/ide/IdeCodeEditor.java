@@ -72,6 +72,23 @@ public final class IdeCodeEditor extends CodeEditor {
         getComponent(io.github.rosemoe.sora.widget.component.EditorAutoCompletion.class).setAdapter(new IdeCompletionAdapter());
         clearCompletions();
         reloadSettings();
+        com.termux.floatingime.AppKeyboard.bind(this,new com.termux.floatingime.AppKeyboard.Provider() {
+            public android.view.inputmethod.InputConnection connect(android.view.inputmethod.EditorInfo info) {
+                final Object document=getText();
+                android.view.inputmethod.InputConnection delegate=onCreateInputConnection(info);
+                // visiblePassword is an editor compatibility preference, never password semantics.
+                info.inputType=InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+                return new android.view.inputmethod.InputConnectionWrapper(delegate,false) {
+                    private boolean valid(){return !released&&isEditable()&&document==getText()&&hasFocus();}
+                    public boolean commitText(CharSequence text,int cursor){return valid()&&super.commitText(text,cursor);}
+                    public boolean sendKeyEvent(android.view.KeyEvent event){return valid()&&super.sendKeyEvent(event);}
+                    public boolean deleteSurroundingText(int before,int after){return valid()&&super.deleteSurroundingText(before,after);}
+                };
+            }
+            public boolean current(){return !released&&isEditable();}
+            public boolean automatic(){return IdeEditorSettings.load(getContext()).softKeyboard;}
+            public void systemInput(boolean enabled){setSoftKeyboardEnabled(enabled&&IdeEditorSettings.load(getContext()).softKeyboard);}
+        });
     }
     private java.util.Map<Integer,String> debugLines=java.util.Collections.emptyMap();
     private int executionLine=-1;
@@ -117,7 +134,7 @@ public final class IdeCodeEditor extends CodeEditor {
     public void reloadSettings() {
         IdeEditorSettings settings = IdeEditorSettings.load(getContext());
         if (folding != null) folding.configure(foldingFile && settings.folding, settings.collapseComments);
-        setSoftKeyboardEnabled(settings.softKeyboard);
+        setSoftKeyboardEnabled(settings.softKeyboard&&!com.termux.floatingime.KeyboardMode.builtIn(getContext()));
         int inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
             | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
         if (settings.visiblePasswordInput) inputType |= InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD;
@@ -269,6 +286,7 @@ public final class IdeCodeEditor extends CodeEditor {
         return connection;
     }
     @Override public void setText(CharSequence text) {
+        com.termux.floatingime.AppKeyboard.invalidate(this);
         if (pendingEdits != null) pendingEdits.clear();
         if (layoutActions != null) layoutActions.clear();
         pendingScroll = null;

@@ -1231,6 +1231,16 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
      * @param context calling context
      */
     public void toggleKeyboardVisibility() {
+        View input=getLorieView();
+        if(com.termux.floatingime.AppKeyboard.provider(input)==null)
+            com.termux.floatingime.AppKeyboard.bind(input,new com.termux.floatingime.AppKeyboard.Provider() {
+                public android.view.inputmethod.InputConnection connect(android.view.inputmethod.EditorInfo info) {
+                    return createKeyboardInputConnection(info,()->!mActivity.isFinishing(),()->{});
+                }
+            });
+        com.termux.floatingime.AppKeyboard.toggle(mActivity,input,this::toggleSystemKeyboardVisibility);
+    }
+    public void toggleSystemKeyboardVisibility() {
         mX11SoftKeyboardController.toggleKeyboardVisibility();
     }
 
@@ -1250,6 +1260,30 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
             LorieView.automationConnectionChanged();getLorieView().invalidateAutomation();
             refreshConnectionState(false);
         });
+    }
+
+    /** Manual input scoped to the current X11 server generation. */
+    public android.view.inputmethod.InputConnection createKeyboardInputConnection(
+            android.view.inputmethod.EditorInfo info, java.util.function.BooleanSupplier hostCurrent,
+            Runnable manualInput) {
+        return createKeyboardInputConnection(info,hostCurrent,manualInput,false);
+    }
+
+    public android.view.inputmethod.InputConnection createKeyboardInputConnection(
+            android.view.inputmethod.EditorInfo info, java.util.function.BooleanSupplier hostCurrent,
+            Runnable manualInput, boolean wine) {
+        long connection=automationConnection();
+        info.inputType=android.text.InputType.TYPE_NULL;
+        info.imeOptions=android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN;
+        X11KeyboardInputConnection.Channel channel=new X11KeyboardInputConnection.Channel(){
+            public boolean current(){return !destroyed && hostCurrent.getAsBoolean() && isActiveX11Display()
+                && LorieView.connected() && connection==automationConnection();}
+            public void manualInput(){getLorieView().invalidateAutomation();manualInput.run();}
+            public void text(String text){getLorieView().sendTextEvent(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));}
+            public boolean key(int code,boolean down){return getLorieView().sendKeyEvent(0,code,down);}
+        };
+        return wine?new WineKeyboardInputConnection(getLorieView(),channel,isWinHandlerRunning()?getWinHandler():null)
+            :new X11KeyboardInputConnection(getLorieView(),channel);
     }
 
     long automationConnection() { return LorieView.automationConnectionEpoch(); }

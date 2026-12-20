@@ -1,0 +1,133 @@
+{
+  "tests": [
+    {
+      "module": "floating-ime",
+      "name": "com.termux.floatingime.FloatingGeometryTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "module": "floating-ime",
+      "name": "com.termux.floatingime.FloatingKeyboardControllerTest",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "module": "floating-ime",
+      "name": "com.termux.floatingime.InputSessionTest",
+      "tests": "22",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "module": "floating-ime",
+      "name": "com.termux.floatingime.KeyboardPanelTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "module": "floating-ime",
+      "name": "com.termux.floatingime.KeyboardPreferencesTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "module": "floating-ime",
+      "name": "com.termux.floatingime.NativePinyinDecoderTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "module": "app",
+      "name": "com.termux.app.terminal.TerminalKeyboardInputConnectionTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "module": "app",
+      "name": "com.termux.x11.X11KeyboardInputConnectionTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "test_count": 62,
+  "apk": {
+    "filename": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "apk": "/home/user/workspace/artifacts/integrated-keyboard/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "bytes": 48384094,
+    "sha256": "bfcf535d278ad0948752b44b1315a90e8e16b2dcbab51ca2706d1f749f9ce1b0",
+    "baseline_bytes": 48488186,
+    "delta_bytes": -104092,
+    "uncompacted_build_bytes": 75461996,
+    "signer_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+    "testOnly": false,
+    "abis": [
+      "arm64-v8a"
+    ],
+    "zip_integrity": true,
+    "zipalign": "16KiB_4Byte_Verified",
+    "pinyin_elf_alignments": [
+      16384,
+      16384,
+      16384
+    ],
+    "same_signer": true,
+    "new_permissions": false,
+    "new_launcher": false,
+    "system_ime_registration": false,
+    "dictionary_hash_verified": true,
+    "notice_verified": true,
+    "payload_matches_tested_build": true,
+    "old_native_libraries_unchanged": {
+      "lib/arm64-v8a/libXlorie.so": true,
+      "lib/arm64-v8a/liblocal-socket.so": true,
+      "lib/arm64-v8a/libtermux-bootstrap.so": true,
+      "lib/arm64-v8a/libtermux-file-publish.so": true,
+      "lib/arm64-v8a/libtermux.so": true
+    },
+    "wine_asset_unchanged": true,
+    "feature_classes_present": [
+      "com/termux/floatingime/FloatingKeyboardController",
+      "com/termux/floatingime/NativePinyinDecoder",
+      "com/termux/floatingime/KeyboardSettingsActivity",
+      "com/termux/app/terminal/TerminalKeyboardInputConnection",
+      "com/termux/x11/X11KeyboardInputConnection"
+    ],
+    "device": "Pending_UserManualInstall",
+    "strict_gate": "Unavailable_MissingInfrastructure"
+  },
+  "download": {
+    "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/0fb1fc8c712c4442a5e6eb370aad00fa.apk",
+    "status": 200,
+    "bytes": 48384094,
+    "sha256": "bfcf535d278ad0948752b44b1315a90e8e16b2dcbab51ca2706d1f749f9ce1b0",
+    "zip_magic": true,
+    "content_type": "application/vnd.android.package-archive",
+    "content_disposition": "inline; filename=termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "verified_at_utc": "2026-12-20T10:08:15.654811+00:00"
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 6,
+    "report": "floating-ime/build/reports/lint-results-debug.txt"
+  },
+  "native_build": "NewPinyinBuiltForArm64_ExistingUnmodifiedX11ReusedAndHashVerified",
+  "ui": "NativeViewPortraitLandscapeRenderedAndInspected_HostTouchAndGeometryTested",
+  "device": "Pending_UserManualInstall",
+  "strict_gate": "Unavailable_MissingHarnessBootstrapVerifyAndBaselineSpecs"
+}

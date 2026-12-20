@@ -144,15 +144,16 @@ class SharedStorageTest(unittest.TestCase):
             'TERMUX_BOX_GAME_ID=test; TERMUX_BOX_GAME_ROOT="$TEST_GAME"; TERMUX_BOX_GAME_WORKDIR="$TEST_GAME"',
             'TERMUX_BOX_GAME_EXECUTABLE=game.exe; WINEPREFIX="$TEST_PREFIX"; RESOLUTION=800x600; LC_ALL=C',
             'TERMUX_BOX_DESKTOP_ONLY=' + str(int(desktop)),
-            'TERMUX_BOX_LAUNCH_LOG="$TEST_ROOT/wine.log"; CONTROLLER_WRAPPER=',
+            "TERMUX_BOX_LAUNCH_LOG=\"$TEST_ROOT/wine.log\"; CONTROLLER_WRAPPER='C:\\windows\\wine-bridge.exe'",
             'run_container_wine() { printf "%s\\n" "$@"; }',
         ])
         self.shell(setup + '\n' + body + '\nwait $!\n', helper=False)
         return (self.root / 'wine.log').read_text()
 
     def test_actual_native_desktop_launcher_g_points_to_shared(self):
-        self.native_launch(True)
+        output = self.native_launch(True)
         self.assertEqual(os.readlink(self.prefix / 'dosdevices/g:'), str(self.shared))
+        self.assertIn('C:\\windows\\wine-bridge.exe\n/desktop-service\n', output)
 
     def test_actual_native_game_still_launches_from_game_g(self):
         output = self.native_launch(False)
@@ -171,6 +172,25 @@ class SharedStorageTest(unittest.TestCase):
         result = self.shell('WINE_SHARED_SOURCE=; proot_exec_bound() { printf "%s\\n" "$@"; }; '
                             'wine_shared_proot_exec -r rootfs /bin/true')
         self.assertEqual(result.stdout, '-r\nrootfs\n/bin/true\n')
+
+    def test_actual_proot_desktop_arguments_keep_hangover_translation(self):
+        script = (ASSETS / 'start_rootfs_game.sh').read_text()
+        body = script[script.index('if [ "$DESKTOP_ONLY" = 1 ]; then',
+                                  script.index('# X11 is needed')):
+                      script.index('GAMES_EFFECTIVE_CPU_CORES=')]
+        for translator in ['box64', 'hangover']:
+            with self.subTest(translator=translator):
+                setup = '\n'.join([
+                    'DESKTOP_ONLY=1; RESOLUTION=1280x720; LOG_PATH=/dev/null',
+                    'RUNTIME_TRANSLATOR=' + translator,
+                    "GUEST_WINE=/opt/wine/bin/wine; CONTROLLER_WRAPPER='C:\\windows\\wine-bridge.exe'",
+                ])
+                result = self.shell(setup + '\n' + body + '\nprintf "%s\\n" "$@"', helper=False)
+                expected = ['explorer', '/desktop=shell,1280x720',
+                            'C:\\windows\\wine-bridge.exe', '/desktop-service']
+                if translator != 'hangover':
+                    expected.insert(0, '/opt/wine/bin/wine')
+                self.assertEqual(result.stdout.splitlines(), expected)
 
 
 if __name__ == '__main__':

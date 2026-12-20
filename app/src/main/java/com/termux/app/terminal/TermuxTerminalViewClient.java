@@ -75,6 +75,11 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
         return mActivity;
     }
 
+    public void prepareBuiltInKeyboard() {
+        mActivity.getTerminalView().removeCallbacks(getShowSoftKeyboardRunnable());
+        if (!mActivity.getTerminalView().hasFocus()) suppressSoftKeyboardOnNextTerminalFocus();
+    }
+
     public void suppressSoftKeyboardOnNextTerminalFocus() {
         mShowSoftKeyboardIgnoreOnce = true;
     }
@@ -198,7 +203,7 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
 
         if (!term.isMouseTrackingActive() && !e.isFromSource(InputDevice.SOURCE_MOUSE)) {
             if (!KeyboardUtils.areDisableSoftKeyboardFlagsSet(mActivity))
-                KeyboardUtils.showSoftKeyboard(mActivity, mActivity.getTerminalView());
+                showSelectedSoftKeyboard();
             else
                 Logger.logVerbose(LOG_TAG, "Not showing soft keyboard onSingleTapUp since its disabled");
         }
@@ -526,41 +531,21 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
      * drawer or extra keys, or with ctrl+alt+k hardware keyboard shortcut.
      */
     public void onToggleSoftKeyboardRequest() {
-        // If soft keyboard toggle behaviour is enable/disabled
-        if (mActivity.getProperties().shouldEnableDisableSoftKeyboardOnToggle()) {
-            // If soft keyboard is visible
-            if (!KeyboardUtils.areDisableSoftKeyboardFlagsSet(mActivity)) {
-                Logger.logVerbose(LOG_TAG, "Disabling soft keyboard on toggle");
-                mActivity.getPreferences().setSoftKeyboardEnabled(false);
-                KeyboardUtils.disableSoftKeyboard(mActivity, mActivity.getTerminalView());
-            } else {
-                // Show with a delay, otherwise pressing keyboard toggle won't show the keyboard after
-                // switching back from another app if keyboard was previously disabled by user.
-                // Also request focus, since it wouldn't have been requested at startup by
-                // setSoftKeyboardState if keyboard was disabled. #2112
-                Logger.logVerbose(LOG_TAG, "Enabling soft keyboard on toggle");
-                mActivity.getPreferences().setSoftKeyboardEnabled(true);
-                KeyboardUtils.clearDisableSoftKeyboardFlags(mActivity);
-                if(mShowSoftKeyboardWithDelayOnce) {
-                    mShowSoftKeyboardWithDelayOnce = false;
-                    mActivity.getTerminalView().postDelayed(getShowSoftKeyboardRunnable(), 500);
-                    mActivity.getTerminalView().requestFocus();
-                } else
-                    KeyboardUtils.showSoftKeyboard(mActivity, mActivity.getTerminalView());
-            }
-        }
-        // If soft keyboard toggle behaviour is show/hide
-        else {
-            // If soft keyboard is disabled by user for Termux
-            if (!mActivity.getPreferences().isSoftKeyboardEnabled()) {
-                Logger.logVerbose(LOG_TAG, "Maintaining disabled soft keyboard on toggle");
-                KeyboardUtils.disableSoftKeyboard(mActivity, mActivity.getTerminalView());
-            } else {
-                Logger.logVerbose(LOG_TAG, "Showing/Hiding soft keyboard on toggle");
-                KeyboardUtils.clearDisableSoftKeyboardFlags(mActivity);
-                KeyboardUtils.toggleSoftKeyboard(mActivity);
-            }
-        }
+        mActivity.toggleBuiltInKeyboard();
+    }
+
+    /** Explicit alternative selected from the built-in keyboard. */
+    public void showSystemSoftKeyboard() {
+        mActivity.getPreferences().setSoftKeyboardEnabled(true);
+        KeyboardUtils.clearDisableSoftKeyboardFlags(mActivity);
+        KeyboardUtils.setSoftInputModeAdjustResize(mActivity);
+        mActivity.getTerminalView().requestFocus();
+        KeyboardUtils.showSoftKeyboard(mActivity, mActivity.getTerminalView());
+    }
+
+    private void showSelectedSoftKeyboard() {
+        if(com.termux.floatingime.KeyboardMode.builtIn(mActivity))mActivity.showAppKeyboard();
+        else KeyboardUtils.showSoftKeyboard(mActivity,mActivity.getTerminalView());
     }
 
     public void setSoftKeyboardState(boolean isStartup, boolean isReloadTermuxProperties) {
@@ -617,6 +602,7 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
                 if (textInputView != null) textInputViewHasFocus = textInputView.hasFocus();
 
                 if (hasFocus || textInputViewHasFocus) {
+                    if (mActivity.isBuiltInKeyboardShowing()) return;
                     if (mShowSoftKeyboardIgnoreOnce) {
                         mShowSoftKeyboardIgnoreOnce = false; return;
                     }
@@ -646,7 +632,8 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
     private Runnable getShowSoftKeyboardRunnable() {
         if (mShowSoftKeyboardRunnable == null) {
             mShowSoftKeyboardRunnable = () -> {
-                KeyboardUtils.showSoftKeyboard(mActivity, mActivity.getTerminalView());
+                if (!mActivity.isBuiltInKeyboardShowing())
+                    showSelectedSoftKeyboard();
             };
         }
         return mShowSoftKeyboardRunnable;

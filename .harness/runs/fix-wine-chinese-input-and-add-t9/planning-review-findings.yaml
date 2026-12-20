@@ -1,0 +1,10 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "fix-wine-chinese-input-and-add-t9",
+  "stage": "Planning",
+  "review_mode": "DirectSelfReview_NotIndependent",
+  "decision": "READY_FOR_USER_CONFIRMATION",
+  "open_must_fix": 0,
+  "findings": [],
+  "limitations": ["Wine精确丢字机制仍需隔离探针验证，不能把参考源码当作设备二进制证据", "新增T9与桥修改等待规划确认", "Harness严格门禁Unavailable", "修复尚未实施，设备与产品验收Pending"]
+}

@@ -32,6 +32,8 @@ import com.termux.ui.data.GameStoragePaths;
 import com.termux.ui.databinding.ActivityGameDetailBinding;
 import com.termux.ui.wine.api.ResolvedGameDirectory;
 import com.termux.ui.wine.artwork.GameArtworkLoader;
+import com.termux.ui.wine.artwork.GameArtworkPresentation;
+import com.termux.ui.wine.artwork.GameArtworkEditor;
 import com.termux.ui.wine.artwork.GameArtworkStore;
 import com.termux.ui.wine.data.FileGameRepository;
 import com.termux.ui.wine.data.FileRuntimeProfileRepository;
@@ -640,13 +642,8 @@ public final class GameDetailActivity extends AppUiActivity {
             String error = null;
             try (InputStream input = getContentResolver().openInputStream(sourceUri)) {
                 if (input == null) throw new IOException("cover_provider_returned_null_stream");
-                try (GameArtworkStore.Mutation mutation =
-                         artworkStore.stageReplacement(current.getId(), input)) {
-                    updated = copyWithArtwork(current, mutation.getReference());
-                    gameRepository.save(updated);
-                    mutation.commit();
-                    cover = artworkLoader.load(updated, 512);
-                }
+                updated = new GameArtworkEditor(gameRepository, artworkStore).replace(current.getId(), input);
+                cover = artworkLoader.load(updated, 512);
             } catch (IOException | RuntimeException coverError) {
                 error = safeMessage(coverError);
             }
@@ -679,10 +676,8 @@ public final class GameDetailActivity extends AppUiActivity {
             Game updated = null;
             Bitmap defaultCover = null;
             String error = null;
-            try (GameArtworkStore.Mutation mutation = artworkStore.stageRemoval(current.getId())) {
-                updated = copyWithArtwork(current, "");
-                gameRepository.save(updated);
-                mutation.commit();
+            try {
+                updated = new GameArtworkEditor(gameRepository, artworkStore).remove(current.getId());
                 defaultCover = artworkLoader.load(updated, 512);
             } catch (IOException | RuntimeException removeError) {
                 error = safeMessage(removeError);
@@ -757,13 +752,8 @@ public final class GameDetailActivity extends AppUiActivity {
 
     private void renderCover(@Nullable Bitmap cover) {
         currentCover = cover;
-        if (cover == null) {
-            binding.gameDetailCover.setPadding(dp(72), dp(72), dp(72), dp(72));
-            binding.gameDetailCover.setImageResource(R.drawable.local_games_cover_placeholder);
-        } else {
-            binding.gameDetailCover.setPadding(0, 0, 0, 0);
-            binding.gameDetailCover.setImageBitmap(cover);
-        }
+        GameArtworkPresentation.show(binding.gameDetailCover, cover,
+            game == null || game.getArtworkUri().isEmpty());
     }
 
     private void setFormEnabled(boolean enabled) {
@@ -890,11 +880,6 @@ public final class GameDetailActivity extends AppUiActivity {
 
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
-    }
-
-    private static Game copyWithArtwork(Game game, String artworkUri) {
-        return new Game(game.getId(), game.getName(), game.getRootUri(), game.getExecutable(),
-            game.getWorkingDirectory(), game.getArguments(), artworkUri, game.getLastPlayedAt(), game.getCreatedAt());
     }
 
     private static String safeMessage(Throwable error) {

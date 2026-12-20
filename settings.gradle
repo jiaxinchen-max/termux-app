@@ -9,6 +9,9 @@ include ':termux-usb'
 
 include ':termux-api'
 
+// Shared in-app floating keyboard and offline Pinyin engine.
+include ':floating-ime'
+
 // AndroidIDE's exact Sora revision, built from pinned sources instead of a snapshot.
 include ':ide-editor'
 project(':ide-editor').projectDir = file('third-party/sora-editor')

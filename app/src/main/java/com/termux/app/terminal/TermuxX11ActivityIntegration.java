@@ -69,7 +69,7 @@ public class TermuxX11ActivityIntegration implements LorieViewRuntimeApi.Activit
 
     @Override
     public void openSoftwareKeyboard() {
-        mActivity.getLorieViewRuntime().openSoftKeyboard();
+        mActivity.toggleBuiltInKeyboard();
     }
 
     @Override

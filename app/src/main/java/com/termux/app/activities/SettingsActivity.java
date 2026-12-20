@@ -59,6 +59,13 @@ public class SettingsActivity extends AppCompatActivity {
             if (context == null) return;
 
             setPreferencesFromResource(R.xml.root_preferences, rootKey);
+            Preference keyboardPreference = findPreference("keyboard");
+            if (keyboardPreference != null) {
+                keyboardPreference.setOnPreferenceClickListener(preference -> {
+                    startActivity(com.termux.ui.activity.LocalGamesActivity.keyboardSettingsIntent(context));
+                    return true;
+                });
+            }
 
             new Thread() {
                 @Override

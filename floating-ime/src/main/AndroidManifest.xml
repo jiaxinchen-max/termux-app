@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name="com.termux.floatingime.KeyboardSettingsActivity"
+            android:exported="false" android:label="@string/fime_app_name"
+            android:theme="@style/fime_KeyboardSettingsTheme"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustNothing" />
+    </application>
+</manifest>

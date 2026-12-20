@@ -1,0 +1,101 @@
+{
+  "apk": "app/build/intermediates/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "bytes": 48488186,
+  "sha256": "3fb8ac60b6ef81402839835541a3980d81aae3523089d6d61db3825ee5451d97",
+  "signer_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+  "same_signer": true,
+  "testOnly": false,
+  "abis": [
+    "arm64-v8a"
+  ],
+  "zip_integrity": true,
+  "zipalign": "16KiB_4Byte_Verified",
+  "new_feature_in_dex": true,
+  "native_libraries_unchanged": {
+    "lib/arm64-v8a/libXlorie.so": true,
+    "lib/arm64-v8a/liblocal-socket.so": true,
+    "lib/arm64-v8a/libtermux-bootstrap.so": true,
+    "lib/arm64-v8a/libtermux-file-publish.so": true,
+    "lib/arm64-v8a/libtermux.so": true
+  },
+  "wine_controller_asset_unchanged": true,
+  "tests": [
+    {
+      "name": "com.termux.ui.wine.artwork.GameArtworkReferenceTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.activity.GameSessionBackPolicyTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.artwork.GameArtworkEditingTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.artwork.PeIconDecoderTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.artwork.PeIconReaderTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.artwork.ArtworkCropGeometryTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.activity.GameSessionCompletionTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.artwork.ExeArtworkTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.activity.GameSessionCoverControllerTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.data.FileGameRepositoryTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "test_count": 57,
+  "device_capture": "Pending_UserManualInstall",
+  "ui_rendering": "Robolectric_PortraitAndLandscape_Reviewed",
+  "payload_matches_tested_build": true,
+  "delivery": "artifacts/game-cover/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "strict_gate": "Unavailable_MissingInfrastructure",
+  "product_consistency": "Pending_UserFinalAcceptance"
+}

@@ -33,6 +33,7 @@ public class TermuxApplication extends Application {
         Context context = getApplicationContext();
 
         // Register the app-owned Termux runtime bridge for the independently packaged local-games feature.
+        com.termux.floatingime.AppKeyboard.install(this);
         LocalGames.install(new TermuxLocalGamesHostFactory());
         com.termux.app.localgames.TermuxTaskResume.install(this);
         com.termux.ui.platform.UiScreenOn.install(this);

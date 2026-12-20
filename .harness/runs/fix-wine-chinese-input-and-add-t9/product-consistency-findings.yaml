@@ -1,0 +1,9 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "fix-wine-chinese-input-and-add-t9",
+  "decision": "PENDING_FINAL_USER_ACCEPTANCE",
+  "findings": [],
+  "limitations": [
+    "未获用户最终验收，不固化产品行为或归档"
+  ]
+}

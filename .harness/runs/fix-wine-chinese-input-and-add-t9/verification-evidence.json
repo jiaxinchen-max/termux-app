@@ -1,0 +1,200 @@
+{
+  "change_id": "fix-wine-chinese-input-and-add-t9",
+  "approved_scope": true,
+  "java": {
+    "floating-ime": {
+      "tests": 71,
+      "failures": 0,
+      "errors": 0,
+      "classes": [
+        "com.termux.floatingime.KeyboardPanelTest",
+        "com.termux.floatingime.T9InputSessionTest",
+        "com.termux.floatingime.AsyncInputSessionTest",
+        "com.termux.floatingime.InputSessionTest",
+        "com.termux.floatingime.KeyboardPreferencesTest",
+        "com.termux.floatingime.FloatingGeometryTest",
+        "com.termux.floatingime.NativePinyinDecoderTest",
+        "com.termux.floatingime.FloatingKeyboardControllerTest"
+      ]
+    },
+    "app": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "classes": [
+        "com.termux.app.terminal.TerminalKeyboardInputConnectionTest",
+        "com.termux.x11.X11KeyboardInputConnectionTest"
+      ]
+    },
+    "termux-x11": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "classes": [
+        "com.termux.x11.controller.winhandler.WineTextClientTest"
+      ]
+    }
+  },
+  "java_total": 86,
+  "native_protocol_asan_ubsan": {
+    "protocol": {
+      "exit": 0,
+      "stdout": "wine-bridge protocol tests passed\n"
+    },
+    "text_protocol": {
+      "exit": 0,
+      "stdout": "Wine text protocol: Unicode, bounds, duplicates, expiry, cancellation, identity and focus passed\n"
+    }
+  },
+  "wine_text": {
+    "passed": [
+      {
+        "mode": "program-only",
+        "passed": true,
+        "text": "中文你好 Test aaaaaaaaaaa🙂，继续输入，不丢字。",
+        "actual_utf16": "4e2d65874f60597d00200054006500730074002000610061006100610061006100610061006100610061d83dde42ff0c7ee77eed8f935165ff0c4e0d4e225b573002",
+        "fixture": "/tmp/wine-text-hlbcj4ib",
+        "checks": [
+          "real EDIT contents",
+          "Chinese/Latin/emoji/punctuation",
+          "fragment reorder/duplicates",
+          "COMMIT idempotence",
+          "missing fragment",
+          "stale Wine epoch",
+          "invalid UTF16"
+        ]
+      },
+      {
+        "mode": "desktop-program",
+        "passed": true,
+        "text": "中文你好 Test aaaaaaaaaaa🙂，继续输入，不丢字。",
+        "actual_utf16": "4e2d65874f60597d00200054006500730074002000610061006100610061006100610061006100610061d83dde42ff0c7ee77eed8f935165ff0c4e0d4e225b573002",
+        "fixture": "/tmp/wine-text-67uimfli",
+        "checks": [
+          "real EDIT contents",
+          "Chinese/Latin/emoji/punctuation",
+          "fragment reorder/duplicates",
+          "COMMIT idempotence",
+          "missing fragment",
+          "stale Wine epoch",
+          "invalid UTF16"
+        ]
+      },
+      {
+        "mode": "desktop-service",
+        "passed": true,
+        "text": "中文你好 Test aaaaaaaaaaa🙂，继续输入，不丢字。",
+        "actual_utf16": "4e2d65874f60597d00200054006500730074002000610061006100610061006100610061006100610061d83dde42ff0c7ee77eed8f935165ff0c4e0d4e225b573002",
+        "fixture": "/tmp/wine-text-fur56gzc",
+        "checks": [
+          "real EDIT contents",
+          "Chinese/Latin/emoji/punctuation",
+          "fragment reorder/duplicates",
+          "COMMIT idempotence",
+          "missing fragment",
+          "stale Wine epoch",
+          "invalid UTF16"
+        ]
+      }
+    ]
+  },
+  "wine_regressions": {
+    "integration": 0,
+    "borderless_integration": 0,
+    "x11_pointer_integration": 0,
+    "program_exit_integration": 0
+  },
+  "launch_scripts": "16 focused tests passed; native,PRoot,Hangover desktop-service argument checks; sh -n passed",
+  "ui": "Robolectric native-rendered T9 portrait and landscape screenshots inspected; device UI pending",
+  "lint": "0 errors,6 non-blocking warnings",
+  "build_log": "build/agent-tmp/floating-keyboard-text-t9/verified-build-tests.log",
+  "actual_native_build_log": "build/agent-tmp/floating-keyboard-text-t9/final-build-tests.log",
+  "apk": {
+    "filename": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "apk": "/home/user/workspace/artifacts/floating-keyboard-text-t9/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "bytes": 48396382,
+    "sha256": "830ae82fb5b39cae29a7dd85297c0813c6b05e75e7254638810c799067297f8a",
+    "baseline_bytes": 48384094,
+    "delta_bytes": 12288,
+    "uncompacted_build_bytes": 75461996,
+    "signer_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+    "testOnly": false,
+    "abis": [
+      "arm64-v8a"
+    ],
+    "zip_integrity": true,
+    "zipalign": "16KiB_4Byte_Verified",
+    "pinyin_elf_alignments": [
+      16384,
+      16384,
+      16384
+    ],
+    "same_signer": true,
+    "new_permissions": false,
+    "new_launcher": false,
+    "system_ime_registration": false,
+    "dictionary_hash_verified": true,
+    "notice_verified": true,
+    "payload_matches_tested_build": true,
+    "native_comparison_with_previous_apk": {
+      "lib/arm64-v8a/libXlorie.so": false,
+      "lib/arm64-v8a/libfloating_pinyin.so": false,
+      "lib/arm64-v8a/liblocal-socket.so": true,
+      "lib/arm64-v8a/libtermux-bootstrap.so": true,
+      "lib/arm64-v8a/libtermux-file-publish.so": true,
+      "lib/arm64-v8a/libtermux.so": true
+    },
+    "rebuilt_native_payload_matches_build": true,
+    "bridge_asset_matches_tested_build": true,
+    "input_content_logs_removed": true,
+    "wine_asset_unchanged": true,
+    "feature_classes_present": [
+      "com/termux/floatingime/FloatingKeyboardController",
+      "com/termux/floatingime/NativePinyinDecoder",
+      "com/termux/floatingime/KeyboardSettingsActivity",
+      "com/termux/app/terminal/TerminalKeyboardInputConnection",
+      "com/termux/x11/X11KeyboardInputConnection",
+      "com/termux/x11/WineKeyboardInputConnection",
+      "com/termux/x11/controller/winhandler/WineTextClient",
+      "com/termux/floatingime/T9Composer"
+    ],
+    "device": "Pending_UserManualInstall",
+    "strict_gate": "Unavailable_MissingInfrastructure",
+    "baseline-libXlorie.so_elf_alignments": [
+      4096,
+      4096,
+      4096
+    ],
+    "libXlorie.so_elf_alignments": [
+      4096,
+      4096,
+      4096
+    ],
+    "libfloating_pinyin.so_elf_alignments": [
+      16384,
+      16384,
+      16384
+    ],
+    "Xlorie_alignment_note": "Existing4KiBELFAlignmentPreserved_NotAClaimOf16KiBDeviceCompatibility"
+  },
+  "download": {
+    "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/c426cbd233fa46cf98d32dadf33e02dd.apk",
+    "http_get": "Verified",
+    "content_type": "application/vnd.android.package-archive",
+    "zip_magic": "504b0304",
+    "bytes": 48396382,
+    "sha256": "830ae82fb5b39cae29a7dd85297c0813c6b05e75e7254638810c799067297f8a",
+    "matches_artifact": true
+  },
+  "limits": [
+    "主机Wine为x86-64；无i686编译器/32位Wine环境，不能宣称WoW64和设备原AkelPad32位收字已通过",
+    "小米11仅只读诊断；用户手动安装后再复验GLIBC/PRoot/Hangover与真实游戏，未操作用户文档或安装APK",
+    "已确认中文到达设备X11入口，但当前自编译Wine内部精确丢字点未追踪证实",
+    "Harness引导、openspec CLI与strict脚本缺失，严格门禁Unavailable；产品一致性仍Pending",
+    "libXlorie保留既有4KiB ELF对齐；16KiB ZIP对齐和pinyin 16KiB ELF检查不代表整个APK已适配16KiB页设备"
+  ],
+  "strict_gate": "Unavailable_MissingInfrastructure",
+  "device_install": "NotPerformed_UserManualInstallOnly",
+  "git_operations": "None",
+  "timestamp": "2026-12-20T14:50:37.508052+00:00"
+}

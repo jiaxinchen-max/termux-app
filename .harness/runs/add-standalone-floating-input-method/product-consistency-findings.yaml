@@ -1,0 +1,8 @@
+{
+  "schema": "review_findings_v1",
+  "status": "Pending",
+  "findings": [],
+  "limitations": [
+    "用户设备与最终产品验收尚未完成，不能宣称产品一致性Verified或归档"
+  ]
+}

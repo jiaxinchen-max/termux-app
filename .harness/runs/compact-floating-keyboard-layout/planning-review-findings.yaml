@@ -1,0 +1,11 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "compact-floating-keyboard-layout",
+  "stage": "Planning",
+  "review_mode": "DirectSelfReview_NotIndependent",
+  "decision": "APPROVED_BY_USER",
+  "open_must_fix": 0,
+  "findings": [],
+  "approval": "用户明确批准紧凑布局、左侧功能列、9/26、停靠设置收口及termux-ui统一样式",
+  "review_note": ".harness/runs/compact-floating-keyboard-layout/planning-review.md"
+}

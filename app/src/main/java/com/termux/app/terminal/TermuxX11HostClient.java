@@ -59,8 +59,7 @@ public class TermuxX11HostClient implements LorieViewRuntimeApi.Host {
 
     @Override
     public void openSoftKeyboard() {
-        if (mActivity.getLorieViewRuntime() != null)
-            mActivity.getLorieViewRuntime().openSoftKeyboard();
+        mActivity.toggleBuiltInKeyboard();
     }
 
     @Override

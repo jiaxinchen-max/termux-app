@@ -1,0 +1,34 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "compact-floating-keyboard-layout",
+  "stage": "CodeReview",
+  "review_mode": "DirectSelfReview_NotIndependent",
+  "decision": "APPROVED_LocalVerification",
+  "findings": [],
+  "open_must_fix": 0,
+  "checked": [
+    "左列唯一切页入口、底部固定9/26及无顶部重复项",
+    "按内容默认高度、旧默认迁移、手调保存与安全区域边界",
+    "保留Ctrl/Alt/Shift、Fn、输入按下抬起及异步提交语义",
+    "空闲提示tooltip、错误和提交进度保留",
+    "SettingsMenuBuilder/FrostedDialogBuilder主题复用、唯一显示方式偏好",
+    "主设置层级、旧库非导出alias、跳转消费、返回与旋转刷新",
+    "重置布局不改变全局内置/系统模式、无新权限及静态资产"
+  ],
+  "resolved_during_review": [
+    "设置菜单随方向刷新高度/宽度当前值",
+    "预览测试改为查找真正EditText，不把空文本MaterialTextView强转"
+  ],
+  "limitations": [
+    "本地124项测试及Lint 0错误/7警告和APK构建通过；小米11新版待手动安装验收",
+    "CLI/Harness严格门禁Unavailable",
+    "远端基线未核对成功；未执行Git提交推送"
+  ],
+  "evidence": [
+    "build/agent-tmp/compact-floating-keyboard/reviewed-source-hashes.json",
+    "build/agent-tmp/compact-floating-keyboard/java-test-summary.json",
+    "build/agent-tmp/compact-floating-keyboard/lint-summary.json",
+    "build/agent-tmp/compact-floating-keyboard/apk-verification.json",
+    "build/agent-tmp/compact-floating-keyboard/settings-components.json"
+  ]
+}

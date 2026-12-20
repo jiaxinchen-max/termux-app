@@ -1,0 +1,34 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "make-built-in-keyboard-app-wide",
+  "stage": "Implementation",
+  "review_mode": "DirectSelfReview_NotIndependent",
+  "decision": "APPROVED_LOCAL_VERIFICATION",
+  "open_must_fix": 0,
+  "findings": [],
+  "resolved": [
+    "API21的Window.Callback高版本转发补齐版本判断",
+    "异步模式切换回调持久化",
+    "Dialog拓展与恢复尺寸",
+    "后台系统输入属性恢复、分离View清理、延后注册代际检查",
+    "入口漏加到实际底部导航设置：现已合并为统一键盘菜单"
+  ],
+  "checked": [
+    "运行菜单移除系统模式和键盘设置入口，通用按钮遵循全局设置",
+    "键区切换、异步确认成功后生效、失败保留且无重复投递",
+    "模式与布局分开持久化，非法值安全回退",
+    "Window和目标绑定、Dialog上层触摸、窗口尺寸恢复",
+    "后台/销毁/移除输入目标释放，延后注册校验仍处于Resumed",
+    "Sora真实内容、选择/撤销与文档代际，真实密码仍保留限制",
+    "终端和X11手动入口/既有自动时机按模式路由",
+    "无新权限、IME注册、输入日志、网络或剪贴板中转"
+  ],
+  "source_hashes": "build/agent-tmp/unify-keyboard-settings-menu/reviewed-source-hashes.json",
+  "verification": "build/agent-tmp/unify-keyboard-settings-menu/java-test-summary.json",
+  "device_acceptance": "Pending_UserManualInstall",
+  "strict_gate": "Unavailable_MissingInfrastructure",
+  "reviewed_at": "2026-12-20T16:05:14.472906+00:00",
+  "artifact": "build/agent-tmp/unify-keyboard-settings-menu/apk-verification.json",
+  "download": "build/agent-tmp/unify-keyboard-settings-menu/download-verification.json",
+  "settings_entry_review": ".harness/runs/make-built-in-keyboard-app-wide/settings-entry-review-findings.yaml"
+}

@@ -51,7 +51,7 @@
                 android:background="@drawable/local_games_bg_cover"
                 android:contentDescription="@string/local_game_cover_content_description"
                 android:padding="18dp"
-                android:scaleType="centerCrop"
+                android:scaleType="fitCenter"
                 android:src="@drawable/local_games_cover_placeholder" />
 
             <LinearLayout

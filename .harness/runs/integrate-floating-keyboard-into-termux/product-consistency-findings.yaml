@@ -1,0 +1,10 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "integrate-floating-keyboard-into-termux",
+  "stage": "ProductConsistency",
+  "decision": "PENDING_USER_ACCEPTANCE",
+  "findings": [],
+  "blockers": [
+    "用户手动设备验收尚未执行，不归档或发布能力文档"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "change_id": "make-built-in-keyboard-app-wide",
+  "stage": "UserAcceptance",
+  "planning": "Complete",
+  "implementation": "Complete",
+  "human_checkpoint": "Pending_DeviceAcceptance",
+  "product_consistency": "Pending",
+  "strict_gate": "Unavailable",
+  "business_edits": "Approved_Implemented",
+  "git_operations": "Authorized_CurrentPushRequest_PendingCommitAndPush",
+  "device_changes": "None_ManualUserInstallationOnly",
+  "latest_requirement": "UnifyActualSettingsKeyboardMenu",
+  "planning_revision": 4,
+  "updated_at": "2026-12-20T16:05:14.472906+00:00",
+  "verification": "Passed_Local",
+  "git_delivery": {
+    "authorized_at": "2026-12-20T16:44:41.151777+00:00",
+    "target": "jiaxinchen-max/termux-app:master-x11-submodule-tmp",
+    "verified_remote_baseline": "73c77c65e1c84a37d637fda8352be8b98cf2ec12",
+    "status": "PendingCommitAndPush",
+    "deployment": "NotAuthorized",
+    "acceptance": "Unchanged_StillPending"
+  }
+}

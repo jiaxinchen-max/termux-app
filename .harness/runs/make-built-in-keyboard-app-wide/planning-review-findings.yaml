@@ -1,0 +1,37 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "make-built-in-keyboard-app-wide",
+  "stage": "Planning",
+  "review_mode": "DirectSelfReview_NotIndependent",
+  "decision": "APPROVED_BY_USER",
+  "open_must_fix": 0,
+  "findings": [],
+  "checked": [
+    "中英和布局切换位于键区，顶部去重，异步提交后完成切换且抬起平衡",
+    "覆盖主终端、独立桌面、Wine、Sora编辑器、IDE普通字段/Agent框、项目终端/运行面板和文件浏览器输入弹窗",
+    "按Window绑定，Dialog不复用被模态遮挡的Activity背景层",
+    "具备自定义InputConnection的编辑器不能被EditText判断漏掉",
+    "旧目标、任务/文件/终端会话和X11代际失效后隔离，系统IME属性可恢复",
+    "密码字段和代码兼容标志分开判断；输入不写日志，不引入新权限或系统IME",
+    "明确风险、保护范围、回滚、内容断言、实际渲染和用户手动安装验收",
+    "主Settings是唯一内置/系统模式来源，游戏页和面板无局部模式旁路",
+    "模式全局持久化、默认内置、非法值回退、布局重置不改变模式",
+    "按钮和已接入的自动打开请求统一路由，保留何时自动弹出的既有条件",
+    "修改模式返回后无需重启，清理旧连接，不改Android默认IME",
+    "实际主设置LocalGamesActivity入口、旧设置和IDE统一导航、页面ordinal兼容与游戏菜单约束"
+  ],
+  "limitations": [
+    "未执行新功能测试或设备验证；原功能历史测试不能当成本次新功能通过",
+    "origin远端基线本次未核对成功，实施前重新核对",
+    "Harness bootstrap/CLI/strict门禁缺失，状态Unavailable"
+  ],
+  "artifacts": [
+    "openspec/changes/make-built-in-keyboard-app-wide/proposal.md",
+    "openspec/changes/make-built-in-keyboard-app-wide/design.md",
+    "openspec/changes/make-built-in-keyboard-app-wide/tasks.md",
+    "openspec/changes/make-built-in-keyboard-app-wide/specs/app-wide-floating-keyboard/spec.md"
+  ],
+  "reviewed_at": "2026-12-20T15:16:03.829543+00:00",
+  "planning_revision": 4,
+  "approval": "既有规划已批准；本轮用户明确要求把附加键盘合并到键盘菜单，按同一批准范围修正入口"
+}

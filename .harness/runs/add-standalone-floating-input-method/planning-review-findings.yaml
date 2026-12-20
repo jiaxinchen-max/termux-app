@@ -1,0 +1,13 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "add-standalone-floating-input-method",
+  "stage": "Planning",
+  "review_mode": "DirectSelfReview_NotIndependent",
+  "decision": "APPROVED_WITH_DEVICE_ACCEPTANCE_PENDING",
+  "open_must_fix": 0,
+  "findings": [],
+  "limitations": [
+    "缺少Harness/OpenSpec基础设施，严格门禁不可执行",
+    "设备系统IME与Wine闭环待用户手动安装验收"
+  ]
+}

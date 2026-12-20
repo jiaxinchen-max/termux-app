@@ -128,6 +128,7 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
     /** True while the Controller sub-page (third drawer level) replaces the Operation panel. */
     private boolean controllerPageOpen;
     private String gameId;
+    @Nullable private GameSessionCoverController coverController;
     /** Latest xinput/dinput[:id] selection of this session (frozen value until the user changes it). */
     private String inputSelection;
 
@@ -178,6 +179,8 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
         binding.gameSessionX11.bind(this, frozenSpec.getResolution(), new X11SessionView.Listener() {
             @Override public void onConnectionChanged(boolean connected) {
                 displayConnected = connected;
+                if(!connected)com.termux.floatingime.AppKeyboard.hide(GameSessionActivity.this);
+                if (coverController != null) coverController.connection(connected);
                 updateMetricsSampling();
                 reportConnection(connected);
             }
@@ -218,12 +221,19 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
         setUpControllerRow();
         interactionPanel = new GameSessionInteractionPanel(this, binding.gameSessionX11,
             binding.gameSessionPanelOperation, gameId);
+        coverController = new GameSessionCoverController(this, binding.getRoot(),
+            binding.gameSessionPanelOperation, binding.gameSessionX11, taskId, gameId,
+            this::closeDrawerForCover, () -> !destroyed && !isFinishing()
+                && (currentTask == null || !currentTask.getState().isTerminal()), savedInstanceState);
+        coverController.connection(displayConnected);
         observeTask();
     }
 
+
     private void configureControlCenter() {
+        binding.gameSessionX11.setKeyboardWine(true);
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-        binding.gameSessionKeyboard.setOnClickListener(view -> binding.gameSessionX11.toggleKeyboard());
+        binding.gameSessionKeyboard.setOnClickListener(view -> toggleBuiltInKeyboard());
         binding.gameSessionCloseDrawer.setOnClickListener(view -> hideControlDrawer());
         binding.gameSessionDrawerLayer.setOnClickListener(view -> hideControlDrawer());
         binding.gameSessionDrawer.setOnClickListener(view -> { });
@@ -240,6 +250,13 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
         binding.gameSessionExitCompact.setOnClickListener(view -> requestSafeExitConfirmation());
         configureSessionSettings();
         selectCategory(selectedCategory);
+    }
+
+    private void toggleBuiltInKeyboard() {
+        if(binding==null || destroyed)return;
+        closeDrawerForCover();
+        binding.gameSessionX11.setKeyboardWine(true);
+        binding.gameSessionX11.toggleKeyboard();
     }
 
     private void configureSessionSettings() {
@@ -395,8 +412,10 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
 
     private void render(LaunchTask task) {
         currentTask = task;
+        if(task.getState().isTerminal())com.termux.floatingime.AppKeyboard.hide(this);
         if (logPanel != null) logPanel.setLogRef(task.getLogRef());
         if (task.getState().isTerminal()) {
+            if (coverController != null) coverController.taskEnded();
             if (programOnly) {
                 finishCompletedProgramSession();
                 return;
@@ -578,6 +597,8 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
     }
 
     private void showControlDrawer() {
+        com.termux.floatingime.AppKeyboard.hide(this);
+        if (coverController != null && coverController.isEditing()) return;
         if (destroyed || binding == null || exitRequested) return;
         boolean layerVisible = binding.gameSessionDrawerLayer.getVisibility() == View.VISIBLE;
         if (layerVisible && !drawerHiding) return;
@@ -609,6 +630,13 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
                 return true;
             }
         });
+    }
+
+    private void closeDrawerForCover() {
+        if (binding == null) return;
+        cancelDrawerAnimation();
+        stopProcessRefresh();
+        binding.gameSessionDrawerLayer.setVisibility(View.GONE);
     }
 
     private void hideControlDrawer() {
@@ -708,11 +736,13 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
      * a few milliseconds is the same press (without the guard open and close would cancel out).
      */
     private void handleSessionBack() {
-        if(com.termux.ui.activity.UiAgent.dismiss(this))return;
         if (binding == null) return;
         long now = SystemClock.uptimeMillis();
         if (GameSessionBackPolicy.isDuplicate(lastBackHandledAtMs, now)) return;
         lastBackHandledAtMs = now;
+        if(com.termux.floatingime.AppKeyboard.showing(this)){com.termux.floatingime.AppKeyboard.hide(this);return;}
+        if (coverController != null && coverController.back()) return;
+        if(com.termux.ui.activity.UiAgent.dismiss(this))return;
         boolean drawerOpen = binding.gameSessionDrawerLayer.getVisibility() == View.VISIBLE
             && !drawerHiding;
         switch (GameSessionBackPolicy.decide(drawerOpen, controllerPageOpen,
@@ -920,6 +950,7 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
     }
 
     @Override protected void onSaveInstanceState(@NonNull Bundle outState) {
+        if (coverController != null) coverController.saveState(outState);
         outState.putInt(STATE_CATEGORY, selectedCategory);
         outState.putBoolean(STATE_METRICS_EXPANDED,
             processPanel != null ? processPanel.isMetricsExpanded() : metricsExpanded);
@@ -940,6 +971,7 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
     }
 
     @Override protected void onPause() {
+        com.termux.floatingime.AppKeyboard.hide(this);
         if (interactionPanel != null) interactionPanel.pause();
         hostResumed = false;
         updateMetricsSampling();
@@ -1053,6 +1085,8 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
 
     @Override protected void onDestroy() {
         destroyed = true;
+        com.termux.floatingime.AppKeyboard.unregister(getWindow());
+        if (coverController != null) coverController.close(isChangingConfigurations());
         if (exitConfirmation != null) {
             exitConfirmation.setOnDismissListener(null);
             exitConfirmation.dismiss();

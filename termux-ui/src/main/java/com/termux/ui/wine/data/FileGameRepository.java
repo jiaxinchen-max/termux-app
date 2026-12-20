@@ -53,6 +53,21 @@ public final class FileGameRepository implements GameRepository {
         synchronized (RecordCreationTime.class) { saveRecord(game); }
     }
 
+    @Override
+    public synchronized Game updateArtwork(String gameId, String reference) throws IOException {
+        // The same monitor is used by all repository instances, including launch-time updates.
+        synchronized (RecordCreationTime.class) {
+            return GameRepository.super.updateArtwork(gameId, reference);
+        }
+    }
+
+    public synchronized void updateLastPlayedAt(String gameId, long time) throws IOException {
+        synchronized (RecordCreationTime.class) {
+            Optional<Game> latest = find(gameId);
+            if (latest.isPresent()) saveRecord(latest.get().withLastPlayedAt(time));
+        }
+    }
+
     private void saveRecord(Game game) throws IOException {
         GameImportValidation.requireSafeGamePaths(game.getExecutable(),
             game.getWorkingDirectory());

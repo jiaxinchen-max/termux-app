@@ -1,0 +1,76 @@
+{
+  "change_id": "fix-wine-chinese-input-and-add-t9",
+  "stage": "Verification",
+  "baseline": "73c77c65e1c84a37d637fda8352be8b98cf2ec12",
+  "remote_branch": "master-x11-submodule-tmp",
+  "checkout": "DetachedHead_PreserveExistingChanges",
+  "related_change": "integrate-floating-keyboard-into-termux",
+  "approval": {
+    "investigation": "Authorized_UserRequest",
+    "planning": "Approved_UserExplicit_批准",
+    "implementation": "Approved_UnicodeBridgeAndT9Scope",
+    "git": "Approved_UserExplicitReusePreviousTokenAndPush",
+    "device_install": "ManualUserInstallationOnly"
+  },
+  "api_docs": {
+    "status": "N/A",
+    "reason": "本次仅Android本地输入和Wine本机桥协议，无HTTP契约变化"
+  },
+  "product_docs": {
+    "status": "Required",
+    "documents": [
+      "docs/product/floating-keyboard.md"
+    ],
+    "planned_knowledge": "Wine中文投递、九宫格拼音与布局保存、拒绝及不确定提交状态",
+    "consistency": {
+      "status": "Pending",
+      "evidence": ".harness/runs/fix-wine-chinese-input-and-add-t9/product-consistency-evidence.json",
+      "findings": ".harness/runs/fix-wine-chinese-input-and-add-t9/product-consistency-findings.yaml"
+    }
+  },
+  "protected_paths": {
+    "status": "Approved_UserExplicit_批准",
+    "paths": [
+      "floating-ime/**",
+      "termux-x11/src/main/java/com/termux/x11/**",
+      "termux-x11/src/main/cpp/lorie/activity.c",
+      "termux-x11/tools/wine-bridge/**",
+      "termux-x11/src/main/assets/wine-bridge.exe",
+      "termux-ui/src/main/assets/local-games/**",
+      "termux-ui/src/main/java/com/termux/ui/wine/activity/GameSessionActivity.java"
+    ],
+    "impact": "输入确认、会话生命周期、Wine桥兼容和桌面启动路径",
+    "rollback": "恢复旧适配与桥，解除T9和新协议入口，保留prefix和用户文件",
+    "verification": "真实Wine收字/协议/JNI回归、主APK构建检查及设备手动验收",
+    "human_approval": "Approved_UserExplicit_批准"
+  },
+  "strict_gate": {
+    "status": "Unavailable",
+    "reason": "仓库缺少Harness引导、CLI和verify.sh，不能宣称严格门禁通过"
+  },
+  "verification": {
+    "planning": "DirectSelfReview",
+    "implementation": "Complete_FocusedVerificationPassed",
+    "device": "Pending_UserManualInstallAndWine10AkelPad32BitAcceptance",
+    "tests": "build/agent-tmp/floating-keyboard-text-t9/java-test-summary.json",
+    "apk": "build/agent-tmp/floating-keyboard-text-t9/apk-verification.json",
+    "download": "build/agent-tmp/floating-keyboard-text-t9/download-verification.json",
+    "code_review": ".harness/runs/fix-wine-chinese-input-and-add-t9/code-review-findings.yaml"
+  },
+  "delivery": {
+    "apk": "/home/user/workspace/artifacts/floating-keyboard-text-t9/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/c426cbd233fa46cf98d32dadf33e02dd.apk",
+    "sha256": "830ae82fb5b39cae29a7dd85297c0813c6b05e75e7254638810c799067297f8a",
+    "bytes": 48396382,
+    "manual_install": true,
+    "testOnly": false
+  },
+  "git_delivery": {
+    "authorized_at": "2026-12-20T16:44:41.151777+00:00",
+    "target": "jiaxinchen-max/termux-app:master-x11-submodule-tmp",
+    "verified_remote_baseline": "73c77c65e1c84a37d637fda8352be8b98cf2ec12",
+    "status": "PendingCommitAndPush",
+    "deployment": "NotAuthorized",
+    "acceptance": "Unchanged_StillPending"
+  }
+}

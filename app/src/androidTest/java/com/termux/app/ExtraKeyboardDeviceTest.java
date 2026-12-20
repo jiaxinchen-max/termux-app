@@ -80,6 +80,7 @@ public class ExtraKeyboardDeviceTest {
         IdePreference.setEnabled(app,false);
         Intent intent=new Intent(app,LocalGamesActivity.class).putExtra(UiNavigation.EXTRA_DESTINATION,R.id.local_games_navigation_settings);
         try(ActivityScenario<LocalGamesActivity> scenario=ActivityScenario.launch(intent)){
+            onView(withText(app.getString(com.termux.floatingime.R.string.fime_keyboard_short))).perform(scrollTo(),click());
             onView(withText(app.getString(R.string.extra_keyboard_title))).perform(scrollTo(),click());
             onView(withText(app.getString(android.R.string.cancel))).perform(click());
             scenario.onActivity(activity->{

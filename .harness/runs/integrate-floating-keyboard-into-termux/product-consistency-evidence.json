@@ -1,0 +1,16 @@
+{
+  "status": "Pending",
+  "reason": "用户最终验收前不发布能力基线或声称产品一致性Verified",
+  "implementation_evidence": "verification.json",
+  "source_hashes": "source-hashes.json",
+  "planned_document": "docs/product/floating-keyboard.md",
+  "manual_acceptance": [
+    "Wine中英文与组合键",
+    "终端流中文与控制码",
+    "实际编辑器及密码输入",
+    "系统键盘切换",
+    "悬浮触摸穿透与旋转",
+    "桌面开关组合的游戏比例和鼠标坐标",
+    "GLIBC与PRoot游戏"
+  ]
+}

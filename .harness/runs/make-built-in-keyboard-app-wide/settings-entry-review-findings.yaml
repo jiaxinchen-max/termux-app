@@ -1,0 +1,39 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "make-built-in-keyboard-app-wide",
+  "stage": "Implementation",
+  "review_mode": "DirectSelfReview_NotIndependent",
+  "decision": "APPROVED_LOCAL_VERIFICATION",
+  "open_must_fix": 0,
+  "findings": [],
+  "resolved": [
+    "主设置入口只加在旧SettingsActivity，底部导航设置不可见",
+    "中文“内置键盘”总菜单标题误导，统一成“键盘”",
+    "旧设置和IDE跳入子页的返回需要回到原页面"
+  ],
+  "checked": [
+    "实际LocalGamesActivity根菜单点击进入KEYBOARD；非旧设置替代测试",
+    "SettingsPage追加枚举，旧ordinal及父级兼容",
+    "全局模式沿用同一偏好，详情入口隐藏重复模式项，布局重置不改模式",
+    "原附加键盘确认/取消语义及SharedPreferences监听保持；IDE关闭时入口仍可达",
+    "Intent首次启动和onNewIntent消费、重建恢复、主菜单与外部进入的不同返回路径",
+    "旧设置及IDE跳同一入口，游戏菜单仍无设置快捷入口",
+    "无新的权限、Activity导出、依赖、网络、词库或原生资产"
+  ],
+  "source_hashes": "build/agent-tmp/unify-keyboard-settings-menu/reviewed-source-hashes.json",
+  "navigation_tests": 13,
+  "device_acceptance": "Pending_UserManualInstall",
+  "strict_gate": "Unavailable_MissingInfrastructure",
+  "test_environment": [
+    "使用API30的Robolectric实际Activity和NativeGraphics渲染；API28的既有palette色选择器不能按Drawable加载，未为测试修改产品主题",
+    "仅在library测试宿主授予其test applicationId生成的广播接收权限，产品权限不变"
+  ],
+  "reviewed_at": "2026-12-20T16:05:14.472906+00:00",
+  "tests": 115,
+  "lint": {
+    "errors": 0,
+    "warnings": 7
+  },
+  "artifact": "build/agent-tmp/unify-keyboard-settings-menu/apk-verification.json",
+  "download": "build/agent-tmp/unify-keyboard-settings-menu/download-verification.json"
+}

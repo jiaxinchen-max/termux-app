@@ -1,0 +1,103 @@
+{
+  "change_id": "make-built-in-keyboard-app-wide",
+  "stage": "UserAcceptance",
+  "baseline": {
+    "head": "73c77c65e1c84a37d637fda8352be8b98cf2ec12",
+    "branch": "DetachedHEAD",
+    "named_working_branch": "master-x11-submodule-tmp",
+    "remote_head": null,
+    "remote_query_exit": 128,
+    "matches_remote": "Unverified",
+    "business_edits": "ApprovedImplementation_InExistingDirtyTree",
+    "remote_query_reason": "Connector Git transport 未配置 github.com 域名，远端基线未核对成功"
+  },
+  "related_changes": [
+    "integrate-floating-keyboard-into-termux",
+    "fix-wine-chinese-input-and-add-t9"
+  ],
+  "approval": {
+    "planning": "Approved",
+    "implementation": "Approved",
+    "git": "Approved_UserExplicitReusePreviousTokenAndPush",
+    "device_install": "ManualUserInstallationOnly"
+  },
+  "api_docs": {
+    "status": "N/A",
+    "reason": "仅应用内键盘布局和输入路由，无HTTP API契约变化"
+  },
+  "product_docs": {
+    "status": "Required",
+    "documents": [
+      "docs/product/floating-keyboard.md"
+    ],
+    "planned_knowledge": "设置统一控制内置/系统模式、跨页持久化、键区切换、应用范围入口、IDE/桌面/浏览器与Dialog输入及目标隔离；主设置统一键盘子菜单，合并附加键盘配置及旧设置/IDE入口",
+    "consistency": {
+      "status": "Pending",
+      "evidence": ".harness/runs/make-built-in-keyboard-app-wide/product-consistency-evidence.json",
+      "findings": ".harness/runs/make-built-in-keyboard-app-wide/product-consistency-findings.yaml"
+    }
+  },
+  "protected_paths": {
+    "status": "Approved",
+    "paths": [
+      "floating-ime/**",
+      "app/src/main/java/com/termux/app/TermuxActivity.java",
+      "app/src/main/java/com/termux/app/TermuxApplication.java（仅必要初始化）",
+      "termux-ui/src/main/java/com/termux/ui/activity/**（仅键盘相关宿主）",
+      "termux-ui/src/main/java/com/termux/ui/ide/IdeCodeEditor.java",
+      "termux-ui/src/main/java/com/termux/ui/desktop/activity/DesktopSessionActivity.java",
+      "termux-ui/src/main/java/com/termux/ui/wine/activity/GameSessionActivity.java",
+      "termux-ui/src/main/res/**（相关键盘布局菜单资源）",
+      "app/src/main/java/com/termux/app/activities/SettingsActivity.java",
+      "app/src/main/res/xml/root_preferences.xml",
+      "app/src/main/res/values*/strings.xml（相关键盘设置资源）",
+      "termux-ui/src/main/java/com/termux/ui/data/SettingsPage.java（只追加页面）"
+    ],
+    "impact": "应用级模式设置及跨页同步、键盘调用、焦点/Window生命周期、IDE自定义输入与系统IME恢复",
+    "rollback": "恢复入口和旧键区，解除共用注册，不清理数据",
+    "verification": "全局模式、跨页重启/布局重置测试，输入内容/触摸/窗口/目标代际测试，主APK编译及手动设备验收",
+    "human_approval": "用户：批准，但是从游戏运行界面菜单移除设置入口"
+  },
+  "strict_gate": {
+    "status": "Unavailable",
+    "reason": "仓库缺少Harness引导、openspec CLI和verify.sh"
+  },
+  "source_evidence": "build/agent-tmp/app-wide-floating-keyboard/source-evidence.json",
+  "requirement_updates": [
+    {
+      "request": "内置/系统模式选择从游戏运行Activity统一到Settings",
+      "status": "IncludedInPlanning",
+      "implementation": "Implemented_LocalVerified"
+    },
+    {
+      "request": "游戏运行菜单移除键盘设置入口，只留通用开关",
+      "status": "Approved",
+      "implementation": "Implemented_LocalVerified"
+    },
+    {
+      "request": "主设置的附加键盘合并到键盘菜单，修正实际入口缺失",
+      "status": "UserRequested_WithinApprovedScope",
+      "implementation": "Implemented_LocalVerified"
+    }
+  ],
+  "implementation": "Complete_SettingsEntryCorrection_LocalVerificationPassed",
+  "verification": {
+    "tests": 115,
+    "lint_errors": 0,
+    "lint_warnings": 7,
+    "build": "Passed",
+    "apk": "build/agent-tmp/unify-keyboard-settings-menu/apk-verification.json",
+    "download": "build/agent-tmp/unify-keyboard-settings-menu/download-verification.json",
+    "test_evidence": "build/agent-tmp/unify-keyboard-settings-menu/java-test-summary.json",
+    "device": "Pending_UserManualInstall"
+  },
+  "settings_entry_evidence": "build/agent-tmp/unify-keyboard-settings-menu/static-integration-checks.json",
+  "git_delivery": {
+    "authorized_at": "2026-12-20T16:44:41.151777+00:00",
+    "target": "jiaxinchen-max/termux-app:master-x11-submodule-tmp",
+    "verified_remote_baseline": "73c77c65e1c84a37d637fda8352be8b98cf2ec12",
+    "status": "PendingCommitAndPush",
+    "deployment": "NotAuthorized",
+    "acceptance": "Unchanged_StillPending"
+  }
+}

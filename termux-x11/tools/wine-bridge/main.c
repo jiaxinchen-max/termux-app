@@ -20,6 +20,7 @@
 #include <errno.h>
 #include "protocol.h"
 #include "window_policy.h"
+#include "text_protocol.h"
 
 #define COMPLETION_JOB 1
 #define COMPLETION_STOP 2
@@ -30,6 +31,9 @@ struct bridge {
     HANDLE completion;
     volatile LONG stopping;
     const wchar_t *directory;
+    HANDLE job;
+    struct wb_text_state text;
+    int desktop_scope;
 };
 
 static void failure(const char *operation) {
@@ -269,6 +273,51 @@ static void execute(struct bridge *bridge, const struct wb_request *request,
     free(parameters); free(name);
 }
 
+static int text_target(void *context, uint64_t *window, uint32_t *pid) {
+    struct bridge *bridge=context;
+    HWND foreground=GetForegroundWindow();
+    DWORD process_id=0;
+    BOOL member=FALSE;
+    if (!foreground || !IsWindowVisible(foreground)) return 0;
+    DWORD target_thread=GetWindowThreadProcessId(foreground,&process_id);
+    if (!target_thread) return 0;
+    HANDLE process=OpenProcess(PROCESS_QUERY_INFORMATION|SYNCHRONIZE,FALSE,process_id);
+    if (!process) return 0;
+    int valid=WaitForSingleObject(process,0)==WAIT_TIMEOUT
+        && IsProcessInJob(process,bridge->job,&member) && member;
+    if (bridge->desktop_scope && WaitForSingleObject(process,0)==WAIT_TIMEOUT) {
+        wchar_t own[256],target[256]; DWORD size=0;
+        /* A pure desktop has user-launched programs outside our Job. Keep them bound
+           to this Windows desktop (and implicitly this Wine server/prefix). */
+        valid=GetUserObjectInformationW(GetThreadDesktop(GetCurrentThreadId()),UOI_NAME,own,sizeof(own),&size)
+            && GetUserObjectInformationW(GetThreadDesktop(target_thread),UOI_NAME,target,sizeof(target),&size)
+            && !wcscmp(own,target);
+    }
+    CloseHandle(process);
+    if (valid) { *window=(uint64_t)(uintptr_t)foreground; *pid=process_id; }
+    return valid;
+}
+
+static int text_inject(void *context, uint64_t window, uint32_t pid,
+                       const uint16_t *text, uint16_t count) {
+    uint64_t current=0; uint32_t process=0;
+    if (!text_target(context,&current,&process) || current!=window || process!=pid)
+        return WB_TEXT_REJECTED;
+    INPUT input[WB_TEXT_MAX*2]={0};
+    for (unsigned i=0;i<count;++i) {
+        input[i*2].type=INPUT_KEYBOARD;
+        input[i*2].ki.wScan=text[i];
+        input[i*2].ki.dwFlags=KEYEVENTF_UNICODE;
+        input[i*2+1]=input[i*2];
+        input[i*2+1].ki.dwFlags|=KEYEVENTF_KEYUP;
+    }
+    UINT sent=SendInput(count*2,input,sizeof(INPUT));
+    if (sent==count*2) return WB_TEXT_OK;
+    /* A partial injection is never retried automatically. Release an unmatched down. */
+    if (sent&1) SendInput(1,&input[sent],sizeof(INPUT));
+    return sent?WB_TEXT_UNKNOWN:WB_TEXT_REJECTED;
+}
+
 static DWORD WINAPI serve(void *argument) {
     struct bridge *bridge = argument;
     uint8_t packet[WB_PACKET_SIZE + 1];
@@ -281,6 +330,7 @@ static DWORD WINAPI serve(void *argument) {
         if (size == SOCKET_ERROR) {
             int error = WSAGetLastError();
             if (InterlockedCompareExchange(&bridge->stopping, 0, 0)) break;
+            if (error==WSAETIMEDOUT) { wb_text_expire(&bridge->text,GetTickCount64()); continue; }
             if (error == WSAEMSGSIZE) { fprintf(stderr, "wine-bridge: oversized datagram rejected\n"); continue; }
             fprintf(stderr, "wine-bridge: receive failed (%d)\n", error);
             PostQueuedCompletionStatus(bridge->completion, 0, COMPLETION_FAILURE, NULL);
@@ -288,6 +338,13 @@ static DWORD WINAPI serve(void *argument) {
         }
         if (peer.sin_family != AF_INET || peer.sin_addr.s_addr != htonl(INADDR_LOOPBACK)
             || peer.sin_port != htons(WB_ANDROID_PORT)) continue;
+        uint8_t response[WB_PACKET_SIZE];
+        int text_result=wb_text_handle(&bridge->text,packet,(size_t)size,GetTickCount64(),
+                                       text_target,text_inject,bridge,response);
+        if (text_result>=0) {
+            if (text_result) send_packet(bridge,response,&peer);
+            continue;
+        }
         if (!wb_decode(packet, (size_t)size, &request)) {
             fprintf(stderr, "wine-bridge: invalid request rejected (%d bytes)\n", size);
             continue;
@@ -352,10 +409,16 @@ static void report_program_viewport(void *context, const RECT *client) {
 }
 
 int wmain(int argc, wchar_t **argv) {
-    struct bridge bridge = {INVALID_SOCKET, NULL, 0, NULL};
+    struct bridge bridge = {0};
+    bridge.socket=INVALID_SOCKET;
+    LARGE_INTEGER counter;
+    QueryPerformanceCounter(&counter);
+    bridge.text.epoch=(uint64_t)counter.QuadPart^((uint64_t)GetCurrentProcessId()<<32)^GetTickCount64();
+    if (!bridge.text.epoch) bridge.text.epoch=1; /* connection identity, not an authentication secret */
     struct wb_window_policy window_policy = {0};
     WSADATA wsa;
     HANDLE job = NULL, thread = NULL;
+    HANDLE desktop_owner = NULL;
     PROCESS_INFORMATION child = {0};
     STARTUPINFOW startup = {0};
     JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits = {0};
@@ -365,6 +428,8 @@ int wmain(int argc, wchar_t **argv) {
     DWORD affinity = 0, result = 3;
     ULONGLONG helpers_since = 0;
     int target = 1, winsock = 0;
+    int desktop_service=argc==2 && !wcscmp(argv[1],L"/desktop-service");
+    bridge.desktop_scope=desktop_service;
     wchar_t *line = NULL;
     while (target < argc && (!wcscmp(argv[target], L"/dir") || !wcscmp(argv[target], L"/affinity")
                             || !wcscmp(argv[target], L"/borderless"))) {
@@ -383,7 +448,7 @@ int wmain(int argc, wchar_t **argv) {
         }
         target += 2;
     }
-    if (target >= argc) goto usage;
+    if (!desktop_service && target >= argc) goto usage;
     // Geometry is expressed in X11 pixels, even when a prefix uses 120/144/192 DPI.
     // This changes only the bridge's coordinate interpretation, not the game's DPI policy.
     if (window_policy.width && !SetProcessDPIAware()) failure("set borderless DPI awareness");
@@ -391,10 +456,19 @@ int wmain(int argc, wchar_t **argv) {
         window_policy.viewport=report_program_viewport;
         window_policy.viewport_context=&bridge;
     }
-    line = command_line(argc - target, argv + target);
-    if (!line) { fprintf(stderr, "wine-bridge: command line too long or allocation failed\n"); return 2; }
+    if (!desktop_service) {
+        line = command_line(argc - target, argv + target);
+        if (!line) { fprintf(stderr, "wine-bridge: command line too long or allocation failed\n"); return 2; }
+    } else {
+        DWORD owner=0;
+        GetWindowThreadProcessId(GetDesktopWindow(),&owner);
+        if (!owner || owner==GetCurrentProcessId()) { failure("desktop identity"); goto cleanup; }
+        desktop_owner=OpenProcess(SYNCHRONIZE,FALSE,owner);
+        if (!desktop_owner) { failure("desktop owner"); goto cleanup; }
+    }
     job = CreateJobObjectW(NULL, NULL);
     if (!job) { failure("create job"); goto cleanup; }
+    bridge.job=job;
     window_policy.job = job;
     limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
     if (!SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limits, sizeof(limits))) {
@@ -411,6 +485,10 @@ int wmain(int argc, wchar_t **argv) {
     winsock = 1;
     bridge.socket = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     if (bridge.socket == INVALID_SOCKET) { failure("create UDP socket"); goto cleanup; }
+    DWORD receive_timeout=500;
+    if (setsockopt(bridge.socket,SOL_SOCKET,SO_RCVTIMEO,(const char *)&receive_timeout,sizeof(receive_timeout))) {
+        failure("set receive timeout"); goto cleanup;
+    }
     // Exclusive ownership: a second bridge must fail, never steal an active session's packets.
     address.sin_family = AF_INET; address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     address.sin_port = htons(WB_SERVER_PORT);
@@ -422,6 +500,8 @@ int wmain(int argc, wchar_t **argv) {
     android.sin_family = AF_INET; android.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     android.sin_port = htons(WB_ANDROID_PORT);
     if (!send_packet(&bridge, init, &android)) goto cleanup;
+    if (desktop_service) { fprintf(stderr,"wine-bridge: desktop service started\n"); fflush(stderr); }
+    if (!desktop_service) {
     startup.cb = sizeof(startup);
     if (!CreateProcessW(argv[target], line, NULL, NULL, FALSE, CREATE_SUSPENDED | CREATE_UNICODE_ENVIRONMENT,
                         NULL, bridge.directory, &startup, &child)) {
@@ -435,18 +515,20 @@ int wmain(int argc, wchar_t **argv) {
     }
     if (ResumeThread(child.hThread) == (DWORD)-1) { failure("resume target"); goto startup_failure; }
     CloseHandle(child.hThread); child.hThread = NULL;
+    }
     for (;;) {
         DWORD message;
         ULONG_PTR key;
         OVERLAPPED *value;
         BOOL received = GetQueuedCompletionStatus(bridge.completion, &message, &key, &value,
-                                                  window_policy.width ? 250 : INFINITE);
-        if (!received && (!window_policy.width || GetLastError() != WAIT_TIMEOUT)) {
+                                                  window_policy.width || desktop_service ? 250 : INFINITE);
+        if (!received && (!(window_policy.width || desktop_service) || GetLastError() != WAIT_TIMEOUT)) {
             failure("wait for job completion"); break;
         }
         if (received && key == COMPLETION_STOP) { result = 0; break; }
         if (received && key == COMPLETION_FAILURE) break;
-        if (received && key == COMPLETION_JOB && message == JOB_OBJECT_MSG_ACTIVE_PROCESS_ZERO) {
+        if (desktop_service && WaitForSingleObject(desktop_owner,0)==WAIT_OBJECT_0) { result=0; break; }
+        if (!desktop_service && received && key == COMPLETION_JOB && message == JOB_OBJECT_MSG_ACTIVE_PROCESS_ZERO) {
             if (!GetExitCodeProcess(child.hProcess, &result)) { failure("get target exit code"); result = 3; }
             break;
         }
@@ -475,14 +557,17 @@ cleanup:
         closesocket(bridge.socket);
     }
     if (thread) { WaitForSingleObject(thread, INFINITE); CloseHandle(thread); }
+    if (desktop_service) { fprintf(stderr,"wine-bridge: desktop service stopped\n"); fflush(stderr); }
     if (child.hThread) CloseHandle(child.hThread);
     if (child.hProcess) CloseHandle(child.hProcess);
+    if (desktop_owner) CloseHandle(desktop_owner);
     if (job) CloseHandle(job);
     if (bridge.completion) CloseHandle(bridge.completion);
     if (winsock) WSACleanup();
     free(line);
     return (int)result;
 usage:
-    fprintf(stderr, "Usage: wine-bridge.exe [/dir DIRECTORY] [/affinity HEXMASK] [/borderless WxH] PROGRAM [ARGUMENTS...]\n");
+    fprintf(stderr, "Usage: wine-bridge.exe [/dir DIRECTORY] [/affinity HEXMASK] [/borderless WxH] PROGRAM [ARGUMENTS...]\n"
+                    "       wine-bridge.exe /desktop-service (inside the Wine virtual desktop)\n");
     return 2;
 }

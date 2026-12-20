@@ -20,6 +20,8 @@
     </queries>
 
     <application android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar">
+        <!-- All existing library settings intents resolve to the application's themed menu. -->
+        <activity android:name="com.termux.floatingime.KeyboardSettingsActivity" tools:node="remove" />
         <provider android:name="com.termux.ui.ide.IdeOpenFileProvider"
             android:authorities="${applicationId}.ide-open"
             android:exported="false" android:grantUriPermissions="true">
@@ -62,6 +64,10 @@
             android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
             android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar" />
+
+        <activity-alias android:name="com.termux.floatingime.KeyboardSettingsActivity"
+            android:targetActivity="com.termux.ui.activity.LocalGamesActivity"
+            android:exported="false" />
 
         <activity
             android:name=".activity.RuntimeComponentVersionsActivity"

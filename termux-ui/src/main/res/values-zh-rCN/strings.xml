@@ -214,8 +214,8 @@
     <string name="local_game_session_volume">程序音量</string>
     <string name="local_game_session_mouse_helper">鼠标辅助按键</string>
     <string name="local_game_session_touch_sensitivity">触控灵敏度</string>
-    <string name="local_game_session_keyboard_summary">不离开程序，直接打开系统软键盘。</string>
-    <string name="local_game_session_keyboard_open">打开键盘</string>
+    <string name="local_game_session_keyboard_summary">直接使用内置悬浮键盘，或按需打开系统键盘。</string>
+    <string name="local_game_session_keyboard_open">打开／收起键盘</string>
     <string name="local_game_action_engine">引擎</string>
     <string name="local_games_settings_core_components">基础组件</string>
     <string name="local_games_settings_core_components_summary">Native / Proot</string>
@@ -644,4 +644,6 @@
     <string name="local_games_theme_glossy_black">亮黑</string>
     <string name="wine_virtual_desktop">Wine 虚拟桌面</string>
     <string name="wine_virtual_desktop_tooltip">关闭后直接启动此程序，下次启动生效；主动进入桌面仍会打开桌面。</string>
+    <string name="local_game_session_system_keyboard">使用系统键盘</string>
+    <string name="local_game_session_keyboard_settings">键盘设置</string>
 </resources>

@@ -14,9 +14,12 @@ sh termux-x11/tools/wine-bridge/build.sh /tmp/wine-bridge-build
 
 ```text
 wine-bridge.exe [/dir DIRECTORY] [/affinity HEXMASK] [/borderless WxH] PROGRAM [ARGUMENTS...]
+wine-bridge.exe /desktop-service
 ```
 
 目标先挂起创建，加入Job并设置可选亲和性后恢复。普通模式通过Job完成端口等待目标及派生进程全部退出；EXIT或桥接关闭时清理所属进程，没有运行超时或旧程序回退。返回根目标退出码；参数错误为2，准备失败为3，创建目标失败为4。
+
+纯桌面由 `explorer /desktop=shell,WxH C:\windows\wine-bridge.exe /desktop-service` 启动。服务不创建游戏进程，随桌面owner退出或EXIT结束；允许同一Wine server内、同一Windows桌面的用户启动程序接收文字。普通程序启动仍只允许所属Job内的前台窗口。Hangover继续通过原翻译链运行AMD64桥，不能把它当成ARM64 builtin DLL。
 
 `/borderless` 仅供关闭虚拟桌面的程序直启使用。尺寸必须为 `1..32767` 的两个十进制整数，以小写 `x` 分隔。桥接每250毫秒观察所属Job中的可见主窗口，候选稳定500毫秒后去边框，保留原客户区并将其放在root原点，由Android统一等比居中显示和输入；菜单对象保持原样，将菜单等非客户区移出显示范围。跟踪派生进程与替换窗口，不依赖Linux窗口管理器。排除owner窗口、工具窗口和标准对话框，不调整无法证明归属的窗口。拒绝几何调整时有界重试并恢复装饰，保持原客户区大小。不增加UDP请求、不改写prefix注册表，也不替代游戏自己的独占全屏设置。
 
@@ -30,6 +33,10 @@ wine-bridge.exe [/dir DIRECTORY] [/affinity HEXMASK] [/borderless WxH] PROGRAM [
 
 仅监听`127.0.0.1:7946`，仅接受Android端口7947的64字节小端报文。编码见`protocol.c`，与Android `WinHandler`相同，不能按统一长度头解释所有命令。支持INIT、EXIT、EXEC、KILL_PROCESS、LIST_PROCESSES／GET_PROCESS、SET_PROCESS_AFFINITY、MOUSE_EVENT／CURSOR_POS_FEEDBACK、KEYBOARD_EVENT、BRING_TO_FRONT。未知、截断及超长请求拒绝执行并保留诊断；后续合法请求仍能处理。UDP EXEC的文件名与参数合计最多51字节；命令行启动不受此UDP限制。7948／7949不属于本程序。
 
+Unicode文字扩展见 `text_protocol.h/.c`，不改变上述命令。版本1命令32..37依次是HELLO、BEGIN、DATA、COMMIT、ACK、CANCEL。64字节头依次为 `uint8 command/version/status/count`、`uint64 bridgeEpoch/clientId`、`uint32 requestId`、`uint16 total/offset`、`uint64 foregroundHwnd`、`uint32 foregroundPid`；40字节起最多12个UTF-16 code unit。一次最多512个unit，先完整收片、验证代理对和前台身份，再以 `KEYEVENTF_UNICODE` 成对注入。2秒未完成的组装清零。结果1表示完整注入、2表示拒绝、3表示不确定；完整注入不等于任意游戏编辑器已经收字。
+
+Android异步等待确认，不在UI线程阻塞、不自动重投；确认丢失后保留内容让用户核对。桥保留16项结果和32个客户端的单调请求号高水位，缓存淘汰后仍拒绝重放；客户端身份表满则拒绝新身份。每次WinHandler生命周期复用同一客户端身份，关闭键盘不会消耗新身份。输入文字不写生产日志或持久化缓存。HELLO只用于版本/会话/前台协商，连接标识不是认证凭据。
+
 ## 验证
 
 协议内存检查：
@@ -40,6 +47,8 @@ cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined \
   termux-x11/tools/wine-bridge/tests/protocol_test.c -o /tmp/wine-bridge-protocol-test
 /tmp/wine-bridge-protocol-test
 ```
+
+同样使用ASan/UBSan编译 `text_protocol.c` 与 `tests/text_protocol_test.c`，检查文字协议的边界、失焦、代理对、去重、过期和取消。真实收字测试先编译 `tests/text_probe.c`（参数同下文probe），再运行 `tests/text_integration.py`（参数同下文integration，probe换为text-probe.exe）。它断言真实Win32 EDIT控件的UTF-16内容，覆盖纯桌面、桌面内程序、无桌面直启，包含中文、英文、标点、跨分片代理对和重复提交。不以SendInput返回值代替收字断言。当前主机验证为x86-64 Wine；设备Wine10的32位AkelPad、PRoot和Hangover仍需用户手动安装后验证。
 
 真实Wine测试需要独立的已初始化64位Wine prefix和1024×768的Xvfb显示，端口7946／7947必须空闲。测试创建真实Windows进程及窗口；探针和结果不打进APK：
 

@@ -1,0 +1,14 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "integrate-floating-keyboard-into-termux",
+  "stage": "Planning",
+  "review_mode": "DirectSelfReview_NotIndependent",
+  "decision": "READY_FOR_USER_CONFIRMATION",
+  "open_must_fix": 0,
+  "findings": [],
+  "limitations": [
+    "本轮只规划，集成实施尚未授权",
+    "Harness严格门禁基础设施Unavailable",
+    "设备与最终产品验收Pending"
+  ]
+}

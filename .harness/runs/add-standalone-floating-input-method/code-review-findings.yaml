@@ -1,0 +1,14 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "add-standalone-floating-input-method",
+  "stage": "CodeReview",
+  "review_mode": "DirectSelfReview_NotIndependent",
+  "decision": "APPROVED_FOR_LOCAL_APK_DELIVERY_DEVICE_ACCEPTANCE_PENDING",
+  "open_must_fix": 0,
+  "findings": [],
+  "limitations": [
+    "系统IME与跨应用、Wine设备验收Pending",
+    "Harness严格门禁基础设施Unavailable",
+    "Lint八条非阻断提示详见code-review.md及原始报告"
+  ]
+}

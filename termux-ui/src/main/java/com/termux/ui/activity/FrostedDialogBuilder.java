@@ -43,6 +43,7 @@ public final class FrostedDialogBuilder extends MaterialAlertDialogBuilder {
         if (opaque) FrostedWindow.applyOpaqueDialogSurface(dialog.getWindow(), getContext());
         else FrostedWindow.applyDialogSurface(dialog.getWindow(), getContext());
         FrostedWindow.applyScrim(dialog);
+        com.termux.floatingime.AppKeyboard.bindDialog(dialog);
         return dialog;
     }
 }

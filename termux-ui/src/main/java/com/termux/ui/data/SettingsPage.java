@@ -9,7 +9,9 @@ public enum SettingsPage {
     NATIVE(CORE_COMPONENTS),
     PROOT(CORE_COMPONENTS),
     ADVANCED(ROOT),
-    AGENT(ROOT);
+    AGENT(ROOT),
+    KEYBOARD(ROOT),
+    BUILTIN_KEYBOARD(KEYBOARD);
 
     @Nullable private final SettingsPage parent;
 

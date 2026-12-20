@@ -1,0 +1,13 @@
+{
+  "status": "Pending_UserFinalAcceptance",
+  "planned_document": "docs/product/floating-input-method.md",
+  "local_evidence": [
+    "apk-verification.json",
+    "verification.md",
+    "code-review.md",
+    "junit/",
+    "ui/"
+  ],
+  "device_claims": "Pending_UserManualInstall",
+  "baseline_specs": "Unavailable_MissingInfrastructure"
+}

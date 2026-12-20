@@ -1,0 +1,17 @@
+change_id: improve-game-artwork-and-capture-cover
+stage: UserAcceptance
+planning: Approved_UserExplicitConfirmation
+implementation: Complete_ApprovedScope
+verification: Passed_57FocusedTests_ApkVerified_DeviceAcceptancePending
+product_consistency: Pending_FinalAcceptance
+strict_gate: Unavailable_MissingInfrastructure
+git_operations: Authorized_CurrentPushRequest_PendingCommitAndPush
+device_changes: None_NewApkForManualUserInstallation
+
+git_delivery:
+  authorized_at: "2026-12-20T16:44:41.151777+00:00"
+  target: jiaxinchen-max/termux-app:master-x11-submodule-tmp
+  verified_remote_baseline: 73c77c65e1c84a37d637fda8352be8b98cf2ec12
+  status: PendingCommitAndPush
+  acceptance: Unchanged_StillPending
+  deployment: NotAuthorized

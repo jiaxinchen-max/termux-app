@@ -1,0 +1,63 @@
+change_id: improve-game-artwork-and-capture-cover
+baseline: 73c77c65e1c84a37d637fda8352be8b98cf2ec12
+remote_branch: master-x11-submodule-tmp
+remote_baseline_verified: true
+checkout: DetachedHead_PreserveExistingFiles
+stage: UserAcceptance
+approval:
+  investigation_and_planning: Authorized_CurrentRequest
+  planning: Approved_UserExplicitConfirmation
+  implementation: Approved_UserExplicitConfirmation
+  git: Approved_UserExplicitReusePreviousTokenAndPush
+  device_install: ManualUserInstallationOnly
+  deployment: NotAuthorized
+api_docs:
+  status: N/A
+  reason: 仅本地封面展示、X11截图、裁剪及私有图片保存，不改变HTTP接口契约
+product_docs:
+  status: Required
+  documents:
+    - docs/product/wine-runtime.md
+  related_existing_documents:
+    - docs/domain/local-game-runtime.md
+  planned_knowledge: 完整等比封面、运行菜单截图裁剪、手动封面优先级和取消保存流程
+  consistency:
+    status: Pending
+    evidence: .harness/runs/improve-game-artwork-and-capture-cover/product-consistency-evidence.json
+    findings: .harness/runs/improve-game-artwork-and-capture-cover/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable_ProposedScope
+  policy_id: Unavailable_MissingRepositoryPolicy
+  proposed_scope:
+    - termux-ui游戏库、编辑页、运行页及artwork实现
+    - 相关布局、中英文资源与聚焦测试
+  impact: 封面显示、裁剪输入隔离、当前游戏私有封面持久化
+  rollback: 恢复本次代码；封面沿用现有引用格式，不删除用户数据
+  verification: 四角图像、裁剪几何、事务回滚、生命周期与模拟器闭环、APK编译
+  human_approval: Approved_UserExplicitConfirmation
+strict_gate:
+  status: Unavailable
+  reason: 缺少Harness引导、verify.sh、保护路径清单、OpenSpec CLI和基线specs
+verification:
+  business_code_changed: true
+  implementation: Complete_ApprovedScope
+  review: DirectSelfReview_NoOpenMustFix_DeviceAcceptancePending
+  emulator: ExistingAgentSessionNotInterrupted_NewApkNotInstalled
+  evidence_root: build/agent-tmp/game-cover-planning
+  evidence: .harness/runs/improve-game-artwork-and-capture-cover/verification.json
+  tests: Passed_57_FocusedTests_ZeroFailures
+  ui_rendering: Robolectric_PortraitAndLandscape_Reviewed
+  apk: Built_OriginalFilenameAndSigner_NoTestOnly_Arm64
+  apk_sha256: 3fb8ac60b6ef81402839835541a3980d81aae3523089d6d61db3825ee5451d97
+  apk_bytes: 48488186
+  native_build: ReusedUnchangedNativeOutputs_VerifiedAgainstPreviousApk
+  device_capture: Pending_UserManualInstall
+  user_acceptance: Pending
+
+git_delivery:
+  authorized_at: "2026-12-20T16:44:41.151777+00:00"
+  target: jiaxinchen-max/termux-app:master-x11-submodule-tmp
+  verified_remote_baseline: 73c77c65e1c84a37d637fda8352be8b98cf2ec12
+  status: PendingCommitAndPush
+  acceptance: Unchanged_StillPending
+  deployment: NotAuthorized

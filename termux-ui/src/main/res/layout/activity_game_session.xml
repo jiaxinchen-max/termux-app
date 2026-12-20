@@ -265,11 +265,6 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:visibility="gone">
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/local_game_session_keyboard_summary"
-                            android:textColor="@color/local_games_on_surface_secondary" />
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/game_session_keyboard"
                             android:layout_width="match_parent"

@@ -145,6 +145,7 @@ public final class X11SessionView extends FrameLayout {
         this.listener = listener == null ? new Listener() { } : listener;
         hostAdapter = new HostAdapter();
         runtime = new LorieViewRuntimeController(hostAdapter, PREFERENCE_NAMESPACE, embeddedHost);
+        bindKeyboard();
         runtime.setTouchInputModeOverride(touchInputModeOverride);
         displayView.setVisibility(VISIBLE);
         runtime.setX11ActivityIntegration(hostAdapter);
@@ -308,6 +309,7 @@ public final class X11SessionView extends FrameLayout {
     }
 
     public void unbind() {
+        com.termux.floatingime.AppKeyboard.invalidate(inputView());
         if (embeddedHost) setPresentationVisible(false);
         if (runtime != null) runtime.destroy();
         runtime = null;
@@ -321,6 +323,7 @@ public final class X11SessionView extends FrameLayout {
     }
 
     public void onHostPause() {
+        com.termux.floatingime.AppKeyboard.invalidate(inputView());
         if (embeddedHost) { invalidateAutomation(); displayView.getLorieView().invalidateAutomation(); }
         if (runtime != null) runtime.onPause();
     }
@@ -350,8 +353,30 @@ public final class X11SessionView extends FrameLayout {
         if (runtime != null) runtime.onConfigurationChanged(configuration);
     }
 
+    /** Direct manual input for the in-app keyboard, scoped to the current runtime and server. */
+    @Nullable
+    public android.view.inputmethod.InputConnection createKeyboardInputConnection(android.view.inputmethod.EditorInfo info) {
+        return createKeyboardInputConnection(info,false);
+    }
+
+    public android.view.inputmethod.InputConnection createKeyboardInputConnection(android.view.inputmethod.EditorInfo info,boolean wine) {
+        if(runtime==null)return null;
+        LorieViewRuntimeController bound=runtime;
+        return bound.createKeyboardInputConnection(info,()->runtime==bound,this::noteManualInput,wine);
+    }
+
+    private boolean keyboardWine;
+    public void setKeyboardWine(boolean wine) { keyboardWine=wine; }
+    private void bindKeyboard() {
+        com.termux.floatingime.AppKeyboard.bind(inputView(),new com.termux.floatingime.AppKeyboard.Provider() {
+            public android.view.inputmethod.InputConnection connect(android.view.inputmethod.EditorInfo info){return createKeyboardInputConnection(info,keyboardWine);}
+            public boolean current(){return runtime!=null&&isAttachedToWindow()&&isShown();}
+        });
+    }
     public void toggleKeyboard() {
-        requireRuntime().toggleKeyboardVisibility();
+        bindKeyboard();
+        com.termux.floatingime.AppKeyboard.toggle(activity,
+            inputView(),()->requireRuntime().toggleSystemKeyboardVisibility());
     }
 
     public void showInputControls() {

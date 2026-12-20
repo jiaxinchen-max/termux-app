@@ -1,0 +1,14 @@
+schema: review_findings_v1
+change_id: improve-game-artwork-and-capture-cover
+stage: Implementation
+review_mode: DirectSelfReview_NotIndependent
+decision: APPROVED_WITH_DEVICE_ACCEPTANCE_PENDING
+open_must_fix: 0
+findings: []
+resolved_findings:
+  - 工具栏背景改为不透明，避免下层菜单文字透入裁剪界面，重新渲染和测试通过。
+  - 返回键先执行重复事件保护，避免同一次按键取消编辑后又打开侧滑菜单。
+  - 游戏结束的最近游玩时间更新改为原子合并，防止覆盖同时保存的封面。
+limitations:
+  - 真实Surface截帧与后端组合设备验收待用户手动安装。
+  - Harness严格门禁及OpenSpec CLI不可用，产品文档一致性待最终验收。

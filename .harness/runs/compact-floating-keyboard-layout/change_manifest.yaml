@@ -1,0 +1,79 @@
+{
+  "change_id": "compact-floating-keyboard-layout",
+  "api_docs": {
+    "status": "N/A",
+    "reason": "仅键盘UI和本地布局偏好，无HTTP契约变化"
+  },
+  "product_docs": {
+    "status": "Required",
+    "documents": [
+      "docs/product/floating-keyboard.md"
+    ],
+    "planned_knowledge": "紧凑键盘、左侧功能键、9/26及termux-ui统一显示方式设置",
+    "consistency": {
+      "status": "Pending",
+      "evidence": ".harness/runs/compact-floating-keyboard-layout/product-consistency-evidence.json",
+      "findings": ".harness/runs/compact-floating-keyboard-layout/product-consistency-findings.yaml"
+    }
+  },
+  "approval": {
+    "status": "Approved",
+    "human_approval": "用户：内置键盘的设置页面风格和termux-ui保持一致，批准方案进行实时",
+    "git": "Approved_UserExplicitReusePreviousTokenAndPush"
+  },
+  "protected_paths": {
+    "status": "Approved",
+    "paths": [
+      "floating-ime/**",
+      "termux-ui/src/main/java/com/termux/ui/activity/LocalGamesActivity.java",
+      "termux-ui/src/main/java/com/termux/ui/data/SettingsPage.java",
+      "termux-ui/src/main/AndroidManifest.xml",
+      "termux-ui/src/test/**"
+    ],
+    "impact": "键盘几何、布局偏好、设置路由及非导出Activity alias",
+    "rollback": "仅恢复本轮before快照并移除新增文件，保留已有未提交修改",
+    "verification": "聚焦真实输入与View边界测试、主APK构建、manifest及签名验证",
+    "human_approval": "用户已批准本轮布局及统一设置方案"
+  },
+  "strict_gate": {
+    "status": "Unavailable",
+    "reason": "仓库Harness引导、openspec CLI与verify.sh缺失"
+  },
+  "remote_baseline": {
+    "status": "Unavailable",
+    "reason": "只读git ls-remote失败：Connector Git transport未配置github.com域名；未切换分支或修改远端"
+  },
+  "verification": {
+    "status": "Passed_Local",
+    "tests": 124,
+    "modules": {
+      "floating-ime": 92,
+      "termux-ui": 24,
+      "app": 8
+    },
+    "lint_errors": 0,
+    "lint_warnings": 7,
+    "build": "Passed",
+    "device": "Pending_UserManualInstall",
+    "source_hashes": "build/agent-tmp/compact-floating-keyboard/reviewed-source-hashes.json",
+    "tests_evidence": "build/agent-tmp/compact-floating-keyboard/java-test-summary.json",
+    "apk": "build/agent-tmp/compact-floating-keyboard/apk-verification.json",
+    "download": "build/agent-tmp/compact-floating-keyboard/download-verification.json",
+    "rendering": "build/agent-tmp/compact-floating-keyboard/ui/"
+  },
+  "git_operations": "None",
+  "implementation": "Complete_LocalVerified",
+  "delivery": {
+    "filename": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/ed2a968b03414326b0b07b3416884c8c.apk",
+    "sha256": "96b9e85bc7c87b17f83ccbff5dc6a36698f37c951eed114f7cd83a158e70a483"
+  },
+  "git_delivery": {
+    "authorized_at": "2026-12-20T16:44:41.151777+00:00",
+    "target": "jiaxinchen-max/termux-app:master-x11-submodule-tmp",
+    "verified_remote_baseline": "73c77c65e1c84a37d637fda8352be8b98cf2ec12",
+    "status": "PendingCommitAndPush",
+    "deployment": "NotAuthorized",
+    "acceptance": "Unchanged_StillPending"
+  }
+}

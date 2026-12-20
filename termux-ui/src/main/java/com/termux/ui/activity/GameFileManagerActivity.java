@@ -489,11 +489,19 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
 
     private AlertDialog showBrowserDialog(AlertDialog dialog) {
         dialog.show();
+        com.termux.floatingime.AppKeyboard.register(this,dialog.getWindow());
         return dialog;
     }
 
     private void configureFileActions() {
         binding.localGameFileManagerToolbar.inflateMenu(R.menu.local_game_browser_actions);
+        binding.localGameFileManagerToolbar.getMenu().add(com.termux.floatingime.R.string.fime_keyboard_short)
+            .setOnMenuItemClickListener(item->{
+                View focus=getCurrentFocus();
+                if(focus==null||!com.termux.floatingime.AppKeyboard.show(focus))
+                    android.widget.Toast.makeText(this,com.termux.floatingime.R.string.fime_no_target,android.widget.Toast.LENGTH_SHORT).show();
+                return true;
+            });
         binding.localGameFileManagerToolbar.getMenu().findItem(R.id.browser_new_file)
             .setOnMenuItemClickListener(item -> { showCreateDialog(false); return true; });
         binding.localGameFileManagerToolbar.getMenu().findItem(R.id.browser_new_folder)
@@ -586,6 +594,7 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
             .create();
         showBrowserDialog(dialog);
         nameInput.requestFocus();
+        nameInput.post(()->com.termux.floatingime.AppKeyboard.show(nameInput));
         dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(view -> {
             if (operating || importing || destroyed) return;
             String name = nameInput.getText().toString();

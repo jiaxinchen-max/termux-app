@@ -9,7 +9,7 @@ STRIP=${STRIP:-x86_64-w64-mingw32-strip}
 export SOURCE_DATE_EPOCH=0
 "$CC" -std=c11 -O2 -g -Wall -Wextra -Werror -municode -mwindows -static-libgcc \
     -Wl,--no-insert-timestamp -o "$BUILD_DIR/wine-bridge.full.exe" \
-    "$SOURCE_DIR/main.c" "$SOURCE_DIR/protocol.c" "$SOURCE_DIR/window_policy.c" -lws2_32 -lshell32 -luser32 -lpsapi
+    "$SOURCE_DIR/main.c" "$SOURCE_DIR/protocol.c" "$SOURCE_DIR/text_protocol.c" "$SOURCE_DIR/window_policy.c" -lws2_32 -lshell32 -luser32 -lpsapi
 "$OBJCOPY" --only-keep-debug "$BUILD_DIR/wine-bridge.full.exe" "$BUILD_DIR/wine-bridge.debug"
 cp "$BUILD_DIR/wine-bridge.full.exe" "$BUILD_DIR/wine-bridge.exe"
 "$STRIP" --strip-all "$BUILD_DIR/wine-bridge.exe"

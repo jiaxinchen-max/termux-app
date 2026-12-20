@@ -3752,7 +3752,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             case APPEARANCE:
                 preferenceRow(R.string.ide_ui_font_size, this::showUiFontSettings);
                 preferenceRow(R.string.ide_editor_settings, this::showEditorSettings);
-                preferenceRow(R.string.extra_keyboard_title, this::showEditorKeyboardSettings);
+                preferenceRow(com.termux.floatingime.R.string.fime_keyboard_short, this::showEditorKeyboardSettings);
                 break;
             case GRADLE:
                 preferenceRow(R.string.ide_gradle_preferences, this::showGradlePreferences);
@@ -3955,9 +3955,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     }
 
     private void showEditorKeyboardSettings() {
-        settingsDialog = ExtraKeyboardDialog.show(this, () -> {
-            if (editorKeys != null) editorKeys.reload();
-        });
+        startActivity(LocalGamesActivity.keyboardSettingsIntent(this));
     }
 
     private void showEditorSettings() {

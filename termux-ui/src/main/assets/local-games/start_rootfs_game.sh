@@ -797,9 +797,9 @@ if [ "$DESKTOP_ONLY" = 1 ]; then
     printf 'Wine launch mode: desktop-only (%s)\n' "$RESOLUTION" >> "$LOG_PATH"
     # Desktop-only launch: open the bare Wine virtual desktop, do NOT run the game executable.
     if [ "$RUNTIME_TRANSLATOR" = hangover ]; then
-        set -- explorer "/desktop=shell,$RESOLUTION"
+        set -- explorer "/desktop=shell,$RESOLUTION" "$CONTROLLER_WRAPPER" /desktop-service
     else
-        set -- "$GUEST_WINE" explorer "/desktop=shell,$RESOLUTION"
+        set -- "$GUEST_WINE" explorer "/desktop=shell,$RESOLUTION" "$CONTROLLER_WRAPPER" /desktop-service
     fi
 else
     # Built-in winefile is available in every Wine prefix and needs no imported EXE.

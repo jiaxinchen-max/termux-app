@@ -1,0 +1,13 @@
+schema: review_findings_v1
+change_id: improve-game-artwork-and-capture-cover
+stage: Planning
+review_mode: DirectSelfReview_NotIndependent
+decision: APPROVED_BY_USER
+open_must_fix: 0
+findings: []
+pending_decisions: []
+resolved_decisions:
+  - 用户已明确批准提案及UI、裁剪与私有封面写入影响范围。
+limitations:
+  - 缺少OpenSpec CLI、基线specs、Harness引导、保护路径策略与严格脚本。
+  - 当前模拟器正在执行Agent任务，卡片实际效果与截图裁剪闭环尚未验证。

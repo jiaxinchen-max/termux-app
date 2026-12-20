@@ -1,0 +1,22 @@
+{
+  "change_id": "integrate-floating-keyboard-into-termux",
+  "stage": "DeviceChineseInputDefectInvestigated",
+  "planning": "Confirmed_UserExplicit",
+  "implementation": "Complete_LocalValidationPassed",
+  "strict_gate": "Unavailable",
+  "product_consistency": "Pending_UserFinalAcceptance",
+  "git_operations": "Authorized_CurrentPushRequest_PendingCommitAndPush",
+  "device_changes": "None",
+  "artifact": "/home/user/workspace/artifacts/integrated-keyboard/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "download": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/0fb1fc8c712c4442a5e6eb370aad00fa.apk",
+  "device_validation": "WineChineseInputFailed_RepairPending",
+  "follow_up_change": "fix-wine-chinese-input-and-add-t9",
+  "git_delivery": {
+    "authorized_at": "2026-12-20T16:44:41.151777+00:00",
+    "target": "jiaxinchen-max/termux-app:master-x11-submodule-tmp",
+    "verified_remote_baseline": "73c77c65e1c84a37d637fda8352be8b98cf2ec12",
+    "status": "PendingCommitAndPush",
+    "deployment": "NotAuthorized",
+    "acceptance": "Unchanged_StillPending"
+  }
+}

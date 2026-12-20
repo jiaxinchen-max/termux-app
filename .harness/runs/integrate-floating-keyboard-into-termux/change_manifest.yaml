@@ -1,0 +1,68 @@
+{
+  "change_id": "integrate-floating-keyboard-into-termux",
+  "stage": "DeviceChineseInputDefectInvestigated",
+  "baseline": "73c77c65e1c84a37d637fda8352be8b98cf2ec12",
+  "remote_branch": "master-x11-submodule-tmp",
+  "remote_baseline_verified": true,
+  "checkout": "DetachedHead_PreserveExistingChanges",
+  "supersedes_proposed_delivery_scope": "add-standalone-floating-input-method",
+  "approval": {
+    "planning": "CurrentUserIntegrationPreference",
+    "implementation": "Approved_UserExplicit_批准",
+    "git": "Approved_UserExplicitReusePreviousTokenAndPush",
+    "deployment": "NotAuthorized",
+    "device_install": "ManualUserInstallationOnly"
+  },
+  "api_docs": {
+    "status": "N/A",
+    "reason": "只修改Android本地键盘的打包与宿主接入，无HTTP契约变化"
+  },
+  "product_docs": {
+    "status": "Required",
+    "documents": [
+      "docs/product/floating-keyboard.md"
+    ],
+    "planned_knowledge": "主APK内置、无需系统IME启用、游戏/X11与终端和编辑器入口、系统键盘切换、显示与输入约束",
+    "consistency": {
+      "status": "Pending",
+      "evidence": ".harness/runs/integrate-floating-keyboard-into-termux/product-consistency-evidence.json",
+      "findings": ".harness/runs/integrate-floating-keyboard-into-termux/product-consistency-findings.yaml"
+    }
+  },
+  "protected_paths": {
+    "status": "PolicyInventoryUnavailable_ReviewProposedScope",
+    "paths": [
+      "app/build.gradle",
+      "settings.gradle",
+      "floating-ime/**",
+      "termux-ui/**/GameSessionActivity.java",
+      "termux-ui/**/activity_game_session.xml",
+      "termux-x11/**",
+      "app/**/TermuxActivity.java"
+    ],
+    "impact": "主APK依赖、资源合并和输入/生命周期链路，面板范围内触摸与宿主渲染",
+    "rollback": "恢复系统键盘入口，解除库依赖；不清除设备数据",
+    "verification": "库/宿主回归、主APK编译与产物检查，用户手动设备验收",
+    "human_approval": "Approved_ProposedIntegrationScope"
+  },
+  "strict_gate": {
+    "status": "Unavailable",
+    "reason": "缺少Harness引导、verify.sh和基线specs；不能宣称严格门禁通过"
+  },
+  "verification": {
+    "planning": "DirectSelfReview",
+    "implementation": "Focused62TestsAndMainApkPassed_DirectSelfReview",
+    "device": "WineChineseInputFailed_UserReportAndReadOnlyEvidence",
+    "artifact": "verification.json",
+    "lint": "0Errors_6Warnings"
+  },
+  "follow_up_change": "fix-wine-chinese-input-and-add-t9",
+  "git_delivery": {
+    "authorized_at": "2026-12-20T16:44:41.151777+00:00",
+    "target": "jiaxinchen-max/termux-app:master-x11-submodule-tmp",
+    "verified_remote_baseline": "73c77c65e1c84a37d637fda8352be8b98cf2ec12",
+    "status": "PendingCommitAndPush",
+    "deployment": "NotAuthorized",
+    "acceptance": "Unchanged_StillPending"
+  }
+}

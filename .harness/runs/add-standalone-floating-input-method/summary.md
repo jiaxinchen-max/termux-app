@@ -1,0 +1,1 @@
+独立通用悬浮输入法已实现；44项本地测试与四ABI APK编译通过，Lint零错误、八提示，签名／权限／非testOnly／16KiB与来源完整性通过。直接自审无开放必须修复项；真实设备、Wine和跨应用输入及产品最终验收Pending。APK已上传并实际HTTP GET下载，确认ZIP/APK魔数、大小及SHA与本地产物一致。未自动安装、提交、推送或归档；strict gate Unavailable。

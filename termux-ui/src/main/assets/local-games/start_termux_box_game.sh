@@ -561,6 +561,7 @@ if [ "${TERMUX_BOX_DESKTOP_ONLY:-0}" = 1 ]; then
     wine_shared_storage_drive "$WINEPREFIX" "$WINE_SHARED_SOURCE" "$TERMUX_BOX_GAME_ROOT" \
         >>"${TERMUX_BOX_LAUNCH_LOG:-/dev/null}" 2>&1 || true
     DISPLAY=:0 LC_ALL="$LC_ALL" run_container_wine explorer /desktop=shell,"$RESOLUTION" \
+        "$CONTROLLER_WRAPPER" /desktop-service \
         >>"${TERMUX_BOX_LAUNCH_LOG:-/dev/null}" 2>&1 &
 else
     # Direct game launches still address their executable through the original G: game root.

@@ -60,6 +60,7 @@ import com.termux.ui.wine.api.ResetTasks;
 import com.termux.ui.wine.api.RootfsBackupTasks;
 import com.termux.ui.wine.api.RuntimeSetupTasks;
 import com.termux.ui.wine.artwork.GameArtworkLoader;
+import com.termux.ui.wine.artwork.GameArtworkPresentation;
 import com.termux.ui.wine.artwork.GameArtworkStore;
 import com.termux.ui.wine.data.FileGameRepository;
 import com.termux.ui.wine.data.FilePrefixSetupTaskRepository;
@@ -109,6 +110,16 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     private static final String TERMUX_GLIBC_ID = "termux-glibc";
     private static final String STATE_SELECTED_TAB = "local_games.selected_tab";
     private static final String STATE_SETTINGS_PAGE = "local_games.settings_page";
+    private static final String EXTRA_KEYBOARD_SETTINGS = "local_games.keyboard_settings";
+    private static final String STATE_KEYBOARD_SETTINGS_ENTRY = "local_games.keyboard_settings_entry";
+    private boolean keyboardSettingsEntry;
+
+    /** Shared destination for the legacy settings and IDE keyboard preferences. */
+    public static Intent keyboardSettingsIntent(android.content.Context context) {
+        return new Intent(context, LocalGamesActivity.class)
+            .putExtra(UiNavigation.EXTRA_DESTINATION, R.id.local_games_navigation_settings)
+            .putExtra(EXTRA_KEYBOARD_SETTINGS, true);
+    }
     private boolean navigationUpdating;
     private UiNavigation navigation;
     private CollectionToolbar collectionToolbar;
@@ -258,10 +269,13 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         int initialPage = selectedTab;
         syncNavigationSelection(R.id.local_games_navigation_library);
         showPage(initialPage);
+        keyboardSettingsEntry = savedInstanceState != null
+            && savedInstanceState.getBoolean(STATE_KEYBOARD_SETTINGS_ENTRY);
         if (initialPage == TAB_SETTINGS && !restoredSettingsPage.isRoot()) {
             openSettingsPage(restoredSettingsPage);
         }
         consumeCoreComponentsIntent();
+        consumeKeyboardSettingsIntent();
         ResetTasks.reconcileAll(this);
         RootfsBackupTasks.reconcileAll(this);
         RuntimeBackupFlow.instance().attach(this, this::renderRuntimeStatus);
@@ -281,7 +295,20 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
             showPage(destination == R.id.local_games_navigation_settings ? TAB_SETTINGS : TAB_LIBRARY);
         }
         consumeCoreComponentsIntent();
+        consumeKeyboardSettingsIntent();
         mainHandler.post(this::consumePendingSetupConsoleIntent);
+    }
+
+    private void consumeKeyboardSettingsIntent() {
+        boolean builtInAlias = getIntent().getComponent() != null &&
+            "com.termux.floatingime.KeyboardSettingsActivity".equals(getIntent().getComponent().getClassName());
+        if (!getIntent().getBooleanExtra(EXTRA_KEYBOARD_SETTINGS, false) && !builtInAlias) return;
+        getIntent().removeExtra(EXTRA_KEYBOARD_SETTINGS);
+        // Consume alias navigation as well, so recreation preserves the user's current sub-page.
+        if (builtInAlias) getIntent().setClass(this, LocalGamesActivity.class);
+        showPage(TAB_SETTINGS);
+        keyboardSettingsEntry = true;
+        openSettingsPage(builtInAlias ? SettingsPage.BUILTIN_KEYBOARD : SettingsPage.KEYBOARD);
     }
 
     /** Opens the environment actions without building or installing anything. */
@@ -353,6 +380,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         outState.putBoolean("external_storage_checked", storageChecked);
         outState.putInt(STATE_SELECTED_TAB, selectedTab);
         outState.putInt(STATE_SETTINGS_PAGE, settingsPage.ordinal());
+        outState.putBoolean(STATE_KEYBOARD_SETTINGS_ENTRY, keyboardSettingsEntry);
         super.onSaveInstanceState(outState);
     }
 
@@ -368,7 +396,10 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         resetExitConfirmation();
         selectedTab = tab == TAB_SETTINGS || !RootTabPreference.WINE.isEnabled(this)
             ? TAB_SETTINGS : TAB_LIBRARY;
-        if (selectedTab == TAB_LIBRARY) settingsPage = SettingsPage.ROOT;
+        if (selectedTab == TAB_LIBRARY) {
+            settingsPage = SettingsPage.ROOT;
+            keyboardSettingsEntry = false;
+        }
         UiAgent.pageChanged(this);
         boolean showSettings = selectedTab == TAB_SETTINGS;
         binding.localGamesLibraryPage.setVisibility(showSettings ? View.GONE : View.VISIBLE);
@@ -435,6 +466,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         // scroll positions stay as they are; only the orientation-dependent chrome is re-laid out.
         dismissMoreMenu();
         if (binding == null) return;
+        if (settingsPage == SettingsPage.BUILTIN_KEYBOARD) renderSettingsMenu();
         updateChrome();
     }
 
@@ -637,6 +669,10 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         renderedGridWidth = gridWidth;
         libraryColumns = collectionToolbar.isList() ? 1 : LibraryGridColumns.columnsFor(
             Math.round(gridWidth / getResources().getDisplayMetrics().density), landscape);
+        if (!collectionToolbar.isList()) GameArtworkPresentation.rememberCardAspect(this,
+            LibraryGridColumns.cardWidthPx(gridWidth, libraryColumns, dp(4),
+                getResources().getDisplayMetrics().density),
+            getResources().getDimensionPixelSize(R.dimen.local_game_card_cover_height));
         binding.localGamesLibraryItems.setColumnCount(libraryColumns);
         for (int index = 0; index < visibleItems.size(); index++) {
             GameLibraryItem item = visibleItems.get(index);
@@ -779,8 +815,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
             mainHandler.post(() -> {
                 if (!started || binding == null || selectedTab != TAB_LIBRARY ||
                     generation != libraryGeneration || cover == null) return;
-                row.localGameCover.setPadding(0, 0, 0, 0);
-                row.localGameCover.setImageBitmap(cover);
+                GameArtworkPresentation.show(row.localGameCover, cover, game.getArtworkUri().isEmpty());
             });
         });
     }
@@ -818,8 +853,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
             Bitmap cover = artworkLoader.load(game, 512);
             mainHandler.post(() -> {
                 if (binding == null || !dialog.isShowing() || cover == null) return;
-                content.gameLaunchSheetCover.setPadding(0, 0, 0, 0);
-                content.gameLaunchSheetCover.setImageBitmap(cover);
+                GameArtworkPresentation.show(content.gameLaunchSheetCover, cover, game.getArtworkUri().isEmpty());
             });
         });
     }
@@ -1283,6 +1317,8 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
 
     private String settingsPageTitle(SettingsPage page) {
         switch (page) {
+            case BUILTIN_KEYBOARD: return getString(com.termux.floatingime.R.string.fime_builtin_settings);
+            case KEYBOARD: return getString(com.termux.floatingime.R.string.fime_keyboard_short);
             case AGENT: return getString(R.string.ide_agent);
             case ADVANCED: return getString(R.string.settings_advanced);
             case CORE_COMPONENTS: return getString(R.string.local_games_settings_core_components);
@@ -1345,6 +1381,10 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     }
 
     private void goBackInSettings() {
+        if (keyboardSettingsEntry && settingsPage == SettingsPage.KEYBOARD) {
+            finish();
+            return;
+        }
         SettingsPage parent = settingsPage.parent();
         if (parent != null) openSettingsPage(parent);
     }
@@ -1358,6 +1398,21 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
             menu.heading(pageTitle);
         }
         switch (settingsPage) {
+            case BUILTIN_KEYBOARD:
+                BuiltInKeyboardSettingsMenu.render(this, menu, this::renderSettingsMenu);
+                break;
+            case KEYBOARD:
+                menu.choice(getString(com.termux.floatingime.R.string.fime_mode),
+                    new String[]{getString(com.termux.floatingime.R.string.fime_mode_builtin), getString(com.termux.floatingime.R.string.fime_mode_system)},
+                    com.termux.floatingime.KeyboardMode.builtIn(this) ? 0 : 1, which -> {
+                        com.termux.floatingime.KeyboardMode.setBuiltIn(this, which == 0);
+                        renderSettingsMenu();
+                    });
+                menu.row(getString(com.termux.floatingime.R.string.fime_builtin_settings), null,
+                    view -> openSettingsPage(SettingsPage.BUILTIN_KEYBOARD));
+                menu.row(getString(R.string.extra_keyboard_title), null,
+                    view -> com.termux.ui.keyboard.ExtraKeyboardDialog.show(this, () -> {}));
+                break;
             case AGENT:
                 menu.choice(getString(R.string.ui_agent_floating),
                     new String[]{getString(R.string.settings_tab_off),getString(R.string.settings_tab_on)},
@@ -1411,8 +1466,8 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         } else {
             menu.row(modeTitle, null, null);
         }
-        menu.row(getString(R.string.extra_keyboard_title),null,
-            view -> com.termux.ui.keyboard.ExtraKeyboardDialog.show(this,()->{}));
+        menu.row(getString(com.termux.floatingime.R.string.fime_keyboard_short), null,
+            view -> openSettingsPage(SettingsPage.KEYBOARD));
         menu.row(getString(R.string.local_games_settings_core_components),
             getString(R.string.local_games_settings_core_components_summary),
             view -> openSettingsPage(SettingsPage.CORE_COMPONENTS));

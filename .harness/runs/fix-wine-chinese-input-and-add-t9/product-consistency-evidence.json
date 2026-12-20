@@ -1,0 +1,8 @@
+{
+  "change_id": "fix-wine-chinese-input-and-add-t9",
+  "status": "Pending_UserFinalAcceptance",
+  "document": "docs/product/floating-keyboard.md",
+  "implementation_evidence": ".harness/runs/fix-wine-chinese-input-and-add-t9/verification-evidence.json",
+  "device_acceptance": "Pending",
+  "final_product_doc_written": false
+}

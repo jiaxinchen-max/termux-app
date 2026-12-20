@@ -1,0 +1,36 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "fix-wine-chinese-input-and-add-t9",
+  "stage": "ImplementationReview",
+  "review_mode": "DirectSelfReview_NotIndependent",
+  "decision": "APPROVED_WITH_VALIDATION_LIMITATIONS",
+  "open_must_fix": 0,
+  "findings": [],
+  "fixed_during_review": [
+    {
+      "title": "等待异步确认期间禁用View会丢失旧触点抬起，可能让延后方向键保持按下",
+      "resolution": "InputSession拦截新按下、面板仅置灰，保留ACTION_UP；增加真实View触摸回归"
+    },
+    {
+      "title": "组合串异步提交可能丢标点或导航触发键",
+      "resolution": "合并提交文字与标点；确认后执行导航并记录提前到达的抬起"
+    }
+  ],
+  "evidence": [
+    "build/agent-tmp/floating-keyboard-text-t9/java-test-summary.json",
+    "build/agent-tmp/floating-keyboard-text-t9/c-protocol-tests.json",
+    "build/agent-tmp/floating-keyboard-text-t9/wine-text-integration.json",
+    "build/agent-tmp/floating-keyboard-text-t9/bridge-regression-status.json",
+    "build/agent-tmp/floating-keyboard-text-t9/launcher-tests.log",
+    "build/agent-tmp/floating-keyboard-text-t9/apk-verification.json",
+    "build/agent-tmp/floating-keyboard-text-t9/bridge-repro.log"
+  ],
+  "limitations": [
+    "主机Wine为x86-64；无i686编译器/32位Wine环境，不能宣称WoW64和设备原AkelPad32位收字已通过",
+    "小米11仅只读诊断；用户手动安装后再复验GLIBC/PRoot/Hangover与真实游戏，未操作用户文档或安装APK",
+    "已确认中文到达设备X11入口，但当前自编译Wine内部精确丢字点未追踪证实",
+    "Harness引导、openspec CLI与strict脚本缺失，严格门禁Unavailable；产品一致性仍Pending",
+    "libXlorie保留既有4KiB ELF对齐；16KiB ZIP对齐和pinyin 16KiB ELF检查不代表整个APK已适配16KiB页设备"
+  ],
+  "reviewed_at": "2026-12-20T14:50:37.508052+00:00"
+}

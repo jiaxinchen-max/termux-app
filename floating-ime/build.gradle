@@ -1,0 +1,54 @@
+plugins { id 'com.android.library' }
+
+android {
+    namespace 'com.termux.floatingime'
+    compileSdk 34
+    ndkVersion '25.1.8937393'
+    defaultConfig {
+        minSdk 21
+        consumerProguardFiles 'consumer-rules.pro'
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86' }
+        externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_static' } }
+    }
+    externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt'; version '3.22.1' } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    testOptions { unitTests.includeAndroidResources = true }
+    sourceSets.main {
+        assets.srcDir 'third_party/aosp-pinyin/res/raw'
+        assets.srcDir 'src/main/notices'
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.11.1'
+}
+
+// Test the actual JNI adapter and pinned dictionary on the host JVM, not a mock decoder.
+def hostDecoder = tasks.register('buildHostPinyinForTests', Exec) {
+    def output = layout.buildDirectory.file('host-native/libfloating_pinyin.so')
+    inputs.files(fileTree('third_party/aosp-pinyin/jni'), fileTree('src/main/cpp'))
+    outputs.file output
+    doFirst {
+        output.get().asFile.parentFile.mkdirs()
+        def javaHome = new File(System.getProperty('java.home'))
+        def sources = fileTree('third_party/aosp-pinyin/jni/share').matching { include '*.cpp' }.files.sort()
+        commandLine(['c++', '-shared', '-fPIC', '-O1', '-std=c++11',
+            '-I' + new File(javaHome, 'include'), '-I' + new File(javaHome, 'include/linux'),
+            '-I' + file('src/main/cpp/compat'), '-I' + file('third_party/aosp-pinyin/jni/include'),
+            file('src/main/cpp/pinyin_jni.cpp')] + sources + ['-o', output.get().asFile])
+    }
+}
+tasks.withType(Test).configureEach {
+    dependsOn hostDecoder
+    // JNI libraries cannot be loaded by both the plain JUnit and Robolectric classloaders
+    // in one JVM. Isolate test classes; this also isolates the engine's native singleton.
+    forkEvery = 1
+    jvmArgs '-Djava.library.path=' + layout.buildDirectory.dir('host-native').get().asFile.absolutePath
+    systemProperty 'floatingime.test.dictionary', file('third_party/aosp-pinyin/res/raw/dict_pinyin.dat').absolutePath
+    systemProperty 'floatingime.test.evidence', rootProject.file('build/agent-tmp/floating-ime/ui').absolutePath
+    maxHeapSize = '1536m'
+}

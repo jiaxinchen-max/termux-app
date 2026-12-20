@@ -273,8 +273,8 @@
     <string name="local_game_session_volume">Program volume</string>
     <string name="local_game_session_mouse_helper">Mouse helper buttons</string>
     <string name="local_game_session_touch_sensitivity">Touch sensitivity</string>
-    <string name="local_game_session_keyboard_summary">Open the system soft keyboard without leaving the program.</string>
-    <string name="local_game_session_keyboard_open">Open keyboard</string>
+    <string name="local_game_session_keyboard_summary">Open the built-in floating keyboard or use the system keyboard.</string>
+    <string name="local_game_session_keyboard_open">Open / hide keyboard</string>
     <string name="local_game_action_engine">Engine</string>
     <string name="local_games_settings_core_components">Core components</string>
     <string name="local_games_settings_core_components_summary">Native / Proot</string>
@@ -681,4 +681,6 @@
     <string name="component_environment_builtin">Current environment</string>
     <string name="component_wine_builtin">Wine built-in</string>
     <string name="component_virgl_host_default">Automatic (client default)</string>
+    <string name="local_game_session_system_keyboard">Use system keyboard</string>
+    <string name="local_game_session_keyboard_settings">Keyboard settings</string>
 </resources>

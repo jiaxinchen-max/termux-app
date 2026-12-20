@@ -336,10 +336,8 @@ public final class LocalGameOrchestratorService extends Service {
                     try { profiles.saveLastSuccessful(profile); }
                     catch (IOException error) { Log.w(TAG, "Unable to persist success profile", error); }
                 });
-                games.find(task.getGameId()).ifPresent(game -> {
-                    try { games.save(game.withLastPlayedAt(System.currentTimeMillis())); }
-                    catch (IOException error) { Log.w(TAG, "Unable to update last played", error); }
-                });
+                // Merge completion metadata atomically with a cover save finishing at game exit.
+                games.updateLastPlayedAt(task.getGameId(), System.currentTimeMillis());
             } catch (IOException error) {
                 Log.w(TAG, "Unable to apply launch success metadata", error);
             }

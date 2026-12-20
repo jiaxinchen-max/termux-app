@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_cover_capture">截取画面设为封面</string>
+    <string name="game_cover_capture_hint">游戏画面连接后可用。仅截取游戏画面，支持拖动、双指缩放并裁剪封面。</string>
+    <string name="game_cover_crop_title">裁剪游戏封面</string>
+    <string name="game_cover_crop_gestures">拖动定位，双指缩放。自由模式下可拖动四角调整裁剪框。</string>
+    <string name="game_cover_reset">重置</string>
+    <string name="game_cover_save">保存</string>
+    <string name="game_cover_saving">保存中…</string>
+    <string name="game_cover_ratio_card">卡片比例</string>
+    <string name="game_cover_ratio_original">原图比例</string>
+    <string name="game_cover_ratio_free">自由裁剪</string>
+    <string name="game_cover_saved">游戏封面已保存</string>
+    <string name="game_cover_capture_failed">无法截取当前游戏画面，请确认画面已连接后重试。</string>
+    <string name="game_cover_save_failed">封面保存失败，原封面已保留。</string>
+</resources>

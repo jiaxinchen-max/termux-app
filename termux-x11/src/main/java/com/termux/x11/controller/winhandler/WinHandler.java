@@ -30,12 +30,17 @@ public class WinHandler {
     private static final short GAMEPAD_PACKET_LENGTH = 256;
     private volatile DatagramSocket socket;
     protected final ByteBuffer sendData = ByteBuffer.allocate(GAMEPAD_PACKET_LENGTH).order(ByteOrder.LITTLE_ENDIAN);
-    protected final ByteBuffer receiveData = ByteBuffer.allocate(DEFAULT_PACKET_LENGTH).order(ByteOrder.LITTLE_ENDIAN);
+    protected final ByteBuffer receiveData = ByteBuffer.allocate(DEFAULT_PACKET_LENGTH+1).order(ByteOrder.LITTLE_ENDIAN);
     private final DatagramPacket sendPacket = new DatagramPacket(sendData.array(), sendData.capacity());
     private final DatagramPacket receivePacket = new DatagramPacket(receiveData.array(), receiveData.capacity());
     private final ArrayDeque<Runnable> actions = new ArrayDeque<>();
     private final WinHandlerHandshake handshake = new WinHandlerHandshake();
     private volatile boolean running = false;
+    private final WineTextClient textClient = new WineTextClient(packet -> {
+        DatagramSocket owner=socket;
+        if(!running || owner==null || owner.isClosed())throw new IOException("Wine text channel closed");
+        owner.send(new DatagramPacket(packet,packet.length,InetAddress.getByName("127.0.0.1"),CLIENT_PORT));
+    });
     private OnGetProcessInfoListener onGetProcessInfoListener;
     private InetAddress localhost;
     protected final LorieViewRuntimeApi.WinHandlerHost host;
@@ -162,6 +167,14 @@ public class WinHandler {
         });
     }
 
+    public boolean submitText(Object owner,String text,java.util.function.BooleanSupplier current,
+                              WineTextClient.Callback callback) {
+        return running && textClient.submit(owner,text,()->running && current.getAsBoolean(),
+            result->host.getActivity().runOnUiThread(()->callback.completed(result)));
+    }
+
+    public void cancelText(Object owner) { textClient.cancel(owner); }
+
     public void bringToFront(final String processName) {
         bringToFront(processName, 0);
     }
@@ -211,6 +224,7 @@ public class WinHandler {
 
     public void stop() {
         running = false;
+        textClient.close();
         host.getActivity().runOnUiThread(() -> { if (!running) host.setProgramViewport(null); });
         gamepadHandler.clearInputClients();
 
@@ -326,6 +340,9 @@ public class WinHandler {
                     try {
                         receivePacket.setLength(receiveData.capacity());
                         server.receive(receivePacket);
+                        if(receivePacket.getLength()==DEFAULT_PACKET_LENGTH && receivePacket.getPort()==CLIENT_PORT
+                            && receivePacket.getAddress().isLoopbackAddress())
+                            textClient.receive(receiveData.array(),receivePacket.getLength());
                         synchronized (actions) {
                             receiveData.rewind();
                             byte requestCode = receiveData.get();

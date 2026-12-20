@@ -96,6 +96,7 @@ tasks.named('preBuild').configure { dependsOn generateSupervisor }
 android.sourceSets.main.java.srcDir rootProject.file('tools/ide/debug/common')
 
 dependencies {
+    api project(':floating-ime')
     implementation project(':ide-editor')
     implementation project(':ide-index')
     implementation project(':termux-shared')

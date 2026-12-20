@@ -15,6 +15,20 @@ public final class IdeKeyboard {
             target.invalidate();
         }
     }
+    private static void bindTerminal(View view) {
+        if(!(view instanceof com.termux.view.TerminalView))return;
+        com.termux.view.TerminalView terminal=(com.termux.view.TerminalView)view;
+        com.termux.terminal.TerminalSession session=terminal.getCurrentSession();
+        com.termux.floatingime.AppKeyboard.bind(view,new com.termux.floatingime.AppKeyboard.Provider() {
+            public android.view.inputmethod.InputConnection connect(android.view.inputmethod.EditorInfo info) {
+                android.view.inputmethod.InputConnection delegate=terminal.onCreateInputConnection(info);
+                info.inputType=android.text.InputType.TYPE_NULL;
+                return new TerminalKeyboardInputConnection(delegate,this::current,
+                    event->event.getAction()==android.view.KeyEvent.ACTION_DOWN?terminal.onKeyDown(event.getKeyCode(),event):terminal.onKeyUp(event.getKeyCode(),event));
+            }
+            public boolean current(){return session!=null&&terminal.getCurrentSession()==session;}
+        });
+    }
     public static void show(View target) {
         if (target == null) return;
         input(target);
@@ -28,9 +42,8 @@ public final class IdeKeyboard {
                 if (!target.isAttachedToWindow() || !target.isShown() || !target.hasFocus()) { remove(); return; }
                 if (!target.hasWindowFocus()) return;
                 remove();
-                // AndroidX posts the platform request after the focused view's input connection is ready.
-                WindowInsetsControllerCompat controller = androidx.core.view.ViewCompat.getWindowInsetsController(target);
-                if (controller != null) controller.show(WindowInsetsCompat.Type.ime());
+                bindTerminal(target);
+                com.termux.floatingime.AppKeyboard.show(target);
             }
             @Override public void onWindowFocusChanged(boolean focus) { if (focus) target.post(this::attempt); }
             @Override public void onViewAttachedToWindow(View view) { target.post(this::attempt); }
