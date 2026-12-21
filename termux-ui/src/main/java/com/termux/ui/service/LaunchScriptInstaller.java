@@ -100,6 +100,8 @@ public final class LaunchScriptInstaller {
             installWineFontRepair();
             installAsset("local-games/restore_wine_prefix.py",
                 new File(runtimeDirectory, "restore_wine_prefix.py"));
+            installAsset("local-games/native_wine_desktop.sh",
+                new File(runtimeDirectory, "native_wine_desktop.sh"));
         } else if (backend instanceof RootfsProotBackend) {
             // Co-located with start_rootfs_game.sh itself (same runtimeDirectory), so that
             // script can source it via a path relative to its own install location with no new

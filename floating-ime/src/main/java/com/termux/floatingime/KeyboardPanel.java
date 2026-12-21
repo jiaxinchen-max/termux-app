@@ -55,13 +55,11 @@ final class KeyboardPanel extends LinearLayout {
         setFocusable(false);setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
         setClickable(true);
         LinearLayout header=new LinearLayout(context);
-        TextView grip=button("⠿  "+context.getString(R.string.fime_keyboard_short));
+        TextView grip=button("⠿");
         grip.setTextSize(12);grip.setTypeface(null,Typeface.BOLD);grip.setContentDescription(context.getText(R.string.fime_drag_keyboard));
         grip.setOnTouchListener(new Drag(false));
         if(android.os.Build.VERSION.SDK_INT>=26)grip.setTooltipText(context.getText(R.string.fime_floating_help));
-        header.addView(grip,new LayoutParams(0,-1,1));
         collapse=action("−",()->listener.collapse());
-        header.addView(collapse,new LayoutParams(dp(40),-1));
         TextView more=action("⚙",()->{
             cancelPresses();
             android.content.Intent intent=new android.content.Intent(context,KeyboardSettingsActivity.class);
@@ -70,9 +68,11 @@ final class KeyboardPanel extends LinearLayout {
             context.startActivity(intent);
         });
         more.setContentDescription(context.getText(R.string.fime_keyboard_options));header.addView(more,new LayoutParams(dp(40),-1));
+        header.addView(grip,new LayoutParams(0,-1,1));
         resize=new TextView(context);resize.setText("◢");resize.setTextColor(0xffbecaff);resize.setGravity(Gravity.CENTER);
         resize.setContentDescription(context.getText(R.string.fime_resize_keyboard));resize.setOnTouchListener(new Drag(true));
         header.addView(resize,new LayoutParams(dp(32),-1));
+        header.addView(collapse,new LayoutParams(dp(40),-1));
         addView(header,new LayoutParams(-1,dp(32)));
         normal=new LinearLayout(context);normal.setOrientation(VERTICAL);addView(normal,new LayoutParams(-1,0,1));
         preedit=new TextView(context);preedit.setTextColor(0xffe4e9ff);preedit.setTextSize(13);preedit.setGravity(Gravity.CENTER_VERTICAL);

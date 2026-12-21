@@ -1,0 +1,13 @@
+{
+  "scope": "DirectCDrive_NoHistoricalData",
+  "approval": "UserLatestExplicitDirection_AppliesToApprovedChange",
+  "review": "DirectPlanningAndImplementationReview",
+  "planning_files": {
+    "openspec/changes/integrate-glibc-wine-desktop-assets/proposal.md": "13aa7dcbb06ebff4538cf4f52697acdcffcbb57c3ac1add82cc676f8eea40f0d",
+    "openspec/changes/integrate-glibc-wine-desktop-assets/design.md": "9875361239c633d6091be9d29162da4ad8367cada1fd0cba750252e5b4dd7cc8",
+    "openspec/changes/integrate-glibc-wine-desktop-assets/tasks.md": "41d36fa6e0712283475203575f5cac73ef5433668c8e743d875cb05c6ff8a218",
+    "openspec/changes/integrate-glibc-wine-desktop-assets/specs/native-wine-desktop/spec.md": "040c1503929815e6297629244d1e695fa1c74e55829905fe9f3612bc2784fbc3"
+  },
+  "strict_gate": "Unavailable",
+  "publication": "Published_Verified_8904881c44e762b99e3f8da4bf693487d1f6f6e5"
+}

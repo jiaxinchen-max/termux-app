@@ -82,7 +82,9 @@ class ProtonFontTests(unittest.TestCase):
     def test_real_template_has_usable_font_paths_and_wine_multistring_links(self):
         metadata = json.loads((ASSET/'bundle.json').read_text())
         manifest = {r['path']: r for r in json.loads((ASSET/'manifest.json').read_text())}
-        self.assertEqual(metadata['prefixComponentVersion'], 2)
+        index = json.loads((HERE.parents[1]/'termux-ui/src/main/assets/termux-app-packages/index-v1.json').read_text())
+        descriptor = next(d for d in index['packages'] if d['id'] == metadata['prefixComponentId'])
+        self.assertEqual(metadata['prefixComponentVersion'], descriptor['version'])
         self.assertEqual(metadata['windowsUser'], 'steamuser')
         self.assertEqual(sum(r['bytes'] for r in manifest.values()), metadata['expandedBytes'])
         for name in ('manifest.json', 'delta.tgz'):

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "architecture": "x86_64-windows",
+  "files": [
+    {
+      "name": "wfm.exe",
+      "target": "drive_c/windows/system32/wfm.exe",
+      "size": 259072,
+      "sha256": "8723c0844e75de8c0a3ce2118a9f04935fb817ad27032bc1757a1e47a1df03b0",
+      "source": "https://de.shopee.io/api/platform/file/v1/objects/skynet-platform/lifecycle_1df1c90d78764616a40955feca37943b.exe"
+    },
+    {
+      "name": "light.msstyles",
+      "target": "drive_c/windows/resources/themes/light/light.msstyles",
+      "size": 7573504,
+      "sha256": "5bf9940a832cc855e6c75807faab324d715f0bd96ad5370dbcbb48da44c3636d",
+      "source": "https://de.shopee.io/api/platform/file/v1/objects/skynet-platform/lifecycle_d1510d2c826d4e6cae542f91a649dbbf.msstyles"
+    }
+  ],
+  "shortcutSha256": "f8541a7d5f78b5463caaa7f46e46dc504aca851347e5f69831b1dd4627090658",
+  "lightRegistrySha256": "3d4f4c3e51b49de5e8cd20f195797df030efb1fb9eeb0002426c7f79312f8cb8",
+  "darkRegistrySha256": "f399f3cd86412e9546d019d380469dd0ceccf1314ef061c11e86f9d35a156282"
+}

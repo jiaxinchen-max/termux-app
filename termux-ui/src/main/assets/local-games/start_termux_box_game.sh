@@ -45,6 +45,7 @@ mkdir -p "$TERMUX_BOX_ROOT" "$TERMUX_BOX_RUN_DIR"
 GAMES_RUNTIME_SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$GAMES_RUNTIME_SCRIPT_DIR/glibc_prefix_extras.sh"
 . "$GAMES_RUNTIME_SCRIPT_DIR/native_runtime_components.sh"
+. "$GAMES_RUNTIME_SCRIPT_DIR/native_wine_desktop.sh"
 . "$GAMES_RUNTIME_SCRIPT_DIR/opengl_runtime.sh"
 # install_games_controller_runtime / games_controller_dll_overrides: the patched xinput/dinput DLLs and wine-bridge.exe
 . "$GAMES_RUNTIME_SCRIPT_DIR/controller_runtime.sh"
@@ -469,11 +470,7 @@ apply_game_options() {
         *) run_container_wine reg add 'HKCU\Control Panel\Desktop' /v Wallpaper /t REG_SZ \
             /d "$GAMES_WINE_BACKGROUND" /f >/dev/null 2>&1 || true ;;
     esac
-    case "${GAMES_WINE_THEME:-}" in
-        light|dark) run_container_wine reg add 'HKCU\Software\Microsoft\Windows\CurrentVersion\ThemeManager' \
-            /v AppsUseLightTheme /t REG_DWORD /d "$( [ "$GAMES_WINE_THEME" = light ] && echo 1 || echo 0 )" \
-            /f >/dev/null 2>&1 || true ;;
-    esac
+    apply_native_wine_theme || return 1
     case "${GAMES_WINDOWS_VERSION:-}" in
         'Windows 7'|'Windows 10'|'Windows 11')
             run_container_wine reg add 'HKCU\Software\Wine' /v Version /t REG_SZ \
@@ -498,7 +495,7 @@ fi
 ensure_games_wine_fonts || exit 1
 ensure_games_cjk_locale || exit 1
 apply_native_dx_component || exit 1
-apply_game_options
+apply_game_options || exit 1
 
 # Release the controller DLLs into the Wine runtime (Wine loads them as builtin DLLs from there) and wine-bridge.exe
 # into this prefix. Both the app and DLLs must use the selected input API flags.

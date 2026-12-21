@@ -4,7 +4,6 @@
 No Wine execution, network access, guest Unix libraries or mutable game inputs.
 """
 import argparse
-import gzip
 import hashlib
 import importlib.util
 import io
@@ -68,6 +67,7 @@ def registry_overlay(data, hive):
 
 def build(skeleton, wine_archive, descriptor, fonts_archive, fonts_descriptor, output,
           scripts_archive, scripts_descriptor, apps_archive, apps_descriptor,
+          desktop_assets,
           prefix_component_version=None):
     standard = module('package-standard-wine-prefix')
     package = descriptor['id']
@@ -182,24 +182,9 @@ def build(skeleton, wine_archive, descriptor, fonts_archive, fonts_descriptor, o
     for name in ('system.reg', 'user.reg', 'userdef.reg', '.update-timestamp',
                  'drive_c/windows/system32/ntdll.dll', 'drive_c/windows/syswow64/ntdll.dll'):
         require(name in records, 'native_core_file_missing')
+    desktop = module('native_prefix_desktop')
+    desktop_metadata = desktop.apply(delta, records, desktop_assets)
     delta = {name: data for name, data in delta.items() if name in records and 'source' not in records[name]}
-    output.mkdir(parents=True, exist_ok=False)
-    for name in set(records) | set(links):
-        directories.update(str(p) for p in PurePosixPath(name).parents if str(p) != '.')
-    with (output / 'delta.tgz').open('wb') as raw:
-        with gzip.GzipFile(filename='', fileobj=raw, mode='wb', mtime=0) as gz:
-            with tarfile.open(fileobj=gz, mode='w') as archive:
-                for name in sorted(directories):
-                    m = tarfile.TarInfo(name); m.type = tarfile.DIRTYPE; m.mode = 0o700
-                    archive.addfile(m)
-                for name, data in sorted(delta.items()):
-                    m = tarfile.TarInfo(name); m.size = len(data); m.mode = 0o600
-                    archive.addfile(m, io.BytesIO(data))
-                for name, target in sorted(links.items()):
-                    m = tarfile.TarInfo(name); m.type = tarfile.SYMTYPE; m.linkname = target
-                    archive.addfile(m)
-    (output / 'manifest.json').write_text(json.dumps(sorted(records.values(), key=lambda r: r['path']),
-                                                    separators=(',', ':')) + '\n')
     guards = ['bin/wine' if 'bin/wine' in selected else 'bin/wine64', 'bin/wineserver',
               'lib/wine/x86_64-windows/ntdll.dll', 'lib/wine/i386-windows/ntdll.dll']
     metadata = dict(schemaVersion=3, backend='glibc_termux_box', hostAbi='aarch64', prefixArch='wow64',
@@ -208,7 +193,6 @@ def build(skeleton, wine_archive, descriptor, fonts_archive, fonts_descriptor, o
                     sourceComponentSha256=descriptor['sha256'], prefixComponentId='native_prefix_' + package[6:],
                     runtimeFiles={}, wineRuntimeFiles={name: digest(selected[name]) for name in guards},
                     expandedBytes=sum(r['bytes'] for r in records.values()),
-                    assets={name: digest((output / name).read_bytes()) for name in ('manifest.json', 'delta.tgz')},
                     provenance=dict(skeletonBundleSha256=digest((skeleton / 'bundle.json').read_bytes()),
                                     skeletonWinePackage=base['winePackage'],
                                     fontsComponentSha256=fonts_descriptor['sha256'],
@@ -217,19 +201,20 @@ def build(skeleton, wine_archive, descriptor, fonts_archive, fonts_descriptor, o
                                     omittedStartupEntries=omitted, nativeAcceptance='Pending'))
     metadata['prefixComponentVersion'] = prefix_component_version
     metadata['provenance']['fontConfigurationVersion'] = 3
-    (output / 'bundle.json').write_text(json.dumps(metadata, indent=2) + '\n')
-    return metadata
+    metadata['provenance']['desktopResources'] = desktop_metadata
+    return desktop.write_bundle(output, metadata, delta, records, directories, links)
 
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    for name in ('skeleton', 'wine-archive', 'fonts-archive', 'scripts-archive', 'apps-archive', 'index', 'output'):
+    for name in ('skeleton', 'wine-archive', 'fonts-archive', 'scripts-archive', 'apps-archive',
+                 'desktop-assets', 'index', 'output'):
         p.add_argument('--' + name, type=Path, required=True)
     p.add_argument('--component', required=True)
     a = p.parse_args()
     index = {d['id']: d for d in json.loads(a.index.read_text())['packages']}
     result = build(a.skeleton, a.wine_archive, index[a.component], a.fonts_archive,
                    index['glibc_fonts_1'], a.output, a.scripts_archive, index['glibc_scripts_29'],
-                   a.apps_archive, index['glibc_prefix-apps_3'],
+                   a.apps_archive, index['glibc_prefix-apps_3'], a.desktop_assets,
                    prefix_component_version=index.get('native_prefix_' + a.component[6:], {}).get('version'))
     print(json.dumps(dict(package=a.component, expandedBytes=result['expandedBytes'], assets=result['assets'])))

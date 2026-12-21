@@ -567,12 +567,19 @@ python3 distribution/termux-app-packages/package-native-wine-prefix.py \
   --fonts-archive /build/glibc_fonts_1.tar.xz \
   --scripts-archive /build/glibc_scripts_29.tar.xz \
   --apps-archive /build/glibc_prefix-apps_3.tar.xz \
+  --desktop-assets /build/wine-desktop-attachments \
   --index termux-ui/src/main/assets/termux-app-packages/index-v1.json \
   --output /build/native-prefix-glibc_wine_10.0
 python3 distribution/termux-app-packages/package-prefix-assets.py \
   --source /build/native-prefix-glibc_wine_10.0 \
   --output /build/native_prefix_wine_10.0-v1.tar.gz
 ```
+
+Native新建或重装C盘直接包含WFM、桌面/开始菜单快捷方式和用户提供的白色主题。
+固定附件来源与摘要见`native-desktop-resources.json`，完整制包必须提供`--desktop-assets`。
+已有预制资产可用`tools/wine/desktop-assets/build.py`重新打包生成候选；原组件ID、URL和归档名保持不变，
+更新prefix组件版本与全部摘要。没有独立桌面资源组件、旧prefix迁移或APK内二进制附件。
+浅色/深色设置通过C盘中的两份注册表模板应用，默认浅色；不启动桌面时不自动打开WFM。
 
 Proton 使用独立的 `prefix-proton11-wow64` 骨架；未知或自定义 Wine 无已验证资产时明确失败。恢复器要求 APK 固定 bundle 摘要、所选组件凭据与每个来源文件摘要一致，检查空间、路径、非空目标和取消，再原子发布。Native Python 恢复工具由 Termux 工具链提供；GLIBC 自动准备包含此依赖。
 

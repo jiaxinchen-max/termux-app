@@ -1,0 +1,18 @@
+schema_version: review_findings_v1
+change_id: integrate-glibc-wine-desktop-assets
+review_type: direct_implementation_review
+scope_revision: direct_c_drive_no_historical_data
+status: APPROVED_LOCAL_CANDIDATE
+review_method: direct_source_and_artifact_review
+findings: []
+open_must_fix: 0
+evidence:
+  - build/agent-tmp/glibc-wine-desktop-assets/direct-c-drive-preservation-review.json
+  - build/agent-tmp/glibc-wine-desktop-assets/direct-c-drive-test-results.json
+  - build/agent-tmp/glibc-wine-desktop-assets/host-direct-verification.json
+  - build/agent-tmp/glibc-wine-desktop-assets/apk-verification.json
+limitations:
+  - 原生小米11、旧Wine及Proton运行未验证
+  - 当前自动导航复测脚本未通过，不作为本轮通过证据
+  - 远端组件已发布并验证；设备APK安装未执行
+  - Harness严格门禁基础设施缺失，状态Unavailable

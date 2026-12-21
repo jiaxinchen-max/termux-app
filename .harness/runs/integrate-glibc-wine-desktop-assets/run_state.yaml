@@ -1,0 +1,23 @@
+{
+  "change_id": "integrate-glibc-wine-desktop-assets",
+  "stage": "PublishedVerified_PendingUserAcceptance",
+  "planning": "Approved",
+  "implementation": "Complete_LocalCandidate",
+  "product_consistency": "Pending",
+  "strict_gate": "Unavailable",
+  "git_operations": "AppCommitAndPushAuthorized_PendingExecution",
+  "device_changes": "ReadOnly_ADBInventoryOnly_NoAPKInstallation",
+  "verification": "45Passed_BuildPassed_HostWine10ShortcutAndThemePassed",
+  "component_publication": "Published_Verified",
+  "scope_revision": "DirectCDrive_NoHistoricalData",
+  "component_index_commit": "8904881c44e762b99e3f8da4bf693487d1f6f6e5",
+  "git_delivery": {
+    "authorized_at": "2026-12-21T01:34:46.388762+00:00",
+    "authorization": "Explicit_User_PushCode",
+    "target": "jiaxinchen-max/termux-app:master-x11-submodule-tmp",
+    "verified_remote_baseline": "8259fa4beff9797e5b533f6f1761eba581bc957e",
+    "status": "Authorized_PendingCommitAndPush",
+    "deployment": "NoDeviceInstallation",
+    "acceptance": "Pending_UserManualVerification"
+  }
+}

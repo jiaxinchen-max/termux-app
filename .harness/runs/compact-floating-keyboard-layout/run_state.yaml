@@ -18,5 +18,22 @@
     "status": "PendingCommitAndPush",
     "deployment": "NotAuthorized",
     "acceptance": "Unchanged_StillPending"
+  },
+  "header_follow_up": {
+    "implementation": "Complete",
+    "verification": "23FocusedTests_Build_Rendering_DownloadPassed",
+    "device_acceptance": "Pending_UserManualInstall",
+    "git_operations": "Approved_LatestUser_PushCode_PendingExecution",
+    "artifact": "/home/user/workspace/artifacts/keyboard-header/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "download": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/73dc830e001a4dd880ff3a779f993a78.apk",
+    "git_delivery": {
+      "authorized_at": "2026-12-21T01:34:46.388762+00:00",
+      "authorization": "Explicit_User_PushCode",
+      "target": "jiaxinchen-max/termux-app:master-x11-submodule-tmp",
+      "verified_remote_baseline": "8259fa4beff9797e5b533f6f1761eba581bc957e",
+      "status": "Authorized_PendingCommitAndPush",
+      "deployment": "NoDeviceInstallation",
+      "acceptance": "Pending_UserManualVerification"
+    }
   }
 }

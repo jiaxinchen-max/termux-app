@@ -17,10 +17,10 @@
     "lib/wine/x86_64-windows/ntdll.dll": "65f71bbeb573f45dccc22c3d3427a4c11a25d50098fb147f6b38c8df0a54a314",
     "lib/wine/i386-windows/ntdll.dll": "af1722c11eee2f14037bd5923f1c145b70e517b554fa16c466186fe0d2e9b681"
   },
-  "expandedBytes": 754385547,
+  "expandedBytes": 754651003,
   "assets": {
-    "manifest.json": "feb1cb8106ee61d4b7920ef086bfa688228f740da4b62615a53f4277cdcb3f98",
-    "delta.tgz": "dc2ae0612dea1a7a526f5e9dbd2d0fdcdaaaf2fa21f5bff416c8ea13561c5ffa"
+    "manifest.json": "54da6db0cf4fb43e20af99c21977fe49a23d95ec93091cfd6a7d0483a3f84bbf",
+    "delta.tgz": "81482acd9bd57cd83e377b6d98d2597ef682fe09a438f5c5b37c5a128a340b3f"
   },
   "provenance": {
     "skeletonBundleSha256": "2d61b35348b1428b02e3bb366d61f8e06413ec00738d870f2a8651bb5fe3090b",
@@ -30,7 +30,21 @@
     "appsComponentSha256": "248d960f54f292496ed1b2f48ead53a5b0db697f8fc08d42a5f86e8ce9f22775",
     "omittedStartupEntries": [],
     "nativeAcceptance": "Pending",
-    "fontConfigurationVersion": 3
+    "fontConfigurationVersion": 3,
+    "desktopResources": {
+      "schemaVersion": 1,
+      "resources": {
+        "wfm.exe": "8723c0844e75de8c0a3ce2118a9f04935fb817ad27032bc1757a1e47a1df03b0",
+        "light.msstyles": "5bf9940a832cc855e6c75807faab324d715f0bd96ad5370dbcbb48da44c3636d"
+      },
+      "shortcuts": {
+        "desktop": "drive_c/users/root/Desktop/\u6587\u4ef6\u7ba1\u7406\u5668.lnk",
+        "programs": "drive_c/users/root/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/\u6587\u4ef6\u7ba1\u7406\u5668.lnk"
+      },
+      "defaultTheme": "light",
+      "colorName": "Blue",
+      "sizeName": "NormalSize"
+    }
   },
-  "prefixComponentVersion": 1
+  "prefixComponentVersion": 2
 }

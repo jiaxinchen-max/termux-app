@@ -75,5 +75,99 @@
     "status": "PendingCommitAndPush",
     "deployment": "NotAuthorized",
     "acceptance": "Unchanged_StillPending"
+  },
+  "follow_up": {
+    "request": "去掉拖动点阵旁的键盘文字，设置和最小化分别放左右两端",
+    "approval": "Authorized_ExactUserUiAdjustment_WithinPreviouslyApprovedKeyboardScope",
+    "baseline": "8259fa4beff9797e5b533f6f1761eba581bc957e",
+    "remote_baseline_verified": true,
+    "scope": [
+      "floating-ime/src/main/java/com/termux/floatingime/KeyboardPanel.java"
+    ],
+    "api_docs": "N/A_LocalUiOnly",
+    "product_docs": "Required_ExistingFloatingKeyboardDocument_ConsistencyPending",
+    "implementation": "Complete",
+    "verification": {
+      "tests": 23,
+      "failures": 0,
+      "build": "Passed",
+      "rendering": "Reviewed_NativeGraphics_PortraitAndLandscape",
+      "apk": {
+        "filename": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+        "apk": "/home/user/workspace/artifacts/keyboard-header/termux-app_apt-android-7-debug_arm64-v8a.apk",
+        "bytes": 48429150,
+        "sha256": "5c42f53548bbcdde2207561c68bee6aa74459fa54089d641f94f5280e0c5bccf",
+        "baseline_bytes": 48429150,
+        "delta_bytes": 0,
+        "uncompacted_build_bytes": 75461996,
+        "signer_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+        "testOnly": false,
+        "abis": [
+          "arm64-v8a"
+        ],
+        "zip_integrity": true,
+        "zipalign": "16KiB_4Byte_Verified",
+        "pinyin_elf_alignments": [
+          16384,
+          16384,
+          16384
+        ],
+        "same_signer": true,
+        "new_permissions": false,
+        "new_launcher": false,
+        "system_ime_registration": false,
+        "dictionary_hash_verified": true,
+        "notice_verified": true,
+        "payload_matches_tested_build": true,
+        "native_comparison_with_previous_apk": {
+          "lib/arm64-v8a/liblocal-socket.so": true,
+          "lib/arm64-v8a/libtermux-bootstrap.so": true,
+          "lib/arm64-v8a/libtermux-file-publish.so": true,
+          "lib/arm64-v8a/libtermux.so": true,
+          "lib/arm64-v8a/libXlorie.so": true,
+          "lib/arm64-v8a/libfloating_pinyin.so": true
+        },
+        "rebuilt_native_payload_matches_build": true,
+        "bridge_asset_matches_tested_build": true,
+        "input_content_logs_removed": true,
+        "wine_asset_unchanged": true,
+        "feature_classes_present": [
+          "com/termux/floatingime/FloatingKeyboardController",
+          "com/termux/floatingime/NativePinyinDecoder",
+          "com/termux/floatingime/KeyboardSettingsActivity",
+          "com/termux/app/terminal/TerminalKeyboardInputConnection",
+          "com/termux/x11/X11KeyboardInputConnection",
+          "com/termux/x11/WineKeyboardInputConnection",
+          "com/termux/x11/controller/winhandler/WineTextClient",
+          "com/termux/floatingime/T9Composer",
+          "com/termux/floatingime/AppKeyboard",
+          "com/termux/floatingime/KeyboardMode"
+        ],
+        "static_assets_and_native_payloads_unchanged": 238,
+        "device": "Pending_UserManualInstall",
+        "strict_gate": "Unavailable_MissingInfrastructure"
+      },
+      "download": {
+        "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/73dc830e001a4dd880ff3a779f993a78.apk",
+        "status": 200,
+        "content_type": "application/vnd.android.package-archive",
+        "bytes": 48429150,
+        "sha256": "5c42f53548bbcdde2207561c68bee6aa74459fa54089d641f94f5280e0c5bccf",
+        "zip_magic": "504b0304"
+      },
+      "review": ".harness/runs/compact-floating-keyboard-layout/header-review-findings.yaml"
+    },
+    "git": "Approved_LatestUser_PushCode",
+    "device_install": "ManualUserInstallationOnly",
+    "updated_at": "2026-12-20T16:52:56.898649+00:00",
+    "git_delivery": {
+      "authorized_at": "2026-12-21T01:34:46.388762+00:00",
+      "authorization": "Explicit_User_PushCode",
+      "target": "jiaxinchen-max/termux-app:master-x11-submodule-tmp",
+      "verified_remote_baseline": "8259fa4beff9797e5b533f6f1761eba581bc957e",
+      "status": "Authorized_PendingCommitAndPush",
+      "deployment": "NoDeviceInstallation",
+      "acceptance": "Pending_UserManualVerification"
+    }
   }
 }

@@ -1,0 +1,104 @@
+{
+  "change_id": "integrate-glibc-wine-desktop-assets",
+  "stage": "PublishedVerified_PendingUserAcceptance",
+  "baseline": {
+    "head": "8259fa4beff9797e5b533f6f1761eba581bc957e",
+    "remote_branch": "master-x11-submodule-tmp",
+    "remote_matches": true,
+    "checkout": "DetachedHEAD_PreserveKeyboardFollowUpAndSubmoduleChanges"
+  },
+  "approval": {
+    "investigation_and_planning": "Authorized_UserRequest",
+    "planning": "Approved_UserMessage",
+    "implementation": "Approved_UserMessage",
+    "git": "Approved_LatestUser_PushCode",
+    "component_publication": "Approved_User2026-12-21_NowPublish_UsePreviousGitToken",
+    "device_install": "ManualUserInstallationOnly",
+    "scope_revision": "Authorized_LatestUser_DirectCDrive_NoHistoricalData",
+    "component_publication_scope": "原位更新五个既有Native prefix release资产及匹配的组件库catalog/index；不含应用仓库提交推送或设备安装"
+  },
+  "api_docs": {
+    "status": "N/A",
+    "reason": "本地Wine桌面资源、prefix准备和组件索引变化，无HTTP接口契约变化"
+  },
+  "product_docs": {
+    "status": "Required",
+    "documents": [
+      "docs/product/wine-runtime.md"
+    ],
+    "related_documents": [
+      "docs/domain/local-game-runtime.md"
+    ],
+    "planned_knowledge": "glibc Wine预制C盘默认WFM入口与白色主题，不提供历史prefix迁移",
+    "consistency": {
+      "status": "Pending",
+      "evidence": ".harness/runs/integrate-glibc-wine-desktop-assets/product-consistency-evidence.json",
+      "findings": ".harness/runs/integrate-glibc-wine-desktop-assets/product-consistency-findings.yaml"
+    }
+  },
+  "protected_paths": {
+    "policy_id": "Unavailable_MissingRepositoryPolicy",
+    "approval": "Approved_UserMessage",
+    "proposed_scope": [
+      "distribution/termux-app-packages/package-native-wine-prefix.py",
+      "distribution/termux-app-packages/native_prefix_desktop.py",
+      "distribution/termux-app-packages/native-prefix-assets/**",
+      "termux-ui/src/main/assets/local-games/native-prefix/**",
+      "termux-ui/src/main/assets/local-games/start_termux_box_game.sh",
+      "termux-ui/src/main/assets/local-games/native_wine_desktop.sh",
+      "termux-ui/src/main/java/com/termux/ui/service/LaunchScriptInstaller.java",
+      "termux-ui/src/main/assets/termux-app-packages/index-v1.json"
+    ],
+    "impact": "全新或重装的Native预制C盘默认集成WFM及浅色主题，无旧数据迁移",
+    "rollback": "恢复此前五个预制包及其匹配索引和bundle，恢复主题调用",
+    "verification": "45项聚焦测试、归档重现及生产新建恢复、主机Wine10入口/样式、原签名非testOnly APK"
+  },
+  "strict_gate": {
+    "status": "Unavailable",
+    "reason": "仓库Harness引导／规则／verify.sh、openspec CLI及baseline specs缺失"
+  },
+  "verification": {
+    "status": "Passed_LocalCandidate",
+    "test_results": "build/agent-tmp/glibc-wine-desktop-assets/direct-c-drive-test-results.json",
+    "total_passed": 45,
+    "java_passed": 26,
+    "python_desktop_passed": 11,
+    "python_fonts_passed": 8,
+    "gradle": "BUILD SUCCESSFUL",
+    "gradle_log": "build/agent-tmp/glibc-wine-desktop-assets/gradle-direct-c-drive.log",
+    "host_wine10": "build/agent-tmp/glibc-wine-desktop-assets/host-direct-verification.json",
+    "preservation_review": "build/agent-tmp/glibc-wine-desktop-assets/direct-c-drive-preservation-review.json",
+    "device": "Pending_UserManualAPKInstall",
+    "other_wines_proton": "Pending",
+    "strict_gate": "Unavailable_MissingInfrastructure",
+    "publication": {
+      "status": "Published_Verified",
+      "evidence": "build/agent-tmp/glibc-wine-desktop-assets/publication/publication-verification.json",
+      "packages_anonymous_download": 5,
+      "public_indexes": 2,
+      "commit": "8904881c44e762b99e3f8da4bf693487d1f6f6e5"
+    }
+  },
+  "updated_at": "2026-12-21T01:34:46.388762+00:00",
+  "artifacts": {
+    "apk": "build/agent-tmp/glibc-wine-desktop-assets/apk-verification.json",
+    "apk_download": "build/agent-tmp/glibc-wine-desktop-assets/apk-direct-download-verification.json",
+    "prefix_publication_plan": "build/agent-tmp/glibc-wine-desktop-assets/direct-c-drive/prefix-publication-plan.json",
+    "code_review": ".harness/runs/integrate-glibc-wine-desktop-assets/implementation-review-findings.yaml",
+    "prefix_filenames_unchanged": true,
+    "shared_component": false,
+    "historical_migration": false,
+    "component_publication_report": "build/agent-tmp/glibc-wine-desktop-assets/publication/publication-verification.json"
+  },
+  "previous_shared_candidate": "Superseded_Unpublished_NoLongerCurrent",
+  "delivery": "ExistingFiveNativePrefixArchives_InPlace_NoSharedComponent",
+  "git_delivery": {
+    "authorized_at": "2026-12-21T01:34:46.388762+00:00",
+    "authorization": "Explicit_User_PushCode",
+    "target": "jiaxinchen-max/termux-app:master-x11-submodule-tmp",
+    "verified_remote_baseline": "8259fa4beff9797e5b533f6f1761eba581bc957e",
+    "status": "Authorized_PendingCommitAndPush",
+    "deployment": "NoDeviceInstallation",
+    "acceptance": "Pending_UserManualVerification"
+  }
+}

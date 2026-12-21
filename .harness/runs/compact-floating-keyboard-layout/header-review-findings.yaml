@@ -1,0 +1,29 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "compact-floating-keyboard-layout",
+  "stage": "HeaderFollowUp",
+  "review_mode": "DirectSelfReview_NotIndependent",
+  "decision": "APPROVED_LOCAL_VERIFICATION",
+  "open_must_fix": 0,
+  "findings": [],
+  "source": {
+    "floating-ime/src/main/java/com/termux/floatingime/KeyboardPanel.java": "9108eea741a96e64eae52e04551099fb003f8d940682ae84cb60222eaa47b21b"
+  },
+  "checked": [
+    "仅移除拖动文字、重排四个现有控件，保留原事件监听及无障碍描述",
+    "横竖屏与九宫格实际View渲染已直接查看，设置最左、最小化最右，键区无越界",
+    "现有23项键盘面板/控制器测试通过，无新增低价值测试",
+    "主APK编译、原名/原签名/非testOnly、资产一致性及完整下载校验通过"
+  ],
+  "limitations": [
+    "小米11新包待用户手动安装验收",
+    "Harness严格门禁基础设施缺失，未声称通过"
+  ],
+  "evidence": [
+    "build/agent-tmp/keyboard-header/verification.log",
+    "build/agent-tmp/keyboard-header/test-summary.json",
+    "build/agent-tmp/keyboard-header/ui/",
+    "build/agent-tmp/keyboard-header/apk-verification.json",
+    "build/agent-tmp/keyboard-header/download-verification.json"
+  ]
+}
