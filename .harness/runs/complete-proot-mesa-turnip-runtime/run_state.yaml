@@ -1,0 +1,5 @@
+stage: CandidateDelivery
+status: ManualAcceptancePending
+local_verification: Passed
+strict_gate: Unavailable
+product_consistency: Pending

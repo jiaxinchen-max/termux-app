@@ -346,6 +346,7 @@ MANIFEST_SCHEMA=$(manifest_value schemaVersion 2>/dev/null) || terminal_failure 
 [ "$(manifest_value baseImage 2>/dev/null)" = ubuntu:resolute ] &&
     [ "$(manifest_value recipeVersion 2>/dev/null)" = 13 ] || terminal_failure rootfs_ubuntu_setup_required
 . "$(dirname "$SCRIPT_PATH")/opengl_runtime.sh"
+. "$(dirname "$SCRIPT_PATH")/proot_turnip_runtime.sh"
 case "$MANIFEST_SCHEMA" in 1|2|3) ;; *) terminal_failure rootfs_runtime_manifest_unsupported ;; esac
 if [ "$MANIFEST_SCHEMA" != 1 ]; then
     [ "$(manifest_value runtimeBackend 2>/dev/null)" = rootfs_proot ] || terminal_failure rootfs_runtime_backend_mismatch
@@ -364,7 +365,7 @@ else
         opengl_is_wined3d "$DX_WRAPPER" || manifest_has dxWrappers "$DX_WRAPPER" || terminal_failure rootfs_dx_wrapper_missing ;;
     esac
 fi
-opengl_is_client "$GRAPHICS_DRIVER" || manifest_has graphicsDrivers "$GRAPHICS_DRIVER" || terminal_failure rootfs_graphics_driver_missing
+proot_is_turnip "$GRAPHICS_DRIVER" || opengl_is_client "$GRAPHICS_DRIVER" || manifest_has graphicsDrivers "$GRAPHICS_DRIVER" || terminal_failure rootfs_graphics_driver_missing
 case "$GRAPHICS_DRIVER" in rootfs-virgl-mesa|mesa-virgl-*)
     case "$DX_WRAPPER" in rootfs-wined3d) ;; *) opengl_is_wined3d "$DX_WRAPPER" || terminal_failure runtime_combination_unsupported:virgl_vulkan ;; esac ;;
 esac
@@ -395,6 +396,9 @@ configure_hangover_emulator() {
 
 resolve_rootfs_translator
 configure_hangover_emulator
+if [ "$RUNTIME_TRANSLATOR" = hangover ] && [ "$DX_WRAPPER" != rootfs-wined3d ]; then
+    terminal_failure dx_wrapper_hangover_architecture_unsupported
+fi
 
 ROOT_CANONICAL=$(realpath "$GAME_ROOT" 2>/dev/null) || terminal_failure game_root_unreadable null true
 # The reserved built-in entry is resolved by Wine, never against the host game directory.
@@ -536,7 +540,7 @@ run_game_session() {
 
 run_rootfs_wine() {
     if [ "$RUNTIME_TRANSLATOR" = hangover ]; then
-        ( run_game_session "$GUEST_WINE" "$@" )
+        ( run_game_session "$GUEST_COMMAND" "$@" )
     else
         ( run_game_session "$GUEST_COMMAND" "$GUEST_WINE" "$@" )
     fi
@@ -581,6 +585,9 @@ apply_rootfs_game_options() {
     done
 }
 
+case "$PROOT_BINDING_ROLES" in *' TURNIP '*)
+    proot_is_turnip "$GRAPHICS_DRIVER" || terminal_failure rootfs_configuration_prepare_required null true ;;
+esac
 emit RUNNING STARTING_DISPLAY 45 null '' false starting_display
 case "$GRAPHICS_DRIVER" in
     mesa-virgl-24.0.0-devel|mesa-virgl-22.1.7|mesa-virgl-19.1.8|mesa-virgl-18.3.0-devel|rootfs-virgl-mesa)
@@ -601,10 +608,10 @@ case "$GRAPHICS_DRIVER" in
         export GALLIUM_DRIVER=llvmpipe
         export LP_NUM_THREADS=${LP_NUM_THREADS:-4}
         ;;
-    rootfs-turnip)
-        [ -f "$ROOTFS_CANONICAL/usr/share/vulkan/icd.d/freedreno_icd.json" ] || \
-            terminal_failure rootfs_turnip_icd_missing null true
-        export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/freedreno_icd.json
+    native-turnip-*|custom-turnip-*)
+        proot_configure_turnip >> "$LOG_PATH" 2>&1 || terminal_failure rootfs_turnip_payload_invalid null true
+        ( proot_probe_turnip_dependencies "$ROOTFS_CANONICAL" "/opt/games-runtime/$GRAPHICS_DRIVER/lib" ) \
+            >> "$LOG_PATH" 2>&1 || terminal_failure rootfs_turnip_dependencies_missing null true
         ;;
     *) terminal_failure renderer_unsupported null true ;;
 esac

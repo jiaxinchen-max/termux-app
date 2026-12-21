@@ -279,7 +279,7 @@ warmup_fail() { fail "$1" 70; }
 progress '==> Checking Termux host dependencies'
 host_runtime_ready() {
     [ -x "$PREFIX/bin/python" ] && [ -x "$PREFIX/bin/proot" ] &&
-        [ -x "$PREFIX/bin/zstd" ] && [ -f "$PREFIX/lib/libexpat.so.1" ] &&
+        [ -x "$PREFIX/bin/zstd" ] && [ -x "$PREFIX/bin/7z" ] && [ -f "$PREFIX/lib/libexpat.so.1" ] &&
         "$PREFIX/bin/dbus-daemon" --version >/dev/null 2>&1 &&
         "$PREFIX/bin/pulseaudio" --version >/dev/null 2>&1
 }
@@ -287,7 +287,7 @@ if ! host_runtime_ready; then
     [ -x "$PREFIX/bin/pkg" ] || fail termux_pkg_missing 69
     export DEBIAN_FRONTEND=noninteractive
     run_logged "$PREFIX/bin/pkg" install -y -o Dpkg::Options::=--force-confdef \
-        -o Dpkg::Options::=--force-confold openssl python proot zstd pulseaudio dbus libexpat ||
+        -o Dpkg::Options::=--force-confold openssl python proot zstd 7zip pulseaudio dbus libexpat ||
         fail termux_runtime_dependencies_invalid 69
 fi
 host_runtime_ready || fail termux_runtime_dependencies_invalid 69
@@ -442,6 +442,25 @@ case " $PROOT_BINDING_ROLES " in *' VIRGL_CLIENT '*)
     IMAGE_PID=$!
     wait "$IMAGE_PID" || fail virgl_client_dependencies_failed 70
     IMAGE_PID=
+    ;;
+esac
+. "$(dirname "$PREFIX_WARMUP_SCRIPT")/proot_turnip_runtime.sh"
+case " $PROOT_BINDING_ROLES " in *' TURNIP '*)
+    while IFS= read -r turnip_bind; do
+        case "${turnip_bind##*:}" in /opt/games-runtime/*/lib)
+            turnip_guest=${turnip_bind##*:}
+            turnip_id=${turnip_guest#/opt/games-runtime/}; turnip_id=${turnip_id%/lib}
+            proot_is_turnip "$turnip_id" || continue
+            ( proot_probe_turnip_dependencies "$ROOTFS_CANONICAL" "$turnip_guest" ) \
+                >> "$LOG_PATH" 2>&1 &
+            IMAGE_PID=$!
+            wait "$IMAGE_PID" || fail rootfs_turnip_dependencies_missing 70
+            IMAGE_PID=
+            ;;
+        esac
+    done <<TURNIP_BINDINGS
+$PROOT_COMPONENT_BINDS
+TURNIP_BINDINGS
     ;;
 esac
 resolve_rootfs_translator

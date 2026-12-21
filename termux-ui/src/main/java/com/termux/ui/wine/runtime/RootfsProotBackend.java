@@ -114,6 +114,10 @@ public final class RootfsProotBackend implements GameRuntimeBackend {
         if (paths != null && com.termux.ui.wine.domain.OpenGLComponents.isWineD3d(profile.getDxWrapper()) &&
             GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths) != com.termux.ui.wine.domain.RuntimeTranslator.BOX64)
             throw new IllegalArgumentException("wined3d_requires_box64");
+        if (GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths) ==
+                com.termux.ui.wine.domain.RuntimeTranslator.HANGOVER &&
+                !"rootfs-wined3d".equals(profile.getDxWrapper()))
+            throw new IllegalArgumentException("dx_wrapper_hangover_architecture_unsupported");
         String runtime = profile.getWinePackage();
         String graphics = profile.getGraphicsDriver();
         String dx = profile.getDxWrapper();
@@ -131,7 +135,7 @@ public final class RootfsProotBackend implements GameRuntimeBackend {
             throw new IllegalArgumentException("runtime_engine_not_installed:" + runtime);
         }
         if (!("rootfs-virgl-mesa".equals(graphics) || "rootfs-llvmpipe".equals(graphics) ||
-            "rootfs-turnip".equals(graphics) || com.termux.ui.wine.domain.OpenGLComponents.isClient(graphics))) {
+            com.termux.ui.wine.domain.TurnipComponents.uses(graphics) || com.termux.ui.wine.domain.OpenGLComponents.isClient(graphics))) {
             throw new IllegalArgumentException("renderer_unsupported:" + graphics);
         }
         if (!("rootfs-wined3d".equals(dx) || com.termux.ui.wine.domain.OpenGLComponents.isWineD3d(dx) || isDxvk(dx))) {
@@ -189,7 +193,8 @@ public final class RootfsProotBackend implements GameRuntimeBackend {
             requireCapability(properties, "runtimePackages", profile.getWinePackage(),
                 "rootfs_runtime_package_missing");
         }
-        if (!com.termux.ui.wine.domain.OpenGLComponents.isClient(profile.getGraphicsDriver()))
+        if (!com.termux.ui.wine.domain.OpenGLComponents.isClient(profile.getGraphicsDriver()) &&
+            !com.termux.ui.wine.domain.TurnipComponents.uses(profile.getGraphicsDriver()))
             requireCapability(properties, "graphicsDrivers", profile.getGraphicsDriver(),
             "rootfs_graphics_driver_missing");
         if (!"3".equals(schemaVersion) && !profile.getDxWrapper().startsWith("custom-dxvk-") &&

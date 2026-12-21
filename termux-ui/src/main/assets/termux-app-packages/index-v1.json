@@ -129,13 +129,14 @@
       "displayName": "turnip-v2",
       "versionName": "turnip-v2",
       "summary": "Vulkan driver for supported Qualcomm Adreno GPUs.",
-      "framework": "Termux GLIBC",
+      "framework": "GLIBC / Ubuntu PRoot",
       "base": false,
       "recommended": false,
       "hidden": false,
       "profileValue": "native-turnip-v2",
       "runtimeBackends": [
-        "glibc_termux_box"
+        "glibc_termux_box",
+        "rootfs_proot"
       ],
       "version": 1,
       "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-graphics-components/native-turnip-v2.tar.xz",
@@ -149,13 +150,14 @@
       "displayName": "turnip-v3.5",
       "versionName": "turnip-v3.5",
       "summary": "Vulkan driver for supported Qualcomm Adreno GPUs.",
-      "framework": "Termux GLIBC",
+      "framework": "GLIBC / Ubuntu PRoot",
       "base": false,
       "recommended": false,
       "hidden": false,
       "profileValue": "native-turnip-v3.5",
       "runtimeBackends": [
-        "glibc_termux_box"
+        "glibc_termux_box",
+        "rootfs_proot"
       ],
       "version": 1,
       "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-graphics-components/native-turnip-v3.5.tar.xz",
@@ -169,13 +171,14 @@
       "displayName": "turnip-v4",
       "versionName": "turnip-v4",
       "summary": "Vulkan driver for supported Qualcomm Adreno GPUs.",
-      "framework": "Termux GLIBC",
+      "framework": "GLIBC / Ubuntu PRoot",
       "base": false,
       "recommended": false,
       "hidden": false,
       "profileValue": "native-turnip-v4",
       "runtimeBackends": [
-        "glibc_termux_box"
+        "glibc_termux_box",
+        "rootfs_proot"
       ],
       "version": 1,
       "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-graphics-components/native-turnip-v4.tar.xz",
@@ -189,13 +192,14 @@
       "displayName": "turnip-v5",
       "versionName": "turnip-v5",
       "summary": "Vulkan driver for supported Qualcomm Adreno GPUs.",
-      "framework": "Termux GLIBC",
+      "framework": "GLIBC / Ubuntu PRoot",
       "base": false,
       "recommended": false,
       "hidden": false,
       "profileValue": "native-turnip-v5",
       "runtimeBackends": [
-        "glibc_termux_box"
+        "glibc_termux_box",
+        "rootfs_proot"
       ],
       "version": 1,
       "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-graphics-components/native-turnip-v5.tar.xz",
@@ -209,13 +213,14 @@
       "displayName": "turnip-v6.5",
       "versionName": "turnip-v6.5",
       "summary": "Vulkan driver for supported Qualcomm Adreno GPUs.",
-      "framework": "Termux GLIBC",
+      "framework": "GLIBC / Ubuntu PRoot",
       "base": false,
       "recommended": false,
       "hidden": false,
       "profileValue": "native-turnip-v6.5",
       "runtimeBackends": [
-        "glibc_termux_box"
+        "glibc_termux_box",
+        "rootfs_proot"
       ],
       "version": 1,
       "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-graphics-components/native-turnip-v6.5.tar.xz",
@@ -949,13 +954,14 @@
       "displayName": "turnip-v6.6",
       "versionName": "turnip-v6.6",
       "summary": "Vulkan driver for supported Qualcomm Adreno GPUs.",
-      "framework": "Termux GLIBC",
+      "framework": "GLIBC / Ubuntu PRoot",
       "base": false,
       "recommended": false,
       "hidden": false,
       "profileValue": "native-turnip-mesa-27.0.0-20261129-r1",
       "runtimeBackends": [
-        "glibc_termux_box"
+        "glibc_termux_box",
+        "rootfs_proot"
       ],
       "version": 1,
       "size": 2031972,

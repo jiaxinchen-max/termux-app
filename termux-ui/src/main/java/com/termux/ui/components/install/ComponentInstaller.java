@@ -119,6 +119,7 @@ public final class ComponentInstaller {
         boolean publicationStarted = false;
         ActivePointer originalPointer = null;
         boolean controlledOpenGL = com.termux.ui.wine.domain.OpenGLComponents.contains(task.getPackageName());
+        boolean turnip = com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(task.getPackageName());
         try {
             String verifiedSha256 = identifyArchive(archive, task);
             if (!verifiedSha256.equals(task.getSha256())) {
@@ -140,7 +141,7 @@ public final class ComponentInstaller {
                 }
                 deleteTree(staging);
             } else {
-                SafeTarXzExtractor.Result result = com.termux.ui.wine.domain.OpenGLComponents.contains(task.getPackageName())
+                SafeTarXzExtractor.Result result = controlledOpenGL || turnip
                     ? new OpenGLComponentExtractor(openGLTools, fileOperations).extract(archive, staging, task.getPackageName(), control)
                     : SafeTarXzExtractor.isExtractableArchive(archive)
                     ? extractor.extract(archive, staging, control)
@@ -153,12 +154,8 @@ public final class ComponentInstaller {
                 }
             }
 
-            // Some upstream releases (e.g. Mesa Turnip) bundle several driver builds as nested
-            // .7z archives meant for an interactive in-guest installer. Extracting those with
-            // ARM64-filtered LZMA2 (a 7-Zip feature Apache Commons Compress does not implement)
-            // is not attempted here; the raw bundle is published as-is and the prefix
-            // setup shell script extracts the selected build with the real `7z` binary
-            // once the GLIBC runtime is available.
+            // Reviewed Turnip bundles are normalized before the immutable version is published;
+            // the original nested archive is retained for native GLIBC activation.
 
             // Publish into the launcher-visible runtime before the active pointer moves.
             // The catalog reports INSTALLED purely from that pointer, so activating first keeps

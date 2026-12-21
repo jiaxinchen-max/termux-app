@@ -75,7 +75,7 @@ OUTPUTS_READY=true
 [ "$SPEC_VERSION" = 1 ] || fail unsupported_custom_install_spec 64
 [ "$RUNTIME_BACKEND" = "$EXPECTED_BACKEND" ] || fail custom_install_backend_mismatch 64
 if [ "$RUNTIME_BACKEND" = rootfs_proot ]; then
-    case "$KIND" in wine|box64|dxvk) ;; *) fail custom_component_backend_unsupported 64 ;; esac
+    case "$KIND" in wine|box64|dxvk|turnip) ;; *) fail custom_component_backend_unsupported 64 ;; esac
 fi
 case "$KIND:$RUNTIME_BACKEND:$RUNTIME_TRANSLATOR" in
     wine:rootfs_proot:hangover|wine:rootfs_proot:box64|wine:glibc_termux_box:none) ;;
@@ -246,6 +246,7 @@ case "$KIND" in
         require_aarch64 "$FOUND"
         mkdir "$PUBLISH/lib"
         cp "$FOUND" "$PUBLISH/lib/libvulkan_freedreno.so"
+        printf '1.3.255\n' > "$PUBLISH/lib/vulkan-api-version"
         ;;
 esac
 validate_links "$PUBLISH"

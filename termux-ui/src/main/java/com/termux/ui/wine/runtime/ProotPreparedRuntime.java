@@ -45,11 +45,16 @@ public final class ProotPreparedRuntime {
             throw new IOException("rootfs_configuration_prepare_required");
         }
         String selectedClient = null;
+        String selectedTurnip = null;
         for (com.termux.ui.wine.domain.ProotComponentBinding binding : snapshot.getBindings()) {
+            if (binding.getRole() == com.termux.ui.wine.domain.ProotComponentBinding.Role.TURNIP) selectedTurnip = binding.getComponentId();
             if (binding.getRole() == com.termux.ui.wine.domain.ProotComponentBinding.Role.VIRGL_CLIENT) selectedClient = binding.getComponentId();
         }
         if (com.termux.ui.wine.domain.OpenGLComponents.isClient(profile.getGraphicsDriver())
                 ? !profile.getGraphicsDriver().equals(selectedClient) : selectedClient != null)
+            throw new IOException("rootfs_configuration_prepare_required");
+        if (com.termux.ui.wine.domain.TurnipComponents.uses(profile.getGraphicsDriver())
+                ? !profile.getGraphicsDriver().equals(selectedTurnip) : selectedTurnip != null)
             throw new IOException("rootfs_configuration_prepare_required");
         File preparation = new File(paths.getContainerPrefixDirectory(profile.getContainerId(),
             GameRuntimeBackendType.ROOTFS_PROOT), ".games-runtime/preparation-recipe");

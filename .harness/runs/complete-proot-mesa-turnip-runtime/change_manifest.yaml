@@ -1,0 +1,45 @@
+{
+  "change_id": "complete-proot-mesa-turnip-runtime",
+  "baseline": "018b2ad0daa430fde10d684cc998019fdb986262",
+  "status": "CandidateReady_ManualAcceptancePending",
+  "approval": {
+    "approved": true,
+    "source": "用户：不用考虑历史数据，补全proot的相关能力，注意hangover这个arm架构的wine和普通prootwine的差别",
+    "scope": "已确认的 proot Mesa/Turnip 缺口"
+  },
+  "api_docs": {
+    "status": "N/A",
+    "reason": "不修改 HTTP 契约"
+  },
+  "product_docs": {
+    "status": "Required",
+    "documents": [
+      "docs/product/wine-runtime.md"
+    ],
+    "consistency": {
+      "status": "Pending",
+      "evidence_path": ".harness/runs/complete-proot-mesa-turnip-runtime/verification.md",
+      "findings_path": ".harness/runs/complete-proot-mesa-turnip-runtime/review-findings.yaml"
+    }
+  },
+  "strict_gate": "Unavailable_RepositoryScriptsMissing",
+  "openspec_cli": "Unavailable_NotInstalled",
+  "deployment": "NotAuthorized",
+  "git_push": "Authorized_Pending",
+  "acceptance": "Pending",
+  "verification": "108 Java + 19 Python/shell + 12 guest dependency probes + 6 Mi11 Vulkan enumeration passed; APK built",
+  "review": "DirectSelfReview_NoOpenMustFix",
+  "protected_paths": {
+    "status": "InventoryUnavailable_RepositoryRulesMissing",
+    "impact": "修改组件安装/图形启动本地脚本和绑定校验；不改原生代码或服务器配置",
+    "rollback": "撤销本变更代码和索引，无数据迁移",
+    "verification": "见 verification.md",
+    "approval": "用户明确授权补全已确认的 proot Mesa/Turnip 能力"
+  },
+  "git_publication_approval": {
+    "source": "用户：推送代码",
+    "repository": "jiaxinchen-max/termux-app",
+    "target_branch": "master-x11-submodule-tmp",
+    "scope": "complete-proot-mesa-turnip-runtime 的代码、测试和规划验证记录"
+  }
+}

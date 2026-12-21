@@ -50,13 +50,14 @@ public class ProotRendererChangeTest {
             software().withRuntimeBackend(GameRuntimeBackendType.GLIBC_TERMUX_BOX, ""),
             virgl().withRuntimeBackend(GameRuntimeBackendType.GLIBC_TERMUX_BOX, "")));
     }
-    @Test public void turnipNeedsTheExactIcdUsedByTheLauncher() throws Exception {
+    @Test public void turnipRequiresPreparedComponentBindingRatherThanAnyGlobalIcd() throws Exception {
         File root = temporary.newFolder();
         assertFalse(ProotRendererChange.backendFilesReady(root, "rootfs-turnip"));
         File icd = new File(root, "usr/share/vulkan/icd.d/freedreno_icd.json");
         assertTrue(icd.getParentFile().mkdirs());
         assertTrue(icd.createNewFile());
-        assertTrue(ProotRendererChange.backendFilesReady(root, "rootfs-turnip"));
+        assertFalse(ProotRendererChange.backendFilesReady(root, "rootfs-turnip"));
+        assertFalse(ProotRendererChange.backendFilesReady(root, "native-turnip-v6.5"));
         assertFalse(ProotRendererChange.backendFilesReady(root, "unknown"));
     }
 }

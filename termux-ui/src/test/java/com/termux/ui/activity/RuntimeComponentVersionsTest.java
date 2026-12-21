@@ -73,7 +73,7 @@ public class RuntimeComponentVersionsTest {
                 assertFalse(RuntimeComponentVersions.accepts(index.find(id).get(), kind, prootBackend, null));
             }
         }
-        assertFalse(RuntimeComponentVersions.supports(CustomRuntimeComponent.Kind.TURNIP, prootBackend));
+        assertTrue(RuntimeComponentVersions.supports(CustomRuntimeComponent.Kind.TURNIP, prootBackend));
         assertFalse(RuntimeComponentVersions.supports(CustomRuntimeComponent.Kind.VKD3D, prootBackend));
     }
 

@@ -26,7 +26,7 @@ public final class CustomComponentBackendContractTest {
     @Test public void nativeAllKindsRoundTripWithExplicitBackend() throws Exception {
         FileCustomRuntimeComponentRepository repository =
             new FileCustomRuntimeComponentRepository(temporary.newFolder());
-        for (CustomRuntimeComponent.Kind kind : CustomRuntimeComponent.Kind.values()) {
+        for (CustomRuntimeComponent.Kind kind : new CustomRuntimeComponent.Kind[] {CustomRuntimeComponent.Kind.WINE, CustomRuntimeComponent.Kind.BOX64, CustomRuntimeComponent.Kind.DXVK, CustomRuntimeComponent.Kind.VKD3D, CustomRuntimeComponent.Kind.TURNIP}) {
             CustomRuntimeComponent component = component(kind, GameRuntimeBackendType.GLIBC_TERMUX_BOX);
             repository.save(component);
             CustomRuntimeComponent loaded = repository.find(component.getId()).get();
@@ -39,12 +39,20 @@ public final class CustomComponentBackendContractTest {
 
     @Test public void rootfsRejectsUnsupportedKindsAndMissingWineTranslator() {
         for (CustomRuntimeComponent.Kind kind : new CustomRuntimeComponent.Kind[] {
-                CustomRuntimeComponent.Kind.VKD3D, CustomRuntimeComponent.Kind.TURNIP}) {
+                CustomRuntimeComponent.Kind.VKD3D}) {
             assertThrows(IllegalArgumentException.class, () -> component(kind, GameRuntimeBackendType.ROOTFS_PROOT));
         }
         assertThrows(IllegalArgumentException.class, () -> new CustomRuntimeComponent(
             "custom-wine-test", CustomRuntimeComponent.Kind.WINE, null, "test", 1, SHA,
             GameRuntimeBackendType.ROOTFS_PROOT));
+    }
+
+    @Test public void rootfsTurnipPreservesItsBackendWithoutWineTranslator() throws Exception {
+        FileCustomRuntimeComponentRepository repository = new FileCustomRuntimeComponentRepository(temporary.newFolder());
+        CustomRuntimeComponent driver = component(CustomRuntimeComponent.Kind.TURNIP, GameRuntimeBackendType.ROOTFS_PROOT);
+        repository.save(driver);
+        assertEquals(GameRuntimeBackendType.ROOTFS_PROOT,repository.find(driver.getId()).get().getBackendType());
+        assertNull(repository.find(driver.getId()).get().getTranslator());
     }
 
     @Test public void nullBackendNeverSelectsMode() {
@@ -96,7 +104,7 @@ public final class CustomComponentBackendContractTest {
     }
 
     @Test public void specSerializesEveryKindBackendAndPayloadHash() throws Exception {
-        for (CustomRuntimeComponent.Kind kind : CustomRuntimeComponent.Kind.values()) {
+        for (CustomRuntimeComponent.Kind kind : new CustomRuntimeComponent.Kind[] {CustomRuntimeComponent.Kind.WINE, CustomRuntimeComponent.Kind.BOX64, CustomRuntimeComponent.Kind.DXVK, CustomRuntimeComponent.Kind.VKD3D, CustomRuntimeComponent.Kind.TURNIP}) {
             CustomRuntimeComponent component = component(kind, GameRuntimeBackendType.GLIBC_TERMUX_BOX);
             CustomComponentInstallTask task = CustomComponentInstallTask.queued("install-test",
                 component.getId(), kind, null, "test", SHA, 1, component.getBackendType());

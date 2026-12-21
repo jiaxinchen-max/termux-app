@@ -58,7 +58,7 @@ public class GameRuntimeBackendTest {
     @Test
     public void rootfsBaseComponentsComeFromTheUnifiedFramework() {
         RootfsProotBackend backend = new RootfsProotBackend();
-        RuntimeProfile withDxvk = new RuntimeProfile("game-1", "rootfs_hangover_11.16",
+        RuntimeProfile withDxvk = new RuntimeProfile("game-1", "rootfs_wine_10.0",
             "rootfs-llvmpipe", "rootfs_dxvk_2.7", "pulseaudio", "1280x720", "INTERMEDIATE",
             Collections.emptyMap(), "xinput", LaunchExecutionMode.APP_SHELL,
             Collections.emptyMap(), GameRuntimeBackendType.ROOTFS_PROOT,
@@ -67,7 +67,7 @@ public class GameRuntimeBackendTest {
         // Optional components stay independent; an unrelated DXVK or translator is not pulled.
         Set<String> components = backend.requiredComponentIds(withDxvk);
 
-        assertFalse(components.contains("rootfs_box64_0.4.4"));
+        assertTrue(components.contains("rootfs_box64_0.4.4"));
         assertTrue(components.contains("rootfs_dxvk_2.7"));
         assertFalse(components.contains("rootfs_dxvk_3.1"));
         assertFalse(components.contains("rootfs_dxvk_1.10.3"));

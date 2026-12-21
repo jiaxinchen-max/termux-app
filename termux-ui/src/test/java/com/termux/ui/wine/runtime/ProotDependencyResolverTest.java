@@ -13,7 +13,7 @@ import static org.junit.Assert.*;
 public class ProotDependencyResolverTest {
     @Test public void defaultRecipeOnlyDownloadsPreinstalledImage() {
         RootfsSetupRecipe recipe = RootfsSetupRecipe.require(RootfsSetupRecipe.DEFAULT_PACKAGE);
-        assertEquals(12, recipe.getVersion());
+        assertEquals(13, recipe.getVersion());
         assertEquals(Collections.singletonList(RootfsSetupRecipe.IMAGE_COMPONENT), recipe.getBaseComponentIds());
     }
     private Set<String> resolve(String wine, String graphics, String dx) {

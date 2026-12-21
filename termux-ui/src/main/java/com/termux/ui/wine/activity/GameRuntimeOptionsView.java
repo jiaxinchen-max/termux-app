@@ -1010,11 +1010,10 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     private void renderGraphicsFamily() {
         pageTitle(s(R.string.local_game_runtime_common_graphics_driver));
         boolean rootfs = profile.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT;
-        if (!rootfs) {
-            addRow("Turnip", profile.getGraphicsDriver().contains("virgl") ? "" : componentLabel(profile.getGraphicsDriver()),
-                true, view -> openVersions(CustomRuntimeComponent.Kind.TURNIP, profile.getGraphicsDriver(), null,
-                    value -> selectGraphics(value, false)));
-        }
+        addRow("Turnip", com.termux.ui.wine.domain.TurnipComponents.uses(profile.getGraphicsDriver())
+                ? componentLabel(profile.getGraphicsDriver()) : "",
+            true, view -> openVersions(CustomRuntimeComponent.Kind.TURNIP, profile.getGraphicsDriver(), null,
+                value -> selectGraphics(value, false)));
         addRow("VirGL", com.termux.ui.wine.domain.OpenGLComponents.usesVirgl(profile.getGraphicsDriver())
             ? componentLabel(profile.getGraphicsDriver()) : "", true, view -> { page = Page.VIRGL; render(); });
         if (rootfs) FrostedMenuRow.addChoice(getContext(), content, "LLVMpipe", null,
@@ -1049,7 +1048,10 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     private void renderDxFamily() {
         pageTitle(s(R.string.local_game_runtime_common_dx));
         boolean rootfs = profile.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT;
-        for (com.termux.ui.wine.domain.DxvkFamily family : com.termux.ui.wine.domain.DxvkFamily.values()) {
+        boolean hangover = rootfs && GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths)
+            == RuntimeTranslator.HANGOVER;
+        for (com.termux.ui.wine.domain.DxvkFamily family : hangover
+                ? new com.termux.ui.wine.domain.DxvkFamily[0] : com.termux.ui.wine.domain.DxvkFamily.values()) {
             String summary = componentSummary(CustomRuntimeComponent.Kind.DXVK);
             if (family != com.termux.ui.wine.domain.DxvkFamily.of(profile.getDxWrapper(), summary)) summary = "";
             addRow(family.displayName(), summary, true, view -> {
@@ -1057,7 +1059,8 @@ public final class GameRuntimeOptionsView extends LinearLayout {
                     Toast.makeText(getContext(), R.string.component_versions_vulkan_required, Toast.LENGTH_LONG).show();
                     return;
                 }
-                openVersions(CustomRuntimeComponent.Kind.DXVK, profile.getDxWrapper(), null, this::selectDx, family);
+                openVersions(CustomRuntimeComponent.Kind.DXVK, profile.getDxWrapper(),
+                    rootfs ? GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths) : null, this::selectDx, family);
             });
         }
         if (!rootfs) addRow("VKD3D", componentSummary(CustomRuntimeComponent.Kind.VKD3D), true,

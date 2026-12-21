@@ -50,7 +50,7 @@ final class CustomComponentSelection {
             throw new IllegalArgumentException("custom_component_kind_mismatch:" + id);
         }
         if (profile.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT &&
-            (kind == CustomRuntimeComponent.Kind.TURNIP || kind == CustomRuntimeComponent.Kind.VKD3D)) {
+            kind == CustomRuntimeComponent.Kind.VKD3D) {
             throw new IllegalArgumentException("custom_component_backend_unsupported:" + id);
         }
         if (paths == null) return;

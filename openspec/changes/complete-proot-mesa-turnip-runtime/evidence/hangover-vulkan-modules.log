@@ -1,0 +1,3 @@
+winex11.so ELF_machine=183 symbols=['vkGetInstanceProcAddr', 'libvulkan.so.1']
+winevulkan.so ELF_machine=183 symbols=[]
+win32u.so ELF_machine=183 symbols=['vkCreateXlibSurfaceKHR', 'vkGetPhysicalDeviceXlibPresentationSupportKHR', 'vkGetInstanceProcAddr', 'libvulkan.so.1']

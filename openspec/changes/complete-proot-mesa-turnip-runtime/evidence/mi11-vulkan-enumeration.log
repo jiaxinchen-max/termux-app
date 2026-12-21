@@ -1,0 +1,34 @@
+native-turnip-mesa-27.0.0-20261129-r1 exit=0
+PRoot Vulkan: component=native-turnip-mesa-27.0.0-20261129-r1 translator=hangover driver=/opt/games-runtime/native-turnip-mesa-27.0.0-20261129-r1/lib/libvulkan_freedreno.so api=1.4.368
+GPU=Turnip Adreno (TM) 660 vendor=5143 device=6060001 api=1.3.368 driver=109457507
+DEVICE_ENUMERATION_SUCCEEDED
+
+
+native-turnip-v2 exit=0
+PRoot Vulkan: component=native-turnip-v2 translator=hangover driver=/opt/games-runtime/native-turnip-v2/lib/libvulkan_freedreno.so api=1.3.255
+GPU=Turnip Adreno (TM) 660 vendor=5143 device=6060001 api=1.3.255 driver=96477283
+DEVICE_ENUMERATION_SUCCEEDED
+
+
+native-turnip-v3.5 exit=0
+PRoot Vulkan: component=native-turnip-v3.5 translator=hangover driver=/opt/games-runtime/native-turnip-v3.5/lib/libvulkan_freedreno.so api=1.3.255
+GPU=Turnip Adreno (TM) 660 vendor=5143 device=6060001 api=1.3.267 driver=96874595
+DEVICE_ENUMERATION_SUCCEEDED
+
+
+native-turnip-v4 exit=0
+PRoot Vulkan: component=native-turnip-v4 translator=hangover driver=/opt/games-runtime/native-turnip-v4/lib/libvulkan_freedreno.so api=1.3.255
+GPU=Turnip Adreno (TM) 660 vendor=5143 device=6060001 api=1.3.267 driver=96874595
+DEVICE_ENUMERATION_SUCCEEDED
+
+
+native-turnip-v5 exit=0
+PRoot Vulkan: component=native-turnip-v5 translator=hangover driver=/opt/games-runtime/native-turnip-v5/lib/libvulkan_freedreno.so api=1.3.255
+GPU=Turnip Adreno (TM) 660 vendor=5143 device=6060001 api=1.3.274 driver=100663395
+DEVICE_ENUMERATION_SUCCEEDED
+
+
+native-turnip-v6.5 exit=0
+PRoot Vulkan: component=native-turnip-v6.5 translator=hangover driver=/opt/games-runtime/native-turnip-v6.5/lib/libvulkan_freedreno.so api=1.3.255
+GPU=Turnip Adreno (TM) 660 vendor=5143 device=6060001 api=1.3.278 driver=100663395
+DEVICE_ENUMERATION_SUCCEEDED

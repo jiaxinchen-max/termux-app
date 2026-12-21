@@ -25,8 +25,6 @@ public final class ProotRendererChange {
 
     public static boolean backendFilesReady(File rootfs, String graphics) {
         switch (graphics) {
-            case "rootfs-turnip":
-                return new File(rootfs, "usr/share/vulkan/icd.d/freedreno_icd.json").isFile();
             case "rootfs-llvmpipe":
             case "rootfs-virgl-mesa":
                 return true; // The verified base supplies Mesa; VirGL also needs a host capability.

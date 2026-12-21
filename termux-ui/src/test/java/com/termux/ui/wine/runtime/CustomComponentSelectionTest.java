@@ -78,11 +78,10 @@ public final class CustomComponentSelectionTest {
             profile(GameRuntimeBackendType.ROOTFS_PROOT, "rootfs-llvmpipe", "custom-dxvk-test", "")));
     }
 
-    @Test public void rootfsRejectsNativeOnlyCustomKindsAndVirglDxvk() {
-        expect("custom_component_backend_unsupported:custom-turnip-test", () ->
-            CustomComponentSelection.validate(profile(GameRuntimeBackendType.ROOTFS_PROOT,
-                "custom-turnip-test", "rootfs-wined3d", ""), null));
-        expect("runtime_combination_unsupported:virgl_dxvk", () ->
+    @Test public void rootfsAcceptsTurnipButRejectsVirglDxvk() {
+        CustomComponentSelection.validate(profile(GameRuntimeBackendType.ROOTFS_PROOT,
+                "custom-turnip-test", "rootfs-wined3d", ""), null);
+        expect("runtime_combination_unsupported:virgl_vulkan", () ->
             new RootfsProotBackend().requiredComponentIds(profile(GameRuntimeBackendType.ROOTFS_PROOT,
                 "rootfs-virgl-mesa", "custom-dxvk-test", "")));
     }

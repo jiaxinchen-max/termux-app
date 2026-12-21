@@ -29,6 +29,7 @@ public final class ProotDependencyResolver {
         }
         String dx = profile.getDxWrapper();
         if (!"rootfs-wined3d".equals(dx)) result.add(dx);
+        if (com.termux.ui.wine.domain.TurnipComponents.uses(profile.getGraphicsDriver())) result.add(profile.getGraphicsDriver());
         if (com.termux.ui.wine.domain.OpenGLComponents.isClient(profile.getGraphicsDriver())) result.add(profile.getGraphicsDriver());
         if (com.termux.ui.wine.domain.OpenGLComponents.usesVirgl(profile.getGraphicsDriver())) {
             String host = com.termux.ui.wine.domain.OpenGLComponents.host(profile);

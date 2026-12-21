@@ -44,6 +44,8 @@ public final class RuntimeComponentVersions {
 
     public static boolean allowsManualInstall(CustomRuntimeComponent.Kind kind,
             GameRuntimeBackendType backend, RuntimeTranslator locked) {
+        if (backend == GameRuntimeBackendType.ROOTFS_PROOT && locked == RuntimeTranslator.HANGOVER &&
+            (kind == CustomRuntimeComponent.Kind.DXVK || kind == CustomRuntimeComponent.Kind.VKD3D)) return false;
         if (kind == CustomRuntimeComponent.Kind.WINED3D || kind == CustomRuntimeComponent.Kind.VIRGL_CLIENT ||
             kind == CustomRuntimeComponent.Kind.VIRGL_HOST) return false;
         return !(kind == CustomRuntimeComponent.Kind.WINE && backend == GameRuntimeBackendType.ROOTFS_PROOT
@@ -67,13 +69,15 @@ public final class RuntimeComponentVersions {
         return backend == GameRuntimeBackendType.GLIBC_TERMUX_BOX ||
             (backend == GameRuntimeBackendType.ROOTFS_PROOT &&
                 (kind == CustomRuntimeComponent.Kind.WINE || kind == CustomRuntimeComponent.Kind.BOX64 ||
-                    kind == CustomRuntimeComponent.Kind.DXVK || kind == CustomRuntimeComponent.Kind.WINED3D ||
+                    kind == CustomRuntimeComponent.Kind.DXVK || kind == CustomRuntimeComponent.Kind.TURNIP || kind == CustomRuntimeComponent.Kind.WINED3D ||
                     kind == CustomRuntimeComponent.Kind.VIRGL_CLIENT || kind == CustomRuntimeComponent.Kind.VIRGL_HOST));
     }
 
     public static boolean accepts(CustomRuntimeComponent entry, CustomRuntimeComponent.Kind kind,
                                   GameRuntimeBackendType backend, RuntimeTranslator locked) {
-        return !(backend == GameRuntimeBackendType.ROOTFS_PROOT && kind == CustomRuntimeComponent.Kind.WINE
+        return !(backend == GameRuntimeBackendType.ROOTFS_PROOT && locked == RuntimeTranslator.HANGOVER &&
+                (kind == CustomRuntimeComponent.Kind.DXVK || kind == CustomRuntimeComponent.Kind.WINED3D))
+            && !(backend == GameRuntimeBackendType.ROOTFS_PROOT && kind == CustomRuntimeComponent.Kind.WINE
                 && entry.getTranslator() == RuntimeTranslator.HANGOVER)
             && supports(kind, backend) && entry.getKind() == kind && entry.getBackendType() == backend &&
             (kind != CustomRuntimeComponent.Kind.WINE || locked == null || entry.getTranslator() == locked);
@@ -97,7 +101,8 @@ public final class RuntimeComponentVersions {
                     return (id.startsWith("rootfs_wine_") || id.startsWith("rootfs_proton_")) &&
                         (locked == null || locked == RuntimeTranslator.BOX64);
                 case BOX64: return prootBox64 && (locked == null || locked == RuntimeTranslator.BOX64);
-                case DXVK: return id.startsWith("rootfs_dxvk_") || com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(id);
+                case TURNIP: return com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(id);
+                case DXVK: return locked != RuntimeTranslator.HANGOVER && (id.startsWith("rootfs_dxvk_") || com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(id));
                 default: return false;
             }
         }

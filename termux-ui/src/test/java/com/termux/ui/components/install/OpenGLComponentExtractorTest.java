@@ -91,6 +91,20 @@ public class OpenGLComponentExtractorTest {
         assertEquals(oldHash,ComponentInstaller.sha256(new File(old,"lib/libGL.so.1")));
         OpenGLComponents.validatePayload(normalized.getDirectory(),id);
     }
+    @Test public void reviewedTurnipArchivesProduceArm64LibrariesWithoutChangingNativeArchive() throws Exception {
+        String downloads = System.getProperty("turnip.resources"), tools = System.getProperty("opengl.tools");
+        Assume.assumeNotNull(downloads, tools);
+        for (String id : com.termux.ui.wine.runtime.NativeTurnipVersions.IDS) {
+            File archive = new File(downloads, id + ".tar.xz"), dest = temp.newFolder();
+            new OpenGLComponentExtractor(new File(tools), ops).extract(archive, dest, id, DownloadControl.CONTINUE);
+            com.termux.ui.wine.domain.TurnipComponents.validatePayload(dest);
+            assertTrue(new File(dest, "lib/vulkan-api-version").isFile());
+            String nested = "glibc/opt/libs/mesa/" + id.substring(7) + ".7z";
+            assertArrayEquals(Files.readAllBytes(new File(downloads, id + "/" + nested).toPath()),
+                Files.readAllBytes(new File(dest, nested).toPath()));
+            assertFalse(new File(dest, ".decode").exists());
+        }
+    }
     private static byte[] dynamicElf() {
         java.nio.ByteBuffer b=java.nio.ByteBuffer.allocate(256).order(java.nio.ByteOrder.LITTLE_ENDIAN);
         b.put(new byte[]{0x7f,'E','L','F',2,1});b.putShort(18,(short)183);b.putLong(32,64);b.putShort(54,(short)56);b.putShort(56,(short)1);

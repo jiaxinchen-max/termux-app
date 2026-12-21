@@ -20,7 +20,7 @@ public class ProotBindingResolverTest {
     @Rule public TemporaryFolder temp = new TemporaryFolder();
     private static final String SHA = String.join("", Collections.nCopies(64, "a"));
     private static final String ID = "rootfs_dxvk_3.1";
-    private final RuntimeProfile profile = new RuntimeProfile("game", "rootfs_hangover_11.16",
+    private final RuntimeProfile profile = new RuntimeProfile("game", "rootfs_wine_10.0",
         "rootfs-llvmpipe", ID, "pulseaudio", "1280x720", "INTERMEDIATE",
         Collections.emptyMap(), "xinput", LaunchExecutionMode.APP_SHELL,
         Collections.emptyMap(), GameRuntimeBackendType.ROOTFS_PROOT,
@@ -35,11 +35,11 @@ public class ProotBindingResolverTest {
         version(install, "v2-bbbb", 2, SHA.replace('a', 'b'));
         pointer(install, "v2-bbbb");
         resolver.validate(bindings);
-        assertEquals(2, bindings.size());
-        assertEquals(old.getCanonicalPath(), bindings.get(0).getVersionDirectory());
-        assertEquals("dxvk/x64", bindings.get(0).getContentRelativePath());
-        assertEquals("dxvk/x32", bindings.get(1).getContentRelativePath());
-        assertEquals(1, bindings.get(0).getVersion());
+        assertEquals(4, bindings.size());
+        assertEquals(old.getCanonicalPath(), bindings.get(2).getVersionDirectory());
+        assertEquals("dxvk/x64", bindings.get(2).getContentRelativePath());
+        assertEquals("dxvk/x32", bindings.get(3).getContentRelativePath());
+        assertEquals(1, bindings.get(2).getVersion());
     }
     @Test public void explicitReplacementRefreshesPreparedBindingsWithoutTouchingPrefix() throws Exception {
         File files = temp.newFolder();
@@ -48,15 +48,15 @@ public class ProotBindingResolverTest {
         version(install, "v1-aaaa", 1, SHA); pointer(install, "v1-aaaa");
         ProotBindingResolver resolver = new ProotBindingResolver(install);
         ProotPreparedRuntime.configurations(paths).write("container", new com.termux.ui.wine.domain.ProotBindingSnapshot(
-            profile.getWinePackage(), ID, com.termux.ui.wine.domain.RuntimeTranslator.HANGOVER, "", SHA,
+            profile.getWinePackage(), ID, com.termux.ui.wine.domain.RuntimeTranslator.BOX64, "", SHA,
             resolver.freeze(profile, null)));
         File prefix = new File(files, "front/wine/preserved.save"); prefix.getParentFile().mkdirs();
         Files.write(prefix.toPath(), new byte[]{7});
         File replacement = version(install, "same-version-fresh", 1, SHA); pointer(install, "same-version-fresh");
         new com.termux.ui.components.install.ComponentMaintenance(files).refreshProotBindings(ID);
         List<ProotComponentBinding> bindings = ProotPreparedRuntime.configurations(paths).read("container").getBindings();
-        assertEquals(2, bindings.size());
-        assertEquals(replacement.getCanonicalPath(), bindings.get(0).getVersionDirectory());
+        assertEquals(4, bindings.size());
+        assertEquals(replacement.getCanonicalPath(), bindings.get(2).getVersionDirectory());
         resolver.validate(bindings);
         assertArrayEquals(new byte[]{7}, Files.readAllBytes(prefix.toPath()));
     }
@@ -127,6 +127,10 @@ public class ProotBindingResolverTest {
         return dir;
     }
     private File version(File root, String name, int version, String sha) throws Exception {
+        if (!new File(root, "rootfs_wine_10.0/active.properties").isFile()) {
+            installPayload(root, "rootfs_wine_10.0", "one", "bin/wine64");
+            installPayload(root, "rootfs_box64_0.4.4", "one", "bin/box64");
+        }
         File dir = new File(root, ID + "/versions/" + name);
         for (String relative : new String[]{"dxvk/x64/d3d11.dll", "dxvk/x32/d3d11.dll"}) {
             File f = new File(dir, relative);

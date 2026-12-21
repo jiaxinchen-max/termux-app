@@ -89,6 +89,7 @@ proot_binding_validate() {
     grep -Fqx 'schemaVersion=1' "$pb_receipt" &&
         grep -Fqx "packageName=$PB_ID" "$pb_receipt" &&
         grep -Fqx "version=$PB_VERSION" "$pb_receipt" &&
+        grep -Fqx "sha256=$PB_SHA" "$pb_receipt" || return 2
     case "$PB_ROLE" in
         WINE)
             case "$PB_ID" in
@@ -100,6 +101,12 @@ proot_binding_validate() {
         BOX64)
             case "$PB_ID" in rootfs_box64_0.2.8|rootfs_box64_0.3.8|rootfs_box64_0.4.4|custom-box64-?*) ;; *) return 2 ;; esac
             pb_expected="/opt/box64/$PB_ID" ;;
+        TURNIP)
+            case "$PB_ID" in
+                native-turnip-v2|native-turnip-v3.5|native-turnip-v4|native-turnip-v5|native-turnip-v6.5|native-turnip-mesa-27.0.0-20261129-r1|custom-turnip-?*) ;;
+                *) return 2 ;;
+            esac
+            pb_expected="/opt/games-runtime/$PB_ID/lib" ;;
         VIRGL_CLIENT)
             case "$PB_ID" in mesa-virgl-24.0.0-devel|mesa-virgl-22.1.7|mesa-virgl-19.1.8|mesa-virgl-18.3.0-devel) ;; *) return 2 ;; esac
             pb_expected="/opt/games-runtime/$PB_ID/lib" ;;

@@ -348,6 +348,8 @@ public final class ComponentTaskForegroundService extends Service {
             } else {
                 ComponentTaskConsoleLog.append(getFilesDir(), taskId,
                     "Starting download, extraction and activation pipeline.");
+                if (com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(descriptor.getId()))
+                    ensureTurnipExtractionTool(taskId);
                 current.execute(taskId, this::publishTask, freshFile(taskId).isFile());
 
             }
@@ -359,6 +361,39 @@ public final class ComponentTaskForegroundService extends Service {
             synchronized (controlRegistrationLock) {
                 runningTasks.remove(taskId);
             }
+        }
+    }
+
+    /** PRoot must not depend on installing the unrelated GLIBC core just to decode a driver. */
+    private void ensureTurnipExtractionTool(String taskId) throws Exception {
+        File tool = new File(getFilesDir(), "usr/bin/7z");
+        if (tool.canExecute()) return;
+        GameStoragePaths paths = new GameStoragePaths(getFilesDir());
+        File directory = new File(paths.getRuntimeSetupSpecsDirectory(), "turnip-tools-" + taskId);
+        if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("archive_tools_directory_failed");
+        File script = new File(directory, "install.sh"), event = new File(directory, "event");
+        File spec = new File(directory, "request.conf");
+        if (event.exists() && !event.delete()) throw new IOException("archive_tools_event_cleanup_failed");
+        File log = ComponentTaskConsoleLog.file(getFilesDir(), taskId);
+        String bin = new File(getFilesDir(), "usr/bin").getCanonicalPath();
+        writeArchiveToolScript(script, event, log, new File(bin));
+        if (!spec.exists() && !spec.createNewFile()) throw new IOException("archive_tools_spec_failed");
+        LocalGames.requireHost(this).startTermuxPackageInstall(new RuntimeSetupRequest(taskId,
+            script.getCanonicalPath(), spec.getCanonicalPath(), paths.getRuntimeDirectory().getCanonicalPath(),
+            log.getCanonicalPath()));
+        if (!"SUCCEEDED".equals(waitForTermuxGlibcEvent(event)) || !tool.canExecute())
+            throw new IOException("turnip_extractor_tool_install_failed");
+    }
+
+    static void writeArchiveToolScript(File script, File event, File log, File binDirectory) throws IOException {
+        String bin = binDirectory.getCanonicalPath();
+        try (Writer output = new OutputStreamWriter(new FileOutputStream(script), StandardCharsets.UTF_8)) {
+            output.write("#!/bin/sh\nunset LD_PRELOAD\nexport PATH=" + shellValue(bin + ":/system/bin") + "\n");
+            output.write("if DEBIAN_FRONTEND=noninteractive " + shellValue(bin + "/pkg") +
+                " install -y --no-remove -o Dpkg::Use-Pty=0 -o Dpkg::Options::=--force-confdef" +
+                " -o Dpkg::Options::=--force-confold 7zip >> " + shellValue(log.getCanonicalPath()) + " 2>&1; then\n");
+            output.write("printf 'SUCCEEDED\\n' > " + shellValue(event.getCanonicalPath()) +
+                "\nelse\nprintf 'FAILED\\n' > " + shellValue(event.getCanonicalPath()) + "\nfi\n");
         }
     }
 

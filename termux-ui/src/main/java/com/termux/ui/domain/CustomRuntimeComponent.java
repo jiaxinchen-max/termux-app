@@ -71,7 +71,7 @@ public final class CustomRuntimeComponent {
                 translator != RuntimeTranslator.HANGOVER && translator != RuntimeTranslator.BOX64)
                 throw new IllegalArgumentException("custom_wine_translator_required");
         }
-        if (backend == GameRuntimeBackendType.ROOTFS_PROOT && (kind == Kind.TURNIP || kind == Kind.VKD3D))
+        if (backend == GameRuntimeBackendType.ROOTFS_PROOT && kind == Kind.VKD3D)
             throw new IllegalArgumentException("custom_component_backend_unsupported");
     }
 

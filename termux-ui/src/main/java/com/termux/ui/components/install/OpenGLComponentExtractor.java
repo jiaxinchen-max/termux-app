@@ -27,7 +27,15 @@ public final class OpenGLComponentExtractor {
         try (InputStream input = new FileInputStream(archive)) {
             if (input.read(magic) < 6) throw new IOException("opengl_archive_truncated");
         }
-        if (magic[0] == 0x37 && magic[1] == 0x7a && (magic[2] & 255) == 0xbc) {
+        if (com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(id)) {
+            unpackTar(archive, raw, control);
+            String nestedName = "glibc/opt/libs/mesa/" + id.substring(7) + ".7z";
+            File nested = new File(raw, nestedName);
+            if (!nested.isFile() || !nested.getAbsoluteFile().equals(nested.getCanonicalFile()))
+                throw new IOException("turnip_archive_missing");
+            extractSevenZip(nested, destination, raw, id, control);
+            copy(raw, nestedName, destination, nestedName, 0644);
+        } else if (magic[0] == 0x37 && magic[1] == 0x7a && (magic[2] & 255) == 0xbc) {
             extractSevenZip(archive, destination, raw, id, control);
         } else if (magic[0] == 0x28 && (magic[1] & 255) == 0xb5 && magic[2] == 0x2f && (magic[3] & 255) == 0xfd) {
             unpackTar(archive, raw, control);
@@ -54,7 +62,15 @@ public final class OpenGLComponentExtractor {
             for (String library : new String[]{"libGL.so.1", "libglapi.so.0"})
                 com.termux.ui.wine.domain.ClientElfSearchPath.relocate(new File(destination, "lib/" + library));
         }
-        OpenGLComponents.validatePayload(destination, id);
+        if (com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(id)) {
+            File api = new File(destination, "lib/vulkan-api-version");
+            if (!api.exists()) {
+                if (com.termux.ui.wine.runtime.NativeTurnipVersions.MESA_27.equals(id))
+                    throw new IOException("turnip_api_metadata_missing");
+                Files.write(api.toPath(), "1.3.255\n".getBytes(StandardCharsets.US_ASCII));
+            }
+            com.termux.ui.wine.domain.TurnipComponents.validatePayload(destination);
+        } else OpenGLComponents.validatePayload(destination, id);
         long bytes = 0; int entries = 0;
         ArrayDeque<File> pending = new ArrayDeque<>(); pending.add(destination);
         while (!pending.isEmpty()) {
@@ -111,7 +127,9 @@ public final class OpenGLComponentExtractor {
             // Never let 7z create paths or links. Only selected bytes leave stdout.
             String normalized = name;
             if (!(normalized.matches("(?:system32|syswow64)/[a-z0-9_]+\\.dll") ||
-                normalized.equals("lib/libGL.so.1") || normalized.equals("lib/libglapi.so.0"))) continue;
+                normalized.equals("lib/libGL.so.1") || normalized.equals("lib/libglapi.so.0") ||
+                (com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(id) &&
+                    (normalized.equals("lib/libvulkan_freedreno.so") || normalized.equals("lib/vulkan-api-version"))))) continue;
             if (OpenGLComponents.isWineD3d(id) && !OpenGLComponents.DLLS.contains(
                 normalized.substring(normalized.indexOf('/') + 1).replace(".dll", ""))) continue;
             File target = new File(destination, normalized);
@@ -157,7 +175,7 @@ public final class OpenGLComponentExtractor {
     }
     private String tool(String name) throws IOException {
         File file = tools == null ? null : new File(tools, name);
-        if (file == null || !file.canExecute()) throw new IOException("opengl_extractor_tool_missing:" + name + "; install Termux GLIBC core tools first");
+        if (file == null || !file.canExecute()) throw new IOException("opengl_extractor_tool_missing:" + name + "; install the Termux 7zip/zstd extraction tools");
         return file.getAbsolutePath();
     }
     private interface Reader { void read(InputStream input) throws IOException; }

@@ -39,7 +39,11 @@ public final class ProotBindingResolver {
     public List<ProotComponentBinding> bind(InstalledComponent component) throws IOException {
         List<ProotComponentBinding> result = new ArrayList<>();
         String id = component.getPackageName();
-            if (com.termux.ui.wine.domain.OpenGLComponents.isClient(id)) {
+            if (com.termux.ui.wine.domain.TurnipComponents.uses(id)) {
+                com.termux.ui.wine.domain.TurnipComponents.validatePayload(component.getDirectory());
+                add(result, component, new File(component.getDirectory(), "lib"),
+                    com.termux.ui.wine.domain.TurnipComponents.guestLibraryDirectory(id), ProotComponentBinding.Role.TURNIP);
+            } else if (com.termux.ui.wine.domain.OpenGLComponents.isClient(id)) {
                 com.termux.ui.wine.domain.OpenGLComponents.validatePayload(component.getDirectory(), id);
                 add(result, component, new File(component.getDirectory(), "lib"), "/opt/games-runtime/" + id + "/lib", ProotComponentBinding.Role.VIRGL_CLIENT);
             } else if (com.termux.ui.wine.domain.OpenGLComponents.isWineD3d(id)) {
@@ -89,6 +93,8 @@ public final class ProotBindingResolver {
             installations.readFrozen(b.getComponentId(), new File(b.getVersionDirectory()),
                 b.getVersion(), b.getSha256());
             validateTree(content);
+            if (b.getRole() == ProotComponentBinding.Role.TURNIP)
+                com.termux.ui.wine.domain.TurnipComponents.validatePayload(new File(b.getVersionDirectory()));
         }
     }
 
