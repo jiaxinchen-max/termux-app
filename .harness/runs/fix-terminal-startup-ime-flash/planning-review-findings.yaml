@@ -1,0 +1,11 @@
+{
+  "schema_version": "review_findings_v1",
+  "change_id": "fix-terminal-startup-ime-flash",
+  "status": "APPROVED_WITH_EXISTING_USER_SCOPE",
+  "findings": [],
+  "open_must_fix": 0,
+  "limitations": [
+    "Strict gate unavailable",
+    "Android14 actual window-event validation pending user installation"
+  ]
+}

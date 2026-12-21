@@ -1,0 +1,11 @@
+{
+  "change_id": "fix-terminal-startup-ime-flash",
+  "stage": "UserValidation",
+  "implementation": "Complete_AutomatedVerified",
+  "strict_gate": "Unavailable",
+  "device_validation": "Pending_UserManualInstall",
+  "updated_at": "2026-12-21T06:24:19.723480+00:00",
+  "implementation_review": "Reviewed_NoOpenMustFix",
+  "artifact": "/home/user/workspace/artifacts/terminal-startup-ime/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "git_operations": "Authorized_CommitAndPush_master-x11-submodule-tmp"
+}

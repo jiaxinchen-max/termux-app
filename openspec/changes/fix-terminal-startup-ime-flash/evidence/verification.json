@@ -1,0 +1,134 @@
+{
+  "change_id": "fix-terminal-startup-ime-flash",
+  "baseline": "3075856a9040b238126a505db847248f50c90951",
+  "updated_at": "2026-12-21T06:15:22.142855+00:00",
+  "command": "./gradlew -I build/agent-tmp/terminal-startup-ime/validation.gradle -I build/agent-tmp/wine-vulkan-upgrade/reuse-x11-native.gradle :floating-ime:testDebugUnitTest --tests \"*AppKeyboard*Test\" --tests \"*FloatingKeyboardControllerTest\" :app:testDebugUnitTest --tests \"*TerminalSystemInputPolicyTest\" --tests \"*TerminalKeyboardInputConnectionTest\" --tests \"*X11KeyboardInputConnectionTest\" --tests \"*TerminalToolbarSharedKeyboardTest\" :app:assembleDebug -Pandroid.injected.build.abi=arm64-v8a -Pandroid.injected.testOnly=false --no-daemon --max-workers=2 --console=plain",
+  "exit_code": 0,
+  "build": "BUILD SUCCESSFUL in 1m 45s",
+  "tests": [
+    {
+      "module": "floating-ime",
+      "suites": [
+        {
+          "suite": "com.termux.floatingime.AppKeyboardFocusPolicyTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report_sha256": "9e8c49e78fc6926dce0769c7af2d546df6e68061150110e9a989830eeb1787b5"
+        },
+        {
+          "suite": "com.termux.floatingime.AppKeyboardTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report_sha256": "64c86b381314ffa78f94eea59f273c389b1bef95e93078db82753490ada9a66b"
+        },
+        {
+          "suite": "com.termux.floatingime.FloatingKeyboardControllerTest",
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report_sha256": "72c172ae35aa50920042d5d0f0e1233140fe246e5705b34fcbd8a36c359a9b55"
+        }
+      ],
+      "totals": {
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "module": "app",
+      "suites": [
+        {
+          "suite": "com.termux.app.terminal.TerminalKeyboardInputConnectionTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report_sha256": "6ff75c72bb28a9cbbd5f31a6f2e7e0bc9ac1e7e018303703bbe6d268e57c0c00"
+        },
+        {
+          "suite": "com.termux.app.terminal.TerminalSystemInputPolicyTest",
+          "tests": 20,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report_sha256": "a862b2cd60583c0be7bdbdeb118514bc912e870f5f09ae533ef35675f91bafc1"
+        },
+        {
+          "suite": "com.termux.app.terminal.io.TerminalToolbarSharedKeyboardTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report_sha256": "0c6919e327928be6d9056b5f223b625c7d40c79cef5d2b2d96245a74a3e78ac8"
+        },
+        {
+          "suite": "com.termux.x11.X11KeyboardInputConnectionTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report_sha256": "be79476edeff8de6cde7d98a0ea40daeb97e9ff7e96263062d2c5360f3f42d35"
+        }
+      ],
+      "totals": {
+        "tests": 34,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "total_passed": 56,
+  "test_sdk": "New first-focus/terminal policy cases cover 30 and 34; other focused suites retain original SDKs",
+  "source_hashes": {
+    "app/src/main/java/com/termux/app/TermuxActivity.java": "56ffc9ad2d281c3d5605b87f5476381158881eed6c63d39fab57ea90e7667fd3",
+    "app/src/main/java/com/termux/app/terminal/TermuxTerminalViewClient.java": "cd0e7b95a8a6ff57de635bca94f75688d34a51656ac3353eda19327328f53dc7",
+    "terminal-view/src/main/java/com/termux/view/TerminalView.java": "bf303ea1f7b28c7b7b94f24cc73b0758c1c34553d79dafbd8d5bf57e912fac3d",
+    "terminal-view/src/main/java/com/termux/view/TerminalViewClient.java": "656369c2aecf1433383a6d4052247382b4b8b61bfedbdd8c0d740584aa99bc1b",
+    "floating-ime/src/main/java/com/termux/floatingime/AppKeyboard.java": "62d9b8b6289c177b779fcf709bf51fbcea1e48cb8f6b196fda397d4e67fa648b",
+    "app/src/test/java/com/termux/app/terminal/TerminalSystemInputPolicyTest.java": "0cfb4d4ea85728d6cb57728053632ef767ca2f860e0fc8a3287d9fb78deea147",
+    "floating-ime/src/test/java/com/termux/floatingime/AppKeyboardFocusPolicyTest.java": "672998223725ac4d9546a2869027ce1a8f3a26cd6aa34160188c2a203674638b"
+  },
+  "apk": {
+    "filename": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "artifact": "/home/user/workspace/artifacts/terminal-startup-ime/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "bytes": 52919982,
+    "sha256": "f110cebdf4542cd7cd959d434932b33c7ec896c66bc546cd81692f98b9f709d9",
+    "signer_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+    "same_signer_as_prior": true,
+    "testOnly": false,
+    "zip_integrity": "Verified",
+    "zip_alignment": "16KiB / 4 bytes Verified",
+    "payload_equivalence_to_gradle_apk": "All app entries byte-identical",
+    "before_compaction_bytes": 75463612,
+    "padding_reclaimed_bytes": 22543630,
+    "native": "Existing X11 native output reused; terminal and keyboard Java freshly compiled",
+    "installed_on_device": false
+  },
+  "static_payload": {
+    "assets_and_native_entries": 240,
+    "comparison": "All byte-identical to prior network-browser APK",
+    "new_static_assets": 0
+  },
+  "download": {
+    "status": 200,
+    "content_type": "application/vnd.android.package-archive",
+    "bytes": 52919982,
+    "sha256": "f110cebdf4542cd7cd959d434932b33c7ec896c66bc546cd81692f98b9f709d9",
+    "magic": "504b0304"
+  },
+  "strict_gate": "Unavailable",
+  "limitations": [
+    "SDK30/34 Robolectric通过不等同Android14系统IME窗口事件的真机验证。",
+    "小米API34此前已只读确认保存builtin，本次未安装新版、未注入触摸、未改变原有会话；冷启动／首次标签／旋转／前后台的真机最终验收Pending。",
+    "仓库Harness严格门禁脚本及OpenSpec CLI缺失，strict_gate为Unavailable。",
+    "产品文档一致性等待用户最终验收；未提交、推送或归档。"
+  ]
+}

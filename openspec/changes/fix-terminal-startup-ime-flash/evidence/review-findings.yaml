@@ -1,0 +1,16 @@
+{
+  "schema_version": "review_findings_v1",
+  "change_id": "fix-terminal-startup-ime-flash",
+  "review_type": "implementation_direct_review",
+  "status": "REVIEWED_NoOpenMustFix_DeviceAcceptancePending",
+  "findings": [],
+  "open_must_fix": 0,
+  "evidence": "openspec/changes/fix-terminal-startup-ime-flash/evidence/verification.json",
+  "limitations": [
+    "SDK30/34 Robolectric通过不等同Android14系统IME窗口事件的真机验证。",
+    "小米API34此前已只读确认保存builtin，本次未安装新版、未注入触摸、未改变原有会话；冷启动／首次标签／旋转／前后台的真机最终验收Pending。",
+    "仓库Harness严格门禁脚本及OpenSpec CLI缺失，strict_gate为Unavailable。",
+    "产品文档一致性等待用户最终验收；未提交、推送或归档。"
+  ],
+  "updated_at": "2026-12-21T06:15:22.142855+00:00"
+}

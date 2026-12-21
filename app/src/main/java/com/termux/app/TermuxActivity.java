@@ -522,12 +522,13 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
         TerminalSession bound=getCurrentSession();if(bound==null)return null;
         com.termux.floatingime.AppKeyboard.bind(mTerminalView,new com.termux.floatingime.AppKeyboard.Provider() {
             public android.view.inputmethod.InputConnection connect(android.view.inputmethod.EditorInfo info) {
-                android.view.inputmethod.InputConnection delegate=mTerminalView.onCreateInputConnection(info);
+                android.view.inputmethod.InputConnection delegate=mTerminalView.createTerminalInputConnection(info);
                 info.inputType=android.text.InputType.TYPE_NULL;
                 return new com.termux.app.terminal.TerminalKeyboardInputConnection(delegate,this::current,
                     event->event.getAction()==KeyEvent.ACTION_DOWN?mTerminalView.onKeyDown(event.getKeyCode(),event):mTerminalView.onKeyUp(event.getKeyCode(),event));
             }
             public boolean current(){return getCurrentSession()==bound&&!isDisplaySurfaceMode();}
+            public void systemInput(boolean enabled){mTermuxTerminalViewClient.setSystemInputEnabled(enabled);}
         });return mTerminalView;
     }
     public void showAppKeyboard() {
@@ -809,6 +810,7 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
     @Override
     public void onResume() {
         super.onResume();
+        if (mTermuxTerminalViewClient != null) mTermuxTerminalViewClient.applyKeyboardMode();
         if (mLorieViewRuntimeController != null)
             mLorieViewRuntimeController.onResume();
         if (mLorieViewRuntimeController != null)
@@ -1153,8 +1155,9 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
 
         // Set termux terminal view
         mTerminalView = findViewById(R.id.terminal_view);
+        mTerminalView.setTerminalViewClient(mTermuxTerminalViewClient);
+        mTermuxTerminalViewClient.applyKeyboardMode();
         if (!mIntegratedX11Enabled) {
-            mTerminalView.setTerminalViewClient(mTermuxTerminalViewClient);
             mTermuxTerminalViewClient.onCreate();
             return;
         }
@@ -1215,8 +1218,6 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
             else
                 updateDisplaySidePanelPolicy();
         });
-        mTerminalView.setTerminalViewClient(mTermuxTerminalViewClient);
-
         if (mTermuxTerminalViewClient != null)
             mTermuxTerminalViewClient.onCreate();
 

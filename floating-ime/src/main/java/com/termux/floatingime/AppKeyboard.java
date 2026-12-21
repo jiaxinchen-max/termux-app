@@ -115,7 +115,7 @@ public final class AppKeyboard {
             if(toggle && (keyboard!=null&&keyboard.isShowing() || systemVisible())) { hide();return true; }
             Provider p=provider(view);if(p!=null&&!p.current())return false;
             if(p==null&&!view.onCheckIsTextEditor())return false;
-            hide();active=true;view.requestFocus();target=view;
+            hide();active=true;prepare(view);view.requestFocus();target=view;
             if(!KeyboardMode.builtIn(activity)) {
                 restore();if(p!=null)p.systemInput(true);
                 if(system!=null)system.run();else {

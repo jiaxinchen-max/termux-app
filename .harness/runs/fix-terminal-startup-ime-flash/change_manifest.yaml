@@ -1,0 +1,46 @@
+{
+  "change_id": "fix-terminal-startup-ime-flash",
+  "stage": "UserValidation",
+  "baseline": "3075856a9040b238126a505db847248f50c90951",
+  "approval": {
+    "implementation": "Approved_User_批准_PreviousRepairDirection",
+    "git": "Approved_User_推送代码_CurrentTurn",
+    "device_install": "ManualUserInstallationOnly"
+  },
+  "api_docs": {
+    "status": "N/A",
+    "reason": "仅修改App内部输入连接和焦点，不改HTTP契约"
+  },
+  "product_docs": {
+    "status": "Required",
+    "documents": [
+      "docs/product/keyboard.md"
+    ],
+    "consistency": {
+      "status": "Pending",
+      "evidence": ".harness/runs/fix-terminal-startup-ime-flash/product-consistency-evidence.json",
+      "findings": ".harness/runs/fix-terminal-startup-ime-flash/product-consistency-findings.yaml"
+    }
+  },
+  "protected_paths": {
+    "policy_id": "Unavailable",
+    "approval": "Approved_InConfirmedInputRepairScope",
+    "impact": "终端及共享键盘焦点/系统IME连接；不改原生X11",
+    "rollback": "撤销当前修复涉及源文件，不迁移偏好",
+    "verification": "首焦点SDK34回归、模式恢复、字符和控制键投递、编译"
+  },
+  "strict_gate": {
+    "status": "Unavailable",
+    "reason": "仓库Harness工具和OpenSpec CLI缺失"
+  },
+  "updated_at": "2026-12-21T06:24:19.723480+00:00",
+  "verification": {
+    "passed": 56,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "sdk": "Robolectric30_34_NewPolicyTests",
+    "device": "Pending_UserManualInstall",
+    "evidence": "openspec/changes/fix-terminal-startup-ime-flash/evidence/verification.json"
+  }
+}

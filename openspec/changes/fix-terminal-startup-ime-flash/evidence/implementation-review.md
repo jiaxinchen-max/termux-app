@@ -1,0 +1,21 @@
+# 实现直接审查
+
+## 修复行为
+
+终端客户端通过全局键盘模式和共享宿主许可共同决定shouldUseSystemInput。客户端在TermuxActivity初始化终端后立即绑定，早于表面容器初始化／focus；返回设置时在X11恢复前刷新模式。TerminalView框架入口拒绝内置模式，独立createTerminalInputConnection保留内置流式提交语义和原控制键路径；默认接口保持其他终端宿主兼容。
+
+全局内置模式的查询是即时的，即使共享Host隐藏／后台恢复systemInput(true)，仍不会让终端成为系统编辑器。系统模式与模式切换根据有效许可重启框架连接，内置连接仍由既有TerminalKeyboardInputConnection绑定session。共享AppKeyboard先prepare再requestFocus；普通EditText、Dialog和系统模式路径使用原恢复语义。
+
+窗口状态在焦点前应用，保留调整模式；发现Android setSoftInputMode(0)本身不清除旧属性，已显式更新实际属性后分发状态变化，并验证从内置切系统可恢复。延迟显示只在终端可见、有窗口焦点且当前编辑目标仍在终端区域时执行；onStop移除回调。
+
+## 风险与验证重点
+
+公共TerminalView默认许可仍为true，只有Termux客户端读取全局模式；未将floating-ime依赖引入terminal-view，未改Wine、X11原生或游戏坐标。硬件onKeyDown/Up未修改，新增测试核对实际Ctrl事件可到达客户端。输入法隐藏属性在系统模式解除，原有禁用软键盘／硬件键盘抑制／启动隐藏策略保留。
+
+新首焦点用例调用真实终端初始化方法后，在SDK30/34的focus回调内检查editor=false和系统InputConnection=null；内置连接经过生产BaseInputConnection转换并捕获终端输出边界的中文／emoji，系统模式还检查InputMethodManager显示状态。共享focus用例独立测试类运行，避免与原解码器用例共享已重置的Robolectric Looper而产生异步初始化干扰；未改变生产解码器。
+
+## 限制
+
+源码互斥与Robolectric不等于实际Android14系统IME全事件序列；设备需要用户手动安装本次APK后验证冷启动、首次标签、设置互切、前后台和旋转。本次未安装或注入设备输入，既有真机IME闪现轨迹仍未重获。仓库严格门禁工具缺失，不能记录为通过。最终测试和安装包证据见verification.json。
+
+直接审查未发现本次范围内尚未处理的MUST_FIX。产品文档最终一致性、验收及归档仍Pending，Git操作未授权。

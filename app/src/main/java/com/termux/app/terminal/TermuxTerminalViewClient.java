@@ -9,6 +9,8 @@ import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ListView;
 
@@ -60,6 +62,9 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
     private boolean mShowSoftKeyboardIgnoreOnce;
     private boolean mShowSoftKeyboardWithDelayOnce;
 
+    private boolean mSystemInputEnabled = true;
+    private Boolean mAppliedBuiltInKeyboardMode;
+
     private boolean mTerminalCursorBlinkerStateAlreadySet;
 
     private List<KeyboardShortcut> mSessionShortcuts;
@@ -73,6 +78,39 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
 
     public TermuxActivity getActivity() {
         return mActivity;
+    }
+
+    @Override
+    public boolean shouldUseSystemInput() {
+        return mSystemInputEnabled && !com.termux.floatingime.KeyboardMode.builtIn(mActivity);
+    }
+
+    public void setSystemInputEnabled(boolean enabled) {
+        boolean wasEnabled = shouldUseSystemInput();
+        mSystemInputEnabled = enabled;
+        if (wasEnabled != shouldUseSystemInput()) restartSystemInput();
+    }
+
+    private void restartSystemInput() {
+        View terminal = mActivity.getTerminalView();
+        if (terminal == null || !terminal.isAttachedToWindow() || !terminal.hasFocus()) return;
+        InputMethodManager input = (InputMethodManager) mActivity.getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (input != null) input.restartInput(terminal);
+    }
+
+    /** Apply before any surface can request focus, including on return from keyboard settings. */
+    public void applyKeyboardMode() {
+        boolean builtIn = com.termux.floatingime.KeyboardMode.builtIn(mActivity);
+        WindowManager.LayoutParams attributes = mActivity.getWindow().getAttributes();
+        int mode = attributes.softInputMode;
+        int state = builtIn ? WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
+            : WindowManager.LayoutParams.SOFT_INPUT_STATE_UNSPECIFIED;
+        // Window.setSoftInputMode(0) alone retains the previous attributes on Android.
+        attributes.softInputMode = (mode & ~WindowManager.LayoutParams.SOFT_INPUT_MASK_STATE) | state;
+        mActivity.getWindow().setSoftInputMode(attributes.softInputMode);
+        if (mAppliedBuiltInKeyboardMode != null && mAppliedBuiltInKeyboardMode != builtIn)
+            restartSystemInput();
+        mAppliedBuiltInKeyboardMode = builtIn;
     }
 
     public void prepareBuiltInKeyboard() {
@@ -132,6 +170,7 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
      * Should be called when mActivity.onStop() is called
      */
     public void onStop() {
+        mActivity.getTerminalView().removeCallbacks(getShowSoftKeyboardRunnable());
         // Stop terminal cursor blinking if enabled
         setTerminalCursorBlinkerState(false);
     }
@@ -549,6 +588,8 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
     }
 
     public void setSoftKeyboardState(boolean isStartup, boolean isReloadTermuxProperties) {
+        mActivity.getTerminalView().removeCallbacks(getShowSoftKeyboardRunnable());
+        applyKeyboardMode();
         boolean noShowKeyboard = false;
 
         // Requesting terminal view focus is necessary regardless of if soft keyboard is to be
@@ -574,6 +615,7 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
         } else {
             // Set flag to automatically push up TerminalView when keyboard is opened instead of showing over it
             KeyboardUtils.setSoftInputModeAdjustResize(mActivity);
+            applyKeyboardMode();
 
             // Clear any previous flags to disable soft keyboard in case setting updated
             KeyboardUtils.clearDisableSoftKeyboardFlags(mActivity);
@@ -632,6 +674,10 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
     private Runnable getShowSoftKeyboardRunnable() {
         if (mShowSoftKeyboardRunnable == null) {
             mShowSoftKeyboardRunnable = () -> {
+                View terminal = mActivity.getTerminalView();
+                EditText toolbarInput = mActivity.findViewById(R.id.terminal_toolbar_text_input);
+                if (!terminal.isShown() || !terminal.hasWindowFocus()
+                    || !(terminal.hasFocus() || toolbarInput != null && toolbarInput.hasFocus())) return;
                 if (!mActivity.isBuiltInKeyboardShowing())
                     showSelectedSoftKeyboard();
             };

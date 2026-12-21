@@ -36,6 +36,9 @@ public interface TerminalViewClient {
 
     boolean isTerminalViewSelected();
 
+    /** Whether Android may attach a system IME to this terminal. Hardware input is independent. */
+    default boolean shouldUseSystemInput() { return true; }
+
 
 
     void copyModeChanged(boolean copyMode);

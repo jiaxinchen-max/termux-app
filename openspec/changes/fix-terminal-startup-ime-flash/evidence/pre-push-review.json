@@ -1,0 +1,24 @@
+{
+  "change_id": "fix-terminal-startup-ime-flash",
+  "reviewed_at": "2026-12-21T06:24:19.723480+00:00",
+  "authorization": "用户本轮明确要求：推送代码",
+  "target": "origin/master-x11-submodule-tmp",
+  "baseline": "3075856a9040b238126a505db847248f50c90951",
+  "remote_baseline_matches": true,
+  "source_hashes_match_tested_build": true,
+  "focused_tests_passed": 56,
+  "open_must_fix": 0,
+  "strict_gate": "Unavailable_MissingRepositoryScripts",
+  "device_acceptance": "Pending_UserManualInstall",
+  "excluded": "无关原生子模块、其他OpenSpec改动及Python缓存",
+  "source_hashes": {
+    "app/src/main/java/com/termux/app/TermuxActivity.java": "56ffc9ad2d281c3d5605b87f5476381158881eed6c63d39fab57ea90e7667fd3",
+    "app/src/main/java/com/termux/app/terminal/TermuxTerminalViewClient.java": "cd0e7b95a8a6ff57de635bca94f75688d34a51656ac3353eda19327328f53dc7",
+    "terminal-view/src/main/java/com/termux/view/TerminalView.java": "bf303ea1f7b28c7b7b94f24cc73b0758c1c34553d79dafbd8d5bf57e912fac3d",
+    "terminal-view/src/main/java/com/termux/view/TerminalViewClient.java": "656369c2aecf1433383a6d4052247382b4b8b61bfedbdd8c0d740584aa99bc1b",
+    "floating-ime/src/main/java/com/termux/floatingime/AppKeyboard.java": "62d9b8b6289c177b779fcf709bf51fbcea1e48cb8f6b196fda397d4e67fa648b",
+    "app/src/test/java/com/termux/app/terminal/TerminalSystemInputPolicyTest.java": "0cfb4d4ea85728d6cb57728053632ef767ca2f860e0fc8a3287d9fb78deea147",
+    "floating-ime/src/test/java/com/termux/floatingime/AppKeyboardFocusPolicyTest.java": "672998223725ac4d9546a2869027ce1a8f3a26cd6aa34160188c2a203674638b"
+  },
+  "build_log_format": "提交副本仅清理行尾空格，原始构建输出保留在build/agent-tmp/terminal-startup-ime/verified-build.log"
+}

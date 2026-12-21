@@ -286,6 +286,11 @@ public final class TerminalView extends View {
 
     @Override
     public InputConnection onCreateInputConnection(EditorInfo outAttrs) {
+        return onCheckIsTextEditor() ? createTerminalInputConnection(outAttrs) : null;
+    }
+
+    /** Explicit app-owned input; it does not advertise an editor or open Android's IME. */
+    public InputConnection createTerminalInputConnection(EditorInfo outAttrs) {
         // Ensure that inputType is only set if TerminalView is selected view with the keyboard and
         // an alternate view is not selected, like an EditText. This is necessary if an activity is
         // initially started with the alternate view or if activity is returned to from another app
@@ -505,7 +510,7 @@ public final class TerminalView extends View {
 
     @Override
     public boolean onCheckIsTextEditor() {
-        return true;
+        return mClient == null || mClient.shouldUseSystemInput();
     }
 
     @Override

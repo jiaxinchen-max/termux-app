@@ -1,0 +1,27 @@
+# 终端键盘互斥设计
+
+## 已确认与未知
+
+基线3075856a9040b238126a505db847248f50c90951，远端master-x11-submodule-tmp已核对一致，保留detached HEAD及无关原生子模块修改。TermuxTerminalViewClient恢复设置时清除系统IME窗口标志，requestFocus后延迟300ms才显示所选键盘。TerminalView始终自报文本编辑器并可建立框架连接；TermuxActivity终端Provider缺少systemInput实现。共享AppKeyboard.show先请求焦点再prepare，存在同类时序窗口。
+
+旧AppKeyboardTest八项在SDK30通过，不覆盖Android14首焦点系统IME。设备已只读确认API34及builtin偏好，但当次show/hide日志不可用。
+
+## 接入与连接
+
+TerminalViewClient增加默认允许系统输入的查询，维持其他终端宿主兼容。Termux客户端根据全局KeyboardMode及共享宿主控制状态计算许可；初始化时即将客户端设置到TerminalView，早于容器切换和首次requestFocus。内置模式下onCheckIsTextEditor返回false，框架onCreateInputConnection返回null；将原终端连接构造抽出为明确供内置使用的入口，仍复用既有字符与控制键投递，不改变硬件onKeyDown/Up。
+
+TermuxActivity终端Provider通过独立入口建连，systemInput回调控制客户端；即使共享宿主在隐藏／后台恢复systemInput(true)，全局内置模式仍拒绝系统连接。模式切换或恢复页面先更新窗口初始IME状态，保留adjust策略；内置时STATE_ALWAYS_HIDDEN，系统模式恢复原有启动显示／隐藏与硬件键盘规则。重新连接只作用于已附着且有效的当前终端，不把旧输入送给新session。
+
+共享AppKeyboard在requestFocus之前prepare，系统模式仍在需要时恢复属性。取消终端离开页面的延迟显示，过期回调不得在失去窗口焦点或目标不再可见时弹键盘。内置模式不靠新增延迟或更频繁hide掩盖问题。
+
+## 验证
+
+增加SDK34及必要较旧SDK的终端View/客户端聚焦测试：首次focus事件内即验证系统editor=false、系统连接null；独立内置连接有效并有中文提交到真实终端投递接口；全局切系统后恢复连接，切回内置及隐藏／后台不可意外重开；控制键和硬件输入行为保留；隐藏启动及无硬件自动显示条件保留。共享宿主验证Provider在focus之前已禁用系统输入。运行既有终端连接、全局键盘宿主及相关输入回归，编译APK。
+
+Android14实际系统IME窗口与请求序列需要用户手动安装新版后验证，不用Robolectric通过替代真机结果。本轮不安装或重启用户App，不更改用户会话和偏好。APK原名、原签名、无testOnly，并验证下载内容。
+
+## 影响、回滚与门禁
+
+批准范围包括app的TermuxActivity/TermuxTerminalViewClient、terminal-view的TerminalView/TerminalViewClient、floating-ime的AppKeyboard和相应测试；不改Wine/X11原生库、驱动和全局用户数据。回滚上述源文件恢复原行为，偏好无迁移。公共输入路径改动风险是系统模式或硬件输入受抑，必须靠连接恢复和真实投递断言覆盖。
+
+仓库Harness引导／策略／verify.sh及OpenSpec CLI缺失，严格门禁Unavailable；采用直接规划审查、聚焦测试和编译证据，不冒充严格门禁。产品文档最终一致性和归档等用户验收，Git及设备安装另需授权。
