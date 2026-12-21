@@ -21,3 +21,11 @@
 -keep public class com.termux.ide.plugin.api.ResourcePlugin$Selection { *; }
 -keep public interface com.termux.ide.plugin.api.LayoutArchivePlugin$Images { *; }
 -keep public interface com.termux.ide.plugin.api.LayoutArchivePlugin { *; }
+
+# SSH selects its standard algorithm/provider implementations by class name.
+-keep class com.jcraft.jsch.** { *; }
+# SMBJ event handlers are discovered by MBassador annotations.
+-keepattributes RuntimeVisibleAnnotations,AnnotationDefault
+-keepclassmembers class * {
+    @net.engio.mbassy.listener.Handler <methods>;
+}

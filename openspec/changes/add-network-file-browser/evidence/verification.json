@@ -1,0 +1,211 @@
+{
+  "change_id": "add-network-file-browser",
+  "updated_at": "2026-12-21T02:57:25.459851+00:00",
+  "baseline": "75fc2a3a7094a944e32892314e5c13640b954781",
+  "command": "NETWORK_BROWSER_TEST_ROOT=/tmp/network-browser-protocols ./gradlew -I build/agent-tmp/network-browser/test-api30.gradle -I build/agent-tmp/wine-vulkan-upgrade/reuse-x11-native.gradle :termux-ui:testDebugUnitTest --tests \"*files.network.*\" --tests \"*NetworkBrowserModelTest\" --tests \"*FileManagerGridColumnsTest\" --tests \"*FileManagerViewModeTest\" :app:testDebugUnitTest --tests \"*NetworkFileBrowserUiTest\" --tests \"*GameFileManagerOperationsTest\" --tests \"*GameFileManagerBlankSpaceTest\" --tests \"*GameFileDetailsTest\" --tests \"*BrowserDocumentsProviderTest\" :app:assembleDebug -Pandroid.injected.build.abi=arm64-v8a -Pandroid.injected.testOnly=false --no-daemon --max-workers=2 --console=plain",
+  "command_exit": 0,
+  "build": "BUILD SUCCESSFUL in 2m 2s",
+  "tests": [
+    {
+      "module": "termux-ui",
+      "suites": [
+        {
+          "suite": "com.termux.ui.activity.FileManagerGridColumnsTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.activity.FileManagerGridColumnsTest.xml",
+          "sha256": "96d45a4e4be207d2839c1800c4256b29104c406fa763eda68f05c0db32890db8"
+        },
+        {
+          "suite": "com.termux.ui.activity.FileManagerViewModeTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.activity.FileManagerViewModeTest.xml",
+          "sha256": "56152c49d8e36c605f8067be9bb30adc75ee4e751fa7261815a28f73d49cb481"
+        },
+        {
+          "suite": "com.termux.ui.activity.NetworkBrowserModelTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.activity.NetworkBrowserModelTest.xml",
+          "sha256": "0ae2121b934039a2c4910fd56c12bedba77fa07c796ba6e3506fe9d373c93e58"
+        },
+        {
+          "suite": "com.termux.ui.files.network.ConnectionStoreTest",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.files.network.ConnectionStoreTest.xml",
+          "sha256": "28c02ba1b7384fb2c609415a82a8c01afca680ab5330db1e59197e44516f62fa"
+        },
+        {
+          "suite": "com.termux.ui.files.network.NetworkTransferServiceTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.files.network.NetworkTransferServiceTest.xml",
+          "sha256": "dfdbbb36f3a163e93c4a1aa819e6f88b62bdb96edf868284c1d834b86cca1a6f"
+        },
+        {
+          "suite": "com.termux.ui.files.network.RemotePathTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.files.network.RemotePathTest.xml",
+          "sha256": "d84435576ff658008ed7f8aead7dc6cf23a666840792615d15abe6ebcd1f2d35"
+        },
+        {
+          "suite": "com.termux.ui.files.network.RemoteProtocolIntegrationTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "termux-ui/build/test-results/testDebugUnitTest/TEST-com.termux.ui.files.network.RemoteProtocolIntegrationTest.xml",
+          "sha256": "57dda07ebbb1b98984da4b8df7ccde1b22f8fa85f39874d92d2e23974c3c4203"
+        }
+      ],
+      "totals": {
+        "tests": 33,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "module": "app",
+      "suites": [
+        {
+          "suite": "com.termux.ui.activity.GameFileDetailsTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "app/build/test-results/testDebugUnitTest/TEST-com.termux.ui.activity.GameFileDetailsTest.xml",
+          "sha256": "291e25ef51d9c7561d24756db1e08b77b9119f9f37d57b524ca8eb238e0476f7"
+        },
+        {
+          "suite": "com.termux.ui.activity.GameFileManagerBlankSpaceTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "app/build/test-results/testDebugUnitTest/TEST-com.termux.ui.activity.GameFileManagerBlankSpaceTest.xml",
+          "sha256": "3c6772923040d9ece1b9e15dd7be457523a255d48a8939a20931272a0082aaec"
+        },
+        {
+          "suite": "com.termux.ui.activity.GameFileManagerOperationsTest",
+          "tests": 24,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "app/build/test-results/testDebugUnitTest/TEST-com.termux.ui.activity.GameFileManagerOperationsTest.xml",
+          "sha256": "fc2f87b340db10904fdebe45ee9123148ee4fcea6617d4be1b15136f40cd030d"
+        },
+        {
+          "suite": "com.termux.ui.activity.NetworkFileBrowserUiTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "app/build/test-results/testDebugUnitTest/TEST-com.termux.ui.activity.NetworkFileBrowserUiTest.xml",
+          "sha256": "e9f227909842cb9a3d653fd5f6f19dfe4b7311fc66b268ee5fd8f6d489dc637c"
+        },
+        {
+          "suite": "com.termux.ui.files.BrowserDocumentsProviderTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "report": "app/build/test-results/testDebugUnitTest/TEST-com.termux.ui.files.BrowserDocumentsProviderTest.xml",
+          "sha256": "6cad98b1d93dd817be8dd71834e52c6b5f8570ac5245da82342b9610b3059c2b"
+        }
+      ],
+      "totals": {
+        "tests": 52,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "total_passed": 85,
+  "real_services": {
+    "SFTP": "Loopback OpenSSH :12222; password/encrypted Ed25519 key; Chinese paths; host-key confirmation/rejection",
+    "FTP": "Loopback pyftpdlib :12121; passive, password/anonymous read-only",
+    "Samba": "Loopback smbd :1445; SMB3; server signing required; writable/read-only known shares"
+  },
+  "artifact": {
+    "filename": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "artifact": "/home/user/workspace/artifacts/network-file-browser/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "bytes": 52919982,
+    "sha256": "cb5ed49a4b75bdf2fbbea33c5a66d87c50245d103554aecbd8d19f4b9e444233",
+    "signer_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+    "same_signer_as_prior": true,
+    "testOnly": false,
+    "zip_integrity": "Verified",
+    "zip_alignment": "16KiB / 4 bytes Verified",
+    "payload_equivalence_to_gradle_apk": "All app entries byte-identical",
+    "before_compaction_bytes": 75463612,
+    "padding_reclaimed_bytes": 22543630,
+    "native": "Existing X11 output reused; Android network code freshly compiled",
+    "installed_on_device": false
+  },
+  "download_verification": {
+    "url": "http://127.0.0.1:8771/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "http_status": 200,
+    "content_type": "application/vnd.android.package-archive",
+    "magic": "504b0304",
+    "bytes": 52919982,
+    "sha256": "cb5ed49a4b75bdf2fbbea33c5a66d87c50245d103554aecbd8d19f4b9e444233"
+  },
+  "source_hashes": {
+    "app/build.gradle": "9a4c3ba95086ccb1953ca3adc10b6d5090241db1d33822bcae6df2a42d4871b7",
+    "termux-ui/build.gradle": "bff57ddc46551815baa1fc5164bac669418d22a445b94773252db5885ecf67ea",
+    "termux-ui/consumer-rules.pro": "0a5bec3baa9e9215e15680777d91f3cd5e32b2d74e77f06f078882b1d6a96e20",
+    "termux-ui/src/main/AndroidManifest.xml": "689ffd0a8af868a98cd3df8024d8420ec9e4e9f9b7c2bedfe0032e10a8488c5e",
+    "termux-ui/src/main/java/com/termux/ui/activity/BrowserEntryViews.java": "2ef681bc138a7522a81e7725e9a76ccc7ece7d40aa4ea97f5c6ed9696bcadd2d",
+    "termux-ui/src/main/java/com/termux/ui/activity/GameFileManagerActivity.java": "5799be87b166f41aabc9e9f6a697b05e6246420efd88dc0e579167e82617bf87",
+    "termux-ui/src/main/java/com/termux/ui/activity/NetworkBrowserModel.java": "7f9fcaac231216e20d72f11bab889dcc0103f6cd2c7a892e4fa94cbb37b3a19a",
+    "termux-ui/src/main/java/com/termux/ui/activity/NetworkFileBrowserActivity.java": "f7ac5ce34fa5da1b8d675be931b9562b16b3f39da25cf82150054ab8cf88f6e5",
+    "termux-ui/src/main/java/com/termux/ui/files/network/Base64Compat.java": "ac21b54c9ff6b276a31a70cef1627ccd4c81d2c8008b1661a97bfadfe48b9586",
+    "termux-ui/src/main/java/com/termux/ui/files/network/BrowserTransferClipboard.java": "b2445b794aa8c00922b6678e9cde86674d8eb1b0b471651c4d71389bf1d759a5",
+    "termux-ui/src/main/java/com/termux/ui/files/network/ClientSupport.java": "c17bf5267eb58222705e86bc7495cee11844b7326bfc4df4ed4318a0a71773e5",
+    "termux-ui/src/main/java/com/termux/ui/files/network/ConnectionStore.java": "be7969123decae5f69990220ae7bfab3c3f53fe7763e0847fc1e29c2e55493b0",
+    "termux-ui/src/main/java/com/termux/ui/files/network/FtpFileClient.java": "1dec3bc4b6ba948261ffc39101fb65575ee648bd7688173329ae7d17e37fba14",
+    "termux-ui/src/main/java/com/termux/ui/files/network/LocalTransferGuard.java": "4724db399812f9d556e49f30a240022de51213d6adaf907d1c1ee2d1c2aff0a8",
+    "termux-ui/src/main/java/com/termux/ui/files/network/NetworkErrors.java": "db26f09ccb581c0c73acb502ee50c8713af34b3fa77e1b79fd7d21f84c28027d",
+    "termux-ui/src/main/java/com/termux/ui/files/network/RemoteClients.java": "36e8c8d23ea27c45281f37c98d235ee3b8f8ef7cd5a08c587bcbf8547ead44d2",
+    "termux-ui/src/main/java/com/termux/ui/files/network/RemoteConnection.java": "37c1908ff05a3da5d237cffece2d7963f27c15d32979ecc3d2fc307b149e4865",
+    "termux-ui/src/main/java/com/termux/ui/files/network/RemoteEntry.java": "7b1ad44f78085ab1aba75fb9495b29ce0bef245ebf534124a3f68e11491b3c04",
+    "termux-ui/src/main/java/com/termux/ui/files/network/RemoteFileClient.java": "67ac5e475c2dc07d518a92ac091d322beac2b899f139203c05d4c1026174ae00",
+    "termux-ui/src/main/java/com/termux/ui/files/network/RemotePath.java": "554f74f69c88dabb3489a0dca06b000a4ce36b4246dd97801e95100b330e4494",
+    "termux-ui/src/main/java/com/termux/ui/files/network/RemoteTransfers.java": "29d30338fcb6bd75d73efebeef4e37dfc1f4e9cc9b5ca762d6638a9052c7f55b",
+    "termux-ui/src/main/java/com/termux/ui/files/network/SecretStore.java": "bef8ce8b5f388b05f8db667606a7833b685e3076cab030bfa51a9066fa3de3ca",
+    "termux-ui/src/main/java/com/termux/ui/files/network/Secrets.java": "4615d9dea00a7b6bb26b9e5091cdc743f3d955a260ae30b2a6c41dfdb1ab5f35",
+    "termux-ui/src/main/java/com/termux/ui/files/network/SftpFileClient.java": "0529091978f18f89fa8d8690cfcc99df6ff1866fc8bb122db86d0818ffa64925",
+    "termux-ui/src/main/java/com/termux/ui/files/network/SmbFileClient.java": "7bcbe9041537e7ba49d3f08b1e682044b99e8570617350407f7699482600cacb",
+    "termux-ui/src/main/java/com/termux/ui/files/network/TransferJob.java": "9997a10d800ec8c341fe55db7a8a14d5178cb52f99372d8cefa7e7483c2d17f7",
+    "termux-ui/src/main/java/com/termux/ui/files/network/TransferRecord.java": "8b7fc145030db4153ac05fc682b52f314eced2a4e49f8b8ee772b94619d44cee",
+    "termux-ui/src/main/java/com/termux/ui/files/network/TransferStore.java": "1fb06e12616963c994b470821d599155326c78bda18e24dd1b0e3c1309a867e8",
+    "termux-ui/src/main/java/com/termux/ui/service/NetworkTransferService.java": "e01a57a13ce9ae6c77be80f4dd50f350d5a1408b9e7ff0e8c737a0feb162ba4b"
+  },
+  "strict_gate": "Unavailable",
+  "limitations": [
+    "未安装到小米11或其他真机，没有真实Android界面、旋转、后台长传输、杀进程的端到端验证。",
+    "API21/23 ART上的依赖运行与Android Keystore持久化加密往返仍待验证；Java8字节码和SDK28/30 Robolectric通过不等价于此兼容性验收。",
+    "原有SDK28 Activity测试因既有ColorStateList窗口背景加载失败；本轮未修改该主题资源。通过生成副本仅将相关UI用例改为SDK30运行同一断言，原始失败不计为通过。",
+    "真实SMB服务已协商SMB3并启用服务端必需签名；SMB2实际协商、Windows重解析点及所有协议失败矩阵未全部覆盖。",
+    "最大验证文件为2MiB+31字节；未验证GB级文件、长时间断网、所有服务器的重命名差异。",
+    "SFTP/FTP客户端接口不能提供并发发布绝不覆盖的保证：任务绑定的显式风险确认后才允许相关写操作，已有目标仍拒绝；不承诺批次原子性、自动续传或跨连接移动。",
+    "Harness引导、OpenSpec CLI及严格门禁脚本缺失，strict_gate为Unavailable；产品文档一致性等待最终用户验收。"
+  ]
+}

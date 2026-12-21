@@ -20,6 +20,11 @@
     </queries>
 
     <application android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar">
+        <activity android:name="com.termux.ui.activity.NetworkFileBrowserActivity"
+            android:exported="false" android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
+            android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar" />
+        <service android:name="com.termux.ui.service.NetworkTransferService" android:exported="false" />
         <!-- All existing library settings intents resolve to the application's themed menu. -->
         <activity android:name="com.termux.floatingime.KeyboardSettingsActivity" tools:node="remove" />
         <provider android:name="com.termux.ui.ide.IdeOpenFileProvider"

@@ -34,6 +34,8 @@ import com.termux.shared.android.PermissionUtils;
 import com.termux.ui.R;
 import com.termux.ui.api.LocalGames;
 import com.termux.ui.files.BrowserFileOperations;
+import com.termux.ui.files.network.*;
+import com.termux.ui.service.NetworkTransferService;
 import com.termux.ui.files.BrowserBatchOperations;
 import com.termux.ui.files.BrowserDocumentsProvider;
 import com.termux.ui.data.GameStoragePaths;
@@ -60,6 +62,7 @@ import java.util.concurrent.ExecutorService;
 
 /** Browser with explicit file operations and temporary read-only system-open grants. */
 public final class GameFileManagerActivity extends AppUiActivity implements com.termux.ui.agent.UiAgentTarget {
+    public static final String EXTRA_INITIAL_DIRECTORY = "com.termux.ui.extra.LOCAL_DIRECTORY";
     public static final String EXTRA_IMPORT_BACKEND = "com.termux.ui.extra.IMPORT_BACKEND";
     public static final String EXTRA_ENTRY_GAME_ID = "com.termux.ui.extra.ENTRY_GAME_ID";
     @Nullable private String entryGameId;
@@ -98,6 +101,8 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
     private boolean importing;
     private boolean operating;
     private boolean showHidden;
+    private String fileSort = "name";
+    private boolean fileSortReverse;
     private BrowserFileOperations fileOperations;
     private final List<File> clipboardSources = new ArrayList<>();
     private final Set<String> blockedClipboard = new LinkedHashSet<>();
@@ -195,6 +200,7 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
         super.onResume();
         resumed = true;
         if (localCurrent != null) refreshDirectory();
+        updateFileActions();
     }
 
     @Override
@@ -234,8 +240,7 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
     /** Process-death safe restore of the browsed directory; null means "show Home". */
     @Nullable
     private File restoreBrowsedDirectory(@Nullable Bundle state) {
-        if (state == null) return null;
-        String path = state.getString(STATE_BROWSED_DIRECTORY);
+        String path = state == null ? getIntent().getStringExtra(EXTRA_INITIAL_DIRECTORY) : state.getString(STATE_BROWSED_DIRECTORY);
         if (path == null) return null;
         File directory = new File(path);
         File root = rootFor(directory);
@@ -313,6 +318,8 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
             view -> showLocal(filesRoot), null);
         addEntry(getString(R.string.local_game_file_manager_shared_storage), null, true,
             view -> showLocal(sharedStorageRoot), null);
+        addEntry(getString(R.string.network_title), getString(R.string.network_protocols), true,
+            view -> startActivity(new Intent(this, NetworkFileBrowserActivity.class)), null);
     }
 
     private void ensureSharedStoragePermission(Runnable action) {
@@ -354,8 +361,11 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
                 reconcileSelection();
                 return;
             }
-            Arrays.sort(entries, Comparator.comparing(File::isFile).thenComparing(File::getName,
-                String.CASE_INSENSITIVE_ORDER));
+            Comparator<File> order = fileSort.equals("date") ? Comparator.comparingLong(File::lastModified)
+                : fileSort.equals("size") ? Comparator.comparingLong(File::length)
+                : Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER);
+            if (fileSortReverse) order = order.reversed();
+            Arrays.sort(entries, Comparator.comparing(File::isFile).thenComparing(order));
             int visible = 0;
             for (File entry : entries) {
                 if (!showHidden && entry.getName().startsWith(".")) continue;
@@ -494,6 +504,16 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
     }
 
     private void configureFileActions() {
+        binding.localGameFileManagerToolbar.getMenu().add(R.string.network_title)
+            .setOnMenuItemClickListener(item -> { startActivity(new Intent(this, NetworkFileBrowserActivity.class)); return true; });
+        android.view.SubMenu sorting = binding.localGameFileManagerToolbar.getMenu().addSubMenu(R.string.network_sort);
+        for (String mode : new String[]{"name", "date", "size"}) {
+            int title = mode.equals("name") ? R.string.network_sort_name : mode.equals("date") ? R.string.network_sort_date : R.string.network_sort_size;
+            sorting.add(title).setOnMenuItemClickListener(item -> { fileSort = mode; refreshDirectory(); return true; });
+        }
+        sorting.add(R.string.network_sort_reverse).setCheckable(true).setOnMenuItemClickListener(item -> {
+            fileSortReverse = !fileSortReverse; item.setChecked(fileSortReverse); refreshDirectory(); return true;
+        });
         binding.localGameFileManagerToolbar.inflateMenu(R.menu.local_game_browser_actions);
         binding.localGameFileManagerToolbar.getMenu().add(com.termux.floatingime.R.string.fime_keyboard_short)
             .setOnMenuItemClickListener(item->{
@@ -519,7 +539,7 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
             .setOnMenuItemClickListener(item -> { pasteIntoCurrent(); return true; });
         binding.localGameFileManagerToolbar.getMenu().findItem(R.id.browser_cancel_clipboard)
             .setOnMenuItemClickListener(item -> {
-                clipboardSources.clear(); blockedClipboard.clear(); updateFileActions(); return true;
+                clipboardSources.clear(); blockedClipboard.clear(); BrowserTransferClipboard.clear(); updateFileActions(); return true;
             });
         binding.localGameFileManagerToolbar.getMenu().findItem(R.id.browser_select)
             .setOnMenuItemClickListener(item -> {
@@ -553,13 +573,15 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
         else binding.localGameFileManagerToolbar.setNavigationIcon(R.drawable.local_games_ic_back);
         android.view.Menu menu = binding.localGameFileManagerToolbar.getMenu();
         if (menu.findItem(R.id.browser_paste) == null) return;
-        boolean pending = !clipboardSources.isEmpty();
+        BrowserTransferClipboard networkClipboard = BrowserTransferClipboard.get();
+        boolean remoteClipboard = networkClipboard != null && networkClipboard.remote();
+        boolean pending = !clipboardSources.isEmpty() || remoteClipboard;
         boolean ready = !operating && !importing;
         menu.findItem(R.id.browser_new).setVisible(localCurrent != null && !selecting).setEnabled(ready);
         menu.findItem(R.id.browser_new_file).setEnabled(ready && localCurrent != null);
         menu.findItem(R.id.browser_new_folder).setEnabled(ready && localCurrent != null);
         menu.findItem(R.id.browser_paste).setVisible(pending && !selecting).setEnabled(ready && localCurrent != null)
-            .setTitle(pending ? clipboardSources.size() == 1
+            .setTitle(remoteClipboard ? getString(R.string.browser_paste_count, networkClipboard.paths.size()) : pending ? clipboardSources.size() == 1
                 ? getString(R.string.browser_paste_named, clipboardSources.get(0).getName())
                 : getString(R.string.browser_paste_count, clipboardSources.size()) : getString(R.string.browser_paste));
         menu.findItem(R.id.browser_cancel_clipboard).setVisible(pending).setEnabled(ready);
@@ -679,6 +701,27 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
     }
 
     private void pasteIntoCurrent() {
+        BrowserTransferClipboard networkClipboard = BrowserTransferClipboard.get();
+        if (networkClipboard != null && networkClipboard.remote() && localCurrent != null && !operating && !importing) {
+            if (networkClipboard.cut) { showBatchMessage(getString(R.string.network_cross_move)); return; }
+            File destination = localCurrent;
+            Runnable transfer = () -> showBrowserDialog(new FrostedDialogBuilder(this)
+                .setMessage(R.string.network_remote_copy)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    try {
+                        RemoteConnection connection = new ConnectionStore(this).get(networkClipboard.connectionId);
+                        try (Secrets auth = new SecretStore(this).load(connection.id)) {
+                            if (auth == null) throw new IOException("credentials_required");
+                        }
+                        NetworkTransferService.submit(this, new TransferJob(connection, TransferJob.Action.DOWNLOAD,
+                            networkClipboard.paths, destination.getCanonicalPath(), false));
+                        BrowserTransferClipboard.clear(); updateFileActions();
+                        startActivity(new Intent(this, NetworkFileBrowserActivity.class).putExtra("tasks", true));
+                    } catch (IOException error) { showOperationFailure(error); }
+                }).setNegativeButton(android.R.string.cancel, null).create());
+            if (isWithin(sharedStorageRoot, destination)) ensureSharedStoragePermission(transfer); else transfer.run();
+            return;
+        }
         if (clipboardSources.isEmpty() || localCurrent == null || operating || importing) return;
         if (!blockedClipboard.isEmpty()) {
             showBatchMessage(getString(R.string.browser_batch_manual_check)); return;
@@ -691,6 +734,9 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
         if (operating || importing || sources.isEmpty()) return;
         clipboardSources.clear(); clipboardSources.addAll(sources);
         blockedClipboard.clear(); clipboardCut = cut;
+        List<String> paths = new ArrayList<>();
+        for (File source : sources) paths.add(source.getPath());
+        BrowserTransferClipboard.set(null, paths, cut);
         exitSelection();
         Toast.makeText(this, getString(cut ? R.string.browser_cut_pending_count : R.string.browser_copy_pending_count,
             sources.size()), Toast.LENGTH_SHORT).show();
@@ -979,56 +1025,11 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
     private void addRow(String title, @Nullable String subtitle, boolean directory,
                         @Nullable View.OnClickListener onTap,
                         @Nullable View.OnClickListener onLongPress) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(dp(ROW_MIN_HEIGHT_DP));
-        row.setPadding(dp(8), dp(3), dp(8), dp(3));
-        row.setBackgroundResource(R.drawable.local_games_bg_file_tile);
-        row.setOnClickListener(onTap);
-        row.setEnabled(onTap != null);
-        if (onLongPress != null) {
-            row.setOnLongClickListener(view -> {
-                onLongPress.onClick(view);
-                return true;
+        LinearLayout row = BrowserEntryViews.row(this, title, subtitle, directory, onTap,
+            onLongPress == null ? null : view -> {
+                if (selecting && onTap != null) onTap.onClick(view);
+                else onLongPress.onClick(view);
             });
-        }
-
-        ImageView icon = new ImageView(this);
-        icon.setImageResource(directory ? R.drawable.local_games_ic_folder :
-            R.drawable.local_games_ic_file);
-        icon.setContentDescription(null);
-        row.addView(icon, new LinearLayout.LayoutParams(dp(ROW_ICON_DP), dp(ROW_ICON_DP)));
-
-        LinearLayout texts = new LinearLayout(this);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams textsParams = new LinearLayout.LayoutParams(0,
-            ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        textsParams.setMarginStart(dp(10));
-        row.addView(texts, textsParams);
-
-        TextView name = new TextView(this);
-        name.setText(title);
-        name.setTextColor(ContextCompat.getColor(this, directory ? R.color.local_games_on_surface :
-            R.color.local_games_on_surface_secondary));
-        name.setTextSize(13);
-        name.setSingleLine(true);
-        name.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
-        texts.addView(name, new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        if (subtitle != null) {
-            TextView detail = new TextView(this);
-            detail.setText(subtitle);
-            detail.setTextColor(ContextCompat.getColor(this,
-                R.color.local_games_on_surface_secondary));
-            detail.setTextSize(10);
-            detail.setSingleLine(true);
-            detail.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            texts.addView(detail, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        }
-
         GridLayout.LayoutParams params = new GridLayout.LayoutParams();
         params.width = gridTileWidth();
         params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
@@ -1040,42 +1041,7 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
 
     private void addTile(String title, boolean directory, @Nullable View.OnClickListener onTap,
                          @Nullable View.OnClickListener onLongPress) {
-        FrameLayout tile = new FrameLayout(this);
-        tile.setBackgroundResource(R.drawable.local_games_bg_file_tile);
-        tile.setOnClickListener(onTap);
-        tile.setEnabled(onTap != null);
-        if (onLongPress != null) {
-            tile.setOnLongClickListener(view -> {
-                onLongPress.onClick(view);
-                return true;
-            });
-        }
-
-        LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setGravity(Gravity.CENTER_HORIZONTAL);
-        content.setPadding(dp(4), dp(6), dp(4), dp(2));
-        tile.addView(content, new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        ImageView icon = new ImageView(this);
-        icon.setImageResource(directory ? R.drawable.local_games_ic_folder :
-            R.drawable.local_games_ic_file);
-        icon.setContentDescription(null);
-        content.addView(icon, new LinearLayout.LayoutParams(dp(TILE_ICON_DP), dp(TILE_ICON_DP)));
-
-        TextView label = new TextView(this);
-        label.setText(title);
-        label.setTextColor(ContextCompat.getColor(this, directory ? R.color.local_games_on_surface :
-            R.color.local_games_on_surface_secondary));
-        label.setTextSize(10);
-        label.setGravity(Gravity.CENTER);
-        label.setMaxLines(2);
-        label.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(28));
-        labelParams.topMargin = dp(2);
-        content.addView(label, labelParams);
+        FrameLayout tile = BrowserEntryViews.tile(this, title, directory, onTap, onLongPress);
 
         GridLayout.LayoutParams params = new GridLayout.LayoutParams();
         params.width = gridTileWidth();

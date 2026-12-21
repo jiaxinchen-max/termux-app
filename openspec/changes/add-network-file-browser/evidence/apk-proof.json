@@ -1,0 +1,16 @@
+{
+  "filename": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "artifact": "/home/user/workspace/artifacts/network-file-browser/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "bytes": 52919982,
+  "sha256": "cb5ed49a4b75bdf2fbbea33c5a66d87c50245d103554aecbd8d19f4b9e444233",
+  "signer_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+  "same_signer_as_prior": true,
+  "testOnly": false,
+  "zip_integrity": "Verified",
+  "zip_alignment": "16KiB / 4 bytes Verified",
+  "payload_equivalence_to_gradle_apk": "All app entries byte-identical",
+  "before_compaction_bytes": 75463612,
+  "padding_reclaimed_bytes": 22543630,
+  "native": "Existing X11 output reused; Android network code freshly compiled",
+  "installed_on_device": false
+}

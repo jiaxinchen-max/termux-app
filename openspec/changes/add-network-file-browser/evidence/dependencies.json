@@ -1,0 +1,51 @@
+[
+  {
+    "coordinate": "com.github.mwiede:jsch:2.28.9",
+    "jar_sha256": "c474d2eaebc8b7d9ff019d9bec37ede5d8d9a102ceae5fcec39b79cee0402c98",
+    "classfile_versions": [
+      52
+    ]
+  },
+  {
+    "coordinate": "commons-net:commons-net:3.13.0",
+    "jar_sha256": "9e88444afadc9467f0bf3d328f93b9538da35a9be05cdee430766e64fddbd6c5",
+    "classfile_versions": [
+      52
+    ]
+  },
+  {
+    "coordinate": "com.hierynomus:smbj:0.15.0",
+    "jar_sha256": "af60f2ada54e51e3c511bbff292af516f9cfc007630aa7a53ccc1409403800fe",
+    "classfile_versions": [
+      52
+    ]
+  },
+  {
+    "coordinate": "org.bouncycastle:bcprov-jdk18on:1.85.2",
+    "jar_sha256": "986b0fb92ec10e0c66b43e036ce0077e6150cfaecd1db9fb92b56672e157afe5",
+    "classfile_versions": [
+      52
+    ]
+  },
+  {
+    "coordinate": "net.engio:mbassador:1.3.2",
+    "jar_sha256": "469e2e9c68271eadaff12483bbb1abc640ea9973af7fa0519250e04f503aca67",
+    "classfile_versions": [
+      51
+    ]
+  },
+  {
+    "coordinate": "com.hierynomus:asn-one:0.6.0",
+    "jar_sha256": "e4f70fd92849b52240048b8ebace0c9a17d3bb7b9c882b3c7778cec3458495f5",
+    "classfile_versions": [
+      51
+    ]
+  },
+  {
+    "coordinate": "org.slf4j:slf4j-api:2.0.18",
+    "jar_sha256": "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55",
+    "classfile_versions": [
+      52
+    ]
+  }
+]

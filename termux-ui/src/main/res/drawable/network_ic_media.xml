@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="32dp" android:height="32dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="@color/local_games_primary" android:pathData="M9,3L20,5V16C20,20 13,20 13,16C13,14 16,13 18,14V8L11,6V18C11,22 4,22 4,18C4,16 7,15 9,16Z" /></vector>

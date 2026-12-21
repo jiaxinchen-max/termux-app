@@ -1,0 +1,20 @@
+{
+  "schema_version": "review_findings_v1",
+  "change_id": "add-network-file-browser",
+  "review_type": "implementation_direct_review",
+  "status": "REVIEWED_WITH_VALIDATION_LIMITATIONS",
+  "review_method": "direct_source_and_focused_runtime_review",
+  "findings": [],
+  "open_must_fix": 0,
+  "evidence": "openspec/changes/add-network-file-browser/evidence/verification.json",
+  "limitations": [
+    "未安装到小米11或其他真机，没有真实Android界面、旋转、后台长传输、杀进程的端到端验证。",
+    "API21/23 ART上的依赖运行与Android Keystore持久化加密往返仍待验证；Java8字节码和SDK28/30 Robolectric通过不等价于此兼容性验收。",
+    "原有SDK28 Activity测试因既有ColorStateList窗口背景加载失败；本轮未修改该主题资源。通过生成副本仅将相关UI用例改为SDK30运行同一断言，原始失败不计为通过。",
+    "真实SMB服务已协商SMB3并启用服务端必需签名；SMB2实际协商、Windows重解析点及所有协议失败矩阵未全部覆盖。",
+    "最大验证文件为2MiB+31字节；未验证GB级文件、长时间断网、所有服务器的重命名差异。",
+    "SFTP/FTP客户端接口不能提供并发发布绝不覆盖的保证：任务绑定的显式风险确认后才允许相关写操作，已有目标仍拒绝；不承诺批次原子性、自动续传或跨连接移动。",
+    "Harness引导、OpenSpec CLI及严格门禁脚本缺失，strict_gate为Unavailable；产品文档一致性等待最终用户验收。"
+  ],
+  "updated_at": "2026-12-21T02:57:25.459851+00:00"
+}

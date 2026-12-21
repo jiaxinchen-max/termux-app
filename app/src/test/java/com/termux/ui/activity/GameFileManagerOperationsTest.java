@@ -39,6 +39,9 @@ import static org.junit.Assert.*;
 public class GameFileManagerOperationsTest {
     private File folder;
     @Before public void setup() throws Exception {
+        // Permission requests belong to an Activity; do not retain a prior test owner in the static broker.
+        Method resetAccess = com.termux.ui.platform.ExternalStorageAccess.class.getDeclaredMethod("complete", boolean.class);
+        resetAccess.setAccessible(true); resetAccess.invoke(null, false);
         org.robolectric.Shadows.shadowOf(android.webkit.MimeTypeMap.getSingleton()).addExtensionMimeTypMapping("txt", "text/plain");
         folder = new File(RuntimeEnvironment.getApplication().getFilesDir(), "browser-tests");
         assertTrue(folder.mkdirs());
@@ -266,8 +269,8 @@ public class GameFileManagerOperationsTest {
     @Test public void homeAndAllThreeRootsNeverOfferObjectOperations() throws Exception {
         try (ActivityController<GameFileManagerActivity> c=Robolectric.buildActivity(GameFileManagerActivity.class).setup()) {
             GameFileManagerActivity a=c.get(); GridLayout grid=a.findViewById(R.id.local_game_file_manager_items);
-            assertEquals(3,grid.getChildCount());
-            for(int i=0;i<3;i++)assertFalse(grid.getChildAt(i).performLongClick());
+            assertEquals(4,grid.getChildCount());
+            for(int i=0;i<4;i++)assertFalse(grid.getChildAt(i).performLongClick());
             assertFalse(a.findViewById(R.id.local_game_file_manager_scroll).performLongClick());
             GameStoragePaths paths=new GameStoragePaths(a.getFilesDir());
             for(File root:new File[]{a.getFilesDir(),paths.getImportedGamesDirectory(),android.os.Environment.getExternalStorageDirectory()}) {

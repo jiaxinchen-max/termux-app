@@ -184,6 +184,10 @@ android {
     }
 
     packagingOptions {
+        resources {
+            // JVM-only multi-release OSGi metadata; complete library licenses ship in assets/licenses.
+            excludes += ['META-INF/versions/**/OSGI-INF/MANIFEST.MF']
+        }
         jniLibs {
             useLegacyPackaging false
         }
