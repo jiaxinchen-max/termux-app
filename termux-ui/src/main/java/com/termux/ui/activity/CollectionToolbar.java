@@ -34,10 +34,13 @@ public final class CollectionToolbar {
         mode = FileManagerViewMode.load(activity, page);
         toolbar.setTitle(null);
         toolbar.setNavigationIcon(null);
+        toolbar.setContentInsetsRelative(0, 0);
         toolbar.getMenu().clear();
         toolbar.inflateMenu(R.menu.local_games_collection_runtime);
         toolbar.inflateMenu(R.menu.local_games_file_manager);
         toolbar.inflateMenu(R.menu.local_games_help);
+        toolbar.getMenu().findItem(R.id.local_games_action_help)
+            .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
         toolbar.getMenu().findItem(R.id.local_games_action_refresh_directory)
             .setTitle(R.string.local_games_collection_refresh);
         toolbar.setOnMenuItemClickListener(item -> {
@@ -81,11 +84,6 @@ public final class CollectionToolbar {
             .edit().putBoolean(page + "_proot", proot).apply();
         updateRuntimeIcon();
         runtimeChanged.run();
-    }
-
-    public String getRuntimeCountText(int count) {
-        return activity.getString(R.string.collection_runtime_count,
-            activity.getString(proot ? R.string.collection_mode_proot : R.string.collection_mode_native), count);
     }
 
     private void updateRuntimeIcon() {

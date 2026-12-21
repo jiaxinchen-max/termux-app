@@ -112,6 +112,8 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     private static final String STATE_SETTINGS_PAGE = "local_games.settings_page";
     private static final String EXTRA_KEYBOARD_SETTINGS = "local_games.keyboard_settings";
     private static final String STATE_KEYBOARD_SETTINGS_ENTRY = "local_games.keyboard_settings_entry";
+    private static final String STATE_SETTINGS_SCROLLS = "local_games.settings_scrolls";
+    private static final String STATE_SETTINGS_CATEGORIES_SCROLL = "local_games.settings_categories_scroll";
     private boolean keyboardSettingsEntry;
 
     /** Shared destination for the legacy settings and IDE keyboard preferences. */
@@ -176,6 +178,11 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     /** Which menu level the Settings page shows, and the environment states its rows display
      *  (null until the first background check has finished). */
     private SettingsPage settingsPage = SettingsPage.ROOT;
+    @Nullable private SettingsPage renderedSettingsPage;
+    private final Map<SettingsPage, Integer> settingsScrolls = new HashMap<>();
+    private int settingsCategoriesScroll;
+    private int settingsRenderGeneration;
+    private boolean settingsScrollPending;
     @Nullable private RuntimeReadinessState glibcStatus;
     @Nullable private RuntimeReadinessState rootfsStatus;
     private OnBackPressedCallback settingsBackCallback;
@@ -197,6 +204,17 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         super.onCreate(savedInstanceState);
         storageChecked = savedInstanceState != null && savedInstanceState.getBoolean("external_storage_checked");
         binding = ActivityLocalGamesBinding.inflate(getLayoutInflater());
+        binding.localGamesLibraryLoading.setVisibilityAfterHide(View.GONE);
+        if (savedInstanceState != null) {
+            int[] scrolls = savedInstanceState.getIntArray(STATE_SETTINGS_SCROLLS);
+            if (scrolls != null) for (SettingsPage page : SettingsPage.values()) {
+                if (page.ordinal() < scrolls.length) settingsScrolls.put(page, scrolls[page.ordinal()]);
+            }
+            settingsCategoriesScroll = savedInstanceState.getInt(STATE_SETTINGS_CATEGORIES_SCROLL, 0);
+        }
+        binding.localGamesSettingsPage.addOnLayoutChangeListener((view, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol) updateSettingsCategoryWidth();
+        });
         setContentView(binding.getRoot());
         navigation = UiNavigation.install(this, R.id.local_games_navigation_library,
             this::onNavigationDestination);
@@ -210,10 +228,9 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         });
         selectedTab = savedInstanceState == null ? TAB_LIBRARY
             : savedInstanceState.getInt(STATE_SELECTED_TAB, TAB_LIBRARY);
-        // Applied after the initial showPage() below: selecting the library item first runs
-        // showPage(TAB_LIBRARY), which resets the Settings level.
         SettingsPage restoredSettingsPage = savedInstanceState == null ? SettingsPage.ROOT
             : SettingsPage.fromOrdinal(savedInstanceState.getInt(STATE_SETTINGS_PAGE, 0));
+        settingsPage = restoredSettingsPage;
         binding.localGamesToolbar.setNavigationOnClickListener(view -> {
             navigateBackOrConfirmExit();
         });
@@ -381,6 +398,11 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         outState.putInt(STATE_SELECTED_TAB, selectedTab);
         outState.putInt(STATE_SETTINGS_PAGE, settingsPage.ordinal());
         outState.putBoolean(STATE_KEYBOARD_SETTINGS_ENTRY, keyboardSettingsEntry);
+        rememberSettingsScroll();
+        int[] scrolls = new int[SettingsPage.values().length];
+        for (SettingsPage page : SettingsPage.values()) scrolls[page.ordinal()] = settingsScrolls.getOrDefault(page, 0);
+        outState.putIntArray(STATE_SETTINGS_SCROLLS, scrolls);
+        outState.putInt(STATE_SETTINGS_CATEGORIES_SCROLL, settingsCategoriesScroll);
         super.onSaveInstanceState(outState);
     }
 
@@ -397,7 +419,6 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         selectedTab = tab == TAB_SETTINGS || !RootTabPreference.WINE.isEnabled(this)
             ? TAB_SETTINGS : TAB_LIBRARY;
         if (selectedTab == TAB_LIBRARY) {
-            settingsPage = SettingsPage.ROOT;
             keyboardSettingsEntry = false;
         }
         UiAgent.pageChanged(this);
@@ -411,6 +432,8 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     }
 
     private void updateChrome() {
+        navigation.setLandscapeToolbar(selectedTab == TAB_LIBRARY
+            ? binding.localGamesLibraryToolbar : binding.localGamesToolbar);
         navigation.setVisible(true);
         navigation.setSelected(selectedTab == TAB_SETTINGS
             ? R.id.local_games_navigation_settings : R.id.local_games_navigation_library);
@@ -418,7 +441,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         binding.localGamesToolbar.setVisibility(selectedTab == TAB_LIBRARY ? View.GONE : View.VISIBLE);
         binding.localGamesLibraryToolbar.setVisibility(selectedTab == TAB_LIBRARY ? View.VISIBLE : View.GONE);
         if (selectedTab == TAB_SETTINGS) {
-            if (settingsPage.isRoot()) {
+            if (isSettingsRootLevel()) {
                 binding.localGamesToolbar.setNavigationIcon(null);
             } else {
                 binding.localGamesToolbar.setNavigationIcon(R.drawable.local_games_ic_back);
@@ -466,8 +489,9 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         // scroll positions stay as they are; only the orientation-dependent chrome is re-laid out.
         dismissMoreMenu();
         if (binding == null) return;
-        if (settingsPage == SettingsPage.BUILTIN_KEYBOARD) renderSettingsMenu();
+        if (selectedTab == TAB_SETTINGS) renderSettingsMenu();
         updateChrome();
+        updateSettingsBackCallback();
     }
 
     private void initializeAppExperience() {
@@ -617,7 +641,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
                     libraryDirectX = directX;
                     libraryProfileErrors = profileErrors;
                     if (!unchanged) renderLibrary(loaded, generation);
-                    else binding.localGamesLibraryLoading.hide();
+                    else hideLibraryLoading();
                     if (!loadedBuilding.isEmpty()) {
                         mainHandler.postDelayed(buildingPoll, BUILDING_POLL_MS);
                     }
@@ -636,8 +660,15 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         return true;
     }
 
-    private void renderLibrary(List<GameLibraryItem> items, int generation) {
+    private void hideLibraryLoading() {
         binding.localGamesLibraryLoading.hide();
+        // Material uses INVISIBLE when hide() runs before attachment or while this page is hidden.
+        // Completed loads must leave no progress-row space in either case.
+        binding.localGamesLibraryLoading.setVisibility(View.GONE);
+    }
+
+    private void renderLibrary(List<GameLibraryItem> items, int generation) {
+        hideLibraryLoading();
         binding.localGamesLibraryError.setVisibility(View.GONE);
         populateLibraryGrid(items, generation);
     }
@@ -665,7 +696,6 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
             if (libraryBackends.get(id) == backend ||
                 (libraryProfileErrors.containsKey(id) && !libraryBackends.containsKey(id))) visibleItems.add(item);
         }
-        binding.localGamesCount.setText(collectionToolbar.getRuntimeCountText(visibleItems.size()));
         renderedGridWidth = gridWidth;
         libraryColumns = collectionToolbar.isList() ? 1 : LibraryGridColumns.columnsFor(
             Math.round(gridWidth / getResources().getDisplayMetrics().density), landscape);
@@ -767,7 +797,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         params.columnSpec = GridLayout.spec(LibraryGridColumns.columnOf(index, libraryColumns));
         int row = LibraryGridColumns.rowOf(index, libraryColumns);
         params.rowSpec = GridLayout.spec(row, GridLayout.TOP);
-        params.setMargins(dp(2), dp(2), dp(2), dp(6));
+        params.setMargins(dp(2), index < libraryColumns ? 0 : dp(2), dp(2), dp(6));
         card.setLayoutParams(params);
     }
 
@@ -1132,7 +1162,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
             String failure = error;
             mainHandler.post(() -> {
                 if (binding == null || generation != libraryGeneration) return;
-                binding.localGamesLibraryLoading.hide();
+                hideLibraryLoading();
                 if (failure == null) {
                     Toast.makeText(this, R.string.local_game_remove_complete,
                         Toast.LENGTH_SHORT).show();
@@ -1155,7 +1185,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     }
 
     private void renderLibraryError(String message) {
-        binding.localGamesLibraryLoading.hide();
+        hideLibraryLoading();
         binding.localGamesLibraryError.setText(getString(
             R.string.local_games_library_load_failed, message));
         binding.localGamesLibraryError.setVisibility(View.VISIBLE);
@@ -1328,10 +1358,60 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         }
     }
 
+    private boolean splitSettings() {
+        return getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+    }
+
+    /** A selected landscape category is the root presentation, not an extra Back-stack entry. */
+    private boolean isSettingsRootLevel() {
+        return settingsPage.isRoot() || (splitSettings() && !keyboardSettingsEntry
+            && settingsPage.parent() == SettingsPage.ROOT);
+    }
+
+    private SettingsPage settingsCategory() {
+        SettingsPage parent = settingsPage.parent();
+        return parent != null && parent != SettingsPage.ROOT ? parent : settingsPage;
+    }
+
+    private void updateSettingsCategoryWidth() {
+        if (binding == null || !splitSettings()) return;
+        int available = binding.localGamesSettingsPage.getWidth();
+        if (available <= 0) available = getResources().getDisplayMetrics().widthPixels;
+        int width = Math.min(available / 2, Math.min(dp(240), Math.max(dp(160), Math.round(available * .28f))));
+        ViewGroup.LayoutParams params = binding.localGamesSettingsCategoriesScroll.getLayoutParams();
+        if (params.width != width) {
+            params.width = width;
+            binding.localGamesSettingsCategoriesScroll.setLayoutParams(params);
+        }
+    }
+
+    private void rememberSettingsScroll() {
+        if (renderedSettingsPage != null && !settingsScrollPending) {
+            settingsScrolls.put(renderedSettingsPage, binding.localGamesSettingsDetailsScroll.getScrollY());
+            settingsCategoriesScroll = binding.localGamesSettingsCategoriesScroll.getScrollY();
+        }
+    }
+
+    private void renderSettingsCategories() {
+        LinearLayout categories = binding.localGamesSettingsCategories;
+        categories.removeAllViews();
+        for (SettingsPage page : new SettingsPage[] {SettingsPage.ROOT, SettingsPage.KEYBOARD,
+                SettingsPage.CORE_COMPONENTS, SettingsPage.AGENT, SettingsPage.ADVANCED}) {
+            if (page == SettingsPage.AGENT && android.os.Build.VERSION.SDK_INT < 26) continue;
+            String title = page == SettingsPage.ROOT ? getString(R.string.local_game_runtime_menu_general)
+                : settingsPageTitle(page);
+            FrostedMenuRow.addChoice(this, categories, title, null, settingsCategory() == page,
+                view -> {
+                    keyboardSettingsEntry = keyboardSettingsEntry && page == SettingsPage.KEYBOARD;
+                    openSettingsPage(page);
+                });
+        }
+    }
+
     private void updateSettingsBackCallback() {
         if (settingsBackCallback != null) {
             settingsBackCallback.setEnabled(selectedTab == TAB_LIBRARY || LocalGamesBackNavigation.interceptsSystemBack(
-                selectedTab == TAB_LIBRARY, selectedTab == TAB_SETTINGS, settingsPage.isRoot()));
+                selectedTab == TAB_LIBRARY, selectedTab == TAB_SETTINGS, isSettingsRootLevel()));
         }
     }
 
@@ -1359,7 +1439,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     /** Performs one navigation step; false means the caller should confirm app exit. */
     private boolean navigateBackInLibraryScreen() {
         switch (LocalGamesBackNavigation.resolve(
-            selectedTab == TAB_LIBRARY, selectedTab == TAB_SETTINGS, settingsPage.isRoot())) {
+            selectedTab == TAB_LIBRARY, selectedTab == TAB_SETTINGS, isSettingsRootLevel())) {
             case GO_UP_IN_SETTINGS:
                 goBackInSettings();
                 return true;
@@ -1391,10 +1471,18 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
 
     private void renderSettingsMenu() {
         if (binding == null) return;
+        rememberSettingsScroll();
+        boolean split = splitSettings();
+        binding.localGamesSettingsCategoriesScroll.setVisibility(split ? View.VISIBLE : View.GONE);
+        if (split) {
+            updateSettingsCategoryWidth();
+            renderSettingsCategories();
+        }
         SettingsMenuBuilder menu = new SettingsMenuBuilder(this, binding.localGamesSettingsMenu);
         // Sub-pages keep their title in the content and expose Up in the toolbar.
-        String pageTitle = settingsPageTitle(settingsPage);
-        if (!settingsPage.isRoot()) {
+        String pageTitle = settingsPage.isRoot() && split
+            ? getString(R.string.local_game_runtime_menu_general) : settingsPageTitle(settingsPage);
+        if (split || !settingsPage.isRoot()) {
             menu.heading(pageTitle);
         }
         switch (settingsPage) {
@@ -1453,6 +1541,20 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
                 renderSettingsRoot(menu);
                 break;
         }
+        renderedSettingsPage = settingsPage;
+        int targetScroll = settingsScrolls.getOrDefault(settingsPage, 0);
+        int categoriesScroll = settingsCategoriesScroll;
+        int generation = ++settingsRenderGeneration;
+        settingsScrollPending = true;
+        // Rebuilt rows may change the scroll range. Restore after layout, before focus/layout
+        // adjustments can clamp an offset using the previous page's dimensions.
+        androidx.core.view.OneShotPreDrawListener.add(binding.localGamesSettingsDetailsScroll, () -> {
+            if (binding == null || generation != settingsRenderGeneration) return;
+            if (!binding.localGamesSettingsDetailsScroll.isShown()) return;
+            binding.localGamesSettingsDetailsScroll.scrollTo(0, targetScroll);
+            binding.localGamesSettingsCategoriesScroll.scrollTo(0, categoriesScroll);
+            settingsScrollPending = false;
+        });
     }
 
     private void renderSettingsRoot(SettingsMenuBuilder menu) {
@@ -1466,13 +1568,15 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         } else {
             menu.row(modeTitle, null, null);
         }
-        menu.row(getString(com.termux.floatingime.R.string.fime_keyboard_short), null,
-            view -> openSettingsPage(SettingsPage.KEYBOARD));
-        menu.row(getString(R.string.local_games_settings_core_components),
-            getString(R.string.local_games_settings_core_components_summary),
-            view -> openSettingsPage(SettingsPage.CORE_COMPONENTS));
-        if (android.os.Build.VERSION.SDK_INT >= 26) {
-            menu.row(getString(R.string.ide_agent),null,view->openSettingsPage(SettingsPage.AGENT));
+        if (!splitSettings()) {
+            menu.row(getString(com.termux.floatingime.R.string.fime_keyboard_short), null,
+                view -> openSettingsPage(SettingsPage.KEYBOARD));
+            menu.row(getString(R.string.local_games_settings_core_components),
+                getString(R.string.local_games_settings_core_components_summary),
+                view -> openSettingsPage(SettingsPage.CORE_COMPONENTS));
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                menu.row(getString(R.string.ide_agent),null,view->openSettingsPage(SettingsPage.AGENT));
+            }
         }
         menu.choice(getString(R.string.ui_keep_screen_on),
             new String[]{getString(R.string.settings_tab_off),getString(R.string.settings_tab_on)},
@@ -1502,8 +1606,10 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
                 // already stored, so onCreate applies it again.
                 setRequestedOrientation(choices[which].getRequestedOrientation());
             });
-        menu.row(getString(R.string.settings_advanced), getString(R.string.settings_advanced_summary),
-            view -> openSettingsPage(SettingsPage.ADVANCED));
+        if (!splitSettings()) {
+            menu.row(getString(R.string.settings_advanced), getString(R.string.settings_advanced_summary),
+                view -> openSettingsPage(SettingsPage.ADVANCED));
+        }
     }
 
     /** Common status and network installation/rebuild actions. */

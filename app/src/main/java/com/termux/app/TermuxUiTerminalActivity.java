@@ -16,7 +16,7 @@ import androidx.annotation.Nullable;
 
 import com.termux.R;
 import com.termux.ui.activity.UiNavigation;
-import com.termux.ui.platform.OrientationPreference;
+import com.termux.ui.platform.AppUiOrientation;
 import com.termux.ui.platform.UiThemePreference;
 
 /** The UI Terminal tab reuses Termux sessions without the terminal-mode X11 surface or task reset. */
@@ -38,6 +38,7 @@ public final class TermuxUiTerminalActivity extends TermuxActivity {
     }
 
     @Override public void onCreate(@Nullable Bundle state) {
+        AppUiOrientation.apply(this);
         getIntent().putExtra(EXTRA_SESSION_ONLY, true);
         super.onCreate(state);
         if (!isFinishing() && findViewById(R.id.activity_termux_root_view) != null) {
@@ -54,7 +55,7 @@ public final class TermuxUiTerminalActivity extends TermuxActivity {
     @Override public void onResume() {
         super.onResume();
         UiThemePreference.applyTo(this);
-        setRequestedOrientation(OrientationPreference.load(this).getRequestedOrientation());
+        AppUiOrientation.apply(this);
         applyTerminalTheme();
     }
 

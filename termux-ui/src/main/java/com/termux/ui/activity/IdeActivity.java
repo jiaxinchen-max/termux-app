@@ -51,6 +51,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private IdeTaskLogExport.Pending preparingLogExport;
     private LinearLayout content;
     private Button taskMenuButton;
+    private android.view.MenuItem taskMenuAction;
     private PopupMenu taskMenu;
     private IdeTaskLogFollower taskLogFollower;
     private TextView title, status, logView;
@@ -286,12 +287,20 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if (session.pendingSave != null || session.projectClose != null) busy = true;
         LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundResource(R.color.local_games_background);
-        LinearLayout heading = new LinearLayout(this); heading.setGravity(Gravity.CENTER_VERTICAL);
+        com.google.android.material.appbar.MaterialToolbar heading =
+            new com.google.android.material.appbar.MaterialToolbar(this);
+        heading.setId(R.id.ide_root_toolbar);
+        heading.setContentInsetsRelative(0, 0);
+        heading.setMinimumHeight(0);
         title = text(16); title.setSingleLine(); title.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
-        heading.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        heading.addView(title, new androidx.appcompat.widget.Toolbar.LayoutParams(-1, -2,
+            Gravity.START | Gravity.CENTER_VERTICAL));
         taskMenuButton = IdeWorkspaceToolbar.iconButton(this, R.string.ide_more, R.drawable.ide_ic_more_horizontal);
         taskMenuButton.setVisibility(View.GONE); taskMenuButton.setOnClickListener(view -> showTaskMenu());
-        heading.addView(taskMenuButton, new LinearLayout.LayoutParams(dp(44), dp(44))); root.addView(heading);
+        taskMenuAction = heading.getMenu().add(getString(R.string.ide_more));
+        taskMenuAction.setActionView(taskMenuButton).setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_ALWAYS);
+        taskMenuAction.setVisible(false);
+        root.addView(heading, new LinearLayout.LayoutParams(-1, -2));
         pageHost = new FrameLayout(this);
         pageScroll = new ScrollView(this); pageScroll.setFillViewport(true);
         content = new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL);
@@ -327,6 +336,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                 if (destination != R.id.local_games_navigation_ide) requestWorkspaceClose(directory, destination);
                 return false;
             });
+            navigation.setLandscapeToolbar(heading);
         }
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
@@ -621,6 +631,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if (taskLogFollower != null) { taskLogFollower.close(); taskLogFollower = null; }
         if (taskMenu != null) { taskMenu.dismiss(); taskMenu = null; }
         if (taskMenuButton != null) taskMenuButton.setVisibility(View.GONE);
+        if (taskMenuAction != null) taskMenuAction.setVisible(false);
     }
     private void requestWorkspaceClose(File target, int destination) {
         resetExitConfirmation();
@@ -4326,6 +4337,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         reset(getString(R.string.ide_task));
         page = Page.TASK;
         taskMenuButton.setVisibility(View.VISIBLE); taskMenuButton.setEnabled(false);
+        taskMenuAction.setVisible(true);
         logView = text(12); logView.setTypeface(Typeface.MONOSPACE); logView.setTextIsSelectable(true); content.addView(logView);
         TextView target = logView;
         taskLogFollower = new IdeTaskLogFollower(pageScroll, target,

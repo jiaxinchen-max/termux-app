@@ -119,6 +119,7 @@ public final class DesktopActivity extends AppUiActivity {
             R.string.desktop_title, R.string.desktop_help, this::refresh,
             () -> render(shownDistros, shownStates));
         navigation = UiNavigation.install(this, R.id.local_games_navigation_desktop, null);
+        navigation.setLandscapeToolbar(binding.desktopToolbar);
         collectionToolbar.enableRuntimeSelector(() -> switchTab(collectionToolbar.isProot()
             ? DesktopRunMode.PROOT : DesktopRunMode.NATIVE));
         tab = collectionToolbar.isProot() ? DesktopRunMode.PROOT : DesktopRunMode.NATIVE;
@@ -264,7 +265,6 @@ public final class DesktopActivity extends AppUiActivity {
         GridLayout grid = binding.desktopItems;
         importCard = null;
         grid.removeAllViews();
-        binding.desktopCount.setText(collectionToolbar.getRuntimeCountText(modeDistros.size()));
         grid.setVisibility(View.VISIBLE);
         int columns = collectionToolbar.isList() ? 1 : DesktopCardLayout.columns(
             Math.round(gridWidth / getResources().getDisplayMetrics().density),
@@ -324,7 +324,7 @@ public final class DesktopActivity extends AppUiActivity {
             : getResources().getDimensionPixelSize(R.dimen.desktop_card_height);
         params.columnSpec = GridLayout.spec(index % columns);
         params.rowSpec = GridLayout.spec(index / columns, GridLayout.TOP);
-        params.setMargins(dp(3), dp(3), dp(3), dp(3));
+        params.setMargins(dp(3), index < columns ? 0 : dp(3), dp(3), dp(3));
         card.setLayoutParams(params);
     }
 

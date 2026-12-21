@@ -167,6 +167,7 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
             androidx.appcompat.R.string.abc_action_bar_up_description);
         configureFileActions();
         navigation = UiNavigation.install(this, R.id.local_games_navigation_file_manager, null);
+        navigation.setLandscapeToolbar(binding.localGameFileManagerToolbar);
         File restored = restoreBrowsedDirectory(savedInstanceState);
         if (restored != null) showLocal(restored);
         else showHome();
@@ -593,8 +594,20 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
         menu.findItem(R.id.browser_cancel_selection).setVisible(selecting).setEnabled(ready);
         for (int id : new int[]{R.id.browser_copy_selection, R.id.browser_cut_selection, R.id.browser_delete_selection})
             menu.findItem(id).setVisible(selecting).setEnabled(ready && !selectedPaths.isEmpty());
+        // Keep root tabs and the whole selection count readable; actions remain in overflow.
+        boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+        menu.findItem(R.id.local_games_action_help).setShowAsAction(landscape
+            ? android.view.MenuItem.SHOW_AS_ACTION_NEVER : android.view.MenuItem.SHOW_AS_ACTION_IF_ROOM);
+        for (int id : new int[]{R.id.browser_copy_selection, R.id.browser_cut_selection, R.id.browser_delete_selection}) {
+            menu.findItem(id).setShowAsAction(landscape
+                ? android.view.MenuItem.SHOW_AS_ACTION_NEVER : android.view.MenuItem.SHOW_AS_ACTION_IF_ROOM);
+        }
+        for (int id : new int[]{R.id.local_games_action_refresh_directory, R.id.local_games_action_view_mode}) {
+            menu.findItem(id).setShowAsAction(landscape && selecting
+                ? android.view.MenuItem.SHOW_AS_ACTION_NEVER : android.view.MenuItem.SHOW_AS_ACTION_ALWAYS);
+        }
         binding.localGameFileManagerToolbar.setTitle(selecting
-            ? getString(R.string.browser_selected_count, selectedPaths.size()) : getString(R.string.local_game_file_manager_title));
+            ? getString(R.string.browser_selected_count, selectedPaths.size()) : null);
     }
 
     private void showCreateDialog(boolean directory) {

@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
 import android.content.Context;
+import android.content.ComponentName;
+import android.content.pm.ActivityInfo;
 import android.content.Intent;
 
 import org.junit.Test;
@@ -24,4 +26,12 @@ public class TermuxLocalGamesEntryTest {
         assertEquals("com.termux.ui.activity.LocalGamesActivity",
             intent.getComponent().getClassName());
     }
+    @Test
+    public void terminalRootInheritsTheCurrentDirectionBeforeItsFirstWindow() throws Exception {
+        Context context = RuntimeEnvironment.getApplication();
+        ActivityInfo info = context.getPackageManager().getActivityInfo(
+            new ComponentName(context, "com.termux.app.TermuxUiTerminalActivity"), 0);
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_BEHIND, info.screenOrientation);
+    }
+
 }

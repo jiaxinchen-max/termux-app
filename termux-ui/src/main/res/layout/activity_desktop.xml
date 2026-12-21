@@ -26,19 +26,12 @@
             android:paddingStart="@dimen/local_games_page_horizontal_padding"
             android:paddingEnd="@dimen/local_games_page_horizontal_padding">
 
-            <TextView
-                android:id="@+id/desktop_count"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:textColor="@color/local_games_on_surface"
-                android:textSize="20sp" />
 
             <GridLayout
                 android:id="@+id/desktop_items"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="8dp"
                 android:alignmentMode="alignMargins"
                 android:columnCount="2"
                 android:orientation="horizontal"

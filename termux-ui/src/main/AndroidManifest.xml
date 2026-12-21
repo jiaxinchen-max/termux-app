@@ -38,6 +38,7 @@
             android:launchMode="singleTop" android:theme="@style/Theme.TermuxLocalGames.LinuxRun" />
         <activity android:name="com.termux.ui.activity.IdeActivity"
             android:exported="false"
+            android:screenOrientation="behind"
             android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar" />
         <activity android:name="com.termux.ui.activity.IdeWorkspaceActivity"
             android:exported="false"
@@ -65,6 +66,7 @@
         <activity
             android:name=".activity.LocalGamesActivity"
             android:exported="false"
+            android:screenOrientation="behind"
             android:label="@string/local_games_title"
             android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
@@ -85,6 +87,7 @@
         <activity
             android:name=".activity.GameFileManagerActivity"
             android:exported="false"
+            android:screenOrientation="behind"
             android:label="@string/local_game_file_manager_title"
             android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
@@ -93,6 +96,7 @@
         <activity
             android:name="com.termux.ui.desktop.activity.DesktopActivity"
             android:exported="false"
+            android:screenOrientation="behind"
             android:label="@string/desktop_title"
             android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"

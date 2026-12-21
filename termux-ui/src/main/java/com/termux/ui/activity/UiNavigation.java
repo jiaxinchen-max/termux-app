@@ -1,18 +1,22 @@
 package com.termux.ui.activity;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.graphics.Rect;
+import android.view.Gravity;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.TextView;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.Toolbar;
 import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Lifecycle;
@@ -39,8 +43,10 @@ public final class UiNavigation {
     private boolean visible = true;
     private boolean landscape;
     private int selected;
-    private int dispatchedStatusBarInsetPx = -1;
-    private boolean dispatchedLandscape;
+    @Nullable private Toolbar landscapeToolbar;
+    @Nullable private HorizontalScrollView toolbarTabs;
+    private boolean pendingContentAnimation;
+    @Nullable private ViewTreeObserver.OnPreDrawListener firstFrame;
 
     public static UiNavigation install(Activity activity, int selected,
                                         @Nullable DestinationListener listener) {
@@ -52,12 +58,14 @@ public final class UiNavigation {
         navigation.binding.uiNavigationContent.addView(page,
             new FrameLayout.LayoutParams(-1, -1));
         activity.setContentView(navigation.binding.getRoot());
+        navigation.synchronizeFirstFrame();
         ((LifecycleOwner) activity).getLifecycle().addObserver((androidx.lifecycle.LifecycleEventObserver)
             (owner, event) -> {
                 // Termux consumes its launch Intent when connecting to the session service.
                 Intent intent = activity.getIntent();
                 if (event == Lifecycle.Event.ON_RESUME) {
-                    navigation.refreshOptionalDestinations();
+                    navigation.updateConfiguration();
+                    navigation.synchronizeFirstFrame();
                     navigation.applySystemBars();
                     navigation.binding.getRoot().post(navigation::applySystemBars);
                 }
@@ -66,6 +74,12 @@ public final class UiNavigation {
                     intent.removeExtra(EXTRA_CONTENT_TRANSITION);
                     activity.overridePendingTransition(0, 0);
                     navigation.animateContentChange();
+                }
+                if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_DESTROY) {
+                    navigation.clearFirstFrameListener();
+                    navigation.pendingContentAnimation = false;
+                    navigation.binding.uiNavigationContent.animate().cancel();
+                    navigation.binding.uiNavigationContent.setAlpha(1f);
                 }
             });
         return navigation;
@@ -102,13 +116,33 @@ public final class UiNavigation {
         // The shell already reserves system bars; Material must not pad the menu a second time.
         ViewCompat.setOnApplyWindowInsetsListener(binding.localGamesNavigation,
             (view, insets) -> insets);
-        ViewCompat.setOnApplyWindowInsetsListener(binding.localGamesTopTabs, (view, insets) -> {
-            dispatchedStatusBarInsetPx = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
-            dispatchedLandscape = isLandscape();
-            applyTopTabHeight();
-            return insets;
-        });
         updateConfiguration();
+    }
+
+    private void synchronizeFirstFrame() {
+        clearFirstFrameListener();
+        firstFrame = () -> {
+            // Android can finish fixed rotation only after the first draw. Root Activities
+            // inherit their launch direction in the manifest; never await a target here.
+            if (landscape != isLandscape()) {
+                updateConfiguration();
+                return false; // Re-measure the new toolbar host before exposing its first frame.
+            }
+            clearFirstFrameListener();
+            if (pendingContentAnimation) {
+                pendingContentAnimation = false;
+                animateContentChange();
+            }
+            return true;
+        };
+        binding.getRoot().getViewTreeObserver().addOnPreDrawListener(firstFrame);
+    }
+
+    private void clearFirstFrameListener() {
+        if (firstFrame != null && binding.getRoot().getViewTreeObserver().isAlive()) {
+            binding.getRoot().getViewTreeObserver().removeOnPreDrawListener(firstFrame);
+        }
+        firstFrame = null;
     }
 
     private void applySystemBars() {
@@ -162,6 +196,10 @@ public final class UiNavigation {
     }
 
     public void animateContentChange() {
+        if (firstFrame != null) {
+            pendingContentAnimation = true;
+            return;
+        }
         binding.uiNavigationContent.animate().cancel();
         binding.uiNavigationContent.setAlpha(0f);
         binding.uiNavigationContent.animate().alpha(1f).setDuration(140).start();
@@ -178,6 +216,14 @@ public final class UiNavigation {
         } finally {
             updating = false;
         }
+        revealSelectedToolbarTab();
+    }
+
+    /** Merge root tabs into page actions; pages without actions use the shared toolbar. */
+    public void setLandscapeToolbar(@Nullable Toolbar toolbar) {
+        if (landscapeToolbar == toolbar) return;
+        landscapeToolbar = toolbar;
+        updateConfiguration();
     }
 
     public void setVisible(boolean visible) {
@@ -203,40 +249,97 @@ public final class UiNavigation {
 
     public void updateConfiguration() {
         refreshOptionalDestinations();
-        boolean next = isLandscape();
-        if (landscape != next) dispatchedStatusBarInsetPx = -1;
-        landscape = next;
+        landscape = isLandscape();
+        updateToolbarTabs();
+        binding.uiNavigationToolbar.setVisibility(visible && landscape && landscapeToolbar == null
+            ? View.VISIBLE : View.GONE);
         binding.localGamesTopTabs.setVisibility(visible && landscape ? View.VISIBLE : View.GONE);
         binding.localGamesNavigation.setVisibility(visible && !landscape ? View.VISIBLE : View.GONE);
         binding.localGamesNavigationDivider.setVisibility(visible && !landscape ? View.VISIBLE : View.GONE);
-        if (visible && landscape) {
-            applyTopTabHeight();
-            ViewCompat.requestApplyInsets(binding.localGamesTopTabs);
-            binding.localGamesTopTabs.post(this::applyTopTabHeight);
-        }
     }
 
     private boolean isLandscape() {
         return activity.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
     }
 
-    @SuppressLint({"DiscouragedApi", "InternalInsetResource"})
-    private void applyTopTabHeight() {
-        if (!visible || !isLandscape()) return;
-        int insets = TopTabBarHeight.usableCachedInset(dispatchedStatusBarInsetPx,
-            dispatchedLandscape, true);
-        int resource = 0;
-        for (String name : TopTabBarHeight.statusBarResourceNames(true)) {
-            int id = activity.getResources().getIdentifier(name, "dimen", "android");
-            if (id > 0) resource = activity.getResources().getDimensionPixelSize(id);
-            if (resource > 0) break;
+    private boolean isToolbarTabsAttached() {
+        return toolbarTabs != null && toolbarTabs.getParent() instanceof Toolbar;
+    }
+
+    private void updateToolbarTabs() {
+        boolean embed = visible && landscape;
+        Toolbar target = embed && landscapeToolbar != null ? landscapeToolbar : binding.uiNavigationToolbar;
+        if (toolbarTabs == null) {
+            toolbarTabs = new ToolbarTabs(binding.getRoot().getContext());
+            toolbarTabs.setHorizontalScrollBarEnabled(false);
+            toolbarTabs.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            toolbarTabs.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            toolbarTabs.setSmoothScrollingEnabled(false);
+            toolbarTabs.addOnLayoutChangeListener((view, l, t, r, b, ol, ot, or, ob) -> {
+                if (r - l != or - ol) revealSelectedToolbarTab();
+            });
         }
-        int height = TopTabBarHeight.resolve(insets, resource,
-            activity.getResources().getDimensionPixelSize(R.dimen.local_games_top_tabs_fallback_height));
-        ViewGroup.LayoutParams params = binding.localGamesTopTabs.getLayoutParams();
-        if (params.height != height) {
-            params.height = height;
-            binding.localGamesTopTabs.setLayoutParams(params);
+        if (binding.localGamesTopTabs.getParent() != toolbarTabs) {
+            ((ViewGroup) binding.localGamesTopTabs.getParent()).removeView(binding.localGamesTopTabs);
+            toolbarTabs.addView(binding.localGamesTopTabs, new FrameLayout.LayoutParams(-2, -1));
+            int width = activity.getResources().getDimensionPixelSize(R.dimen.local_games_menu_row_min_height);
+            int pad = Math.round(12 * activity.getResources().getDisplayMetrics().density);
+            for (View tab : topTabs()) {
+                ViewGroup.LayoutParams params = tab.getLayoutParams();
+                params.width = width;
+                tab.setLayoutParams(params);
+                tab.setPadding(pad, pad, pad, pad);
+            }
+        }
+        if (toolbarTabs.getParent() != target) {
+            if (toolbarTabs.getParent() instanceof ViewGroup) {
+                ((ViewGroup) toolbarTabs.getParent()).removeView(toolbarTabs);
+            }
+            // Toolbar measures its action menu first, leaving the remainder for root tabs.
+            target.addView(toolbarTabs, new Toolbar.LayoutParams(-1,
+                activity.getResources().getDimensionPixelSize(R.dimen.local_games_toolbar_height),
+                Gravity.LEFT | Gravity.CENTER_VERTICAL));
+        }
+        if (embed) revealSelectedToolbarTab();
+    }
+
+    private void revealSelectedToolbarTab() {
+        if (!visible || !landscape || !isToolbarTabsAttached()) return;
+        binding.localGamesTopTabs.post(() -> {
+            if (!visible || !landscape || !isToolbarTabsAttached()) return;
+            for (View tab : topTabs()) if (tab.isSelected() && tab.getVisibility() == View.VISIBLE) {
+                tab.requestRectangleOnScreen(new Rect(0, 0, tab.getWidth(), tab.getHeight()), true);
+                break;
+            }
+        });
+    }
+
+    /** Toolbar measures custom views before its title; reserve room for selection counts. */
+    private static final class ToolbarTabs extends HorizontalScrollView {
+        ToolbarTabs(android.content.Context context) { super(context); }
+
+        @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            if (getParent() instanceof Toolbar && MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
+                Toolbar toolbar = (Toolbar) getParent();
+                CharSequence title = toolbar.getTitle();
+                if (title != null && title.length() > 0) {
+                    for (int i = 0; i < toolbar.getChildCount(); i++) {
+                        View child = toolbar.getChildAt(i);
+                        if (!(child instanceof TextView) || child.getVisibility() == View.GONE
+                                || !title.equals(((TextView) child).getText())) continue;
+                        TextView text = (TextView) child;
+                        int titleWidth = (int) Math.ceil(android.text.Layout.getDesiredWidth(title, text.getPaint()))
+                            + text.getPaddingLeft() + text.getPaddingRight()
+                            + toolbar.getTitleMarginStart() + toolbar.getTitleMarginEnd();
+                        int available = MeasureSpec.getSize(widthMeasureSpec);
+                        int target = getResources().getDimensionPixelSize(R.dimen.local_games_menu_row_min_height);
+                        int reserve = Math.min(titleWidth, Math.max(0, available - target));
+                        widthMeasureSpec = MeasureSpec.makeMeasureSpec(available - reserve, MeasureSpec.getMode(widthMeasureSpec));
+                        break;
+                    }
+                }
+            }
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
         }
     }
 

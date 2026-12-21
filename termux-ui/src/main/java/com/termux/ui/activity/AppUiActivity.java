@@ -6,7 +6,7 @@ import android.content.Intent;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.termux.ui.platform.OrientationPreference;
+import com.termux.ui.platform.AppUiOrientation;
 import com.termux.ui.platform.UiThemePreference;
 import com.termux.ui.R;
 
@@ -14,10 +14,10 @@ import com.termux.ui.R;
 public abstract class AppUiActivity extends AppCompatActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
+        applyAppOrientation();
         UiThemePreference.applyTo(this);
         super.onCreate(savedInstanceState);
         UiThemePreference.applyPalette(this);
-        applyAppOrientation();
     }
 
     @Override
@@ -41,6 +41,6 @@ public abstract class AppUiActivity extends AppCompatActivity {
     }
 
     protected void applyAppOrientation() {
-        setRequestedOrientation(OrientationPreference.load(this).getRequestedOrientation());
+        AppUiOrientation.apply(this);
     }
 }

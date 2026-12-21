@@ -89,7 +89,9 @@ public class DesktopNativeEntriesTest {
             }
             assertEquals(new HashSet<>(EXPECTED), types);
             assertNull(activity.findViewById(R.id.desktop_add_card));
-            assertTrue(((TextView)activity.findViewById(R.id.desktop_count)).getText().toString().endsWith("4"));
+            Toolbar toolbar = activity.findViewById(R.id.desktop_toolbar);
+            assertEquals(activity.getString(R.string.collection_mode_native),
+                ((TextView)toolbar.findViewById(R.id.collection_runtime_label)).getText().toString());
             Map<String, byte[]> before = bytes(paths);
             View first = grid.getChildAt(0);
             refresh(activity);
