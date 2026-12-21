@@ -1,0 +1,21 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "complete-hangover-dxvk-readiness",
+  "reviewer": "direct_self_review",
+  "decision": "APPROVED_LOCAL_IMPLEMENTATION",
+  "findings": [],
+  "reviewed": [
+    "Hangover Unix 架构与 Windows PE ABI 分离，x64/x86、ARM64EC/ARM64X 实际文件校验",
+    "冻结、准备、重装刷新及启动的 translator 传递",
+    "手动导入的文件布局、符号链接、PE边界及DLL标志校验",
+    "Turnip正常ENQUEUE路径、新immutable目录与安装假成功的有限失败",
+    "glibc保留原始归档，普通Wine保持x64和独立Box64",
+    "源文件哈希见evidence/source-hashes.json"
+  ],
+  "limitations": [
+    "候选 APK 未安装，界面与完整游戏渲染待人工验证",
+    "ARM64EC导入回归使用合成PE头；不声称现有目录已经供应ARM64EC网络组件",
+    "OpenSpec CLI/Harness严格门禁不可用",
+    "产品文档等待最终验收"
+  ]
+}

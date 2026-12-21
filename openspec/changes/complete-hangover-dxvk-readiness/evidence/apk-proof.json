@@ -1,0 +1,14 @@
+{
+  "filename": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "artifact": "/home/user/workspace/artifacts/proot-turnip/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "bytes": 52940636,
+  "sha256": "a0dae7bcbc965407bd7f15b814e5e84ac35345842f98a1797238eaca7839ed26",
+  "same_signer_as_gradle_apk": true,
+  "testOnly": false,
+  "alignment": "16KiB",
+  "all_app_payloads_byte_identical": true,
+  "packaged_turnip_versions": 6,
+  "dxvk_abi_validator_packaged": true,
+  "installed_on_device": false,
+  "native": "Existing X11 native output reused; no native source changes"
+}

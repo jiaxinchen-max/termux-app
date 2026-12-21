@@ -60,6 +60,46 @@ public class ProotBindingResolverTest {
         resolver.validate(bindings);
         assertArrayEquals(new byte[]{7}, Files.readAllBytes(prefix.toPath()));
     }
+    @Test public void hangoverEcChoiceSurvivesPreparationAndExplicitComponentReplacement() throws Exception {
+        File files = temp.newFolder();
+        com.termux.ui.data.GameStoragePaths paths = new com.termux.ui.data.GameStoragePaths(files);
+        File install = new com.termux.ui.components.ComponentStoragePaths(files).getInstallDirectory();
+        File old = version(install, "ec-one", 1, SHA); pointer(install, "ec-one");
+        addEc(old);
+        RuntimeProfile hangover = new RuntimeProfile("game", "rootfs_hangover_11.16", "rootfs-llvmpipe", ID,
+            "pulseaudio", "1280x720", "INTERMEDIATE", Collections.emptyMap(), "xinput", LaunchExecutionMode.APP_SHELL,
+            Collections.emptyMap(), GameRuntimeBackendType.ROOTFS_PROOT, "ubuntu-26.04-games-rootfs", "hangover");
+        ProotBindingResolver resolver = new ProotBindingResolver(install);
+        List<ProotComponentBinding> bindings = resolver.freeze(hangover, paths);
+        assertEquals(2, bindings.size());
+        assertEquals("dxvk/arm64ec", bindings.get(0).getContentRelativePath());
+        assertEquals(ProotComponentBinding.Role.DXVK32, bindings.get(1).getRole());
+        File manifest = new File(paths.getSharedRootfsDirectory(), "etc/wine-runtime.properties");
+        manifest.getParentFile().mkdirs();
+        Files.write(manifest.toPath(), "schemaVersion=3\nlayout=external-components-v1\nbaseImage=ubuntu:resolute\nrecipeVersion=13\n".getBytes("UTF-8"));
+        ProotPreparedRuntime.configurations(paths).write("hangover", new com.termux.ui.wine.domain.ProotBindingSnapshot(
+            hangover.getWinePackage(), ID, com.termux.ui.wine.domain.RuntimeTranslator.HANGOVER, "", SHA, bindings));
+        ProotPreparedRuntime.require(paths, hangover);
+        File replacement = version(install, "ec-two", 1, SHA); addEc(replacement); pointer(install, "ec-two");
+        // Frozen identity is stable until explicit component maintenance refreshes it.
+        assertEquals(old.getCanonicalPath(), ProotPreparedRuntime.require(paths, hangover).getBindings().get(0).getVersionDirectory());
+        new com.termux.ui.components.install.ComponentMaintenance(files).refreshProotBindings(ID);
+        bindings = ProotPreparedRuntime.require(paths, hangover).getBindings();
+        assertEquals(replacement.getCanonicalPath(), bindings.get(0).getVersionDirectory());
+        assertEquals("dxvk/arm64ec", bindings.get(0).getContentRelativePath());
+        assertEquals(com.termux.ui.wine.domain.RuntimeTranslator.HANGOVER,
+            ProotPreparedRuntime.configurations(paths).read("hangover").getTranslator());
+        final List<ProotComponentBinding> ecBindings = bindings;
+        assertThrows(IOException.class, () -> resolver.validate(ecBindings, com.termux.ui.wine.domain.RuntimeTranslator.BOX64));
+    }
+    private void addEc(File version) throws Exception {
+        File ec = new File(version, "dxvk/arm64ec"); assertTrue(ec.mkdirs());
+        for (String name : new String[]{"d3d11.dll", "dxgi.dll"}) {
+            byte[] bytes = Files.readAllBytes(new File(version, "dxvk/x64/" + name).toPath());
+            bytes[68] = 0x41; bytes[69] = (byte)0xa6;
+            Files.write(new File(ec, name).toPath(), bytes);
+        }
+    }
     @Test(expected = IOException.class) public void missingFrozenVersionFailsRatherThanFollowingActive() throws Exception {
         File install = temp.newFolder();
         File old = version(install, "v1-aaaa", 1, SHA);
@@ -132,10 +172,15 @@ public class ProotBindingResolverTest {
             installPayload(root, "rootfs_box64_0.4.4", "one", "bin/box64");
         }
         File dir = new File(root, ID + "/versions/" + name);
-        for (String relative : new String[]{"dxvk/x64/d3d11.dll", "dxvk/x32/d3d11.dll"}) {
-            File f = new File(dir, relative);
-            f.getParentFile().mkdirs();
-            Files.write(f.toPath(), new byte[]{1});
+        for (String bits : new String[]{"x64", "x32"}) {
+            for (String dll : new String[]{"d3d11.dll", "dxgi.dll"}) {
+                File f = new File(dir, "dxvk/" + bits + "/" + dll);
+                f.getParentFile().mkdirs();
+                byte[] pe = new byte[128]; pe[0]='M';pe[1]='Z';pe[60]=64;pe[64]='P';pe[65]='E';pe[87]=0x20;
+                pe[68] = (byte)(bits.equals("x64") ? 0x64 : 0x4c);
+                pe[69] = (byte)(bits.equals("x64") ? 0x86 : 0x01);
+                Files.write(f.toPath(), pe);
+            }
         }
         Properties receipt = new Properties();
         receipt.setProperty("schemaVersion", "1"); receipt.setProperty("packageName", ID);

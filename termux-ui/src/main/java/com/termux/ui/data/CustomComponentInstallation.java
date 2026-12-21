@@ -39,7 +39,10 @@ public final class CustomComponentInstallation {
             case WINE: return file(root, "bin/wine") && file(root, "bin/wineboot") && file(root, "bin/wineserver") &&
                 (new File(root, "lib/wine").isDirectory() || new File(root, "lib64/wine").isDirectory());
             case BOX64: return file(root, "bin/box64");
-            case DXVK: return file(root, "x64/d3d11.dll") && file(root, "x64/dxgi.dll") && file(root, "x32/d3d11.dll") && file(root, "x32/dxgi.dll");
+            case DXVK: return ((file(root, "x64/d3d11.dll") && file(root, "x64/dxgi.dll")) ||
+                (component.getBackendType() == GameRuntimeBackendType.ROOTFS_PROOT &&
+                    file(root, "arm64ec/d3d11.dll") && file(root, "arm64ec/dxgi.dll"))) &&
+                file(root, "x32/d3d11.dll") && file(root, "x32/dxgi.dll");
             case VKD3D: return file(root, "x64/d3d12.dll") && file(root, "x64/d3d12core.dll") && file(root, "x86/d3d12.dll") && file(root, "x86/d3d12core.dll");
             case TURNIP: return file(root, "lib/libvulkan_freedreno.so");
             default: return false;

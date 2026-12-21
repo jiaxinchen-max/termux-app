@@ -114,10 +114,6 @@ public final class RootfsProotBackend implements GameRuntimeBackend {
         if (paths != null && com.termux.ui.wine.domain.OpenGLComponents.isWineD3d(profile.getDxWrapper()) &&
             GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths) != com.termux.ui.wine.domain.RuntimeTranslator.BOX64)
             throw new IllegalArgumentException("wined3d_requires_box64");
-        if (GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths) ==
-                com.termux.ui.wine.domain.RuntimeTranslator.HANGOVER &&
-                !"rootfs-wined3d".equals(profile.getDxWrapper()))
-            throw new IllegalArgumentException("dx_wrapper_hangover_architecture_unsupported");
         String runtime = profile.getWinePackage();
         String graphics = profile.getGraphicsDriver();
         String dx = profile.getDxWrapper();

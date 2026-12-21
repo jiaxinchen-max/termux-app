@@ -63,7 +63,7 @@ public final class ProotPreparedRuntime {
             throw new IOException("rootfs_configuration_recipe_invalid");
         }
         new ProotBindingResolver(new ComponentStoragePaths(paths.getTermuxPrefixDirectory().getParentFile()).getInstallDirectory())
-            .validate(snapshot.getBindings());
+            .validate(snapshot.getBindings(), snapshot.getTranslator());
         return snapshot;
     }
 

@@ -347,6 +347,7 @@ MANIFEST_SCHEMA=$(manifest_value schemaVersion 2>/dev/null) || terminal_failure 
     [ "$(manifest_value recipeVersion 2>/dev/null)" = 13 ] || terminal_failure rootfs_ubuntu_setup_required
 . "$(dirname "$SCRIPT_PATH")/opengl_runtime.sh"
 . "$(dirname "$SCRIPT_PATH")/proot_turnip_runtime.sh"
+. "$(dirname "$SCRIPT_PATH")/proot_dxvk_runtime.sh"
 case "$MANIFEST_SCHEMA" in 1|2|3) ;; *) terminal_failure rootfs_runtime_manifest_unsupported ;; esac
 if [ "$MANIFEST_SCHEMA" != 1 ]; then
     [ "$(manifest_value runtimeBackend 2>/dev/null)" = rootfs_proot ] || terminal_failure rootfs_runtime_backend_mismatch
@@ -396,9 +397,6 @@ configure_hangover_emulator() {
 
 resolve_rootfs_translator
 configure_hangover_emulator
-if [ "$RUNTIME_TRANSLATOR" = hangover ] && [ "$DX_WRAPPER" != rootfs-wined3d ]; then
-    terminal_failure dx_wrapper_hangover_architecture_unsupported
-fi
 
 ROOT_CANONICAL=$(realpath "$GAME_ROOT" 2>/dev/null) || terminal_failure game_root_unreadable null true
 # The reserved built-in entry is resolved by Wine, never against the host game directory.
@@ -727,6 +725,12 @@ case "$DX_WRAPPER" in
             done
             [ "$dxvk_arch_count" -gt 0 ] || terminal_failure rootfs_dxvk_payload_missing null true
         done
+        DXVK_ARCH64=$(proot_dxvk_validate_directory "$DXVK_SYSTEM32" 64 "$RUNTIME_TRANSLATOR") || \
+            terminal_failure rootfs_dxvk_architecture_mismatch null true
+        DXVK_ARCH32=$(proot_dxvk_validate_directory "$DXVK_SYSWOW64" 32 "$RUNTIME_TRANSLATOR") || \
+            terminal_failure rootfs_dxvk_architecture_mismatch null true
+        printf 'PRoot DXVK: component=%s translator=%s system32=%s syswow64=%s\n' \
+            "$DX_WRAPPER" "$RUNTIME_TRANSLATOR" "$DXVK_ARCH64" "$DXVK_ARCH32" >> "$LOG_PATH"
         clear_rootfs_dx_dlls
         mkdir -p "$PREFIX_PATH/drive_c/windows/system32" "$PREFIX_PATH/drive_c/windows/syswow64"
         DXVK_FILE_COUNT=0

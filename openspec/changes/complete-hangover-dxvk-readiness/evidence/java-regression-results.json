@@ -1,0 +1,210 @@
+{
+  "suites": [
+    {
+      "name": "com.termux.ui.wine.service.TurnipPreparationReadinessTest",
+      "tests": "3",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:42",
+      "hostname": "tpl-0dd3",
+      "time": "0.895"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.GameRuntimeBackendTest",
+      "tests": "12",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:14",
+      "hostname": "tpl-0dd3",
+      "time": "0.05"
+    },
+    {
+      "name": "com.termux.ui.wine.data.ProotBindingStoreTest",
+      "tests": "6",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:41",
+      "hostname": "tpl-0dd3",
+      "time": "0.016"
+    },
+    {
+      "name": "com.termux.ui.components.install.OpenGLComponentExtractorTest",
+      "tests": "10",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:16",
+      "hostname": "tpl-0dd3",
+      "time": "22.827"
+    },
+    {
+      "name": "com.termux.ui.components.install.ComponentInstallerRuntimeLinkTest",
+      "tests": "6",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:15",
+      "hostname": "tpl-0dd3",
+      "time": "0.496"
+    },
+    {
+      "name": "com.termux.ui.components.install.ComponentInstallerTest",
+      "tests": "11",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:15",
+      "hostname": "tpl-0dd3",
+      "time": "0.523"
+    },
+    {
+      "name": "com.termux.ui.wine.service.RootfsRuntimeComponentPreparerTest",
+      "tests": "7",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:42",
+      "hostname": "tpl-0dd3",
+      "time": "0.153"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.ProotRendererChangeTest",
+      "tests": "7",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:42",
+      "hostname": "tpl-0dd3",
+      "time": "0.007"
+    },
+    {
+      "name": "com.termux.ui.components.install.ComponentMaintenanceTest",
+      "tests": "6",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:16",
+      "hostname": "tpl-0dd3",
+      "time": "0.076"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.ProotTurnipTest",
+      "tests": "5",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:42",
+      "hostname": "tpl-0dd3",
+      "time": "0.027"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.ProotDxvkPayloadTest",
+      "tests": "8",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:42",
+      "hostname": "tpl-0dd3",
+      "time": "0.033"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.OpenGLComponentsTest",
+      "tests": "6",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:41",
+      "hostname": "tpl-0dd3",
+      "time": "0.032"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.ProotPreparedRuntimeTest",
+      "tests": "8",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:42",
+      "hostname": "tpl-0dd3",
+      "time": "0.061"
+    },
+    {
+      "name": "com.termux.ui.domain.CustomComponentBackendContractTest",
+      "tests": "10",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:39",
+      "hostname": "tpl-0dd3",
+      "time": "0.026"
+    },
+    {
+      "name": "com.termux.ui.data.CustomComponentInstallationTest",
+      "tests": "3",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:39",
+      "hostname": "tpl-0dd3",
+      "time": "0.016"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.ProotDependencyResolverTest",
+      "tests": "5",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:42",
+      "hostname": "tpl-0dd3",
+      "time": "0.001"
+    },
+    {
+      "name": "com.termux.ui.wine.importer.ProotContainerEntryTest",
+      "tests": "3",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:41",
+      "hostname": "tpl-0dd3",
+      "time": "0.039"
+    },
+    {
+      "name": "com.termux.ui.activity.RuntimeComponentVersionsTest",
+      "tests": "10",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:15",
+      "hostname": "tpl-0dd3",
+      "time": "0.082"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.ProotBindingResolverTest",
+      "tests": "7",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:41",
+      "hostname": "tpl-0dd3",
+      "time": "0.162"
+    },
+    {
+      "name": "com.termux.ui.domain.CustomComponentBinaryValidationTest",
+      "tests": "10",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:20:39",
+      "hostname": "tpl-0dd3",
+      "time": "0.846"
+    }
+  ],
+  "totals": {
+    "tests": 143,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0
+  }
+}

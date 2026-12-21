@@ -134,6 +134,11 @@ public final class ComponentInstaller {
             ensureDirectory(versions);
             String versionDirectoryName = versionDirectoryName(task) + (fresh ? "-" + task.getTaskId() : "");
             File versionDirectory = new File(versions, versionDirectoryName);
+            if (turnip && versionDirectory.exists() &&
+                    !com.termux.ui.wine.domain.TurnipComponents.isReady(versionDirectory)) {
+                versionDirectoryName += "-" + task.getTaskId();
+                versionDirectory = new File(versions, versionDirectoryName);
+            }
             if (versionDirectory.exists()) {
                 if (!validReceipt(versionDirectory, task)) {
                     throw new ComponentInstallException("version_directory_conflict",
@@ -364,6 +369,9 @@ public final class ComponentInstaller {
             component.getVersion() != task.getVersion()) {
             return false;
         }
+        if (com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(task.getPackageName()) &&
+                (!component.getSha256().equals(task.getSha256()) ||
+                    !com.termux.ui.wine.domain.TurnipComponents.isReady(component.getDirectory()))) return false;
         if (com.termux.ui.wine.domain.OpenGLComponents.contains(task.getPackageName())) {
             if (!component.getSha256().equals(task.getSha256())) return false;
             try { com.termux.ui.wine.domain.OpenGLComponents.validatePayload(component.getDirectory(), task.getPackageName()); }

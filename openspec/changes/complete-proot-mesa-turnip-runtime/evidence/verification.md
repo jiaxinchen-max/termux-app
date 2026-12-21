@@ -1,3 +1,5 @@
+> 历史记录：此前整体禁止 Hangover 使用 x64 DXVK 的判断已由 `complete-hangover-dxvk-readiness` 修正；此文件其余内容保留原轮次证据，不代表本轮验证。
+
 # 验证记录
 
 - 基线：018b2ad0daa430fde10d684cc998019fdb986262，与修复开始时 origin/master-x11-submodule-tmp 一致。

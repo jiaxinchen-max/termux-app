@@ -169,12 +169,14 @@ require_wine_abi() {
 }
 require_pe() {
     pe_file=$1 expected_machine=$2
+    [ -f "$pe_file" ] && [ ! -L "$pe_file" ] || fail custom_component_not_pe_dll 64
     magic=$(od -An -tx1 -N 2 "$pe_file" | tr -d ' \n')
     [ "$magic" = 4d5a ] || fail custom_component_not_pe_dll 64
     # PE's e_lfanew is a little-endian 32-bit offset, independent of the host architecture.
     set -- $(od -An -tu1 -j 60 -N 4 "$pe_file")
     [ "$#" = 4 ] || fail custom_component_not_pe_dll 64
     pe_offset=$(($1 + $2 * 256 + $3 * 65536 + $4 * 16777216))
+    [ "$pe_offset" -ge 64 ] && [ "$pe_offset" -le "$(($(wc -c < "$pe_file") - 24))" ] || fail custom_component_not_pe_dll 64
     pe_signature=$(od -An -tx1 -j "$pe_offset" -N 6 "$pe_file" | tr -d ' \n')
     [ "$pe_signature" = "50450000$expected_machine" ] || fail custom_component_dll_arch_mismatch 64
     set -- $(od -An -tu1 -j "$((pe_offset + 22))" -N 2 "$pe_file")
@@ -218,25 +220,44 @@ case "$KIND" in
         ;;
     dxvk|vkd3d)
         if [ "$KIND" = dxvk ]; then probe_dll=d3d11.dll; low_dest=x32; else probe_dll=d3d12.dll; low_dest=x86; fi
-        find "$EXTRACT" -type f -path "*/x64/$probe_dll" > "$STAGE_DIR/matches"
-        [ "$(wc -l < "$STAGE_DIR/matches" | tr -d ' ')" = 1 ] || fail custom_component_dll_layout_invalid 64
-        IFS= read -r probe_path < "$STAGE_DIR/matches"
-        dll_root=${probe_path%/x64/*}
-        # DXVK upstream uses x32, some packages use x86. Reject ambiguous layouts.
+        if [ "$KIND" = dxvk ] && [ "$RUNTIME_BACKEND" = rootfs_proot ]; then
+            find "$EXTRACT" -type f \( -path "*/x64/$probe_dll" -o -path "*/arm64ec/$probe_dll" \) > "$STAGE_DIR/matches"
+            sed -e "s@/x64/$probe_dll\$@@" -e "s@/arm64ec/$probe_dll\$@@" "$STAGE_DIR/matches" | sort -u > "$STAGE_DIR/roots"
+        else
+            find "$EXTRACT" -type f -path "*/x64/$probe_dll" > "$STAGE_DIR/matches"
+            sed "s@/x64/$probe_dll\$@@" "$STAGE_DIR/matches" > "$STAGE_DIR/roots"
+        fi
+        [ "$(wc -l < "$STAGE_DIR/roots" | tr -d ' ')" = 1 ] || fail custom_component_dll_layout_invalid 64
+        IFS= read -r dll_root < "$STAGE_DIR/roots"
         if [ -d "$dll_root/x32" ] && [ -d "$dll_root/x86" ]; then fail custom_component_dll_layout_ambiguous 64; fi
         if [ -d "$dll_root/x32" ]; then low_source=x32; else low_source=x86; fi
-        [ -f "$dll_root/$low_source/$probe_dll" ] || fail custom_component_dll_layout_invalid 64
-        if [ "$KIND" = dxvk ]; then
-            [ -f "$dll_root/x64/dxgi.dll" ] && [ -f "$dll_root/$low_source/dxgi.dll" ] || fail custom_component_dll_layout_invalid 64
-        else
-            [ -f "$dll_root/x64/d3d12core.dll" ] && [ -f "$dll_root/$low_source/d3d12core.dll" ] || fail custom_component_dll_layout_invalid 64
+        high_arches=
+        [ ! -d "$dll_root/x64" ] || high_arches=x64
+        if [ "$KIND" = dxvk ] && [ "$RUNTIME_BACKEND" = rootfs_proot ] && [ -d "$dll_root/arm64ec" ]; then
+            high_arches="${high_arches:+$high_arches }arm64ec"
         fi
-        for architecture in "$low_source" x64; do
-            if [ "$architecture" = x64 ]; then output_arch=x64; machine=6486; else output_arch=$low_dest; machine=4c01; fi
+        for architecture in "$low_source" $high_arches; do
+            [ "$(realpath "$dll_root/$architecture")" = "$dll_root/$architecture" ] || fail custom_archive_unsafe_link 64
+            [ -f "$dll_root/$architecture/$probe_dll" ] || fail custom_component_dll_layout_invalid 64
+            if [ "$KIND" = dxvk ]; then additional=dxgi.dll; else additional=d3d12core.dll; fi
+            [ -f "$dll_root/$architecture/$additional" ] || fail custom_component_dll_layout_invalid 64
+            case "$architecture" in
+                x64) output_arch=x64; machine=6486 ;;
+                arm64ec) output_arch=arm64ec; machine=41a6 ;;
+                *) output_arch=$low_dest; machine=4c01 ;;
+            esac
             mkdir "$PUBLISH/$output_arch"
-            find "$dll_root/$architecture" -maxdepth 1 -type f -name '*.dll' > "$STAGE_DIR/dlls"
+            find "$dll_root/$architecture" -maxdepth 1 -name '*.dll' > "$STAGE_DIR/dlls"
             while IFS= read -r dll; do
-                require_pe "$dll" "$machine"
+                dll_machine=$machine
+                if [ "$architecture" = arm64ec ]; then
+                    set -- $(od -An -tu1 -j60 -N4 "$dll")
+                    [ "$#" = 4 ] || fail custom_component_not_pe_dll 64
+                    ec_offset=$(($1 + $2 * 256 + $3 * 65536 + $4 * 16777216))
+                    ec_machine=$(od -An -tx1 -j "$((ec_offset + 4))" -N2 "$dll" | tr -d ' \n')
+                    case "$ec_machine" in 41a6|4ea6) dll_machine=$ec_machine ;; *) fail custom_component_dll_arch_mismatch 64 ;; esac
+                fi
+                require_pe "$dll" "$dll_machine"
                 cp "$dll" "$PUBLISH/$output_arch/"
             done < "$STAGE_DIR/dlls"
         done

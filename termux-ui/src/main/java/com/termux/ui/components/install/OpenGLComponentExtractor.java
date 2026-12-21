@@ -30,7 +30,7 @@ public final class OpenGLComponentExtractor {
         if (com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(id)) {
             unpackTar(archive, raw, control);
             String nestedName = "glibc/opt/libs/mesa/" + id.substring(7) + ".7z";
-            File nested = new File(raw, nestedName);
+            File nested = new File(raw.getCanonicalFile(), nestedName);
             if (!nested.isFile() || !nested.getAbsoluteFile().equals(nested.getCanonicalFile()))
                 throw new IOException("turnip_archive_missing");
             extractSevenZip(nested, destination, raw, id, control);

@@ -30,13 +30,18 @@ public final class ProotBindingResolver {
             if (id.equals(RootfsSetupRecipe.IMAGE_COMPONENT)) continue; // installed in guest /usr
             InstalledComponent component = installations.read(id).getActive()
                 .orElseThrow(() -> new IOException("rootfs_component_prepare_required:" + id));
-            result.addAll(bind(component));
+            result.addAll(bind(component, GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths)));
         }
         return ProotComponentBinding.immutableBindings(result);
     }
 
     /** Resolve only the explicitly replaced component; other frozen identities stay unchanged. */
     public List<ProotComponentBinding> bind(InstalledComponent component) throws IOException {
+        return bind(component, com.termux.ui.wine.domain.RuntimeTranslator.BOX64);
+    }
+
+    public List<ProotComponentBinding> bind(InstalledComponent component,
+            com.termux.ui.wine.domain.RuntimeTranslator translator) throws IOException {
         List<ProotComponentBinding> result = new ArrayList<>();
         String id = component.getPackageName();
             if (com.termux.ui.wine.domain.TurnipComponents.uses(id)) {
@@ -56,11 +61,12 @@ public final class ProotBindingResolver {
             } else if (id.startsWith("custom-box64-")) {
                 add(result, component, component.getDirectory(), "/opt/box64/" + id,
                     ProotComponentBinding.Role.BOX64);
-            } else if (id.startsWith("custom-dxvk-")) {
-                add(result, component, new File(component.getDirectory(), "x64"), "/opt/dxvk/" + id + "/x64",
-                    ProotComponentBinding.Role.DXVK64);
-                add(result, component, new File(component.getDirectory(), "x32"), "/opt/dxvk/" + id + "/x32",
-                    ProotComponentBinding.Role.DXVK32);
+            } else if (com.termux.ui.wine.domain.ProotDxvkPayload.uses(id)) {
+                File[] directories = com.termux.ui.wine.domain.ProotDxvkPayload.resolve(component.getDirectory(), translator);
+                boolean custom = id.startsWith("custom-");
+                String target = (custom ? "/opt/dxvk/" : "/opt/games-runtime/") + id;
+                add(result, component, directories[0], target + (custom ? "/x64" : "/system32"), ProotComponentBinding.Role.DXVK64);
+                add(result, component, directories[1], target + (custom ? "/x32" : "/syswow64"), ProotComponentBinding.Role.DXVK32);
             } else if (id.equals(RootfsSetupRecipe.BOX64_WINE_COMPONENT)) {
                 add(result, component, contentRoot(component, "bin/wine64"),
                     "/opt/box64-wine", ProotComponentBinding.Role.WINE);
@@ -70,29 +76,24 @@ public final class ProotBindingResolver {
             } else if (ProotBox64Versions.isBuiltIn(id)) {
                 add(result, component, contentRoot(component, "bin/box64"),
                     "/opt/box64/" + id, ProotComponentBinding.Role.BOX64);
-            } else if (id.startsWith("rootfs_dxvk_") || com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(id)) {
-                File root = com.termux.ui.wine.domain.SharedDxvkComponents.isBuiltIn(id)
-                    ? com.termux.ui.wine.domain.SharedDxvkComponents.payloadRoot(component.getDirectory())
-                    : contentRoot(component, "x64/d3d11.dll");
-                File bits32 = new File(root, "x32");
-                if (!new File(bits32, "d3d11.dll").isFile()) bits32 = new File(root, "x86");
-                if (!new File(bits32, "d3d11.dll").isFile()) {
-                    throw new IOException("rootfs_dxvk_payload_incomplete:" + id);
-                }
-                add(result, component, new File(root, "x64"),
-                    "/opt/games-runtime/" + id + "/system32", ProotComponentBinding.Role.DXVK64);
-                add(result, component, bits32,
-                    "/opt/games-runtime/" + id + "/syswow64", ProotComponentBinding.Role.DXVK32);
             } else throw new IOException("rootfs_binding_component_unsupported:" + id);
         return ProotComponentBinding.immutableBindings(result);
     }
 
     public void validate(List<ProotComponentBinding> bindings) throws IOException {
+        validate(bindings, com.termux.ui.wine.domain.RuntimeTranslator.BOX64);
+    }
+
+    public void validate(List<ProotComponentBinding> bindings,
+            com.termux.ui.wine.domain.RuntimeTranslator translator) throws IOException {
         for (ProotComponentBinding b : ProotComponentBinding.immutableBindings(bindings)) {
             File content = b.validatePaths(installRoot);
             installations.readFrozen(b.getComponentId(), new File(b.getVersionDirectory()),
                 b.getVersion(), b.getSha256());
             validateTree(content);
+            if (com.termux.ui.wine.domain.ProotDxvkPayload.uses(b.getComponentId()))
+                com.termux.ui.wine.domain.ProotDxvkPayload.validateDirectory(content,
+                    b.getRole() == ProotComponentBinding.Role.DXVK64, translator);
             if (b.getRole() == ProotComponentBinding.Role.TURNIP)
                 com.termux.ui.wine.domain.TurnipComponents.validatePayload(new File(b.getVersionDirectory()));
         }

@@ -16,7 +16,13 @@ public final class TurnipComponents {
         if (!uses(id)) throw new IllegalArgumentException("turnip_component_unsupported");
         return "/opt/games-runtime/" + id + "/lib";
     }
+    public static boolean isReady(File directory) {
+        try { validatePayload(directory); return true; }
+        catch (IOException invalid) { return false; }
+    }
+
     public static void validatePayload(File directory) throws IOException {
+        directory = directory.getCanonicalFile();
         File file = new File(directory, "lib/libvulkan_freedreno.so");
         if (!file.isFile() || file.length() < 64 || !file.getAbsoluteFile().equals(file.getCanonicalFile()) ||
                 !file.getCanonicalPath().startsWith(directory.getCanonicalPath() + File.separator))

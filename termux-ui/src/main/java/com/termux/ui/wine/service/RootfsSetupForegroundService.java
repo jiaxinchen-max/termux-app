@@ -343,7 +343,7 @@ public final class RootfsSetupForegroundService extends Service {
                 if (!current.isBaseOnly()) {
                     com.termux.ui.wine.domain.ProotBindingSnapshot snapshot = taskBindings().read(current.getTaskId());
                     new com.termux.ui.wine.runtime.ProotBindingResolver(new ComponentStoragePaths(getFilesDir())
-                        .getInstallDirectory()).validate(snapshot.getBindings());
+                        .getInstallDirectory()).validate(snapshot.getBindings(), snapshot.getTranslator());
                     com.termux.ui.wine.runtime.ProotPreparedRuntime.configurations(paths)
                         .write(current.getContainerId(), snapshot);
                 }

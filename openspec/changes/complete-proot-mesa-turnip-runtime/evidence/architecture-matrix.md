@@ -1,3 +1,5 @@
+> 历史记录：此前整体禁止 Hangover 使用 x64 DXVK 的判断已由 `complete-hangover-dxvk-readiness` 修正；此文件其余内容保留原轮次证据，不代表本轮验证。
+
 # 架构与载荷核验
 
 | 组件/链路 | Unix 架构 | 加载方式 | Windows D3D 载荷 |

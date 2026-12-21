@@ -1048,10 +1048,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     private void renderDxFamily() {
         pageTitle(s(R.string.local_game_runtime_common_dx));
         boolean rootfs = profile.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT;
-        boolean hangover = rootfs && GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths)
-            == RuntimeTranslator.HANGOVER;
-        for (com.termux.ui.wine.domain.DxvkFamily family : hangover
-                ? new com.termux.ui.wine.domain.DxvkFamily[0] : com.termux.ui.wine.domain.DxvkFamily.values()) {
+        for (com.termux.ui.wine.domain.DxvkFamily family : com.termux.ui.wine.domain.DxvkFamily.values()) {
             String summary = componentSummary(CustomRuntimeComponent.Kind.DXVK);
             if (family != com.termux.ui.wine.domain.DxvkFamily.of(profile.getDxWrapper(), summary)) summary = "";
             addRow(family.displayName(), summary, true, view -> {

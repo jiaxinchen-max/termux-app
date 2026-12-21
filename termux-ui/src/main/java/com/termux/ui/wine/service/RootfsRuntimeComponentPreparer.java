@@ -167,8 +167,9 @@ final class RootfsRuntimeComponentPreparer {
             if (!rejected.isEmpty()) throw new IOException("component_prepare_failed:" + descriptor.getId() + ":" + rejected);
             ComponentTask task = tasks.find(taskId).orElse(null);
             if (task != null) {
-                if (task.getState() == ComponentTaskState.INSTALLED && isInstalled(descriptor)) {
-                    return;
+                if (task.getState() == ComponentTaskState.INSTALLED) {
+                    if (isInstalled(descriptor)) return;
+                    throw new IOException("component_prepare_payload_invalid:" + descriptor.getId());
                 }
                 if (task.getState() == ComponentTaskState.FAILED) {
                     throw new IOException("component_prepare_failed:" + descriptor.getId() + ":" + task.getErrorMessage());
@@ -188,7 +189,9 @@ final class RootfsRuntimeComponentPreparer {
     /** Availability follows the installed identity, never the catalog revision. */
     private boolean isInstalled(ComponentDescriptor descriptor) throws IOException {
         InstalledComponent active = installations.read(descriptor.getId()).getActive().orElse(null);
-        return active != null && active.getDirectory().isDirectory();
+        return active != null && active.getDirectory().isDirectory() &&
+            (!com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(descriptor.getId()) ||
+                com.termux.ui.wine.domain.TurnipComponents.isReady(active.getDirectory()));
     }
 
     private static void sleep() throws IOException {

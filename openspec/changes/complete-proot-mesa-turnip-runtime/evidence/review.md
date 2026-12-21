@@ -1,3 +1,5 @@
+> 历史记录：此前整体禁止 Hangover 使用 x64 DXVK 的判断已由 `complete-hangover-dxvk-readiness` 修正；此文件其余内容保留原轮次证据，不代表本轮验证。
+
 # 自审
 
 确认菜单/索引/安装/冻结/准备/启动使用相同选择 ID，私有驱动绑定不修改 guest /usr。生产提取器保留 native 安装原格式，API 元数据与 ELF 均在准备前验证；依赖检查失败终止，不选择其他版本。Java 与 shell 角色白名单和 receipt 哈希匹配。

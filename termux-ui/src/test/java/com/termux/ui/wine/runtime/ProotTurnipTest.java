@@ -32,11 +32,16 @@ public class ProotTurnipTest {
             assertTrue(deps.containsAll(Arrays.asList(wine, "rootfs_box64_0.4.4", "shared-dxvk-2.7.1", "native-turnip-v6.5")));
         }
     }
-    @Test public void hangoverRejectsOrdinaryPeWrappersBeforeDownloads() {
-        for (String dx : Arrays.asList("shared-dxvk-2.7.1", "rootfs_dxvk_3.1", "shared-wined3d-10.0")) {
-            assertThrows(IllegalArgumentException.class, () -> new ProotDependencyResolver().requiredComponentIds(
-                profile("rootfs_hangover_11.16", "native-turnip-v6.5", dx), null));
+    @Test public void hangoverAcceptsDxvkWithoutExternalBox64ButStillRejectsForeignWineD3d() {
+        for (String dx : Arrays.asList("shared-dxvk-2.7.1", "rootfs_dxvk_3.1", "shared-dxvk-gplasync-2.7.1-1")) {
+            Set<String> deps = new ProotDependencyResolver().requiredComponentIds(
+                profile("rootfs_hangover_11.16", "native-turnip-v6.5", dx), null);
+            assertTrue(deps.contains(dx));
+            assertFalse(deps.contains("rootfs_box64_0.4.4"));
+            assertFalse(deps.contains("rootfs_wine_10.0"));
         }
+        assertThrows(IllegalArgumentException.class, () -> new ProotDependencyResolver().requiredComponentIds(
+            profile("rootfs_hangover_11.16", "native-turnip-v6.5", "shared-wined3d-10.0"), null));
     }
     @Test public void allReviewedVersionsAreSelectableWithBothWineArchitectures() throws Exception {
         try (InputStream input = new FileInputStream("src/main/assets/termux-app-packages/index-v1.json")) {
@@ -45,7 +50,7 @@ public class ProotTurnipTest {
                 for (RuntimeTranslator translator : Arrays.asList(RuntimeTranslator.HANGOVER, RuntimeTranslator.BOX64))
                     assertTrue(com.termux.ui.activity.RuntimeComponentVersions.accepts(index.find(id).get(),
                         com.termux.ui.domain.CustomRuntimeComponent.Kind.TURNIP, GameRuntimeBackendType.ROOTFS_PROOT, translator));
-            assertFalse(com.termux.ui.activity.RuntimeComponentVersions.accepts(index.find("shared-dxvk-2.7.1").get(),
+            assertTrue(com.termux.ui.activity.RuntimeComponentVersions.accepts(index.find("shared-dxvk-2.7.1").get(),
                 com.termux.ui.domain.CustomRuntimeComponent.Kind.DXVK, GameRuntimeBackendType.ROOTFS_PROOT, RuntimeTranslator.HANGOVER));
         }
     }

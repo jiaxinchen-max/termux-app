@@ -1,0 +1,8 @@
+{
+  "status": 200,
+  "content_type": "application/vnd.android.package-archive",
+  "content_length": "52940636",
+  "sha256": "a0dae7bcbc965407bd7f15b814e5e84ac35345842f98a1797238eaca7839ed26",
+  "body_is_apk_zip": true,
+  "download_url": "https://de.shopee.io/api/platform/agent_task/v1/sandbox_proxy/task/2132456807624601600/port/42065/termux-app_apt-android-7-debug_arm64-v8a.apk?v=a0dae7bcbc96"
+}

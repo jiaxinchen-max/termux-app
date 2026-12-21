@@ -1,0 +1,8 @@
+dxvk-3.2.1 sha256=18798917339c189a6b310f7f72a52fb85bbffc3b2c947b7934b5d271e522405c translator=box64 bits=64 abi=x64
+dxvk-3.2.1 sha256=18798917339c189a6b310f7f72a52fb85bbffc3b2c947b7934b5d271e522405c translator=box64 bits=32 abi=x86
+dxvk-3.2.1 sha256=18798917339c189a6b310f7f72a52fb85bbffc3b2c947b7934b5d271e522405c translator=hangover bits=64 abi=x64
+dxvk-3.2.1 sha256=18798917339c189a6b310f7f72a52fb85bbffc3b2c947b7934b5d271e522405c translator=hangover bits=32 abi=x86
+dxvk-gplasync-2.7.1-1 sha256=590050b88be7b156cf641abe762e1ad47ebbe828f7f0edb2970aa4716ee3af6d translator=box64 bits=64 abi=x64
+dxvk-gplasync-2.7.1-1 sha256=590050b88be7b156cf641abe762e1ad47ebbe828f7f0edb2970aa4716ee3af6d translator=box64 bits=32 abi=x86
+dxvk-gplasync-2.7.1-1 sha256=590050b88be7b156cf641abe762e1ad47ebbe828f7f0edb2970aa4716ee3af6d translator=hangover bits=64 abi=x64
+dxvk-gplasync-2.7.1-1 sha256=590050b88be7b156cf641abe762e1ad47ebbe828f7f0edb2970aa4716ee3af6d translator=hangover bits=32 abi=x86

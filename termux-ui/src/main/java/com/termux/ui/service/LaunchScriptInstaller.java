@@ -175,6 +175,7 @@ public final class LaunchScriptInstaller {
 
     private void installProotComponentBindings() throws IOException {
         installAsset("local-games/proot_turnip_runtime.sh", new File(runtimeDirectory, "proot_turnip_runtime.sh"));
+        installAsset("local-games/proot_dxvk_runtime.sh", new File(runtimeDirectory, "proot_dxvk_runtime.sh"));
         installAsset("local-games/proot_component_bindings.sh",
             new File(runtimeDirectory, "proot_component_bindings.sh"));
     }

@@ -114,7 +114,7 @@ public final class ComponentMaintenance {
                     if (!replaced) {
                         InstalledComponent active = new ComponentInstallationReader(storage.getInstallDirectory())
                             .read(id).getActive().orElseThrow(() -> new IOException("component_installation_missing:" + id));
-                        bindings.addAll(resolver.bind(active));
+                        bindings.addAll(resolver.bind(active, snapshot.getTranslator()));
                         replaced = true;
                     }
                 } else bindings.add(binding);

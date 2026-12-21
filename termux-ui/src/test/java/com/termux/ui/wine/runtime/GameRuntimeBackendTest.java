@@ -156,7 +156,7 @@ public class GameRuntimeBackendTest {
             new RootfsProotBackend().requiredComponentIds(profile);
             fail("Expected unsupported runtime combination");
         } catch (IllegalArgumentException expected) {
-            assertEquals("runtime_combination_unsupported:virgl_dxvk",
+            assertEquals("runtime_combination_unsupported:virgl_vulkan",
                 expected.getMessage());
         }
     }

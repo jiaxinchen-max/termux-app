@@ -1,0 +1,60 @@
+{
+  "suites": [
+    {
+      "name": "com.termux.ui.wine.service.TurnipPreparationReadinessTest",
+      "tests": "3",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:17:50",
+      "hostname": "tpl-0dd3",
+      "time": "1.057"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.ProotTurnipTest",
+      "tests": "5",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:17:50",
+      "hostname": "tpl-0dd3",
+      "time": "0.021"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.ProotDxvkPayloadTest",
+      "tests": "8",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:17:50",
+      "hostname": "tpl-0dd3",
+      "time": "0.027"
+    },
+    {
+      "name": "com.termux.ui.activity.RuntimeComponentVersionsTest",
+      "tests": "10",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:17:48",
+      "hostname": "tpl-0dd3",
+      "time": "0.087"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.ProotBindingResolverTest",
+      "tests": "7",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-12-21T11:17:49",
+      "hostname": "tpl-0dd3",
+      "time": "0.168"
+    }
+  ],
+  "totals": {
+    "tests": 33,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0
+  }
+}

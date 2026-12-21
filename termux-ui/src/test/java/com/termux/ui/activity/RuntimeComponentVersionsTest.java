@@ -91,6 +91,17 @@ public class RuntimeComponentVersionsTest {
         assertFalse(RuntimeComponentVersions.accepts(customHangover, CustomRuntimeComponent.Kind.WINE, prootBackend, null));
     }
 
+    @Test public void hangoverOffersDxvkCatalogAndManualImportsButNotVkd3d() throws Exception {
+        assertTrue(RuntimeComponentVersions.allowsManualInstall(CustomRuntimeComponent.Kind.DXVK, prootBackend, RuntimeTranslator.HANGOVER));
+        assertFalse(RuntimeComponentVersions.allowsManualInstall(CustomRuntimeComponent.Kind.VKD3D, prootBackend, RuntimeTranslator.HANGOVER));
+        for (String id : new String[]{"shared-dxvk-2.7.1", "shared-dxvk-gplasync-2.7.1-1"}) {
+            assertTrue(RuntimeComponentVersions.accepts(index().find(id).get(), CustomRuntimeComponent.Kind.DXVK, prootBackend, RuntimeTranslator.HANGOVER));
+        }
+        CustomRuntimeComponent imported = new CustomRuntimeComponent("custom-dxvk-proot-one", CustomRuntimeComponent.Kind.DXVK,
+            null, "custom", 1, repeat('a'), prootBackend);
+        assertTrue(RuntimeComponentVersions.accepts(imported, CustomRuntimeComponent.Kind.DXVK, prootBackend, RuntimeTranslator.HANGOVER));
+    }
+
     @Test public void eachNativeBox64BuildHasAnExactSelectableIdIncludingTheAutomaticDefault() throws Exception {
         ComponentIndex index = index();
         assertFalse(index.find("glibc_box64_0.2.7").isPresent());
