@@ -1,0 +1,42 @@
+{
+  "change_id": "improve-agent-gui-observation-stability",
+  "status": "CandidateDelivered_LocalVerificationPassed",
+  "approval": {
+    "approved": true,
+    "source": "用户：优化一下",
+    "scope": "investigate-agent-gui-stability 的已列修复范围"
+  },
+  "baseline": "c4fe2fc4a2023c059db6b4605a8a6152d63aa987 = origin/master-x11-submodule-tmp",
+  "api_docs": {
+    "status": "N/A",
+    "reason": "不修改 HTTP 契约"
+  },
+  "product_docs": {
+    "status": "Required",
+    "paths": [
+      "docs/product/android-development.md"
+    ],
+    "consistency": {
+      "status": "Pending",
+      "evidence_path": ".harness/runs/improve-agent-gui-observation-stability/verification.md",
+      "findings_path": ".harness/runs/improve-agent-gui-observation-stability/review.md"
+    }
+  },
+  "strict_gate": "Unavailable_RepositoryScriptsMissing",
+  "openspec_cli": "Unavailable_NotInstalled",
+  "git_push": "Authorized_User_推送代码",
+  "deployment": "NotAuthorized",
+  "acceptance": "Pending",
+  "review": "DirectSelfReview_NoOpenMustFix",
+  "protected_paths": {
+    "status": "InventoryUnavailable_RepositoryRulesMissing",
+    "potential_paths": [
+      "termux-x11/src/main/java/com/termux/x11/X11SessionView.java"
+    ],
+    "impact": "细化现有自动化帧失效原因，保留原前台/连接/epoch/几何校验；未修改原生输入",
+    "rollback": "撤回本变更 Java 和工具脚本，无数据迁移",
+    "verification": "X11AutomationTest、输入与观察聚焦回归、编译",
+    "approval": "用户已授权优化上一轮明确的 GUI 工具修复范围"
+  },
+  "target_branch": "master-x11-submodule-tmp"
+}

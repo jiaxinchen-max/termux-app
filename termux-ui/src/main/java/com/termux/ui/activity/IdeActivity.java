@@ -3622,10 +3622,10 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         java.lang.ref.WeakReference<IdeActivity> reference=new java.lang.ref.WeakReference<>(this);
         client.ideUi((action,args,cancelled)->{
             java.util.concurrent.CompletableFuture<org.json.JSONObject> result=new java.util.concurrent.CompletableFuture<>();
-            IdeActivity owner=reference.get();if(owner==null){result.completeExceptionally(new IOException("IDE 界面已关闭"));return result;}
+            IdeActivity owner=reference.get();if(owner==null){result.completeExceptionally(new IdeGuiToolError("ui_unavailable","IDE 界面已关闭","打开工程后重新截图"));return result;}
             owner.handler.post(()->{
                 try{
-                    if(cancelled.getAsBoolean()||client.closed()||owner.isDestroyed()||!owner.inWorkspace||!project.equals(owner.currentProject()))throw new IOException("当前工程界面已变化或 Agent 已停止");
+                    if(cancelled.getAsBoolean()||client.closed()||owner.isDestroyed()||!owner.inWorkspace||!project.equals(owner.currentProject()))throw new IdeGuiToolError("workspace_changed","当前工程界面已变化或 Agent 已停止","回到当前工程并重新截图");
                     if("console".equals(action)){
                         IdeLinuxConsole.Session console=IdeLinuxConsole.find(args.getString("request"));String text="";
                         if(console!=null){if(console.result!=null)text=console.result.output;else if(console.terminal!=null&&console.terminal.getEmulator()!=null)text=console.terminal.getEmulator().getScreen().getTranscriptText();}
@@ -3633,12 +3633,14 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                     }else if("screenshot".equals(action)){
                         if(owner.linuxRunPanel==null||!owner.linuxRunPanel.request().equals(args.getString("request")))throw new IOException("当前工程没有匹配的运行窗口");
                         owner.editorFullscreen=false;owner.applyFullscreen();owner.showBottomPane(BottomPane.PROGRAM);
-                        owner.linuxRunPanel.screenshot(args.getString("request"),args.optInt("max_edge",1280),client).whenComplete((image,error)->{
+                        owner.linuxRunPanel.screenshot(args.getString("request"),args.optInt("max_edge",0),client,cancelled).whenComplete((image,error)->{
                             if(error!=null)result.completeExceptionally(error);
                             else owner.handler.post(()->{try{if(client.closed()||owner.isDestroyed()||!project.equals(owner.currentProject()))throw new IOException("工程已变化或 Agent 已停止");result.complete(image);}catch(Exception changed){result.completeExceptionally(changed);}});
                         });
                     }else if("input".equals(action)){
-                        if(owner.linuxRunPanel==null||owner.activeBottomPane!=BottomPane.PROGRAM||owner.editorFullscreen||!owner.automaticResumed||!owner.hasWindowFocus())throw new IOException("程序视口不可操作，请先重新截图");
+                        if(owner.linuxRunPanel==null)throw new IdeGuiToolError("run_unavailable","没有运行窗口","先 ide_status / ide_logs 检查运行");
+                        if(!owner.automaticResumed||!owner.hasWindowFocus())throw new IdeGuiToolError("window_unfocused","IDE 不在前台或窗口已失焦","回到 IDE 前台后重新截图；不会自动注入后台窗口");
+                        if(owner.activeBottomPane!=BottomPane.PROGRAM||owner.editorFullscreen)throw new IdeGuiToolError("panel_hidden","程序面板不可见","先 ide_screenshot 展开并重新观察");
                         owner.linuxRunPanel.input(args.getString("request"),args.getJSONObject("input"),client,()->{try{return cancelled.getAsBoolean()||client.closed()||owner.isDestroyed()||!owner.inWorkspace||!project.equals(owner.currentProject());}catch(Exception changed){return true;}})
                             .whenComplete((value,error)->{if(error!=null)result.completeExceptionally(error);else result.complete(value);});
                     }else if("logs".equals(action)){owner.showBottomPane(BottomPane.BUILD);result.complete(new org.json.JSONObject().put("shown",true));}

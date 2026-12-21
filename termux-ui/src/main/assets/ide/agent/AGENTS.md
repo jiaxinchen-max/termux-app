@@ -87,7 +87,7 @@ ide_run 使用 IDE 内置「程序」面板启动 Linux Java/C/C++/GTK/Qt，自�
 
 ide_screenshot 返回当前工程内置 X11 运行窗口的实际渲染截图，包含 GPU 图形；截图会发给用户配置的模型服务，模型须支持图片输入。工具自动展开「程序」面板，仅截取渲染视口，不包含 IDE 聊天、系统或其他应用；原生尺寸滚动模式只包含当前视口。未运行、控制台和 Android 外部应用不支持此入口，不能把失败或旧截图当成当前运行证据。优先结合 ide_logs 与截图检查真实运行状态。
 
-ide_input 可操作当前工程已运行且可见的内置 Linux GUI，不是 Android 系统操作工具。先 ide_screenshot 取得最新 frame_id，按最终图片像素坐标执行完整鼠标/单指触摸动作、文字或组合键。每帧只接受一次输入；黑边、人工输入、视口变化、切换运行或连接后须重新截图。viewport 的 fit 使用等比缩放居中留边；native/pan 可查看其他区域。不要用 Shell 模拟输入绕过模式审批。每次操作后检查新截图及程序日志；completed 仅代表输入序列已完成，不能等同功能测试通过。若返回 screenshot_error，动作可能已执行，只重取截图，不自动重放点击/输入。人工操作、停止或离开视口会中断自动手势。
+ide_input 可操作当前工程已运行且可见的内置 Linux GUI，不是 Android 系统操作工具。先 ide_screenshot 取得最新 frame_id，按最终图片像素坐标执行完整鼠标/单指触摸动作、文字或组合键。每帧只接受一次输入；黑边、人工输入、视口变化、切换运行或连接后须重新截图。viewport 的 fit 使用等比缩放居中留边；native/pan 可查看其他区域。不要用 Shell 模拟输入绕过模式审批。每次操作只发送一次，之后工具会有界观察回图并沿用截图尺度；默认重新截图继续沿用尺度，始终按当前 width/height 计算坐标。completed 仅代表输入序列已完成；observation.state=pixels_changed 只代表呈现内容变化，不是应用确认，不能等同功能测试通过。若返回 no_change_observed、screenshot_error 或 state=unknown，动作可能已执行，先只读 ide_screenshot 重新观察，结合 ide_logs 检查，不能直接重放点击/文字。state=rejected 表示本次未发送，根据 error_code/recovery 恢复后重新观察。Linux 的 ide_logs source=runtime 读取任务/控制台输出，包括崩溃退出状态。人工操作、停止或离开视口会中断自动手势。
 
 ide_debug 复用现有 Linux Java/C/C++ 调试器，支持断点、暂停/继续、单步、线程/栈帧和局部变量。每次控制后重新读取 status；command_submitted 仅表示已提交。Android 应用调试尚未接通，不要声称支持。
 

@@ -74,6 +74,58 @@ public class IdeAgentAutomationDeviceTest {
             }
         }finally{if(client!=null){client.close();client.awaitClosed(12000);}IdeBuildService.finishWorkspace(app,p.getName());remove(p);}
     }
+    /** Requires the candidate host APK and GTK toolchain; never reuses a user's project/job. */
+    @Test(timeout=420000) public void delayedGuiInputObservesPixelsWithoutReplayAndKeepsImageScale()throws Exception{
+        Assume.assumeFalse("Preserve an existing user job",IdeJobStore.active(new IdeJobStore(app).read()));
+        File p=project("AgentDelayedInput-");IdeAgentClient client=null;
+        Files.write(new File(p,IdeLinuxProject.MARKER).toPath(),"{\"version\":2,\"environment\":\"termux-native\",\"type\":\"gtk3\"}".getBytes(StandardCharsets.UTF_8));
+        Files.write(new File(p,"CMakeLists.txt").toPath(),("cmake_minimum_required(VERSION 3.20)\nproject(agent_visual C)\nfind_package(PkgConfig REQUIRED)\npkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)\nadd_executable(agent_visual main.c)\ntarget_link_libraries(agent_visual PRIVATE PkgConfig::GTK)\n").getBytes(StandardCharsets.UTF_8));
+        try(InputStream in=InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("ide-agent-delayed-input.c")){Files.copy(in,new File(p,"main.c").toPath());}
+        AtomicInteger stage=new AtomicInteger(),polls=new AtomicInteger(),inputs=new AtomicInteger();String[] job={""},frame={""};int[] dimensions={0,0};
+        try(IdeAgentMemoryDeviceTest.Model model=new IdeAgentMemoryDeviceTest.Model()){
+            model.reply=request->{
+                int step=stage.get();if(step==0){stage.incrementAndGet();return call("ide_build",new JSONObject().put("action","prepare"));}
+                JSONObject last=result(request);
+                if(step==1){job[0]=last.getString("id");stage.incrementAndGet();return waitJob(job[0]);}
+                if(step==2){if(last.optBoolean("active"))return waitJob(job[0]);assertEquals(last.toString(),"succeeded",last.getString("state"));stage.incrementAndGet();return call("ide_run",new JSONObject().put("target","agent_visual"));}
+                if(step==3){job[0]=last.getString("id");stage.incrementAndGet();return call("ide_status",new JSONObject());}
+                if(step==4){JSONObject state=last.getJSONObject("job");assertTrue(last.toString(),state.optBoolean("active"));if(!"running".equals(state.optString("linuxPhase"))){assertTrue(polls.incrementAndGet()<90);Thread.sleep(200);return call("ide_status",new JSONObject());}stage.incrementAndGet();return call("ide_screenshot",new JSONObject().put("max_edge",1000));}
+                if(step==5||step==6||step==7||step==9){
+                    android.graphics.Bitmap bitmap=latestGuiImage(request);
+                    try {
+                        int expected=step==5?0:step==9?2:1,count=0;
+                        for(int y=0;y<bitmap.getHeight();y+=3)for(int x=0;x<bitmap.getWidth();x+=3){int pixel=bitmap.getPixel(x,y),r=android.graphics.Color.red(pixel),g=android.graphics.Color.green(pixel),b=android.graphics.Color.blue(pixel);if(expected==0?r>200&&g<50&&b<50:expected==1?g>200&&r<50&&b<50:b>200&&r<50&&g<50)count++;}
+                        if(step==5&&count<200){assertTrue(polls.incrementAndGet()<90);Thread.sleep(200);return call("ide_screenshot",new JSONObject().put("max_edge",1000));}
+                        assertTrue("Delayed fixture pixels missing at step "+step+": "+last,count>200);
+                        if(step==5){dimensions[0]=bitmap.getWidth();dimensions[1]=bitmap.getHeight();}
+                        assertEquals(dimensions[0],bitmap.getWidth());assertEquals(dimensions[1],bitmap.getHeight());
+                    }finally{bitmap.recycle();}
+                    stage.incrementAndGet();
+                    if(step==5){inputs.incrementAndGet();return call("ide_input",new JSONObject().put("frame_id",last.getString("frame_id")).put("action","text").put("text","mean(L1)"));}
+                    if(step==6||step==9){assertTrue(last.toString(),last.getBoolean("completed"));assertEquals("pixels_changed",last.getJSONObject("observation").getString("state"));assertFalse(last.getJSONObject("observation").getBoolean("application_acknowledged"));}
+                    if(step==6)return call("ide_screenshot",new JSONObject());
+                    if(step==7){frame[0]=last.getString("frame_id");return call("ide_logs",new JSONObject().put("source","runtime").put("job_id",job[0]));}
+                    return call("ide_logs",new JSONObject().put("source","runtime").put("job_id",job[0]));
+                }
+                if(step==8){assertTrue(last.toString(),last.getString("text").contains("INPUT_BUFFER:mean(L1)"));assertFalse(last.toString(),last.getString("text").contains("mean(L1)mean(L1)"));stage.incrementAndGet();inputs.incrementAndGet();return call("ide_input",new JSONObject().put("frame_id",frame[0]).put("action","key").put("key","Backspace"));}
+                if(step==10){assertTrue(last.getString("text").contains("INPUT_BUFFER:mean(L1\n"));stage.incrementAndGet();return IdeAgentMemoryDeviceTest.answer("DELAYED_GUI_OK");}
+                throw new AssertionError("Unexpected delayed GUI step "+step);
+            };
+            client=new IdeAgentClient(app,p,false,new IdeAgentSettings(model.url(),"fixture-model","delayed-test-key",1024).withMode("auto"),null);IdeAgentClient owner=client;CountDownLatch done=new CountDownLatch(1);enableIde(app,true);
+            try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",p.getName()))){
+                AtomicBoolean ready=new AtomicBoolean();long until=SystemClock.uptimeMillis()+10000;while(!ready.get()&&SystemClock.uptimeMillis()<until){scenario.onActivity(a->ready.set(description(a.getWindow().getDecorView(),"Agent")!=null));if(!ready.get())SystemClock.sleep(50);}assertTrue(ready.get());
+                scenario.onActivity(a->{try{Object session=field(a,IdeActivity.class,"session");Field f=session.getClass().getDeclaredField("agent");f.setAccessible(true);f.set(session,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception e){throw new RuntimeException(e);}});
+                client.listen(new IdeAgentClient.Listener(){public void changed(){}public void approval(JSONObject event){owner.approve(event.optString("id"),false);}public void finished(){done.countDown();}});
+                client.prompt("DELAYED_INPUT_CHECK");assertTrue(client.transcript(),done.await(350,TimeUnit.SECONDS));model.check();assertTrue(client.transcript().contains("DELAYED_GUI_OK"));assertEquals(2,inputs.get());
+            }
+        }finally{if(client!=null){client.close();client.awaitClosed(12000);}IdeBuildService.finishWorkspace(app,p.getName());remove(p);}
+    }
+    private static android.graphics.Bitmap latestGuiImage(JSONObject request)throws Exception {
+        String image=null;JSONArray messages=request.getJSONArray("messages");
+        for(int i=0;i<messages.length();i++){JSONArray content=messages.getJSONObject(i).optJSONArray("content");if(content==null)continue;for(int j=0;j<content.length();j++){JSONObject block=content.getJSONObject(j);if("image_url".equals(block.optString("type")))image=block.getJSONObject("image_url").getString("url");}}
+        assertNotNull("No GUI image",image);byte[] bytes=android.util.Base64.decode(image.substring(image.indexOf(',')+1),android.util.Base64.DEFAULT);
+        android.graphics.Bitmap bitmap=android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.length);assertNotNull(bitmap);return bitmap;
+    }
     @Test(timeout=360000) public void autoRepairsBuildsRunsDelegatesAndControlsNativeDebugger()throws Exception{
         Assume.assumeFalse("Preserve an existing user job",IdeJobStore.active(new IdeJobStore(app).read()));File p=project("AgentAuto-");IdeAgentClient client=null;
         Files.write(new File(p,"main.c").toPath(),"#include <stdio.h>\nint main(void) {\n  int value=42;\n  BROKEN_STATEMENT;\n  return value==42?0:1;\n}\n".getBytes(StandardCharsets.UTF_8));

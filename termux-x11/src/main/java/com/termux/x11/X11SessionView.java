@@ -212,9 +212,16 @@ public final class X11SessionView extends FrameLayout {
             bound=runtime;connection=bound.automationConnection();epoch=automationEpoch;geometry=bound.getLorieView().automationGeometry();
         }
         public boolean current() {
+            return invalidReason()==null;
+        }
+        /** Explicit invalidation cause; never substitutes for the guard at dispatch time. */
+        public String invalidReason() {
             X11Automation.mainThread();
-            try { return epoch==automationEpoch && connectionCurrent() && readyForAutomation() && geometry.same(bound.getLorieView().automationGeometry()); }
-            catch(IllegalStateException resizing) { return false; }
+            if(!connectionCurrent())return "connection_changed";
+            if(epoch!=automationEpoch)return "input_epoch_changed";
+            if(!readyForAutomation())return "viewport_unavailable";
+            try {return geometry.same(bound.getLorieView().automationGeometry())?null:"geometry_changed";}
+            catch(IllegalStateException resizing) {return "geometry_changed";}
         }
         private boolean connectionCurrent() {
             return runtime==bound && bound.isActiveX11Display() && LorieView.connected()

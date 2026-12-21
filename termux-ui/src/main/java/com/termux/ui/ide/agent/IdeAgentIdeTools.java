@@ -65,7 +65,7 @@ public final class IdeAgentIdeTools {
                 return out;
             }
             case "ide_logs":{
-                if("runtime".equals(args.optString("source"))){
+                if("runtime".equals(args.optString("source"))&&!IdeLinuxProject.isLinux(project)){
                     IdeRunLogs.Snapshot logs=IdeRunLogs.snapshot(args.optString("filter",""),2);
                     JSONObject model=new IdeProjectModelStore(context.getFilesDir()).readForLanguage(project,new IdeToolchain(context).identity());boolean belongs=false;
                     for(IdeLaunchTargets.Target application:new IdeLaunchTargets(model).applications)if(application.applicationId.equals(logs.applicationId))belongs=true;
@@ -92,19 +92,25 @@ public final class IdeAgentIdeTools {
             case "ide_screenshot":case "ide_input":{
                 workspace();Properties p=task(null);
                 if(!IdeLinuxProject.isLinux(project)||!IdeJobStore.active(p)||!p.containsKey("linuxRequest")||!Arrays.asList("running","debugging").contains(p.getProperty("linuxPhase")))
-                    throw new IOException("当前工程没有活动的内置图形运行任务；不支持操作其他应用或系统屏幕");
-                int edge=args.optInt("max_edge",1280);if(edge<256||edge>1600)throw new IOException("截图边长范围为 256–1600");
+                    return new IdeGuiToolError("no_active_gui_task","当前工程没有活动的内置图形运行任务","先 ide_status / ide_logs 检查任务和退出状态；不支持操作其他应用或系统屏幕").rejected().put("job",job(p));
+                int edge=args.optInt("max_edge",0);if(args.has("max_edge")&&(edge<256||edge>1600))
+                    return new IdeGuiToolError("invalid_capture_size","截图边长范围为 256–1600","修正 max_edge").rejected();
                 JSONObject request=new JSONObject().put("request",p.getProperty("linuxRequest"));
                 if("ide_input".equals(tool))request.put("input",args);else request.put("max_edge",edge);
-                Ui target=ui;if(target==null)throw new IOException("需要打开当前工程的 IDE 界面执行此操作");
+                Ui target=ui;if(target==null)return new IdeGuiToolError("ui_unavailable","需要打开当前工程的 IDE 界面","打开工程后重新截图").rejected();
                 java.util.concurrent.atomic.AtomicBoolean finished=new java.util.concurrent.atomic.AtomicBoolean();
                 try {
                     JSONObject image=target.perform("ide_input".equals(tool)?"input":"screenshot",request,()->finished.get()||stopped||cancelled.getAsBoolean()).get(25,TimeUnit.SECONDS);
                     if("ide_screenshot".equals(tool)) {
                         if(cancelled.getAsBoolean())throw new InterruptedException("Agent 已停止");
-                        Properties after=task(p.getProperty("id"));if(!IdeJobStore.active(after))throw new IOException("运行任务已结束，丢弃截图");
+                        Properties after=task(p.getProperty("id"));if(!IdeJobStore.active(after))return new IdeGuiToolError("run_ended","运行任务已结束，丢弃截图","读取 ide_logs 检查退出原因").rejected().put("job",job(after));
                     }
                     return image.put("job_id",p.getProperty("id"));
+                } catch(Exception error) {
+                    Throwable cause=IdeGuiToolError.cause(error);
+                    if(cause instanceof IdeGuiToolError)return ((IdeGuiToolError)cause).rejected().put("job_id",p.getProperty("id"));
+                    if("ide_input".equals(tool))return IdeGuiToolError.uncertain(cause).put("job_id",p.getProperty("id"));
+                    return new IdeGuiToolError("capture_failed",String.valueOf(cause.getMessage()),"先检查 ide_status，再重新截图").rejected();
                 } finally { finished.set(true); }
             }
             case "ide_run":{

@@ -24,3 +24,18 @@ test('screenshot failure retains completed action without replaying input',async
   const result=await tool.execute('1',{frame_id:'old',action:'text',text:'once'});
   assert.equal(calls,1);assert.equal(result.content.length,1);assert.equal(JSON.parse(result.content[0].text).completed,true);
 });
+test('structured refusals and uncertain results are returned without decoding an image or replay',async()=>{
+  for(const name of ['ide_input','ide_screenshot'])for(const state of ['rejected','unknown']){
+    let calls=0;
+    const tool=ideDefinitions(Type,{request:async()=>{calls++;return{state,submitted:state==='unknown'?null:false,error_code:'fixture',recovery:'先截图'};}}).find(t=>t.name===name);
+    const result=await tool.execute('1',{frame_id:'old',action:'text',text:'once'});
+    assert.equal(calls,1);assert.equal(result.content.length,1);assert.equal(JSON.parse(result.content[0].text).state,state);
+  }
+});
+test('observation uncertainty and final dimensions stay visible beside the image',async()=>{
+  let calls=0;
+  const tool=ideDefinitions(Type,{request:async()=>{calls++;return{completed:true,observation:{state:'no_change_observed',application_acknowledged:false},width:524,height:1000,frame_id:'new',mime_type:'image/jpeg',data:'/9j/AA=='};}}).find(t=>t.name==='ide_input');
+  const result=await tool.execute('1',{frame_id:'old',action:'text',text:'once'}),metadata=JSON.parse(result.content[0].text);
+  assert.equal(calls,1);assert.equal(result.content[1].type,'image');assert.equal(metadata.width,524);assert.equal(metadata.height,1000);
+  assert.equal(metadata.observation.application_acknowledged,false);assert.equal(metadata.observation.state,'no_change_observed');
+});

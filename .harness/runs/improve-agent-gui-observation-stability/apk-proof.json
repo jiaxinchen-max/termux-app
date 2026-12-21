@@ -1,0 +1,18 @@
+{
+  "filename": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "artifact": "/home/user/workspace/artifacts/agent-gui-observation/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "bytes": 52919982,
+  "sha256": "4a937b59050bc5970e6552adcc929c52fdc1e81dac6d5d43f05880c2c8bf50b6",
+  "signer_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+  "same_signer_as_prior": true,
+  "testOnly": false,
+  "zip_integrity": "Verified",
+  "zip_alignment": "16KiB / 4 bytes Verified",
+  "payload_equivalence_to_gradle_apk": "All app entries byte-identical",
+  "before_compaction_bytes": 75463612,
+  "padding_reclaimed_bytes": 22543630,
+  "native": "Existing X11 native output reused; GUI observation, log routing and X11 Java freshly compiled",
+  "installed_on_device": false,
+  "new_adapters_match_checkout": true,
+  "new_observation_and_error_code_present": true
+}

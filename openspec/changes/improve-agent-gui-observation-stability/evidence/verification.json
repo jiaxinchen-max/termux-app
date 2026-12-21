@@ -1,0 +1,72 @@
+{
+  "change_id": "improve-agent-gui-observation-stability",
+  "baseline": "c4fe2fc4a2023c059db6b4605a8a6152d63aa987",
+  "result": "Passed_LocalTestsAndBuild",
+  "java_suites": [
+    {
+      "suite": "com.termux.ui.activity.IdeGuiInputTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.termux.ui.activity.IdeGuiObservationTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.termux.ui.ide.agent.IdeAgentGuiToolsTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.termux.x11.X11AutomationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "java_total": 17,
+  "node": {
+    "tests": 9,
+    "failures": 0,
+    "command": "node --test tools/ide/agent/test-gui-input.mjs tools/ide/agent/test-ui-tools.mjs"
+  },
+  "gradle": {
+    "status": "BUILD SUCCESSFUL",
+    "duration": "1m 25s",
+    "command": "./gradlew -I build/agent-tmp/terminal-startup-ime/validation.gradle -I build/agent-tmp/wine-vulkan-upgrade/reuse-x11-native.gradle :termux-ui:testDebugUnitTest --tests \"*IdeGuiInputTest\" --tests \"*IdeGuiObservationTest\" --tests \"*IdeAgentGuiToolsTest\" --tests \"*X11AutomationTest\" :app:compileDebugAndroidTestJavaWithJavac :app:assembleDebug -Pandroid.injected.build.abi=arm64-v8a -Pandroid.injected.testOnly=false --no-daemon --max-workers=2 --console=plain",
+    "log": "build/agent-tmp/ui-context-audit/repair-build-final.log",
+    "native": "复用既有 arm64 X11 原生输出；本次只修改 Java，不重建脏原生子模块"
+  },
+  "device_test": {
+    "test": "IdeAgentAutomationDeviceTest.delayedGuiInputObservesPixelsWithoutReplayAndKeepsImageScale",
+    "java_compilation": "Passed",
+    "execution": "NotRun_UserManualInstallation",
+    "gtk_fixture_compilation": "NotRun_OnDeviceOnly",
+    "existing_user_project": "Untouched"
+  },
+  "strict_gate": "Unavailable_MissingRepositoryScriptsAndOpenSpecCLI",
+  "product_consistency": "Pending_UserAcceptance",
+  "source_sha256": {
+    "termux-ui/src/main/java/com/termux/ui/activity/IdeGuiObservation.java": "455892d820109db19c942a05f4c829335d41d1545520a0e7458ed0faff285a0e",
+    "termux-ui/src/main/java/com/termux/ui/activity/IdeLinuxRunPanel.java": "c14f6b92aaf6c440c51242e9f582201ad02e9095063776a2280e77cf0a1d71ae",
+    "termux-ui/src/main/java/com/termux/ui/activity/IdeActivity.java": "d03dc10aeb4880c4761b7d46bdd3e70dde6644819ceaac5b0623331fbe82a24a",
+    "termux-ui/src/main/java/com/termux/ui/ide/agent/IdeGuiToolError.java": "ac07bb29d321493f0a9d9e258165c29dca30537f37ab3bd536506d11437ec19a",
+    "termux-ui/src/main/java/com/termux/ui/ide/agent/IdeAgentIdeTools.java": "f49ad0f124c53a2b46e44a4841f4bce18a285e6cf20ace080a42b1859a895654",
+    "termux-x11/src/main/java/com/termux/x11/X11SessionView.java": "ef50dc2920bfee0b17a9bebed92b34b0d8d7ce103cd981066ddc5685f0bc054f",
+    "termux-ui/src/main/assets/ide/agent/ide-tools.mjs": "2ebb62f74e3f3ff4f5ee3c77daeaad93ad96110d64b563b68346082fd1d9cd99",
+    "termux-ui/src/main/assets/ide/agent/AGENTS.md": "2c7a2f4aff0794936fa7f9a23ad62c6ba692ae5a1c23b3f15338107149282a8f",
+    "app/src/androidTest/java/com/termux/app/IdeAgentAutomationDeviceTest.java": "4c388808ac9af3152e1437b039bd57482d56b13e9db0fa53667afcbea9d8a3a4",
+    "app/src/androidTest/assets/ide-agent-delayed-input.c": "6d5728ae81ce0a60ee262fab850b60c86230bcec07bc4e942ae97fb5057977cd",
+    "termux-ui/src/test/java/com/termux/ui/activity/IdeGuiObservationTest.java": "2a1e7211d57ecb06d9bfec068c02eb3d0b09ff49636dec9139329470555e0cce",
+    "termux-ui/src/test/java/com/termux/ui/ide/agent/IdeAgentGuiToolsTest.java": "290b9554b2b4d05466fecb6d1e69e9fc29219f87550de4dac78df96e983d6814",
+    "tools/ide/agent/test-gui-input.mjs": "c294b40b521460f1007a0498b997d0e3107865cb6f8456f2b3a6fcbe43d4af4b"
+  }
+}

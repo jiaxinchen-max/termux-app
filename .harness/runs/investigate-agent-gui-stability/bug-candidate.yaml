@@ -1,0 +1,45 @@
+{
+  "candidate_id": "investigate-agent-gui-stability",
+  "status": "RepairApproved",
+  "repair_approved": true,
+  "findings": [
+    {
+      "id": "GUI-1",
+      "severity": "P2",
+      "title": "GUI动作回图缺少输入处理/呈现同步",
+      "evidence": "IdeGuiInput在输入步骤完成后置completed；IdeLinuxRunPanel仅固定等100ms截图。历史两次text调用回图从未显示直接变为双份文字。",
+      "limits": "底层延迟位置尚待受控复现，不把模型重发当作单次工具双发。"
+    },
+    {
+      "id": "GUI-2",
+      "severity": "P2",
+      "title": "Linux运行日志误用Android工程模型",
+      "evidence": "ide_logs source=runtime无Linux分流，读取IdeProjectModelStore并实例化IdeLaunchTargets；Qt任务日志调用实际返回StaleModelException。"
+    }
+  ],
+  "related_observations": [
+    "14/89次输入被明确拒绝：8次截图失效、5次视口不可操作、1次Qt任务已退出134。",
+    "524/670是max_edge=1000/1280导致的编码尺寸变化，模型将其解释为视口抖动并不成立。",
+    "模型看到未更新画面后重发非幂等输入，并把重复归因于桥接双发，证据不足。"
+  ],
+  "suggested_scope": [
+    "保留frame绑定、人工输入中断和前台限制，补齐动作发送与应用/渲染观察状态、受控等待及只读重观察路径。",
+    "统一连续动作截图的尺寸策略，明确每张图片的坐标空间；不沿用旧坐标。",
+    "细分frame过期、几何变化、窗口失焦、面板隐藏和任务退出的结构化错误；未发送与已发送分开返回。",
+    "修正Linux运行日志的路由，并补齐真实GUI输入到可见结果的回归。",
+    "提示模型结果未确认时先重新观察，不直接重放文本或点击。"
+  ],
+  "evidence": "build/agent-tmp/ui-context-audit/findings-evidence.json",
+  "api_docs": {
+    "status": "N/A",
+    "reason": "排查未改变HTTP契约"
+  },
+  "product_docs": {
+    "status": "N/A",
+    "reason": "本轮只读排查，尚未批准实施行为变更"
+  },
+  "strict_gate": "Unavailable_RepositoryScriptsMissing",
+  "user_validation": "NotApplicable_ReadOnlyInvestigation",
+  "repair_change": "improve-agent-gui-observation-stability",
+  "approval_source": "用户：优化一下"
+}
