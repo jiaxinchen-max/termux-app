@@ -26,10 +26,12 @@ public final class RuntimeProfilePresets {
         environment.put("GAMES_DLL_XINPUT", DEFAULT_CONTROLLER_DLL_LOAD_ORDER);
         switch (preset) {
             case RECOMMENDED:
+                environment.put(ZinkComponents.KEY, ZinkComponents.DEFAULT_ID);
                 environment.put("ZINK_DESCRIPTORS", "lazy");
                 return profile(gameId, NATIVE_DEFAULT_WINE, NATIVE_DEFAULT_GRAPHICS, NATIVE_DEFAULT_DX,
                     "alsa", "1280x720", "INTERMEDIATE", environment, "xinput");
             case STABLE:
+                environment.put(ZinkComponents.KEY, ZinkComponents.DEFAULT_ID);
                 return profile(gameId, NATIVE_DEFAULT_WINE, NATIVE_DEFAULT_GRAPHICS, NATIVE_DEFAULT_DX,
                     "alsa", "1280x720", "INTERMEDIATE", environment, "xinput");
             case COMPATIBILITY:

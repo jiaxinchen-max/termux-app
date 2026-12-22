@@ -1,0 +1,2 @@
+OpenGL Zink: component=mesa-zink-27.0.0-devel-20261129-r1 translator=box64 libGL=/data/user/0/com.termux/files/home/.zink-verification-20261222/client-egl/lib/libGL.so.1 ICD=/data/user/0/com.termux/files/home/.zink-verification-20261222/icd.json
+SHIPPED_ZINK_PROBE_PASSED

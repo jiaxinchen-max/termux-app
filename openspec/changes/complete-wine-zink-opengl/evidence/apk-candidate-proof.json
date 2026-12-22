@@ -1,0 +1,47 @@
+{
+  "file": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "bytes": 54477077,
+  "sha256": "458c464529cbae8de58d61ad7eb7e25585c88203c7d2c366cda1aecdb060a00c",
+  "testOnly": false,
+  "signatureVerified": true,
+  "certificateSha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+  "buildLocation": "LocalWorkspace",
+  "buildLog": "apk-build-local.log",
+  "assetsMatchScopedSources": {
+    "assets/bootstrap_termux_box.sh": true,
+    "assets/local-games/native_runtime_components.sh": true,
+    "assets/local-games/proot_component_bindings.sh": true,
+    "assets/local-games/proot_turnip_runtime.sh": true,
+    "assets/local-games/setup_rootfs_runtime.sh": true,
+    "assets/local-games/start_local_game.sh": true,
+    "assets/local-games/start_rootfs_game.sh": true,
+    "assets/local-games/start_termux_box_game.sh": true,
+    "assets/local-games/zink_runtime.sh": true,
+    "assets/termux-app-packages/index-v1.json": true
+  },
+  "nativeLibrary": "VerifiedBaseline_ReuseNotRebuilt",
+  "nativeSha256": "99951e096974d753be4a34a5cbbe995436b61a0d28f8fe074be509b445a753ae",
+  "formalZinkIndex": "Published_ExactEntryVerified",
+  "packagedCatalogEntries": 83,
+  "zinkIndexEntry": {
+    "id": "mesa-zink-27.0.0-devel-20261129-r1",
+    "category": "runtime",
+    "type": "gpu_driver",
+    "displayName": "Zink 27.0.0-devel",
+    "versionName": "27.0.0-devel (20261129-r1)",
+    "summary": "ARM64 GLIBC OpenGL over the selected Turnip Vulkan driver; private GLX/EGL/GLVND libraries, minimum GLIBC 2.38.",
+    "framework": "Mesa Zink / GLIBC / Ubuntu PRoot",
+    "base": false,
+    "recommended": false,
+    "hidden": false,
+    "profileValue": "mesa-zink-27.0.0-devel-20261129-r1",
+    "runtimeBackends": [
+      "glibc_termux_box",
+      "rootfs_proot"
+    ],
+    "version": 1,
+    "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-zink-20261222-r1/mesa-zink-27.0.0-devel-20261129-r1.tar.xz",
+    "size": 5903020,
+    "sha256": "553643c35e6e6686a18c62024bce5238a6226d24b01a175687265e96cbc70014"
+  }
+}

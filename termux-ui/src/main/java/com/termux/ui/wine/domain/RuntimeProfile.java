@@ -204,6 +204,7 @@ public final class RuntimeProfile {
     }
 
     private void validateMaps() {
+        if (environment.containsKey(ZinkComponents.KEY)) ZinkComponents.validateValue(environment.get(ZinkComponents.KEY));
         String virglHost = environment.get(OpenGLComponents.HOST_KEY);
         if (virglHost != null && !virglHost.isEmpty() && !OpenGLComponents.isHost(virglHost))
             throw new IllegalArgumentException("virgl_host_selection_invalid");
@@ -216,7 +217,7 @@ public final class RuntimeProfile {
         }
         for (String key : environment.keySet()) {
             if (!ENVIRONMENT_KEY.matcher(key).matches() || key.startsWith("OPENGL_") || key.startsWith("ogl_") ||
-                key.startsWith("NATIVE_GL_") || key.startsWith("GUEST_GL_")) {
+                key.startsWith("NATIVE_GL_") || key.startsWith("GUEST_GL_") || key.startsWith("ZINK_RUNTIME_") || key.startsWith("zk_")) {
                 throw new IllegalArgumentException("invalid environment key: " + key);
             }
         }

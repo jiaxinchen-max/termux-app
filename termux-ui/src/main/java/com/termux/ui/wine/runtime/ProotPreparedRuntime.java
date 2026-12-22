@@ -46,10 +46,14 @@ public final class ProotPreparedRuntime {
         }
         String selectedClient = null;
         String selectedTurnip = null;
+        String selectedZink = com.termux.ui.wine.domain.ZinkComponents.DISABLED;
         for (com.termux.ui.wine.domain.ProotComponentBinding binding : snapshot.getBindings()) {
             if (binding.getRole() == com.termux.ui.wine.domain.ProotComponentBinding.Role.TURNIP) selectedTurnip = binding.getComponentId();
             if (binding.getRole() == com.termux.ui.wine.domain.ProotComponentBinding.Role.VIRGL_CLIENT) selectedClient = binding.getComponentId();
+            if (binding.getRole() == com.termux.ui.wine.domain.ProotComponentBinding.Role.ZINK) selectedZink = binding.getComponentId();
         }
+        if (!com.termux.ui.wine.domain.ZinkComponents.selected(profile).equals(selectedZink))
+            throw new IOException("rootfs_configuration_prepare_required");
         if (com.termux.ui.wine.domain.OpenGLComponents.isClient(profile.getGraphicsDriver())
                 ? !profile.getGraphicsDriver().equals(selectedClient) : selectedClient != null)
             throw new IOException("rootfs_configuration_prepare_required");

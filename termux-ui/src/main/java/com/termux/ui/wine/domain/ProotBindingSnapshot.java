@@ -46,7 +46,7 @@ public final class ProotBindingSnapshot {
                     if (box64 || !expectedBox64.equals(b.getComponentId())) throw invalid();
                     box64 = true;
                     break;
-                case VIRGL_CLIENT: case TURNIP: break;
+                case VIRGL_CLIENT: case TURNIP: case ZINK: break;
                 default:
                     if (dxWrapper.equals("rootfs-wined3d") || !dxWrapper.equals(b.getComponentId())) throw invalid();
                     dx = true;

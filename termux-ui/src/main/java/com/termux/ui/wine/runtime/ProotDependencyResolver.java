@@ -20,6 +20,8 @@ public final class ProotDependencyResolver {
         }
         LinkedHashSet<String> result = new LinkedHashSet<>();
         result.add(RootfsSetupRecipe.IMAGE_COMPONENT);
+        if (com.termux.ui.wine.domain.ZinkComponents.enabled(profile))
+            result.add(com.termux.ui.wine.domain.ZinkComponents.selected(profile));
         String wine = profile.getWinePackage();
         if (!wine.startsWith("rootfs_hangover_")) result.add(wine);
         RuntimeTranslator translator = GameContainerProfileResolver.resolveTranslator(wine, paths);

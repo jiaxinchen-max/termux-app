@@ -1,0 +1,61 @@
+change_id: complete-wine-zink-opengl
+baseline:
+  head: 5d19957a39513a4ee8d34d4ed5cb59b4845a9076
+  remote_branch: master-x11-submodule-tmp
+  remote_matches: true
+  checkout: DetachedHEAD_Preserved
+approval:
+  planning: AuthorizedByUserRequest
+  implementation: Approved_实行zink执行方案
+  commit: StandingUserInstruction_AfterApprovedImplementationAndVerification
+  push: NotRequestedForThisChange
+  component_publication: Approved_批准发布组建构建apk
+  installation: ManualUserInstallationOnly
+api_docs:
+  status: N/A
+  reason: 仅本地 Wine 图形组件、配置、启动与诊断，不新增或修改 HTTP API 契约。
+product_docs:
+  status: Required
+  documents: [docs/product/wine-runtime.md]
+  planned_knowledge: Zink与Turnip的独立职责和选择、直接OpenGL与WineD3D、glibc及PRoot和Hangover架构边界、组件维护与失败诊断。
+  consistency:
+    status: Pending
+    evidence_path: .harness/runs/complete-wine-zink-opengl/product-consistency-evidence.json
+    findings_path: .harness/runs/complete-wine-zink-opengl/product-consistency-findings.yaml
+data_policy: CurrentContractOnly_NoLegacyMigrationOrFallback
+preserve_existing_dirty_changes: true
+strict_gate:
+  status: Unavailable
+  reason: 缺少Harness引导文件、verify.sh、OpenSpec CLI、基线specs和产品文档索引；手工规划与直接审查不等于严格门禁通过。
+protected_paths:
+  policy_id: Unavailable_MissingRepositoryPolicy
+  planned_scope: [component_identity_and_index, safe_component_extraction_and_publication, proot_bindings, wine_build_packaging_if_required, wine_runtime_menu_and_configuration, graphics_launch_scripts, diagnostic_logging, focused_tests]
+  impact: 增加可维护Zink组件、目标ABI和依赖验证、两后端私有OpenGL加载与Wine真实渲染验证；不覆盖全局Mesa，不修改权限、签名、输入和X11原生实现。
+  rollback: 撤销本次实现与候选登记；当前安装失败只清理自有staging；远端资产或索引回滚须单独授权，不引入运行期自动回退。
+  verification: 聚焦Java/Python/shell回归、真实载荷和依赖检查、原生GLX与Wine WGL及WineD3D、APK检查、用户手动安装后小米11验证。
+  human_approval: Approved_实行zink执行方案
+verification:
+  planning_review: DirectReviewed_NoOpenMustFix
+  automated_tests: Java41Passed4UnrelatedResourceSkips_ShellPython79Passed_FinalArchiveAtomicInstallPassed
+  build: RemoteComponentBuild_LocalFinalApkBuiltAndVerified
+  device: AppContextGlx_Wgl_WineD3d24Passed_NativeWine10_ProotWine10_Hangover1116_Turnip65And66_Mesa27Confirmed
+
+review:
+  implementation: DirectReviewed_NoOpenMustFix_PublicationAndLocalApkVerified
+  findings: .harness/runs/complete-wine-zink-opengl/implementation-review-findings.yaml
+  evidence: openspec/changes/complete-wine-zink-opengl/evidence/verification.json
+  preexisting_changes: 15TrackedFilesPreserved_OverlappingHunksExcluded
+  remaining: [UserInstalledMenuAndGameValidation, ProtonDeviceVerification, FinalAcceptanceAndProductDocs]
+
+build_location_policy:
+  component: Remote_120.24.191.156_6013
+  apk: LocalWorkspaceOnly_ExplicitUserCorrection
+cleanup:
+  unrelated_component_build_residue: Removed_4931432448BytesFreed
+  source_and_apk_toolchain: Preserved
+
+publication:
+  status: Published_AnonymousFullDownloadVerified
+  component_repository_commit: e64f473
+  release: wine-zink-20261222-r1
+  app_push: NotRequestedForThisChange

@@ -73,7 +73,7 @@ resolve_native_box64() {
 }
 
 native_run_box64() {
-    "$NATIVE_GLIBC_LOADER" --library-path "${NATIVE_GL_LIBRARY_PATH:-$TERMUX_GLIBC_DIR/lib}" "$NATIVE_BOX64_BIN" "$@"
+    zink_run_client "$NATIVE_GLIBC_LOADER" --library-path "${NATIVE_GL_LIBRARY_PATH:-$TERMUX_GLIBC_DIR/lib}" "$NATIVE_BOX64_BIN" "$@"
 }
 
 native_dx_archive_name() {
@@ -137,6 +137,7 @@ native_turnip_api_version() {
 }
 
 apply_native_graphics_component() {
+    zink_clear_environment
     NATIVE_VIRGL=0
     case "$TERMUX_BOX_GRAPHICS_DRIVER" in
         custom-turnip-?*)
@@ -186,7 +187,21 @@ apply_native_graphics_component() {
     export VK_DRIVER_FILES="$NATIVE_TURNIP_ICD"
     printf 'Native Vulkan: component=%s api_manifest=%s driver=%s/lib/libvulkan_freedreno.so\n' \
         "$TERMUX_BOX_GRAPHICS_DRIVER" "$NATIVE_TURNIP_API_VERSION" "$NATIVE_TURNIP_ROOT"
-    unset GALLIUM_DRIVER BOX64_LIBGL VTEST_SOCKET_NAME NATIVE_GL_LIBRARY_PATH
+    case "${GAMES_ZINK_COMPONENT_ID:-}" in
+        disabled) return 0 ;;
+        '') native_component_error zink_selection_required; return 1 ;;
+    esac
+    zink_is_component "$GAMES_ZINK_COMPONENT_ID" || { native_component_error zink_selection_invalid; return 1; }
+    NATIVE_GL_ZINK_ROOT="$TERMUX_GLIBC_DIR/components/$GAMES_ZINK_COMPONENT_ID"
+    zink_check_payload "$NATIVE_GL_ZINK_ROOT" || { native_component_error zink_payload_invalid; return 1; }
+    NATIVE_GL_LIBRARY_PATH="$NATIVE_GL_ZINK_ROOT/native/lib:$NATIVE_GL_ZINK_ROOT/lib:$TERMUX_GLIBC_DIR/lib"
+    for native_zink_library in "$NATIVE_GL_ZINK_ROOT"/native/lib/*.so* "$NATIVE_GL_ZINK_ROOT"/lib/*.so* "$NATIVE_GL_ZINK_ROOT"/lib/dri/*.so; do
+        "$NATIVE_GLIBC_LOADER" --library-path "$NATIVE_GL_LIBRARY_PATH" --list "$native_zink_library" || {
+            native_component_error "zink_dependencies_missing:$GAMES_ZINK_COMPONENT_ID"; return 1;
+        }
+    done
+    zink_activate "$GAMES_ZINK_COMPONENT_ID" "$NATIVE_GL_ZINK_ROOT" "${TERMUX_BOX_TRANSLATOR:-box64}" || return 1
+    export NATIVE_GL_LIBRARY_PATH
 }
 
 native_copy_dlls() {

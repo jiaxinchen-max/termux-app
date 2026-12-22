@@ -20,6 +20,7 @@ proot_probe_turnip_dependencies() {
 }
 
 proot_configure_turnip() {
+    zink_clear_environment
     proot_is_turnip "$GRAPHICS_DRIVER" || return 1
     pt_guest="/opt/games-runtime/$GRAPHICS_DRIVER/lib"
     pt_host=$(proot_binding_host_path "$pt_guest") || return 1
@@ -44,7 +45,6 @@ proot_configure_turnip() {
     export VK_DRIVER_FILES="$GUEST_PREFIX/termux-boxmeta/turnip-icd.json"
     export VK_ICD_FILENAMES="$VK_DRIVER_FILES"
     unset LIBGL_ALWAYS_SOFTWARE VTEST_SOCKET_NAME BOX64_LIBGL MESA_VK_WSI_PRESENT_MODE
-    export GALLIUM_DRIVER=zink MESA_LOADER_DRIVER_OVERRIDE=zink
     GUEST_GL_LIBRARY_PATH="$pt_guest:/usr/lib/aarch64-linux-gnu"
     # Hangover calls libvulkan.so.1 as a native ARM64 library. Only ordinary Wine uses Box64.
     # Box64 wraps libvulkan.so.1 automatically; there is no BOX64_VULKAN override.
@@ -52,4 +52,17 @@ proot_configure_turnip() {
     case "$RUNTIME_TRANSLATOR" in hangover|box64) ;; *) return 1 ;; esac
     printf 'PRoot Vulkan: component=%s translator=%s driver=%s/libvulkan_freedreno.so api=%s\n' \
         "$GRAPHICS_DRIVER" "$RUNTIME_TRANSLATOR" "$pt_guest" "$pt_api"
+    case "${GAMES_ZINK_COMPONENT_ID:-}" in
+        disabled)
+            case "$PROOT_BINDING_ROLES" in *' ZINK '*) printf 'ERROR: zink_binding_unexpected\n' >&2; return 1 ;; esac
+            return 0 ;;
+        '') printf 'ERROR: zink_selection_required\n' >&2; return 1 ;;
+    esac
+    zink_is_component "$GAMES_ZINK_COMPONENT_ID" || { printf 'ERROR: zink_selection_invalid:%s\n' "$GAMES_ZINK_COMPONENT_ID" >&2; return 1; }
+    case "$PROOT_BINDING_ROLES" in *' ZINK '*) ;; *) printf 'ERROR: zink_binding_missing\n' >&2; return 1 ;; esac
+    pt_zink_guest="/opt/games-runtime/$GAMES_ZINK_COMPONENT_ID"
+    pt_zink_host=$(proot_binding_host_path "$pt_zink_guest") || return 1
+    zink_check_payload "$pt_zink_host" || { printf 'ERROR: zink_payload_invalid:%s\n' "$GAMES_ZINK_COMPONENT_ID" >&2; return 1; }
+    GUEST_GL_LIBRARY_PATH="$pt_zink_guest/lib:$GUEST_GL_LIBRARY_PATH"
+    zink_activate "$GAMES_ZINK_COMPONENT_ID" "$pt_zink_guest" "$RUNTIME_TRANSLATOR" || return 1
 }

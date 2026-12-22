@@ -429,8 +429,11 @@ mkdir -p "$PREFIX_PATH" "$HOME_PATH"
 # dependencies are pinned with the image; validate the selected client's actual closure.
 # The APK supplies only the diagnostic binary, bound outside guest /usr.
 GL_DIAGNOSTICS="$(dirname "$PREFIX_WARMUP_SCRIPT")/opengl-tools"
-[ -x "$GL_DIAGNOSTICS/glxinfo" ] || fail virgl_diagnostics_missing 70
-mkdir -p "$ROOTFS_CANONICAL/opt/games-runtime/diagnostics"
+case " $PROOT_BINDING_ROLES " in *' VIRGL_CLIENT '*|*' ZINK '*)
+    [ -x "$GL_DIAGNOSTICS/glxinfo" ] || fail opengl_diagnostics_missing 70
+    mkdir -p "$ROOTFS_CANONICAL/opt/games-runtime/diagnostics"
+    ;;
+esac
 case " $PROOT_BINDING_ROLES " in *' VIRGL_CLIENT '*)
     progress '==> Checking VirGL client diagnostics and native dependencies'
     DEBIAN_FRONTEND=noninteractive "$PREFIX/bin/pkg" install -y --no-remove \
@@ -445,6 +448,22 @@ case " $PROOT_BINDING_ROLES " in *' VIRGL_CLIENT '*)
     ;;
 esac
 . "$(dirname "$PREFIX_WARMUP_SCRIPT")/proot_turnip_runtime.sh"
+. "$(dirname "$PREFIX_WARMUP_SCRIPT")/zink_runtime.sh"
+case " $PROOT_BINDING_ROLES " in *' ZINK '*)
+    while IFS= read -r zink_bind; do
+        case "${zink_bind##*:}" in /opt/games-runtime/mesa-zink-27.0.0-devel-20261129-r1)
+            zink_check_payload "${zink_bind%:*}" || fail zink_payload_invalid 70
+            (proot_probe_zink_dependencies "$ROOTFS_CANONICAL" "${zink_bind##*:}") >> "$LOG_PATH" 2>&1 &
+            IMAGE_PID=$!
+            wait "$IMAGE_PID" || fail zink_dependencies_missing 70
+            IMAGE_PID=
+            ;;
+        esac
+    done <<ZINK_BINDINGS
+$PROOT_COMPONENT_BINDS
+ZINK_BINDINGS
+    ;;
+esac
 case " $PROOT_BINDING_ROLES " in *' TURNIP '*)
     while IFS= read -r turnip_bind; do
         case "${turnip_bind##*:}" in /opt/games-runtime/*/lib)

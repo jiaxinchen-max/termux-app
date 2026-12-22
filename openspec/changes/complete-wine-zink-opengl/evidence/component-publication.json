@@ -1,0 +1,45 @@
+{
+  "status": "Published_AnonymousFullDownloadVerified",
+  "releaseId": 493284866,
+  "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/wine-zink-20261222-r1",
+  "tag": "wine-zink-20261222-r1",
+  "assets": [
+    {
+      "name": "mesa-zink-27.0.0-devel-20261129-r1.tar.xz",
+      "size": 5903020,
+      "digest": "sha256:553643c35e6e6686a18c62024bce5238a6226d24b01a175687265e96cbc70014",
+      "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-zink-20261222-r1/mesa-zink-27.0.0-devel-20261129-r1.tar.xz"
+    },
+    {
+      "name": "wine-zink-20261222-r1-provenance.json",
+      "size": 2995,
+      "digest": "sha256:a0fe3c0c8451fab60003336f78e64dfc6d2fa9584fd4a8c61f80b975c9552e6d",
+      "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-zink-20261222-r1/wine-zink-20261222-r1-provenance.json"
+    },
+    {
+      "name": "wine-zink-20261222-r1-SHA256SUMS",
+      "size": 212,
+      "digest": "sha256:c8a8e7cf6deb785001f4f110b9a573e54053c917dbcd7d29b2e5be3b4c224e22",
+      "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-zink-20261222-r1/wine-zink-20261222-r1-SHA256SUMS"
+    }
+  ],
+  "anonymousDownload": {
+    "bytes": 5903020,
+    "sha256": "553643c35e6e6686a18c62024bce5238a6226d24b01a175687265e96cbc70014"
+  },
+  "componentRepositoryCommit": "e64f473",
+  "publicIndexes": [
+    {
+      "path": "catalog-v1.json",
+      "bytes": 51763,
+      "sha256": "43847ffa0936d0a06b57747e1898d3e4e8497bd132b3c614b952dec267fb754b",
+      "packages": 68
+    },
+    {
+      "path": "repository/index-v1.json",
+      "bytes": 51763,
+      "sha256": "43847ffa0936d0a06b57747e1898d3e4e8497bd132b3c614b952dec267fb754b",
+      "packages": 68
+    }
+  ]
+}

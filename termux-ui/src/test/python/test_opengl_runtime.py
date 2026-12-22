@@ -24,6 +24,7 @@ TERMUX_GLIBC_DIR="$TERMUX_FILES_DIR/usr/glibc"
 TERMUX_OPT_DIR="$TERMUX_GLIBC_DIR/opt"
 WINEPREFIX="$TERMUX_FILES_DIR/prefix"
 . {shlex.quote(str(ASSETS/'opengl_runtime.sh'))}
+. {shlex.quote(str(ASSETS/'zink_runtime.sh'))}
 . {shlex.quote(str(ASSETS/'native_runtime_components.sh'))}
 '''
   r=subprocess.run(['sh','-c',pre+body],text=True,capture_output=True,timeout=25)

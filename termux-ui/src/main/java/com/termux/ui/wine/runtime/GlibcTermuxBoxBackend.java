@@ -51,6 +51,8 @@ public final class GlibcTermuxBoxBackend implements GameRuntimeBackend {
             GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths) != com.termux.ui.wine.domain.RuntimeTranslator.BOX64)
             throw new IllegalArgumentException("wined3d_requires_box64");
         Set<String> result = new LinkedHashSet<>(BASE_COMPONENTS);
+        if (com.termux.ui.wine.domain.ZinkComponents.enabled(profile))
+            result.add(com.termux.ui.wine.domain.ZinkComponents.selected(profile));
         if (com.termux.ui.wine.domain.OpenGLComponents.usesVirgl(profile.getGraphicsDriver())) {
             String host = com.termux.ui.wine.domain.OpenGLComponents.host(profile);
             if (!host.isEmpty()) result.add(host);

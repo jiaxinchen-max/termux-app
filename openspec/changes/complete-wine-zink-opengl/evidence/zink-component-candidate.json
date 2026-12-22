@@ -1,0 +1,15 @@
+{
+  "id": "mesa-zink-27.0.0-devel-20261129-r1",
+  "size": 5903020,
+  "sha256": "553643c35e6e6686a18c62024bce5238a6226d24b01a175687265e96cbc70014",
+  "expandedBytes": 30226227,
+  "fileCount": 65,
+  "publication": "Published_AnonymousFullDownloadVerified",
+  "plannedRelease": "wine-zink-20261222-r1",
+  "targetRepository": "jiaxinchen-max/termux-app-packages",
+  "runtimeBackends": [
+    "glibc_termux_box",
+    "rootfs_proot"
+  ],
+  "releaseUrl": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/wine-zink-20261222-r1"
+}

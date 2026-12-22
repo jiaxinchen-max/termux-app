@@ -24,6 +24,7 @@ public final class ComponentMutationStop {
         for (RuntimeProfile profile : new FileRuntimeProfileRepository(paths.getProfilesDirectory()).list()) {
             String box = profile.getEnvironment().get("GAMES_CUSTOM_BOX64_ID");
             boolean related = id.equals(profile.getWinePackage()) || id.equals(box) ||
+                id.equals(profile.getEnvironment().get(com.termux.ui.wine.domain.ZinkComponents.KEY)) ||
                 id.equals(profile.getGraphicsDriver()) || id.equals(profile.getDxWrapper()) ||
                 profile.getComponentVersions().containsKey(id);
             if (com.termux.ui.wine.domain.OpenGLComponents.usesVirgl(profile.getGraphicsDriver()) &&

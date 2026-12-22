@@ -139,7 +139,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     @Nullable private Boolean virtualDesktopDraft;
 
     private enum Page {
-        ROOT, GENERAL, BASE, WINE, LIBRARIES, ENVIRONMENT, FOLDERS, ADVANCED, GRAPHICS, VIRGL, DIRECTX, CHOICE, CORES
+        ROOT, GENERAL, BASE, WINE, LIBRARIES, ENVIRONMENT, FOLDERS, ADVANCED, GRAPHICS, TURNIP_ZINK, VIRGL, DIRECTX, CHOICE, CORES
     }
 
     public interface Listener {
@@ -378,6 +378,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
             case ADVANCED: renderAdvanced(); break;
             case ENVIRONMENT: renderEnvironment(); break;
             case GRAPHICS: renderGraphicsFamily(); break;
+            case TURNIP_ZINK: renderTurnipZinkFamily(); break;
             case VIRGL: renderVirglFamily(); break;
             case DIRECTX: renderDxFamily(); break;
             default: renderRoot();
@@ -833,6 +834,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
                 case DXVK: case VKD3D: case WINED3D:
                     selectDx(id); break;
                 case VIRGL_HOST: setOption(com.termux.ui.wine.domain.OpenGLComponents.HOST_KEY, id); break;
+                case ZINK: setOption(com.termux.ui.wine.domain.ZinkComponents.KEY, id); break;
                 case TURNIP: case VIRGL_CLIENT:
                     selectGraphics(id, false); break;
                 case BOX64: setOption("GAMES_CUSTOM_BOX64_ID", id); break;
@@ -1059,9 +1061,9 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     private void renderGraphicsFamily() {
         pageTitle(s(R.string.local_game_runtime_common_graphics_driver));
         boolean rootfs = profile.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT;
-        addRow("Turnip", com.termux.ui.wine.domain.TurnipComponents.uses(profile.getGraphicsDriver())
+        addRow(s(R.string.component_turnip_zink), com.termux.ui.wine.domain.TurnipComponents.uses(profile.getGraphicsDriver())
                 ? componentLabel(profile.getGraphicsDriver()) : "",
-            true, view -> openVersions(CustomRuntimeComponent.Kind.TURNIP, profile.getGraphicsDriver(), null));
+            true, view -> { page = Page.TURNIP_ZINK; render(); });
         addRow("VirGL", com.termux.ui.wine.domain.OpenGLComponents.usesVirgl(profile.getGraphicsDriver())
             ? componentLabel(profile.getGraphicsDriver()) : "", true, view -> { page = Page.VIRGL; render(); });
         if (rootfs) FrostedMenuRow.addChoice(getContext(), content, "LLVMpipe", null,
@@ -1079,13 +1081,33 @@ public final class GameRuntimeOptionsView extends LinearLayout {
             view -> openVersions(CustomRuntimeComponent.Kind.VIRGL_HOST, host, null));
     }
 
+    private void renderTurnipZinkFamily() {
+        pageTitle(s(R.string.component_turnip_zink));
+        boolean turnip = com.termux.ui.wine.domain.TurnipComponents.uses(profile.getGraphicsDriver());
+        addRow(s(R.string.component_turnip_vulkan), turnip ? componentLabel(profile.getGraphicsDriver()) : "", true,
+            view -> openVersions(CustomRuntimeComponent.Kind.TURNIP, turnip ? profile.getGraphicsDriver() : "", null));
+        String selected = profile.getEnvironment().get(com.termux.ui.wine.domain.ZinkComponents.KEY);
+        String summary = selected == null ? s(R.string.component_zink_required)
+            : com.termux.ui.wine.domain.ZinkComponents.DISABLED.equals(selected)
+                ? s(R.string.component_vulkan_only) : componentLabel(selected);
+        addRow(s(R.string.component_zink_opengl), turnip ? summary : "", turnip,
+            view -> openVersions(CustomRuntimeComponent.Kind.ZINK, selected == null ? "" : selected, null));
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(content.getChildAt(content.getChildCount() - 1),
+            s(R.string.component_zink_tooltip));
+    }
+
     private void selectGraphics(String value, boolean returnToParent) {
         if (value.contains("virgl") && usesVulkanWrapper()) {
             Toast.makeText(getContext(), R.string.component_versions_virgl_dxvk, Toast.LENGTH_LONG).show();
             return;
         }
+        Map<String, String> environment = new LinkedHashMap<>(profile.getEnvironment());
+        if (com.termux.ui.wine.domain.TurnipComponents.uses(value)) {
+            environment.putIfAbsent(com.termux.ui.wine.domain.ZinkComponents.KEY,
+                com.termux.ui.wine.domain.ZinkComponents.DEFAULT_ID);
+        } else environment.remove(com.termux.ui.wine.domain.ZinkComponents.KEY);
         replace(profile.getWinePackage(), value, profile.getDxWrapper(), profile.getAudioDriver(),
-            profile.getResolution(), profile.getBox64Preset(), profile.getEnvironment(),
+            profile.getResolution(), profile.getBox64Preset(), environment,
             profile.getInputProfileId(), profile.getLaunchExecutionMode());
         if (returnToParent) page = Page.BASE;
         render();
@@ -1419,7 +1441,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         if (page != Page.ROOT) {
             if (page == Page.CHOICE) page = choiceParent;
             else if (page == Page.CORES) { pendingCores = null; page = Page.ADVANCED; }
-            else if (page == Page.VIRGL) page = Page.GRAPHICS;
+            else if (page == Page.VIRGL || page == Page.TURNIP_ZINK) page = Page.GRAPHICS;
             else if (page == Page.GRAPHICS || page == Page.DIRECTX) page = Page.BASE;
             else page = Page.ROOT;
             render();

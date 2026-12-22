@@ -303,6 +303,8 @@ public final class PrefixSetupForegroundService extends Service {
                 com.termux.ui.wine.runtime.WineDisplayPolicy.preparationResolution(profile.getResolution()));
             property(writer, "TERMUX_BOX_BOX64_PRESET", profile.getBox64Preset());
             property(writer, "TERMUX_BOX_GRAPHICS_DRIVER", profile.getGraphicsDriver());
+            property(writer, com.termux.ui.wine.domain.ZinkComponents.KEY,
+                com.termux.ui.wine.domain.ZinkComponents.selected(profile));
             property(writer, "TERMUX_BOX_DXWRAPPER", profile.getDxWrapper());
             property(writer, "TERMUX_BOX_DX_WRAPPER", profile.getDxWrapper());
             property(writer, "TERMUX_BOX_AUDIO_DRIVER", profile.getAudioDriver());

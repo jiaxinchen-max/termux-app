@@ -13,7 +13,7 @@ class SelectedLibrariesTest(unittest.TestCase):
     def test_missing_default_never_runs_another_installed_version(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for relative in ('lib/ld-linux-aarch64.so.1', 'bin/box64', 'components/glibc_box64_0.4.4/bin/box64'):
+            for relative in ('lib/ld-linux-aarch64.so.1', 'bin/box64', 'components/glibc_box64_0.2.8/bin/box64'):
                 binary = root / relative
                 binary.parent.mkdir(parents=True, exist_ok=True)
                 binary.write_text('#!/bin/sh\necho wrong-version\n')
@@ -43,6 +43,7 @@ class SelectedLibrariesTest(unittest.TestCase):
                     f'schemaVersion=1\nruntimeBackend=glibc_termux_box\ncomponentId={component}\nkind=box64\n')
             env = dict(os.environ, TERMUX_GLIBC_DIR=str(root), WINE_PATH=str(root / 'wine'))
             result = subprocess.run(['sh', '-ec', '''
+                . "${1%/*}/zink_runtime.sh"
                 . "$1"
                 for GAMES_CUSTOM_BOX64_ID in glibc_box64_0.2.8 glibc_box64_0.3.8 glibc_box64_0.4.4 custom-box64-test; do
                     resolve_native_box64

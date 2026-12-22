@@ -1,0 +1,11 @@
+schema: review_findings_v1
+change_id: complete-wine-zink-opengl
+stage: PlanningReview
+review_method: DirectSourceAndArtifactReview
+verdict: APPROVED_FOR_USER_CONFIRMATION
+findings: []
+open_must_fix: 0
+limitations:
+  - 仅规划完成；业务代码、资源制包、自动测试、APK构建和设备验证尚未执行。
+  - 候选来源、ABI依赖与实际渲染结果须在实施中核验，未宣称已有正式可用Zink组件。
+  - Harness引导、严格门禁脚本、OpenSpec CLI、基线规格和产品文档索引缺失，未执行严格门禁。

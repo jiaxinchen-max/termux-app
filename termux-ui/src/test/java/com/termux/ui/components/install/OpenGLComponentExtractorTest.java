@@ -12,6 +12,44 @@ import static org.junit.Assert.*;
 
 public class OpenGLComponentExtractorTest {
     @Rule public TemporaryFolder temp = new TemporaryFolder();
+    @Test public void realZinkArchiveInstallsCancelsRetriesAndPreservesActiveOnFailure() throws Exception {
+        String resource = System.getProperty("zink.archive");
+        Assume.assumeNotNull(resource);
+        File archive = new File(resource), files = temp.newFolder();
+        String id = com.termux.ui.wine.domain.ZinkComponents.DEFAULT_ID;
+        assertEquals(5903020L, archive.length());
+        assertEquals("553643c35e6e6686a18c62024bce5238a6226d24b01a175687265e96cbc70014", ComponentInstaller.sha256(archive));
+        com.termux.ui.data.FileComponentTaskRepository tasks = new com.termux.ui.data.FileComponentTaskRepository(new File(files, "tasks"));
+        ComponentInstaller installer = new ComponentInstaller(tasks, new File(files, "install"), ops);
+        // This normalized archive requires neither a native 7z helper nor a guest package manager.
+        installer.setOpenGLToolsDirectory(temp.newFolder());
+        com.termux.ui.domain.ComponentTask first = zinkTask("first", archive); tasks.save(first);
+        InstalledComponent initial = installer.install(first, archive, ComponentInstallListener.NONE);
+        OpenGLComponents.validatePayload(initial.getDirectory(), id);
+        assertFalse(new File(initial.getDirectory(), ".decode").exists());
+        com.termux.ui.domain.ComponentTask cancel = zinkTask("cancel", archive); tasks.save(cancel);
+        java.util.concurrent.atomic.AtomicInteger checks = new java.util.concurrent.atomic.AtomicInteger();
+        assertThrows(IOException.class, () -> installer.install(cancel, archive,
+            () -> checks.incrementAndGet() > 5 ? DownloadControl.Decision.CANCEL : DownloadControl.Decision.CONTINUE,
+            ComponentInstallListener.NONE, true));
+        assertEquals(initial.getDirectory(), new ComponentInstallationReader(new File(files, "install")).read(id).getActive().get().getDirectory());
+        OpenGLComponents.validatePayload(initial.getDirectory(), id);
+        com.termux.ui.domain.ComponentTask retry = zinkTask("retry", archive); tasks.save(retry);
+        InstalledComponent replacement = installer.install(retry, archive, DownloadControl.CONTINUE, ComponentInstallListener.NONE, true);
+        OpenGLComponents.validatePayload(replacement.getDirectory(), id);
+        assertNotEquals(initial.getDirectory(), replacement.getDirectory());
+        installer.setInstallationPublisher((task, directory) -> { throw new IOException("injected publication failure"); });
+        com.termux.ui.domain.ComponentTask failure = zinkTask("failure", archive); tasks.save(failure);
+        assertThrows(IOException.class, () -> installer.install(failure, archive, DownloadControl.CONTINUE, ComponentInstallListener.NONE, true));
+        assertEquals(replacement.getDirectory(), new ComponentInstallationReader(new File(files, "install")).read(id).getActive().get().getDirectory());
+        OpenGLComponents.validatePayload(replacement.getDirectory(), id);
+    }
+
+    private com.termux.ui.domain.ComponentTask zinkTask(String task, File archive) throws Exception {
+        return new com.termux.ui.domain.ComponentTask(task, com.termux.ui.wine.domain.ZinkComponents.DEFAULT_ID, 1,
+            "https://example.invalid/pinned-zink.tar.xz", archive.length(), ComponentInstaller.sha256(archive),
+            archive.length(), "", "", com.termux.ui.domain.ComponentTaskState.VERIFIED, "", "");
+    }
     private final ArchiveFileOperations ops = new ArchiveFileOperations() {
         public void createSymbolicLink(String target, File link) throws IOException { Files.createSymbolicLink(link.toPath(), Paths.get(target)); }
         public void createHardLink(File target, File link) throws IOException { Files.createLink(link.toPath(),target.toPath()); }

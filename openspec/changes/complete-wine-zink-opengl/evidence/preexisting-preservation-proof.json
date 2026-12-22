@@ -1,0 +1,17 @@
+{
+  "termux-ui/scripts/test-start-local-game.sh": true,
+  "termux-ui/scripts/test-start-rootfs-game.sh": true,
+  "termux-ui/src/main/assets/local-games/controller_runtime.sh": true,
+  "termux-ui/src/main/assets/local-games/start_local_game.sh": true,
+  "termux-ui/src/main/assets/local-games/start_rootfs_game.sh": true,
+  "termux-ui/src/main/java/com/termux/ui/wine/activity/GameSessionActivity.java": true,
+  "termux-ui/src/main/java/com/termux/ui/wine/service/LocalGameOrchestratorService.java": true,
+  "termux-x11/src/main/java/com/termux/x11/LorieViewRuntimeApi.java": true,
+  "termux-x11/src/main/java/com/termux/x11/LorieViewRuntimeController.java": true,
+  "termux-x11/src/main/java/com/termux/x11/LorieViewRuntimeSupport.java": true,
+  "termux-x11/src/main/java/com/termux/x11/X11SessionView.java": true,
+  "termux-x11/src/main/java/com/termux/x11/controller/inputcontrols/ControlsProfile.java": true,
+  "termux-x11/src/main/java/com/termux/x11/controller/widget/InputControlsView.java": true,
+  "termux-x11/src/main/java/com/termux/x11/controller/winhandler/GamepadHandler.java": true,
+  "termux-x11/src/main/java/com/termux/x11/controller/winhandler/WinHandler.java": true
+}

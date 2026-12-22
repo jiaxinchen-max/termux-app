@@ -1,0 +1,17 @@
+change_id: complete-wine-zink-opengl
+stage: Delivery
+status: PublishedComponent_LocalApkVerified_AwaitingUserInstallationAndAcceptance
+planning_artifacts: Complete
+planning_review: DirectReviewed_NoOpenMustFix
+implementation: CodeAndFormalCatalogComplete
+business_code_changed: true
+code_review: DirectReviewed_NoOpenMustFix
+verification: Java41Passed4UnrelatedSkips_PythonShell79Passed_WindowsDevice24Passed_LocalApkBuiltAndVerified
+strict_gate: Unavailable
+product_consistency: Pending
+final_acceptance: Pending
+commit: ScopedChangesetAuthorizedAndIncluded
+push: NotRequestedForThisChange
+component_publication: Published_AnonymousFullDownloadVerified
+component_repository_commit: e64f473
+phone: AppStopped_ScreenOff_NoNewApkInstalled

@@ -284,6 +284,10 @@ public final class RuntimeComponentVersionsView extends LinearLayout implements 
                         : LocalGames.requireHost(activity).isRuntimeComponentAvailable("virgl-mesa");
                     if (available) unique.put(builtin,
                         new Row(builtin, getString(R.string.component_environment_builtin), null, null, true));
+                } else if (kind == CustomRuntimeComponent.Kind.ZINK) {
+                    unique.put(com.termux.ui.wine.domain.ZinkComponents.DISABLED,
+                        new Row(com.termux.ui.wine.domain.ZinkComponents.DISABLED,
+                            getString(R.string.component_vulkan_only), null, null, true));
                 } else if (kind == CustomRuntimeComponent.Kind.VIRGL_HOST) {
                     unique.put("", new Row("", getString(R.string.component_virgl_host_default), null, null, true));
                 }

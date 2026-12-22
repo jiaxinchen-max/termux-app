@@ -126,7 +126,7 @@ while IFS= read -r line || [ -n "$line" ]; do
             PENDING_ENV_KEY=$(decode_text "$value") || fail_before_events invalid_launch_spec_base64
             case "$PENDING_ENV_KEY" in ''|[0-9]*|*[!A-Za-z0-9_]*) fail_before_events invalid_launch_environment_key ;; esac
             case "$PENDING_ENV_KEY" in
-                OPENGL_*|ogl_*|NATIVE_GL_*|GUEST_GL_*|PATH|HOME|USER|LOGNAME|TMPDIR|LD_*|PROOT_*|TERMUX_*|WINEPREFIX|DISPLAY|PULSE_SERVER|SCRIPT_PATH|SPEC_PATH|GAMES_SESSION_SPEC|GAMES_LAUNCH_TOKEN|PB_*|pb_*|pbf_*|pbd_*)
+                OPENGL_*|ogl_*|NATIVE_GL_*|GUEST_GL_*|ZINK_RUNTIME_*|zk_*|PATH|HOME|USER|LOGNAME|TMPDIR|LD_*|PROOT_*|TERMUX_*|WINEPREFIX|DISPLAY|PULSE_SERVER|SCRIPT_PATH|SPEC_PATH|GAMES_SESSION_SPEC|GAMES_LAUNCH_TOKEN|PB_*|pb_*|pbf_*|pbd_*)
                     fail_before_events reserved_launch_environment_key
                     ;;
             esac
@@ -346,6 +346,7 @@ MANIFEST_SCHEMA=$(manifest_value schemaVersion 2>/dev/null) || terminal_failure 
 [ "$(manifest_value baseImage 2>/dev/null)" = ubuntu:resolute ] &&
     [ "$(manifest_value recipeVersion 2>/dev/null)" = 13 ] || terminal_failure rootfs_ubuntu_setup_required
 . "$(dirname "$SCRIPT_PATH")/opengl_runtime.sh"
+. "$(dirname "$SCRIPT_PATH")/zink_runtime.sh"
 . "$(dirname "$SCRIPT_PATH")/proot_turnip_runtime.sh"
 . "$(dirname "$SCRIPT_PATH")/proot_dxvk_runtime.sh"
 case "$MANIFEST_SCHEMA" in 1|2|3) ;; *) terminal_failure rootfs_runtime_manifest_unsupported ;; esac
@@ -466,6 +467,7 @@ wine_shared_storage_resolve "$TERMUX_FILES_DIR/home" || true
 # foreground command -- that would replace this whole script; use a ( ... ) subshell, as run_rootfs_wine does.
 run_rootfs_command() {
     # Export only in the PRoot subshell: host cleanup helpers must not acquire it.
+    zink_client_environment
     export GAMES_LAUNCH_TOKEN
     if [ "$GUEST_PULSE_SERVER" = 1 ]; then
         wine_shared_proot_exec --kill-on-exit --link2symlink --sysvipc -0 \
@@ -587,6 +589,8 @@ case "$PROOT_BINDING_ROLES" in *' TURNIP '*)
     proot_is_turnip "$GRAPHICS_DRIVER" || terminal_failure rootfs_configuration_prepare_required null true ;;
 esac
 emit RUNNING STARTING_DISPLAY 45 null '' false starting_display
+zink_clear_environment
+GUEST_GL_LIBRARY_PATH=/usr/lib/aarch64-linux-gnu
 case "$GRAPHICS_DRIVER" in
     mesa-virgl-24.0.0-devel|mesa-virgl-22.1.7|mesa-virgl-19.1.8|mesa-virgl-18.3.0-devel|rootfs-virgl-mesa)
         export GALLIUM_DRIVER=virpipe
@@ -608,6 +612,10 @@ case "$GRAPHICS_DRIVER" in
         ;;
     native-turnip-*|custom-turnip-*)
         proot_configure_turnip >> "$LOG_PATH" 2>&1 || terminal_failure rootfs_turnip_payload_invalid null true
+        if [ "${ZINK_RUNTIME_ENABLED:-0}" = 1 ]; then
+            (proot_probe_zink_dependencies "$ROOTFS_CANONICAL" "/opt/games-runtime/$GAMES_ZINK_COMPONENT_ID") \
+                >> "$LOG_PATH" 2>&1 || terminal_failure zink_dependencies_missing null true
+        fi
         ( proot_probe_turnip_dependencies "$ROOTFS_CANONICAL" "/opt/games-runtime/$GRAPHICS_DRIVER/lib" ) \
             >> "$LOG_PATH" 2>&1 || terminal_failure rootfs_turnip_dependencies_missing null true
         ;;
@@ -619,6 +627,12 @@ x_server_start :0 "$LOG_PATH"
 DISPLAY_PID=$X_SERVER_PID
 x_server_wait_ready :0 || terminal_failure x_server_not_ready null true
 x_server_log_dimensions :0 "$RESOLUTION" "$WINE_PACKAGE" "$LOG_PATH"
+if [ "${ZINK_RUNTIME_ENABLED:-0}" = 1 ]; then
+    rootfs_probe_zink() {
+        (run_rootfs_command /usr/bin/timeout 15 /lib/ld-linux-aarch64.so.1 /opt/games-runtime/diagnostics/glxinfo -B)
+    }
+    zink_probe_renderer "$LOG_PATH" rootfs_probe_zink || terminal_failure zink_context_probe_failed null true
+fi
 case "$GRAPHICS_DRIVER" in rootfs-virgl-mesa|mesa-virgl-*)
     ogl_host=${GAMES_VIRGL_RENDERER_ID:-}
     if opengl_is_client "$GRAPHICS_DRIVER" && [ -z "$ogl_host" ]; then ogl_host=virglrenderer-host-1.3.0-3; fi

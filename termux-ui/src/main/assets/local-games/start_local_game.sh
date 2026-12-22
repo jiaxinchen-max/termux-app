@@ -107,7 +107,7 @@ while IFS= read -r line || [ -n "$line" ]; do
             PENDING_ENV_KEY=$(decode_text "$value") || fail_before_events invalid_launch_spec_base64
             case "$PENDING_ENV_KEY" in [A-Za-z_]*) ;; *) fail_before_events invalid_launch_environment_key ;; esac
             case "$PENDING_ENV_KEY" in
-                OPENGL_*|ogl_*|NATIVE_GL_*|GUEST_GL_*|''|*[!A-Za-z0-9_]*) fail_before_events invalid_launch_environment_key ;;
+                OPENGL_*|ogl_*|NATIVE_GL_*|GUEST_GL_*|ZINK_RUNTIME_*|zk_*|''|*[!A-Za-z0-9_]*) fail_before_events invalid_launch_environment_key ;;
             esac
             ;;
         environment.*.value)

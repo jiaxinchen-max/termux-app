@@ -1,0 +1,101 @@
+#!/bin/sh
+# The caller supplies a validated component root and runs probes in a child process.
+# Never export LD_LIBRARY_PATH here: Android host services must remain Bionic processes.
+zink_is_component() {
+    [ "$1" = mesa-zink-27.0.0-devel-20261129-r1 ]
+}
+
+zink_clear_environment() {
+    unset GALLIUM_DRIVER MESA_LOADER_DRIVER_OVERRIDE LIBGL_ALWAYS_SOFTWARE BOX64_LIBGL
+    unset LIBGL_DRIVERS_PATH GALLIUM_PIPE_SEARCH_DIR __GLX_VENDOR_LIBRARY_NAME
+    unset __EGL_VENDOR_LIBRARY_FILENAMES LIBGL_KOPPER_DRI2 LIBGL_KOPPER_DISABLE VTEST_SOCKET_NAME
+    unset MESA_DRIRC_CONFIGDIR VK_DRIVER_FILES VK_ICD_FILENAMES
+    unset NATIVE_GL_LIBRARY_PATH ZINK_RUNTIME_ROOT ZINK_RUNTIME_TRANSLATOR
+    ZINK_RUNTIME_ENABLED=0
+}
+
+zink_check_payload() {
+    zk_root=$1
+    [ -d "$zk_root" ] && [ ! -L "$zk_root" ] &&
+        [ -f "$zk_root/SHA256SUMS" ] && [ ! -L "$zk_root/SHA256SUMS" ] &&
+        [ "$(wc -c < "$zk_root/SHA256SUMS")" -le 32768 ] || return 1
+    for zk_file in lib/libGL.so.1 lib/libgallium-27.0.0-devel.so lib/dri/zink_dri.so lib/libvulkan.so.1 \
+            lib/libGLX_mesa.so.0 lib/libEGL_mesa.so.0 lib/libEGL.so.1 lib/libGLX.so.0 \
+            lib/libOpenGL.so.0 lib/libGLdispatch.so.0 share/glvnd/egl_vendor.d/50_mesa.json native/lib/libxcb.so.1; do
+        [ -s "$zk_root/$zk_file" ] && [ ! -L "$zk_root/$zk_file" ] || return 1
+    done
+    # Validate manifest paths before giving them to the checksum reader.
+    while IFS= read -r zk_line; do
+        printf '%s\n' "$zk_line" | LC_ALL=C grep -Eq '^[0-9a-f]{64}  (native/lib|lib|share)/[A-Za-z0-9/._+-]+$' || return 1
+        zk_path=${zk_line#*  }
+        case "$zk_path" in *..*|*//*) return 1 ;; esac
+        [ ! -L "$zk_root/$zk_path" ] && [ -f "$zk_root/$zk_path" ] || return 1
+    done < "$zk_root/SHA256SUMS"
+    (cd "$zk_root" && sha256sum -c --quiet SHA256SUMS) || return 1
+}
+
+zink_activate() {
+    zink_is_component "$1" || return 1
+    ZINK_RUNTIME_ROOT=$2
+    case "$3" in box64|hangover) ;; *) return 1 ;; esac
+    ZINK_RUNTIME_TRANSLATOR=$3
+    ZINK_RUNTIME_ENABLED=1
+    printf 'OpenGL Zink: component=%s translator=%s libGL=%s/lib/libGL.so.1 ICD=%s\n' \
+        "$1" "$3" "$ZINK_RUNTIME_ROOT" "${VK_DRIVER_FILES:-}"
+}
+
+# Invoke only inside the Wine/probe child, never around host X11/audio services.
+zink_client_environment() {
+    [ "${ZINK_RUNTIME_ENABLED:-0}" = 1 ] || return 0
+    export GALLIUM_DRIVER=zink MESA_LOADER_DRIVER_OVERRIDE=zink LIBGL_ALWAYS_SOFTWARE=0
+    export LIBGL_DRIVERS_PATH="$ZINK_RUNTIME_ROOT/lib/dri"
+    export GALLIUM_PIPE_SEARCH_DIR="$ZINK_RUNTIME_ROOT/lib"
+    export MESA_DRIRC_CONFIGDIR="$ZINK_RUNTIME_ROOT/share/drirc.d"
+    export __GLX_VENDOR_LIBRARY_NAME=mesa LIBGL_KOPPER_DRI2=true
+    export __EGL_VENDOR_LIBRARY_FILENAMES="$ZINK_RUNTIME_ROOT/share/glvnd/egl_vendor.d/50_mesa.json"
+    case "$ZINK_RUNTIME_TRANSLATOR" in
+        box64) export BOX64_LIBGL="$ZINK_RUNTIME_ROOT/lib/libGL.so.1" ;;
+        hangover) unset BOX64_LIBGL ;;
+    esac
+}
+
+zink_run_client() (
+    zink_client_environment || exit 1
+    exec "$@"
+)
+
+# Callback must have a finite timeout and create an actual context with the selected loader/ICD.
+zink_probe_renderer() (
+    zk_log=$1; shift
+    zk_probe=$(mktemp "$TERMUX_FILES_DIR/usr/tmp/.games-zink-probe.XXXXXXXX") || return 1
+    trap 'rm -f "$zk_probe"' EXIT
+    trap 'exit 143' TERM
+    trap 'exit 130' INT
+    trap 'exit 129' HUP
+    if ! "$@" > "$zk_probe" 2>&1; then
+        cat "$zk_probe" >> "$zk_log"; rm -f "$zk_probe"
+        printf 'ERROR: zink_context_probe_failed; see %s\n' "$zk_log" >&2; return 1
+    fi
+    cat "$zk_probe" >> "$zk_log"
+    if ! LC_ALL=C grep -Ei 'OpenGL renderer string:.*zink.*(Adreno|freedreno)' "$zk_probe" >/dev/null ||
+            LC_ALL=C grep -Ei '(renderer string|Device:).*(llvmpipe|lavapipe|softpipe|software rasterizer)' "$zk_probe" >/dev/null; then
+        rm -f "$zk_probe"
+        printf 'ERROR: zink_hardware_renderer_mismatch; see %s\n' "$zk_log" >&2; return 1
+    fi
+    if ! LC_ALL=C grep -E 'OpenGL (core profile )?version string:.*Mesa 27\.0\.0-devel([[:space:]]|$)' "$zk_probe" >/dev/null; then
+        rm -f "$zk_probe"
+        printf 'ERROR: zink_client_version_mismatch; see %s\n' "$zk_log" >&2; return 1
+    fi
+    rm -f "$zk_probe"
+)
+
+proot_probe_zink_dependencies() {
+    zk_guest=$2
+    case "$zk_guest" in /opt/games-runtime/mesa-zink-27.0.0-devel-20261129-r1) ;; *) return 1 ;; esac
+    proot_exec_bound --kill-on-exit --link2symlink --sysvipc -0 \
+        -r "$1" -b /dev -b /proc -b /sys -w /root \
+        /usr/bin/env -i HOME=/root PATH=/usr/bin:/bin \
+        /bin/sh -ec 'for library in "$1"/lib/*.so* "$1"/lib/dri/*.so; do
+            /lib/ld-linux-aarch64.so.1 --library-path "$1/lib:/usr/lib/aarch64-linux-gnu" --list "$library"
+        done' sh "$zk_guest"
+}

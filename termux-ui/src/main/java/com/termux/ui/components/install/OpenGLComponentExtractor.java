@@ -27,7 +27,9 @@ public final class OpenGLComponentExtractor {
         try (InputStream input = new FileInputStream(archive)) {
             if (input.read(magic) < 6) throw new IOException("opengl_archive_truncated");
         }
-        if (com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(id)) {
+        if (com.termux.ui.wine.domain.ZinkComponents.isBuiltIn(id)) {
+            unpackTar(archive, destination, control);
+        } else if (com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(id)) {
             unpackTar(archive, raw, control);
             String nestedName = "glibc/opt/libs/mesa/" + id.substring(7) + ".7z";
             File nested = new File(raw.getCanonicalFile(), nestedName);

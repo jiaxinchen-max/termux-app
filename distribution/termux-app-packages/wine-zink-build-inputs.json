@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "mesa": {
+    "repository": "https://github.com/lfdevs/mesa-for-android-container",
+    "commit": "406c855703729224ee9eb2cbe9334f687167f99d",
+    "archiveSha256": "00cf67dfb00b2b070322ab515eeef07b1cd1175dbad491304a6ecf1055ac9b61",
+    "version": "27.0.0-devel"
+  },
+  "nativeXcb": {
+    "source": "https://mirrors.ustc.edu.cn/debian/pool/main/libx/libxcb/libxcb_1.17.0.orig.tar.gz",
+    "version": "1.17.0",
+    "archiveSha256": "2c69287424c9e2128cb47ffe92171e10417041ec2963bceafb65cb3fcf8f0b85",
+    "patch": "unix_base=/data/data/com.termux/files/usr/tmp/.X11-unix/X"
+  },
+  "builder": {
+    "endpoint": "120.24.191.156:6013",
+    "crossSysroot": "Debian 13",
+    "architecture": "aarch64",
+    "gcc": "14.2.0",
+    "glibc": "2.41-12+deb13u4",
+    "glvnd": "1.7.0-1+b2",
+    "vulkanLoader": "1.4.309.0-1",
+    "xcb": "1.17.0-2+b1",
+    "meson": "1.7.0",
+    "ninja": "1.12.1"
+  },
+  "options": {
+    "gallium": [
+      "zink"
+    ],
+    "llvm": false,
+    "glvnd": true,
+    "glx": "dri",
+    "egl": true,
+    "gles1": false,
+    "gles2": false,
+    "platforms": [
+      "x11"
+    ],
+    "embeddedVulkanDrivers": []
+  },
+  "runtime": {
+    "minimumGlibc": "2.38",
+    "privateNativeXcb": "native/lib/libxcb.so.1",
+    "guestLibraryDirectory": "lib",
+    "eglVendorManifest": "share/glvnd/egl_vendor.d/50_mesa.json",
+    "turnip": "IndependentExplicitSelection"
+  }
+}

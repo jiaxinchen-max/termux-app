@@ -16,6 +16,7 @@ GLIBC_BIN="$TERMUX_GLIBC_DIR/bin"
 PREFIX="$TERMUX_PREFIX"
 export PREFIX
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/zink_runtime.sh"
 . "$SCRIPT_DIR/native_runtime_components.sh"
 . "$SCRIPT_DIR/glibc_prefix_extras.sh"
 export WINEPREFIX="${TERMUX_BOX_CONTAINER_PREFIX:?native_prefix_path_required}"

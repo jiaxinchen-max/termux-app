@@ -21,6 +21,8 @@ TERMUX_FILES_DIR={shlex.quote(str(self.root))}
 PREFIX_PATH="$TERMUX_FILES_DIR/prefix"
 GUEST_PREFIX=/mnt/games/prefix
 GRAPHICS_DRIVER={self.id}
+GAMES_ZINK_COMPONENT_ID=disabled
+. {shlex.quote(str(ASSETS/"zink_runtime.sh"))}
 . {shlex.quote(str(ASSETS/'proot_component_bindings.sh'))}
 . {shlex.quote(str(ASSETS/'proot_turnip_runtime.sh'))}
 '''+self.binding()+body
@@ -33,7 +35,8 @@ GRAPHICS_DRIVER={self.id}
 export BOX64_VULKAN=/bad LIBGL_ALWAYS_SOFTWARE=1 VTEST_SOCKET_NAME=/bad GALLIUM_DRIVER=virpipe
 proot_configure_turnip
 [ -z "${BOX64_VULKAN+x}" ] && [ -z "${LIBGL_ALWAYS_SOFTWARE+x}" ]
-[ "$GALLIUM_DRIVER" = zink ]
+[ -z "${GALLIUM_DRIVER+x}" ]
+[ "$ZINK_RUNTIME_ENABLED" = 0 ]
 [ "$VK_DRIVER_FILES" = /mnt/games/prefix/termux-boxmeta/turnip-icd.json ]
 [ "$VK_DRIVER_FILES" = "$VK_ICD_FILENAMES" ]
 ''')

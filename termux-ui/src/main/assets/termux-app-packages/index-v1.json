@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-18T09:56:06.706102Z",
+  "generatedAt": "2026-12-22T17:55:14.473497Z",
   "packages": [
     {
       "id": "glibc_box64_0.2.8",
@@ -1681,6 +1681,27 @@
       "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-opengl-resources-20261218-r1/wined3d-8.20.7z",
       "size": 2623392,
       "sha256": "8dcdd8f8d9074638443a861c7acc9295c798e1dde4c482867a45f97027dd981b"
+    },
+    {
+      "id": "mesa-zink-27.0.0-devel-20261129-r1",
+      "category": "runtime",
+      "type": "gpu_driver",
+      "displayName": "Zink 27.0.0-devel",
+      "versionName": "27.0.0-devel (20261129-r1)",
+      "summary": "ARM64 GLIBC OpenGL over the selected Turnip Vulkan driver; private GLX/EGL/GLVND libraries, minimum GLIBC 2.38.",
+      "framework": "Mesa Zink / GLIBC / Ubuntu PRoot",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "mesa-zink-27.0.0-devel-20261129-r1",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-zink-20261222-r1/mesa-zink-27.0.0-devel-20261129-r1.tar.xz",
+      "size": 5903020,
+      "sha256": "553643c35e6e6686a18c62024bce5238a6226d24b01a175687265e96cbc70014"
     }
   ]
 }

@@ -1,0 +1,24 @@
+schema: review_findings_v1
+change_id: complete-wine-zink-opengl
+stage: CodeReview
+review_method: DirectSourceAndBuildPayloadReview
+verdict: APPROVED_SCOPED_COMMIT
+findings: []
+open_must_fix: 0
+resolved_observations:
+  - id: zink-egl-client-identity
+    description: Hangover的GLX-only实验曾加载guest Mesa26；最终组件补齐GLVND和EGL，实际WGL版本全部为Mesa27。
+    evidence: openspec/changes/complete-wine-zink-opengl/evidence/device-matrix.log
+  - id: scoped-source-preservation
+    description: 构建覆盖层排除一行既有控制器改动；15个受跟踪既有文件在排除本变更后摘要均保持一致。
+    evidence: openspec/changes/complete-wine-zink-opengl/evidence/preexisting-preservation-proof.json
+publication:
+  status: Approved_Published_AnonymousFullDownloadVerified
+  component_repository_commit: e64f473
+  local_apk: Built_Signed_NoTestOnly_ScopedAssetsVerified
+release_gates:
+  - 新APK由用户手动安装，菜单和实际游戏待验证。
+limitations:
+  - Proton设备执行未验证。
+  - Harness严格门禁不可用。
+  - 产品一致性与最终验收仍为Pending。

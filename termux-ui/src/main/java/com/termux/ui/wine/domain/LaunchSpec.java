@@ -182,7 +182,8 @@ public final class LaunchSpec {
             throw new IllegalArgumentException("too many launch environment entries");
         }
         for (Map.Entry<String, String> entry : this.environment.entrySet()) {
-            if (!entry.getKey().matches("[A-Za-z_][A-Za-z0-9_]*")) {
+            if (!entry.getKey().matches("[A-Za-z_][A-Za-z0-9_]*") ||
+                entry.getKey().startsWith("ZINK_RUNTIME_") || entry.getKey().startsWith("zk_")) {
                 throw new IllegalArgumentException("invalid environment key");
             }
             requireShellText(entry.getValue(), "environment value");

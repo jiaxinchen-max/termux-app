@@ -29,8 +29,10 @@ class SelectedRuntimeTest(unittest.TestCase):
 
     def run_command(self, wine, selected, pulse, maintenance=False):
         script = r'''
+            . "${1%/*}/zink_runtime.sh"
             . "$1"
             warmup_fail() { printf '%s\n' "$1" >&2; exit 91; }
+            wine_shared_proot_exec() { proot_exec_bound "$@"; }
             proot_exec_bound() { printf '%s\n' "$@"; }
             resolve_rootfs_translator
             printf 'SELECTED:%s\n' "$GUEST_COMMAND"
@@ -40,6 +42,7 @@ class SelectedRuntimeTest(unittest.TestCase):
                    ROOT_CANONICAL=str(self.root / 'game'), GUEST_GAME_ROOT='/mnt/games/game',
                    GUEST_PREFIX='/mnt/games/prefix', GUEST_WORKING_DIRECTORY='/mnt/games/game',
                    GUEST_LOCALE='C.UTF-8', GUEST_PULSE_SERVER=str(pulse),
+                   GUEST_GL_LIBRARY_PATH='/usr/lib/aarch64-linux-gnu', SCRIPT_PATH=str(ASSETS / 'start_rootfs_game.sh'),
                    GAMES_LAUNCH_TOKEN='test', WINE_PACKAGE=wine,
                    GAMES_CUSTOM_BOX64_ID=selected, GAMES_RUNTIME_TRANSLATOR='box64')
         return subprocess.run(['sh', '-eu', '-c', script, 'test', str(ASSETS / 'rootfs_prefix_warmup.sh')],

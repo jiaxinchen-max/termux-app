@@ -1,0 +1,125 @@
+=== app-native-egl-probes.log ===
+TEST glibc_wine_10.0 WGL wgl-i686
+WGL vendor=Mesa
+WGL renderer=zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))
+WGL version=4.3 (Compatibility Profile) Mesa 27.0.0-devel
+WGL_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST glibc_wine_10.0 WGL wgl-x86_64
+WGL vendor=Mesa
+WGL renderer=zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))
+WGL version=4.6 (Compatibility Profile) Mesa 27.0.0-devel
+WGL_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST glibc_wine_10.0 WGL wined3d-i686
+WINED3D_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST glibc_wine_10.0 WGL wined3d-x86_64
+WINED3D_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+APP_NATIVE_DONE
+
+=== app-proot-egl-probes.log ===
+TEST proot wgl-i686
+WGL vendor=Mesa
+WGL renderer=zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))
+WGL version=4.3 (Compatibility Profile) Mesa 27.0.0-devel
+WGL_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST proot wgl-x86_64
+WGL vendor=Mesa
+WGL renderer=zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))
+WGL version=4.6 (Compatibility Profile) Mesa 27.0.0-devel
+WGL_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST proot wined3d-i686
+WINED3D_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST proot wined3d-x86_64
+WINED3D_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+APP_PROOT_DONE
+
+=== app-hangover-egl-probes.log ===
+TEST hangover wgl-i686
+WGL vendor=Mesa
+WGL renderer=zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))
+WGL version=4.6 (Compatibility Profile) Mesa 27.0.0-devel
+WGL_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST hangover wgl-x86_64
+WGL vendor=Mesa
+WGL renderer=zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))
+WGL version=4.6 (Compatibility Profile) Mesa 27.0.0-devel
+WGL_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST hangover wined3d-i686
+WINED3D_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST hangover wined3d-x86_64
+WINED3D_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+APP_HANGOVER_DONE
+
+=== app-native-v65-probes.log ===
+TEST glibc_wine_10.0 WGL wgl-i686
+WGL vendor=Mesa
+WGL renderer=zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))
+WGL version=4.3 (Compatibility Profile) Mesa 27.0.0-devel
+WGL_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST glibc_wine_10.0 WGL wgl-x86_64
+WGL vendor=Mesa
+WGL renderer=zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))
+WGL version=4.6 (Compatibility Profile) Mesa 27.0.0-devel
+WGL_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST glibc_wine_10.0 WGL wined3d-i686
+WINED3D_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST glibc_wine_10.0 WGL wined3d-x86_64
+WINED3D_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+APP_NATIVE_DONE
+
+=== app-proot-v65-probes.log ===
+TEST proot wgl-i686
+WGL vendor=Mesa
+WGL renderer=zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))
+WGL version=4.3 (Compatibility Profile) Mesa 27.0.0-devel
+WGL_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST proot wgl-x86_64
+WGL vendor=Mesa
+WGL renderer=zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))
+WGL version=4.6 (Compatibility Profile) Mesa 27.0.0-devel
+WGL_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST proot wined3d-i686
+WINED3D_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST proot wined3d-x86_64
+WINED3D_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+APP_PROOT_DONE
+
+=== app-hangover-v65-probes.log ===
+TEST hangover wgl-i686
+WGL vendor=Mesa
+WGL renderer=zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))
+WGL version=4.3 (Compatibility Profile) Mesa 27.0.0-devel
+WGL_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST hangover wgl-x86_64
+WGL vendor=Mesa
+WGL renderer=zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))
+WGL version=4.6 (Compatibility Profile) Mesa 27.0.0-devel
+WGL_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST hangover wined3d-i686
+WINED3D_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+TEST hangover wined3d-x86_64
+WINED3D_PROBE_PASSED frames=12 clean_exit=1
+TEST_EXIT=0
+APP_HANGOVER_DONE

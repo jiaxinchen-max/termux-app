@@ -43,6 +43,7 @@ mkdir -p "$TERMUX_BOX_ROOT" "$TERMUX_BOX_RUN_DIR"
 # Fonts come from the prebuilt prefix; shared locales are prepared during glibc installation.
 # These helpers only verify readiness and select the locale; they never generate or repair it.
 GAMES_RUNTIME_SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+. "$GAMES_RUNTIME_SCRIPT_DIR/zink_runtime.sh"
 . "$GAMES_RUNTIME_SCRIPT_DIR/glibc_prefix_extras.sh"
 . "$GAMES_RUNTIME_SCRIPT_DIR/native_runtime_components.sh"
 . "$GAMES_RUNTIME_SCRIPT_DIR/native_wine_desktop.sh"
@@ -396,6 +397,13 @@ if command -v pulseaudio >/dev/null 2>&1; then
 fi
 start_x11_when_ready || exit 1
 x_server_log_dimensions :0 "$RESOLUTION" "$TERMUX_BOX_WINE_PACKAGE" "${TERMUX_BOX_LAUNCH_LOG:-/dev/null}"
+if [ "${ZINK_RUNTIME_ENABLED:-0}" = 1 ]; then
+    native_probe_zink() {
+        DISPLAY=:0 zink_run_client timeout 15 "$NATIVE_GLIBC_LOADER" --library-path "$NATIVE_GL_LIBRARY_PATH" \
+            "$GAMES_RUNTIME_SCRIPT_DIR/opengl-tools/glxinfo" -B
+    }
+    zink_probe_renderer "${TERMUX_BOX_LAUNCH_LOG:-/dev/null}" native_probe_zink || exit 1
+fi
 if [ "$NATIVE_VIRGL" = 1 ]; then
     ogl_host=${GAMES_VIRGL_RENDERER_ID:-}
     case "$TERMUX_BOX_GRAPHICS_DRIVER:$ogl_host" in mesa-virgl-*:*) [ -n "$ogl_host" ] || ogl_host=virglrenderer-host-1.3.0-3 ;; esac
@@ -419,7 +427,7 @@ run_container_wine() {
     if [ -n "$GAMES_EFFECTIVE_CPU_CORES" ] && command -v taskset >/dev/null 2>&1; then
         case "$GAMES_EFFECTIVE_CPU_CORES" in *[!0-9,-]*|'') echo "Invalid CPU affinity: $GAMES_EFFECTIVE_CPU_CORES"; return 2 ;; esac
         case "$TERMUX_BOX_TRANSLATOR" in
-            box64) taskset -c "$GAMES_EFFECTIVE_CPU_CORES" "$NATIVE_GLIBC_LOADER" --library-path "${NATIVE_GL_LIBRARY_PATH:-$TERMUX_GLIBC_DIR/lib}" "$NATIVE_BOX64_BIN" "$WINE_PATH/bin/wine" "$@"; return $? ;;
+            box64) zink_run_client taskset -c "$GAMES_EFFECTIVE_CPU_CORES" "$NATIVE_GLIBC_LOADER" --library-path "${NATIVE_GL_LIBRARY_PATH:-$TERMUX_GLIBC_DIR/lib}" "$NATIVE_BOX64_BIN" "$WINE_PATH/bin/wine" "$@"; return $? ;;
             hangover) taskset -c "$GAMES_EFFECTIVE_CPU_CORES" "$TERMUX_GLIBC_DIR/bin/hangover" "$WINE_PATH/bin/wine" "$@"; return $? ;;
             fex) taskset -c "$GAMES_EFFECTIVE_CPU_CORES" "$TERMUX_GLIBC_DIR/bin/FEXInterpreter" "$WINE_PATH/bin/wine" "$@"; return $? ;;
         esac

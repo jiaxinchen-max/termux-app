@@ -49,7 +49,7 @@ done
 touch "$ROOTFS/opt/games-runtime/dxvk/system32/dxgi.dll" \
     "$ROOTFS/opt/games-runtime/dxvk/syswow64/dxgi.dll"
 ln -s "$TERMUX_ROOT" "$TERMUX_ALIAS"
-for asset in start_rootfs_game.sh proot_component_bindings.sh rootfs_prefix_warmup.sh controller_runtime.sh wine_shared_storage.sh opengl_runtime.sh x_server_common.sh x_server_legacy.sh x_server_xlorie.sh x_server_dimensions.py; do
+for asset in start_rootfs_game.sh proot_component_bindings.sh rootfs_prefix_warmup.sh controller_runtime.sh wine_shared_storage.sh opengl_runtime.sh zink_runtime.sh x_server_common.sh x_server_legacy.sh x_server_xlorie.sh x_server_dimensions.py; do
     cp "$PROJECT_ROOT/termux-ui/src/main/assets/local-games/$asset" "$RUNTIME_DIR/$asset"
 done
 gzip -dc "$PROJECT_ROOT/termux-x11/src/main/assets/wine.tar.gz" > "$RUNTIME_DIR/controller_wine.tar"

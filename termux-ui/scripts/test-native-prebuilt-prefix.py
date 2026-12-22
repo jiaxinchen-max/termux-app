@@ -205,7 +205,7 @@ class NativeRestoreTests(unittest.TestCase):
         script = root / 'app/src/main/assets/bootstrap_termux_box.sh'
         (runtime / script.name).write_text(script.read_text().replace('/data/data/com.termux/files',
                                                                    str(self.base / 'files')))
-        for name in ('native_runtime_components.sh', 'glibc_prefix_extras.sh', 'restore_wine_prefix.py', 'wine_font_registry.py', 'repair_wine_fonts.py'):
+        for name in ('zink_runtime.sh', 'native_runtime_components.sh', 'glibc_prefix_extras.sh', 'restore_wine_prefix.py', 'wine_font_registry.py', 'repair_wine_fonts.py'):
             (runtime / name).write_bytes((ASSETS / name).read_bytes())
         if asynchronous:
             helper = runtime / 'restore_wine_prefix.py'
@@ -228,10 +228,16 @@ class NativeRestoreTests(unittest.TestCase):
         generator.parent.mkdir(parents=True,exist_ok=True)
         generator.write_text('#!/bin/sh\necho forbidden-locale-generation >&2\nexit 99\n')
         generator.chmod(0o700)
+        turnip = self.glibc / 'components/native-turnip-v6.5'
+        (turnip / 'lib').mkdir(parents=True, exist_ok=True)
+        (turnip / '.unpacked').touch()
+        (turnip / 'lib/libvulkan_freedreno.so').write_bytes(b'graphics fixture')
+        archive = self.glibc / 'opt/libs/mesa/turnip-v6.5.7z'
+        archive.parent.mkdir(parents=True, exist_ok=True); archive.write_bytes(b'archive fixture')
         config = self.base / 'native.conf'
         config.write_text("TERMUX_BOX_CONTAINER_PREFIX='" + str(self.target) + "'\n"
                           "TERMUX_BOX_WINE_PACKAGE=glibc_wine_10.0\n"
-                          "TERMUX_BOX_GRAPHICS_DRIVER=virgl\nTERMUX_BOX_DXWRAPPER=wined3d\n"
+                          "TERMUX_BOX_GRAPHICS_DRIVER=native-turnip-v6.5\nGAMES_ZINK_COMPONENT_ID=disabled\nTERMUX_BOX_DXWRAPPER=wined3d\n"
                           "NATIVE_PREFIX_ASSETS='" + str(self.resource) + "'\n"
                           "NATIVE_PREFIX_IDENTITY=" + self.bundle_sha + '\n'
                           "NATIVE_PREFIX_PREPARATION_IDENTITY=" + preparation_identity + '\n'

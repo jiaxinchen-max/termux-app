@@ -36,11 +36,11 @@ class NativeTurnipTest(unittest.TestCase):
         self.metadata.write_text('1.4.335\n')
 
     def select(self, selection, commands=''):
-        return subprocess.run(['sh', '-ec', '. "$1"; apply_native_graphics_component; ' + commands,
+        return subprocess.run(['sh', '-ec', '. "${1%/*}/zink_runtime.sh"; . "$1"; apply_native_graphics_component; ' + commands,
                                'test', str(ASSETS / 'native_runtime_components.sh')],
                               env=dict(os.environ, TERMUX_GLIBC_DIR=str(self.root),
                                        TERMUX_OPT_DIR=str(self.root / 'opt'),
-                                       TERMUX_BOX_GRAPHICS_DRIVER=selection,
+                                       TERMUX_BOX_GRAPHICS_DRIVER=selection, GAMES_ZINK_COMPONENT_ID="disabled",
                                        WINEPREFIX=str(self.root / 'prefix')),
                               capture_output=True, text=True)
 

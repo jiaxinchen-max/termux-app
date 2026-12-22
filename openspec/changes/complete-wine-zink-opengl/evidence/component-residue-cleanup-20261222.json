@@ -1,0 +1,105 @@
+{
+  "reason": "User authorized cleanup of local component build residue unrelated to APK before publication/build",
+  "beforeFreeBytes": 2869223424,
+  "removed": [
+    {
+      "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/mi11-mouse-click/host",
+      "allocatedBytes": 809234432,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-program-display/prefix",
+      "allocatedBytes": 808910848,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/glibc-wine-desktop-assets/host-prefix",
+      "allocatedBytes": 825847808,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/shared-dxvk/upstream",
+      "allocatedBytes": 580816896,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine10-hardlink-compat/published-downloads",
+      "allocatedBytes": 331575296,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-vulkan-upgrade/downloads/failed-strip",
+      "allocatedBytes": 174206976,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/user/workspace/task-state/complete-wine-zink-opengl/resources/source",
+      "allocatedBytes": 435990528,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/user/workspace/task-state/complete-wine-zink-opengl/resources/mesa-build",
+      "allocatedBytes": 331776,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/user/workspace/task-state/complete-wine-zink-opengl/resources/mesa-noble",
+      "allocatedBytes": 47247360,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/user/workspace/task-state/complete-wine-zink-opengl/resources/mesa-source.tar.gz",
+      "allocatedBytes": 134504448,
+      "kind": "file"
+    },
+    {
+      "path": "/home/user/workspace/task-state/complete-wine-zink-opengl/resources/mesa-for-android-container_27.0.0-devel-20261025_ubuntu_noble_arm64.tar.gz",
+      "allocatedBytes": 12185600,
+      "kind": "file"
+    },
+    {
+      "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-vulkan-upgrade/downloads/wine-10.0-vulkan-r1.tar.xz",
+      "allocatedBytes": 267227136,
+      "kind": "file"
+    },
+    {
+      "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-vulkan-upgrade/downloads/custom-turnip-mesa-27.0.0-20261129-r1.tar.xz",
+      "allocatedBytes": 2146304,
+      "kind": "file"
+    },
+    {
+      "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-vulkan-upgrade/downloads/native_prefix_wine_10.0-v1.tar.gz",
+      "allocatedBytes": 3895296,
+      "kind": "file"
+    },
+    {
+      "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-vulkan-upgrade/downloads/native-turnip-mesa-27.0.0-20261129-r1.tar.xz",
+      "allocatedBytes": 2035712,
+      "kind": "file"
+    },
+    {
+      "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-vulkan-upgrade/downloads/native-prefix-wine-10.0-vulkan-r1.tar.gz",
+      "allocatedBytes": 3895296,
+      "kind": "file"
+    },
+    {
+      "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-vulkan-upgrade/downloads/wine-10.0-vulkan-r1-test.tar.gz",
+      "allocatedBytes": 487616512,
+      "kind": "file"
+    },
+    {
+      "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-vulkan-upgrade/downloads/native_prefix_wine10-test.tar.gz",
+      "allocatedBytes": 3895296,
+      "kind": "file"
+    }
+  ],
+  "preserved": [
+    "App source and dirty changes",
+    "Gradle/Android SDK/NDK caches",
+    "Existing APK deliverables",
+    "Current Zink archive and source/license audit",
+    "Build scripts and logs"
+  ],
+  "afterFreeBytes": 7800655872,
+  "freeBytesGained": 4931432448
+}

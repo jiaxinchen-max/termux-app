@@ -703,3 +703,42 @@ python3 distribution/termux-app-packages/trim-rootfs-extras.py \
 Native/PRoot 的0.2.8、0.3.8、0.4.4均分别回移上游PR#4528，去除非必要GTK依赖，使用GLib/GObject/GModule。全部在现有编译机SDK构建和打包；原标签、同名tar.xz、URL、版本及默认选择保持，仅替换Box64 ELF，支持库和成员元数据逐项不变。六包已原地发布，原URL公开下载大小及摘要一致，App索引与组件仓库两索引同步。
 
 编译机42项、真实Android App域36项以及既有接入回归20项通过。Native媒体检查使用隔离SDK测试库，PRoot使用现有Ubuntu媒体库；不声明全部格式或实际游戏验收，亦不认定GTK报错为此前播放失败根因。已装组件需使用更新后的App手动重新安装；不重建prefix。修复来源、原/新摘要和精确验证边界见[box64-gstreamer](box64-gstreamer/README.md)。
+
+## Wine Zink 客户端构建（2026-12-22）
+
+`build-wine-zink.sh` 在指定编译机的 Debian 13 ARM64 交叉 sysroot 中构建固定来源，
+不在 Android 宿主中混用 Bionic 驱动。构建依赖包括 Meson、Ninja、ARM64 GCC/G++、
+Mesa X11/DRM/Vulkan 开发依赖、`libglvnd-dev:arm64`、`xcb-proto`、`python3-xcbgen`、
+`libxau-dev:arm64`、`libxdmcp-dev:arm64`、`patchelf` 与 `readelf`。
+Mesa 输入固定为 lfdevs/mesa-for-android-container 提交
+`406c855703729224ee9eb2cbe9334f687167f99d`；脚本验证归档 SHA256 后才解压。
+
+```sh
+bash distribution/termux-app-packages/build-wine-zink.sh \
+  /inputs/mesa-406c8557.tar.gz /work/new-wine-zink \
+  /inputs/libxcb_1.17.0.orig.tar.gz
+python3 distribution/termux-app-packages/package-wine-zink.py \
+  --stage /work/new-wine-zink/stage --source /work/new-wine-zink/source \
+  --native-xcb-stage /work/new-wine-zink/xcb-native-stage \
+  --native-xcb-source /work/new-wine-zink/xcb-native-source \
+  --output /output/mesa-zink-27.0.0-devel-20261129-r1
+```
+
+组件包含同源 Zink/Gallium、GLX/EGL vendor、GLVND 入口、完整非 libc ARM64 依赖、
+许可证、构建描述和文件清单；禁用 LLVM，不把大体积运行库放入 APK。
+`lib/` 使用标准 Linux X11 路径，供 PRoot 使用；`native/lib/libxcb.so.1` 只用于
+Termux 私有 X11 socket 路径，native loader 必须把此目录排在 `lib/` 前。
+独立 Turnip ICD 不包含在此包内，也不由 Zink 版本号猜测。
+
+Wine 10 的 GLX 样例和 Hangover 的 EGL 样例均须验证实际 Mesa 版本。
+仅检测到 `zink + Adreno` 不足以证明加载了所选客户端；不得把 guest 自带 Mesa
+的成功结果写成该候选通过。`tools/wine/zink-probes/` 提供 PE32/PE64 WGL 与
+WineD3D 样例。设备上应从 Termux 应用上下文运行，`adb run-as` 的内存映射权限
+与应用不同，不能用其 WGL 失败代替应用内验证结果。
+
+已发布至 `jiaxinchen-max/termux-app-packages` 的 `wine-zink-20261222-r1` prerelease。
+归档 5,903,020 字节，匿名完整下载的 SHA256 为
+`553643c35e6e6686a18c62024bce5238a6226d24b01a175687265e96cbc70014`。
+两组 Turnip v6.5/v6.6、三后端 PE32/PE64 WGL/WineD3D 共 24 个样例通过；
+Proton、实际游戏及新菜单的用户安装验收未验证。组件编译使用指定远端，APK 使用本地构建。
+详见本 change 的发布及验证证据。

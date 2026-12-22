@@ -44,39 +44,42 @@ public final class ProotBindingResolver {
             com.termux.ui.wine.domain.RuntimeTranslator translator) throws IOException {
         List<ProotComponentBinding> result = new ArrayList<>();
         String id = component.getPackageName();
-            if (com.termux.ui.wine.domain.TurnipComponents.uses(id)) {
-                com.termux.ui.wine.domain.TurnipComponents.validatePayload(component.getDirectory());
-                add(result, component, new File(component.getDirectory(), "lib"),
-                    com.termux.ui.wine.domain.TurnipComponents.guestLibraryDirectory(id), ProotComponentBinding.Role.TURNIP);
-            } else if (com.termux.ui.wine.domain.OpenGLComponents.isClient(id)) {
-                com.termux.ui.wine.domain.OpenGLComponents.validatePayload(component.getDirectory(), id);
-                add(result, component, new File(component.getDirectory(), "lib"), "/opt/games-runtime/" + id + "/lib", ProotComponentBinding.Role.VIRGL_CLIENT);
-            } else if (com.termux.ui.wine.domain.OpenGLComponents.isWineD3d(id)) {
-                com.termux.ui.wine.domain.OpenGLComponents.validatePayload(component.getDirectory(), id);
-                add(result, component, new File(component.getDirectory(), "system32"), "/opt/games-runtime/" + id + "/system32", ProotComponentBinding.Role.DXVK64);
-                add(result, component, new File(component.getDirectory(), "syswow64"), "/opt/games-runtime/" + id + "/syswow64", ProotComponentBinding.Role.DXVK32);
-            } else if (id.startsWith("custom-wine-")) {
-                add(result, component, component.getDirectory(), "/opt/custom-wine/" + id,
-                    ProotComponentBinding.Role.WINE);
-            } else if (id.startsWith("custom-box64-")) {
-                add(result, component, component.getDirectory(), "/opt/box64/" + id,
-                    ProotComponentBinding.Role.BOX64);
-            } else if (com.termux.ui.wine.domain.ProotDxvkPayload.uses(id)) {
-                File[] directories = com.termux.ui.wine.domain.ProotDxvkPayload.resolve(component.getDirectory(), translator);
-                boolean custom = id.startsWith("custom-");
-                String target = (custom ? "/opt/dxvk/" : "/opt/games-runtime/") + id;
-                add(result, component, directories[0], target + (custom ? "/x64" : "/system32"), ProotComponentBinding.Role.DXVK64);
-                add(result, component, directories[1], target + (custom ? "/x32" : "/syswow64"), ProotComponentBinding.Role.DXVK32);
-            } else if (id.equals(RootfsSetupRecipe.BOX64_WINE_COMPONENT)) {
-                add(result, component, contentRoot(component, "bin/wine64"),
-                    "/opt/box64-wine", ProotComponentBinding.Role.WINE);
-            } else if (id.equals(RootfsSetupRecipe.BOX64_PROTON_COMPONENT)) {
-                add(result, component, contentRoot(component, "bin/wine"),
-                    "/opt/box64-proton", ProotComponentBinding.Role.WINE);
-            } else if (ProotBox64Versions.isBuiltIn(id)) {
-                add(result, component, contentRoot(component, "bin/box64"),
-                    "/opt/box64/" + id, ProotComponentBinding.Role.BOX64);
-            } else throw new IOException("rootfs_binding_component_unsupported:" + id);
+        if (com.termux.ui.wine.domain.ZinkComponents.isBuiltIn(id)) {
+            com.termux.ui.wine.domain.ZinkComponents.validatePayload(component.getDirectory(), id);
+            add(result, component, component.getDirectory(), "/opt/games-runtime/" + id, ProotComponentBinding.Role.ZINK);
+        } else if (com.termux.ui.wine.domain.TurnipComponents.uses(id)) {
+            com.termux.ui.wine.domain.TurnipComponents.validatePayload(component.getDirectory());
+            add(result, component, new File(component.getDirectory(), "lib"),
+                com.termux.ui.wine.domain.TurnipComponents.guestLibraryDirectory(id), ProotComponentBinding.Role.TURNIP);
+        } else if (com.termux.ui.wine.domain.OpenGLComponents.isClient(id)) {
+            com.termux.ui.wine.domain.OpenGLComponents.validatePayload(component.getDirectory(), id);
+            add(result, component, new File(component.getDirectory(), "lib"), "/opt/games-runtime/" + id + "/lib", ProotComponentBinding.Role.VIRGL_CLIENT);
+        } else if (com.termux.ui.wine.domain.OpenGLComponents.isWineD3d(id)) {
+            com.termux.ui.wine.domain.OpenGLComponents.validatePayload(component.getDirectory(), id);
+            add(result, component, new File(component.getDirectory(), "system32"), "/opt/games-runtime/" + id + "/system32", ProotComponentBinding.Role.DXVK64);
+            add(result, component, new File(component.getDirectory(), "syswow64"), "/opt/games-runtime/" + id + "/syswow64", ProotComponentBinding.Role.DXVK32);
+        } else if (id.startsWith("custom-wine-")) {
+            add(result, component, component.getDirectory(), "/opt/custom-wine/" + id,
+                ProotComponentBinding.Role.WINE);
+        } else if (id.startsWith("custom-box64-")) {
+            add(result, component, component.getDirectory(), "/opt/box64/" + id,
+                ProotComponentBinding.Role.BOX64);
+        } else if (com.termux.ui.wine.domain.ProotDxvkPayload.uses(id)) {
+            File[] directories = com.termux.ui.wine.domain.ProotDxvkPayload.resolve(component.getDirectory(), translator);
+            boolean custom = id.startsWith("custom-");
+            String target = (custom ? "/opt/dxvk/" : "/opt/games-runtime/") + id;
+            add(result, component, directories[0], target + (custom ? "/x64" : "/system32"), ProotComponentBinding.Role.DXVK64);
+            add(result, component, directories[1], target + (custom ? "/x32" : "/syswow64"), ProotComponentBinding.Role.DXVK32);
+        } else if (id.equals(RootfsSetupRecipe.BOX64_WINE_COMPONENT)) {
+            add(result, component, contentRoot(component, "bin/wine64"),
+                "/opt/box64-wine", ProotComponentBinding.Role.WINE);
+        } else if (id.equals(RootfsSetupRecipe.BOX64_PROTON_COMPONENT)) {
+            add(result, component, contentRoot(component, "bin/wine"),
+                "/opt/box64-proton", ProotComponentBinding.Role.WINE);
+        } else if (ProotBox64Versions.isBuiltIn(id)) {
+            add(result, component, contentRoot(component, "bin/box64"),
+                "/opt/box64/" + id, ProotComponentBinding.Role.BOX64);
+        } else throw new IOException("rootfs_binding_component_unsupported:" + id);
         return ProotComponentBinding.immutableBindings(result);
     }
 
@@ -96,6 +99,8 @@ public final class ProotBindingResolver {
                     b.getRole() == ProotComponentBinding.Role.DXVK64, translator);
             if (b.getRole() == ProotComponentBinding.Role.TURNIP)
                 com.termux.ui.wine.domain.TurnipComponents.validatePayload(new File(b.getVersionDirectory()));
+            if (b.getRole() == ProotComponentBinding.Role.ZINK)
+                com.termux.ui.wine.domain.ZinkComponents.validatePayload(new File(b.getVersionDirectory()), b.getComponentId());
         }
     }
 

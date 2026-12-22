@@ -85,6 +85,7 @@ public final class LaunchScriptInstaller {
         File launcher = new File(runtimeDirectory, backend.getLauncherFileName());
         installAsset(backend.getLauncherAssetPath(), launcher);
         installAsset("local-games/opengl_runtime.sh", new File(runtimeDirectory, "opengl_runtime.sh"));
+        installZinkRuntime();
         installAsset("local-games/wine_shared_storage.sh",
             new File(runtimeDirectory, "wine_shared_storage.sh"));
         if (backend instanceof GlibcTermuxBoxBackend) {
@@ -174,10 +175,16 @@ public final class LaunchScriptInstaller {
     }
 
     private void installProotComponentBindings() throws IOException {
+        installZinkRuntime();
         installAsset("local-games/proot_turnip_runtime.sh", new File(runtimeDirectory, "proot_turnip_runtime.sh"));
         installAsset("local-games/proot_dxvk_runtime.sh", new File(runtimeDirectory, "proot_dxvk_runtime.sh"));
         installAsset("local-games/proot_component_bindings.sh",
             new File(runtimeDirectory, "proot_component_bindings.sh"));
+    }
+
+    private void installZinkRuntime() throws IOException {
+        installAsset("local-games/zink_runtime.sh", new File(runtimeDirectory, "zink_runtime.sh"));
+        installAsset("local-games/virgl_glxinfo_aarch64.bin", new File(runtimeDirectory, "opengl-tools/glxinfo"));
     }
 
     /** Deploys the trusted terminal script backing the base-environment Backup/Restore feature --

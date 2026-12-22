@@ -1,0 +1,543 @@
+{
+  "change": "complete-wine-zink-opengl",
+  "baseline": "5d19957a39513a4ee8d34d4ed5cb59b4845a9076",
+  "builder": "120.24.191.156:6013",
+  "builderFreeSpaceAtVerification": "45G",
+  "component": {
+    "bytes": 5903020,
+    "sha256": "553643c35e6e6686a18c62024bce5238a6226d24b01a175687265e96cbc70014",
+    "minimumGlibc": "2.38",
+    "sourceCommit": "406c855703729224ee9eb2cbe9334f687167f99d",
+    "publication": "Published_AnonymousFullDownloadVerified"
+  },
+  "java": {
+    "tests": 45,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4
+  },
+  "scriptTests": {
+    "zink-shell-tests.log": 8,
+    "native-turnip-tests.log": 12,
+    "proot-turnip-tests.log": 9,
+    "native-box64-tests.log": 2,
+    "virgl-shell-tests.log": 10,
+    "selected-box64-tests.log": 4,
+    "prefix-tests.log": 34
+  },
+  "device": {
+    "model": "M2102K1C",
+    "android": "13",
+    "gpu": "Adreno 660",
+    "executionContext": "actual Termux terminal, not adb run-as",
+    "windowsMatrix": [
+      {
+        "turnip": "turnip-v6.6",
+        "backend": "native",
+        "case": "glibc_wine_10.0 WGL wgl-i686",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0,
+        "renderer": "zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))",
+        "version": "4.3 (Compatibility Profile) Mesa 27.0.0-devel"
+      },
+      {
+        "turnip": "turnip-v6.6",
+        "backend": "native",
+        "case": "glibc_wine_10.0 WGL wgl-x86_64",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0,
+        "renderer": "zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))",
+        "version": "4.6 (Compatibility Profile) Mesa 27.0.0-devel"
+      },
+      {
+        "turnip": "turnip-v6.6",
+        "backend": "native",
+        "case": "glibc_wine_10.0 WGL wined3d-i686",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0
+      },
+      {
+        "turnip": "turnip-v6.6",
+        "backend": "native",
+        "case": "glibc_wine_10.0 WGL wined3d-x86_64",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0
+      },
+      {
+        "turnip": "turnip-v6.6",
+        "backend": "proot",
+        "case": "proot wgl-i686",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0,
+        "renderer": "zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))",
+        "version": "4.3 (Compatibility Profile) Mesa 27.0.0-devel"
+      },
+      {
+        "turnip": "turnip-v6.6",
+        "backend": "proot",
+        "case": "proot wgl-x86_64",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0,
+        "renderer": "zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))",
+        "version": "4.6 (Compatibility Profile) Mesa 27.0.0-devel"
+      },
+      {
+        "turnip": "turnip-v6.6",
+        "backend": "proot",
+        "case": "proot wined3d-i686",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0
+      },
+      {
+        "turnip": "turnip-v6.6",
+        "backend": "proot",
+        "case": "proot wined3d-x86_64",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0
+      },
+      {
+        "turnip": "turnip-v6.6",
+        "backend": "hangover",
+        "case": "hangover wgl-i686",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0,
+        "renderer": "zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))",
+        "version": "4.6 (Compatibility Profile) Mesa 27.0.0-devel"
+      },
+      {
+        "turnip": "turnip-v6.6",
+        "backend": "hangover",
+        "case": "hangover wgl-x86_64",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0,
+        "renderer": "zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))",
+        "version": "4.6 (Compatibility Profile) Mesa 27.0.0-devel"
+      },
+      {
+        "turnip": "turnip-v6.6",
+        "backend": "hangover",
+        "case": "hangover wined3d-i686",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0
+      },
+      {
+        "turnip": "turnip-v6.6",
+        "backend": "hangover",
+        "case": "hangover wined3d-x86_64",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0
+      },
+      {
+        "turnip": "turnip-v6.5",
+        "backend": "native",
+        "case": "glibc_wine_10.0 WGL wgl-i686",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0,
+        "renderer": "zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))",
+        "version": "4.3 (Compatibility Profile) Mesa 27.0.0-devel"
+      },
+      {
+        "turnip": "turnip-v6.5",
+        "backend": "native",
+        "case": "glibc_wine_10.0 WGL wgl-x86_64",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0,
+        "renderer": "zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))",
+        "version": "4.6 (Compatibility Profile) Mesa 27.0.0-devel"
+      },
+      {
+        "turnip": "turnip-v6.5",
+        "backend": "native",
+        "case": "glibc_wine_10.0 WGL wined3d-i686",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0
+      },
+      {
+        "turnip": "turnip-v6.5",
+        "backend": "native",
+        "case": "glibc_wine_10.0 WGL wined3d-x86_64",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0
+      },
+      {
+        "turnip": "turnip-v6.5",
+        "backend": "proot",
+        "case": "proot wgl-i686",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0,
+        "renderer": "zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))",
+        "version": "4.3 (Compatibility Profile) Mesa 27.0.0-devel"
+      },
+      {
+        "turnip": "turnip-v6.5",
+        "backend": "proot",
+        "case": "proot wgl-x86_64",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0,
+        "renderer": "zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))",
+        "version": "4.6 (Compatibility Profile) Mesa 27.0.0-devel"
+      },
+      {
+        "turnip": "turnip-v6.5",
+        "backend": "proot",
+        "case": "proot wined3d-i686",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0
+      },
+      {
+        "turnip": "turnip-v6.5",
+        "backend": "proot",
+        "case": "proot wined3d-x86_64",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0
+      },
+      {
+        "turnip": "turnip-v6.5",
+        "backend": "hangover",
+        "case": "hangover wgl-i686",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0,
+        "renderer": "zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))",
+        "version": "4.3 (Compatibility Profile) Mesa 27.0.0-devel"
+      },
+      {
+        "turnip": "turnip-v6.5",
+        "backend": "hangover",
+        "case": "hangover wgl-x86_64",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0,
+        "renderer": "zink Vulkan 1.3(Turnip Adreno (TM) 660 (MESA_TURNIP))",
+        "version": "4.6 (Compatibility Profile) Mesa 27.0.0-devel"
+      },
+      {
+        "turnip": "turnip-v6.5",
+        "backend": "hangover",
+        "case": "hangover wined3d-i686",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0
+      },
+      {
+        "turnip": "turnip-v6.5",
+        "backend": "hangover",
+        "case": "hangover wined3d-x86_64",
+        "result": "Passed",
+        "frames": 12,
+        "exit": 0
+      }
+    ],
+    "fullLogDigests": [
+      {
+        "file": "app-native-egl-probes.log",
+        "sha256": "01abc094c16d5027bc4cb5b68ba4ddb18b3e6b2016128f9cc6f725eaa8e2c0e0",
+        "bytes": 63705
+      },
+      {
+        "file": "app-proot-egl-probes.log",
+        "sha256": "f50c934f5ea917a161dabe7088e55936da7ee5a4d4afacbd05553930d8e816a7",
+        "bytes": 99694
+      },
+      {
+        "file": "app-hangover-egl-probes.log",
+        "sha256": "100196ce741f48fae8ce218090bdceb286e5f7e5d0e5bb889c60e0564d796b91",
+        "bytes": 1269
+      },
+      {
+        "file": "app-native-v65-probes.log",
+        "sha256": "72f7f87d439a0b3fbaa1146cf73a4e3b8cb0c95dd7dcc308de7fdad6f8b049bf",
+        "bytes": 63705
+      },
+      {
+        "file": "app-proot-v65-probes.log",
+        "sha256": "d07445f73b2362d09d9cb4e4b12fb70dbb69f1626dbcfe495b2a7ba1213c6f3d",
+        "bytes": 99694
+      },
+      {
+        "file": "app-hangover-v65-probes.log",
+        "sha256": "331ff4e23c5abcc2801cb0308fe387e76f9280431008e8751c33108c4957a844",
+        "bytes": 1269
+      },
+      {
+        "file": "native-glx-egl-final.log",
+        "sha256": "8453496a38a41d51bc3a44905ea791ad2cf9be58d13bcc2f523031222a0abb2d",
+        "bytes": 1586,
+        "committedExcerptSha256": "977f088e3d4b7bdb1eb5c9eb077d31d23a69f5007215abe7f8954bf4e12395b0",
+        "committedExcerptNormalization": "TrailingBlankLinesRemoved_OriginalFullLogDigestPreserved"
+      },
+      {
+        "file": "proot-glx-egl-final.log",
+        "sha256": "8453496a38a41d51bc3a44905ea791ad2cf9be58d13bcc2f523031222a0abb2d",
+        "bytes": 1586,
+        "committedExcerptSha256": "977f088e3d4b7bdb1eb5c9eb077d31d23a69f5007215abe7f8954bf4e12395b0",
+        "committedExcerptNormalization": "TrailingBlankLinesRemoved_OriginalFullLogDigestPreserved"
+      },
+      {
+        "file": "native-default-turnip.log",
+        "sha256": "4e78ec59efbb545fcecb6846e562ac6813d558add75927b7b6eef720da15936a",
+        "bytes": 1586,
+        "committedExcerptSha256": "8f4c9e2cdd59f993f19287d0310483d24f0c54eba8f8c315a9a08195ee458e0d",
+        "committedExcerptNormalization": "TrailingBlankLinesRemoved_OriginalFullLogDigestPreserved"
+      },
+      {
+        "file": "proot-default-turnip.log",
+        "sha256": "4e78ec59efbb545fcecb6846e562ac6813d558add75927b7b6eef720da15936a",
+        "bytes": 1586,
+        "committedExcerptSha256": "8f4c9e2cdd59f993f19287d0310483d24f0c54eba8f8c315a9a08195ee458e0d",
+        "committedExcerptNormalization": "TrailingBlankLinesRemoved_OriginalFullLogDigestPreserved"
+      },
+      {
+        "file": "shipped-probe-final.log",
+        "sha256": "688589802a1ea3806f62a6daf1bb61a6814484d53d6656334a68c51d9f911a2e",
+        "bytes": 272
+      }
+    ],
+    "hangoverNoExternalBox64Binds": true
+  },
+  "apk": {
+    "file": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "bytes": 54477077,
+    "sha256": "458c464529cbae8de58d61ad7eb7e25585c88203c7d2c366cda1aecdb060a00c",
+    "testOnly": false,
+    "signatureVerified": true,
+    "certificateSha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+    "buildLocation": "LocalWorkspace",
+    "buildLog": "apk-build-local.log",
+    "assetsMatchScopedSources": {
+      "assets/bootstrap_termux_box.sh": true,
+      "assets/local-games/native_runtime_components.sh": true,
+      "assets/local-games/proot_component_bindings.sh": true,
+      "assets/local-games/proot_turnip_runtime.sh": true,
+      "assets/local-games/setup_rootfs_runtime.sh": true,
+      "assets/local-games/start_local_game.sh": true,
+      "assets/local-games/start_rootfs_game.sh": true,
+      "assets/local-games/start_termux_box_game.sh": true,
+      "assets/local-games/zink_runtime.sh": true,
+      "assets/termux-app-packages/index-v1.json": true
+    },
+    "nativeLibrary": "VerifiedBaseline_ReuseNotRebuilt",
+    "nativeSha256": "99951e096974d753be4a34a5cbbe995436b61a0d28f8fe074be509b445a753ae",
+    "formalZinkIndex": "Published_ExactEntryVerified",
+    "packagedCatalogEntries": 83,
+    "zinkIndexEntry": {
+      "id": "mesa-zink-27.0.0-devel-20261129-r1",
+      "category": "runtime",
+      "type": "gpu_driver",
+      "displayName": "Zink 27.0.0-devel",
+      "versionName": "27.0.0-devel (20261129-r1)",
+      "summary": "ARM64 GLIBC OpenGL over the selected Turnip Vulkan driver; private GLX/EGL/GLVND libraries, minimum GLIBC 2.38.",
+      "framework": "Mesa Zink / GLIBC / Ubuntu PRoot",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "mesa-zink-27.0.0-devel-20261129-r1",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-zink-20261222-r1/mesa-zink-27.0.0-devel-20261129-r1.tar.xz",
+      "size": 5903020,
+      "sha256": "553643c35e6e6686a18c62024bce5238a6226d24b01a175687265e96cbc70014"
+    }
+  },
+  "preservedPreexistingTrackedFiles": 15,
+  "unverified": [
+    "Proton native and PRoot device execution",
+    "new APK menu in portrait/landscape",
+    "actual games with/without desktop",
+    "Harness strict gate unavailable"
+  ],
+  "git": {
+    "scopedCommit": "Authorized_AfterFinalReview",
+    "pushed": false
+  },
+  "publication": {
+    "status": "Published_AnonymousFullDownloadVerified",
+    "releaseId": 493284866,
+    "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/wine-zink-20261222-r1",
+    "tag": "wine-zink-20261222-r1",
+    "assets": [
+      {
+        "name": "mesa-zink-27.0.0-devel-20261129-r1.tar.xz",
+        "size": 5903020,
+        "digest": "sha256:553643c35e6e6686a18c62024bce5238a6226d24b01a175687265e96cbc70014",
+        "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-zink-20261222-r1/mesa-zink-27.0.0-devel-20261129-r1.tar.xz"
+      },
+      {
+        "name": "wine-zink-20261222-r1-provenance.json",
+        "size": 2995,
+        "digest": "sha256:a0fe3c0c8451fab60003336f78e64dfc6d2fa9584fd4a8c61f80b975c9552e6d",
+        "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-zink-20261222-r1/wine-zink-20261222-r1-provenance.json"
+      },
+      {
+        "name": "wine-zink-20261222-r1-SHA256SUMS",
+        "size": 212,
+        "digest": "sha256:c8a8e7cf6deb785001f4f110b9a573e54053c917dbcd7d29b2e5be3b4c224e22",
+        "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-zink-20261222-r1/wine-zink-20261222-r1-SHA256SUMS"
+      }
+    ],
+    "anonymousDownload": {
+      "bytes": 5903020,
+      "sha256": "553643c35e6e6686a18c62024bce5238a6226d24b01a175687265e96cbc70014"
+    },
+    "componentRepositoryCommit": "e64f473",
+    "publicIndexes": [
+      {
+        "path": "catalog-v1.json",
+        "bytes": 51763,
+        "sha256": "43847ffa0936d0a06b57747e1898d3e4e8497bd132b3c614b952dec267fb754b",
+        "packages": 68
+      },
+      {
+        "path": "repository/index-v1.json",
+        "bytes": 51763,
+        "sha256": "43847ffa0936d0a06b57747e1898d3e4e8497bd132b3c614b952dec267fb754b",
+        "packages": 68
+      }
+    ]
+  },
+  "cleanup": {
+    "reason": "User authorized cleanup of local component build residue unrelated to APK before publication/build",
+    "beforeFreeBytes": 2869223424,
+    "removed": [
+      {
+        "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/mi11-mouse-click/host",
+        "allocatedBytes": 809234432,
+        "kind": "directory"
+      },
+      {
+        "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-program-display/prefix",
+        "allocatedBytes": 808910848,
+        "kind": "directory"
+      },
+      {
+        "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/glibc-wine-desktop-assets/host-prefix",
+        "allocatedBytes": 825847808,
+        "kind": "directory"
+      },
+      {
+        "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/shared-dxvk/upstream",
+        "allocatedBytes": 580816896,
+        "kind": "directory"
+      },
+      {
+        "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine10-hardlink-compat/published-downloads",
+        "allocatedBytes": 331575296,
+        "kind": "directory"
+      },
+      {
+        "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-vulkan-upgrade/downloads/failed-strip",
+        "allocatedBytes": 174206976,
+        "kind": "directory"
+      },
+      {
+        "path": "/home/user/workspace/task-state/complete-wine-zink-opengl/resources/source",
+        "allocatedBytes": 435990528,
+        "kind": "directory"
+      },
+      {
+        "path": "/home/user/workspace/task-state/complete-wine-zink-opengl/resources/mesa-build",
+        "allocatedBytes": 331776,
+        "kind": "directory"
+      },
+      {
+        "path": "/home/user/workspace/task-state/complete-wine-zink-opengl/resources/mesa-noble",
+        "allocatedBytes": 47247360,
+        "kind": "directory"
+      },
+      {
+        "path": "/home/user/workspace/task-state/complete-wine-zink-opengl/resources/mesa-source.tar.gz",
+        "allocatedBytes": 134504448,
+        "kind": "file"
+      },
+      {
+        "path": "/home/user/workspace/task-state/complete-wine-zink-opengl/resources/mesa-for-android-container_27.0.0-devel-20261025_ubuntu_noble_arm64.tar.gz",
+        "allocatedBytes": 12185600,
+        "kind": "file"
+      },
+      {
+        "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-vulkan-upgrade/downloads/wine-10.0-vulkan-r1.tar.xz",
+        "allocatedBytes": 267227136,
+        "kind": "file"
+      },
+      {
+        "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-vulkan-upgrade/downloads/custom-turnip-mesa-27.0.0-20261129-r1.tar.xz",
+        "allocatedBytes": 2146304,
+        "kind": "file"
+      },
+      {
+        "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-vulkan-upgrade/downloads/native_prefix_wine_10.0-v1.tar.gz",
+        "allocatedBytes": 3895296,
+        "kind": "file"
+      },
+      {
+        "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-vulkan-upgrade/downloads/native-turnip-mesa-27.0.0-20261129-r1.tar.xz",
+        "allocatedBytes": 2035712,
+        "kind": "file"
+      },
+      {
+        "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-vulkan-upgrade/downloads/native-prefix-wine-10.0-vulkan-r1.tar.gz",
+        "allocatedBytes": 3895296,
+        "kind": "file"
+      },
+      {
+        "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-vulkan-upgrade/downloads/wine-10.0-vulkan-r1-test.tar.gz",
+        "allocatedBytes": 487616512,
+        "kind": "file"
+      },
+      {
+        "path": "/home/user/workspace/idap-2031193509335416832/submodule/build/agent-tmp/wine-vulkan-upgrade/downloads/native_prefix_wine10-test.tar.gz",
+        "allocatedBytes": 3895296,
+        "kind": "file"
+      }
+    ],
+    "preserved": [
+      "App source and dirty changes",
+      "Gradle/Android SDK/NDK caches",
+      "Existing APK deliverables",
+      "Current Zink archive and source/license audit",
+      "Build scripts and logs"
+    ],
+    "afterFreeBytes": 7800655872,
+    "freeBytesGained": 4931432448
+  },
+  "buildLocationPolicy": {
+    "component": "Remote_120.24.191.156_6013",
+    "apk": "LocalWorkspace"
+  },
+  "apkDownload": {
+    "local": {
+      "status": 200,
+      "contentType": "application/vnd.android.package-archive",
+      "contentDisposition": "attachment; filename=\"termux-app_apt-android-7-debug_arm64-v8a.apk\"",
+      "bytes": 54477077,
+      "sha256": "458c464529cbae8de58d61ad7eb7e25585c88203c7d2c366cda1aecdb060a00c"
+    },
+    "proxy": {
+      "error": "HTTP Error 401: Unauthorized"
+    },
+    "url": "https://de.shopee.io/api/platform/agent_task/v1/sandbox_proxy/task/2132456807624601600/port/42101/termux-app_apt-android-7-debug_arm64-v8a.apk"
+  }
+}

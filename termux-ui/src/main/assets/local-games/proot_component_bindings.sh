@@ -107,6 +107,9 @@ proot_binding_validate() {
                 *) return 2 ;;
             esac
             pb_expected="/opt/games-runtime/$PB_ID/lib" ;;
+        ZINK)
+            [ "$PB_ID" = mesa-zink-27.0.0-devel-20261129-r1 ] && [ -z "$PB_CONTENT" ] || return 2
+            pb_expected="/opt/games-runtime/$PB_ID" ;;
         VIRGL_CLIENT)
             case "$PB_ID" in mesa-virgl-24.0.0-devel|mesa-virgl-22.1.7|mesa-virgl-19.1.8|mesa-virgl-18.3.0-devel) ;; *) return 2 ;; esac
             pb_expected="/opt/games-runtime/$PB_ID/lib" ;;
