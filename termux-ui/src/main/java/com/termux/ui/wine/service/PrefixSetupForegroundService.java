@@ -97,6 +97,7 @@ public final class PrefixSetupForegroundService extends Service {
                 }
             } catch (Exception error) {
                 Log.e(TAG, "Prefix setup command failed", error);
+                com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "PrefixSetupForegroundService", taskId, "failed", "", error);
                 fail(taskId, stableError(error));
             } finally {
                 pendingCommands.decrementAndGet();
@@ -193,6 +194,7 @@ public final class PrefixSetupForegroundService extends Service {
                 try { reconcile(task); }
                 catch (Exception error) {
                     Log.e(TAG, "Prefix setup reconciliation failed", error);
+                    com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "PrefixSetupForegroundService", task.getTaskId(), "failed", "", error);
                     fail(task.getTaskId(), stableError(error));
                 }
             }
@@ -202,6 +204,7 @@ public final class PrefixSetupForegroundService extends Service {
             }
         } catch (Exception error) {
             Log.e(TAG, "Unable to list prefix setup tasks", error);
+            com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "PrefixSetupForegroundService", "", "failed", "", error);
         }
     }
 
@@ -341,6 +344,7 @@ public final class PrefixSetupForegroundService extends Service {
             SetupPreparationLog.failed(getFilesDir(), taskId, code);
         } catch (IOException error) {
             Log.e(TAG, "Unable to write setup preparation failure", error);
+            com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "PrefixSetupForegroundService", taskId, "failed", "", error);
         }
         try {
             PrefixSetupTask task = tasks.find(taskId).orElse(null);
@@ -349,6 +353,7 @@ public final class PrefixSetupForegroundService extends Service {
             }
         } catch (Exception error) {
             Log.e(TAG, "Unable to persist prefix setup failure", error);
+            com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "PrefixSetupForegroundService", taskId, "failed", "", error);
         }
     }
 

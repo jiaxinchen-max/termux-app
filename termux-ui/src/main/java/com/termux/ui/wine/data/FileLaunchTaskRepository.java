@@ -84,6 +84,7 @@ public final class FileLaunchTaskRepository implements LaunchTaskRepository {
             temporary.delete();
             throw new IOException("launch_task_publish_failed");
         }
+        com.termux.ui.diagnostics.DiagnosticLog.task(directory, properties);
     }
 
     public synchronized Optional<LaunchTask> findActiveForGame(String gameId) throws IOException {

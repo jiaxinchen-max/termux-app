@@ -1,0 +1,9 @@
+<resources>
+    <string name="diagnostics_export">Export diagnostic logs</string>
+    <string name="diagnostics_tooltip">Save Wine, desktop, IDE, settings, installation, launch and task diagnostics as a ZIP.</string>
+    <string name="diagnostics_preparing">Collecting diagnostic logs… Tap to cancel</string>
+    <string name="diagnostics_saving">Saving diagnostic logs…</string>
+    <string name="diagnostics_done">Diagnostic logs exported</string>
+    <string name="diagnostics_partial">Available diagnostic logs exported. Some sources were unavailable or limited; see manifest.json.</string>
+    <string name="diagnostics_failed">Could not export diagnostic logs: %1$s. A partially saved target file may remain.</string>
+</resources>

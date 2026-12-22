@@ -251,7 +251,13 @@ public final class WineComponentCleanup {
     }
 
     public static void requireAvailable(File files) throws IOException {
-        if (!pendingIds(files).isEmpty()) throw new IOException("wine_uninstall_incomplete");
+        java.util.List<String> pending = pendingIds(files);
+        if (!pending.isEmpty()) {
+            IOException error = new IOException("wine_uninstall_incomplete");
+            com.termux.ui.diagnostics.DiagnosticLog.event(files, "install", "admission", "", "blocked",
+                "pendingComponents=" + pending, error);
+            throw error;
+        }
     }
 
     private static boolean validId(String id) { return id != null && id.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,127}"); }

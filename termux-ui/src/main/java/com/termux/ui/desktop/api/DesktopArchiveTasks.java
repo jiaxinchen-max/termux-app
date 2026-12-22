@@ -643,6 +643,8 @@ public final class DesktopArchiveTasks {
         File temporary = new File(parent, journal.getName() + ".tmp");
         try (FileOutputStream output = new FileOutputStream(temporary)) { job.store(output, null); output.getFD().sync(); }
         if (!temporary.renameTo(journal)) throw new IOException("desktop_archive_journal_publish_failed");
+        com.termux.ui.diagnostics.DiagnosticLog.event(com.termux.ui.diagnostics.DiagnosticLog.owner(journal), "desktop", "archive", job.getProperty("taskId", ""),
+            job.getProperty("status", ""), com.termux.ui.diagnostics.DiagnosticLog.summary(job), null);
     }
     private Snapshot view(Properties job) {
         String log = job.getProperty("log", "");

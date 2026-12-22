@@ -115,6 +115,8 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     private static final String STATE_SETTINGS_SCROLLS = "local_games.settings_scrolls";
     private static final String STATE_SETTINGS_CATEGORIES_SCROLL = "local_games.settings_categories_scroll";
     private boolean keyboardSettingsEntry;
+    private static final int EXPORT_DIAGNOSTICS = 8145;
+    private com.termux.ui.diagnostics.DiagnosticExportModel diagnosticExport;
 
     /** Shared destination for the legacy settings and IDE keyboard preferences. */
     public static Intent keyboardSettingsIntent(android.content.Context context) {
@@ -216,6 +218,10 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
             if (r - l != or - ol) updateSettingsCategoryWidth();
         });
         setContentView(binding.getRoot());
+        diagnosticExport = new androidx.lifecycle.ViewModelProvider(this,
+            new androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory(getApplication())).get(
+            com.termux.ui.diagnostics.DiagnosticExportModel.class);
+        diagnosticExport.restore(savedInstanceState);
         navigation = UiNavigation.install(this, R.id.local_games_navigation_library,
             this::onNavigationDestination);
         collectionToolbar = new CollectionToolbar(this, binding.localGamesLibraryToolbar,
@@ -300,6 +306,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         cdriveBackupFlow.resume();
         renderRuntimeStatus();
         mainHandler.post(this::consumePendingSetupConsoleIntent);
+        observeDiagnosticExport();
     }
 
     @Override
@@ -403,6 +410,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         for (SettingsPage page : SettingsPage.values()) scrolls[page.ordinal()] = settingsScrolls.getOrDefault(page, 0);
         outState.putIntArray(STATE_SETTINGS_SCROLLS, scrolls);
         outState.putInt(STATE_SETTINGS_CATEGORIES_SCROLL, settingsCategoriesScroll);
+        if (diagnosticExport != null) diagnosticExport.store(outState);
         super.onSaveInstanceState(outState);
     }
 
@@ -1509,6 +1517,14 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
                     view->IdeAgentConnectionsDialog.show(this,this::renderSettingsMenu));
                 break;
             case ADVANCED:
+                com.termux.ui.diagnostics.DiagnosticExportModel.Phase exportPhase = diagnosticExport.phase.getValue();
+                boolean preparing = exportPhase == com.termux.ui.diagnostics.DiagnosticExportModel.Phase.PREPARING;
+                boolean saving = exportPhase == com.termux.ui.diagnostics.DiagnosticExportModel.Phase.SAVING;
+                menu.action(getString(preparing ? R.string.diagnostics_preparing : saving
+                        ? R.string.diagnostics_saving : R.string.diagnostics_export),
+                    getString(R.string.diagnostics_tooltip), !saving, view -> {
+                        if (preparing) diagnosticExport.cancel(); else diagnosticExport.prepare();
+                    });
                 String[] tabChoices = {getString(R.string.settings_tab_off), getString(R.string.settings_tab_on)};
                 for (RootTabPreference tab : RootTabPreference.values()) {
                     menu.choice(getString(R.string.settings_navigation_tab, getString(tab.label)),
@@ -1887,8 +1903,44 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
+    private void observeDiagnosticExport() {
+        diagnosticExport.phase.observe(this, phase -> {
+            if (binding == null) return;
+            if (selectedTab == TAB_SETTINGS) renderSettingsMenu();
+            switch (phase) {
+                case READY:
+                    diagnosticExport.choosing();
+                    try {
+                        String date = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(new Date());
+                        startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip")
+                            .putExtra(Intent.EXTRA_TITLE, "termux-diagnostics-" + date + ".zip"), EXPORT_DIAGNOSTICS);
+                    } catch (RuntimeException error) { diagnosticExport.fail(error); }
+                    break;
+                case DONE:
+                    Toast.makeText(this, diagnosticExport.partial() ? R.string.diagnostics_partial
+                        : R.string.diagnostics_done, Toast.LENGTH_LONG).show();
+                    diagnosticExport.acknowledge();
+                    break;
+                case FAILED:
+                    Toast.makeText(this, getString(R.string.diagnostics_failed, diagnosticExport.failure()), Toast.LENGTH_LONG).show();
+                    diagnosticExport.acknowledge();
+                    break;
+                default: break;
+            }
+        });
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != EXPORT_DIAGNOSTICS) return;
+        if (resultCode != RESULT_OK) diagnosticExport.cancel();
+        else diagnosticExport.save(data == null ? null : data.getData());
+    }
+
     @Override
     protected void onDestroy() {
+        if (diagnosticExport != null) diagnosticExport.detach();
         if (cdriveBackupFlow != null) cdriveBackupFlow.release();
         RuntimeBackupFlow.instance().detach(this);
         libraryExecutor.shutdownNow();

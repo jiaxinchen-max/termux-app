@@ -43,17 +43,28 @@ public final class ComponentMaintenance {
     }
 
     public void uninstall(String id) throws IOException {
-        requireManageable(id);
-        if (!WineComponentCleanup.isWine(id)) { removePayload(id); return; }
-        WineComponentCleanup cleanup = new WineComponentCleanup(files, id);
-        cleanup.begin();
-        cleanup.removeData(this);
-        if (!WineComponentCleanup.HANGOVER.equals(id)) removePayload(id);
-        for (String component : WineComponentCleanup.componentIds(id)) {
-            delete(new File(storage.getInstallDirectory(), component));
-            clearOwnedDownload(component, storage.getDownloadsDirectory());
+        String diagnosticOperation = java.util.UUID.randomUUID().toString();
+        com.termux.ui.diagnostics.DiagnosticLog.event(files, "install", "uninstall", diagnosticOperation, "started", "componentId=" + id, null);
+        boolean diagnosticFailed = false;
+        try {
+            requireManageable(id);
+            if (!WineComponentCleanup.isWine(id)) { removePayload(id); return; }
+            WineComponentCleanup cleanup = new WineComponentCleanup(files, id);
+            cleanup.begin();
+            cleanup.removeData(this);
+            if (!WineComponentCleanup.HANGOVER.equals(id)) removePayload(id);
+            for (String component : WineComponentCleanup.componentIds(id)) {
+                delete(new File(storage.getInstallDirectory(), component));
+                clearOwnedDownload(component, storage.getDownloadsDirectory());
+            }
+            cleanup.complete(this);
+        } catch (IOException | RuntimeException diagnosticError) {
+            diagnosticFailed = true;
+            com.termux.ui.diagnostics.DiagnosticLog.event(files, "install", "uninstall", diagnosticOperation, "failed", "componentId=" + id, diagnosticError);
+            throw diagnosticError;
+        } finally {
+            if (!diagnosticFailed) com.termux.ui.diagnostics.DiagnosticLog.event(files, "install", "uninstall", diagnosticOperation, "completed", "componentId=" + id, null);
         }
-        cleanup.complete(this);
     }
 
     /** Internal payload replacement is separate from the user-requested destructive uninstall. */

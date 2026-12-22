@@ -105,6 +105,7 @@ public final class CustomComponentInstallForegroundService extends Service {
                 }
             } catch (Exception error) {
                 Log.e(TAG, "Custom component install command failed", error);
+                com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "CustomComponentInstallForegroundService", taskId, "failed", "", error);
                 fail(taskId, stableError(error));
             } finally {
                 pendingCommands.decrementAndGet();
@@ -196,6 +197,7 @@ public final class CustomComponentInstallForegroundService extends Service {
                 try { reconcile(task); }
                 catch (Exception error) {
                     Log.e(TAG, "Custom component install reconciliation failed", error);
+                    com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "CustomComponentInstallForegroundService", task.getTaskId(), "failed", "", error);
                     fail(task.getTaskId(), stableError(error));
                 }
             }
@@ -205,6 +207,7 @@ public final class CustomComponentInstallForegroundService extends Service {
             }
         } catch (Exception error) {
             Log.e(TAG, "Unable to list custom component install tasks", error);
+            com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "CustomComponentInstallForegroundService", "", "failed", "", error);
         }
     }
 
@@ -279,6 +282,7 @@ public final class CustomComponentInstallForegroundService extends Service {
             }
         } catch (Exception error) {
             Log.e(TAG, "Unable to persist custom component install failure", error);
+            com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "CustomComponentInstallForegroundService", taskId, "failed", "", error);
         }
         cleanupStaging(taskId);
     }

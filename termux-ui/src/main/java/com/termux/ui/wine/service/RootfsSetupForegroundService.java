@@ -110,6 +110,7 @@ public final class RootfsSetupForegroundService extends Service {
                 }
             } catch (Exception error) {
                 Log.e(TAG, "Setup command failed", error);
+                com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "RootfsSetupForegroundService", taskId, "failed", "", error);
                 fail(taskId, stableError(error));
             } finally {
                 pendingCommands.decrementAndGet();
@@ -319,6 +320,7 @@ public final class RootfsSetupForegroundService extends Service {
                 try { reconcile(task); }
                 catch (Exception error) {
                     Log.e(TAG, "Setup reconciliation failed", error);
+                    com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "RootfsSetupForegroundService", task.getTaskId(), "failed", "", error);
                     fail(task.getTaskId(), stableError(error));
                 }
             }
@@ -328,6 +330,7 @@ public final class RootfsSetupForegroundService extends Service {
             }
         } catch (Exception error) {
             Log.e(TAG, "Unable to list setup tasks", error);
+            com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "RootfsSetupForegroundService", "", "failed", "", error);
         }
     }
 
@@ -386,6 +389,7 @@ public final class RootfsSetupForegroundService extends Service {
             SetupPreparationLog.failed(getFilesDir(), taskId, code);
         } catch (IOException error) {
             Log.e(TAG, "Unable to write setup preparation failure", error);
+            com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "RootfsSetupForegroundService", taskId, "failed", "", error);
         }
         try {
             RuntimeSetupTask task = tasks.find(taskId).orElse(null);
@@ -394,6 +398,7 @@ public final class RootfsSetupForegroundService extends Service {
             }
         } catch (Exception error) {
             Log.e(TAG, "Unable to persist setup failure", error);
+            com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "RootfsSetupForegroundService", taskId, "failed", "", error);
         }
     }
 

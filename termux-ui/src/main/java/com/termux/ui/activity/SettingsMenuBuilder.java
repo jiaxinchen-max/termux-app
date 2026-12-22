@@ -54,6 +54,12 @@ public final class SettingsMenuBuilder {
         FrostedMenuRow.add(context, container, label, summary, 3, onClick != null, onClick);
     }
 
+    public void action(String label, String tooltip, boolean enabled, View.OnClickListener onClick) {
+        View row = FrostedMenuRow.add(context, container, label, null, 1, true, onClick);
+        row.setEnabled(enabled);
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(row, tooltip);
+    }
+
     /** A row showing the current choice; tapping it opens a single-choice selector. */
     public void choice(String label, String[] options, int checked, IndexCallback onChoose) {
         String current = checked >= 0 && checked < options.length ? options[checked] : "";
@@ -62,6 +68,8 @@ public final class SettingsMenuBuilder {
             .setTitle(label)
             .setSingleChoiceItems(options, checked, (dialog, which) -> {
                 dialog.dismiss();
+                com.termux.ui.diagnostics.DiagnosticLog.event(context.getFilesDir(), "settings", "choice",
+                    java.util.UUID.randomUUID().toString(), "selected", "setting=" + label + " index=" + which, null);
                 onChoose.choose(which);
             })
             .setNegativeButton(android.R.string.cancel, null)

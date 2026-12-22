@@ -207,27 +207,38 @@ public final class DesktopTasks {
      * {@link DesktopRunMode#PROOT}; the record must already be deleted or being deleted.
      */
     public void removeContainer(@NonNull DesktopDistro distro) throws LaunchHostException {
-        synchronized (DesktopOperationGate.LOCK) {
-            requireNoInstallation(distro);
-            // Removal remains available even when this desktop can no longer be launched.
-            LaunchScriptInstaller.DesktopScripts scripts;
-            try {
-                writeRemovalSpec(distro);
-                scripts = new LaunchScriptInstaller(context, paths).installDesktopScripts();
-            } catch (IOException | RuntimeException error) {
-                throw new LaunchHostException("desktop_prepare_failed", true, error);
-            }
-            commandStatus(distro, "removing");
-            try {
-                LocalGames.requireHost(context).startLaunch(new LaunchRequest("desktop-remove-"
-                    + distro.getId() + "-" + System.currentTimeMillis(), scripts.remove.getPath(),
-                    paths.getDesktopSpecFile(distro.getId()).getPath(),
-                    paths.getRuntimeDirectory().getPath(), LaunchExecutionMode.APP_SHELL));
-            } catch (LaunchHostException error) {
-                commandStatus(distro, "exit:1");
-                throw error;
-            }
+        String diagnosticOperation = java.util.UUID.randomUUID().toString();
+        com.termux.ui.diagnostics.DiagnosticLog.event(context.getFilesDir(), "desktop", "remove-container", diagnosticOperation, "started", "desktopId=" + distro.getId(), null);
+        boolean diagnosticFailed = false;
+        try {
+            synchronized (DesktopOperationGate.LOCK) {
+                requireNoInstallation(distro);
+                // Removal remains available even when this desktop can no longer be launched.
+                LaunchScriptInstaller.DesktopScripts scripts;
+                try {
+                    writeRemovalSpec(distro);
+                    scripts = new LaunchScriptInstaller(context, paths).installDesktopScripts();
+                } catch (IOException | RuntimeException error) {
+                    throw new LaunchHostException("desktop_prepare_failed", true, error);
+                }
+                commandStatus(distro, "removing");
+                try {
+                    LocalGames.requireHost(context).startLaunch(new LaunchRequest("desktop-remove-"
+                        + distro.getId() + "-" + System.currentTimeMillis(), scripts.remove.getPath(),
+                        paths.getDesktopSpecFile(distro.getId()).getPath(),
+                        paths.getRuntimeDirectory().getPath(), LaunchExecutionMode.APP_SHELL));
+                } catch (LaunchHostException error) {
+                    commandStatus(distro, "exit:1");
+                    throw error;
+                }
 
+            }
+        } catch (LaunchHostException | RuntimeException diagnosticError) {
+            diagnosticFailed = true;
+            com.termux.ui.diagnostics.DiagnosticLog.event(context.getFilesDir(), "desktop", "remove-container", diagnosticOperation, "failed", "desktopId=" + distro.getId(), diagnosticError);
+            throw diagnosticError;
+        } finally {
+            if (!diagnosticFailed) com.termux.ui.diagnostics.DiagnosticLog.event(context.getFilesDir(), "desktop", "remove-container", diagnosticOperation, "completed", "desktopId=" + distro.getId(), null);
         }
     }
 
@@ -410,6 +421,7 @@ public final class DesktopTasks {
             }
             requireNotStoppingForLaunch(distro);
             String taskId = "desktop-install-" + java.util.UUID.randomUUID();
+            com.termux.ui.diagnostics.DiagnosticLog.event(context.getFilesDir(), "desktop", "install", taskId, "preparing", "desktopId=" + distro.getId(), null);
             try {
                 boolean usbOnly = usbSelection && environment.isInstalled(distro);
                 if (usbSelection) selections.stage(distro, taskId, usbManagedFiles(distro));
@@ -449,6 +461,7 @@ public final class DesktopTasks {
                     taskId, scripts.install.getPath(), paths.getDesktopSpecFile(distro.getId()).getPath(),
                     paths.getRuntimeDirectory().getPath()));
             } catch (LaunchHostException | IOException | RuntimeException error) {
+                com.termux.ui.diagnostics.DiagnosticLog.event(context.getFilesDir(), "desktop", "install", taskId, "failed", "desktopId=" + distro.getId(), error);
                 installRecord(distro).delete();
                 if (componentSelection) {
                     try { if (usbSelection) selections.rollback(distro.getId()); else selections.discard(distro.getId()); }
@@ -539,40 +552,51 @@ public final class DesktopTasks {
     }
 
     public void start(@NonNull DesktopDistro distro, @Nullable String outputResolution) throws LaunchHostException {
-        if (!distro.getDe().isCreatable())
-            throw new LaunchHostException("desktop_type_retired", true, null);
-        synchronized (DesktopOperationGate.LOCK) {
-            try { DesktopOperationGate.requireAvailable(); } catch (IOException busy) {
-                throw new LaunchHostException("desktop_archive_busy", true, busy);
-            }
-            requireNotStoppingForLaunch(distro);
-            if (distro.isNativeResolution()) {
-                try { DesktopDisplayPolicy.requireOutputResolution(distro, outputResolution); }
-                catch (IllegalArgumentException error) {
-                    throw new LaunchHostException("desktop_output_invalid", true, error);
+        String diagnosticOperation = java.util.UUID.randomUUID().toString();
+        com.termux.ui.diagnostics.DiagnosticLog.event(context.getFilesDir(), "desktop", "start", diagnosticOperation, "started", "desktopId=" + distro.getId(), null);
+        boolean diagnosticFailed = false;
+        try {
+            if (!distro.getDe().isCreatable())
+                throw new LaunchHostException("desktop_type_retired", true, null);
+            synchronized (DesktopOperationGate.LOCK) {
+                try { DesktopOperationGate.requireAvailable(); } catch (IOException busy) {
+                    throw new LaunchHostException("desktop_archive_busy", true, busy);
                 }
-                // Another request may have started this desktop while the view was binding.
-                if (sessionState(distro).isActive()) return;
-            }
-            File startScript = new File(paths.getRuntimeDirectory(), "desktop_start.sh");
-            try {
-                new LaunchScriptInstaller(context, paths).installDesktopScripts();
-                if (distro.isNativeResolution()) writeSpec(distro, false, outputResolution);
-            } catch (IOException error) {
-                throw new LaunchHostException("desktop_prepare_failed", true, error);
-            }
-            LocalGamesHost host = LocalGames.requireHost(context);
-            commandStatus(distro, "starting");
-            try {
-                host.startLaunch(new LaunchRequest("desktop-start-" + distro.getId() + "-"
-                    + System.currentTimeMillis(), startScript.getPath(),
-                    paths.getDesktopSpecFile(distro.getId()).getPath(),
-                    paths.getRuntimeDirectory().getPath(), LaunchExecutionMode.APP_SHELL));
-            } catch (LaunchHostException error) {
-                commandStatus(distro, "exit:1");
-                throw error;
-            }
+                requireNotStoppingForLaunch(distro);
+                if (distro.isNativeResolution()) {
+                    try { DesktopDisplayPolicy.requireOutputResolution(distro, outputResolution); }
+                    catch (IllegalArgumentException error) {
+                        throw new LaunchHostException("desktop_output_invalid", true, error);
+                    }
+                    // Another request may have started this desktop while the view was binding.
+                    if (sessionState(distro).isActive()) return;
+                }
+                File startScript = new File(paths.getRuntimeDirectory(), "desktop_start.sh");
+                try {
+                    new LaunchScriptInstaller(context, paths).installDesktopScripts();
+                    if (distro.isNativeResolution()) writeSpec(distro, false, outputResolution);
+                } catch (IOException error) {
+                    throw new LaunchHostException("desktop_prepare_failed", true, error);
+                }
+                LocalGamesHost host = LocalGames.requireHost(context);
+                commandStatus(distro, "starting");
+                try {
+                    host.startLaunch(new LaunchRequest("desktop-start-" + distro.getId() + "-"
+                        + System.currentTimeMillis(), startScript.getPath(),
+                        paths.getDesktopSpecFile(distro.getId()).getPath(),
+                        paths.getRuntimeDirectory().getPath(), LaunchExecutionMode.APP_SHELL));
+                } catch (LaunchHostException error) {
+                    commandStatus(distro, "exit:1");
+                    throw error;
+                }
 
+            }
+        } catch (LaunchHostException | RuntimeException diagnosticError) {
+            diagnosticFailed = true;
+            com.termux.ui.diagnostics.DiagnosticLog.event(context.getFilesDir(), "desktop", "start", diagnosticOperation, "failed", "desktopId=" + distro.getId(), diagnosticError);
+            throw diagnosticError;
+        } finally {
+            if (!diagnosticFailed) com.termux.ui.diagnostics.DiagnosticLog.event(context.getFilesDir(), "desktop", "start", diagnosticOperation, "completed", "desktopId=" + distro.getId(), null);
         }
     }
 
@@ -643,28 +667,40 @@ public final class DesktopTasks {
 
     /** Stops the compositor and, in proot mode, the container's Plasma processes. */
     public void stop(@NonNull DesktopDistro distro) throws LaunchHostException {
-        synchronized (DesktopOperationGate.LOCK) {
-            try { DesktopOperationGate.requireAvailable(); } catch (IOException busy) {
-                throw new LaunchHostException("desktop_archive_busy", true, busy);
-            }
-            requireNoInstallation(distro);
-            if (sessionState(distro) == DesktopSessionState.STOPPING) return;
-            File stopScript = new File(paths.getRuntimeDirectory(), "desktop_stop.sh");
-            commandStatus(distro, "stopping");
-            try {
-                LocalGames.requireHost(context).startLaunch(new LaunchRequest("desktop-stop-"
-                    + distro.getId() + "-" + System.currentTimeMillis(), stopScript.getPath(),
-                    paths.getDesktopSpecFile(distro.getId()).getPath(),
-                    paths.getRuntimeDirectory().getPath(), LaunchExecutionMode.APP_SHELL));
-            } catch (LaunchHostException error) {
-                commandStatus(distro, "exit:1");
-                throw error;
-            }
+        String diagnosticOperation = java.util.UUID.randomUUID().toString();
+        com.termux.ui.diagnostics.DiagnosticLog.event(context.getFilesDir(), "desktop", "stop", diagnosticOperation, "started", "desktopId=" + distro.getId(), null);
+        boolean diagnosticFailed = false;
+        try {
+            synchronized (DesktopOperationGate.LOCK) {
+                try { DesktopOperationGate.requireAvailable(); } catch (IOException busy) {
+                    throw new LaunchHostException("desktop_archive_busy", true, busy);
+                }
+                requireNoInstallation(distro);
+                if (sessionState(distro) == DesktopSessionState.STOPPING) return;
+                File stopScript = new File(paths.getRuntimeDirectory(), "desktop_stop.sh");
+                commandStatus(distro, "stopping");
+                try {
+                    LocalGames.requireHost(context).startLaunch(new LaunchRequest("desktop-stop-"
+                        + distro.getId() + "-" + System.currentTimeMillis(), stopScript.getPath(),
+                        paths.getDesktopSpecFile(distro.getId()).getPath(),
+                        paths.getRuntimeDirectory().getPath(), LaunchExecutionMode.APP_SHELL));
+                } catch (LaunchHostException error) {
+                    commandStatus(distro, "exit:1");
+                    throw error;
+                }
 
+            }
+        } catch (LaunchHostException | RuntimeException diagnosticError) {
+            diagnosticFailed = true;
+            com.termux.ui.diagnostics.DiagnosticLog.event(context.getFilesDir(), "desktop", "stop", diagnosticOperation, "failed", "desktopId=" + distro.getId(), diagnosticError);
+            throw diagnosticError;
+        } finally {
+            if (!diagnosticFailed) com.termux.ui.diagnostics.DiagnosticLog.event(context.getFilesDir(), "desktop", "stop", diagnosticOperation, "completed", "desktopId=" + distro.getId(), null);
         }
     }
 
     private void commandStatus(DesktopDistro distro, String status) throws LaunchHostException {
+        com.termux.ui.diagnostics.DiagnosticLog.event(context.getFilesDir(), "desktop", "session", distro.getId(), status, "", null);
         try {
             File file = paths.getDesktopStatusFile(distro.getId());
             File parent = file.getParentFile();

@@ -68,6 +68,7 @@ public final class PropertiesTaskStore<T> {
             }
         }
         if (backup.exists() && !backup.delete()) throw new IOException("task_backup_cleanup_failed");
+        com.termux.ui.diagnostics.DiagnosticLog.task(directory, value);
     }
 
     public synchronized Optional<T> find(String taskId) throws IOException {

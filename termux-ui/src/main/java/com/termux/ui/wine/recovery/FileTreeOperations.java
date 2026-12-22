@@ -165,7 +165,11 @@ final class FileTreeOperations {
                 delete(root, child, depth + 1);
             }
         }
-        if (!current.delete()) throw new IOException("private_asset_delete_failed");
+        if (!current.delete()) {
+            IOException error = new IOException("private_asset_delete_failed");
+            com.termux.ui.diagnostics.DiagnosticLog.pathFailure(current, error);
+            throw error;
+        }
     }
 
     private static File canonicalRoot(File source) throws IOException {
@@ -178,7 +182,9 @@ final class FileTreeOperations {
         if (parent == null) throw new IOException("private_asset_path_escape");
         File expected = new File(parent.getCanonicalFile(), child.getName()).getAbsoluteFile();
         if (!expected.equals(child.getAbsoluteFile()) || !isContained(root, expected)) {
-            throw new IOException("private_asset_path_escape");
+            IOException error = new IOException("private_asset_path_escape");
+            com.termux.ui.diagnostics.DiagnosticLog.pathFailure(child, error);
+            throw error;
         }
     }
 
@@ -214,7 +220,10 @@ final class FileTreeOperations {
 
     private static StructStat lstat(File file) throws IOException {
         try { return Os.lstat(file.getPath()); }
-        catch (Exception error) { throw new IOException("private_asset_stat_failed", error); }
+        catch (Exception error) {
+            com.termux.ui.diagnostics.DiagnosticLog.pathFailure(file, error);
+            throw new IOException("private_asset_stat_failed", error);
+        }
     }
 
     private static String readLink(File file) throws IOException {

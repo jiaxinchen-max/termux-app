@@ -119,6 +119,7 @@ public final class ComponentTaskForegroundService extends Service {
         String action = intent.getAction();
         String taskId = intent.getStringExtra(ComponentTasks.EXTRA_TASK_ID);
         String componentId = intent.getStringExtra(ComponentTasks.EXTRA_COMPONENT_ID);
+        com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", action, taskId, "requested", "componentId=" + componentId, null);
         ResultReceiver receiver = intent.getParcelableExtra(ComponentTasks.EXTRA_COMMAND_RECEIVER);
         if (ComponentTasks.ACTION_PAUSE.equals(action) && taskId != null) {
             synchronized (controlRegistrationLock) {
@@ -246,6 +247,7 @@ public final class ComponentTaskForegroundService extends Service {
                 throw new IOException("Unsupported component task command");
             }
         } catch (Exception error) {
+            com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", action, taskId, "failed", "componentId=" + componentId, error);
             if (receiver != null) {
                 Bundle result = new Bundle();
                 result.putString(ComponentTasks.EXTRA_COMMAND_ERROR, stableMessage(error));
@@ -632,6 +634,7 @@ public final class ComponentTaskForegroundService extends Service {
 
     private void publishFailure(Exception error) {
         Log.e(TAG, "Component delivery command failed", error);
+        com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "command", "", "failed", "", error);
         String message = error.getMessage();
         if (message == null || message.trim().isEmpty()) message = error.getClass().getSimpleName();
         publishMessage(getString(R.string.local_games_component_task_failed, message));

@@ -33,7 +33,9 @@ public final class IdeJobStore {
         synchronized (LOCK) {
             AtomicFile target = new AtomicFile(new File(root(), "current.properties"));
             FileOutputStream out = null;
-            try { out = target.startWrite(); state.store(out, null); target.finishWrite(out); }
+            try { out = target.startWrite(); state.store(out, null); target.finishWrite(out);
+                com.termux.ui.diagnostics.DiagnosticLog.event(root.getParentFile(), "ide", state.getProperty("operation", "task"),
+                    state.getProperty("id", ""), state.getProperty("state", ""), com.termux.ui.diagnostics.DiagnosticLog.summary(state), null); }
             catch (IOException e) { target.failWrite(out); throw e; }
         }
     }

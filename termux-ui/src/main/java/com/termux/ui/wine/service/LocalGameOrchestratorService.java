@@ -117,6 +117,7 @@ public final class LocalGameOrchestratorService extends Service {
         if (intent == null || intent.getAction() == null) return START_STICKY;
         String action = intent.getAction();
         String taskId = intent.getStringExtra(LaunchTasks.EXTRA_TASK_ID);
+        com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "launch", action, taskId, "requested", "", null);
         executor.execute(() -> {
             try {
                 if (LaunchTasks.ACTION_EXECUTE.equals(action)) prepareAndStart(requiredId(taskId));
@@ -131,6 +132,7 @@ public final class LocalGameOrchestratorService extends Service {
                 }
             } catch (Exception error) {
                 Log.e(TAG, "Launch command failed: " + action, error);
+                com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "launch", "launch", taskId, "failed", "", error);
                 if (taskId != null) failTask(taskId, stableError(error), true);
             }
         });
@@ -287,6 +289,7 @@ public final class LocalGameOrchestratorService extends Service {
                     reconcile(task);
                 } catch (Exception error) {
                     Log.e(TAG, "Unable to reconcile launch: " + task.getTaskId(), error);
+                    com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "launch", "launch", task.getTaskId(), "failed", "", error);
                     // Surface the real stable error code (e.g. component_prepare_failed:turnip,
                     // prefix_setup_timeout) instead of masking every IOException as the
                     // generic launch_event_invalid -- stableError keeps event-parse and other

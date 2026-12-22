@@ -96,6 +96,7 @@ public final class ResetRuntimeForegroundService extends Service {
                 }
             } catch (Exception error) {
                 Log.e(TAG, "Reset command failed", error);
+                com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "ResetRuntimeForegroundService", taskId, "failed", "", error);
                 fail(taskId, stableError(error));
             } finally {
                 if (pendingCommands.decrementAndGet() == 0) {
@@ -158,6 +159,7 @@ public final class ResetRuntimeForegroundService extends Service {
             }
         } catch (Exception error) {
             Log.e(TAG, "Unable to list reset tasks", error);
+            com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "ResetRuntimeForegroundService", "", "failed", "", error);
         }
     }
 
@@ -216,6 +218,7 @@ public final class ResetRuntimeForegroundService extends Service {
             }
         } catch (Exception error) {
             Log.e(TAG, "Unable to persist reset failure", error);
+            com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "install", "ResetRuntimeForegroundService", taskId, "failed", "", error);
         }
     }
 

@@ -37,13 +37,24 @@ public final class GameUninstaller {
     }
 
     public void execute(GameUninstallPlan plan) throws IOException {
-        if (plan == null) throw new IllegalArgumentException("uninstall plan required");
-        com.termux.ui.wine.runtime.RuntimeEditingStop.game(
-            paths.getTermuxPrefixDirectory().getParentFile(), host, plan.getGameId());
-        GameAssetMutationLock.call(() -> {
-            executeLocked(plan);
-            return null;
-        });
+        String diagnosticOperation = java.util.UUID.randomUUID().toString();
+        com.termux.ui.diagnostics.DiagnosticLog.event(paths.getTermuxPrefixDirectory().getParentFile(), "wine", "remove-game", diagnosticOperation, "started", "gameId=" + (plan == null ? "" : plan.getGameId()), null);
+        boolean diagnosticFailed = false;
+        try {
+            if (plan == null) throw new IllegalArgumentException("uninstall plan required");
+            com.termux.ui.wine.runtime.RuntimeEditingStop.game(
+                paths.getTermuxPrefixDirectory().getParentFile(), host, plan.getGameId());
+            GameAssetMutationLock.call(() -> {
+                executeLocked(plan);
+                return null;
+            });
+        } catch (IOException | RuntimeException diagnosticError) {
+            diagnosticFailed = true;
+            com.termux.ui.diagnostics.DiagnosticLog.event(paths.getTermuxPrefixDirectory().getParentFile(), "wine", "remove-game", diagnosticOperation, "failed", "gameId=" + (plan == null ? "" : plan.getGameId()), diagnosticError);
+            throw diagnosticError;
+        } finally {
+            if (!diagnosticFailed) com.termux.ui.diagnostics.DiagnosticLog.event(paths.getTermuxPrefixDirectory().getParentFile(), "wine", "remove-game", diagnosticOperation, "completed", "gameId=" + (plan == null ? "" : plan.getGameId()), null);
+        }
     }
 
     private void executeLocked(GameUninstallPlan plan) throws IOException {
@@ -140,6 +151,10 @@ public final class GameUninstaller {
 
     private static void deleteOwnedFile(File parent, File target) throws IOException {
         FileTreeOperations.requireDirectChild(parent, target);
-        if (target.exists() && !target.delete()) throw new IOException("private_asset_delete_failed");
+        if (target.exists() && !target.delete()) {
+            IOException error = new IOException("private_asset_delete_failed");
+            com.termux.ui.diagnostics.DiagnosticLog.pathFailure(target, error);
+            throw error;
+        }
     }
 }

@@ -1,0 +1,9 @@
+<resources>
+    <string name="diagnostics_export">导出诊断日志</string>
+    <string name="diagnostics_tooltip">将 Wine、桌面、IDE、设置、安装、启动及任务诊断日志保存为 ZIP。</string>
+    <string name="diagnostics_preparing">正在采集诊断日志…点击取消</string>
+    <string name="diagnostics_saving">正在保存诊断日志…</string>
+    <string name="diagnostics_done">诊断日志已导出</string>
+    <string name="diagnostics_partial">已导出可用诊断日志。部分来源缺失或达到限额，详见 manifest.json。</string>
+    <string name="diagnostics_failed">诊断日志导出失败：%1$s。保存位置可能留有部分文件。</string>
+</resources>
