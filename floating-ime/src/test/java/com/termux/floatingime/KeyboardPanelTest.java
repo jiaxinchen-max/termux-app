@@ -33,6 +33,52 @@ public class KeyboardPanelTest {
         measure(600,300);View key=panel.findViewWithTag("BACKSPACE");touch(key,MotionEvent.ACTION_DOWN);Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(500,TimeUnit.MILLISECONDS);assertTrue(actions.presses>1);touch(key,MotionEvent.ACTION_CANCEL);int count=actions.presses;Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(1000,TimeUnit.MILLISECONDS);assertEquals(count,actions.presses);assertEquals(1,actions.releases);assertTrue(actions.cancels>0);
     }
     @Test public void accessibilityClickEmitsOneKeyPair(){View key=panel.findViewWithTag("q");key.performClick();assertEquals(1,actions.presses);assertEquals(1,actions.releases);}
+    @Test public void cursorKeysShareCompactBottomRowWithoutAddingHeight() throws Exception {
+        InputSession session=new InputSession();session.attach(new InputSessionTest.Recording(),new EditorInfo());
+        session.decoder(new InputSessionTest.FakeDecoder());
+        for(boolean nine:new boolean[]{false,true}) {
+            assertTrue(session.layout(nine));panel.update(session,new KeyboardPreferences(context,false),0);
+            for(int page:new int[]{0,1,2}) {
+                panel.findViewWithTag("PAGE:"+page).performClick();
+                assertEquals(260,panel.preferredHeight());
+                for(int width:new int[]{292,360,800}) {
+                    measure(width,260);assertBounds(panel,panel);
+                    ViewGroup bottom=(ViewGroup)panel.findViewWithTag("SPACE").getParent();
+                    assertEquals(8,bottom.getChildCount());
+                    for(String token:new String[]{"HOME","END","LEFT","RIGHT"}) {
+                        TextView key=panel.findViewWithTag(token);assertNotNull(key);assertSame(bottom,key.getParent());
+                        assertTrue(displayed(key));assertTrue(key.getWidth()>=20);
+                        assertTrue("Clipped key: "+key.getText(),key.getPaint().measureText(key.getText().toString())<=key.getWidth()-key.getPaddingLeft()-key.getPaddingRight());
+                    }
+                }
+            }
+        }
+        panel.findViewWithTag("PAGE:0").performClick();
+        measure(360,260);
+        snapshot("keyboard-cursor-bottom-portrait.png",360,260);
+        measure(800,260);
+        snapshot("keyboard-cursor-bottom-landscape.png",800,260);
+        session.detach();
+    }
+    @Test public void bottomCursorTapEmitsOnePairAndArrowsStopRepeatingAfterCancel(){
+        measure(360,260);
+        for(String token:new String[]{"HOME","END","LEFT","RIGHT"}) {
+            int presses=actions.presses,releases=actions.releases;
+            View key=panel.findViewWithTag(token);touch(key,MotionEvent.ACTION_DOWN);touch(key,MotionEvent.ACTION_UP);
+            assertEquals(presses+1,actions.presses);assertEquals(releases+1,actions.releases);
+        }
+        for(String token:new String[]{"LEFT","RIGHT"}) {
+            View key=panel.findViewWithTag(token);int start=actions.presses;
+            touch(key,MotionEvent.ACTION_DOWN);Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(550,TimeUnit.MILLISECONDS);
+            assertTrue(actions.presses>start+1);touch(key,MotionEvent.ACTION_CANCEL);int end=actions.presses;
+            Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(1000,TimeUnit.MILLISECONDS);assertEquals(end,actions.presses);
+        }
+    }
+    @Test public void switchingPagesReleasesHeldBottomArrowAndStopsRepeat(){
+        measure(360,260);View left=panel.findViewWithTag("LEFT");touch(left,MotionEvent.ACTION_DOWN);
+        panel.findViewWithTag("PAGE:1").performClick();assertEquals(1,actions.releases);int presses=actions.presses;
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(1000,TimeUnit.MILLISECONDS);assertEquals(presses,actions.presses);
+    }
     @Test public void pendingCommitDoesNotSwallowAnExistingTouchRelease(){
         class Target extends android.view.inputmethod.BaseInputConnection implements AsyncTextInput {
             Target(){super(new View(context),true);}
@@ -94,7 +140,7 @@ public class KeyboardPanelTest {
         assertNotNull(panel.findViewWithTag("F12"));assertNotNull(panel.findViewWithTag("LEFT"));
         first.performClick();assertNotNull(panel.findViewWithTag("q"));assertEquals(0,actions.presses);
         assertNotSame(first.getParent(),panel.findViewWithTag("SPACE").getParent());
-        assertEquals(4,((ViewGroup)panel.findViewWithTag("SPACE").getParent()).getChildCount());
+        assertEquals(8,((ViewGroup)panel.findViewWithTag("SPACE").getParent()).getChildCount());
     }
     @Test public void portraitRowsStayCompactWhileActiveCompositionCanExpand() throws Exception {
         InputSession s=new InputSession();s.attach(new InputSessionTest.Recording(),new EditorInfo());s.language(false);

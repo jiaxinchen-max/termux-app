@@ -217,15 +217,23 @@ final class KeyboardPanel extends LinearLayout {
             }
         }
         LinearLayout common=new LinearLayout(getContext());keys.addView(common,new LayoutParams(-1,0,1));
+        boolean cursorKeys=page!=3;
         language=action("中/EN",()->listener.language());language.setContentDescription(getContext().getText(R.string.fime_switch_language));
-        common.addView(language,new LayoutParams(0,-1,1.2f));
+        language.setTextSize(cursorKeys?10:12);
+        common.addView(language,new LayoutParams(0,-1,cursorKeys?1.1f:1.2f));
         keyboardLayout=action(getContext().getString(R.string.fime_layout_switch),()->listener.keyboardLayout());
-        keyboardLayout.setContentDescription(getContext().getText(R.string.fime_switch_layout));common.addView(keyboardLayout,new LayoutParams(0,-1,1.4f));
-        for(String token:new String[]{"SPACE","ENTER"}) {
+        keyboardLayout.setTextSize(cursorKeys?10:12);
+        keyboardLayout.setContentDescription(getContext().getText(R.string.fime_switch_layout));common.addView(keyboardLayout,new LayoutParams(0,-1,cursorKeys?1.05f:1.4f));
+        String[] bottomKeys=cursorKeys?new String[]{"HOME","END","LEFT","RIGHT","SPACE","ENTER"}:new String[]{"SPACE","ENTER"};
+        for(String token:bottomKeys) {
             TextView key=button(label(token));key.setTag(token);key.setContentDescription(description(token));
+            key.setTextSize(token.equals("HOME")||token.equals("END")?10:15);
             KeyTouch touch=new KeyTouch(key,token);key.setOnTouchListener(touch);
             key.setOnClickListener(v->{if(!touch.suppressClick){listener.press(token);listener.release(token);}touch.suppressClick=false;});
-            touches.add(touch);keyViews.add(key);common.addView(key,new LayoutParams(0,-1,token.equals("SPACE")?2:1));
+            float weight=token.equals("SPACE")?(cursorKeys?1.45f:2)
+                :token.equals("HOME")?1.1f:token.equals("LEFT")||token.equals("RIGHT")?.75f
+                :token.equals("ENTER")&&cursorKeys?.85f:1;
+            touches.add(touch);keyViews.add(key);common.addView(key,new LayoutParams(0,-1,weight));
         }
     }
     private TextView action(String text,Runnable action) {
@@ -249,6 +257,7 @@ final class KeyboardPanel extends LinearLayout {
             int digit=token.charAt(3)-'2';return token.substring(3)+" "+letters[digit];
         }
         switch(token) {case "BACKSPACE":return "⌫";case "SPACE":return "␣";case "ENTER":return "↵";case "SHIFT":return "⇧";
+            case "HOME":return "Home";case "END":return "End";
             case "LEFT":return "←";case "RIGHT":return "→";case "UP":return "↑";case "DOWN":return "↓";default:return token;}
     }
     private CharSequence description(String token) {

@@ -1,0 +1,13 @@
+change_id: restore-file-overflow-and-add-cursor-keys
+stage: LocalDelivery
+status: Implemented_VerifiedLocally_AwaitingManualDeviceAcceptance
+implementation: Complete
+business_code_changed: true
+planning_review: DirectReviewed_NoOpenMustFix
+strict_gate: Unavailable
+product_consistency: Pending
+final_acceptance: Pending
+push: NotRequestedForThisChange
+automated_tests: Passed149
+build: Passed_AssembleDebug
+apk_binary_checks: Passed

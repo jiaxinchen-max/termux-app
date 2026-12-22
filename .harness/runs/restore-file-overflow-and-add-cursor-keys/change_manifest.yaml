@@ -1,0 +1,42 @@
+change_id: restore-file-overflow-and-add-cursor-keys
+baseline:
+  head: 534cd5c1bd1f6e0d692d1f20efa0591f3fd2e302
+  remote_branch: master-x11-submodule-tmp
+  remote_matches: true
+  checkout: DetachedHEAD_Preserved
+approval:
+  planning: AuthorizedByUserRequest
+  implementation: Approved_UserCompactBottomRowAndProceed
+  commit: StandingUserInstruction_CompleteAuthorizedFixes
+  push: NotRequestedForThisChange
+  installation: ManualUserInstallationOnly
+api_docs:
+  status: N/A
+  reason: 仅本地文件菜单图标与内置键盘导航展示，无 HTTP API 契约变化。
+product_docs:
+  status: Required
+  documents: [docs/product/file-manager.md, docs/product/built-in-keyboard.md]
+  planned_knowledge: 文件竖三点操作入口、常用键盘底行导航键及中文提交与按键释放边界。
+  consistency:
+    status: Pending
+    evidence_path: .harness/runs/restore-file-overflow-and-add-cursor-keys/product-consistency-evidence.json
+    findings_path: .harness/runs/restore-file-overflow-and-add-cursor-keys/product-consistency-findings.yaml
+data_policy: CurrentContractOnly_NoLegacyMigrationOrFallback
+preserve_existing_dirty_changes: true
+strict_gate:
+  status: Unavailable
+  reason: 仓库缺少 Harness 引导文件、verify.sh、OpenSpec CLI 和基线规格；手工维护规划不等同严格门禁通过。
+protected_paths:
+  policy_id: Unavailable_MissingRepositoryPolicy
+  planned_scope: [BrowserEntryViews, file_browser_drawable, KeyboardPanel, focused_tests]
+  impact: 文件图标及全局键盘布局，无权限、存储、依赖、原生或发布配置变化。
+  rollback: 只撤销本次图标、导航布局及测试修改，保留其他工作区修改。
+  verification: 聚焦文件UI和输入回归、APK构建、用户手动安装后设备确认。
+verification:
+  planning_review: DirectReviewed_NoOpenMustFix
+  automated_tests: Passed149_Keyboard105_FileBrowser44
+  build: Passed_AssembleDebug
+  apk_binary: Passed_NoTestOnly_SameSignature_16KiBAlignment
+  attachment_download: Passed_CompleteHTTP200_SizeAndSHA256
+  preexisting_changes: PreservedByteForByte
+  device: PendingManualUserInstallation

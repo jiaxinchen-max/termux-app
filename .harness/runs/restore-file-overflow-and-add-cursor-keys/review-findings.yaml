@@ -1,0 +1,10 @@
+schema: review_findings_v1
+change_id: restore-file-overflow-and-add-cursor-keys
+stage: ImplementationReview
+review_method: DirectSourceAndDiffReview
+verdict: APPROVED_WITH_DEVICE_VALIDATION_PENDING
+findings: []
+open_must_fix: 0
+limitations:
+  - JVM验证事件和布局，手机实际编辑框、终端、IDE及X11光标行为待用户手动安装确认。
+  - Harness严格门禁不可用，未声称通过。

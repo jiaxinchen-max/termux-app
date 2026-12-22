@@ -1,0 +1,64 @@
+{
+  "tests": {
+    "keyboard": {
+      "tests": 105,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        "com.termux.floatingime.KeyboardPanelTest",
+        "com.termux.floatingime.AppKeyboardTest",
+        "com.termux.floatingime.T9InputSessionTest",
+        "com.termux.floatingime.AppKeyboardFocusPolicyTest",
+        "com.termux.floatingime.AsyncInputSessionTest",
+        "com.termux.floatingime.InputSessionTest",
+        "com.termux.floatingime.KeyboardSettingsActivityTest",
+        "com.termux.floatingime.DialogKeyboardRenderTest",
+        "com.termux.floatingime.KeyboardPreferencesTest",
+        "com.termux.floatingime.FloatingGeometryTest",
+        "com.termux.floatingime.NativePinyinDecoderTest",
+        "com.termux.floatingime.FloatingKeyboardControllerTest"
+      ]
+    },
+    "files": {
+      "tests": 44,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        "com.termux.ui.activity.NetworkFileBrowserUiTest",
+        "com.termux.ui.activity.GameFileManagerOperationsTest",
+        "com.termux.ui.activity.GameFileDetailsTest",
+        "com.termux.ui.activity.GameFileManagerBlankSpaceTest"
+      ]
+    }
+  },
+  "apk": {
+    "filename": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "size_bytes": 57918439,
+    "sha256": "9a309575df44b3d694c9a8a2fac7d8a71b8997e30ceb0b2cb44b5f82231e8a8f",
+    "testOnly": false,
+    "signature_matches_previous": true,
+    "alignment16KiB": true,
+    "native_libraries_unchanged": true,
+    "assets_unchanged": true,
+    "file_overflow_vector_included": true,
+    "previous_fps_overlay_included": true,
+    "unrelated_controller_classes_excluded": true,
+    "previous_apk_size_bytes": 57918356,
+    "artifact": "/home/user/workspace/artifacts/file-menu-cursor-keys/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "device_validation": "PendingManualUserInstallation"
+  },
+  "implementation_sha256": {
+    "floating-ime/src/main/java/com/termux/floatingime/KeyboardPanel.java": "0d4235ee435f93d068c685e54e2a9a30345488684f11b96dafee864012532e37",
+    "floating-ime/src/test/java/com/termux/floatingime/KeyboardPanelTest.java": "5117f17de0661f06bd09ae49387fec12d0bc9de3929246f154b10955c292e56b",
+    "floating-ime/src/test/java/com/termux/floatingime/InputSessionTest.java": "73a4b1d9b4e5315b616bfe61190bd7da86a08d689febe5c4157850b64ec30a3d",
+    "floating-ime/src/test/java/com/termux/floatingime/AsyncInputSessionTest.java": "2e049c1a7d4f2969ca84847c5b35544d50515b92f6b34c763e8baa117116f0a5",
+    "floating-ime/src/test/java/com/termux/floatingime/FloatingKeyboardControllerTest.java": "3d078638bc5242863b86e1a04db736d2e1e8bbe9661cf711ad15b8d294b1b11d",
+    "termux-ui/src/main/java/com/termux/ui/activity/BrowserEntryViews.java": "336a0c2922660ff6b01a68f1e884e0d2e2ccc7619eb50d049cfbd4ca7e91047e",
+    "termux-ui/src/main/res/drawable/browser_ic_more_vert.xml": "4cde33675d2825b8f19e5772a8b8a0a5054fe1db1c38417423f54e8a090858b0"
+  },
+  "preexisting_changes_preserved": true,
+  "strict_gate": "Unavailable",
+  "device": "PendingManualUserInstallation"
+}

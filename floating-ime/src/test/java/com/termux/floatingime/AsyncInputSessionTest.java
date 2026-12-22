@@ -61,6 +61,26 @@ public class AsyncInputSessionTest {
         assertEquals(android.view.KeyEvent.ACTION_DOWN,editor.events.get(0).getAction());
         assertEquals(android.view.KeyEvent.ACTION_UP,editor.events.get(1).getAction());
     }
+    @Test public void compactCursorKeysWaitForCommitAndPreserveEarlyRelease(){
+        String[] tokens={"HOME","END","LEFT","RIGHT"};
+        int[] codes={android.view.KeyEvent.KEYCODE_MOVE_HOME,android.view.KeyEvent.KEYCODE_MOVE_END,android.view.KeyEvent.KEYCODE_DPAD_LEFT,android.view.KeyEvent.KEYCODE_DPAD_RIGHT};
+        for(int i=0;i<tokens.length;i++) {
+            if(i>0){session.attach(editor,new EditorInfo());for(char c:"nihao".toCharArray())session.press(String.valueOf(c));}
+            editor.events.clear();session.press(tokens[i]);session.release(tokens[i]);
+            assertTrue(editor.events.isEmpty());assertEquals("你好",editor.last);
+            editor.complete(AsyncTextInput.Result.ACCEPTED);assertEquals(2,editor.events.size());
+            assertEquals(codes[i],editor.events.get(0).getKeyCode());assertEquals(codes[i],editor.events.get(1).getKeyCode());
+            assertEquals(android.view.KeyEvent.ACTION_DOWN,editor.events.get(0).getAction());
+            assertEquals(android.view.KeyEvent.ACTION_UP,editor.events.get(1).getAction());
+        }
+    }
+    @Test public void rejectedCursorCommitDoesNotSendNavigationUntilExplicitRetrySucceeds(){
+        session.press("END");session.release("END");editor.complete(AsyncTextInput.Result.REJECTED);
+        assertTrue(editor.events.isEmpty());assertEquals("nihao",session.raw());assertTrue(session.pending());
+        session.retryText();editor.complete(AsyncTextInput.Result.ACCEPTED);
+        assertEquals(2,editor.events.size());assertEquals(android.view.KeyEvent.KEYCODE_MOVE_END,editor.events.get(0).getKeyCode());
+        assertEquals(android.view.KeyEvent.ACTION_UP,editor.events.get(1).getAction());
+    }
     @Test public void languageSwitchFinishesOnAckWithoutSecondTap() {
         int[] applied={0};assertFalse(session.language(false,()->applied[0]++));
         assertTrue(session.chinese());assertEquals(0,applied[0]);

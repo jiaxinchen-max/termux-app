@@ -102,7 +102,7 @@ public final class BrowserEntryViews {
             end.setImageResource(
                     folder
                             ? R.drawable.local_games_ic_chevron_right
-                            : R.drawable.local_games_ic_more_actions);
+                            : R.drawable.browser_ic_more_vert);
             end.setColorFilter(
                     ContextCompat.getColor(context, R.color.local_games_on_surface_secondary));
             end.setPadding(dp(context, 14), dp(context, 14), dp(context, 14), dp(context, 14));

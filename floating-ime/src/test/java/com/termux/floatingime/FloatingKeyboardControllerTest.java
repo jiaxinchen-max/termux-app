@@ -50,6 +50,12 @@ public class FloatingKeyboardControllerTest {
     @Test public void keyboardTouchReachesOnlyInputTarget(){
         show();panel().findViewWithTag("q").performClick();assertEquals("q",connection.text);assertEquals(0,touches);
     }
+    @Test public void compactBottomKeysRouteNavigationToTheActiveConnection(){
+        show();
+        for(String token:new String[]{"HOME","END","LEFT","RIGHT"})panel().findViewWithTag(token).performClick();
+        assertEquals(Arrays.asList("D122","U122","D123","U123","D21","U21","D22","U22"),connection.events);
+        assertEquals("",connection.text);assertEquals(0,touches);
+    }
     @Test @Config(sdk=30,qualifiers="w411dp-h914dp-port-mdpi")
     public void portraitDefaultIsCompactAndPageChangesPreserveAutomaticHeight(){
         show();assertEquals(260,panel().getHeight());int hostHeight=content.getHeight();
