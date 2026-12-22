@@ -1,0 +1,181 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "fix-subpage-orientation-and-ide-spacing",
+  "review_type": "Implementation",
+  "reviewer": "DirectSelfReview",
+  "result": "APPROVED_FOR_LOCAL_DELIVERY_DEVICE_PENDING",
+  "new_must_fix_count": 0,
+  "findings": [
+    {
+      "id": "legacy-api26-window-background-selector",
+      "severity": "P2",
+      "status": "OpenExistingBaseline",
+      "introduced_by_this_change": false,
+      "title": "原 API 26 主题初始化阻塞两个欢迎页测试",
+      "location": "termux-ui/src/main/res/values/themes.xml",
+      "evidence": "build/agent-tmp/fix-subpage-orientation-and-ide-spacing/baseline-results-termux-ui",
+      "description": "在 Activity.setup 内失败，尚未构造本次欢迎 View；两个原场景在 API30 临时子类复用通过，未改原测试或主题。"
+    },
+    {
+      "id": "legacy-proot-graphics-menu-expectation",
+      "severity": "P2",
+      "status": "OpenExistingBaseline",
+      "introduced_by_this_change": false,
+      "title": "Proot 菜单回归仍断言不存在 Turnip",
+      "location": "app/src/test/java/com/termux/ui/wine/activity/RuntimeMenuNavigationTest.java:190",
+      "evidence": "build/agent-tmp/fix-subpage-orientation-and-ide-spacing/baseline-reproduced-failures.json",
+      "description": "当前已提供 Turnip，原断言在上一清单下也失败。本次不改驱动菜单行为或此断言。"
+    },
+    {
+      "id": "legacy-virgl-menu-expectation",
+      "severity": "P2",
+      "status": "OpenExistingBaseline",
+      "introduced_by_this_change": false,
+      "title": "VirGL 菜单回归仍断言停留 GRAPHICS",
+      "location": "app/src/test/java/com/termux/ui/wine/activity/RuntimeMenuNavigationTest.java:203",
+      "evidence": "build/agent-tmp/fix-subpage-orientation-and-ide-spacing/baseline-reproduced-failures.json",
+      "description": "当前会进入 VIRGL 子菜单，原断言在上一清单下也失败。本次不改菜单行为或此断言。"
+    }
+  ],
+  "verification": {
+    "apk": "/home/user/workspace/artifacts/subpage-orientation/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "bytes": 56991631,
+    "sha256": "cd092d2d7e3b1aeb8e9bdf835314bc5e5d257b83fc0e04d10618abc7a230b0a5",
+    "test_only": false,
+    "signature": "Verified",
+    "zip_alignment": "16KiB Verified using build-tools35",
+    "initial_orientation_entries_verified": 15,
+    "unchanged_payloads": {
+      "assets/": 236,
+      "lib/": 6
+    },
+    "tests": {
+      "termux-ui": {
+        "tests": 55,
+        "classes": [
+          {
+            "name": "com.termux.ui.activity.CompactLandscapeLayoutTest",
+            "tests": 8,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "name": "com.termux.ui.activity.GameSessionOrientationTest",
+            "tests": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "name": "com.termux.ui.activity.IdeWorkspaceActivityTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "name": "com.termux.ui.activity.KeyboardSettingsNavigationTest",
+            "tests": 7,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "name": "com.termux.ui.activity.LocalGamesBackNavigationTest",
+            "tests": 13,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "name": "com.termux.ui.activity.RootTabFirstFrameTest",
+            "tests": 7,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "name": "com.termux.ui.activity.SubpageOrientationTest",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "name": "com.termux.ui.activity.UnifiedRootToolbarTest",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "name": "com.termux.ui.ide.IdeWelcomeViewApi30Test",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "name": "com.termux.ui.platform.OrientationPreferenceTest",
+            "tests": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      "app": {
+        "tests": 17,
+        "classes": [
+          {
+            "name": "com.termux.app.localgames.TermuxLocalGamesEntryTest",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "name": "com.termux.ui.activity.NetworkFileBrowserUiTest",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "name": "com.termux.ui.wine.activity.GameEditorActionsTest",
+            "tests": 7,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "name": "com.termux.ui.wine.activity.RuntimeMenuNavigationTest",
+            "tests": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      }
+    },
+    "focused_tests_total": 72,
+    "device_verification": "PendingManualUserInstallation",
+    "strict_harness_gate": "Unavailable",
+    "known_baseline_failures": 4,
+    "legacy_welcome_test_configuration": "Two unchanged API26 welcome scenarios reused through temporary API30 subclass; original API26 failures remain recorded.",
+    "native_build": "Reused existing X11 native output; Java and resources rebuilt"
+  },
+  "reviewed_claims": [
+    "清单语义对比仅改变十个 Activity 的方向字段；合并 APK 检查十五个入口。",
+    "普通子页仍通过基类提前申请保存方向，游戏原生窗口的独立方向覆盖有回归。",
+    "横屏欢迎页顶部对齐；真实内容起点、返回以及大字体窄窗口每个操作的滚动可达性已验证。",
+    "竖屏欢迎策略、任务和项目操作保留；既有二十四项补丁保持，索引为空。",
+    "未增加静态资产，原生库逐字节一致；无 testOnly，签名及对齐通过。"
+  ],
+  "limitations": [
+    "本次为直接源码自查，没有独立 reviewer。",
+    "新包等待用户手动安装，小米 11 新包效果尚未验证。",
+    "四项原基线失败保留，严格 Harness 不可用，产品一致性 Pending。"
+  ]
+}

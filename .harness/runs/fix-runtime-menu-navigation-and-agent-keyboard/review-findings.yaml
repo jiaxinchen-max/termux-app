@@ -1,0 +1,19 @@
+schema: review_findings_v1
+change_id: fix-runtime-menu-navigation-and-agent-keyboard
+review_type: ImplementationAndPreCommit
+reviewer: DirectSelfReview
+result: APPROVED_FOR_LOCAL_DELIVERY
+open_must_fix_count: 0
+findings: []
+reviewed:
+  - 两个编辑宿主移除版本 Activity 路由，独立管理复用同一实现，没有复制静态版本列表。
+  - 当前后端、翻译器、家族筛选及选择只写草稿的语义保留；系统文件选择器仍受同一宿主注册表管理。
+  - 版本操作、逐级返回、重建与文件选择器取消有回归；生命周期关闭观察者、注册与执行器，离开后回调受关闭标志约束。
+  - 显式展开不重连或丢失预编辑；隐藏后的触摸恢复、自动焦点不强制展开、目标切换与系统模式均有回归。
+  - 实际 APK 清单包含方向补丁，无 testOnly，签名匹配，16KiB ZIP 对齐通过；未更改权限或原生源文件。
+  - 没有添加旧数据迁移或旧字段兼容；无新增静态资产；无关控制器修改保留在工作区且排除于交付包输入。
+limitations:
+  - 直接自查，没有独立审查代理。
+  - 112 项聚焦通过不包含修复前可复现的 9 条既有失败，未宣称全仓通过。
+  - 新包尚未由用户安装，真机首帧和键盘交互验收 Pending；原生库复用而非重编。
+  - 严格 Harness 工具不可用，产品文档一致性与最终验收 Pending。

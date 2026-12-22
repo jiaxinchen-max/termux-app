@@ -16,7 +16,6 @@ import com.termux.ui.wine.domain.*;
 import java.io.File;
 import java.util.*;
 import java.util.concurrent.*;
-import java.util.function.Consumer;
 import org.junit.*;
 import org.junit.runner.RunWith;
 import org.robolectric.*;
@@ -27,10 +26,10 @@ import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class) @Config(sdk=30) @LooperMode(LooperMode.Mode.PAUSED)
 public class DxvkMenuViewTest {
-    private ActivityController<Activity> host;
+    public static class TestHost extends androidx.appcompat.app.AppCompatActivity {}
+    private ActivityController<TestHost> host;
     private GameRuntimeOptionsView options;
     private ActivityController<RuntimeComponentVersionsActivity> versions;
-    private Intent opened;
 
     @Before public void setup() {
         LocalGames.install(context -> new LocalGamesHost() {
@@ -45,12 +44,13 @@ public class DxvkMenuViewTest {
                     new RuntimeComponentVariant("vendor-dxvk-gplasync-two", "Vendor GPL Async", kind, backend));
             }
         });
-        host = Robolectric.buildActivity(Activity.class);
+        host = Robolectric.buildActivity(TestHost.class);
         host.get().setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
         host.setup();
     }
 
     private void settle(Object target) throws Exception {
+        if (target instanceof RuntimeComponentVersionsActivity) target = ReflectionHelpers.getField(target, "browser");
         ((ExecutorService) ReflectionHelpers.getField(target, "ioExecutor")).submit(() -> {}).get(10, TimeUnit.SECONDS);
         Shadows.shadowOf(Looper.getMainLooper()).idle();
     }
@@ -71,7 +71,6 @@ public class DxvkMenuViewTest {
         options = new GameRuntimeOptionsView(host.get(), "dxvk-menu", new GameRuntimeOptionsView.Listener() {
             @Override public void onRuntimeOptionsClosed() { }
             @Override public void onRuntimeOptionsSaved(String id, boolean rootfs) { }
-            @Override public void onSelectRuntimeComponent(Intent intent, Consumer<String> callback) { opened = intent; }
         });
         host.get().setContentView(options);
         settle(options);
@@ -82,7 +81,14 @@ public class DxvkMenuViewTest {
             assertNotNull(row);
             while (!row.isClickable()) row = (View) row.getParent();
             row.performClick();
-            assertEquals(family.name(), opened.getStringExtra(RuntimeComponentVersionsActivity.EXTRA_DXVK_FAMILY));
+            com.termux.ui.activity.RuntimeComponentVersionsView browser = ReflectionHelpers.getField(options, "componentBrowser");
+            assertNotNull(browser);settle(browser);
+            assertEquals(family.name(), browser.request().getStringExtra(RuntimeComponentVersionsActivity.EXTRA_DXVK_FAMILY));
+            assertNull(Shadows.shadowOf(host.get()).getNextStartedActivity());
+            assertNotNull(find(browser, family == DxvkFamily.GPL_ASYNC ? "Vendor GPL Async" : "Vendor DXVK"));
+            assertNull(find(browser, family == DxvkFamily.GPL_ASYNC ? "Vendor DXVK" : "Vendor GPL Async"));
+            options.navigateBack();
+            ReflectionHelpers.callInstanceMethod(options, "renderDxFamily");
             assertEquals(original, options.getProfileForSave().getDxWrapper());
         }
     }
@@ -99,7 +105,7 @@ public class DxvkMenuViewTest {
         assertNotNull(find(content, "Vendor GPL Async"));
         assertNull(find(content, "Vendor DXVK"));
         assertNull(find(content, "DXVK 3.2.1"));
-        assertEquals("", ReflectionHelpers.getField(activity, "selected"));
+        assertEquals("", ReflectionHelpers.getField(ReflectionHelpers.getField(activity, "browser"), "selected"));
         assertTrue(text(content).contains("GPL"));
         View row = find(content, "Vendor GPL Async");
         while (!row.isClickable()) row = (View) row.getParent();
@@ -113,14 +119,14 @@ public class DxvkMenuViewTest {
         RuntimeComponentVersionsActivity activity = versions.get();
         View content = activity.findViewById(android.R.id.content);
         assertNotNull(find(content, "Installed VKD3D"));
-        assertEquals("", ReflectionHelpers.getField(activity, "selected"));
+        assertEquals("", ReflectionHelpers.getField(ReflectionHelpers.getField(activity, "browser"), "selected"));
         assertFalse(text(content).contains("Selected version is not installed"));
     }
 
     @Test public void trulyMissingVkd3dSelectionStillShowsTheMissingVersion() throws Exception {
         openVkd3d("custom-vkd3d-missing-build");
         RuntimeComponentVersionsActivity activity = versions.get();
-        assertEquals("custom-vkd3d-missing-build", ReflectionHelpers.getField(activity, "selected"));
+        assertEquals("custom-vkd3d-missing-build", ReflectionHelpers.getField(ReflectionHelpers.getField(activity, "browser"), "selected"));
         assertNotNull(find(activity.findViewById(android.R.id.content), activity.getString(
             R.string.component_versions_missing, "custom-vkd3d-missing-build")));
     }

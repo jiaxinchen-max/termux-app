@@ -85,7 +85,7 @@ public final class AppKeyboard {
         final ViewTreeObserver.OnGlobalFocusChangeListener focus=(old,v)->{
             if(target!=null&&v!=target && (v==null||editable(v)))hide();
             prepare(v);
-            if(v!=null)tap(v);
+            if(v!=null)tap(v,false);
         };
         final ViewTreeObserver.OnGlobalLayoutListener layout=()->{
             if(target!=null && (!target.isAttachedToWindow() || !target.isShown() || provider(target)!=null&&!provider(target).current()))hide();
@@ -110,11 +110,16 @@ public final class AppKeyboard {
             Provider p=provider(view);if(p!=null){controlled.put(view,p);p.systemInput(false);}
         }
         boolean automatic(View v) { Provider p=provider(v);return p!=null?p.automatic():v instanceof EditText && (suppressed.containsKey((EditText)v)?suppressed.get((EditText)v):((EditText)v).getShowSoftInputOnFocus()); }
-        boolean show(View view,Runnable system,boolean toggle) {
+        boolean show(View view,Runnable system,boolean toggle) { return show(view,system,toggle,true); }
+        boolean show(View view,Runnable system,boolean toggle,boolean explicit) {
             if(closed||view==null||!view.isAttachedToWindow()||!view.isShown()||activity.isFinishing())return false;
             if(toggle && (keyboard!=null&&keyboard.isShowing() || systemVisible())) { hide();return true; }
             Provider p=provider(view);if(p!=null&&!p.current())return false;
             if(p==null&&!view.onCheckIsTextEditor())return false;
+            if(KeyboardMode.builtIn(activity)&&keyboard!=null&&keyboard.isShowing()&&target==view) {
+                if(explicit)return keyboard.expand();
+                return true;
+            }
             hide();active=true;prepare(view);view.requestFocus();target=view;
             if(!KeyboardMode.builtIn(activity)) {
                 restore();if(p!=null)p.systemInput(true);
@@ -138,6 +143,7 @@ public final class AppKeyboard {
             }
             expandWindow();
             keyboard.show(view,connection,info,()->target==view&&view.isAttachedToWindow()&&view.isShown()&&view.hasFocus()&&(p==null||p.current()));
+            if(explicit)keyboard.expand();
             return true;
         }
         boolean systemVisible() {
@@ -182,13 +188,13 @@ public final class AppKeyboard {
             if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=group.getChildCount()-1;i>=0;i--){View found=hit(group.getChildAt(i),x,y);if(found!=null)return found;}}
             return editable(view)?view:null;
         }
-        void tap(View view) {
+        void tap(View view,boolean explicit) {
             if(view==null||!KeyboardMode.builtIn(activity)||!automatic(view))return;
             android.content.res.Configuration config=activity.getResources().getConfiguration();
             if(config.keyboard!=android.content.res.Configuration.KEYBOARD_NOKEYS
                 && config.hardKeyboardHidden==android.content.res.Configuration.HARDKEYBOARDHIDDEN_NO
                 && android.provider.Settings.Secure.getInt(activity.getContentResolver(),"show_ime_with_hard_keyboard",0)==0)return;
-            view.post(()->{if(!closed&&view.hasFocus()&&view.hasWindowFocus()&&KeyboardMode.builtIn(activity)&&!(keyboard!=null&&keyboard.isShowing()&&target==view))show(view,null,false);});
+            view.post(()->{if(!closed&&active&&view.isAttachedToWindow()&&view.isShown()&&view.hasFocus()&&view.hasWindowFocus()&&KeyboardMode.builtIn(activity))show(view,null,false,explicit);});
         }
     }
     /** Preserve the owning Activity/Dialog callback, including menu, action mode and accessibility. */
@@ -197,9 +203,9 @@ public final class AppKeyboard {
         Callback(Host host,Window.Callback next){this.host=host;this.next=next;}
         public boolean dispatchTouchEvent(MotionEvent e){
             View hit=null;
-            if(e.getActionMasked()==MotionEvent.ACTION_DOWN||e.getActionMasked()==MotionEvent.ACTION_UP){hit=host.hit(host.decor,e.getRawX(),e.getRawY());host.prepare(hit);}
+            if(e.getActionMasked()==MotionEvent.ACTION_DOWN||e.getActionMasked()==MotionEvent.ACTION_UP){hit=host.hit(host.decor,e.getRawX(),e.getRawY());if(hit!=null&&e.getActionMasked()==MotionEvent.ACTION_DOWN)host.resume();host.prepare(hit);}
             boolean result=next.dispatchTouchEvent(e);
-            if(e.getActionMasked()==MotionEvent.ACTION_UP)host.tap(hit);
+            if(e.getActionMasked()==MotionEvent.ACTION_UP)host.tap(hit,true);
             return result;
         }
         public boolean dispatchKeyEvent(KeyEvent e){if(e.getKeyCode()==KeyEvent.KEYCODE_BACK&&host.keyboard!=null&&host.keyboard.isShowing()){if(e.getAction()==KeyEvent.ACTION_UP)host.keyboard.back();return true;}return next.dispatchKeyEvent(e);}

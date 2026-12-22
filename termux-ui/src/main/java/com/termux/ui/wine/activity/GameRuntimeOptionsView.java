@@ -18,6 +18,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.ComponentActivity;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
@@ -31,6 +32,7 @@ import com.termux.ui.activity.FrostedDialogBuilder;
 import com.termux.ui.activity.FrostedMenuRow;
 import com.termux.ui.activity.GamesHelpDialog;
 import com.termux.ui.activity.RuntimeComponentVersionsActivity;
+import com.termux.ui.activity.RuntimeComponentVersionsView;
 import com.termux.ui.api.RuntimeComponentVariant;
 import com.termux.ui.api.LocalGames;
 import com.termux.ui.components.index.ComponentIndex;
@@ -67,7 +69,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.function.Consumer;
 
 /**
  * A game-bound runtime parameter editor. It intentionally owns only launch selections for this
@@ -87,6 +88,11 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     private LinearLayout content;
     private TextView title;
     private TextView backendSubtitle;
+    private FrameLayout navigationRoot;
+    private LinearLayout editorContent;
+    private RuntimeComponentVersionsView componentBrowser;
+    private Intent browserRequest;
+    private Bundle browserState;
     private LinearLayout header;
     private ProgressBar progress;
     private LinearLayout progressHost;
@@ -143,8 +149,6 @@ public final class GameRuntimeOptionsView extends LinearLayout {
          *  hosts should navigate to the Library tab and, if {@code warmupTaskId} is non-null,
          *  surface that task's live setup console there. */
         void onRuntimeOptionsSaved(@Nullable String warmupTaskId, boolean rootfs);
-        /** Both hosts launch the shared version page and return its exact selected id. */
-        void onSelectRuntimeComponent(Intent intent, Consumer<String> onSelected);
         /** Embedded hosts disable actions while runtime settings contain unsaved changes. */
         default void onRuntimeOptionsChanged() {}
     }
@@ -171,9 +175,11 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     private View createContent() {
         FrameLayout root = new FrameLayout(getContext());
+        navigationRoot = root;
         root.setBackgroundColor(color(R.color.local_games_background));
 
         LinearLayout innerContent = new LinearLayout(getContext());
+        editorContent = innerContent;
         innerContent.setOrientation(LinearLayout.VERTICAL);
 
         header = new LinearLayout(getContext());
@@ -338,6 +344,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     }
 
     private void render() {
+        if (destroyed) return;
         if (renderedRoute != null && !restoringScroll) pageScroll.putInt(renderedRoute, optionsScroll.getScrollY());
         content.removeAllViews();
         choices.clear();
@@ -347,7 +354,8 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         if (page == Page.CHOICE) renderChoicePage();
         else if (page == Page.CORES) renderCorePage();
         else renderPage(page);
-        saveFab.setVisibility(page == Page.CORES ? View.GONE : View.VISIBLE);
+        saveFab.setVisibility(page == Page.CORES || browserRequest != null ? View.GONE : View.VISIBLE);
+        if (browserRequest != null && componentBrowser == null) showComponentBrowser();
         String route = routeKey();
         renderedRoute = route;
         int scrollY = pageScroll.getInt(route, 0);
@@ -430,10 +438,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         pageTitle(getContext().getString(R.string.local_game_runtime_title_root, game.getName()));
         addMenu(s(R.string.local_game_runtime_menu_general), workingDirectoryDisplay() + " · " + executableDisplay(), Page.GENERAL);
         addComponentVersionRow(s(R.string.local_game_runtime_common_wine_package), CustomRuntimeComponent.Kind.WINE,
-            profile.getWinePackage(), lockedRootfsTranslator(),
-            value -> replace(value, profile.getGraphicsDriver(), profile.getDxWrapper(),
-                profile.getAudioDriver(), profile.getResolution(), profile.getBox64Preset(), profile.getEnvironment(),
-                profile.getInputProfileId(), profile.getLaunchExecutionMode()));
+            profile.getWinePackage(), lockedRootfsTranslator());
         if (HangoverEmulationMode.appliesTo(profile)) {
             HangoverEmulationMode[] modes = HangoverEmulationMode.values();
             int selectedMode = -1;
@@ -641,10 +646,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         addRow(s(R.string.local_game_runtime_common_dx), componentLabel(profile.getDxWrapper()), true,
             view -> { page = Page.DIRECTX; render(); });
         addComponentVersionRow(s(R.string.local_game_runtime_common_wine_package), CustomRuntimeComponent.Kind.WINE,
-            profile.getWinePackage(), rootfs ? lockedRootfsTranslator() : null,
-            value -> replace(value, profile.getGraphicsDriver(), profile.getDxWrapper(),
-                profile.getAudioDriver(), profile.getResolution(), profile.getBox64Preset(), profile.getEnvironment(),
-                profile.getInputProfileId(), profile.getLaunchExecutionMode()));
+            profile.getWinePackage(), rootfs ? lockedRootfsTranslator() : null);
         addChoice("audio", s(R.string.local_game_runtime_common_audio_driver), withCurrent(profile.getAudioDriver(), "alsa", "pulseaudio"), profile.getAudioDriver(),
             value -> replace(profile.getWinePackage(), profile.getGraphicsDriver(), profile.getDxWrapper(),
                 value, profile.getResolution(), profile.getBox64Preset(), profile.getEnvironment(),
@@ -808,11 +810,11 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     }
 
     private void addComponentVersionRow(String label, CustomRuntimeComponent.Kind kind, String current,
-            @Nullable RuntimeTranslator locked, ChoiceCallback callback) {
-        addRow(label, componentLabel(current), true, view -> openVersions(kind, current, locked, callback));
+            @Nullable RuntimeTranslator locked) {
+        addRow(label, componentLabel(current), true, view -> openVersions(kind, current, locked));
     }
 
-    /** Handles an Activity result even when Android recreated the host while the picker was open. */
+    /** Applies the embedded browser selection only to the current editor draft. */
     public void restoreComponentSelection(Intent data) {
         if (profile == null) { restoredComponentSelection = data; return; }
         try {
@@ -842,21 +844,56 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     }
 
     private void openVersions(CustomRuntimeComponent.Kind kind, String current,
-            @Nullable RuntimeTranslator locked, ChoiceCallback callback) {
-        openVersions(kind, current, locked, callback, null);
+            @Nullable RuntimeTranslator locked) {
+        openVersions(kind, current, locked, null);
     }
 
     private void openVersions(CustomRuntimeComponent.Kind kind, String current,
-            @Nullable RuntimeTranslator locked, ChoiceCallback callback,
+            @Nullable RuntimeTranslator locked,
             @Nullable com.termux.ui.wine.domain.DxvkFamily family) {
         Intent intent = RuntimeComponentVersionsActivity.createSelectIntent(
             getContext(), kind, profile.getRuntimeBackendType(), current, locked);
         if (family != null) intent.putExtra(RuntimeComponentVersionsActivity.EXTRA_DXVK_FAMILY, family.name());
-        listener.onSelectRuntimeComponent(intent, value -> {
-                callback.choose(value);
-                refreshComponentLabels(kind);
-                render();
-            });
+        browserRequest = intent;
+        browserState = null;
+        showComponentBrowser();
+    }
+
+    private void showComponentBrowser() {
+        if (componentBrowser != null || destroyed) return;
+        try {
+            componentBrowser = new RuntimeComponentVersionsView((ComponentActivity) getContext(),
+                browserRequest, browserState, new RuntimeComponentVersionsView.Listener() {
+                    public void onClosed() { closeComponentBrowser(); }
+                    public void onSelected(Intent selection) {
+                        closeComponentBrowser();
+                        restoreComponentSelection(selection);
+                    }
+                });
+            browserState = null;
+            editorContent.setVisibility(View.GONE);
+            saveFab.setVisibility(View.GONE);
+            navigationRoot.addView(componentBrowser, new FrameLayout.LayoutParams(-1, -1));
+        } catch (IllegalArgumentException error) {
+            browserRequest = null;
+            browserState = null;
+            editorContent.setVisibility(View.VISIBLE);
+            saveFab.setVisibility(page == Page.CORES ? View.GONE : View.VISIBLE);
+            Toast.makeText(getContext(), getContext().getString(R.string.component_versions_failed,
+                error.getMessage()), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void closeComponentBrowser() {
+        if (componentBrowser != null) {
+            componentBrowser.close();
+            navigationRoot.removeView(componentBrowser);
+            componentBrowser = null;
+        }
+        browserRequest = null;
+        browserState = null;
+        editorContent.setVisibility(View.VISIBLE);
+        render();
     }
 
     private void refreshComponentLabels(CustomRuntimeComponent.Kind kind) {
@@ -911,6 +948,8 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         state.putString("executable", game.getExecutable());
         state.putString("directory", game.getWorkingDirectory());
         state.putString("arguments", LaunchArguments.format(game.getArguments()));
+        state.putParcelable("componentBrowserRequest", browserRequest);
+        state.putBundle("componentBrowserState", componentBrowser == null ? browserState : componentBrowser.saveState());
         state.putString("page", page.name());
         state.putString("choiceParent", choiceParent.name());
         state.putString("choiceKey", choiceKey);
@@ -968,6 +1007,14 @@ public final class GameRuntimeOptionsView extends LinearLayout {
             state.getString("rootUri", game.getRootUri()), state.getString("executable", game.getExecutable()),
             state.getString("directory"), LaunchArguments.parse(state.getString("arguments")),
             game.getArtworkUri(), game.getLastPlayedAt(), game.getCreatedAt());
+        if (componentBrowser != null) {
+            componentBrowser.close();
+            navigationRoot.removeView(componentBrowser);
+            componentBrowser = null;
+        }
+        editorContent.setVisibility(View.VISIBLE);
+        browserRequest = state.getParcelable("componentBrowserRequest");
+        browserState = state.getBundle("componentBrowserState");
         page = restoredPage(state.getString("page"), Page.ROOT);
         choiceParent = restoredPage(state.getString("choiceParent"), Page.ROOT);
         if (choiceParent != Page.ROOT && choiceParent != Page.BASE && choiceParent != Page.WINE
@@ -1012,8 +1059,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         boolean rootfs = profile.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT;
         addRow("Turnip", com.termux.ui.wine.domain.TurnipComponents.uses(profile.getGraphicsDriver())
                 ? componentLabel(profile.getGraphicsDriver()) : "",
-            true, view -> openVersions(CustomRuntimeComponent.Kind.TURNIP, profile.getGraphicsDriver(), null,
-                value -> selectGraphics(value, false)));
+            true, view -> openVersions(CustomRuntimeComponent.Kind.TURNIP, profile.getGraphicsDriver(), null));
         addRow("VirGL", com.termux.ui.wine.domain.OpenGLComponents.usesVirgl(profile.getGraphicsDriver())
             ? componentLabel(profile.getGraphicsDriver()) : "", true, view -> { page = Page.VIRGL; render(); });
         if (rootfs) FrostedMenuRow.addChoice(getContext(), content, "LLVMpipe", null,
@@ -1025,12 +1071,10 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         String client = com.termux.ui.activity.RuntimeComponentVersions.selectionForKind(
             CustomRuntimeComponent.Kind.VIRGL_CLIENT, profile.getGraphicsDriver());
         addRow(s(R.string.component_virgl_client), client.isEmpty() ? "" : componentLabel(client), true,
-            view -> openVersions(CustomRuntimeComponent.Kind.VIRGL_CLIENT, profile.getGraphicsDriver(), null,
-                value -> selectGraphics(value, false)));
+            view -> openVersions(CustomRuntimeComponent.Kind.VIRGL_CLIENT, profile.getGraphicsDriver(), null));
         String host = com.termux.ui.wine.domain.OpenGLComponents.host(profile);
         addRow(s(R.string.component_virgl_host), host.isEmpty() ? s(R.string.component_environment_builtin) : componentLabel(host), true,
-            view -> openVersions(CustomRuntimeComponent.Kind.VIRGL_HOST, host, null,
-                value -> setOption(com.termux.ui.wine.domain.OpenGLComponents.HOST_KEY, value)));
+            view -> openVersions(CustomRuntimeComponent.Kind.VIRGL_HOST, host, null));
     }
 
     private void selectGraphics(String value, boolean returnToParent) {
@@ -1057,7 +1101,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
                     return;
                 }
                 openVersions(CustomRuntimeComponent.Kind.DXVK, profile.getDxWrapper(),
-                    rootfs ? GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths) : null, this::selectDx, family);
+                    rootfs ? GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths) : null, family);
             });
         }
         if (!rootfs) addRow("VKD3D", componentSummary(CustomRuntimeComponent.Kind.VKD3D), true,
@@ -1066,7 +1110,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         addRow("WineD3D", com.termux.ui.wine.domain.OpenGLComponents.usesWineD3d(profile.getDxWrapper())
             ? (builtin.equals(profile.getDxWrapper()) ? s(R.string.component_wine_builtin) : componentLabel(profile.getDxWrapper())) : "", true,
             view -> openVersions(CustomRuntimeComponent.Kind.WINED3D, profile.getDxWrapper(),
-                GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths), this::selectDx));
+                GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths)));
     }
 
     private String componentSummary(CustomRuntimeComponent.Kind kind) {
@@ -1086,7 +1130,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
             Toast.makeText(getContext(), R.string.component_versions_vulkan_required, Toast.LENGTH_LONG).show();
             return;
         }
-        openVersions(kind, profile.getDxWrapper(), null, this::selectDx);
+        openVersions(kind, profile.getDxWrapper(), null);
     }
 
     private void selectDx(String value) {
@@ -1145,7 +1189,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
             box64 = com.termux.ui.activity.RuntimeComponentVersions.selectedBox64Id(
                 profile.getRuntimeBackendType(), box64);
             addComponentVersionRow(s(R.string.local_game_runtime_advanced_box64_build), CustomRuntimeComponent.Kind.BOX64,
-                box64, null, value -> setOption("GAMES_CUSTOM_BOX64_ID", value));
+                box64, null);
         }
         addChoice("startup", s(R.string.local_game_runtime_advanced_startup),
             labels(s(R.string.local_game_runtime_advanced_app_shell),
@@ -1368,6 +1412,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     }
 
     public void navigateBack() {
+        if (componentBrowser != null) { componentBrowser.navigateBack(); return; }
         if (isBusy()) return;
         if (page != Page.ROOT) {
             if (page == Page.CHOICE) page = choiceParent;
@@ -1445,6 +1490,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     public void release() {
         destroyed = true;
+        if (componentBrowser != null) { componentBrowser.close(); componentBrowser = null; }
         if (directoryDialog != null) directoryDialog.dismiss();
         if (fontRepairProgress != null) fontRepairProgress.dismiss();
         ioExecutor.shutdownNow();

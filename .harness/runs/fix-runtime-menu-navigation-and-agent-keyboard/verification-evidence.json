@@ -1,0 +1,154 @@
+{
+  "baseline": "abe7434fa8de3627b84d7d3d27b66689e2d7d4da",
+  "tests": {
+    "floating-ime": {
+      "total": 23,
+      "failed": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "name": "com.termux.floatingime.AppKeyboardTest",
+          "tests": 11,
+          "failures": 0
+        },
+        {
+          "name": "com.termux.floatingime.FloatingKeyboardControllerTest",
+          "tests": 12,
+          "failures": 0
+        }
+      ]
+    },
+    "termux-ui": {
+      "total": 42,
+      "failed": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "name": "com.termux.ui.activity.RuntimeComponentVersionsTest",
+          "tests": 10,
+          "failures": 0
+        },
+        {
+          "name": "com.termux.ui.activity.SubpageOrientationTest",
+          "tests": 3,
+          "failures": 0
+        },
+        {
+          "name": "com.termux.ui.activity.UnifiedRootToolbarTest",
+          "tests": 6,
+          "failures": 0
+        },
+        {
+          "name": "com.termux.ui.ide.IdeWelcomeViewApi30Test",
+          "tests": 2,
+          "failures": 0
+        },
+        {
+          "name": "com.termux.ui.wine.activity.DxvkMenuViewTest",
+          "tests": 4,
+          "failures": 0
+        },
+        {
+          "name": "com.termux.ui.wine.activity.GameDirectoryEditorTest",
+          "tests": 3,
+          "failures": 0
+        },
+        {
+          "name": "com.termux.ui.wine.runtime.HangoverEmulationModeTest",
+          "tests": 3,
+          "failures": 0
+        },
+        {
+          "name": "com.termux.ui.wine.runtime.OpenGLComponentsTest",
+          "tests": 6,
+          "failures": 0
+        },
+        {
+          "name": "com.termux.ui.wine.runtime.ProotTurnipTest",
+          "tests": 5,
+          "failures": 0
+        }
+      ]
+    },
+    "app": {
+      "total": 47,
+      "failed": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "name": "com.termux.ui.wine.activity.GameEditorActionsTest",
+          "tests": 30,
+          "failures": 0
+        },
+        {
+          "name": "com.termux.ui.wine.activity.RuntimeMenuNavigationTest",
+          "tests": 17,
+          "failures": 0
+        }
+      ]
+    }
+  },
+  "apk": {
+    "apk": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "size": 57918274,
+    "sha256": "2af439ca79f517a92af21802b447b0901e23fb61aafebdd46afab85772f1e6c8",
+    "testOnly": false,
+    "orientation": {
+      "com.termux.ui.activity.NetworkFileBrowserActivity": "3",
+      "com.termux.ui.activity.IdeLinuxRunActivity": "3",
+      "com.termux.ui.activity.IdeWorkspaceActivity": "3",
+      "com.termux.ui.activity.RuntimeComponentVersionsActivity": "3",
+      "com.termux.ui.desktop.activity.DesktopCreateActivity": "3",
+      "com.termux.ui.wine.activity.GameDetailActivity": "3",
+      "com.termux.ui.wine.activity.GameReauthorizeActivity": "3",
+      "com.termux.ui.wine.activity.GameRuntimeOptionsActivity": "3",
+      "com.termux.ui.wine.activity.GameAssetsActivity": "3",
+      "com.termux.ui.wine.activity.GameLaunchActivity": "3"
+    },
+    "native_x11_sha256": "99951e096974d753be4a34a5cbbe995436b61a0d28f8fe074be509b445a753ae",
+    "native_x11_matches_installed": true,
+    "new_assets": [],
+    "changed_assets": [
+      "assets/licenses/network-file-browser.txt",
+      "assets/local-games/proot_dxvk_runtime.sh",
+      "assets/local-games/start_rootfs_game.sh"
+    ],
+    "signature_matches_installed": true,
+    "alignment16KiB": true
+  },
+  "included_source_sha256": {
+    "app/src/test/java/com/termux/ui/wine/activity/GameEditorActionsTest.java": "dcf30b6a56544c8c2757305e3d229a9d25ad96149496c934f53c8e43b85d1a92",
+    "app/src/test/java/com/termux/ui/wine/activity/RuntimeMenuNavigationTest.java": "897336532ac5ede1558fe472bdcc028a0480c35dbc5f8f7cd4e4cfc13be3f7b9",
+    "floating-ime/src/main/java/com/termux/floatingime/AppKeyboard.java": "8132e7b4b47f08d6d75c940ffc6d2483b80098c4951630e3ea83271326ae94fb",
+    "floating-ime/src/main/java/com/termux/floatingime/FloatingKeyboardController.java": "f18b1758edde1dff3c558b56cb8829ab2317679ea73679460664a14f0cdf1419",
+    "floating-ime/src/test/java/com/termux/floatingime/AppKeyboardTest.java": "166ce6598b77ae4d60475b8de1f2be83d7b2c8bdb34d40385aad7e8982796b33",
+    "termux-ui/src/main/AndroidManifest.xml": "95d348a639d3b158fdd489f5d55bef1770c542a6db9ded86083f104f2e3911d2",
+    "termux-ui/src/main/java/com/termux/ui/activity/RuntimeComponentVersionsActivity.java": "df14e865a38c16e5d8ca370d93e746d9042b7850d63aba93754e99a1ede4ef05",
+    "termux-ui/src/main/java/com/termux/ui/activity/RuntimeComponentVersionsView.java": "216008b96934c6db49182f2e610b6a487e174569f9a4b90775f1fdd5a2980b3a",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeWelcomeView.java": "ba07edf9f8e50b17f55ff38c0ad7f24e373c2c0d2c3ea8bbcf4f7a7e2704c8cb",
+    "termux-ui/src/main/java/com/termux/ui/wine/activity/GameDetailActivity.java": "1a34ae1e822759388ed7cb8e6b0cf5a39fbf267f027c0ed93d3fbca5fb2bd0cb",
+    "termux-ui/src/main/java/com/termux/ui/wine/activity/GameRuntimeOptionsActivity.java": "06e5c43d87618b6703ec6a59dca569cb42b5ca317ce952dbcf2807b976b5a85c",
+    "termux-ui/src/main/java/com/termux/ui/wine/activity/GameRuntimeOptionsView.java": "5307afb726333ea37849da1b93828a4ee2127af5e13bd96fee48a22fd104d7bb",
+    "termux-ui/src/test/java/com/termux/ui/activity/SubpageOrientationTest.java": "95839cd17ad35aa26ad71e8c5b32df48a88bf6fd758a065da2978d49dc3c62b1",
+    "termux-ui/src/test/java/com/termux/ui/activity/UnifiedRootToolbarTest.java": "711e509d5a5d653ae7a1901b81002eb67e7d655ec146931e6b28f2a3cdf75623",
+    "termux-ui/src/test/java/com/termux/ui/wine/activity/DxvkMenuViewTest.java": "ca33abd93f5208b79f5ddd2c254c4c6ecae937ccd91fbdfec202c716c92b0b6e",
+    "termux-ui/src/test/java/com/termux/ui/wine/activity/GameDirectoryEditorTest.java": "3adab14ea8dbae2ba89a9874775d9c3fb2da7064f49278560992f9f03e5c0f57"
+  },
+  "excluded_production_inputs": {
+    "termux-ui/src/main/java/com/termux/ui/wine/activity/GameSessionActivity.java": "0f956817f1a05aee5316000bebf6e6f585f9d923a88dc3fbd3b903426e492762",
+    "termux-ui/src/main/java/com/termux/ui/wine/service/LocalGameOrchestratorService.java": "eadd3f8d573091154f71ebf5c01afd3b6c589c7c014dea044bdfa6d80356f64a",
+    "termux-x11/src/main/java/com/termux/x11/LorieViewRuntimeApi.java": "aa903fb3c080bb43ca27c509a34bf22bf2efdf1d20a6d04f63b1dae9bdc65030",
+    "termux-x11/src/main/java/com/termux/x11/LorieViewRuntimeController.java": "8f43bc9efe52fcf374fd78918474e13f9794f691de4474cb7510d3215819aa05",
+    "termux-x11/src/main/java/com/termux/x11/LorieViewRuntimeSupport.java": "f61810f226fc5c728e2d9c8f5970c73da9d9884cbd15847611d451f6167fed49",
+    "termux-x11/src/main/java/com/termux/x11/X11SessionView.java": "ef50dc2920bfee0b17a9bebed92b34b0d8d7ce103cd981066ddc5685f0bc054f",
+    "termux-x11/src/main/java/com/termux/x11/controller/inputcontrols/ControlsProfile.java": "f66ac29edf6a956993cb481482bc04c171c0cf082c6d2860135a73b0af35ce1f",
+    "termux-x11/src/main/java/com/termux/x11/controller/widget/InputControlsView.java": "e1f41118745dab38be272c4739fcff47e596d5bb5d649ae2348e75f2fb2ce7ef",
+    "termux-x11/src/main/java/com/termux/x11/controller/winhandler/GamepadHandler.java": "649c307d3acc9a7003945f959bb8a16e6165789bdc0aa10403b4ae88ed6889ec",
+    "termux-x11/src/main/java/com/termux/x11/controller/winhandler/WinHandler.java": "dc3d978a772f9a932016cd82c0cf10cc8ae4ad8f3a1aad5b0203ee8317c3d91d",
+    "termux-ui/src/main/assets/local-games/controller_runtime.sh": "e9649489ea010e08decdaddb01139067da74ce3768349beb945cf4ef083da2b5",
+    "termux-ui/src/main/assets/local-games/start_local_game.sh": "257d512cdf165e5923f37e3efdc5f298195b7ddb28f5b6810801c1f9c5e3b450",
+    "termux-ui/src/main/assets/local-games/start_rootfs_game.sh": "7e5b203356e653735c2c679d0b104623f90d61a7d33cca835840175df39df70b"
+  },
+  "device_acceptance": "PendingManualInstallation",
+  "strict_harness": "Unavailable"
+}

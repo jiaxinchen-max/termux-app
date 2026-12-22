@@ -1,0 +1,44 @@
+change_id: fix-runtime-menu-navigation-and-agent-keyboard
+baseline: abe7434fa8de3627b84d7d3d27b66689e2d7d4da
+approval:
+  investigation: AuthorizedByCurrentUserRequest
+  planning: ApprovedByLatestUserRequest
+  orientation_patch: PreviouslyApproved_fix-subpage-orientation-and-ide-spacing
+  implementation: Complete_VerifiedLocally
+  installation: ManualUserInstallationOnly
+  git: CommitAuthorized_PushNotAuthorized
+api_docs:
+  status: N/A
+  reason: 本地 Android 导航、方向及键盘交互，不改变 HTTP 契约。
+product_docs:
+  status: Required
+  documents:
+    - docs/product/library-navigation.md
+    - docs/product/wine-runtime.md
+    - docs/product/ide-workspace.md
+  current_documents: Missing
+  consistency:
+    status: Pending
+    evidence_path: .harness/runs/fix-runtime-menu-navigation-and-agent-keyboard/verification.md
+    findings_path: .harness/runs/fix-runtime-menu-navigation-and-agent-keyboard/review-findings.yaml
+protected_paths:
+  policy_id: null
+  status: PolicyUnavailable
+  planned_changes: 既有清单方向字段、共享导航内容与输入目标的展开逻辑；不改权限、导出、原生或启动脚本。
+data_policy: CurrentContractOnly_NoLegacyMigrationOrFallback
+device:
+  serial: d779997b
+  model: M2102K1C
+  app_orientation: horizontal
+  system_auto_rotate: false
+  keyboard_mode: builtin
+  installed_apk_sha256: bee166adb9a7ee8487740bac662df37281e004d6c6a77769399a6bb266878a6b
+  installed_apk_size: 54429822
+  current_first_tap: PassedObserved
+  collapsed_retap: ReproducedInInstalledOldApk
+  new_apk_result: PendingManualInstallation
+strict_gate:
+  status: Unavailable
+  reason: 仓库 Harness 引导文件与 verify.sh、环境 OpenSpec CLI 缺失，手工创建规划，不宣称严格门禁通过。
+evidence_directory: /home/user/workspace/task-state/game-menu-and-agent-keyboard
+preserve_existing_dirty_changes: true

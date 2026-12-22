@@ -64,6 +64,35 @@ public class GameEditorActionsTest {
         Field field = LocalGames.class.getDeclaredField("hostFactory"); field.setAccessible(true); field.set(null, oldFactory);
     }
 
+    @Test @Config(qualifiers = "w400dp-h800dp-port")
+    public void manualLandscapeEditorKeepsItsUnsavedDraftAcrossResumeAndConfiguration() throws Exception {
+        Context context = RuntimeEnvironment.getApplication();
+        android.provider.Settings.System.putInt(context.getContentResolver(),
+            android.provider.Settings.System.ACCELEROMETER_ROTATION, 0);
+        com.termux.ui.platform.OrientationPreference.HORIZONTAL.save(context);
+        String id = createGame(GameRuntimeBackendType.GLIBC_TERMUX_BOX);
+        try (ActivityController<GameDetailActivity> controller = open(id)) {
+            GameDetailActivity activity = controller.get(); flush(activity);
+            assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE,
+                activity.getRequestedOrientation());
+            ((android.widget.CompoundButton) activity.findViewById(R.id.game_detail_virtual_desktop)).setChecked(false);
+            controller.pause().resume();
+            Configuration landscape = new Configuration(activity.getResources().getConfiguration());
+            landscape.orientation = Configuration.ORIENTATION_LANDSCAPE;
+            landscape.screenWidthDp = 840; landscape.screenHeightDp = 400;
+            controller.configurationChange(landscape);
+            activity = controller.get(); flush(activity);
+            assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE,
+                activity.getRequestedOrientation());
+            assertFalse(((android.widget.CompoundButton) activity.findViewById(R.id.game_detail_virtual_desktop)).isChecked());
+            controller.recreate();
+            activity = controller.get(); flush(activity);
+            assertFalse(((android.widget.CompoundButton) activity.findViewById(R.id.game_detail_virtual_desktop)).isChecked());
+            assertTrue(new FileRuntimeProfileRepository(new GameStoragePaths(context.getFilesDir())
+                .getProfilesDirectory()).find(id).get().isVirtualDesktopEnabled());
+        }
+    }
+
     @Test public void newImportsCannotLaunchButCanEditAndDeleteOnBothBackends() throws Exception {
         for (GameRuntimeBackendType backend : GameRuntimeBackendType.values()) {
             String id = createGame(backend);
@@ -247,41 +276,24 @@ public class GameEditorActionsTest {
             try (ActivityController<GameDetailActivity> controller = open(id)) {
                 GameDetailActivity activity = controller.get(); flush(activity);
                 activity.findViewById(R.id.game_detail_runtime_profile).performClick();
-                GameRuntimeOptionsView options = (GameRuntimeOptionsView) field(activity, "runtimeOptionsView");
-                flushIo(options);
+                GameRuntimeOptionsView options = (GameRuntimeOptionsView) field(activity, "runtimeOptionsView");flushIo(options);
                 String original = profile(options).getWinePackage();
-                assertNull("global component management belongs in Settings",
-                    findText(options, activity.getString(R.string.local_game_runtime_backend_components)));
                 clickText(options, activity.getString(R.string.local_game_runtime_common_wine_package));
-                Intent picker = Shadows.shadowOf(activity).getNextStartedActivity();
-                assertEquals(RuntimeComponentVersionsActivity.class.getName(), picker.getComponent().getClassName());
-                assertEquals(original, picker.getStringExtra(RuntimeComponentVersionsActivity.EXTRA_SELECTION_ID));
-                assertEquals(backend.getStorageValue(), picker.getStringExtra(RuntimeComponentVersionsActivity.EXTRA_BACKEND));
-                try (ActivityController<RuntimeComponentVersionsActivity> versions = Robolectric.buildActivity(
-                        RuntimeComponentVersionsActivity.class, picker).create().start().resume()) {
-                    versions.recreate();
-                    RuntimeComponentVersionsActivity versionActivity = versions.get(); flushIo(versionActivity);
-                    View selectedRow = clickableParent(findText(versionActivity.getWindow().getDecorView(),
-                        backend == GameRuntimeBackendType.ROOTFS_PROOT ? "Hangover 11.16" : "Wine 9.3"));
-                    assertTrue("current Wine must have selected styling/check", selectedRow.isSelected());
-                    clickText(versionActivity.getWindow().getDecorView(), "Proton 11.0");
-                    assertEquals(android.app.Activity.RESULT_OK, Shadows.shadowOf(versionActivity).getResultCode());
-                    Shadows.shadowOf(activity).receiveResult(picker, android.app.Activity.RESULT_OK,
-                        Shadows.shadowOf(versionActivity).getResultIntent());
-                    flushIo(options);
-                    assertEquals("proton_11.0", profile(options).getWinePackage());
-                    assertNotNull(findText(options, "Proton 11.0"));
-                    assertTrue(options.hasUnsavedChanges());
-                    assertFalse(activity.findViewById(R.id.game_detail_launch).isEnabled());
-                    assertEquals("selection must not save before Save", original,
-                        new FileRuntimeProfileRepository(new GameStoragePaths(activity.getFilesDir())
-                            .getProfilesDirectory()).find(id).get().getWinePackage());
-                    Method save = GameRuntimeOptionsView.class.getDeclaredMethod("saveAndFinish");
-                    save.setAccessible(true); save.invoke(options); flushIo(options);
-                    assertEquals("Save must persist the exact chosen Wine", "proton_11.0",
-                        new FileRuntimeProfileRepository(new GameStoragePaths(activity.getFilesDir())
-                            .getProfilesDirectory()).find(id).get().getWinePackage());
-                }
+                assertNull(Shadows.shadowOf(activity).getNextStartedActivity());
+                assertEquals(original, browser(options).request().getStringExtra(RuntimeComponentVersionsActivity.EXTRA_SELECTION_ID));
+                controller.recreate();activity=controller.get();flush(activity);
+                options=(GameRuntimeOptionsView)field(activity,"runtimeOptionsView");flushIo(options);flushIo(browser(options));
+                View selectedRow = clickableParent(findText(browser(options),
+                    backend == GameRuntimeBackendType.ROOTFS_PROOT ? "Hangover 11.16" : "Wine 9.3"));
+                assertTrue("current Wine keeps selected styling/check",selectedRow.isSelected());
+                clickText(browser(options),"Proton 11.0");flushIo(options);
+                assertNull(browser(options));assertEquals("proton_11.0",profile(options).getWinePackage());
+                assertTrue(options.hasUnsavedChanges());assertFalse(activity.findViewById(R.id.game_detail_launch).isEnabled());
+                FileRuntimeProfileRepository profiles=new FileRuntimeProfileRepository(new GameStoragePaths(activity.getFilesDir()).getProfilesDirectory());
+                assertEquals("Only Save persists a component choice",original,profiles.find(id).get().getWinePackage());
+                Method save=GameRuntimeOptionsView.class.getDeclaredMethod("saveAndFinish");save.setAccessible(true);save.invoke(options);flushIo(options);
+                assertEquals("proton_11.0",profiles.find(id).get().getWinePackage());
+                assertEquals(LocalGamesActivity.class.getName(),Shadows.shadowOf(activity).getNextStartedActivity().getComponent().getClassName());
             }
         }
     }
@@ -425,8 +437,8 @@ public class GameEditorActionsTest {
             GameRuntimeOptionsView options = (GameRuntimeOptionsView) field(activity, "runtimeOptionsView"); flushIo(options);
             String original = profile(options).getWinePackage();
             clickText(options, activity.getString(R.string.local_game_runtime_common_wine_package));
-            Intent intent = Shadows.shadowOf(activity).getNextStartedActivity();
-            Shadows.shadowOf(activity).receiveResult(intent, android.app.Activity.RESULT_CANCELED, null);
+            assertNull(Shadows.shadowOf(activity).getNextStartedActivity());
+            options.navigateBack();
             assertEquals(original, profile(options).getWinePackage());
             assertFalse(options.hasUnsavedChanges());
         }
@@ -443,18 +455,17 @@ public class GameEditorActionsTest {
             android.os.Bundle draft = options.saveDraftState(); draft.putString("resolution", "1920x1080");
             options.restoreDraftState(draft);
             clickText(options, activity.getString(R.string.local_game_runtime_common_wine_package));
-            org.robolectric.shadows.ShadowActivity.IntentForResult pending =
-                Shadows.shadowOf(activity).getNextStartedActivityForResult();
-            assertEquals("proton_11.0", pending.intent.getStringExtra(RuntimeComponentVersionsActivity.EXTRA_SELECTION_ID));
+            assertNull(Shadows.shadowOf(activity).getNextStartedActivityForResult());
+            assertEquals("proton_11.0", browser(options).request().getStringExtra(RuntimeComponentVersionsActivity.EXTRA_SELECTION_ID));
             controller.recreate(); activity = controller.get(); flush(activity);
             options = (GameRuntimeOptionsView) field(activity, "runtimeOptionsView"); assertNotNull(options); flushIo(options);
             assertEquals("proton_11.0", profile(options).getWinePackage());
             assertEquals("1920x1080", profile(options).getResolution());
             assertTrue(options.hasUnsavedChanges());
-            activity.getActivityResultRegistry().dispatchResult(pending.requestCode, android.app.Activity.RESULT_OK,
-                selection("glibc_wine_10.0", GameRuntimeBackendType.GLIBC_TERMUX_BOX));
+            flushIo(browser(options));
+            clickText(browser(options), "Wine 9.3");
             flushIo(options);
-            assertEquals("glibc_wine_10.0", profile(options).getWinePackage());
+            assertEquals("glibc_wine_9.3-vanilla", profile(options).getWinePackage());
             assertEquals("1920x1080", profile(options).getResolution());
         }
     }
@@ -480,16 +491,16 @@ public class GameEditorActionsTest {
                 ("schemaVersion=1\npackageName=" + id + "\nversion=" + descriptor.getVersion() +
                     "\nsha256=" + descriptor.getSha256() + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
         }
-        for (String current : new String[] {"", "glibc_box64_0.4.4"}) {
+        for (String current : new String[] {"", "glibc_box64_0.2.8"}) {
             Intent intent = RuntimeComponentVersionsActivity.createSelectIntent(context,
                 CustomRuntimeComponent.Kind.BOX64, GameRuntimeBackendType.GLIBC_TERMUX_BOX, current, null);
             try (ActivityController<RuntimeComponentVersionsActivity> controller = Robolectric.buildActivity(
                     RuntimeComponentVersionsActivity.class, intent).create().start().resume()) {
                 RuntimeComponentVersionsActivity activity = controller.get(); flushIo(activity);
                 View decor = activity.getWindow().getDecorView();
-                String selectedName = current.isEmpty() ? "box64_0.2.8" : "box64_0.4.4";
+                String selectedName = current.isEmpty() ? "box64_0.4.4" : "box64_0.2.8";
                 assertTrue(clickableParent(findText(decor, selectedName)).isSelected());
-                String next = current.isEmpty() ? "0.4.4" : "0.2.8";
+                String next = current.isEmpty() ? "0.2.8" : "0.4.4";
                 clickText(decor, "box64_" + next);
                 assertEquals(android.app.Activity.RESULT_OK, Shadows.shadowOf(activity).getResultCode());
                 assertEquals("glibc_box64_" + next, Shadows.shadowOf(activity).getResultIntent()
@@ -729,8 +740,9 @@ public class GameEditorActionsTest {
                 java.nio.file.Files.write(file.toPath(), new byte[] {1}); file.setExecutable(true);
             }
             new File(rootfs, "mnt/games/game").mkdirs(); new File(rootfs, "mnt/games/prefix").mkdirs();
-            Method reload = activity.getClass().getDeclaredMethod("reload"); reload.setAccessible(true);
-            reload.invoke(activity); flushIo(activity);
+            Object browser=field(activity,"browser");
+            Method reload = browser.getClass().getDeclaredMethod("reload"); reload.setAccessible(true);
+            reload.invoke(browser); flushIo(activity);
             assertNotNull(findText(activity.getWindow().getDecorView(),
                 activity.getString(R.string.component_versions_preinstalled_ready)));
             assertNull(findText(activity.getWindow().getDecorView(),
@@ -761,16 +773,17 @@ public class GameEditorActionsTest {
             GameRuntimeOptionsView options = (GameRuntimeOptionsView) field(activity, "optionsView"); flushIo(options);
             options.restoreComponentSelection(selection("proton_11.0", GameRuntimeBackendType.GLIBC_TERMUX_BOX)); flushIo(options);
             clickText(options, activity.getString(R.string.local_game_runtime_common_wine_package));
-            org.robolectric.shadows.ShadowActivity.IntentForResult pending = Shadows.shadowOf(activity).getNextStartedActivityForResult();
-            assertEquals("proton_11.0", pending.intent.getStringExtra(RuntimeComponentVersionsActivity.EXTRA_SELECTION_ID));
+            assertNull(Shadows.shadowOf(activity).getNextStartedActivityForResult());
+            assertEquals("proton_11.0", browser(options).request().getStringExtra(RuntimeComponentVersionsActivity.EXTRA_SELECTION_ID));
             controller.recreate(); activity = controller.get();
             options = (GameRuntimeOptionsView) field(activity, "optionsView"); flushIo(options);
             assertEquals("proton_11.0", profile(options).getWinePackage());
-            activity.getActivityResultRegistry().dispatchResult(pending.requestCode, android.app.Activity.RESULT_OK,
-                selection("glibc_wine_10.0", GameRuntimeBackendType.GLIBC_TERMUX_BOX));
-            flushIo(options);
-            assertEquals("glibc_wine_10.0", profile(options).getWinePackage());
             assertTrue(options.hasUnsavedChanges());
+            flushIo(browser(options));
+            clickText(browser(options), "Wine 9.3");
+            flushIo(options);
+            assertEquals("glibc_wine_9.3-vanilla", profile(options).getWinePackage());
+            assertFalse("Choosing the original Wine clears the draft diff", options.hasUnsavedChanges());
         }
     }
 
@@ -1047,9 +1060,8 @@ public class GameEditorActionsTest {
             activity.findViewById(R.id.game_detail_runtime_profile).performClick();
             GameRuntimeOptionsView options = (GameRuntimeOptionsView) field(activity, "runtimeOptionsView"); flushIo(options);
             clickText(options, activity.getString(R.string.local_game_runtime_common_wine_package));
-            Intent picker = Shadows.shadowOf(activity).getNextStartedActivity(); assertNotNull(picker);
-            assertEquals(RuntimeComponentVersionsActivity.class.getName(), picker.getComponent().getClassName());
-            options.restoreComponentSelection(selection("proton_11.0", GameRuntimeBackendType.GLIBC_TERMUX_BOX)); flushIo(options);
+            assertNull(Shadows.shadowOf(activity).getNextStartedActivity());
+            flushIo(browser(options)); clickText(browser(options), "Proton 11.0"); flushIo(options);
             GameStoragePaths paths = new GameStoragePaths(activity.getFilesDir());
             assertFalse(new FileGameRepository(paths.getLibraryDirectory()).find(id).isPresent());
             activity.findViewById(R.id.game_detail_save).performClick(); flush(activity);
@@ -1075,7 +1087,9 @@ public class GameEditorActionsTest {
             .putExtra(RuntimeComponentVersionsActivity.EXTRA_KIND, "WINE")
             .putExtra(RuntimeComponentVersionsActivity.EXTRA_BACKEND, backend.getStorageValue());
     }
+    private static com.termux.ui.activity.RuntimeComponentVersionsView browser(GameRuntimeOptionsView view) throws Exception { return (com.termux.ui.activity.RuntimeComponentVersionsView) field(view, "componentBrowser"); }
     private static Object field(Object target, String name) throws Exception {
+        if (target instanceof RuntimeComponentVersionsActivity && !"browser".equals(name)) target = field(target, "browser");
         Field field = target.getClass().getDeclaredField(name); field.setAccessible(true); return field.get(target);
     }
     private static RuntimeProfile profile(GameRuntimeOptionsView view) throws Exception { return (RuntimeProfile) field(view, "profile"); }

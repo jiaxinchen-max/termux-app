@@ -1,0 +1,61 @@
+{
+  "change_id": "fix-subpage-orientation-and-ide-spacing",
+  "baseline": "483a5a88cdc2c5f77221fe6a997be5c78cfd217d",
+  "remote_baseline_verified": true,
+  "approval": {
+    "planning": "Approved",
+    "implementation": "Completed_LocalVerificationPassed",
+    "git": "CommitAuthorizedWith_fix-runtime-menu-navigation-and-agent-keyboard",
+    "installation": "ManualUserInstallationOnly",
+    "evidence": "用户明确回复“批准”，覆盖提案中的子页面方向补齐、IDE 留白补修、聚焦回归和 APK 编译；无 Git 推送或自动安装授权。 最新用户要求修复并完整提交，方向和 IDE 间距纳入本轮相关提交；不含推送授权。"
+  },
+  "api_docs": {
+    "status": "N/A",
+    "reason": "仅修改本地 Android Activity 初始方向和 IDE 欢迎页布局，不改变 HTTP 契约。"
+  },
+  "product_docs": {
+    "status": "Required",
+    "documents": [
+      "docs/product/library-navigation.md",
+      "docs/product/ide-workspace.md"
+    ],
+    "current_documents": "Missing",
+    "consistency": {
+      "status": "Pending",
+      "evidence_path": ".harness/runs/fix-subpage-orientation-and-ide-spacing/verification.md",
+      "findings_path": ".harness/runs/fix-subpage-orientation-and-ide-spacing/review-findings.yaml"
+    }
+  },
+  "related_change": "fix-root-tab-orientation-first-frame",
+  "strict_gate": {
+    "status": "Unavailable",
+    "reason": "仓库 Harness 引导、verify.sh、基线规格和 OpenSpec CLI 缺失，未执行严格门禁。"
+  },
+  "protected_paths": {
+    "policy_id": null,
+    "status": "PolicyUnavailable",
+    "planned_review": "清单仅限初始方向字段，不变更权限、导出或 intent-filter。"
+  },
+  "device": {
+    "serial": "d779997b",
+    "app_orientation": "horizontal",
+    "power": "Asleep",
+    "current_issue_reproduction": "Pending",
+    "installed_apk_identity": "NotVerifiedThisTurn"
+  },
+  "preserve_pending_changes": true,
+  "verification": {
+    "focused_tests": 72,
+    "failures": 0,
+    "skipped": 0,
+    "device": "PendingManualUserInstallation",
+    "strict_gate": "Unavailable",
+    "baseline_failing_tests": 4,
+    "evidence": "build/agent-tmp/fix-subpage-orientation-and-ide-spacing/verification-result.json"
+  },
+  "delivery": {
+    "apk": "/home/user/workspace/artifacts/subpage-orientation/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "sha256": "cd092d2d7e3b1aeb8e9bdf835314bc5e5d257b83fc0e04d10618abc7a230b0a5",
+    "url": "https://de.shopee.io/api/platform/agent_task/v1/sandbox_proxy/task/2132456807624601600/port/42071/termux-app_apt-android-7-debug_arm64-v8a.apk"
+  }
+}

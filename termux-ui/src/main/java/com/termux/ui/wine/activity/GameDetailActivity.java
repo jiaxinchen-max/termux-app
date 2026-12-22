@@ -26,7 +26,6 @@ import com.termux.ui.activity.AppUiActivity;
 import com.termux.ui.activity.FrostedDialogBuilder;
 import com.termux.ui.activity.WindowInsetsPadding;
 import com.termux.ui.api.LocalGames;
-import com.termux.ui.activity.RuntimeComponentVersionsActivity;
 import com.termux.ui.api.LocalGamesHost;
 import com.termux.ui.data.GameStoragePaths;
 import com.termux.ui.databinding.ActivityGameDetailBinding;
@@ -59,7 +58,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.function.Consumer;
 
 /** Private editor for one persisted Game. */
 public final class GameDetailActivity extends AppUiActivity {
@@ -80,20 +78,7 @@ public final class GameDetailActivity extends AppUiActivity {
             if (result.getResultCode() == Activity.RESULT_OK && data != null &&
                 data.getData() != null) replaceCover(data.getData());
         });
-    private Consumer<String> pendingComponentSelection;
-    private Intent restoredComponentSelection;
     private Bundle restoredRuntimeDraft;
-    private final ActivityResultLauncher<Intent> componentSelector = registerForActivityResult(
-        new ActivityResultContracts.StartActivityForResult(), result -> {
-            Consumer<String> callback = pendingComponentSelection;
-            pendingComponentSelection = null;
-            if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
-                String id = result.getData().getStringExtra(RuntimeComponentVersionsActivity.EXTRA_SELECTION_ID);
-                if (id != null && callback != null) callback.accept(id);
-                else if (id != null && this.runtimeOptionsView != null) this.runtimeOptionsView.restoreComponentSelection(result.getData());
-                else if (id != null) { restoredComponentSelection = result.getData(); showRuntimePanel(); }
-            }
-        });
     private ActivityGameDetailBinding binding;
     private GameRepository gameRepository;
     private LocalGamesHost appHost;
@@ -486,19 +471,11 @@ public final class GameDetailActivity extends AppUiActivity {
                     finish();
                 }
 
-                @Override public void onSelectRuntimeComponent(Intent intent, Consumer<String> selected) {
-                    pendingComponentSelection = selected;
-                    componentSelector.launch(intent);
-                }
             });
         runtimeOptionsView.setShowHeader(false);
         runtimeOptionsView.restoreDraftState(restoredRuntimeDraft);
         runtimeOptionsView.setVirtualDesktopEnabled(binding.gameDetailVirtualDesktop.isChecked());
         restoredRuntimeDraft = null;
-        if (restoredComponentSelection != null) {
-            runtimeOptionsView.restoreComponentSelection(restoredComponentSelection);
-            restoredComponentSelection = null;
-        }
         panel.addView(runtimeOptionsView, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
     }

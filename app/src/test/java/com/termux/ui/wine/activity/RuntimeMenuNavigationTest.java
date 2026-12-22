@@ -56,7 +56,7 @@ public class RuntimeMenuNavigationTest {
         Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions("com.termux.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION");
         LocalGames.install(ignored -> new LocalGamesHost() {
             public boolean isRuntimeAvailable() { return true; }
-            public boolean isRuntimeComponentAvailable(String id) { return turnipAvailable && "native-turnip-v6.5".equals(id); }
+            public boolean isRuntimeComponentAvailable(String id) { return "virgl-mesa".equals(id) || turnipAvailable && "native-turnip-v6.5".equals(id); }
             public void forceStopRuntimeProcesses(List<String> scopes) { }
             public ResolvedGameDirectory resolveGameDirectory(String uri) { return ResolvedGameDirectory.resolved(root.getAbsolutePath()); }
             public List<RuntimeComponentVariant> listInstalledRuntimeComponentVariants(CustomRuntimeComponent.Kind kind, GameRuntimeBackendType backend) {
@@ -79,17 +79,18 @@ public class RuntimeMenuNavigationTest {
             choose(v, R.string.local_game_runtime_common_graphics_driver);
             assertEquals("GRAPHICS", page(v));
             choose(v, "Turnip");
-            Intent picker = Shadows.shadowOf(a).getNextStartedActivity();
-            assertEquals("TURNIP", picker.getStringExtra(RuntimeComponentVersionsActivity.EXTRA_KIND));
+            assertNull("Version browsing stays in the editor Activity", Shadows.shadowOf(a).getNextStartedActivity());
             assertEquals("GRAPHICS", page(v));
-            v.restoreComponentSelection(selection("native-turnip-v5", "TURNIP")); flush(v);
+            flush(browser(v));row(browser(v), "turnip-v6.5").performClick(); flush(v);
             assertEquals("GRAPHICS", page(v));
-            assertEquals("native-turnip-v5", profile(v).getGraphicsDriver());
+            assertEquals("native-turnip-v6.5", profile(v).getGraphicsDriver());
             assertEquals(RuntimeProfilePresets.NATIVE_DEFAULT_GRAPHICS, saved(id).getGraphicsDriver());
             a.onBackPressed(); assertEquals("BASE", page(v));
             choose(v, R.string.local_game_runtime_common_dx); assertEquals("DIRECTX", page(v));
             choose(v, "DXVK");
-            assertEquals("DXVK", Shadows.shadowOf(a).getNextStartedActivity().getStringExtra(RuntimeComponentVersionsActivity.EXTRA_KIND));
+            assertEquals("DXVK", browser(v).request().getStringExtra(RuntimeComponentVersionsActivity.EXTRA_KIND));
+            assertNull(Shadows.shadowOf(a).getNextStartedActivity());
+            a.onBackPressed(); assertEquals("DIRECTX", page(v));
             a.onBackPressed(); assertEquals("BASE", page(v));
             a.onBackPressed(); assertEquals("ROOT", page(v));
             assertNull(ShadowDialog.getLatestDialog());
@@ -187,8 +188,14 @@ public class RuntimeMenuNavigationTest {
         try (ActivityController<GameRuntimeOptionsActivity> c = open(id)) {
             GameRuntimeOptionsView v = options(c.get()); choose(v, R.string.local_game_runtime_menu_common);
             choose(v, R.string.local_game_runtime_common_graphics_driver);
-            assertNull(find((View) field(v, "content"), "Turnip")); assertNotNull(find(v, "LLVMpipe"));
-            choose(v, "VirGL"); assertEquals("BASE", page(v));
+            assertNotNull(find((View) field(v, "content"), "Turnip")); assertNotNull(find(v, "LLVMpipe"));
+            choose(v, "VirGL"); assertEquals("VIRGL", page(v));
+            File gl = new File(paths.getSharedRootfsDirectory(), "usr/lib/aarch64-linux-gnu/libGL.so.1");
+            gl.getParentFile().mkdirs();gl.createNewFile();
+            choose(v,R.string.component_virgl_client);flush(browser(v));
+            row(browser(v),context.getString(R.string.component_environment_builtin)).performClick();flush(v);
+            assertEquals("rootfs-virgl-mesa",profile(v).getGraphicsDriver());
+            v.navigateBack();v.navigateBack();assertEquals("BASE", page(v));
             choose(v, R.string.local_game_runtime_common_dx);
             assertNull(find((View) field(v, "content"), "VKD3D")); choose(v, "DXVK");
             assertEquals("DIRECTX", page(v)); assertNull(Shadows.shadowOf(c.get()).getNextStartedActivity());
@@ -200,10 +207,16 @@ public class RuntimeMenuNavigationTest {
         try (ActivityController<GameRuntimeOptionsActivity> c = open(game(false))) {
             GameRuntimeOptionsView v = options(c.get()); choose(v, R.string.local_game_runtime_menu_common);
             choose(v, R.string.local_game_runtime_common_graphics_driver); choose(v, "VirGL");
-            assertEquals("GRAPHICS", page(v)); assertEquals(RuntimeProfilePresets.NATIVE_DEFAULT_GRAPHICS, profile(v).getGraphicsDriver());
-            v.navigateBack(); choose(v, R.string.local_game_runtime_common_dx); choose(v, "WineD3D");
-            choose(v, R.string.local_game_runtime_common_graphics_driver); choose(v, "VirGL");
-            assertEquals("virgl", profile(v).getGraphicsDriver()); assertEquals("BASE", page(v));
+            assertEquals("VIRGL", page(v));
+            choose(v,R.string.component_virgl_client);flush(browser(v));
+            row(browser(v),context.getString(R.string.component_environment_builtin)).performClick();flush(v);
+            assertEquals(RuntimeProfilePresets.NATIVE_DEFAULT_GRAPHICS, profile(v).getGraphicsDriver());
+            v.navigateBack();v.navigateBack();choose(v, R.string.local_game_runtime_common_dx); choose(v, "WineD3D");
+            flush(browser(v));row(browser(v),context.getString(R.string.component_wine_builtin)).performClick();flush(v);
+            v.navigateBack();choose(v, R.string.local_game_runtime_common_graphics_driver); choose(v, "VirGL");
+            choose(v,R.string.component_virgl_client);flush(browser(v));
+            row(browser(v),context.getString(R.string.component_environment_builtin)).performClick();flush(v);
+            assertEquals("virgl", profile(v).getGraphicsDriver()); assertEquals("VIRGL", page(v));
         }
     }
 
@@ -320,6 +333,50 @@ public class RuntimeMenuNavigationTest {
         }
     }
 
+    @Test public void embeddedVersionOperationsRestoreTheirRouteAndCancelOneLevelAtATime() throws Exception {
+        String id=game(false);
+        try(ActivityController<GameRuntimeOptionsActivity> c=open(id)){
+            GameRuntimeOptionsView v=options(c.get());v.setVirtualDesktopEnabled(false);
+            choose(v,R.string.local_game_runtime_menu_common);choose(v,R.string.local_game_runtime_common_dx);
+            choose(v,"DXVK GPL Async");flush(browser(v));
+            assertNull(Shadows.shadowOf(c.get()).getNextStartedActivity());
+            ViewGroup content=(ViewGroup)field(browser(v),"content");
+            // Pick an online payload's operation entry rather than executing an install.
+            Object rows=field(browser(v),"onlineRows");assertFalse(((List<?>)rows).isEmpty());
+            Object first=((List<?>)rows).get(0);String label=(String)field(first,"name");
+            row(content,label).performClick();String operation=(String)field(browser(v),"operationId");assertNotNull(operation);
+            c.recreate();v=options(c.get());flush(browser(v));
+            assertEquals(operation,field(browser(v),"operationId"));
+            assertEquals("GPL_ASYNC",browser(v).request().getStringExtra(RuntimeComponentVersionsActivity.EXTRA_DXVK_FAMILY));
+            assertFalse(profile(v).isVirtualDesktopEnabled());
+            assertNull(Shadows.shadowOf(c.get()).getNextStartedActivity());
+            c.get().onBackPressed();assertNotNull(browser(v));assertNull(field(browser(v),"operationId"));
+            com.termux.ui.activity.RuntimeComponentVersionsView old=browser(v);
+            c.get().onBackPressed();assertNull(browser(v));assertEquals("DIRECTX",page(v));
+            assertTrue((Boolean)field(old,"closed"));
+            assertTrue(((ExecutorService)field(old,"ioExecutor")).isShutdown());
+            assertTrue(saved(id).isVirtualDesktopEnabled());
+        }
+    }
+
+    @Test public void documentPickerCancellationAfterRecreationKeepsEmbeddedMenuAndDraft() throws Exception {
+        try(ActivityController<GameRuntimeOptionsActivity> c=open(game(false))){
+            GameRuntimeOptionsView v=options(c.get());v.setVirtualDesktopEnabled(false);
+            choose(v,v.getContext().getString(R.string.local_game_runtime_common_wine_package));flush(browser(v));
+            row(browser(v),context.getString(R.string.component_versions_manual)).performClick();
+            org.robolectric.shadows.ShadowActivity.IntentForResult pick=Shadows.shadowOf(c.get()).getNextStartedActivityForResult();
+            assertNotNull(pick);assertEquals(Intent.ACTION_OPEN_DOCUMENT,pick.intent.getAction());
+            c.recreate();v=options(c.get());flush(browser(v));
+            assertEquals("WINE",browser(v).request().getStringExtra(RuntimeComponentVersionsActivity.EXTRA_KIND));
+            c.get().getActivityResultRegistry().dispatchResult(pick.requestCode,android.app.Activity.RESULT_CANCELED,null);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertNotNull(browser(v));assertFalse(profile(v).isVirtualDesktopEnabled());
+            assertNull(ShadowDialog.getLatestDialog());
+            row(browser(v),context.getString(R.string.component_versions_manual)).performClick();
+            assertEquals(Intent.ACTION_OPEN_DOCUMENT,Shadows.shadowOf(c.get()).getNextStartedActivity().getAction());
+        }
+    }
+
     private ActivityController<RuntimeComponentVersionsActivity> versions(String kind) throws Exception {
         Intent intent = RuntimeComponentVersionsActivity.createSelectIntent(context, CustomRuntimeComponent.Kind.valueOf(kind),
             GameRuntimeBackendType.GLIBC_TERMUX_BOX, RuntimeProfilePresets.NATIVE_DEFAULT_GRAPHICS, null);
@@ -347,6 +404,7 @@ public class RuntimeMenuNavigationTest {
     private void choose(GameRuntimeOptionsView v, String label) throws Exception { row((View) field(v, "content"), label).performClick(); Shadows.shadowOf(Looper.getMainLooper()).idle(); }
     private static View row(View root, String label) { View v = find(root, label); assertNotNull("missing menu: " + label, v); while (!v.hasOnClickListeners() && v.getParent() instanceof View) v = (View) v.getParent(); assertTrue("not clickable: " + label, v.hasOnClickListeners()); return v; }
     private static View find(View v, String label) { if (v instanceof TextView && label.contentEquals(((TextView) v).getText())) return v; if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) { View child = find(((ViewGroup) v).getChildAt(i), label); if (child != null) return child; } return null; }
-    private static Object field(Object target, String name) throws Exception { Field f = target.getClass().getDeclaredField(name); f.setAccessible(true); return f.get(target); }
+    private static com.termux.ui.activity.RuntimeComponentVersionsView browser(GameRuntimeOptionsView v) throws Exception { return (com.termux.ui.activity.RuntimeComponentVersionsView) field(v,"componentBrowser"); }
+    private static Object field(Object target, String name) throws Exception { if(target instanceof RuntimeComponentVersionsActivity && !"browser".equals(name))target=field(target,"browser"); Field f = target.getClass().getDeclaredField(name); f.setAccessible(true); return f.get(target); }
     private static void flush(Object target) throws Exception { for (int i = 0; i < 4; i++) { ((ExecutorService) field(target, "ioExecutor")).submit(() -> {}).get(10, TimeUnit.SECONDS); Shadows.shadowOf(Looper.getMainLooper()).idle(); } }
 }

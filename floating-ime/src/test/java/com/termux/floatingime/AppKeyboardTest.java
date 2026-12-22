@@ -27,6 +27,66 @@ public class AppKeyboardTest {
     @After public void cleanup(){AppKeyboard.unregister(activity.getWindow());lifecycle.pause().stop().destroy();}
     void idle(){Shadows.shadowOf(Looper.getMainLooper()).idle();}
     KeyboardPanel panel(View view){if(view instanceof KeyboardPanel)return (KeyboardPanel)view;if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){KeyboardPanel found=panel(group.getChildAt(i));if(found!=null)return found;}}return null;}
+    @Test public void explicitShowExpandsMinimizedKeysWithoutReconnecting() {
+        final int[] connections={0};
+        AppKeyboard.bind(editor,new AppKeyboard.Provider(){public InputConnection connect(EditorInfo info){connections[0]++;return editor.onCreateInputConnection(info);}});
+        assertTrue(AppKeyboard.show(editor));idle();
+        KeyboardPanel keys=panel(activity.getWindow().getDecorView());
+        View collapse=findDescription(keys,activity.getString(R.string.fime_collapse_keyboard));assertNotNull(collapse);collapse.performClick();idle();
+        assertFalse(keys.findViewWithTag("q").isShown());
+        assertTrue(AppKeyboard.show(editor));idle();
+        assertTrue("An explicit input request expands letter keys",keys.findViewWithTag("q").isShown());
+        assertEquals("Expanding keeps the current input connection",1,connections[0]);
+        keys.findViewWithTag("q").performClick();assertEquals("q",editor.getText().toString());
+    }
+    @Test public void tappingFocusedAgentStyleEditorReopensKeysAndKeepsComposition() throws Exception {
+        final int[] connections={0};
+        AppKeyboard.bind(editor,new AppKeyboard.Provider(){
+            public InputConnection connect(EditorInfo info){connections[0]++;return editor.onCreateInputConnection(info);}
+            public boolean automatic(){return true;}
+        });
+        lifecycle.windowFocusChanged(true);idle();
+        assertTrue(AppKeyboard.show(editor));idle();
+        KeyboardPanel keys=panel(activity.getWindow().getDecorView());
+        final boolean[] ready={false};SharedPinyinEngine.Receiver receiver=decoder->{assertNotNull(decoder);ready[0]=true;};
+        SharedPinyinEngine.INSTANCE.request(activity,receiver);
+        try {
+            for(int i=0;i<200&&!ready[0];i++){Thread.sleep(10);idle();}assertTrue(ready[0]);
+            FloatingKeyboardControllerTest.findText(keys,"EN/中").performClick();
+            keys.findViewWithTag("n").performClick();keys.findViewWithTag("i").performClick();
+            findDescription(keys,activity.getString(R.string.fime_collapse_keyboard)).performClick();idle();
+            assertFalse(keys.findViewWithTag("q").isShown());
+            tapEditor();
+            assertTrue("Touching a still-focused prompt expands the minimized keys",keys.findViewWithTag("q").isShown());
+            assertEquals(1,connections[0]);
+            keys.findViewWithTag("SPACE").performClick();assertEquals("你",editor.getText().toString());
+            AppKeyboard.hide(activity);tapEditor();assertTrue(AppKeyboard.showing(activity));
+            KeyboardMode.setBuiltIn(activity,false);tapEditor();assertFalse(AppKeyboard.showing(activity));
+        } finally {SharedPinyinEngine.INSTANCE.cancel(receiver);}
+    }
+    @Test public void automaticFocusKeepsMinimizedStateButExplicitNewTargetRevealsKeys(){
+        assertTrue(AppKeyboard.show(editor));idle();
+        KeyboardPanel keys=panel(activity.getWindow().getDecorView());
+        findDescription(keys,activity.getString(R.string.fime_collapse_keyboard)).performClick();idle();
+        EditText other=new EditText(activity);root.addView(other,new FrameLayout.LayoutParams(400,120));
+        lifecycle.windowFocusChanged(true);other.requestFocus();idle();
+        assertTrue(AppKeyboard.showing(activity));assertFalse(keys.findViewWithTag("q").isShown());
+        assertTrue(AppKeyboard.show(other));idle();assertTrue(keys.findViewWithTag("q").isShown());
+        keys.findViewWithTag("q").performClick();assertEquals("q",other.getText().toString());assertEquals("",editor.getText().toString());
+    }
+    void tapEditor(){
+        int[] location=new int[2];editor.getLocationOnScreen(location);
+        for(int action:new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_UP}){
+            MotionEvent event=MotionEvent.obtain(0,1,action,location[0]+20,location[1]+20,0);
+            activity.getWindow().getCallback().dispatchTouchEvent(event);event.recycle();
+        }
+        idle();
+    }
+    static View findDescription(View view,String value){
+        if(value.contentEquals(view.getContentDescription()==null?"":view.getContentDescription()))return view;
+        if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++){View found=findDescription(((ViewGroup)view).getChildAt(i),value);if(found!=null)return found;}
+        return null;
+    }
     @Test public void modeDefaultCorruptionAndLayoutResetAreIndependent(){
         assertTrue(KeyboardMode.builtIn(activity));
         activity.getSharedPreferences("keyboard_mode",0).edit().putInt("mode",9).commit();assertTrue(KeyboardMode.builtIn(activity));

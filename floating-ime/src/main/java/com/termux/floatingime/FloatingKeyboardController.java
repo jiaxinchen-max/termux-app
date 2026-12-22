@@ -70,6 +70,12 @@ public final class FloatingKeyboardController implements AutoCloseable {
     private Runnable hidden=()->{};
     public void onHidden(Runnable hidden){this.hidden=hidden;}
     public boolean isShowing(){return shown;}
+    /** Reveal keys without detaching the input connection or the composing session. */
+    public boolean expand(){
+        if(!valid()){hide();return false;}
+        if(prefs.collapsed){panel.cancelPresses();prefs.collapsed=false;prefs.save();render();}
+        return true;
+    }
     public boolean back(){if(!shown)return false;if(!panel.back())hide();return true;}
     public void showEditor(View view){
         if(view==null)return;

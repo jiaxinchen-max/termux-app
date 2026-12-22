@@ -18,6 +18,7 @@ import androidx.appcompat.widget.Toolbar;
 
 import com.termux.ui.R;
 import com.termux.ui.data.GameStoragePaths;
+import com.termux.ui.ide.IdeWelcomeView;
 import com.termux.ui.platform.IdePreference;
 import com.termux.ui.platform.RootTabPreference;
 
@@ -129,9 +130,76 @@ public class UnifiedRootToolbarTest {
     @Test public void ideWelcomeUsesItsToolbarWithoutASecondNavigationRow() {
         try (ActivityController<IdeActivity> host = launch(IdeActivity.class, new Intent())) {
             assertMerged(host.get(), R.id.ide_root_toolbar, 800);
+            assertWelcomeStartsBelowToolbar(host.get());
+            screenshot(host.get(), "ide-welcome-wide-landscape.png");
             assertMerged(host.get(), R.id.ide_root_toolbar, 420);
+            assertWelcomeStartsBelowToolbar(host.get());
             screenshot(host.get(), "ide-merged-landscape.png");
         }
+    }
+
+    @Test public void ideWelcomeReturnsToTheTopAfterToolsAndTasksEvenInATallWindow() throws Exception {
+        try (ActivityController<IdeActivity> host = launch(IdeActivity.class, new Intent())) {
+            IdeActivity activity = host.get();
+            for (String page : new String[]{"showPreferences", "showTask"}) {
+                Method show = IdeActivity.class.getDeclaredMethod(page);
+                show.setAccessible(true);
+                show.invoke(activity);
+                activity.getOnBackPressedDispatcher().onBackPressed();
+                layout(activity, 800, 900);
+                assertWelcomeStartsBelowToolbar(activity);
+            }
+        }
+    }
+
+    @Test public void ideWelcomeWithLargeFontsKeepsItsTopAndAllActionsScrollable() {
+        try (ActivityController<IdeActivity> host = launch(IdeActivity.class, new Intent())) {
+            IdeActivity activity = host.get();
+            Configuration config = new Configuration(activity.getResources().getConfiguration());
+            config.fontScale = 1.6f;
+            config.screenWidthDp = 420;
+            config.screenHeightDp = 320;
+            host.configurationChange(config);
+            activity = host.get();
+            layout(activity, 420, 320);
+            assertWelcomeStartsBelowToolbar(activity);
+            IdeWelcomeView welcome = welcome(activity.findViewById(android.R.id.content));
+            for (int label : new int[]{R.string.ide_new_project, R.string.ide_open_project,
+                    R.string.ide_import_project, R.string.ide_git_clone, R.string.ide_preferences}) {
+                java.util.ArrayList<View> matches = new java.util.ArrayList<>();
+                welcome.findViewsWithText(matches, activity.getString(label), View.FIND_VIEWS_WITH_TEXT);
+                assertFalse("welcome action must be retained", matches.isEmpty());
+                View action = matches.get(0);
+                assertTrue(action.getHeight() >= 48);
+                assertTrue(action.getWidth() > 0);
+                action.requestRectangleOnScreen(new Rect(0, 0, action.getWidth(), action.getHeight()), true);
+                Rect visible = new Rect();
+                assertTrue("each action must be reachable by scrolling", action.getGlobalVisibleRect(visible));
+                assertEquals("the scrolled action must not be clipped vertically", action.getHeight(), visible.height());
+            }
+            screenshot(activity, "ide-welcome-large-font-landscape.png");
+        }
+    }
+
+    private void assertWelcomeStartsBelowToolbar(IdeActivity activity) {
+        IdeWelcomeView welcome = welcome(activity.findViewById(android.R.id.content));
+        assertNotNull(welcome);
+        Rect firstContent = new Rect();
+        View firstColumn = welcome.getChildAt(0);
+        firstColumn.getDrawingRect(firstContent);
+        ((ViewGroup) activity.getWindow().getDecorView()).offsetDescendantRectToMyCoords(firstColumn, firstContent);
+        int expectedGap = Math.round(8 * activity.getResources().getDisplayMetrics().density);
+        assertEquals("welcome content must follow the merged toolbar without a blank row",
+            bounds(activity, R.id.ide_root_toolbar).bottom + expectedGap, firstContent.top);
+    }
+
+    private IdeWelcomeView welcome(View view) {
+        if (view instanceof IdeWelcomeView) return (IdeWelcomeView) view;
+        if (view instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {
+            IdeWelcomeView found = welcome(((ViewGroup) view).getChildAt(i));
+            if (found != null) return found;
+        }
+        return null;
     }
 
     @Test public void pagesWithoutTopActionsUseTheSameSharedToolbar() {

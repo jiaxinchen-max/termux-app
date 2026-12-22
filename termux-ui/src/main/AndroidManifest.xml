@@ -22,6 +22,7 @@
     <application android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar">
         <activity android:name="com.termux.ui.activity.NetworkFileBrowserActivity"
             android:exported="false" android:resizeableActivity="true"
+            android:screenOrientation="behind"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
             android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar" />
         <service android:name="com.termux.ui.service.NetworkTransferService" android:exported="false" />
@@ -35,6 +36,7 @@
         <service android:name="com.termux.ui.ide.IdeLogReceiverService" android:exported="true" />
         <service android:name="com.termux.ui.ide.IdeBuildService" android:exported="false" />
         <activity android:name="com.termux.ui.activity.IdeLinuxRunActivity" android:exported="false"
+            android:screenOrientation="behind"
             android:launchMode="singleTop" android:theme="@style/Theme.TermuxLocalGames.LinuxRun" />
         <activity android:name="com.termux.ui.activity.IdeActivity"
             android:exported="false"
@@ -42,6 +44,7 @@
             android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar" />
         <activity android:name="com.termux.ui.activity.IdeWorkspaceActivity"
             android:exported="false"
+            android:screenOrientation="behind"
             android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar" />
         <activity
             android:name="com.termux.ui.platform.ExternalStoragePermissionActivity"
@@ -79,6 +82,7 @@
         <activity
             android:name=".activity.RuntimeComponentVersionsActivity"
             android:exported="false"
+            android:screenOrientation="behind"
             android:label="@string/local_games_tab_components"
             android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
@@ -105,6 +109,7 @@
         <activity
             android:name="com.termux.ui.desktop.activity.DesktopCreateActivity"
             android:exported="false"
+            android:screenOrientation="behind"
             android:label="@string/desktop_create_native_title"
             android:resizeableActivity="true"
             android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar" />
@@ -120,6 +125,7 @@
         <activity
             android:name="com.termux.ui.wine.activity.GameDetailActivity"
             android:exported="false"
+            android:screenOrientation="behind"
             android:label="@string/local_game_detail_title"
             android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
@@ -128,6 +134,7 @@
         <activity
             android:name="com.termux.ui.wine.activity.GameReauthorizeActivity"
             android:exported="false"
+            android:screenOrientation="behind"
             android:label="@string/local_game_detail_title"
             android:resizeableActivity="true"
             android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar" />
@@ -135,6 +142,7 @@
         <activity
             android:name="com.termux.ui.wine.activity.GameRuntimeOptionsActivity"
             android:exported="false"
+            android:screenOrientation="behind"
             android:label="@string/local_game_runtime_profile_title"
             android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
@@ -143,6 +151,7 @@
         <activity
             android:name="com.termux.ui.wine.activity.GameAssetsActivity"
             android:exported="false"
+            android:screenOrientation="behind"
             android:label="@string/local_game_assets_title"
             android:resizeableActivity="true"
             android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar" />
@@ -150,6 +159,7 @@
         <activity
             android:name="com.termux.ui.wine.activity.GameLaunchActivity"
             android:exported="false"
+            android:screenOrientation="behind"
             android:label="@string/local_game_launch_title"
             android:resizeableActivity="true"
             android:theme="@style/Theme.TermuxLocalGames.DayNight.NoActionBar" />

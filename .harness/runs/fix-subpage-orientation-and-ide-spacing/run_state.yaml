@@ -1,0 +1,6 @@
+change_id: fix-subpage-orientation-and-ide-spacing
+stage: AwaitingManualDeviceAcceptance
+planning: Approved
+implementation: Complete
+verification: FocusedLocalPassed_WithKnownBaselineFailures
+final_acceptance: Pending

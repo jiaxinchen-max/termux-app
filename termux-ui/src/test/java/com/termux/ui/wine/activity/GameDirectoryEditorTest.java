@@ -95,8 +95,6 @@ public class GameDirectoryEditorTest {
         editor = new GameRuntimeOptionsView(activity, original.getId(), new GameRuntimeOptionsView.Listener() {
             @Override public void onRuntimeOptionsClosed() { closed = true; }
             @Override public void onRuntimeOptionsSaved(String task, boolean rootfs) { }
-            @Override public void onSelectRuntimeComponent(android.content.Intent intent,
-                    java.util.function.Consumer<String> selected) { }
         });
         editor.restoreDraftState(restored);
         activity.setContentView(editor);

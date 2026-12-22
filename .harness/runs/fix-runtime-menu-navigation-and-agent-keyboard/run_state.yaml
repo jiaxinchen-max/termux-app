@@ -1,0 +1,15 @@
+change_id: fix-runtime-menu-navigation-and-agent-keyboard
+status: Implemented_VerifiedLocally_AwaitingManualDeviceAcceptance
+stage: LocalDelivery
+baseline: abe7434fa8de3627b84d7d3d27b66689e2d7d4da
+remote_baseline_verified: true
+business_code_changed_this_turn: true
+implementation: Complete
+focused_tests: Passed_112
+baseline_failures: Reproduced_9_ExcludedFromFocusedPass
+build: Passed_AssembleDebug
+apk_binary_checks: Passed
+new_apk_device_verification: PendingManualInstallation
+strict_gate: Unavailable
+acceptance: Pending
+git_authorization: CommitAuthorized_PushNotAuthorized
