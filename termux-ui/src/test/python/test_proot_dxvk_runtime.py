@@ -135,5 +135,133 @@ class ProotDxvkRuntimeTest(unittest.TestCase):
         self.import_archive(('arm64ec', 0xaa64), expected=False)
 
 
+class HangoverD3dRestorationTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.guest = self.root / 'guest'
+        self.prefix = self.root / 'prefix'
+        self.sources = {}
+        for source, target, machine in [('aarch64-windows', 'system32', 0xaa64),
+                                        ('i386-windows', 'syswow64', 0x14c)]:
+            folder = self.guest / 'usr/lib/wine' / source
+            folder.mkdir(parents=True)
+            (self.prefix / 'drive_c/windows' / target).mkdir(parents=True)
+            for name in ('wined3d', 'ddraw', 'd3d9', 'd3d11', 'dxgi'):
+                blob = bytes(pe(machine)) + b'Wine builtin DLL\0' + name.encode()
+                (folder / (name + '.dll')).write_bytes(blob)
+                self.sources[target, name] = blob
+        self.dxvk_id = 'shared-dxvk-gplasync-2.7.1-1'
+        self.dxvk = self.guest / 'opt/games-runtime' / self.dxvk_id
+        for target, machine in [('system32', 0x8664), ('syswow64', 0x14c)]:
+            folder = self.dxvk / target
+            folder.mkdir(parents=True)
+            for name in ('d3d9', 'd3d11', 'dxgi'):
+                (folder / (name + '.dll')).write_bytes(bytes(pe(machine)) + b'DXVK')
+        # Execute the real launcher's entire D3D activation block, including its
+        # source prechecks, cleanup, builtin restoration and DXVK overlay.
+        launcher = (ASSETS / 'start_rootfs_game.sh').read_text()
+        self.activation = 'clear_rootfs_dx_dlls() {' + launcher.split(
+            'clear_rootfs_dx_dlls() {', 1)[1].split('\napply_rootfs_game_options', 1)[0]
+
+    def activate(self, wrapper=None, translator='hangover', custom='', expected=True):
+        script = f'''set -u
+. {shlex.quote(str(ASSETS / 'proot_dxvk_runtime.sh'))}
+RUNTIME_TRANSLATOR={shlex.quote(translator)}
+SELECTED_CUSTOM_WINE_ROOT={shlex.quote(custom)}
+PREFIX_PATH={shlex.quote(str(self.prefix))}
+LOG_PATH={shlex.quote(str(self.root / 'launch.log'))}
+DX_WRAPPER={shlex.quote(wrapper or self.dxvk_id)}
+rootfs_component_host() {{ printf '%s%s\\n' {shlex.quote(str(self.guest))} "$1"; }}
+terminal_failure() {{ printf '%s\\n' "$1" >&2; exit 7; }}
+''' + self.activation + '\nprintf "%s\\n" "$WINEDLLOVERRIDES"\n'
+        result = subprocess.run(['sh', '-c', script], text=True, capture_output=True, timeout=15)
+        if expected:
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        else:
+            self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+        return result
+
+    def target(self, arch, name):
+        return self.prefix / 'drive_c/windows' / arch / (name + '.dll')
+
+    def test_dxvk_keeps_same_wine_builtin_dependencies_and_overlays_both_arches(self):
+        result = self.activate()
+        self.assertIn('ddraw,wined3d=b', result.stdout)
+        for arch in ('system32', 'syswow64'):
+            for name in ('wined3d', 'ddraw'):
+                self.assertEqual(self.sources[arch, name], self.target(arch, name).read_bytes())
+            for name in ('d3d9', 'd3d11', 'dxgi'):
+                self.assertEqual((self.dxvk / arch / (name + '.dll')).read_bytes(),
+                                 self.target(arch, name).read_bytes())
+
+    def test_switch_back_to_builtin_then_dxvk_again(self):
+        self.activate()
+        self.activate(wrapper='rootfs-wined3d')
+        for (arch, name), blob in self.sources.items():
+            self.assertEqual(blob, self.target(arch, name).read_bytes())
+        self.activate()
+        self.assertEqual(self.sources['syswow64', 'wined3d'],
+                         self.target('syswow64', 'wined3d').read_bytes())
+
+    def test_invalid_sources_preserve_existing_prefix_before_cleanup(self):
+        source = self.guest / 'usr/lib/wine/i386-windows/wined3d.dll'
+        valid = source.read_bytes()
+        for corruption in ('missing', 'symlink', 'wrong_machine', 'bad_header', 'not_dll'):
+            with self.subTest(corruption=corruption):
+                if source.exists() or source.is_symlink():
+                    source.unlink()
+                if corruption == 'symlink':
+                    outside = self.root / 'external.dll'
+                    outside.write_bytes(valid)
+                    source.symlink_to(outside)
+                elif corruption == 'wrong_machine':
+                    source.write_bytes(pe(0x8664))
+                elif corruption == 'bad_header':
+                    source.write_bytes(b'broken')
+                elif corruption == 'not_dll':
+                    data = pe(0x14c)
+                    data[87] = 0
+                    source.write_bytes(data)
+                for arch in ('system32', 'syswow64'):
+                    self.target(arch, 'd3d9').write_bytes(b'existing D3D')
+                result = self.activate(expected=False)
+                self.assertIn('hangover_builtin_d3d_invalid', result.stderr)
+                for arch in ('system32', 'syswow64'):
+                    self.assertEqual(b'existing D3D', self.target(arch, 'd3d9').read_bytes())
+
+    def test_wrong_arm64_source_is_rejected_before_cleanup(self):
+        (self.guest / 'usr/lib/wine/aarch64-windows/d3d11.dll').write_bytes(pe(0x8664))
+        self.target('syswow64', 'wined3d').write_bytes(b'keep')
+        self.activate(expected=False)
+        self.assertEqual(b'keep', self.target('syswow64', 'wined3d').read_bytes())
+
+    def test_selected_custom_wine_is_used_instead_of_builtin_rootfs(self):
+        custom = '/opt/custom-wine/custom-wine-selected'
+        target = self.guest / custom.lstrip('/')
+        target.parent.mkdir(parents=True)
+        (self.guest / 'usr').rename(target)
+        self.activate(custom=custom)
+        self.assertEqual(self.sources['system32', 'wined3d'],
+                         self.target('system32', 'wined3d').read_bytes())
+
+    def test_target_symlinks_are_unlinked_without_changing_their_source(self):
+        outside = self.root / 'unrelated.dll'
+        outside.write_bytes(b'untouched')
+        self.target('syswow64', 'wined3d').symlink_to(outside)
+        self.activate()
+        self.assertFalse(self.target('syswow64', 'wined3d').is_symlink())
+        self.assertEqual(b'untouched', outside.read_bytes())
+
+    def test_box64_does_not_require_or_copy_hangover_builtins(self):
+        (self.guest / 'usr').rename(self.guest / 'unavailable')
+        self.target('syswow64', 'wined3d').write_bytes(b'previous D3D layer')
+        self.activate(translator='box64')
+        self.assertFalse(self.target('syswow64', 'wined3d').exists())
+        self.assertEqual((self.dxvk / 'system32/d3d11.dll').read_bytes(),
+                         self.target('system32', 'd3d11').read_bytes())
+
+
 if __name__ == '__main__':
     unittest.main()

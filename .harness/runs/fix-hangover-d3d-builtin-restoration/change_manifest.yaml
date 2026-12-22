@@ -1,0 +1,50 @@
+{
+  "change_id": "fix-hangover-d3d-builtin-restoration",
+  "baseline": "1cecc863d4c73edf92d2164bac3f70e850d95c98",
+  "approval": {
+    "approved": true,
+    "source": "用户明确要求：proot切到6.7之后正常了,修复hangover",
+    "scope": "已说明的Hangover D3D内置依赖恢复及本地验证、候选APK"
+  },
+  "api_docs": {
+    "status": "N/A",
+    "reason": "不修改HTTP契约"
+  },
+  "product_docs": {
+    "status": "Required",
+    "documents": [
+      "docs/product/wine-runtime.md"
+    ],
+    "consistency": {
+      "status": "Pending",
+      "evidence_path": ".harness/runs/fix-hangover-d3d-builtin-restoration/verification.md",
+      "findings_path": ".harness/runs/fix-hangover-d3d-builtin-restoration/review-findings.yaml"
+    }
+  },
+  "strict_gate": "Unavailable_MissingRepositoryScripts",
+  "openspec_cli": "Unavailable_NotInstalled",
+  "acceptance": "Pending",
+  "git_push": {
+    "authorized": true,
+    "source": "用户本轮明确要求：推送修复啊，这还留一手",
+    "scope": "完整 Hangover D3D 内置依赖恢复修复、对应测试、方案及证据",
+    "branch": "master-x11-submodule-tmp",
+    "baseline": "18d1d761a2f8e0e8e9ad5b52ecf12f1bbea1dda1",
+    "status": "Authorized_PreparingCommit"
+  },
+  "deployment": "NotAuthorized",
+  "user_runtime_verification": {
+    "ordinary_proot_wine": "用户确认切换Turnip6.7后正常；本轮不修改普通Wine驱动选择",
+    "hangover": "待手动安装APK及完整游戏验收"
+  },
+  "push_verification": {
+    "status": "Passed_IsolatedCommitScope",
+    "tests": 25,
+    "failures": 0,
+    "skipped": 0,
+    "shell_syntax": "Passed",
+    "source_hashes": "OriginalVerifiedSliceMatches",
+    "strict_gate": "Unavailable_MissingRepositoryScripts",
+    "evidence": "pre-push-review.json"
+  }
+}

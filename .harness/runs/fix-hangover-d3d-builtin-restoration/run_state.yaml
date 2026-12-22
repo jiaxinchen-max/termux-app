@@ -1,0 +1,18 @@
+{
+  "change_id": "fix-hangover-d3d-builtin-restoration",
+  "status": "Implemented_CandidateDelivered_AcceptancePending",
+  "tasks_completed": 5,
+  "tests": {
+    "passed": 35,
+    "skipped": 0
+  },
+  "build": "Passed_ExistingX11NativeReused",
+  "device": "RealDllRestorationPassed_LoaderProbeInconclusive",
+  "acceptance": "Pending",
+  "push": "Authorized_PreparingCommit",
+  "push_verification": {
+    "tests_passed": 25,
+    "skipped": 0,
+    "mode": "Isolated_HEADPlusApprovedPatch"
+  }
+}

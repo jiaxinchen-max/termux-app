@@ -1,0 +1,5 @@
+REAL_HANGOVER_BUILTINS_IDENTICAL=22
+LOADER_PROBE_LIMITATION
+002c:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .text, noexec filesystem?
+002c:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .hexpthk, noexec filesystem?
+002c:err:virtual:virtual_setup_exception stack overflow 272 bytes addr 0x6fffea7940 stack 0x70fffa0ef0 (0x70fffa0000-0x70fffa1000-0x71000a0000)

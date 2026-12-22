@@ -1,0 +1,5 @@
+{
+  "termux-ui/src/main/assets/local-games/proot_dxvk_runtime.sh": "9348b1e583db9191c2a35ef3c2bb6f68740f3b5c299a3f89e859b448bf6b5617",
+  "termux-ui/src/main/assets/local-games/start_rootfs_game.sh": "7e5b203356e653735c2c679d0b104623f90d61a7d33cca835840175df39df70b",
+  "termux-ui/src/test/python/test_proot_dxvk_runtime.py": "872007aca964b468a1d0e7c59c832b805fcbebaafeabc57cbb2917bc022d5345"
+}

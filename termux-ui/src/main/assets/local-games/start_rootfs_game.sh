@@ -686,12 +686,10 @@ case "${GAMES_LOCALE:-}" in
     zh_CN.UTF-8|zh_CN.utf8) GUEST_LOCALE=zh_CN.UTF-8 ;;
 esac
 
-# Each launch rewrites only this profile's prefix, clearing the previous D3D layer.
+# Each launch clears the previous D3D layer in this profile's prefix. Hangover's
+# own PE builtins must be restored before the selected DXVK DLLs are overlaid.
 clear_rootfs_dx_dlls() {
-    for managed_dll in d3d8 d3d9 d3d10 d3d10_1 d3d10core d3d11 dxgi d3d12 d3d12core ddraw wined3d; do
-        rm -f "$PREFIX_PATH/drive_c/windows/system32/$managed_dll.dll" \
-            "$PREFIX_PATH/drive_c/windows/syswow64/$managed_dll.dll" || terminal_failure rootfs_dx_cleanup_failed
-    done
+    proot_reset_d3d_dlls || terminal_failure "${PROOT_D3D_ERROR:-rootfs_dx_cleanup_failed}" null true
 }
 case "$DX_WRAPPER" in
     shared-wined3d-10.0|shared-wined3d-8.20|shared-wined3d-8.0.2|shared-wined3d-7.21|shared-wined3d-7.8|shared-wined3d-7.2|shared-wined3d-4.21|shared-wined3d-4.13)

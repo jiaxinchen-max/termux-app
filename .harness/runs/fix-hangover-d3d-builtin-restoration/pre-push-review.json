@@ -1,0 +1,28 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "fix-hangover-d3d-builtin-restoration",
+  "reviewer": "direct_self_review",
+  "status": "Approved_WithWorkflowLimitations",
+  "findings": [],
+  "scope": [
+    "termux-ui/src/main/assets/local-games/proot_dxvk_runtime.sh",
+    "termux-ui/src/main/assets/local-games/start_rootfs_game.sh: Hangover D3D restoration hunk",
+    "termux-ui/src/test/python/test_proot_dxvk_runtime.py"
+  ],
+  "verification": {
+    "tests": 25,
+    "failures": 0,
+    "skipped": 0,
+    "isolated_from_unrelated_worktree_edits": true,
+    "approved_launcher_sha256": "7e5b203356e653735c2c679d0b104623f90d61a7d33cca835840175df39df70b",
+    "sh_n": "Passed"
+  },
+  "authorization": "Current user explicitly authorized commit and push",
+  "limitations": [
+    "Harness strict gate unavailable",
+    "Complete game startup on uploaded-log device still pending",
+    "Game-child exit-status mismatch remains a separate bug candidate"
+  ],
+  "remote_baseline": "18d1d761a2f8e0e8e9ad5b52ecf12f1bbea1dda1",
+  "rollback": "Revert this isolated Hangover restoration commit; no component payload mutation or legacy-data migration"
+}

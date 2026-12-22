@@ -1,0 +1,20 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "fix-hangover-d3d-builtin-restoration",
+  "reviewer": "direct_self_review",
+  "decision": "APPROVED_LOCAL_IMPLEMENTATION",
+  "findings": [],
+  "reviewed": [
+    "仅Hangover恢复所选Wine内置D3D，ARM64与x86严格配对；Box64/FEX维持旧清理行为，glibc未涉及",
+    "实际启动D3D分支参与回归；先校验后清理，错误PE/符号链接/错架构不破坏旧目标",
+    "目标叶子先解除链接再复制；仅当前prefix写入，源Wine及DXVK只读",
+    "DXVK覆盖其提供的DLL，保留wined3d/ddraw依赖；可重复启动并切回内置WineD3D",
+    "原文件名、原签名、testOnly=false、16KiB对齐，APK脚本与源码字节一致"
+  ],
+  "limitations": [
+    "35项本地测试通过；真机真实DLL恢复及字节一致性验证通过，独立加载探针在ntdll保护错误处失败，不能记为游戏加载成功",
+    "未安装候选APK；完整Hangover游戏需用户手动验证",
+    "既有子游戏失败却任务成功的问题不在本次补丁范围",
+    "Harness严格门禁和OpenSpecCLI缺失；产品文档等待验收"
+  ]
+}
