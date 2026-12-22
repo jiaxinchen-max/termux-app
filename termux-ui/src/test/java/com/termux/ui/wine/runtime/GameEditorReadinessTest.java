@@ -183,6 +183,8 @@ public class GameEditorReadinessTest {
 
     @Test public void realProotPreparationRequiresMatchingBindingsAndPrefix() throws Exception {
         GameStoragePaths paths = paths(); RuntimeProfile p = profile(GameRuntimeBackendType.ROOTFS_PROOT);
+        new com.termux.ui.wine.data.FileGameContainerRepository(paths.getContainersDirectory())
+            .save(GameContainerFactory.fromProfile(p, paths));
         task(paths, p, "success", RuntimeSetupTaskState.SUCCEEDED, 1);
         File root = paths.getSharedRootfsDirectory();
         write(new File(root, "etc/wine-runtime.properties"), "schemaVersion=3\nlayout=external-components-v1\nbaseImage=ubuntu:resolute\nrecipeVersion=13\n");
@@ -205,7 +207,9 @@ public class GameEditorReadinessTest {
         write(new File(prefix, ".games-runtime/runtime"), root.getAbsolutePath() + "|rootfs_wine_10.0\n");
         assertFalse(check.isReady(p));
         write(new File(prefix, ".games-runtime/runtime"), root.getAbsolutePath() + "|" + p.getWinePackage() + "\n");
-        assertTrue(receipt.delete()); assertFalse(check.isReady(p));
+        assertTrue(receipt.delete());
+        try { check.isReady(p); fail("missing preparation must be reported"); }
+        catch (IOException expected) { assertEquals("rootfs_configuration_prepare_required", expected.getMessage()); }
     }
 
     private void prefix(File prefix) throws IOException {

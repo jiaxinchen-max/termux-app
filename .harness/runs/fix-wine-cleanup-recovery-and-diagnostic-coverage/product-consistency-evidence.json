@@ -1,0 +1,5 @@
+{
+  "status": "Pending",
+  "reason": "待用户验收后维护产品文档和完成规范映射",
+  "implementation_evidence": "build/agent-tmp/fix-wine-cleanup-recovery-and-diagnostic-coverage"
+}

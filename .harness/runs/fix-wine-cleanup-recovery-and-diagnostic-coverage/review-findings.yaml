@@ -1,0 +1,16 @@
+schema: review_findings_v1
+review_type: DirectSelfReview_ImplementationAndTest
+status: Approved_WithVerificationLimitations
+independent_reviewer: false
+findings: []
+resolved_findings:
+  - id: DIAG-003
+    resolution: 按来源轮询和字节份额采集，合并依赖标记；拥挤回归通过
+  - id: DIAG-004
+    resolution: 失败叶路径与父目录模式、uid/gid、异常及可用 errno 入诊断；日志故障不干扰业务
+  - id: CLEANUP-001
+    resolution: mode000 权限修复采用 O_PATH 句柄；非 root Linux 及 Android 系统调用契约测试通过
+limitations:
+  - 原设备具体不可读目录及底层原因需安装后重新导出确认
+  - Android SELinux 下目录句柄恢复及真实游戏启动仍待用户实机验证
+  - Harness 严格脚本与 OpenSpec CLI 缺失，未宣称严格门禁通过

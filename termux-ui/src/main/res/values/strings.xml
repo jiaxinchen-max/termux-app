@@ -683,4 +683,5 @@
     <string name="component_virgl_host_default">Automatic (client default)</string>
     <string name="local_game_session_system_keyboard">Use system keyboard</string>
     <string name="local_game_session_keyboard_settings">Keyboard settings</string>
+    <string name="local_game_launch_reprepare">Edit and prepare again</string>
 </resources>

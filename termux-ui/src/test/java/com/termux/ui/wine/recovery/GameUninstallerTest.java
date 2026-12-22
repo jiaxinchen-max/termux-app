@@ -35,7 +35,23 @@ public class GameUninstallerTest {
         public void forceStopRuntimeProcesses(java.util.List<String> paths) {}
     };
 
+    @org.junit.Before public void permissionAdapter() { com.termux.ui.files.HostDirectoryPermissions.install(); }
+    @org.junit.After public void resetPermissionAdapter() { com.termux.ui.files.HostDirectoryPermissions.reset(); }
     @Rule public final TemporaryFolder temporary = new TemporaryFolder();
+
+    @Test public void removesRestrictedContainerWithoutTouchingLinkedExternalFiles() throws Exception {
+        Fixture fixture = fixture("restricted-container", "game-locked");
+        String containerId = "container-locked";
+        new FileRuntimeProfileRepository(fixture.paths.getProfilesDirectory()).save(rootfsProfile(fixture.gameId, containerId));
+        File container = fixture.paths.getContainerDirectory(containerId), locked = new File(container, "prefix-rootfs_proot/locked");
+        write(new File(locked, "child/file"), "data");
+        java.nio.file.Files.createSymbolicLink(new File(locked, "external").toPath(), fixture.external.toPath());
+        java.nio.file.Files.setPosixFilePermissions(locked.toPath(), java.nio.file.attribute.PosixFilePermissions.fromString("---------"));
+        assertFalse(locked.canRead());
+        new GameUninstaller(fixture.files, stoppingHost).execute(GameUninstallPlan.keepPrivateAssets(fixture.gameId));
+        assertFalse(container.exists()); assertTrue(fixture.external.isFile());
+        assertFalse(fixture.games.find(fixture.gameId).isPresent());
+    }
 
     @Test public void invalidProfileCanBeRemovedAfterForceStopWithoutChangingExternalFiles() throws Exception {
         Fixture fixture = fixture("invalid-files", "wine-invalid");

@@ -20,12 +20,30 @@ import java.util.Collections;
 import static org.junit.Assert.*;
 
 public class WineComponentCleanupTest {
+    @org.junit.Before public void permissionAdapter() { com.termux.ui.files.HostDirectoryPermissions.install(); }
+    @org.junit.After public void resetPermissionAdapter() { com.termux.ui.files.HostDirectoryPermissions.reset(); }
     @Rule public TemporaryFolder temp = new TemporaryFolder();
     private void write(File file, String value) throws Exception {
         assertTrue(file.getParentFile().isDirectory() || file.getParentFile().mkdirs());
         Files.write(file.toPath(), value.getBytes(StandardCharsets.UTF_8));
     }
     private void write(File file) throws Exception { write(file, "sentinel"); }
+
+    @Test public void restrictedPayloadIsRemovedAndPendingOnlyClearsOnFullSuccess() throws Exception {
+        File files = temp.newFolder(); String wine = "glibc_wine_10.0";
+        File payload = new File(files, "usr/glibc/" + wine + "/locked/deeper/wine"); write(payload);
+        File locked = payload.getParentFile().getParentFile();
+        Files.setPosixFilePermissions(locked.toPath(), java.nio.file.attribute.PosixFilePermissions.fromString("---------"));
+        assertNull(locked.listFiles());
+        File parent = new File(files, "usr/glibc");
+        Files.setPosixFilePermissions(parent.toPath(), java.nio.file.attribute.PosixFilePermissions.fromString("r-x------"));
+        try {
+            try { new ComponentMaintenance(files).uninstall(wine); fail(); }
+            catch (IOException expected) { assertFalse(WineComponentCleanup.pendingIds(files).isEmpty()); }
+        } finally { Files.setPosixFilePermissions(parent.toPath(), java.nio.file.attribute.PosixFilePermissions.fromString("rwx------")); }
+        new ComponentMaintenance(files).uninstall(wine);
+        assertFalse(new File(parent, wine).exists()); assertTrue(WineComponentCleanup.pendingIds(files).isEmpty());
+    }
 
     @Test public void everyNativeUninstallRemovesAllPrefixesTemplatesVersionsAndDownloads() throws Exception {
         for (String wine : NativePrebuiltPrefixes.WINES) {

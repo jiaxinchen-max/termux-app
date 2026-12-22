@@ -454,8 +454,10 @@ public final class LocalGameOrchestratorService extends Service {
     }
 
     private RuntimeProfile resolveContainer(RuntimeProfile gameProfile) throws IOException {
-        com.termux.ui.wine.domain.GameContainer container = containers.find(
-            gameProfile.getContainerId()).orElse(null);
+        com.termux.ui.wine.domain.GameContainer container =
+            gameProfile.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT
+                ? com.termux.ui.wine.runtime.PreparedGameContainer.require(paths, gameProfile)
+                : containers.find(gameProfile.getContainerId()).orElse(null);
         if ("default".equals(gameProfile.getContainerId()) && (container == null ||
             container.getBackendType() !=
                 com.termux.ui.wine.domain.GameRuntimeBackendType.GLIBC_TERMUX_BOX)) {

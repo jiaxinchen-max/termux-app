@@ -105,7 +105,7 @@ public class SharedDxvkComponentsTest {
     private RuntimeProfile profile(GameRuntimeBackendType backend, String dx) {
         boolean nativeBackend = backend == GameRuntimeBackendType.GLIBC_TERMUX_BOX;
         return new RuntimeProfile("game",nativeBackend?"glibc_wine_10.0":"rootfs_hangover_11.16",
-            nativeBackend?"native-turnip-v4":"rootfs-turnip",dx,"pulseaudio","1280x720","INTERMEDIATE",
+            nativeBackend?"native-turnip-v4":"rootfs-llvmpipe",dx,"pulseaudio","1280x720","INTERMEDIATE",
             Collections.emptyMap(),"xinput",LaunchExecutionMode.APP_SHELL,Collections.emptyMap(),backend,
             nativeBackend?"":"ubuntu-26.04-games-rootfs","container");
     }
@@ -125,7 +125,7 @@ public class SharedDxvkComponentsTest {
     private void pe(File path,int machine,int marker) throws Exception {
         path.getParentFile().mkdirs(); byte[] data = new byte[160];
         data[0]='M';data[1]='Z';data[0x3c]=0x40; data[0x40]='P';data[0x41]='E';
-        data[0x44]=(byte)machine;data[0x45]=(byte)(machine>>8); data[150]=(byte)marker;
+        data[0x44]=(byte)machine;data[0x45]=(byte)(machine>>8); data[0x57]=0x20; data[150]=(byte)marker;
         Files.write(path.toPath(),data);
     }
     private void expectInvalid(File root) throws Exception {

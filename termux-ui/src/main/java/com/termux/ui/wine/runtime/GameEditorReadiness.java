@@ -81,6 +81,7 @@ public final class GameEditorReadiness {
                 && profile.getWinePackage().equals(firstLine(new File(prefix, ".termux-box-wine-package")));
         }
         if (status.rootfsState() != RuntimeReadinessState.READY) return false;
+        PreparedGameContainer.require(paths, profile);
         ProotPreparedRuntime.require(paths, profile);
         File prefix = paths.getContainerPrefixDirectory(profile.getContainerId(),
             GameRuntimeBackendType.ROOTFS_PROOT);

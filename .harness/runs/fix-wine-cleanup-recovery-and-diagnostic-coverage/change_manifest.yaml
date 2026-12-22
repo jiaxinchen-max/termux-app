@@ -1,0 +1,62 @@
+{
+  "change_id": "fix-wine-cleanup-recovery-and-diagnostic-coverage",
+  "baseline": "a03a914295a9e3c5907e3dff9b8145edd122e258",
+  "authorization": {
+    "planning": "用户批准前轮诊断建议范围",
+    "protected_paths": "用户明确批准安全删除、卸载及准备校验修复",
+    "no_legacy_data": "任何修复、新功能均不考虑兼容旧数据",
+    "git_push": true,
+    "deployment": false,
+    "git_scope": "用户本轮明确要求推送代码；仅本轮修复，HEAD:master-x11-submodule-tmp"
+  },
+  "api_docs": {
+    "status": "N/A",
+    "reason": "仅本地 Android 生命周期与诊断，无 HTTP 契约变更"
+  },
+  "product_docs": {
+    "status": "Required",
+    "paths": [
+      "docs/product/runtime-diagnostics.md"
+    ],
+    "consistency": {
+      "status": "Pending",
+      "evidence": ".harness/runs/fix-wine-cleanup-recovery-and-diagnostic-coverage/product-consistency-evidence.json",
+      "findings": ".harness/runs/fix-wine-cleanup-recovery-and-diagnostic-coverage/product-consistency-findings.yaml"
+    }
+  },
+  "strict_gate": {
+    "status": "Unavailable",
+    "reason": "仓库所需 Harness bootstrap、verify.sh 与 OpenSpec CLI 缺失"
+  },
+  "verification": {
+    "status": "Passed_Local_WithWorkflowLimitations",
+    "tests": {
+      "total": 173,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "build": "BUILD SUCCESSFUL",
+    "testOnly": "absent",
+    "signature": "v1/v2 verifies",
+    "alignment": "16KiB native /4 byte ZIP passed",
+    "assets_and_native_files_unchanged": 242,
+    "evidence": "build/agent-tmp/fix-wine-cleanup-recovery-and-diagnostic-coverage"
+  },
+  "stage": "AwaitingUserVerification",
+  "review": {
+    "status": "DirectSelfReviewApproved",
+    "independent_reviewer": false,
+    "findings": "NoOpenMustFix"
+  },
+  "device_verification": "Pending_UserManualInstall",
+  "user_rule": "AGENTS.md",
+  "git": {
+    "status": "Authorized_PreparingCommit",
+    "remote": "https://github.com/jiaxinchen-max/termux-app.git",
+    "branch": "master-x11-submodule-tmp",
+    "baseline_remote_verified": "a03a914295a9e3c5907e3dff9b8145edd122e258"
+  },
+  "deployment": "NotAuthorized_NotPerformed",
+  "archive": "NotAuthorized_NotPerformed"
+}

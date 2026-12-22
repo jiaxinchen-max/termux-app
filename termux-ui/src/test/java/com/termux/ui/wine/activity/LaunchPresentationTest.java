@@ -33,6 +33,12 @@ public class LaunchPresentationTest {
             LaunchPresentation.code("preflight_component_missing:dxvk"));
     }
 
+    @Test public void missingOrInconsistentPreparationOpensEditorInsteadOfRetryLoop() {
+        for (String code : new String[]{"bound_container_missing", "rootfs_component_prepare_required:wine",
+                "rootfs_configuration_prepare_required", "invalid_container"})
+            assertEquals(code, LaunchPresentation.RecoveryAction.PREPARE, LaunchPresentation.recoveryFor(code, true));
+    }
+
     @Test
     public void unknownRecoverableFailureOffersRetry() {
         assertEquals(LaunchPresentation.RecoveryAction.RETRY,

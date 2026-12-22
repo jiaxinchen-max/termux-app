@@ -54,9 +54,14 @@ final class FileTreeOperations {
     }
 
     static void deleteTree(File target) throws IOException {
-        if (!target.exists()) return;
-        File root = canonicalRoot(target);
-        delete(root, root, 0);
+        java.nio.file.attribute.BasicFileAttributes stat;
+        try { stat = java.nio.file.Files.readAttributes(target.toPath(),
+            java.nio.file.attribute.BasicFileAttributes.class, java.nio.file.LinkOption.NOFOLLOW_LINKS); }
+        catch (java.nio.file.NoSuchFileException absent) { return; }
+        if (stat.isSymbolicLink()) throw new IOException("private_asset_link_rejected");
+        File owner = com.termux.ui.diagnostics.DiagnosticLog.owner(target);
+        com.termux.ui.files.PrivateTreeDeletion.delete(owner != null ? owner : target.getParentFile(),
+            target, "private_asset");
     }
 
     static void requireDirectChild(File parent, File child) throws IOException {
@@ -156,22 +161,6 @@ final class FileTreeOperations {
         }
     }
 
-    private static void delete(File root, File current, int depth) throws IOException {
-        if (depth > MUTATION_LIMITS.maxDepth) throw new IOException("private_asset_depth_limit");
-        StructStat stat = lstat(current);
-        if (isDirectory(stat) && !isLink(stat)) {
-            for (File child : children(current)) {
-                requireContainedEntry(root, child);
-                delete(root, child, depth + 1);
-            }
-        }
-        if (!current.delete()) {
-            IOException error = new IOException("private_asset_delete_failed");
-            com.termux.ui.diagnostics.DiagnosticLog.pathFailure(current, error);
-            throw error;
-        }
-    }
-
     private static File canonicalRoot(File source) throws IOException {
         if (isLink(lstat(source))) throw new IOException("private_asset_link_rejected");
         return source.getCanonicalFile();
@@ -248,7 +237,11 @@ final class FileTreeOperations {
 
     private static File[] children(File directory) throws IOException {
         File[] children = directory.listFiles();
-        if (children == null) throw new IOException("private_asset_unreadable");
+        if (children == null) {
+            IOException error = new IOException("private_asset_unreadable");
+            com.termux.ui.diagnostics.DiagnosticLog.pathFailure(directory, error);
+            throw error;
+        }
         Arrays.sort(children, Comparator.comparing(File::getName));
         return children;
     }

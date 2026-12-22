@@ -206,7 +206,11 @@ public final class WineComponentCleanup {
         ComponentMaintenance.requireChild(files, directory);
         if (Files.isSymbolicLink(directory.toPath())) throw new IOException("component_path_escape");
         File[] entries = directory.listFiles();
-        if (entries == null && directory.exists()) throw new IOException("wine_cleanup_directory_unreadable");
+        if (entries == null && directory.exists()) {
+            IOException error = new IOException("wine_cleanup_directory_unreadable");
+            com.termux.ui.diagnostics.DiagnosticLog.pathFailure(files, directory, "uninstall-discovery", error);
+            throw error;
+        }
         return entries == null ? new File[0] : entries;
     }
 
@@ -239,7 +243,11 @@ public final class WineComponentCleanup {
         ComponentMaintenance.requireChild(files, directory);
         if (Files.isSymbolicLink(directory.toPath())) throw new IOException("component_path_escape");
         File[] entries = directory.listFiles();
-        if (entries == null && directory.exists()) throw new IOException("wine_cleanup_directory_unreadable");
+        if (entries == null && directory.exists()) {
+            IOException error = new IOException("wine_cleanup_directory_unreadable");
+            com.termux.ui.diagnostics.DiagnosticLog.pathFailure(files, directory, "uninstall-discovery", error);
+            throw error;
+        }
         List<String> ids = new ArrayList<>();
         if (entries != null) for (File entry : entries) if (entry.getName().endsWith(".pending")) {
             String id = entry.getName().substring(0, entry.getName().length() - 8);

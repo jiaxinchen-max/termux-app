@@ -57,4 +57,16 @@ public class DiagnosticLogTest {
         DiagnosticLog.event(files, "install", "test", "id", "failed", "", null); DiagnosticLog.flush();
         assertFalse(outside.exists());
     }
+    @Test public void filesystemFailureIncludesLeafParentModesAndUnderlyingErrno() throws Exception {
+        File files = tmp.newFolder("files"), leaf = new File(files, "usr/glibc/component/locked"); leaf.mkdirs();
+        DiagnosticLog.pathFailure(files, leaf, "delete-entry", new IOException("component_directory_unreadable",
+            new android.system.ErrnoException("opendir", 13)));
+        DiagnosticLog.flush();
+        JSONObject row = new JSONObject(new String(Files.readAllBytes(new File(files, "front/diagnostics/operations.jsonl").toPath()), StandardCharsets.UTF_8));
+        String detail = row.getString("detail");
+        assertTrue(detail.contains("path=" + leaf.getPath())); assertTrue(detail.contains("parent{"));
+        for (String field : new String[]{"mode=", "uid=", "gid=", "inode=", "errno=13"}) assertTrue(detail, detail.contains(field));
+        assertTrue(row.getString("error").contains("component_directory_unreadable"));
+    }
+
 }

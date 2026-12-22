@@ -59,8 +59,13 @@ public final class ProotPreparedRuntime {
         File preparation = new File(paths.getContainerPrefixDirectory(profile.getContainerId(),
             GameRuntimeBackendType.ROOTFS_PROOT), ".games-runtime/preparation-recipe");
         if (!preparation.getCanonicalFile().equals(new File(preparation.getParentFile().getCanonicalFile(),
-                preparation.getName())) || (preparation.exists() && (!preparation.isFile() || preparation.length() == 0))) {
-            throw new IOException("rootfs_configuration_recipe_invalid");
+                preparation.getName())) || !preparation.isFile() || preparation.length() > 65) {
+            throw new IOException("rootfs_configuration_prepare_required");
+        }
+        String receipt = new String(java.nio.file.Files.readAllBytes(preparation.toPath()),
+            java.nio.charset.StandardCharsets.US_ASCII).trim();
+        if (!snapshot.getRecipeSha256().equals(receipt)) {
+            throw new IOException("rootfs_configuration_prepare_required");
         }
         new ProotBindingResolver(new ComponentStoragePaths(paths.getTermuxPrefixDirectory().getParentFile()).getInstallDirectory())
             .validate(snapshot.getBindings(), snapshot.getTranslator());

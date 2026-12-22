@@ -646,4 +646,5 @@
     <string name="wine_virtual_desktop_tooltip">关闭后直接启动此程序，下次启动生效；主动进入桌面仍会打开桌面。</string>
     <string name="local_game_session_system_keyboard">使用系统键盘</string>
     <string name="local_game_session_keyboard_settings">键盘设置</string>
+    <string name="local_game_launch_reprepare">编辑并重新准备</string>
 </resources>

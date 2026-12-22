@@ -43,6 +43,7 @@ public class ProotPreparedRuntimeTest {
         ProotPreparedRuntime.configurations(paths).write("container", new ProotBindingSnapshot(
             "rootfs_hangover_11.16", "rootfs-wined3d", RuntimeTranslator.HANGOVER, "", recipe,
             Collections.emptyList()));
+        preparationRecord(paths, recipe + "\n");
     }
     @Test public void preparedHangoverBaseDoesNotConsultComponentActivePointers() throws Exception {
         GameStoragePaths paths = paths();
@@ -83,9 +84,14 @@ public class ProotPreparedRuntimeTest {
         assertTrue(new String(Files.readAllBytes(new File(paths.getSharedRootfsDirectory(),
             "etc/wine-runtime.properties").toPath()), StandardCharsets.US_ASCII).contains("recipeSha256=" + SHA));
     }
-    @Test public void preparationDigestDifferenceDoesNotBlockBindings() throws Exception {
+    @Test(expected = IOException.class) public void mismatchedPreparationReceiptRequiresPrepare() throws Exception {
         GameStoragePaths paths = paths(); prepare(paths, SHA);
         preparationRecord(paths, SHA.replace('a', 'b') + "\n");
+        ProotPreparedRuntime.require(paths, profile("rootfs-wined3d"));
+    }
+    @Test(expected = IOException.class) public void missingPreparationReceiptRequiresPrepare() throws Exception {
+        GameStoragePaths paths = paths(); prepare(paths, SHA);
+        Files.delete(preparationRecord(paths, SHA + "\n").toPath());
         ProotPreparedRuntime.require(paths, profile("rootfs-wined3d"));
     }
     @Test(expected = IOException.class) public void emptyPreparationReceiptIsInvalid() throws Exception {

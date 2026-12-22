@@ -1,0 +1,10 @@
+change_id: fix-wine-cleanup-recovery-and-diagnostic-coverage
+stage: AwaitingUserVerification
+implementation: Complete
+verification: Passed_173Tests_0Skipped_Arm64Apk
+review: Approved_DirectSelfReview
+strict_gate: Unavailable_MissingHarnessInfrastructure
+product_consistency: PendingUserAcceptance
+git: Authorized_PreparingCommit
+deployment: NotAuthorized_NotPerformed
+archive: NotAuthorized_NotPerformed

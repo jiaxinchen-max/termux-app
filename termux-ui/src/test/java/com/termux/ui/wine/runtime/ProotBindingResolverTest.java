@@ -79,6 +79,9 @@ public class ProotBindingResolverTest {
         Files.write(manifest.toPath(), "schemaVersion=3\nlayout=external-components-v1\nbaseImage=ubuntu:resolute\nrecipeVersion=13\n".getBytes("UTF-8"));
         ProotPreparedRuntime.configurations(paths).write("hangover", new com.termux.ui.wine.domain.ProotBindingSnapshot(
             hangover.getWinePackage(), ID, com.termux.ui.wine.domain.RuntimeTranslator.HANGOVER, "", SHA, bindings));
+        File receipt = new File(paths.getContainerPrefixDirectory("hangover", GameRuntimeBackendType.ROOTFS_PROOT),
+            ".games-runtime/preparation-recipe");
+        receipt.getParentFile().mkdirs(); Files.write(receipt.toPath(), (SHA + "\n").getBytes("US-ASCII"));
         ProotPreparedRuntime.require(paths, hangover);
         File replacement = version(install, "ec-two", 1, SHA); addEc(replacement); pointer(install, "ec-two");
         // Frozen identity is stable until explicit component maintenance refreshes it.

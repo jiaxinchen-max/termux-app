@@ -313,8 +313,10 @@ public final class ComponentTaskForegroundService extends Service {
     private void recoverTasks() {
         try {
             ComponentDeliveryCoordinator current = requireCoordinator();
-            for (String id : com.termux.ui.components.install.WineComponentCleanup.pendingIds(getFilesDir()))
-                uninstallComponent(current, id, null);
+            for (String id : com.termux.ui.components.install.WineComponentCleanup.pendingIds(getFilesDir())) {
+                try { uninstallComponent(current, id, null); }
+                catch (Exception error) { publishFailure(error); }
+            }
             for (String taskId : current.recoverableTaskIds()) executeTask(taskId);
         } catch (Exception error) {
             publishFailure(error);

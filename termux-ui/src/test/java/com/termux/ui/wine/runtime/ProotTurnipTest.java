@@ -75,6 +75,9 @@ public class ProotTurnipTest {
         manifest.getParentFile().mkdirs();
         Files.write(manifest.toPath(), "schemaVersion=3\nlayout=external-components-v1\nbaseImage=ubuntu:resolute\nrecipeVersion=13\n".getBytes("US-ASCII"));
         ProotPreparedRuntime.configurations(paths).write("container", snapshot);
+        File prefixReceipt = new File(paths.getContainerPrefixDirectory("container", GameRuntimeBackendType.ROOTFS_PROOT),
+            ".games-runtime/preparation-recipe");
+        prefixReceipt.getParentFile().mkdirs(); Files.write(prefixReceipt.toPath(), (SHA + "\n").getBytes("US-ASCII"));
         ProotPreparedRuntime.require(paths,profile("rootfs_hangover_11.16",id,"rootfs-wined3d"));
         assertThrows(IOException.class, () -> ProotPreparedRuntime.require(paths,
             profile("rootfs_hangover_11.16","native-turnip-v5","rootfs-wined3d")));

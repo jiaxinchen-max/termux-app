@@ -133,9 +133,32 @@ public final class DiagnosticLog {
     public static void pathFailure(File path, Throwable error) {
         try {
             File files = owner(path);
-            if (files != null) event(files, "wine", "delete-entry", path.getName(), "failed",
-                "path=" + path.getPath() + " exists=" + path.exists() + " directory=" + path.isDirectory()
-                    + " readable=" + path.canRead() + " writable=" + path.canWrite(), error);
+            if (files != null) pathFailure(files, path, "filesystem-entry", error);
+        } catch (Exception ignored) { DROPPED.incrementAndGet(); }
+    }
+
+    public static void pathFailure(File files, File path, String operation, Throwable error) {
+        try {
+            StringBuilder detail = new StringBuilder("path=").append(path.getPath())
+                .append(" readable=").append(path.canRead()).append(" writable=").append(path.canWrite())
+                .append(" executable=").append(path.canExecute());
+            for (File entry : new File[]{path, path.getParentFile()}) {
+                if (entry == null) continue;
+                detail.append(entry.equals(path) ? " entry{" : " parent{").append(entry.getPath());
+                try {
+                    android.system.StructStat stat = android.system.Os.lstat(entry.getPath());
+                    detail.append(" mode=").append(Integer.toOctalString(stat.st_mode))
+                        .append(" uid=").append(stat.st_uid).append(" gid=").append(stat.st_gid)
+                        .append(" device=").append(stat.st_dev).append(" inode=").append(stat.st_ino);
+                } catch (android.system.ErrnoException statError) { detail.append(" statErrno=").append(statError.errno); }
+                detail.append('}');
+            }
+            for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+                if (cause instanceof android.system.ErrnoException)
+                    detail.append(" errno=").append(((android.system.ErrnoException) cause).errno);
+                if (cause.getCause() == cause) break;
+            }
+            event(files, "wine", operation, path.getName(), "failed", detail.toString(), error);
         } catch (Exception ignored) { DROPPED.incrementAndGet(); }
     }
 

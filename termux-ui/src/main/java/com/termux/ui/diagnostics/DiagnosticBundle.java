@@ -29,11 +29,11 @@ public final class DiagnosticBundle {
     private final JSONObject device;
     private final Logcat logcat;
     private final JSONArray entries = new JSONArray(), sources = new JSONArray();
-    private final Map<String, Long> categoryBytes = new HashMap<>();
-    private final Map<String, Integer> categoryEntries = new HashMap<>();
+    private final List<SourceGroup> groups = new ArrayList<>();
+    private final Set<String> failedTasks = new HashSet<>();
     private final Map<String, byte[]> supplements = new LinkedHashMap<>();
     private long used, deadline;
-    private int count, visited;
+    private int count;
     private boolean partial;
 
     public interface Logcat { String read() throws Exception; }
@@ -89,7 +89,7 @@ public final class DiagnosticBundle {
             // State and operation history go first: these survive removal of runtime payloads.
             directory(zip, "tasks", new File(files, "front/diagnostics"), Kind.LOG, 0, true);
             directory(zip, "state", new File(games.getRuntimeDirectory(), "wine-uninstall"), Kind.STATE, 0, true);
-            directory(zip, "tasks", new File(games.getRuntimeSetupDirectory(), "dependencies"), Kind.STATE, 1, true);
+            dependencies(zip, new File(games.getRuntimeSetupDirectory(), "dependencies"));
             directory(zip, "state", games.getLaunchLocksDirectory(), Kind.STATE, 0, true);
             directory(zip, "state", games.getContainersDirectory(), Kind.PROPERTIES, 0, true);
             directory(zip, "state", games.getProfilesDirectory(), Kind.PROPERTIES, 0, true);
@@ -122,11 +122,13 @@ public final class DiagnosticBundle {
             }
             else if (logcat != null) source("app/logcat", "budget", "insufficient collection time remaining");
             put(zip, "settings/current.txt", settingsSummary(), false);
+            collectSources(zip);
             JSONObject manifest = new JSONObject().put("format", 1).put("capturedAt", new Date().toString())
                 .put("device", device).put("entries", entries).put("sources", sources)
                 .put("partial", partial).put("bytesBeforeCompression", used).put("journalDroppedThisProcess", DiagnosticLog.dropped())
                 .put("limits", new JSONObject().put("entryBytes", ENTRY_LIMIT).put("entries", MAX_ENTRIES)
-                    .put("totalBytes", BYTE_LIMIT).put("recentDays", 7));
+                    .put("totalBytes", BYTE_LIMIT).put("recentDays", 7).put("sourceEntries", 24)
+                    .put("sourceDiscoveryEntries", 256).put("dependencyRelations", 512));
             write(zip, "manifest.json", manifest.toString(2).getBytes(StandardCharsets.UTF_8));
             String summary = "Termux diagnostics\nCaptured: " + new Date() + "\n" + device.toString(2)
                 + "\nResult: " + (partial ? "PARTIAL (see manifest.json)" : "Collected available sources")
@@ -147,41 +149,146 @@ public final class DiagnosticBundle {
     }
     private enum Kind { LOG, PROPERTIES, BINDINGS, STATE, IDE }
 
+    private static final class Candidate {
+        final File file; final Kind kind; final long modified; final boolean failed;
+        Candidate(File file, Kind kind, boolean failed) {
+            this.file = file; this.kind = kind; this.modified = file.lastModified(); this.failed = failed;
+        }
+        String taskId() { return file.getName().replaceFirst("\\.(properties(?:\\.bak)?|jsonl|log|events|error|out)$", ""); }
+    }
+    private static final class SourceGroup {
+        final String category; final File root;
+        final List<Candidate> candidates = new ArrayList<>();
+        int next, selected, visited; long bytes; boolean allAges = true;
+        SourceGroup(String category, File root) { this.category = category; this.root = root; }
+    }
+
     private void directory(ZipOutputStream zip, String category, File root, Kind kind, int depth, boolean allAges) throws Exception {
-        if (!available()) { source(relative(root), "budget", "collection deadline/entry limit"); return; }
+        SourceGroup group = new SourceGroup(category, root);
+        groups.add(group); group.allAges = allAges;
+        discover(group, root, kind, depth, allAges);
+    }
+
+    private void discover(SourceGroup group, File root, Kind kind, int depth, boolean allAges) throws Exception {
+        if (System.nanoTime() >= deadline) { source(relative(root), "budget", "collection deadline"); return; }
         try {
             checked(root, true);
             List<File> children = new ArrayList<>();
-            // Only registered shallow directories are traversed, never container/RootFS contents.
+            // Registered shallow paths only. Bound discovery separately from ZIP entry quotas.
             File[] listed = root.listFiles(file -> {
-                if (children.size() >= 1024 || System.nanoTime() >= deadline) return false;
-                children.add(file); return false;
+                if (children.size() < 1024 && System.nanoTime() < deadline) children.add(file);
+                return false;
             });
             if (listed == null) throw new IOException("directory_unreadable");
             children.sort(Comparator.comparingLong(File::lastModified).reversed().thenComparing(File::getName));
             int selected = 0, skipped = 0;
             for (File child : children) {
-                if (++visited > 8192 || !available()) { skipped++; continue; }
-                // Keep the newest source even after a long gap between reproductions.
-                if (!allAges && selected > 0 && child.lastModified() < System.currentTimeMillis() - WEEK) { skipped++; continue; }
+                if (Thread.currentThread().isInterrupted()) throw new InterruptedException("diagnostic_cancelled");
+                if (++group.visited > 256 || System.nanoTime() >= deadline) { skipped += children.size() - selected; break; }
                 try {
                     StructStat stat = lstat(child);
                     if (OsConstants.S_ISDIR(stat.st_mode) && depth > 0) {
-                        directory(zip, category, child, kind, depth - 1, allAges); continue;
+                        discover(group, child, kind, depth - 1, allAges); continue;
                     }
                     if (!OsConstants.S_ISREG(stat.st_mode)) { if (!OsConstants.S_ISDIR(stat.st_mode)) source(relative(child), "unsafe", "not a regular file"); continue; }
                     if (!accept(child, kind)) continue;
-                    if (selected++ >= 24) { skipped++; continue; }
-                    collect(zip, category, child, kind);
+                    selected++;
+                    addCandidate(group, child, kind);
                 } catch (InterruptedException error) { throw error; }
                 catch (Exception error) { source(relative(child), "unavailable", error.toString()); }
             }
             if (skipped > 0 || children.size() >= 1024)
-                source(relative(root), "omitted", "age/budget/count selection; skipped=" + skipped + "; listed=" + children.size());
+                source(relative(root), "omitted", "age/discovery limit; skipped=" + skipped + "; listed=" + children.size());
             else source(relative(root), children.isEmpty() ? "empty" : "scanned", "");
         } catch (InterruptedException error) { throw error; }
         catch (FileNotFoundException absent) { source(relative(root), "missing", "not recorded or already removed"); }
         catch (Exception error) { source(relative(root), "unavailable", error.toString()); }
+    }
+
+    private void addCandidate(SourceGroup group, File child, Kind kind) throws Exception {
+        boolean failed = false;
+        if (kind == Kind.PROPERTIES && group.root.getName().equals("tasks")) {
+            Data data = read(child, 128 * 1024);
+            if (data.stat.st_size > data.bytes.length) throw new IOException("structured_source_oversized");
+            Properties values = new Properties(); values.load(new ByteArrayInputStream(data.bytes));
+            failed = "FAILED".equalsIgnoreCase(values.getProperty("state", values.getProperty("status", "")));
+        }
+        Candidate candidate = new Candidate(child, kind, failed);
+        group.candidates.add(candidate);
+        if (failed) failedTasks.add(candidate.taskId());
+    }
+
+    private void collectSources(ZipOutputStream zip) throws Exception {
+        List<SourceGroup> active = new ArrayList<>();
+        for (SourceGroup group : groups) if (!group.candidates.isEmpty()) {
+            if (!group.allAges) {
+                long newest = group.candidates.stream().mapToLong(c -> c.modified).max().orElse(0);
+                int before = group.candidates.size();
+                group.candidates.removeIf(c -> c.modified < System.currentTimeMillis() - WEEK
+                    && c.modified < newest && !failedTasks.contains(c.taskId()));
+                if (before != group.candidates.size()) source(relative(group.root), "omitted", "age selection; skipped=" + (before - group.candidates.size()));
+            }
+            group.candidates.sort(Comparator.<Candidate>comparingInt(c -> c.failed || failedTasks.contains(c.taskId()) ? 0 : 1)
+                .thenComparing(Comparator.comparingLong((Candidate c) -> c.modified).reversed())
+                .thenComparing(c -> c.file.getName()));
+            active.add(group);
+        }
+        // Each registered source gets a turn and its own reserved byte share, even when
+        // another source in the same module has hundreds of tiny files or giant logs.
+        long quota = Math.min(6L * 1024 * 1024, (BYTE_LIMIT - 1024 * 1024 - used) / Math.max(1, active.size()));
+        for (int round = 0; round < 24 && available(); round++) {
+            for (SourceGroup group : active) {
+                if (group.next >= group.candidates.size() || !available()) continue;
+                long remaining = quota - group.bytes;
+                if (remaining < 1024) continue;
+                Candidate candidate = group.candidates.get(group.next++);
+                long before = used;
+                try { collect(zip, group.category, candidate.file, candidate.kind, (int)Math.min(ENTRY_LIMIT, remaining)); }
+                catch (InterruptedException error) { throw error; }
+                catch (FileNotFoundException missing) { source(relative(candidate.file), "missing", "removed during collection"); }
+                catch (Exception error) { source(relative(candidate.file), "unavailable", error.toString()); }
+                group.bytes += used - before;
+                if (used > before) group.selected++;
+            }
+        }
+        for (SourceGroup group : active) if (group.next < group.candidates.size())
+            source(relative(group.root), "budget", "source quota; selected=" + group.selected
+                + "; omitted=" + (group.candidates.size() - group.next));
+    }
+
+    private void dependencies(ZipOutputStream zip, File root) throws Exception {
+        try {
+            checked(root, true);
+            StringBuilder summary = new StringBuilder("Runtime task dependencies (metadata only)\n");
+            List<File> parents = boundedChildren(root);
+            parents.sort(Comparator.comparingLong(File::lastModified).reversed().thenComparing(File::getName));
+            int count = 0;
+            outer: for (File parent : parents) {
+                if (!parent.getName().matches("[A-Za-z0-9._-]{1,128}")) continue;
+                checked(parent, true);
+                for (File child : boundedChildren(parent)) {
+                    if (count >= 512 || System.nanoTime() >= deadline) { source(relative(root), "budget", "dependency summary limit"); break outer; }
+                    if (!child.getName().matches("[A-Za-z0-9._-]{1,128}")) continue;
+                    try {
+                        checked(child, false);
+                        summary.append("parentTaskId=").append(parent.getName()).append(" childTaskId=").append(child.getName()).append('\n');
+                        count++;
+                    } catch (Exception error) { source(relative(child), "unavailable", error.toString()); }
+                }
+            }
+            put(zip, "tasks/dependencies.txt", summary.toString().getBytes(StandardCharsets.UTF_8), false);
+            source(relative(root), "scanned", "relations=" + count);
+        } catch (InterruptedException error) { throw error; }
+        catch (FileNotFoundException absent) { source(relative(root), "missing", "not recorded"); }
+        catch (Exception error) { source(relative(root), "unavailable", error.toString()); }
+    }
+
+    private List<File> boundedChildren(File root) throws Exception {
+        List<File> result = new ArrayList<>();
+        if (root.listFiles(file -> { if (result.size() < 1024) result.add(file); return false; }) == null)
+            throw new IOException("directory_unreadable");
+        if (result.size() >= 1024) source(relative(root), "omitted", "directory listing limit");
+        return result;
     }
 
     private static boolean accept(File file, Kind kind) {
@@ -196,17 +303,18 @@ public final class DiagnosticBundle {
     }
 
     private void single(ZipOutputStream zip, String category, File file, Kind kind) throws Exception {
-        try { collect(zip, category, file, kind); }
+        SourceGroup group = new SourceGroup(category, file); groups.add(group);
+        try { checked(file, false); addCandidate(group, file, kind); }
         catch (InterruptedException error) { throw error; }
         catch (FileNotFoundException missing) { source(relative(file), "missing", "not recorded or already removed"); }
         catch (Exception error) { source(relative(file), "unavailable", error.toString()); }
     }
 
-    private void collect(ZipOutputStream zip, String category, File file, Kind kind) throws Exception {
+    private void collect(ZipOutputStream zip, String category, File file, Kind kind, int limit) throws Exception {
         checked(file, false);
         String entryName = category + "/" + relative(file).replaceAll("[^A-Za-z0-9/._-]", "_") + ".txt";
         boolean properties = kind == Kind.PROPERTIES || kind == Kind.BINDINGS || file.getName().endsWith(".properties") || file.getName().endsWith(".properties.bak");
-        Data data = read(file, properties ? 128 * 1024 : ENTRY_LIMIT);
+        Data data = read(file, properties ? Math.min(128 * 1024, limit) : limit);
         byte[] raw = data.bytes;
         long length = data.stat.st_size;
         boolean truncated = length > raw.length;
@@ -252,16 +360,10 @@ public final class DiagnosticBundle {
             bytes = Arrays.copyOf(bytes, end); truncated = true;
             source(name, "truncated", "sanitized output reached entry limit");
         }
-        String categoryName = name.substring(0, name.indexOf('/'));
-        long category = categoryBytes.getOrDefault(categoryName, 0L);
-        int categoryCount = categoryEntries.getOrDefault(categoryName, 0);
-        long categoryLimit = name.startsWith("tasks/front/diagnostics/") ? 4L * 1024 * 1024 : 6L * 1024 * 1024;
-        if (!available() || categoryCount >= 24 || used + bytes.length > BYTE_LIMIT - 1024 * 1024 || category + bytes.length > categoryLimit) {
-            source(name, "budget", "module/total/entry/time limit"); return false;
+        if (!available() || used + bytes.length > BYTE_LIMIT - 1024 * 1024) {
+            source(name, "budget", "total/entry/time limit"); return false;
         }
         write(zip, name, bytes); used += bytes.length; count++;
-        categoryBytes.put(categoryName, category + bytes.length);
-        categoryEntries.put(categoryName, categoryCount + 1);
         if (truncated) partial = true;
         return true;
     }

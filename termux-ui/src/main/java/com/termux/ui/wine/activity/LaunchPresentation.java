@@ -18,7 +18,7 @@ public final class LaunchPresentation {
     }
 
     public enum RecoveryAction {
-        NONE, REAUTHORIZE, COMPONENTS, RETRY
+        NONE, REAUTHORIZE, COMPONENTS, PREPARE, RETRY
     }
 
     private LaunchPresentation() {
@@ -59,6 +59,14 @@ public final class LaunchPresentation {
             "preflight_component_version_mismatch".equals(code) ||
             "preflight_runtime_setup_required".equals(code)) {
             return RecoveryAction.COMPONENTS;
+        }
+        if ("bound_container_missing".equals(code) || "rootfs_configuration_prepare_required".equals(code)
+                || "rootfs_component_prepare_required".equals(code) || "rootfs_configuration_recipe_invalid".equals(code)
+                || "invalid_container".equals(code) || "unsupported_container_schema".equals(code)
+                || "missing_container_field".equals(code) || "unknown_container_field".equals(code)
+                || "invalid_container_environment_count".equals(code) || "duplicate_container_environment_key".equals(code)
+                || "container_id_file_mismatch".equals(code)) {
+            return RecoveryAction.PREPARE;
         }
         return recoverable ? RecoveryAction.RETRY : RecoveryAction.NONE;
     }

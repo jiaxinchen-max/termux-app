@@ -321,6 +321,12 @@ public final class GameLaunchActivity extends AppUiActivity {
                 binding.gameLaunchAction.setOnClickListener(view ->
                     openComponents());
                 break;
+            case PREPARE:
+                binding.gameLaunchAction.setText(R.string.local_game_launch_reprepare);
+                binding.gameLaunchAction.setVisibility(View.VISIBLE);
+                binding.gameLaunchAction.setOnClickListener(view -> startActivity(
+                    new Intent(this, GameDetailActivity.class).putExtra(GameDetailActivity.EXTRA_GAME_ID, gameId)));
+                break;
             case RETRY:
                 binding.gameLaunchAction.setText(R.string.local_game_launch_retry);
                 binding.gameLaunchAction.setVisibility(View.VISIBLE);

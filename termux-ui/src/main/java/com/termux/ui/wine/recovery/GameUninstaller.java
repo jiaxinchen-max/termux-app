@@ -122,7 +122,7 @@ public final class GameUninstaller {
     }
 
     private static void deleteTreeIfExists(File target) throws IOException {
-        if (target.exists()) FileTreeOperations.deleteTree(target);
+        FileTreeOperations.deleteTree(target);
     }
 
     private void deleteDiagnostics(String gameId) throws IOException {
@@ -146,7 +146,7 @@ public final class GameUninstaller {
 
     private static void deleteOwnedDirectory(File parent, File target) throws IOException {
         FileTreeOperations.requireDirectChild(parent, target);
-        if (target.exists()) FileTreeOperations.deleteTree(target);
+        FileTreeOperations.deleteTree(target);
     }
 
     private static void deleteOwnedFile(File parent, File target) throws IOException {

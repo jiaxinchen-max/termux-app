@@ -186,4 +186,39 @@ public class DiagnosticBundleTest {
         assertTrue(zip.containsKey("settings/current.txt"));
         assertTrue(zip.size() <= DiagnosticBundle.MAX_ENTRIES);
     }
+    @Test public void crowdedSourcesKeepFailedTasksAndTheirEventsAndLogsAcrossModules() throws Exception {
+        init();
+        for (int i = 0; i < 90; i++) {
+            write("front/runtime/setup/dependencies/parent-" + i + "/child-" + i, "");
+            write("front/runtime/preparation/preparation-" + i + ".log", "preparation-only-" + i);
+            for (String root : new String[]{"front/components", "front/runtime/setup", "front/runtime/prefix-setup", "front/launches"}) {
+                File task = write(root + "/tasks/success-" + i + ".properties", "taskId=success-" + i + "\nstate=SUCCEEDED\n");
+                task.setLastModified(System.currentTimeMillis());
+                write(root + "/logs/success-" + i + ".log", "success output");
+                write(root + "/events/success-" + i + ".jsonl", "success event");
+            }
+        }
+        for (String root : new String[]{"front/components", "front/runtime/setup", "front/runtime/prefix-setup", "front/launches"}) {
+            String failed = root.replace('/', '-') + "-failure";
+            File task = write(root + "/tasks/" + failed + ".properties", "taskId=" + failed + "\nstate=FAILED\nerrorCode=important-failure\n");
+            task.setLastModified(System.currentTimeMillis() - 100000);
+            write(root + "/logs/" + failed + ".log", "linked-log-" + failed).setLastModified(task.lastModified());
+            write(root + "/events/" + failed + ".jsonl", "linked-event-" + failed).setLastModified(task.lastModified());
+        }
+        Map<String, String> zip = unzip(bundle().file);
+        for (String root : new String[]{"front/components", "front/runtime/setup", "front/runtime/prefix-setup", "front/launches"}) {
+            String failed = root.replace('/', '-') + "-failure";
+            assertTrue(failed + " task", zip.values().stream().anyMatch(v -> v.contains("taskId=" + failed)));
+            assertTrue(failed + " log", zip.values().stream().anyMatch(v -> v.contains("linked-log-" + failed)));
+            // Component event files are not a registered source: its console log is the event history.
+            if (!root.equals("front/components"))
+                assertTrue(failed + " event", zip.values().stream().anyMatch(v -> v.contains("linked-event-" + failed)));
+        }
+        assertTrue(zip.containsKey("tasks/dependencies.txt"));
+        assertTrue(zip.get("tasks/dependencies.txt").contains("parentTaskId=parent-89 childTaskId=child-89"));
+        assertFalse(zip.keySet().stream().anyMatch(k -> k.contains("dependencies/parent-")));
+        assertTrue(zip.containsKey("app/logcat.txt")); assertTrue(zip.containsKey("settings/current.txt"));
+        assertTrue(zip.size() <= DiagnosticBundle.MAX_ENTRIES);
+    }
+
 }

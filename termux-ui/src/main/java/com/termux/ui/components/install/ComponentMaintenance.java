@@ -173,15 +173,7 @@ public final class ComponentMaintenance {
 
     void delete(File target) throws IOException {
         requireChild(files, target);
-        // Unlink symlinks, including dangling links; never traverse their targets.
-        if (!Files.isSymbolicLink(target.toPath()) && target.isDirectory()) {
-            File[] children = target.listFiles();
-            if (children == null) throw new IOException("component_directory_unreadable");
-            for (File child : children) delete(child);
-        }
-        if (!target.delete() && (target.exists() || Files.isSymbolicLink(target.toPath()))) {
-            throw new IOException("component_delete_failed:" + target.getName());
-        }
+        com.termux.ui.files.PrivateTreeDeletion.delete(files, target, "component");
     }
 
     static void requireChild(File root, File target) throws IOException {
