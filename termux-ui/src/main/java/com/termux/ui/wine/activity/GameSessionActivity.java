@@ -114,6 +114,7 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
      */
     private final PerformanceMetricsSampler metricsSampler = new PerformanceMetricsSampler();
     private PerformanceMetricsRecorder metricsRecorder;
+    @Nullable private GameSessionFpsOverlay fpsOverlay;
     /** The Expand/Collapse choice; survives Activity recreation through the saved state. */
     private boolean metricsExpanded;
     private LaunchTask currentTask;
@@ -197,6 +198,9 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
         // FPS = frames the X11/Lorie renderer presented (cumulative counter, differenced per second).
         metricsRecorder = new PerformanceMetricsRecorder(this, metricsSampler,
             X11SessionView::getRenderedFrameCount);
+        fpsOverlay = new GameSessionFpsOverlay(binding.gameSessionFpsLayer.getRoot(), binding.gameSessionFpsLayer.gameSessionFps,
+            metricsSampler, "1".equals(frozenSpec.getEnvironment().get("GAMES_SHOW_FPS")));
+        WindowInsetsPadding.apply(binding.gameSessionFpsLayer.getRoot(), true, true, true, false);
         selectedCategory = savedInstanceState == null ? CATEGORY_OPERATION
             : savedInstanceState.getInt(STATE_CATEGORY, CATEGORY_OPERATION);
         configureControlCenter();
@@ -859,6 +863,7 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
      * are idempotent; stopping cancels the worker so nothing leaks while paused.
      */
     private void updateMetricsSampling() {
+        if (fpsOverlay != null) fpsOverlay.setActive(!destroyed && hostResumed && displayConnected);
         if (metricsRecorder == null || destroyed) return;
         if (hostResumed && displayConnected) metricsRecorder.start();
         else metricsRecorder.stop();
@@ -1094,6 +1099,7 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
         }
         if (interactionPanel != null) interactionPanel.pause();
         if (metricsRecorder != null) metricsRecorder.stop();
+        if (fpsOverlay != null) fpsOverlay.close();
         if (processPanel != null) {
             processPanel.release();
             processPanel.stop();

@@ -131,6 +131,50 @@ public class DxvkMenuViewTest {
             R.string.component_versions_missing, "custom-vkd3d-missing-build")));
     }
 
+    @Test public void fpsChoicePersistsForEachBackendWithoutAffectingOtherOptions() throws Exception {
+        GameStoragePaths paths = new GameStoragePaths(host.get().getFilesDir());
+        FileRuntimeProfileRepository profiles = new FileRuntimeProfileRepository(paths.getProfilesDirectory());
+        for (GameRuntimeBackendType backend : GameRuntimeBackendType.values()) {
+            String id = "fps-" + backend.name().toLowerCase(Locale.ROOT);
+            File root = new File(host.get().getFilesDir(), id); root.mkdirs();
+            new FileGameRepository(paths.getLibraryDirectory()).save(new Game(id, "FPS test",
+                root.toURI().toString(), "game.exe", ".", Collections.emptyList(), "", 0));
+            RuntimeProfile initial = RuntimeProfilePresets.create(id, RuntimeProfilePreset.RECOMMENDED)
+                .withRuntimeBackend(backend, backend == GameRuntimeBackendType.ROOTFS_PROOT
+                    ? "rootfs_ubuntu2604_hangover_pdb2_minimal" : "");
+            profiles.save(initial);
+            options = new GameRuntimeOptionsView(host.get(), id, new GameRuntimeOptionsView.Listener() {
+                @Override public void onRuntimeOptionsClosed() { }
+                @Override public void onRuntimeOptionsSaved(String gameId, boolean rootfs) { }
+            });
+            host.get().setContentView(options);
+            settle(options);
+            View common = find(options, host.get().getString(R.string.local_game_runtime_menu_common));
+            assertNotNull(common);
+            while (!common.isClickable()) common = (View) common.getParent();
+            common.performClick();
+            for (boolean enabled : new boolean[] {true, false}) {
+                View row = find(options, host.get().getString(R.string.local_game_runtime_common_show_fps));
+                assertNotNull(row);
+                while (!row.isClickable()) row = (View) row.getParent();
+                assertEquals(host.get().getString(R.string.local_game_runtime_common_show_fps_hint),
+                    row.getTooltipText().toString());
+                row.performClick();
+                View choice = find(options, host.get().getString(enabled
+                    ? R.string.local_game_runtime_common_on : R.string.local_game_runtime_common_off));
+                assertNotNull(choice);
+                while (!choice.isClickable()) choice = (View) choice.getParent();
+                choice.performClick();
+                RuntimeProfile selected = options.getProfileForSave();
+                profiles.save(selected);
+                assertEquals(enabled ? "1" : "0", profiles.find(id).get().getEnvironment().get("GAMES_SHOW_FPS"));
+                assertEquals(initial.getDxWrapper(), selected.getDxWrapper());
+                assertEquals(backend, selected.getRuntimeBackendType());
+            }
+            options.release(); options = null;
+        }
+    }
+
     private void openVkd3d(String current) throws Exception {
         Intent intent = RuntimeComponentVersionsActivity.createSelectIntent(host.get(), CustomRuntimeComponent.Kind.VKD3D,
             GameRuntimeBackendType.GLIBC_TERMUX_BOX, current, null);

@@ -339,6 +339,8 @@
     <string name="local_game_runtime_common_wine_package">Wine package</string>
     <string name="local_game_runtime_common_audio_driver">Audio driver</string>
     <string name="local_game_runtime_common_show_fps">Show FPS</string>
+    <string name="local_game_runtime_common_show_fps_hint">Show X11 output FPS in the upper-left corner for all renderers. Uses the same measurement as the Performance page; restart the game to apply.</string>
+    <string name="local_game_session_fps_value">FPS %1$s</string>
     <string name="local_game_runtime_common_off">Off</string>
     <string name="local_game_runtime_common_on">On</string>
     <string name="local_game_runtime_wine_language">Language</string>

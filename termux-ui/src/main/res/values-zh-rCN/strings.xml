@@ -306,6 +306,7 @@
     <string name="local_game_runtime_common_wine_package">Wine 包</string>
     <string name="local_game_runtime_common_audio_driver">音频驱动</string>
     <string name="local_game_runtime_common_show_fps">显示帧率</string>
+    <string name="local_game_runtime_common_show_fps_hint">在画面左上角显示 X11 输出帧率，适用于所有渲染组件，与“性能”页统计口径一致；重启游戏后生效。</string>
     <string name="local_game_runtime_common_off">关闭</string>
     <string name="local_game_runtime_common_on">开启</string>
     <string name="local_game_runtime_wine_language">语言</string>

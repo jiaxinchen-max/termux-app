@@ -545,7 +545,7 @@ run_rootfs_wine() {
 }
 
 apply_rootfs_game_options() {
-    case "${GAMES_SHOW_FPS:-0}" in 1) export GALLIUM_HUD=fps ;; esac
+    # GAMES_SHOW_FPS is displayed by the Android session host for every renderer.
     case "${GAMES_WINE_DPI:-}" in
         96|120|144|192) run_rootfs_wine reg add 'HKCU\Control Panel\Desktop' /v LogPixels \
             /t REG_DWORD /d "$GAMES_WINE_DPI" /f >> "$LOG_PATH" 2>&1 || true ;;

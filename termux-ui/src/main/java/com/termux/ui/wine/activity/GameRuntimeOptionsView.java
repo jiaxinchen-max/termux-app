@@ -654,6 +654,8 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         addChoice("fps", s(R.string.local_game_runtime_common_show_fps),
             labels(s(R.string.local_game_runtime_common_off), s(R.string.local_game_runtime_common_on)), "1".equals(option("GAMES_SHOW_FPS")) ? 1 : 0,
             which -> setOption("GAMES_SHOW_FPS", which == 1 ? "1" : "0"));
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(content.getChildAt(content.getChildCount() - 1),
+            s(R.string.local_game_runtime_common_show_fps_hint));
     }
 
     private void renderWine() {

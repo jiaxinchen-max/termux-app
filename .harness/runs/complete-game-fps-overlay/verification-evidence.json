@@ -1,0 +1,108 @@
+{
+  "suites": [
+    {
+      "name": "com.termux.ui.wine.activity.DxvkMenuViewTest",
+      "module": "termux-ui",
+      "sha256": "4f085c55212a110af8f0936e3d94c205a4038b580d20d916e112db261cc0070f",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.termux.ui.wine.activity.GameSessionFpsOverlayTest",
+      "module": "termux-ui",
+      "sha256": "d809ca2f52cfda9b6828fae6eb700dc1885a262a8cd36b21e1e3e0a6cc34d754",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.termux.ui.wine.data.LaunchSpecCodecTest",
+      "module": "termux-ui",
+      "sha256": "9f0fa8dc8d20981f1280e24ac481415f3c36f092043fc5f73b1367b16f0b588f",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.termux.x11.session.metrics.ChartGeometryTest",
+      "module": "termux-x11",
+      "sha256": "2b69be3dc230494ba5217759221e6f8ef26abfa83404fd37c31b89b60af32740",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.termux.x11.session.metrics.FpsCounterTest",
+      "module": "termux-x11",
+      "sha256": "93c7db8667cf404a2366928a8b7845debd5aa3d0d495d62e3c2db9fa7d95ea24",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.termux.x11.session.metrics.MetricSeriesTest",
+      "module": "termux-x11",
+      "sha256": "1d8b5a670a8a459b0e3b684887c9c14185bdfbf14b7a050356b9c772640a9768",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.termux.x11.session.metrics.PerformanceMetricsSamplerTest",
+      "module": "termux-x11",
+      "sha256": "211d1c5285a8df318350793cb057738cc3d5898401a51ddcf23ee01d204d31a1",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.termux.x11.session.metrics.TemperatureReaderTest",
+      "module": "termux-x11",
+      "sha256": "4c9c9386312fa48e61a6d00a3a804baa0d3794cf29554782698390fc296d1b5f",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "tests": 64,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "shell_checks": {
+    "fps_switch": "Passed_2Backends_3Settings",
+    "launcher_env_precedence": "Passed",
+    "launcher_syntax": "Passed",
+    "diff_check": "Passed"
+  },
+  "unrelated_widened_regression": {
+    "suite": "FileRuntimeProfileRepositoryTest",
+    "test": "persistsCurrentAndIndependentLastSuccess",
+    "expected": "glibc_wine_9.3-vanilla",
+    "actual": "glibc_wine_10.0",
+    "changed_by_this_task": false,
+    "not_counted_in_passes": true
+  },
+  "source_hashes": {
+    "termux-ui/src/test/java/com/termux/ui/wine/data/FileRuntimeProfileRepositoryTest.java": {
+      "equals_baseline": true,
+      "sha256": "34ea662870249e5027574d0627c63fd2cedf141e4c0b4796047c8470c60f48ff"
+    },
+    "termux-ui/src/main/java/com/termux/ui/wine/domain/RuntimeProfilePresets.java": {
+      "equals_baseline": true,
+      "sha256": "9d203ad45e8f610c8096f244039aee5b15bd8251640a7e39f8cdf3a38f4b9d58"
+    },
+    "termux-ui/src/main/java/com/termux/ui/wine/data/FileRuntimeProfileRepository.java": {
+      "equals_baseline": true,
+      "sha256": "138ae9832d79ed67f190ae64a65448cc6e259179ed78b0b6311dd1195020eee9"
+    }
+  }
+}

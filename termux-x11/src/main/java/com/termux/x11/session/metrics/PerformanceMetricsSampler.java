@@ -1,5 +1,8 @@
 package com.termux.x11.session.metrics;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
+
 /**
  * Holds the last minute of FPS / CPU % / memory % / temperature (one point per second) for the
  * Performance page, plus the latest memory used/total bytes. Pure Java; mutate and read on the UI thread only.
@@ -17,7 +20,7 @@ public final class PerformanceMetricsSampler {
     private long memoryUsedBytes = -1L;
     private long memoryTotalBytes = -1L;
     private long version;
-    private Listener listener;
+    private final Set<Listener> listeners = new LinkedHashSet<>();
 
     public MetricSeries fps() { return fps; }
     public MetricSeries cpu() { return cpu; }
@@ -31,8 +34,12 @@ public final class PerformanceMetricsSampler {
     /** Increments on every change; views redraw only when it moved. */
     public long version() { return version; }
 
-    public void setListener(Listener listener) {
-        this.listener = listener;
+    public void addListener(Listener listener) {
+        listeners.add(listener);
+    }
+
+    public void removeListener(Listener listener) {
+        listeners.remove(listener);
     }
 
     /** Adds one second of data without a temperature reading. */
@@ -70,7 +77,8 @@ public final class PerformanceMetricsSampler {
 
     private void changed() {
         version++;
-        if (listener != null) listener.onMetricsChanged();
+        // A listener may unsubscribe itself during notification.
+        for (Listener listener : listeners.toArray(new Listener[0])) listener.onMetricsChanged();
     }
 
     static double clampPercent(double value) {

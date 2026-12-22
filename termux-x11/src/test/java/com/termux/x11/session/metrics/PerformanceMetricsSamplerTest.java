@@ -48,7 +48,7 @@ public class PerformanceMetricsSamplerTest {
     @Test public void clearEmptiesAndNotifies() {
         PerformanceMetricsSampler s = new PerformanceMetricsSampler();
         final int[] calls = {0};
-        s.setListener(() -> calls[0]++);
+        s.addListener(() -> calls[0]++);
         s.addSample(1, 1, 1, 1, 1);
         long v = s.version();
         s.clear();
@@ -61,8 +61,9 @@ public class PerformanceMetricsSamplerTest {
     @Test public void listenerCanBeRemoved() {
         PerformanceMetricsSampler s = new PerformanceMetricsSampler();
         final int[] calls = {0};
-        s.setListener(() -> calls[0]++);
-        s.setListener(null);
+        PerformanceMetricsSampler.Listener listener = () -> calls[0]++;
+        s.addListener(listener);
+        s.removeListener(listener);
         s.addSample(1, 1, 1, 1, 1);
         assertEquals(0, calls[0]);
     }
@@ -104,4 +105,39 @@ public class PerformanceMetricsSamplerTest {
         s.clear();
         assertTrue(s.temperature().isEmpty());
     }
+    @Test public void independentConsumersReceiveSamplesAndReleaseOnlyThemselves() {
+        PerformanceMetricsSampler s = new PerformanceMetricsSampler();
+        final int[] calls = {0, 0};
+        PerformanceMetricsSampler.Listener overlay = () -> calls[0]++;
+        PerformanceMetricsSampler.Listener panel = () -> calls[1]++;
+        s.addListener(overlay);
+        s.addListener(panel);
+        s.addListener(overlay); // Rebinding cannot produce duplicate notifications.
+        s.addSample(60, 1, 1, 1, 1);
+        assertEquals(1, calls[0]);
+        assertEquals(1, calls[1]);
+        s.removeListener(panel);
+        s.addSample(30, 1, 1, 1, 1);
+        assertEquals(2, calls[0]);
+        assertEquals(1, calls[1]);
+        s.addListener(panel);
+        s.removeListener(overlay);
+        s.clear();
+        assertEquals(2, calls[0]);
+        assertEquals(2, calls[1]);
+    }
+
+    @Test public void observerCanUnsubscribeDuringNotification() {
+        PerformanceMetricsSampler s = new PerformanceMetricsSampler();
+        final int[] calls = {0};
+        PerformanceMetricsSampler.Listener once = new PerformanceMetricsSampler.Listener() {
+            @Override public void onMetricsChanged() { s.removeListener(this); }
+        };
+        s.addListener(once);
+        s.addListener(() -> calls[0]++);
+        s.addSample(60, 1, 1, 1, 1);
+        s.addSample(30, 1, 1, 1, 1);
+        assertEquals(2, calls[0]);
+    }
+
 }

@@ -1,0 +1,16 @@
+schema: review_findings_v1
+change_id: complete-game-fps-overlay
+review_type: DirectSourceAndBehaviorReview
+status: APPROVED_WITH_DEVICE_VERIFICATION_PENDING
+findings: []
+reviewed:
+  - 冻结规格开关、默认关闭、共享采样与后台断线生命周期。
+  - 真实性能面板重绑释放及浮层观察者独立性。
+  - 非交互真实布局点击穿透、横竖布局规则与安全区应用。
+  - 两条 Wine 启动链路不再由开关注入驱动 HUD，无新原生或组件依赖。
+  - 部分文件保留既有控制器修改，隔离编译和部分提交不混入这些修改。
+limitations:
+  - 新 APK 未由用户手动安装，不把 Robolectric 作为小米11游戏真实渲染验证。
+  - Harness 严格门禁与 OpenSpec CLI 不可用。
+unrelated_observations:
+  - 既有配置仓库测试仍期待 Wine9.3 默认值，当前基线为 Wine10，未改动相关代码和断言，不计入64项通过。

@@ -1,0 +1,32 @@
+change_id: complete-game-fps-overlay
+baseline: fd16020fe2762c28410664816d86c75eb9e158f7
+approval:
+  implementation: AuthorizedByLatestUserRequest
+  commit: StandingUserInstruction_CompleteAuthorizedFixes
+  push: NotAuthorizedThisTurn
+  installation: ManualUserInstallationOnly
+api_docs:
+  status: N/A
+  reason: 本地游戏叠加显示与采样，无 HTTP 契约变化。
+product_docs:
+  status: Required
+  documents: [docs/product/wine-runtime.md]
+  consistency:
+    status: Pending
+    evidence_path: .harness/runs/complete-game-fps-overlay/verification.md
+    findings_path: .harness/runs/complete-game-fps-overlay/review-findings.yaml
+data_policy: CurrentContractOnly_NoLegacyMigrationOrFallback
+strict_gate:
+  status: Unavailable
+  reason: Harness 引导、verify.sh 和 OpenSpec CLI 缺失。
+protected_paths:
+  status: PolicyUnavailable
+  scope: 已授权 FPS UI、共享采样、两条启动链路，不改原生或权限。
+evidence_directory: /home/user/workspace/task-state/game-fps-overlay
+preserve_existing_dirty_changes: true
+verification:
+  focused_tests: Passed_64
+  shell_checks: Passed
+  apk_build: Passed
+  device: PendingManualUserInstallation
+  review: DirectSourceReview_ApprovedWithDeviceVerificationPending

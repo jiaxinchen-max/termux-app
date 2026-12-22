@@ -78,6 +78,7 @@ public final class TaskManagerPanel implements OnGetProcessInfoListener {
     /** Games host only: the 60 s history; null keeps the dialog's text-only dashboard. */
     @Nullable
     private PerformanceMetricsSampler metrics;
+    private final PerformanceMetricsSampler.Listener metricsListener = this::onMetricsChanged;
     private final ProcessIconLoader iconLoader = new ProcessIconLoader();
     private static final Object DEFAULT_ICON_TAG = new Object();
     private boolean metricsExpanded;
@@ -164,11 +165,11 @@ public final class TaskManagerPanel implements OnGetProcessInfoListener {
      * page is first opened. Collapsed (text) is the default.
      */
     public void setMetricsSampler(@Nullable PerformanceMetricsSampler sampler) {
-        if (metrics != null) metrics.setListener(null);
+        if (metrics != null) metrics.removeListener(metricsListener);
         metrics = sampler;
         if (sampler != null) {
             ensureCharts();
-            sampler.setListener(this::onMetricsChanged);
+            sampler.addListener(metricsListener);
         }
         find(R.id.LLMetricsHeader).setVisibility(sampler != null ? View.VISIBLE : View.GONE);
         applyMetricsMode();
@@ -187,7 +188,7 @@ public final class TaskManagerPanel implements OnGetProcessInfoListener {
     /** Releases the sampler listener; call when the panel is dropped. */
     public void release() {
         iconLoader.release();
-        if (metrics != null) metrics.setListener(null);
+        if (metrics != null) metrics.removeListener(metricsListener);
     }
 
     /** Starts listening for process info and refreshing once per second. */

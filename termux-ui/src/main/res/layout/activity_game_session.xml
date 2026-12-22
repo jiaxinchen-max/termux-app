@@ -46,6 +46,10 @@
         android:textColor="@color/local_games_on_error"
         android:visibility="gone" />
 
+    <include
+        android:id="@+id/game_session_fps_layer"
+        layout="@layout/view_game_session_fps" />
+
     <FrameLayout
         android:id="@+id/game_session_drawer_layer"
         android:layout_width="match_parent"

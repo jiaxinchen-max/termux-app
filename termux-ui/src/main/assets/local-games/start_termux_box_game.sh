@@ -442,11 +442,7 @@ run_container_wine() {
 }
 
 apply_game_options() {
-    case "${GAMES_SHOW_FPS:-0}" in
-        1) export GALLIUM_HUD=fps ;;
-        *) ;;
-    esac
-
+    # GAMES_SHOW_FPS is displayed by the Android session host for every renderer.
     case "${GAMES_MOUSE_WARP:-}" in
         disable|force)
             run_container_wine reg add 'HKCU\Software\Wine\X11 Driver' /v MouseWarpOverride \
