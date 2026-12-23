@@ -1,0 +1,4 @@
+case=0 input=255,0,0 current=0,0,255,alpha255 native_copy_swapped_control=255,0,0 xorg_control=255,0,0 red_blue_swap_reproduced=1 controls_passed=1
+case=1 input=0,0,255 current=255,0,0,alpha255 native_copy_swapped_control=0,0,255 xorg_control=0,0,255 red_blue_swap_reproduced=1 controls_passed=1
+case=2 input=17,61,173 current=173,61,17,alpha255 native_copy_swapped_control=17,61,173 xorg_control=17,61,173 red_blue_swap_reproduced=1 controls_passed=1
+diagnostic_failures=0

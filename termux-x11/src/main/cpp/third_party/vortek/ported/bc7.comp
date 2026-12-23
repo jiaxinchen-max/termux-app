@@ -31,9 +31,9 @@
 // The shader will be dispatched with one invocation per pixel of the output image.
 layout (local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
 
-// --- Push Constants ---
-// We use push constants to pass image parameters efficiently.
-layout(push_constant) uniform PushConstants {
+// --- Private decode parameters ---
+// Job-local uniform storage leaves application push constants untouched.
+layout(std140, set = 0, binding = 3) uniform DecodeParameters {
     // Format of the source compressed data. We'll use Vulkan enum values.
     // VK_FORMAT_BC7_UNORM_BLOCK = 145
     // VK_FORMAT_BC7_SRGB_BLOCK = 146

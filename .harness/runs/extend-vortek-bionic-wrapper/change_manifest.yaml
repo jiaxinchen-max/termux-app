@@ -1,6 +1,6 @@
 {
   "change_id": "extend-vortek-bionic-wrapper",
-  "plan_revision": 2,
+  "plan_revision": 9,
   "approach": "DirectVortekDeltaPort_ReplacesWholeWrapperStackingPlan",
   "baseline": {
     "head": "643ecbcec8ce753a77a001ec469f8ae52eff2eac",
@@ -12,14 +12,18 @@
   "approval": {
     "direction": "Approved_ExtendExistingVortek",
     "planning": "ApprovedByUser_PortMissingVortekParts",
-    "implementation": "Implemented_DeviceAcceptancePending",
+    "implementation": "ApprovedRevision9_DXVK1103MinimalFloatBackport",
     "protected_paths": "ApprovedWithinRevisedPlan",
-    "code_push": "AuthorizedByUser_PushCode_ToMasterX11SubmoduleTmp",
-    "apk_install": "UserManualOnly"
+    "code_push": "NotAuthorizedThisIteration_PreviousPushAuthorizationConsumed",
+    "apk_install": "UserManualOnly",
+    "renderer_followup": "ApprovedByUser_批准_Revision5AndRendererCapabilityProtectedScope",
+    "color_boundary_followup": "ApprovedByUser_批准执行_Revision6AndProtectedScope",
+    "dxvk_float_followup": "ApprovedByUser_那就给1.13打补丁吧_Interpreted1103AndDisclosed",
+    "dxvk_modern_followup": "ApprovedByUser_那就假设支持吧开始实施"
   },
   "api_docs": {
     "status": "N/A",
-    "reason": "局部扩展Vortek纹理与shader实现，不变更HTTP API合同。"
+    "reason": "Vortek渲染、内部共享任务和颜色修复，不变更HTTP API合同。"
   },
   "product_docs": {
     "status": "Required",
@@ -55,7 +59,30 @@
     "impact": "解码精度、GPU同步、shader语义、资源清理与native体积。",
     "verification": "可执行解码参考样例、专项SPIR-V样例、CPU/GPU图像对照、故障释放、三种Wine呈现及真实Mali专项验证。",
     "rollback": "撤销本次局部源码和构建配置并真实重编，删除本次隔离验证目录，不修改用户游戏或已有工作。",
-    "human_approval": "ApprovedByUser_PortMissingVortekParts"
+    "human_approval": "ApprovedByUser_PortMissingVortekParts",
+    "renderer_capability_scope": {
+      "paths": [
+        "termux-x11/src/main/cpp/lorie/renderer.c:rendererTestCapabilities",
+        "direct capability probe tests"
+      ],
+      "approval": "ApprovedByUser_批准",
+      "impact": "AHB能力判断、颜色和临时EGL/GL资源",
+      "verification": "错误注入、真实RGBX/GLES读回、glibc游戏画面/退出/再次启动，通过后才推广",
+      "rollback": "仅撤销新增检测与测试并真实重编native/APK，保留已有工作"
+    },
+    "color_boundary_scope": {
+      "approval": "ApprovedByUser_批准执行",
+      "paths": [
+        "termux-x11/src/main/cpp/lorie/lorie.h:LorieGpuCopyEntry",
+        "termux-x11/src/main/cpp/lorie/InitOutput.c:lorieTryScheduleGpuCopy",
+        "termux-x11/src/main/cpp/lorie/InitOutput.c:lorieVulkanBrokerPresentWindowBuffer",
+        "termux-x11/src/main/cpp/lorie/renderer.c:rendererApplyPendingGpuCopiesLocked",
+        "direct queue and color tests"
+      ],
+      "impact": "Internal Xorg/renderer shared task layout and content encoding; generic Xorg/Turnip colors and reuse correctness",
+      "verification": "Real production queue/draw AHB readback; native/Xorg alternation, supported formats, partial rectangles, offsets, repeated frames, lifecycle and 32 probe regressions; glibc full App acceptance first",
+      "rollback": "Revert only revision6 task metadata and conversion then rebuild both local endpoints in one APK; retain prior RGBX and decoder changes"
+    }
   },
   "removed_scope": [
     "runtime_bionic_wrapper_stack",
@@ -72,16 +99,73 @@
     "apk": "LocalOnly_ActualNativeRebuild"
   },
   "device_validation": {
-    "mi11": "46VulkanCasesAnd12NativeFramesPassed_WineBlockedBeforeVulkan",
-    "mali": "PendingActualDevice_NotClaimedPassed"
+    "mi11": "Revision6Installed_MenuColorsCorrect_3DBlackFloor_VortekAndTurnip66DXVK1103_GPL271TurnipSceneNormal",
+    "mali": "PendingActualDevice_NotClaimedPassed",
+    "bc15_app_ui": "AllThreeVortekBlackScreen_CPUStorageSourceMinus8_TurnipV66Zink27DXVK271MainMenu59FPS"
   },
   "strict_gate": {
     "status": "Unavailable",
     "reason": "缺少Harness引导、protected-policy编号、verify.sh、OpenSpec CLI和基线规格。"
   },
-  "verification_evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/verification.json",
-  "implementation_review": "DirectSelfReview_NoOpenMustFix_WithValidationLimits",
+  "verification_evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/renderer-color-verification.json",
+  "implementation_review": "DirectSelfReview_ColorBoundary_NoOpenMustFix_WithValidationLimits",
   "apk_delivery": {
+    "status": "VerifiedAnonymousFullAPKBytes",
+    "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/0d0a44251d5e4929a83c7a4095625430.apk",
+    "http_status": 200,
+    "content_type": "application/vnd.android.package-archive",
+    "bytes": 55427235,
+    "sha256": "5400c75540bf4368c8ba101de6007966ed9635f65ddb7f2893cd76aec5addea7",
+    "testOnly": false,
+    "installed": true,
+    "installation": "InstalledByUser_SHA256Verified",
+    "plan_revision": 6
+  },
+  "bc15_followup": {
+    "baseline": "d12fee412443e80558d4c5391b02639f05651074",
+    "remote_matches": true,
+    "user_approval": "就照你说的来",
+    "scope": "ApprovedResearchReport_Diagnostics_BC1To5Gpu_Correctness_DeviceValidation",
+    "git_push": "NotAuthorizedThisIteration",
+    "apk_install": "InstalledByUser_APKSha256Verified",
+    "status": "AppUIValidationFailed_AllThreeVortek_CPUStorageSourceMinus8",
+    "evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/bc15-verification.json",
+    "apk": "/home/user/workspace/artifacts/vortek-bc15/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "full_app_validation": "Executed_AllThreeVortekFailed_TurnipMainMenuControlPassed",
+    "app_ui_evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/bc15-app-ui-verification.json"
+  },
+  "latest_runtime_validation": {
+    "status": "FAILED_Vortek3DBlackFloor_DXVKOldVersionStrongFactor",
+    "app_game_verified": false,
+    "main_menu_presented": true,
+    "main_menu_color_correct": true,
+    "three_d_scene_entered": true,
+    "three_d_scene_verified": false,
+    "exit_observed": true,
+    "revision6_vortek_relaunch_observed": false,
+    "evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/renderer-color-app-validation.json",
+    "validation_order": [
+      "glibc Wine10 + Vortek r1 + DXVK1.10.3-async",
+      "PRoot only after full glibc acceptance",
+      "ARM64 Hangover only after PRoot acceptance"
+    ]
+  },
+  "state_fix": {
+    "approval": "修复发现的问题",
+    "baseline": "d12fee412443e80558d4c5391b02639f05651074",
+    "remote_matches": true,
+    "scope": "GraphicsPushConstantsAndSecondaryInvalidation_KeepActualComputeGuard",
+    "status": "StandalonePassed_NativeAppStillBlack_PresentationProbeBlockerConfirmed",
+    "git_push": "NotAuthorizedThisIteration",
+    "apk_install": "InstalledByUser_APKSha256Verified",
+    "api_docs": "N/A",
+    "product_docs": "Required_Pending",
+    "evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/state-fix-verification.json",
+    "apk_sha256": "939e221abadfcf5bf3461bb17c7fd4b6b013340a535cb2e099481c9c625bdbb1",
+    "apk_url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/8c059e901fab4b45a92ea6d08fda0489.apk",
+    "additional_fix": "ImmutableJobUniformParameters_PreventsGraphicsPushConstantCorruption"
+  },
+  "previous_apk_delivery": {
     "status": "VerifiedAnonymousApkBytes",
     "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/e205ca9d0133432188220bb31080c921.apk",
     "http_status": 200,
@@ -89,5 +173,242 @@
     "bytes": 55410851,
     "sha256": "236b687b65932ae2b8f09f19dcb55b3970f9f8d4ea8c211c63c8834c02217fe0",
     "zip_magic": "504b0304"
+  },
+  "previous_runtime_validation": {
+    "status": "Failed_AcceptanceNotPassed",
+    "at": "2026-12-23T12:53:52.600705+00:00",
+    "blocking_issue": "BC3 storage-source upload when computeStateUsed=1 reaches unsupported CPU path",
+    "no_business_code_changes": true
+  },
+  "renderer_followup": {
+    "plan_revision": 5,
+    "status": "InstalledAndGlibcMenuObserved_RedBlueReversed",
+    "evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/renderer-rgbx-verification.json",
+    "source_edited": true,
+    "no_legacy_data_compatibility": true,
+    "planning_review": ".harness/runs/extend-vortek-bionic-wrapper/evidence/renderer-probe-plan-review.md",
+    "planning_findings": ".harness/runs/extend-vortek-bionic-wrapper/evidence/renderer-probe-plan-findings.yaml",
+    "approval_at": "2026-12-23T14:12:11.347859+00:00",
+    "baseline_remote_matches": true,
+    "remote_verification": "Actual /usr/bin/git ls-remote, HEAD=d12fee412443e80558d4c5391b02639f05651074",
+    "review": ".harness/runs/extend-vortek-bionic-wrapper/renderer-rgbx-review-findings.yaml",
+    "apk_sha256": "3c2b22e2e1b8018a1934b02710969d99756c2c05ff15c05375bcdf0b9d4e0615",
+    "apk_url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/aa1139338dc049a5957978c3d23e448e.apk",
+    "apk_install": "InstalledByUser_SHA256Verified",
+    "app_ui_evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/renderer-rgbx-app-validation.json"
+  },
+  "color_boundary_followup": {
+    "plan_revision": 6,
+    "status": "Installed_AppMenuColorsCorrect_3DStillBlackFloor",
+    "evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/renderer-color-verification.json",
+    "code_edited": true,
+    "source_of_failure": "Native Vulkan sampling color enters Xorg RGBX without encoding conversion; final Xorg swizzle reverses red/blue",
+    "no_old_data_compatibility": true,
+    "external_client_protocol_changed": false,
+    "local_shared_queue_layout_change_planned": true,
+    "baseline_head": "d12fee412443e80558d4c5391b02639f05651074",
+    "remote_matches": true,
+    "approval_at": "2026-12-23T14:48:11.127958+00:00",
+    "approval_text": "批准执行",
+    "tests": "194Mi11QueueColorAnd32CapabilityPassed",
+    "production_queue_red_failures": 66,
+    "production_queue_green_failures": 0,
+    "review": ".harness/runs/extend-vortek-bionic-wrapper/evidence/renderer-color-review-findings.yaml",
+    "apk_sha256": "5400c75540bf4368c8ba101de6007966ed9635f65ddb7f2893cd76aec5addea7",
+    "apk_url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/0d0a44251d5e4929a83c7a4095625430.apk",
+    "apk_install": "InstalledByUser_SHA256Verified",
+    "full_glibc_acceptance": false,
+    "app_ui_evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/renderer-color-app-validation.json"
+  },
+  "previous_renderer_apk_delivery": {
+    "status": "VerifiedAnonymousFullAPKBytes",
+    "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/aa1139338dc049a5957978c3d23e448e.apk",
+    "http_status": 200,
+    "content_type": "application/vnd.android.package-archive",
+    "bytes": 55431331,
+    "sha256": "3c2b22e2e1b8018a1934b02710969d99756c2c05ff15c05375bcdf0b9d4e0615",
+    "testOnly": false,
+    "installed": false
+  },
+  "approved_plan_revision": 9,
+  "pending_plan_revision": null,
+  "dxvk_float_followup": {
+    "plan_revision": 9,
+    "approval": "ApprovedByUser_那就给1.13打补丁吧_Interpreted1103AndDisclosed",
+    "status": "Published_APKDelivered_AppPushPending",
+    "scope": [
+      "tools/dxvk pinned source and Async patch/build provenance",
+      "DXSO Exp/ExpP minimal conditional upstream backport",
+      "runtime D3D9 floating-point red/green tests",
+      "existing component payload metadata/index after corresponding approval"
+    ],
+    "fixed_upstream_commit": "e9a0fec5b3f03c460a8945a6599c99374d6ea614",
+    "no_old_data_compatibility": true,
+    "requires_glibc_first": true,
+    "planning_review": ".harness/runs/extend-vortek-bionic-wrapper/evidence/dxvk-float-plan-review.md",
+    "planning_findings": ".harness/runs/extend-vortek-bionic-wrapper/evidence/dxvk-float-plan-findings.yaml",
+    "apk_build": "LocalOnlyIfIndexChanges_ManualInstall_NormalSignedNoTestOnly",
+    "component_build": "RemoteBuilder",
+    "git_push_or_release": "NotAuthorizedThisIteration",
+    "evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/dxvk1103-verification.json",
+    "review": ".harness/runs/extend-vortek-bionic-wrapper/evidence/dxvk1103-review-findings.yaml",
+    "release_ready": true,
+    "catalog_updated": true,
+    "no_new_apk": false
+  },
+  "modern_dxvk_followup": {
+    "approval_text": "那就假设支持吧,开始实施",
+    "baseline": "d12fee412443e80558d4c5391b02639f05651074",
+    "remote_matches": true,
+    "source_commit": "037d0fa1ad093065b18dad968d5898cbcd143e0e",
+    "scope": "D3D9Only_RealDummyResources_ActualFeatures_Probe_RemoteBuild_GlibcFirst",
+    "status": "Implemented_BuildAndTurnipReadbackPassed_VortekCoreCapabilitiesBlockAcceptance",
+    "git_push_or_release": "NotAuthorizedThisIteration",
+    "apk_install": "UserManualOnly",
+    "implementation_paths": [
+      "tools/wine/dxvk-vortek"
+    ],
+    "evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/dxvk231-verification.json",
+    "review": ".harness/runs/extend-vortek-bionic-wrapper/evidence/dxvk231-review-findings.yaml",
+    "build": "Remote_PE32_PE64_Normal64AndBoundaryPassed",
+    "mi11_capabilities": "VortekMissingDynamicRenderingAndSynchronization2_TurnipControlPassed",
+    "game_acceptance": false,
+    "release_ready": false,
+    "catalog_updated": false,
+    "no_new_apk": true,
+    "runtime": "PE32_PE64_ActualProfileDLL_VortekExplicitFailure_Turnip1024PixelsEachCorrect_PresentTimeout"
+  },
+  "current_iteration_baseline": {
+    "head": "d12fee412443e80558d4c5391b02639f05651074",
+    "remote_branch": "master-x11-submodule-tmp",
+    "remote_matches": true,
+    "verification": "This iteration actual /usr/bin/git ls-remote; initial baseline retained as historical"
+  },
+  "dxvk_publication_authorization": {
+    "at": "2026-12-23T17:21:09.705370+00:00",
+    "user": "发布组件,编译出apk,推送代码",
+    "scope": [
+      "Replace existing native-dxvk-async-1.10.3 release asset without renaming",
+      "Update component repository and embedded APK indexes",
+      "Local APK build with original filename/signature and no testOnly",
+      "Commit and push related Vortek fixes, DXVK source/patch/build/tests and indexes to existing target branches"
+    ],
+    "manual_apk_install": true,
+    "product_consistency": "Pending",
+    "strict_gate": "Unavailable_MissingBootstrapScripts"
+  },
+  "dxvk_release": {
+    "publication": {
+      "status": "Published_AnonymousFullDownloadVerified",
+      "releaseId": 440060788,
+      "assetId": 929409441,
+      "release": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/native-graphics-components",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-graphics-components/native-dxvk-async-1.10.3.tar.xz",
+      "filename": "native-dxvk-async-1.10.3.tar.xz",
+      "bytes": 2936128,
+      "sha256": "c9cd5f69e6f074dce3f1897b1ad2bdcbe8266b3f62d22050f993273478213b4b",
+      "httpStatus": 200,
+      "contentType": "application/octet-stream",
+      "inPlaceReplacement": true,
+      "apiDigestVerified": true,
+      "scope": "glibc Wine10/Vortek verified; PRoot, Hangover and Mali not verified"
+    },
+    "component_repository_push": {
+      "repository": "https://github.com/jiaxinchen-max/termux-app-packages.git",
+      "branch": "main",
+      "before": "03186892677abd15918d2fc42a6401faccce9ed4",
+      "localCommit": "f9d4fa06d8c0fac493391eaf031fe814a3be6976",
+      "remoteCommit": "f9d4fa06d8c0fac493391eaf031fe814a3be6976",
+      "verified": true,
+      "status": "Pushed_RemoteCommitVerified"
+    },
+    "apk": {
+      "path": "/home/user/workspace/artifacts/dxvk-1103-float/termux-app_apt-android-7-debug_arm64-v8a.apk",
+      "bytes": 55431331,
+      "sha256": "0388a674da80efbed78499c57edee8c288382e786f2d6b68a3363909d937bbc0",
+      "signatureVerified": true,
+      "certificateSha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+      "testOnly": false,
+      "abi": "arm64-v8a",
+      "zipAlignmentVerified": true,
+      "buildLocation": "LocalWorkspace_CmakeVerifiedUpToDate_GradleRebuiltIndex",
+      "assetsComparedWithCurrentWorkingTree": 206,
+      "noSourceChangesExcluded": true,
+      "nativeBytes": 6192376,
+      "nativeSha256": "44d975b1afa6069afc4cc67c9b424f9c25ba2bfd802989ded2eaf4b7f974993e",
+      "nativeMatchesFreshLocalBuild": true,
+      "allocatedSectionHashes": {
+        ".note.android.ident": "a84afa0e71a3a3df326b61bb74e2c70c3f5fdeeb7b60cea2851e5a281e0048c7",
+        ".note.gnu.build-id": "54c2a03d91d44b063aa529333f13aa9a7a81d07c88580c61887d8faa8b5fcf38",
+        ".dynsym": "ce6efb1f5c0f5d50c30205f770d3401bbae8f02d60f04f1a5f318e679b2d70eb",
+        ".gnu.version": "9e5e166bf2e3cf12e74c4199ee3f23c2a37d48faf16fe33b0f7d8d098be26bec",
+        ".gnu.version_r": "4e834e19f3fc09d87c942266520703c095f9517d89cb01dc01bc618057d1abb2",
+        ".gnu.hash": "cad15f031b52583264cf1227407b1955bc94d2ea371256b52056cd36d97f7c4f",
+        ".dynstr": "61f0b52a5a69a01787503d7100ff193cf8fc2a11671ecf08a0ecf94daba364c8",
+        ".rela.dyn": "e7bae0cd43debbf29c1fe1823e9cda2f4bc87597e329022f037b3b4995c9aac1",
+        ".rela.plt": "b83acae751c277ca60efe09ee6ec93d6724cee77c2b4f456a6d77924efff03d2",
+        ".rodata": "490047cdd95853eb3581c7fc9d890dae1be1f268a6fff11b831cae5b6f2fce5b",
+        ".gcc_except_table": "5a31d9cf04939964f7070dd2bfdec26837411ea9b6e2691002c2b1e715e236c7",
+        ".eh_frame_hdr": "d5277136a5d90adf8015b120174e3ce8f786e99892e88da810b703290e889ebf",
+        ".eh_frame": "4e40f850a85642c2cd87e390efde221c5cade2b6b46391c9191fd67728192dd1",
+        ".text": "5783bdb13aff63d0057f5f0fe669eefd18a2588df3ca3ae409822dddd74ef6b9",
+        ".plt": "fb567a37b814917feba66208c7ca3fd9706927f6a7d9a4b45ecb2c59110351e6",
+        ".data.rel.ro": "2bc4c936fd1ec71576aaf81c37ecf6364427751b4057b6d5f330adf771e1071f",
+        ".fini_array": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+        ".init_array": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+        ".dynamic": "cf164b6585b70dd78292664f799c47d4b9d0a0044aba3e7610148d34220b742a",
+        ".got": "c8a86ea922ce3d13113039a9b4191dc330aa275a86a1819a1f77ce4154e748ca",
+        ".got.plt": "695db2438cb9e05e01b6679decb76efadcfc319498312bb2800abccd073de2d2",
+        ".data": "747d6ccd6f0e58fa83776ad9570bd03e768658fd9d86633f01950639adddb2f7"
+      },
+      "baselineApkBytes": 55431331,
+      "baselineNativeBytes": 6192296,
+      "apkSizeIncrease": 0,
+      "apkInstall": "NotPerformed_UserManualOnly",
+      "catalogDxvkEntry": {
+        "id": "native-dxvk-async-1.10.3",
+        "category": "runtime",
+        "type": "dx_wrapper",
+        "displayName": "dxvk-async-1.10.3",
+        "versionName": "dxvk-async-1.10.3",
+        "summary": "DXVK 1.10.3 Async for Direct3D 9, 10 and 11, with the upstream D3D9 Exp/ExpP floating-point overflow fix backported.",
+        "framework": "Termux GLIBC",
+        "base": false,
+        "recommended": false,
+        "hidden": false,
+        "profileValue": "native-dxvk-async-1.10.3",
+        "runtimeBackends": [
+          "glibc_termux_box"
+        ],
+        "version": 2,
+        "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-graphics-components/native-dxvk-async-1.10.3.tar.xz",
+        "size": 2936128,
+        "sha256": "c9cd5f69e6f074dce3f1897b1ad2bdcbe8266b3f62d22050f993273478213b4b"
+      },
+      "publicComponentDownloadVerified": true,
+      "gitPush": "Authorized_Pending"
+    },
+    "java_tests": {
+      "tests": 37,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/dxvk1103-verification.json",
+    "apk_install": "NotPerformed_UserManualOnly",
+    "strict_gate": "Unavailable_MissingScript",
+    "product_consistency": "Pending",
+    "apk_delivery": {
+      "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/44d8887c54414a87bca26fc6522242f6.apk",
+      "filename": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+      "httpStatus": 200,
+      "contentType": "application/vnd.android.package-archive",
+      "bytes": 55431331,
+      "sha256": "0388a674da80efbed78499c57edee8c288382e786f2d6b68a3363909d937bbc0",
+      "zipVerified": true,
+      "embeddedIndexVerified": true,
+      "anonymousFullDownloadVerified": true,
+      "install": "UserManualOnly"
+    }
   }
 }

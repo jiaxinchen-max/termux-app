@@ -1,0 +1,18 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "extend-vortek-bionic-wrapper",
+  "plan_revision": 5,
+  "review_type": "DirectPlanningSelfReview_NotIndependent",
+  "reviewed_at": "2026-12-23T14:09:13.104874+00:00",
+  "status": "NoOpenMustFix_PendingHumanPlanningAndProtectedScopeConfirmation",
+  "findings": [],
+  "blocking_gates": [
+    "UserConfirmationOfRevision5",
+    "UserApprovalOfRendererCapabilityProtectedScope"
+  ],
+  "verification_limits": [
+    "FullAppRenderingNotFixedOrVerified",
+    "ProotHangoverDeferred",
+    "HarnessStrictGateUnavailable"
+  ]
+}

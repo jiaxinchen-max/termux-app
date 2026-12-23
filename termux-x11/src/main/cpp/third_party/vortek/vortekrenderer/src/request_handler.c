@@ -1337,7 +1337,7 @@ void vt_handle_vkCmdBindPipeline(VkContext* context) {
     VkCommandBuffer commandBuffer = VkObject_fromId(commandBufferId);
     VkPipeline pipeline = VkObject_fromId(pipelineId);
 
-    if (context->textureDecoder && pipelineBindPoint == VK_PIPELINE_BIND_POINT_COMPUTE) TextureDecoder_computeStateUsed(context->textureDecoder, commandBuffer);
+    if (context->textureDecoder && pipelineBindPoint == VK_PIPELINE_BIND_POINT_COMPUTE) TextureDecoder_computeStateUsed(context->textureDecoder, commandBuffer, TEXTURE_DECODER_COMPUTE_PIPELINE);
     vulkanWrapper.vkCmdBindPipeline(commandBuffer, pipelineBindPoint, pipeline);
 }
 
@@ -1463,7 +1463,7 @@ void vt_handle_vkCmdBindDescriptorSets(VkContext* context) {
     uint32_t dynamicOffsets[dynamicOffsetCount];
     vt_unserialize_vkCmdBindDescriptorSets(VK_NULL_HANDLE, NULL, VK_NULL_HANDLE, NULL, NULL, descriptorSets, NULL, dynamicOffsets, context->inputBuffer, &context->memoryPool);
 
-    if (context->textureDecoder && pipelineBindPoint == VK_PIPELINE_BIND_POINT_COMPUTE) TextureDecoder_computeStateUsed(context->textureDecoder, commandBuffer);
+    if (context->textureDecoder && pipelineBindPoint == VK_PIPELINE_BIND_POINT_COMPUTE) TextureDecoder_computeStateUsed(context->textureDecoder, commandBuffer, TEXTURE_DECODER_COMPUTE_DESCRIPTORS);
     vulkanWrapper.vkCmdBindDescriptorSets(commandBuffer, pipelineBindPoint, layout, firstSet, descriptorSetCount, descriptorSets, dynamicOffsetCount, dynamicOffsets);
 }
 
@@ -1945,7 +1945,8 @@ void vt_handle_vkCmdPushConstants(VkContext* context) {
     char values[size];
     vt_unserialize_vkCmdPushConstants(VK_NULL_HANDLE, VK_NULL_HANDLE, NULL, NULL, NULL, values, context->inputBuffer, &context->memoryPool);
 
-    if (context->textureDecoder) TextureDecoder_computeStateUsed(context->textureDecoder, commandBuffer);
+    /* Graphics constants do not occupy application compute bindings. */
+    if (context->textureDecoder && (stageFlags & VK_SHADER_STAGE_COMPUTE_BIT)) TextureDecoder_computeStateUsed(context->textureDecoder, commandBuffer, TEXTURE_DECODER_COMPUTE_CONSTANTS);
     if (stageFlags & VK_SHADER_STAGE_VERTEX_BIT) stageFlags |= VK_SHADER_STAGE_FRAGMENT_BIT;
     vulkanWrapper.vkCmdPushConstants(commandBuffer, layout, stageFlags, offset, size, values);
 }
@@ -2278,7 +2279,7 @@ void vt_handle_vkCmdPushDescriptorSetKHR(VkContext* context) {
     VkWriteDescriptorSet descriptorWrites[descriptorWriteCount];
     vt_unserialize_vkCmdPushDescriptorSetKHR(VK_NULL_HANDLE, NULL, VK_NULL_HANDLE, NULL, NULL, descriptorWrites, context->inputBuffer, &context->memoryPool);
 
-    if (context->textureDecoder && pipelineBindPoint == VK_PIPELINE_BIND_POINT_COMPUTE) TextureDecoder_computeStateUsed(context->textureDecoder, commandBuffer);
+    if (context->textureDecoder && pipelineBindPoint == VK_PIPELINE_BIND_POINT_COMPUTE) TextureDecoder_computeStateUsed(context->textureDecoder, commandBuffer, TEXTURE_DECODER_COMPUTE_PUSH_DESCRIPTORS);
     vulkanWrapper.vkCmdPushDescriptorSet(commandBuffer, pipelineBindPoint, layout, set, descriptorWriteCount, descriptorWrites);
 }
 

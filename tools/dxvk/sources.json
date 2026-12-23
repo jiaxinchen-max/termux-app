@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "dxvk_commit": "e4fd5e9e8d335e8a2c0814829207cbd421f7e40e",
+  "upstream_version": "1.10.3",
+  "async_commit": "80435d945a2a03cc5a5bd773be63a5a351182a4f",
+  "float_fix_commit": "e9a0fec5b3f03c460a8945a6599c99374d6ea614",
+  "source": {
+    "url": "https://codeload.github.com/doitsujin/dxvk/tar.gz/e4fd5e9e8d335e8a2c0814829207cbd421f7e40e",
+    "sha256": "c39ba4750a68b6e70c00d5306740b15112f3326779f5727f1e688284c5e55031"
+  },
+  "patches": [
+    {
+      "file": "patches/0001-dxvk-async-af418dc.patch",
+      "source_url": "https://raw.githubusercontent.com/Sporif/dxvk-async/80435d945a2a03cc5a5bd773be63a5a351182a4f/dxvk-async-af418dc.patch",
+      "sha256": "656ecf6cbe94ec5a4a6a795b23d5bec46675f6204642a940a6a864f828a4e851",
+      "upstream_sha256": "14e9011b9aa40fe3dcc7a248735eec717a525aa2866e2bba5fd6fa5662c3dec0",
+      "adaptation": "Context only: DxvkPipelineManager::m_device is non-const on 1.10.3; added/removed code unchanged."
+    },
+    {
+      "file": "patches/0000-mingw-stateblock-uuid.patch",
+      "source": "Local build-only compile detection for ID3D10StateBlock UUID already defined by current MinGW headers; same in control/fixed.",
+      "sha256": "cdfa55920e8e61c85732ea77fbeab71d89c5b9697f67bfa20a3159ef10e2dd26"
+    },
+    {
+      "file": "patches/0002-dxso-clamp-exp.patch",
+      "source_url": "https://github.com/doitsujin/dxvk/commit/e9a0fec5b3f03c460a8945a6599c99374d6ea614.patch",
+      "sha256": "7ec2cd89f8f91d02a9716e7e11531894016ac4b148c8ced83131b5edebfdf3bd"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": "review_findings_v1",
+  "change_id": "extend-vortek-bionic-wrapper",
+  "plan_revision": 6,
+  "review_type": "DirectSelfReview_NotIndependent",
+  "status": "APPROVED_WITH_VALIDATION_LIMITS",
+  "source_hashes": {
+    "termux-x11/src/main/cpp/lorie/lorie.h": "d036c66e681e35c2bf1278dbbad1db9c41f1183d62feb8d73d169f52978550da",
+    "termux-x11/src/main/cpp/lorie/InitOutput.c": "ec1017f80b2f1ec4b3cb3d3a7c00260d559c393fdcffce15e00090098375acb6",
+    "termux-x11/src/main/cpp/lorie/renderer.c": "32eed9c3cf0efa4208b66ff787d8787a36986681890b2b0639fdb25ac2fac340",
+    "termux-x11/tools/renderer/tests/queue_color_test.c": "d5e19e4ff3d63c2e82d0c6f6edce20395faa1c4d295d1ac812e9e090cbebd183",
+    "tools/renderer/build-queue-color-test.py": "fae910fa63dddf407d8c03f531a06a616ffb17de8253f32568ae023ab1bb1970"
+  },
+  "findings": [],
+  "open_must_fix": 0,
+  "checks": {
+    "only_approved_renderer_consumer_modified_this_iteration": true,
+    "final_root_cursor_draw_unchanged": true,
+    "capability_probe_unchanged_this_iteration": true,
+    "producer_assignments_reviewed_before_memory_barrier": true,
+    "two_producers_recompiled": true,
+    "shared_queue_both_endpoints_rebuilt_locally": true,
+    "no_external_vortek_protocol_change_this_iteration": true,
+    "current_contract_only_no_migration": true
+  },
+  "runtime_evidence": [
+    "194 Mi11 actual queue/draw readback cases passed; same harness on old consumer failed 66",
+    "32 Mi11 capability/error-injection cases passed; all owned handles balanced"
+  ],
+  "limitations": [
+    "Xorg production producer functions source-reviewed, not invoked by standalone tests",
+    "Outer completion fence unchanged and not exercised by locked consumer standalone harness",
+    "Full glibc App menu/3D/colors/exit/relaunch awaits manual new APK installation",
+    "PRoot and Hangover deliberately deferred; Mali unavailable",
+    "Harness strict gate unavailable; review is direct self-review, not independent"
+  ]
+}

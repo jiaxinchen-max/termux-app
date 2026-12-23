@@ -1,0 +1,95 @@
+{
+  "at": "2026-12-23T14:08:27.871708+00:00",
+  "baseline": "d12fee412443e80558d4c5391b02639f05651074",
+  "remote": {
+    "url": "https://api.github.com/repos/jiaxinchen-max/termux-app/git/ref/heads/master-x11-submodule-tmp",
+    "sha": "d12fee412443e80558d4c5391b02639f05651074",
+    "status": "VerifiedPublicRef"
+  },
+  "installed_apk_sha256": "939e221abadfcf5bf3461bb17c7fd4b6b013340a535cb2e099481c9c625bdbb1",
+  "strategy": {
+    "user_instruction": "你这修法不合理,在一个环境修好仔迁移到其他环境",
+    "first_environment": "glibc Wine 10 + Vortek r1 + DXVK 1.10.3-async",
+    "promotion_gate": [
+      "实际游戏画面",
+      "退出",
+      "再次启动"
+    ],
+    "proot_hangover_this_iteration": "NotTouched"
+  },
+  "native_case": {
+    "task": "launch-375054aa-4ae9-416b-bb2a-69a4cc63b446",
+    "result": "BlackScreen_FPS0_AcceptanceFailed",
+    "bc_upload": "BC1 format133 and BC3 format137 select GPU; previous observed CPU storage-source -8 not reproduced in this run",
+    "present": "Actual QueueSubmit, QueuePresentKHR and lorieVulkanBrokerPresentWindowBuffer breakpoint hits",
+    "present_guard": {
+      "stopped_tid": 24732,
+      "windowId": "0x800063",
+      "legacyDrawing": 1,
+      "gpuPresentDisabled": 0,
+      "request_valid": true,
+      "effect": "Guard returns false before queueing frame"
+    },
+    "exit": "ExitedThroughApp_ConfirmedCancelled"
+  },
+  "capability_probe": {
+    "source": "termux-x11/src/main/cpp/lorie/renderer.c:rendererTestCapabilities",
+    "diagnostic_source": "/home/user/workspace/task-state/vortek-state-fix/app-ui-verification/renderer-capability-probe.c",
+    "diagnostic_source_sha256": "5f702d06c627c1dc8b818b34da5a09455ce1899e8c7514c4106468e8dab3251e",
+    "device": "Mi11 Adreno660",
+    "stdout_log": "/home/user/workspace/task-state/vortek-state-fix/app-ui-verification/renderer-capability-probe.log",
+    "results": "original_rgbx pixel=0xffbbccdd expected=0xAADDCCBB legacy=1\nmatched_rgbx pixel=0xffbbccdd expected=0xFFBBCCDD legacy=0\nproduction_rgbx pixel=0xffbbccdd expected=0xFFBBCCDD legacy=0\nmatched_rgba pixel=0xaabbccdd expected=0xAABBCCDD legacy=0\nXlorie: Initialized EGL version 1.5\nXlorie: GLES receives broken pixels. Forcing legacy drawing. 0xFFBBCCDD\nXlorie: Initialized EGL version 1.5\nXlorie: Initialized EGL version 1.5\nXlorie: Initialized EGL version 1.5\n",
+    "cause": "Probe allocates RGBX, writes native word0xAABBCCDD (bytes DD CC BB AA), but expects BGRA-style0xAADDCCBB; correct GL_RGBA RGBX readback is0xFFBBCCDD with alpha1.0",
+    "limits": "Independent probe proves false rejection; corrected full App rendering, colors, exit and relaunch not yet tested"
+  },
+  "scope_status": "RendererCapabilityProbeFollowupPendingPlanningAndProtectedPathApproval",
+  "business_source_changes_this_iteration": false,
+  "apk_built_this_iteration": false,
+  "apk_installed_by_agent": false,
+  "git_stage_commit_push_this_iteration": false,
+  "raw_evidence_directory": "/home/user/workspace/task-state/vortek-state-fix/app-ui-verification",
+  "strict_gate": "Unavailable_MissingRepositoryHarnessFilesAndOpenSpecCLI",
+  "product_consistency": "Pending",
+  "cleanup": {
+    "at": "2026-12-23T14:07:22.326271+00:00",
+    "task_state": "CANCELLED",
+    "scope": "OnlyNativeTwoFilesRestored_AllSevenFilesMatchFreshBackup",
+    "files": {
+      "profiles/f329ec32-2535-4336-9759-b6a24884e8da.properties": {
+        "restored": false,
+        "sha256": "6fb7a6e12d9526c76ddf547c53c1c306534a4bf21a4f2fb415736b78bb96a1f7",
+        "matches_fresh_backup": true
+      },
+      "profiles/native-wine-desktop.properties": {
+        "restored": false,
+        "sha256": "a6ddfb59342e5c34f23d8b7285d5ad5f7f9dc5e4f9008591bea06b297df12d32",
+        "matches_fresh_backup": true
+      },
+      "profiles/f329ec32-2535-4336-9759-b6a24884e8da.last-success.properties": {
+        "restored": false,
+        "sha256": "c1aafa7fd63c08740f0e77b380a306636cfc18543a5e193929c00ca036b1895f",
+        "matches_fresh_backup": true
+      },
+      "profiles/f5b2d461-131e-472e-a16a-38f0382b4307.properties": {
+        "restored": false,
+        "sha256": "acd55407c9c93c53b67c7a0749a38d49b3ee54689c885d1623451d1c90ab929c",
+        "matches_fresh_backup": true
+      },
+      "profiles/d89ed0c2-a401-4051-baf2-c0e6ff49c781.properties": {
+        "restored": true,
+        "sha256": "ef89dd7d190ae7ba550d991bc9f8aba33df8f4374aa3ef30b5e1cc56a70742df",
+        "matches_fresh_backup": true
+      },
+      "profiles/f5b2d461-131e-472e-a16a-38f0382b4307.last-success.properties": {
+        "restored": false,
+        "sha256": "c12392e0e371a32036371e3c3344732d566b1f7a19217596bfe9344b16898e7d",
+        "matches_fresh_backup": true
+      },
+      "profiles/d89ed0c2-a401-4051-baf2-c0e6ff49c781.last-success.properties": {
+        "restored": true,
+        "sha256": "a67baf3ad84493dfec8ff7dc7da32787aeb6e81d3ea8cff9799a701b335c0ca3",
+        "matches_fresh_backup": true
+      }
+    }
+  }
+}

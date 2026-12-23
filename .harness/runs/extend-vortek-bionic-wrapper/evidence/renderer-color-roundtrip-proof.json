@@ -1,0 +1,32 @@
+{
+  "production_renderer_object_sha256": "41f29ae17ba0235337d9b4026757c2cc3988939f12d27ddf9e2b06cc4ecb51b9",
+  "production_sections": {
+    ".text.drawRegion": {
+      "sha256": "d67c71561adaae85027b5bddd98a662bcaa75c530de99f01c9610dbeb163a857",
+      "unchanged_after_globalizing": true
+    },
+    ".text.createProgram": {
+      "sha256": "8a916c99cd7082540d372495351f6a80c65be2f2946f3c26434e25bec0b6efdf",
+      "unchanged_after_globalizing": true
+    },
+    ".rodata.fragmentShaderSrc": {
+      "sha256": "4835a761742850b161193956be5c7f16475078cb01565c8f27f87850f48d5a29",
+      "unchanged_after_globalizing": true
+    },
+    ".rodata.fragmentShaderBgraSrc": {
+      "sha256": "2a20b5177eaa481d01efe3d8ed64336361d2ceb5bbd88753b9f98bec6fe3b3e5",
+      "unchanged_after_globalizing": true
+    },
+    ".rodata.vertexShaderSrc": {
+      "sha256": "68afed8a9282268d44dd984de4eb0b3eaa9500e9f14c18d125caa1b412e58cc2",
+      "unchanged_after_globalizing": true
+    }
+  },
+  "diagnostic_source_sha256": "10233db8409621325aac2f6b37d9afcba56827017d1ca3d088c0119f0f7f0d01",
+  "optimized_static_createProgram_abi": "One fragment-source parameter; vertex source optimized to production constant; inspected llvm-objdump",
+  "scope": "Isolated EGL/GLES/AHB reproducer links production createProgram/drawRegion and exact shader bytes; does not execute Xorg producer, queue or full App pipeline; App screenshots/logs separately establish real failure",
+  "phone_exit_code": 0,
+  "cases": 3,
+  "current_path": "Native RGBA -> copy swap=0 -> RGBX Xorg root -> final swap=1 reproduces R/B reversal",
+  "controls": "copy swap=1 restores native RGB; Xorg BGR content with copy swap=0 and final swap=1 still correct; isolated control only, no implementation"
+}

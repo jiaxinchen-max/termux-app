@@ -22,6 +22,10 @@
     {
       "path": "src/vulkan/wrapper/wrapper_private.h",
       "sha256": "80c11f78a7bd434023de2eeaa9302f332933cfdd7655dbfee707523f29a6b8a6"
+    },
+    {
+      "path": "src/vulkan/wrapper/s3tc.comp",
+      "sha256": "81c9bd4a965ec85ddd5d1126aae97b356dd1b5ae01a63f2974ba6ee65ea677e3"
     }
   ],
   "notes": "Original upstream hashes before local adaptations. bcdec MIT option; compute shaders MIT. wrapper_private.h is a source reference for extracted bc_luts.h only; the whole header and Mesa wrapper are not included or compiled.",
@@ -48,9 +52,13 @@
     "BC6/7 storage-buffer output keeps original linear/sRGB bytes and HDR halves",
     "All workgroup invocations reach the shared-memory barrier, including edge pixels",
     "Reserved modes decode zero, not diagnostic colors",
-    "Only BC6/7 GPU decoders integrated; BC1-5 CPU decoder remains available",
+    "BC1-7 GPU decoding on eligible command/queue paths; CPU decoder remains available for host uploads",
     "LUTs extracted from wrapper_private.h; whole Mesa wrapper not linked",
-    "BC4/5 SNORM endpoint casts explicitly use signed char on ARM"
+    "BC4/5 SNORM endpoint casts explicitly use signed char on ARM",
+    "S3TC block-loading port uses integer bcdec palettes for byte-exact BC1-5 output, preserving SNORM and sRGB bytes",
+    "S3TC edge invocations all reach the shared barrier; BC4 unused channels are zero and alpha is one",
+    "No-FD GPU source copied into private storage at original command position; no change to application buffer usage",
+    "Job-local std140 decode-parameter uniform at binding 3 avoids internal writes to application push constants; graphics-only pushes do not disable compute decoding"
   ],
   "generated_inputs": [
     {

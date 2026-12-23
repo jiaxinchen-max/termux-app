@@ -1,0 +1,10 @@
+{
+  "url": "https://de.shopee.io/api/platform/agent_task/v1/sandbox_proxy/task/2132456807624601600/port/37245/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "serverLocalGetStatus": 200,
+  "contentType": "application/vnd.android.package-archive",
+  "contentDisposition": "attachment; filename=\"termux-app_apt-android-7-debug_arm64-v8a.apk\"",
+  "bytes": 55427235,
+  "sha256": "939e221abadfcf5bf3461bb17c7fd4b6b013340a535cb2e099481c9c625bdbb1",
+  "zipMagic": "504b0304",
+  "publicProxyVerification": "RequiresAuthenticatedUserBrowser_LocalBytesVerified"
+}

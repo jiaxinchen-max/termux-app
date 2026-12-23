@@ -58,7 +58,7 @@ public class ComponentCatalogProjectionTest {
     }
 
     @Test
-    public void displayNamesFollowComponentUnderscoreVersion() throws Exception {
+    public void glibcAndRootfsRuntimeNamesFollowComponentUnderscoreVersion() throws Exception {
         // Selectable runtimes retain the component/version label. Internal images and
         // prefix assets use descriptive names and are covered by readable-identity checks.
         for (ComponentDescriptor descriptor : bundledIndex().getComponents()) {
@@ -69,6 +69,10 @@ public class ComponentCatalogProjectionTest {
                 assertFalse(indexHasFamily(descriptor));
                 continue;
             }
+            // Shared DirectX/OpenGL components use their upstream release labels.
+            // Their identities are covered below and by the family-specific tests.
+            if (!(id.startsWith("glibc_") || id.startsWith("rootfs_") ||
+                    id.equals("virgl-mesa") || id.equals("wined3d"))) continue;
             String expectedPrefix = id.replaceFirst("^(glibc|rootfs)_", "");
             String name = descriptor.getDisplayName();
             assertTrue(id + " -> " + name, name.matches("[a-z0-9-]+_[0-9][0-9A-Za-z.-]*"));

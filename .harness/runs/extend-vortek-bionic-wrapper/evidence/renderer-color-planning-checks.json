@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-23T14:43:47.806796+00:00",
+  "git_diff_check": "Passed",
+  "json_parse": "Passed",
+  "strict_gate": "Unavailable",
+  "openspec_cli": "Unavailable",
+  "business_source_edited_this_turn": false,
+  "planning_review": "DirectSelfReview_NoOpenMustFix_NotIndependent",
+  "approval": "Pending_Revision6",
+  "actual_screenshot": "/home/user/workspace/artifacts/vortek-rgbx-validation/vortek-current.png",
+  "earlier_reference": "/home/user/workspace/artifacts/vortek-rgbx-validation/turnip-earlier-reference.png"
+}

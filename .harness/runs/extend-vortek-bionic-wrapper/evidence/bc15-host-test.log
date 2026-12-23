@@ -1,0 +1,48 @@
+termux-x11/src/main/cpp/third_party/vortek/winlator/src/arrays.c: In function ‘ArrayMap_put’:
+termux-x11/src/main/cpp/third_party/vortek/winlator/src/arrays.c:358:34: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+  358 |     arrayMap->entries[index].key = key;
+      |                                  ^
+Vortek: BC upload format=131 target=37 decoder=GPU
+Vortek: BC upload format=132 target=43 decoder=GPU
+Vortek: BC upload format=133 target=37 decoder=GPU
+Vortek: BC upload format=134 target=43 decoder=GPU
+Vortek: BC upload format=135 target=37 decoder=GPU
+Vortek: BC upload format=136 target=43 decoder=GPU
+Vortek: BC upload format=137 target=37 decoder=GPU
+Vortek: BC upload format=138 target=43 decoder=GPU
+Vortek: BC upload format=139 target=37 decoder=GPU
+Vortek: BC upload format=140 target=38 decoder=GPU
+Vortek: BC upload format=141 target=37 decoder=GPU
+Vortek: BC upload format=142 target=38 decoder=GPU
+Vortek: BC upload format=143 target=97 decoder=GPU
+Vortek: BC upload format=144 target=97 decoder=GPU
+Vortek: BC upload format=145 target=37 decoder=GPU
+Vortek: BC upload format=146 target=43 decoder=GPU
+Vortek: BC upload format=131 target=37 decoder=CPU
+Vortek: BC upload format=132 target=43 decoder=CPU
+Vortek: BC upload format=133 target=37 decoder=CPU
+Vortek: BC upload format=134 target=43 decoder=CPU
+Vortek: BC upload format=135 target=37 decoder=CPU
+Vortek: BC upload format=136 target=43 decoder=CPU
+Vortek: BC upload format=137 target=37 decoder=CPU
+Vortek: BC upload format=138 target=43 decoder=CPU
+Vortek: BC upload format=139 target=37 decoder=CPU
+Vortek: BC upload format=140 target=38 decoder=CPU
+Vortek: BC upload format=141 target=37 decoder=CPU
+Vortek: BC upload format=142 target=38 decoder=CPU
+Vortek: BC upload format=143 target=97 decoder=CPU
+Vortek: BC upload format=144 target=97 decoder=CPU
+Vortek: BC upload format=145 target=37 decoder=CPU
+Vortek: BC upload format=146 target=43 decoder=CPU
+Vortek: BC buffer failed stage=buffer-map result=-5 bytes=256 host=1 memory_type=0
+Vortek: BC upload failed stage=output-buffer result=-5 format=133 decoder=CPU queue_flags=0xf level=0 simultaneous=1 compute_used=0 offset=0 source_bytes=32 output_bytes=256
+Vortek: BC upload failed stage=source-fd-missing result=-5 format=133 decoder=CPU queue_flags=0xf level=0 simultaneous=1 compute_used=0 offset=0 source_bytes=32 output_bytes=256
+Vortek: BC upload failed stage=source-binding-missing result=-5 format=133 decoder=CPU queue_flags=0xf level=0 simultaneous=1 compute_used=0 offset=0 source_bytes=32 output_bytes=256
+Vortek: BC upload failed stage=source-range result=-5 format=133 decoder=CPU queue_flags=0xf level=0 simultaneous=1 compute_used=0 offset=0 source_bytes=32 output_bytes=256
+Vortek: BC upload failed stage=source-fd-missing result=-5 format=133 decoder=CPU queue_flags=0x4 level=0 simultaneous=0 compute_used=0 offset=0 source_bytes=32 output_bytes=256
+Vortek: BC buffer failed stage=buffer-allocate result=-2 bytes=256 host=1 memory_type=0
+Vortek: BC buffer failed stage=buffer-allocate result=-2 bytes=16 host=0 memory_type=0
+Vortek: BC CPU source is GPU-written; no valid CPU upload path format=0
+Vortek: BC upload failed stage=source-map result=-5 format=0 decoder=CPU queue_flags=0xf level=0 simultaneous=1 compute_used=0 offset=0 source_bytes=0 output_bytes=0
+GPU=llvmpipe (LLVM 19.1.7, 256 bits)
+PASS 123 upload cases, CPU/GPU byte comparisons, late host writes, resubmit, mips/arrays/3D/edges/stride, compressed readback and image copy (v1/v2), secondary/compute-state/parallel CPU, cleanup

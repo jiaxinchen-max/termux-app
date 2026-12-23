@@ -40,3 +40,67 @@ APK 在本地实际重编 native 后构建，组件／构建依赖按既有约�
 无 HTTP 合同变化，api_docs 为 N/A。用户可见兼容能力变化，product_docs 为 Required，目标 `docs/product/wine-runtime.md`，最终验收前保持 Pending。
 
 本版修订后的具体提案及受保护范围已获用户确认，按本轮“移植缺少部分”指令实施；实现和验证结果见运行台账。仓库缺少 Harness 引导、严格门禁及 OpenSpec CLI，不声称缺失设施已经运行。
+
+## BC1～BC5 上传修复：已批准增补（2026-12-23）
+
+用户以“就照你说的来”确认《DXVK 1.10.3 与 Vortek 适配研究》的实施范围。当前基线和远端分支均为 `d12fee412443e80558d4c5391b02639f05651074`，保持当前 detached HEAD，不修改无关子模块工作。
+
+补齐 BC 上传失败分阶段日志与 BC1～BC5 GPU 解码，保持 1.10.3 同步机制、现有 BC6H／BC7 及固定客户端协议。新增 shader 适配 SNORM、sRGB、alpha 和边缘同步；复用现有私有输入复制机制。无 FD 的 GPU 源无需 CPU 映射。未满足 compute／命令状态条件的上传明确保留执行边界，不伪报全部组合可用。既有 -5 日志不足以断言首个失败分支，通过诊断和真实设备测试补证。
+
+受保护范围仍为当前解码／shader、必要生命周期和本地 native 构建，风险、回滚同既有设计。用户本次确认覆盖研究报告中的修改与验证；没有新增 Git 推送、公开发布或 APK 自动安装授权。无 HTTP 合同变化，api_docs=N/A；product_docs 仍 Required/Pending，最终验收前不更新规范性产品声明。不考虑旧数据兼容。
+
+## App黑屏后的状态修复（用户“修复发现的问题”已授权）
+
+三种Wine现场均在BC3、compute_used=1时进入被禁止的CPU storage源路径，返回-8。源码确认图形push constants被无条件记为compute状态，以及secondary执行后将已失效状态永久标为占用；修正这两处过度约束，保留真正compute绑定／常量／push descriptor的保护。日志补充占用原因，不能将上述源码缺陷断言为现场唯一触发点。
+
+本轮沿用已批准受保护范围，只修改解码状态跟踪和直接相关请求处理器、回归与台账；不改RPC协议或图形组件选择，不允许CPU读取GPU生成源。通过真实序列化请求、BC3无FD storage源、后续图形绘制及有效compute状态保护测试；本地重编native和原名APK。用户手动安装后才能继续完整App验收。本轮未授权暂存、提交或推送，不考虑旧数据兼容。基线与远端已重新只读核对同为d12fee412443e80558d4c5391b02639f05651074。
+
+状态修复执行中真实绘制对照进一步确认：原内部compute push constants会破坏应用先前图形常量。将BC1～7解码参数改为job私有uniform buffer，不进行应用状态保存重放；沿用本轮已授权的解码与状态完整性修复范围。
+
+## 修订五：先修通 glibc，再推广（用户已批准）
+
+用户要求先在一个环境修好再迁移。验收顺序调整为仅固定 glibc Wine 10 + Vortek r1 + DXVK 1.10.3-async，先通过古剑奇谭二实际出画面、退出及再次启动，再验证普通 PRoot Wine，最后验证 ARM64 Hangover。此前三种环境的失败记录保留为历史证据，不能当成本轮结果。
+
+最新已安装 APK 的 glibc 实测仍黑屏、FPS 0；BC1／BC3 已选择 GPU 解码，实测命中 QueuePresentKHR 和 Xorg 呈现入口。断点确认 legacyDrawing=1、gpuPresentDisabled=0，现有保护分支直接拒绝呈现。进一步从当前 rendererTestCapabilities 提取原函数在小米11执行：分配的是 RGBX，写入0xAABBCCDD后读回0xFFBBCCDD，属于正确的RGBX结果，却被BGRA式预期0xAADDCCBB误判。仅在隔离诊断程序纠正预期后 legacy=0；增加真实root所用GPU_FRAMEBUFFER usage及RGBA对照也通过，无GL错误。这只证明检测错误，尚未证明游戏修复。
+
+拟新增受保护范围仅为 lorie/renderer.c 的能力检测及直接测试：按实际RGBX格式和不透明alpha验证像素，保留真实分配／导入／FBO／GL错误的失败处理，所有初始化失败均关闭AHB路径并完整清理。保留呈现入口保护，不强制AHB、不删除legacy检查、不新建FD读回呈现，也不改RPC、Wine安装、控制器或三个环境的启动架构。若实际游戏仍暴露其他问题，先取得新证据，再确定必要范围。
+
+这项renderer修复超出此前已批准的解码／请求处理器范围；本节、设计第十一节、增补规格和任务8已由用户以“批准”确认；仅实施该范围。回滚仅撤销本次检测函数和测试、重编native/APK。风险为AHB能力误判及颜色错误，必须先做真实格式／错误路径测试，再由用户手动安装原名无testOnly APK，完成glibc游戏与颜色方向检查后才继续其他环境。api_docs=N/A；product_docs Required/Pending不变。
+
+修订五授权记录：用户以“批准”确认上述具体方案及renderer.c检测函数新增受保护范围；开始实施。未授权暂存、提交、推送或自动安装APK。
+
+## 修订六：区分Vulkan颜色与Xorg像素编码（已批准）
+
+用户已安装RGBX修复APK，散列3c2b22e2e1b8018a1934b02710969d99756c2c05ff15c05375bcdf0b9d4e0615与交付一致。在固定glibc Wine10 + Vortek r1 + DXVK1.10.3-async中，两次通过App启动均显示片头和主菜单，RGBX检测为legacy=0，两次从App退出均完成。方向、文字和居中比例未见异常，但主菜单红蓝通道反转，未进入3D关卡，整体验收失败；未推进PRoot或Hangover。
+
+现场拷贝日志swizzle=0，Vortek的规范RGBA采样颜色被直接写入Xorg RGBX缓冲区；最终上屏按Xorg字节约定执行.bgra，形成红蓝互换。直接链接当前生产renderer对象的drawRegion及原始shader，在小米11使用真实RGBA/RGBX AHB读回复现红变蓝、蓝变红和非对称颜色反转；只在隔离对照的Vulkan拷贝阶段转换颜色后恢复，普通Xorg像素的最终转换仍正确。该诊断不等于完整队列修复或游戏通过，证据见运行台账evidence/renderer-rgbx-app-validation.json。
+
+拟明确区分本地GPU拷贝任务的来源像素约定：普通Xorg pixmap与Vortek原生Vulkan图像分别写入来源标记，消费者按来源语义和目标缓冲格式选择转换，保留普通Xorg及最终上屏行为。不仅凭源/目标AHB存储格式推断内容，不全局关闭最终.bgra。新增受保护范围限定为lorie.h的LorieGpuCopyEntry、InitOutput.c的两个拷贝生产入口及renderer.c的队列消费函数与直接测试。此范围超出修订五，现已由用户“批准执行”确认并实施，授权记录见台账。
+
+本地共享内存任务结构随同一APK的Xorg/renderer一起重编，应用重新启动使用当前结构；不添加旧结构识别、迁移或兼容。固定Vortek客户端、外部请求协议及其ring buffer、组件资源、Wine架构、能力检测和最终root颜色解释保持不变。回归真实AHB颜色、两类来源交替复用队列、部分矩形、偏移、重复呈现和退出；本地重编原名无testOnly APK，由用户手动安装，仍先验收glibc。风险为颜色转换次数错误、共享结构布局及普通Xorg/Turnip回归，回滚仅撤销本节新增实现并共同重编两端。api_docs=N/A；product_docs Required/Pending，严格门禁Unavailable。
+
+修订六授权记录：用户以“批准执行”确认本节方案及新增受保护范围，开始实施及真机独立回归、本地APK构建；未授权暂存、提交、推送或自动安装APK。
+
+## 修订七：古剑奇谭二黑地面与旧版DXVK浮点语义（规划中，待确认）
+
+修订六APK已由用户手动安装且散列一致，glibc Wine10 + Vortek r1 + DXVK1.10.3-async可显示颜色正常的主菜单并进入“乐宅·偃甲房”，但地面、人物和部分近景发黑，整体验收失败。固定Wine、DXVK、分辨率和存档，仅从App切换至Turnip v6.6后仍复现同样黑地面；切换驱动时启动链路自动加入该驱动所需的既有Zink环境，完整差异已记录，不能声称所有环境变量逐字节相同。用户另报告v6.5也有类似问题；本轮未独立复验v6.5。
+
+上游DXVK问题3838在相同场景展示了高度吻合的黑地面，修复PR3839已于2024-02-06合并，提交e9a0fec5b3f03c460a8945a6599c99374d6ea614在启用快速D3D9浮点仿真时，为Exp/ExpP结果增加NMin(FLT_MAX)。固定官方1.10.3源码在这两个分支没有该处理；Async补丁不涉及DXSO编译器。这是强关联证据，尚未用当前实际DLL回移前后对照证明现场根因，不宣称补丁已经解决。
+
+进一步保留Turnip v6.6，仅通过App改回GPLAsync2.7.1-1，加载同一存档后地板、人物和室内物件正常。实际版本由新鲜任务stdout和prefix/组件DLL散列一致证明，游戏目录的旧d3d9日志未更新，不能当作当前版本证据。这确认旧DXVK组合是影响因素，但两版本差异不止Exp补丁，仍须最小回移对照。
+
+拟保持Vortek及DXVK1.10.3路线，回移这一局部编译器修正，保留Async实现及Vulkan能力检查。新增范围为可追溯DXVK组件构建/补丁、直接D3D9浮点回归和既有组件索引元数据；不通过虚报扩展让新版DXVK启动，不对全部Vulkan shader全局改写Exp。组件继续使用既有ID和归档文件名，以当前版本号/散列准确描述新载荷，不做旧数据迁移或安装兼容。新增组件内容构建在远端，APK仅在确需更新索引时于本地构建，用户手动安装。
+
+先用旧DLL/候选DLL在同一Vortek环境验证指数溢出、零乘、有限值及颜色，再通过实际App加载同一存档验证地面、人物、颜色、退出及再次启动。若不能修复现场，则保持失败结论，保存结果并重新定位；不扩大修正范围。glibc完整通过前不推进PRoot/Hangover。api_docs=N/A，product_docs Required/Pending，目标仍为docs/product/wine-runtime.md；严格门禁Unavailable。修订七尚无实施或发布授权。
+
+## 修订八：DXVK 2.3.1 的 Vortek 专项适配（用户已确认实施）
+
+用户改选较新版适配路线，并以“那就假设支持吧，开始实施”确认先前说明的 DXVK 2.3.1 起点、空资源替代及缓冲访问处理方案。本修订替代修订七的 1.10.3 回移路线；假设是实验起点，不能当作设备验证结果。固定官方 2.3.1 提交 037d0fa1ad093065b18dad968d5898cbcd143e0e，保留已包含的古剑二指数修正。先构建独立 D3D9 专项组件，不覆盖正式组件、不改既有游戏配置、不发布未经验证的索引。
+
+实现范围为可追溯源码和依赖、D3D9 专项构建开关、真实零资源替代、按实际支持启用 robustness2、直接能力探针与绘制回归。缺少真实替代的描述符类型或其他必需能力须明确失败，不能把支持位伪造为 true。同步和动态渲染必须查询并实际验证，不能从 API 版本或扩展名称推断。先远端构建 PE32/PE64 组件，在小米11 glibc Wine10 + Vortek 的隔离测试中验证。无 HTTP 变更，api_docs=N/A；产品文档 Required/Pending。保留已有全部未提交工作；没有新增 Git 操作、公开发布或自动安装 APK 授权。
+
+## DXVK 1.10.3 最小补丁恢复实施（修订九，已授权）
+
+用户在新版 DXVK 受设备真实能力阻挡后要求“那就给1.13打补丁吧”。结合已反复验证的版本和修订七方案，按 1.10.3-async 恢复最小回移；已向用户明示该版本解释。此指令批准现有修订七源码、远端构建和隔离验证范围，修订八保留为失败实验记录，不再作为当前实施路线。
+
+只回移上游 e9a0fec5 的 Exp/ExpP 浮点限制，保留 Async 和旧版 Vulkan 要求。固定源码、匹配的 Async 补丁与散列；先构建无修复/有修复两组 PE32/PE64 DLL，做运行期输入 GPU 读回对照，再在 glibc Wine10 + Vortek 实际游戏验收。工具放在 tools/dxvk/；不增加旧数据兼容。不把组件发布、Git 推送、用户 APK 安装算入本次授权。无 HTTP 变化，产品文档仍 Required/Pending，严格门禁缺失仍 Unavailable。

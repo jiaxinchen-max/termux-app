@@ -359,111 +359,166 @@ void rendererSetExternalBufferMode(bool enabled) {
 }
 
 void rendererTestCapabilities(int* legacy_drawing) {
-    // Some devices do not support sampling from HAL_PIXEL_FORMAT_BGRA_8888, here we are checking it.
+    const bool legacyRequested = *legacy_drawing != 0;
     const EGLint imageAttributes[] = {EGL_IMAGE_PRESERVED_KHR, EGL_TRUE, EGL_NONE};
-    EGLint numConfigs;
-    EGLClientBuffer clientBuffer;
-    EGLImageKHR img;
-    EGLint major, minor;
-    AHardwareBuffer *new = NULL;
-    int status;
-    AHardwareBuffer_Desc d0 = {
-            .width = 64,
-            .height = 64,
-            .layers = 1,
-            .usage = AHARDWAREBUFFER_USAGE_GPU_SAMPLED_IMAGE | AHARDWAREBUFFER_USAGE_CPU_WRITE_OFTEN | AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN,
-            .format = AHARDWAREBUFFER_FORMAT_R8G8B8X8_UNORM
+    const EGLint pbufferAttributes[] = {EGL_WIDTH, 64, EGL_HEIGHT, 64, EGL_NONE};
+    const uint32_t points[][2] = {{0, 0}, {17, 31}};
+    const uint8_t colors[][4] = {{0xDD, 0xCC, 0xBB, 0xAA}, {0x78, 0x56, 0x34, 0x12}};
+    AHardwareBuffer_Desc description = {
+        .width = 64, .height = 64, .layers = 1,
+        .usage = AHARDWAREBUFFER_USAGE_GPU_SAMPLED_IMAGE |
+                 AHARDWAREBUFFER_USAGE_GPU_FRAMEBUFFER |
+                 AHARDWAREBUFFER_USAGE_CPU_WRITE_OFTEN |
+                 AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN,
+        .format = AHARDWAREBUFFER_FORMAT_R8G8B8X8_UNORM,
     };
+    AHardwareBuffer *hardwareBuffer = NULL;
+    EGLImageKHR image = EGL_NO_IMAGE_KHR;
+    EGLContext testContext = EGL_NO_CONTEXT;
+    EGLSurface testSurface = EGL_NO_SURFACE;
+    EGLDisplay previousDisplay = eglGetCurrentDisplay();
+    EGLContext previousContext = eglGetCurrentContext();
+    EGLSurface previousDraw = eglGetCurrentSurface(EGL_DRAW);
+    EGLSurface previousRead = eglGetCurrentSurface(EGL_READ);
+    EGLenum previousApi = eglQueryAPI();
+    EGLint attributes[sizeof(configAttribs) / sizeof(configAttribs[0])];
+    EGLConfig testConfig = NULL;
+    EGLint numConfigs = 0, major, minor;
+    GLuint framebuffer = 0, texture = 0;
+    void *pixels = NULL;
+    bool locked = false, current = false, apiBound = false, passed = false;
+    const char *stage = "eglGetDisplay";
+    int status = 0;
 
-    if (egl_display == EGL_NO_DISPLAY) {
+    // Fail closed. RGBX stores RGB bytes unchanged and always reads alpha as 1,
+    // regardless of the X byte written by the CPU. It is not a BGRA buffer.
+    *legacy_drawing = 1;
+    if (egl_display == EGL_NO_DISPLAY)
         egl_display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
-        if (egl_display == EGL_NO_DISPLAY)
-            return vprintEglError("Got no EGL display", __LINE__);
-    }
-
+    if (egl_display == EGL_NO_DISPLAY)
+        goto cleanup;
+    stage = "eglInitialize";
     if (eglInitialize(egl_display, &major, &minor) != EGL_TRUE)
-        return vprintEglError("Unable to initialize EGL", __LINE__);
+        goto cleanup;
+    stage = "eglBindAPI";
+    if (eglBindAPI(EGL_OPENGL_ES_API) != EGL_TRUE)
+        goto cleanup;
+    apiBound = true;
 
-    loge("Xlorie: Initialized EGL version %d.%d\n", major, minor);
-    eglBindAPI(EGL_OPENGL_ES_API);
+    stage = "AHardwareBuffer_allocate";
+    status = AHardwareBuffer_allocate(&description, &hardwareBuffer);
+    if (status != 0 || !hardwareBuffer)
+        goto cleanup;
+    AHardwareBuffer_describe(hardwareBuffer, &description);
+    stage = "AHardwareBuffer_description";
+    if (description.width != 64 || description.height != 64 || description.layers != 1 ||
+        description.stride < description.width ||
+        description.format != AHARDWAREBUFFER_FORMAT_R8G8B8X8_UNORM)
+        goto cleanup;
+    stage = "AHardwareBuffer_lock";
+    status = AHardwareBuffer_lock(hardwareBuffer, AHARDWAREBUFFER_USAGE_CPU_WRITE_OFTEN |
+                                 AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN, -1, NULL, &pixels);
+    if (status != 0)
+        goto cleanup;
+    locked = true;
+    if (!pixels)
+        goto cleanup;
+    for (unsigned i = 0; i < 2; i++)
+        memcpy((uint8_t *) pixels + 4 * (points[i][1] * description.stride + points[i][0]),
+               colors[i], sizeof(colors[i]));
+    stage = "AHardwareBuffer_unlock";
+    status = AHardwareBuffer_unlock(hardwareBuffer, NULL);
+    if (status != 0)
+        goto cleanup;
+    locked = false;
 
-    status = AHardwareBuffer_allocate(&d0, &new);
-    if (status != 0 || new == NULL) {
-        loge("Failed to allocate native buffer (%p, error %d)", new, status);
-        loge("Forcing legacy drawing");
-        *legacy_drawing = 1;
-        return;
-    }
+    stage = "eglGetNativeClientBufferANDROID";
+    EGLClientBuffer clientBuffer = eglGetNativeClientBufferANDROID(hardwareBuffer);
+    if (!clientBuffer)
+        goto cleanup;
+    stage = "eglCreateImageKHR";
+    image = eglCreateImageKHR(egl_display, EGL_NO_CONTEXT, EGL_NATIVE_BUFFER_ANDROID,
+                              clientBuffer, imageAttributes);
+    if (image == EGL_NO_IMAGE_KHR)
+        goto cleanup;
+    // Do not change the window renderer's shared EGL configuration.
+    memcpy(attributes, configAttribs, sizeof(attributes));
+    attributes[1] = EGL_PBUFFER_BIT;
+    stage = "eglChooseConfig";
+    if (eglChooseConfig(egl_display, attributes, &testConfig, 1, &numConfigs) != EGL_TRUE ||
+        numConfigs < 1)
+        goto cleanup;
+    stage = "eglCreateContext";
+    testContext = eglCreateContext(egl_display, testConfig, EGL_NO_CONTEXT, ctxattribs);
+    if (testContext == EGL_NO_CONTEXT)
+        goto cleanup;
+    stage = "eglCreatePbufferSurface";
+    testSurface = eglCreatePbufferSurface(egl_display, testConfig, pbufferAttributes);
+    if (testSurface == EGL_NO_SURFACE)
+        goto cleanup;
+    stage = "eglMakeCurrent";
+    if (eglMakeCurrent(egl_display, testSurface, testSurface, testContext) != EGL_TRUE)
+        goto cleanup;
+    current = true;
 
-    uint32_t *pixels;
-    if (AHardwareBuffer_lock(new, AHARDWAREBUFFER_USAGE_CPU_WRITE_OFTEN | AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN, -1, NULL, (void **) &pixels) == 0) {
-        pixels[0] = 0xAABBCCDD;
-        AHardwareBuffer_unlock(new, NULL);
-    } else {
-        loge("Failed to lock native buffer (%p, error %d)", new, status);
-        loge("Forcing legacy drawing");
-        *legacy_drawing = 1;
-        AHardwareBuffer_release(new);
-        return;
-    }
-
-    clientBuffer = eglGetNativeClientBufferANDROID(new);
-    if (!clientBuffer) {
-        *legacy_drawing = 1;
-        AHardwareBuffer_release(new);
-        return vprintEglError("Failed to obtain EGLClientBuffer from AHardwareBuffer, forcing legacy drawing", __LINE__);
-    }
-
-    if (!(img = eglCreateImageKHR(egl_display, EGL_NO_CONTEXT, EGL_NATIVE_BUFFER_ANDROID, clientBuffer, imageAttributes))) {
-        loge("Failed to obtain EGLImageKHR from EGLClientBuffer");
-        loge("Forcing legacy drawing");
-        *legacy_drawing = 1;
-        AHardwareBuffer_release(new);
-    } else {
-        // For some reason all devices I checked had no GL_EXT_texture_format_BGRA8888 support, but some of them still provided BGRA extension.
-        // EGL does not provide functions to query texture format in runtime.
-        // Workarounds are less performant but at least they let us use Termux:X11 on devices with missing BGRA support.
-        // We handle two cases.
-        // If resulting texture has BGRA format but still drawing RGBA we should flip format to RGBA and flip pixels manually in shader.
-        // In the case if for some reason we can not use HAL_PIXEL_FORMAT_BGRA_8888 we should fallback to legacy drawing method (uploading pixels via glTexImage2D).
-        configAttribs[1] = EGL_PBUFFER_BIT;
-        EGLConfig checkcfg = 0;
-        GLuint fbo = 0, texture = 0;
-        if (eglChooseConfig(egl_display, configAttribs, &checkcfg, 1, &numConfigs) != EGL_TRUE)
-            return vprintEglError("check eglChooseConfig failed", __LINE__);
-
-        EGLContext testctx = eglCreateContext(egl_display, checkcfg, NULL, ctxattribs);
-        if (testctx == EGL_NO_CONTEXT)
-            return vprintEglError("check eglCreateContext failed", __LINE__);
-
-        const EGLint pbufferAttributes[] = {
-                EGL_WIDTH, 64,
-                EGL_HEIGHT, 64,
-                EGL_NONE,
-        };
-        EGLSurface checksfc = eglCreatePbufferSurface(egl_display, checkcfg, pbufferAttributes);
-
-        if (eglMakeCurrent(egl_display, checksfc, checksfc, testctx) != EGL_TRUE)
-            return vprintEglError("check eglMakeCurrent failed", __LINE__);
-
-        glActiveTexture(GL_TEXTURE0); checkGlError();
-        glGenTextures(1, &texture); checkGlError();
-        bindTexture(texture);
-        glEGLImageTargetTexture2DOES(GL_TEXTURE_2D, img); checkGlError();
-        glGenFramebuffers(1, &fbo); checkGlError();
-        glBindFramebuffer(GL_FRAMEBUFFER, fbo); checkGlError();
-        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0); checkGlError();
-        uint32_t pixel[64*64];
-        glReadPixels(0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, &pixel); checkGlError();
-        if (pixel[0] != 0xAADDCCBB) {
-            log("Xlorie: GLES receives broken pixels. Forcing legacy drawing. 0x%X\n", pixel[0]);
-            *legacy_drawing = 1;
+    stage = "GL texture import";
+    glActiveTexture(GL_TEXTURE0);
+    glGenTextures(1, &texture);
+    bindTexture(texture);
+    glEGLImageTargetTexture2DOES(GL_TEXTURE_2D, image);
+    if (!texture || glGetError() != GL_NO_ERROR)
+        goto cleanup;
+    stage = "GL framebuffer";
+    glGenFramebuffers(1, &framebuffer);
+    glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
+    if (!framebuffer || glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE ||
+        glGetError() != GL_NO_ERROR)
+        goto cleanup;
+    stage = "RGBX pixel readback";
+    for (unsigned i = 0; i < 2; i++) {
+        uint8_t pixel[4] = {0};
+        glReadPixels(points[i][0], points[i][1], 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel);
+        if (glGetError() != GL_NO_ERROR || memcmp(pixel, colors[i], 3) != 0 || pixel[3] != 0xFF) {
+            log("Xlorie: RGBX probe pixel (%u,%u) received %02X%02X%02X%02X, expected %02X%02X%02XFF\n",
+                points[i][0], points[i][1], pixel[0], pixel[1], pixel[2], pixel[3],
+                colors[i][0], colors[i][1], colors[i][2]);
+            goto cleanup;
         }
-        eglMakeCurrent(egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
-        eglDestroyContext(egl_display, testctx);
-        eglDestroyImageKHR(egl_display, img);
-        eglDestroySurface(egl_display, checksfc);
-        AHardwareBuffer_release(new);
+    }
+    passed = true;
+
+cleanup:
+    if (!passed)
+        loge("Xlorie: RGBX AHardwareBuffer probe failed at %s (status=%d EGL=0x%x); using legacy drawing\n",
+             stage, status, eglGetError());
+    if (current) {
+        if (framebuffer) glDeleteFramebuffers(1, &framebuffer);
+        if (texture) glDeleteTextures(1, &texture);
+    }
+    if (apiBound && eglBindAPI(previousApi) != EGL_TRUE) {
+        loge("Xlorie: Unable to restore EGL API after RGBX probe\n");
+        passed = false;
+    }
+    if (current) {
+        EGLBoolean restored = previousContext != EGL_NO_CONTEXT
+            ? eglMakeCurrent(previousDisplay, previousDraw, previousRead, previousContext)
+            : eglMakeCurrent(egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+        if (restored != EGL_TRUE) {
+            loge("Xlorie: Unable to restore EGL context after RGBX probe\n");
+            eglMakeCurrent(egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+            passed = false;
+        }
+    }
+    if (testSurface != EGL_NO_SURFACE) eglDestroySurface(egl_display, testSurface);
+    if (testContext != EGL_NO_CONTEXT) eglDestroyContext(egl_display, testContext);
+    if (image != EGL_NO_IMAGE_KHR) eglDestroyImageKHR(egl_display, image);
+    if (locked) AHardwareBuffer_unlock(hardwareBuffer, NULL);
+    if (hardwareBuffer) AHardwareBuffer_release(hardwareBuffer);
+    if (passed) {
+        log("Xlorie: RGBX AHardwareBuffer probe passed (format=%u stride=%u legacy=%d)\n",
+            description.format, description.stride, legacyRequested);
+        *legacy_drawing = legacyRequested;
     }
 }
 
@@ -781,11 +836,16 @@ static uint64_t rendererApplyPendingGpuCopiesLocked(void) {
                 float u1 = (float) r.x2 / srcUvDivisor;
                 float v0 = (float) r.y1 / (float) srcDesc->height;
                 float v1 = (float) r.y2 / (float) srcDesc->height;
-                // Only swap channels if src/dst storage formats actually differ.
-                uint8_t needsSwizzle = LorieBuffer_isRgba(src) != LorieBuffer_isRgba(dst);
-                log("rendererApplyPendingGpuCopies: rect (%d,%d)-(%d,%d) off=(%d,%d) -> ndc=(%.3f,%.3f)-(%.3f,%.3f) uv=(%.3f,%.3f)-(%.3f,%.3f) srcTex=%u dstTex=%u swizzle=%d\n",
+                // Vulkan textures sample canonical RGBA, including BGRA EGLImages.
+                // Encode those colors for Xorg's BGR content in an RGBA/RGBX target;
+                // the existing final display swizzle will then recover the colors.
+                // Ordinary Xorg copies already carry that content convention.
+                uint8_t needsSwizzle = entry.sourceEncoding == LORIE_GPU_COPY_VULKAN_COLORS
+                    ? LorieBuffer_isRgba(dst)
+                    : LorieBuffer_isRgba(src) != LorieBuffer_isRgba(dst);
+                log("rendererApplyPendingGpuCopies: rect (%d,%d)-(%d,%d) off=(%d,%d) -> ndc=(%.3f,%.3f)-(%.3f,%.3f) uv=(%.3f,%.3f)-(%.3f,%.3f) srcTex=%u dstTex=%u sourceEncoding=%u swizzle=%d\n",
                     r.x1, r.y1, r.x2, r.y2, entry.xOff, entry.yOff, x0, y0, x1, y1, u0, v0, u1, v1,
-                    LorieBuffer_getGLTextureId(src), LorieBuffer_getGLTextureId(dst), needsSwizzle);
+                    LorieBuffer_getGLTextureId(src), LorieBuffer_getGLTextureId(dst), entry.sourceEncoding, needsSwizzle);
                 drawRegion(0, x0, y0, x1, y1, u0, v0, u1, v1, needsSwizzle);
             }
         }

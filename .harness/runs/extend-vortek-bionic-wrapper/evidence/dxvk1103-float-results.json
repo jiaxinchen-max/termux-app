@@ -1,0 +1,1025 @@
+{
+  "complete": true,
+  "records": [
+    {
+      "phase": "control",
+      "arch": "i686",
+      "mode": "true",
+      "cases": [
+        {
+          "name": "exp-vector-finite",
+          "expected": "ff8040bf",
+          "actual": "ff8040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-finite",
+          "expected": "ff8080bf",
+          "actual": "ff8080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "00000000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "exp-scalar-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff0080bf",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "exp-vector-negative",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-vector-finite",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-mask-xz",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-x",
+          "expected": "ff404000",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-scalar-z",
+          "expected": "ff0040bf",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-overflow-zero",
+          "expected": "ff4040bf",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-negative",
+          "expected": "ff40bf6b",
+          "actual": "ff40bf6b",
+          "pixels": "900",
+          "bad": "0"
+        }
+      ],
+      "exit": 2
+    },
+    {
+      "phase": "control",
+      "arch": "i686",
+      "mode": "strict",
+      "cases": [
+        {
+          "name": "exp-vector-finite",
+          "expected": "ff8040bf",
+          "actual": "ff8040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-finite",
+          "expected": "ff8080bf",
+          "actual": "ff8080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-negative",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-vector-finite",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-mask-xz",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-x",
+          "expected": "ff404000",
+          "actual": "ff404000",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-z",
+          "expected": "ff0040bf",
+          "actual": "ff0040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-overflow-zero",
+          "expected": "ff4040bf",
+          "actual": "ff4040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-negative",
+          "expected": "ff40bf6b",
+          "actual": "ff40bf6b",
+          "pixels": "900",
+          "bad": "0"
+        }
+      ],
+      "exit": 0
+    },
+    {
+      "phase": "control",
+      "arch": "i686",
+      "mode": "false",
+      "cases": [
+        {
+          "name": "exp-vector-finite",
+          "expected": "ff8040bf",
+          "actual": "ff8040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-finite",
+          "expected": "ff8080bf",
+          "actual": "ff8080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "00000000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "exp-scalar-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff0080bf",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "exp-vector-negative",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-vector-finite",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-mask-xz",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-x",
+          "expected": "ff404000",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-scalar-z",
+          "expected": "ff0040bf",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-overflow-zero",
+          "expected": "ff4040bf",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-negative",
+          "expected": "ff40bf6b",
+          "actual": "ff40bf6b",
+          "pixels": "900",
+          "bad": "0"
+        }
+      ],
+      "exit": 2
+    },
+    {
+      "phase": "control",
+      "arch": "x86_64",
+      "mode": "true",
+      "cases": [
+        {
+          "name": "exp-vector-finite",
+          "expected": "ff8040bf",
+          "actual": "ff8040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-finite",
+          "expected": "ff8080bf",
+          "actual": "ff8080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "00000000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "exp-scalar-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff0080bf",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "exp-vector-negative",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-vector-finite",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-mask-xz",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-x",
+          "expected": "ff404000",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-scalar-z",
+          "expected": "ff0040bf",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-overflow-zero",
+          "expected": "ff4040bf",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-negative",
+          "expected": "ff40bf6b",
+          "actual": "ff40bf6b",
+          "pixels": "900",
+          "bad": "0"
+        }
+      ],
+      "exit": 2
+    },
+    {
+      "phase": "control",
+      "arch": "x86_64",
+      "mode": "strict",
+      "cases": [
+        {
+          "name": "exp-vector-finite",
+          "expected": "ff8040bf",
+          "actual": "ff8040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-finite",
+          "expected": "ff8080bf",
+          "actual": "ff8080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-negative",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-vector-finite",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-mask-xz",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-x",
+          "expected": "ff404000",
+          "actual": "ff404000",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-z",
+          "expected": "ff0040bf",
+          "actual": "ff0040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-overflow-zero",
+          "expected": "ff4040bf",
+          "actual": "ff4040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-negative",
+          "expected": "ff40bf6b",
+          "actual": "ff40bf6b",
+          "pixels": "900",
+          "bad": "0"
+        }
+      ],
+      "exit": 0
+    },
+    {
+      "phase": "control",
+      "arch": "x86_64",
+      "mode": "false",
+      "cases": [
+        {
+          "name": "exp-vector-finite",
+          "expected": "ff8040bf",
+          "actual": "ff8040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-finite",
+          "expected": "ff8080bf",
+          "actual": "ff8080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "00000000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "exp-scalar-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff0080bf",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "exp-vector-negative",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-vector-finite",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-mask-xz",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-x",
+          "expected": "ff404000",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-scalar-z",
+          "expected": "ff0040bf",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-overflow-zero",
+          "expected": "ff4040bf",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-negative",
+          "expected": "ff40bf6b",
+          "actual": "ff40bf6b",
+          "pixels": "900",
+          "bad": "0"
+        }
+      ],
+      "exit": 2
+    },
+    {
+      "phase": "fixed",
+      "arch": "i686",
+      "mode": "true",
+      "cases": [
+        {
+          "name": "exp-vector-finite",
+          "expected": "ff8040bf",
+          "actual": "ff8040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-finite",
+          "expected": "ff8080bf",
+          "actual": "ff8080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-negative",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-vector-finite",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-mask-xz",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-x",
+          "expected": "ff404000",
+          "actual": "ff404000",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-z",
+          "expected": "ff0040bf",
+          "actual": "ff0040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-overflow-zero",
+          "expected": "ff4040bf",
+          "actual": "ff4040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-negative",
+          "expected": "ff40bf6b",
+          "actual": "ff40bf6b",
+          "pixels": "900",
+          "bad": "0"
+        }
+      ],
+      "exit": 0
+    },
+    {
+      "phase": "fixed",
+      "arch": "i686",
+      "mode": "strict",
+      "cases": [
+        {
+          "name": "exp-vector-finite",
+          "expected": "ff8040bf",
+          "actual": "ff8040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-finite",
+          "expected": "ff8080bf",
+          "actual": "ff8080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-negative",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-vector-finite",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-mask-xz",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-x",
+          "expected": "ff404000",
+          "actual": "ff404000",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-z",
+          "expected": "ff0040bf",
+          "actual": "ff0040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-overflow-zero",
+          "expected": "ff4040bf",
+          "actual": "ff4040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-negative",
+          "expected": "ff40bf6b",
+          "actual": "ff40bf6b",
+          "pixels": "900",
+          "bad": "0"
+        }
+      ],
+      "exit": 0
+    },
+    {
+      "phase": "fixed",
+      "arch": "i686",
+      "mode": "false",
+      "cases": [
+        {
+          "name": "exp-vector-finite",
+          "expected": "ff8040bf",
+          "actual": "ff8040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-finite",
+          "expected": "ff8080bf",
+          "actual": "ff8080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "00000000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "exp-scalar-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff0080bf",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "exp-vector-negative",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-vector-finite",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-mask-xz",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-x",
+          "expected": "ff404000",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-scalar-z",
+          "expected": "ff0040bf",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-overflow-zero",
+          "expected": "ff4040bf",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-negative",
+          "expected": "ff40bf6b",
+          "actual": "ff40bf6b",
+          "pixels": "900",
+          "bad": "0"
+        }
+      ],
+      "exit": 2
+    },
+    {
+      "phase": "fixed",
+      "arch": "x86_64",
+      "mode": "true",
+      "cases": [
+        {
+          "name": "exp-vector-finite",
+          "expected": "ff8040bf",
+          "actual": "ff8040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-finite",
+          "expected": "ff8080bf",
+          "actual": "ff8080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-negative",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-vector-finite",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-mask-xz",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-x",
+          "expected": "ff404000",
+          "actual": "ff404000",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-z",
+          "expected": "ff0040bf",
+          "actual": "ff0040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-overflow-zero",
+          "expected": "ff4040bf",
+          "actual": "ff4040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-negative",
+          "expected": "ff40bf6b",
+          "actual": "ff40bf6b",
+          "pixels": "900",
+          "bad": "0"
+        }
+      ],
+      "exit": 0
+    },
+    {
+      "phase": "fixed",
+      "arch": "x86_64",
+      "mode": "strict",
+      "cases": [
+        {
+          "name": "exp-vector-finite",
+          "expected": "ff8040bf",
+          "actual": "ff8040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-finite",
+          "expected": "ff8080bf",
+          "actual": "ff8080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-negative",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-vector-finite",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-mask-xz",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-x",
+          "expected": "ff404000",
+          "actual": "ff404000",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-z",
+          "expected": "ff0040bf",
+          "actual": "ff0040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-overflow-zero",
+          "expected": "ff4040bf",
+          "actual": "ff4040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-negative",
+          "expected": "ff40bf6b",
+          "actual": "ff40bf6b",
+          "pixels": "900",
+          "bad": "0"
+        }
+      ],
+      "exit": 0
+    },
+    {
+      "phase": "fixed",
+      "arch": "x86_64",
+      "mode": "false",
+      "cases": [
+        {
+          "name": "exp-vector-finite",
+          "expected": "ff8040bf",
+          "actual": "ff8040bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-scalar-finite",
+          "expected": "ff8080bf",
+          "actual": "ff8080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "exp-vector-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "00000000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "exp-scalar-overflow-zero",
+          "expected": "ff4080bf",
+          "actual": "ff0080bf",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "exp-vector-negative",
+          "expected": "ff4080bf",
+          "actual": "ff4080bf",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-vector-finite",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-mask-xz",
+          "expected": "ff404098",
+          "actual": "ff404098",
+          "pixels": "900",
+          "bad": "0"
+        },
+        {
+          "name": "expp-vs11-scalar-x",
+          "expected": "ff404000",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-scalar-z",
+          "expected": "ff0040bf",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-overflow-zero",
+          "expected": "ff4040bf",
+          "actual": "ff004000",
+          "pixels": "900",
+          "bad": "900"
+        },
+        {
+          "name": "expp-vs11-negative",
+          "expected": "ff40bf6b",
+          "actual": "ff40bf6b",
+          "pixels": "900",
+          "bad": "0"
+        }
+      ],
+      "exit": 2
+    }
+  ]
+}

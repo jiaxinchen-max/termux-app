@@ -1,0 +1,119 @@
+{
+  "change_id": "extend-vortek-bionic-wrapper",
+  "plan_revision": 5,
+  "at": "2026-12-23T14:22:48.010013+00:00",
+  "user_approval": "批准",
+  "baseline": "d12fee412443e80558d4c5391b02639f05651074",
+  "remote_matches_before_edit": true,
+  "source_hashes": {
+    "termux-x11/src/main/cpp/lorie/renderer.c": "21aa3d04043a711ceb6470e20d1ecef1a6feaab60b698fc7a962e23e85dff5b6",
+    "termux-x11/tools/renderer/tests/capabilities_test.c": "0331745365a84638b4739a8dfea5e74dd7d55b614c4a81eeb2e1b6f608f49a84",
+    "tools/renderer/build-capabilities-test.sh": "44ba351d5402f1614e59ddf83e029bbc7e53947dd0f634211a8f4c979f437888"
+  },
+  "fix": [
+    "RGBX RGB bytes and opaque alpha match allocation format at two stride-aware coordinates",
+    "Real allocation/EGL/GL/FBO/pixel failures keep legacy; all probe-owned temporary resources have explicit cleanup",
+    "Local EGL config copy and previous API/context restoration; explicit caller legacy request retained",
+    "Presentation guard, Vortek RPC and Wine environment architecture unchanged"
+  ],
+  "device_tests": {
+    "status": "Passed",
+    "device": "Mi11 Adreno660",
+    "cases": 32,
+    "mode": "LinkProductionRendererObject_RealAndroidEGLGLESAndAHB_WithSingleFailureInjection",
+    "old_object_reproduction": "NormalRGBXIncorrectlyRejected_legacy1",
+    "new_object": "NormalRGBXAccepted_legacy0_ExplicitLegacyPreserved",
+    "coverage": [
+      "two asymmetric stride-aware pixels",
+      "repeat detection",
+      "borrowed EGL context restored",
+      "explicit legacy request preserved",
+      "28 allocation/import/config/context/surface/GL/readback/restore failure checks"
+    ],
+    "cleanup": "All test-tracked probe-owned handles and locks balanced; not a claim about unobservable driver-internal allocations"
+  },
+  "native_build": {
+    "status": "Passed_LocalCMakeActualRebuild",
+    "warnings": "NoNewRendererWarnings"
+  },
+  "apk_build": {
+    "status": "Passed_LocalGradleNormalCommand_NoInjectedAbiProperty",
+    "source_selection": "AuthoritativeGradleApkListingRedirect",
+    "rejected_intermediate_build": "InjectedAbiBuildWasTestOnly; rejected by assertion and never delivered",
+    "apk": {
+      "path": "/home/user/workspace/artifacts/vortek-rgbx-fix/termux-app_apt-android-7-debug_arm64-v8a.apk",
+      "bytes": 55431331,
+      "sha256": "3c2b22e2e1b8018a1934b02710969d99756c2c05ff15c05375bcdf0b9d4e0615",
+      "signatureVerified": true,
+      "certificateSha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+      "testOnly": false,
+      "abi": "arm64-v8a",
+      "zipAlignmentVerified": true,
+      "buildLocation": "LocalWorkspace_ActualCmakeBuildThenGradle",
+      "assetsComparedWithCurrentWorkingTree": 206,
+      "noSourceChangesExcluded": true,
+      "nativeBytes": 6192296,
+      "nativeSha256": "1b65198e366b09e829b07e2cbe37292ea915be3e1a789ec07b85cc6e5b2a7778",
+      "nativeMatchesFreshLocalBuild": true,
+      "allocatedSectionHashes": {
+        ".note.android.ident": "a84afa0e71a3a3df326b61bb74e2c70c3f5fdeeb7b60cea2851e5a281e0048c7",
+        ".note.gnu.build-id": "bb9cc978a205207981273e6c3136fef862d6239a9b8546d37bcc22d916065884",
+        ".dynsym": "73867acc3b9aabf28367b2650eec43c959b64972eba344d7353f396d96c3114a",
+        ".gnu.version": "9e5e166bf2e3cf12e74c4199ee3f23c2a37d48faf16fe33b0f7d8d098be26bec",
+        ".gnu.version_r": "4e834e19f3fc09d87c942266520703c095f9517d89cb01dc01bc618057d1abb2",
+        ".gnu.hash": "cad15f031b52583264cf1227407b1955bc94d2ea371256b52056cd36d97f7c4f",
+        ".dynstr": "61f0b52a5a69a01787503d7100ff193cf8fc2a11671ecf08a0ecf94daba364c8",
+        ".rela.dyn": "8b16282efb15e6654d198e7d60098775dee8323ada418ee45ab116c75486508a",
+        ".rela.plt": "f33eeb6aa863c432793f1911724751636f65da47e0c9bd4d0af89b6a70ac3fee",
+        ".rodata": "1ed64e54d98a1034b08702bde3ba7e4e347dd271644dbc94a172ab06224a9a45",
+        ".gcc_except_table": "5a31d9cf04939964f7070dd2bfdec26837411ea9b6e2691002c2b1e715e236c7",
+        ".eh_frame_hdr": "590f97344f40e8f3b2d3bc216f87e1770eac36418c89c4d057dcdbb95f6adef4",
+        ".eh_frame": "8ab0b89047f5be7e9ccda1efc5951983716cc779007efc6d86d8dc27a4924a08",
+        ".text": "29ca4f3b63a7ad55dd76ad2e5a58637f1c430a63fde871ec85daa1df931b3e9e",
+        ".plt": "16bfb109dc94cbb08d6f149a4dfb309dd124b8e379eafa5ac9802c169b76d994",
+        ".data.rel.ro": "2bc4c936fd1ec71576aaf81c37ecf6364427751b4057b6d5f330adf771e1071f",
+        ".fini_array": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+        ".init_array": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+        ".dynamic": "0c086ac83c003bcce2e93b5b6fb6a5dd9b81b432e9c971b2682c5b8d6168be8f",
+        ".got": "c8a86ea922ce3d13113039a9b4191dc330aa275a86a1819a1f77ce4154e748ca",
+        ".got.plt": "3d3291471be25e6fdadd47bd31baf23e6614578c767bf6922eaa03b5cacded4f",
+        ".data": "747d6ccd6f0e58fa83776ad9570bd03e768658fd9d86633f01950639adddb2f7"
+      },
+      "baselineApkBytes": 55427235,
+      "baselineNativeBytes": 6191208,
+      "apkSizeIncrease": 4096,
+      "apkInstall": "NotPerformed_UserManualOnly",
+      "gitPush": "NotPerformed_NotAuthorized"
+    }
+  },
+  "download": {
+    "at": "2026-12-23T14:21:36.209015+00:00",
+    "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/aa1139338dc049a5957978c3d23e448e.apk",
+    "final_url": "https://de.shopee.io/data/storage/de-agent-task/aa1139338dc049a5957978c3d23e448e.apk",
+    "status": "VerifiedAnonymousFullApkBytes",
+    "http_status": 200,
+    "content_type": "application/vnd.android.package-archive",
+    "bytes": 55431331,
+    "sha256": "3c2b22e2e1b8018a1934b02710969d99756c2c05ff15c05375bcdf0b9d4e0615",
+    "zip_magic": "504b0304"
+  },
+  "related_regressions": {
+    "prior_decoder_shader_sources": "HashesUnchangedSince151HostAnd151Mi11Tests",
+    "decoder_tests_rerun_this_iteration": false,
+    "reason": "Only renderer capability probe changed; current production-object device tests directly cover changed path"
+  },
+  "app_acceptance": {
+    "status": "PendingUserManualInstallation",
+    "game_verified": false,
+    "order": [
+      "glibc Wine10 + Vortek r1 + DXVK1.10.3-async: actual image, colors/orientation, exit, relaunch",
+      "Only after glibc passes: PRoot Wine",
+      "Then ARM64 Hangover"
+    ],
+    "previous_installed_apk": "BlackScreen_FPS0"
+  },
+  "strict_gate": "Unavailable_RepositoryHarnessFilesAndOpenSpecCLIMissing",
+  "product_consistency": "Pending_UserAcceptance",
+  "git_stage_commit_push": "NotPerformed_NotAuthorized",
+  "apk_auto_install": false
+}

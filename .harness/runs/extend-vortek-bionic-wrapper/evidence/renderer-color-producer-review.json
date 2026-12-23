@@ -1,0 +1,14 @@
+{
+  "method": "DirectSourceReview_NotProducerRuntimeTest",
+  "checks": {
+    "lorieTryScheduleGpuCopy": {
+      "marker": "LORIE_GPU_COPY_XORG_PIXELS",
+      "assignment_before_publish": true
+    },
+    "lorieVulkanBrokerPresentWindowBuffer": {
+      "marker": "LORIE_GPU_COPY_VULKAN_COLORS",
+      "assignment_before_publish": true
+    },
+    "only_two_producers": true
+  }
+}

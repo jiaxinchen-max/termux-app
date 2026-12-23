@@ -1,0 +1,12 @@
+12-23 22:30:46.512 31812 31865 D gles-renderer: Xlorie: RGBX AHardwareBuffer probe passed (format=2 stride=64 legacy=0)
+12-23 22:30:46.580 31812 31865 D gles-renderer: Xlorie: RGBX AHardwareBuffer probe passed (format=2 stride=64 legacy=0)
+12-23 22:30:57.387 31812 32224 D System.out: Vortek: BC upload format=133 target=37 decoder=GPU
+12-23 22:31:10.550 31812 32224 D System.out: Vortek: BC upload format=137 target=37 decoder=GPU
+12-23 22:36:04.428  2975  3049 D gles-renderer: Xlorie: RGBX AHardwareBuffer probe passed (format=2 stride=64 legacy=0)
+12-23 22:36:04.542  2975  3049 D gles-renderer: Xlorie: RGBX AHardwareBuffer probe passed (format=2 stride=64 legacy=0)
+12-23 22:36:15.665  2975  3579 D System.out: Vortek: BC upload format=133 target=37 decoder=GPU
+12-23 22:36:29.221  2975  3579 D System.out: Vortek: BC upload format=137 target=37 decoder=GPU
+12-23 22:31:10.773 29686 31563 D gles-renderer: rendererApplyPendingGpuCopies: rect (0,0)-(1164,655) off=(0,0) -> ndc=(-1.000,1.000)-(0.704,-0.706) uv=(0.000,0.000)-(1.000,1.000) srcTex=5 dstTex=2 swizzle=0
+12-23 22:31:10.786 29686 31563 D gles-renderer: rendererApplyPendingGpuCopies: rect (0,0)-(1164,655) off=(0,0) -> ndc=(-1.000,1.000)-(0.704,-0.706) uv=(0.000,0.000)-(1.000,1.000) srcTex=6 dstTex=2 swizzle=0
+12-23 22:39:04.986 29686 31563 D gles-renderer: rendererApplyPendingGpuCopies: rect (0,0)-(1164,655) off=(0,0) -> ndc=(-1.000,1.000)-(0.704,-0.706) uv=(0.000,0.000)-(1.000,1.000) srcTex=6 dstTex=2 swizzle=0
+12-23 22:39:05.016 29686 31563 D gles-renderer: rendererApplyPendingGpuCopies: rect (0,0)-(1164,655) off=(0,0) -> ndc=(-1.000,1.000)-(0.704,-0.706) uv=(0.000,0.000)-(1.000,1.000) srcTex=5 dstTex=2 swizzle=0

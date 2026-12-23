@@ -1,0 +1,181 @@
+{
+  "change_id": "extend-vortek-bionic-wrapper",
+  "plan_revision": 8,
+  "at": "2026-12-23T16:24:31.764754+00:00",
+  "baseline": "d12fee412443e80558d4c5391b02639f05651074",
+  "source_hashes": {
+    "tools/wine/dxvk-vortek/README.md": "f0cef0a58c0995f4f07d0e4e20f6571009fcac9b2fda5c04ab3d1a292bee0041",
+    "tools/wine/dxvk-vortek/build.sh": "0e9b99cd0458a56eb6456a216f59d5c942eb9a0d1011911fefade977367f45fb",
+    "tools/wine/dxvk-vortek/patches/0001-d3d9-real-compatibility-resources.patch": "aefbbe31061be34d1e074edd2e0a4ac2c1cbe3c62e263acc7a2084014c541000",
+    "tools/wine/dxvk-vortek/prepare.py": "bd6196db8b1857f3cc911effbc1586c3185d224c04aafe58dc061c27a05cfc84",
+    "tools/wine/dxvk-vortek/render-probe.c": "4235e3a5349a5228a703a2da8964ad871e7a3063b5250e44f2846dbdf751f5be",
+    "tools/wine/dxvk-vortek/required-features.c": "612aabab86612f20f724593fd4b7ba4954e8b17726a88aa0bbbab91bd5797d1f",
+    "tools/wine/dxvk-vortek/sources.json": "c136611a48f9b0598530d682273f72576872cde1f1566b0cafd73d158efeb2bc",
+    "tools/wine/dxvk-vortek/test_prepare.py": "f4c5863605840ed56addf02fd799877d84c0acf4e0fd91fe889cb20c91176fc8"
+  },
+  "profile": {
+    "version": "2.3.1-vortek-r1",
+    "upstream_commit": "037d0fa1ad093065b18dad968d5898cbcd143e0e",
+    "scope": "D3D9Only_DefaultOff_VortekOnly",
+    "feature_reporting_modified": false,
+    "new_APK_built_or_installed": false,
+    "catalog_changed": false,
+    "no_legacy_data_compatibility": true
+  },
+  "build": {
+    "location": "AuthorizedRemoteComponentBuilder",
+    "pe32": "Passed",
+    "pe64": "Passed",
+    "macro_off_normal64": "Passed",
+    "invalid_profile_rejection": "Passed",
+    "source_preparation": "PinnedHashesAndExactFuzz0PatchPassed",
+    "package_sha256": "dc75b2d847300eceb3fac2f20bbc0c1958789006437f54f85c49bcff925d2789",
+    "package_bytes": 2052772,
+    "raw_log": "dxvk231-build.log",
+    "licenses": [
+      "DXVK zlib",
+      "libdisplay-info MIT"
+    ]
+  },
+  "tests": {
+    "prepare_unittest_methods": 7,
+    "bash_syntax": "Passed",
+    "git_diff_check": "Passed",
+    "evidence": "dxvk231-local-checks.json"
+  },
+  "device_capabilities": {
+    "vortek": {
+      "features": {
+        "feature.robustBufferAccess": 1,
+        "feature.vulkanMemoryModel": 1,
+        "feature.hostQueryReset": 1,
+        "feature.timelineSemaphore": 1,
+        "feature.synchronization2": 0,
+        "feature.dynamicRendering": 0,
+        "feature.shaderInt64": 0,
+        "individual.vulkanMemoryModel": 1,
+        "individual.hostQueryReset": 1,
+        "individual.timelineSemaphore": 1,
+        "individual.synchronization2": 0,
+        "individual.dynamicRendering": 0,
+        "feature.robustBufferAccess2": 0,
+        "feature.nullDescriptor": 0
+      },
+      "device_create_succeeded": true,
+      "required_features_passed": false,
+      "selinux_context": "u:r:untrusted_app_27:s0:c34,c257,c512,c768",
+      "rendering_tested_by_capability_probe": false
+    },
+    "turnip": {
+      "features": {
+        "feature.robustBufferAccess": 1,
+        "feature.vulkanMemoryModel": 1,
+        "feature.hostQueryReset": 1,
+        "feature.timelineSemaphore": 1,
+        "feature.synchronization2": 1,
+        "feature.dynamicRendering": 1,
+        "feature.shaderInt64": 1,
+        "individual.vulkanMemoryModel": 1,
+        "individual.hostQueryReset": 1,
+        "individual.timelineSemaphore": 1,
+        "individual.synchronization2": 1,
+        "individual.dynamicRendering": 1,
+        "feature.robustBufferAccess2": 1,
+        "feature.nullDescriptor": 1
+      },
+      "device_create_succeeded": true,
+      "required_features_passed": true,
+      "selinux_context": "u:r:untrusted_app_27:s0:c34,c257,c512,c768",
+      "rendering_tested_by_capability_probe": false
+    }
+  },
+  "runtime": {
+    "present": {
+      "runs": [
+        {
+          "exit": 1,
+          "driver": "vortek",
+          "architecture": "i686"
+        },
+        {
+          "exit": 1,
+          "driver": "vortek",
+          "architecture": "x86_64"
+        },
+        {
+          "exit": 124,
+          "driver": "turnip",
+          "architecture": "i686"
+        },
+        {
+          "exit": 124,
+          "driver": "turnip",
+          "architecture": "x86_64"
+        }
+      ],
+      "versions": [
+        "v2.3.1-vortek-r1"
+      ],
+      "raw_log": "dxvk231-wine-probes.log"
+    },
+    "readback": {
+      "runs": [
+        {
+          "exit": 1,
+          "driver": "vortek",
+          "architecture": "i686"
+        },
+        {
+          "exit": 1,
+          "driver": "vortek",
+          "architecture": "x86_64"
+        },
+        {
+          "exit": 0,
+          "driver": "turnip",
+          "architecture": "i686"
+        },
+        {
+          "exit": 0,
+          "driver": "turnip",
+          "architecture": "x86_64"
+        }
+      ],
+      "versions": [
+        "v2.3.1-vortek-r1"
+      ],
+      "raw_log": "dxvk231-readback-probes.log"
+    },
+    "interpretation": {
+      "vortek_both_architectures": "ExplicitCoreFeatureFailure_CreateDevice_D3DERR_NOTAVAILABLE",
+      "turnip_both_architectures": "1024ClearReadbackPixelsEach_ZeroMismatches",
+      "present_both_architectures": "Timeout124_NotPassed",
+      "zero_resource_sampling": "NotExecuted",
+      "game_acceptance": false,
+      "PRoot_and_Hangover": "Deferred_GlibcNotAccepted"
+    }
+  },
+  "release_ready": false,
+  "blockers": [
+    "Mi11 Vortek reports dynamicRendering=0 and synchronization2=0 in aggregate and individual queries",
+    "Mi11 Vortek accepts unsupported feature requests; successful vkCreateDevice is insufficient",
+    "Mali device unavailable; cannot claim all Mali drivers support required capabilities"
+  ],
+  "not_verified": [
+    "Actual zero-resource sampling and constant-boundary drawing",
+    "Full same-save GuJian2 ground/person/colors/exit/relaunch",
+    "PRoot and ARM64 Hangover deliberately not advanced",
+    "Visible-window Present: both Turnip architecture runs timed out, not passed"
+  ],
+  "strict_gate": "Unavailable",
+  "product_consistency": "Pending",
+  "device_candidate_hashes": {
+    "x32/d3d9.dll": "9f28554a83cf8d5641b2481c41dc931a721459704146325179941cc48ecd900c",
+    "x64/d3d9.dll": "a59e97ff0c0dfc9a25697d1ecf54a0b1ad116c167e350976eb5f651b41aca6ad"
+  },
+  "cleanup": {
+    "owned_probe_and_wine_processes_remaining": false,
+    "user_game_profiles_and_installed_components_changed": false,
+    "temporary_external_archive_removed": true
+  }
+}

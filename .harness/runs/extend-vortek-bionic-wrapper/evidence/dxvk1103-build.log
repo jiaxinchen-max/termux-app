@@ -1,0 +1,1200 @@
+checking file meson.build
+checking file src/dxvk/dxvk_context.cpp
+Hunk #1 succeeded at 4148 (offset 10 lines).
+Hunk #2 succeeded at 4389 (offset 10 lines).
+Hunk #3 succeeded at 4411 (offset 10 lines).
+Hunk #4 succeeded at 4819 (offset 10 lines).
+Hunk #5 succeeded at 5233 (offset 10 lines).
+checking file src/dxvk/dxvk_context.h
+Hunk #1 succeeded at 1247 (offset 20 lines).
+Hunk #2 succeeded at 1327 (offset 20 lines).
+checking file src/dxvk/dxvk_graphics.cpp
+checking file src/dxvk/dxvk_graphics.h
+checking file src/dxvk/dxvk_image.h
+checking file src/dxvk/dxvk_options.cpp
+checking file src/dxvk/dxvk_options.h
+checking file src/dxvk/dxvk_pipecompiler.cpp
+checking file src/dxvk/dxvk_pipecompiler.h
+checking file src/dxvk/dxvk_pipemanager.cpp
+checking file src/dxvk/dxvk_pipemanager.h
+checking file src/dxvk/meson.build
+Hunk #1 succeeded at 91 (offset 1 line).
+patching file meson.build
+patching file src/dxvk/dxvk_context.cpp
+Hunk #1 succeeded at 4148 (offset 10 lines).
+Hunk #2 succeeded at 4389 (offset 10 lines).
+Hunk #3 succeeded at 4411 (offset 10 lines).
+Hunk #4 succeeded at 4819 (offset 10 lines).
+Hunk #5 succeeded at 5233 (offset 10 lines).
+patching file src/dxvk/dxvk_context.h
+Hunk #1 succeeded at 1247 (offset 20 lines).
+Hunk #2 succeeded at 1327 (offset 20 lines).
+patching file src/dxvk/dxvk_graphics.cpp
+patching file src/dxvk/dxvk_graphics.h
+patching file src/dxvk/dxvk_image.h
+patching file src/dxvk/dxvk_options.cpp
+patching file src/dxvk/dxvk_options.h
+patching file src/dxvk/dxvk_pipecompiler.cpp
+patching file src/dxvk/dxvk_pipecompiler.h
+patching file src/dxvk/dxvk_pipemanager.cpp
+patching file src/dxvk/dxvk_pipemanager.h
+patching file src/dxvk/meson.build
+Hunk #1 succeeded at 91 (offset 1 line).
+The Meson build system
+Version: 1.7.0
+Source dir: /work/dxvk-1103-float-r1/build/source
+Build dir: /work/dxvk-1103-float-r1/build/build.64
+Build type: cross build
+Project name: dxvk
+Project version: v1.10.3
+C compiler for the host machine: x86_64-w64-mingw32-gcc (gcc 12.4.0 "x86_64-w64-mingw32-gcc (xPack MinGW-w64 GCC x86_64) 12.4.0")
+C linker for the host machine: x86_64-w64-mingw32-gcc ld.bfd 2.42
+C++ compiler for the host machine: x86_64-w64-mingw32-g++ (gcc 12.4.0 "x86_64-w64-mingw32-g++ (xPack MinGW-w64 GCC x86_64) 12.4.0")
+C++ linker for the host machine: x86_64-w64-mingw32-g++ ld.bfd 2.42
+C compiler for the build machine: cc (gcc 14.2.0 "cc (Debian 14.2.0-19) 14.2.0")
+C linker for the build machine: cc ld.bfd 2.44
+C++ compiler for the build machine: c++ (gcc 14.2.0 "c++ (Debian 14.2.0-19) 14.2.0")
+C++ linker for the build machine: c++ ld.bfd 2.44
+Build machine cpu family: x86_64
+Build machine cpu: x86_64
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Target machine cpu family: x86_64
+Target machine cpu: x86_64
+Compiler for C++ supports arguments -DNOMINMAX: YES 
+Compiler for C++ supports arguments -D_WIN32_WINNT=0xa00: YES 
+Compiler for C++ supports arguments -msse: YES 
+Compiler for C++ supports arguments -msse2: YES 
+Compiler for C++ supports arguments -msse3: YES 
+Compiler for C++ supports arguments -mfpmath=sse: YES 
+Compiler for C++ supports arguments -Wimplicit-fallthrough: YES 
+Compiler for C++ supports arguments -Wno-unused-private-field: NO 
+Compiler for C++ supports arguments -Wno-microsoft-exception-spec: NO 
+Compiler for C supports arguments -DNOMINMAX: YES 
+Compiler for C supports arguments -D_WIN32_WINNT=0xa00: YES 
+Compiler for C supports arguments -msse: YES 
+Compiler for C supports arguments -msse2: YES 
+Compiler for C supports arguments -msse3: YES 
+Compiler for C supports arguments -mfpmath=sse: YES 
+Compiler for C supports arguments -Wimplicit-fallthrough: YES 
+Compiler for C supports arguments -Wno-unused-private-field: NO 
+Compiler for C supports arguments -Wno-microsoft-exception-spec: NO 
+Compiler for C++ supports link arguments -static: YES 
+Compiler for C++ supports link arguments -static-libgcc: YES 
+Compiler for C++ supports link arguments -static-libstdc++: YES 
+Compiler for C++ supports link arguments -Wl,--file-alignment=4096: YES 
+Compiler for C supports link arguments -static: YES 
+Compiler for C supports link arguments -static-libgcc: YES 
+Compiler for C supports link arguments -static-libstdc++: YES 
+Compiler for C supports link arguments -Wl,--file-alignment=4096: YES 
+Library vulkan-1 found: YES
+Library d3d9 found: YES
+Library d3d11 found: YES
+Library dxgi found: YES
+Library d3dcompiler_43 found: YES
+Library d3dcompiler_47 found: YES
+Program glslangValidator found: YES (/usr/bin/glslangValidator)
+Program x86_64-w64-mingw32-windres found: YES
+Run-time dependency threads found: YES
+Dependency threads found: YES unknown (cached)
+Build targets in project: 13
+NOTICE: Future-deprecated features used:
+ * 0.56.0: {'meson.source_root'}
+
+dxvk v1.10.3
+
+  User defined options
+    Cross files: /work/dxvk-1103-float-r1/build/source/build-win64.txt
+    bindir     : x64
+    buildtype  : release
+    libdir     : x64
+    prefix     : /work/dxvk-1103-float-r1/build/install
+    strip      : true
+    wrap_mode  : nodownload
+
+Found ninja-1.12.1 at /usr/bin/ninja
+ninja: Entering directory `/work/dxvk-1103-float-r1/build/build.64'
+[1/278] Generating version.h with a custom command
+fatal: not a git repository (or any of the parent directories): .git
+[2/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image1d_u.h'
+[3/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_buffer_f.h'
+[4/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_blit_frag_1d.h'
+[5/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_buffer_u.h'
+[6/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image1d_f.h'
+[7/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image1darr_u.h'
+[8/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_blit_frag_3d.h'
+[9/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_blit_frag_2d.h'
+[10/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image1darr_f.h'
+[11/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image2d_f.h'
+[12/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_buffer_image.h'
+[13/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image2d_u.h'
+[14/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image2darr_u.h'
+[15/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image3d_f.h'
+[16/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_color_1d.h'
+[17/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image2darr_f.h'
+[18/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image3d_u.h'
+[19/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_color_ms.h'
+[20/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_color_2d.h'
+[21/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_depth_ms.h'
+[22/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_depth_stencil_2d.h'
+[23/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_depth_1d.h'
+[24/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_depth_2d.h'
+[25/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_depth_stencil_1d.h'
+[26/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_depth_stencil_ms.h'
+[27/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_fullscreen_vert.h'
+[28/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_pack_d24s8.h'
+[29/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_fullscreen_geom.h'
+[30/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_present_frag_ms.h'
+[31/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_fullscreen_layer_vert.h'
+[32/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_pack_d32s8.h'
+[33/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_present_frag_ms_amd.h'
+[34/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_present_frag.h'
+[35/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_present_frag_blit.h'
+[36/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_resolve_frag_d.h'
+[37/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_present_vert.h'
+[38/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_resolve_frag_ds.h'
+[39/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_resolve_frag_f.h'
+[40/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_unpack_d24s8_as_d32s8.h'
+[41/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_unpack_d24s8.h'
+[42/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_resolve_frag_f_amd.h'
+[43/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_resolve_frag_i.h'
+[44/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_resolve_frag_u.h'
+[45/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_unpack_d32s8.h'
+[46/278] Generating 'src/dxvk/libdxvk.a.p/hud_graph_frag.h'
+[47/278] Generating 'src/dxvk/libdxvk.a.p/hud_graph_vert.h'
+[48/278] Generating 'src/dxvk/libdxvk.a.p/hud_text_frag.h'
+[49/278] Generating 'src/dxvk/libdxvk.a.p/hud_text_vert.h'
+[50/278] Compiling C++ object src/util/libutil.a.p/util_matrix.cpp.obj
+[51/278] Compiling C++ object src/util/libutil.a.p/util_env.cpp.obj
+[52/278] Compiling C++ object src/util/libutil.a.p/util_string.cpp.obj
+[53/278] Compiling C++ object src/util/libutil.a.p/util_fps_limiter.cpp.obj
+[54/278] Compiling C++ object src/util/libutil.a.p/util_luid.cpp.obj
+[55/278] Compiling C++ object src/util/libutil.a.p/util_monitor.cpp.obj
+[56/278] Compiling C++ object src/util/libutil.a.p/util_gdi.cpp.obj
+[57/278] Compiling C++ object src/util/libutil.a.p/util_shared_res.cpp.obj
+[58/278] Compiling C object src/util/libutil.a.p/sha1_sha1.c.obj
+[59/278] Compiling C++ object src/util/libutil.a.p/sha1_sha1_util.cpp.obj
+[60/278] Compiling C++ object src/util/libutil.a.p/thread.cpp.obj
+[61/278] Compiling C++ object src/util/libutil.a.p/com_com_private_data.cpp.obj
+[62/278] Compiling C++ object src/util/libutil.a.p/log_log.cpp.obj
+[63/278] Compiling C++ object src/util/libutil.a.p/log_log_debug.cpp.obj
+[64/278] Compiling C++ object src/util/libutil.a.p/sync_sync_recursive.cpp.obj
+[65/278] Compiling C++ object src/spirv/libspirv.a.p/spirv_compression.cpp.obj
+[66/278] Compiling C++ object src/spirv/libspirv.a.p/spirv_code_buffer.cpp.obj
+[67/278] Compiling C++ object src/util/libutil.a.p/com_com_guid.cpp.obj
+[68/278] Compiling C++ object src/vulkan/libvkcommon.a.p/vulkan_loader.cpp.obj
+[69/278] Compiling C++ object src/vulkan/libvkcommon.a.p/vulkan_names.cpp.obj
+[70/278] Compiling C++ object src/spirv/libspirv.a.p/spirv_module.cpp.obj
+[71/278] Compiling C++ object src/vulkan/libvkcommon.a.p/vulkan_presenter.cpp.obj
+[72/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_barrier.cpp.obj
+[73/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_buffer.cpp.obj
+[74/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_cmdlist.cpp.obj
+[75/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_adapter.cpp.obj
+[76/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_compute.cpp.obj
+[77/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_cs.cpp.obj
+[78/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_data.cpp.obj
+[79/278] Compiling C++ object src/util/libutil.a.p/config_config.cpp.obj
+[80/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_descriptor.cpp.obj
+[81/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_device.cpp.obj
+[82/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_device_filter.cpp.obj
+[83/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_extensions.cpp.obj
+[84/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_format.cpp.obj
+[85/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_fence.cpp.obj
+[86/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_gpu_event.cpp.obj
+[87/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_framebuffer.cpp.obj
+[88/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_context.cpp.obj
+[89/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_gpu_query.cpp.obj
+[90/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_image.cpp.obj
+[91/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_lifetime.cpp.obj
+[92/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_graphics.cpp.obj
+[93/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_instance.cpp.obj
+[94/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_blit.cpp.obj
+[95/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_mipgen.cpp.obj
+[96/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_memory.cpp.obj
+[97/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_options.cpp.obj
+[98/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_clear.cpp.obj
+[99/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_copy.cpp.obj
+[100/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_pack.cpp.obj
+[101/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_pipecache.cpp.obj
+[102/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_resolve.cpp.obj
+[103/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_openxr.cpp.obj
+[104/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_pipelayout.cpp.obj
+[105/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_openvr.cpp.obj
+[106/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_pipecompiler.cpp.obj
+[107/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_resource.cpp.obj
+[108/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_queue.cpp.obj
+[109/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_pipemanager.cpp.obj
+[110/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_shader_key.cpp.obj
+[111/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_sampler.cpp.obj
+[112/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_renderpass.cpp.obj
+[113/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_shader.cpp.obj
+[114/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_signal.cpp.obj
+[115/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_spec_const.cpp.obj
+[116/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_stats.cpp.obj
+[117/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_staging.cpp.obj
+[118/278] Compiling C++ object src/dxvk/libdxvk.a.p/hud_dxvk_hud_font.cpp.obj
+[119/278] Compiling C++ object src/dxvk/libdxvk.a.p/platform_dxvk_win32_exts.cpp.obj
+[120/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_util.cpp.obj
+[121/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_swapchain_blitter.cpp.obj
+[122/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_unbound.cpp.obj
+[123/278] Compiling C++ object src/dxvk/libdxvk.a.p/hud_dxvk_hud.cpp.obj
+[124/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_state_cache.cpp.obj
+[125/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_analysis.cpp.obj
+[126/278] Compiling C++ object src/dxvk/libdxvk.a.p/hud_dxvk_hud_renderer.cpp.obj
+[127/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_chunk_isgn.cpp.obj
+[128/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_chunk_shex.cpp.obj
+[129/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_common.cpp.obj
+[130/278] Compiling C++ object src/dxvk/libdxvk.a.p/hud_dxvk_hud_item.cpp.obj
+[131/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_defs.cpp.obj
+[132/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_header.cpp.obj
+[133/278] Generating 'src/d3d11/d3d11.dll.p/d3d11_video_blit_frag.h'
+[134/278] Generating 'src/d3d11/d3d11.dll.p/d3d11_video_blit_vert.h'
+[135/278] Linking static target src/util/libutil.a
+[136/278] Linking static target src/spirv/libspirv.a
+[137/278] Linking static target src/vulkan/libvkcommon.a
+[138/278] Linking static target src/dxvk/libdxvk.a
+[139/278] Generating 'src/d3d11/d3d11.dll.p/version.o'
+[140/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_decoder.cpp.obj
+[141/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_names.cpp.obj
+[142/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_reader.cpp.obj
+[143/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_util.cpp.obj
+[144/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_module.cpp.obj
+[145/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_options.cpp.obj
+[146/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._dxgi_dxgi_format.cpp.obj
+[147/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._dxgi_dxgi_monitor.cpp.obj
+[148/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_compiler.cpp.obj
+[149/278] Linking static target src/dxbc/libdxbc.a
+[150/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._dxgi_dxgi_swapchain.cpp.obj
+[151/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_annotation.cpp.obj
+[152/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_blend.cpp.obj
+[153/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_buffer.cpp.obj
+[154/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_class_linkage.cpp.obj
+[155/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_cmdlist.cpp.obj
+[156/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_context_def.cpp.obj
+[157/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_cuda.cpp.obj
+[158/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_context_ext.cpp.obj
+[159/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_depth_stencil.cpp.obj
+[160/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_enums.cpp.obj
+[161/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_context_imm.cpp.obj
+[162/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_context.cpp.obj
+[163/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_fence.cpp.obj
+[164/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_gdi.cpp.obj
+[165/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_initializer.cpp.obj
+[166/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_device.cpp.obj
+[167/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_input_layout.cpp.obj
+[168/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_main.cpp.obj
+[169/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_interop.cpp.obj
+[170/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_options.cpp.obj
+[171/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_query.cpp.obj
+[172/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_resource.cpp.obj
+[173/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_rasterizer.cpp.obj
+[174/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_state.cpp.obj
+[175/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_shader.cpp.obj
+[176/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_sampler.cpp.obj
+[177/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_state_object.cpp.obj
+[178/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_swapchain.cpp.obj
+[179/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_util.cpp.obj
+[180/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_texture.cpp.obj
+[181/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_view_dsv.cpp.obj
+[182/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_view_rtv.cpp.obj
+[183/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_view_srv.cpp.obj
+[184/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_video.cpp.obj
+[185/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_view_uav.cpp.obj
+[186/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_multithread.cpp.obj
+[187/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_blend.cpp.obj
+[188/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_buffer.cpp.obj
+[189/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_depth_stencil.cpp.obj
+[190/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_input_layout.cpp.obj
+[191/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_device.cpp.obj
+[192/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_query.cpp.obj
+[193/278] Generating 'src/d3d10/d3d10core.dll.p/version10_core.o'
+[194/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_rasterizer.cpp.obj
+[195/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_texture.cpp.obj
+[196/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_util.cpp.obj
+[197/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_sampler.cpp.obj
+[198/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_view_rtv.cpp.obj
+[199/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_view_dsv.cpp.obj
+[200/278] Compiling C++ object src/d3d10/d3d10core.dll.p/d3d10_core.cpp.obj
+[201/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_common.cpp.obj
+[202/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_view_srv.cpp.obj
+[203/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_reader.cpp.obj
+[204/278] Linking target src/d3d11/d3d11.dll
+[205/278] Generating symbol file src/d3d11/d3d11.dll.p/d3d11.dll.symbols
+[206/278] Linking target src/d3d10/d3d10core.dll
+[207/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_module.cpp.obj
+[208/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_header.cpp.obj
+[209/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_options.cpp.obj
+[210/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_code.cpp.obj
+[211/278] Generating 'src/d3d9/d3d9.dll.p/d3d9_convert_yuy2_uyvy.h'
+[212/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_ctab.cpp.obj
+[213/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_util.cpp.obj
+[214/278] Generating 'src/d3d9/d3d9.dll.p/d3d9_convert_l6v5u5.h'
+[215/278] Generating 'src/d3d9/d3d9.dll.p/d3d9_convert_x8l8v8u8.h'
+[216/278] Generating 'src/d3d9/d3d9.dll.p/d3d9_convert_a2w10v10u10.h'
+[217/278] Generating 'src/dxgi/dxgi.dll.p/version.o'
+[218/278] Generating 'src/d3d9/d3d9.dll.p/d3d9_convert_nv12.h'
+[219/278] Generating 'src/d3d9/d3d9.dll.p/d3d9_convert_yv12.h'
+[220/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_tables.cpp.obj
+[221/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_enums.cpp.obj
+[222/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_decoder.cpp.obj
+[223/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_analysis.cpp.obj
+[224/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_enums.cpp.obj
+[225/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_main.cpp.obj
+[226/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_adapter.cpp.obj
+[227/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_format.cpp.obj
+[228/278] Generating symbol file src/d3d10/d3d10core.dll.p/d3d10core.dll.symbols
+[229/278] Generating 'src/d3d10/d3d10.dll.p/version10.o'
+[230/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_monitor.cpp.obj
+[231/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_options.cpp.obj
+[232/278] Generating 'src/d3d10/d3d10_1.dll.p/version10_1.o'
+[233/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_compiler.cpp.obj
+[234/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_factory.cpp.obj
+[235/278] Compiling C++ object src/d3d10/d3d10.dll.p/d3d10_state_block.cpp.obj
+FAILED: src/d3d10/d3d10.dll.p/d3d10_state_block.cpp.obj 
+x86_64-w64-mingw32-g++ -Isrc/d3d10/d3d10.dll.p -Isrc/d3d10 -I../source/src/d3d10 -I../source/include -fdiagnostics-color=always -D_GLIBCXX_ASSERTIONS=1 -D_FILE_OFFSET_BITS=64 -Wall -Winvalid-pch -std=c++17 -O3 -DNOMINMAX -D_WIN32_WINNT=0xa00 -msse -msse2 -msse3 -mfpmath=sse -Wimplicit-fallthrough -MD -MQ src/d3d10/d3d10.dll.p/d3d10_state_block.cpp.obj -MF src/d3d10/d3d10.dll.p/d3d10_state_block.cpp.obj.d -o src/d3d10/d3d10.dll.p/d3d10_state_block.cpp.obj -c ../source/src/d3d10/d3d10_state_block.cpp
+In file included from /work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/corecrt.h:10,
+                 from /work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/wchar.h:9,
+                 from /work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/c++/12.4.0/cwchar:44,
+                 from /work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/c++/12.4.0/bits/postypes.h:40,
+                 from /work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/c++/12.4.0/iosfwd:40,
+                 from /work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/c++/12.4.0/ios:38,
+                 from /work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/c++/12.4.0/ostream:38,
+                 from ../source/src/d3d10/../dxgi/../util/com/com_guid.h:3,
+                 from ../source/src/d3d10/../dxgi/dxgi_include.h:12,
+                 from ../source/src/d3d10/d3d10_include.h:3,
+                 from ../source/src/d3d10/d3d10_state_block.h:3,
+                 from ../source/src/d3d10/d3d10_state_block.cpp:1:
+../source/src/d3d10/d3d10_interfaces.h:8:1: error: redefinition of 'struct __mingw_uuidof_s<ID3D10StateBlock>'
+    8 | __CRT_UUID_DECL(ID3D10StateBlock, 0x0803425a,0x57f5,0x4dd6,0x94,0x65,0xa8,0x75,0x70,0x83,0x4a,0x08);
+      | ^~~~~~~~~~~~~~~
+/work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/d3d10effect.h:5266:1: note: previous definition of 'struct __mingw_uuidof_s<ID3D10StateBlock>'
+ 5266 | __CRT_UUID_DECL(ID3D10StateBlock, 0x0803425a, 0x57f5, 0x4dd6, 0x94,0x65, 0xa8,0x75,0x70,0x83,0x4a,0x08)
+      | ^~~~~~~~~~~~~~~
+../source/src/d3d10/d3d10_interfaces.h:8:1: error: redefinition of 'constexpr const GUID& __mingw_uuidof() [with T = ID3D10StateBlock; GUID = GUID]'
+    8 | __CRT_UUID_DECL(ID3D10StateBlock, 0x0803425a,0x57f5,0x4dd6,0x94,0x65,0xa8,0x75,0x70,0x83,0x4a,0x08);
+      | ^~~~~~~~~~~~~~~
+/work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/d3d10effect.h:5266:1: note: 'constexpr const GUID& __mingw_uuidof() [with T = ID3D10StateBlock; GUID = GUID]' previously declared here
+ 5266 | __CRT_UUID_DECL(ID3D10StateBlock, 0x0803425a, 0x57f5, 0x4dd6, 0x94,0x65, 0xa8,0x75,0x70,0x83,0x4a,0x08)
+      | ^~~~~~~~~~~~~~~
+../source/src/d3d10/d3d10_interfaces.h:8:1: error: redefinition of 'constexpr const GUID& __mingw_uuidof() [with T = ID3D10StateBlock*; GUID = GUID]'
+    8 | __CRT_UUID_DECL(ID3D10StateBlock, 0x0803425a,0x57f5,0x4dd6,0x94,0x65,0xa8,0x75,0x70,0x83,0x4a,0x08);
+      | ^~~~~~~~~~~~~~~
+/work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/d3d10effect.h:5266:1: note: 'constexpr const GUID& __mingw_uuidof() [with T = ID3D10StateBlock*; GUID = GUID]' previously declared here
+ 5266 | __CRT_UUID_DECL(ID3D10StateBlock, 0x0803425a, 0x57f5, 0x4dd6, 0x94,0x65, 0xa8,0x75,0x70,0x83,0x4a,0x08)
+      | ^~~~~~~~~~~~~~~
+[236/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_output.cpp.obj
+[237/278] Compiling C++ object src/d3d10/d3d10.dll.p/d3d10_reflection.cpp.obj
+[238/278] Compiling C++ object src/d3d10/d3d10.dll.p/d3d10_main.cpp.obj
+[239/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_swapchain.cpp.obj
+[240/278] Compiling C++ object src/d3d10/d3d10_1.dll.p/d3d10_state_block.cpp.obj
+FAILED: src/d3d10/d3d10_1.dll.p/d3d10_state_block.cpp.obj 
+x86_64-w64-mingw32-g++ -Isrc/d3d10/d3d10_1.dll.p -Isrc/d3d10 -I../source/src/d3d10 -I../source/include -fdiagnostics-color=always -D_GLIBCXX_ASSERTIONS=1 -D_FILE_OFFSET_BITS=64 -Wall -Winvalid-pch -std=c++17 -O3 -DNOMINMAX -D_WIN32_WINNT=0xa00 -msse -msse2 -msse3 -mfpmath=sse -Wimplicit-fallthrough -MD -MQ src/d3d10/d3d10_1.dll.p/d3d10_state_block.cpp.obj -MF src/d3d10/d3d10_1.dll.p/d3d10_state_block.cpp.obj.d -o src/d3d10/d3d10_1.dll.p/d3d10_state_block.cpp.obj -c ../source/src/d3d10/d3d10_state_block.cpp
+In file included from /work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/corecrt.h:10,
+                 from /work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/wchar.h:9,
+                 from /work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/c++/12.4.0/cwchar:44,
+                 from /work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/c++/12.4.0/bits/postypes.h:40,
+                 from /work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/c++/12.4.0/iosfwd:40,
+                 from /work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/c++/12.4.0/ios:38,
+                 from /work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/c++/12.4.0/ostream:38,
+                 from ../source/src/d3d10/../dxgi/../util/com/com_guid.h:3,
+                 from ../source/src/d3d10/../dxgi/dxgi_include.h:12,
+                 from ../source/src/d3d10/d3d10_include.h:3,
+                 from ../source/src/d3d10/d3d10_state_block.h:3,
+                 from ../source/src/d3d10/d3d10_state_block.cpp:1:
+../source/src/d3d10/d3d10_interfaces.h:8:1: error: redefinition of 'struct __mingw_uuidof_s<ID3D10StateBlock>'
+    8 | __CRT_UUID_DECL(ID3D10StateBlock, 0x0803425a,0x57f5,0x4dd6,0x94,0x65,0xa8,0x75,0x70,0x83,0x4a,0x08);
+      | ^~~~~~~~~~~~~~~
+/work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/d3d10effect.h:5266:1: note: previous definition of 'struct __mingw_uuidof_s<ID3D10StateBlock>'
+ 5266 | __CRT_UUID_DECL(ID3D10StateBlock, 0x0803425a, 0x57f5, 0x4dd6, 0x94,0x65, 0xa8,0x75,0x70,0x83,0x4a,0x08)
+      | ^~~~~~~~~~~~~~~
+../source/src/d3d10/d3d10_interfaces.h:8:1: error: redefinition of 'constexpr const GUID& __mingw_uuidof() [with T = ID3D10StateBlock; GUID = GUID]'
+    8 | __CRT_UUID_DECL(ID3D10StateBlock, 0x0803425a,0x57f5,0x4dd6,0x94,0x65,0xa8,0x75,0x70,0x83,0x4a,0x08);
+      | ^~~~~~~~~~~~~~~
+/work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/d3d10effect.h:5266:1: note: 'constexpr const GUID& __mingw_uuidof() [with T = ID3D10StateBlock; GUID = GUID]' previously declared here
+ 5266 | __CRT_UUID_DECL(ID3D10StateBlock, 0x0803425a, 0x57f5, 0x4dd6, 0x94,0x65, 0xa8,0x75,0x70,0x83,0x4a,0x08)
+      | ^~~~~~~~~~~~~~~
+../source/src/d3d10/d3d10_interfaces.h:8:1: error: redefinition of 'constexpr const GUID& __mingw_uuidof() [with T = ID3D10StateBlock*; GUID = GUID]'
+    8 | __CRT_UUID_DECL(ID3D10StateBlock, 0x0803425a,0x57f5,0x4dd6,0x94,0x65,0xa8,0x75,0x70,0x83,0x4a,0x08);
+      | ^~~~~~~~~~~~~~~
+/work/dxvk-vortek-r1/toolchain/x86_64-w64-mingw32/include/d3d10effect.h:5266:1: note: 'constexpr const GUID& __mingw_uuidof() [with T = ID3D10StateBlock*; GUID = GUID]' previously declared here
+ 5266 | __CRT_UUID_DECL(ID3D10StateBlock, 0x0803425a, 0x57f5, 0x4dd6, 0x94,0x65, 0xa8,0x75,0x70,0x83,0x4a,0x08)
+      | ^~~~~~~~~~~~~~~
+[241/278] Compiling C++ object src/d3d10/d3d10_1.dll.p/d3d10_reflection.cpp.obj
+[242/278] Compiling C++ object src/d3d10/d3d10_1.dll.p/d3d10_main.cpp.obj
+ninja: build stopped: subcommand failed.
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: /usr/bin/ninja -C /work/dxvk-1103-float-r1/build/build.64 -j 8
+patching file meson.build
+patching file src/d3d10/d3d10_interfaces.h
+ninja: Entering directory `/work/dxvk-1103-float-r1/build/build.64'
+[0/1] Regenerating build files
+Cleaning... 0 files.
+The Meson build system
+Version: 1.7.0
+Source dir: /work/dxvk-1103-float-r1/build/source
+Build dir: /work/dxvk-1103-float-r1/build/build.64
+Build type: cross build
+Project name: dxvk
+Project version: v1.10.3
+C compiler for the host machine: x86_64-w64-mingw32-gcc (gcc 12.4.0 "x86_64-w64-mingw32-gcc (xPack MinGW-w64 GCC x86_64) 12.4.0")
+C linker for the host machine: x86_64-w64-mingw32-gcc ld.bfd 2.42
+C++ compiler for the host machine: x86_64-w64-mingw32-g++ (gcc 12.4.0 "x86_64-w64-mingw32-g++ (xPack MinGW-w64 GCC x86_64) 12.4.0")
+C++ linker for the host machine: x86_64-w64-mingw32-g++ ld.bfd 2.42
+C compiler for the build machine: cc (gcc 14.2.0 "cc (Debian 14.2.0-19) 14.2.0")
+C linker for the build machine: cc ld.bfd 2.44
+C++ compiler for the build machine: c++ (gcc 14.2.0 "c++ (Debian 14.2.0-19) 14.2.0")
+C++ linker for the build machine: c++ ld.bfd 2.44
+Build machine cpu family: x86_64
+Build machine cpu: x86_64
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Target machine cpu family: x86_64
+Target machine cpu: x86_64
+Checking if "MinGW ID3D10StateBlock UUID" compiles: YES 
+Compiler for C++ supports arguments -DNOMINMAX: YES (cached)
+Compiler for C++ supports arguments -D_WIN32_WINNT=0xa00: YES (cached)
+Compiler for C++ supports arguments -msse: YES (cached)
+Compiler for C++ supports arguments -msse2: YES (cached)
+Compiler for C++ supports arguments -msse3: YES (cached)
+Compiler for C++ supports arguments -mfpmath=sse: YES (cached)
+Compiler for C++ supports arguments -Wimplicit-fallthrough: YES (cached)
+Compiler for C++ supports arguments -Wno-unused-private-field: NO (cached)
+Compiler for C++ supports arguments -Wno-microsoft-exception-spec: NO (cached)
+Compiler for C supports arguments -DNOMINMAX: YES (cached)
+Compiler for C supports arguments -D_WIN32_WINNT=0xa00: YES (cached)
+Compiler for C supports arguments -msse: YES (cached)
+Compiler for C supports arguments -msse2: YES (cached)
+Compiler for C supports arguments -msse3: YES (cached)
+Compiler for C supports arguments -mfpmath=sse: YES (cached)
+Compiler for C supports arguments -Wimplicit-fallthrough: YES (cached)
+Compiler for C supports arguments -Wno-unused-private-field: NO (cached)
+Compiler for C supports arguments -Wno-microsoft-exception-spec: NO (cached)
+Compiler for C++ supports link arguments -static: YES (cached)
+Compiler for C++ supports link arguments -static-libgcc: YES (cached)
+Compiler for C++ supports link arguments -static-libstdc++: YES (cached)
+Compiler for C++ supports link arguments -Wl,--file-alignment=4096: YES (cached)
+Compiler for C supports link arguments -static: YES (cached)
+Compiler for C supports link arguments -static-libgcc: YES (cached)
+Compiler for C supports link arguments -static-libstdc++: YES (cached)
+Compiler for C supports link arguments -Wl,--file-alignment=4096: YES (cached)
+Library vulkan-1 found: YES
+Library d3d9 found: YES
+Library d3d11 found: YES
+Library dxgi found: YES
+Library d3dcompiler_43 found: YES
+Library d3dcompiler_47 found: YES
+Program glslangValidator found: YES (/usr/bin/glslangValidator)
+Program x86_64-w64-mingw32-windres found: YES
+Dependency threads found: YES unknown (cached)
+Dependency threads found: YES unknown (cached)
+Build targets in project: 13
+NOTICE: Future-deprecated features used:
+ * 0.56.0: {'meson.source_root'}
+
+dxvk v1.10.3
+
+  User defined options
+    Cross files: /work/dxvk-1103-float-r1/build/source/build-win64.txt
+    bindir     : x64
+    buildtype  : release
+    libdir     : x64
+    prefix     : /work/dxvk-1103-float-r1/build/install
+    strip      : True
+    wrap_mode  : nodownload
+
+Found ninja-1.12.1 at /usr/bin/ninja
+[1/217] Generating version.h with a custom command
+fatal: not a git repository (or any of the parent directories): .git
+[2/217] Compiling C++ object src/util/libutil.a.p/util_string.cpp.obj
+[3/217] Compiling C++ object src/util/libutil.a.p/util_matrix.cpp.obj
+[4/217] Compiling C++ object src/util/libutil.a.p/util_fps_limiter.cpp.obj
+[5/217] Compiling C++ object src/util/libutil.a.p/util_gdi.cpp.obj
+[6/217] Compiling C++ object src/util/libutil.a.p/util_luid.cpp.obj
+[7/217] Compiling C++ object src/util/libutil.a.p/util_env.cpp.obj
+[8/217] Compiling C++ object src/util/libutil.a.p/util_monitor.cpp.obj
+[9/217] Compiling C++ object src/util/libutil.a.p/sha1_sha1_util.cpp.obj
+[10/217] Compiling C++ object src/util/libutil.a.p/util_shared_res.cpp.obj
+[11/217] Compiling C++ object src/util/libutil.a.p/com_com_private_data.cpp.obj
+[12/217] Compiling C++ object src/util/libutil.a.p/thread.cpp.obj
+[13/217] Compiling C++ object src/util/libutil.a.p/log_log.cpp.obj
+[14/217] Compiling C++ object src/util/libutil.a.p/log_log_debug.cpp.obj
+[15/217] Compiling C++ object src/util/libutil.a.p/sync_sync_recursive.cpp.obj
+[16/217] Compiling C++ object src/spirv/libspirv.a.p/spirv_compression.cpp.obj
+[17/217] Compiling C++ object src/spirv/libspirv.a.p/spirv_code_buffer.cpp.obj
+[18/217] Compiling C++ object src/util/libutil.a.p/com_com_guid.cpp.obj
+[19/217] Compiling C++ object src/vulkan/libvkcommon.a.p/vulkan_loader.cpp.obj
+[20/217] Compiling C++ object src/vulkan/libvkcommon.a.p/vulkan_names.cpp.obj
+[21/217] Compiling C++ object src/spirv/libspirv.a.p/spirv_module.cpp.obj
+[22/217] Compiling C++ object src/vulkan/libvkcommon.a.p/vulkan_presenter.cpp.obj
+[23/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_barrier.cpp.obj
+[24/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_buffer.cpp.obj
+[25/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_compute.cpp.obj
+[26/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_cmdlist.cpp.obj
+[27/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_cs.cpp.obj
+[28/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_data.cpp.obj
+[29/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_adapter.cpp.obj
+[30/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_descriptor.cpp.obj
+[31/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_device_filter.cpp.obj
+[32/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_device.cpp.obj
+[33/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_format.cpp.obj
+[34/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_extensions.cpp.obj
+[35/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_fence.cpp.obj
+[36/217] Compiling C++ object src/util/libutil.a.p/config_config.cpp.obj
+[37/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_framebuffer.cpp.obj
+[38/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_gpu_event.cpp.obj
+[39/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_gpu_query.cpp.obj
+[40/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_context.cpp.obj
+[41/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_lifetime.cpp.obj
+[42/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_graphics.cpp.obj
+[43/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_instance.cpp.obj
+[44/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_image.cpp.obj
+[45/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_blit.cpp.obj
+[46/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_memory.cpp.obj
+[47/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_options.cpp.obj
+[48/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_clear.cpp.obj
+[49/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_copy.cpp.obj
+[50/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_mipgen.cpp.obj
+[51/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_pack.cpp.obj
+[52/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_openxr.cpp.obj
+[53/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_openvr.cpp.obj
+[54/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_resolve.cpp.obj
+[55/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_pipecache.cpp.obj
+[56/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_pipelayout.cpp.obj
+[57/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_pipecompiler.cpp.obj
+[58/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_resource.cpp.obj
+[59/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_pipemanager.cpp.obj
+[60/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_queue.cpp.obj
+[61/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_renderpass.cpp.obj
+[62/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_sampler.cpp.obj
+[63/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_shader_key.cpp.obj
+[64/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_signal.cpp.obj
+[65/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_shader.cpp.obj
+[66/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_spec_const.cpp.obj
+[67/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_staging.cpp.obj
+[68/217] Compiling C++ object src/dxvk/libdxvk.a.p/hud_dxvk_hud_font.cpp.obj
+[69/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_stats.cpp.obj
+[70/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_util.cpp.obj
+[71/217] Compiling C++ object src/dxvk/libdxvk.a.p/platform_dxvk_win32_exts.cpp.obj
+[72/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_unbound.cpp.obj
+[73/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_swapchain_blitter.cpp.obj
+[74/217] Compiling C++ object src/dxvk/libdxvk.a.p/hud_dxvk_hud.cpp.obj
+[75/217] Compiling C++ object src/dxvk/libdxvk.a.p/hud_dxvk_hud_renderer.cpp.obj
+[76/217] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_chunk_isgn.cpp.obj
+[77/217] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_chunk_shex.cpp.obj
+[78/217] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_state_cache.cpp.obj
+[79/217] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_analysis.cpp.obj
+[80/217] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_common.cpp.obj
+[81/217] Compiling C++ object src/dxvk/libdxvk.a.p/hud_dxvk_hud_item.cpp.obj
+[82/217] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_defs.cpp.obj
+[83/217] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_names.cpp.obj
+[84/217] Linking static target src/util/libutil.a
+[85/217] Linking static target src/spirv/libspirv.a
+[86/217] Linking static target src/vulkan/libvkcommon.a
+[87/217] Linking static target src/dxvk/libdxvk.a
+[88/217] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_decoder.cpp.obj
+[89/217] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_header.cpp.obj
+[90/217] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_reader.cpp.obj
+[91/217] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_module.cpp.obj
+[92/217] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_util.cpp.obj
+[93/217] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_options.cpp.obj
+[94/217] Compiling C++ object src/d3d11/d3d11.dll.p/.._dxgi_dxgi_format.cpp.obj
+[95/217] Compiling C++ object src/d3d11/d3d11.dll.p/.._dxgi_dxgi_monitor.cpp.obj
+[96/217] Compiling C++ object src/d3d11/d3d11.dll.p/.._dxgi_dxgi_swapchain.cpp.obj
+[97/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_annotation.cpp.obj
+[98/217] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_compiler.cpp.obj
+[99/217] Linking static target src/dxbc/libdxbc.a
+[100/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_blend.cpp.obj
+[101/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_buffer.cpp.obj
+[102/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_class_linkage.cpp.obj
+[103/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_cmdlist.cpp.obj
+[104/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_context_ext.cpp.obj
+[105/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_cuda.cpp.obj
+[106/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_context_def.cpp.obj
+[107/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_enums.cpp.obj
+[108/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_depth_stencil.cpp.obj
+[109/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_context_imm.cpp.obj
+[110/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_context.cpp.obj
+[111/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_initializer.cpp.obj
+[112/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_fence.cpp.obj
+[113/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_device.cpp.obj
+[114/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_input_layout.cpp.obj
+[115/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_gdi.cpp.obj
+[116/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_interop.cpp.obj
+[117/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_main.cpp.obj
+[118/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_options.cpp.obj
+[119/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_query.cpp.obj
+[120/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_sampler.cpp.obj
+[121/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_resource.cpp.obj
+[122/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_rasterizer.cpp.obj
+[123/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_shader.cpp.obj
+[124/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_state.cpp.obj
+[125/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_state_object.cpp.obj
+[126/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_util.cpp.obj
+[127/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_view_rtv.cpp.obj
+[128/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_swapchain.cpp.obj
+[129/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_view_srv.cpp.obj
+[130/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_view_dsv.cpp.obj
+[131/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_texture.cpp.obj
+[132/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_video.cpp.obj
+[133/217] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_view_uav.cpp.obj
+[134/217] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_multithread.cpp.obj
+[135/217] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_blend.cpp.obj
+[136/217] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_buffer.cpp.obj
+[137/217] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_depth_stencil.cpp.obj
+[138/217] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_device.cpp.obj
+[139/217] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_input_layout.cpp.obj
+[140/217] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_query.cpp.obj
+[141/217] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_rasterizer.cpp.obj
+[142/217] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_sampler.cpp.obj
+[143/217] Compiling C++ object src/dxso/libdxso.a.p/dxso_common.cpp.obj
+[144/217] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_texture.cpp.obj
+[145/217] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_util.cpp.obj
+[146/217] Compiling C++ object src/d3d10/d3d10core.dll.p/d3d10_core.cpp.obj
+[147/217] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_view_rtv.cpp.obj
+[148/217] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_view_dsv.cpp.obj
+[149/217] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_view_srv.cpp.obj
+[150/217] Linking target src/d3d11/d3d11.dll
+[151/217] Generating symbol file src/d3d11/d3d11.dll.p/d3d11.dll.symbols
+[152/217] Linking target src/d3d10/d3d10core.dll
+[153/217] Compiling C++ object src/dxso/libdxso.a.p/dxso_reader.cpp.obj
+[154/217] Compiling C++ object src/dxso/libdxso.a.p/dxso_header.cpp.obj
+[155/217] Compiling C++ object src/dxso/libdxso.a.p/dxso_ctab.cpp.obj
+[156/217] Compiling C++ object src/dxso/libdxso.a.p/dxso_options.cpp.obj
+[157/217] Compiling C++ object src/dxso/libdxso.a.p/dxso_util.cpp.obj
+[158/217] Compiling C++ object src/dxso/libdxso.a.p/dxso_module.cpp.obj
+[159/217] Compiling C++ object src/dxso/libdxso.a.p/dxso_code.cpp.obj
+[160/217] Compiling C++ object src/dxso/libdxso.a.p/dxso_tables.cpp.obj
+[161/217] Compiling C++ object src/dxso/libdxso.a.p/dxso_decoder.cpp.obj
+[162/217] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_enums.cpp.obj
+[163/217] Compiling C++ object src/dxso/libdxso.a.p/dxso_enums.cpp.obj
+[164/217] Compiling C++ object src/dxso/libdxso.a.p/dxso_analysis.cpp.obj
+[165/217] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_adapter.cpp.obj
+[166/217] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_options.cpp.obj
+[167/217] Generating symbol file src/d3d10/d3d10core.dll.p/d3d10core.dll.symbols
+[168/217] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_factory.cpp.obj
+[169/217] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_main.cpp.obj
+[170/217] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_format.cpp.obj
+[171/217] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_monitor.cpp.obj
+[172/217] Compiling C++ object src/dxso/libdxso.a.p/dxso_compiler.cpp.obj
+[173/217] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_output.cpp.obj
+[174/217] Linking static target src/dxso/libdxso.a
+[175/217] Generating 'src/d3d9/d3d9.dll.p/version.o'
+[176/217] Compiling C++ object src/d3d10/d3d10.dll.p/d3d10_reflection.cpp.obj
+[177/217] Compiling C++ object src/d3d10/d3d10.dll.p/d3d10_main.cpp.obj
+[178/217] Compiling C++ object src/d3d10/d3d10.dll.p/d3d10_state_block.cpp.obj
+[179/217] Compiling C++ object src/d3d10/d3d10_1.dll.p/d3d10_main.cpp.obj
+[180/217] Compiling C++ object src/d3d10/d3d10_1.dll.p/d3d10_reflection.cpp.obj
+[181/217] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_swapchain.cpp.obj
+[182/217] Compiling C++ object src/d3d10/d3d10_1.dll.p/d3d10_state_block.cpp.obj
+[183/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_main.cpp.obj
+[184/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_adapter.cpp.obj
+[185/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_monitor.cpp.obj
+[186/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_state.cpp.obj
+[187/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_interface.cpp.obj
+[188/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_cursor.cpp.obj
+[189/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_format.cpp.obj
+[190/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_swapchain.cpp.obj
+[191/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_texture.cpp.obj
+[192/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_surface.cpp.obj
+[193/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_common_texture.cpp.obj
+[194/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_common_buffer.cpp.obj
+[195/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_volume.cpp.obj
+[196/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_buffer.cpp.obj
+[197/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_shader.cpp.obj
+[198/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_options.cpp.obj
+[199/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_vertex_declaration.cpp.obj
+[200/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_multithread.cpp.obj
+[201/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_sampler.cpp.obj
+[202/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_query.cpp.obj
+[203/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_device.cpp.obj
+[204/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_stateblock.cpp.obj
+[205/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_util.cpp.obj
+[206/217] Linking target src/dxgi/dxgi.dll
+[207/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_initializer.cpp.obj
+[208/217] Linking target src/d3d10/d3d10.dll
+[209/217] Linking target src/d3d10/d3d10_1.dll
+[210/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_names.cpp.obj
+[211/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_format_helpers.cpp.obj
+[212/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_swvp_emu.cpp.obj
+[213/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_fixed_function.cpp.obj
+[214/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_hud.cpp.obj
+[215/217] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_annotation.cpp.obj
+[216/217] Linking target src/d3d9/d3d9.dll
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: /usr/bin/ninja -C /work/dxvk-1103-float-r1/build/build.64 -j 8
+Installing src/dxgi/dxgi.dll to /work/dxvk-1103-float-r1/build/install/x64
+Stripping target 'src/dxgi/dxgi.dll'.
+Installing src/dxgi/dxgi.dll.a to /work/dxvk-1103-float-r1/build/install/x64
+Installing src/d3d11/d3d11.dll to /work/dxvk-1103-float-r1/build/install/x64
+Stripping target 'src/d3d11/d3d11.dll'.
+Installing src/d3d11/d3d11.dll.a to /work/dxvk-1103-float-r1/build/install/x64
+Installing src/d3d10/d3d10core.dll to /work/dxvk-1103-float-r1/build/install/x64
+Stripping target 'src/d3d10/d3d10core.dll'.
+Installing src/d3d10/d3d10core.dll.a to /work/dxvk-1103-float-r1/build/install/x64
+Installing src/d3d10/d3d10.dll to /work/dxvk-1103-float-r1/build/install/x64
+Stripping target 'src/d3d10/d3d10.dll'.
+Installing src/d3d10/d3d10.dll.a to /work/dxvk-1103-float-r1/build/install/x64
+Installing src/d3d10/d3d10_1.dll to /work/dxvk-1103-float-r1/build/install/x64
+Stripping target 'src/d3d10/d3d10_1.dll'.
+Installing src/d3d10/d3d10_1.dll.a to /work/dxvk-1103-float-r1/build/install/x64
+Installing src/d3d9/d3d9.dll to /work/dxvk-1103-float-r1/build/install/x64
+Stripping target 'src/d3d9/d3d9.dll'.
+Installing src/d3d9/d3d9.dll.a to /work/dxvk-1103-float-r1/build/install/x64
+The Meson build system
+Version: 1.7.0
+Source dir: /work/dxvk-1103-float-r1/build/source
+Build dir: /work/dxvk-1103-float-r1/build/build.32
+Build type: cross build
+Project name: dxvk
+Project version: v1.10.3
+C compiler for the host machine: i686-w64-mingw32-gcc (gcc 12.4.0 "i686-w64-mingw32-gcc (xPack MinGW-w64 GCC x86_64) 12.4.0")
+C linker for the host machine: i686-w64-mingw32-gcc ld.bfd 2.42
+C++ compiler for the host machine: i686-w64-mingw32-g++ (gcc 12.4.0 "i686-w64-mingw32-g++ (xPack MinGW-w64 GCC x86_64) 12.4.0")
+C++ linker for the host machine: i686-w64-mingw32-g++ ld.bfd 2.42
+C compiler for the build machine: cc (gcc 14.2.0 "cc (Debian 14.2.0-19) 14.2.0")
+C linker for the build machine: cc ld.bfd 2.44
+C++ compiler for the build machine: c++ (gcc 14.2.0 "c++ (Debian 14.2.0-19) 14.2.0")
+C++ linker for the build machine: c++ ld.bfd 2.44
+Build machine cpu family: x86_64
+Build machine cpu: x86_64
+Host machine cpu family: x86
+Host machine cpu: x86
+Target machine cpu family: x86
+Target machine cpu: x86
+Checking if "MinGW ID3D10StateBlock UUID" compiles: YES 
+Compiler for C++ supports arguments -DNOMINMAX: YES 
+Compiler for C++ supports arguments -D_WIN32_WINNT=0xa00: YES 
+Compiler for C++ supports arguments -msse: YES 
+Compiler for C++ supports arguments -msse2: YES 
+Compiler for C++ supports arguments -msse3: YES 
+Compiler for C++ supports arguments -mfpmath=sse: YES 
+Compiler for C++ supports arguments -Wimplicit-fallthrough: YES 
+Compiler for C++ supports arguments -Wno-unused-private-field: NO 
+Compiler for C++ supports arguments -Wno-microsoft-exception-spec: NO 
+Compiler for C supports arguments -DNOMINMAX: YES 
+Compiler for C supports arguments -D_WIN32_WINNT=0xa00: YES 
+Compiler for C supports arguments -msse: YES 
+Compiler for C supports arguments -msse2: YES 
+Compiler for C supports arguments -msse3: YES 
+Compiler for C supports arguments -mfpmath=sse: YES 
+Compiler for C supports arguments -Wimplicit-fallthrough: YES 
+Compiler for C supports arguments -Wno-unused-private-field: NO 
+Compiler for C supports arguments -Wno-microsoft-exception-spec: NO 
+Compiler for C++ supports link arguments -static: YES 
+Compiler for C++ supports link arguments -static-libgcc: YES 
+Compiler for C++ supports link arguments -static-libstdc++: YES 
+Compiler for C++ supports link arguments -Wl,--file-alignment=4096: YES 
+Compiler for C++ supports link arguments -Wl,--enable-stdcall-fixup: YES 
+Compiler for C++ supports link arguments -Wl,--add-stdcall-alias: YES 
+Compiler for C supports link arguments -static: YES 
+Compiler for C supports link arguments -static-libgcc: YES 
+Compiler for C supports link arguments -static-libstdc++: YES 
+Compiler for C supports link arguments -Wl,--file-alignment=4096: YES 
+Compiler for C supports link arguments -Wl,--enable-stdcall-fixup: YES 
+Compiler for C supports link arguments -Wl,--add-stdcall-alias: YES 
+Library vulkan-1 found: YES
+Library d3d9 found: YES
+Library d3d11 found: YES
+Library dxgi found: YES
+Library d3dcompiler_43 found: YES
+Library d3dcompiler_47 found: YES
+Program glslangValidator found: YES (/usr/bin/glslangValidator)
+Program i686-w64-mingw32-windres found: YES
+Run-time dependency threads found: YES
+Dependency threads found: YES unknown (cached)
+Build targets in project: 13
+NOTICE: Future-deprecated features used:
+ * 0.56.0: {'meson.source_root'}
+
+dxvk v1.10.3
+
+  User defined options
+    Cross files: /work/dxvk-1103-float-r1/build/source/build-win32.txt
+    bindir     : x32
+    buildtype  : release
+    libdir     : x32
+    prefix     : /work/dxvk-1103-float-r1/build/install
+    strip      : true
+    wrap_mode  : nodownload
+
+Found ninja-1.12.1 at /usr/bin/ninja
+ninja: Entering directory `/work/dxvk-1103-float-r1/build/build.32'
+[1/278] Generating version.h with a custom command
+fatal: not a git repository (or any of the parent directories): .git
+[2/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image1d_u.h'
+[3/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_blit_frag_1d.h'
+[4/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_blit_frag_2d.h'
+[5/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image1darr_u.h'
+[6/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_buffer_f.h'
+[7/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image1d_f.h'
+[8/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_blit_frag_3d.h'
+[9/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_buffer_u.h'
+[10/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image2d_u.h'
+[11/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image2d_f.h'
+[12/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image1darr_f.h'
+[13/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image2darr_u.h'
+[14/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image3d_f.h'
+[15/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_color_1d.h'
+[16/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image2darr_f.h'
+[17/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_color_2d.h'
+[18/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_clear_image3d_u.h'
+[19/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_buffer_image.h'
+[20/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_color_ms.h'
+[21/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_depth_1d.h'
+[22/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_depth_2d.h'
+[23/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_depth_stencil_2d.h'
+[24/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_depth_ms.h'
+[25/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_fullscreen_vert.h'
+[26/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_depth_stencil_1d.h'
+[27/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_copy_depth_stencil_ms.h'
+[28/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_fullscreen_layer_vert.h'
+[29/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_fullscreen_geom.h'
+[30/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_pack_d24s8.h'
+[31/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_present_frag.h'
+[32/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_present_vert.h'
+[33/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_pack_d32s8.h'
+[34/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_present_frag_blit.h'
+[35/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_present_frag_ms.h'
+[36/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_present_frag_ms_amd.h'
+[37/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_resolve_frag_f.h'
+[38/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_resolve_frag_d.h'
+[39/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_resolve_frag_f_amd.h'
+[40/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_resolve_frag_u.h'
+[41/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_unpack_d24s8_as_d32s8.h'
+[42/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_resolve_frag_ds.h'
+[43/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_resolve_frag_i.h'
+[44/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_unpack_d32s8.h'
+[45/278] Generating 'src/dxvk/libdxvk.a.p/dxvk_unpack_d24s8.h'
+[46/278] Generating 'src/dxvk/libdxvk.a.p/hud_graph_vert.h'
+[47/278] Generating 'src/dxvk/libdxvk.a.p/hud_graph_frag.h'
+[48/278] Generating 'src/dxvk/libdxvk.a.p/hud_text_frag.h'
+[49/278] Generating 'src/dxvk/libdxvk.a.p/hud_text_vert.h'
+[50/278] Compiling C++ object src/util/libutil.a.p/util_string.cpp.obj
+[51/278] Compiling C++ object src/util/libutil.a.p/util_matrix.cpp.obj
+[52/278] Compiling C++ object src/util/libutil.a.p/util_luid.cpp.obj
+[53/278] Compiling C++ object src/util/libutil.a.p/util_fps_limiter.cpp.obj
+[54/278] Compiling C++ object src/util/libutil.a.p/util_monitor.cpp.obj
+[55/278] Compiling C++ object src/util/libutil.a.p/util_env.cpp.obj
+[56/278] Compiling C++ object src/util/libutil.a.p/util_gdi.cpp.obj
+[57/278] Compiling C object src/util/libutil.a.p/sha1_sha1.c.obj
+[58/278] Compiling C++ object src/util/libutil.a.p/util_shared_res.cpp.obj
+[59/278] Compiling C++ object src/util/libutil.a.p/thread.cpp.obj
+[60/278] Compiling C++ object src/util/libutil.a.p/sha1_sha1_util.cpp.obj
+[61/278] Compiling C++ object src/util/libutil.a.p/com_com_private_data.cpp.obj
+[62/278] Compiling C++ object src/util/libutil.a.p/log_log_debug.cpp.obj
+[63/278] Compiling C++ object src/util/libutil.a.p/log_log.cpp.obj
+[64/278] Compiling C++ object src/util/libutil.a.p/sync_sync_recursive.cpp.obj
+[65/278] Compiling C++ object src/spirv/libspirv.a.p/spirv_compression.cpp.obj
+[66/278] Compiling C++ object src/spirv/libspirv.a.p/spirv_code_buffer.cpp.obj
+[67/278] Compiling C++ object src/vulkan/libvkcommon.a.p/vulkan_loader.cpp.obj
+[68/278] Compiling C++ object src/util/libutil.a.p/com_com_guid.cpp.obj
+[69/278] Compiling C++ object src/vulkan/libvkcommon.a.p/vulkan_names.cpp.obj
+[70/278] Compiling C++ object src/spirv/libspirv.a.p/spirv_module.cpp.obj
+[71/278] Compiling C++ object src/vulkan/libvkcommon.a.p/vulkan_presenter.cpp.obj
+[72/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_barrier.cpp.obj
+[73/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_compute.cpp.obj
+[74/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_cmdlist.cpp.obj
+[75/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_buffer.cpp.obj
+[76/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_adapter.cpp.obj
+[77/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_data.cpp.obj
+[78/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_descriptor.cpp.obj
+[79/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_cs.cpp.obj
+[80/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_device_filter.cpp.obj
+[81/278] Compiling C++ object src/util/libutil.a.p/config_config.cpp.obj
+[82/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_device.cpp.obj
+[83/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_format.cpp.obj
+[84/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_extensions.cpp.obj
+[85/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_context.cpp.obj
+[86/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_framebuffer.cpp.obj
+[87/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_fence.cpp.obj
+[88/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_gpu_event.cpp.obj
+[89/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_gpu_query.cpp.obj
+[90/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_image.cpp.obj
+[91/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_lifetime.cpp.obj
+[92/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_graphics.cpp.obj
+[93/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_blit.cpp.obj
+[94/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_instance.cpp.obj
+[95/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_copy.cpp.obj
+[96/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_memory.cpp.obj
+[97/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_options.cpp.obj
+[98/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_clear.cpp.obj
+[99/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_mipgen.cpp.obj
+[100/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_pack.cpp.obj
+[101/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_pipecache.cpp.obj
+[102/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_openxr.cpp.obj
+[103/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_meta_resolve.cpp.obj
+[104/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_openvr.cpp.obj
+[105/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_pipelayout.cpp.obj
+[106/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_pipecompiler.cpp.obj
+[107/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_resource.cpp.obj
+[108/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_sampler.cpp.obj
+[109/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_renderpass.cpp.obj
+[110/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_pipemanager.cpp.obj
+[111/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_shader_key.cpp.obj
+[112/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_shader.cpp.obj
+[113/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_queue.cpp.obj
+[114/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_signal.cpp.obj
+[115/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_spec_const.cpp.obj
+[116/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_stats.cpp.obj
+[117/278] Compiling C++ object src/dxvk/libdxvk.a.p/hud_dxvk_hud_font.cpp.obj
+[118/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_staging.cpp.obj
+[119/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_util.cpp.obj
+[120/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_swapchain_blitter.cpp.obj
+[121/278] Compiling C++ object src/dxvk/libdxvk.a.p/platform_dxvk_win32_exts.cpp.obj
+[122/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_unbound.cpp.obj
+[123/278] Compiling C++ object src/dxvk/libdxvk.a.p/hud_dxvk_hud.cpp.obj
+[124/278] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_state_cache.cpp.obj
+[125/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_chunk_shex.cpp.obj
+[126/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_common.cpp.obj
+[127/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_chunk_isgn.cpp.obj
+[128/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_analysis.cpp.obj
+[129/278] Compiling C++ object src/dxvk/libdxvk.a.p/hud_dxvk_hud_renderer.cpp.obj
+[130/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_defs.cpp.obj
+[131/278] Compiling C++ object src/dxvk/libdxvk.a.p/hud_dxvk_hud_item.cpp.obj
+[132/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_header.cpp.obj
+[133/278] Generating 'src/d3d11/d3d11.dll.p/d3d11_video_blit_frag.h'
+[134/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_decoder.cpp.obj
+[135/278] Linking static target src/util/libutil.a
+[136/278] Linking static target src/spirv/libspirv.a
+[137/278] Linking static target src/vulkan/libvkcommon.a
+[138/278] Linking static target src/dxvk/libdxvk.a
+[139/278] Generating 'src/d3d11/d3d11.dll.p/version.o'
+[140/278] Generating 'src/d3d10/d3d10core.dll.p/version10_core.o'
+[141/278] Generating 'src/d3d11/d3d11.dll.p/d3d11_video_blit_vert.h'
+[142/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_names.cpp.obj
+[143/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_module.cpp.obj
+[144/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_util.cpp.obj
+[145/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_reader.cpp.obj
+[146/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_options.cpp.obj
+[147/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_common.cpp.obj
+[148/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._dxgi_dxgi_format.cpp.obj
+[149/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._dxgi_dxgi_monitor.cpp.obj
+[150/278] Compiling C++ object src/dxbc/libdxbc.a.p/dxbc_compiler.cpp.obj
+[151/278] Linking static target src/dxbc/libdxbc.a
+[152/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._dxgi_dxgi_swapchain.cpp.obj
+[153/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_blend.cpp.obj
+[154/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_buffer.cpp.obj
+[155/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_annotation.cpp.obj
+[156/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_cmdlist.cpp.obj
+[157/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_class_linkage.cpp.obj
+[158/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_context_def.cpp.obj
+[159/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_depth_stencil.cpp.obj
+[160/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_context_ext.cpp.obj
+[161/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_cuda.cpp.obj
+[162/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_enums.cpp.obj
+[163/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_context_imm.cpp.obj
+[164/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_fence.cpp.obj
+[165/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_gdi.cpp.obj
+[166/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_initializer.cpp.obj
+[167/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_context.cpp.obj
+[168/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_device.cpp.obj
+[169/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_input_layout.cpp.obj
+[170/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_interop.cpp.obj
+[171/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_main.cpp.obj
+[172/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_options.cpp.obj
+[173/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_resource.cpp.obj
+[174/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_query.cpp.obj
+[175/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_sampler.cpp.obj
+[176/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_rasterizer.cpp.obj
+[177/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_state.cpp.obj
+[178/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_shader.cpp.obj
+[179/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_state_object.cpp.obj
+[180/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_util.cpp.obj
+[181/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_texture.cpp.obj
+[182/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_view_dsv.cpp.obj
+[183/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_swapchain.cpp.obj
+[184/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_view_rtv.cpp.obj
+[185/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_view_srv.cpp.obj
+[186/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_view_uav.cpp.obj
+[187/278] Compiling C++ object src/d3d11/d3d11.dll.p/d3d11_video.cpp.obj
+[188/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_blend.cpp.obj
+[189/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_buffer.cpp.obj
+[190/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_multithread.cpp.obj
+[191/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_depth_stencil.cpp.obj
+[192/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_device.cpp.obj
+[193/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_input_layout.cpp.obj
+[194/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_query.cpp.obj
+[195/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_rasterizer.cpp.obj
+[196/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_sampler.cpp.obj
+[197/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_texture.cpp.obj
+[198/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_util.cpp.obj
+[199/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_view_rtv.cpp.obj
+[200/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_view_dsv.cpp.obj
+[201/278] Compiling C++ object src/d3d10/d3d10core.dll.p/d3d10_core.cpp.obj
+[202/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_options.cpp.obj
+[203/278] Compiling C++ object src/d3d11/d3d11.dll.p/.._d3d10_d3d10_view_srv.cpp.obj
+[204/278] Linking target src/d3d11/d3d11.dll
+[205/278] Generating symbol file src/d3d11/d3d11.dll.p/d3d11.dll.symbols
+[206/278] Linking target src/d3d10/d3d10core.dll
+[207/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_reader.cpp.obj
+[208/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_header.cpp.obj
+[209/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_ctab.cpp.obj
+[210/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_module.cpp.obj
+[211/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_util.cpp.obj
+[212/278] Generating 'src/d3d9/d3d9.dll.p/d3d9_convert_yuy2_uyvy.h'
+[213/278] Generating 'src/d3d9/d3d9.dll.p/d3d9_convert_x8l8v8u8.h'
+[214/278] Generating 'src/d3d9/d3d9.dll.p/d3d9_convert_l6v5u5.h'
+[215/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_tables.cpp.obj
+[216/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_code.cpp.obj
+[217/278] Generating 'src/dxgi/dxgi.dll.p/version.o'
+[218/278] Generating 'src/d3d9/d3d9.dll.p/d3d9_convert_nv12.h'
+[219/278] Generating 'src/d3d9/d3d9.dll.p/d3d9_convert_a2w10v10u10.h'
+[220/278] Generating 'src/d3d9/d3d9.dll.p/d3d9_convert_yv12.h'
+[221/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_decoder.cpp.obj
+[222/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_enums.cpp.obj
+[223/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_analysis.cpp.obj
+[224/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_enums.cpp.obj
+[225/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_format.cpp.obj
+[226/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_main.cpp.obj
+[227/278] Generating symbol file src/d3d10/d3d10core.dll.p/d3d10core.dll.symbols
+[228/278] Generating 'src/d3d10/d3d10.dll.p/version10.o'
+[229/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_adapter.cpp.obj
+[230/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_options.cpp.obj
+[231/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_factory.cpp.obj
+[232/278] Generating 'src/d3d10/d3d10_1.dll.p/version10_1.o'
+[233/278] Compiling C++ object src/dxso/libdxso.a.p/dxso_compiler.cpp.obj
+[234/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_monitor.cpp.obj
+[235/278] Compiling C++ object src/d3d10/d3d10.dll.p/d3d10_reflection.cpp.obj
+[236/278] Linking static target src/dxso/libdxso.a
+[237/278] Generating 'src/d3d9/d3d9.dll.p/version.o'
+[238/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_output.cpp.obj
+[239/278] Compiling C++ object src/d3d10/d3d10.dll.p/d3d10_main.cpp.obj
+[240/278] Compiling C++ object src/d3d10/d3d10.dll.p/d3d10_state_block.cpp.obj
+[241/278] Compiling C++ object src/dxgi/dxgi.dll.p/dxgi_swapchain.cpp.obj
+[242/278] Compiling C++ object src/d3d10/d3d10_1.dll.p/d3d10_main.cpp.obj
+[243/278] Compiling C++ object src/d3d10/d3d10_1.dll.p/d3d10_state_block.cpp.obj
+[244/278] Compiling C++ object src/d3d10/d3d10_1.dll.p/d3d10_reflection.cpp.obj
+[245/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_adapter.cpp.obj
+[246/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_monitor.cpp.obj
+[247/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_main.cpp.obj
+[248/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_cursor.cpp.obj
+[249/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_state.cpp.obj
+[250/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_interface.cpp.obj
+[251/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_swapchain.cpp.obj
+[252/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_format.cpp.obj
+[253/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_surface.cpp.obj
+[254/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_texture.cpp.obj
+[255/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_volume.cpp.obj
+[256/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_common_texture.cpp.obj
+[257/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_common_buffer.cpp.obj
+[258/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_buffer.cpp.obj
+[259/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_vertex_declaration.cpp.obj
+[260/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_options.cpp.obj
+[261/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_query.cpp.obj
+[262/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_multithread.cpp.obj
+[263/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_shader.cpp.obj
+[264/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_stateblock.cpp.obj
+[265/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_sampler.cpp.obj
+[266/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_device.cpp.obj
+[267/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_util.cpp.obj
+[268/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_names.cpp.obj
+[269/278] Linking target src/dxgi/dxgi.dll
+[270/278] Linking target src/d3d10/d3d10.dll
+[271/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_initializer.cpp.obj
+[272/278] Linking target src/d3d10/d3d10_1.dll
+[273/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_swvp_emu.cpp.obj
+[274/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_format_helpers.cpp.obj
+[275/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_hud.cpp.obj
+[276/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_fixed_function.cpp.obj
+[277/278] Compiling C++ object src/d3d9/d3d9.dll.p/d3d9_annotation.cpp.obj
+[278/278] Linking target src/d3d9/d3d9.dll
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: /usr/bin/ninja -C /work/dxvk-1103-float-r1/build/build.32 -j 8
+Installing src/dxgi/dxgi.dll to /work/dxvk-1103-float-r1/build/install/x32
+Stripping target 'src/dxgi/dxgi.dll'.
+Installing src/dxgi/dxgi.dll.a to /work/dxvk-1103-float-r1/build/install/x32
+Installing src/d3d11/d3d11.dll to /work/dxvk-1103-float-r1/build/install/x32
+Stripping target 'src/d3d11/d3d11.dll'.
+Installing src/d3d11/d3d11.dll.a to /work/dxvk-1103-float-r1/build/install/x32
+Installing src/d3d10/d3d10core.dll to /work/dxvk-1103-float-r1/build/install/x32
+Stripping target 'src/d3d10/d3d10core.dll'.
+Installing src/d3d10/d3d10core.dll.a to /work/dxvk-1103-float-r1/build/install/x32
+Installing src/d3d10/d3d10.dll to /work/dxvk-1103-float-r1/build/install/x32
+Stripping target 'src/d3d10/d3d10.dll'.
+Installing src/d3d10/d3d10.dll.a to /work/dxvk-1103-float-r1/build/install/x32
+Installing src/d3d10/d3d10_1.dll to /work/dxvk-1103-float-r1/build/install/x32
+Stripping target 'src/d3d10/d3d10_1.dll'.
+Installing src/d3d10/d3d10_1.dll.a to /work/dxvk-1103-float-r1/build/install/x32
+Installing src/d3d9/d3d9.dll to /work/dxvk-1103-float-r1/build/install/x32
+Stripping target 'src/d3d9/d3d9.dll'.
+Installing src/d3d9/d3d9.dll.a to /work/dxvk-1103-float-r1/build/install/x32
+DXVK_1103_BUILD_OK phase=control NOT_GAME_ACCEPTANCE
+checking file src/dxso/dxso_compiler.cpp
+Hunk #1 succeeded at 2065 (offset 36 lines).
+patching file src/dxso/dxso_compiler.cpp
+Hunk #1 succeeded at 2065 (offset 36 lines).
+ninja: Entering directory `/work/dxvk-1103-float-r1/build/build.64'
+[1/14] Generating version.h with a custom command
+fatal: not a git repository (or any of the parent directories): .git
+[2/14] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_instance.cpp.obj
+[3/14] Compiling C++ object src/dxvk/libdxvk.a.p/hud_dxvk_hud_item.cpp.obj
+[4/14] Linking static target src/dxvk/libdxvk.a
+[5/14] Linking target src/dxgi/dxgi.dll
+[6/14] Linking target src/d3d11/d3d11.dll
+[7/14] Generating symbol file src/d3d11/d3d11.dll.p/d3d11.dll.symbols
+[8/14] Linking target src/d3d10/d3d10core.dll
+[9/14] Generating symbol file src/d3d10/d3d10core.dll.p/d3d10core.dll.symbols
+[10/14] Linking target src/d3d10/d3d10.dll
+[11/14] Linking target src/d3d10/d3d10_1.dll
+[12/14] Compiling C++ object src/dxso/libdxso.a.p/dxso_compiler.cpp.obj
+[13/14] Linking static target src/dxso/libdxso.a
+[14/14] Linking target src/d3d9/d3d9.dll
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: /usr/bin/ninja -C /work/dxvk-1103-float-r1/build/build.64 -j 8
+Installing src/dxgi/dxgi.dll to /work/dxvk-1103-float-r1/build/install/x64
+Stripping target 'src/dxgi/dxgi.dll'.
+Installing src/dxgi/dxgi.dll.a to /work/dxvk-1103-float-r1/build/install/x64
+Installing src/d3d11/d3d11.dll to /work/dxvk-1103-float-r1/build/install/x64
+Stripping target 'src/d3d11/d3d11.dll'.
+Installing src/d3d11/d3d11.dll.a to /work/dxvk-1103-float-r1/build/install/x64
+Installing src/d3d10/d3d10core.dll to /work/dxvk-1103-float-r1/build/install/x64
+Stripping target 'src/d3d10/d3d10core.dll'.
+Installing src/d3d10/d3d10core.dll.a to /work/dxvk-1103-float-r1/build/install/x64
+Installing src/d3d10/d3d10.dll to /work/dxvk-1103-float-r1/build/install/x64
+Stripping target 'src/d3d10/d3d10.dll'.
+Installing src/d3d10/d3d10.dll.a to /work/dxvk-1103-float-r1/build/install/x64
+Installing src/d3d10/d3d10_1.dll to /work/dxvk-1103-float-r1/build/install/x64
+Stripping target 'src/d3d10/d3d10_1.dll'.
+Installing src/d3d10/d3d10_1.dll.a to /work/dxvk-1103-float-r1/build/install/x64
+Installing src/d3d9/d3d9.dll to /work/dxvk-1103-float-r1/build/install/x64
+Stripping target 'src/d3d9/d3d9.dll'.
+Installing src/d3d9/d3d9.dll.a to /work/dxvk-1103-float-r1/build/install/x64
+ninja: Entering directory `/work/dxvk-1103-float-r1/build/build.32'
+[1/14] Generating version.h with a custom command
+fatal: not a git repository (or any of the parent directories): .git
+[2/14] Compiling C++ object src/dxvk/libdxvk.a.p/dxvk_instance.cpp.obj
+[3/14] Compiling C++ object src/dxvk/libdxvk.a.p/hud_dxvk_hud_item.cpp.obj
+[4/14] Linking static target src/dxvk/libdxvk.a
+[5/14] Linking target src/dxgi/dxgi.dll
+[6/14] Linking target src/d3d11/d3d11.dll
+[7/14] Generating symbol file src/d3d11/d3d11.dll.p/d3d11.dll.symbols
+[8/14] Linking target src/d3d10/d3d10core.dll
+[9/14] Generating symbol file src/d3d10/d3d10core.dll.p/d3d10core.dll.symbols
+[10/14] Linking target src/d3d10/d3d10_1.dll
+[11/14] Linking target src/d3d10/d3d10.dll
+[12/14] Compiling C++ object src/dxso/libdxso.a.p/dxso_compiler.cpp.obj
+[13/14] Linking static target src/dxso/libdxso.a
+[14/14] Linking target src/d3d9/d3d9.dll
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: /usr/bin/ninja -C /work/dxvk-1103-float-r1/build/build.32 -j 8
+Installing src/dxgi/dxgi.dll to /work/dxvk-1103-float-r1/build/install/x32
+Stripping target 'src/dxgi/dxgi.dll'.
+Installing src/dxgi/dxgi.dll.a to /work/dxvk-1103-float-r1/build/install/x32
+Installing src/d3d11/d3d11.dll to /work/dxvk-1103-float-r1/build/install/x32
+Stripping target 'src/d3d11/d3d11.dll'.
+Installing src/d3d11/d3d11.dll.a to /work/dxvk-1103-float-r1/build/install/x32
+Installing src/d3d10/d3d10core.dll to /work/dxvk-1103-float-r1/build/install/x32
+Stripping target 'src/d3d10/d3d10core.dll'.
+Installing src/d3d10/d3d10core.dll.a to /work/dxvk-1103-float-r1/build/install/x32
+Installing src/d3d10/d3d10.dll to /work/dxvk-1103-float-r1/build/install/x32
+Stripping target 'src/d3d10/d3d10.dll'.
+Installing src/d3d10/d3d10.dll.a to /work/dxvk-1103-float-r1/build/install/x32
+Installing src/d3d10/d3d10_1.dll to /work/dxvk-1103-float-r1/build/install/x32
+Stripping target 'src/d3d10/d3d10_1.dll'.
+Installing src/d3d10/d3d10_1.dll.a to /work/dxvk-1103-float-r1/build/install/x32
+Installing src/d3d9/d3d9.dll to /work/dxvk-1103-float-r1/build/install/x32
+Stripping target 'src/d3d9/d3d9.dll'.
+Installing src/d3d9/d3d9.dll.a to /work/dxvk-1103-float-r1/build/install/x32
+DXVK_1103_BUILD_OK phase=fixed NOT_GAME_ACCEPTANCE
+2d2d92839155568673fc1110aa648e95f1b437fa64ac43215c45f129cbc4493e  /work/dxvk-1103-float-r1/build/native-dxvk-async-1.10.3.tar.xz
+FLOAT_BUILD_COMPLETE

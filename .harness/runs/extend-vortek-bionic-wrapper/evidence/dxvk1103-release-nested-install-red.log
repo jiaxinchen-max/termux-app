@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/work/dxvk-1103-float-r1/recipe/verify-install.py", line 35, in <module>
+    assert nested.is_file(), 'Launcher input archive missing: ' + str(nested.relative_to(usr))
+           ~~~~~~~~~~~~~~^^
+AssertionError: Launcher input archive missing: glibc/opt/libs/d3d/dxvk-async-1.10.3.7z

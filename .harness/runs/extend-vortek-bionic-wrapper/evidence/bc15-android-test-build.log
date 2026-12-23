@@ -1,0 +1,4 @@
+termux-x11/src/main/cpp/third_party/vortek/winlator/src/arrays.c:358:34: warning: assigning to 'char *' from 'const char *' discards qualifiers [-Wincompatible-pointer-types-discards-qualifiers]
+    arrayMap->entries[index].key = key;
+                                 ^ ~~~
+1 warning generated.

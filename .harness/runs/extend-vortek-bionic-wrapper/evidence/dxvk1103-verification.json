@@ -1,0 +1,223 @@
+{
+  "change_id": "extend-vortek-bionic-wrapper",
+  "plan_revision": 9,
+  "at": "2026-12-23T17:29:57.136224+00:00",
+  "approval": "那就给1.13打补丁吧; 按已明示上下文恢复1.10.3-async修订七最小补丁",
+  "build": {
+    "status": "Passed_PE32_PE64_ControlAndFixed",
+    "location": "DesignatedRemoteComponentBuilder",
+    "recovery": "Initial current MinGW StateBlock UUID conflict resolved by compile-only capability detection, identical in control/fixed; resumed compilation completed.",
+    "source_delta": [
+      "src/dxso/dxso_compiler.cpp",
+      "version.h.in"
+    ],
+    "package_layout": "Outer glibc/opt/libs/d3d/dxvk-async-1.10.3.7z; inner system32/syswow64",
+    "archive_name": "native-dxvk-async-1.10.3.tar.xz",
+    "bytes": 2936128,
+    "sha256": "c9cd5f69e6f074dce3f1897b1ad2bdcbe8266b3f62d22050f993273478213b4b",
+    "archive_checksums": "Outer4Passed_Inner15Passed_ProductionUnpackCopyPassedTwice",
+    "previous_flat_candidate": {
+      "bytes": 3312660,
+      "sha256": "27f4546643fbbec934d8f5db48a509f1761ae103aa200c664a04a8c23a287a15",
+      "package_layout": "system32/syswow64_CurrentNativeContract",
+      "archive_checksums": "All15Passed"
+    }
+  },
+  "tests": {
+    "python": "8Passed",
+    "bash_syntax": "Passed",
+    "tracked_diff_check": "Passed_SourceScope_ExcludesPinnedPatchContextWhitespaceAndRawEvidenceLogs",
+    "gpu": {
+      "status": "Passed_RealAppContext_Vortek",
+      "records": 12,
+      "cases_per_record": 11,
+      "pixels_per_case": 900,
+      "architectures": [
+        "PE32",
+        "PE64"
+      ],
+      "old_enabled_failures_each_arch": 5,
+      "fixed_enabled_failures_each_arch": 0,
+      "strict_old_new_results": "Identical_AllPassed",
+      "disabled_old_new_results": "Identical_ExpectedOverflowCasesRemainUndefined",
+      "presentation": "NotTestedByArithmeticProbe",
+      "attempt_history": "Attempts1-3 invalid test assembly/declaration; retained in scratch, excluded from final qualification. Final valid shader declarations, replicate source and MOV color output accepted on both assemblers."
+    }
+  },
+  "game": {
+    "status": "Passed_GlibcSceneAndRelaunch",
+    "glibc_game_verified": true,
+    "device": "Mi11_Adreno660_Android14",
+    "wine": "glibc Wine10_WoW64",
+    "driver": "Vortek r1",
+    "dxvk": "v1.10.3-async-float-r1",
+    "resolution": "1366x768",
+    "desktop": false,
+    "save": "乐宅·偃甲房，组装偃甲，存档时间2026-12-22 16:28:39",
+    "first_task": "launch-9eb16cac-e3b8-46ba-ba20-a76bc9800db7",
+    "relaunch_task": "launch-3c30b793-814d-432e-92dc-859328fec3d0",
+    "first_scene": "32-save-scene.png",
+    "relaunch_scene": "44-reloaded-scene.png",
+    "observed": "两次同存档地面木纹/绿色边框、人物服饰、近景物件均正常；方向、颜色和居中比例未见异常。",
+    "loaded_dll_sha256": "52945367c8c966f152883851e5e0fcd450b1e4864c91b4dfbbecf1ff489f6e0c",
+    "loading_method": "App正式启动链路，游戏Bin目录临时相邻d3d9.dll；日志确认实际补丁版本，不修改组件索引或安装归档。",
+    "arithmetics": "Both architectures actual GPU readback passed; see float-results.json",
+    "exits": {
+      "launch-9eb16cac-e3b8-46ba-ba20-a76bc9800db7": {
+        "state": "CANCELLED",
+        "stage": "COMPLETE"
+      },
+      "launch-3c30b793-814d-432e-92dc-859328fec3d0": {
+        "state": "CANCELLED",
+        "stage": "COMPLETE"
+      }
+    },
+    "cleanup": "OwnedAdjacentDLLRemoved_ThreeOriginalGameProfileRecordsByteVerified_RestoredOnlyThisGame",
+    "proot_hangover_mali": "NotVerifiedThisIteration",
+    "probe_binaries_sha256": {
+      "float-probe-i686.exe": "df9704c9b16a916d0dedcd05e692e46a454b3596f1e2251715d2d2e7bfdb85b0",
+      "float-probe-x86_64.exe": "0457d27c1645e7a523936fb2d068bf7e5f5f8b3ec331a1fc45a8c2f9a5432a2b"
+    }
+  },
+  "mali": "Unavailable_NotClaimed",
+  "proot_hangover": "NotRunThisIteration_NoPromotionBeforeGlibcAcceptance",
+  "strict_gate": "Unavailable_MissingScript",
+  "product_consistency": "Pending_UserAcceptance",
+  "git_stage_commit_push": "Authorized_PendingAppPush_ComponentRepoPushed",
+  "release_index_apk": "Published_ComponentCatalogPushed_LocalAPKBuilt",
+  "implementation_hashes": {
+    "tools/dxvk/build.sh": "4ec1922e6a0058594d69e236382de19d3c0d246aa25194626f6f6e4e92109f6b",
+    "tools/dxvk/prepare.py": "3516cd41c61963b8c7fb4a1becc9979a2a736d91d7250d0e0142d2c51c8d1fc9",
+    "tools/dxvk/float-probe.c": "9f2135d17ebf88ec8d44e1a87afae5d9b7275be7d83f1cff78c3e5adbfefc3fe",
+    "tools/dxvk/package.sh": "1d6886101051395f6090152cbb577888772185de234c2470f9df1d196be328d2",
+    "tools/dxvk/verify-install.py": "25d0ca3b557433c81ded6baf532a12dfeabb2ce788613e4a3e0ae86c69e5b2f4",
+    "tools/dxvk/test_prepare.py": "b717452df11c1cc116222a6705c95ad4f3ffaa17b4780a0e62f92dcebde3e2fe",
+    "tools/dxvk/sources.json": "31d0a8a103c7f4a02d9202af96603bc5021d3bc264f12e14d23c409a374fa1e0",
+    "tools/dxvk/README.md": "e60930050f965de2ad3d5425bda1541b9cbfa47f68ab222fb9f79b0876a68791",
+    "tools/dxvk/patches/0001-dxvk-async-af418dc.patch": "656ecf6cbe94ec5a4a6a795b23d5bec46675f6204642a940a6a864f828a4e851",
+    "tools/dxvk/patches/0002-dxso-clamp-exp.patch": "7ec2cd89f8f91d02a9716e7e11531894016ac4b148c8ced83131b5edebfdf3bd",
+    "tools/dxvk/patches/0000-mingw-stateblock-uuid.patch": "cdfa55920e8e61c85732ea77fbeab71d89c5b9697f67bfa20a3159ef10e2dd26"
+  },
+  "publication": {
+    "status": "Published_AnonymousFullDownloadVerified",
+    "releaseId": 440060788,
+    "assetId": 929409441,
+    "release": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/native-graphics-components",
+    "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-graphics-components/native-dxvk-async-1.10.3.tar.xz",
+    "filename": "native-dxvk-async-1.10.3.tar.xz",
+    "bytes": 2936128,
+    "sha256": "c9cd5f69e6f074dce3f1897b1ad2bdcbe8266b3f62d22050f993273478213b4b",
+    "httpStatus": 200,
+    "contentType": "application/octet-stream",
+    "inPlaceReplacement": true,
+    "apiDigestVerified": true,
+    "scope": "glibc Wine10/Vortek verified; PRoot, Hangover and Mali not verified"
+  },
+  "installation": {
+    "status": "Passed_RealNativeUnpackAndPrefixCopy",
+    "archiveSha256": "c9cd5f69e6f074dce3f1897b1ad2bdcbe8266b3f62d22050f993273478213b4b",
+    "archiveBytes": 2936128,
+    "runtimeScriptSha256": "ed920c9b63a5a5575d945ff42dce327b1a79f299c526c415b3bb63d5c62c082b",
+    "activations": 2,
+    "innerHashesChecked": 15,
+    "dlls": {
+      "system32/d3d10.dll": "510ba1a5de94c35b52107db4fd543ccd7fe35bda8575f33d75a0cedd825bebb1",
+      "system32/d3d10_1.dll": "d2d73b99dd9948aa2a5167924be7a4523abed60a6a4e8af55ccf667a3395211d",
+      "system32/d3d10core.dll": "072090da03bd64201de8e8a5d18819e6cafe55abbe1ce3da413b4bbd69370fdc",
+      "system32/d3d11.dll": "3c19daa04214a7b79650f732ffd3c726a6579ddeac3fbea97360406fd01b6950",
+      "system32/d3d9.dll": "de6659c853cce60978a3e067b8456692780412b3f7527e536fe18fe8c51e152d",
+      "system32/dxgi.dll": "41708444cf888ae8d3414ed059e4a5d7bd90a14656f69de78c87ba01f3dc7710",
+      "syswow64/d3d10.dll": "dfa9209dc8d693ea240ee8899efcfd75bbd6cfe600703dfd6d2cd0586f008680",
+      "syswow64/d3d10_1.dll": "13684b26c387bcabb0846e368f87dbf5a675b07be0acaa6b75d14c80e2f7608d",
+      "syswow64/d3d10core.dll": "c72ecd471bc94bb693c16b534331d214fea7f6e72a6d7388d977512254bb9771",
+      "syswow64/d3d11.dll": "c4a7ef9b40a35125edc1f3bc22d4598e244eff531a4a3ad566632b01be50b37c",
+      "syswow64/d3d9.dll": "52945367c8c966f152883851e5e0fcd450b1e4864c91b4dfbbecf1ff489f6e0c",
+      "syswow64/dxgi.dll": "a179461e3982fda99bcb72022775d73aeff419abfbf42ca6bd74d699198661fc"
+    },
+    "scope": "Nested installation/launch payload; not a GPU or game test"
+  },
+  "release_java_tests": {
+    "tests": 37,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "apk": {
+    "path": "/home/user/workspace/artifacts/dxvk-1103-float/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "bytes": 55431331,
+    "sha256": "0388a674da80efbed78499c57edee8c288382e786f2d6b68a3363909d937bbc0",
+    "signatureVerified": true,
+    "certificateSha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+    "testOnly": false,
+    "abi": "arm64-v8a",
+    "zipAlignmentVerified": true,
+    "buildLocation": "LocalWorkspace_CmakeVerifiedUpToDate_GradleRebuiltIndex",
+    "assetsComparedWithCurrentWorkingTree": 206,
+    "noSourceChangesExcluded": true,
+    "nativeBytes": 6192376,
+    "nativeSha256": "44d975b1afa6069afc4cc67c9b424f9c25ba2bfd802989ded2eaf4b7f974993e",
+    "nativeMatchesFreshLocalBuild": true,
+    "allocatedSectionHashes": {
+      ".note.android.ident": "a84afa0e71a3a3df326b61bb74e2c70c3f5fdeeb7b60cea2851e5a281e0048c7",
+      ".note.gnu.build-id": "54c2a03d91d44b063aa529333f13aa9a7a81d07c88580c61887d8faa8b5fcf38",
+      ".dynsym": "ce6efb1f5c0f5d50c30205f770d3401bbae8f02d60f04f1a5f318e679b2d70eb",
+      ".gnu.version": "9e5e166bf2e3cf12e74c4199ee3f23c2a37d48faf16fe33b0f7d8d098be26bec",
+      ".gnu.version_r": "4e834e19f3fc09d87c942266520703c095f9517d89cb01dc01bc618057d1abb2",
+      ".gnu.hash": "cad15f031b52583264cf1227407b1955bc94d2ea371256b52056cd36d97f7c4f",
+      ".dynstr": "61f0b52a5a69a01787503d7100ff193cf8fc2a11671ecf08a0ecf94daba364c8",
+      ".rela.dyn": "e7bae0cd43debbf29c1fe1823e9cda2f4bc87597e329022f037b3b4995c9aac1",
+      ".rela.plt": "b83acae751c277ca60efe09ee6ec93d6724cee77c2b4f456a6d77924efff03d2",
+      ".rodata": "490047cdd95853eb3581c7fc9d890dae1be1f268a6fff11b831cae5b6f2fce5b",
+      ".gcc_except_table": "5a31d9cf04939964f7070dd2bfdec26837411ea9b6e2691002c2b1e715e236c7",
+      ".eh_frame_hdr": "d5277136a5d90adf8015b120174e3ce8f786e99892e88da810b703290e889ebf",
+      ".eh_frame": "4e40f850a85642c2cd87e390efde221c5cade2b6b46391c9191fd67728192dd1",
+      ".text": "5783bdb13aff63d0057f5f0fe669eefd18a2588df3ca3ae409822dddd74ef6b9",
+      ".plt": "fb567a37b814917feba66208c7ca3fd9706927f6a7d9a4b45ecb2c59110351e6",
+      ".data.rel.ro": "2bc4c936fd1ec71576aaf81c37ecf6364427751b4057b6d5f330adf771e1071f",
+      ".fini_array": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+      ".init_array": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+      ".dynamic": "cf164b6585b70dd78292664f799c47d4b9d0a0044aba3e7610148d34220b742a",
+      ".got": "c8a86ea922ce3d13113039a9b4191dc330aa275a86a1819a1f77ce4154e748ca",
+      ".got.plt": "695db2438cb9e05e01b6679decb76efadcfc319498312bb2800abccd073de2d2",
+      ".data": "747d6ccd6f0e58fa83776ad9570bd03e768658fd9d86633f01950639adddb2f7"
+    },
+    "baselineApkBytes": 55431331,
+    "baselineNativeBytes": 6192296,
+    "apkSizeIncrease": 0,
+    "apkInstall": "NotPerformed_UserManualOnly",
+    "catalogDxvkEntry": {
+      "id": "native-dxvk-async-1.10.3",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "dxvk-async-1.10.3",
+      "versionName": "dxvk-async-1.10.3",
+      "summary": "DXVK 1.10.3 Async for Direct3D 9, 10 and 11, with the upstream D3D9 Exp/ExpP floating-point overflow fix backported.",
+      "framework": "Termux GLIBC",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "native-dxvk-async-1.10.3",
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ],
+      "version": 2,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-graphics-components/native-dxvk-async-1.10.3.tar.xz",
+      "size": 2936128,
+      "sha256": "c9cd5f69e6f074dce3f1897b1ad2bdcbe8266b3f62d22050f993273478213b4b"
+    },
+    "publicComponentDownloadVerified": true,
+    "gitPush": "Authorized_Pending"
+  },
+  "apk_delivery": {
+    "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/44d8887c54414a87bca26fc6522242f6.apk",
+    "filename": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "httpStatus": 200,
+    "contentType": "application/vnd.android.package-archive",
+    "bytes": 55431331,
+    "sha256": "0388a674da80efbed78499c57edee8c288382e786f2d6b68a3363909d937bbc0",
+    "zipVerified": true,
+    "embeddedIndexVerified": true,
+    "anonymousFullDownloadVerified": true,
+    "install": "UserManualOnly"
+  }
+}

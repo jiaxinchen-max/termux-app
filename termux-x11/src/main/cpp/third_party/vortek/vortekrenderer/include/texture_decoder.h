@@ -28,6 +28,13 @@ typedef struct TextureDecoder_Buffer {
 typedef struct TextureDecoder_Job TextureDecoder_Job;
 typedef struct TextureDecoder_Command TextureDecoder_Command;
 
+typedef enum TextureDecoder_ComputeState {
+    TEXTURE_DECODER_COMPUTE_PIPELINE = 1,
+    TEXTURE_DECODER_COMPUTE_DESCRIPTORS = 2,
+    TEXTURE_DECODER_COMPUTE_CONSTANTS = 4,
+    TEXTURE_DECODER_COMPUTE_PUSH_DESCRIPTORS = 8,
+} TextureDecoder_ComputeState;
+
 typedef struct TextureDecoder {
     SparseArray64 images, boundBuffers, commandPools, commands, storageBuffers;
     VkPhysicalDevice physicalDevice;
@@ -40,9 +47,10 @@ typedef struct TextureDecoder {
     VkPhysicalDeviceProperties properties;
     VkDescriptorSetLayout setLayout;
     VkPipelineLayout pipelineLayout;
-    VkPipeline pipelines[2];
+    VkPipeline pipelines[3]; /* BC6H, BC7, BC1-5 */
     TextureDecoder_Buffer luts[2];
     bool loggedCPU[16], loggedGPU[16];
+    uint32_t failureLogs;
 } TextureDecoder;
 
 TextureDecoder* TextureDecoder_create(VkContext*, VkPhysicalDevice, VkDevice, VkPhysicalDeviceFeatures*);
@@ -68,7 +76,7 @@ void TextureDecoder_addPool(TextureDecoder*, VkCommandPool, uint32_t);
 void TextureDecoder_resetPool(TextureDecoder*, VkCommandPool, bool destroy);
 void TextureDecoder_addCommand(TextureDecoder*, VkCommandBuffer, const VkCommandBufferAllocateInfo*);
 void TextureDecoder_resetCommand(TextureDecoder*, VkCommandBuffer, bool destroy);
-void TextureDecoder_computeStateUsed(TextureDecoder*, VkCommandBuffer);
+void TextureDecoder_computeStateUsed(TextureDecoder*, VkCommandBuffer, TextureDecoder_ComputeState);
 void TextureDecoder_executeCommands(TextureDecoder*, VkCommandBuffer, uint32_t, const VkCommandBuffer*);
 /* CPU decoding is only legal for host upload sources, never GPU-generated data. */
 void TextureDecoder_gpuWriteBuffer(TextureDecoder*, VkCommandBuffer, VkBuffer);

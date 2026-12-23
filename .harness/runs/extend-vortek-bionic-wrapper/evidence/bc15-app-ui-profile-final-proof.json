@@ -1,0 +1,41 @@
+[
+  {
+    "file": "d89ed0c2-a401-4051-baf2-c0e6ff49c781.last-success.properties",
+    "sha256": "a67baf3ad84493dfec8ff7dc7da32787aeb6e81d3ea8cff9799a701b335c0ca3",
+    "byteIdenticalToBefore": true
+  },
+  {
+    "file": "d89ed0c2-a401-4051-baf2-c0e6ff49c781.properties",
+    "sha256": "ef89dd7d190ae7ba550d991bc9f8aba33df8f4374aa3ef30b5e1cc56a70742df",
+    "byteIdenticalToBefore": false,
+    "intentionalDifference": {
+      "environment.GAMES_ZINK_COMPONENT_ID": "mesa-zink-27.0.0-devel-20261129-r1"
+    },
+    "allOtherSemanticFieldsUnchanged": true
+  },
+  {
+    "file": "f329ec32-2535-4336-9759-b6a24884e8da.last-success.properties",
+    "sha256": "c1aafa7fd63c08740f0e77b380a306636cfc18543a5e193929c00ca036b1895f",
+    "byteIdenticalToBefore": true
+  },
+  {
+    "file": "f329ec32-2535-4336-9759-b6a24884e8da.properties",
+    "sha256": "6fb7a6e12d9526c76ddf547c53c1c306534a4bf21a4f2fb415736b78bb96a1f7",
+    "byteIdenticalToBefore": true
+  },
+  {
+    "file": "f5b2d461-131e-472e-a16a-38f0382b4307.last-success.properties",
+    "sha256": "c12392e0e371a32036371e3c3344732d566b1f7a19217596bfe9344b16898e7d",
+    "byteIdenticalToBefore": true
+  },
+  {
+    "file": "f5b2d461-131e-472e-a16a-38f0382b4307.properties",
+    "sha256": "acd55407c9c93c53b67c7a0749a38d49b3ee54689c885d1623451d1c90ab929c",
+    "byteIdenticalToBefore": true
+  },
+  {
+    "file": "native-wine-desktop.properties",
+    "sha256": "a6ddfb59342e5c34f23d8b7285d5ad5f7f9dc5e4f9008591bea06b297df12d32",
+    "byteIdenticalToBefore": true
+  }
+]

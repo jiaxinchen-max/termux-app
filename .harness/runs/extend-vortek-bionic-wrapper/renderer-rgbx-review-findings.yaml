@@ -1,0 +1,28 @@
+{
+  "schema_version": "review_findings_v1",
+  "change_id": "extend-vortek-bionic-wrapper",
+  "plan_revision": 5,
+  "review_type": "DirectSelfReview_NotIndependent",
+  "status": "APPROVED_WITH_VALIDATION_LIMITS",
+  "source_hashes": {
+    "termux-x11/src/main/cpp/lorie/renderer.c": "21aa3d04043a711ceb6470e20d1ecef1a6feaab60b698fc7a962e23e85dff5b6",
+    "termux-x11/tools/renderer/tests/capabilities_test.c": "0331745365a84638b4739a8dfea5e74dd7d55b614c4a81eeb2e1b6f608f49a84",
+    "tools/renderer/build-capabilities-test.sh": "44ba351d5402f1614e59ddf83e029bbc7e53947dd0f634211a8f4c979f437888"
+  },
+  "findings": [],
+  "open_must_fix": 0,
+  "checks": [
+    "RGBX channel/alpha expectations and stride-aware writes match real buffer",
+    "Fails closed at every tested initialization stage",
+    "Owned GL/EGL/AHB handles and lock balanced on success/failure; borrowed EGL context preserved",
+    "Explicit legacy flag is retained; no forced AHB or guard removal",
+    "New library built locally, exact allocated ELF sections verified inside APK, normal signature and no testOnly",
+    "Anonymous download returned all matching APK bytes; no added static assets",
+    "No old-data migration, no PRoot/Hangover changes or external Box64 for Hangover"
+  ],
+  "limitations": [
+    "Actual game presentation/exit/relaunch awaits manual APK installation",
+    "No Mali/PE64 claim",
+    "Harness strict gate unavailable; direct self-review is not an independent review"
+  ]
+}

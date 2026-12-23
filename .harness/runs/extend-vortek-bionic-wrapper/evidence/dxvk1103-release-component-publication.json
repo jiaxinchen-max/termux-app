@@ -1,0 +1,15 @@
+{
+  "status": "Published_AnonymousFullDownloadVerified",
+  "releaseId": 440060788,
+  "assetId": 929409441,
+  "release": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/native-graphics-components",
+  "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-graphics-components/native-dxvk-async-1.10.3.tar.xz",
+  "filename": "native-dxvk-async-1.10.3.tar.xz",
+  "bytes": 2936128,
+  "sha256": "c9cd5f69e6f074dce3f1897b1ad2bdcbe8266b3f62d22050f993273478213b4b",
+  "httpStatus": 200,
+  "contentType": "application/octet-stream",
+  "inPlaceReplacement": true,
+  "apiDigestVerified": true,
+  "scope": "glibc Wine10/Vortek verified; PRoot, Hangover and Mali not verified"
+}

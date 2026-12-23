@@ -113,6 +113,8 @@ public final class RuntimeComponentLaunchContractTest {
 
     @Test public void turnipIcdPointsAtTheExactVersionAndRemainsPrivateToItsPrefix() throws Exception {
         File root = temporary.newFolder();
+        ZinkComponentsTest.payload(new File(root, "glibc/components/mesa-zink-27.0.0-devel-20261129-r1"));
+        executable(root, "glibc/lib/ld-linux-aarch64.so.1", "#!/bin/sh\nexit 0\n");
         for (String id : new String[] {"custom-turnip-a", "custom-turnip-b"}) {
             CustomComponentSelectionTest.write(new File(root, "glibc/components/" + id + "/lib/libvulkan_freedreno.so"), id);
             receipt(root, "glibc/components/" + id, "glibc_termux_box", "turnip", id);
@@ -183,11 +185,14 @@ public final class RuntimeComponentLaunchContractTest {
         assertTrue("Missing asset " + script, script.isFile());
         File output = File.createTempFile("shell-output", ".txt", root);
         ProcessBuilder builder = new ProcessBuilder("sh", "-eu", "-c",
-            ". \"$1\"; warmup_fail() { printf '%s\\n' \"$1\" >&2; exit 91; }; " + body,
-            "component-contract", script.getCanonicalPath());
+            ". \"$2\"; . \"$1\"; warmup_fail() { printf '%s\\n' \"$1\" >&2; exit 91; }; " + body,
+            "component-contract", script.getCanonicalPath(),
+            new File(script.getParentFile(), "zink_runtime.sh").getCanonicalPath());
         builder.environment().put("TEST_ROOT", root.getCanonicalPath());
         builder.environment().put("TERMUX_GLIBC_DIR", new File(root, "glibc").getCanonicalPath());
         builder.environment().put("TERMUX_OPT_DIR", new File(root, "glibc/opt").getCanonicalPath());
+        builder.environment().put("GAMES_ZINK_COMPONENT_ID", "mesa-zink-27.0.0-devel-20261129-r1");
+        builder.environment().put("NATIVE_GLIBC_LOADER", new File(root, "glibc/lib/ld-linux-aarch64.so.1").getCanonicalPath());
         builder.environment().put("WINEPREFIX", new File(root, "prefix").getCanonicalPath());
         builder.environment().put("ROOTFS_CANONICAL", new File(root, "rootfs").getCanonicalPath());
         builder.redirectErrorStream(true).redirectOutput(output);

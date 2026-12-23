@@ -1,0 +1,58 @@
+{
+  "schema_version": "review_findings_v1",
+  "change_id": "extend-vortek-bionic-wrapper",
+  "review_type": "DirectSelfReview_ApplicationCommandStateFix",
+  "status": "APPROVED_WITH_VALIDATION_LIMITS",
+  "findings": [],
+  "open_must_fix": 0,
+  "reviewed_paths": [
+    "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/request_handler.c",
+    "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/texture_decoder.c",
+    "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/include/texture_decoder.h",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/bc6.comp",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/bc7.comp",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/s3tc.comp",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/bc_shaders.h",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/UPSTREAM.json",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/README.md",
+    "termux-x11/tools/vortek/tests/decoder_vulkan_test.c",
+    "termux-x11/tools/vortek/tests/state_upload_test.h",
+    "termux-x11/tools/vortek/tests/state.vert",
+    "termux-x11/tools/vortek/tests/state.frag",
+    "tools/vortek/test-decoder.sh",
+    "tools/vortek/generate-bc-shaders.py"
+  ],
+  "source_hashes": {
+    "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/request_handler.c": "11e380617b20b05e3d693e573d779cc8a621ea9a1b1a05018680273fa9255707",
+    "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/texture_decoder.c": "c6d6abf2a2f5510d95428f31297599212e8b8a162f55c8aebe115c5f1ed44304",
+    "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/include/texture_decoder.h": "89a30cf1ba9141e27479c4e8a89fc81045e7d5aba75c53381764c1d40f03d49f",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/bc6.comp": "f9fddceb2fe7677c4853891139dba363a328da2eba0fc47bebd5fe9c2283fa1b",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/bc7.comp": "7203936d43ac725fc4514174db695ff51847ce25364aef1bde54950c7a904961",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/s3tc.comp": "e3a4bd86390bfb28fb5b6c6a03ba57716dd90683714f10d883a8f1dc942ab504",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/bc_shaders.h": "f6289d3384dc869bb9ccc1829675a6fd5429099ce7f9817210397f72b04f4a30",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/UPSTREAM.json": "73b1889d1eece741bc1a3f180e1c406d57c242e524dc7a676dcc761cf756aa28",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/README.md": "8fa66814735ff6071178542a25ac6e6be85fccbbada8aca3785ad076e5f1b732",
+    "termux-x11/tools/vortek/tests/decoder_vulkan_test.c": "e7535e0e1b8713a1faa00da27828eb0db653c484f888e6d2042b465c7ad352e2",
+    "termux-x11/tools/vortek/tests/state_upload_test.h": "0d34e8d12e4e7ebfe10bd1654eb010a64166be793d1126b1f400dd67f62443bc",
+    "termux-x11/tools/vortek/tests/state.vert": "d16907bcf9e7b7d6d24689250489b3b396b6b0cc7d4cd505d471181b8bbd7b04",
+    "termux-x11/tools/vortek/tests/state.frag": "66a5f269bc1ce039712e99a0aa82c5e0e83b4e4933d51ee827fffb5c6769bf46",
+    "tools/vortek/test-decoder.sh": "2fcc046c941fd28c862c91762894ef590ff27fbdcfd11bf4118ae093d0f4b0b4",
+    "tools/vortek/generate-bc-shaders.py": "863eb489a8e94a0b101dc79587097b49492abc41dd8b441fbe1df0535b8e00cb"
+  },
+  "evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/state-fix-verification.json",
+  "checks": [
+    "Real RPC and draw regression reproduced old failure and caught insufficient stage-only fix",
+    "BC1-7 params have std140 scalar offsets, 48-byte host-coherent job ownership, binding3 descriptors and failure cleanup",
+    "Decode never pushes app constants; subsequent draw preserves pipeline, descriptors and color",
+    "Actual compute is guarded; secondary invalidation keeps resource/error tracking",
+    "Primary/non-simultaneous/compute-queue/single-layer constraints and unsafe CPU-source rejection remain",
+    "Local native matches APK; shader generation/Vulkan1.1 validation, original signature/name/noTestOnly verified",
+    "No migration/client RPC/DXVK/backend change or automatic APK installation"
+  ],
+  "limitations": [
+    "非独立评审。",
+    "151项独立Vulkan回归不等于新APK的完整App游戏验收；需用户手动安装后复验三种Wine。",
+    "有效compute状态的任意保存重放未实现，仍明确拒绝不能安全执行的storage源上传。",
+    "Mali、PE64和3D关卡未验证；严格门禁Unavailable，产品文档Pending。"
+  ]
+}

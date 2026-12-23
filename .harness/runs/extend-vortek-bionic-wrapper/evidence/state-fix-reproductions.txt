@@ -1,0 +1,6 @@
+red-test.log
+Vortek: BC upload failed stage=cpu-storage-source result=-8 format=137 decoder=CPU queue_flags=0xf level=0 simultaneous=0 compute_used=1 offset=16 source_bytes=80 output_bytes=140
+FAIL termux-x11/tools/vortek/tests/decoder_vulkan_test.c:89 TextureDecoder_commandResult(d,cb) result=-8
+smoke-test.log
+CONTROL pixels=128,128,64,255
+GRAPHICS STATE LOST stages=0x1 secondary=0 channel=0 actual=0 expected=128

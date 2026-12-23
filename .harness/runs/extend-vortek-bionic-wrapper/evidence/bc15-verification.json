@@ -1,0 +1,109 @@
+{
+  "change_id": "extend-vortek-bionic-wrapper",
+  "iteration": "bc15-upload",
+  "baseline": "d12fee412443e80558d4c5391b02639f05651074",
+  "implementation": "DiagnosticsAndBC1To5GPUCompleteWithinApprovedConditions",
+  "source_hashes": {
+    "termux-x11/src/main/cpp/third_party/vortek/ported/s3tc.comp": "ebf8c002a334ab0250d65b4a6a20c721f7e9e1f09ffe5461926e89da438ddf83",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/bc_shaders.h": "257492c130003ee0e163f447bfd6e68bc482489f07c4a840d20e4bca4017de51",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/UPSTREAM.json": "515e6b4e3d6ade806ba52514920b15df10a03df47c6b955cacfafbb01c79179b",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/README.md": "710781cc40fd131fba22934e958659cf0a2475997e675fa7c6028ac6ebb725d2",
+    "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/texture_decoder.c": "65ef97d86995c8cd892ad09c5f5df8760759665279c241bee0adbcf0b57a0c10",
+    "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/include/texture_decoder.h": "bab3c6ff02a68585626d3d5f29eac6f0494d44e82eb248b6875e71344f6d8721",
+    "termux-x11/tools/vortek/tests/decoder_vulkan_test.c": "ecf1593d0e5fc1f23453e83b6055d05eb2d76e184bda63e63f544a27bbd72982",
+    "tools/vortek/generate-bc-shaders.py": "863eb489a8e94a0b101dc79587097b49492abc41dd8b441fbe1df0535b8e00cb"
+  },
+  "host_vulkan": {
+    "status": "Passed",
+    "gpu": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "cases": 123,
+    "gpu_upload_cases": 96,
+    "executions_per_upload": 2
+  },
+  "mi11_vulkan": {
+    "status": "Passed",
+    "device": "d779997b",
+    "gpu": "Adreno (TM) 660",
+    "cases": 123,
+    "gpu_upload_cases": 96,
+    "executions_per_upload": 2,
+    "mode": "StandaloneExecutable_ProductionDecoder_NoAPKInstall"
+  },
+  "gpu_source": "DeviceLocalAllocation_NoHostMap_NoSharedFD_NoStorageUsage_GpuWritten_SourceOffset16",
+  "coverage": [
+    "BC1 RGB/RGBA, BC2/3 alpha, BC4/5 UNORM/SNORM, BC6H HDR and BC7 UNORM/SRGB",
+    "CPU/GPU byte comparison, edge sizes, row stride, partial mip uploads, repeated submissions",
+    "CPU late host writes, arrays/3D, secondary and prior compute state, compressed block readback/copy",
+    "Injected output-map/missing-binding/missing-FD/range failures; transfer-only flags do not enter compute; cleanup"
+  ],
+  "diagnostics": {
+    "status": "HostErrorInjectionAndStageAssertionsPassed",
+    "stages": [
+      "buffer-allocate",
+      "buffer-map",
+      "source-binding-missing",
+      "source-fd-missing",
+      "source-map",
+      "source-range"
+    ],
+    "android_logcat_capture": "VerifiedLiveGpuRecordingAndCPUStorageSourceMinus8_AllThreeWine"
+  },
+  "python_regression": {
+    "status": "Passed",
+    "tests": 22,
+    "spirv_optimizer_tests_enabled": true
+  },
+  "spirv": {
+    "generation": {
+      "reproducible": true,
+      "sha256": "257492c130003ee0e163f447bfd6e68bc482489f07c4a840d20e4bca4017de51"
+    },
+    "validation": "BC6_BC7_S3TC_Vulkan11Passed",
+    "new_s3tc_spirv_bytes": 15172
+  },
+  "native_build": {
+    "status": "Passed",
+    "location": "LocalWorkspace",
+    "target": "Xlorie_arm64-v8a",
+    "log": "/home/user/workspace/task-state/vortek-bc1-5-upload/native-build.log",
+    "existing_warnings": "Present_NotReportedAsWarningFree",
+    "native_bytes": 6190904,
+    "native_sha256": "d11a295e23d15b375fa6909cc540e48fa28a72f920bfb64f18f8f5f5b35bf1e8"
+  },
+  "apk": {
+    "path": "/home/user/workspace/artifacts/vortek-bc15/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "bytes": 55431331,
+    "sha256": "bdb14d17bc2c205597e9904477822227bc33ad331d41663e1d1fda4efcc8a6e5",
+    "signatureVerified": true,
+    "certificateSha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+    "testOnly": false,
+    "abi": "arm64-v8a",
+    "zipAlignmentVerified": true,
+    "buildLocation": "LocalWorkspace_ActualCmakeBuildThenGradle",
+    "assetsComparedWithCurrentWorkingTree": 206,
+    "noSourceChangesExcluded": true,
+    "nativeBytes": 6190904,
+    "nativeSha256": "d11a295e23d15b375fa6909cc540e48fa28a72f920bfb64f18f8f5f5b35bf1e8",
+    "nativeMatchesFreshLocalBuild": true,
+    "baselineApkBytes": 55410851,
+    "baselineNativeBytes": 6174584,
+    "apkSizeIncrease": 20480,
+    "apkInstall": "InstalledByUser_SHA256MatchesDeliveredApk",
+    "gitPush": "NotPerformed_NotAuthorized"
+  },
+  "full_app_wine_validation": {
+    "status": "Executed_FailedAcceptance",
+    "installed_apk_sha256_verified": true,
+    "glibc": "BlackScreen_CPUStorageSourceMinus8",
+    "proot": "BlackScreen_CPUStorageSourceMinus8",
+    "hangover": "ARM64Wine_BlackScreen_CPUStorageSourceMinus8",
+    "original_first_failure_subbranch": "PriorMinus5NotReproduced_CurrentBlockingBranchCPUStorageSourceMinus8",
+    "turnip_control": "V66_Zink27_DXVK271_MainMenu59FPS",
+    "evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/bc15-app-ui-verification.json"
+  },
+  "mali": "Unavailable_NoActualDeviceEvidence",
+  "strict_gate": "Unavailable_Bootstrap_VerifyScript_OpenSpecCLI_Missing",
+  "product_consistency": "PendingUserAcceptance",
+  "git": "NoStageCommitPush",
+  "data_policy": "NoLegacyCompatibilityOrMigration"
+}

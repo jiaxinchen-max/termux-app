@@ -1,0 +1,132 @@
+{
+  "testType": "UserRequested_AppUI_RuntimeValidation",
+  "apkSha256": "bdb14d17bc2c205597e9904477822227bc33ad331d41663e1d1fda4efcc8a6e5",
+  "status": "ValidationComplete_VortekFailed_TurnipMenuControlPassed",
+  "glibc": {
+    "taskId": "launch-224cc3ee-998a-418f-ae1f-3de912a76aec",
+    "wine": "glibc_wine_10.0",
+    "driver": "Vortek r1",
+    "dxvk": "v1.10.3-async",
+    "presentation": "BlackScreen_FPS0",
+    "failure": "cpu-storage-source",
+    "vkResult": -8,
+    "format": 137,
+    "computeUsed": 1,
+    "gameplay": "NotReached"
+  },
+  "proot": {
+    "taskId": "launch-57d4a8b5-27fc-4859-9128-011f4f7f3225",
+    "wine": "rootfs_wine_10.0",
+    "driver": "Vortek r1",
+    "dxvk": "v1.10.3",
+    "presentation": "BlackScreen_FPS0",
+    "failure": "cpu-storage-source",
+    "vkResult": -8,
+    "format": 137,
+    "computeUsed": 1,
+    "gameplay": "NotReached"
+  },
+  "hangover": {
+    "taskId": "launch-9a2631ec-ac13-45ca-8d0d-0e4024a79efa",
+    "wine": "rootfs_hangover_11.16",
+    "wineArch": "ARM64",
+    "wineLaunch": "/usr/bin/wine",
+    "gameTranslation32": "WowBox64",
+    "bridgeTranslation64": "FEX_ARM64EC",
+    "driver": "Vortek r1",
+    "dxvk": "v1.10.3",
+    "presentation": "BlackScreen_FPS0",
+    "failure": "cpu-storage-source",
+    "vkResult": -8,
+    "format": 137,
+    "computeUsed": 1,
+    "gameplay": "NotReached"
+  },
+  "control": {
+    "taskId": "launch-0e025cc8-d846-4b70-a3ed-92d05d47a55a",
+    "wine": "glibc_wine_10.0",
+    "driver": "Turnip v6.6",
+    "zink": "Zink 27.0.0-devel",
+    "dxvk": "v2.7.1-1-gplasync",
+    "status": "MainMenuPresented",
+    "fpsSnapshot": 59,
+    "fpsOtherObservations": [
+      58,
+      56
+    ],
+    "gameplay": "NotTested",
+    "dxvkEvidence": "turnip-control-running.log:2087",
+    "staleGameD3D9Log": "GuJian2_d3d9.log remains previous DXVK1.10.3 run; current control version comes from launch log only",
+    "screenshot": "80-turnip-control-picture.png"
+  },
+  "profileRestoration": {
+    "status": "Verified",
+    "restoredByteIdenticalCount": 6,
+    "nativeGameOnlyIntentionalChange": {
+      "GAMES_ZINK_COMPONENT_ID": "mesa-zink-27.0.0-devel-20261129-r1"
+    },
+    "nativeGameAllOtherSemanticFieldsUnchanged": true,
+    "proof": "profile-final-proof.json"
+  },
+  "noBusinessCodeChangesThisTurn": true,
+  "commonFailure": {
+    "vulkanError": "VK_ERROR_FEATURE_NOT_PRESENT",
+    "sourceHasStorageUsage": true,
+    "readableSourceIssue": "CPUStorageSourceIsDeliberatelyRejected_NotProvenMemoryMapFailure",
+    "gpuLogsMeaning": "GPUCommandsRecorded_NotProofOfCompletedGPUExecutionOrPresentation",
+    "computeFlagOrigin": "NotTraced_CanAlsoBeSetByPushConstantsAndSecondaryExecution",
+    "missingHandling": "PreserveOrRestoreApplicationStateForGPUUploadsAfterComputeStateUsed"
+  },
+  "originalTurnipProfilePrecheck": {
+    "taskId": "launch-ded863a6-0522-4d68-adde-b0724c16ba60",
+    "status": "BlockedBeforeWine",
+    "errorCode": "zink_selection_required",
+    "comparisonUse": "NotAValidRenderedControl",
+    "logFile": "turnip-original-precheck.log"
+  },
+  "completedAt": "2026-12-23T12:53:52.600705+00:00",
+  "limits": [
+    "Only GuJian2 PE32 startup/main menu; no 3D gameplay, PE64 game or full Wine matrix passed",
+    "No actual Mali device",
+    "GPU recording log does not prove completed GPU execution or presentation",
+    "Origin of compute_used flag not traced",
+    "No business source edits, APK build, stage, commit or push during this UI validation"
+  ],
+  "sourceObservations": [
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/texture_decoder.c",
+      "line": 526,
+      "fact": "computeStateUsed prevents GPU upload decode"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/texture_decoder.c",
+      "line": 535,
+      "fact": "CPU upload path rejects storage buffer source with VK_ERROR_FEATURE_NOT_PRESENT"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/request_handler.c",
+      "line": 1948,
+      "fact": "PushConstants unconditionally marks compute state used, including graphics-stage calls"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/texture_decoder.c",
+      "line": 349,
+      "fact": "Secondary command execution also marks compute state used"
+    }
+  ],
+  "liveFailures": [
+    "12-23 20:35:44.023  8101  8663 D System.out: Vortek: BC upload failed stage=cpu-storage-source result=-8 format=137 decoder=CPU queue_flags=0x13 level=0 simultaneous=0 compute_used=1 offset=0 source_bytes=1048576 output_bytes=4194304",
+    "12-23 20:41:37.032 11910 12668 D System.out: Vortek: BC upload failed stage=cpu-storage-source result=-8 format=137 decoder=CPU queue_flags=0x13 level=0 simultaneous=0 compute_used=1 offset=0 source_bytes=1048576 output_bytes=4194304",
+    "12-23 20:45:51.477 15226 16289 D System.out: Vortek: BC upload failed stage=cpu-storage-source result=-8 format=137 decoder=CPU queue_flags=0x13 level=0 simultaneous=0 compute_used=1 offset=0 source_bytes=1048576 output_bytes=4194304"
+  ],
+  "evidenceHashes": {
+    "installed-apk-proof.json": "b05f9c8e5e7c49ba88cc6eaaa87d5d578cf282a9757496e56591823927512a99",
+    "profile-final-proof.json": "5a9bf8b52ce7e177b792e37066a4887db3cbedfc84070520f4e9b450cad2bc65",
+    "vortek-filtered-logcat.txt": "82a9906b5898fa4e0ba3e00391e6d55fb6c1d0d92864d5a11c965eb2bd84b1ad",
+    "19-native-after-80s.png": "14332d4448b1bb9d68adccab8a9f87551944f2c8f987d71615c5c6f9a48854cc",
+    "39-proot-observed.png": "d8562d4ee850c9410359973931aae7731acaf6da4ba708b99944da2e5fdbfbd7",
+    "59-hangover-after-startup.png": "d8562d4ee850c9410359973931aae7731acaf6da4ba708b99944da2e5fdbfbd7",
+    "80-turnip-control-picture.png": "438e649fea358f193c46cf02bb3cba60bcb9f7e8c260dab8dbe1d37a0c631029",
+    "turnip-control-running.log": "86e8c27ffd80f6c021bd399aa6f05e17368541a70499cfd12fd19427b9ef25c1"
+  }
+}

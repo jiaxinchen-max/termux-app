@@ -1,0 +1,13 @@
+test_existing_build_directory_is_never_overwritten (test_prepare.PrepareTest.test_existing_build_directory_is_never_overwritten) ... ok
+test_links_and_special_files_are_rejected (test_prepare.PrepareTest.test_links_and_special_files_are_rejected) ... ok
+test_multiple_source_roots_are_rejected (test_prepare.PrepareTest.test_multiple_source_roots_are_rejected) ... ok
+test_parent_traversal_is_rejected (test_prepare.PrepareTest.test_parent_traversal_is_rejected) ... ok
+test_patch_digest_mismatch_is_rejected_before_creating_workspace (test_prepare.PrepareTest.test_patch_digest_mismatch_is_rejected_before_creating_workspace) ... ok
+test_relative_build_directory_is_rejected (test_prepare.PrepareTest.test_relative_build_directory_is_rejected) ... ok
+test_source_root_is_removed_and_executable_permissions_preserved (test_prepare.PrepareTest.test_source_root_is_removed_and_executable_permissions_preserved) ... ok
+test_wrong_source_digest_is_rejected_before_extraction (test_prepare.PrepareTest.test_wrong_source_digest_is_rejected_before_extraction) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.018s
+
+OK

@@ -1,0 +1,24 @@
+{
+  "schema_version": "review_findings_v1",
+  "review_type": "DirectSourceAndImplementationSelfReview_NotIndependent",
+  "change_id": "extend-vortek-bionic-wrapper",
+  "plan_revision": 9,
+  "status": "REVIEWED_WITH_RECORDED_VALIDATION_LIMITS",
+  "findings": [],
+  "open_must_fix": 0,
+  "implementation_hashes": {
+    "tools/dxvk/build.sh": "4ec1922e6a0058594d69e236382de19d3c0d246aa25194626f6f6e4e92109f6b",
+    "tools/dxvk/prepare.py": "3516cd41c61963b8c7fb4a1becc9979a2a736d91d7250d0e0142d2c51c8d1fc9",
+    "tools/dxvk/float-probe.c": "9f2135d17ebf88ec8d44e1a87afae5d9b7275be7d83f1cff78c3e5adbfefc3fe",
+    "tools/dxvk/package.sh": "1d6886101051395f6090152cbb577888772185de234c2470f9df1d196be328d2",
+    "tools/dxvk/verify-install.py": "25d0ca3b557433c81ded6baf532a12dfeabb2ce788613e4a3e0ae86c69e5b2f4",
+    "tools/dxvk/test_prepare.py": "b717452df11c1cc116222a6705c95ad4f3ffaa17b4780a0e62f92dcebde3e2fe",
+    "tools/dxvk/sources.json": "31d0a8a103c7f4a02d9202af96603bc5021d3bc264f12e14d23c409a374fa1e0",
+    "tools/dxvk/README.md": "e60930050f965de2ad3d5425bda1541b9cbfa47f68ab222fb9f79b0876a68791",
+    "tools/dxvk/patches/0001-dxvk-async-af418dc.patch": "656ecf6cbe94ec5a4a6a795b23d5bec46675f6204642a940a6a864f828a4e851",
+    "tools/dxvk/patches/0002-dxso-clamp-exp.patch": "7ec2cd89f8f91d02a9716e7e11531894016ac4b148c8ced83131b5edebfdf3bd",
+    "tools/dxvk/patches/0000-mingw-stateblock-uuid.patch": "cdfa55920e8e61c85732ea77fbeab71d89c5b9697f67bfa20a3159ef10e2dd26"
+  },
+  "verification": "dxvk1103-verification.json",
+  "scope": "Pinned DXVK/Async provenance; only upstream conditional Exp/ExpP correction differs; MinGW compile detection identical in both branches; package current layout, PE architectures and hashes; actual GPU old/new and float mode boundaries verified; no native App source changed this iteration. Publication scope: full current nested native archive contract corrected and red/green tested using production launcher, all DLLs/PE machines and hashes checked. Three catalog entries match published anonymous full download. Stale test fixtures corrected without product source changes; 37 Java tests pass. APK signature/testOnly/assets/native/catalog verified."
+}

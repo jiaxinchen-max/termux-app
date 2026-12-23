@@ -1,0 +1,23 @@
+{
+  "status": "Passed_RealNativeUnpackAndPrefixCopy",
+  "archiveSha256": "c9cd5f69e6f074dce3f1897b1ad2bdcbe8266b3f62d22050f993273478213b4b",
+  "archiveBytes": 2936128,
+  "runtimeScriptSha256": "ed920c9b63a5a5575d945ff42dce327b1a79f299c526c415b3bb63d5c62c082b",
+  "activations": 2,
+  "innerHashesChecked": 15,
+  "dlls": {
+    "system32/d3d10.dll": "510ba1a5de94c35b52107db4fd543ccd7fe35bda8575f33d75a0cedd825bebb1",
+    "system32/d3d10_1.dll": "d2d73b99dd9948aa2a5167924be7a4523abed60a6a4e8af55ccf667a3395211d",
+    "system32/d3d10core.dll": "072090da03bd64201de8e8a5d18819e6cafe55abbe1ce3da413b4bbd69370fdc",
+    "system32/d3d11.dll": "3c19daa04214a7b79650f732ffd3c726a6579ddeac3fbea97360406fd01b6950",
+    "system32/d3d9.dll": "de6659c853cce60978a3e067b8456692780412b3f7527e536fe18fe8c51e152d",
+    "system32/dxgi.dll": "41708444cf888ae8d3414ed059e4a5d7bd90a14656f69de78c87ba01f3dc7710",
+    "syswow64/d3d10.dll": "dfa9209dc8d693ea240ee8899efcfd75bbd6cfe600703dfd6d2cd0586f008680",
+    "syswow64/d3d10_1.dll": "13684b26c387bcabb0846e368f87dbf5a675b07be0acaa6b75d14c80e2f7608d",
+    "syswow64/d3d10core.dll": "c72ecd471bc94bb693c16b534331d214fea7f6e72a6d7388d977512254bb9771",
+    "syswow64/d3d11.dll": "c4a7ef9b40a35125edc1f3bc22d4598e244eff531a4a3ad566632b01be50b37c",
+    "syswow64/d3d9.dll": "52945367c8c966f152883851e5e0fcd450b1e4864c91b4dfbbecf1ff489f6e0c",
+    "syswow64/dxgi.dll": "a179461e3982fda99bcb72022775d73aeff419abfbf42ca6bd74d699198661fc"
+  },
+  "scope": "Nested installation/launch payload; not a GPU or game test"
+}

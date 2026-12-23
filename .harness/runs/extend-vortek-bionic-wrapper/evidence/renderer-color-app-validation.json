@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "at": "2026-12-23T15:30:33.645667+00:00",
+  "plan_revision_tested": 6,
+  "installed_apk": {
+    "at": "2026-12-23T14:59:19.081901+00:00",
+    "installed_sha256": "5400c75540bf4368c8ba101de6007966ed9635f65ddb7f2893cd76aec5addea7",
+    "expected_sha256": "5400c75540bf4368c8ba101de6007966ed9635f65ddb7f2893cd76aec5addea7",
+    "match": true
+  },
+  "environment": "Mi11 d779997b; glibc Wine10; PE32 GuJian2;1366x768; no desktop; same saved scene",
+  "cases": [
+    {
+      "task_id": "launch-97dd12fa-5295-4a8d-b8b9-afa729d6ae7b",
+      "driver": "Vortek r1 / Qualcomm vendor 512.530.0",
+      "actual_dxvk": "1.10.3-async",
+      "image": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/30-user-black-ground.png",
+      "scene": "乐宅·偃甲房",
+      "result": "FAILED_BlackFloorAndNearScene",
+      "exit": "CANCELLED/COMPLETE through App"
+    },
+    {
+      "task_id": "launch-bbd68408-d3de-41ee-b4c7-803d225d6df4",
+      "driver": "Turnip v6.6 / Mesa26.99.99",
+      "actual_dxvk": "1.10.3-async",
+      "image": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/63-turnip66-3d.png",
+      "scene": "乐宅·偃甲房",
+      "result": "FAILED_SameBlackFloor",
+      "exit": "CANCELLED/COMPLETE through App"
+    },
+    {
+      "task_id": "launch-9a2823ed-0e1d-482e-a5ae-ad66a59ff21e",
+      "driver": "Turnip v6.6 / Mesa26.99.99",
+      "actual_dxvk": "2.7.1-1-gplasync",
+      "image": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/84-gpl-3d.png",
+      "scene": "乐宅·偃甲房",
+      "result": "SCENE_NORMAL_FloorCharacterObjectsVisible",
+      "exit": "CANCELLED/COMPLETE through App"
+    }
+  ],
+  "main_menu_color": "VisuallyCorrect_RedBlueReversalNoLongerObserved",
+  "full_glibc_vortek_acceptance": "FAILED_3DRenderingBlack",
+  "vortek_exit": "Observed_CANCELLED_COMPLETE",
+  "revision6_vortek_relaunch": "NotExecutedThisIteration_PriorRevision5ExitRelaunchDoesNotReplaceIt",
+  "turnip65": "UserReportsSameBlackFloor_NotIndependentlyTestedThisIteration",
+  "ab_limits": [
+    "Turnip selection automatically adds its existing GAMES_ZINK_COMPONENT_ID; full launchspec differences retained",
+    "Newer GPLAsync case is not a one-patch DXVK experiment; no proof yet that the Exp patch alone fixes this device",
+    "Stale game-side GuJian2_d3d9.log still says1.10.3 during GPLAsync case; actual2.7.1 proven by fresh launch task stdout and prefix/component DLL hash equality",
+    "No PRoot, Hangover, Mali or PE64 game acceptance this iteration"
+  ],
+  "source_hypothesis": {
+    "issue": "https://github.com/doitsujin/dxvk/issues/3838",
+    "fix": "https://github.com/doitsujin/dxvk/pull/3839",
+    "fix_commit": "e9a0fec5b3f03c460a8945a6599c99374d6ea614",
+    "fix_description": "NMin(FLT_MAX) for Exp/ExpP under D3D9FloatEmulation::Enabled",
+    "status": "StrongCandidate_NotYetVerifiedWithPatchedActualDLL",
+    "official_1_10_3": "e4fd5e9e8d335e8a2c0814829207cbd421f7e40e_InspectedBranchesLackThisFix"
+  },
+  "cleanup": {
+    "at": "2026-12-23T15:28:21.691791+00:00",
+    "restoredOnly": [
+      "profiles/d89ed0c2-a401-4051-baf2-c0e6ff49c781.properties",
+      "library/d89ed0c2-a401-4051-baf2-c0e6ff49c781.properties"
+    ],
+    "semanticChangesBeforeRestore": 0,
+    "profileAndLibraryFiles": 11,
+    "allBackupFileBytesEqual": true,
+    "unexpectedNewFiles": [],
+    "globalInputPreferencesChangedByUs": false
+  },
+  "source_and_component_changes_this_iteration": false,
+  "apk_build_or_install_this_iteration": false,
+  "stage_commit_push_or_release": false,
+  "strict_gate": "Unavailable",
+  "product_consistency": "Pending",
+  "next": "Revision7DXVKMinimalBackportAwaitingHumanConfirmation",
+  "evidence_files": [
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/installed-apk-proof.json",
+      "bytes": 243,
+      "sha256": "617af00feef043f8962cba87ac9e5bcb1b821f9682f8e047f69c37bb5fd5d760"
+    },
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/30-user-black-ground.png",
+      "bytes": 494068,
+      "sha256": "9f768df6603efab1f388677f2ee2661ea0ca326eaf302e3d14101311f6c7e07b"
+    },
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/63-turnip66-3d.png",
+      "bytes": 493783,
+      "sha256": "6edb4a9e78c5638d24e0e47fe4d71000bb0425603d841726619c3c0ff0cd23a4"
+    },
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/84-gpl-3d.png",
+      "bytes": 1854350,
+      "sha256": "bc4f60914e7032d9be70a076922083fb68607045571173d4a8e2762992a9c1a3"
+    },
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/first-3d-black-ground-case.json",
+      "bytes": 886,
+      "sha256": "5489d43e079bd5c2f43b6e750fdb2bb6d00498886baefb0a9381813cae7cc329"
+    },
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/first-vortek-exited-case.json",
+      "bytes": 888,
+      "sha256": "22ca7a6a8e2d03488562fdd0870ffa8cf60b13b725dd35abfc4689fe546b3555"
+    },
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/turnip66-3d-case.json",
+      "bytes": 877,
+      "sha256": "1d17e37a88a0aa29d8a94bb7a56e169d5cee491d7076c49f504c50c6da10cc2f"
+    },
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/turnip66-async-exited-case.json",
+      "bytes": 891,
+      "sha256": "b30402103ab787b812339b475a0080586adf2f9ca2e8dfaf1db53630532c7df0"
+    },
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/turnip66-gpl-3d-case.json",
+      "bytes": 881,
+      "sha256": "aab153731edebeca6c800158837bfeecf7a57ead8939efea8c673f0422f92cfd"
+    },
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/turnip66-gpl-exited-case.json",
+      "bytes": 889,
+      "sha256": "0e97703919dd7a88465838001d074321b57043a92cd9713fd43ff268be2bf9b4"
+    },
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/driver-ab-launchspec-diff.json",
+      "bytes": 2174,
+      "sha256": "34de4f9e43faac1df4756263ee45858acdee19911ac070ad6dedc7d46fee6765"
+    },
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/gpl-component-prefix-hashes.txt",
+      "bytes": 336,
+      "sha256": "c306181e78edccc44dd70c1c7ad4e9721727c658b44aa6592c6494eeebde5c81"
+    },
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/test-config-restoration.json",
+      "bytes": 375,
+      "sha256": "eb8481af5471838bdf76a1aaa4c4be069b73f4a146595c4dc4a3b94ea6af4bf5"
+    },
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/gujian-3839-pr.json",
+      "bytes": 20217,
+      "sha256": "92050e9f9d0369d97825f06dc4f0cb1574b8c90f3697d73f0bf834645e3d473a"
+    },
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/gujian-3839-files.json",
+      "bytes": 1588,
+      "sha256": "916e332adf003d1c358100cf8fe44dba513a0f102f72989d97ebcb8fc3f70a5b"
+    },
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/upstream-gujian-issues.json",
+      "bytes": 15998,
+      "sha256": "304ac8b8341b596d4443f009c427bc5a30527e659ce83853150f51c90519798d"
+    },
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/dxso-compiler-1.10.3.cpp",
+      "bytes": 139546,
+      "sha256": "9aaeae55fb5e59fe682701059f76f10a621e04513fdc7cf9b335d09b40bb7552"
+    },
+    {
+      "path": "/home/user/workspace/task-state/vortek-color-boundary-fix/app-ui-verification/upstream-async-dxvk-async-af418dc.patch",
+      "bytes": 16947,
+      "sha256": "14e9011b9aa40fe3dcc7a248735eec717a525aa2866e2bba5fd6fa5662c3dec0"
+    }
+  ]
+}

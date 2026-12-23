@@ -1,0 +1,2 @@
+GPU=Adreno (TM) 660
+PASS 151 upload cases, CPU/GPU byte comparisons, late host writes, resubmit, mips/arrays/3D/edges/stride, compressed readback and image copy (v1/v2), graphics-state readback through RPC, secondary/compute-state/parallel CPU, cleanup

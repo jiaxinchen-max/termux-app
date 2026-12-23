@@ -1,0 +1,12 @@
+{
+  "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/44d8887c54414a87bca26fc6522242f6.apk",
+  "filename": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "httpStatus": 200,
+  "contentType": "application/vnd.android.package-archive",
+  "bytes": 55431331,
+  "sha256": "0388a674da80efbed78499c57edee8c288382e786f2d6b68a3363909d937bbc0",
+  "zipVerified": true,
+  "embeddedIndexVerified": true,
+  "anonymousFullDownloadVerified": true,
+  "install": "UserManualOnly"
+}

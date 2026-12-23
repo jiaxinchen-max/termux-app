@@ -1,0 +1,6 @@
+.................SPIR-V compatibility level=2 word=1: Invalid instruction word count: 0
+.....
+----------------------------------------------------------------------
+Ran 22 tests in 4.114s
+
+OK

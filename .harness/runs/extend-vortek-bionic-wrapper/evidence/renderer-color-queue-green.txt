@@ -1,0 +1,7 @@
+PAIR src1-dst2 cases=32 failures=0
+PAIR src1-dst5 cases=32 failures=0
+PAIR src2-dst2 cases=32 failures=0
+PAIR src2-dst5 cases=32 failures=0
+PAIR src5-dst2 cases=32 failures=0
+PAIR src5-dst5 cases=32 failures=0
+queue_color_cases=194 failures=0 unsupported_pairs=0 live_ahb=0 images=0 textures=0 fbos=0

@@ -1,0 +1,114 @@
+{
+  "schema_version": "review_findings_v1",
+  "change_id": "extend-vortek-bionic-wrapper",
+  "plan_revision": 8,
+  "review_type": "DirectSelfReview_NotIndependent",
+  "status": "CODE_REVIEWED_EXPERIMENTAL_RELEASE_BLOCKED",
+  "source_hashes": {
+    "tools/wine/dxvk-vortek/README.md": "f0cef0a58c0995f4f07d0e4e20f6571009fcac9b2fda5c04ab3d1a292bee0041",
+    "tools/wine/dxvk-vortek/build.sh": "0e9b99cd0458a56eb6456a216f59d5c942eb9a0d1011911fefade977367f45fb",
+    "tools/wine/dxvk-vortek/patches/0001-d3d9-real-compatibility-resources.patch": "aefbbe31061be34d1e074edd2e0a4ac2c1cbe3c62e263acc7a2084014c541000",
+    "tools/wine/dxvk-vortek/prepare.py": "bd6196db8b1857f3cc911effbc1586c3185d224c04aafe58dc061c27a05cfc84",
+    "tools/wine/dxvk-vortek/render-probe.c": "4235e3a5349a5228a703a2da8964ad871e7a3063b5250e44f2846dbdf751f5be",
+    "tools/wine/dxvk-vortek/required-features.c": "612aabab86612f20f724593fd4b7ba4954e8b17726a88aa0bbbab91bd5797d1f",
+    "tools/wine/dxvk-vortek/sources.json": "c136611a48f9b0598530d682273f72576872cde1f1566b0cafd73d158efeb2bc",
+    "tools/wine/dxvk-vortek/test_prepare.py": "f4c5863605840ed56addf02fd799877d84c0acf4e0fd91fe889cb20c91176fc8"
+  },
+  "findings": [],
+  "open_must_fix": 0,
+  "resolved_during_review": [
+    "Move compatibility initialization after the first owning Rc<DxvkDevice> to avoid premature destruction by temporary contexts",
+    "Include libdisplay-info MIT license and exclude import archives from runtime payload",
+    "Keep ordinary builds on upstream version and label special DLLs v2.3.1-vortek-r1"
+  ],
+  "checks": {
+    "default_off_D3D9_only_boundary_compiled": true,
+    "ordinary_build_no_optional_feature_relaxation": true,
+    "actual_supported_robustness_bits_only": true,
+    "no_spoofed_Vulkan_features": true,
+    "real_dimensional_zero_images_and_buffers": true,
+    "explicit_failure_for_unsupported_unbound_storage_and_texel_buffers": true,
+    "initialization_after_owning_device_reference": true,
+    "retained_upstream_constant_bounds_and_Exp_fix": true,
+    "existing_game_profiles_and_components_not_overwritten": true,
+    "no_old_data_migration_or_aliases": true
+  },
+  "release_blockers": [
+    "Mi11 Vortek reports dynamicRendering=0 and synchronization2=0 in aggregate and individual queries",
+    "Mi11 Vortek accepts unsupported feature requests; successful vkCreateDevice is insufficient",
+    "Mali device unavailable; cannot claim all Mali drivers support required capabilities"
+  ],
+  "validation_limits": [
+    "Actual zero-resource sampling and constant-boundary drawing",
+    "Full same-save GuJian2 ground/person/colors/exit/relaunch",
+    "PRoot and ARM64 Hangover deliberately not advanced",
+    "Visible-window Present: both Turnip architecture runs timed out, not passed",
+    "Direct self-review, not independent; Harness strict gate unavailable"
+  ],
+  "runtime_evidence": {
+    "present": {
+      "runs": [
+        {
+          "exit": 1,
+          "driver": "vortek",
+          "architecture": "i686"
+        },
+        {
+          "exit": 1,
+          "driver": "vortek",
+          "architecture": "x86_64"
+        },
+        {
+          "exit": 124,
+          "driver": "turnip",
+          "architecture": "i686"
+        },
+        {
+          "exit": 124,
+          "driver": "turnip",
+          "architecture": "x86_64"
+        }
+      ],
+      "versions": [
+        "v2.3.1-vortek-r1"
+      ],
+      "raw_log": "dxvk231-wine-probes.log"
+    },
+    "readback": {
+      "runs": [
+        {
+          "exit": 1,
+          "driver": "vortek",
+          "architecture": "i686"
+        },
+        {
+          "exit": 1,
+          "driver": "vortek",
+          "architecture": "x86_64"
+        },
+        {
+          "exit": 0,
+          "driver": "turnip",
+          "architecture": "i686"
+        },
+        {
+          "exit": 0,
+          "driver": "turnip",
+          "architecture": "x86_64"
+        }
+      ],
+      "versions": [
+        "v2.3.1-vortek-r1"
+      ],
+      "raw_log": "dxvk231-readback-probes.log"
+    },
+    "interpretation": {
+      "vortek_both_architectures": "ExplicitCoreFeatureFailure_CreateDevice_D3DERR_NOTAVAILABLE",
+      "turnip_both_architectures": "1024ClearReadbackPixelsEach_ZeroMismatches",
+      "present_both_architectures": "Timeout124_NotPassed",
+      "zero_resource_sampling": "NotExecuted",
+      "game_acceptance": false,
+      "PRoot_and_Hangover": "Deferred_GlibcNotAccepted"
+    }
+  }
+}

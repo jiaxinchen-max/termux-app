@@ -1,0 +1,11 @@
+{
+  "stable_url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/0d0a44251d5e4929a83c7a4095625430.apk",
+  "anonymous_request": true,
+  "http_status": 200,
+  "content_type": "application/vnd.android.package-archive",
+  "content_length_header": "55427235",
+  "bytes": 55427235,
+  "sha256": "5400c75540bf4368c8ba101de6007966ed9635f65ddb7f2893cd76aec5addea7",
+  "zip_magic": "504b0304",
+  "full_bytes_match": true
+}

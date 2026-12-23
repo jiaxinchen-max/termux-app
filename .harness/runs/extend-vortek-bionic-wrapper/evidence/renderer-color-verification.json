@@ -1,0 +1,143 @@
+{
+  "change_id": "extend-vortek-bionic-wrapper",
+  "plan_revision": 6,
+  "approval": "批准执行",
+  "baseline": "d12fee412443e80558d4c5391b02639f05651074",
+  "remote_matches": true,
+  "native_build": "Passed_LocalArm64_Cmake_XorgAndRenderer",
+  "queue_tests": {
+    "device": "Mi11 d779997b Adreno660",
+    "production_consumer": true,
+    "production_buffer_registry_and_import": true,
+    "production_draw_and_shader": true,
+    "source_marker_producer": "DirectSourceReview_NotRuntime",
+    "old_consumer_failures": 66,
+    "green_cases": 194,
+    "green_failures": 0,
+    "supported_ahb_formats": [
+      1,
+      2,
+      5
+    ],
+    "unsupported_pairs": 0,
+    "coverage": [
+      "Native and Xorg encoding with RGBA/RGBX/BGRA sources and RGBX/BGRA targets",
+      "Alpha including RGBX opaque X channel",
+      "Non-symmetric colors/coordinates, real allocated AHB stride",
+      "Nonzero offsets, two partial rectangles and all outside pixels",
+      "32 frames per pair, each of eight slots changes origin each wrap",
+      "Mixed eight-entry batch and different destinations",
+      "Empty queue, returned serial/read index, viewport restore",
+      "Consumer does not mark completedSerial before outer fence; source not freed by consumer",
+      "Release all AHB/EGLImages/textures/FBOs and empty registry"
+    ],
+    "limits": [
+      "Outer fence and two Xorg producers are not invoked by this standalone harness",
+      "No full-game conclusion from these tests"
+    ]
+  },
+  "capability_tests": {
+    "cases": 32,
+    "failures": 0,
+    "owned_resources_remaining": 0
+  },
+  "source_review": {
+    "only_approved_renderer_consumer_modified_this_iteration": true,
+    "final_root_cursor_draw_unchanged": true,
+    "capability_probe_unchanged_this_iteration": true,
+    "producer_assignments_reviewed_before_memory_barrier": true,
+    "two_producers_recompiled": true,
+    "shared_queue_both_endpoints_rebuilt_locally": true,
+    "no_external_vortek_protocol_change_this_iteration": true,
+    "current_contract_only_no_migration": true
+  },
+  "strict_gate": "Unavailable_MissingRepositoryScriptsAndCLI",
+  "product_consistency": "Pending_UserAcceptance",
+  "new_apk_installed": false,
+  "app_game_verified": false,
+  "three_d_scene_verified": false,
+  "glibc_first": true,
+  "proot_hangover": "Deferred",
+  "git_stage_commit_push": "NotPerformed_NotAuthorizedThisIteration",
+  "evidence_files": [
+    "renderer-color-queue-red.txt",
+    "renderer-color-queue-green.txt",
+    "renderer-color-capabilities.txt",
+    "renderer-color-production-object-proof.json",
+    "renderer-color-producer-review.json",
+    "renderer-color-review-findings.yaml"
+  ],
+  "apk": {
+    "path": "/home/user/workspace/artifacts/vortek-color-boundary-fix/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "bytes": 55427235,
+    "sha256": "5400c75540bf4368c8ba101de6007966ed9635f65ddb7f2893cd76aec5addea7",
+    "signatureVerified": true,
+    "certificateSha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+    "testOnly": false,
+    "abi": "arm64-v8a",
+    "zipAlignmentVerified": true,
+    "buildLocation": "LocalWorkspace_ActualCmakeBuildThenGradle",
+    "assetsComparedWithCurrentWorkingTree": 206,
+    "noSourceChangesExcluded": true,
+    "nativeBytes": 6192376,
+    "nativeSha256": "44d975b1afa6069afc4cc67c9b424f9c25ba2bfd802989ded2eaf4b7f974993e",
+    "nativeMatchesFreshLocalBuild": true,
+    "allocatedSectionHashes": {
+      ".note.android.ident": "a84afa0e71a3a3df326b61bb74e2c70c3f5fdeeb7b60cea2851e5a281e0048c7",
+      ".note.gnu.build-id": "54c2a03d91d44b063aa529333f13aa9a7a81d07c88580c61887d8faa8b5fcf38",
+      ".dynsym": "ce6efb1f5c0f5d50c30205f770d3401bbae8f02d60f04f1a5f318e679b2d70eb",
+      ".gnu.version": "9e5e166bf2e3cf12e74c4199ee3f23c2a37d48faf16fe33b0f7d8d098be26bec",
+      ".gnu.version_r": "4e834e19f3fc09d87c942266520703c095f9517d89cb01dc01bc618057d1abb2",
+      ".gnu.hash": "cad15f031b52583264cf1227407b1955bc94d2ea371256b52056cd36d97f7c4f",
+      ".dynstr": "61f0b52a5a69a01787503d7100ff193cf8fc2a11671ecf08a0ecf94daba364c8",
+      ".rela.dyn": "e7bae0cd43debbf29c1fe1823e9cda2f4bc87597e329022f037b3b4995c9aac1",
+      ".rela.plt": "b83acae751c277ca60efe09ee6ec93d6724cee77c2b4f456a6d77924efff03d2",
+      ".rodata": "490047cdd95853eb3581c7fc9d890dae1be1f268a6fff11b831cae5b6f2fce5b",
+      ".gcc_except_table": "5a31d9cf04939964f7070dd2bfdec26837411ea9b6e2691002c2b1e715e236c7",
+      ".eh_frame_hdr": "d5277136a5d90adf8015b120174e3ce8f786e99892e88da810b703290e889ebf",
+      ".eh_frame": "4e40f850a85642c2cd87e390efde221c5cade2b6b46391c9191fd67728192dd1",
+      ".text": "5783bdb13aff63d0057f5f0fe669eefd18a2588df3ca3ae409822dddd74ef6b9",
+      ".plt": "fb567a37b814917feba66208c7ca3fd9706927f6a7d9a4b45ecb2c59110351e6",
+      ".data.rel.ro": "2bc4c936fd1ec71576aaf81c37ecf6364427751b4057b6d5f330adf771e1071f",
+      ".fini_array": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+      ".init_array": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+      ".dynamic": "cf164b6585b70dd78292664f799c47d4b9d0a0044aba3e7610148d34220b742a",
+      ".got": "c8a86ea922ce3d13113039a9b4191dc330aa275a86a1819a1f77ce4154e748ca",
+      ".got.plt": "695db2438cb9e05e01b6679decb76efadcfc319498312bb2800abccd073de2d2",
+      ".data": "747d6ccd6f0e58fa83776ad9570bd03e768658fd9d86633f01950639adddb2f7"
+    },
+    "baselineApkBytes": 55431331,
+    "baselineNativeBytes": 6192296,
+    "apkSizeIncrease": -4096,
+    "apkInstall": "NotPerformed_UserManualOnly",
+    "gitPush": "NotPerformed_NotAuthorized"
+  },
+  "anonymous_download": {
+    "stable_url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/0d0a44251d5e4929a83c7a4095625430.apk",
+    "anonymous_request": true,
+    "http_status": 200,
+    "content_type": "application/vnd.android.package-archive",
+    "content_length_header": "55427235",
+    "bytes": 55427235,
+    "sha256": "5400c75540bf4368c8ba101de6007966ed9635f65ddb7f2893cd76aec5addea7",
+    "zip_magic": "504b0304",
+    "full_bytes_match": true
+  },
+  "apk_diff": {
+    "static_assets_unchanged": true,
+    "assets_in_apk": 238,
+    "added_entries": [],
+    "removed_entries": [],
+    "changed_entries": [
+      "lib/arm64-v8a/libXlorie.so",
+      "META-INF/ALIAS.SF",
+      "META-INF/ALIAS.RSA",
+      "META-INF/MANIFEST.MF"
+    ],
+    "apk_bytes": 55427235,
+    "baseline_bytes": 55431331
+  },
+  "gradle_build": "Passed_Local_287Tasks",
+  "implementation_review": "DirectSelfReview_NoOpenMustFix_WithValidationLimits",
+  "validation_status": "NewAPKNotInstalled_FullGlibcGameAcceptancePending"
+}

@@ -1,0 +1,14 @@
+{
+  "static_assets_unchanged": true,
+  "assets_in_apk": 238,
+  "added_entries": [],
+  "removed_entries": [],
+  "changed_entries": [
+    "lib/arm64-v8a/libXlorie.so",
+    "META-INF/ALIAS.SF",
+    "META-INF/ALIAS.RSA",
+    "META-INF/MANIFEST.MF"
+  ],
+  "apk_bytes": 55427235,
+  "baseline_bytes": 55431331
+}

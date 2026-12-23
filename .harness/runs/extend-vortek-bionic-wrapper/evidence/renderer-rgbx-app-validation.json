@@ -1,0 +1,215 @@
+{
+  "at": "2026-12-23T14:42:42.761441+00:00",
+  "device": "Mi11 d779997b / Adreno660",
+  "installed_apk": {
+    "time_utc": "2026-12-23T14:28:08.761670+00:00",
+    "installed_sha256": "3c2b22e2e1b8018a1934b02710969d99756c2c05ff15c05375bcdf0b9d4e0615",
+    "expected": "3c2b22e2e1b8018a1934b02710969d99756c2c05ff15c05375bcdf0b9d4e0615",
+    "matches": true
+  },
+  "combination": {
+    "backend": "glibc_termux_box",
+    "wine": "glibc_wine_10.0",
+    "graphics": "shared-vortek-client-r1",
+    "d3d": "native-dxvk-async-1.10.3",
+    "resolution": "1366x768",
+    "desktop": false
+  },
+  "status": "Failed_ColorAcceptance_NativeGamePresentationAndExitRelaunchObserved",
+  "results": {
+    "capability_probe": "Passed_legacy0_TwoStarts",
+    "first_launch_image": "OpeningLogosAndMainMenuVisuallyConfirmed",
+    "exit_and_relaunch": "Passed_TwoSeparateLaunchesBothExitedViaApp",
+    "orientation_and_aspect": "MainMenuUprightCenteredNoObviousAspectDistortion_3DNotVerified",
+    "color": "Failed_RedBlueReversed_ComparedWithPriorTurnipMainMenuAndProductionDrawAHBReadback",
+    "keyboard_interaction": "EnterOpenedDifficultySelection_No3DSceneEntered",
+    "three_d_scene": "NotVerified",
+    "proot": "NotRun_GlibcAcceptanceFailed",
+    "hangover": "NotRun_GlibcAcceptanceFailed",
+    "mali": "Unavailable_NoDevice"
+  },
+  "tasks": [
+    {
+      "label": "first-presenting",
+      "task_id": "launch-045c4ca0-9941-4b28-9b1a-b6e31d8bbc7a",
+      "state": "RUNNING",
+      "stage": "RUNNING",
+      "error_code": "",
+      "exit_code": "",
+      "started_at": "1798036242847",
+      "first_frame_at": "1798036246564",
+      "note": "Task/firstFrame alone is not image proof; see inspected screenshots"
+    },
+    {
+      "label": "first-exited",
+      "task_id": "launch-045c4ca0-9941-4b28-9b1a-b6e31d8bbc7a",
+      "state": "CANCELLED",
+      "stage": "COMPLETE",
+      "error_code": "",
+      "exit_code": "",
+      "started_at": "1798036242847",
+      "first_frame_at": "1798036246564",
+      "note": "Task/firstFrame alone is not image proof; see inspected screenshots"
+    },
+    {
+      "label": "second-presenting",
+      "task_id": "launch-5ce059d3-b98a-45bf-b921-15d23e32b56b",
+      "state": "RUNNING",
+      "stage": "RUNNING",
+      "error_code": "",
+      "exit_code": "",
+      "started_at": "1798036561057",
+      "first_frame_at": "1798036564476",
+      "note": "Task/firstFrame alone is not image proof; see inspected screenshots"
+    },
+    {
+      "label": "second-exited",
+      "task_id": "launch-5ce059d3-b98a-45bf-b921-15d23e32b56b",
+      "state": "CANCELLED",
+      "stage": "COMPLETE",
+      "error_code": "",
+      "exit_code": "",
+      "started_at": "1798036561057",
+      "first_frame_at": "1798036564476",
+      "note": "Task/firstFrame alone is not image proof; see inspected screenshots"
+    }
+  ],
+  "inspected_screenshots": {
+    "17-game-after-warmup.png": {
+      "path": "/home/user/workspace/task-state/vortek-rgbx-fix/app-ui-verification/17-game-after-warmup.png",
+      "sha256": "dd36ce6e56ab0bd7c96c0b1c459465ee1fbec3f561f2db45999dd9f375227d77"
+    },
+    "18-first-menu.png": {
+      "path": "/home/user/workspace/task-state/vortek-rgbx-fix/app-ui-verification/18-first-menu.png",
+      "sha256": "2df3c46772aee9b71e753136b53aca1e8d8c073609b91c4c1b54d99506b8ff1f"
+    },
+    "22-game-unobstructed.png": {
+      "path": "/home/user/workspace/task-state/vortek-rgbx-fix/app-ui-verification/22-game-unobstructed.png",
+      "sha256": "ce203cb270d6ba5058e24d486fa86d9c434058677f08a3530a3560e7f885b270"
+    },
+    "23-menu-enter.png": {
+      "path": "/home/user/workspace/task-state/vortek-rgbx-fix/app-ui-verification/23-menu-enter.png",
+      "sha256": "7d7136654255825987debf923f096ac819c97e9ce223db74e432a61dbe9695c1"
+    },
+    "31-second-observed.png": {
+      "path": "/home/user/workspace/task-state/vortek-rgbx-fix/app-ui-verification/31-second-observed.png",
+      "sha256": "503d33f51d8458e89d8aab1fc4399672918f1798b08560b4211af04c86db3524"
+    },
+    "32-second-menu.png": {
+      "path": "/home/user/workspace/task-state/vortek-rgbx-fix/app-ui-verification/32-second-menu.png",
+      "sha256": "8977aa1031301cd1b2013dbff6db293deb32820dab1530b6c6d3e5a6e665b068"
+    }
+  },
+  "runtime": {
+    "rgbx_and_decoder_lines": [
+      "12-23 22:30:46.512 31812 31865 D gles-renderer: Xlorie: RGBX AHardwareBuffer probe passed (format=2 stride=64 legacy=0)",
+      "12-23 22:30:46.580 31812 31865 D gles-renderer: Xlorie: RGBX AHardwareBuffer probe passed (format=2 stride=64 legacy=0)",
+      "12-23 22:30:57.387 31812 32224 D System.out: Vortek: BC upload format=133 target=37 decoder=GPU",
+      "12-23 22:31:10.550 31812 32224 D System.out: Vortek: BC upload format=137 target=37 decoder=GPU",
+      "12-23 22:36:04.428  2975  3049 D gles-renderer: Xlorie: RGBX AHardwareBuffer probe passed (format=2 stride=64 legacy=0)",
+      "12-23 22:36:04.542  2975  3049 D gles-renderer: Xlorie: RGBX AHardwareBuffer probe passed (format=2 stride=64 legacy=0)",
+      "12-23 22:36:15.665  2975  3579 D System.out: Vortek: BC upload format=133 target=37 decoder=GPU",
+      "12-23 22:36:29.221  2975  3579 D System.out: Vortek: BC upload format=137 target=37 decoder=GPU"
+    ],
+    "gpu_copy_rect_lines": 17858,
+    "sample_gpu_copy_lines": [
+      "12-23 22:31:10.773 29686 31563 D gles-renderer: rendererApplyPendingGpuCopies: rect (0,0)-(1164,655) off=(0,0) -> ndc=(-1.000,1.000)-(0.704,-0.706) uv=(0.000,0.000)-(1.000,1.000) srcTex=5 dstTex=2 swizzle=0",
+      "12-23 22:31:10.786 29686 31563 D gles-renderer: rendererApplyPendingGpuCopies: rect (0,0)-(1164,655) off=(0,0) -> ndc=(-1.000,1.000)-(0.704,-0.706) uv=(0.000,0.000)-(1.000,1.000) srcTex=6 dstTex=2 swizzle=0"
+    ],
+    "first_launch_temporal_note": "Early startup FPS0/black screen; later actual logos and menu. Early observation was not sustained failure."
+  },
+  "diagnostic": {
+    "production_renderer_object_sha256": "41f29ae17ba0235337d9b4026757c2cc3988939f12d27ddf9e2b06cc4ecb51b9",
+    "production_sections": {
+      ".text.drawRegion": {
+        "sha256": "d67c71561adaae85027b5bddd98a662bcaa75c530de99f01c9610dbeb163a857",
+        "unchanged_after_globalizing": true
+      },
+      ".text.createProgram": {
+        "sha256": "8a916c99cd7082540d372495351f6a80c65be2f2946f3c26434e25bec0b6efdf",
+        "unchanged_after_globalizing": true
+      },
+      ".rodata.fragmentShaderSrc": {
+        "sha256": "4835a761742850b161193956be5c7f16475078cb01565c8f27f87850f48d5a29",
+        "unchanged_after_globalizing": true
+      },
+      ".rodata.fragmentShaderBgraSrc": {
+        "sha256": "2a20b5177eaa481d01efe3d8ed64336361d2ceb5bbd88753b9f98bec6fe3b3e5",
+        "unchanged_after_globalizing": true
+      },
+      ".rodata.vertexShaderSrc": {
+        "sha256": "68afed8a9282268d44dd984de4eb0b3eaa9500e9f14c18d125caa1b412e58cc2",
+        "unchanged_after_globalizing": true
+      }
+    },
+    "diagnostic_source_sha256": "10233db8409621325aac2f6b37d9afcba56827017d1ca3d088c0119f0f7f0d01",
+    "optimized_static_createProgram_abi": "One fragment-source parameter; vertex source optimized to production constant; inspected llvm-objdump",
+    "scope": "Isolated EGL/GLES/AHB reproducer links production createProgram/drawRegion and exact shader bytes; does not execute Xorg producer, queue or full App pipeline; App screenshots/logs separately establish real failure",
+    "phone_exit_code": 0,
+    "cases": 3,
+    "current_path": "Native RGBA -> copy swap=0 -> RGBX Xorg root -> final swap=1 reproduces R/B reversal",
+    "controls": "copy swap=1 restores native RGB; Xorg BGR content with copy swap=0 and final swap=1 still correct; isolated control only, no implementation"
+  },
+  "cleanup": {
+    "fresh_backup": "profiles-before.tar",
+    "changed_before_restore": [
+      "profiles/d89ed0c2-a401-4051-baf2-c0e6ff49c781.properties"
+    ],
+    "restored_only": [
+      "profiles/d89ed0c2-a401-4051-baf2-c0e6ff49c781.properties"
+    ],
+    "files": {
+      "profiles/f329ec32-2535-4336-9759-b6a24884e8da.properties": {
+        "before_sha256": "6fb7a6e12d9526c76ddf547c53c1c306534a4bf21a4f2fb415736b78bb96a1f7",
+        "final_sha256": "6fb7a6e12d9526c76ddf547c53c1c306534a4bf21a4f2fb415736b78bb96a1f7",
+        "same": true
+      },
+      "profiles/native-wine-desktop.properties": {
+        "before_sha256": "a6ddfb59342e5c34f23d8b7285d5ad5f7f9dc5e4f9008591bea06b297df12d32",
+        "final_sha256": "a6ddfb59342e5c34f23d8b7285d5ad5f7f9dc5e4f9008591bea06b297df12d32",
+        "same": true
+      },
+      "profiles/d89ed0c2-a401-4051-baf2-c0e6ff49c781.properties": {
+        "before_sha256": "ef89dd7d190ae7ba550d991bc9f8aba33df8f4374aa3ef30b5e1cc56a70742df",
+        "final_sha256": "ef89dd7d190ae7ba550d991bc9f8aba33df8f4374aa3ef30b5e1cc56a70742df",
+        "same": true
+      },
+      "profiles/f329ec32-2535-4336-9759-b6a24884e8da.last-success.properties": {
+        "before_sha256": "c1aafa7fd63c08740f0e77b380a306636cfc18543a5e193929c00ca036b1895f",
+        "final_sha256": "c1aafa7fd63c08740f0e77b380a306636cfc18543a5e193929c00ca036b1895f",
+        "same": true
+      },
+      "profiles/f5b2d461-131e-472e-a16a-38f0382b4307.properties": {
+        "before_sha256": "acd55407c9c93c53b67c7a0749a38d49b3ee54689c885d1623451d1c90ab929c",
+        "final_sha256": "acd55407c9c93c53b67c7a0749a38d49b3ee54689c885d1623451d1c90ab929c",
+        "same": true
+      },
+      "profiles/d89ed0c2-a401-4051-baf2-c0e6ff49c781.last-success.properties": {
+        "before_sha256": "a67baf3ad84493dfec8ff7dc7da32787aeb6e81d3ea8cff9799a701b335c0ca3",
+        "final_sha256": "a67baf3ad84493dfec8ff7dc7da32787aeb6e81d3ea8cff9799a701b335c0ca3",
+        "same": true
+      },
+      "profiles/f5b2d461-131e-472e-a16a-38f0382b4307.last-success.properties": {
+        "before_sha256": "c12392e0e371a32036371e3c3344732d566b1f7a19217596bfe9344b16898e7d",
+        "final_sha256": "c12392e0e371a32036371e3c3344732d566b1f7a19217596bfe9344b16898e7d",
+        "same": true
+      }
+    },
+    "all_seven_identical": true
+  },
+  "current_iteration": {
+    "business_code_edited": false,
+    "git_stage_commit_push": false,
+    "apk_auto_install": false,
+    "fresh_backup_used": true,
+    "test_processes_exited": true,
+    "diagnostic_binary_removed": true,
+    "logcat_capture_stopped": true
+  },
+  "limitations": [
+    "3D gameplay not verified; menu rendering not full game acceptance",
+    "Production queue color implementation not changed; isolated controls are diagnostic only",
+    "No Mali, PRoot or Hangover verification",
+    "Harness strict gate unavailable; product consistency Pending"
+  ]
+}

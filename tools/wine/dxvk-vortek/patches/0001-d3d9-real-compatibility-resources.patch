@@ -1,0 +1,354 @@
+--- a/meson.build
++++ b/meson.build
+@@ -1,4 +1,11 @@
+ project('dxvk', ['c', 'cpp'], version : 'v2.3.1', meson_version : '>= 0.58', default_options : [ 'cpp_std=c++17', 'warning_level=2' ])
++
++if get_option('termux_vortek_d3d9')
++  if not get_option('enable_d3d9') or get_option('enable_d3d10') or get_option('enable_d3d11') or get_option('enable_dxgi')
++    error('Vortek compatibility requires D3D9 only; disable D3D10, D3D11 and DXGI')
++  endif
++  add_project_arguments('-DDXVK_VORTEK_D3D9=1', language: ['c', 'cpp'])
++endif
+ 
+ cpu_family = target_machine.cpu_family()
+ platform   = target_machine.system()
+@@ -174,7 +181,7 @@
+ )
+ 
+ dxvk_version = vcs_tag(
+-  command: ['git', 'describe', '--dirty=+'],
++  command: get_option('termux_vortek_d3d9') ? ['python3', '-c', 'print("v2.3.1-vortek-r1")'] : ['git', 'describe', '--dirty=+'],
+   input:  'version.h.in',
+   output: 'version.h',
+ )
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -1,3 +1,5 @@
++option('termux_vortek_d3d9', type : 'boolean', value : false, description: 'D3D9-only Vortek compatibility resources')
++
+ option('enable_dxgi',  type : 'boolean', value : true, description: 'Build DXGI')
+ option('enable_d3d9',  type : 'boolean', value : true, description: 'Build D3D9')
+ option('enable_d3d10', type : 'boolean', value : true, description: 'Build D3D10')
+--- a/src/dxvk/dxvk_adapter.cpp
++++ b/src/dxvk/dxvk_adapter.cpp
+@@ -276,6 +276,25 @@
+     const Rc<DxvkInstance>&   instance,
+           DxvkDeviceFeatures  enabledFeatures) {
+     DxvkDeviceExtensions devExtensions;
++    bool vortekCompat = false;
++#ifdef DXVK_VORTEK_D3D9
++    vortekCompat = std::string(m_deviceInfo.core.properties.deviceName).find("Vortek (") == 0;
++    if (vortekCompat) {
++      devExtensions.extRobustness2.setMode(DxvkExtMode::Optional);
++      Logger::info("Vortek D3D9 compatibility: real zero resources; no feature spoofing");
++      // API version alone is not proof of these optional feature bits.
++      const auto requireFeature = [] (VkBool32 value, const char* name) {
++        if (!value)
++          throw DxvkError(str::format("DXVK_REQUIRED_FEATURE_MISSING:", name));
++      };
++      requireFeature(m_deviceFeatures.core.features.robustBufferAccess, "robustBufferAccess");
++      requireFeature(m_deviceFeatures.vk12.vulkanMemoryModel, "vulkanMemoryModel");
++      requireFeature(m_deviceFeatures.vk12.hostQueryReset, "hostQueryReset");
++      requireFeature(m_deviceFeatures.vk12.timelineSemaphore, "timelineSemaphore");
++      requireFeature(m_deviceFeatures.vk13.synchronization2, "synchronization2");
++      requireFeature(m_deviceFeatures.vk13.dynamicRendering, "dynamicRendering");
++    }
++#endif
+     auto devExtensionList = getExtensionList(devExtensions);
+ 
+     // Only enable Cuda interop extensions in 64-bit builds in
+@@ -385,9 +404,11 @@
+     // Require robustBufferAccess2 since we use the robustness alignment
+     // info in a number of places, and require null descriptor support
+     // since we no longer have a fallback for those in the backend
+-    enabledFeatures.extRobustness2.robustBufferAccess2 = VK_TRUE;
++    enabledFeatures.extRobustness2.robustBufferAccess2 = vortekCompat
++      ? m_deviceFeatures.extRobustness2.robustBufferAccess2 : VK_TRUE;
+     enabledFeatures.extRobustness2.robustImageAccess2 = m_deviceFeatures.extRobustness2.robustImageAccess2;
+-    enabledFeatures.extRobustness2.nullDescriptor = VK_TRUE;
++    enabledFeatures.extRobustness2.nullDescriptor = vortekCompat
++      ? m_deviceFeatures.extRobustness2.nullDescriptor : VK_TRUE;
+ 
+     // We use this to avoid decompressing SPIR-V shaders in some situations
+     enabledFeatures.extShaderModuleIdentifier.shaderModuleIdentifier =
+@@ -502,7 +523,13 @@
+     queues.transfer = getDeviceQueue(vkd, queueFamilies.transfer, 0);
+     queues.sparse = getDeviceQueue(vkd, queueFamilies.sparse, 0);
+ 
+-    return new DxvkDevice(instance, this, vkd, enabledFeatures, queues, DxvkQueueCallback());
++    Rc<DxvkDevice> result = new DxvkDevice(instance, this, vkd, enabledFeatures, queues, DxvkQueueCallback());
++#ifdef DXVK_VORTEK_D3D9
++    // Own a reference before initialization creates temporary device contexts.
++    if (vortekCompat && !enabledFeatures.extRobustness2.nullDescriptor)
++      result->initVortekCompatibilityResources();
++#endif
++    return result;
+   }
+ 
+ 
+--- a/src/dxvk/dxvk_context.cpp
++++ b/src/dxvk/dxvk_context.cpp
+@@ -5239,9 +5239,16 @@
+                 m_cmd->trackResource<DxvkAccess::Read>(res.imageView->image());
+               }
+             } else {
+-              descriptorInfo.image.sampler = VK_NULL_HANDLE;
+-              descriptorInfo.image.imageView = VK_NULL_HANDLE;
+-              descriptorInfo.image.imageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
++#ifdef DXVK_VORTEK_D3D9
++              if (!m_device->features().extRobustness2.nullDescriptor)
++                descriptorInfo.image = m_common->dummyResources().zeroImageDescriptor(binding.viewType, false);
++              else
++#endif
++              {
++                descriptorInfo.image.sampler = VK_NULL_HANDLE;
++                descriptorInfo.image.imageView = VK_NULL_HANDLE;
++                descriptorInfo.image.imageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
++              }
+             }
+           } break;
+ 
+@@ -5258,6 +5265,10 @@
+                 m_cmd->trackResource<DxvkAccess::Write>(res.imageView->image());
+               }
+             } else {
++#ifdef DXVK_VORTEK_D3D9
++              if (!m_device->features().extRobustness2.nullDescriptor)
++                throw DxvkError("VORTEK_D3D9_UNSUPPORTED_UNBOUND_STORAGE_IMAGE");
++#endif
+               descriptorInfo.image.sampler = VK_NULL_HANDLE;
+               descriptorInfo.image.imageView = VK_NULL_HANDLE;
+               descriptorInfo.image.imageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+@@ -5279,9 +5290,16 @@
+                 m_cmd->trackResource<DxvkAccess::Read>(res.imageView->image());
+               }
+             } else {
+-              descriptorInfo.image.sampler = m_common->dummyResources().samplerHandle();
+-              descriptorInfo.image.imageView = VK_NULL_HANDLE;
+-              descriptorInfo.image.imageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
++#ifdef DXVK_VORTEK_D3D9
++              if (!m_device->features().extRobustness2.nullDescriptor)
++                descriptorInfo.image = m_common->dummyResources().zeroImageDescriptor(binding.viewType, true);
++              else
++#endif
++              {
++                descriptorInfo.image.sampler = m_common->dummyResources().samplerHandle();
++                descriptorInfo.image.imageView = VK_NULL_HANDLE;
++                descriptorInfo.image.imageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
++              }
+             }
+           } break;
+ 
+@@ -5297,6 +5315,10 @@
+                 m_cmd->trackResource<DxvkAccess::Read>(res.bufferView->buffer());
+               }
+             } else {
++#ifdef DXVK_VORTEK_D3D9
++              if (!m_device->features().extRobustness2.nullDescriptor)
++                throw DxvkError("VORTEK_D3D9_UNSUPPORTED_UNBOUND_TEXEL_BUFFER");
++#endif
+               descriptorInfo.texelBuffer = VK_NULL_HANDLE;
+             }
+           } break;
+@@ -5313,6 +5335,10 @@
+                 m_cmd->trackResource<DxvkAccess::Write>(res.bufferView->buffer());
+               }
+             } else {
++#ifdef DXVK_VORTEK_D3D9
++              if (!m_device->features().extRobustness2.nullDescriptor)
++                throw DxvkError("VORTEK_D3D9_UNSUPPORTED_UNBOUND_TEXEL_BUFFER");
++#endif
+               descriptorInfo.texelBuffer = VK_NULL_HANDLE;
+             }
+           } break;
+@@ -5326,9 +5352,16 @@
+               if (m_rcTracked.set(binding.resourceBinding))
+                 m_cmd->trackResource<DxvkAccess::Read>(res.bufferSlice.buffer());
+             } else {
+-              descriptorInfo.buffer.buffer = VK_NULL_HANDLE;
+-              descriptorInfo.buffer.offset = 0;
+-              descriptorInfo.buffer.range = VK_WHOLE_SIZE;
++#ifdef DXVK_VORTEK_D3D9
++              if (!m_device->features().extRobustness2.nullDescriptor)
++                descriptorInfo.buffer = m_common->dummyResources().zeroBufferDescriptor();
++              else
++#endif
++              {
++                descriptorInfo.buffer.buffer = VK_NULL_HANDLE;
++                descriptorInfo.buffer.offset = 0;
++                descriptorInfo.buffer.range = VK_WHOLE_SIZE;
++              }
+             }
+           } break;
+ 
+@@ -5341,6 +5374,10 @@
+               if (m_rcTracked.set(binding.resourceBinding))
+                 m_cmd->trackResource<DxvkAccess::Write>(res.bufferSlice.buffer());
+             } else {
++#ifdef DXVK_VORTEK_D3D9
++              if (!m_device->features().extRobustness2.nullDescriptor)
++                throw DxvkError("VORTEK_D3D9_UNSUPPORTED_UNBOUND_STORAGE_BUFFER");
++#endif
+               descriptorInfo.buffer.buffer = VK_NULL_HANDLE;
+               descriptorInfo.buffer.offset = 0;
+               descriptorInfo.buffer.range = VK_WHOLE_SIZE;
+@@ -5670,9 +5707,15 @@
+         if (m_vbTracked.set(binding))
+           m_cmd->trackResource<DxvkAccess::Read>(m_state.vi.vertexBuffers[binding].buffer());
+       } else {
++#ifdef DXVK_VORTEK_D3D9
++        bool useZeroBuffer = !m_device->features().extRobustness2.nullDescriptor;
++        buffers[i] = useZeroBuffer ? m_common->dummyResources().bufferHandle() : VK_NULL_HANDLE;
++        lengths[i] = useZeroBuffer ? VK_WHOLE_SIZE : 0;
++#else
+         buffers[i] = VK_NULL_HANDLE;
++        lengths[i] = 0;
++#endif
+         offsets[i] = 0;
+-        lengths[i] = 0;
+         strides[i] = 0;
+       }
+     }
+--- a/src/dxvk/dxvk_device.cpp
++++ b/src/dxvk/dxvk_device.cpp
+@@ -24,6 +24,12 @@
+   }
+   
+   
++#ifdef DXVK_VORTEK_D3D9
++  void DxvkDevice::initVortekCompatibilityResources() {
++    m_objects.dummyResources().initCompatibilityResources();
++  }
++#endif
++
+   DxvkDevice::~DxvkDevice() {
+     // If we are being destroyed during/after DLL process detachment
+     // from TerminateProcess, etc, our CS threads are already destroyed
+--- a/src/dxvk/dxvk_device.h
++++ b/src/dxvk/dxvk_device.h
+@@ -90,6 +90,9 @@
+       const DxvkQueueCallback&        queueCallback);
+       
+     ~DxvkDevice();
++#ifdef DXVK_VORTEK_D3D9
++    void initVortekCompatibilityResources();
++#endif
+     
+     /**
+      * \brief Vulkan device functions
+--- a/src/dxvk/dxvk_unbound.cpp
++++ b/src/dxvk/dxvk_unbound.cpp
+@@ -1,4 +1,5 @@
+ #include "dxvk_device.h"
++#include "dxvk_context.h"
+ 
+ namespace dxvk {
+   
+@@ -103,4 +104,71 @@
+     return buffer;
+   }
+   
++#ifdef DXVK_VORTEK_D3D9
++  // Adapted from DXVK's unbound resources at
++  // 6482898167d9970250b9d73a7ee83ac615414ae2 (zlib license).
++  void DxvkUnboundResources::initCompatibilityResources() {
++    for (uint32_t i = 0; i < m_zeroImages.size(); i++) {
++      DxvkImageCreateInfo info = { };
++      info.type = VkImageType(i);
++      info.format = VK_FORMAT_R32_UINT;
++      info.flags = VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT;
++      if (info.type == VK_IMAGE_TYPE_2D)
++        info.flags |= VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT;
++      info.sampleCount = VK_SAMPLE_COUNT_1_BIT;
++      info.extent = { 1, 1, 1 };
++      info.numLayers = info.type == VK_IMAGE_TYPE_2D ? 6 : 1;
++      info.mipLevels = 1;
++      info.usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
++      info.stages = VK_PIPELINE_STAGE_TRANSFER_BIT | m_device->getShaderPipelineStages();
++      info.access = VK_ACCESS_SHADER_READ_BIT;
++      info.layout = VK_IMAGE_LAYOUT_GENERAL;
++      info.tiling = VK_IMAGE_TILING_OPTIMAL;
++      m_zeroImages[i] = m_device->createImage(info, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
++    }
++    for (uint32_t i = 0; i < m_zeroViews.size(); i++) {
++      auto type = VkImageViewType(i);
++      uint32_t image = type == VK_IMAGE_VIEW_TYPE_1D || type == VK_IMAGE_VIEW_TYPE_1D_ARRAY ? 0
++        : type == VK_IMAGE_VIEW_TYPE_3D ? 2 : 1;
++      DxvkImageViewCreateInfo info = { };
++      info.type = type;
++      info.format = VK_FORMAT_R32_SFLOAT;
++      info.usage = VK_IMAGE_USAGE_SAMPLED_BIT;
++      info.aspect = VK_IMAGE_ASPECT_COLOR_BIT;
++      info.numLevels = 1;
++      info.numLayers = type == VK_IMAGE_VIEW_TYPE_CUBE || type == VK_IMAGE_VIEW_TYPE_CUBE_ARRAY ? 6 : 1;
++      info.swizzle = { VK_COMPONENT_SWIZZLE_ZERO, VK_COMPONENT_SWIZZLE_ZERO,
++                       VK_COMPONENT_SWIZZLE_ZERO, VK_COMPONENT_SWIZZLE_ZERO };
++      m_zeroViews[i] = m_device->createImageView(m_zeroImages[image], info);
++    }
++    const Rc<DxvkContext> ctx = m_device->createContext(DxvkContextType::Supplementary);
++    ctx->beginRecording(m_device->createCommandList());
++    for (const auto& image : m_zeroImages) {
++      VkImageSubresourceRange range = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, image->info().numLayers };
++      ctx->initImage(image, range, VK_IMAGE_LAYOUT_UNDEFINED);
++    }
++    m_device->submitCommandList(ctx->endRecording(), nullptr);
++    m_device->waitForIdle();
++    // The lazy buffer is coherent host-visible memory, zeroed before exposure.
++    this->bufferHandle();
++    this->samplerHandle();
++  }
++
++  VkDescriptorImageInfo DxvkUnboundResources::zeroImageDescriptor(VkImageViewType type, bool sampler) {
++    if (type == VK_IMAGE_VIEW_TYPE_MAX_ENUM)
++      type = VK_IMAGE_VIEW_TYPE_2D;
++    uint32_t i = uint32_t(type);
++    if (i >= m_zeroViews.size() || m_zeroViews[i] == nullptr)
++      throw DxvkError("VORTEK_D3D9_UNSUPPORTED_ZERO_IMAGE_VIEW");
++    return { sampler ? this->samplerHandle() : VK_NULL_HANDLE,
++      m_zeroViews[i]->handle(type), m_zeroViews[i]->imageInfo().layout };
++  }
++
++  VkDescriptorBufferInfo DxvkUnboundResources::zeroBufferDescriptor() {
++    this->bufferHandle();
++    auto slice = m_buffer->getSliceHandle();
++    return { slice.handle, slice.offset, slice.length };
++  }
++#endif
++
+ }
+\ No newline at end of file
+--- a/src/dxvk/dxvk_unbound.h
++++ b/src/dxvk/dxvk_unbound.h
+@@ -1,6 +1,7 @@
+ #pragma once
+ 
+ #include <mutex>
++#include <array>
+ 
+ #include "dxvk_buffer.h"
+ #include "dxvk_image.h"
+@@ -43,6 +44,13 @@
+      * \returns Dummy sampler descriptor
+      */
+     VkSampler samplerHandle();
++
++#ifdef DXVK_VORTEK_D3D9
++    // Initialized before application work; held for the device lifetime.
++    void initCompatibilityResources();
++    VkDescriptorImageInfo zeroImageDescriptor(VkImageViewType type, bool sampler);
++    VkDescriptorBufferInfo zeroBufferDescriptor();
++#endif
+     
+   private:
+     
+@@ -54,6 +62,10 @@
+     dxvk::mutex             m_mutex;
+     Rc<DxvkSampler>         m_sampler;
+     Rc<DxvkBuffer>          m_buffer;
++#ifdef DXVK_VORTEK_D3D9
++    std::array<Rc<DxvkImage>, 3> m_zeroImages;
++    std::array<Rc<DxvkImageView>, 7> m_zeroViews;
++#endif
+     
+     Rc<DxvkSampler> createSampler();
+     

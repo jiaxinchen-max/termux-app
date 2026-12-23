@@ -1,0 +1,31 @@
+[
+  {
+    "command": [
+      "python3",
+      "tools/wine/dxvk-vortek/test_prepare.py"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.021s\n\nOK\n"
+  },
+  {
+    "command": [
+      "bash",
+      "-n",
+      "tools/wine/dxvk-vortek/build.sh"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/usr/bin/git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

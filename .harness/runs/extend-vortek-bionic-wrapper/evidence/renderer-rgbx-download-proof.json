@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-23T14:21:36.209015+00:00",
+  "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/aa1139338dc049a5957978c3d23e448e.apk",
+  "final_url": "https://de.shopee.io/data/storage/de-agent-task/aa1139338dc049a5957978c3d23e448e.apk",
+  "status": "VerifiedAnonymousFullApkBytes",
+  "http_status": 200,
+  "content_type": "application/vnd.android.package-archive",
+  "bytes": 55431331,
+  "sha256": "3c2b22e2e1b8018a1934b02710969d99756c2c05ff15c05375bcdf0b9d4e0615",
+  "zip_magic": "504b0304"
+}

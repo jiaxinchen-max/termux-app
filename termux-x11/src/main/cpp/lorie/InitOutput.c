@@ -1030,6 +1030,7 @@ Bool lorieTryScheduleGpuCopy(PixmapPtr pixmap, PixmapPtr dst, RegionPtr update, 
     entry->serial = ++pvfb->gpuCopySerialCounter;
     entry->srcBufferId = desc->id;
     entry->dstBufferId = dstDesc->id;
+    entry->sourceEncoding = LORIE_GPU_COPY_XORG_PIXELS;
     entry->xOff = x_off;
     entry->yOff = y_off;
     entry->numRects = (uint16_t) numRects;
@@ -1096,6 +1097,7 @@ bool lorieVulkanBrokerPresentWindowBuffer(XID windowId,
     entry->serial = ++pvfb->gpuCopySerialCounter;
     entry->srcBufferId = sourceDescription->id;
     entry->dstBufferId = destinationDescription->id;
+    entry->sourceEncoding = LORIE_GPU_COPY_VULKAN_COLORS;
     entry->xOff = (int16_t) window->drawable.x;
     entry->yOff = (int16_t) window->drawable.y;
     entry->numRects = 1;

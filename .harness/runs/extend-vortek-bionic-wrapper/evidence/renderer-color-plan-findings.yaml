@@ -1,0 +1,26 @@
+{
+  "schema": "review_findings_v1",
+  "change_id": "extend-vortek-bionic-wrapper",
+  "plan_revision": 6,
+  "review_type": "DirectPlanningSelfReview_NotIndependent",
+  "reviewed_at": "2026-12-23T14:43:02.857542+00:00",
+  "status": "NoOpenMustFix_PendingHumanPlanningAndProtectedScopeConfirmation",
+  "findings": [],
+  "known_runtime_issue": "RedBlueReversal_Unfixed_TargetOfRevision6",
+  "blocking_gates": [
+    "UserConfirmationOfRevision6",
+    "UserApprovalOfLocalQueueProducerConsumerProtectedScope"
+  ],
+  "verification_limits": [
+    "3DGameNotVerified",
+    "ProductionQueueNotFixed_OnlyIsolatedDrawControls",
+    "PRootHangoverDeferred",
+    "HarnessStrictGateUnavailable"
+  ],
+  "artifacts": {
+    "proposal.md": "c9efb367c7c147510aad335292a5052845d8b22378065a4335ebeb64cd0f2b5a",
+    "design.md": "1d4dd32eec918d06f97fc1d0e8af6e2333f929acfe6b70f677e9530b7693f135",
+    "tasks.md": "961d4ec2788514c34df5cb02341484509e6c00c0a7702b0f455d78c5f22aa49f",
+    "specs/wine-vortek/spec.md": "930fa3e8e207b0a3920faf0adf5a1ffa448c3a647ca796a67832efd926e0ce03"
+  }
+}

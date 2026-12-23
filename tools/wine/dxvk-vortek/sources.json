@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "dxvk_commit": "037d0fa1ad093065b18dad968d5898cbcd143e0e",
+  "upstream_version": "2.3.1",
+  "profile_version": "2.3.1-vortek-r1",
+  "scope": "D3D9-only; not qualified for production",
+  "sources": [
+    {
+      "name": "dxvk",
+      "url": "https://codeload.github.com/doitsujin/dxvk/tar.gz/037d0fa1ad093065b18dad968d5898cbcd143e0e",
+      "sha256": "7160be7c83fe140c6288de3081782fe1147d3c92acc26db7a535569efc8231c5",
+      "bytes": 1006442,
+      "destination": "source"
+    },
+    {
+      "name": "vulkan-headers",
+      "url": "https://codeload.github.com/KhronosGroup/Vulkan-Headers/tar.gz/46dc0f6e514f5730784bb2cac2a7c731636839e8",
+      "sha256": "322c947754bae5e3cdca3b21aba20f420569f14e4784b20cdbc7565e2b593734",
+      "bytes": 2255426,
+      "destination": "source/include/vulkan"
+    },
+    {
+      "name": "spirv-headers",
+      "url": "https://codeload.github.com/KhronosGroup/SPIRV-Headers/tar.gz/8b246ff75c6615ba4532fe4fde20f1be090c3764",
+      "sha256": "cfeed5f9a97d12a9761a26e7f5bd10fedb1a8ce92033075151ae3bc7206fc229",
+      "bytes": 472513,
+      "destination": "source/include/spirv"
+    },
+    {
+      "name": "libdisplay-info",
+      "url": "https://gitlab.freedesktop.org/JoshuaAshton/libdisplay-info/-/archive/275e6459c7ab1ddd4b125f28d0440716e4888078/libdisplay-info-275e6459c7ab1ddd4b125f28d0440716e4888078.tar.gz",
+      "sha256": "c83c3e600f90a3ac98932e9259de62ad8ad3a65dd5efb1d2abcb1e4d1c8f494a",
+      "bytes": 95114,
+      "destination": "source/subprojects/libdisplay-info"
+    },
+    {
+      "name": "glslang",
+      "url": "https://codeload.github.com/KhronosGroup/glslang/tar.gz/refs/tags/11.13.0",
+      "sha256": "592c98aeb03b3e81597ddaf83633c4e63068d14b18a766fd11033bad73127162",
+      "bytes": 3658039,
+      "destination": "glslang-source"
+    }
+  ],
+  "source_resource_reference": "6482898167d9970250b9d73a7ee83ac615414ae2"
+}

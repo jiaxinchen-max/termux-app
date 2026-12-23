@@ -1,0 +1,9 @@
+{
+  "reproducible": true,
+  "sha256": "f6289d3384dc869bb9ccc1829675a6fd5429099ce7f9817210397f72b04f4a30",
+  "vulkan11Validation": [
+    "bc6",
+    "bc7",
+    "s3tc"
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-23T05:13:26Z",
+  "generatedAt": "2026-12-23T17:26:30Z",
   "packages": [
     {
       "id": "glibc_box64_0.2.8",
@@ -273,7 +273,7 @@
       "type": "dx_wrapper",
       "displayName": "dxvk-async-1.10.3",
       "versionName": "dxvk-async-1.10.3",
-      "summary": "Vulkan-based Direct3D 8, 9, 10 and 11 translation layer.",
+      "summary": "DXVK 1.10.3 Async for Direct3D 9, 10 and 11, with the upstream D3D9 Exp/ExpP floating-point overflow fix backported.",
       "framework": "Termux GLIBC",
       "base": false,
       "recommended": false,
@@ -282,10 +282,10 @@
       "runtimeBackends": [
         "glibc_termux_box"
       ],
-      "version": 1,
+      "version": 2,
       "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-graphics-components/native-dxvk-async-1.10.3.tar.xz",
-      "size": 2865492,
-      "sha256": "e1d36a062ff49e51ad333df7bab7b3e7dd305a8604b93c873cf2c7682e070171"
+      "size": 2936128,
+      "sha256": "c9cd5f69e6f074dce3f1897b1ad2bdcbe8266b3f62d22050f993273478213b4b"
     },
     {
       "id": "native-dxvk-async-2.0",

@@ -1,0 +1,34 @@
+info:  Game: probe.exe
+info:  DXVK: v2.3.1-vortek-r1
+info:  Vulkan: Found vkGetInstanceProcAddr in winevulkan.dll @ 0x7ffdade370
+info:  Built-in extension providers:
+info:    Win32 WSI
+info:    OpenVR
+info:    OpenXR
+info:  OpenVR: could not open registry key, status 2
+info:  OpenVR: Failed to locate module
+info:  Enabled instance extensions:
+info:    VK_EXT_surface_maintenance1
+info:    VK_KHR_get_surface_capabilities2
+info:    VK_KHR_surface
+info:    VK_KHR_win32_surface
+info:  D3D9: VK_FORMAT_D24_UNORM_S8_UINT -> VK_FORMAT_D32_SFLOAT_S8_UINT
+info:  D3D9: VK_FORMAT_D16_UNORM_S8_UINT -> VK_FORMAT_D32_SFLOAT_S8_UINT
+info:  Vortek (Adreno (TM) 660):
+info:    Driver :  512.530.0
+info:    Memory Heap[0]: 
+info:      Size: 7465 MiB
+info:      Flags: 0x1
+info:      Memory Type[0]: Property Flags = 0x1
+info:      Memory Type[1]: Property Flags = 0xb
+info:      Memory Type[2]: Property Flags = 0xf
+info:      Memory Type[3]: Property Flags = 0x1
+info:      Memory Type[4]: Property Flags = 0x7
+info:      Memory Type[6]: Property Flags = 0x11
+info:    Memory Heap[1]: 
+info:      Size: 256 MiB
+info:      Flags: 0xffc2db14
+info:      Memory Type[5]: Property Flags = 0x21
+info:  Process set as DPI aware
+info:  Vortek D3D9 compatibility: real zero resources; no feature spoofing
+err:   DXVK_REQUIRED_FEATURE_MISSING:synchronization2

@@ -1,0 +1,29 @@
+--- a/meson.build
++++ b/meson.build
+@@ -5,6 +5,16 @@
+ cpp = meson.get_compiler('cpp')
+ cc = meson.get_compiler('c')
+ dxvk_is_msvc = cpp.get_id() == 'msvc'
++
++# Recent MinGW headers already provide this UUID specialization.
++if cpp.compiles('''
++#include <d3d10effect.h>
++static_assert(__uuidof(ID3D10StateBlock).Data1 == 0x0803425a, "UUID missing");
++int main() { return 0; }
++''', name : 'MinGW ID3D10StateBlock UUID')
++  add_project_arguments('-DDXVK_MINGW_HAS_STATEBLOCK_UUID=1', language : 'cpp')
++endif
++
+ 
+ compiler_args = [
+   '-DNOMINMAX',
+--- a/src/d3d10/d3d10_interfaces.h
++++ b/src/d3d10/d3d10_interfaces.h
+@@ -4,6 +4,6 @@
+ 
+ #ifdef _MSC_VER
+ struct __declspec(uuid("0803425a-57f5-4dd6-9465-a87570834a08")) ID3D10StateBlock;
+-#else
++#elif !defined(DXVK_MINGW_HAS_STATEBLOCK_UUID)
+ __CRT_UUID_DECL(ID3D10StateBlock, 0x0803425a,0x57f5,0x4dd6,0x94,0x65,0xa8,0x75,0x70,0x83,0x4a,0x08);
+ #endif

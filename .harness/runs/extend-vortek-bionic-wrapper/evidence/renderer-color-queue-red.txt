@@ -1,0 +1,73 @@
+MISMATCH src1-dst2 frame=8 partial=0 xy=1,1 expected=121,117,53,255 actual=53,117,121,255
+MISMATCH src1-dst2 frame=9 partial=1 xy=2,1 expected=181,135,93,255 actual=93,135,181,255
+MISMATCH src1-dst2 frame=10 partial=0 xy=1,1 expected=147,131,87,255 actual=87,131,147,255
+MISMATCH src1-dst2 frame=11 partial=1 xy=2,1 expected=207,149,127,255 actual=127,149,207,255
+MISMATCH src1-dst2 frame=12 partial=0 xy=1,1 expected=173,145,121,255 actual=121,145,173,255
+MISMATCH src1-dst2 frame=13 partial=1 xy=2,1 expected=233,163,161,255 actual=161,163,233,255
+MISMATCH src1-dst2 frame=14 partial=0 xy=1,1 expected=199,159,155,255 actual=155,159,199,255
+MISMATCH src1-dst2 frame=15 partial=1 xy=2,1 expected=3,177,195,255 actual=195,177,3,255
+MISMATCH src1-dst2 frame=24 partial=0 xy=1,1 expected=73,229,69,255 actual=69,229,73,255
+MISMATCH src1-dst2 frame=25 partial=1 xy=2,1 expected=133,247,109,255 actual=109,247,133,255
+MISMATCH src1-dst2 frame=26 partial=0 xy=1,1 expected=99,243,103,255 actual=103,243,99,255
+MISMATCH src1-dst2 frame=27 partial=1 xy=2,1 expected=159,5,143,255 actual=143,5,159,255
+MISMATCH src1-dst2 frame=28 partial=0 xy=1,1 expected=125,1,137,255 actual=137,1,125,255
+MISMATCH src1-dst2 frame=29 partial=1 xy=2,1 expected=185,19,177,255 actual=177,19,185,255
+MISMATCH src1-dst2 frame=30 partial=0 xy=1,1 expected=151,15,171,255 actual=171,15,151,255
+MISMATCH src1-dst2 frame=31 partial=1 xy=3,1 expected=2,44,234,255 actual=234,44,2,255
+PAIR src1-dst2 cases=32 failures=16
+MISMATCH src1-dst5 frame=8 partial=0 xy=1,1 expected=121,117,53,71 actual=53,117,121,71
+MISMATCH src1-dst5 frame=9 partial=1 xy=2,1 expected=181,135,93,78 actual=93,135,181,78
+MISMATCH src1-dst5 frame=10 partial=0 xy=1,1 expected=147,131,87,71 actual=87,131,147,71
+MISMATCH src1-dst5 frame=11 partial=1 xy=2,1 expected=207,149,127,78 actual=127,149,207,78
+MISMATCH src1-dst5 frame=12 partial=0 xy=1,1 expected=173,145,121,71 actual=121,145,173,71
+MISMATCH src1-dst5 frame=13 partial=1 xy=2,1 expected=233,163,161,78 actual=161,163,233,78
+MISMATCH src1-dst5 frame=14 partial=0 xy=1,1 expected=199,159,155,71 actual=155,159,199,71
+MISMATCH src1-dst5 frame=15 partial=1 xy=2,1 expected=3,177,195,78 actual=195,177,3,78
+MISMATCH src1-dst5 frame=24 partial=0 xy=1,1 expected=73,229,69,71 actual=69,229,73,71
+MISMATCH src1-dst5 frame=25 partial=1 xy=2,1 expected=133,247,109,78 actual=109,247,133,78
+MISMATCH src1-dst5 frame=26 partial=0 xy=1,1 expected=99,243,103,71 actual=103,243,99,71
+MISMATCH src1-dst5 frame=27 partial=1 xy=2,1 expected=159,5,143,78 actual=143,5,159,78
+MISMATCH src1-dst5 frame=28 partial=0 xy=1,1 expected=125,1,137,71 actual=137,1,125,71
+MISMATCH src1-dst5 frame=29 partial=1 xy=2,1 expected=185,19,177,78 actual=177,19,185,78
+MISMATCH src1-dst5 frame=30 partial=0 xy=1,1 expected=151,15,171,71 actual=171,15,151,71
+MISMATCH src1-dst5 frame=31 partial=1 xy=3,1 expected=2,44,234,85 actual=234,44,2,85
+PAIR src1-dst5 cases=32 failures=16
+MISMATCH src2-dst2 frame=8 partial=0 xy=1,1 expected=121,117,53,255 actual=53,117,121,255
+MISMATCH src2-dst2 frame=9 partial=1 xy=2,1 expected=181,135,93,255 actual=93,135,181,255
+MISMATCH src2-dst2 frame=10 partial=0 xy=1,1 expected=147,131,87,255 actual=87,131,147,255
+MISMATCH src2-dst2 frame=11 partial=1 xy=2,1 expected=207,149,127,255 actual=127,149,207,255
+MISMATCH src2-dst2 frame=12 partial=0 xy=1,1 expected=173,145,121,255 actual=121,145,173,255
+MISMATCH src2-dst2 frame=13 partial=1 xy=2,1 expected=233,163,161,255 actual=161,163,233,255
+MISMATCH src2-dst2 frame=14 partial=0 xy=1,1 expected=199,159,155,255 actual=155,159,199,255
+MISMATCH src2-dst2 frame=15 partial=1 xy=2,1 expected=3,177,195,255 actual=195,177,3,255
+MISMATCH src2-dst2 frame=24 partial=0 xy=1,1 expected=73,229,69,255 actual=69,229,73,255
+MISMATCH src2-dst2 frame=25 partial=1 xy=2,1 expected=133,247,109,255 actual=109,247,133,255
+MISMATCH src2-dst2 frame=26 partial=0 xy=1,1 expected=99,243,103,255 actual=103,243,99,255
+MISMATCH src2-dst2 frame=27 partial=1 xy=2,1 expected=159,5,143,255 actual=143,5,159,255
+MISMATCH src2-dst2 frame=28 partial=0 xy=1,1 expected=125,1,137,255 actual=137,1,125,255
+MISMATCH src2-dst2 frame=29 partial=1 xy=2,1 expected=185,19,177,255 actual=177,19,185,255
+MISMATCH src2-dst2 frame=30 partial=0 xy=1,1 expected=151,15,171,255 actual=171,15,151,255
+MISMATCH src2-dst2 frame=31 partial=1 xy=3,1 expected=2,44,234,255 actual=234,44,2,255
+PAIR src2-dst2 cases=32 failures=16
+MISMATCH src2-dst5 frame=8 partial=0 xy=1,1 expected=121,117,53,255 actual=53,117,121,255
+MISMATCH src2-dst5 frame=9 partial=1 xy=2,1 expected=181,135,93,255 actual=93,135,181,255
+MISMATCH src2-dst5 frame=10 partial=0 xy=1,1 expected=147,131,87,255 actual=87,131,147,255
+MISMATCH src2-dst5 frame=11 partial=1 xy=2,1 expected=207,149,127,255 actual=127,149,207,255
+MISMATCH src2-dst5 frame=12 partial=0 xy=1,1 expected=173,145,121,255 actual=121,145,173,255
+MISMATCH src2-dst5 frame=13 partial=1 xy=2,1 expected=233,163,161,255 actual=161,163,233,255
+MISMATCH src2-dst5 frame=14 partial=0 xy=1,1 expected=199,159,155,255 actual=155,159,199,255
+MISMATCH src2-dst5 frame=15 partial=1 xy=2,1 expected=3,177,195,255 actual=195,177,3,255
+MISMATCH src2-dst5 frame=24 partial=0 xy=1,1 expected=73,229,69,255 actual=69,229,73,255
+MISMATCH src2-dst5 frame=25 partial=1 xy=2,1 expected=133,247,109,255 actual=109,247,133,255
+MISMATCH src2-dst5 frame=26 partial=0 xy=1,1 expected=99,243,103,255 actual=103,243,99,255
+MISMATCH src2-dst5 frame=27 partial=1 xy=2,1 expected=159,5,143,255 actual=143,5,159,255
+MISMATCH src2-dst5 frame=28 partial=0 xy=1,1 expected=125,1,137,255 actual=137,1,125,255
+MISMATCH src2-dst5 frame=29 partial=1 xy=2,1 expected=185,19,177,255 actual=177,19,185,255
+MISMATCH src2-dst5 frame=30 partial=0 xy=1,1 expected=151,15,171,255 actual=171,15,151,255
+MISMATCH src2-dst5 frame=31 partial=1 xy=3,1 expected=2,44,234,255 actual=234,44,2,255
+PAIR src2-dst5 cases=32 failures=16
+PAIR src5-dst2 cases=32 failures=0
+PAIR src5-dst5 cases=32 failures=0
+MISMATCH mixed-batch-rgbx frame=41 partial=0 xy=1,1 expected=38,92,102,255 actual=102,92,38,255
+MISMATCH mixed-batch-bgra frame=41 partial=0 xy=1,1 expected=38,92,102,71 actual=102,92,38,71
+queue_color_cases=194 failures=66 unsupported_pairs=0 live_ahb=0 images=0 textures=0 fbos=0

@@ -1,0 +1,8 @@
+{
+  "expectedSha256": "bdb14d17bc2c205597e9904477822227bc33ad331d41663e1d1fda4efcc8a6e5",
+  "actualSha256": "bdb14d17bc2c205597e9904477822227bc33ad331d41663e1d1fda4efcc8a6e5",
+  "matches": true,
+  "installation": "UserManual",
+  "device": "Mi11Ultra M2102K1C d779997b",
+  "nativeSha256FromDeliveredApk": "d11a295e23d15b375fa6909cc540e48fa28a72f920bfb64f18f8f5f5b35bf1e8"
+}

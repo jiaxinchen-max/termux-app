@@ -1,0 +1,156 @@
+{
+  "change_id": "extend-vortek-bionic-wrapper",
+  "iteration": "app-command-state-fix",
+  "at": "2026-12-23T13:15:57.662799+00:00",
+  "baseline": "d12fee412443e80558d4c5391b02639f05651074",
+  "remote_baseline_matches": true,
+  "user_approval": "修复发现的问题",
+  "source_hashes": {
+    "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/request_handler.c": "11e380617b20b05e3d693e573d779cc8a621ea9a1b1a05018680273fa9255707",
+    "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/texture_decoder.c": "c6d6abf2a2f5510d95428f31297599212e8b8a162f55c8aebe115c5f1ed44304",
+    "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/include/texture_decoder.h": "89a30cf1ba9141e27479c4e8a89fc81045e7d5aba75c53381764c1d40f03d49f",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/bc6.comp": "f9fddceb2fe7677c4853891139dba363a328da2eba0fc47bebd5fe9c2283fa1b",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/bc7.comp": "7203936d43ac725fc4514174db695ff51847ce25364aef1bde54950c7a904961",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/s3tc.comp": "e3a4bd86390bfb28fb5b6c6a03ba57716dd90683714f10d883a8f1dc942ab504",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/bc_shaders.h": "f6289d3384dc869bb9ccc1829675a6fd5429099ce7f9817210397f72b04f4a30",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/UPSTREAM.json": "73b1889d1eece741bc1a3f180e1c406d57c242e524dc7a676dcc761cf756aa28",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/README.md": "8fa66814735ff6071178542a25ac6e6be85fccbbada8aca3785ad076e5f1b732",
+    "termux-x11/tools/vortek/tests/decoder_vulkan_test.c": "e7535e0e1b8713a1faa00da27828eb0db653c484f888e6d2042b465c7ad352e2",
+    "termux-x11/tools/vortek/tests/state_upload_test.h": "0d34e8d12e4e7ebfe10bd1654eb010a64166be793d1126b1f400dd67f62443bc",
+    "termux-x11/tools/vortek/tests/state.vert": "d16907bcf9e7b7d6d24689250489b3b396b6b0cc7d4cd505d471181b8bbd7b04",
+    "termux-x11/tools/vortek/tests/state.frag": "66a5f269bc1ce039712e99a0aa82c5e0e83b4e4933d51ee827fffb5c6769bf46",
+    "tools/vortek/test-decoder.sh": "2fcc046c941fd28c862c91762894ef590ff27fbdcfd11bf4118ae093d0f4b0b4",
+    "tools/vortek/generate-bc-shaders.py": "863eb489a8e94a0b101dc79587097b49492abc41dd8b441fbe1df0535b8e00cb"
+  },
+  "reproduction": {
+    "old_implementation": "RealSerializedGraphicsPushThenBC3StorageUploadFails_CPUStorageSource_Minus8",
+    "stage_filter_only": "NoDecodeControlDraw128_128_64_255_ButInjectedDecodeDrawFailsColorZero",
+    "evidence": "state-fix-reproductions.txt",
+    "scope": "ReproducedSourceDefects_NotProofOfOnlyCauseOfPriorAppLogs"
+  },
+  "fix": [
+    "Only compute-stage pushes mark application compute state; reason bits distinguish bindings and constants",
+    "Job-private immutable 48-byte std140 parameter uniform at binding3; BC1-7 never overwrite app push constants",
+    "ExecuteCommands clears invalidated primary binding state and retains secondary resource/error tracking"
+  ],
+  "host_vulkan": {
+    "status": "Passed",
+    "gpu": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "cases": 151,
+    "mode": "ProductionDecoderAndRPCHandlers_RealVulkan",
+    "log": "state-fix-host-results.txt"
+  },
+  "mi11_vulkan": {
+    "status": "Passed",
+    "gpu": "Adreno (TM) 660",
+    "device": "d779997b",
+    "cases": 151,
+    "mode": "StandaloneExecutable_NoAPKInstall",
+    "binary_sha256": "fddcf87b30d0939eaf8d190c0b490a2d0e757b8224dafc4f896eca7f7182f097",
+    "log": "state-fix-mi11-results.txt"
+  },
+  "case_breakdown": {
+    "existing_cases": 123,
+    "graphics_push_uploads_with_pixel_readback": 18,
+    "no_decode_graphics_controls": 3,
+    "actual_compute_guards": 6,
+    "gpu_parameter_map_failure_cleanup": 1
+  },
+  "coverage": [
+    "114 GPU uploads, no FD/no host map, GPU-written storage source, nonzero source offsets; each upload submitted twice, BC bytes compared to CPU reference",
+    "Vertex/fragment/all-graphics RPC pushes; BC3 UNORM/SRGB and BC7 uploads followed by draw without graphics rebinding",
+    "Actual compute pipeline/descriptor/constants/mixed-stage pushes remain guarded; graphics cannot clear valid compute; fresh rebind after secondary protected",
+    "No-decode controls; partial mips/stride/edges/arrays/3D/compressed readback and image copy retained",
+    "48-byte private parameter map failure leaves no job; transfer-only/no-FD diagnostics and reset lifecycle retained"
+  ],
+  "python_tests": {
+    "status": "Passed",
+    "count": 22,
+    "pinned_spirv_optimizer_enabled": true
+  },
+  "spirv": {
+    "reproducible": true,
+    "sha256": "f6289d3384dc869bb9ccc1829675a6fd5429099ce7f9817210397f72b04f4a30",
+    "vulkan11Validation": [
+      "bc6",
+      "bc7",
+      "s3tc"
+    ]
+  },
+  "native_build": {
+    "status": "Passed",
+    "location": "Local",
+    "target": "Xlorie_arm64-v8a",
+    "native_sha256": "e77815aef3f834c5fc076da1e206e2f0cd7f0710cc3ca4debb3ad9b0fd79dcfa",
+    "native_bytes": 6191208,
+    "warnings": "ExistingSerializerConstAndPointerWarnings_Present"
+  },
+  "apk": {
+    "path": "/home/user/workspace/artifacts/vortek-state-fix/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "bytes": 55427235,
+    "sha256": "939e221abadfcf5bf3461bb17c7fd4b6b013340a535cb2e099481c9c625bdbb1",
+    "signatureVerified": true,
+    "certificateSha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+    "testOnly": false,
+    "abi": "arm64-v8a",
+    "zipAlignmentVerified": true,
+    "buildLocation": "LocalWorkspace_ActualCmakeBuildThenGradle",
+    "assetsComparedWithCurrentWorkingTree": 206,
+    "noSourceChangesExcluded": true,
+    "nativeBytes": 6191208,
+    "nativeSha256": "e77815aef3f834c5fc076da1e206e2f0cd7f0710cc3ca4debb3ad9b0fd79dcfa",
+    "nativeMatchesFreshLocalBuild": true,
+    "allocatedSectionHashes": {
+      ".note.android.ident": "a84afa0e71a3a3df326b61bb74e2c70c3f5fdeeb7b60cea2851e5a281e0048c7",
+      ".note.gnu.build-id": "440da269a4790d016cb2f4d383ae66e26e84fccbc7e62d098ca5b1dca6432d49",
+      ".dynsym": "94b54d91e6f6dd5c10cd1557ef31416c1a64de59ce8879c77fa20178e0124f8c",
+      ".gnu.version": "1b3456434190b6b160476da92bb78f65dd2717d056ee2d46181e2b785fcd987a",
+      ".gnu.version_r": "481fb5f846edf7986b9c1fa724226bbde6f753aa4943f0b7379fca8eeed985be",
+      ".gnu.hash": "734282900a780082fd086249d88f63e71dbaec9feacb55d47a655d2e765d1ce2",
+      ".dynstr": "067e9f50983b624fa44ad2ad72c296b794e85ee1ceaf6aa7ccb552068f64bf87",
+      ".rela.dyn": "fc198d9137ec69e1f2633fe7c6214e30abb97a3ef38dd3a5e7870cfae784b058",
+      ".rela.plt": "feeb1dadcffecb411509134ed6aafe7ba8332baa74fb04f4f955700932a661c9",
+      ".rodata": "c4e553180b641f6f93112717c404acc49cd229637ba360c0774ff87e77313ff2",
+      ".gcc_except_table": "5a31d9cf04939964f7070dd2bfdec26837411ea9b6e2691002c2b1e715e236c7",
+      ".eh_frame_hdr": "5e80b60e57f7fcba823a2800738648bd027e7bcf60adeff274322cb31de00459",
+      ".eh_frame": "2433d892faf0f374bc1e2c125f5995d7b49b9ebcfefc9103132f277d785ac9f3",
+      ".text": "ae78bf7a3afe532302f5e2a92d71d5067fad09057510a9c9123b48ff66b78a22",
+      ".plt": "d87ab752f3e1873ec8fa8e4bcbc4a03433058d182e01d966dfc8d6ce744f7de4",
+      ".data.rel.ro": "2bc4c936fd1ec71576aaf81c37ecf6364427751b4057b6d5f330adf771e1071f",
+      ".fini_array": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+      ".init_array": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+      ".dynamic": "6b236558d99c0e993839219b67f3047c36494d3c8ea118fd61743004c2c0023b",
+      ".got": "c8a86ea922ce3d13113039a9b4191dc330aa275a86a1819a1f77ce4154e748ca",
+      ".got.plt": "7454225c90925801e3844fc71ef0e13039e4129a734dda6f11d55d0913f057dc",
+      ".data": "747d6ccd6f0e58fa83776ad9570bd03e768658fd9d86633f01950639adddb2f7"
+    },
+    "baselineApkBytes": 55431331,
+    "baselineNativeBytes": 6190904,
+    "apkSizeIncrease": -4096,
+    "apkInstall": "NotPerformed_UserManualOnly",
+    "gitPush": "NotPerformed_NotAuthorized"
+  },
+  "download": {
+    "url": "https://de.shopee.io/api/platform/agent_task/v1/sandbox_proxy/task/2132456807624601600/port/37245/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "serverLocalGetStatus": 200,
+    "contentType": "application/vnd.android.package-archive",
+    "contentDisposition": "attachment; filename=\"termux-app_apt-android-7-debug_arm64-v8a.apk\"",
+    "bytes": 55427235,
+    "sha256": "939e221abadfcf5bf3461bb17c7fd4b6b013340a535cb2e099481c9c625bdbb1",
+    "zipMagic": "504b0304",
+    "publicProxyVerification": "RequiresAuthenticatedUserBrowser_LocalBytesVerified"
+  },
+  "app_acceptance": {
+    "status": "Pending_UserManualInstallationOfNewAPK",
+    "prior_apk": "AllThreeWineBlackScreen",
+    "new_apk_installed": false,
+    "mi11_profiles_modified_this_iteration": false,
+    "mali": "NotVerified_NoDevice",
+    "pe64_and_3d_gameplay": "NotVerified"
+  },
+  "review": "DirectSelfReview_NotIndependent",
+  "strict_gate": "Unavailable_RepositoryScriptsAndCLIAbsent",
+  "product_consistency": "Pending",
+  "git_stage_commit_push": "NotPerformed_NotAuthorized",
+  "data_policy": "NoLegacyCompatibility"
+}

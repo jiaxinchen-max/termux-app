@@ -1,0 +1,35 @@
+{
+  "status": "Passed_GlibcSceneAndRelaunch",
+  "glibc_game_verified": true,
+  "device": "Mi11_Adreno660_Android14",
+  "wine": "glibc Wine10_WoW64",
+  "driver": "Vortek r1",
+  "dxvk": "v1.10.3-async-float-r1",
+  "resolution": "1366x768",
+  "desktop": false,
+  "save": "乐宅·偃甲房，组装偃甲，存档时间2026-12-22 16:28:39",
+  "first_task": "launch-9eb16cac-e3b8-46ba-ba20-a76bc9800db7",
+  "relaunch_task": "launch-3c30b793-814d-432e-92dc-859328fec3d0",
+  "first_scene": "32-save-scene.png",
+  "relaunch_scene": "44-reloaded-scene.png",
+  "observed": "两次同存档地面木纹/绿色边框、人物服饰、近景物件均正常；方向、颜色和居中比例未见异常。",
+  "loaded_dll_sha256": "52945367c8c966f152883851e5e0fcd450b1e4864c91b4dfbbecf1ff489f6e0c",
+  "loading_method": "App正式启动链路，游戏Bin目录临时相邻d3d9.dll；日志确认实际补丁版本，不修改组件索引或安装归档。",
+  "arithmetics": "Both architectures actual GPU readback passed; see float-results.json",
+  "exits": {
+    "launch-9eb16cac-e3b8-46ba-ba20-a76bc9800db7": {
+      "state": "CANCELLED",
+      "stage": "COMPLETE"
+    },
+    "launch-3c30b793-814d-432e-92dc-859328fec3d0": {
+      "state": "CANCELLED",
+      "stage": "COMPLETE"
+    }
+  },
+  "cleanup": "OwnedAdjacentDLLRemoved_ThreeOriginalGameProfileRecordsByteVerified_RestoredOnlyThisGame",
+  "proot_hangover_mali": "NotVerifiedThisIteration",
+  "probe_binaries_sha256": {
+    "float-probe-i686.exe": "df9704c9b16a916d0dedcd05e692e46a454b3596f1e2251715d2d2e7bfdb85b0",
+    "float-probe-x86_64.exe": "0457d27c1645e7a523936fb2d068bf7e5f5f8b3ec331a1fc45a8c2f9a5432a2b"
+  }
+}

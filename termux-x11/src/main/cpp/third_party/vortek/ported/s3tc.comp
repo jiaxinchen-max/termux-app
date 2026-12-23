@@ -1,0 +1,142 @@
+#version 450
+/* Copyright (c) 2020-2024 Hans-Kristian Arntzen
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+ * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+// Workgroup/block loading adapted from Lee Gao's s3tc.comp (see UPSTREAM.json).
+// Integer palettes adapted from bcdec, Copyright (c) 2022 Sergii Kudlai.
+// bcdec's MIT permission notice is retained in the accompanying bcdec.h.
+// Store encoded bytes: sampling the mapped sRGB/SNORM image performs conversion.
+
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+layout(std140, set = 0, binding = 3) uniform DecodeParameters {
+    uint srcFormat;
+    uint srcRowLength;
+    uint srcImageHeight;
+    int offsetx;
+    int offsety;
+    uint dst_width;
+    uint dst_height;
+    uint srcBufferSize;
+    uint unsupportedBitsBc;
+    uint watercoloredBitsBc;
+    uint watermarkerSize;
+} pc;
+layout(set = 0, binding = 0) readonly buffer SourceBuffer { uint data[]; } src;
+layout(set = 0, binding = 1) writeonly buffer DestinationBuffer { uint data[]; } dst;
+shared uvec4 blocks[4];
+
+uint packColor(uvec3 rgb, uint alpha) {
+    return rgb.r | (rgb.g << 8u) | (rgb.b << 16u) | (alpha << 24u);
+}
+
+uint colorBC123(uvec2 payload, uint pixel, bool forceOpaque) {
+    uint c0 = payload.x & 65535u, c1 = payload.x >> 16u;
+    uvec3 a = uvec3(c0 >> 11u, (c0 >> 5u) & 63u, c0 & 31u);
+    uvec3 b = uvec3(c1 >> 11u, (c1 >> 5u) & 63u, c1 & 31u);
+    uint index = (payload.y >> (2u * pixel)) & 3u;
+    if (index < 2u) {
+        uvec3 e = index == 0u ? a : b;
+        return packColor((e * uvec3(527, 259, 527) + uvec3(23, 33, 23)) >> 6u, 255u);
+    }
+    if (c0 > c1 || forceOpaque) {
+        uvec3 e = index == 2u ? 2u * a + b : a + 2u * b;
+        return packColor((e * uvec3(351, 2763, 351) + uvec3(61, 1039, 61)) >> uvec3(7, 11, 7), 255u);
+    }
+    if (index == 3u) return 0u;
+    return packColor(((a + b) * uvec3(1053, 4145, 1053) + uvec3(125, 1019, 125)) >> uvec3(8, 11, 8), 255u);
+}
+
+uint alphaIndex(uvec2 payload, uint pixel) {
+    uint offset = 16u + pixel * 3u;
+    if (offset >= 32u) return (payload.y >> (offset - 32u)) & 7u;
+    uint bits = payload.x >> offset;
+    if (offset > 29u) bits |= payload.y << (32u - offset);
+    return bits & 7u;
+}
+
+uint alphaBC3(uvec2 payload, uint pixel) {
+    uint a = payload.x & 255u, b = (payload.x >> 8u) & 255u;
+    uint i = alphaIndex(payload, pixel);
+    if (i == 0u) return a;
+    if (i == 1u) return b;
+    if (a > b) return ((8u - i) * a + (i - 1u) * b) / 7u;
+    if (i > 5u) return i == 6u ? 0u : 255u;
+    return ((6u - i) * a + (i - 1u) * b) / 5u;
+}
+
+uint channelBC45(uvec2 payload, uint pixel, bool isSigned) {
+    int a = int(payload.x & 255u), b = int((payload.x >> 8u) & 255u);
+    if (isSigned) {
+        a = max((a << 24) >> 24, -127);
+        b = max((b << 24) >> 24, -127);
+    }
+    int i = int(alphaIndex(payload, pixel));
+    int value;
+    if (i == 0) value = a;
+    else if (i == 1) value = b;
+    else if (a > b) {
+        const int weights[6] = int[6](9363, 18724, 28086, 37450, 46812, 56173);
+        value = (weights[7-i] * a + weights[i-2] * b + 32768) >> 16;
+    } else if (i > 5) value = i == 6 ? (isSigned ? -127 : 0) : (isSigned ? 127 : 255);
+    else {
+        const int weights[4] = int[4](13107, 26215, 39321, 52429);
+        value = (weights[5-i] * a + weights[i-2] * b + 32768) >> 16;
+    }
+    return uint(value) & 255u;
+}
+
+void main() {
+    bool shortBlock = pc.srcFormat <= 134u || pc.srcFormat == 139u || pc.srcFormat == 140u;
+    uint words = shortBlock ? 2u : 4u;
+    uint localIndex = gl_LocalInvocationID.y * 8u + gl_LocalInvocationID.x;
+    if (localIndex < 4u) {
+        uvec2 block = gl_WorkGroupID.xy * 2u + uvec2(localIndex % 2u, localIndex / 2u);
+        uvec4 payload = uvec4(0);
+        uint start = (block.y * ((pc.srcRowLength + 3u) / 4u) + block.x) * words;
+        if (block.x < (pc.dst_width + 3u) / 4u && block.y < (pc.dst_height + 3u) / 4u &&
+            start <= pc.srcBufferSize / 4u && words <= pc.srcBufferSize / 4u - start) {
+            payload.xy = uvec2(src.data[start], src.data[start + 1u]);
+            if (!shortBlock) payload.zw = uvec2(src.data[start + 2u], src.data[start + 3u]);
+        }
+        blocks[localIndex] = payload;
+    }
+    // All invocations, including edge pixels, must participate before returning.
+    barrier();
+    uvec2 pixel = gl_GlobalInvocationID.xy;
+    if (pixel.x >= pc.dst_width || pixel.y >= pc.dst_height) return;
+    uvec2 quad = gl_LocalInvocationID.xy / 4u;
+    uvec4 payload = blocks[quad.y * 2u + quad.x];
+    uint p = (pixel.y % 4u) * 4u + pixel.x % 4u;
+    uint result;
+    if (pc.srcFormat <= 134u) {
+        result = colorBC123(payload.xy, p, false);
+        if (pc.srcFormat <= 132u) result |= 0xff000000u;
+    } else if (pc.srcFormat <= 138u) {
+        uint alpha = pc.srcFormat <= 136u ? ((payload[p / 8u] >> (4u * (p % 8u))) & 15u) * 17u : alphaBC3(payload.xy, p);
+        result = (colorBC123(payload.zw, p, true) & 0x00ffffffu) | (alpha << 24u);
+    } else {
+        bool isSigned = pc.srcFormat == 140u || pc.srcFormat == 142u;
+        uint r = channelBC45(payload.xy, p, isSigned);
+        uint g = pc.srcFormat >= 141u ? channelBC45(payload.zw, p, isSigned) : 0u;
+        result = r | (g << 8u) | ((isSigned ? 127u : 255u) << 24u);
+    }
+    dst.data[pixel.y * pc.dst_width + pixel.x] = result;
+}

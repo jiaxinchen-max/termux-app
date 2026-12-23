@@ -1,0 +1,36 @@
+12-23 20:34:41.340  8101  8101 I VortekBackend: Vortek Vulkan RPC backend initialized
+12-23 20:34:41.370  8101  8101 I VulkanBroker: Created Vulkan device Adreno (TM) 660 (vendor=0x5143, device=0x6060001)
+12-23 20:34:41.370  8101  8101 I VulkanBroker: Vulkan broker listening on /data/data/com.termux/files/usr/tmp/.vortek/V0
+12-23 20:34:41.716  8101  8231 D System.out: Vortek: BC1-7 decoder device=Adreno (TM) 660 native_mask=0x0 BC1-5_compute=1 BC6/7_compute=1
+12-23 20:34:41.716  8101  8231 D System.out: Vortek: shader compatibility driverID=8 engine= version=0 passes=0x2
+12-23 20:34:50.370  8101  8663 D System.out: Vortek: BC1-7 decoder device=Adreno (TM) 660 native_mask=0x0 BC1-5_compute=1 BC6/7_compute=1
+12-23 20:34:50.370  8101  8663 D System.out: Vortek: shader compatibility driverID=8 engine=DXVK version=4235267 passes=0x2
+12-23 20:34:52.434  8101  8663 D System.out: Vortek: BC upload format=133 target=37 decoder=GPU
+12-23 20:35:05.941  8101  8663 D System.out: Vortek: BC upload format=137 target=37 decoder=GPU
+12-23 20:35:44.023  8101  8663 D System.out: Vortek: BC upload failed stage=cpu-storage-source result=-8 format=137 decoder=CPU queue_flags=0x13 level=0 simultaneous=0 compute_used=1 offset=0 source_bytes=1048576 output_bytes=4194304
+12-23 20:35:44.024  8101  8663 D System.out: Vortek: queue submit failed result=-8
+12-23 20:40:23.217 11910 11910 I VortekBackend: Vortek Vulkan RPC backend initialized
+12-23 20:40:23.255 11910 11910 I VulkanBroker: Created Vulkan device Adreno (TM) 660 (vendor=0x5143, device=0x6060001)
+12-23 20:40:23.255 11910 11910 I VulkanBroker: Vulkan broker listening on /data/user/0/com.termux/files/usr/tmp/.vortek/V0
+12-23 20:40:23.615 11910 11967 D System.out: Vortek: BC1-7 decoder device=Adreno (TM) 660 native_mask=0x0 BC1-5_compute=1 BC6/7_compute=1
+12-23 20:40:23.615 11910 11967 D System.out: Vortek: shader compatibility driverID=8 engine= version=0 passes=0x2
+12-23 20:40:39.548 11910 12668 D System.out: Vortek: BC1-7 decoder device=Adreno (TM) 660 native_mask=0x0 BC1-5_compute=1 BC6/7_compute=1
+12-23 20:40:39.548 11910 12668 D System.out: Vortek: shader compatibility driverID=8 engine=DXVK version=4235267 passes=0x2
+12-23 20:40:45.449 11910 12668 D System.out: Vortek: BC upload format=133 target=37 decoder=GPU
+12-23 20:40:59.040 11910 12668 D System.out: Vortek: BC upload format=137 target=37 decoder=GPU
+12-23 20:41:37.032 11910 12668 D System.out: Vortek: BC upload failed stage=cpu-storage-source result=-8 format=137 decoder=CPU queue_flags=0x13 level=0 simultaneous=0 compute_used=1 offset=0 source_bytes=1048576 output_bytes=4194304
+12-23 20:41:37.033 11910 12668 D System.out: Vortek: queue submit failed result=-8
+12-23 20:44:46.209 15226 15226 I VortekBackend: Vortek Vulkan RPC backend initialized
+12-23 20:44:46.233 15226 15226 I VulkanBroker: Created Vulkan device Adreno (TM) 660 (vendor=0x5143, device=0x6060001)
+12-23 20:44:46.233 15226 15226 I VulkanBroker: Vulkan broker listening on /data/user/0/com.termux/files/usr/tmp/.vortek/V0
+12-23 20:44:46.521 15226 15296 D System.out: Vortek: BC1-7 decoder device=Adreno (TM) 660 native_mask=0x0 BC1-5_compute=1 BC6/7_compute=1
+12-23 20:44:46.521 15226 15296 D System.out: Vortek: shader compatibility driverID=8 engine= version=0 passes=0x2
+12-23 20:45:00.582 15226 16289 D System.out: Vortek: BC1-7 decoder device=Adreno (TM) 660 native_mask=0x0 BC1-5_compute=1 BC6/7_compute=1
+12-23 20:45:00.582 15226 16289 D System.out: Vortek: shader compatibility driverID=8 engine=DXVK version=4235267 passes=0x2
+12-23 20:45:02.269 15226 16289 D System.out: Vortek: BC upload format=133 target=37 decoder=GPU
+12-23 20:45:13.315 15226 16289 D System.out: Vortek: BC upload format=137 target=37 decoder=GPU
+12-23 20:45:51.477 15226 16289 D System.out: Vortek: BC upload failed stage=cpu-storage-source result=-8 format=137 decoder=CPU queue_flags=0x13 level=0 simultaneous=0 compute_used=1 offset=0 source_bytes=1048576 output_bytes=4194304
+12-23 20:45:51.478 15226 16289 D System.out: Vortek: queue submit failed result=-8
+12-23 20:50:27.999 19051 19051 I VortekBackend: Vortek Vulkan RPC backend initialized
+12-23 20:50:28.023 19051 19051 I VulkanBroker: Created Vulkan device Adreno (TM) 660 (vendor=0x5143, device=0x6060001)
+12-23 20:50:28.023 19051 19051 I VulkanBroker: Vulkan broker listening on /data/data/com.termux/files/usr/tmp/.vortek/V0

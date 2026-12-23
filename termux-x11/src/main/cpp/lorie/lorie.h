@@ -201,12 +201,19 @@ typedef struct { int16_t x1, y1, x2, y2; } LorieGpuCopyRect;
 #define LORIE_GPU_COPY_MAX_RECTS 16
 #define LORIE_GPU_COPY_QUEUE_CAPACITY 8
 
+typedef enum {
+    LORIE_GPU_COPY_XORG_PIXELS,
+    LORIE_GPU_COPY_VULKAN_COLORS,
+} LorieGpuCopySource;
+
 typedef struct {
     uint64_t serial;
     uint64_t srcBufferId;
     uint64_t dstBufferId;
     int16_t xOff, yOff;
     uint16_t numRects;
+    // Content convention, independent of the source AHardwareBuffer's storage format.
+    uint8_t sourceEncoding;
     LorieGpuCopyRect rects[LORIE_GPU_COPY_MAX_RECTS];
 } LorieGpuCopyEntry;
 

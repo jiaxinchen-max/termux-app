@@ -1,0 +1,21 @@
+{
+  "schema_version": "review_findings_v1",
+  "change_id": "extend-vortek-bionic-wrapper",
+  "plan_revision": 7,
+  "review_type": "DirectPlanningAndSourceSelfReview_NotIndependent",
+  "status": "READY_FOR_HUMAN_CONFIRMATION",
+  "at": "2026-12-23T15:30:33.645667+00:00",
+  "findings": [],
+  "open_must_fix": 0,
+  "implementation_authorized": false,
+  "implementation_test_status": "NotRun_NoNewBusinessCode",
+  "acceptance": "FAILED_BlackFloor_Unfixed",
+  "strict_gate": "Unavailable",
+  "product_consistency": "Pending",
+  "artifact_hashes": {
+    "openspec/changes/extend-vortek-bionic-wrapper/proposal.md": "64bfcb50a86b9f38dcb277bd96d854eeae1e0963cb5976e519c0361663e6484c",
+    "openspec/changes/extend-vortek-bionic-wrapper/design.md": "3cb6767bd8c49728c5e198428f4279d628ef1783be2bb362e4d999369284dfad",
+    "openspec/changes/extend-vortek-bionic-wrapper/tasks.md": "488da77440eef151ca139415b703c709fc38f56f7efa9bd0c4b35d151ea5622c",
+    "openspec/changes/extend-vortek-bionic-wrapper/specs/wine-vortek/spec.md": "e613ca9eec3992c6cc12fdab310b6b538547811e2c753f66995f5b452ed71764"
+  }
+}

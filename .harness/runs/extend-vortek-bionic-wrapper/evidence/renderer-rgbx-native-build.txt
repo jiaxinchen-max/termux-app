@@ -1,0 +1,2 @@
+[1/2] Building C object CMakeFiles/Xlorie.dir/lorie/renderer.c.o
+[2/2] Linking CXX shared library /home/user/workspace/idap-2031193509335416832/submodule/termux-x11/build/intermediates/cxx/Debug/161m3z1y/obj/arm64-v8a/libXlorie.so
