@@ -1,0 +1,19 @@
+{
+  "change_id": "fix-live-game-controller-activation",
+  "schema": "review_findings_v1",
+  "review_type": "DirectSelfReview_FullWorktreePrePush",
+  "verdict": "APPROVED_WITH_VERIFICATION_LIMITATIONS",
+  "findings": [],
+  "open_must_fix": 0,
+  "verified": [
+    "控制器稳定设备身份、订阅刷新、松键和代次失效，Activity重建保留会话；启动仅在UDP绑定和API策略冻结后继续。",
+    "Vortek受控组件发布索引、ABI和冻结绑定、私有环境隔离、broker并发和停止清理；与控制器组合回归通过。",
+    "完整源码92项Java、58项Python及两套启动脚本fixture通过；提交仅包含这两批修复，保留已有vendor工作区，不提交gitlink。"
+  ],
+  "limitations": [
+    "非独立审查；用户安装APK后的实际游戏验收仍待完成。",
+    "仓库缺失严格Harness脚本，严格门禁未运行。",
+    "普通PRoot PE64此前呈现12帧但退出137，Turnip对照同样137，不记为正常退出。",
+    "现代DXVK能力限制、VKD3D及实际用户游戏尚未全面实测。"
+  ]
+}

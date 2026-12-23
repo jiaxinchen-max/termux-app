@@ -76,6 +76,21 @@ public final class X11SessionView extends FrameLayout {
 
     @Nullable private AppCompatActivity activity;
     @Nullable private LorieViewRuntimeController runtime;
+    @Nullable private com.termux.x11.controller.winhandler.GamepadSession gamepadSession;
+    @Nullable private Runnable gamepadReady;
+    private boolean gamepadXinput = true, gamepadDinput = true;
+    private byte gamepadMapper = 1;
+
+    /** Games-only opt-in. Other X11 widgets retain their existing device discovery policy. */
+    public void configureGamepadSession(@Nullable com.termux.x11.controller.winhandler.GamepadSession session,
+                                       boolean xinput, boolean dinput, byte mapper, @NonNull Runnable ready) {
+        if (runtime != null) throw new IllegalStateException("Configure input before bind");
+        gamepadSession = session;
+        gamepadXinput = xinput;
+        gamepadDinput = dinput;
+        gamepadMapper = mapper;
+        gamepadReady = ready;
+    }
     @Nullable private HostAdapter hostAdapter;
     @Nullable private DialogPalette.Provider dialogPaletteProvider;
     private boolean immersive = false;
@@ -145,6 +160,8 @@ public final class X11SessionView extends FrameLayout {
         this.listener = listener == null ? new Listener() { } : listener;
         hostAdapter = new HostAdapter();
         runtime = new LorieViewRuntimeController(hostAdapter, PREFERENCE_NAMESPACE, embeddedHost);
+        if (gamepadReady != null)
+            runtime.configureGamepadSession(gamepadSession, gamepadXinput, gamepadDinput, gamepadMapper, gamepadReady);
         bindKeyboard();
         runtime.setTouchInputModeOverride(touchInputModeOverride);
         displayView.setVisibility(VISIBLE);

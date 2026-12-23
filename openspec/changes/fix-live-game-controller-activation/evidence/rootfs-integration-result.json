@@ -1,0 +1,9 @@
+{
+  "result": "Passed_FullTraceRetry",
+  "command": "sh -x build/agent-tmp/controller-live-enable/debug-rootfs.sh",
+  "production_launcher": "termux-ui/src/main/assets/local-games/start_rootfs_game.sh",
+  "fixture_difference": "复制当前集成夹具，仅固定PROJECT_ROOT并在退出后保留临时目录。",
+  "exit_code": 0,
+  "assertion": "RootFS launch script integration test passed.",
+  "prior_attempt": "首次完整运行在取消后失败；跟踪重跑全程通过，首次失败未确诊为生产缺陷，不能把重跑通过等同于无不稳定性。"
+}

@@ -414,6 +414,7 @@ final class X11WinHandlerController {
             return;
 
         WinHandler winHandler = new WinHandler(mHost);
+        mHost.configureGamepadHandler(winHandler.gamepadHandler);
         mWinHandler = winHandler;
         lorieView.setWinHandler(winHandler);
         Executors.newSingleThreadExecutor().execute(winHandler::start);

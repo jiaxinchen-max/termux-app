@@ -1,0 +1,4 @@
+DirectInput: startup with layout Off -> deviceId=0; enabling layout and pressing A -> no subscriber/no packet.
+A NEW enumeration sees deviceId=3, explaining why restarting can change device discovery.
+XInput subscriber: enabling layout only pushes STATE(9), no INFO(8) connection notification; client needs another query.
+XInput polling CAN rediscover the controller; this probe does not claim permanent failure for polling clients.

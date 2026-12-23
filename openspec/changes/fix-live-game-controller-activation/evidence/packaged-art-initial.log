@@ -1,0 +1,2 @@
+PACKAGED_GAMEPAD_SESSION_OK: neutral enumeration, live source, distinct down/up, stale input, source off, close
+PACKAGED_GAMEPAD_POLICY_OK: constructor, duplicate/query, API toggle, release, reacquire, bridge stop

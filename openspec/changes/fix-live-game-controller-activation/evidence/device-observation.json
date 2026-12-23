@@ -1,0 +1,15 @@
+{
+  "device": "Mi11/star",
+  "app": "com.termux",
+  "task": "launch-2a586796-2e6a-40af-ad9a-7d55ba3f3618",
+  "state": "RUNNING",
+  "runtime": "rootfs_proot / wine10 / box64",
+  "inputProfileId": "xinput:3",
+  "xinputEnabled": true,
+  "dinputEnabled": true,
+  "desktop": false,
+  "screen": "游戏画面及虚拟手柄覆盖层可见",
+  "actions": "只读配置、日志及截图；没有切换控制器、点击游戏、结束游戏或修改用户文件",
+  "causal_game_reproduction": "NotPerformed",
+  "baseline_probe": "真实Java方法+协议，宿主外部依赖用桩；非Android/Wine全链路验收"
+}

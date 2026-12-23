@@ -36,12 +36,13 @@ public class WinHandler {
     private final ArrayDeque<Runnable> actions = new ArrayDeque<>();
     private final WinHandlerHandshake handshake = new WinHandlerHandshake();
     private volatile boolean running = false;
+    private boolean stopped;
     private final WineTextClient textClient = new WineTextClient(packet -> {
         DatagramSocket owner=socket;
         if(!running || owner==null || owner.isClosed())throw new IOException("Wine text channel closed");
         owner.send(new DatagramPacket(packet,packet.length,InetAddress.getByName("127.0.0.1"),CLIENT_PORT));
     });
-    private OnGetProcessInfoListener onGetProcessInfoListener;
+    private volatile OnGetProcessInfoListener onGetProcessInfoListener;
     private InetAddress localhost;
     protected final LorieViewRuntimeApi.WinHandlerHost host;
     public final GamepadHandler gamepadHandler = new GamepadHandler(this);
@@ -58,10 +59,12 @@ public class WinHandler {
         try {
             int size = sendData.position();
             if (size == 0) return false;
+            DatagramSocket owner = socket;
+            if (owner == null || owner.isClosed()) return false;
             sendPacket.setAddress(localhost);
             sendPacket.setPort(port);
             sendPacket.setLength(packetLength);
-            socket.send(sendPacket);
+            owner.send(sendPacket);
             sendPacket.setLength(DEFAULT_PACKET_LENGTH);
             return true;
         }
@@ -222,7 +225,8 @@ public class WinHandler {
         });
     }
 
-    public void stop() {
+    public synchronized void stop() {
+        stopped = true;
         running = false;
         textClient.close();
         host.getActivity().runOnUiThread(() -> { if (!running) host.setProgramViewport(null); });
@@ -260,7 +264,8 @@ public class WinHandler {
                 break;
             }
             case RequestCodes.GET_PROCESS: {
-                if (onGetProcessInfoListener == null) return;
+                OnGetProcessInfoListener listener = onGetProcessInfoListener;
+                if (listener == null) return;
                 receiveData.position(receiveData.position() + 4);
                 int numProcesses = receiveData.getShort();
                 int index = receiveData.getShort();
@@ -273,7 +278,7 @@ public class WinHandler {
                 receiveData.get(bytes);
                 String name = StringUtils.fromANSIString(bytes);
 
-                onGetProcessInfoListener.onGetProcessInfo(index, numProcesses, new ProcessInfo(pid, name, memoryUsage, affinityMask, wow64Process));
+                listener.onGetProcessInfo(index, numProcesses, new ProcessInfo(pid, name, memoryUsage, affinityMask, wow64Process));
                 break;
             }
             case RequestCodes.GET_GAMEPAD: {
@@ -315,7 +320,8 @@ public class WinHandler {
         }
     }
 
-    public void start() {
+    public synchronized void start() {
+        if (stopped || running) return;
         try {
             localhost = InetAddress.getLocalHost();
         }
@@ -331,10 +337,21 @@ public class WinHandler {
         Executors.newSingleThreadExecutor().execute(() -> {
             try {
                 DatagramSocket server = new DatagramSocket(null);
-                socket = server;
-                server.setReuseAddress(true);
-                server.bind(new InetSocketAddress((InetAddress)null, SERVER_PORT));
+                synchronized (this) {
+                    if (!running) { server.close(); return; }
+                    socket = server;
+                    server.setReuseAddress(true);
+                    server.bind(new InetSocketAddress((InetAddress)null, SERVER_PORT));
+                }
                 Log.i(TAG, "listening on UDP port " + SERVER_PORT);
+                if (gamepadHandler.hasSessionSubscribers()) {
+                    // Same game after Activity recreation: Wine did not restart or re-Acquire.
+                    handshake.onRequest(RequestCodes.GET_GAMEPAD);
+                    gamepadHandler.refreshSessionClients();
+                }
+                host.getActivity().runOnUiThread(() -> {
+                    if (running && socket == server) host.onWinHandlerReady(this);
+                });
 
                 while (running) {
                     try {
@@ -343,11 +360,11 @@ public class WinHandler {
                         if(receivePacket.getLength()==DEFAULT_PACKET_LENGTH && receivePacket.getPort()==CLIENT_PORT
                             && receivePacket.getAddress().isLoopbackAddress())
                             textClient.receive(receiveData.array(),receivePacket.getLength());
-                        synchronized (actions) {
-                            receiveData.rewind();
-                            byte requestCode = receiveData.get();
-                            handleRequest(requestCode, receivePacket.getPort());
-                        }
+                        // Only this receive thread owns receiveData. Do not hold the send-queue
+                        // lock while reading the View: UI layout changes enqueue their releases.
+                        receiveData.rewind();
+                        byte requestCode = receiveData.get();
+                        handleRequest(requestCode, receivePacket.getPort());
                     }
                     catch (IOException e) {
                         // One bad datagram must not end the loop and with it the whole controller bridge.

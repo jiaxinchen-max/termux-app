@@ -303,6 +303,8 @@ public class InputControlsView extends View {
             this.profile = profile;
             deselectAllElements();
         } else this.profile = null;
+        WinHandler handler = xServer == null ? null : xServer.getWinHandler();
+        if (handler != null) handler.gamepadHandler.onProfileChanged(profile);
     }
 
     public boolean isShowTouchscreenControls() {
@@ -320,6 +322,11 @@ public class InputControlsView extends View {
                 if (isControlPointer(id)) handleControlTouchUp(id, 0, 0);
         }
         controlPointerIdBits = 0;
+        if (profile != null) {
+            profile.getGamepadState().copy(new GamepadState());
+            WinHandler handler = xServer == null ? null : xServer.getWinHandler();
+            if (handler != null) handler.gamepadHandler.sendGamepadState(profile);
+        }
         if (touchpadView != null) {
             touchpadView.releaseInput();
             touchpadView.setPointerButtonLeftEnabled(true);
@@ -732,12 +739,7 @@ public class InputControlsView extends View {
             }
 
             if (winHandler != null) {
-                // Sync virtual gamepad state to physical controllers and send via GamepadHandler
-                ExternalController physController = winHandler.gamepadHandler.getCurrentController();
-                if (physController != null) {
-                    physController.state.copy(state);
-                }
-                // Send state for the virtual gamepad profile
+                // The virtual source must not overwrite the physical pad's retained state.
                 winHandler.gamepadHandler.sendGamepadState(profile);
             }
         } else {

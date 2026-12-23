@@ -1,0 +1,19 @@
+{
+  "build/agent-tmp/controller-live-enable/source-signature.log": "170819546f3cbc2ccf43c3012a1ede2dce0b68fe8e61ae0edcfcfd9f45a16554",
+  "build/agent-tmp/controller-live-enable/apk-signature.log": "adc0c3b9880629c7509080e268df854ff1755a34b4cc94485d90ac8c4c01d5b9",
+  "build/agent-tmp/controller-live-enable/debug-rootfs.log": "ac6f9673f33a1ec3aa36456ca2912d085735bd0b278dc9fa94dbc7b811be9038",
+  "build/agent-tmp/controller-live-enable/baseline-probe.log": "980e2442fd0ee40f7dde21a4d7938f847796873d13f4d3f85548ad152e611ad9",
+  "build/agent-tmp/controller-live-enable/apk-manifest.log": "c710cf340aeb0eb7de2faa8fcbe2c103a7ac7d4f8a25f2de864960869581cb24",
+  "build/agent-tmp/controller-live-enable/apk-package.log": "9f91aa8b58ef6e814e0113bc11fed8416ceadaef662c4259cc529ae0d023c78f",
+  "build/agent-tmp/controller-live-enable/apk-build.log": "fc05d7f3627461ee2c083e9899dd580046ae21cdfed8b4769fc8f6c24aa47906",
+  "build/agent-tmp/controller-live-enable/packaged-art-final.log": "0ad915d445e91b782864afbe1014507a7e955ed6a661f1fe245c1d148b2bd67e",
+  "build/agent-tmp/controller-live-enable/packaged-art.log": "c1e5accf874a6a09624fd8a77813e06b01f4f47aa75aa47fef159b63f6d370ab",
+  "build/agent-tmp/controller-live-enable/native-program-only.log": "3a2b57a44b0881c21ea4f53c3f4115498a3c59a89bd469c0ebd2f7f8d53bc49f",
+  "build/agent-tmp/controller-live-enable/apk-alignment.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "build/agent-tmp/controller-live-enable/shell-unit.log": "2fa77600516b6f5eb8a93ba704115198ff4ca4da5d2cd099e08e634b33fec2c0",
+  "build/agent-tmp/controller-live-enable/final-build.log": "75fb00313151b3ba8d682d987c735ce4398eac055bc1b021b6cae398e461dbf5",
+  "build/agent-tmp/controller-live-enable/native-launch.log": "ea0fff9e7719fafd674da18bda6999cb4d150aaf13050c45cc72f32c593befb1",
+  "build/agent-tmp/controller-live-enable/rootfs-launch.log": "c96e02fca956a9d81cae7ea2805099a6adcb07a00a4373e49285e9b35cedc6bb",
+  "build/agent-tmp/controller-live-enable/compile.log": "8b4440cd72a8cc16047f3e857c7e5352768e1ca97d33ba7f8918bf48fc88a15b",
+  "build/agent-tmp/controller-live-enable/java-tests.log": "4101174aeafb122b7cd38550b110b58b871f83037be8b8ef85c571e702011c97"
+}

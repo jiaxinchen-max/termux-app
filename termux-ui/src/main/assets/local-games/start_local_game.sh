@@ -323,9 +323,18 @@ if [ "$CANCELLED" = 1 ]; then
 fi
 
 emit RUNNING STARTING_GAME 80 null '' false starting_game
+emit RUNNING WAITING_FIRST_FRAME 90 null '' false waiting_first_frame
+. "$(dirname "$SCRIPT_PATH")/controller_runtime.sh"
+if games_controller_wait_ready "$SPEC_PATH" "$TASK_ID" "$CANCEL_PATH"; then :; else
+    ready_status=$?
+    if [ "$ready_status" = 2 ]; then
+        emit CANCELLED COMPLETE 100 null cancelled false cancelled_waiting_controller
+        exit 0
+    fi
+    terminal_failure controller_bridge_not_ready null true
+fi
 sh "$TERMUX_BOX_GAME_START" "$TERMUX_BOX_GAME_CONF" "$@" >> "$LOG_PATH" 2>&1 &
 RUNTIME_PID=$!
-emit RUNNING WAITING_FIRST_FRAME 90 null '' false waiting_first_frame
 
 STARTED_AT=$(date +%s)
 while kill -0 "$RUNTIME_PID" 2>/dev/null; do

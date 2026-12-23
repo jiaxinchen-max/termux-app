@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "verifiedAt": "2026-12-23T05:34:26.724292+00:00",
+  "scope": "Full current worktree: controller and Vortek combined, no source or asset exclusions",
+  "baseHead": "4826f2366ca16a7699c17b9f206de30ee66353df",
+  "javaTests": [
+    {
+      "module": "termux-x11",
+      "name": "com.termux.x11.controller.winhandler.GamepadApiPolicyTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-12-23T05:30:03"
+    },
+    {
+      "module": "termux-x11",
+      "name": "com.termux.x11.controller.winhandler.GamepadSessionTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-12-23T05:30:03"
+    },
+    {
+      "module": "termux-x11",
+      "name": "com.termux.x11.controller.winhandler.LegacyGamepadProtocolTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-12-23T05:30:03"
+    },
+    {
+      "module": "termux-x11",
+      "name": "com.termux.x11.controller.winhandler.WinHandlerHandshakeTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-12-23T05:30:03"
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.activity.RuntimeComponentVersionsTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-12-23T05:30:30"
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.components.install.OpenGLComponentExtractorTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-12-23T05:30:31"
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.wine.activity.DxvkMenuViewTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-12-23T05:30:33"
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.wine.data.ProotBindingStoreTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-12-23T05:30:45"
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.wine.runtime.GameControllerReadinessTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-12-23T05:30:45"
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.wine.runtime.ProotBindingResolverTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-12-23T05:30:47"
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.wine.runtime.VortekComponentsTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-12-23T05:30:47"
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.wine.runtime.ZinkComponentsTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-12-23T05:30:47"
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.wine.service.NativePrefixAssetsTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-12-23T05:30:47"
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.wine.service.RootfsRuntimeComponentPreparerTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-12-23T05:30:47"
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.x11.controller.winhandler.GamepadLiveActivationTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-12-23T05:30:48"
+    }
+  ],
+  "javaTotal": 92,
+  "pythonTotal": 58,
+  "nativeLauncher": "Passed",
+  "rootfsLauncher": "Passed",
+  "logs": {
+    "java-tests.log": {
+      "sha256": "05ecd6d3b4b67cb6d7f531fd35a5d13886f50d6860a7fbb60fb31481b49a29f3",
+      "bytes": 13510
+    },
+    "python-tests.log": {
+      "sha256": "215d8a44b3852c8fe2cd75d159abc2a6099dfb582d560e0adcdcbeb3b91e4810",
+      "bytes": 9632
+    },
+    "shell-native.log": {
+      "sha256": "822eeb687fb75fea454e6d3144e4c341757a155fa1fe515682b95dd8af4b00eb",
+      "bytes": 272988
+    },
+    "shell-rootfs.log": {
+      "sha256": "5f5f66240e7636a3792ac514d8743e8a660afdb1f3d2a8aabe03d03e33545537",
+      "bytes": 46
+    }
+  },
+  "sourceHashes": {
+    "termux-ui/scripts/native-wine-vulkan/VORTEK.md": "55ad957d46aeaa4e8d2aab843b37ec809040d6ef42283831c3872e7b3050992e",
+    "termux-ui/scripts/native-wine-vulkan/build-vortek.sh": "1ff36c7d91f0a77dbf7d2abcd82638b68dab7be6b8a58af9dc5f871e3ec5160a",
+    "termux-ui/scripts/native-wine-vulkan/patch-vortek-client.py": "6f31754d3fe34caa23a8ee3586a54d2bdd622c266032369278eb62e44f62ddcd",
+    "termux-ui/src/main/assets/local-games/vortek_runtime.sh": "9230f82153758df3452fd40aff16c8f6d98a2f00b10a36bfcb0da73b33929223",
+    "termux-ui/src/main/java/com/termux/ui/wine/domain/VortekComponents.java": "8a28eeb05e8d15391414f0086f65f197ab167d91b41018750872382bf03de08b",
+    "termux-ui/src/main/java/com/termux/ui/wine/runtime/GameControllerReadiness.java": "e4054f7177840c1ea97b9524e443728ac8c11c33ee4b378a42b7827642b6f81c",
+    "termux-ui/src/main/java/com/termux/ui/wine/runtime/VortekRuntime.java": "3f89d1cf1d624705234ab28018f919b979eee9b570dda7b4afcfb81889f2993b",
+    "termux-ui/src/test/java/com/termux/ui/wine/runtime/GameControllerReadinessTest.java": "24ce4645a4c8a990ca5e6bcf775c62ce9c7ba5738d1354737b55d669fe81325a",
+    "termux-ui/src/test/java/com/termux/ui/wine/runtime/VortekComponentsTest.java": "9567760e675026f3ba31813934d3a1fd6708b465701911a5f2ecaa2a6cf4693d",
+    "termux-ui/src/test/java/com/termux/x11/controller/winhandler/GamepadLiveActivationTest.java": "66c1e0a38c8b9cde50fc8638c66bdc12cf55f1a34eff35e6e248d6ad2a48016a",
+    "termux-ui/src/test/python/test_controller_readiness.py": "5cf75e8dbc2e7c986e254c63e25b397d7eed14bb3586ba466402f730f50c94f9",
+    "termux-ui/src/test/python/test_vortek_broker_lifecycle.py": "4d02cd86896bdb2c9539fbe1473b330f35407eadbf7d0093df99772389d43f73",
+    "termux-ui/src/test/python/test_vortek_fd_transport.py": "de34b2836432e91e4bad8ddb9ad7a20a8889b55273cb585149c9d9f793bb4189",
+    "termux-ui/src/test/python/test_vortek_native_cleanup.py": "c37259c3fbb6fd744a4a0dd5351a8ae75ef90adfbe265da2099fc4b2cb29617f",
+    "termux-ui/src/test/python/test_vortek_runtime.py": "a8a737bda99b1c1eb5b11667071627f14c543a05aa3765e9159fe04bf2fe00a5",
+    "termux-x11/src/main/java/com/termux/x11/controller/winhandler/GamepadSession.java": "657a210556909b8f96a5605b7e43f2e8540d96ae816ec0b8be74a3606f9c85de",
+    "termux-x11/src/test/java/com/termux/x11/controller/winhandler/GamepadSessionTest.java": "98163fa0ed52cc5034a5da1c024fd814c7f0118b14d6bcd422fb9e36c93c66a8",
+    "tools/wine/vortek-probes/broker-hold.c": "d71581f3caa319d6222f6603b06e751d84c6f07dc520ee08d024de3f2dd9cef2",
+    "tools/wine/vortek-probes/probe.c": "c3e0d2e85092792cf72f0c23dc82c3542cd4a03d5664912ec4773ff55ac82f38",
+    "app/src/main/assets/bootstrap_termux_box.sh": "5fc85dbb898918aebbdd1d9f2c72afc44a0a609e052657d9b3d615c9562d2318",
+    "termux-ui/scripts/test-start-local-game.sh": "02dd8f51604894194c505df162d1f826c57e5dce0e379939f2f59ca047946694",
+    "termux-ui/scripts/test-start-rootfs-game.sh": "83ba00d3bd5fce5d14c3e0e88c412d31703eece154cb07911511f1de24c124e5",
+    "termux-ui/src/main/assets/local-games/controller_runtime.sh": "45730217e08b31d73d4489fe93793ae880537d4b825835613922e668680b1bbe",
+    "termux-ui/src/main/assets/local-games/native_runtime_components.sh": "ed920c9b63a5a5575d945ff42dce327b1a79f299c526c415b3bb63d5c62c082b",
+    "termux-ui/src/main/assets/local-games/proot_component_bindings.sh": "b89a6cf3a80cea59e6af751b2ff50496c2c2201a0ed52bcd44624c74c2761c9b",
+    "termux-ui/src/main/assets/local-games/start_local_game.sh": "a4c629102591c40870ac3e41ced87ad62e0feb1adbd650647efc6b8655f0e3c8",
+    "termux-ui/src/main/assets/local-games/start_rootfs_game.sh": "a03bb3f31ab8f428aed536f9a062a4be239c4020eabf5b93bdb86c51bb1c9cd0",
+    "termux-ui/src/main/assets/local-games/start_termux_box_game.sh": "aa1d2cf3e6f0a7af42001675d962db109e60ca53fad820e3161bfeff725e1ba4",
+    "termux-ui/src/main/assets/local-games/zink_runtime.sh": "ca7c6361832cbe326abdd809fd3f20b86e833a0a72086dbe6ddf6d91ec784e51",
+    "termux-ui/src/main/assets/termux-app-packages/index-v1.json": "8de083836dd81d89c4da7004bd0e47c2f01b936eb6d2c02e4b458217537b2af9",
+    "termux-ui/src/main/java/com/termux/ui/activity/RuntimeComponentVersions.java": "a948a86e8ccc34d08b1e038cd7b113557eb9908cabf872fed692db3afd388898",
+    "termux-ui/src/main/java/com/termux/ui/components/install/ComponentInstaller.java": "2ca35647929fd199baaa7cf31075195bc851cd3105a07ec27421d7e75d196546",
+    "termux-ui/src/main/java/com/termux/ui/components/install/OpenGLComponentExtractor.java": "f6b70f390c48ba138a21cc0d9a221fe9cbef924b0c4fb4e2b5d26220aebaec6d",
+    "termux-ui/src/main/java/com/termux/ui/domain/CustomRuntimeComponent.java": "9cd8ed771dea913665be06fb11c08a9006b238cdce70ddb4f997eba6bea7ae03",
+    "termux-ui/src/main/java/com/termux/ui/service/LaunchScriptInstaller.java": "936b5ff77a9125de1bf046f1c5f505cf3d5f0dcad549053cd844674d97a6e735",
+    "termux-ui/src/main/java/com/termux/ui/wine/activity/GameRuntimeOptionsView.java": "d6702539e414afa950e1912486d69989a4b8948fea0ede182ed6ded529eb90a0",
+    "termux-ui/src/main/java/com/termux/ui/wine/activity/GameSessionActivity.java": "02a12290148599728b652f6738d25d9642aef489c2930d2bca6fb748f72b7a0e",
+    "termux-ui/src/main/java/com/termux/ui/wine/data/FileRuntimeProfileRepository.java": "4441c3670c770c5784627e607ab4785578dd145259e4e8790f34eb2b8ef7741f",
+    "termux-ui/src/main/java/com/termux/ui/wine/domain/LaunchSpec.java": "534988bb29269c51e7066a1a73c9ac0dfa598d3a577528a2e32f5529630f7e90",
+    "termux-ui/src/main/java/com/termux/ui/wine/domain/OpenGLComponents.java": "64d727d7c4aaca8b983e9977fda3c319cd2340c47abcb665f77aaa9c01d8c7f6",
+    "termux-ui/src/main/java/com/termux/ui/wine/domain/ProotBindingSnapshot.java": "ee3071bbf3b9176d92947aa0fcf0c05b5586679c8dd50ccc8565912eda4aff52",
+    "termux-ui/src/main/java/com/termux/ui/wine/domain/ProotComponentBinding.java": "1022acf1125fbfdef6cbd396772932a3df9ce51e70477cb6e5c3542b6fd6dc32",
+    "termux-ui/src/main/java/com/termux/ui/wine/domain/RuntimeProfile.java": "b6b6a665813f61dfd99da76e5c4f9b8f98c67611ad96d75d96cc8a88712d6c33",
+    "termux-ui/src/main/java/com/termux/ui/wine/runtime/GlibcTermuxBoxBackend.java": "c42acb8353b8bdf59ee048c6f5660db5530798b1d7c6fa9a00209bdfb02bf80a",
+    "termux-ui/src/main/java/com/termux/ui/wine/runtime/ProotBindingResolver.java": "ffd160af03bf177e2a4bc848977b0187cdea5ece38e8d65d421761cd069b538d",
+    "termux-ui/src/main/java/com/termux/ui/wine/runtime/ProotDependencyResolver.java": "964bb0a44b411adfc782532fd36b8a95fada141953c60495ef1f5e5835bb6864",
+    "termux-ui/src/main/java/com/termux/ui/wine/runtime/ProotPreparedRuntime.java": "926b4db8c2bae89e1ccfefb9e7671f033348bf975e58fd21340425a0c5a1b7f6",
+    "termux-ui/src/main/java/com/termux/ui/wine/runtime/RootfsProotBackend.java": "56ce16bedf9d28b12a381af7f6169d73faf15268f8f6f0a2226f995cd5efbc45",
+    "termux-ui/src/main/java/com/termux/ui/wine/service/LocalGameOrchestratorService.java": "ef224963ea548ee61c7dbf11043221502331abd802f2c6a82b46357dcb188f75",
+    "termux-ui/src/main/java/com/termux/ui/wine/service/NativePrefixAssets.java": "cd57b58e706a87fb011df5300522fe4714e9439845af1482614e06aedaf17321",
+    "termux-ui/src/main/java/com/termux/ui/wine/service/RootfsRuntimeComponentPreparer.java": "bb090387f47d8fadbbfce21128d2ba342aa459e01ad9289984529a2502728218",
+    "termux-ui/src/main/java/com/termux/ui/wine/service/RootfsSetupAssetInstaller.java": "9ca6ed4ebddc0190b36d4e74651047e62f2023281f7ce8960517c39c65fb03d1",
+    "termux-ui/src/main/res/values-zh-rCN/strings.xml": "1f6bff664430fd91dbd0a8b642e26a891ac33334766eeb6a2fa7b530da46fb35",
+    "termux-ui/src/main/res/values/strings.xml": "ab2c7482f65132e89815ff8f83d9f5ecf843b720f1ed086b5ff9ecd0ef940529",
+    "termux-ui/src/test/java/com/termux/ui/components/install/OpenGLComponentExtractorTest.java": "45344a20e29ede122512b86fa90648957c342ed67081a71cccc9dbb936ceb1f4",
+    "termux-ui/src/test/java/com/termux/ui/wine/activity/DxvkMenuViewTest.java": "fcd95df92350b824eff6623bf97522f38eb01d85babdfdcc16ce011b18ccecd8",
+    "termux-ui/src/test/java/com/termux/ui/wine/service/NativePrefixAssetsTest.java": "54c4d41d20a67c6e18ec0e57c73e7b134e255381453c147039113c78126619d2",
+    "termux-x11/src/main/cpp/lorie/vulkan_broker.c": "19ad8e36a1adf4326bf0507cc461533776ab6419a0cceb8e3f16bb253e13edb8",
+    "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/request_handler.c": "94eb3bd5e9e05763cc85f72ef8eddee7ffcc96a13b39ca6536f3809aa0a5a75a",
+    "termux-x11/src/main/java/com/termux/x11/LorieViewRuntimeApi.java": "c3c41aeb2665b5493a90d60f08a37b8398165deddd2d0ea11964849e205cc821",
+    "termux-x11/src/main/java/com/termux/x11/LorieViewRuntimeController.java": "00e421aebc9049962202e97b3b9ad82787b7a339f7c7808e59a9564ce7b6ea30",
+    "termux-x11/src/main/java/com/termux/x11/LorieViewRuntimeSupport.java": "4adcaded898e4608f45d8f1286a45ac304c3e355a046ebd6f7dca1b377f49b6f",
+    "termux-x11/src/main/java/com/termux/x11/X11SessionView.java": "786c24f398f9f67a5fc41bc7184f4a64bea9eb3f6c928b066bbe13d1809cfb82",
+    "termux-x11/src/main/java/com/termux/x11/controller/inputcontrols/ControlsProfile.java": "2c197c1fdfb7a47a1d6a489de132a05e40f12223dbc509fef187564dd1b5900b",
+    "termux-x11/src/main/java/com/termux/x11/controller/widget/InputControlsView.java": "3fcfc910dcbf3328b7577de9ed5b665aafcfd99b55b6a6f03fe778f0cedc0d4c",
+    "termux-x11/src/main/java/com/termux/x11/controller/winhandler/GamepadHandler.java": "b7ea60a8fb3490f286486aedc2741b377898138a9a94ad4dba861c99ab1e770e",
+    "termux-x11/src/main/java/com/termux/x11/controller/winhandler/WinHandler.java": "e433b00af259449b24d76109909b786208c0d08560a929a6b4d5787c907c1f62"
+  },
+  "deviceGameAcceptance": "Pending_UserManualInstallation",
+  "strictHarnessGate": "Unavailable_MissingRepositoryInfrastructure",
+  "sourceCompatibility": "Current contracts only; no legacy data migration or fallback added",
+  "localBuildInit": "full-worktree.gradle: native library injection only, actual locally rebuilt and previously device-tested library; no Java or asset substitutions"
+}

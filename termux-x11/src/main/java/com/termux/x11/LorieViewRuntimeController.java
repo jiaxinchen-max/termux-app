@@ -531,6 +531,39 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
      */
     private boolean gamepadXinputEnabled = true;
     private boolean gamepadDinputEnabled = true;
+    @Nullable private com.termux.x11.controller.winhandler.GamepadSession gamepadSession;
+    @Nullable private Runnable gamepadReady;
+
+    /** Set the frozen Games input policy before attach can start the listener. */
+    public void configureGamepadSession(@Nullable com.termux.x11.controller.winhandler.GamepadSession session,
+                                       boolean xinput, boolean dinput, byte mapper,
+                                       @NonNull Runnable ready) {
+        if (mX11WinHandlerController.isRunning()) throw new IllegalStateException("Configure input before bind");
+        gamepadSession = session;
+        gamepadXinputEnabled = xinput;
+        gamepadDinputEnabled = dinput;
+        mGamepadMapperType = mapper;
+        gamepadReady = ready;
+    }
+
+    @Override public void configureGamepadHandler(com.termux.x11.controller.winhandler.GamepadHandler handler) {
+        handler.setSession(gamepadSession);
+        handler.setDInputMapperType(mGamepadMapperType);
+        handler.setInputApis(gamepadXinputEnabled, gamepadDinputEnabled);
+    }
+
+    @Override public void onWinHandlerReady(WinHandler handler) {
+        if (!destroyed && mX11WinHandlerController.isRunning()
+            && handler == mX11WinHandlerController.getWinHandler() && gamepadReady != null)
+            gamepadReady.run();
+    }
+
+    private void updateGamepadInteraction() {
+        if (mX11WinHandlerController.isRunning())
+            mX11WinHandlerController.getWinHandler().gamepadHandler.setInteractive(
+                !destroyed && gameHostResumed && gameHostFocused && LorieView.connected()
+                    && !inputControlsSuppressed);
+    }
 
     public void setGamepadInputApis(boolean xinput, boolean dinput) {
         gamepadXinputEnabled = xinput;
@@ -959,6 +992,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     public void onResume() {
         gameHostResumed = true;
         gameHostFocused = hasWindowFocus();
+        updateGamepadInteraction();
         if (gamePointerMode != null) restoreGameControllerOptions(LorieView.connected());
         LorieViewRuntimeRegistry.register(this);
         LoriePreferences.prefs = prefs;
@@ -978,6 +1012,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     public void onPause() {
         gameHostResumed = false;
         gameHostFocused = false;
+        updateGamepadInteraction();
         if (gamePointerMode != null) resetLockedCursorMode();
         releaseSessionInput();
     }
@@ -1160,6 +1195,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     @SuppressLint("WrongConstant")
     public void onWindowFocusChanged(boolean hasFocus) {
         gameHostFocused = hasFocus;
+        updateGamepadInteraction();
         if (gamePointerMode != null) restoreGameControllerOptions(LorieView.connected());
         if (!hasFocus) releaseSessionInput();
         mX11WindowModeController.applyWindowPreferences(hasFocus);
@@ -1339,6 +1375,8 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     private void releaseControllerInput() {
         if (inputControlsView != null) inputControlsView.releaseInput();
         else if (touchpadView != null) touchpadView.releaseInput();
+        if (mX11WinHandlerController.isRunning())
+            mX11WinHandlerController.getWinHandler().gamepadHandler.releaseInput();
         if (xServer != null) xServer.pointer.releaseButtons();
     }
 
@@ -1502,6 +1540,7 @@ public final class LorieViewRuntimeController implements LorieViewRuntimeApi.Lor
     }
 
     private void restoreGameControllerOptions(boolean connected) {
+        updateGamepadInteraction();
         if (gamePointerMode == null || inputControlsView == null || touchpadView == null) return;
         boolean active = inputControlsView.getProfile() != null;
         boolean lock = !destroyed && active && connected && !inputControlsSuppressed

@@ -23,6 +23,8 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.ViewModel;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.button.MaterialButton;
 import com.termux.ui.R;
@@ -133,6 +135,13 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
     /** Latest xinput/dinput[:id] selection of this session (frozen value until the user changes it). */
     private String inputSelection;
 
+    /** Retain device identity and acquired clients when Android recreates only the Activity. */
+    public static final class InputSessionModel extends ViewModel {
+        final com.termux.x11.controller.winhandler.GamepadSession session =
+            new com.termux.x11.controller.winhandler.GamepadSession();
+        @Override protected void onCleared() { session.close(); }
+    }
+
     @NonNull
     public static Intent createIntent(@NonNull Context context, @NonNull String taskId) {
         return new Intent(context, GameSessionActivity.class)
@@ -177,6 +186,10 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
         orchestrator = new PersistentLocalGameOrchestrator(this);
         binding.gameSessionX11.setDialogPaletteProvider(() -> GameDialogPalettes.frosted(this));
         binding.gameSessionX11.setImmersive(true);
+        InputSessionModel inputModel = new ViewModelProvider(this).get(InputSessionModel.class);
+        binding.gameSessionX11.configureGamepadSession(frozenSpec.isDesktopOnly() ? null : inputModel.session,
+            frozenSpec.isXinputEnabled(), frozenSpec.isDinputEnabled(),
+            (byte) (frozenSpec.getInputProfileId().startsWith("dinput") ? 0 : 1), this::reportControllerReady);
         binding.gameSessionX11.bind(this, frozenSpec.getResolution(), new X11SessionView.Listener() {
             @Override public void onConnectionChanged(boolean connected) {
                 displayConnected = connected;
@@ -231,6 +244,19 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
                 && (currentTask == null || !currentTask.getState().isTerminal()), savedInstanceState);
         coverController.connection(displayConnected);
         observeTask();
+    }
+
+    private void reportControllerReady() {
+        if (destroyed) return;
+        File spec = new File(new GameStoragePaths(getFilesDir()).getLaunchSpecsDirectory(), taskId + ".launchspec");
+        ioExecutor.execute(() -> {
+            try { com.termux.ui.wine.runtime.GameControllerReadiness.publish(spec, taskId); }
+            catch (IOException error) {
+                runOnUiThread(() -> {
+                    if (!destroyed) binding.gameSessionInputWarning.setVisibility(View.VISIBLE);
+                });
+            }
+        });
     }
 
 

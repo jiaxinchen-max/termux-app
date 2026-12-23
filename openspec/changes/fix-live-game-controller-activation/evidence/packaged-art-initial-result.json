@@ -1,0 +1,19 @@
+{
+  "status": "Passed_ActualPackagedDexOnAndroid",
+  "serial": "d779997b",
+  "apk_sha256": "a5cbe11751894532d875d5f47a8d5d68364ecc9ee70e8fd89622d58d36bf27b8",
+  "packaged_dex": [
+    {
+      "entry": "classes16.dex",
+      "sha256": "eda50fab307694a10c22c7797d0bdd0dae3d2f04786addbc2906095a280bb1f2"
+    },
+    {
+      "entry": "classes2.dex",
+      "sha256": "1fc46004d5614e615a0a4b8c847852d235212e415b0ceb1a32fe22c95567c2a9"
+    }
+  ],
+  "exit_code": 0,
+  "apk_installed": false,
+  "app_data_modified": false,
+  "limitation": "Standalone ART process; does not verify game activity or game input"
+}

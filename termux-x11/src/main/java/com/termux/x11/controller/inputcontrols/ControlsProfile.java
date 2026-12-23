@@ -29,6 +29,7 @@ public class ControlsProfile implements Comparable<ControlsProfile>, GamepadSlot
     private boolean elementsLoaded = false;
     private boolean controllersLoaded = false;
     private boolean virtualGamepad = false;
+    private boolean virtualGamepadKnown;
     private final Context context;
     private GamepadState gamepadState;
     private GamepadVibration gamepadVibration;
@@ -64,6 +65,21 @@ public class ControlsProfile implements Comparable<ControlsProfile>, GamepadSlot
     }
 
     public boolean isVirtualGamepad() {
+        // Device discovery must not depend on the first Canvas draw (or visibility).
+        if (!virtualGamepadKnown) {
+            virtualGamepadKnown = true;
+            File file = getProfileFile(context, id);
+            if (file.isFile()) try {
+                JSONArray list = new JSONObject(FileUtils.readString(file)).getJSONArray("elements");
+                for (int i = 0; i < list.length(); i++) {
+                    JSONArray bindings = list.getJSONObject(i).getJSONArray("bindings");
+                    for (int j = 0; j < bindings.length(); j++)
+                        if (Binding.fromString(bindings.getString(j)).isGamepad()) virtualGamepad = true;
+                }
+            } catch (JSONException error) {
+                virtualGamepad = false;
+            }
+        }
         return virtualGamepad;
     }
 
@@ -228,6 +244,7 @@ public class ControlsProfile implements Comparable<ControlsProfile>, GamepadSlot
         elements.clear();
         elementsLoaded = false;
         virtualGamepad = false;
+        virtualGamepadKnown = true;
 
         File file = getProfileFile(context, id);
         if (!file.isFile()) return;
@@ -260,12 +277,12 @@ public class ControlsProfile implements Comparable<ControlsProfile>, GamepadSlot
                 if (elementJSONObject.has("orientation"))
                     element.setOrientation((byte) elementJSONObject.getInt("orientation"));
 
-                boolean hasGamepadBinding = true;
+                boolean hasGamepadBinding = false;
                 JSONArray bindingsJSONArray = elementJSONObject.getJSONArray("bindings");
                 for (int j = 0; j < bindingsJSONArray.length(); j++) {
                     Binding binding = Binding.fromString(bindingsJSONArray.getString(j));
                     element.setBindingAt(j, Binding.fromString(bindingsJSONArray.getString(j)));
-                    if (!binding.isGamepad()) hasGamepadBinding = false;
+                    if (binding.isGamepad()) hasGamepadBinding = true;
                 }
 
                 if (!virtualGamepad && hasGamepadBinding) virtualGamepad = true;

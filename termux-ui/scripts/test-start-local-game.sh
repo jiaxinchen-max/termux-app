@@ -71,6 +71,19 @@ mkdir -p "$PREFIX_PATH/drive_c/windows/system32" "$PREFIX_PATH/drive_c/windows/s
 gzip -dc "$PROJECT_ROOT/termux-x11/src/main/assets/wine.tar.gz" > "$RUNTIME_DIR/controller_wine.tar"
 cp "$PROJECT_ROOT/termux-x11/src/main/assets/wine-bridge.exe" "$RUNTIME_DIR/wine-bridge.exe"
 cp "$PROJECT_ROOT/termux-ui/src/main/assets/local-games/x_server_dimensions.py" "$RUNTIME_DIR/x_server_dimensions.py"
+# The current Turnip contract requires an independently selected Zink payload.
+# These are filesystem/argv fixtures; no ARM64 library or real GL context runs here.
+PYTHONPATH="$PROJECT_ROOT/termux-ui/src/test/python" PYTHONDONTWRITEBYTECODE=1 python3 - "$TERMUX_ROOT" "$RUNTIME_DIR" <<'PYZINK'
+from pathlib import Path
+import sys
+from zink_fixture import ZINK_ID, make_zink_payload
+termux, runtime = map(Path, sys.argv[1:])
+make_zink_payload(termux / 'usr/glibc/components' / ZINK_ID)
+probe = runtime / 'opengl-tools/glxinfo'
+probe.parent.mkdir(parents=True, exist_ok=True)
+probe.write_text('#!/bin/sh\nprintf "%s\\n" "OpenGL renderer string: zink (Adreno 660)" "OpenGL version string: 4.6 Mesa 27.0.0-devel"\n')
+probe.chmod(0o700)
+PYZINK
 mkdir -p "$TERMUX_ROOT/usr/glibc/lib" "$TERMUX_ROOT/usr/glibc/share/fonts" \
     "$PREFIX_PATH/termux-boxmeta" "$PREFIX_PATH/dosdevices" \
     "$TERMUX_ROOT/usr/glibc/opt/libs/mesa" "$TERMUX_ROOT/usr/glibc/opt/libs/d3d" \
@@ -110,7 +123,7 @@ for hive in ('system.reg','user.reg'):
     path.write_text(normalize(path.read_text(),hive,paths))
 (prefix/'termux-boxmeta/wine-fonts-v3').write_text('3\n')
 PYFONTS
-printf '#!/bin/sh\n[ "$1" = --library-path ] || exit 64\nshift 2\nexec "$@"\n' > "$TERMUX_ROOT/usr/glibc/lib/ld-linux-aarch64.so.1"
+printf '#!/bin/sh\n[ "$1" = --library-path ] || exit 64\nshift 2\nif [ "$1" = --list ]; then [ -s "$2" ]; exit $?; fi\nexec "$@"\n' > "$TERMUX_ROOT/usr/glibc/lib/ld-linux-aarch64.so.1"
 chmod 700 "$TERMUX_ROOT/usr/glibc/lib/ld-linux-aarch64.so.1"
 printf '#!/bin/sh\nexec "$@"\n' > "$TERMUX_ROOT/usr/glibc/components/glibc_box64_0.4.4/bin/box64"
 printf '#!/bin/sh\n[ "$GAMES_SESSION_SPEC" = "$FIXTURE_SESSION_SPEC" ] || exit 89\nprintf "%%s\\n" "$$" > "$FIXTURE_WINE_PID"; if [ "${FAKE_WINE_WAIT:-0}" = 1 ]; then trap "exit 0" TERM INT; while :; do sleep 1; done; fi\n: > "$CAPTURE_FILE"\nfor value in "$@"; do printf "%%s" "$value" | base64 | tr -d "\\n" >> "$CAPTURE_FILE"; printf "\\n" >> "$CAPTURE_FILE"; done\nprintf "BOX64_LD_LIBRARY_PATH=%%s\\nDXVK_CONFIG_FILE=%%s\\nFONTCONFIG_PATH=%%s\\nDXVK_ASYNC=%%s\\nWINEESYNC=%%s\\nLC_ALL=%%s\\nMESA_VK_WSI_PRESENT_MODE=%%s\\n" "$BOX64_LD_LIBRARY_PATH" "$DXVK_CONFIG_FILE" "$FONTCONFIG_PATH" "$DXVK_ASYNC" "$WINEESYNC" "$LC_ALL" "$MESA_VK_WSI_PRESENT_MODE" > "$ENV_CAPTURE_FILE"\n' \
@@ -198,14 +211,17 @@ encode() {
     printf 'argument.3=%s\n' "$(encode 'back\slash')"
     printf 'argument.4=%s\n' "$(encode '中文 文件')"
     printf 'argument.5=%s\n' "$(encode '')"
-    printf 'environmentCount=3\n'
+    printf 'environmentCount=4\n'
     printf 'environment.0.key=%s\n' "$(encode CAPTURE_FILE)"
     printf 'environment.0.value=%s\n' "$(encode "$CAPTURE_FILE")"
     printf 'environment.1.key=%s\n' "$(encode DXVK_ASYNC)"
     printf 'environment.1.value=%s\n' "$(encode 7)"
     printf 'environment.2.key=%s\n' "$(encode GAMES_CPU_CORES)"
     printf 'environment.2.value=%s\n' "$(encode 2-3)"
+    printf 'environment.3.key=%s\n' "$(encode GAMES_ZINK_COMPONENT_ID)"
+    printf 'environment.3.value=%s\n' "$(encode mesa-zink-27.0.0-devel-20261129-r1)"
 } > "$SPEC_FILE"
+printf '%s\n' task-1 > "$SPEC_FILE.controller-ready"
 
 # Exercise the real environment transport without changing the launch schema.
 if [ "${TEST_WINE_VIRTUAL_DESKTOP+x}" = x ]; then
@@ -256,12 +272,24 @@ fi
 grep -qx unsupported_launch_spec_schema "$TEST_ROOT/rejected"
 [ ! -e "$EVENT_FILE" ]
 
+rm -f "$SPEC_FILE.controller-ready"
+(
+    attempts=0
+    while ! grep -q '"stage":"WAITING_FIRST_FRAME"' "$EVENT_FILE" 2>/dev/null; do
+        attempts=$((attempts + 1)); [ "$attempts" -lt 300 ] || exit 1
+        sleep 0.05
+    done
+    [ ! -e "$CAPTURE_FILE" ] || exit 1
+    printf '%s\n' task-1 > "$SPEC_FILE.controller-ready"
+) &
+ready_fixture_pid=$!
 if ! PATH="$FAKE_BIN:$PATH" \
     "$LAUNCH_SCRIPT" "$SPEC_FILE"; then
     [ ! -f "$EVENT_FILE" ] || sed -n '1,120p' "$EVENT_FILE" >&2
     [ ! -f "$LOG_FILE" ] || sed -n '1,120p' "$LOG_FILE" >&2
     exit 1
 fi
+wait "$ready_fixture_pid"
 
 EXPECTED_FILE="$TEST_ROOT/expected-argv"
 if [ "${TEST_XSERVER_BACKEND:-legacy}" = xlorie ]; then

@@ -1,0 +1,8 @@
+{
+  "termux-x11/src/main/java/com/termux/x11/controller/winhandler/GamepadHandler.java": "649c307d3acc9a7003945f959bb8a16e6165789bdc0aa10403b4ae88ed6889ec",
+  "termux-x11/src/main/java/com/termux/x11/controller/winhandler/GamepadApiPolicy.java": "542bb689672a6b52f74be6a4078509a51a8d10d6c6e4e09de9219451d9eefc55",
+  "termux-x11/src/main/java/com/termux/x11/controller/winhandler/LegacyGamepadProtocol.java": "7d072c3cc9f5f349364ae0b68f8e43bb5c43495643b3924aad8182c0faaecc71",
+  "termux-x11/src/main/java/com/termux/x11/LorieViewRuntimeController.java": "8f43bc9efe52fcf374fd78918474e13f9794f691de4474cb7510d3215819aa05",
+  "termux-ui/scripts/controller-api-switches/apply-input-lifecycle.py": "f81c563d2ae147d502a30996bc2ec0735c585d0b7d324c7f3e2e24e163a0cbaf",
+  "termux-ui/scripts/controller-api-switches/gamepad-wine-9.15.patch": "c6da3907d736fa341c847f16e5077ee8b396e0e4b6e33fbdb152104bb624d353"
+}

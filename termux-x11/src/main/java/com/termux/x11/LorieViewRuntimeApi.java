@@ -248,6 +248,8 @@ public final class LorieViewRuntimeApi {
 
     public interface WinHandlerHost extends Host {
         default void setProgramViewport(@Nullable ProgramViewport viewport) {}
+        default void configureGamepadHandler(com.termux.x11.controller.winhandler.GamepadHandler handler) {}
+        default void onWinHandlerReady(WinHandler handler) {}
 
         @Nullable
         InputControlsView getInputControlsView();

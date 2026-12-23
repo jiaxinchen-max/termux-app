@@ -38,7 +38,8 @@ public class GamepadHandler {
     static final boolean LEGACY_DLL_PROTOCOL = true;
     private final WinHandler winHandler;
     private final List<Integer> gamepadClients = new CopyOnWriteArrayList<>();
-    private final GamepadApiPolicy inputApis = new GamepadApiPolicy();
+    private GamepadApiPolicy inputApis = new GamepadApiPolicy();
+    private GamepadSession session;
     private byte dinputMapperType = DINPUT_MAPPER_TYPE_XINPUT;
     private final GamepadSlot[] gamepadSlots = new GamepadSlot[GAMEPAD_MAX_COUNT];
     private final ArrayList<ExternalController> connectedControllers = new ArrayList<>(GAMEPAD_MAX_COUNT);
@@ -72,21 +73,64 @@ public class GamepadHandler {
         this.winHandler = winHandler;
     }
 
+    /** Configure before starting the UDP listener. Null preserves ordinary X11 behavior. */
+    public void setSession(GamepadSession session) {
+        this.session = session;
+        inputApis = session != null ? session.inputApis : new GamepadApiPolicy();
+    }
+
+    boolean hasSessionSubscribers() {
+        return session != null && inputApis.subscribedPorts().iterator().hasNext();
+    }
+
+    public void onProfileChanged(ControlsProfile profile) {
+        if (session == null) return;
+        session.setVirtualSource(profile != null && profile.isVirtualGamepad() ? profile : null);
+        refreshSessionClients();
+    }
+
+    public void setInteractive(boolean interactive) {
+        if (session == null) return;
+        session.setInteractive(interactive);
+        pushLegacyGamepadState();
+    }
+
+    /** Also clears toggled buttons and physical state, which touch-up alone cannot release. */
+    public void releaseInput() {
+        if (session == null) return;
+        session.releaseInput();
+        if (legacyController != null) legacyController.state.copy(new GamepadState());
+        pushLegacyGamepadState();
+    }
+
+    void refreshSessionClients() {
+        if (session == null || !winHandler.isInitReceived()) return;
+        for (int port : inputApis.subscribedPorts()) {
+            sendLegacyGamepadInfo(port);
+            sendLegacyGamepadState(port);
+        }
+    }
+
     public void setInputApis(boolean xinput, boolean dinput) {
+        byte previous = inputApis.flags(dinputMapperType);
         inputApis.setEnabled(xinput, dinput);
+        if (previous == inputApis.flags(dinputMapperType)) return;
+        if (session != null) session.invalidateQueuedInput();
         for (int port : LEGACY_DLL_PROTOCOL ? inputApis.subscribedPorts() : gamepadClients) {
             if (!inputApis.allows(port)) {
                 if (LEGACY_DLL_PROTOCOL) resetLegacyGamepadClient(port);
                 else gamepadClients.remove(Integer.valueOf(port));
             }
         }
+        refreshSessionClients();
     }
 
     /** Release held controls before disconnecting. Retain subscriptions for runtime re-enabling. */
     private void resetLegacyGamepadClient(int port) {
-        ControlsProfile profile = legacyVirtualProfile();
+        ControlsProfile profile = session == null ? legacyVirtualProfile() : null;
         ExternalController controller = legacyController;
-        int deviceId = profile != null ? profile.id : controller != null ? controller.getDeviceId() : 0;
+        int deviceId = session != null ? GamepadSession.DEVICE_ID
+            : profile != null ? profile.id : controller != null ? controller.getDeviceId() : 0;
         winHandler.addAction(() -> {
             ByteBuffer buffer = winHandler.sendData;
             // DirectInput retains its last state when it receives an unavailable packet.
@@ -100,7 +144,9 @@ public class GamepadHandler {
     }
 
     public void clearInputClients() {
-        inputApis.clear();
+        // The Activity ViewModel retains this session's subscriptions across recreation.
+        // A genuinely finished session closes its policy through GamepadSession.close().
+        if (session == null) inputApis.clear();
         gamepadClients.clear();
         legacyController = null;
     }
@@ -172,22 +218,30 @@ public class GamepadHandler {
 
     /** The virtual gamepad of the active controls profile, or null when it is not in use. */
     private ControlsProfile legacyVirtualProfile() {
-        ControlsProfile profile = winHandler.host.getInputControlsView().getProfile();
+        com.termux.x11.controller.widget.InputControlsView view = winHandler.host.getInputControlsView();
+        ControlsProfile profile = view == null ? null : view.getProfile();
         return profile != null && profile.isVirtualGamepad() ? profile : null;
     }
 
     private void handleLegacyGetGamepadRequest(int port) {
         LegacyGamepadProtocol.Request request = LegacyGamepadProtocol.readRequest(winHandler.receiveData);
         inputApis.register(port, request.xinput, request.notify);
-        final ControlsProfile virtualProfile = legacyVirtualProfile();
+        sendLegacyGamepadInfo(port);
+    }
+
+    private void sendLegacyGamepadInfo(int port) {
+        final ControlsProfile virtualProfile = session == null ? legacyVirtualProfile() : null;
         if (virtualProfile == null && (legacyController == null || !legacyController.isConnected())) {
             legacyController = ExternalController.getController(0);
         }
         final ExternalController controller = legacyController;
-        final boolean enabled = inputApis.allows(port) && (virtualProfile != null || controller != null);
+        final boolean enabled = inputApis.allows(port) && (session != null
+            ? session.snapshot(null).connected : virtualProfile != null || controller != null);
 
-        final int deviceId = virtualProfile != null ? virtualProfile.id : controller != null ? controller.getDeviceId() : 0;
-        final String name = virtualProfile != null ? virtualProfile.getName() : controller != null ? controller.getName() : "";
+        final int deviceId = session != null ? GamepadSession.DEVICE_ID
+            : virtualProfile != null ? virtualProfile.id : controller != null ? controller.getDeviceId() : 0;
+        final String name = session != null ? GamepadSession.DEVICE_NAME
+            : virtualProfile != null ? virtualProfile.getName() : controller != null ? controller.getName() : "";
         winHandler.addAction(() -> {
             ByteBuffer buffer = winHandler.sendData;
             buffer.rewind();
@@ -198,21 +252,31 @@ public class GamepadHandler {
 
     private void handleLegacyGetGamepadStateRequest(int port) {
         final int gamepadId = winHandler.receiveData.getInt();
-        if (legacyController != null && legacyController.getDeviceId() != gamepadId) legacyController = null;
+        if (session == null && legacyController != null && legacyController.getDeviceId() != gamepadId)
+            legacyController = null;
         sendLegacyGamepadState(port);
     }
 
     /** Sends the current state of the virtual gamepad or the external controller to one client. */
     private void sendLegacyGamepadState(final int port) {
-        final ControlsProfile virtualProfile = legacyVirtualProfile();
+        final ControlsProfile virtualProfile = session == null ? legacyVirtualProfile() : null;
         final ExternalController controller = legacyController;
-        final boolean enabled = inputApis.allows(port) && (virtualProfile != null || controller != null);
-        final int deviceId = virtualProfile != null ? virtualProfile.id : controller != null ? controller.getDeviceId() : 0;
-        final GamepadState state = virtualProfile != null ? virtualProfile.getGamepadState() : controller != null ? controller.state : null;
+        final GamepadSession.Snapshot snapshot = session == null ? null
+            : session.snapshot(controller != null && controller.isConnected() ? controller.state : null);
+        final boolean enabled = inputApis.allows(port) && (snapshot != null
+            ? snapshot.connected : virtualProfile != null || controller != null);
+        final int deviceId = session != null ? GamepadSession.DEVICE_ID
+            : virtualProfile != null ? virtualProfile.id : controller != null ? controller.getDeviceId() : 0;
+        final GamepadState state = new GamepadState();
+        if (snapshot != null) state.copy(snapshot.state);
+        else if (virtualProfile != null) state.copy(virtualProfile.getGamepadState());
+        else if (controller != null) state.copy(controller.state);
         winHandler.addAction(() -> {
             ByteBuffer buffer = winHandler.sendData;
             buffer.rewind();
-            LegacyGamepadProtocol.writeGamepadState(buffer, enabled && inputApis.allows(port), deviceId, state);
+            GamepadState queuedState = snapshot != null && !session.isCurrent(snapshot)
+                ? new GamepadState() : state;
+            LegacyGamepadProtocol.writeGamepadState(buffer, enabled && inputApis.allows(port), deviceId, queuedState);
             winHandler.sendPacket(port, LegacyGamepadProtocol.PACKET_LENGTH);
         });
     }
@@ -318,6 +382,8 @@ public class GamepadHandler {
 
     public void sendGamepadState(final GamepadSlot gamepadSlot) {
         if (LEGACY_DLL_PROTOCOL) {
+            if (session != null && gamepadSlot instanceof ControlsProfile)
+                session.updateVirtualState(gamepadSlot, gamepadSlot.getGamepadState());
             pushLegacyGamepadState();
             return;
         }
@@ -397,6 +463,10 @@ public class GamepadHandler {
     private ExternalController getConnectedControllerById(int deviceId) {
         if (LEGACY_DLL_PROTOCOL) {
             ExternalController controller = legacyController;
+            if (session != null && (controller == null || !controller.isConnected())) {
+                controller = ExternalController.getController(deviceId);
+                legacyController = controller;
+            }
             return controller != null && controller.getDeviceId() == deviceId ? controller : null;
         }
         synchronized (connectedControllers) {

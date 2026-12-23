@@ -1,0 +1,79 @@
+[
+  {
+    "module": "termux-ui",
+    "name": "com.termux.ui.wine.runtime.SessionOpenPolicyTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-21T14:55:52",
+    "hostname": "tpl-0dd3",
+    "time": "0.004"
+  },
+  {
+    "module": "termux-ui",
+    "name": "com.termux.x11.controller.winhandler.GamepadLiveActivationTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-21T14:55:52",
+    "hostname": "tpl-0dd3",
+    "time": "2.77"
+  },
+  {
+    "module": "termux-ui",
+    "name": "com.termux.ui.wine.activity.GameControllerOptionsTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-21T14:55:42",
+    "hostname": "tpl-0dd3",
+    "time": "9.085"
+  },
+  {
+    "module": "termux-ui",
+    "name": "com.termux.ui.wine.runtime.GameControllerReadinessTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-21T14:55:51",
+    "hostname": "tpl-0dd3",
+    "time": "1.456"
+  },
+  {
+    "module": "termux-x11",
+    "name": "com.termux.x11.controller.winhandler.LegacyGamepadProtocolTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-21T14:55:10",
+    "hostname": "tpl-0dd3",
+    "time": "0.005"
+  },
+  {
+    "module": "termux-x11",
+    "name": "com.termux.x11.controller.winhandler.GamepadSessionTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-21T14:55:10",
+    "hostname": "tpl-0dd3",
+    "time": "0.006"
+  },
+  {
+    "module": "termux-x11",
+    "name": "com.termux.x11.controller.winhandler.GamepadApiPolicyTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-21T14:55:10",
+    "hostname": "tpl-0dd3",
+    "time": "0.008"
+  }
+]

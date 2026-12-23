@@ -46,10 +46,22 @@ mkdir -p "$ROOTFS/usr/lib/wine/aarch64-windows"
 for dll in wowbox64.dll libwow64fex.dll libarm64ecfex.dll; do
     printf 'emulator fixture\n' > "$ROOTFS/usr/lib/wine/aarch64-windows/$dll"
 done
-touch "$ROOTFS/opt/games-runtime/dxvk/system32/dxgi.dll" \
-    "$ROOTFS/opt/games-runtime/dxvk/syswow64/dxgi.dll"
+python3 - "$ROOTFS" <<'PYPE'
+from pathlib import Path
+import struct, sys
+root=Path(sys.argv[1])
+for folder,machine,names in [
+    ('usr/lib/wine/aarch64-windows',0xaa64,['wined3d']),
+    ('usr/lib/wine/i386-windows',0x14c,['wined3d']),
+    ('opt/games-runtime/dxvk/system32',0x8664,['d3d11','dxgi']),
+    ('opt/games-runtime/dxvk/syswow64',0x14c,['d3d11','dxgi'])]:
+    dest=root/folder;dest.mkdir(parents=True,exist_ok=True)
+    data=bytearray(128);data[:2]=b'MZ';struct.pack_into('<I',data,60,64)
+    data[64:68]=b'PE\0\0';struct.pack_into('<H',data,68,machine);struct.pack_into('<H',data,86,0x2000)
+    for name in names:(dest/(name+'.dll')).write_bytes(data)
+PYPE
 ln -s "$TERMUX_ROOT" "$TERMUX_ALIAS"
-for asset in start_rootfs_game.sh proot_component_bindings.sh rootfs_prefix_warmup.sh controller_runtime.sh wine_shared_storage.sh opengl_runtime.sh zink_runtime.sh x_server_common.sh x_server_legacy.sh x_server_xlorie.sh x_server_dimensions.py; do
+for asset in start_rootfs_game.sh proot_component_bindings.sh rootfs_prefix_warmup.sh controller_runtime.sh wine_shared_storage.sh opengl_runtime.sh zink_runtime.sh proot_turnip_runtime.sh proot_dxvk_runtime.sh x_server_common.sh x_server_legacy.sh x_server_xlorie.sh x_server_dimensions.py; do
     cp "$PROJECT_ROOT/termux-ui/src/main/assets/local-games/$asset" "$RUNTIME_DIR/$asset"
 done
 gzip -dc "$PROJECT_ROOT/termux-x11/src/main/assets/wine.tar.gz" > "$RUNTIME_DIR/controller_wine.tar"
@@ -177,6 +189,7 @@ encode() { printf '%s' "$1" | base64 | tr -d '\n'; }
     printf 'environment.0.key=%s\n' "$(encode CAPTURE_FILE)"
     printf 'environment.0.value=%s\n' "$(encode "$CAPTURE")"
 } > "$SPEC"
+printf '%s\n' rootfs-task > "$SPEC.controller-ready"
 
 sed 's/^schemaVersion=6$/schemaVersion=4/' "$SPEC" > "$SPEC.old"
 if PATH="$FAKE_BIN:$PATH" "$SCRIPT" "$SPEC.old" > "$TEST_ROOT/rejected" 2>&1; then
@@ -217,6 +230,8 @@ Path(str(p)+'.desktop').write_text(''.join(f'{k}={v}\n' for k,v in fields.items(
 fields['environment.'+str(n)+'.value']=base64.b64encode(b'invalid').decode()
 Path(str(p)+'.invalid-desktop').write_text(''.join(f'{k}={v}\n' for k,v in fields.items()))
 PYMODE
+    printf '%s\n' rootfs-task > "$SPEC.direct.controller-ready"
+    printf '%s\n' rootfs-task > "$SPEC.desktop.controller-ready"
     FIXTURE_SESSION_SPEC="$SPEC.direct" PATH="$FAKE_BIN:$PATH" "$SCRIPT" "$SPEC.direct"
     ASSERT_DIRECT_PROGRAM=1 assert_guest_argv "$@"
     grep -Fxq 'Wine launch mode: program-only' "$LOG"
@@ -226,7 +241,7 @@ import base64,sys
 from pathlib import Path
 args=[base64.b64decode(line).decode() for line in Path(sys.argv[1]).read_text().splitlines()]
 actual=args[args.index('game-session')+1:]
-assert actual==sys.argv[2:]+['explorer','/desktop=shell,1280x720'],actual
+assert actual==sys.argv[2:]+['explorer','/desktop=shell,1280x720',r'C:\windows\wine-bridge.exe','/desktop-service'],actual
 PYDESKTOPARGV
     rm -f "$CAPTURE"
     if PATH="$FAKE_BIN:$PATH" "$SCRIPT" "$SPEC.invalid-desktop" > "$TEST_ROOT/invalid-desktop" 2>&1; then exit 1; fi
@@ -245,7 +260,19 @@ fi
 grep -q 'controller_runtime_install_failed' "$EVENT"
 [ ! -e "$CAPTURE" ]
 mv "$RUNTIME_DIR/controller_wine.saved" "$RUNTIME_DIR/controller_wine.tar"
+rm -f "$SPEC.controller-ready"
+(
+    attempts=0
+    while ! grep -q '"stage":"WAITING_FIRST_FRAME"' "$EVENT" 2>/dev/null; do
+        attempts=$((attempts + 1)); [ "$attempts" -lt 300 ] || exit 1
+        sleep 0.05
+    done
+    [ ! -e "$CAPTURE" ] || exit 1
+    printf '%s\n' rootfs-task > "$SPEC.controller-ready"
+) &
+ready_fixture_pid=$!
 PATH="$FAKE_BIN:$PATH" "$SCRIPT" "$SPEC"
+wait "$ready_fixture_pid"
 # Capture the actual PRoot launch environment; switching never writes the prepared prefix.
 printf 'wowbox64.dll\nlibarm64ecfex.dll\n' > "$TEST_ROOT/expected-emulators"
 cmp "$TEST_ROOT/expected-emulators" "$CAPTURE.emulators"
@@ -290,8 +317,8 @@ mv "$SPEC.hangover-default" "$SPEC"
 PATH="$FAKE_BIN:$PATH" "$SCRIPT" "$SPEC"
 grep -q 'X11 display: .* wine=rootfs_hangover_11.16 target=1280x720' "$LOG"
 
-# Current Debian Mesa uses unqualified ICD filenames. Verify the actual launch
-# branch selects that file and still rejects a missing driver descriptor.
+# Unversioned Turnip was replaced by versioned, ABI-validated components.
+# Even an old manifest/ICD must not silently select the removed driver route.
 cp "$SPEC" "$SPEC.llvmpipe"
 cp "$ROOTFS/etc/wine-runtime.properties" "$TEST_ROOT/manifest.llvmpipe"
 sed 's/^graphicsDrivers=.*/graphicsDrivers=rootfs-virgl-mesa,rootfs-llvmpipe,rootfs-turnip/' \
@@ -299,15 +326,13 @@ sed 's/^graphicsDrivers=.*/graphicsDrivers=rootfs-virgl-mesa,rootfs-llvmpipe,roo
 sed "s/^graphicsDriver=.*/graphicsDriver=$(encode rootfs-turnip)/" "$SPEC.llvmpipe" > "$SPEC"
 mkdir -p "$ROOTFS/usr/share/vulkan/icd.d"
 printf '{}\n' > "$ROOTFS/usr/share/vulkan/icd.d/freedreno_icd.json"
-PATH="$FAKE_BIN:$PATH" "$SCRIPT" "$SPEC"
-grep -qx '/usr/share/vulkan/icd.d/freedreno_icd.json' "$CAPTURE.vk-icd"
-rm "$ROOTFS/usr/share/vulkan/icd.d/freedreno_icd.json"
 set +e
 PATH="$FAKE_BIN:$PATH" "$SCRIPT" "$SPEC"
 STATUS=$?
 set -e
 [ "$STATUS" -ne 0 ]
-grep -q '"errorCode":"rootfs_turnip_icd_missing"' "$EVENT"
+grep -q '"errorCode":"renderer_unsupported"' "$EVENT"
+rm "$ROOTFS/usr/share/vulkan/icd.d/freedreno_icd.json"
 mv "$SPEC.llvmpipe" "$SPEC"
 mv "$TEST_ROOT/manifest.llvmpipe" "$ROOTFS/etc/wine-runtime.properties"
 PATH="$FAKE_BIN:$PATH" "$SCRIPT" "$SPEC"

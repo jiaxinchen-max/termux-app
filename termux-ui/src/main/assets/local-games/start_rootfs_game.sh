@@ -148,6 +148,7 @@ case "$SPEC_SCHEMA" in
     *) fail_before_events unsupported_launch_spec_schema ;;
 esac
 if [ "$PROOT_BINDINGS_PRESENT" = 0 ]; then
+    PROOT_BINDING_ROLES=' '
     proot_exec_bound() { exec "$PROOT_BIN" "$@"; }
 fi
 [ "$RUNTIME_BACKEND_TYPE" = rootfs_proot ] || fail_before_events runtime_backend_script_mismatch
@@ -815,6 +816,15 @@ if [ "$CANCELLED" = 1 ]; then
 fi
 
 emit RUNNING STARTING_GAME 80 null '' false starting_game
+emit RUNNING WAITING_FIRST_FRAME 90 null '' false waiting_first_frame
+if games_controller_wait_ready "$SPEC_PATH" "$TASK_ID" "$CANCEL_PATH"; then :; else
+    ready_status=$?
+    if [ "$ready_status" = 2 ]; then
+        emit CANCELLED COMPLETE 100 null cancelled false cancelled_waiting_controller
+        exit 0
+    fi
+    terminal_failure controller_bridge_not_ready null true
+fi
 # X11 is needed in either mode; only the Wine desktop wrapper is optional.
 if [ "$DESKTOP_ONLY" = 1 ]; then
     printf 'Wine launch mode: desktop-only (%s)\n' "$RESOLUTION" >> "$LOG_PATH"
@@ -860,7 +870,6 @@ else
     run_game_session "$GUEST_COMMAND" "$@" >> "$LOG_PATH" 2>&1 &
 fi
 PROOT_PID=$!
-emit RUNNING WAITING_FIRST_FRAME 90 null '' false waiting_first_frame
 
 STARTED_AT=$(date +%s)
 while kill -0 "$PROOT_PID" 2>/dev/null; do

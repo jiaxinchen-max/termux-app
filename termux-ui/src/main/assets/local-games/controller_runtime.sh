@@ -19,6 +19,18 @@
 
 GAMES_WINE_BRIDGE_WINDOWS_PATH='C:\windows\wine-bridge.exe'
 
+# The Activity publishes this task's marker only after frozen API policy and UDP bind.
+# This also handles the legacy display path, whose Activity used to open after spawning Wine.
+games_controller_wait_ready() {
+    _games_ready_started=$(date +%s)
+    while [ "$(cat "$1.controller-ready" 2>/dev/null)" != "$2" ]; do
+        [ ! -e "$3" ] || return 2
+        [ $(( $(date +%s) - _games_ready_started )) -lt 30 ] || return 1
+        sleep 0.1
+    done
+    [ ! -e "$3" ] || return 2
+}
+
 # Checksum of a file that ignores the file name, or nothing when it does not exist.
 _games_controller_sum() {
     [ -f "$1" ] || return 0
