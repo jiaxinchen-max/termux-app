@@ -2,7 +2,7 @@
   "change_id": "extend-vortek-bionic-wrapper",
   "plan_revision": 9,
   "stage": "Verification",
-  "status": "DXVK1103Published_APKDelivered_AppPushPending",
+  "status": "DXVK1103Published_APKDelivered_RelatedCodePushed",
   "implementation": "ApprovedRevision9",
   "business_code_changed": true,
   "native_build": "Passed_LocalArm64_XorgAndRenderer",
@@ -21,7 +21,7 @@
   "state_fix_evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/state-fix-verification.json",
   "this_iteration_business_code_changed": true,
   "renderer_protected_scope_approval": "ApprovedByUser_批准",
-  "next": "PushRelatedAppImplementationAndRecordRemoteCommit",
+  "next": "AwaitUserManualAPKInstallationAndAcceptance",
   "renderer_tests": "32Mi11ProductionObjectCapabilityCasesPassed",
   "renderer_verification_evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/renderer-color-verification.json",
   "color_boundary_approval": "ApprovedByUser_批准执行",
@@ -38,5 +38,6 @@
   "component_repository_push": "f9d4fa06d8c0fac493391eaf031fe814a3be6976",
   "apk_build": "Passed_Local_37JavaTests",
   "no_new_apk": false,
-  "apk_delivery": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/44d8887c54414a87bca26fc6522242f6.apk"
+  "apk_delivery": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/44d8887c54414a87bca26fc6522242f6.apk",
+  "app_implementation_commit": "06b8aadadada875b833a98b7174a9c2ad16f293e"
 }

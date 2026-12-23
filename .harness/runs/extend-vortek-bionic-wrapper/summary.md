@@ -4,7 +4,7 @@
 
 用户已授权组件原地发布、本地 APK 和相关代码推送。既有资产文件名和组件 ID 不变，组件修订提升至 2。最终外层 tar.xz 保留 glibc/opt/libs/d3d/dxvk-async-1.10.3.7z，内层为 system32/syswow64；最终 2936128 字节、SHA256 c9cd5f69e6f074dce3f1897b1ad2bdcbe8266b3f62d22050f993273478213b4b。原先直接将 DLL 放在 tar 根目录的候选未符合完整安装契约，本轮通过生产启动脚本红绿检查发现并修正；最终两次启用均核对 12 个 DLL、PE 架构与 15 个内层散列，修正包已重新发布并匿名完整下载核验。
 
-组件库 main 已推送，App 索引同步；原名/原签名/无 testOnly APK 在本地构建并核验，未自动安装。补齐过时测试夹具的组件数量、显示名适用范围及真实 Zink helper/payload 后，37 项 Java 回归全部通过。Native 生产对象仍与前轮真机测试散列相符，当前 CMake 无待编译变动。小米11 glibc Wine10 + Vortek 同存档两次真实游戏验收已通过；PRoot/Hangover/Mali 不作通过声明。APK 匿名完整回下载已通过 MIME、ZIP、内置索引、全部字节与 SHA256 核验；App 推送核对仍在完成。严格门禁 Unavailable，产品一致性 Pending。
+组件库 main 已推送，App 索引同步；原名/原签名/无 testOnly APK 在本地构建并核验，未自动安装。补齐过时测试夹具的组件数量、显示名适用范围及真实 Zink helper/payload 后，37 项 Java 回归全部通过。Native 生产对象仍与前轮真机测试散列相符，当前 CMake 无待编译变动。小米11 glibc Wine10 + Vortek 同存档两次真实游戏验收已通过；PRoot/Hangover/Mali 不作通过声明。APK 匿名完整回下载已通过 MIME、ZIP、内置索引、全部字节与 SHA256 核验；App 相关实现已推送并核对远端提交。严格门禁 Unavailable，产品一致性 Pending。
 
 
 ## 历史：修订八新版 DXVK 专项已编译，小米11 Vortek 缺少两项核心能力
@@ -40,3 +40,5 @@
 候选组件原名 native-dxvk-async-1.10.3.tar.xz，3312660字节，SHA256 27f4546643fbbec934d8f5db48a509f1761ae103aa200c664a04a8c23a287a15。证据见 evidence/dxvk1103-verification.json 与直接自查记录。组件发布、索引更新及Git操作未执行；其他Wine/Mali仍待对应验证，用户最终验收与产品一致性Pending，严格门禁Unavailable。
 
 本轮 APK：https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/44d8887c54414a87bca26fc6522242f6.apk ，55431331 字节，SHA256 0388a674da80efbed78499c57edee8c288382e786f2d6b68a3363909d937bbc0，原文件名和签名保持，未自动安装。
+
+发布交付完成：App 实现提交 06b8aadadada875b833a98b7174a9c2ad16f293e；组件库提交 f9d4fa06d8c0fac493391eaf031fe814a3be6976。两者均经 ls-remote 核对。当前交付 APK 中资产/索引与源码一致，native 与已验证生产对象分配节一致；新 APK 未自动安装，其他环境和最终产品验收保持待完成。

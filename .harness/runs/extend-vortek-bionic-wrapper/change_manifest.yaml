@@ -235,7 +235,7 @@
   "dxvk_float_followup": {
     "plan_revision": 9,
     "approval": "ApprovedByUser_那就给1.13打补丁吧_Interpreted1103AndDisclosed",
-    "status": "Published_APKDelivered_AppPushPending",
+    "status": "Published_APKDelivered_RelatedCodePushed",
     "scope": [
       "tools/dxvk pinned source and Async patch/build provenance",
       "DXSO Exp/ExpP minimal conditional upstream backport",
@@ -386,7 +386,7 @@
         "sha256": "c9cd5f69e6f074dce3f1897b1ad2bdcbe8266b3f62d22050f993273478213b4b"
       },
       "publicComponentDownloadVerified": true,
-      "gitPush": "Authorized_Pending"
+      "gitPush": "Pushed_RemoteCommitVerified"
     },
     "java_tests": {
       "tests": 37,
@@ -409,6 +409,16 @@
       "embeddedIndexVerified": true,
       "anonymousFullDownloadVerified": true,
       "install": "UserManualOnly"
-    }
+    },
+    "app_implementation_push": {
+      "repository": "https://github.com/jiaxinchen-max/termux-app.git",
+      "branch": "master-x11-submodule-tmp",
+      "before": "d12fee412443e80558d4c5391b02639f05651074",
+      "localCommit": "06b8aadadada875b833a98b7174a9c2ad16f293e",
+      "remoteCommit": "06b8aadadada875b833a98b7174a9c2ad16f293e",
+      "verified": true,
+      "status": "Pushed_RemoteCommitVerified"
+    },
+    "status": "Published_APKDelivered_RelatedCodePushed"
   }
 }

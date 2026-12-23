@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/jiaxinchen-max/termux-app.git",
+  "branch": "master-x11-submodule-tmp",
+  "before": "d12fee412443e80558d4c5391b02639f05651074",
+  "localCommit": "06b8aadadada875b833a98b7174a9c2ad16f293e",
+  "remoteCommit": "06b8aadadada875b833a98b7174a9c2ad16f293e",
+  "verified": true,
+  "status": "Pushed_RemoteCommitVerified"
+}
