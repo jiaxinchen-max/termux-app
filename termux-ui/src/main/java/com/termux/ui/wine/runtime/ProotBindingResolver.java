@@ -44,7 +44,10 @@ public final class ProotBindingResolver {
             com.termux.ui.wine.domain.RuntimeTranslator translator) throws IOException {
         List<ProotComponentBinding> result = new ArrayList<>();
         String id = component.getPackageName();
-        if (com.termux.ui.wine.domain.ZinkComponents.isBuiltIn(id)) {
+        if (com.termux.ui.wine.domain.VortekComponents.uses(id)) {
+            com.termux.ui.wine.domain.VortekComponents.validatePayload(component.getDirectory());
+            add(result, component, component.getDirectory(), com.termux.ui.wine.domain.VortekComponents.guestDirectory(), ProotComponentBinding.Role.VORTEK);
+        } else if (com.termux.ui.wine.domain.ZinkComponents.isBuiltIn(id)) {
             com.termux.ui.wine.domain.ZinkComponents.validatePayload(component.getDirectory(), id);
             add(result, component, component.getDirectory(), "/opt/games-runtime/" + id, ProotComponentBinding.Role.ZINK);
         } else if (com.termux.ui.wine.domain.TurnipComponents.uses(id)) {
@@ -97,6 +100,8 @@ public final class ProotBindingResolver {
             if (com.termux.ui.wine.domain.ProotDxvkPayload.uses(b.getComponentId()))
                 com.termux.ui.wine.domain.ProotDxvkPayload.validateDirectory(content,
                     b.getRole() == ProotComponentBinding.Role.DXVK64, translator);
+            if (b.getRole() == ProotComponentBinding.Role.VORTEK)
+                com.termux.ui.wine.domain.VortekComponents.validatePayload(new File(b.getVersionDirectory()));
             if (b.getRole() == ProotComponentBinding.Role.TURNIP)
                 com.termux.ui.wine.domain.TurnipComponents.validatePayload(new File(b.getVersionDirectory()));
             if (b.getRole() == ProotComponentBinding.Role.ZINK)

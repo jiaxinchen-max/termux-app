@@ -1,0 +1,47 @@
+{
+  "status": "PROPOSED_NOT_PUBLISHED_DO_NOT_USE_AS_LIVE_INDEX",
+  "releaseRepository": "jiaxinchen-max/termux-app-packages",
+  "releaseTag": "wine-vortek-20261223-r1",
+  "entry": {
+    "id": "shared-vortek-client-r1",
+    "category": "runtime",
+    "type": "gpu_driver",
+    "displayName": "Vortek r1",
+    "versionName": "b1730c5 / Termux r1",
+    "summary": "ARM64 GLIBC client for the in-app Vortek broker and Android system Vulkan. Requires internal Termux:X11 and Vulkan D3D wrappers; no Turnip/Zink or OpenGL path.",
+    "framework": "Vortek / Android system Vulkan / GLIBC / Ubuntu PRoot",
+    "base": false,
+    "recommended": false,
+    "hidden": false,
+    "profileValue": "shared-vortek-client-r1",
+    "runtimeBackends": [
+      "glibc_termux_box",
+      "rootfs_proot"
+    ],
+    "version": 1,
+    "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-20261223-r1/shared-vortek-client-r1.tar.xz",
+    "size": 127824,
+    "sha256": "34ec9b03226a21201e45d7d6049f746dae4e201a88620af9c0d77c3989ec6c76"
+  },
+  "assets": [
+    {
+      "filename": "shared-vortek-client-r1.tar.xz",
+      "bytes": 127824,
+      "sha256": "34ec9b03226a21201e45d7d6049f746dae4e201a88620af9c0d77c3989ec6c76"
+    },
+    {
+      "filename": "shared-vortek-client-r1-source.tar.xz",
+      "bytes": 123904,
+      "sha256": "cdab0948f46b2e9bedc4da1a1ee2aa89159ae412683ff6f4b692ad5d4268d989"
+    }
+  ],
+  "publicUrlVerified": false,
+  "requiredOrder": [
+    "Obtain publication approval",
+    "Upload immutable component and corresponding source",
+    "Verify public download bytes and SHA256",
+    "Update both catalog copies with exactly the verified asset",
+    "Rebuild and verify local APK",
+    "User manually installs and accepts the menu and game flow"
+  ]
+}

@@ -189,6 +189,11 @@ final class RootfsRuntimeComponentPreparer {
     /** Availability follows the installed identity, never the catalog revision. */
     private boolean isInstalled(ComponentDescriptor descriptor) throws IOException {
         InstalledComponent active = installations.read(descriptor.getId()).getActive().orElse(null);
+        if (active != null && com.termux.ui.wine.domain.VortekComponents.uses(descriptor.getId())) {
+            try {
+                com.termux.ui.wine.domain.VortekComponents.validatePayload(active.getDirectory());
+            } catch (IOException damaged) { return false; }
+        }
         return active != null && active.getDirectory().isDirectory() &&
             (!com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(descriptor.getId()) ||
                 com.termux.ui.wine.domain.TurnipComponents.isReady(active.getDirectory()));

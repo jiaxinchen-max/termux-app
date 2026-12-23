@@ -134,8 +134,10 @@ public final class ComponentInstaller {
             ensureDirectory(versions);
             String versionDirectoryName = versionDirectoryName(task) + (fresh ? "-" + task.getTaskId() : "");
             File versionDirectory = new File(versions, versionDirectoryName);
-            if (turnip && versionDirectory.exists() &&
-                    !com.termux.ui.wine.domain.TurnipComponents.isReady(versionDirectory)) {
+            if (versionDirectory.exists() &&
+                    ((turnip && !com.termux.ui.wine.domain.TurnipComponents.isReady(versionDirectory)) ||
+                    (com.termux.ui.wine.domain.VortekComponents.uses(task.getPackageName()) &&
+                     !com.termux.ui.wine.domain.VortekComponents.isReady(versionDirectory)))) {
                 versionDirectoryName += "-" + task.getTaskId();
                 versionDirectory = new File(versions, versionDirectoryName);
             }

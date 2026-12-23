@@ -16,6 +16,7 @@ zink_clear_environment() {
     unset __EGL_VENDOR_LIBRARY_FILENAMES LIBGL_KOPPER_DRI2 LIBGL_KOPPER_DISABLE VTEST_SOCKET_NAME
     unset MESA_DRIRC_CONFIGDIR VK_DRIVER_FILES VK_ICD_FILENAMES
     unset NATIVE_GL_LIBRARY_PATH ZINK_RUNTIME_ROOT ZINK_RUNTIME_TRANSLATOR
+    unset VORTEK_RUNTIME_ENABLED VORTEK_RUNTIME_HOST_ROOT VORTEK_RUNTIME_GUEST_ROOT VORTEK_RUNTIME_CLIENT_SOCKET
     ZINK_RUNTIME_ENABLED=0
 }
 
@@ -66,6 +67,7 @@ zink_client_environment() {
 
 zink_run_client() (
     zink_client_environment || exit 1
+    if command -v vortek_client_environment >/dev/null 2>&1; then vortek_client_environment || exit 1; fi
     exec "$@"
 )
 

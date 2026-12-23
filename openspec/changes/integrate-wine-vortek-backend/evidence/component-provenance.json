@@ -1,0 +1,76 @@
+{
+  "component": "shared-vortek-client-r1",
+  "archive": {
+    "id": "shared-vortek-client-r1",
+    "category": "runtime",
+    "type": "gpu_driver",
+    "displayName": "Vortek r1",
+    "versionName": "b1730c5 / Termux r1",
+    "summary": "ARM64 GLIBC client for the in-app Vortek broker and Android system Vulkan. Requires internal Termux:X11 and Vulkan D3D wrappers; no Turnip/Zink or OpenGL path.",
+    "framework": "Vortek / Android system Vulkan / GLIBC / Ubuntu PRoot",
+    "base": false,
+    "recommended": false,
+    "hidden": false,
+    "profileValue": "shared-vortek-client-r1",
+    "runtimeBackends": [
+      "glibc_termux_box",
+      "rootfs_proot"
+    ],
+    "version": 1,
+    "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-20261223-r1/shared-vortek-client-r1.tar.xz",
+    "size": 127824,
+    "sha256": "34ec9b03226a21201e45d7d6049f746dae4e201a88620af9c0d77c3989ec6c76"
+  },
+  "sourceRepository": "https://github.com/brunodev85/vortek",
+  "sourceCommit": "b1730c5def9b575672e671aee11d79ae7adc63d1",
+  "sourceArchiveSha256": "eef892505c77fb6f3cc7bc78a151662ffb77bab934e5eeff8ead7270a6734c82",
+  "license": "LGPL-2.1",
+  "toolchain": "aarch64-linux-gnu-gcc (Debian 14.2.0-19) 14.2.0\ncmake version 3.31.6\ngcc-aarch64-linux-gnu\t4:14.2.0-1\nlibc6-dev-arm64-cross\t2.41-11cross1\nlibvulkan-dev:arm64\t1.4.309.0-1\nlibx11-dev:arm64\t2:1.8.12-1\n",
+  "buildLocation": "Authorized remote component builder",
+  "protocol": "termux-v1",
+  "elf": {
+    "lib/libvulkan_vortek.so": {
+      "bytes": 395864,
+      "sha256": "798b7536d5bf9b2ae2393c52f3d3f09bf86f09fadbcfb9f59ff2b4a7c47986b6",
+      "machine": "AArch64",
+      "class": "ELF64",
+      "glibcVersions": [
+        "2.17",
+        "2.28",
+        "2.34"
+      ],
+      "minimumGlibc": "2.34",
+      "needed": [
+        "libc.so.6"
+      ],
+      "rpathRunpath": false,
+      "icdEntryPoints": [
+        "vk_icdGetInstanceProcAddr",
+        "vk_icdNegotiateLoaderICDInterfaceVersion"
+      ]
+    },
+    "bin/vortek-probe": {
+      "bytes": 68168,
+      "sha256": "145212c0d7f66acd4e67bb2b8d5fe733402fd7560ba20334e71b6e9b2d1366e4",
+      "machine": "AArch64",
+      "class": "ELF64",
+      "glibcVersions": [
+        "2.17",
+        "2.34"
+      ],
+      "minimumGlibc": "2.34",
+      "needed": [
+        "libvulkan.so.1",
+        "libX11.so.6",
+        "libc.so.6"
+      ],
+      "rpathRunpath": false
+    }
+  },
+  "recipeSha256": {
+    "termux-ui/scripts/native-wine-vulkan/build-vortek.sh": "1ff36c7d91f0a77dbf7d2abcd82638b68dab7be6b8a58af9dc5f871e3ec5160a",
+    "termux-ui/scripts/native-wine-vulkan/patch-vortek-client.py": "6f31754d3fe34caa23a8ee3586a54d2bdd622c266032369278eb62e44f62ddcd",
+    "tools/wine/vortek-probes/probe.c": "c3e0d2e85092792cf72f0c23dc82c3542cd4a03d5664912ec4773ff55ac82f38"
+  },
+  "published": false
+}

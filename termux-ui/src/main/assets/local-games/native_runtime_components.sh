@@ -144,6 +144,10 @@ apply_native_graphics_component() {
             zink_require_selection "${GAMES_ZINK_COMPONENT_ID:-}" || return 1 ;;
     esac
     case "$TERMUX_BOX_GRAPHICS_DRIVER" in
+        shared-vortek-client-r1)
+            vortek_native_configure
+            return $?
+            ;;
         custom-turnip-?*)
             case "$TERMUX_BOX_GRAPHICS_DRIVER" in *[!A-Za-z0-9._-]*) native_component_error renderer_invalid; return 1 ;; esac
             NATIVE_TURNIP_ROOT="$TERMUX_GLIBC_DIR/components/$TERMUX_BOX_GRAPHICS_DRIVER"

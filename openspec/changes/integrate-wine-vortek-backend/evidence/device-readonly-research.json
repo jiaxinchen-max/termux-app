@@ -1,0 +1,17 @@
+{
+  "gpu": {
+    "exit_code": 0,
+    "stdout": "GLES: Qualcomm, Adreno (TM) 660, OpenGL ES 3.2 V@0530.49 (GIT@329cf4c2a7, I63533b1e29, 1675175164) (Date:01/31/23)",
+    "stderr": ""
+  },
+  "vulkan_features": {
+    "exit_code": 0,
+    "stdout": "feature:android.hardware.vulkan.compute\nfeature:android.hardware.vulkan.level=1\nfeature:android.hardware.vulkan.version=4198400\nfeature:android.software.vulkan.deqp.level=132383489",
+    "stderr": ""
+  },
+  "files_root": {
+    "exit_code": 0,
+    "stdout": "GAME   front           ide-debug   ide-terminals            profiles\napps   home            ide-jobs    pinyin-6bf0bbde4e31.dat  usr\nbuild  ide-components  ide-native  profileInstalled",
+    "stderr": ""
+  }
+}

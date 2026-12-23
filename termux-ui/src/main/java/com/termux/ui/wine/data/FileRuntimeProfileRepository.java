@@ -112,6 +112,7 @@ public final class FileRuntimeProfileRepository implements RuntimeProfileReposit
 
     private void save(RuntimeProfile profile, String suffix) throws IOException {
         com.termux.ui.wine.domain.ZinkComponents.selected(profile);
+        com.termux.ui.wine.domain.VortekComponents.validateCombination(profile);
         ensureDirectory();
         File target = fileFor(profile.getId(), suffix);
         File temporary = new File(directory, profile.getId() + suffix + ".tmp");

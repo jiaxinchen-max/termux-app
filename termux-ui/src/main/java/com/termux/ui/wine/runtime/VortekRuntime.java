@@ -1,0 +1,18 @@
+package com.termux.ui.wine.runtime;
+
+import com.termux.ui.data.GameStoragePaths;
+import com.termux.ui.domain.XServerBackendType;
+import com.termux.ui.runtime.XServerBackendSelection;
+import com.termux.ui.wine.domain.RuntimeProfile;
+import com.termux.ui.wine.domain.VortekComponents;
+
+/** Admission is checked before component preparation as well as launch. */
+public final class VortekRuntime {
+    public static void requireHost(RuntimeProfile profile, GameStoragePaths paths) {
+        VortekComponents.validateCombination(profile);
+        if (VortekComponents.uses(profile.getGraphicsDriver()) &&
+                XServerBackendSelection.read(paths) != XServerBackendType.LEGACY_IN_PROCESS)
+            throw new IllegalArgumentException("vortek_xserver_unsupported");
+    }
+    private VortekRuntime() { }
+}

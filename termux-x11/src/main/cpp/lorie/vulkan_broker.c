@@ -18,6 +18,7 @@
 #include <sys/stat.h>
 #include <sys/time.h>
 #include <unistd.h>
+#include <time.h>
 #include <vulkan/vulkan.h>
 #include <vulkan/vulkan_android.h>
 
@@ -64,6 +65,7 @@ struct VulkanBackend {
 
 struct VulkanBrokerState {
     pthread_mutex_t lock;
+    pthread_cond_t clientsDone;
     pthread_t thread;
     int listener;
     bool running;
@@ -71,6 +73,14 @@ struct VulkanBrokerState {
     char socketPath[sizeof(((struct sockaddr_un *) 0)->sun_path)];
     struct VulkanBackend backend;
     struct BrokerWindowBuffer *windowBuffers;
+    struct VulkanBrokerClient *clients;
+    unsigned clientCount;
+    bool acceptJoined;
+};
+
+struct VulkanBrokerClient {
+    int fd;
+    struct VulkanBrokerClient *next;
 };
 
 /*
@@ -122,6 +132,7 @@ struct WindowSizeRequest {
 
 static struct VulkanBrokerState broker = {
     .lock = PTHREAD_MUTEX_INITIALIZER,
+    .clientsDone = PTHREAD_COND_INITIALIZER,
     .listener = -1,
 };
 
@@ -641,6 +652,9 @@ static void initializeVulkanBackend(struct VulkanBackend *backend) {
 }
 
 static void serveClient(int client) {
+    struct timeval timeout = { .tv_sec = 5 };
+    setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
+    setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
     uint32_t header[2];
     if (!readAll(client, header, sizeof(header))) return;
 
@@ -650,6 +664,11 @@ static void serveClient(int client) {
             BROKER_LOG(ERROR, "Cannot create Vortek Vulkan context");
             return;
         }
+
+        /* Idle Vulkan clients are valid. Only the initial handshake is timed;
+         * shutdown() below interrupts a blocked receive when the server stops. */
+        timeout.tv_sec = 0;
+        setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
 
         while (readAll(client, header, sizeof(header))) {
             uint16_t requestCode = (uint16_t) (header[0] >> 16);
@@ -665,7 +684,7 @@ static void serveClient(int client) {
         return;
     }
 
-    struct timeval timeout = { .tv_sec = 1, .tv_usec = 0 };
+    timeout.tv_sec = 1;
     setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
     setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
 
@@ -682,6 +701,30 @@ static void serveClient(int client) {
     struct VulkanBrokerCapabilities capabilities = broker.backend.capabilities;
     pthread_mutex_unlock(&broker.lock);
     writeAll(client, &capabilities, sizeof(capabilities));
+}
+
+static void finishStopLocked(void) {
+    if (broker.stopping && broker.acceptJoined && !broker.clients) {
+        destroyVulkanBackend(&broker.backend);
+        broker.stopping = false;
+        pthread_cond_broadcast(&broker.clientsDone);
+    }
+}
+
+static void *brokerClientThread(void *argument) {
+    struct VulkanBrokerClient *client = argument;
+    serveClient(client->fd);
+    pthread_mutex_lock(&broker.lock);
+    struct VulkanBrokerClient **cursor = &broker.clients;
+    while (*cursor && *cursor != client) cursor = &(*cursor)->next;
+    if (*cursor) *cursor = client->next;
+    close(client->fd);
+    free(client);
+    broker.clientCount--;
+    finishStopLocked();
+    pthread_cond_broadcast(&broker.clientsDone);
+    pthread_mutex_unlock(&broker.lock);
+    return NULL;
 }
 
 static void *brokerThread(void *unused) {
@@ -702,8 +745,28 @@ static void *brokerThread(void *unused) {
             if (running) BROKER_LOG(WARN, "Vulkan broker accept failed: %s", strerror(errno));
             continue;
         }
-        serveClient(client);
-        close(client);
+        struct VulkanBrokerClient *record = calloc(1, sizeof(*record));
+        pthread_mutex_lock(&broker.lock);
+        if (!record || !broker.running || broker.clientCount >= 16) {
+            pthread_mutex_unlock(&broker.lock);
+            free(record);
+            close(client);
+            continue;
+        }
+        record->fd = client;
+        record->next = broker.clients;
+        broker.clients = record;
+        broker.clientCount++;
+        pthread_t worker;
+        int error = pthread_create(&worker, NULL, brokerClientThread, record);
+        if (error) {
+            broker.clients = record->next;
+            broker.clientCount--;
+            close(client);
+            free(record);
+            BROKER_LOG(WARN, "Cannot start Vulkan client worker: %s", strerror(error));
+        } else pthread_detach(worker);
+        pthread_mutex_unlock(&broker.lock);
     }
     return NULL;
 }
@@ -752,6 +815,7 @@ bool vulkanBrokerStart(const char *socketPath) {
     }
 
     broker.listener = listener;
+    broker.acceptJoined = false;
     initializeVulkanBackend(&broker.backend);
     broker.running = true;
     snprintf(broker.socketPath, sizeof(broker.socketPath), "%s", socketPath);
@@ -762,6 +826,7 @@ bool vulkanBrokerStart(const char *socketPath) {
         broker.listener = -1;
         broker.running = false;
         broker.socketPath[0] = '\0';
+        destroyVulkanBackend(&broker.backend);
         pthread_mutex_unlock(&broker.lock);
         return false;
     }
@@ -780,6 +845,8 @@ void vulkanBrokerStop(void) {
     broker.listener = -1;
     broker.running = false;
     broker.stopping = true;
+    for (struct VulkanBrokerClient *client = broker.clients; client; client = client->next)
+        shutdown(client->fd, SHUT_RDWR);
     char socketPath[sizeof(broker.socketPath)];
     snprintf(socketPath, sizeof(socketPath), "%s", broker.socketPath);
     broker.socketPath[0] = '\0';
@@ -790,8 +857,20 @@ void vulkanBrokerStop(void) {
     pthread_join(broker.thread, NULL);
     unlink(socketPath);
     pthread_mutex_lock(&broker.lock);
-    destroyVulkanBackend(&broker.backend);
-    broker.stopping = false;
+    broker.acceptJoined = true;
+    finishStopLocked();
+    /* A worker may be waiting for Xorg's main thread to release a window.
+     * Do not deadlock that thread here. Defer backend teardown and reject new
+     * starts until the last worker has actually finished. */
+    struct timespec deadline;
+    clock_gettime(CLOCK_REALTIME, &deadline);
+    deadline.tv_sec += 3;
+    while (broker.stopping) {
+        if (pthread_cond_timedwait(&broker.clientsDone, &broker.lock, &deadline) == ETIMEDOUT) {
+            BROKER_LOG(WARN, "Vulkan broker cleanup pending for %u clients", broker.clientCount);
+            break;
+        }
+    }
     pthread_mutex_unlock(&broker.lock);
 }
 

@@ -1,0 +1,107 @@
+[
+  {
+    "path": "termux-ui/scripts/test-start-local-game.sh",
+    "originalSha256": "5b3f837d0c4563f33fd77777743c3c520ab1b6f3581d92bf0d77ae72e658da8e",
+    "currentSha256": "5b3f837d0c4563f33fd77777743c3c520ab1b6f3581d92bf0d77ae72e658da8e",
+    "changed": false,
+    "vortekDeltaOnly": false
+  },
+  {
+    "path": "termux-ui/scripts/test-start-rootfs-game.sh",
+    "originalSha256": "9f8f579bde01faa62e70a93872ca69b4037d88ebebb758b7bb9556886c6e2d59",
+    "currentSha256": "83ba00d3bd5fce5d14c3e0e88c412d31703eece154cb07911511f1de24c124e5",
+    "changed": true,
+    "vortekDeltaOnly": true
+  },
+  {
+    "path": "termux-ui/src/main/assets/local-games/controller_runtime.sh",
+    "originalSha256": "45730217e08b31d73d4489fe93793ae880537d4b825835613922e668680b1bbe",
+    "currentSha256": "45730217e08b31d73d4489fe93793ae880537d4b825835613922e668680b1bbe",
+    "changed": false,
+    "vortekDeltaOnly": false
+  },
+  {
+    "path": "termux-ui/src/main/assets/local-games/start_local_game.sh",
+    "originalSha256": "0251e86db2510e1400909caa108acb3dd2111b98af244b507d4186c902a8a6d5",
+    "currentSha256": "a4c629102591c40870ac3e41ced87ad62e0feb1adbd650647efc6b8655f0e3c8",
+    "changed": true,
+    "vortekDeltaOnly": true
+  },
+  {
+    "path": "termux-ui/src/main/assets/local-games/start_rootfs_game.sh",
+    "originalSha256": "881c8298dae428c1a8ba5055cd7052fe4a1a01d81c865ab96ece322587496779",
+    "currentSha256": "67fe34b5e930a6069b97e4320e85a4b8a86c4ff9a25f46c77c4b5545b0dc7ba3",
+    "changed": true,
+    "vortekDeltaOnly": true
+  },
+  {
+    "path": "termux-ui/src/main/java/com/termux/ui/wine/activity/GameSessionActivity.java",
+    "originalSha256": "02a12290148599728b652f6738d25d9642aef489c2930d2bca6fb748f72b7a0e",
+    "currentSha256": "02a12290148599728b652f6738d25d9642aef489c2930d2bca6fb748f72b7a0e",
+    "changed": false,
+    "vortekDeltaOnly": false
+  },
+  {
+    "path": "termux-ui/src/main/java/com/termux/ui/wine/service/LocalGameOrchestratorService.java",
+    "originalSha256": "ef224963ea548ee61c7dbf11043221502331abd802f2c6a82b46357dcb188f75",
+    "currentSha256": "ef224963ea548ee61c7dbf11043221502331abd802f2c6a82b46357dcb188f75",
+    "changed": false,
+    "vortekDeltaOnly": false
+  },
+  {
+    "path": "termux-x11/src/main/java/com/termux/x11/LorieViewRuntimeApi.java",
+    "originalSha256": "c3c41aeb2665b5493a90d60f08a37b8398165deddd2d0ea11964849e205cc821",
+    "currentSha256": "c3c41aeb2665b5493a90d60f08a37b8398165deddd2d0ea11964849e205cc821",
+    "changed": false,
+    "vortekDeltaOnly": false
+  },
+  {
+    "path": "termux-x11/src/main/java/com/termux/x11/LorieViewRuntimeController.java",
+    "originalSha256": "00e421aebc9049962202e97b3b9ad82787b7a339f7c7808e59a9564ce7b6ea30",
+    "currentSha256": "00e421aebc9049962202e97b3b9ad82787b7a339f7c7808e59a9564ce7b6ea30",
+    "changed": false,
+    "vortekDeltaOnly": false
+  },
+  {
+    "path": "termux-x11/src/main/java/com/termux/x11/LorieViewRuntimeSupport.java",
+    "originalSha256": "4adcaded898e4608f45d8f1286a45ac304c3e355a046ebd6f7dca1b377f49b6f",
+    "currentSha256": "4adcaded898e4608f45d8f1286a45ac304c3e355a046ebd6f7dca1b377f49b6f",
+    "changed": false,
+    "vortekDeltaOnly": false
+  },
+  {
+    "path": "termux-x11/src/main/java/com/termux/x11/X11SessionView.java",
+    "originalSha256": "786c24f398f9f67a5fc41bc7184f4a64bea9eb3f6c928b066bbe13d1809cfb82",
+    "currentSha256": "786c24f398f9f67a5fc41bc7184f4a64bea9eb3f6c928b066bbe13d1809cfb82",
+    "changed": false,
+    "vortekDeltaOnly": false
+  },
+  {
+    "path": "termux-x11/src/main/java/com/termux/x11/controller/inputcontrols/ControlsProfile.java",
+    "originalSha256": "2c197c1fdfb7a47a1d6a489de132a05e40f12223dbc509fef187564dd1b5900b",
+    "currentSha256": "2c197c1fdfb7a47a1d6a489de132a05e40f12223dbc509fef187564dd1b5900b",
+    "changed": false,
+    "vortekDeltaOnly": false
+  },
+  {
+    "path": "termux-x11/src/main/java/com/termux/x11/controller/widget/InputControlsView.java",
+    "originalSha256": "3fcfc910dcbf3328b7577de9ed5b665aafcfd99b55b6a6f03fe778f0cedc0d4c",
+    "currentSha256": "3fcfc910dcbf3328b7577de9ed5b665aafcfd99b55b6a6f03fe778f0cedc0d4c",
+    "changed": false,
+    "vortekDeltaOnly": false
+  },
+  {
+    "path": "termux-x11/src/main/java/com/termux/x11/controller/winhandler/GamepadHandler.java",
+    "originalSha256": "b7ea60a8fb3490f286486aedc2741b377898138a9a94ad4dba861c99ab1e770e",
+    "currentSha256": "b7ea60a8fb3490f286486aedc2741b377898138a9a94ad4dba861c99ab1e770e",
+    "changed": false,
+    "vortekDeltaOnly": false
+  },
+  {
+    "path": "termux-x11/src/main/java/com/termux/x11/controller/winhandler/WinHandler.java",
+    "originalSha256": "e433b00af259449b24d76109909b786208c0d08560a929a6b4d5787c907c1f62",
+    "currentSha256": "e433b00af259449b24d76109909b786208c0d08560a929a6b4d5787c907c1f62",
+    "changed": false,
+    "vortekDeltaOnly": false
+  }
+]

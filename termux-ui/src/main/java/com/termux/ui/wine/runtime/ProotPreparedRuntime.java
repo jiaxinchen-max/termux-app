@@ -46,8 +46,10 @@ public final class ProotPreparedRuntime {
         }
         String selectedClient = null;
         String selectedTurnip = null;
+        String selectedVortek = null;
         String selectedZink = com.termux.ui.wine.domain.ZinkComponents.DISABLED;
         for (com.termux.ui.wine.domain.ProotComponentBinding binding : snapshot.getBindings()) {
+            if (binding.getRole() == com.termux.ui.wine.domain.ProotComponentBinding.Role.VORTEK) selectedVortek = binding.getComponentId();
             if (binding.getRole() == com.termux.ui.wine.domain.ProotComponentBinding.Role.TURNIP) selectedTurnip = binding.getComponentId();
             if (binding.getRole() == com.termux.ui.wine.domain.ProotComponentBinding.Role.VIRGL_CLIENT) selectedClient = binding.getComponentId();
             if (binding.getRole() == com.termux.ui.wine.domain.ProotComponentBinding.Role.ZINK) selectedZink = binding.getComponentId();
@@ -59,6 +61,9 @@ public final class ProotPreparedRuntime {
             throw new IOException("rootfs_configuration_prepare_required");
         if (com.termux.ui.wine.domain.TurnipComponents.uses(profile.getGraphicsDriver())
                 ? !profile.getGraphicsDriver().equals(selectedTurnip) : selectedTurnip != null)
+            throw new IOException("rootfs_configuration_prepare_required");
+        if (com.termux.ui.wine.domain.VortekComponents.uses(profile.getGraphicsDriver())
+                ? !profile.getGraphicsDriver().equals(selectedVortek) : selectedVortek != null)
             throw new IOException("rootfs_configuration_prepare_required");
         File preparation = new File(paths.getContainerPrefixDirectory(profile.getContainerId(),
             GameRuntimeBackendType.ROOTFS_PROOT), ".games-runtime/preparation-recipe");

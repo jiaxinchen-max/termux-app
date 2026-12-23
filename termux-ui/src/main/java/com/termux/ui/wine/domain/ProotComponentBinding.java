@@ -12,7 +12,7 @@ import java.util.Set;
 public final class ProotComponentBinding {
     public static final int REVISION = 1;
     public static final int MAX_BINDINGS = 16;
-    public enum Role { WINE, BOX64, DXVK64, DXVK32, VIRGL_CLIENT, TURNIP, ZINK }
+    public enum Role { WINE, BOX64, DXVK64, DXVK32, VIRGL_CLIENT, TURNIP, ZINK, VORTEK }
 
     private final String componentId;
     private final int version;
@@ -59,6 +59,10 @@ public final class ProotComponentBinding {
                     throw new IllegalArgumentException("invalid_proot_binding_role");
                 }
                 expected = "/opt/box64/" + componentId;
+                break;
+            case VORTEK:
+                if (!VortekComponents.uses(componentId) || !contentRelativePath.isEmpty()) throw new IllegalArgumentException("invalid_proot_binding_role");
+                expected = VortekComponents.guestDirectory();
                 break;
             case TURNIP:
                 if (!TurnipComponents.uses(componentId)) throw new IllegalArgumentException("invalid_proot_binding_role");

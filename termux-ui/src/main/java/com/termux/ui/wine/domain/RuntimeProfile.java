@@ -217,7 +217,7 @@ public final class RuntimeProfile {
         }
         for (String key : environment.keySet()) {
             if (!ENVIRONMENT_KEY.matcher(key).matches() || key.startsWith("OPENGL_") || key.startsWith("ogl_") ||
-                key.startsWith("NATIVE_GL_") || key.startsWith("GUEST_GL_") || key.startsWith("ZINK_RUNTIME_") || key.startsWith("zk_")) {
+                key.startsWith("NATIVE_GL_") || key.startsWith("GUEST_GL_") || key.startsWith("ZINK_RUNTIME_") || key.startsWith("zk_") || key.startsWith("VORTEK_") || key.startsWith("vr_") || key.equals("TERMUX_VULKAN_BROKER_SOCKET")) {
                 throw new IllegalArgumentException("invalid environment key: " + key);
             }
         }

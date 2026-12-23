@@ -45,6 +45,7 @@ public final class GlibcTermuxBoxBackend implements GameRuntimeBackend {
     @Override
     public Set<String> requiredComponentIds(RuntimeProfile profile, GameStoragePaths paths) {
         requireProfile(profile);
+        VortekRuntime.requireHost(profile, paths);
         CustomComponentSelection.validate(profile, paths);
         com.termux.ui.wine.domain.OpenGLComponents.validateCombination(profile);
         if (paths != null && com.termux.ui.wine.domain.OpenGLComponents.isWineD3d(profile.getDxWrapper()) &&
@@ -85,6 +86,7 @@ public final class GlibcTermuxBoxBackend implements GameRuntimeBackend {
     @Override
     public Set<String> requiredHostCapabilityIds(RuntimeProfile profile, GameStoragePaths paths) {
         requireProfile(profile);
+        VortekRuntime.requireHost(profile, paths);
         return new LinkedHashSet<>(Arrays.asList(
             XServerBackendSelection.hostCapabilityId(paths), TERMUX_GLIBC_ID));
     }
@@ -117,7 +119,7 @@ public final class GlibcTermuxBoxBackend implements GameRuntimeBackend {
     private static String graphicsComponent(String selection) {
         if (com.termux.ui.wine.domain.OpenGLComponents.isClient(selection)) return selection;
         if ("virgl".equals(selection) || "virgl-mesa".equals(selection)) return "virgl-mesa";
-        if (isNativeTurnip(selection)) return selection;
+        if (isNativeTurnip(selection) || com.termux.ui.wine.domain.VortekComponents.uses(selection)) return selection;
         throw new IllegalArgumentException("renderer_unsupported:" + selection);
     }
 

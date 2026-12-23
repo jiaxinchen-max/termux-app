@@ -126,7 +126,7 @@ while IFS= read -r line || [ -n "$line" ]; do
             PENDING_ENV_KEY=$(decode_text "$value") || fail_before_events invalid_launch_spec_base64
             case "$PENDING_ENV_KEY" in ''|[0-9]*|*[!A-Za-z0-9_]*) fail_before_events invalid_launch_environment_key ;; esac
             case "$PENDING_ENV_KEY" in
-                OPENGL_*|ogl_*|NATIVE_GL_*|GUEST_GL_*|ZINK_RUNTIME_*|zk_*|PATH|HOME|USER|LOGNAME|TMPDIR|LD_*|PROOT_*|TERMUX_*|WINEPREFIX|DISPLAY|PULSE_SERVER|SCRIPT_PATH|SPEC_PATH|GAMES_SESSION_SPEC|GAMES_LAUNCH_TOKEN|PB_*|pb_*|pbf_*|pbd_*)
+                OPENGL_*|ogl_*|NATIVE_GL_*|GUEST_GL_*|ZINK_RUNTIME_*|zk_*|VORTEK_*|vr_*|TERMUX_VULKAN_BROKER_SOCKET|PATH|HOME|USER|LOGNAME|TMPDIR|LD_*|PROOT_*|TERMUX_*|WINEPREFIX|DISPLAY|PULSE_SERVER|SCRIPT_PATH|SPEC_PATH|GAMES_SESSION_SPEC|GAMES_LAUNCH_TOKEN|PB_*|pb_*|pbf_*|pbd_*)
                     fail_before_events reserved_launch_environment_key
                     ;;
             esac
@@ -348,6 +348,7 @@ MANIFEST_SCHEMA=$(manifest_value schemaVersion 2>/dev/null) || terminal_failure 
     [ "$(manifest_value recipeVersion 2>/dev/null)" = 13 ] || terminal_failure rootfs_ubuntu_setup_required
 . "$(dirname "$SCRIPT_PATH")/opengl_runtime.sh"
 . "$(dirname "$SCRIPT_PATH")/zink_runtime.sh"
+. "$(dirname "$SCRIPT_PATH")/vortek_runtime.sh"
 . "$(dirname "$SCRIPT_PATH")/proot_turnip_runtime.sh"
 . "$(dirname "$SCRIPT_PATH")/proot_dxvk_runtime.sh"
 case "$MANIFEST_SCHEMA" in 1|2|3) ;; *) terminal_failure rootfs_runtime_manifest_unsupported ;; esac
@@ -368,7 +369,7 @@ else
         opengl_is_wined3d "$DX_WRAPPER" || manifest_has dxWrappers "$DX_WRAPPER" || terminal_failure rootfs_dx_wrapper_missing ;;
     esac
 fi
-proot_is_turnip "$GRAPHICS_DRIVER" || opengl_is_client "$GRAPHICS_DRIVER" || manifest_has graphicsDrivers "$GRAPHICS_DRIVER" || terminal_failure rootfs_graphics_driver_missing
+vortek_is_component "$GRAPHICS_DRIVER" || proot_is_turnip "$GRAPHICS_DRIVER" || opengl_is_client "$GRAPHICS_DRIVER" || manifest_has graphicsDrivers "$GRAPHICS_DRIVER" || terminal_failure rootfs_graphics_driver_missing
 case "$GRAPHICS_DRIVER" in rootfs-virgl-mesa|mesa-virgl-*)
     case "$DX_WRAPPER" in rootfs-wined3d) ;; *) opengl_is_wined3d "$DX_WRAPPER" || terminal_failure runtime_combination_unsupported:virgl_vulkan ;; esac ;;
 esac
@@ -469,6 +470,7 @@ wine_shared_storage_resolve "$TERMUX_FILES_DIR/home" || true
 run_rootfs_command() {
     # Export only in the PRoot subshell: host cleanup helpers must not acquire it.
     zink_client_environment
+    vortek_client_environment
     export GAMES_LAUNCH_TOKEN
     if [ "$GUEST_PULSE_SERVER" = 1 ]; then
         wine_shared_proot_exec --kill-on-exit --link2symlink --sysvipc -0 \
@@ -589,6 +591,9 @@ apply_rootfs_game_options() {
 case "$PROOT_BINDING_ROLES" in *' TURNIP '*)
     proot_is_turnip "$GRAPHICS_DRIVER" || terminal_failure rootfs_configuration_prepare_required null true ;;
 esac
+case "$PROOT_BINDING_ROLES" in *' VORTEK '*)
+    vortek_is_component "$GRAPHICS_DRIVER" || terminal_failure rootfs_configuration_prepare_required null true ;;
+esac
 emit RUNNING STARTING_DISPLAY 45 null '' false starting_display
 zink_clear_environment
 GUEST_GL_LIBRARY_PATH=/usr/lib/aarch64-linux-gnu
@@ -611,6 +616,9 @@ case "$GRAPHICS_DRIVER" in
         export GALLIUM_DRIVER=llvmpipe
         export LP_NUM_THREADS=${LP_NUM_THREADS:-4}
         ;;
+    shared-vortek-client-r1)
+        vortek_proot_configure >> "$LOG_PATH" 2>&1 || terminal_failure vortek_payload_or_configuration_invalid null true
+        ;;
     native-turnip-*|custom-turnip-*)
         proot_configure_turnip >> "$LOG_PATH" 2>&1 || terminal_failure rootfs_turnip_payload_invalid null true
         if [ "${ZINK_RUNTIME_ENABLED:-0}" = 1 ]; then
@@ -628,6 +636,15 @@ x_server_start :0 "$LOG_PATH"
 DISPLAY_PID=$X_SERVER_PID
 x_server_wait_ready :0 || terminal_failure x_server_not_ready null true
 x_server_log_dimensions :0 "$RESOLUTION" "$WINE_PACKAGE" "$LOG_PATH"
+if [ "${VORTEK_RUNTIME_ENABLED:-0}" = 1 ]; then
+    rootfs_probe_vortek() {
+        set --
+        vr_option=$(vortek_probe_option "$DX_WRAPPER")
+        [ -z "$vr_option" ] || set -- "$vr_option"
+        (run_rootfs_command /usr/bin/timeout 20 /lib/ld-linux-aarch64.so.1 "$VORTEK_RUNTIME_GUEST_ROOT/bin/vortek-probe" "$@")
+    }
+    vortek_probe_renderer "$LOG_PATH" rootfs_probe_vortek || terminal_failure vortek_device_probe_failed null true
+fi
 if [ "${ZINK_RUNTIME_ENABLED:-0}" = 1 ]; then
     rootfs_probe_zink() {
         (run_rootfs_command /usr/bin/timeout 15 /lib/ld-linux-aarch64.so.1 /opt/games-runtime/diagnostics/glxinfo -B)

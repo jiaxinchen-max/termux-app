@@ -183,7 +183,8 @@ public final class LaunchSpec {
         }
         for (Map.Entry<String, String> entry : this.environment.entrySet()) {
             if (!entry.getKey().matches("[A-Za-z_][A-Za-z0-9_]*") ||
-                entry.getKey().startsWith("ZINK_RUNTIME_") || entry.getKey().startsWith("zk_")) {
+                entry.getKey().startsWith("ZINK_RUNTIME_") || entry.getKey().startsWith("zk_") ||
+                entry.getKey().startsWith("VORTEK_") || entry.getKey().startsWith("vr_") || entry.getKey().equals("TERMUX_VULKAN_BROKER_SOCKET")) {
                 throw new IllegalArgumentException("invalid environment key");
             }
             requireShellText(entry.getValue(), "environment value");

@@ -45,6 +45,54 @@ public class OpenGLComponentExtractorTest {
         OpenGLComponents.validatePayload(replacement.getDirectory(), id);
     }
 
+    @Test public void realVortekInstallsCancelsRetriesAndKeepsFrozenBindingUntilExplicitRefresh() throws Exception {
+        String resource = System.getProperty("vortek.archive");
+        Assume.assumeNotNull(resource);
+        File archive = new File(resource), files = temp.newFolder();
+        String id = com.termux.ui.wine.domain.VortekComponents.ID;
+        com.termux.ui.data.FileComponentTaskRepository tasks = new com.termux.ui.data.FileComponentTaskRepository(new File(files, "tasks"));
+        File install = new File(files,"install");
+        ComponentInstaller installer = new ComponentInstaller(tasks, install, ops);
+        installer.setOpenGLToolsDirectory(temp.newFolder());
+        com.termux.ui.domain.ComponentTask first = vortekTask("vfirst", archive); tasks.save(first);
+        InstalledComponent initial = installer.install(first, archive, ComponentInstallListener.NONE);
+        OpenGLComponents.validatePayload(initial.getDirectory(), id);
+        com.termux.ui.wine.runtime.ProotBindingResolver resolver = new com.termux.ui.wine.runtime.ProotBindingResolver(install);
+        java.util.List<com.termux.ui.wine.domain.ProotComponentBinding> frozen = resolver.bind(initial);
+        assertEquals(1,frozen.size());
+        assertEquals(com.termux.ui.wine.domain.ProotComponentBinding.Role.VORTEK, frozen.get(0).getRole());
+        assertEquals("",frozen.get(0).getContentRelativePath());
+        com.termux.ui.domain.ComponentTask cancel = vortekTask("vcancel",archive); tasks.save(cancel);
+        java.util.concurrent.atomic.AtomicInteger checks = new java.util.concurrent.atomic.AtomicInteger();
+        assertThrows(IOException.class, () -> installer.install(cancel, archive,
+            () -> checks.incrementAndGet() > 5 ? DownloadControl.Decision.CANCEL : DownloadControl.Decision.CONTINUE,
+            ComponentInstallListener.NONE, true));
+        assertEquals(initial.getDirectory(),installer.findActive(id).get().getDirectory());
+        com.termux.ui.domain.ComponentTask retry = vortekTask("vretry",archive); tasks.save(retry);
+        InstalledComponent replacement = installer.install(retry,archive,DownloadControl.CONTINUE,ComponentInstallListener.NONE,true);
+        resolver.validate(frozen, com.termux.ui.wine.domain.RuntimeTranslator.HANGOVER);
+        assertEquals(initial.getDirectory().getCanonicalPath(),frozen.get(0).getVersionDirectory());
+        assertNotEquals(initial.getDirectory(),replacement.getDirectory());
+        // A current failed/corrupted installation is replaced in a fresh directory.
+        Files.write(new File(initial.getDirectory(),"lib/libvulkan_vortek.so").toPath(),new byte[]{1});
+        assertThrows(IOException.class, () -> resolver.validate(frozen));
+        com.termux.ui.domain.ComponentTask repair = vortekTask("vrepair",archive); tasks.save(repair);
+        InstalledComponent repaired = installer.install(repair,archive,ComponentInstallListener.NONE);
+        assertNotEquals(initial.getDirectory(),repaired.getDirectory());
+        OpenGLComponents.validatePayload(repaired.getDirectory(),id);
+        installer.setInstallationPublisher((t,d) -> { throw new IOException("injected publication failure"); });
+        com.termux.ui.domain.ComponentTask fail = vortekTask("vfail",archive); tasks.save(fail);
+        assertThrows(IOException.class, () -> installer.install(fail,archive,DownloadControl.CONTINUE,ComponentInstallListener.NONE,true));
+        assertEquals(repaired.getDirectory(),installer.findActive(id).get().getDirectory());
+        OpenGLComponents.validatePayload(repaired.getDirectory(),id);
+    }
+
+    private com.termux.ui.domain.ComponentTask vortekTask(String task, File archive) throws Exception {
+        return new com.termux.ui.domain.ComponentTask(task, com.termux.ui.wine.domain.VortekComponents.ID, 1,
+            "https://example.invalid/pinned-vortek.tar.xz",archive.length(),ComponentInstaller.sha256(archive),archive.length(),
+            "","",com.termux.ui.domain.ComponentTaskState.VERIFIED,"","");
+    }
+
     private com.termux.ui.domain.ComponentTask zinkTask(String task, File archive) throws Exception {
         return new com.termux.ui.domain.ComponentTask(task, com.termux.ui.wine.domain.ZinkComponents.DEFAULT_ID, 1,
             "https://example.invalid/pinned-zink.tar.xz", archive.length(), ComponentInstaller.sha256(archive),

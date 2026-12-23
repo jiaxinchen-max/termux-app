@@ -1,0 +1,78 @@
+{
+  "device": "Xiaomi 11 / M2102K1C / Android 14 / Adreno 660",
+  "method": "Actual Termux app-domain terminal; isolated client roots and copied prefixes; locally rebuilt native server loaded through an isolated classpath, no APK install",
+  "componentSha256": "34ec9b03226a21201e45d7d6049f746dae4e201a88620af9c0d77c3989ec6c76",
+  "nativeProof": {
+    "unstrippedSha256": "2f28051ef96476011149148f8aaf4070a424679c63973f2dc827d99f45795939",
+    "apkLibrarySha256": "2cda6944ea127fb7dacef8356af6786be59c7773abddf08afbbe58b06b07c2d9",
+    "bytes": 3717808,
+    "method": "Local CMake rebuild, stripped same build for isolated device test and APK; no APK install"
+  },
+  "nativeVulkan": "Device_Memory_Submit_Present12Frames_Passed",
+  "prootVulkan": "Device_Memory_Submit_Present12Frames_Passed",
+  "concurrency": "3 rounds with a held RPC context and simultaneous device/memory/submit client, then reconnect: Passed",
+  "modernDxvkPreflight": "--dxvk2 returns 2 and names missing VK_EXT_robustness2 in both namespaces",
+  "dxvk271": "All three runtimes, PE32/PE64 rejected missing shaderInt64",
+  "dxvk23": "All three runtimes, PE32/PE64 rejected missing VK_EXT_robustness2",
+  "dxvk1103": [
+    {
+      "runtime": "native",
+      "windows": "i686",
+      "dxvk": "1.10.3",
+      "frames": 12,
+      "presentation": "Passed",
+      "processExitCode": 0,
+      "cleanProcessExit": true
+    },
+    {
+      "runtime": "native",
+      "windows": "x86_64",
+      "dxvk": "1.10.3",
+      "frames": 12,
+      "presentation": "Passed",
+      "processExitCode": 0,
+      "cleanProcessExit": true
+    },
+    {
+      "runtime": "proot",
+      "windows": "i686",
+      "dxvk": "1.10.3",
+      "frames": 12,
+      "presentation": "Passed",
+      "processExitCode": 0,
+      "cleanProcessExit": true
+    },
+    {
+      "runtime": "proot",
+      "windows": "x86_64",
+      "dxvk": "1.10.3",
+      "frames": 12,
+      "presentation": "Passed",
+      "processExitCode": 137,
+      "cleanProcessExit": false
+    },
+    {
+      "runtime": "hangover",
+      "windows": "i686",
+      "dxvk": "1.10.3",
+      "frames": 12,
+      "presentation": "Passed",
+      "processExitCode": 0,
+      "cleanProcessExit": true
+    },
+    {
+      "runtime": "hangover",
+      "windows": "x86_64",
+      "dxvk": "1.10.3",
+      "frames": 12,
+      "presentation": "Passed",
+      "processExitCode": 0,
+      "cleanProcessExit": true
+    }
+  ],
+  "proot64ExitLimitation": "Renders 12 frames, then process exits 137; same Wine/DXVK and Turnip control also exits 137, so not attributed to Vortek; not claimed as a clean exit",
+  "nativeAndHangoverExternalBox64": "native/proot use their selected Box64; ARM64 Hangover uses its own WowBox64/FEX without external Box64",
+  "wineD3d": "Not supported by this integration. The reused D3D9 executable prints a WINED3D marker, but native DXVK DLL overrides and logs prove the tested path is DXVK/Vortek.",
+  "vkd3d": "Not smoke-tested; ordinary PRoot VKD3D remains unsupported",
+  "actualUserGamesAndApkUi": "Not verified; user installs APK manually after publication"
+}

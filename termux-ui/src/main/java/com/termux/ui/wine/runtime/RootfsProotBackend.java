@@ -109,6 +109,7 @@ public final class RootfsProotBackend implements GameRuntimeBackend {
         if (profile == null || profile.getRuntimeBackendType() != getType()) {
             throw new IllegalArgumentException("runtime_backend_profile_mismatch");
         }
+        VortekRuntime.requireHost(profile, paths);
         CustomComponentSelection.validate(profile, paths);
         com.termux.ui.wine.domain.OpenGLComponents.validateCombination(profile);
         if (paths != null && com.termux.ui.wine.domain.OpenGLComponents.isWineD3d(profile.getDxWrapper()) &&
@@ -131,7 +132,7 @@ public final class RootfsProotBackend implements GameRuntimeBackend {
             throw new IllegalArgumentException("runtime_engine_not_installed:" + runtime);
         }
         if (!("rootfs-virgl-mesa".equals(graphics) || "rootfs-llvmpipe".equals(graphics) ||
-            com.termux.ui.wine.domain.TurnipComponents.uses(graphics) || com.termux.ui.wine.domain.OpenGLComponents.isClient(graphics))) {
+            com.termux.ui.wine.domain.TurnipComponents.uses(graphics) || com.termux.ui.wine.domain.VortekComponents.uses(graphics) || com.termux.ui.wine.domain.OpenGLComponents.isClient(graphics))) {
             throw new IllegalArgumentException("renderer_unsupported:" + graphics);
         }
         if (!("rootfs-wined3d".equals(dx) || com.termux.ui.wine.domain.OpenGLComponents.isWineD3d(dx) || isDxvk(dx))) {
@@ -190,7 +191,8 @@ public final class RootfsProotBackend implements GameRuntimeBackend {
                 "rootfs_runtime_package_missing");
         }
         if (!com.termux.ui.wine.domain.OpenGLComponents.isClient(profile.getGraphicsDriver()) &&
-            !com.termux.ui.wine.domain.TurnipComponents.uses(profile.getGraphicsDriver()))
+            !com.termux.ui.wine.domain.TurnipComponents.uses(profile.getGraphicsDriver()) &&
+            !com.termux.ui.wine.domain.VortekComponents.uses(profile.getGraphicsDriver()))
             requireCapability(properties, "graphicsDrivers", profile.getGraphicsDriver(),
             "rootfs_graphics_driver_missing");
         if (!"3".equals(schemaVersion) && !profile.getDxWrapper().startsWith("custom-dxvk-") &&

@@ -31,6 +31,8 @@ public final class RuntimeComponentVersions {
             CustomRuntimeComponent.Kind actualKind) {
         if (com.termux.ui.wine.runtime.DirectXDisplayNames.isDirectX(kind) && actualKind != null
                 && kind != actualKind) return "";
+        if (kind == CustomRuntimeComponent.Kind.VORTEK &&
+            !com.termux.ui.wine.domain.VortekComponents.uses(current)) return "";
         if (kind == CustomRuntimeComponent.Kind.WINED3D &&
             !com.termux.ui.wine.domain.OpenGLComponents.usesWineD3d(current)) return "";
         if (kind == CustomRuntimeComponent.Kind.VIRGL_CLIENT &&
@@ -47,7 +49,7 @@ public final class RuntimeComponentVersions {
         if (backend == GameRuntimeBackendType.ROOTFS_PROOT && locked == RuntimeTranslator.HANGOVER &&
             kind == CustomRuntimeComponent.Kind.VKD3D) return false;
         if (kind == CustomRuntimeComponent.Kind.WINED3D || kind == CustomRuntimeComponent.Kind.VIRGL_CLIENT ||
-            kind == CustomRuntimeComponent.Kind.VIRGL_HOST || kind == CustomRuntimeComponent.Kind.ZINK) return false;
+            kind == CustomRuntimeComponent.Kind.VIRGL_HOST || kind == CustomRuntimeComponent.Kind.ZINK || kind == CustomRuntimeComponent.Kind.VORTEK) return false;
         return !(kind == CustomRuntimeComponent.Kind.WINE && backend == GameRuntimeBackendType.ROOTFS_PROOT
             && locked == RuntimeTranslator.HANGOVER);
     }
@@ -58,6 +60,7 @@ public final class RuntimeComponentVersions {
             case BOX64: return "Box64";
             case TURNIP: return "Turnip";
             case ZINK: return "OpenGL (Zink)";
+            case VORTEK: return "Vortek";
             case WINED3D: return "WineD3D";
             case VIRGL_CLIENT: return "Mesa VirGL";
             case VIRGL_HOST: return "VirGLRenderer";
@@ -71,7 +74,7 @@ public final class RuntimeComponentVersions {
             (backend == GameRuntimeBackendType.ROOTFS_PROOT &&
                 (kind == CustomRuntimeComponent.Kind.WINE || kind == CustomRuntimeComponent.Kind.BOX64 ||
                     kind == CustomRuntimeComponent.Kind.DXVK || kind == CustomRuntimeComponent.Kind.TURNIP || kind == CustomRuntimeComponent.Kind.WINED3D ||
-                    kind == CustomRuntimeComponent.Kind.VIRGL_CLIENT || kind == CustomRuntimeComponent.Kind.VIRGL_HOST || kind == CustomRuntimeComponent.Kind.ZINK));
+                    kind == CustomRuntimeComponent.Kind.VIRGL_CLIENT || kind == CustomRuntimeComponent.Kind.VIRGL_HOST || kind == CustomRuntimeComponent.Kind.ZINK || kind == CustomRuntimeComponent.Kind.VORTEK));
     }
 
     public static boolean accepts(CustomRuntimeComponent entry, CustomRuntimeComponent.Kind kind,
@@ -92,6 +95,7 @@ public final class RuntimeComponentVersions {
             backend == GameRuntimeBackendType.ROOTFS_PROOT && ProotBox64Versions.isBuiltIn(entry.getId());
         if ((entry.isHidden() && !nativeBox64 && !prootBox64) || !supports(kind, backend) || !entry.supportsBackend(backend)) return false;
         String id = entry.getId();
+        if (kind == CustomRuntimeComponent.Kind.VORTEK) return com.termux.ui.wine.domain.VortekComponents.uses(id);
         if (kind == CustomRuntimeComponent.Kind.ZINK) return com.termux.ui.wine.domain.ZinkComponents.isBuiltIn(id);
         if (kind == CustomRuntimeComponent.Kind.WINED3D) return locked != RuntimeTranslator.HANGOVER &&
             com.termux.ui.wine.domain.OpenGLComponents.isWineD3d(id);

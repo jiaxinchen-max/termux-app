@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T17:55:14.473497Z",
+  "generatedAt": "2026-12-23T05:13:26Z",
   "packages": [
     {
       "id": "glibc_box64_0.2.8",
@@ -1702,6 +1702,27 @@
       "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-zink-20261222-r1/mesa-zink-27.0.0-devel-20261129-r1.tar.xz",
       "size": 5903020,
       "sha256": "553643c35e6e6686a18c62024bce5238a6226d24b01a175687265e96cbc70014"
+    },
+    {
+      "id": "shared-vortek-client-r1",
+      "category": "runtime",
+      "type": "gpu_driver",
+      "displayName": "Vortek r1",
+      "versionName": "b1730c5 / Termux r1",
+      "summary": "ARM64 GLIBC client for the in-app Vortek broker and Android system Vulkan. Requires internal Termux:X11 and Vulkan D3D wrappers; no Turnip/Zink or OpenGL path.",
+      "framework": "Vortek / Android system Vulkan / GLIBC / Ubuntu PRoot",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "shared-vortek-client-r1",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-20261223-r1/shared-vortek-client-r1.tar.xz",
+      "size": 127824,
+      "sha256": "34ec9b03226a21201e45d7d6049f746dae4e201a88620af9c0d77c3989ec6c76"
     }
   ]
 }

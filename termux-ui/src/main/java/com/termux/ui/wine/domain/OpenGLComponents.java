@@ -26,7 +26,7 @@ public final class OpenGLComponents {
     public static boolean isWineD3d(String id) { return WINED3D.contains(id); }
     public static boolean isClient(String id) { return CLIENTS.contains(id); }
     public static boolean isHost(String id) { return HOSTS.contains(id); }
-    public static boolean contains(String id) { return isWineD3d(id) || isClient(id) || isHost(id) || ZinkComponents.isBuiltIn(id); }
+    public static boolean contains(String id) { return isWineD3d(id) || isClient(id) || isHost(id) || ZinkComponents.isBuiltIn(id) || VortekComponents.uses(id); }
     public static boolean usesVirgl(String id) {
         return isClient(id) || "virgl".equals(id) || "virgl-mesa".equals(id) || "rootfs-virgl-mesa".equals(id);
     }
@@ -41,6 +41,7 @@ public final class OpenGLComponents {
     }
     public static void validateCombination(RuntimeProfile profile) {
         ZinkComponents.selected(profile);
+        VortekComponents.validateCombination(profile);
         if (usesVirgl(profile.getGraphicsDriver()) && !usesWineD3d(profile.getDxWrapper()))
             throw new IllegalArgumentException("runtime_combination_unsupported:virgl_vulkan");
         if (isWineD3d(profile.getDxWrapper()) && profile.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT &&
@@ -57,7 +58,9 @@ public final class OpenGLComponents {
     /** Validate the normalized, link-free payload without executing imported code. */
     public static void validatePayload(File directory, String id) throws IOException {
         if (!contains(id)) throw new IOException("opengl_component_unknown");
-        if (ZinkComponents.isBuiltIn(id)) {
+        if (VortekComponents.uses(id)) {
+            VortekComponents.validatePayload(directory);
+        } else if (ZinkComponents.isBuiltIn(id)) {
             ZinkComponents.validatePayload(directory, id);
         } else if (isWineD3d(id)) {
             for (String bits : new String[]{"system32", "syswow64"}) {

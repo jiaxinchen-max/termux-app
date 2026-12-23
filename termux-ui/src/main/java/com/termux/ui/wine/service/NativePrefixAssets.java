@@ -40,7 +40,7 @@ final class NativePrefixAssets {
     static String preparationIdentity(AssetReader assets) throws IOException {
         MessageDigest digest = sha256();
         for (String asset : new String[]{"bootstrap_termux_box.sh", "local-games/restore_wine_prefix.py",
-                "local-games/glibc_prefix_extras.sh", "local-games/native_runtime_components.sh", "local-games/zink_runtime.sh"}) {
+                "local-games/glibc_prefix_extras.sh", "local-games/native_runtime_components.sh", "local-games/zink_runtime.sh", "local-games/vortek_runtime.sh"}) {
             digest.update(assetHash(assets, asset).getBytes(java.nio.charset.StandardCharsets.US_ASCII));
         }
         return hex(digest.digest());

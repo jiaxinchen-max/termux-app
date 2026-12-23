@@ -1,0 +1,70 @@
+{
+  "status": "Published_AnonymousDownloadsVerified",
+  "releaseId": 494047006,
+  "tag": "wine-vortek-20261223-r1",
+  "releaseUrl": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/wine-vortek-20261223-r1",
+  "assets": [
+    {
+      "name": "shared-vortek-client-r1-source.tar.xz",
+      "size": 123904,
+      "digest": "sha256:cdab0948f46b2e9bedc4da1a1ee2aa89159ae412683ff6f4b692ad5d4268d989",
+      "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-20261223-r1/shared-vortek-client-r1-source.tar.xz"
+    },
+    {
+      "name": "shared-vortek-client-r1.tar.xz",
+      "size": 127824,
+      "digest": "sha256:34ec9b03226a21201e45d7d6049f746dae4e201a88620af9c0d77c3989ec6c76",
+      "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-20261223-r1/shared-vortek-client-r1.tar.xz"
+    },
+    {
+      "name": "wine-vortek-20261223-r1-provenance.json",
+      "size": 3844,
+      "digest": "sha256:da4dc117316710c7f9e7e6b51d981407b383c571c6e5c45a66f8c343a4882dfc",
+      "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-20261223-r1/wine-vortek-20261223-r1-provenance.json"
+    },
+    {
+      "name": "wine-vortek-20261223-r1-SHA256SUMS",
+      "size": 307,
+      "digest": "sha256:8bea5bb9d8f2068e90fbe4d577c0d7b5f675c2969a15e151c8321beab668124a",
+      "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-20261223-r1/wine-vortek-20261223-r1-SHA256SUMS"
+    }
+  ],
+  "downloads": [
+    {
+      "file": "shared-vortek-client-r1-source.tar.xz",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-20261223-r1/shared-vortek-client-r1-source.tar.xz",
+      "bytes": 123904,
+      "sha256": "cdab0948f46b2e9bedc4da1a1ee2aa89159ae412683ff6f4b692ad5d4268d989",
+      "anonymousDownloadVerified": true
+    },
+    {
+      "file": "shared-vortek-client-r1.tar.xz",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-20261223-r1/shared-vortek-client-r1.tar.xz",
+      "bytes": 127824,
+      "sha256": "34ec9b03226a21201e45d7d6049f746dae4e201a88620af9c0d77c3989ec6c76",
+      "anonymousDownloadVerified": true
+    },
+    {
+      "file": "wine-vortek-20261223-r1-provenance.json",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-20261223-r1/wine-vortek-20261223-r1-provenance.json",
+      "bytes": 3844,
+      "sha256": "da4dc117316710c7f9e7e6b51d981407b383c571c6e5c45a66f8c343a4882dfc",
+      "anonymousDownloadVerified": true
+    },
+    {
+      "file": "wine-vortek-20261223-r1-SHA256SUMS",
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-20261223-r1/wine-vortek-20261223-r1-SHA256SUMS",
+      "bytes": 307,
+      "sha256": "8bea5bb9d8f2068e90fbe4d577c0d7b5f675c2969a15e151c8321beab668124a",
+      "anonymousDownloadVerified": true
+    }
+  ],
+  "indexPublication": {
+    "repository": "jiaxinchen-max/termux-app-packages",
+    "branch": "main",
+    "commit": "03186892677abd15918d2fc42a6401faccce9ed4",
+    "remoteHeadVerified": true,
+    "publicCommittedIndexUrl": "https://raw.githubusercontent.com/jiaxinchen-max/termux-app-packages/03186892677abd15918d2fc42a6401faccce9ed4/repository/index-v1.json",
+    "publicCommittedIndexEntryVerified": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "catalog-v1.json": {
+    "originalPackagesUnchanged": 68,
+    "addedPackage": "shared-vortek-client-r1",
+    "uniqueIds": true
+  },
+  "repository/index-v1.json": {
+    "originalPackagesUnchanged": 68,
+    "addedPackage": "shared-vortek-client-r1",
+    "uniqueIds": true
+  },
+  "review": "Approved_DirectSourceAndPublishedPayloadReview",
+  "mustFixFindings": 0,
+  "strictHarnessGate": "Unavailable_NotClaimed"
+}

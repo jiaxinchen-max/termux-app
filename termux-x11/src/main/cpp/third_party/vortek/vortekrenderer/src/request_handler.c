@@ -207,6 +207,14 @@ void vt_handle_vkDestroyDevice(VkContext* context) {
     vt_unserialize_vkDestroyDevice((VkDevice)&deviceId, NULL, context->inputBuffer, &context->memoryPool);
     VkDevice device = VkObject_fromId(deviceId);
 
+    /* The decoder owns command buffers, a pool, fences and mapped memory on
+     * this device. Release them while the device is alive, not later when the
+     * broker closes the context after vkDestroyDevice has already run. */
+    if (context->textureDecoder && context->textureDecoder->device == device) {
+        vulkanWrapper.vkDeviceWaitIdle(device);
+        TextureDecoder_destroy(context->textureDecoder);
+        context->textureDecoder = NULL;
+    }
     vulkanWrapper.vkDestroyDevice(device, NULL);
 }
 

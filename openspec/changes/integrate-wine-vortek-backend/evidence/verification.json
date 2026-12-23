@@ -1,0 +1,31 @@
+{
+  "java": {
+    "passed": 51,
+    "failed": 0,
+    "skipped": 0,
+    "evidence": "java-test-results.json"
+  },
+  "python": {
+    "passed": 10,
+    "failed": 0,
+    "evidence": "python-tests-final.log",
+    "includesCompiledNativeTests": [
+      "device-destroy handler order",
+      "FD reception across EINTR and partial data; excess FD rejection",
+      "real socket concurrent worker drain, reconnect and thread creation failure"
+    ]
+  },
+  "shellSyntax": {
+    "passedScripts": 43
+  },
+  "existingFullShellFixtures": {
+    "status": "NotPassed_ObsoleteFixtureContracts",
+    "native": "Fixture omits mandatory GAMES_ZINK_COMPONENT_ID from the prior Zink contract",
+    "proot": "HEAD fixture is schemaVersion=2 without PROOT_BINDING_ROLES; current app uses schemaVersion=3 external components. Missing test helper copies also found in HEAD fixture. No production old-data fallback added."
+  },
+  "componentBuild": "Remote success; two independent new work directories produced identical 34ec9b... archive",
+  "nativeBuild": "Local CMake success; tested code matches APK allocated ELF sections",
+  "apkBuild": "Local assembleDebug success; signing, no testOnly, ABI, 182 assets and native provenance verified; internal candidate pending real published catalog",
+  "strictGate": "Unavailable, not claimed as passed",
+  "publicRelease": "Not authorized; no live catalog edit, upload, commit or push"
+}

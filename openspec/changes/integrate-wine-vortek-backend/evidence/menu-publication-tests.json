@@ -1,0 +1,43 @@
+{
+  "result": "Passed",
+  "tests": 27,
+  "suites": [
+    {
+      "name": "com.termux.ui.activity.RuntimeComponentVersionsTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.activity.DxvkMenuViewTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.VortekComponentsTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.ZinkComponentsTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "menuScenarios": [
+    "Zink MANAGE glibc",
+    "Zink SELECT glibc real ID returned",
+    "Zink MANAGE PRoot",
+    "Zink SELECT PRoot real ID returned",
+    "Vortek catalog candidate glibc",
+    "Vortek catalog candidate PRoot"
+  ],
+  "deviceApkInstall": "NotPerformed_UserManualOnly"
+}

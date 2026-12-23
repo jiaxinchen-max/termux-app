@@ -29,6 +29,8 @@ public class NativePrefixAssetsTest {
         assets.put("local-games/restore_wine_prefix.py", "restore v1");
         assets.put("local-games/glibc_prefix_extras.sh", "locale v1");
         assets.put("local-games/native_runtime_components.sh", "components v1");
+        assets.put("local-games/zink_runtime.sh", "zink v1");
+        assets.put("local-games/vortek_runtime.sh", "vortek v1");
     }
 
     private void marker(File prefix, String name, String value) throws Exception {
@@ -47,7 +49,8 @@ public class NativePrefixAssetsTest {
     @Test public void scriptUpdateDoesNotBlockPreparedPrefix() throws Exception {
         String data = NativePrefixAssets.identity(reader, WINE);
         for (String script : new String[] {"bootstrap_termux_box.sh", "local-games/restore_wine_prefix.py",
-                "local-games/glibc_prefix_extras.sh", "local-games/native_runtime_components.sh"}) {
+                "local-games/glibc_prefix_extras.sh", "local-games/native_runtime_components.sh",
+                "local-games/zink_runtime.sh", "local-games/vortek_runtime.sh"}) {
             File prefix = preparedPrefix();
             String before = NativePrefixAssets.preparationIdentity(reader);
             assertTrue(NativePrefixAssets.isPrepared(reader, WINE, prefix));

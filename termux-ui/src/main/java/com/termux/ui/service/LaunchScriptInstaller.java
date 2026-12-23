@@ -184,6 +184,7 @@ public final class LaunchScriptInstaller {
 
     private void installZinkRuntime() throws IOException {
         installAsset("local-games/zink_runtime.sh", new File(runtimeDirectory, "zink_runtime.sh"));
+        installAsset("local-games/vortek_runtime.sh", new File(runtimeDirectory, "vortek_runtime.sh"));
         installAsset("local-games/virgl_glxinfo_aarch64.bin", new File(runtimeDirectory, "opengl-tools/glxinfo"));
     }
 

@@ -1,0 +1,15 @@
+{
+  "path": "/home/user/workspace/artifacts/wine-vortek-20261223/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "filename": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "bytes": 54480780,
+  "MiB": 51.96,
+  "sha256": "b476725955b7c5e7e26368daa6d827d571118502ef0873a03fc16ee99058b504",
+  "url": "https://de.shopee.io/api/platform/agent_task/v1/sandbox_proxy/task/2132456807624601600/port/42108/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "localRangeRequestVerified": true,
+  "proxyVerified": false,
+  "localFullDownloadVerified": true,
+  "proxyAnonymousHttpStatus": 401,
+  "proxyReason": "Platform route requires login; not presented as an anonymously verified APK link",
+  "deliveryMode": "WorkspaceArtifactsAttachment",
+  "deliveryPath": "/home/user/workspace/artifacts/wine-vortek-20261223/termux-app_apt-android-7-debug_arm64-v8a.apk"
+}

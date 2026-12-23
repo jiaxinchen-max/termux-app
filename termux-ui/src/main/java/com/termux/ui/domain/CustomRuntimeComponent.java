@@ -7,7 +7,7 @@ import com.termux.ui.wine.domain.GameRuntimeBackendType;
 public final class CustomRuntimeComponent {
     public static final int SCHEMA_VERSION = 2;
 
-    public enum Kind { WINE, BOX64, DXVK, VKD3D, TURNIP, WINED3D, VIRGL_CLIENT, VIRGL_HOST, ZINK }
+    public enum Kind { WINE, BOX64, DXVK, VKD3D, TURNIP, WINED3D, VIRGL_CLIENT, VIRGL_HOST, ZINK, VORTEK }
 
     private final GameRuntimeBackendType backendType;
     private final String id;
@@ -59,7 +59,7 @@ public final class CustomRuntimeComponent {
     }
 
     static void validateTarget(Kind kind, RuntimeTranslator translator, GameRuntimeBackendType backend) {
-        if (kind == Kind.WINED3D || kind == Kind.VIRGL_CLIENT || kind == Kind.VIRGL_HOST || kind == Kind.ZINK)
+        if (kind == Kind.WINED3D || kind == Kind.VIRGL_CLIENT || kind == Kind.VIRGL_HOST || kind == Kind.ZINK || kind == Kind.VORTEK)
             throw new IllegalArgumentException("opengl_manual_import_unsupported");
         if (kind == null || backend == null) throw new IllegalArgumentException("custom_component_backend_required");
         if (kind != Kind.WINE && translator != null)

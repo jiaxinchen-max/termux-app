@@ -37,6 +37,8 @@ public class DxvkMenuViewTest {
             @Override public void forceStopRuntimeProcesses(List<String> scopes) { }
             @Override public List<RuntimeComponentVariant> listInstalledRuntimeComponentVariants(
                     CustomRuntimeComponent.Kind kind, GameRuntimeBackendType backend) {
+                if (kind == CustomRuntimeComponent.Kind.ZINK) return Collections.singletonList(
+                    new RuntimeComponentVariant(ZinkComponents.DEFAULT_ID, "Zink 27.0.0-devel", kind, backend));
                 if (kind == CustomRuntimeComponent.Kind.VKD3D) return Collections.singletonList(
                     new RuntimeComponentVariant("native-vkd3d", "Installed VKD3D", kind, backend));
                 if (kind != CustomRuntimeComponent.Kind.DXVK) return Collections.emptyList();
@@ -121,6 +123,44 @@ public class DxvkMenuViewTest {
         assertNotNull(find(content, "Installed VKD3D"));
         assertEquals("", ReflectionHelpers.getField(ReflectionHelpers.getField(activity, "browser"), "selected"));
         assertFalse(text(content).contains("Selected version is not installed"));
+    }
+
+    @Test public void zinkVersionMenusOfferOnlyRealVersionsInBothRuntimeScopes() throws Exception {
+        for (GameRuntimeBackendType backend : GameRuntimeBackendType.values()) {
+            for (boolean select : new boolean[] {false, true}) {
+                Intent intent = select
+                    ? RuntimeComponentVersionsActivity.createSelectIntent(host.get(), CustomRuntimeComponent.Kind.ZINK,
+                        backend, ZinkComponents.DEFAULT_ID, null)
+                    : RuntimeComponentVersionsActivity.createManageIntent(host.get(), CustomRuntimeComponent.Kind.ZINK, backend);
+                versions = Robolectric.buildActivity(RuntimeComponentVersionsActivity.class, intent).setup();
+                settle(versions.get());
+                View content = versions.get().findViewById(android.R.id.content);
+                assertNotNull(find(content, "Zink 27.0.0-devel"));
+                String labels = text(content);
+                assertFalse(labels, labels.contains("Vulkan only"));
+                assertFalse(labels, labels.contains("仅 Vulkan"));
+                assertFalse(labels, labels.contains("disabled"));
+                assertFalse(labels, labels.contains("Selected version is not installed"));
+                if (select) {
+                    View row = find(content, "Zink 27.0.0-devel");
+                    while (!row.isClickable()) row = (View) row.getParent();
+                    row.performClick();
+                    assertEquals(ZinkComponents.DEFAULT_ID, Shadows.shadowOf(versions.get()).getResultIntent()
+                        .getStringExtra(RuntimeComponentVersionsActivity.EXTRA_SELECTION_ID));
+                }
+                versions.close(); versions = null;
+            }
+        }
+    }
+
+    @Test public void vortekPublishedCandidateIsVisibleInBothRuntimeScopes() throws Exception {
+        for (GameRuntimeBackendType backend : GameRuntimeBackendType.values()) {
+            Intent intent = RuntimeComponentVersionsActivity.createManageIntent(host.get(), CustomRuntimeComponent.Kind.VORTEK, backend);
+            versions = Robolectric.buildActivity(RuntimeComponentVersionsActivity.class, intent).setup();
+            settle(versions.get());
+            assertNotNull(find(versions.get().findViewById(android.R.id.content), "Vortek r1"));
+            versions.close(); versions = null;
+        }
     }
 
     @Test public void trulyMissingVkd3dSelectionStillShowsTheMissingVersion() throws Exception {

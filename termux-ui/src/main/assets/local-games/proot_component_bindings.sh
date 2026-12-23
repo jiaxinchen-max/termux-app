@@ -107,6 +107,9 @@ proot_binding_validate() {
                 *) return 2 ;;
             esac
             pb_expected="/opt/games-runtime/$PB_ID/lib" ;;
+        VORTEK)
+            [ "$PB_ID" = shared-vortek-client-r1 ] && [ -z "$PB_CONTENT" ] || return 2
+            pb_expected="/opt/games-runtime/$PB_ID" ;;
         ZINK)
             [ "$PB_ID" = mesa-zink-27.0.0-devel-20261129-r1 ] && [ -z "$PB_CONTENT" ] || return 2
             pb_expected="/opt/games-runtime/$PB_ID" ;;

@@ -17,7 +17,9 @@ PREFIX="$TERMUX_PREFIX"
 export PREFIX
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$SCRIPT_DIR/zink_runtime.sh"
+. "$SCRIPT_DIR/vortek_runtime.sh"
 . "$SCRIPT_DIR/native_runtime_components.sh"
+export TERMUX_VULKAN_BROKER_SOCKET="$TERMUX_FILES_DIR/usr/tmp/.vortek/V0"
 . "$SCRIPT_DIR/glibc_prefix_extras.sh"
 export WINEPREFIX="${TERMUX_BOX_CONTAINER_PREFIX:?native_prefix_path_required}"
 export WINE_PATH="$TERMUX_GLIBC_DIR/${TERMUX_BOX_WINE_PACKAGE:?wine_package_required}"

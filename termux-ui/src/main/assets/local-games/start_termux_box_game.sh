@@ -44,6 +44,7 @@ mkdir -p "$TERMUX_BOX_ROOT" "$TERMUX_BOX_RUN_DIR"
 # These helpers only verify readiness and select the locale; they never generate or repair it.
 GAMES_RUNTIME_SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$GAMES_RUNTIME_SCRIPT_DIR/zink_runtime.sh"
+. "$GAMES_RUNTIME_SCRIPT_DIR/vortek_runtime.sh"
 . "$GAMES_RUNTIME_SCRIPT_DIR/glibc_prefix_extras.sh"
 . "$GAMES_RUNTIME_SCRIPT_DIR/native_runtime_components.sh"
 . "$GAMES_RUNTIME_SCRIPT_DIR/native_wine_desktop.sh"
@@ -147,7 +148,7 @@ load_configs() {
     export RESOLUTION="${TERMUX_BOX_RESOLUTION:-1280x720}"
     export TERMUX_BOX_TRANSLATOR="${TERMUX_BOX_TRANSLATOR:-box64}"
     # The Android/Bionic Vulkan broker is hosted by termux-x11.
-    export TERMUX_VULKAN_BROKER_SOCKET="$TERMUX_GLIBC_DIR/tmp/.vortek/V0"
+    export TERMUX_VULKAN_BROKER_SOCKET="$TERMUX_FILES_DIR/usr/tmp/.vortek/V0"
     if [ -z "${LC_ALL:-}" ] && [ -f "$TERMUX_OPT_DIR/locale.conf" ]; then
         LC_ALL=$(sed -n '1p' "$TERMUX_OPT_DIR/locale.conf")
     fi
@@ -397,6 +398,15 @@ if command -v pulseaudio >/dev/null 2>&1; then
 fi
 start_x11_when_ready || exit 1
 x_server_log_dimensions :0 "$RESOLUTION" "$TERMUX_BOX_WINE_PACKAGE" "${TERMUX_BOX_LAUNCH_LOG:-/dev/null}"
+if [ "${VORTEK_RUNTIME_ENABLED:-0}" = 1 ]; then
+    native_probe_vortek() {
+        set --
+        vr_option=$(vortek_probe_option "$TERMUX_BOX_DXWRAPPER")
+        [ -z "$vr_option" ] || set -- "$vr_option"
+        zink_run_client timeout 20 "$NATIVE_GLIBC_LOADER" --library-path "$NATIVE_GL_LIBRARY_PATH" "$VORTEK_RUNTIME_HOST_ROOT/bin/vortek-probe" "$@"
+    }
+    vortek_probe_renderer "${TERMUX_BOX_LAUNCH_LOG:-/dev/null}" native_probe_vortek || exit 1
+fi
 if [ "${ZINK_RUNTIME_ENABLED:-0}" = 1 ]; then
     native_probe_zink() {
         DISPLAY=:0 zink_run_client timeout 15 "$NATIVE_GLIBC_LOADER" --library-path "$NATIVE_GL_LIBRARY_PATH" \

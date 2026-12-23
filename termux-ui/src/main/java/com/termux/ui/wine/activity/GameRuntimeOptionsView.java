@@ -835,7 +835,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
                     selectDx(id); break;
                 case VIRGL_HOST: setOption(com.termux.ui.wine.domain.OpenGLComponents.HOST_KEY, id); break;
                 case ZINK: setOption(com.termux.ui.wine.domain.ZinkComponents.KEY, id); break;
-                case TURNIP: case VIRGL_CLIENT:
+                case TURNIP: case VIRGL_CLIENT: case VORTEK:
                     selectGraphics(id, false); break;
                 case BOX64: setOption("GAMES_CUSTOM_BOX64_ID", id); break;
             }
@@ -1064,6 +1064,12 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         addRow(s(R.string.component_turnip_zink), com.termux.ui.wine.domain.TurnipComponents.uses(profile.getGraphicsDriver())
                 ? componentLabel(profile.getGraphicsDriver()) : "",
             true, view -> { page = Page.TURNIP_ZINK; render(); });
+        addRow("Vortek", com.termux.ui.wine.domain.VortekComponents.uses(profile.getGraphicsDriver())
+            ? componentLabel(profile.getGraphicsDriver()) : "", true,
+            view -> openVersions(CustomRuntimeComponent.Kind.VORTEK,
+                com.termux.ui.wine.domain.VortekComponents.uses(profile.getGraphicsDriver()) ? profile.getGraphicsDriver() : "", null));
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(content.getChildAt(content.getChildCount() - 1),
+            s(R.string.component_vortek_tooltip));
         addRow("VirGL", com.termux.ui.wine.domain.OpenGLComponents.usesVirgl(profile.getGraphicsDriver())
             ? componentLabel(profile.getGraphicsDriver()) : "", true, view -> { page = Page.VIRGL; render(); });
         if (rootfs) FrostedMenuRow.addChoice(getContext(), content, "LLVMpipe", null,
