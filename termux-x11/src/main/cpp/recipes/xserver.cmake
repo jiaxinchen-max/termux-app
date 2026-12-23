@@ -269,6 +269,8 @@ foreach (part glx glxvnd fb mi dix composite damageext dbe randr miext_damage re
     set(XSERVER_LIBS ${XSERVER_LIBS} xserver_${part})
 endforeach ()
 
+include("${CMAKE_CURRENT_LIST_DIR}/vortek-compat.cmake")
+
 add_library(Xlorie SHARED
         "xserver/mi/miinitext.c"
         "xserver/hw/xquartz/keysym2ucs.c"
@@ -293,6 +295,8 @@ add_library(Xlorie SHARED
         "third_party/vortek/vortekrenderer/src/resource_memory.c"
         "third_party/vortek/vortekrenderer/src/xwindow_swapchain.c"
         "third_party/vortek/vortekrenderer/src/texture_decoder.c"
+        "third_party/vortek/vortekrenderer/src/bc_codec.c"
+        "third_party/vortek/vortekrenderer/src/spirv_compat.cpp"
         "third_party/vortek/vortekrenderer/src/shader_inspector.c"
         "third_party/vortek/vortekrenderer/src/async_pipeline_creator.c"
         "third_party/vortek/vortekrenderer/src/timeline_semaphore.c"
@@ -304,6 +308,10 @@ target_include_directories(Xlorie PRIVATE ${inc} "libxcvt/include"
         "third_party/vortek/winlator/include")
 target_link_options(Xlorie PRIVATE "-Wl,--as-needed" "-Wl,--no-undefined" "-fvisibility=hidden")
 target_link_libraries(Xlorie "-Wl,--whole-archive" ${XSERVER_LIBS} "-Wl,--no-whole-archive" android mediandk log m z EGL GLESv2)
+target_link_libraries(Xlorie vortek_spirv_opt)
+# Keep third-party optimizer internals out of the shared-library ABI so the
+# linker can discard unrelated optimizer passes instead of growing the APK.
+target_link_options(Xlorie PRIVATE "-Wl,--exclude-libs,libSPIRV-Tools-opt.a:libSPIRV-Tools.a")
 target_compile_options(Xlorie PRIVATE ${compile_options})
 target_compile_definitions(Xlorie PRIVATE VT_SERVER VK_USE_PLATFORM_ANDROID_KHR)
 target_apply_patch(Xlorie "${CMAKE_CURRENT_SOURCE_DIR}/xserver" "${CMAKE_CURRENT_SOURCE_DIR}/patches/xserver.patch")

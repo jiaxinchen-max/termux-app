@@ -155,6 +155,8 @@ void destroyVkContext(JNIEnv* env, VkContext* context) {
     context->graphicsQueueIndex = 0;
 
     if (context->textureDecoder) {
+        /* A client disconnect can leave staging/pipelines in queued work. */
+        vulkanWrapper.vkDeviceWaitIdle(context->textureDecoder->device);
         TextureDecoder_destroy(context->textureDecoder);
         context->textureDecoder = NULL;
     }

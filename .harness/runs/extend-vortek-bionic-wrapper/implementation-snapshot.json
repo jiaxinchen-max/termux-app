@@ -1,0 +1,212 @@
+{
+  "files": [
+    {
+      "path": "termux-ui/src/test/python/test_vortek_bc_codec.py",
+      "sha256": "cce54df814af0cff3d7678b7c1d68df997fef9c59829f296604e97e192072ba4"
+    },
+    {
+      "path": "termux-ui/src/test/python/test_vortek_spirv_compat.py",
+      "sha256": "5bec5ed1dcc0aa737cb10cb84c7b790c3e0b58870f6f90c0551c987d3106541b"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/recipes/vortek-compat.cmake",
+      "sha256": "16a79d1cb6a9cbec5da5dd796d3fa0a100c6467887619e188a7d0ef698325511"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/recipes/xserver.cmake",
+      "sha256": "bf6e0b1d5568c4dfb3c0a62b478e54d558315b7903feef840e93517d06a7b30b"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/NOTICE.md",
+      "sha256": "f1f3e5a3db263d506bb5079ab45a954ab48927b6e3dd2a44469f5ce4f50f831c"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/ported/README.md",
+      "sha256": "74cacd45fa8082d5cad694dabe2b2b6834625398449c82f0f1719da365214a56"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/ported/UPSTREAM.json",
+      "sha256": "1621413f86ddad7051d7c194f9c6a2b3877c531dbd24486517c9e17b0ea38466"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/ported/bc6.comp",
+      "sha256": "59edcd73a7d08280ee709cfe040886e114f4da54b7ec4b4817320b7152526e34"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/ported/bc7.comp",
+      "sha256": "54c99422a8516d5f99aba3c30f148258a18db5bbcd5e16e613937257b31b288d"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/ported/bc_luts.h",
+      "sha256": "4328f944e6378cc8d9e2df9bedf28d1fcb53129c77d9ba8032c30e103916f48e"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/ported/bc_shaders.h",
+      "sha256": "c4e64f3a8fde17bc5e2573b7059be53aa7cb5c1717d6fe3215e27fac4bf0dd35"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/ported/bcdec.h",
+      "sha256": "34227a76bef389ea50c12fb2d3a205edf4eaf883c3fa5813799c87ae3a14dff2"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/ported/bitextract.h",
+      "sha256": "aa7bf035787973b592fc4ce77b7c202859b44a6cfcd5cddafea24acdd60d9cf7"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/ported/compute_shader_mode.h",
+      "sha256": "700616096c83d49c5275e7da88f8094d3086094857f0f2726a3851b327d7f0f6"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/ported/spirv-tools-arm64-v8a.tar.xz",
+      "sha256": "4bcba6193c730ffc78bb4b0c1c512b6f7d00713430cc3823f914d0eb58294412"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/ported/spirv-tools-armeabi-v7a.tar.xz",
+      "sha256": "d712a55b30ec40e3bd3ff1288dc3343e492862921cb41105e72e4493e0953618"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/ported/spirv-tools-x86.tar.xz",
+      "sha256": "de9f602a44ecc580ee10a3057638596d1ffb23733a6ade968031b726d254751e"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/ported/spirv-tools-x86_64.tar.xz",
+      "sha256": "b9dc7f945aef33a1b9362374360dce2dd4f6f007404c5a647231e14108d008b6"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/include/bc_codec.h",
+      "sha256": "d483ada9a3e31d77f344565bed9c85f06da56fba893367f4202193cd8e0f8f0e"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/include/shader_inspector.h",
+      "sha256": "8eead3cfbb642bcd81ef9be0e65296891dfa34bf09dab04ae3ec6210cce50d15"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/include/spirv_compat.h",
+      "sha256": "e6058fdeb3173e36dc2a352982ce5d8b19cc04d40954e6c30b9f111a61b94964"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/include/texture_decoder.h",
+      "sha256": "48026b7b8a4f1244db47114e30110eb9b10332d8d676a5d2d87e6c60b9fd8134"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/include/vulkan_helper.h",
+      "sha256": "8bba44182e47392b7a3186894c7e5d47c5b71f25ad0552958629e4e9e1ad53cc"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/bc_codec.c",
+      "sha256": "04b71dfeef9011072b03a9d0059e9af2c664bf0bb2091153fef92032b8cae08d"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/request_handler.c",
+      "sha256": "a5f87ed644b1a882ea668ec73cc13dcea4e8ed78e2bc2ae1b1b07233654bd448"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/shader_inspector.c",
+      "sha256": "3f1d75d27c28f2f1e5ac08b1cd1ff85de620c52682b339ce79fc8b3c350a6e2a"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/spirv_compat.cpp",
+      "sha256": "768abdf62347e3cacffff71ac3d9c9edf3b4f1fe1e9eacda3d293302de1937be"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/texture_decoder.c",
+      "sha256": "d49c1694c03e06d6dda8439dcb329b442a255c390f80182dc4347253469b4b33"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/vk_context.c",
+      "sha256": "e40a26ba33f5d4f905bed225ee3e785497ab71f65f86f7864bf278333fe381c3"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/vulkan_helper.c",
+      "sha256": "375da0600e5eb80a78b2a0be86c9f69bf0448f5149570cc8efd4a69a8d026246"
+    },
+    {
+      "path": "termux-x11/tools/vortek/tests/decoder_vulkan_test.c",
+      "sha256": "f6ba87d0133955a33a6487b79f8194d43d70dfc6f47da731c47aa2a0704383c3"
+    },
+    {
+      "path": "tools/vortek/build-spirv-tools.sh",
+      "sha256": "80c3fcb73280b0d326382d3180db898e3aac2d1be994c451e0e76755db12b1c9"
+    },
+    {
+      "path": "tools/vortek/generate-bc-shaders.py",
+      "sha256": "c96801ef1a3a83c6557ba56557bd43bed63d3a1869a5b504c3b848d0a3e27ee8"
+    },
+    {
+      "path": "tools/vortek/test-decoder.sh",
+      "sha256": "566829a8a8d01b37ca90d5befef96ff197070feacaaaa4022ff70981fd4b0633"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/apk-build.log",
+      "sha256": "81f98f5ce53721f8f0b9fb6a4cee718efa6ef7b3f5a82febe3f424bf05b22d8e"
+    },
+    {
+      "path": "evidence/apk-download-verification.json",
+      "sha256": "d4967f10faca12895a4cfb3e665a128476bf5b431ffc09084d126b188452f00d"
+    },
+    {
+      "path": "evidence/apk-proof.json",
+      "sha256": "e8e098e1f9125e71b26a59c84f66a74f77abdbf24c2c4798a8963fd9231d9af2"
+    },
+    {
+      "path": "evidence/device-probes.log",
+      "sha256": "a4410ed308246ce551e239a3290157db4ba4008b4a7be6101db1e0f5e085e439"
+    },
+    {
+      "path": "evidence/gpu-host-tests.log",
+      "sha256": "6d6b4c7606e97f30d1abfc851c86fb2994c1b3372d7de945264e8668d95da9b5"
+    },
+    {
+      "path": "evidence/gpu-mi11-tests.log",
+      "sha256": "fa49fd95728b821d048c0567b66ea240fee7207d69a5e257deb980e6de4fccd2"
+    },
+    {
+      "path": "evidence/java-tests.json",
+      "sha256": "bb20b6381409dcb6a6e7b62abc5de2264bd8eadccd1bc5f297b98c62846e7a80"
+    },
+    {
+      "path": "evidence/logcat-vortek.log",
+      "sha256": "c23549a8318c4888e72c8a687fd27421d6f41bac897ac340fc32b7387808a05c"
+    },
+    {
+      "path": "evidence/native-build.log",
+      "sha256": "df2c380fff01fa80646b87bce24bc6c4ea8b8e32b2dd8a957548119736b357e3"
+    },
+    {
+      "path": "evidence/regression-tests.log",
+      "sha256": "8410efb056dfa57ae09ef406e239298cf00c6fa94dd60a618fe20b8c60ca93ff"
+    },
+    {
+      "path": "evidence/shader-reproducibility.log",
+      "sha256": "46db36c738303e5e5ab2b99733984b869c5d952aa2a3ec2e73846cb529879e8e"
+    },
+    {
+      "path": "evidence/verification.json",
+      "sha256": "7486d823b7e3aef94525168937bb2baf9928d2657865ed8741076be256e75375"
+    },
+    {
+      "path": "evidence/wine-tests-final.log",
+      "sha256": "e9af79cbad332415d535ed03a3d16de7df3200cc3df7ceab972369effeb93f0a"
+    }
+  ],
+  "planning": [
+    {
+      "path": "openspec/changes/extend-vortek-bionic-wrapper/proposal.md",
+      "sha256": "b32c4dba75227c251fb4a4e62ec76d6de1ee10798c11d8bb230e47ebe314d219"
+    },
+    {
+      "path": "openspec/changes/extend-vortek-bionic-wrapper/design.md",
+      "sha256": "e7d0927844eacc221acbff6cf6ea780963608cb023c209722ab7861f6f52f1a8"
+    },
+    {
+      "path": "openspec/changes/extend-vortek-bionic-wrapper/tasks.md",
+      "sha256": "b2ed55edcce9682308fe16128e0c3648975621bdf637ec66f076c8bb4338d5f3"
+    },
+    {
+      "path": "openspec/changes/extend-vortek-bionic-wrapper/specs/wine-vortek/spec.md",
+      "sha256": "e3b0217dd1ae671a0a7a52342383f82696034c300578277dda7adb545c52ca4d"
+    }
+  ]
+}

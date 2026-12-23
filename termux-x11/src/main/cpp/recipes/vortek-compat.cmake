@@ -1,0 +1,30 @@
+# Reproducible remote dependency recipe: tools/vortek/build-spirv-tools.sh.
+# Archives contain Android static libraries, public headers and their Apache-2.0
+# license. They are build inputs, never APK runtime assets.
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+    set(vortek_compat_expected "4bcba6193c730ffc78bb4b0c1c512b6f7d00713430cc3823f914d0eb58294412")
+elseif(ANDROID_ABI STREQUAL "armeabi-v7a")
+    set(vortek_compat_expected "d712a55b30ec40e3bd3ff1288dc3343e492862921cb41105e72e4493e0953618")
+elseif(ANDROID_ABI STREQUAL "x86_64")
+    set(vortek_compat_expected "b9dc7f945aef33a1b9362374360dce2dd4f6f007404c5a647231e14108d008b6")
+elseif(ANDROID_ABI STREQUAL "x86")
+    set(vortek_compat_expected "de9f602a44ecc580ee10a3057638596d1ffb23733a6ade968031b726d254751e")
+else()
+    message(FATAL_ERROR "Unsupported Vortek shader compatibility ABI: ${ANDROID_ABI}")
+endif()
+set(vortek_compat_archive "${CMAKE_CURRENT_SOURCE_DIR}/third_party/vortek/ported/spirv-tools-${ANDROID_ABI}.tar.xz")
+file(SHA256 "${vortek_compat_archive}" vortek_compat_hash)
+if(NOT vortek_compat_hash STREQUAL vortek_compat_expected)
+    message(FATAL_ERROR "Vortek SPIRV-Tools archive checksum mismatch")
+endif()
+set(vortek_compat_root "${CMAKE_CURRENT_BINARY_DIR}/vortek-spirv-${vortek_compat_hash}")
+if(NOT EXISTS "${vortek_compat_root}/LICENSE")
+    file(MAKE_DIRECTORY "${vortek_compat_root}")
+    file(ARCHIVE_EXTRACT INPUT "${vortek_compat_archive}" DESTINATION "${vortek_compat_root}")
+endif()
+add_library(vortek_spirv_core STATIC IMPORTED)
+set_target_properties(vortek_spirv_core PROPERTIES IMPORTED_LOCATION "${vortek_compat_root}/lib/libSPIRV-Tools.a")
+add_library(vortek_spirv_opt STATIC IMPORTED)
+set_target_properties(vortek_spirv_opt PROPERTIES IMPORTED_LOCATION "${vortek_compat_root}/lib/libSPIRV-Tools-opt.a"
+    INTERFACE_INCLUDE_DIRECTORIES "${vortek_compat_root}/include"
+    INTERFACE_LINK_LIBRARIES vortek_spirv_core)

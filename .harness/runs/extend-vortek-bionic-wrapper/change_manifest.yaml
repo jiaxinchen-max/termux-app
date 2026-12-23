@@ -1,0 +1,93 @@
+{
+  "change_id": "extend-vortek-bionic-wrapper",
+  "plan_revision": 2,
+  "approach": "DirectVortekDeltaPort_ReplacesWholeWrapperStackingPlan",
+  "baseline": {
+    "head": "643ecbcec8ce753a77a001ec469f8ae52eff2eac",
+    "checkout": "DetachedHEAD_Preserved",
+    "remote_branch": "master-x11-submodule-tmp",
+    "remote_head": "643ecbcec8ce753a77a001ec469f8ae52eff2eac",
+    "remote_matches": true
+  },
+  "approval": {
+    "direction": "Approved_ExtendExistingVortek",
+    "planning": "ApprovedByUser_PortMissingVortekParts",
+    "implementation": "Implemented_DeviceAcceptancePending",
+    "protected_paths": "ApprovedWithinRevisedPlan",
+    "code_push": "AuthorizedByUser_PushCode_ToMasterX11SubmoduleTmp",
+    "apk_install": "UserManualOnly"
+  },
+  "api_docs": {
+    "status": "N/A",
+    "reason": "局部扩展Vortek纹理与shader实现，不变更HTTP API合同。"
+  },
+  "product_docs": {
+    "status": "Required",
+    "documents": [
+      "docs/product/wine-runtime.md"
+    ],
+    "planned_knowledge": "Vortek逐格式原生/CPU/GPU解码、BC6H/BC7与专项shader修正、三种Wine及设备验证边界。",
+    "consistency": {
+      "status": "Pending",
+      "evidence_path": ".harness/runs/extend-vortek-bionic-wrapper/product-consistency-evidence.json",
+      "findings_path": ".harness/runs/extend-vortek-bionic-wrapper/product-consistency-findings.yaml"
+    }
+  },
+  "source": {
+    "reference_repository": "https://github.com/leegao/bionic-vulkan-wrapper",
+    "reference_release": "v0.0.5r5",
+    "reference_commit": "c8baafbd4f4835ca103acb55ec3ac13642b6b7e3",
+    "spirv_tools_candidate_commit": "20a5b4305f22d94f78281d7fd9a185ae89590d4f",
+    "spirv_tools_build_compatibility": "RemoteStaticBuildAll4Abis_Arm64NativeLinkedAndTested",
+    "client_commit": "b1730c5def9b575672e671aee11d79ae7adc63d1",
+    "client_protocol": "termux-v1_Unchanged",
+    "research_evidence": "openspec/changes/extend-vortek-bionic-wrapper/evidence/source-research.json"
+  },
+  "protected_paths": {
+    "policy_id": "Unavailable_RepositoryPolicyFilesMissing",
+    "planned_scope": [
+      "vortek_texture_formats_and_decoders",
+      "required_shader_inspector_and_specialized_passes",
+      "directly_affected_effective_capabilities",
+      "necessary_context_resource_cleanup",
+      "native_build_and_minimal_pinned_static_dependencies"
+    ],
+    "impact": "解码精度、GPU同步、shader语义、资源清理与native体积。",
+    "verification": "可执行解码参考样例、专项SPIR-V样例、CPU/GPU图像对照、故障释放、三种Wine呈现及真实Mali专项验证。",
+    "rollback": "撤销本次局部源码和构建配置并真实重编，删除本次隔离验证目录，不修改用户游戏或已有工作。",
+    "human_approval": "ApprovedByUser_PortMissingVortekParts"
+  },
+  "removed_scope": [
+    "runtime_bionic_wrapper_stack",
+    "new_android_runtime_component",
+    "system_or_enhanced_driver_menu",
+    "new_icd_provider_adapter",
+    "broker_control_protocol_change",
+    "new_host_dependency_installation_and_binding"
+  ],
+  "data_policy": "CurrentContractOnly_NoLegacyMigrationAliasesOrFallback",
+  "preserve_existing_dirty_changes": true,
+  "build_location_policy": {
+    "static_dependencies": "RemoteComponentBuilder",
+    "apk": "LocalOnly_ActualNativeRebuild"
+  },
+  "device_validation": {
+    "mi11": "46VulkanCasesAnd12NativeFramesPassed_WineBlockedBeforeVulkan",
+    "mali": "PendingActualDevice_NotClaimedPassed"
+  },
+  "strict_gate": {
+    "status": "Unavailable",
+    "reason": "缺少Harness引导、protected-policy编号、verify.sh、OpenSpec CLI和基线规格。"
+  },
+  "verification_evidence": ".harness/runs/extend-vortek-bionic-wrapper/evidence/verification.json",
+  "implementation_review": "DirectSelfReview_NoOpenMustFix_WithValidationLimits",
+  "apk_delivery": {
+    "status": "VerifiedAnonymousApkBytes",
+    "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/e205ca9d0133432188220bb31080c921.apk",
+    "http_status": 200,
+    "content_type": "application/vnd.android.package-archive",
+    "bytes": 55410851,
+    "sha256": "236b687b65932ae2b8f09f19dcb55b3970f9f8d4ea8c211c63c8834c02217fe0",
+    "zip_magic": "504b0304"
+  }
+}

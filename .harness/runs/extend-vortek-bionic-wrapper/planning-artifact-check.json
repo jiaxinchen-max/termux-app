@@ -1,0 +1,37 @@
+{
+  "change": "extend-vortek-bionic-wrapper",
+  "planRevision": 2,
+  "scope": "PlanningOnly",
+  "newApproach": "DirectPort",
+  "requiredArtifacts": "Present",
+  "narrativeAndWhitespace": "Passed",
+  "jsonAndJsonCompatibleYamlParsing": "Passed",
+  "strictGate": "Unavailable",
+  "implementation": "NotStarted",
+  "planningFiles": [
+    {
+      "path": "openspec/changes/extend-vortek-bionic-wrapper/.openspec.yaml",
+      "sha256": "02d71e63d91683947dd85faadef351f63a5acdcebe1fe783922ce6466b748ec8"
+    },
+    {
+      "path": "openspec/changes/extend-vortek-bionic-wrapper/design.md",
+      "sha256": "16c29d32f9a6177abf5280c15e4b96ecb148fbf325ec36d5a7593f46ea970c52"
+    },
+    {
+      "path": "openspec/changes/extend-vortek-bionic-wrapper/evidence/source-research.json",
+      "sha256": "a381d7b8b1932bf4ab8389ceeb30c94a729abbf6f909ef82bf54e92c52b3b131"
+    },
+    {
+      "path": "openspec/changes/extend-vortek-bionic-wrapper/proposal.md",
+      "sha256": "8ec093bb478a4fe8a4a21c5dc03d8fcfad08871e9831fdda31c289e23f717822"
+    },
+    {
+      "path": "openspec/changes/extend-vortek-bionic-wrapper/specs/wine-vortek/spec.md",
+      "sha256": "e3b0217dd1ae671a0a7a52342383f82696034c300578277dda7adb545c52ca4d"
+    },
+    {
+      "path": "openspec/changes/extend-vortek-bionic-wrapper/tasks.md",
+      "sha256": "d73bea7748e2f349e984aeceab4400dfc02c90cb42fc78111df3298befb13852"
+    }
+  ]
+}

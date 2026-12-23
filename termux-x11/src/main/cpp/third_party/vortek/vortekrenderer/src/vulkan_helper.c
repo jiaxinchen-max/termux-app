@@ -139,7 +139,7 @@ void initVulkanDevice(VkContext* context, VkPhysicalDevice physicalDevice, VkDev
 
     if (!context->textureDecoder) context->textureDecoder = TextureDecoder_create(context, physicalDevice, device, &supportedFeatures);
     if (!context->shaderInspector) context->shaderInspector = ShaderInspector_create(context, physicalDevice, &supportedFeatures);
-    if (context->textureDecoder) context->textureDecoder->threadPool = context->threadPool;
+
 }
 
 uint32_t getMemoryTypeIndex(uint32_t typeBits, VkFlags properties) {
@@ -377,23 +377,16 @@ VkExtensionProperties* getExposedDeviceExtensionProperties(VkContext* context, V
 }
 
 void checkFormatProperties(VkPhysicalDevice physicalDevice, VkFormat format, VkFormatProperties* formatProperties) {
-    if (isCompressedFormat(format) && formatProperties->linearTilingFeatures == 0 && formatProperties->optimalTilingFeatures == 0) {
-        vulkanWrapper.vkGetPhysicalDeviceFormatProperties(physicalDevice, DECOMPRESSED_FORMAT, formatProperties);
-    }
-    else if (isFormatScaled(format)) {
-        formatProperties->bufferFeatures |= VK_FORMAT_FEATURE_VERTEX_BUFFER_BIT;
-    }
+    TextureDecoder_formatProperties(physicalDevice, format, formatProperties);
+    if (isFormatScaled(format)) formatProperties->bufferFeatures |= VK_FORMAT_FEATURE_VERTEX_BUFFER_BIT;
 }
 
-void checkImageFormatProperties(VkFormat format, VkImageType type, VkImageTiling tiling, VkImageUsageFlags usage, VkImageCreateFlags flags, VkImageFormatProperties* imageFormatProperties, VkResult* result) {
-    if (tiling == VK_IMAGE_TILING_LINEAR && type == VK_IMAGE_TYPE_2D && format == VK_FORMAT_R8G8B8A8_UNORM &&
-        usage == (VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT)) {
-        imageFormatProperties->sampleCounts = VK_SAMPLE_COUNT_8_BIT;
-        *result = VK_SUCCESS;
-    }
-
-    if (*result == VK_ERROR_FORMAT_NOT_SUPPORTED && isCompressedFormat(format)) {
-        *result = getCompressedImageFormatProperties(format, imageFormatProperties);
+void checkImageFormatProperties(VkPhysicalDevice physicalDevice, VkFormat format, VkImageType type, VkImageTiling tiling, VkImageUsageFlags usage, VkImageCreateFlags flags, VkImageFormatProperties* imageFormatProperties, VkResult* result) {
+    VkFormatProperties native = {0};
+    if (!BCFormat_get(format, NULL)) return;
+    vulkanWrapper.vkGetPhysicalDeviceFormatProperties(physicalDevice, format, &native);
+    if (!(native.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT)) {
+        *result = getCompressedImageFormatProperties(physicalDevice, format, type, tiling, usage, flags, imageFormatProperties);
     }
 }
 
@@ -431,8 +424,17 @@ void checkDeviceProperties(VkContext* context, VkPhysicalDeviceProperties* prope
     if (mapPlacedProperties) mapPlacedProperties->minPlacedMemoryMapAlignment = getpagesize();
 }
 
-void checkDeviceFeatures(VkPhysicalDeviceFeatures* features, void* pNext) {
-    features->textureCompressionBC = VK_TRUE;
+void checkDeviceFeatures(VkPhysicalDevice physicalDevice, VkPhysicalDeviceFeatures* features, void* pNext) {
+    /* Only claim the BC family when every format has a native or real sampled
+     * decoder target. ETC/ASTC are never advertised through this emulation. */
+    bool bc = true;
+    for (VkFormat format=VK_FORMAT_BC1_RGB_UNORM_BLOCK; format<=VK_FORMAT_BC7_SRGB_BLOCK; format++) {
+        VkFormatProperties props={0};
+        vulkanWrapper.vkGetPhysicalDeviceFormatProperties(physicalDevice,format,&props);
+        TextureDecoder_formatProperties(physicalDevice,format,&props);
+        if (!(props.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT)) bc=false;
+    }
+    features->textureCompressionBC = bc;
     features->depthClamp = VK_TRUE;
     features->depthBiasClamp = VK_TRUE;
     features->fillModeNonSolid = VK_TRUE;

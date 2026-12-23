@@ -1,0 +1,9 @@
+{
+  "status": "VerifiedAnonymousApkBytes",
+  "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/e205ca9d0133432188220bb31080c921.apk",
+  "http_status": 200,
+  "content_type": "application/vnd.android.package-archive",
+  "bytes": 55410851,
+  "sha256": "236b687b65932ae2b8f09f19dcb55b3970f9f8d4ea8c211c63c8834c02217fe0",
+  "zip_magic": "504b0304"
+}

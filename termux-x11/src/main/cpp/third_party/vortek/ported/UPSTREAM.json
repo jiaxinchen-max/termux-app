@@ -1,0 +1,62 @@
+{
+  "repository": "https://github.com/leegao/bionic-vulkan-wrapper",
+  "commit": "c8baafbd4f4835ca103acb55ec3ac13642b6b7e3",
+  "release": "v0.0.5r5",
+  "files": [
+    {
+      "path": "src/vulkan/wrapper/bcdec.h",
+      "sha256": "8c972cdebba2c799d8d7478fc676be6d89a95294f012985a4253d80e82d0785d"
+    },
+    {
+      "path": "src/vulkan/wrapper/bc6.comp",
+      "sha256": "a80b992c055d377e6ebef8c2c5964012a98f8419c96e40d0b01656bac847e893"
+    },
+    {
+      "path": "src/vulkan/wrapper/bc7.comp",
+      "sha256": "946395d025bbb23cb14d612fe916c262b94c45865d02d1ab1bb7c2a0344c85ac"
+    },
+    {
+      "path": "src/vulkan/wrapper/bitextract.h",
+      "sha256": "aa7bf035787973b592fc4ce77b7c202859b44a6cfcd5cddafea24acdd60d9cf7"
+    },
+    {
+      "path": "src/vulkan/wrapper/wrapper_private.h",
+      "sha256": "80c11f78a7bd434023de2eeaa9302f332933cfdd7655dbfee707523f29a6b8a6"
+    }
+  ],
+  "notes": "Original upstream hashes before local adaptations. bcdec MIT option; compute shaders MIT. wrapper_private.h is a source reference for extracted bc_luts.h only; the whole header and Mesa wrapper are not included or compiled.",
+  "spirv_tools": {
+    "repository": "https://github.com/leegao/SPIRV-Tools",
+    "commit": "20a5b4305f22d94f78281d7fd9a185ae89590d4f",
+    "archive_sha256": "270ed269bb2373ac27b7c3522d98bd574e5cc599a2bcce44e937bb322ebe2788",
+    "headers_commit": "97e96f9e9defeb4bba3cfbd034dec516671dd7a3",
+    "headers_archive_sha256": "288835eee302fc60e6833cd04df22515bd3abaab7f209f1fbd9c287663075827",
+    "ndk": "25.1.8937393",
+    "android_api": 26,
+    "stl": "c++_static",
+    "license": "Apache-2.0",
+    "dependencies": "Only pinned SPIRV-Headers; tests, executables, mimalloc, fuzz/reduce and their dependencies excluded",
+    "build": "tools/vortek/build-spirv-tools.sh",
+    "archive_sha256_arm64_v8a": "4bcba6193c730ffc78bb4b0c1c512b6f7d00713430cc3823f914d0eb58294412",
+    "other_archives": {
+      "armeabi-v7a": "d712a55b30ec40e3bd3ff1288dc3343e492862921cb41105e72e4493e0953618",
+      "x86_64": "b9dc7f945aef33a1b9362374360dce2dd4f6f007404c5a647231e14108d008b6",
+      "x86": "de9f602a44ecc580ee10a3057638596d1ffb23733a6ade968031b726d254751e"
+    }
+  },
+  "local_changes": [
+    "BC6/7 storage-buffer output keeps original linear/sRGB bytes and HDR halves",
+    "All workgroup invocations reach the shared-memory barrier, including edge pixels",
+    "Reserved modes decode zero, not diagnostic colors",
+    "Only BC6/7 GPU decoders integrated; BC1-5 CPU decoder remains available",
+    "LUTs extracted from wrapper_private.h; whole Mesa wrapper not linked",
+    "BC4/5 SNORM endpoint casts explicitly use signed char on ARM"
+  ],
+  "generated_inputs": [
+    {
+      "path": "compute_shader_mode.h",
+      "sha256": "700616096c83d49c5275e7da88f8094d3086094857f0f2726a3851b327d7f0f6",
+      "origin": "Upstream build-generated default, not a tracked release file; contains only a commented-out USE_IMAGE_VIEW_OUTPUT define, selecting storage-buffer output."
+    }
+  ]
+}

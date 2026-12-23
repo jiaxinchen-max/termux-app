@@ -1,0 +1,840 @@
+PREPARE_PREFIX_native
+PREPARE_PREFIX_proot
+PREPARE_PREFIX_hangover
+TEST_WINE mode=native bits=i686 dxvk=1.10.3
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Wine64 detected, WINEPRELOADRESERVE=""
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] WINE prereserve of 0x10000:0x8000 done
+[BOX64] WINE prereserve of 0x110000:0x30000000 done
+[BOX64] WINE prereserve of 0x7f000000:0x3000000 done
+[BOX64] Detected running wine with "wined3d-i686.exe"
+[BOX64] Counted 56 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/data/data/com.termux/files/usr/bin/:/system/bin/
+[BOX64] Looking for /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wine
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_DYNAREC_BIGBLOCK=2
+	BOX64_DYNAREC_FASTNAN=1
+	BOX64_DYNAREC_FASTROUND=0
+	BOX64_DYNAREC_FORWARD=128
+	BOX64_DYNAREC_SAFEFLAGS=2
+	BOX64_DYNAREC_STRONGMEM=0
+	BOX64_DYNAREC_X87DOUBLE=1
+	BOX64_LD_LIBRARY_PATH=/data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/lib/x86_64-linux-gnu:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib/wine/x86_64-unix:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib:/data/data/com.termux/files/usr/glibc/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+	BOX64_DYNAREC_CALLRET=0
+[BOX64] argv[1]="/data/data/com.termux/files/home/.vortek-verification-20261223/probes/wined3d-i686.exe"
+[BOX64] Rename process to "wine"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+[BOX64] Using emulated /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/../lib/wine/x86_64-unix/ntdll.so
+[BOX64] Using emulated /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/lib/x86_64-linux-gnu/libgcc_s.so.1
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Wine preloader detected, loading "/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wine" directly
+[BOX64] Wine64 detected, WINEPRELOADRESERVE=""
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] WINE prereserve of 0x10000:0x8000 done
+[BOX64] WINE prereserve of 0x110000:0x30000000 done
+[BOX64] WINE prereserve of 0x7f000000:0x3000000 done
+[BOX64] Detected running wine with "wined3d-i686.exe"
+[BOX64] Counted 58 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/data/data/com.termux/files/usr/bin/:/system/bin/
+[BOX64] Looking for /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wine
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_DYNAREC_BIGBLOCK=2
+	BOX64_DYNAREC_FASTNAN=1
+	BOX64_DYNAREC_FASTROUND=0
+	BOX64_DYNAREC_FORWARD=128
+	BOX64_DYNAREC_SAFEFLAGS=2
+	BOX64_DYNAREC_STRONGMEM=0
+	BOX64_DYNAREC_X87DOUBLE=1
+	BOX64_LD_LIBRARY_PATH=/data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/lib/x86_64-linux-gnu:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib/wine/x86_64-unix:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib:/data/data/com.termux/files/usr/glibc/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+	BOX64_DYNAREC_CALLRET=0
+[BOX64] argv[1]="/data/data/com.termux/files/home/.vortek-verification-20261223/probes/wined3d-i686.exe"
+[BOX64] Rename process to "wine"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+[BOX64] Using emulated /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/../lib/wine/x86_64-unix/ntdll.so
+[BOX64] Using emulated /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/lib/x86_64-linux-gnu/libgcc_s.so.1
+[BOX64] posix_spawn(0x7e7a4dddec, "/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wineserver", (nil), (nil), 0x7e7a4dddf0["/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wineserver", "", ...], 0x7e7a4de278), IsX64=1, IsX86=0 IsScript=0 IsPython=0 envp is context->envv
+[BOX64]  => posix_spawn(0x7e7a4dddec, "/data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64", (nil), (nil), 0x7fd156c560 ["/data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64", "/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wineserver", ""...:1], 0x7fd156ce40)
+[BOX64] posix_spawn returned 0
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] Counted 58 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/data/data/com.termux/files/usr/bin/:/system/bin/
+[BOX64] Looking for /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wineserver
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_DYNAREC_BIGBLOCK=2
+	BOX64_DYNAREC_FASTNAN=1
+	BOX64_DYNAREC_FASTROUND=0
+	BOX64_DYNAREC_FORWARD=128
+	BOX64_DYNAREC_SAFEFLAGS=2
+	BOX64_DYNAREC_STRONGMEM=0
+	BOX64_DYNAREC_X87DOUBLE=1
+	BOX64_LD_LIBRARY_PATH=/data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/lib/x86_64-linux-gnu:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib/wine/x86_64-unix:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib:/data/data/com.termux/files/usr/glibc/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+	BOX64_DYNAREC_CALLRET=0
+[BOX64] Rename process to "wineserver"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Wine preloader detected, loading "/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wine" directly
+[BOX64] Wine64 detected, WINEPRELOADRESERVE="140000000-14008a000"
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] WINE prereserve of 0x10000:0x8000 done
+[BOX64] WINE prereserve of 0x110000:0x30000000 done
+[BOX64] WINE prereserve of 0x7f000000:0x3000000 done
+[BOX64] WINE prereserve of 0x140000000:0x14008a000 done
+[BOX64] Detected running wine with "wineboot.exe"
+[BOX64] Counted 60 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/data/data/com.termux/files/usr/bin/:/system/bin/
+[BOX64] Looking for /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wine
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_DYNAREC_BIGBLOCK=2
+	BOX64_DYNAREC_FASTNAN=1
+	BOX64_DYNAREC_FASTROUND=0
+	BOX64_DYNAREC_FORWARD=128
+	BOX64_DYNAREC_SAFEFLAGS=2
+	BOX64_DYNAREC_STRONGMEM=0
+	BOX64_DYNAREC_X87DOUBLE=1
+	BOX64_LD_LIBRARY_PATH=/data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/lib/x86_64-linux-gnu:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib/wine/x86_64-unix:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib:/data/data/com.termux/files/usr/glibc/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+	BOX64_DYNAREC_CALLRET=0
+[BOX64] argv[1]="C:\windows\system32\wineboot.exe"
+[BOX64] argv[2]="--init"
+[BOX64] Rename process to "wine"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+[BOX64] Using emulated /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/../lib/wine/x86_64-unix/ntdll.so
+[BOX64] Using emulated /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/lib/x86_64-linux-gnu/libgcc_s.so.1
+free(): invalid pointer
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x323e04) [0x6060167e04]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x37281c) [0x60601b681c]
+[BOX64] NativeBT: linux-vdso.so.1(__kernel_rt_sigreturn+0) [0x7e8a1015d0]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x8cf28) [0x7e89f8cf28]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(gsignal+0x28) [0x7e89f38ac8]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(abort+0x28) [0x7e89f228b8]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x7ff54) [0x7e89f7ff54]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x984a4) [0x7e89f984a4]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x984c0) [0x7e89f984c0]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0xf1128) [0x7e89ff1128]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(__mprotect+0x7c) [0x7e89ff125c]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(my_mprotect+0x7c) [0x60609000fc]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x3bcc80) [0x6060200c80]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0xbe6a68) [0x6060a2aa68]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x33e950) [0x6060182950]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(my___libc_start_main+0x24c) [0x60601941ac]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x3c9360) [0x606020d360]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0xbe6a68) [0x6060a2aa68]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x33e950) [0x6060182950]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x3337c4) [0x60601777c4]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x323be8) [0x6060167be8]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x23094) [0x7e89f23094]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(__libc_start_main+0xa0) [0x7e89f23200]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(_start+0x30) [0x6060167c70]
+[BOX64] EmulatedBT: box64(__mprotect+0) [0x60030fa0]
+[BOX64] EmulatedBT: /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/../lib/wine/x86_64-unix/ntdll.so(set_vprot+de) [0x3f0006207e]
+[BOX64] EmulatedBT: ??? [0x13]
+[BOX64] 12930|SIGABRT @0x7e89f8cf28 (__mprotect) (x64pc=0x60030fb3/"box64/__mprotect + 0x13", rsp=0x7e89d2cc18, stack=0x7e89530000:0x7e89d30000 own=(nil) fp=0x6c000), for accessing 0x283200003282 (code=-6/prot=0), db=(nil)((nil):(nil)/(nil):(nil)/???:clean, hash:0/0) handler=(nil)
+RSP-0x20:0x0000000000000021 RSP-0x18:0x0000000000000001 RSP-0x10:0x0000000060080150 RSP-0x08:0x0000000000000028
+RSP+0x00:0x0000003f0006207e RSP+0x08:0x0000000000000013 RSP+0x10:0x0000000000000000 RSP+0x18:0x0000007e89d2cf60
+RAX:0x0000000000000000 RCX:0x0000000000000005 RDX:0x0000000000000005 RBX:0x000000027fcc1000 
+RSP:0x0000007e89d2cc18 RBP:0x000000000006c000 RSI:0x000000000006c000 RDI:0x000000027fcc1000 
+ R8:0x000000000000a318  R9:0x000000027fd68188 R10:0x000000006ffe8fc2 R11:0x00000000003c4000 
+R12:0x0000000000000025 R13:0x0000000000000005 R14:0x0000000060080150 R15:0x000000027fcc0080 
+ES:0x002b CS:0x0033 SS:0x002b DS:0x002b FS:0x0000 GS:0x0000 FSBASE=0x6087d6ba90 GSBASE=(nil)
+
+0024:err:environ:run_wineboot failed to start wineboot 1
+0024:err:environ:init_peb starting L"Z:\\home\\.vortek-verification-20261223\\probes\\wined3d-i686.exe" in experimental wow64 mode
+free(): invalid pointer
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x323e04) [0x5ca9605e04]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x37281c) [0x5ca965481c]
+[BOX64] NativeBT: linux-vdso.so.1(__kernel_rt_sigreturn+0) [0x7e7a8ae5d0]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x8cf28) [0x7e7a73cf28]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(gsignal+0x28) [0x7e7a6e8ac8]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(abort+0x28) [0x7e7a6d28b8]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x7ff54) [0x7e7a72ff54]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x984a4) [0x7e7a7484a4]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x984c0) [0x7e7a7484c0]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0xf1128) [0x7e7a7a1128]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(__mprotect+0x7c) [0x7e7a7a125c]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(my_mprotect+0x7c) [0x5ca9d9e0fc]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x3bcc80) [0x5ca969ec80]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0xbe6a68) [0x5ca9ec8a68]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x33e950) [0x5ca9620950]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(my___libc_start_main+0x24c) [0x5ca96321ac]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x3c9360) [0x5ca96ab360]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0xbe6a68) [0x5ca9ec8a68]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x33e950) [0x5ca9620950]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x3337c4) [0x5ca96157c4]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x323be8) [0x5ca9605be8]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x23094) [0x7e7a6d3094]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(__libc_start_main+0xa0) [0x7e7a6d3200]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(_start+0x30) [0x5ca9605c70]
+[BOX64] EmulatedBT: box64(__mprotect+0) [0x60030fa0]
+[BOX64] EmulatedBT: /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/../lib/wine/x86_64-unix/ntdll.so(set_vprot+de) [0x3f0006207e]
+[BOX64] EmulatedBT: ??? [0x13]
+[BOX64] 12924|SIGABRT @0x7e7a73cf28 (__mprotect) (x64pc=0x60030fb3/"box64/__mprotect + 0x13", rsp=0x7e7a4dcc38, stack=0x7e79ce0000:0x7e7a4e0000 own=(nil) fp=0x6c000), for accessing 0x28320000327c (code=-6/prot=0), db=(nil)((nil):(nil)/(nil):(nil)/???:clean, hash:0/0) handler=(nil)
+RSP-0x20:0x0000000000000021 RSP-0x18:0x0000000000000001 RSP-0x10:0x00000000600801c0 RSP-0x08:0x0000000000000028
+RSP+0x00:0x0000003f0006207e RSP+0x08:0x0000000000000013 RSP+0x10:0x0000000000000000 RSP+0x18:0x0000007e7a4dcf80
+RAX:0x0000000000000000 RCX:0x0000000000000005 RDX:0x0000000000000005 RBX:0x0000007fffc21000 
+RSP:0x0000007e7a4dcc38 RBP:0x000000000006c000 RSI:0x000000000006c000 RDI:0x0000007fffc21000 
+ R8:0x000000000000a318  R9:0x0000007fffcc8188 R10:0x000000006ffe8fc2 R11:0x00000000003c4000 
+R12:0x0000000000000025 R13:0x0000000000000005 R14:0x00000000600801c0 R15:0x0000007fffc20080 
+ES:0x002b CS:0x0033 SS:0x002b DS:0x002b FS:0x0000 GS:0x0000 FSBASE=0x5ce56b7a00 GSBASE=(nil)
+
+Aborted 
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] Counted 56 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/data/data/com.termux/files/usr/bin/:/system/bin/
+[BOX64] Looking for /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wineserver
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_DYNAREC_BIGBLOCK=2
+	BOX64_DYNAREC_FASTNAN=1
+	BOX64_DYNAREC_FASTROUND=0
+	BOX64_DYNAREC_FORWARD=128
+	BOX64_DYNAREC_SAFEFLAGS=2
+	BOX64_DYNAREC_STRONGMEM=0
+	BOX64_DYNAREC_X87DOUBLE=1
+	BOX64_LD_LIBRARY_PATH=/data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/lib/x86_64-linux-gnu:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib/wine/x86_64-unix:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib:/data/data/com.termux/files/usr/glibc/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+	BOX64_DYNAREC_CALLRET=0
+[BOX64] argv[1]="-k"
+[BOX64] Rename process to "wineserver"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+TEST_WINE_EXIT mode=native bits=i686 dxvk=1.10.3 rc=134
+TEST_WINE mode=native bits=x86_64 dxvk=1.10.3
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Wine64 detected, WINEPRELOADRESERVE=""
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] WINE prereserve of 0x10000:0x8000 done
+[BOX64] WINE prereserve of 0x110000:0x30000000 done
+[BOX64] WINE prereserve of 0x7f000000:0x3000000 done
+[BOX64] Detected running wine with "wined3d-x86_64.exe"
+[BOX64] Counted 56 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/data/data/com.termux/files/usr/bin/:/system/bin/
+[BOX64] Looking for /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wine
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_DYNAREC_BIGBLOCK=2
+	BOX64_DYNAREC_FASTNAN=1
+	BOX64_DYNAREC_FASTROUND=0
+	BOX64_DYNAREC_FORWARD=128
+	BOX64_DYNAREC_SAFEFLAGS=2
+	BOX64_DYNAREC_STRONGMEM=0
+	BOX64_DYNAREC_X87DOUBLE=1
+	BOX64_LD_LIBRARY_PATH=/data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/lib/x86_64-linux-gnu:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib/wine/x86_64-unix:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib:/data/data/com.termux/files/usr/glibc/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+	BOX64_DYNAREC_CALLRET=0
+[BOX64] argv[1]="/data/data/com.termux/files/home/.vortek-verification-20261223/probes/wined3d-x86_64.exe"
+[BOX64] Rename process to "wine"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+[BOX64] Using emulated /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/../lib/wine/x86_64-unix/ntdll.so
+[BOX64] Using emulated /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/lib/x86_64-linux-gnu/libgcc_s.so.1
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Wine preloader detected, loading "/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wine" directly
+[BOX64] Wine64 detected, WINEPRELOADRESERVE=""
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] WINE prereserve of 0x10000:0x8000 done
+[BOX64] WINE prereserve of 0x110000:0x30000000 done
+[BOX64] WINE prereserve of 0x7f000000:0x3000000 done
+[BOX64] Detected running wine with "wined3d-x86_64.exe"
+[BOX64] Counted 58 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/data/data/com.termux/files/usr/bin/:/system/bin/
+[BOX64] Looking for /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wine
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_DYNAREC_BIGBLOCK=2
+	BOX64_DYNAREC_FASTNAN=1
+	BOX64_DYNAREC_FASTROUND=0
+	BOX64_DYNAREC_FORWARD=128
+	BOX64_DYNAREC_SAFEFLAGS=2
+	BOX64_DYNAREC_STRONGMEM=0
+	BOX64_DYNAREC_X87DOUBLE=1
+	BOX64_LD_LIBRARY_PATH=/data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/lib/x86_64-linux-gnu:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib/wine/x86_64-unix:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib:/data/data/com.termux/files/usr/glibc/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+	BOX64_DYNAREC_CALLRET=0
+[BOX64] argv[1]="/data/data/com.termux/files/home/.vortek-verification-20261223/probes/wined3d-x86_64.exe"
+[BOX64] Rename process to "wine"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+[BOX64] Using emulated /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/../lib/wine/x86_64-unix/ntdll.so
+[BOX64] Using emulated /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/lib/x86_64-linux-gnu/libgcc_s.so.1
+[BOX64] posix_spawn(0x753d1addec, "/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wineserver", (nil), (nil), 0x753d1addf0["/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wineserver", "", ...], 0x753d1ae278), IsX64=1, IsX86=0 IsScript=0 IsPython=0 envp is context->envv
+[BOX64]  => posix_spawn(0x753d1addec, "/data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64", (nil), (nil), 0x7fcbc0e890 ["/data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64", "/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wineserver", ""...:1], 0x7fcbc0f170)
+[BOX64] posix_spawn returned 0
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] Counted 58 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/data/data/com.termux/files/usr/bin/:/system/bin/
+[BOX64] Looking for /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wineserver
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_DYNAREC_BIGBLOCK=2
+	BOX64_DYNAREC_FASTNAN=1
+	BOX64_DYNAREC_FASTROUND=0
+	BOX64_DYNAREC_FORWARD=128
+	BOX64_DYNAREC_SAFEFLAGS=2
+	BOX64_DYNAREC_STRONGMEM=0
+	BOX64_DYNAREC_X87DOUBLE=1
+	BOX64_LD_LIBRARY_PATH=/data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/lib/x86_64-linux-gnu:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib/wine/x86_64-unix:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib:/data/data/com.termux/files/usr/glibc/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+	BOX64_DYNAREC_CALLRET=0
+[BOX64] Rename process to "wineserver"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Wine preloader detected, loading "/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wine" directly
+[BOX64] Wine64 detected, WINEPRELOADRESERVE="140000000-14008a000"
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] WINE prereserve of 0x10000:0x8000 done
+[BOX64] WINE prereserve of 0x110000:0x30000000 done
+[BOX64] WINE prereserve of 0x7f000000:0x3000000 done
+[BOX64] WINE prereserve of 0x140000000:0x14008a000 done
+[BOX64] Detected running wine with "wineboot.exe"
+[BOX64] Counted 60 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/data/data/com.termux/files/usr/bin/:/system/bin/
+[BOX64] Looking for /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wine
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_DYNAREC_BIGBLOCK=2
+	BOX64_DYNAREC_FASTNAN=1
+	BOX64_DYNAREC_FASTROUND=0
+	BOX64_DYNAREC_FORWARD=128
+	BOX64_DYNAREC_SAFEFLAGS=2
+	BOX64_DYNAREC_STRONGMEM=0
+	BOX64_DYNAREC_X87DOUBLE=1
+	BOX64_LD_LIBRARY_PATH=/data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/lib/x86_64-linux-gnu:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib/wine/x86_64-unix:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib:/data/data/com.termux/files/usr/glibc/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+	BOX64_DYNAREC_CALLRET=0
+[BOX64] argv[1]="C:\windows\system32\wineboot.exe"
+[BOX64] argv[2]="--init"
+[BOX64] Rename process to "wine"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+[BOX64] Using emulated /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/../lib/wine/x86_64-unix/ntdll.so
+[BOX64] Using emulated /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/lib/x86_64-linux-gnu/libgcc_s.so.1
+free(): invalid pointer
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x323e04) [0x5db17d7e04]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x37281c) [0x5db182681c]
+[BOX64] NativeBT: linux-vdso.so.1(__kernel_rt_sigreturn+0) [0x7f534465d0]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x8cf28) [0x7f532ccf28]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(gsignal+0x28) [0x7f53278ac8]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(abort+0x28) [0x7f532628b8]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x7ff54) [0x7f532bff54]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x984a4) [0x7f532d84a4]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x984c0) [0x7f532d84c0]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0xf1128) [0x7f53331128]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(__mprotect+0x7c) [0x7f5333125c]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(my_mprotect+0x7c) [0x5db1f700fc]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x3bcc80) [0x5db1870c80]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0xbe6a68) [0x5db209aa68]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x33e950) [0x5db17f2950]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(my___libc_start_main+0x24c) [0x5db18041ac]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x3c9360) [0x5db187d360]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0xbe6a68) [0x5db209aa68]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x33e950) [0x5db17f2950]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x3337c4) [0x5db17e77c4]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x323be8) [0x5db17d7be8]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x23094) [0x7f53263094]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(__libc_start_main+0xa0) [0x7f53263200]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(_start+0x30) [0x5db17d7c70]
+[BOX64] EmulatedBT: box64(__mprotect+0) [0x60030fa0]
+[BOX64] EmulatedBT: /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/../lib/wine/x86_64-unix/ntdll.so(set_vprot+de) [0x3f0006207e]
+[BOX64] EmulatedBT: ??? [0x13]
+[BOX64] 12944|SIGABRT @0x7f532ccf28 (__mprotect) (x64pc=0x60030fb3/"box64/__mprotect + 0x13", rsp=0x7f5306cc18, stack=0x7f52870000:0x7f53070000 own=(nil) fp=0x6c000), for accessing 0x283200003290 (code=-6/prot=0), db=(nil)((nil):(nil)/(nil):(nil)/???:clean, hash:0/0) handler=(nil)
+RSP-0x20:0x0000000000000021 RSP-0x18:0x0000000000000001 RSP-0x10:0x0000000060080150 RSP-0x08:0x0000000000000028
+RSP+0x00:0x0000003f0006207e RSP+0x08:0x0000000000000013 RSP+0x10:0x0000000000000000 RSP+0x18:0x0000007f5306cf60
+RAX:0x0000000000000000 RCX:0x0000000000000005 RDX:0x0000000000000005 RBX:0x000000027fcc1000 
+RSP:0x0000007f5306cc18 RBP:0x000000000006c000 RSI:0x000000000006c000 RDI:0x000000027fcc1000 
+ R8:0x000000000000a318  R9:0x000000027fd68188 R10:0x000000006ffe8fc2 R11:0x00000000003c4000 
+R12:0x0000000000000025 R13:0x0000000000000005 R14:0x0000000060080150 R15:0x000000027fcc0080 
+ES:0x002b CS:0x0033 SS:0x002b DS:0x002b FS:0x0000 GS:0x0000 FSBASE=0x5dc575da90 GSBASE=(nil)
+
+0024:err:environ:run_wineboot failed to start wineboot 1
+free(): invalid pointer
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x323e04) [0x568c6c2e04]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x37281c) [0x568c71181c]
+[BOX64] NativeBT: linux-vdso.so.1(__kernel_rt_sigreturn+0) [0x753d5785d0]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x8cf28) [0x753d40cf28]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(gsignal+0x28) [0x753d3b8ac8]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(abort+0x28) [0x753d3a28b8]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x7ff54) [0x753d3fff54]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x984a4) [0x753d4184a4]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x984c0) [0x753d4184c0]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0xf1128) [0x753d471128]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(__mprotect+0x7c) [0x753d47125c]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(my_mprotect+0x7c) [0x568ce5b0fc]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x3bcc80) [0x568c75bc80]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0xbe6a68) [0x568cf85a68]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x33e950) [0x568c6dd950]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(my___libc_start_main+0x24c) [0x568c6ef1ac]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x3c9360) [0x568c768360]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0xbe6a68) [0x568cf85a68]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x33e950) [0x568c6dd950]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x3337c4) [0x568c6d27c4]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(+0x323be8) [0x568c6c2be8]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(+0x23094) [0x753d3a3094]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/lib/libc.so.6(__libc_start_main+0xa0) [0x753d3a3200]
+[BOX64] NativeBT: /data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/bin/box64(_start+0x30) [0x568c6c2c70]
+[BOX64] EmulatedBT: box64(__mprotect+0) [0x60030fa0]
+[BOX64] EmulatedBT: /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/../lib/wine/x86_64-unix/ntdll.so(set_vprot+de) [0x3f0006207e]
+[BOX64] EmulatedBT: ??? [0x13]
+[BOX64] 12939|SIGABRT @0x753d40cf28 (__mprotect) (x64pc=0x60030fb3/"box64/__mprotect + 0x13", rsp=0x753d1acc38, stack=0x753c9b0000:0x753d1b0000 own=(nil) fp=0x6c000), for accessing 0x28320000328b (code=-6/prot=0), db=(nil)((nil):(nil)/(nil):(nil)/???:clean, hash:0/0) handler=(nil)
+RSP-0x20:0x0000000000000021 RSP-0x18:0x0000000000000001 RSP-0x10:0x0000000060080150 RSP-0x08:0x0000000000000028
+RSP+0x00:0x0000003f0006207e RSP+0x08:0x0000000000000013 RSP+0x10:0x0000000000000000 RSP+0x18:0x000000753d1acf80
+RAX:0x0000000000000000 RCX:0x0000000000000005 RDX:0x0000000000000005 RBX:0x0000007fffc21000 
+RSP:0x000000753d1acc38 RBP:0x000000000006c000 RSI:0x000000000006c000 RDI:0x0000007fffc21000 
+ R8:0x000000000000a318  R9:0x0000007fffcc8188 R10:0x000000006ffe8fc2 R11:0x00000000003c4000 
+R12:0x0000000000000025 R13:0x0000000000000005 R14:0x0000000060080150 R15:0x0000007fffc20080 
+ES:0x002b CS:0x0033 SS:0x002b DS:0x002b FS:0x0000 GS:0x0000 FSBASE=0x569006aa10 GSBASE=(nil)
+
+Aborted 
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] Counted 56 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/data/data/com.termux/files/usr/bin/:/system/bin/
+[BOX64] Looking for /data/data/com.termux/files/usr/glibc/glibc_wine_10.0/bin/wineserver
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_DYNAREC_BIGBLOCK=2
+	BOX64_DYNAREC_FASTNAN=1
+	BOX64_DYNAREC_FASTROUND=0
+	BOX64_DYNAREC_FORWARD=128
+	BOX64_DYNAREC_SAFEFLAGS=2
+	BOX64_DYNAREC_STRONGMEM=0
+	BOX64_DYNAREC_X87DOUBLE=1
+	BOX64_LD_LIBRARY_PATH=/data/data/com.termux/files/usr/glibc/components/glibc_box64_0.4.4/lib/x86_64-linux-gnu:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib/wine/x86_64-unix:/data/data/com.termux/files/usr/glibc/glibc_wine_10.0/lib:/data/data/com.termux/files/usr/glibc/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+	BOX64_DYNAREC_CALLRET=0
+[BOX64] argv[1]="-k"
+[BOX64] Rename process to "wineserver"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+TEST_WINE_EXIT mode=native bits=x86_64 dxvk=1.10.3 rc=134
+TEST_WINE mode=proot bits=i686 dxvk=1.10.3
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Wine64 detected, WINEPRELOADRESERVE=""
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] Warning, program break not found
+[BOX64] WINE prereserve of 0x10000:0x8000 done
+[BOX64] WINE prereserve of 0x7f000000:0x3000000 done
+[BOX64] Detected running wine with "wined3d-i686.exe"
+[BOX64] Counted 29 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/usr/bin/:/bin/
+[BOX64] Looking for /opt/vortek-test-wine/bin/wine64
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_LD_LIBRARY_PATH=/opt/vortek-test-box64/lib/x86_64-linux-gnu:/opt/vortek-test-wine/lib/wine/x86_64-unix:/opt/vortek-test-wine/lib:/usr/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+[BOX64] argv[1]="/opt/vortek-test/probes/wined3d-i686.exe"
+[BOX64] Rename process to "wine64"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+[BOX64] Using emulated /opt/vortek-test-wine/bin/../lib/wine/x86_64-unix/ntdll.so
+[BOX64] Using emulated /opt/vortek-test-box64/lib/x86_64-linux-gnu/libgcc_s.so.1
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Wine64 detected, WINEPRELOADRESERVE=""
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] Warning, program break not found
+[BOX64] WINE prereserve of 0x10000:0x8000 done
+[BOX64] WINE prereserve of 0x7f000000:0x3000000 done
+[BOX64] Detected running wine with "wined3d-i686.exe"
+[BOX64] Counted 31 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/usr/bin/:/bin/
+[BOX64] Looking for /opt/vortek-test-wine/bin/wine64
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_LD_LIBRARY_PATH=/opt/vortek-test-box64/lib/x86_64-linux-gnu:/opt/vortek-test-wine/lib/wine/x86_64-unix:/opt/vortek-test-wine/lib:/usr/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+[BOX64] argv[1]="/opt/vortek-test/probes/wined3d-i686.exe"
+[BOX64] Rename process to "wine64"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+[BOX64] Using emulated /opt/vortek-test-wine/bin/../lib/wine/x86_64-unix/ntdll.so
+[BOX64] Using emulated /opt/vortek-test-box64/lib/x86_64-linux-gnu/libgcc_s.so.1
+[BOX64] posix_spawn(0x7d54eff54c, "/opt/vortek-test-wine/bin/wineserver", (nil), (nil), 0x7d54eff550["/opt/vortek-test-wine/bin/wineserver", "", ...], 0x7d54eff910), IsX64=1, IsX86=0 IsScript=0 IsPython=0 envp is context->envv
+[BOX64]  => posix_spawn(0x7d54eff54c, "/opt/vortek-test-box64/bin/box64", (nil), (nil), 0x7ff66b83e0 ["/opt/vortek-test-box64/bin/box64", "/opt/vortek-test-wine/bin/wineserver", ""...:1], 0x7ff66b8cb8)
+[BOX64] posix_spawn returned 0
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] Warning, program break not found
+[BOX64] Counted 31 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/usr/bin/:/bin/
+[BOX64] Looking for /opt/vortek-test-wine/bin/wineserver
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_LD_LIBRARY_PATH=/opt/vortek-test-box64/lib/x86_64-linux-gnu:/opt/vortek-test-wine/lib/wine/x86_64-unix:/opt/vortek-test-wine/lib:/usr/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+[BOX64] Rename process to "wineserver"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Wine64 detected, WINEPRELOADRESERVE="140000000-140034000"
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] Warning, program break not found
+[BOX64] WINE prereserve of 0x10000:0x8000 done
+[BOX64] Warning, prereserve of 0x110000:0x30000000 is not free
+[BOX64] WINE prereserve of 0x7f000000:0x3000000 done
+[BOX64] WINE prereserve of 0x140000000:0x140034000 done
+[BOX64] Detected running wine with "wineboot.exe"
+[BOX64] Counted 33 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/usr/bin/:/bin/
+[BOX64] Looking for /opt/vortek-test-wine/bin/wine64
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_LD_LIBRARY_PATH=/opt/vortek-test-box64/lib/x86_64-linux-gnu:/opt/vortek-test-wine/lib/wine/x86_64-unix:/opt/vortek-test-wine/lib:/usr/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+[BOX64] argv[1]="C:\windows\system32\wineboot.exe"
+[BOX64] argv[2]="--init"
+[BOX64] Rename process to "wine64"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+[BOX64] Using emulated /opt/vortek-test-wine/bin/../lib/wine/x86_64-unix/ntdll.so
+[BOX64] Using emulated /opt/vortek-test-box64/lib/x86_64-linux-gnu/libgcc_s.so.1
+002c:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .text, noexec filesystem?
+002c:err:virtual:virtual_setup_exception stack overflow 1344 bytes addr 0x27ff8f71c stack 0x7fff0ac0 (0x7fff0000-0x7fff1000-0x801f0000)
+0024:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .text, noexec filesystem?
+0024:err:virtual:virtual_setup_exception stack overflow 1344 bytes addr 0x7ffff3f71c stack 0x7fff0ac0 (0x7fff0000-0x7fff1000-0x801f0000)
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] Warning, program break not found
+[BOX64] Counted 29 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/usr/bin/:/bin/
+[BOX64] Looking for /opt/vortek-test-wine/bin/wineserver
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_LD_LIBRARY_PATH=/opt/vortek-test-box64/lib/x86_64-linux-gnu:/opt/vortek-test-wine/lib/wine/x86_64-unix:/opt/vortek-test-wine/lib:/usr/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+[BOX64] argv[1]="-k"
+[BOX64] Rename process to "wineserver"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+TEST_WINE_EXIT mode=proot bits=i686 dxvk=1.10.3 rc=1
+TEST_WINE mode=proot bits=x86_64 dxvk=1.10.3
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Wine64 detected, WINEPRELOADRESERVE=""
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] Warning, program break not found
+[BOX64] WINE prereserve of 0x10000:0x8000 done
+[BOX64] WINE prereserve of 0x7f000000:0x3000000 done
+[BOX64] Detected running wine with "wined3d-x86_64.exe"
+[BOX64] Counted 29 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/usr/bin/:/bin/
+[BOX64] Looking for /opt/vortek-test-wine/bin/wine64
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_LD_LIBRARY_PATH=/opt/vortek-test-box64/lib/x86_64-linux-gnu:/opt/vortek-test-wine/lib/wine/x86_64-unix:/opt/vortek-test-wine/lib:/usr/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+[BOX64] argv[1]="/opt/vortek-test/probes/wined3d-x86_64.exe"
+[BOX64] Rename process to "wine64"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+[BOX64] Using emulated /opt/vortek-test-wine/bin/../lib/wine/x86_64-unix/ntdll.so
+[BOX64] Using emulated /opt/vortek-test-box64/lib/x86_64-linux-gnu/libgcc_s.so.1
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Wine64 detected, WINEPRELOADRESERVE=""
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] Warning, program break not found
+[BOX64] WINE prereserve of 0x10000:0x8000 done
+[BOX64] WINE prereserve of 0x7f000000:0x3000000 done
+[BOX64] Detected running wine with "wined3d-x86_64.exe"
+[BOX64] Counted 31 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/usr/bin/:/bin/
+[BOX64] Looking for /opt/vortek-test-wine/bin/wine64
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_LD_LIBRARY_PATH=/opt/vortek-test-box64/lib/x86_64-linux-gnu:/opt/vortek-test-wine/lib/wine/x86_64-unix:/opt/vortek-test-wine/lib:/usr/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+[BOX64] argv[1]="/opt/vortek-test/probes/wined3d-x86_64.exe"
+[BOX64] Rename process to "wine64"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+[BOX64] Using emulated /opt/vortek-test-wine/bin/../lib/wine/x86_64-unix/ntdll.so
+[BOX64] Using emulated /opt/vortek-test-box64/lib/x86_64-linux-gnu/libgcc_s.so.1
+[BOX64] posix_spawn(0x75f72cf54c, "/opt/vortek-test-wine/bin/wineserver", (nil), (nil), 0x75f72cf550["/opt/vortek-test-wine/bin/wineserver", "", ...], 0x75f72cf910), IsX64=1, IsX86=0 IsScript=0 IsPython=0 envp is context->envv
+[BOX64]  => posix_spawn(0x75f72cf54c, "/opt/vortek-test-box64/bin/box64", (nil), (nil), 0x7fcbbb3230 ["/opt/vortek-test-box64/bin/box64", "/opt/vortek-test-wine/bin/wineserver", ""...:1], 0x7fcbbb3b08)
+[BOX64] posix_spawn returned 0
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] Warning, program break not found
+[BOX64] Counted 31 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/usr/bin/:/bin/
+[BOX64] Looking for /opt/vortek-test-wine/bin/wineserver
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_LD_LIBRARY_PATH=/opt/vortek-test-box64/lib/x86_64-linux-gnu:/opt/vortek-test-wine/lib/wine/x86_64-unix:/opt/vortek-test-wine/lib:/usr/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+[BOX64] Rename process to "wineserver"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Wine64 detected, WINEPRELOADRESERVE="140000000-140034000"
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] Warning, program break not found
+[BOX64] WINE prereserve of 0x10000:0x8000 done
+[BOX64] Warning, prereserve of 0x110000:0x30000000 is not free
+[BOX64] WINE prereserve of 0x7f000000:0x3000000 done
+[BOX64] WINE prereserve of 0x140000000:0x140034000 done
+[BOX64] Detected running wine with "wineboot.exe"
+[BOX64] Counted 33 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/usr/bin/:/bin/
+[BOX64] Looking for /opt/vortek-test-wine/bin/wine64
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_LD_LIBRARY_PATH=/opt/vortek-test-box64/lib/x86_64-linux-gnu:/opt/vortek-test-wine/lib/wine/x86_64-unix:/opt/vortek-test-wine/lib:/usr/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+[BOX64] argv[1]="C:\windows\system32\wineboot.exe"
+[BOX64] argv[2]="--init"
+[BOX64] Rename process to "wine64"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+[BOX64] Using emulated /opt/vortek-test-wine/bin/../lib/wine/x86_64-unix/ntdll.so
+[BOX64] Using emulated /opt/vortek-test-box64/lib/x86_64-linux-gnu/libgcc_s.so.1
+002c:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .text, noexec filesystem?
+002c:err:virtual:virtual_setup_exception stack overflow 1344 bytes addr 0x27ff8f71c stack 0x7fff0ac0 (0x7fff0000-0x7fff1000-0x801f0000)
+0024:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .text, noexec filesystem?
+0024:err:virtual:virtual_setup_exception stack overflow 1344 bytes addr 0x7ffff3f71c stack 0x7fff0ac0 (0x7fff0000-0x7fff1000-0x801f0000)
+[BOX64] Dynarec for ARM64, with extension: ASIMD AES CRC32 PMULL ATOMICS SHA1 SHA2
+[BOX64] Running on Cortex-A55 with 8 cores, pagesize: 4096
+[BOX64] Will use hardware counter measured at 19.2 MHz emulating 2.4 GHz
+[BOX64] Didn't detect 48bits of address space, considering it's 39bits
+[BOX64] Warning, program break not found
+[BOX64] Counted 29 Env var
+[BOX64] Library search path: 
+[BOX64] Binary search path: ./:bin/:/usr/bin/:/bin/
+[BOX64] Looking for /opt/vortek-test-wine/bin/wineserver
+[BOX64] BOX64ENV: Variables overridden:
+	BOX64_LD_LIBRARY_PATH=/opt/vortek-test-box64/lib/x86_64-linux-gnu:/opt/vortek-test-wine/lib/wine/x86_64-unix:/opt/vortek-test-wine/lib:/usr/lib/x86_64-linux-gnu
+	BOX64_LOG=1
+	BOX64_MMAP32=1
+	BOX64_NOBANNER=1
+	BOX64_DYNAREC=0
+[BOX64] argv[1]="-k"
+[BOX64] Rename process to "wineserver"
+[BOX64] Using native(wrapped) libdl.so.2
+[BOX64] Using native(wrapped) libc.so.6
+[BOX64] Using native(wrapped) ld-linux-x86-64.so.2
+[BOX64] Using native(wrapped) libpthread.so.0
+[BOX64] Using native(wrapped) libutil.so.1
+[BOX64] Using native(wrapped) librt.so.1
+[BOX64] Using native(wrapped) libbsd.so.0
+TEST_WINE_EXIT mode=proot bits=x86_64 dxvk=1.10.3 rc=1
+TEST_WINE mode=hangover bits=i686 dxvk=1.10.3
+002c:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .text, noexec filesystem?
+002c:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .hexpthk, noexec filesystem?
+002c:err:virtual:virtual_setup_exception stack overflow 272 bytes addr 0x6fffea7940 stack 0x7804a60ef0 (0x7804a60000-0x7804a61000-0x7804b60000)
+0024:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .text, noexec filesystem?
+0024:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .hexpthk, noexec filesystem?
+0024:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\syswow64\\ntdll.dll" section .text, noexec filesystem?
+0024:err:virtual:virtual_setup_exception stack overflow 1008 bytes addr 0x6fffea7940 stack 0x100110c10 (0x100110000-0x100111000-0x10020fd20)
+TEST_WINE_EXIT mode=hangover bits=i686 dxvk=1.10.3 rc=1
+TEST_WINE mode=hangover bits=x86_64 dxvk=1.10.3
+002c:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .text, noexec filesystem?
+002c:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .hexpthk, noexec filesystem?
+002c:err:virtual:virtual_setup_exception stack overflow 272 bytes addr 0x6fffea7940 stack 0x6fe7ed0ef0 (0x6fe7ed0000-0x6fe7ed1000-0x6fe7fd0000)
+0024:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .text, noexec filesystem?
+0024:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .hexpthk, noexec filesystem?
+0024:err:virtual:virtual_setup_exception stack overflow 16 bytes addr 0x6ffff0ab08 stack 0x7c75d10ff0 (0x7c75d10000-0x7c75d11000-0x7c75f10000)
+TEST_WINE_EXIT mode=hangover bits=x86_64 dxvk=1.10.3 rc=1
+WINE_TESTS_DONE

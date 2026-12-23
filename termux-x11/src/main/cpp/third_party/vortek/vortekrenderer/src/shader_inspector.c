@@ -1,3 +1,4 @@
+#include "spirv_compat.h"
 #include "shader_inspector.h"
 #include "vulkan_helper.h"
 #include "spirv.h"
@@ -593,6 +594,11 @@ ShaderInspector* ShaderInspector_create(VkContext* context, VkPhysicalDevice phy
     bool isMaliDevice = context->driverID == VK_DRIVER_ID_ARM_PROPRIETARY;
     bool isDXVKEngine = context->engineName ? strcmp(context->engineName, "DXVK") == 0 : false;
 
+    shaderInspector->compatPasses = isMaliDevice ? VORTEK_SPIRV_FIX_SPEC_COMPOSITE : 0;
+    if (isMaliDevice || context->driverID == VK_DRIVER_ID_QUALCOMM_PROPRIETARY)
+        shaderInspector->compatPasses |= VORTEK_SPIRV_OPTIMIZATION_BARRIER;
+    println("Vortek: shader compatibility driverID=%d engine=%s version=%u passes=0x%x", context->driverID,
+        context->engineName ? context->engineName : "", context->engineVersion, shaderInspector->compatPasses);
     shaderInspector->removeImageBoundCheck = isMaliDevice && isDXVKEngine;
     if (isDXVKEngine && context->engineVersion > MAKE_ENGINE_VERSION(2, 3, 1)) {
         shaderInspector->removePointSizeExport = true;
@@ -603,27 +609,36 @@ ShaderInspector* ShaderInspector_create(VkContext* context, VkPhysicalDevice phy
 }
 
 VkResult ShaderInspector_createModule(ShaderInspector* shaderInspector, VkDevice device, const uint32_t* code, size_t codeSize, ShaderModule** ppModule) {
-    ShaderModule* shaderModule = calloc(1, sizeof(ShaderModule));
-    shaderModule->module = VK_NULL_HANDLE;
-    SpvExecutionModel executionModel = getSpvExecutionModel(code, codeSize);
-
-    if (shaderInspector->removeImageBoundCheck && (executionModel == SpvExecutionModelVertex || executionModel == SpvExecutionModelFragment)) {
-        removeImageBoundCheck(code, codeSize);
+    *ppModule = NULL;
+    uint32_t* rewritten = NULL;
+    if (shaderInspector->compatPasses) {
+        size_t rewrittenSize = 0;
+        if (VortekSpirv_rewrite(code, codeSize, shaderInspector->compatPasses, &rewritten, &rewrittenSize)) {
+            println("Vortek: shader compatibility failed passes=0x%x", shaderInspector->compatPasses);
+            return VK_ERROR_INVALID_SHADER_NV;
+        }
+        code = rewritten;
+        codeSize = rewrittenSize;
     }
-
+    if (!code || codeSize < 20 || codeSize % 4 || code[0] != SpvMagicNumber) { free(rewritten); return VK_ERROR_INVALID_SHADER_NV; }
+    ShaderModule* shaderModule = calloc(1, sizeof(ShaderModule));
+    if (!shaderModule) { free(rewritten); return VK_ERROR_OUT_OF_HOST_MEMORY; }
+    SpvExecutionModel executionModel = getSpvExecutionModel(code, codeSize);
     VkResult result = VK_SUCCESS;
     if (executionModel == SpvExecutionModelVertex || executionModel == SpvExecutionModelFragment) {
         shaderModule->codeSize = codeSize;
-        shaderModule->code = memdup(code, codeSize);
-    }
-    else {
+        shaderModule->code = rewritten ? rewritten : memdup(code, codeSize);
+        if (!shaderModule->code) { free(shaderModule); return VK_ERROR_OUT_OF_HOST_MEMORY; }
+        if (shaderInspector->removeImageBoundCheck) removeImageBoundCheck(shaderModule->code, codeSize);
+    } else {
         VkShaderModuleCreateInfo createInfo = {0};
         createInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
         createInfo.pCode = code;
         createInfo.codeSize = codeSize;
         result = vulkanWrapper.vkCreateShaderModule(device, &createInfo, NULL, &shaderModule->module);
+        free(rewritten);
+        if (result != VK_SUCCESS) { free(shaderModule); return result; }
     }
-
     *ppModule = shaderModule;
     return result;
 }

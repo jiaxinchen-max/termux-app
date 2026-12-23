@@ -1,0 +1,28 @@
+test_bc1_bc2_bc3_and_alpha (test_vortek_bc_codec.BCCodecTests.test_bc1_bc2_bc3_and_alpha) ... ok
+test_bc6_hdr_and_signed_negative (test_vortek_bc_codec.BCCodecTests.test_bc6_hdr_and_signed_negative) ... ok
+test_bc7_alpha_and_srgb_storage (test_vortek_bc_codec.BCCodecTests.test_bc7_alpha_and_srgb_storage) ... ok
+test_edges_row_stride_array_layers_and_subresource (test_vortek_bc_codec.BCCodecTests.test_edges_row_stride_array_layers_and_subresource) ... ok
+test_large_parallel_stripes_keep_edges_padding_and_slices (test_vortek_bc_codec.BCCodecTests.test_large_parallel_stripes_keep_edges_padding_and_slices) ... ok
+test_rejects_truncated_invalid_stride_and_non_bc (test_vortek_bc_codec.BCCodecTests.test_rejects_truncated_invalid_stride_and_non_bc) ... ok
+test_signed_bc4_bc5_default_channels (test_vortek_bc_codec.BCCodecTests.test_signed_bc4_bc5_default_channels) ... ok
+test_concurrent_clients_drain_on_stop_and_can_reconnect (test_vortek_broker_lifecycle.VortekBrokerLifecycleTest.test_concurrent_clients_drain_on_stop_and_can_reconnect) ... ok
+test_interrupted_fragmented_and_excess_fd_replies (test_vortek_fd_transport.VortekFdTransportTest.test_interrupted_fragmented_and_excess_fd_replies) ... ok
+test_decoder_is_destroyed_once_before_its_owner_device (test_vortek_native_cleanup.VortekNativeCleanupTest.test_decoder_is_destroyed_once_before_its_owner_device) ... ok
+test_child_socket_translation_and_switch_cleanup_leave_host_unchanged (test_vortek_runtime.VortekRuntimeTest.test_child_socket_translation_and_switch_cleanup_leave_host_unchanged) ... ok
+test_dxvk_capability_probe_follows_the_selected_version_without_downgrade (test_vortek_runtime.VortekRuntimeTest.test_dxvk_capability_probe_follows_the_selected_version_without_downgrade) ... ok
+test_icd_is_private_atomic_and_refuses_symlinks (test_vortek_runtime.VortekRuntimeTest.test_icd_is_private_atomic_and_refuses_symlinks) ... ok
+test_integrity_and_abi_are_required_even_with_refreshed_manifest (test_vortek_runtime.VortekRuntimeTest.test_integrity_and_abi_are_required_even_with_refreshed_manifest) ... ok
+test_manifest_links_missing_files_duplicate_and_protocol_are_rejected (test_vortek_runtime.VortekRuntimeTest.test_manifest_links_missing_files_duplicate_and_protocol_are_rejected) ... ok
+test_probe_rejects_socket_only_incomplete_output_and_software (test_vortek_runtime.VortekRuntimeTest.test_probe_rejects_socket_only_incomplete_output_and_software) ... ok
+test_wined3d_and_external_xserver_fail_before_launch (test_vortek_runtime.VortekRuntimeTest.test_wined3d_and_external_xserver_fail_before_launch) ... ok
+test_malformed_input_fails_without_partial_result (test_vortek_spirv_compat.SpirvCompatTests.test_malformed_input_fails_without_partial_result) ... SPIR-V compatibility level=2 word=1: Invalid instruction word count: 0
+ok
+test_no_pass_keeps_binary (test_vortek_spirv_compat.SpirvCompatTests.test_no_pass_keeps_binary) ... ok
+test_repairs_spec_composite_before_validation (test_vortek_spirv_compat.SpirvCompatTests.test_repairs_spec_composite_before_validation) ... ok
+test_scalar_vector_barriers_and_specialization_preserved (test_vortek_spirv_compat.SpirvCompatTests.test_scalar_vector_barriers_and_specialization_preserved) ... ok
+test_valid_scalar_buffer_layout_is_not_rejected (test_vortek_spirv_compat.SpirvCompatTests.test_valid_scalar_buffer_layout_is_not_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 4.346s
+
+OK

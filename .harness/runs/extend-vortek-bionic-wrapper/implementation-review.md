@@ -1,0 +1,13 @@
+# 实现直接自查
+
+复核范围为既有Vortek中的BC解码、shader专项pass、直接触及的能力查询和native构建。没有新增Wrapper/ICD层或客户端协议，没有修改菜单、D3D选择或给Hangover添加外部Box64。受保护范围沿用用户已批准的修订方案；回滚为撤销本轮局部源码并重编native，不修改用户容器。
+
+CPU覆盖BC1～BC7的UNORM/SNORM/sRGB/HDR，BC6H使用RGBA16半浮点。大纹理以四个可join工作线程按块行并行，命令内缓存复用未变化输出。GPU覆盖合格主命令缓冲中的单层2D BC6/7；数组、3D、次级命令及已使用compute/push状态的路径使用合法CPU上传算法。显式GPU写入或storage-capable源不能提前由CPU读取。
+
+图像保留压缩shadow；v1/v2回读返回压缩字节，图像复制同步shadow和decoded数据。源/目标codec、符号和opaque解释须兼容，不伪装任意块重解释。格式、视图、query/query2共用映射，拒绝尚未定义的external/storage/attachment/sparse语义；保留原生支持路径和原生FormatProperties3高位。每个命令独立持有staging和dup FD，重复提交、池/命令reset/free、分配失败和device/context销毁均有明确资源处理。
+
+专项pass在现有Inspector中执行，先修复特化复合常量再验证，保留特化参数。验证器接受由device feature决定的scalar/uniform布局，最终设备仍验证feature启用。没有引入clip/geometry删除来冒充新功能，没有新增shaderInt64/robustness2声明。依赖固定commit和散列；四ABI静态库在编译机构建，本地真实重编arm64 Xlorie。shader原始GLSL重新生成的字节码与入库文件相同。
+
+22项Python测试、147项Java测试通过；主机和小米11各46个真实Vulkan用例通过；小米11使用APK内相同allocated sections的库完成12帧原生呈现。三种Wine在隔离prefix的wineboot/ntdll阶段失败，尚未进入Vulkan，不判为通过也不据此归因给本变更。Mali设备缺失，严格Harness门禁缺失。原名APK签名、无testOnly、来源和匿名下载字节散列核对通过。
+
+这是一轮直接源码自查，不冒充独立审核。机器记录为review_findings_v1；当前没有开放MUST_FIX，设备验收限制仍然保留，产品文档一致性Pending。

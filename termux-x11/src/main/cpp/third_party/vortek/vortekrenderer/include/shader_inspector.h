@@ -10,6 +10,7 @@ typedef struct ShaderModule {
 } ShaderModule;
 
 typedef struct ShaderInspector {
+    unsigned compatPasses;
     bool checkClipDistance;       /* workaround for vertex explosion on Mali devices */
     bool convertFormatScaled;     /* workaround for t-pose issue on D3D9 games */
     bool removeImageBoundCheck;   /* workaround for black screen on Mali devices */

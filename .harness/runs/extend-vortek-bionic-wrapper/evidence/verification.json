@@ -1,0 +1,42 @@
+{
+  "python_tests": 22,
+  "python": "Passed",
+  "java": {
+    "tests": 147,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "host_vulkan_cases": 46,
+  "mi11_vulkan_cases": 46,
+  "mi11_gpu": "Adreno 660, Android 14",
+  "native_presentation_frames": 12,
+  "native_presentation": "Passed",
+  "shader_bytecode_reproducibility": "Passed",
+  "static_dependency_abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86_64",
+    "x86"
+  ],
+  "renderer_and_apk_abi": "arm64-v8a",
+  "dxvk2_precheck": "CorrectlyRejected_VK_EXT_robustness2Missing_Unchanged",
+  "wine_regression": {
+    "glibc": "BlockedBeforeVulkan_wineboot_free_invalid_pointer_rc134",
+    "proot": "BlockedBeforeVulkan_ntdll_section_protection_stack_overflow_rc1",
+    "hangover": "BlockedBeforeVulkan_ntdll_section_protection_stack_overflow_rc1",
+    "scope": "Isolated test prefixes only; no user game/container modification; do not infer newly introduced Wine failures."
+  },
+  "mali": "NotRun_NoActualDevice",
+  "strict_gate": "Unavailable_NoHarnessScriptOrOpenSpecCLI",
+  "apk": {
+    "path": "/home/user/workspace/artifacts/vortek-delta/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "bytes": 55410851,
+    "sha256": "236b687b65932ae2b8f09f19dcb55b3970f9f8d4ea8c211c63c8834c02217fe0",
+    "download": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/e205ca9d0133432188220bb31080c921.apk",
+    "testOnly": false,
+    "certificateSha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+    "allocatedNativeSectionsMatchLocalBuildAndDeviceTestedLibrary": true
+  },
+  "git": "NotStagedCommittedOrPushed"
+}

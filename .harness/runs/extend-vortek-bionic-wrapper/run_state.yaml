@@ -1,0 +1,19 @@
+{
+  "change_id": "extend-vortek-bionic-wrapper",
+  "plan_revision": 2,
+  "stage": "ImplementationVerification",
+  "status": "Implemented_DeviceAcceptancePending",
+  "implementation": "CompleteWithinApprovedScope",
+  "business_code_changed": true,
+  "native_build": "Passed_LocalArm64",
+  "python_tests": "22Passed",
+  "java_tests": "147Passed",
+  "vulkan_tests": "46HostAnd46Mi11Passed",
+  "native_presentation": "12FramesPassed",
+  "wine_regression": "BlockedBeforeVulkan_SeparateEvidence",
+  "mali": "Unavailable_NoDevice",
+  "strict_gate": "Unavailable",
+  "product_consistency": "Pending_UserAcceptance",
+  "apk": "BuiltSignedNoTestOnly_DownloadBytesVerified",
+  "git_stage_commit_push": "Authorized_PreparingCommitAndPush"
+}

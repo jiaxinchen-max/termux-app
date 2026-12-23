@@ -1,0 +1,28 @@
+{
+  "schema_version": "review_findings_v1",
+  "change_id": "extend-vortek-bionic-wrapper",
+  "review_type": "DirectSelfReview_Implementation",
+  "status": "APPROVED_WITH_VALIDATION_LIMITS",
+  "findings": [],
+  "open_must_fix": 0,
+  "fixed_during_review": [
+    "Readback/copy preserves compressed blocks instead of overflowing compressed-sized destination buffers.",
+    "BC4/5 SNORM endpoints use signed char on ARM.",
+    "GPU edge invocations all reach shared barriers; reserved modes and sRGB bytes match CPU.",
+    "GPU-written source buffers cannot enter submit-time CPU decode.",
+    "Compute state/secondary/simultaneous-use conditions protect application state.",
+    "Command reset/free/pool/device and allocation failures release owned staging and file descriptors.",
+    "query2 maps view lists and rejects unsupported extension semantics; native FormatProperties3 bits are preserved.",
+    "Validation accepts scalar/uniform layouts supplied by enabled device features.",
+    "Shader regeneration retains its build-generated default include and reproduces bytecode."
+  ],
+  "limitations": [
+    "非独立评审。",
+    "没有真实Mali设备；专项效果、稳定性和性能不得写成已验证。",
+    "三种Wine隔离前缀均在进入Vulkan前启动失败，不把原生呈现通过写为Wine游戏通过。",
+    "GPU算法仅覆盖满足记录/队列条件的BC6/7；CPU仅支持合法host upload，不能仿真任意GPU生成源。",
+    "没有新增robustness2/shaderInt64、ETC/ASTC、存储/附件/稀疏/跨codec重解释仿真。",
+    "缺少Harness严格门禁与OpenSpec CLI。"
+  ],
+  "evidence": "evidence/verification.json"
+}

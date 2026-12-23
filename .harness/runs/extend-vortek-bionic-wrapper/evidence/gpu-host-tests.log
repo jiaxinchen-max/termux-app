@@ -1,0 +1,27 @@
+termux-x11/src/main/cpp/third_party/vortek/winlator/src/arrays.c: In function ‘ArrayMap_put’:
+termux-x11/src/main/cpp/third_party/vortek/winlator/src/arrays.c:358:34: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+  358 |     arrayMap->entries[index].key = key;
+      |                                  ^
+Vortek: BC upload format=143 target=97 decoder=GPU
+Vortek: BC upload format=144 target=97 decoder=GPU
+Vortek: BC upload format=145 target=37 decoder=GPU
+Vortek: BC upload format=146 target=43 decoder=GPU
+Vortek: BC upload format=131 target=37 decoder=CPU
+Vortek: BC upload format=132 target=43 decoder=CPU
+Vortek: BC upload format=133 target=37 decoder=CPU
+Vortek: BC upload format=134 target=43 decoder=CPU
+Vortek: BC upload format=135 target=37 decoder=CPU
+Vortek: BC upload format=136 target=43 decoder=CPU
+Vortek: BC upload format=137 target=37 decoder=CPU
+Vortek: BC upload format=138 target=43 decoder=CPU
+Vortek: BC upload format=139 target=37 decoder=CPU
+Vortek: BC upload format=140 target=38 decoder=CPU
+Vortek: BC upload format=141 target=37 decoder=CPU
+Vortek: BC upload format=142 target=38 decoder=CPU
+Vortek: BC upload format=143 target=97 decoder=CPU
+Vortek: BC upload format=144 target=97 decoder=CPU
+Vortek: BC upload format=145 target=37 decoder=CPU
+Vortek: BC upload format=146 target=43 decoder=CPU
+Vortek: BC CPU source is GPU-written; no valid CPU upload path format=0
+GPU=llvmpipe (LLVM 19.1.7, 256 bits)
+PASS 46 upload cases, CPU/GPU byte comparisons, late host writes, resubmit, mips/arrays/3D/edges/stride, compressed readback and image copy (v1/v2), secondary/compute-state/parallel CPU, cleanup

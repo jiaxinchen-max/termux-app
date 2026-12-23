@@ -1,0 +1,33 @@
+{
+  "schema_version": "review_findings_v1",
+  "change_id": "extend-vortek-bionic-wrapper",
+  "review_type": "PrePush_DirectReview",
+  "status": "APPROVED_WITH_VALIDATION_LIMITS",
+  "findings": [],
+  "open_must_fix": 0,
+  "authorization": "用户本轮明确要求：推送一下代码",
+  "remote": "https://github.com/jiaxinchen-max/termux-app.git",
+  "branch": "master-x11-submodule-tmp",
+  "baseline": "643ecbcec8ce753a77a001ec469f8ae52eff2eac",
+  "source_evidence_snapshot": "implementation-snapshot.json",
+  "snapshot_entries_verified": 51,
+  "credential_scan": "NoCredentialPatternHits",
+  "diff_check": "AuthoredPathsPassed_UpstreamAndRawLogWhitespacePreserved",
+  "retained_limitations": [
+    "Wine隔离回归未通过，未证明由本次移植造成",
+    "无真实Mali设备",
+    "Harness严格门禁不可用",
+    "直接自查非独立评审",
+    "产品文档待用户验收"
+  ],
+  "scope": "仅本次Vortek移植、固定依赖、测试、规划和运行记录；排除既有dirty子模块、无关evidence和__pycache__。",
+  "timestamp": "2026-12-23T08:28:50.725810+00:00",
+  "whitespace_exceptions": [
+    "termux-x11/src/main/cpp/third_party/vortek/ported/bc6.comp",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/bc7.comp",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/bc_luts.h",
+    "termux-x11/src/main/cpp/third_party/vortek/ported/bitextract.h",
+    ".harness/runs/extend-vortek-bionic-wrapper/evidence/wine-tests-final.log"
+  ],
+  "whitespace_exception_reason": "固定上游输入与原始Wine日志保留原始字节及既有SHA256；其中存在行尾空白。"
+}

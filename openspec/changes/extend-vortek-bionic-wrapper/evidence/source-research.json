@@ -1,0 +1,224 @@
+{
+  "createdAt": "2026-12-23T06:58:06.920041+00:00",
+  "applicationHead": "643ecbcec8ce753a77a001ec469f8ae52eff2eac",
+  "remoteBranch": "master-x11-submodule-tmp",
+  "remoteHeadVerified": "643ecbcec8ce753a77a001ec469f8ae52eff2eac",
+  "basis": "直接源码与已下载公开ELF的静态检查；未构建或执行上游代码。",
+  "upstreamResearch": {
+    "researchedAt": "2026-12-23T06:28:42.014127+00:00",
+    "upstream": "https://github.com/leegao/bionic-vulkan-wrapper",
+    "branch": "wrapper",
+    "sourceHead": "3abf48704a4d9303967a0811c0dc8ff8567d613b",
+    "releaseEvaluated": "v0.0.5r5",
+    "releaseCommit": "c8baafbd4f4835ca103acb55ec3ac13642b6b7e3",
+    "prototypeRelease": "ETC2-Milestone-2",
+    "appHead": "643ecbcec8ce753a77a001ec469f8ae52eff2eac",
+    "binary": {
+      "bytes": 8709528,
+      "sha256": "520ec0ba1b5a404b12282d18f863761a44703012be6e2421b0f5adcb9d47be11",
+      "abi": "AArch64 ELF64 Android Bionic",
+      "androidApiNote": 26,
+      "entrypoint": "vk_icdGetInstanceProcAddr",
+      "exportsStandardLoaderEntrypoints": false,
+      "runpath": "/data/data/com.termux/files/usr/lib:$ORIGIN/../../android_stub"
+    },
+    "findings": [
+      "Mali-specific shader specialization composite constant and optimization barrier passes.",
+      "CPU and compute BC1-7 decompression; experimental BCn-to-ETC2 trades image quality for texture memory.",
+      "Current Vortek already contains CPU BC decoder and Mali extension workarounds; integration must avoid duplicate emulation.",
+      "Existing Vortek backend dlopens Android libvulkan.so and resolves standard loader symbols; upstream ICD requires an explicit loader/dispatch adapter.",
+      "Bionic dependencies cannot be replaced by glibc libs; deterministic source build and dependency packaging required.",
+      "Recommended feasibility route: glibc Vortek client -> existing Android RPC server -> optional Bionic wrapper -> vendor Android Vulkan.",
+      "Vortek capability probe must match selected execution backend; global dispatch lifetime must prevent unsafe switches during active clients.",
+      "Feature reporting includes faked capabilities and does not establish semantic conformance or modern DXVK/VKD3D support.",
+      "Mali validation requires an actual Mali device; Mi11 is Adreno660."
+    ],
+    "licenseEvidence": [
+      "docs/license.rst default MIT",
+      "src/vulkan/wrapper/vk_unwrapper.c.mako SPDX MIT",
+      "src/vulkan/wrapper/include/spirv-tools headers Apache-2.0"
+    ],
+    "validation": "Source and release-binary static inspection only; no compiling, loading into app, deploying or GPU benchmarks performed.",
+    "applicationFilesModified": false
+  },
+  "releaseSourceVerification": {
+    "release": "v0.0.5r5",
+    "commit": "c8baafbd4f4835ca103acb55ec3ac13642b6b7e3",
+    "files": [
+      {
+        "file": "src/vulkan/wrapper/wrapper_instance.c",
+        "bytes": 16225,
+        "sha256": "56e89e07dc3a9c6915d75266e6f1251820a420360e1fc94b76b2d85025a3aa48",
+        "sameAsInspectedHead": true
+      },
+      {
+        "file": "src/vulkan/wrapper/wrapper_physical_device.c",
+        "bytes": 30846,
+        "sha256": "c2fb0bcddb95572fa9014650c64d9d02d7fe3ccd396773f69a462de91f54a147",
+        "sameAsInspectedHead": true
+      },
+      {
+        "file": "src/vulkan/wrapper/wrapper_device.c",
+        "bytes": 76940,
+        "sha256": "089dcbbfe3009ab634e08d6e989ee45fa0d2e942e95c1f31843ec92ffb1a1795",
+        "sameAsInspectedHead": false
+      },
+      {
+        "file": "src/vulkan/wrapper/meson.build",
+        "bytes": 6052,
+        "sha256": "941f6fd6e8ead48625febf16db6bc67c28365da9904644a9c04b94fef8c4cfdb",
+        "sameAsInspectedHead": true
+      },
+      {
+        "file": "src/vulkan/wrapper/spirv_edit.cpp",
+        "bytes": 8008,
+        "sha256": "065671544757c71150afe1c03a1f5045109d9e4aad3d9c3740aab013edae5f4d",
+        "sameAsInspectedHead": true
+      },
+      {
+        "file": "src/vulkan/wrapper/pull_spirv_tools.sh",
+        "bytes": 357,
+        "sha256": "3447c0357b2887eb0dd0c7d120a6cb1fee4d30cd3cfde0286bcddb39157cbf15",
+        "sameAsInspectedHead": true
+      },
+      {
+        "file": "docs/license.rst",
+        "bytes": 4026,
+        "sha256": "a00275a53178e2645fb65be99a785c110513446a5071ff2c698ed260ad917d75",
+        "sameAsInspectedHead": true
+      }
+    ]
+  },
+  "appSourceFiles": [
+    {
+      "path": "termux-x11/src/main/cpp/lorie/vortek_backend.c",
+      "sha256": "b49ba4c22e6e911eb631042948215c081f6a375a08e4beeca25c75986f7fbb87"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/lorie/vulkan_broker.c",
+      "sha256": "19ad8e36a1adf4326bf0507cc461533776ab6419a0cceb8e3f16bb253e13edb8"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/lorie/cmdentrypoint.c",
+      "sha256": "41905a80dac9cc977f09b6b55dd4c54cf62a5ed6f132574ac12bd0e85a6779d1"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/include/vulkan_wrapper.h",
+      "sha256": "14a9315ecf96e00fce969c2dad483a1c112bf1bf2de3682b2787ccacfc70b664"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/texture_decoder.c",
+      "sha256": "f1c648a20418a322c26f668c327b627942d46e16decbb583945567e7af04ff59"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/vulkan_helper.c",
+      "sha256": "5eea6595ae4b737917caf0f140994a278f5fb96b4db3497af5af2687823f3968"
+    },
+    {
+      "path": "termux-x11/src/main/java/com/termux/x11/VortekServerOptions.java",
+      "sha256": "81bda9a62228424d7866707593c828f0e1c094c8338f74d047ccb19757ba8502"
+    },
+    {
+      "path": "termux-ui/src/main/java/com/termux/ui/wine/domain/VortekComponents.java",
+      "sha256": "8a28eeb05e8d15391414f0086f65f197ab167d91b41018750872382bf03de08b"
+    },
+    {
+      "path": "termux-ui/src/main/java/com/termux/ui/wine/runtime/VortekRuntime.java",
+      "sha256": "3f89d1cf1d624705234ab28018f919b979eee9b570dda7b4afcfb81889f2993b"
+    },
+    {
+      "path": "termux-ui/src/main/assets/local-games/vortek_runtime.sh",
+      "sha256": "9230f82153758df3452fd40aff16c8f6d98a2f00b10a36bfcb0da73b33929223"
+    },
+    {
+      "path": "termux-ui/src/main/assets/local-games/x_server_legacy.sh",
+      "sha256": "60f5fadc3a89144e8bbda3870911632ef4ea5fc4b09c1c127ef65a11bbbc2bdc"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/shader_inspector.c",
+      "sha256": "bda8ec9b9d44de78048ad99c809f3295b84e26faca5dc172aa09e7d6e5010b8f"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/include/bc_decoder.h",
+      "sha256": "8ba12e2a821ac0423816f44c751fb09e67ad366cfe313c487a2b5051da958350"
+    },
+    {
+      "path": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/include/texture_decoder.h",
+      "sha256": "61a535d3e777f938840579d73e5f22712726c49d01632ba97f659f90043b34e4"
+    }
+  ],
+  "implementationNotStarted": true,
+  "runtimeVerification": "NotRun_PlanningOnly",
+  "maliVerification": "Pending_ActualMaliDeviceRequired",
+  "strictGate": "Unavailable_MissingRepositoryInfrastructure",
+  "revisedAt": "2026-12-23T07:14:18.197188+00:00",
+  "selectedApproach": "DirectPortIntoExistingVortek_NoRuntimeWrapperOrNewDriverMode",
+  "wholeWrapperIntegrationRequirements_NotSelected": [
+    {
+      "source": "termux-x11/src/main/cpp/lorie/vortek_backend.c",
+      "line": 68,
+      "finding": "仅加载系统Vulkan，尚无所选Android包装层提供者。"
+    },
+    {
+      "source": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/include/vulkan_wrapper.h",
+      "symbol": "initVulkanWrapper",
+      "finding": "直接解析标准导出，不兼容仅ICD导出的公开包装层。"
+    },
+    {
+      "source": "termux-x11/src/main/cpp/lorie/vulkan_broker.c",
+      "line": 485,
+      "finding": "独立加载系统loader；新增实现后必须对齐实际渲染来源。"
+    },
+    {
+      "source": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/texture_decoder.c",
+      "line": 250,
+      "finding": "已有BC CPU路径，不能重复移植同一解码责任。"
+    },
+    {
+      "source": "termux-ui/src/main/java/com/termux/ui/wine/domain/VortekComponents.java",
+      "symbol": "validatePayload",
+      "finding": "当前为严格glibc客户端清单，Android载荷须独立定义。"
+    },
+    {
+      "source": "termux-x11/src/main/cpp/lorie/cmdentrypoint.c",
+      "symbol": "startVulkanBrokerFromEnvironment",
+      "finding": "生产broker随Xorg启动，必须传入冻结选择并确认实际实现。"
+    }
+  ],
+  "currentFunctionalDelta": [
+    {
+      "function": "CPU BC texture emulation",
+      "current": "BC1 through BC5",
+      "upstream": "Additional BC6H and BC7 decoding",
+      "source": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/texture_decoder.c",
+      "line": 16
+    },
+    {
+      "function": "BC output format",
+      "current": "B8G8R8A8_UNORM constant",
+      "requiredForBC6H": "HDR half-float output; do not truncate to 8-bit",
+      "source": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/include/texture_decoder.h",
+      "line": 62
+    },
+    {
+      "function": "GPU BC decoding",
+      "current": "No compute decoding path found in current TextureDecoder",
+      "upstream": "Compute shader paths including BC6 and BC7",
+      "source": "release-source/src/vulkan/wrapper/meson.build"
+    },
+    {
+      "function": "Shader patching",
+      "current": "ShaderInspector exists: scaled vertex format conversion, shader input/output adaptation and Mali/DXVK conditionals",
+      "upstreamDelta": "Specialized composite constant fix and optimization barrier passes",
+      "source": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/shader_inspector.c",
+      "line": 588
+    },
+    {
+      "function": "Effective capability semantics",
+      "current": "Some features forced true; unsupported native features then disabled before device creation",
+      "needed": "Count implemented emulation; do not treat all advertised flags as complete semantics",
+      "source": "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/vulkan_helper.c",
+      "line": 434
+    }
+  ]
+}

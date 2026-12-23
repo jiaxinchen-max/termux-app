@@ -1,0 +1,3 @@
+/tmp/tmpa2ypxn23/bc6.comp
+/tmp/tmpa2ypxn23/bc7.comp
+PASS: pinned compute GLSL reproduces checked-in Vulkan 1.1 bytecode

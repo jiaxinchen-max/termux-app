@@ -1,0 +1,134 @@
+--------- beginning of main
+D/System.out(12143): Vortek: BC upload format=143 target=97 decoder=GPU
+D/System.out(12143): Vortek: BC upload format=144 target=97 decoder=GPU
+D/System.out(12143): Vortek: BC upload format=145 target=37 decoder=GPU
+D/System.out(12143): Vortek: BC upload format=146 target=43 decoder=GPU
+D/System.out(12143): Vortek: BC upload format=131 target=37 decoder=CPU
+D/System.out(12143): Vortek: BC upload format=132 target=43 decoder=CPU
+D/System.out(12143): Vortek: BC upload format=133 target=37 decoder=CPU
+D/System.out(12143): Vortek: BC upload format=134 target=43 decoder=CPU
+D/System.out(12143): Vortek: BC upload format=135 target=37 decoder=CPU
+D/System.out(12143): Vortek: BC upload format=136 target=43 decoder=CPU
+D/System.out(12143): Vortek: BC upload format=137 target=37 decoder=CPU
+D/System.out(12143): Vortek: BC upload format=138 target=43 decoder=CPU
+D/System.out(12143): Vortek: BC upload format=139 target=37 decoder=CPU
+D/System.out(12143): Vortek: BC upload format=140 target=38 decoder=CPU
+D/System.out(12143): Vortek: BC upload format=141 target=37 decoder=CPU
+D/System.out(12143): Vortek: BC upload format=142 target=38 decoder=CPU
+D/System.out(12159): Vortek: BC upload format=143 target=97 decoder=GPU
+D/System.out(12159): Vortek: BC upload format=144 target=97 decoder=GPU
+D/System.out(12159): Vortek: BC upload format=145 target=37 decoder=GPU
+D/System.out(12159): Vortek: BC upload format=146 target=43 decoder=GPU
+D/System.out(12159): Vortek: BC upload format=131 target=37 decoder=CPU
+D/System.out(12159): Vortek: BC upload format=132 target=43 decoder=CPU
+D/System.out(12159): Vortek: BC upload format=133 target=37 decoder=CPU
+D/System.out(12159): Vortek: BC upload format=134 target=43 decoder=CPU
+D/System.out(12159): Vortek: BC upload format=135 target=37 decoder=CPU
+D/System.out(12159): Vortek: BC upload format=136 target=43 decoder=CPU
+D/System.out(12159): Vortek: BC upload format=137 target=37 decoder=CPU
+D/System.out(12159): Vortek: BC upload format=138 target=43 decoder=CPU
+D/System.out(12159): Vortek: BC upload format=139 target=37 decoder=CPU
+D/System.out(12159): Vortek: BC upload format=140 target=38 decoder=CPU
+D/System.out(12159): Vortek: BC upload format=141 target=37 decoder=CPU
+D/System.out(12159): Vortek: BC upload format=142 target=38 decoder=CPU
+D/System.out(12159): Vortek: BC upload format=143 target=97 decoder=CPU
+D/System.out(12159): Vortek: BC upload format=144 target=97 decoder=CPU
+D/System.out(12159): Vortek: BC upload format=145 target=37 decoder=CPU
+D/System.out(12159): Vortek: BC upload format=146 target=43 decoder=CPU
+D/System.out(12191): Vortek: BC1-7 decoder device=Adreno (TM) 660 native_mask=0x0 BC6/7_compute=1
+D/System.out(12191): Vortek: shader compatibility driverID=8 engine= version=0 passes=0x2
+D/System.out(12191): Vortek: BC1-7 decoder device=Adreno (TM) 660 native_mask=0x0 BC6/7_compute=1
+D/System.out(12191): Vortek: shader compatibility driverID=8 engine= version=0 passes=0x2
+D/System.out(12191): Vortek: BC1-7 decoder device=Adreno (TM) 660 native_mask=0x0 BC6/7_compute=1
+D/System.out(12191): Vortek: shader compatibility driverID=8 engine= version=0 passes=0x2
+D/System.out(12857): Vortek: BC upload format=143 target=97 decoder=GPU
+D/System.out(12857): Vortek: BC upload format=144 target=97 decoder=GPU
+D/System.out(12857): Vortek: BC upload format=145 target=37 decoder=GPU
+D/System.out(12857): Vortek: BC upload format=146 target=43 decoder=GPU
+D/System.out(12857): Vortek: BC upload format=131 target=37 decoder=CPU
+D/System.out(12857): Vortek: BC upload format=132 target=43 decoder=CPU
+D/System.out(12857): Vortek: BC upload format=133 target=37 decoder=CPU
+D/System.out(12857): Vortek: BC upload format=134 target=43 decoder=CPU
+D/System.out(12857): Vortek: BC upload format=135 target=37 decoder=CPU
+D/System.out(12857): Vortek: BC upload format=136 target=43 decoder=CPU
+D/System.out(12857): Vortek: BC upload format=137 target=37 decoder=CPU
+D/System.out(12857): Vortek: BC upload format=138 target=43 decoder=CPU
+D/System.out(12857): Vortek: BC upload format=139 target=37 decoder=CPU
+D/System.out(12857): Vortek: BC upload format=140 target=38 decoder=CPU
+D/System.out(12857): Vortek: BC upload format=141 target=37 decoder=CPU
+D/System.out(12857): Vortek: BC upload format=142 target=38 decoder=CPU
+D/System.out(12857): Vortek: BC upload format=143 target=97 decoder=CPU
+D/System.out(12857): Vortek: BC upload format=144 target=97 decoder=CPU
+D/System.out(12857): Vortek: BC upload format=145 target=37 decoder=CPU
+D/System.out(12857): Vortek: BC upload format=146 target=43 decoder=CPU
+D/System.out(13002): Vortek: BC upload format=143 target=97 decoder=GPU
+D/System.out(13002): Vortek: BC upload format=144 target=97 decoder=GPU
+D/System.out(13002): Vortek: BC upload format=145 target=37 decoder=GPU
+D/System.out(13002): Vortek: BC upload format=146 target=43 decoder=GPU
+D/System.out(13002): Vortek: BC upload format=131 target=37 decoder=CPU
+D/System.out(13002): Vortek: BC upload format=132 target=43 decoder=CPU
+D/System.out(13002): Vortek: BC upload format=133 target=37 decoder=CPU
+D/System.out(13002): Vortek: BC upload format=134 target=43 decoder=CPU
+D/System.out(13002): Vortek: BC upload format=135 target=37 decoder=CPU
+D/System.out(13002): Vortek: BC upload format=136 target=43 decoder=CPU
+D/System.out(13002): Vortek: BC upload format=137 target=37 decoder=CPU
+D/System.out(13002): Vortek: BC upload format=138 target=43 decoder=CPU
+D/System.out(13002): Vortek: BC upload format=139 target=37 decoder=CPU
+D/System.out(13002): Vortek: BC upload format=140 target=38 decoder=CPU
+D/System.out(13002): Vortek: BC upload format=141 target=37 decoder=CPU
+D/System.out(13002): Vortek: BC upload format=142 target=38 decoder=CPU
+D/System.out(13002): Vortek: BC upload format=143 target=97 decoder=CPU
+D/System.out(13002): Vortek: BC upload format=144 target=97 decoder=CPU
+D/System.out(13002): Vortek: BC upload format=145 target=37 decoder=CPU
+D/System.out(13002): Vortek: BC upload format=146 target=43 decoder=CPU
+D/System.out(13002): Vortek: BC CPU source is GPU-written; no valid CPU upload path format=0
+D/System.out(13091): Vortek: BC upload format=143 target=97 decoder=GPU
+D/System.out(13091): Vortek: BC upload format=144 target=97 decoder=GPU
+D/System.out(13091): Vortek: BC upload format=145 target=37 decoder=GPU
+D/System.out(13091): Vortek: BC upload format=146 target=43 decoder=GPU
+D/System.out(13091): Vortek: BC upload format=131 target=37 decoder=CPU
+D/System.out(13091): Vortek: BC upload format=132 target=43 decoder=CPU
+D/System.out(13091): Vortek: BC upload format=133 target=37 decoder=CPU
+D/System.out(13091): Vortek: BC upload format=134 target=43 decoder=CPU
+D/System.out(13091): Vortek: BC upload format=135 target=37 decoder=CPU
+D/System.out(13091): Vortek: BC upload format=136 target=43 decoder=CPU
+D/System.out(13091): Vortek: BC upload format=137 target=37 decoder=CPU
+D/System.out(13091): Vortek: BC upload format=138 target=43 decoder=CPU
+D/System.out(13091): Vortek: BC upload format=139 target=37 decoder=CPU
+D/System.out(13091): Vortek: BC upload format=140 target=38 decoder=CPU
+D/System.out(13091): Vortek: BC upload format=141 target=37 decoder=CPU
+D/System.out(13091): Vortek: BC upload format=142 target=38 decoder=CPU
+D/System.out(13091): Vortek: BC upload format=143 target=97 decoder=CPU
+D/System.out(13091): Vortek: BC upload format=144 target=97 decoder=CPU
+D/System.out(13091): Vortek: BC upload format=145 target=37 decoder=CPU
+D/System.out(13091): Vortek: BC upload format=146 target=43 decoder=CPU
+D/System.out(13091): Vortek: BC CPU source is GPU-written; no valid CPU upload path format=0
+D/System.out(13125): Vortek: BC upload format=143 target=97 decoder=GPU
+D/System.out(13125): Vortek: BC upload format=144 target=97 decoder=GPU
+D/System.out(13125): Vortek: BC upload format=145 target=37 decoder=GPU
+D/System.out(13125): Vortek: BC upload format=146 target=43 decoder=GPU
+D/System.out(13125): Vortek: BC upload format=131 target=37 decoder=CPU
+D/System.out(13125): Vortek: BC upload format=132 target=43 decoder=CPU
+D/System.out(13125): Vortek: BC upload format=133 target=37 decoder=CPU
+D/System.out(13125): Vortek: BC upload format=134 target=43 decoder=CPU
+D/System.out(13125): Vortek: BC upload format=135 target=37 decoder=CPU
+D/System.out(13125): Vortek: BC upload format=136 target=43 decoder=CPU
+D/System.out(13125): Vortek: BC upload format=137 target=37 decoder=CPU
+D/System.out(13125): Vortek: BC upload format=138 target=43 decoder=CPU
+D/System.out(13125): Vortek: BC upload format=139 target=37 decoder=CPU
+D/System.out(13125): Vortek: BC upload format=140 target=38 decoder=CPU
+D/System.out(13125): Vortek: BC upload format=141 target=37 decoder=CPU
+D/System.out(13125): Vortek: BC upload format=142 target=38 decoder=CPU
+D/System.out(13125): Vortek: BC upload format=143 target=97 decoder=CPU
+D/System.out(13125): Vortek: BC upload format=144 target=97 decoder=CPU
+D/System.out(13125): Vortek: BC upload format=145 target=37 decoder=CPU
+D/System.out(13125): Vortek: BC upload format=146 target=43 decoder=CPU
+D/System.out(13125): Vortek: BC CPU source is GPU-written; no valid CPU upload path format=0
+D/System.out(13205): Vortek: BC1-7 decoder device=Adreno (TM) 660 native_mask=0x0 BC6/7_compute=1
+D/System.out(13205): Vortek: shader compatibility driverID=8 engine= version=0 passes=0x2
+D/System.out(13205): Vortek: BC1-7 decoder device=Adreno (TM) 660 native_mask=0x0 BC6/7_compute=1
+D/System.out(13205): Vortek: shader compatibility driverID=8 engine= version=0 passes=0x2
+D/System.out(13369): Vortek: BC1-7 decoder device=Adreno (TM) 660 native_mask=0x0 BC6/7_compute=1
+D/System.out(13369): Vortek: shader compatibility driverID=8 engine= version=0 passes=0x2
+D/System.out(13369): Vortek: BC1-7 decoder device=Adreno (TM) 660 native_mask=0x0 BC6/7_compute=1
+D/System.out(13369): Vortek: shader compatibility driverID=8 engine= version=0 passes=0x2
