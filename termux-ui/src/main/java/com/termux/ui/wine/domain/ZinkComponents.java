@@ -13,6 +13,7 @@ import java.util.Set;
 /** Independent ARM64 GLIBC OpenGL selection; never an alias for a Vulkan driver. */
 public final class ZinkComponents {
     public static final String KEY = "GAMES_ZINK_COMPONENT_ID";
+    /** Internal absence marker for non-Turnip renderers; never a selectable value. */
     public static final String DISABLED = "disabled";
     public static final String DEFAULT_ID = "mesa-zink-27.0.0-devel-20261129-r1";
 
@@ -21,7 +22,7 @@ public final class ZinkComponents {
     public static boolean isBuiltIn(String id) { return DEFAULT_ID.equals(id); }
 
     public static void validateValue(String id) {
-        if (!DISABLED.equals(id) && !isBuiltIn(id))
+        if (!isBuiltIn(id))
             throw new IllegalArgumentException("zink_selection_invalid");
     }
 

@@ -17,13 +17,14 @@ public class ProotTurnipTest {
     static final String SHA = String.join("", Collections.nCopies(64, "a"));
     RuntimeProfile profile(String wine, String driver, String dx) {
         return new RuntimeProfile("game", wine, driver, dx, "pulseaudio", "1280x720", "INTERMEDIATE",
-            Collections.emptyMap(), "xinput", LaunchExecutionMode.APP_SHELL, Collections.emptyMap(),
+            TurnipComponents.uses(driver) ? Collections.singletonMap(ZinkComponents.KEY, ZinkComponents.DEFAULT_ID) : Collections.emptyMap(),
+            "xinput", LaunchExecutionMode.APP_SHELL, Collections.emptyMap(),
             GameRuntimeBackendType.ROOTFS_PROOT, RootfsSetupRecipe.DEFAULT_PACKAGE, "container");
     }
     @Test public void hangoverTurnipDoesNotDependOnExternalBox64OrX64Wine() {
         Set<String> deps = new ProotDependencyResolver().requiredComponentIds(
             profile("rootfs_hangover_11.16", NativeTurnipVersions.MESA_27, "rootfs-wined3d"), null);
-        assertEquals(new LinkedHashSet<>(Arrays.asList(RootfsSetupRecipe.IMAGE_COMPONENT, NativeTurnipVersions.MESA_27)), deps);
+        assertEquals(new LinkedHashSet<>(Arrays.asList(RootfsSetupRecipe.IMAGE_COMPONENT, ZinkComponents.DEFAULT_ID, NativeTurnipVersions.MESA_27)), deps);
     }
     @Test public void ordinaryWineAndProtonRetainTheirOwnTranslatorAndDxvk() {
         for (String wine : Arrays.asList("rootfs_wine_10.0", "rootfs_proton_11.0")) {
@@ -67,9 +68,14 @@ public class ProotTurnipTest {
         receipt.setProperty("version","1");receipt.setProperty("sha256",SHA);
         try (OutputStream out = new FileOutputStream(new File(version,".wine-component.properties"))) { receipt.store(out, ""); }
         ProotBindingResolver resolver = new ProotBindingResolver(install);
-        List<ProotComponentBinding> bindings = resolver.bind(new ComponentInstallationReader(install).readFrozen(id,version,1,SHA));
+        List<ProotComponentBinding> bindings = new ArrayList<>(resolver.bind(new ComponentInstallationReader(install).readFrozen(id,version,1,SHA)));
         assertEquals(ProotComponentBinding.Role.TURNIP,bindings.get(0).getRole());
         assertEquals("/opt/games-runtime/"+id+"/lib",bindings.get(0).getGuestTarget());
+        File zink = new File(install, ZinkComponents.DEFAULT_ID + "/versions/one");
+        ZinkComponentsTest.payload(zink);
+        receipt.setProperty("packageName", ZinkComponents.DEFAULT_ID);
+        try (OutputStream out = new FileOutputStream(new File(zink,".wine-component.properties"))) { receipt.store(out, ""); }
+        bindings.addAll(resolver.bind(new ComponentInstallationReader(install).readFrozen(ZinkComponents.DEFAULT_ID,zink,1,SHA)));
         ProotBindingSnapshot snapshot = new ProotBindingSnapshot("rootfs_hangover_11.16","rootfs-wined3d",RuntimeTranslator.HANGOVER,"",SHA,bindings);
         File manifest = new File(paths.getSharedRootfsDirectory(), "etc/wine-runtime.properties");
         manifest.getParentFile().mkdirs();

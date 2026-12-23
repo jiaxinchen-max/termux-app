@@ -22,6 +22,7 @@ proot_probe_turnip_dependencies() {
 proot_configure_turnip() {
     zink_clear_environment
     proot_is_turnip "$GRAPHICS_DRIVER" || return 1
+    zink_require_selection "${GAMES_ZINK_COMPONENT_ID:-}" || return 1
     pt_guest="/opt/games-runtime/$GRAPHICS_DRIVER/lib"
     pt_host=$(proot_binding_host_path "$pt_guest") || return 1
     [ -s "$pt_host/libvulkan_freedreno.so" ] || return 1
@@ -52,13 +53,6 @@ proot_configure_turnip() {
     case "$RUNTIME_TRANSLATOR" in hangover|box64) ;; *) return 1 ;; esac
     printf 'PRoot Vulkan: component=%s translator=%s driver=%s/libvulkan_freedreno.so api=%s\n' \
         "$GRAPHICS_DRIVER" "$RUNTIME_TRANSLATOR" "$pt_guest" "$pt_api"
-    case "${GAMES_ZINK_COMPONENT_ID:-}" in
-        disabled)
-            case "$PROOT_BINDING_ROLES" in *' ZINK '*) printf 'ERROR: zink_binding_unexpected\n' >&2; return 1 ;; esac
-            return 0 ;;
-        '') printf 'ERROR: zink_selection_required\n' >&2; return 1 ;;
-    esac
-    zink_is_component "$GAMES_ZINK_COMPONENT_ID" || { printf 'ERROR: zink_selection_invalid:%s\n' "$GAMES_ZINK_COMPONENT_ID" >&2; return 1; }
     case "$PROOT_BINDING_ROLES" in *' ZINK '*) ;; *) printf 'ERROR: zink_binding_missing\n' >&2; return 1 ;; esac
     pt_zink_guest="/opt/games-runtime/$GAMES_ZINK_COMPONENT_ID"
     pt_zink_host=$(proot_binding_host_path "$pt_zink_guest") || return 1

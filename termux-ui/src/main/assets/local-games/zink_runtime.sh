@@ -5,6 +5,11 @@ zink_is_component() {
     [ "$1" = mesa-zink-27.0.0-devel-20261129-r1 ]
 }
 
+zink_require_selection() {
+    [ -n "$1" ] || { printf 'ERROR: zink_selection_required\n' >&2; return 1; }
+    zink_is_component "$1" || { printf 'ERROR: zink_selection_invalid\n' >&2; return 1; }
+}
+
 zink_clear_environment() {
     unset GALLIUM_DRIVER MESA_LOADER_DRIVER_OVERRIDE LIBGL_ALWAYS_SOFTWARE BOX64_LIBGL
     unset LIBGL_DRIVERS_PATH GALLIUM_PIPE_SEARCH_DIR __GLX_VENDOR_LIBRARY_NAME

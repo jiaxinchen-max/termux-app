@@ -1,6 +1,7 @@
 """Exercise frozen mounts, ICDs and architecture-specific launch environments."""
 import base64,json,os,shlex,subprocess,tempfile,unittest
 from pathlib import Path
+from zink_fixture import ZINK_ID, make_zink_payload
 ASSETS=Path(__file__).resolve().parents[2]/'main/assets/local-games'
 class ProotTurnipRuntimeTest(unittest.TestCase):
  def setUp(self):
@@ -10,10 +11,14 @@ class ProotTurnipRuntimeTest(unittest.TestCase):
   self.lib=self.version/'lib/libvulkan_freedreno.so';elf=bytearray(64);elf[:6]=b'\x7fELF\x02\x01';elf[18:20]=b'\xb7\0';self.lib.write_bytes(elf)
   (self.version/'lib/vulkan-api-version').write_text('1.3.255\n')
   (self.version/'.wine-component.properties').write_text(f'schemaVersion=1\npackageName={self.id}\nversion=1\nsha256={"a"*64}\n')
+  self.zink_version=self.root/'front/components/install'/ZINK_ID/'versions/one'
+  make_zink_payload(self.zink_version)
+  (self.zink_version/'.wine-component.properties').write_text(f'schemaVersion=1\npackageName={ZINK_ID}\nversion=1\nsha256={"b"*64}\n')
  def binding(self):
-  fields={'componentId':self.id,'version':'1','sha256':'a'*64,'versionDirectory':str(self.version),'contentRelativePath':'lib','guestTarget':f'/opt/games-runtime/{self.id}/lib','role':'TURNIP','revision':'1'}
-  body='proot_binding_field bindingCount 1\n'
-  for k,v in fields.items(): body+=f'proot_binding_field binding.0.{k} {shlex.quote(base64.b64encode(v.encode()).decode())}\n'
+  body='proot_binding_field bindingCount 2\n'
+  for index,(id,version,sha,content,role) in enumerate(((self.id,self.version,'a'*64,'lib','TURNIP'),(ZINK_ID,self.zink_version,'b'*64,'','ZINK'))):
+   fields={'componentId':id,'version':'1','sha256':sha,'versionDirectory':str(version),'contentRelativePath':content,'guestTarget':f'/opt/games-runtime/{id}'+('/'+content if content else ''),'role':role,'revision':'1'}
+   for k,v in fields.items(): body+=f'proot_binding_field binding.{index}.{k} {shlex.quote(base64.b64encode(v.encode()).decode())}\n'
   return body+'proot_bindings_complete\n'
  def run_sh(self,body,ok=True):
   s=f'''set -eu
@@ -21,7 +26,7 @@ TERMUX_FILES_DIR={shlex.quote(str(self.root))}
 PREFIX_PATH="$TERMUX_FILES_DIR/prefix"
 GUEST_PREFIX=/mnt/games/prefix
 GRAPHICS_DRIVER={self.id}
-GAMES_ZINK_COMPONENT_ID=disabled
+GAMES_ZINK_COMPONENT_ID={ZINK_ID}
 . {shlex.quote(str(ASSETS/"zink_runtime.sh"))}
 . {shlex.quote(str(ASSETS/'proot_component_bindings.sh'))}
 . {shlex.quote(str(ASSETS/'proot_turnip_runtime.sh'))}
@@ -36,7 +41,8 @@ export BOX64_VULKAN=/bad LIBGL_ALWAYS_SOFTWARE=1 VTEST_SOCKET_NAME=/bad GALLIUM_
 proot_configure_turnip
 [ -z "${BOX64_VULKAN+x}" ] && [ -z "${LIBGL_ALWAYS_SOFTWARE+x}" ]
 [ -z "${GALLIUM_DRIVER+x}" ]
-[ "$ZINK_RUNTIME_ENABLED" = 0 ]
+[ "$ZINK_RUNTIME_ENABLED" = 1 ]
+zink_run_client sh -ec '[ "$GALLIUM_DRIVER" = zink ] && [ -z "${BOX64_LIBGL+x}" ]'
 [ "$VK_DRIVER_FILES" = /mnt/games/prefix/termux-boxmeta/turnip-icd.json ]
 [ "$VK_DRIVER_FILES" = "$VK_ICD_FILENAMES" ]
 ''')
@@ -44,6 +50,18 @@ proot_configure_turnip
   self.assertEqual(f'/opt/games-runtime/{self.id}/lib/libvulkan_freedreno.so',x['ICD']['library_path'])
  def test_box64_uses_native_loader_and_its_own_library_search(self):
   self.run_sh('RUNTIME_TRANSLATOR=box64\nGUEST_BOX64_LIBRARY_PATH=/opt/wine/lib\nproot_configure_turnip\n[ "$GUEST_BOX64_LIBRARY_PATH" = /opt/wine/lib ]\n')
+ def test_missing_disabled_and_unknown_zink_reject_before_prefix_write(self):
+  for value,error in (('', 'required'), ('disabled', 'invalid'), ('unknown', 'invalid')):
+   with self.subTest(value=value):
+    result=self.run_sh(f'RUNTIME_TRANSLATOR=hangover\nGAMES_ZINK_COMPONENT_ID={shlex.quote(value)}\nproot_configure_turnip\n',False)
+    self.assertIn('zink_selection_'+error,result.stderr)
+    self.assertFalse((self.root/'prefix').exists())
+ def test_selected_zink_requires_frozen_role_and_matching_payload(self):
+  result=self.run_sh("RUNTIME_TRANSLATOR=box64\nPROOT_BINDING_ROLES=' TURNIP '\nproot_configure_turnip\n",False)
+  self.assertIn('zink_binding_missing',result.stderr)
+  (self.zink_version/'lib/libGL.so.1').write_bytes(b'damaged')
+  result=self.run_sh('RUNTIME_TRANSLATOR=hangover\nproot_configure_turnip\n',False)
+  self.assertIn('zink_payload_invalid',result.stderr)
  def test_wrong_architecture_is_rejected_before_icd_write(self):
   elf=bytearray(self.lib.read_bytes());elf[18:20]=b'\x3e\0';self.lib.write_bytes(elf)
   self.run_sh('RUNTIME_TRANSLATOR=hangover\nproot_configure_turnip\n',False)

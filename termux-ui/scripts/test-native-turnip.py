@@ -6,10 +6,13 @@ import os
 from pathlib import Path
 import struct
 import subprocess
+import sys
 import tempfile
 import unittest
 
 ASSETS = Path(__file__).resolve().parents[1] / 'src/main/assets/local-games'
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src/test/python'))
+from zink_fixture import ZINK_ID, make_zink_payload, write_dependency_loader
 spec = importlib.util.spec_from_file_location('turnip', ASSETS / 'validate_turnip_component.py')
 turnip = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(turnip)
@@ -34,13 +37,16 @@ class NativeTurnipTest(unittest.TestCase):
             archive.write_bytes(b'catalog-archive')
         self.metadata = self.root / 'components' / NEW / 'lib/vulkan-api-version'
         self.metadata.write_text('1.4.335\n')
+        make_zink_payload(self.root / 'components' / ZINK_ID)
+        write_dependency_loader(self.root / 'loader')
 
     def select(self, selection, commands=''):
         return subprocess.run(['sh', '-ec', '. "${1%/*}/zink_runtime.sh"; . "$1"; apply_native_graphics_component; ' + commands,
                                'test', str(ASSETS / 'native_runtime_components.sh')],
                               env=dict(os.environ, TERMUX_GLIBC_DIR=str(self.root),
                                        TERMUX_OPT_DIR=str(self.root / 'opt'),
-                                       TERMUX_BOX_GRAPHICS_DRIVER=selection, GAMES_ZINK_COMPONENT_ID="disabled",
+                                       TERMUX_BOX_GRAPHICS_DRIVER=selection, GAMES_ZINK_COMPONENT_ID=ZINK_ID,
+                                       NATIVE_GLIBC_LOADER=str(self.root / 'loader'),
                                        WINEPREFIX=str(self.root / 'prefix')),
                               capture_output=True, text=True)
 
@@ -52,6 +58,7 @@ class NativeTurnipTest(unittest.TestCase):
             self.assertEqual(api, icd['api_version'])
             self.assertEqual(str(self.root / 'components' / component / 'lib/libvulkan_freedreno.so'), icd['library_path'])
             self.assertIn(component, result.stdout)
+            self.assertIn('OpenGL Zink: component=' + ZINK_ID, result.stdout)
         self.assertEqual(b'selected-library', (self.root / 'components' / OLD / 'lib/libvulkan_freedreno.so').read_bytes())
 
     def test_new_version_requires_metadata(self):

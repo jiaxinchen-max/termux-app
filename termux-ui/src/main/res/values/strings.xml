@@ -682,9 +682,8 @@
     <string name="component_turnip_zink">Turnip / Zink</string>
     <string name="component_turnip_vulkan">Vulkan driver (Turnip)</string>
     <string name="component_zink_opengl">OpenGL (Zink)</string>
-    <string name="component_vulkan_only">Vulkan only</string>
-    <string name="component_zink_required">Select an OpenGL option</string>
-    <string name="component_zink_tooltip">Zink translates OpenGL to Vulkan using the selected Turnip driver. DXVK and VKD3D use Vulkan directly. Vulkan only skips Zink installation and OpenGL validation.</string>
+    <string name="component_zink_required">Select a Zink version</string>
+    <string name="component_zink_tooltip">Zink translates OpenGL to Vulkan using the selected Turnip driver. DXVK and VKD3D use Vulkan directly.</string>
     <string name="component_virgl_host">Renderer server</string>
     <string name="component_environment_builtin">Current environment</string>
     <string name="component_wine_builtin">Wine built-in</string>

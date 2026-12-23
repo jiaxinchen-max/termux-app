@@ -140,6 +140,10 @@ apply_native_graphics_component() {
     zink_clear_environment
     NATIVE_VIRGL=0
     case "$TERMUX_BOX_GRAPHICS_DRIVER" in
+        custom-turnip-?*|native-turnip-*)
+            zink_require_selection "${GAMES_ZINK_COMPONENT_ID:-}" || return 1 ;;
+    esac
+    case "$TERMUX_BOX_GRAPHICS_DRIVER" in
         custom-turnip-?*)
             case "$TERMUX_BOX_GRAPHICS_DRIVER" in *[!A-Za-z0-9._-]*) native_component_error renderer_invalid; return 1 ;; esac
             NATIVE_TURNIP_ROOT="$TERMUX_GLIBC_DIR/components/$TERMUX_BOX_GRAPHICS_DRIVER"
@@ -187,11 +191,6 @@ apply_native_graphics_component() {
     export VK_DRIVER_FILES="$NATIVE_TURNIP_ICD"
     printf 'Native Vulkan: component=%s api_manifest=%s driver=%s/lib/libvulkan_freedreno.so\n' \
         "$TERMUX_BOX_GRAPHICS_DRIVER" "$NATIVE_TURNIP_API_VERSION" "$NATIVE_TURNIP_ROOT"
-    case "${GAMES_ZINK_COMPONENT_ID:-}" in
-        disabled) return 0 ;;
-        '') native_component_error zink_selection_required; return 1 ;;
-    esac
-    zink_is_component "$GAMES_ZINK_COMPONENT_ID" || { native_component_error zink_selection_invalid; return 1; }
     NATIVE_GL_ZINK_ROOT="$TERMUX_GLIBC_DIR/components/$GAMES_ZINK_COMPONENT_ID"
     zink_check_payload "$NATIVE_GL_ZINK_ROOT" || { native_component_error zink_payload_invalid; return 1; }
     NATIVE_GL_LIBRARY_PATH="$NATIVE_GL_ZINK_ROOT/native/lib:$NATIVE_GL_ZINK_ROOT/lib:$TERMUX_GLIBC_DIR/lib"

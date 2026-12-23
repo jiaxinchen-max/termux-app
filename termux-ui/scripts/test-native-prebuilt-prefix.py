@@ -17,6 +17,8 @@ import unittest
 from unittest.mock import patch
 
 ASSETS = Path(__file__).resolve().parents[1] / 'src/main/assets/local-games'
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src/test/python'))
+from zink_fixture import ZINK_ID, make_zink_payload, write_dependency_loader
 sys.path.insert(0, str(ASSETS))
 spec = importlib.util.spec_from_file_location('restore_native', ASSETS / 'restore_wine_prefix.py')
 m = importlib.util.module_from_spec(spec)
@@ -216,6 +218,8 @@ class NativeRestoreTests(unittest.TestCase):
                      'glibc_wine_10.0/bin/wine', 'glibc_wine_10.0/bin/wineserver'):
             p = self.glibc / path; p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text('#!/bin/sh\necho forbidden-wine-execution >&2\nexit 99\n'); p.chmod(0o700)
+        make_zink_payload(self.glibc / 'components' / ZINK_ID)
+        write_dependency_loader(self.glibc / 'lib/ld-linux-aarch64.so.1')
         python = self.glibc.parent / 'bin/python'
         python.parent.mkdir(exist_ok=True); python.symlink_to(sys.executable) if not python.exists() else None
         locale = self.glibc / 'termux-box/run/wine-zh-cn-locale-v1'
@@ -237,7 +241,7 @@ class NativeRestoreTests(unittest.TestCase):
         config = self.base / 'native.conf'
         config.write_text("TERMUX_BOX_CONTAINER_PREFIX='" + str(self.target) + "'\n"
                           "TERMUX_BOX_WINE_PACKAGE=glibc_wine_10.0\n"
-                          "TERMUX_BOX_GRAPHICS_DRIVER=native-turnip-v6.5\nGAMES_ZINK_COMPONENT_ID=disabled\nTERMUX_BOX_DXWRAPPER=wined3d\n"
+                          "TERMUX_BOX_GRAPHICS_DRIVER=native-turnip-v6.5\nGAMES_ZINK_COMPONENT_ID=" + ZINK_ID + "\nTERMUX_BOX_DXWRAPPER=wined3d\n"
                           "NATIVE_PREFIX_ASSETS='" + str(self.resource) + "'\n"
                           "NATIVE_PREFIX_IDENTITY=" + self.bundle_sha + '\n'
                           "NATIVE_PREFIX_PREPARATION_IDENTITY=" + preparation_identity + '\n'

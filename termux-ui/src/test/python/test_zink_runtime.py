@@ -1,14 +1,13 @@
 """Execute the shipped Zink environment, payload and hardware-probe boundaries."""
-import hashlib
-import os
 from pathlib import Path
 import shlex
 import subprocess
 import tempfile
 import unittest
+from zink_fixture import ZINK_ID, make_zink_payload, refresh_manifest
 
 ASSETS = Path(__file__).resolve().parents[2] / 'main/assets/local-games'
-ZINK = 'mesa-zink-27.0.0-devel-20261129-r1'
+ZINK = ZINK_ID
 
 class ZinkRuntimeTest(unittest.TestCase):
     def setUp(self):
@@ -17,21 +16,10 @@ class ZinkRuntimeTest(unittest.TestCase):
         self.root = Path(self.temp.name)
         (self.root / 'usr/tmp').mkdir(parents=True)
         self.payload = self.root / 'client'
-        for name in ['lib/libGL.so.1', 'lib/libgallium-27.0.0-devel.so',
-                     'lib/dri/zink_dri.so', 'lib/libvulkan.so.1', 'native/lib/libxcb.so.1',
-                     'lib/libGLX_mesa.so.0', 'lib/libEGL_mesa.so.0', 'lib/libEGL.so.1',
-                     'lib/libGLX.so.0', 'lib/libOpenGL.so.0', 'lib/libGLdispatch.so.0',
-                     'share/glvnd/egl_vendor.d/50_mesa.json',
-                     'share/build.properties', 'share/licenses/mesa.txt']:
-            f = self.payload / name
-            f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_bytes(b'fixture')
-        self.manifest()
+        make_zink_payload(self.payload)
 
     def manifest(self):
-        files = sorted(p for p in self.payload.rglob('*') if p.is_file() and p.name != 'SHA256SUMS')
-        (self.payload / 'SHA256SUMS').write_text(''.join(
-            f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(self.payload)}\n' for p in files))
+        refresh_manifest(self.payload)
 
     def run_shell(self, body, ok=True, timeout=4):
         header = f'''set -eu
@@ -128,23 +116,24 @@ zink_probe_renderer "$TERMUX_FILES_DIR/probe.log" probe
         self.assertIn('no-context', (self.root / 'probe.log').read_text())
         self.assertFalse(list((self.root / 'usr/tmp').glob('.games-zink-probe.*')))
 
-    def test_disabled_native_vulkan_does_not_read_zink_payload_or_probe_gl(self):
-        self.run_shell(f'''
+    def test_native_missing_disabled_and_unknown_zink_fail_before_unpack_or_prefix_write(self):
+        for driver in ('native-turnip-v6.5', 'custom-turnip-fixture'):
+            for selection, error in (('', 'required'), ('disabled', 'invalid'), ('unknown', 'invalid')):
+                with self.subTest(driver=driver, selection=selection):
+                    result = self.run_shell(f'''
 . {shlex.quote(str(ASSETS / 'native_runtime_components.sh'))}
 TERMUX_GLIBC_DIR="$TERMUX_FILES_DIR/glibc"
 TERMUX_OPT_DIR="$TERMUX_FILES_DIR/opt"
-TERMUX_BOX_GRAPHICS_DRIVER=native-turnip-v6.5
-GAMES_ZINK_COMPONENT_ID=disabled
+TERMUX_BOX_GRAPHICS_DRIVER={driver}
+GAMES_ZINK_COMPONENT_ID={shlex.quote(selection)}
 WINEPREFIX="$TERMUX_FILES_DIR/prefix"
-NATIVE_TURNIP_ROOT="$TERMUX_GLIBC_DIR/components/$TERMUX_BOX_GRAPHICS_DRIVER"
-mkdir -p "$NATIVE_TURNIP_ROOT/lib"
-printf fixture > "$NATIVE_TURNIP_ROOT/lib/libvulkan_freedreno.so"
-native_unpack_archive() {{ :; }}
-zink_check_payload() {{ exit 88; }}
-zink_probe_renderer() {{ exit 89; }}
+native_unpack_archive() {{ exit 88; }}
+native_require_custom_receipt() {{ exit 89; }}
 apply_native_graphics_component
-[ "$ZINK_RUNTIME_ENABLED" = 0 ] && [ -z "${{BOX64_LIBGL+x}}" ]
-''')
+''', False)
+                    self.assertIn('zink_selection_' + error, result.stderr)
+                    self.assertFalse((self.root / 'prefix').exists())
+                    self.assertFalse((self.root / 'glibc').exists())
 
 if __name__ == '__main__':
     unittest.main()

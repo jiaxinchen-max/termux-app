@@ -1,0 +1,18 @@
+schema: review_findings_v1
+change_id: simplify-turnip-zink-selection
+stage: ImplementationReview
+review_method: DirectSourceDiffAndVerificationEvidenceReview
+verdict: APPROVED
+findings: []
+open_must_fix: 0
+reviewed_contracts:
+  - 菜单只显示受支持的具体Zink候选，删除关闭项及中英文资源。
+  - 构造和保存拒绝disabled或未知值；缺失值不能保存或准备，不迁移、不补值。
+  - native与PRoot在Turnip分支修改ICD或解包前校验选择，保留载荷及硬件探测。
+  - 非Turnip隔离不变，Hangover使用原生ARM64且不引入Box64。
+  - DXVK和VKD3D仍直接使用Vulkan，组件索引和发布载荷不变。
+  - 既有15个修改文件哈希不变，未打包或提交未完成的控制器与X11修改。
+limitations:
+  - 新APK未做真机UI或游戏验证，设备保持关闭，须用户手动安装验证。
+  - Harness严格门禁不可用；直接审查不等于严格门禁通过。
+  - 聚焦回归通过不代表全量Java测试通过。

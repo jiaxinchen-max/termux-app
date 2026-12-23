@@ -1,0 +1,18 @@
+{
+  "termux-ui/scripts/test-native-prebuilt-prefix.py": "3bfcf8a3c66eb3097972b0346678c36dec205c8c0966f9880c8b0f2ba91de4bf",
+  "termux-ui/scripts/test-native-turnip.py": "5afb6349f4c15eb41e1c5ed42e01dbede2854884b833fe1a9d0a692ba865c0d3",
+  "termux-ui/src/main/assets/local-games/native_runtime_components.sh": "ac4287b3ab71f83090fec2e1b38109b16a6277bcb524ddfda2c9a589c7fac9e0",
+  "termux-ui/src/main/assets/local-games/proot_turnip_runtime.sh": "1719b90c06a8105269d87ee7f8a1eff1a2e716fa4eef6effd512915fe174d80e",
+  "termux-ui/src/main/assets/local-games/zink_runtime.sh": "282b3ae139b7673c1e1e63832c2a88ae4b8b3ce50d6483b85acdaf71af3dd0d1",
+  "termux-ui/src/main/java/com/termux/ui/activity/RuntimeComponentVersionsView.java": "216008b96934c6db49182f2e610b6a487e174569f9a4b90775f1fdd5a2980b3a",
+  "termux-ui/src/main/java/com/termux/ui/wine/activity/GameRuntimeOptionsView.java": "0a1534ae2676a3dd9444944f327e8359c0bc0dc5367839dc1de545af5bf91156",
+  "termux-ui/src/main/java/com/termux/ui/wine/domain/ZinkComponents.java": "e80f2039ef6671f4e2f360ea5f5b890a07a1aba1ee10f81c0dd64c59274951a6",
+  "termux-ui/src/main/res/values-zh/strings.xml": "69163574742ac528d9aba18554ce298336d5acca901ec2c832d01fc0956bbbf4",
+  "termux-ui/src/main/res/values/strings.xml": "98b02d884c9f8216c5f9836890b2e8f0f6e62f07c9fa259614f2d0b804d06510",
+  "termux-ui/src/test/java/com/termux/ui/wine/runtime/GlibcTermuxBoxBackendTest.java": "9f5d64dab2b5d68b8a25a51bb3aec94f6e1d9fe37dda8f2f1f61023fba24d3c1",
+  "termux-ui/src/test/java/com/termux/ui/wine/runtime/ProotTurnipTest.java": "8a5a735c87b2920f53f9b07f13299e4c5196edab0891d4c640161dde5b931fb6",
+  "termux-ui/src/test/java/com/termux/ui/wine/runtime/ZinkComponentsTest.java": "d8b7f2bc65b00f3283d986a588ad6fa6d7933fdd46da1c9909ff00e218d4b6df",
+  "termux-ui/src/test/python/test_proot_turnip_runtime.py": "ad7ae5be450347000ec117402db00e1641a8d1d82aed4d81f12a059e21738e27",
+  "termux-ui/src/test/python/test_zink_runtime.py": "4b7f093fed84a9a8e5304e3399cc9a42c60a06adef0f2e65bdba981c21f6b077",
+  "termux-ui/src/test/python/zink_fixture.py": "65716be2294caf32e56b1e4c53c66e699109767dea876a3fa10db8f5e68b0c50"
+}

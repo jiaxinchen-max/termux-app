@@ -43,14 +43,24 @@ public class ZinkComponentsTest {
             RuntimeProfile missing = profile(backend, false, "native-turnip-v6.5", Collections.emptyMap());
             assertEquals("zink_selection_required", assertThrows(IllegalArgumentException.class,
                 () -> ZinkComponents.selected(missing)).getMessage());
-            FileRuntimeProfileRepository store = new FileRuntimeProfileRepository(temp.newFolder());
+            File directory = temp.newFolder();
+            FileRuntimeProfileRepository store = new FileRuntimeProfileRepository(directory);
             assertThrows(IllegalArgumentException.class, () -> store.save(missing));
-            for (String id : new String[]{ID, ZinkComponents.DISABLED}) {
-                RuntimeProfile selected = profile(backend, false, "native-turnip-v6.5", Collections.singletonMap(ZinkComponents.KEY, id));
-                store.save(selected);
-                assertEquals(id, ZinkComponents.selected(store.find("game").get()));
-                assertEquals(!id.equals(ZinkComponents.DISABLED), ZinkComponents.enabled(selected));
+            RuntimeProfile selected = profile(backend, false, "native-turnip-v6.5", Collections.singletonMap(ZinkComponents.KEY, ID));
+            store.save(selected);
+            assertEquals(ID, ZinkComponents.selected(store.find("game").get()));
+            assertTrue(ZinkComponents.enabled(selected));
+            for (String invalid : new String[]{ZinkComponents.DISABLED, "mesa-zink-unknown"}) {
+                assertEquals("zink_selection_invalid", assertThrows(IllegalArgumentException.class,
+                    () -> profile(backend, false, "native-turnip-v6.5", Collections.singletonMap(ZinkComponents.KEY, invalid))).getMessage());
             }
+            assertThrows(IllegalArgumentException.class, () -> profile(backend, false,
+                "native-turnip-v6.5", Collections.singletonMap(ZinkComponents.KEY, "")));
+            File saved = new File(directory, "game.properties");
+            byte[] valid = Files.readAllBytes(saved.toPath());
+            Files.write(saved.toPath(), new String(valid, "UTF-8").replace(ID, "disabled").getBytes("UTF-8"));
+            assertThrows(IOException.class, () -> store.find("game"));
+            assertArrayEquals(new String(valid, "UTF-8").replace(ID, "disabled").getBytes("UTF-8"), Files.readAllBytes(saved.toPath()));
             assertFalse(ZinkComponents.enabled(profile(backend, false, "mesa-virgl-24.0.0-devel", Collections.singletonMap(ZinkComponents.KEY, ID))));
         }
     }
@@ -70,17 +80,23 @@ public class ZinkComponentsTest {
         for (GameRuntimeBackendType backend : GameRuntimeBackendType.values()) {
             for (boolean hangover : new boolean[]{false, true}) {
                 if (hangover && backend != GameRuntimeBackendType.ROOTFS_PROOT) continue;
-                RuntimeProfile profile = profile(backend, hangover, "native-turnip-v6.5", Collections.singletonMap(ZinkComponents.KEY, ID));
+                String builtin = backend == GameRuntimeBackendType.ROOTFS_PROOT ? "rootfs-wined3d" : "wined3d";
+                String[] wrappers = backend == GameRuntimeBackendType.ROOTFS_PROOT
+                    ? new String[]{builtin, "shared-dxvk-2.7.1"}
+                    : new String[]{builtin, "shared-dxvk-2.7.1", "native-vkd3d"};
+                for (String dx : wrappers) {
+                    RuntimeProfile profile = profile(backend, hangover, "native-turnip-v6.5", Collections.singletonMap(ZinkComponents.KEY, ID), dx);
+                    Set<String> ids = backend == GameRuntimeBackendType.ROOTFS_PROOT
+                        ? new ProotDependencyResolver().requiredComponentIds(profile, null)
+                        : new GlibcTermuxBoxBackend().requiredComponentIds(profile);
+                    assertTrue(ids.contains(ID));
+                    assertTrue(ids.contains("native-turnip-v6.5"));
+                    assertEquals(!hangover, ids.stream().anyMatch(x -> x.startsWith("rootfs_box64_") || x.startsWith("glibc_box64_")));
+                }
+                RuntimeProfile virgl = profile(backend, hangover, "mesa-virgl-24.0.0-devel", Collections.emptyMap());
                 Set<String> ids = backend == GameRuntimeBackendType.ROOTFS_PROOT
-                    ? new ProotDependencyResolver().requiredComponentIds(profile, null)
-                    : new GlibcTermuxBoxBackend().requiredComponentIds(profile);
-                assertTrue(ids.contains(ID));
-                assertTrue(ids.contains("native-turnip-v6.5"));
-                assertEquals(!hangover, ids.stream().anyMatch(x -> x.startsWith("rootfs_box64_") || x.startsWith("glibc_box64_")));
-                RuntimeProfile disabled = profile(backend, hangover, "native-turnip-v6.5", Collections.singletonMap(ZinkComponents.KEY, ZinkComponents.DISABLED));
-                ids = backend == GameRuntimeBackendType.ROOTFS_PROOT
-                    ? new ProotDependencyResolver().requiredComponentIds(disabled, null)
-                    : new GlibcTermuxBoxBackend().requiredComponentIds(disabled);
+                    ? new ProotDependencyResolver().requiredComponentIds(virgl, null)
+                    : new GlibcTermuxBoxBackend().requiredComponentIds(virgl);
                 assertFalse(ids.contains(ID));
             }
         }
@@ -133,13 +149,18 @@ public class ZinkComponentsTest {
     }
 
     private RuntimeProfile profile(GameRuntimeBackendType backend, boolean hangover, String graphics, Map<String, String> env) {
+        return profile(backend, hangover, graphics, env,
+            backend == GameRuntimeBackendType.ROOTFS_PROOT ? "rootfs-wined3d" : "wined3d");
+    }
+
+    private RuntimeProfile profile(GameRuntimeBackendType backend, boolean hangover, String graphics, Map<String, String> env, String dx) {
         boolean proot = backend == GameRuntimeBackendType.ROOTFS_PROOT;
         return new RuntimeProfile("game", proot ? (hangover ? "rootfs_hangover_11.16" : "rootfs_wine_10.0") : "glibc_wine_10.0",
-            graphics, proot ? "rootfs-wined3d" : "wined3d", "pulseaudio", "1280x720", "INTERMEDIATE", env,
+            graphics, dx, "pulseaudio", "1280x720", "INTERMEDIATE", env,
             "xinput", LaunchExecutionMode.APP_SHELL, Collections.emptyMap(), backend, proot ? "ubuntu-26.04-games-rootfs" : "", "container");
     }
 
-    private void payload(File root) throws Exception {
+    static void payload(File root) throws Exception {
         for (String name : new String[]{"lib/libGL.so.1", "lib/libgallium-27.0.0-devel.so", "lib/dri/zink_dri.so", "lib/libvulkan.so.1", "native/lib/libxcb.so.1", "lib/libGLX_mesa.so.0", "lib/libEGL_mesa.so.0", "lib/libEGL.so.1", "lib/libGLX.so.0", "lib/libOpenGL.so.0", "lib/libGLdispatch.so.0"}) {
             File file = new File(root, name); file.getParentFile().mkdirs(); byte[] elf = new byte[64];
             elf[0]=0x7f; elf[1]='E'; elf[2]='L'; elf[3]='F'; elf[4]=2; elf[5]=1; elf[18]=(byte)183;
@@ -152,7 +173,7 @@ public class ZinkComponentsTest {
         Files.write(egl.toPath(), "{}".getBytes("UTF-8"));
         manifest(root);
     }
-    private void manifest(File root) throws Exception {
+    private static void manifest(File root) throws Exception {
         List<Path> paths = new ArrayList<>();
         try (java.util.stream.Stream<Path> stream = Files.walk(root.toPath())) {
             stream.filter(Files::isRegularFile).filter(p -> !p.getFileName().toString().equals("SHA256SUMS")).sorted().forEach(paths::add);

@@ -1087,9 +1087,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         addRow(s(R.string.component_turnip_vulkan), turnip ? componentLabel(profile.getGraphicsDriver()) : "", true,
             view -> openVersions(CustomRuntimeComponent.Kind.TURNIP, turnip ? profile.getGraphicsDriver() : "", null));
         String selected = profile.getEnvironment().get(com.termux.ui.wine.domain.ZinkComponents.KEY);
-        String summary = selected == null ? s(R.string.component_zink_required)
-            : com.termux.ui.wine.domain.ZinkComponents.DISABLED.equals(selected)
-                ? s(R.string.component_vulkan_only) : componentLabel(selected);
+        String summary = selected == null ? s(R.string.component_zink_required) : componentLabel(selected);
         addRow(s(R.string.component_zink_opengl), turnip ? summary : "", turnip,
             view -> openVersions(CustomRuntimeComponent.Kind.ZINK, selected == null ? "" : selected, null));
         androidx.appcompat.widget.TooltipCompat.setTooltipText(content.getChildAt(content.getChildCount() - 1),

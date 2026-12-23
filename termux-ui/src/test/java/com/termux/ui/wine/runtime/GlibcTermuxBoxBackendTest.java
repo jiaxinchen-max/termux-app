@@ -30,6 +30,6 @@ public class GlibcTermuxBoxBackendTest {
 
     private static RuntimeProfile profile(String winePackage) {
         return new RuntimeProfile("game-1", winePackage, "native-turnip-v6.5", "native-dxvk-gplasync-2.3", "alsa", "1280x720",
-            "INTERMEDIATE", Collections.singletonMap(com.termux.ui.wine.domain.ZinkComponents.KEY, com.termux.ui.wine.domain.ZinkComponents.DISABLED), "xinput", Collections.emptyMap());
+            "INTERMEDIATE", Collections.singletonMap(com.termux.ui.wine.domain.ZinkComponents.KEY, com.termux.ui.wine.domain.ZinkComponents.DEFAULT_ID), "xinput", Collections.emptyMap());
     }
 }
