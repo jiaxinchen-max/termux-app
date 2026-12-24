@@ -1,0 +1,48 @@
+{
+  "status": "Passed",
+  "componentCommit": "13488b9c1d813e9336328aa32eb1cb436728a608",
+  "componentCommitFiles": [
+    "catalog-v1.json",
+    "repository/index-v1.json"
+  ],
+  "releaseAssetsClean": true,
+  "sources": [
+    {
+      "path": "termux-ui/src/main/assets/termux-app-packages/index-v1.json",
+      "bytes": 65717,
+      "sha256": "d5dfaf7f6bfc8f93c27204d545f7bbfb1060460bc19cd79065d2f1abc0168da2"
+    },
+    {
+      "path": "termux-ui/src/main/assets/local-games/native-prefix/glibc_wine_10.0/bundle.json",
+      "bytes": 2386,
+      "sha256": "b0bad9b7420c12c6ae673d707dc79e67d55d588e56923a25a71cb1a54a279298"
+    },
+    {
+      "path": "distribution/termux-app-packages/native-prefix-assets/glibc_wine_10.0/bundle.json",
+      "bytes": 2386,
+      "sha256": "b0bad9b7420c12c6ae673d707dc79e67d55d588e56923a25a71cb1a54a279298"
+    },
+    {
+      "path": "distribution/termux-app-packages/native-prefix-assets/glibc_wine_10.0/manifest.json",
+      "bytes": 547355,
+      "sha256": "fc92dd3fd5731109866149fc6bb3c14dd9f825e278b4cebc237fdcad0f9f6793"
+    },
+    {
+      "path": "distribution/termux-app-packages/native-prefix-assets/glibc_wine_10.0/delta.tgz",
+      "bytes": 4136335,
+      "sha256": "81482acd9bd57cd83e377b6d98d2597ef682fe09a438f5c5b37c5a128a340b3f"
+    },
+    {
+      "path": "termux-ui/src/test/java/com/termux/ui/components/index/ComponentIndexParserTest.java",
+      "bytes": 10519,
+      "sha256": "08402096020172aae7f021b48c0a04f0b8bdd7061bbd535045ad10582b0add0a"
+    }
+  ],
+  "appGitHead": "e81bc69cf0eda599d30165f78ae4ce6a3346f6c9",
+  "appGitCommittedOrPushed": false,
+  "unverified": [
+    "Device runtime",
+    "Harness strict gate unavailable",
+    "Existing offline full bundle not rebuilt"
+  ]
+}

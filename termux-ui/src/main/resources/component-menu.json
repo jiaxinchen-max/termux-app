@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 1,
+  "groups": [
+    {
+      "id": "wine",
+      "title": "Wine packages",
+      "titleZh": "Wine 包"
+    },
+    {
+      "id": "wine/glibc",
+      "title": "GLIBC",
+      "titleZh": "GLIBC"
+    },
+    {
+      "id": "wine/proot",
+      "title": "PRoot",
+      "titleZh": "PRoot"
+    },
+    {
+      "id": "box64",
+      "title": "Box64",
+      "titleZh": "Box64"
+    },
+    {
+      "id": "box64/glibc",
+      "title": "GLIBC",
+      "titleZh": "GLIBC"
+    },
+    {
+      "id": "box64/proot",
+      "title": "PRoot",
+      "titleZh": "PRoot"
+    },
+    {
+      "id": "graphics",
+      "title": "Graphics driver",
+      "titleZh": "图形驱动"
+    },
+    {
+      "id": "graphics/turnip-zink",
+      "title": "Turnip / Zink",
+      "titleZh": "Turnip / Zink"
+    },
+    {
+      "id": "graphics/turnip-zink/turnip",
+      "title": "Vulkan driver (Turnip)",
+      "titleZh": "Vulkan 驱动（Turnip）"
+    },
+    {
+      "id": "graphics/turnip-zink/zink",
+      "title": "OpenGL (Zink)",
+      "titleZh": "OpenGL（Zink）"
+    },
+    {
+      "id": "graphics/vortek",
+      "title": "Vortek",
+      "titleZh": "Vortek"
+    },
+    {
+      "id": "graphics/virgl",
+      "title": "VirGL",
+      "titleZh": "VirGL"
+    },
+    {
+      "id": "graphics/virgl/mesa",
+      "title": "Mesa client",
+      "titleZh": "Mesa 客户端"
+    },
+    {
+      "id": "graphics/virgl/renderer",
+      "title": "Renderer server",
+      "titleZh": "渲染服务端"
+    },
+    {
+      "id": "directx",
+      "title": "DirectX",
+      "titleZh": "DirectX"
+    },
+    {
+      "id": "directx/dxvk",
+      "title": "DXVK",
+      "titleZh": "DXVK"
+    },
+    {
+      "id": "directx/dxvk-gpl-async",
+      "title": "DXVK GPL Async",
+      "titleZh": "DXVK GPL Async"
+    },
+    {
+      "id": "directx/vkd3d",
+      "title": "VKD3D",
+      "titleZh": "VKD3D"
+    },
+    {
+      "id": "directx/wined3d",
+      "title": "WineD3D",
+      "titleZh": "WineD3D"
+    },
+    {
+      "id": "environment",
+      "title": "Environment support",
+      "titleZh": "环境支持"
+    },
+    {
+      "id": "environment/glibc",
+      "title": "GLIBC",
+      "titleZh": "GLIBC"
+    },
+    {
+      "id": "environment/glibc/support",
+      "title": "Runtime support",
+      "titleZh": "运行支持"
+    },
+    {
+      "id": "environment/glibc/fonts",
+      "title": "Fonts",
+      "titleZh": "字体"
+    },
+    {
+      "id": "environment/glibc/prefix",
+      "title": "Wine prefix templates",
+      "titleZh": "Wine 环境模板"
+    },
+    {
+      "id": "environment/proot",
+      "title": "PRoot",
+      "titleZh": "PRoot"
+    },
+    {
+      "id": "environment/proot/images",
+      "title": "Base images / Hangover",
+      "titleZh": "基础镜像 / Hangover"
+    },
+    {
+      "id": "environment/proot/prefix",
+      "title": "Wine prefix templates",
+      "titleZh": "Wine 环境模板"
+    }
+  ],
+  "components": {
+    "glibc_box64_0.2.8": "box64/glibc",
+    "glibc_box64_0.3.8": "box64/glibc",
+    "glibc_box64_0.4.4": "box64/glibc",
+    "glibc_scripts_29": "environment/glibc/support",
+    "glibc_prefix-apps_3": "environment/glibc/support",
+    "glibc_fonts_1": "environment/glibc/fonts",
+    "native-turnip-v2": "graphics/turnip-zink/turnip",
+    "native-turnip-v3.5": "graphics/turnip-zink/turnip",
+    "native-turnip-v4": "graphics/turnip-zink/turnip",
+    "native-turnip-v5": "graphics/turnip-zink/turnip",
+    "native-turnip-v6.5": "graphics/turnip-zink/turnip",
+    "native-dxvk-0.96": "directx/dxvk",
+    "native-dxvk-1.6.1": "directx/dxvk",
+    "native-dxvk-async-1.10.3": "directx/dxvk",
+    "native-dxvk-async-2.0": "directx/dxvk",
+    "native-dxvk-dev": "directx/dxvk",
+    "native-dxvk-gplasync-2.2": "directx/dxvk-gpl-async",
+    "native-dxvk-gplasync-2.3": "directx/dxvk-gpl-async",
+    "native-vkd3d": "directx/vkd3d",
+    "virgl-mesa": "graphics/virgl/mesa",
+    "wined3d": "directx/wined3d",
+    "glibc_wine_9.0-staging": "wine/glibc",
+    "glibc_wine_8.18-staging": "wine/glibc",
+    "glibc_wine_9.3-vanilla": "wine/glibc",
+    "glibc_wine_10.0": "wine/glibc",
+    "glibc_proton_11.0": "wine/glibc",
+    "rootfs_box64_0.2.8": "box64/proot",
+    "rootfs_box64_0.3.8": "box64/proot",
+    "rootfs_box64_0.4.4": "box64/proot",
+    "rootfs_dxvk_2.7": "directx/dxvk",
+    "rootfs_dxvk_3.1": "directx/dxvk",
+    "rootfs_dxvk_1.10.3": "directx/dxvk",
+    "shared-dxvk-verteck-1.10.3": "directx/dxvk",
+    "rootfs_wine_10.0": "wine/proot",
+    "rootfs_proton_11.0": "wine/proot",
+    "rootfs_debian13_hangover_pdb2_minimal": "environment/proot/images",
+    "rootfs_prefix_hangover_pdb2": "environment/proot/prefix",
+    "rootfs_prefix_wine10_wow64": "environment/proot/prefix",
+    "rootfs_prefix_proton11_wow64": "environment/proot/prefix",
+    "native_prefix_wine_9.0-staging": "environment/glibc/prefix",
+    "native_prefix_wine_8.18-staging": "environment/glibc/prefix",
+    "native_prefix_wine_9.3-vanilla": "environment/glibc/prefix",
+    "native_prefix_wine_10.0": "environment/glibc/prefix",
+    "native_prefix_proton_11.0": "environment/glibc/prefix",
+    "rootfs_ubuntu2604_hangover_pdb2_minimal": "environment/proot/images",
+    "rootfs_prefix_hangover_pdb2_ubuntu2604": "environment/proot/prefix",
+    "rootfs_prefix_wine10_wow64_ubuntu2604": "environment/proot/prefix",
+    "rootfs_prefix_proton11_wow64_ubuntu2604": "environment/proot/prefix",
+    "native-turnip-mesa-27.0.0-20261129-r1": "graphics/turnip-zink/turnip",
+    "shared-dxvk-3.2.1": "directx/dxvk",
+    "shared-dxvk-3.1.1": "directx/dxvk",
+    "shared-dxvk-3.0.2": "directx/dxvk",
+    "shared-dxvk-2.7.1": "directx/dxvk",
+    "shared-dxvk-2.6.2": "directx/dxvk",
+    "shared-dxvk-2.5.3": "directx/dxvk",
+    "shared-dxvk-2.4.1": "directx/dxvk",
+    "shared-dxvk-2.3.1": "directx/dxvk",
+    "shared-dxvk-2.2": "directx/dxvk",
+    "shared-dxvk-2.1": "directx/dxvk",
+    "shared-dxvk-2.0": "directx/dxvk",
+    "shared-dxvk-gplasync-3.1.1-1": "directx/dxvk-gpl-async",
+    "shared-dxvk-gplasync-3.0-1": "directx/dxvk-gpl-async",
+    "shared-dxvk-gplasync-2.7.1-1": "directx/dxvk-gpl-async",
+    "shared-dxvk-gplasync-2.6.2-1": "directx/dxvk-gpl-async",
+    "shared-dxvk-gplasync-2.5.3-1": "directx/dxvk-gpl-async",
+    "shared-dxvk-gplasync-2.4.1-1": "directx/dxvk-gpl-async",
+    "shared-dxvk-gplasync-2.3.1-1": "directx/dxvk-gpl-async",
+    "shared-dxvk-gplasync-2.1-4": "directx/dxvk-gpl-async",
+    "virglrenderer-host-1.3.0-3": "graphics/virgl/renderer",
+    "mesa-virgl-18.3.0-devel": "graphics/virgl/mesa",
+    "mesa-virgl-19.1.8": "graphics/virgl/mesa",
+    "mesa-virgl-22.1.7": "graphics/virgl/mesa",
+    "mesa-virgl-24.0.0-devel": "graphics/virgl/mesa",
+    "virglrenderer-host-1.1.0-19": "graphics/virgl/renderer",
+    "virglrenderer-host-1.1.1-5": "graphics/virgl/renderer",
+    "shared-wined3d-10.0": "directx/wined3d",
+    "shared-wined3d-4.13": "directx/wined3d",
+    "shared-wined3d-4.21": "directx/wined3d",
+    "shared-wined3d-7.2": "directx/wined3d",
+    "shared-wined3d-7.21": "directx/wined3d",
+    "shared-wined3d-7.8": "directx/wined3d",
+    "shared-wined3d-8.0.2": "directx/wined3d",
+    "shared-wined3d-8.20": "directx/wined3d",
+    "mesa-zink-27.0.0-devel-20261129-r1": "graphics/turnip-zink/zink",
+    "shared-vortek-client-r1": "graphics/vortek"
+  },
+  "ownedComponents": {
+    "glibc_wine_9.0-staging": [
+      "native_prefix_wine_9.0-staging"
+    ],
+    "glibc_wine_8.18-staging": [
+      "native_prefix_wine_8.18-staging"
+    ],
+    "glibc_wine_9.3-vanilla": [
+      "native_prefix_wine_9.3-vanilla"
+    ],
+    "glibc_wine_10.0": [
+      "native_prefix_wine_10.0"
+    ],
+    "glibc_proton_11.0": [
+      "native_prefix_proton_11.0"
+    ],
+    "rootfs_wine_10.0": [
+      "rootfs_prefix_wine10_wow64_ubuntu2604"
+    ],
+    "rootfs_proton_11.0": [
+      "rootfs_prefix_proton11_wow64_ubuntu2604"
+    ]
+  }
+}

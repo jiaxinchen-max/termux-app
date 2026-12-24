@@ -14,6 +14,7 @@ public final class OfflineComponentBundles {
     public static final String RETRY = "com.termux.ui.offline.RETRY";
     public static final String CANCEL = "com.termux.ui.offline.CANCEL";
     public static final String CLEAR = "com.termux.ui.offline.CLEAR";
+    public static final String SELECTED = "offline_selected_components";
     public static final String ID = "offline_batch_id";
     private OfflineComponentBundles() { }
     public static boolean handles(String action) {
@@ -28,6 +29,10 @@ public final class OfflineComponentBundles {
         OfflineBundleStore.Job job = store.create();
         try { ContextCompat.startForegroundService(context, intent(context, PREPARE, job.id).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)); }
         catch (RuntimeException error) { job.phase = OfflineBundleStore.Phase.FAILED; job.error = "offline_service_unavailable"; store.save(job); throw error; }
+    }
+    public static void install(Context context, String id, java.util.Collection<String> selected) {
+        ContextCompat.startForegroundService(context, intent(context, INSTALL, id)
+            .putStringArrayListExtra(SELECTED, new java.util.ArrayList<>(selected)));
     }
     public static void command(Context context, String action, String id) {
         if (!handles(action) || PREPARE.equals(action)) throw new IllegalArgumentException("offline_command");

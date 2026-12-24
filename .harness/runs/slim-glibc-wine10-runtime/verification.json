@@ -1,0 +1,374 @@
+{
+  "change_id": "slim-glibc-wine10-runtime",
+  "status": "Published_LocalApkBuiltAndDownloaded_DeviceRuntimeUnverified",
+  "baseline": "e81bc69cf0eda599d30165f78ae4ce6a3346f6c9",
+  "original_bytes": 311828080,
+  "candidate_bytes": 58091256,
+  "reduction_percent": 81.37074249374848,
+  "original_expanded_bytes": 1542815227,
+  "candidate_expanded_bytes": 441821336,
+  "pe_files_stripped": 1509,
+  "excluded_headers_bytes": 56923463,
+  "source_inventory": ".harness/runs/slim-glibc-wine10-runtime/implementation-inventory.json",
+  "checks": {
+    "local-test-results.json": {
+      "status": "Passed",
+      "total_tests": 51,
+      "tests": [
+        {
+          "test": "test-wine-runtime-slimming.py",
+          "returncode": 0,
+          "log": "/home/user/workspace/task-state/slim-glibc-wine10-runtime/test-wine-runtime-slimming.py.log",
+          "sha256": "91a3d6982b54d71c7b5d77ea53c97841b177e9c171bd345f4a15350dfec4e67a"
+        },
+        {
+          "test": "test-wine-prefix-rebind.py",
+          "returncode": 0,
+          "log": "/home/user/workspace/task-state/slim-glibc-wine10-runtime/test-wine-prefix-rebind.py.log",
+          "sha256": "78eef06a986d8417523e74a16d2bb14e35ab64ab86924c647f2bc690902433d9"
+        },
+        {
+          "test": "test-wine-archive-packaging.py",
+          "returncode": 0,
+          "log": "/home/user/workspace/task-state/slim-glibc-wine10-runtime/test-wine-archive-packaging.py.log",
+          "sha256": "a53781e0ac9180891bd5893f12730e55e5d4d4b7aaebab5deb2ed53397add7d1"
+        },
+        {
+          "test": "test-native-prebuilt-prefix.py",
+          "returncode": 0,
+          "log": "/home/user/workspace/task-state/slim-glibc-wine10-runtime/test-native-prebuilt-prefix.py.log",
+          "sha256": "250e662ee6000330a2e536ed1541d01d29cc203b1f6d507656f35425f19d46f9"
+        }
+      ],
+      "shell_syntax": "Passed",
+      "python_syntax": "Passed"
+    },
+    "prefix-verification.json": {
+      "status": "Passed",
+      "wine": {
+        "bytes": 58091256,
+        "sha256": "9d6d6ea66640ebb234a4d13eeda6fa80f20ceb51739dbc1cb886d0b5d2bdf7e5",
+        "version": 3
+      },
+      "prefix": {
+        "bytes": 4252360,
+        "sha256": "afc58a55638b685c41dff58241ddf6eedb29fb369775266d2baa8483481865da",
+        "version": 4,
+        "manifestFiles": 2405,
+        "expandedBytes": 682120972
+      },
+      "productionRestorer": "Passed_AllNonRegistryFilesRehashed_RegistryNormalized",
+      "desktopOverlay": "Unchanged",
+      "rootfsSources": 173,
+      "formalIndex": "NotChanged"
+    },
+    "archive-verification.json": {
+      "status": "Passed",
+      "archives": [
+        {
+          "archive": "wine-10.0-vulkan-r1.tar.xz",
+          "bytes": 58087400,
+          "sha256": "dde613593a9241539c4496575f07c4cc0be789acdf2320cf5dd38517cc1e478d",
+          "files": 2493,
+          "expanded_bytes": 441821336,
+          "archiveContentAndPermissions": "Passed",
+          "hardlinkEntries": 0
+        },
+        {
+          "archive": "glibc-wine-10.0-vulkan-r1.tar.xz",
+          "bytes": 58091256,
+          "sha256": "9d6d6ea66640ebb234a4d13eeda6fa80f20ceb51739dbc1cb886d0b5d2bdf7e5",
+          "files": 2493,
+          "expanded_bytes": 441821336,
+          "archiveContentAndPermissions": "Passed",
+          "hardlinkEntries": 0
+        }
+      ],
+      "sourceArchiveUnchanged": true,
+      "driverAssetsUnchanged": true
+    },
+    "pe-checksum-verification.json": {
+      "status": "Passed",
+      "parser": "pefile",
+      "parser_version": "2024.8.26",
+      "checked_pe_files": 1509,
+      "checksums": "AllValid",
+      "coff_symbols": "AllRemoved"
+    },
+    "final-source-verification.json": {
+      "status": "Passed",
+      "current_source_sha256": "e6604b18fc450de29c6ef522b5fb62982b37a5b74cfd9831961cd7246ace1d30",
+      "files": 1509,
+      "retained_sections": "ByteIdentical",
+      "dos_stub": "ByteIdentical",
+      "validation_idempotent": true,
+      "llvm_strip_sha256": "acdaf62b281ce0237f16e098aa737916794d79bf701ab735d7331d73318e657b"
+    },
+    "device-verification.json": {
+      "status": "Blocked_ArtifactTransfer",
+      "normal_app_context_observed": true,
+      "runtime_tests_executed": false,
+      "attempts": [
+        {
+          "method": "shell_stdin_dd",
+          "result": "TimedOut_180Seconds"
+        },
+        {
+          "method": "adb_sync_push",
+          "result": "TimedOut_120Seconds"
+        },
+        {
+          "method": "adb_sync_push_no_compression",
+          "result": "TerminatedAfterMoreThan90Seconds_NoCompletion"
+        }
+      ],
+      "existing_install_changed": false,
+      "test_xserver_started": false,
+      "cleanup": {
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "actions": "Removed only this task staging files; returned Home and sent Sleep"
+      },
+      "unverified": [
+        "32/64-bit Wine execution",
+        "Vulkan/OpenGL on device",
+        "target game rendering",
+        "audible sound"
+      ]
+    },
+    "publication.json": {
+      "authorization": "User_直接发布到组件库_然后更新app",
+      "base": "fe482445daf4c8714c139ec83428084b96b96c5a",
+      "started": "2026-12-24T17:31:51.856077+00:00",
+      "status": "Published_AnonymousAssetsAndPinnedCatalogsVerified",
+      "assets": [
+        {
+          "id": "glibc_wine_10.0",
+          "oldAssetId": 896450352,
+          "backup": {
+            "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-wine-vulkan-20261217-r1/glibc-wine-10.0-vulkan-r1.tar.xz",
+            "bytes": 311828080,
+            "sha256": "add0620896ebfc39257574a87f8a758ac6bc21173e37396c66786f5938164acf",
+            "contentType": "application/octet-stream",
+            "anonymousFullDownload": true
+          },
+          "pendingAssetId": 935846211,
+          "stagingProof": {
+            "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-wine-vulkan-20261217-r1/pending-slim-9d6d6ea66640-glibc-wine-10.0-vulkan-r1.tar.xz",
+            "bytes": 58091256,
+            "sha256": "9d6d6ea66640ebb234a4d13eeda6fa80f20ceb51739dbc1cb886d0b5d2bdf7e5",
+            "contentType": "application/octet-stream",
+            "anonymousFullDownload": true
+          },
+          "assetId": 935846211,
+          "finalProof": {
+            "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-wine-vulkan-20261217-r1/glibc-wine-10.0-vulkan-r1.tar.xz",
+            "bytes": 58091256,
+            "sha256": "9d6d6ea66640ebb234a4d13eeda6fa80f20ceb51739dbc1cb886d0b5d2bdf7e5",
+            "contentType": "application/octet-stream",
+            "anonymousFullDownload": true
+          }
+        },
+        {
+          "id": "native_prefix_wine_10.0",
+          "oldAssetId": 913406953,
+          "backup": {
+            "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-wine-vulkan-20261217-r1/native-prefix-wine-10.0-vulkan-r1.tar.gz",
+            "bytes": 4256086,
+            "sha256": "e6bd507c80c0e0622ff377743993ed341e9939148200c14c9463ac7ec73eeecd",
+            "contentType": "application/octet-stream",
+            "anonymousFullDownload": true
+          },
+          "pendingAssetId": 935847122,
+          "stagingProof": {
+            "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-wine-vulkan-20261217-r1/pending-slim-afc58a55638b-native-prefix-wine-10.0-vulkan-r1.tar.gz",
+            "bytes": 4252360,
+            "sha256": "afc58a55638b685c41dff58241ddf6eedb29fb369775266d2baa8483481865da",
+            "contentType": "application/octet-stream",
+            "anonymousFullDownload": true
+          },
+          "assetId": 935847122,
+          "finalProof": {
+            "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-wine-vulkan-20261217-r1/native-prefix-wine-10.0-vulkan-r1.tar.gz",
+            "bytes": 4252360,
+            "sha256": "afc58a55638b685c41dff58241ddf6eedb29fb369775266d2baa8483481865da",
+            "contentType": "application/octet-stream",
+            "anonymousFullDownload": true
+          }
+        }
+      ],
+      "appGitPushed": false,
+      "componentCommit": "13488b9c1d813e9336328aa32eb1cb436728a608",
+      "metadataCommit": "74de728b47b268fad62f417df7f07722453b54cc",
+      "currentComponentHead": "74de728b47b268fad62f417df7f07722453b54cc",
+      "metadataPublication": "Published_ManifestAndReleaseNotesVerified"
+    },
+    "publication-review.json": {
+      "status": "Passed",
+      "componentCommit": "13488b9c1d813e9336328aa32eb1cb436728a608",
+      "componentCommitFiles": [
+        "catalog-v1.json",
+        "repository/index-v1.json"
+      ],
+      "releaseAssetsClean": true,
+      "sources": [
+        {
+          "path": "termux-ui/src/main/assets/termux-app-packages/index-v1.json",
+          "bytes": 65717,
+          "sha256": "d5dfaf7f6bfc8f93c27204d545f7bbfb1060460bc19cd79065d2f1abc0168da2"
+        },
+        {
+          "path": "termux-ui/src/main/assets/local-games/native-prefix/glibc_wine_10.0/bundle.json",
+          "bytes": 2386,
+          "sha256": "b0bad9b7420c12c6ae673d707dc79e67d55d588e56923a25a71cb1a54a279298"
+        },
+        {
+          "path": "distribution/termux-app-packages/native-prefix-assets/glibc_wine_10.0/bundle.json",
+          "bytes": 2386,
+          "sha256": "b0bad9b7420c12c6ae673d707dc79e67d55d588e56923a25a71cb1a54a279298"
+        },
+        {
+          "path": "distribution/termux-app-packages/native-prefix-assets/glibc_wine_10.0/manifest.json",
+          "bytes": 547355,
+          "sha256": "fc92dd3fd5731109866149fc6bb3c14dd9f825e278b4cebc237fdcad0f9f6793"
+        },
+        {
+          "path": "distribution/termux-app-packages/native-prefix-assets/glibc_wine_10.0/delta.tgz",
+          "bytes": 4136335,
+          "sha256": "81482acd9bd57cd83e377b6d98d2597ef682fe09a438f5c5b37c5a128a340b3f"
+        },
+        {
+          "path": "termux-ui/src/test/java/com/termux/ui/components/index/ComponentIndexParserTest.java",
+          "bytes": 10519,
+          "sha256": "08402096020172aae7f021b48c0a04f0b8bdd7061bbd535045ad10582b0add0a"
+        }
+      ],
+      "appGitHead": "e81bc69cf0eda599d30165f78ae4ce6a3346f6c9",
+      "appGitCommittedOrPushed": false,
+      "unverified": [
+        "Device runtime",
+        "Harness strict gate unavailable",
+        "Existing offline full bundle not rebuilt"
+      ]
+    },
+    "app-index-sync.json": {
+      "status": "Passed",
+      "componentCommit": "13488b9c1d813e9336328aa32eb1cb436728a608",
+      "changedComponents": [
+        "glibc_wine_10.0",
+        "native_prefix_wine_10.0"
+      ],
+      "wineVersion": 3,
+      "prefixVersion": 4,
+      "apkIndexSha256": "d5dfaf7f6bfc8f93c27204d545f7bbfb1060460bc19cd79065d2f1abc0168da2",
+      "packagedPrefixFiles": [
+        "bundle.json"
+      ],
+      "sourcePrefixFiles": [
+        "bundle.json",
+        "manifest.json",
+        "delta.tgz"
+      ],
+      "removedGeneratedBytecode": [
+        "termux-ui/src/main/assets/local-games/__pycache__/desktop_hyprland_components.cpython-311.pyc",
+        "termux-ui/src/main/assets/local-games/__pycache__/prebuilt_rootfs.cpython-311.pyc"
+      ]
+    },
+    "apk-verification.json": {
+      "status": "Passed",
+      "localBuild": true,
+      "source": "/home/user/workspace/idap-2031193509335416832/submodule/app/build/outputs/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+      "sourceBytes": 57077169,
+      "file": "/home/user/workspace/artifacts/slim-glibc-wine10-runtime/termux-app_apt-android-7-debug_arm64-v8a.apk",
+      "bytes": 55529730,
+      "sha256": "0dc4f64fe14cfcdd38279d309dda667554ee8ccb9d44b1e07bd888f3464e6f00",
+      "preservedUncompressedEntries": 2754,
+      "checkedAssets": [
+        {
+          "path": "termux-app-packages/index-v1.json",
+          "sha256": "d5dfaf7f6bfc8f93c27204d545f7bbfb1060460bc19cd79065d2f1abc0168da2"
+        },
+        {
+          "path": "local-games/native-prefix/glibc_wine_10.0/bundle.json",
+          "sha256": "b0bad9b7420c12c6ae673d707dc79e67d55d588e56923a25a71cb1a54a279298"
+        }
+      ],
+      "signerSha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+      "testOnly": false,
+      "abis": [
+        "arm64-v8a"
+      ],
+      "wineVersion": 3,
+      "prefixVersion": 4,
+      "zipAlignmentVerified": true,
+      "runtimeOnDevice": "NotVerified"
+    },
+    "apk-download-verification.json": {
+      "status": "Passed",
+      "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/91962ae4fa1442088241bff4120383b2.apk",
+      "httpStatus": 200,
+      "mimeType": "application/vnd.android.package-archive",
+      "bytes": 55529730,
+      "sha256": "0dc4f64fe14cfcdd38279d309dda667554ee8ccb9d44b1e07bd888f3464e6f00",
+      "magic": "504b0304",
+      "verification": "CompleteAnonymousGET_Size_MIME_ZIPMagic_SHA256"
+    },
+    "publication-tests.json": {
+      "status": "Passed",
+      "tests": 27,
+      "suites": [
+        {
+          "name": "com.termux.ui.components.index.ComponentIndexParserTest",
+          "tests": 11,
+          "timestamp": "2026-12-24T17:35:12",
+          "xmlSha256": "eb08afe0620a37b9b396e656528517b135f167440f28c9e5f4df975e7b2fe2cc"
+        },
+        {
+          "name": "com.termux.ui.wine.service.NativePrefixAssetsTest",
+          "tests": 6,
+          "timestamp": "2026-12-24T17:35:12",
+          "xmlSha256": "2d654c862f4740466e1c0c4ea3b88ca1482435b10c3bdbcdc6bcedd4e185716e"
+        },
+        {
+          "name": "com.termux.ui.wine.service.PrebuiltPrefixAssetsTest",
+          "tests": 7,
+          "timestamp": "2026-12-24T17:35:12",
+          "xmlSha256": "b49e3385b77952a5b44df97152ce73d8f1b95715d8ddf66a13feb4e7622acfe5"
+        },
+        {
+          "name": "com.termux.ui.wine.runtime.NativePrebuiltPrefixesTest",
+          "tests": 3,
+          "timestamp": "2026-12-24T17:35:12",
+          "xmlSha256": "2344e29c904544556099644204ae338a41ab6656a9bf05d4dea555f00d795d00"
+        }
+      ],
+      "build": {
+        "local": true,
+        "task": ":app:assembleDebug",
+        "logSha256": "2af2be1d6b2b2605ce8a0719f5d520e332f2a095487a821c6c36354d10adc6ba"
+      },
+      "earlierAttempts": [
+        {
+          "result": "LocalGradleProfileAbiConflict",
+          "resolution": "ClearAppNdkAbiFiltersWhileRetainingArm64NativeBuildAndSplit"
+        },
+        {
+          "result": "StaleExistingIndexCountAssertion_84Versus85",
+          "evidence": "baseline-test-count.json",
+          "resolution": "UpdatedCountToExisting85_ThenAll27TestsPassed"
+        }
+      ]
+    }
+  },
+  "formal_index_unchanged": false,
+  "publication": "Published_AndVerified",
+  "git": "AppNotCommitted_NotPushed_ComponentCatalogPublished",
+  "apk": "LocalBuild_AndDownloadVerified",
+  "strict_gate": {
+    "status": "Unavailable",
+    "reason": "缺少 Harness 引导文件、verify.sh、OpenSpec CLI 与 baseline specs。"
+  },
+  "updated_at": "2026-12-24T17:39:16.350982+00:00",
+  "candidate_checks_recorded_before_publication": true
+}

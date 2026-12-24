@@ -1,0 +1,29 @@
+{
+  "status": "Passed",
+  "localBuild": true,
+  "source": "/home/user/workspace/idap-2031193509335416832/submodule/app/build/outputs/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "sourceBytes": 57077169,
+  "file": "/home/user/workspace/artifacts/slim-glibc-wine10-runtime/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "bytes": 55529730,
+  "sha256": "0dc4f64fe14cfcdd38279d309dda667554ee8ccb9d44b1e07bd888f3464e6f00",
+  "preservedUncompressedEntries": 2754,
+  "checkedAssets": [
+    {
+      "path": "termux-app-packages/index-v1.json",
+      "sha256": "d5dfaf7f6bfc8f93c27204d545f7bbfb1060460bc19cd79065d2f1abc0168da2"
+    },
+    {
+      "path": "local-games/native-prefix/glibc_wine_10.0/bundle.json",
+      "sha256": "b0bad9b7420c12c6ae673d707dc79e67d55d588e56923a25a71cb1a54a279298"
+    }
+  ],
+  "signerSha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+  "testOnly": false,
+  "abis": [
+    "arm64-v8a"
+  ],
+  "wineVersion": 3,
+  "prefixVersion": 4,
+  "zipAlignmentVerified": true,
+  "runtimeOnDevice": "NotVerified"
+}

@@ -1,0 +1,12 @@
+schema: review_findings_v1
+change_id: slim-glibc-wine10-runtime
+review_type: implementation_and_publication
+review_method: direct_self_review
+status: APPROVED
+scope: 精简配方、正式资产及索引、配套 prefix、本地 APK 构建与下载交付；不代表真机验收或 strict gate 通过。
+findings: []
+unresolved_must_fix: 0
+limitations:
+  - 小米11大文件传输阻塞，精简 Wine 与新 APK 真机运行未验证。
+  - Harness strict gate 缺失，状态 Unavailable。
+  - 已有离线全量恢复包未重建，不宣称包含精简组件。

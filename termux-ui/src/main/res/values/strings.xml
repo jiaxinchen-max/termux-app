@@ -701,4 +701,10 @@
     <string name="local_game_profile_repair_unavailable">Configuration could not be decoded safely.\n%1$s</string>
     <string name="local_game_profile_repair_error">Configuration is still invalid: %1$s</string>
     <string name="local_game_profile_saved_prepare_failed">Settings saved; preparation failed: %1$s</string>
+    <string name="offline_components_select_all">Select all</string>
+    <string name="offline_components_select_none">Clear selection</string>
+    <string name="offline_components_install_selected">Install selected components</string>
+    <string name="offline_components_selected">Selected: %1$d components</string>
+    <string name="offline_components_related">Required by selected Wine</string>
+    <string name="offline_components_up">Up one level</string>
 </resources>

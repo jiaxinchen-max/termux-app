@@ -1,0 +1,10 @@
+{
+  "baseline": "e81bc69cf0eda599d30165f78ae4ce6a3346f6c9",
+  "before": 85,
+  "after": 85,
+  "outdatedAssertion": 84,
+  "changedComponentIds": [
+    "glibc_wine_10.0",
+    "native_prefix_wine_10.0"
+  ]
+}

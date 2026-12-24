@@ -1,0 +1,66 @@
+change_id: slim-glibc-wine10-runtime
+baseline: e81bc69cf0eda599d30165f78ae4ce6a3346f6c9
+working_branch: detached_HEAD_at_master-x11-submodule-tmp
+stage: Published_ApkDelivered_AwaitingDeviceAcceptance
+approval:
+  investigation: Authorized_User_裁剪一下
+  planning: Approved_User_批准
+  implementation: Authorized_ApprovedPlan
+  publication: Authorized_User_直接发布到组件库
+  git: Authorized_User_推送所有代码
+  apk_build: Authorized_User_然后更新app_LocalBuild_ManualInstall
+  archive: NotAuthorized_ThisChange
+api_docs:
+  status: N/A
+  reason: 仅调整运行组件构建、打包与配套本地元数据，不改变 HTTP API 契约。
+product_docs:
+  status: Required
+  documents:
+    - docs/product/component-management.md
+  planned_knowledge: Wine 运行包精简范围、完整运行依赖与重装生效方式；目标文档待验收后补充。
+  consistency:
+    status: Pending
+    evidence: .harness/runs/slim-glibc-wine10-runtime/product-consistency-evidence.json
+    findings: .harness/runs/slim-glibc-wine10-runtime/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable
+  policy_id: Unavailable
+  scope: Wine 构建打包工具、配套 prefix 生成、聚焦测试与候选索引；正式组件发布、两份组件库索引、正式 APK 索引及配套 prefix 由本轮用户明确批准。
+  impact: 候选运行包去除开发与调试材料，PE 与配套 prefix 摘要改变。
+  rollback: 原始归档与 staged 树只读，失败丢弃候选；代码可撤销，不新增用户旧数据回退。
+  verification: 全量 PE 结构和运行内容对照、双架构清单、Vulkan、归档、生产 prefix 恢复与可用设备。
+  approval: Approved_User_批准_ScopeMatchesPlan
+planning_review:
+  status: APPROVED_UserConfirmed
+  method: direct_self_review
+  evidence: .harness/runs/slim-glibc-wine10-runtime/planning-review.md
+  findings: .harness/runs/slim-glibc-wine10-runtime/planning-review-findings.yaml
+  unresolved_must_fix: 0
+strict_gate:
+  status: Unavailable
+  reason: 缺少 Harness 四项引导文件、verify.sh、OpenSpec CLI 和 baseline specs，不能执行 strict-run。
+verification:
+  planning_static: Passed_ContentAndScopeChecks_YamlParserUnavailable
+  implementation: Complete_CandidateValidated
+  runtime: Blocked_ArtifactTransfer_NotExecuted
+implementation:
+  status: Complete_Published_LocalApkVerified_DevicePending
+  inventory: .harness/runs/slim-glibc-wine10-runtime/implementation-inventory.json
+implementation_review:
+  status: APPROVED_PublishedAssetsAndLocalApkScope
+  evidence: .harness/runs/slim-glibc-wine10-runtime/code-review.md
+  findings: .harness/runs/slim-glibc-wine10-runtime/code-review-findings.yaml
+verification_evidence: .harness/runs/slim-glibc-wine10-runtime/verification.json
+delivery:
+  archives: artifacts/slim-glibc-wine10-runtime/
+  pending_catalog: task-state/slim-glibc-wine10-runtime/candidate-index.json
+  bundled_prefix_candidate: task-state/slim-glibc-wine10-runtime/prefix-component/
+  formal_publication: Published_AnonymousFullDownloadsVerified
+  formal_apk_index: Updated_Wine3_Prefix4
+  git: NotCommitted_NotPushed
+publication_evidence: .harness/runs/slim-glibc-wine10-runtime/publication.json
+apk_evidence: .harness/runs/slim-glibc-wine10-runtime/apk-verification.json
+apk_download_evidence: .harness/runs/slim-glibc-wine10-runtime/apk-download-verification.json
+publication_review: .harness/runs/slim-glibc-wine10-runtime/publication-review.json
+app_git_status: ReadyForCommit_UserAuthorized_ThisChange
+component_git_status: Published_Main_74de728b47b268fad62f417df7f07722453b54cc

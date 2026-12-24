@@ -658,4 +658,10 @@
     <string name="local_game_profile_repair_unavailable">无法安全读取配置，请检查诊断后重试。\n%1$s</string>
     <string name="local_game_profile_repair_error">配置仍然无效：%1$s</string>
     <string name="local_game_profile_saved_prepare_failed">配置已保存，准备失败：%1$s</string>
+    <string name="offline_components_select_all">全选</string>
+    <string name="offline_components_select_none">清空选择</string>
+    <string name="offline_components_install_selected">安装所选组件</string>
+    <string name="offline_components_selected">已选 %1$d 项</string>
+    <string name="offline_components_related">所选 Wine 的关联组件</string>
+    <string name="offline_components_up">返回上一级</string>
 </resources>

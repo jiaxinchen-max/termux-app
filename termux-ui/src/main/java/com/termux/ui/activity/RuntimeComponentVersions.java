@@ -95,6 +95,8 @@ public final class RuntimeComponentVersions {
             backend == GameRuntimeBackendType.ROOTFS_PROOT && ProotBox64Versions.isBuiltIn(entry.getId());
         if ((entry.isHidden() && !nativeBox64 && !prootBox64) || !supports(kind, backend) || !entry.supportsBackend(backend)) return false;
         String id = entry.getId();
+        String group = com.termux.ui.components.index.ComponentMenuCatalog.get().group(id);
+        if (group == null || !menuKind(group, kind)) return false;
         if (kind == CustomRuntimeComponent.Kind.VORTEK) return com.termux.ui.wine.domain.VortekComponents.uses(id);
         if (kind == CustomRuntimeComponent.Kind.ZINK) return com.termux.ui.wine.domain.ZinkComponents.isBuiltIn(id);
         if (kind == CustomRuntimeComponent.Kind.WINED3D) return locked != RuntimeTranslator.HANGOVER &&
@@ -118,6 +120,22 @@ public final class RuntimeComponentVersions {
             case DXVK: return GlibcTermuxBoxBackend.isNativeDx(id) && !id.equals("native-vkd3d");
             case VKD3D: return id.equals("native-vkd3d");
             case TURNIP: return GlibcTermuxBoxBackend.isNativeTurnip(id);
+            default: return false;
+        }
+    }
+
+    private static boolean menuKind(String group, CustomRuntimeComponent.Kind kind) {
+        switch (kind) {
+            case WINE: return group.startsWith("wine/");
+            case BOX64: return group.startsWith("box64/");
+            case TURNIP: return group.equals("graphics/turnip-zink/turnip");
+            case ZINK: return group.equals("graphics/turnip-zink/zink");
+            case VORTEK: return group.equals("graphics/vortek");
+            case VIRGL_CLIENT: return group.equals("graphics/virgl/mesa");
+            case VIRGL_HOST: return group.equals("graphics/virgl/renderer");
+            case DXVK: return group.equals("directx/dxvk") || group.equals("directx/dxvk-gpl-async");
+            case VKD3D: return group.equals("directx/vkd3d");
+            case WINED3D: return group.equals("directx/wined3d");
             default: return false;
         }
     }

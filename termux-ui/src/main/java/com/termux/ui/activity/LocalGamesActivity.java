@@ -1471,6 +1471,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     }
 
     private void goBackInSettings() {
+        if (settingsPage == SettingsPage.OFFLINE_COMPONENTS && offlineComponents != null && offlineComponents.back()) return;
         if (keyboardSettingsEntry && settingsPage == SettingsPage.KEYBOARD) {
             finish();
             return;

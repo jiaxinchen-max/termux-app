@@ -30,7 +30,7 @@ public class ComponentIndexParserTest {
 
         assertEquals(2, index.getSchemaVersion());
         assertFalse(Instant.parse(index.getGeneratedAt()).isAfter(Instant.now()));
-        assertEquals(84, index.getComponents().size());
+        assertEquals(85, index.getComponents().size());
         ComponentDescriptor image = index.find("rootfs_ubuntu2604_hangover_pdb2_minimal").get();
         assertEquals(ComponentType.IMAGE_FS, image.getType());
         assertTrue(image.isBase());

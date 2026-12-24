@@ -1,0 +1,34 @@
+{
+  "change_id": "slim-glibc-wine10-runtime",
+  "baseline": "e81bc69cf0eda599d30165f78ae4ce6a3346f6c9",
+  "source_sha256": {
+    "termux-ui/scripts/native-wine-vulkan/README.md": "9ce11017e8729f2ba824c20d7a5d711906cfde8911d4d623d5a58eb417c62c0a",
+    "termux-ui/scripts/native-wine-vulkan/build-wine10.sh": "879804c4905bda77a116714e0a2d04e1ef0b68351cad4a71e7738b5cdd49a7a3",
+    "termux-ui/scripts/native-wine-vulkan/package-wine10.sh": "f1bbbf24524bf7d01568b88293cee6ca385c49a5e3fc9f309ade211454ac3f43",
+    "termux-ui/scripts/native-wine-vulkan/package-wine-archive.sh": "31112ba8415e5099236f117fe2c581eb6b1e5790d92d23108331d600d2e3e3a2",
+    "termux-ui/scripts/native-wine-vulkan/slim-wine-runtime.py": "e6604b18fc450de29c6ef522b5fb62982b37a5b74cfd9831961cd7246ace1d30",
+    "termux-ui/scripts/native-wine-vulkan/rebind-prefix.py": "bc2727ac295ecd9d68ec5ca6f200999ca67b16095190c6b1bb46c2a6febb644f",
+    "termux-ui/scripts/test-native-prebuilt-prefix.py": "136b8c83b87d23a09ddab33a8c18ec6d8491359bcd773bfb4924e31838125198",
+    "termux-ui/scripts/test-wine-runtime-slimming.py": "df14f1e5d25611b5643f864c6ce6c5da0017e8deaff80b10b791561c0e6f70ca",
+    "termux-ui/scripts/test-wine-prefix-rebind.py": "57bc8ea1722f0c1ba8bc869e294c30762e098cb7b3c405666b374ec83a50eb76",
+    "termux-ui/src/main/assets/termux-app-packages/index-v1.json": "d5dfaf7f6bfc8f93c27204d545f7bbfb1060460bc19cd79065d2f1abc0168da2",
+    "termux-ui/src/main/assets/local-games/native-prefix/glibc_wine_10.0/bundle.json": "b0bad9b7420c12c6ae673d707dc79e67d55d588e56923a25a71cb1a54a279298",
+    "distribution/termux-app-packages/native-prefix-assets/glibc_wine_10.0/bundle.json": "b0bad9b7420c12c6ae673d707dc79e67d55d588e56923a25a71cb1a54a279298",
+    "distribution/termux-app-packages/native-prefix-assets/glibc_wine_10.0/manifest.json": "fc92dd3fd5731109866149fc6bb3c14dd9f825e278b4cebc237fdcad0f9f6793",
+    "distribution/termux-app-packages/native-prefix-assets/glibc_wine_10.0/delta.tgz": "81482acd9bd57cd83e377b6d98d2597ef682fe09a438f5c5b37c5a128a340b3f",
+    "termux-ui/src/test/java/com/termux/ui/components/index/ComponentIndexParserTest.java": "08402096020172aae7f021b48c0a04f0b8bdd7061bbd535045ad10582b0add0a"
+  },
+  "formal_index_unchanged": false,
+  "formal_index_sha256": "d5dfaf7f6bfc8f93c27204d545f7bbfb1060460bc19cd79065d2f1abc0168da2",
+  "original_bytes": 311828080,
+  "candidate_bytes": 58091256,
+  "reduction_percent": 81.37074249374848,
+  "component_versions": {
+    "glibc_wine_10.0": 3,
+    "native_prefix_wine_10.0": 4
+  },
+  "publication": "Published_AndVerified",
+  "git": "AppNotCommitted_NotPushed_ComponentCatalogPublished",
+  "updated_at": "2026-12-24T17:39:16.350982+00:00",
+  "component_commit": "74de728b47b268fad62f417df7f07722453b54cc"
+}

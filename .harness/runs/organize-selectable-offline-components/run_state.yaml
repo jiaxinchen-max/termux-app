@@ -1,0 +1,15 @@
+change_id: organize-selectable-offline-components
+stage: Verification
+planning: Approved_User_批准_不用考虑历史数据兼容
+implementation: Complete
+code_review: APPROVED_DirectSelfReview
+java_tests: Passed_59
+python_tests: Passed_7
+local_apk: Built_Verified_OriginalName_OriginalSignature_NoTestOnly
+builder_bundle: ReplacedSameName_85Components_18LeafDirectories
+strict_gate: Unavailable
+product_consistency: PendingUserAcceptance
+git: ReadyForCommit_UserAuthorized
+device_installation: NotAuthorized_UserManualInstall
+device_verification: Pending_UserManualInstall
+archive: NotAuthorized

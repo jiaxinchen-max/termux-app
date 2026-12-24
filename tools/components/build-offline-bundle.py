@@ -78,13 +78,44 @@ def fetch(row, cache, cache_only):
     return target
 
 
+MENU = Path(__file__).resolve().parents[2] / 'termux-ui/src/main/resources/component-menu.json'
+
+
+def menu_for(rows, path):
+    menu = json.loads(path.read_text(encoding='utf-8'))
+    if menu.get('schemaVersion') != 1 or set(menu) != {'schemaVersion', 'groups', 'components', 'ownedComponents'}:
+        raise ValueError('Invalid shared component menu')
+    groups = set()
+    for group in menu['groups']:
+        ident = group['id']
+        if not re.fullmatch(r'[a-z0-9-]+(?:/[a-z0-9-]+){0,3}', ident) or ident in groups:
+            raise ValueError('Invalid or duplicate menu group')
+        if '/' in ident and ident.rsplit('/', 1)[0] not in groups:
+            raise ValueError('Menu parent must precede its child')
+        groups.add(ident)
+    ids = {row['id'] for row in rows}
+    if set(menu['components']) != ids or any(group not in groups for group in menu['components'].values()):
+        raise ValueError('Menu must classify every pinned component exactly once')
+    for owner, related in menu['ownedComponents'].items():
+        if owner not in ids or not isinstance(related, list) or len(set(related)) != len(related) or owner in related or not set(related) <= ids:
+            raise ValueError('Invalid owned component relationship')
+    return menu
+
+
+def member(row, menu):
+    return menu['components'][row['id']] + '/' + name(row)
+
+
 def build(args):
     rows = catalog(args.index)
+    menu = menu_for(rows, getattr(args, "menu", MENU))
     if args.include:
         requested = set(args.include)
         unknown = requested - {row['id'] for row in rows}
         if unknown:
             raise ValueError('Unknown component IDs: ' + ', '.join(sorted(unknown)))
+        for ident in list(requested):
+            requested.update(menu['ownedComponents'].get(ident, []))
         rows = [row for row in rows if row['id'] in requested]
     args.cache.mkdir(parents=True, exist_ok=True)
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -93,9 +124,9 @@ def build(args):
     if args.output.suffix.lower() not in ('.zip', '.7z'):
         raise ValueError('Output must be .zip or .7z')
     archives = [(row, fetch(row, args.cache, args.cache_only)) for row in rows]
-    manifest = {'schemaVersion': 1, 'components': [{
+    manifest = {'schemaVersion': 2, 'components': [{
         'id': row['id'], 'version': row['version'], 'size': row['size'],
-        'sha256': row['sha256'], 'path': 'artifacts/' + name(row)
+        'sha256': row['sha256'], 'path': member(row, menu)
     } for row in rows]}
     manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
     if len(manifest_bytes) > 1024 * 1024:
@@ -109,7 +140,7 @@ def build(args):
             with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
                 archive.writestr('bundle.json', manifest_bytes)
                 for row, path in archives:
-                    archive.write(path, 'artifacts/' + name(row))
+                    archive.write(path, member(row, menu))
             with zipfile.ZipFile(output) as archive:
                 for row in manifest['components']:
                     checksum = hashlib.sha256()
@@ -123,16 +154,16 @@ def build(args):
             if not tool:
                 raise ValueError('7z tool is required to create a .7z bundle')
             (work / 'bundle.json').write_bytes(manifest_bytes)
-            (work / 'artifacts').mkdir()
             paths = ['bundle.json']
             for row, path in archives:
-                relative = 'artifacts/' + name(row)
+                relative = member(row, menu)
+                (work / relative).parent.mkdir(parents=True, exist_ok=True)
                 try:
                     os.link(path, work / relative)
                 except OSError:
                     shutil.copyfile(path, work / relative)
                 paths.append(relative)
-            subprocess.run([tool, 'a', '-t7z', '-m0=LZMA2', '-mx=9', '-md=256m', '-ms=on', '-mmt=2',
+            subprocess.run([tool, 'a', '-t7z', '-m0=LZMA2', '-mx=9', '-md=256m', '-ms=on', '-mmt=4', '-mfb=273', '-mqs=on',
                             '-bd', '-bsp0', str(output.resolve())] + paths, cwd=work, check=True)
             subprocess.run([tool, 't', '-bd', '-bsp0', str(output.resolve())], check=True)
         # Recheck original bytes after compression too; no repacking of inner archives occurs.
@@ -152,6 +183,7 @@ def main():
     choice = parser.add_mutually_exclusive_group(required=True)
     choice.add_argument('--all', action='store_true')
     choice.add_argument('--include', action='append')
+    parser.add_argument('--menu', type=Path, default=MENU)
     parser.add_argument('--cache', type=Path, required=True)
     parser.add_argument('--cache-only', action='store_true')
     parser.add_argument('--output', type=Path, required=True)

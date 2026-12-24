@@ -207,7 +207,7 @@ class NativeRestoreTests(unittest.TestCase):
         script = root / 'app/src/main/assets/bootstrap_termux_box.sh'
         (runtime / script.name).write_text(script.read_text().replace('/data/data/com.termux/files',
                                                                    str(self.base / 'files')))
-        for name in ('zink_runtime.sh', 'native_runtime_components.sh', 'glibc_prefix_extras.sh', 'restore_wine_prefix.py', 'wine_font_registry.py', 'repair_wine_fonts.py'):
+        for name in ('zink_runtime.sh', 'vortek_runtime.sh', 'native_runtime_components.sh', 'glibc_prefix_extras.sh', 'restore_wine_prefix.py', 'wine_font_registry.py', 'repair_wine_fonts.py'):
             (runtime / name).write_bytes((ASSETS / name).read_bytes())
         if asynchronous:
             helper = runtime / 'restore_wine_prefix.py'

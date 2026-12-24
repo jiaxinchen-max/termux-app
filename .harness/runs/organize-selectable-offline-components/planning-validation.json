@@ -1,0 +1,21 @@
+{
+  "status": "Passed_PlanningStaticChecksOnly",
+  "components": 85,
+  "leaf_groups": 18,
+  "unique_component_ids": true,
+  "unique_canonical_paths": true,
+  "current_index_matches_inventory": true,
+  "chinese_four_artifacts_present": true,
+  "requirements": 7,
+  "scenarios": 12,
+  "business_implementation": "NotStarted",
+  "strict_gate": "Unavailable_MissingHarnessAndOpenSpecCLI",
+  "verification_limit": "Direct planning review and static coverage only; no implementation tests or device verification",
+  "source_sha256": {
+    "termux-ui/src/main/java/com/termux/ui/components/offline/OfflineBundleManifest.java": "0a67e424b3cc412790879f625ce06f833d44899321a9b61b887063e0c1a660eb",
+    "termux-ui/src/main/java/com/termux/ui/components/offline/OfflineBundleRunner.java": "8ad8f6eb09b6fe403fa9c1001a293e430278253afc83ac99beaf796e6cc5f9a1",
+    "termux-ui/src/main/java/com/termux/ui/components/install/WineComponentCleanup.java": "e5cb2830b52b8fe5854dcf90641a1d683ff9b5f2e09c36c57d465d559c4a4ec9",
+    "termux-ui/src/main/java/com/termux/ui/wine/activity/GameRuntimeOptionsView.java": "0eca418fb359faf0a106ed2910864479191909f56dfba6bd584d172f209c02cd",
+    "termux-ui/src/main/assets/termux-app-packages/index-v1.json": "d5dfaf7f6bfc8f93c27204d545f7bbfb1060460bc19cd79065d2f1abc0168da2"
+  }
+}

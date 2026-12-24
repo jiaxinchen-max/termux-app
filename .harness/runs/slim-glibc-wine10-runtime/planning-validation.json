@@ -1,0 +1,24 @@
+{
+  "change_id": "slim-glibc-wine10-runtime",
+  "planning_content_checks": "Passed",
+  "artifacts": [
+    "openspec/changes/slim-glibc-wine10-runtime/proposal.md",
+    "openspec/changes/slim-glibc-wine10-runtime/design.md",
+    "openspec/changes/slim-glibc-wine10-runtime/tasks.md",
+    "openspec/changes/slim-glibc-wine10-runtime/specs/wine-runtime-packaging/spec.md"
+  ],
+  "requirements": 5,
+  "scenarios": 7,
+  "tracked_source_diff": [],
+  "source_sha256": {
+    "termux-ui/scripts/native-wine-vulkan/package-wine10.sh": "584804c31242c58ec2005cd997f91c7e50687c9d2c11ff9d3b42ed91dad2e2aa",
+    "termux-ui/scripts/native-wine-vulkan/package-wine-archive.sh": "31112ba8415e5099236f117fe2c581eb6b1e5790d92d23108331d600d2e3e3a2",
+    "termux-ui/scripts/native-wine-vulkan/build-wine10.sh": "105294fdad05b5ddf871533c8cd8277b15683595ffbba4294642a4cf0c6fe6d6",
+    "termux-ui/scripts/native-wine-vulkan/rebind-prefix.py": "a7fd3ffff1587b0da89b8aabf1ed50cde89d8ac9ce750bd962baaa236c63b8bf",
+    "termux-ui/src/main/assets/termux-app-packages/index-v1.json": "66796dc58fc135db9ccc311c46ce0fc4c05df07ff95d39ee4c6373d017b06d66"
+  },
+  "yaml_parser": "Unavailable_PyYAML_NotInstalled_FieldsInspectedDirectly",
+  "strict_gate": "Unavailable",
+  "implementation": "NotStarted",
+  "user_confirmation": "Pending"
+}

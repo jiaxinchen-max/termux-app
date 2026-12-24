@@ -1,0 +1,72 @@
+[
+  {
+    "name": "com.termux.ui.wine.runtime.DxvkFamilyTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-24T18:21:03",
+    "hostname": "tpl-0dd3",
+    "time": "0.005"
+  },
+  {
+    "name": "com.termux.ui.components.offline.OfflineBundleRunnerTest",
+    "tests": "13",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-24T18:21:00",
+    "hostname": "tpl-0dd3",
+    "time": "2.635"
+  },
+  {
+    "name": "com.termux.ui.activity.OfflineComponentsPageTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-24T18:20:48",
+    "hostname": "tpl-0dd3",
+    "time": "11.822"
+  },
+  {
+    "name": "com.termux.ui.components.offline.OfflineBundleTest",
+    "tests": "16",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-24T18:21:02",
+    "hostname": "tpl-0dd3",
+    "time": "0.231"
+  },
+  {
+    "name": "com.termux.ui.components.index.ComponentIndexParserTest",
+    "tests": "11",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-24T18:21:00",
+    "hostname": "tpl-0dd3",
+    "time": "0.014"
+  },
+  {
+    "name": "com.termux.ui.activity.RuntimeComponentVersionsTest",
+    "tests": "11",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-24T18:21:00",
+    "hostname": "tpl-0dd3",
+    "time": "0.065"
+  },
+  {
+    "name": "com.termux.ui.components.index.ComponentMenuCatalogTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-24T18:21:00",
+    "hostname": "tpl-0dd3",
+    "time": "0.01"
+  }
+]

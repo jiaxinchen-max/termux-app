@@ -15,6 +15,9 @@ public final class OfflineBundleStore {
         public String component = "", error = "", sha256 = "";
         public long bytes, totalBytes, updated;
         public int completed, total;
+        public final Set<String> selected = new LinkedHashSet<>(), effective = new LinkedHashSet<>();
+        public boolean frozen;
+        public String menuPath = "";
         public Job(String id) {
             if (!id.matches("[a-f0-9-]{36}")) throw new IllegalArgumentException("offline_batch_id");
             this.id = id;
@@ -28,30 +31,56 @@ public final class OfflineBundleStore {
         store = new PropertiesTaskStore<>(new File(root, "tasks"), new PropertiesTaskStore.Codec<Job>() {
             public String taskId(Job job) { return job.id; }
             public Properties toProperties(Job j) {
-                Properties p = new Properties(); p.setProperty("schemaVersion", "1"); p.setProperty("id", j.id);
+                Properties p = new Properties(); p.setProperty("schemaVersion", "2"); p.setProperty("id", j.id);
                 p.setProperty("state", j.phase.name()); p.setProperty("componentId", j.component); p.setProperty("errorCode", j.error);
                 p.setProperty("sha256", j.sha256); p.setProperty("downloadedBytes", "" + j.bytes); p.setProperty("expectedSize", "" + j.totalBytes);
                 p.setProperty("completedComponents", "" + j.completed); p.setProperty("componentCount", "" + j.total); p.setProperty("updatedAt", "" + j.updated);
+                p.setProperty("selectedComponents", String.join(",", j.selected));
+                p.setProperty("effectiveComponents", String.join(",", j.effective));
+                p.setProperty("selectionFrozen", Boolean.toString(j.frozen));
+                p.setProperty("menuPath", j.menuPath);
                 return p;
             }
             public Job fromProperties(Properties p) throws IOException {
                 try {
-                    if (!"1".equals(p.getProperty("schemaVersion"))) throw new IllegalArgumentException();
+                    if (!"2".equals(p.getProperty("schemaVersion"))) throw new IllegalArgumentException();
                     Job j = new Job(p.getProperty("id")); j.phase = Phase.valueOf(p.getProperty("state"));
                     j.component = p.getProperty("componentId", ""); j.error = p.getProperty("errorCode", ""); j.sha256 = p.getProperty("sha256", "");
                     j.bytes = Long.parseLong(p.getProperty("downloadedBytes")); j.totalBytes = Long.parseLong(p.getProperty("expectedSize"));
                     j.completed = Integer.parseInt(p.getProperty("completedComponents")); j.total = Integer.parseInt(p.getProperty("componentCount"));
                     j.updated = Long.parseLong(p.getProperty("updatedAt"));
+                    decodeIds(p.getProperty("selectedComponents"), j.selected);
+                    decodeIds(p.getProperty("effectiveComponents"), j.effective);
+                    String frozen = p.getProperty("selectionFrozen");
+                    if (!"true".equals(frozen) && !"false".equals(frozen)) throw new IllegalArgumentException();
+                    j.frozen = Boolean.parseBoolean(frozen);
+                    j.menuPath = Objects.requireNonNull(p.getProperty("menuPath"));
+                    if (!j.menuPath.isEmpty() && com.termux.ui.components.index.ComponentMenuCatalog.get().groupInfo(j.menuPath) == null) throw new IllegalArgumentException();
+                    if (j.frozen && (j.selected.isEmpty() || !j.effective.containsAll(j.selected))) throw new IllegalArgumentException();
                     return j;
                 } catch (RuntimeException error) { throw new IOException("offline_task_invalid", error); }
             }
         }, Pattern.compile("[a-f0-9-]{36}"), "Offline component bundle");
     }
+    private static void decodeIds(String value, Set<String> output) {
+        if (value == null) throw new IllegalArgumentException();
+        if (!value.isEmpty()) for (String id : value.split(",", -1)) {
+            if (!id.matches("[A-Za-z0-9._-]{1,240}") || !output.add(id) || output.size() > 1024) throw new IllegalArgumentException();
+        }
+    }
     public File root() { return root; }
     public File work(String id) { new Job(id); return new File(new File(root, "work"), id); }
     public File snapshot(String id) { return new File(work(id), "snapshot"); }
+    public File catalog(String id) { return new File(work(id), "catalog"); }
     public File payloads(String id) { return new File(work(id), "payloads"); }
     public void save(Job j) throws IOException { j.updated = System.currentTimeMillis(); store.save(j); }
+    public void updateSelection(String id, Collection<String> ids, String route) throws IOException {
+        synchronized (OfflineBundleStore.class) {
+            Job job = load(id);
+            if (job.frozen || job.phase != Phase.READY || OfflineBundleRunner.active(id)) throw new IOException("offline_selection_frozen");
+            job.selected.clear(); job.selected.addAll(ids); job.menuPath = route; save(job);
+        }
+    }
     public Job load(String id) throws IOException { return store.find(id).orElseThrow(() -> new IOException("offline_task_missing")); }
     public Job latest() throws IOException {
         Job result = null;

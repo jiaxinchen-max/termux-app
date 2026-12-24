@@ -1,0 +1,46 @@
+{
+  "status": "Passed",
+  "tests": 27,
+  "suites": [
+    {
+      "name": "com.termux.ui.components.index.ComponentIndexParserTest",
+      "tests": 11,
+      "timestamp": "2026-12-24T17:35:12",
+      "xmlSha256": "eb08afe0620a37b9b396e656528517b135f167440f28c9e5f4df975e7b2fe2cc"
+    },
+    {
+      "name": "com.termux.ui.wine.service.NativePrefixAssetsTest",
+      "tests": 6,
+      "timestamp": "2026-12-24T17:35:12",
+      "xmlSha256": "2d654c862f4740466e1c0c4ea3b88ca1482435b10c3bdbcdc6bcedd4e185716e"
+    },
+    {
+      "name": "com.termux.ui.wine.service.PrebuiltPrefixAssetsTest",
+      "tests": 7,
+      "timestamp": "2026-12-24T17:35:12",
+      "xmlSha256": "b49e3385b77952a5b44df97152ce73d8f1b95715d8ddf66a13feb4e7622acfe5"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.NativePrebuiltPrefixesTest",
+      "tests": 3,
+      "timestamp": "2026-12-24T17:35:12",
+      "xmlSha256": "2344e29c904544556099644204ae338a41ab6656a9bf05d4dea555f00d795d00"
+    }
+  ],
+  "build": {
+    "local": true,
+    "task": ":app:assembleDebug",
+    "logSha256": "2af2be1d6b2b2605ce8a0719f5d520e332f2a095487a821c6c36354d10adc6ba"
+  },
+  "earlierAttempts": [
+    {
+      "result": "LocalGradleProfileAbiConflict",
+      "resolution": "ClearAppNdkAbiFiltersWhileRetainingArm64NativeBuildAndSplit"
+    },
+    {
+      "result": "StaleExistingIndexCountAssertion_84Versus85",
+      "evidence": "baseline-test-count.json",
+      "resolution": "UpdatedCountToExisting85_ThenAll27TestsPassed"
+    }
+  ]
+}

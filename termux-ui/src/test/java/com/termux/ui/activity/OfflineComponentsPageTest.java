@@ -3,6 +3,7 @@ package com.termux.ui.activity;
 import android.content.*;
 import android.view.*;
 import android.widget.TextView;
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.termux.ui.R;
 import com.termux.ui.api.OfflineComponentBundles;
 import com.termux.ui.components.offline.*;
@@ -12,6 +13,12 @@ import org.robolectric.*;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.*;
 import static org.junit.Assert.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.*;
+import org.json.*;
+import com.termux.ui.components.index.*;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=30, qualifiers="zh-rCN-w420dp-h800dp-port-mdpi")
@@ -52,6 +59,53 @@ public class OfflineComponentsPageTest {
             assertTrue(OfflineComponentBundles.handles(OfflineComponentBundles.PREPARE));
             assertFalse(OfflineComponentBundles.handles("com.termux.ui.ENQUEUE"));
         }
+    }
+    @Test public void categoriesSupportPartialSelectionBackAndPersistedNavigation() throws Exception {
+        android.app.Application app=RuntimeEnvironment.getApplication();
+        OfflineBundleStore store=new OfflineBundleStore(app.getFilesDir());OfflineBundleStore.Job job=store.create();
+        ComponentIndex index;
+        try(InputStream input=app.getAssets().open("termux-app-packages/index-v1.json")) { index=new ComponentIndexParser().parse(input); }
+        JSONArray entries=new JSONArray();
+        for(ComponentDescriptor d:index.getComponents()) entries.put(new JSONObject().put("id",d.getId()).put("version",d.getVersion())
+            .put("size",d.getSize()).put("sha256",d.getSha256()).put("path",OfflineBundleManifest.path(d)));
+        assertTrue(store.catalog(job.id).mkdir());
+        Files.write(new File(store.catalog(job.id),"bundle.json").toPath(),new JSONObject().put("schemaVersion",2).put("components",entries).toString().getBytes(StandardCharsets.UTF_8));
+        job.phase=OfflineBundleStore.Phase.READY;store.save(job);
+        String chosen=index.find("shared-dxvk-2.7.1").get().getDisplayName();
+        try(ActivityController<LocalGamesActivity> host=launch()) {
+            await(()->find(host.get().findViewById(android.R.id.content),"DirectX")!=null);
+            assertEquals(MaterialCheckBox.STATE_UNCHECKED,box(host.get().findViewById(android.R.id.content),"DirectX").getCheckedState());
+            tap(host.get(),"DirectX");tap(host.get(),"DXVK");
+            MaterialCheckBox checkbox=box(host.get().findViewById(android.R.id.content),chosen);assertNotNull(checkbox);checkbox.performClick();
+            await(()->store.load(job.id).selected.contains("shared-dxvk-2.7.1"));
+            host.get().getOnBackPressedDispatcher().onBackPressed();
+            assertEquals(MaterialCheckBox.STATE_INDETERMINATE,box(host.get().findViewById(android.R.id.content),"DXVK").getCheckedState());
+            await(()->store.load(job.id).menuPath.equals("directx"));
+            host.recreate();
+            await(()->box(host.get().findViewById(android.R.id.content),"DXVK")!=null);
+            assertEquals(MaterialCheckBox.STATE_INDETERMINATE,box(host.get().findViewById(android.R.id.content),"DXVK").getCheckedState());
+        }
+        try(ActivityController<LocalGamesActivity> restored=launch()) {
+            await(()->box(restored.get().findViewById(android.R.id.content),"DXVK")!=null);
+            assertEquals(MaterialCheckBox.STATE_INDETERMINATE,box(restored.get().findViewById(android.R.id.content),"DXVK").getCheckedState());
+            tap(restored.get(),"DXVK");
+            assertEquals(MaterialCheckBox.STATE_CHECKED,box(restored.get().findViewById(android.R.id.content),chosen).getCheckedState());
+        }
+    }
+    private interface Condition { boolean done() throws Exception; }
+    private static void await(Condition condition) throws Exception {
+        long end=System.currentTimeMillis()+5000;
+        while(System.currentTimeMillis()<end) { Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();if(condition.done())return;Thread.sleep(20); }
+        fail("Timed out waiting for offline catalog/selection");
+    }
+    private static MaterialCheckBox box(View view,String label) {
+        if(view instanceof MaterialCheckBox && label.contentEquals(view.getContentDescription()))return (MaterialCheckBox)view;
+        if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++){MaterialCheckBox result=box(((ViewGroup)view).getChildAt(i),label);if(result!=null)return result;}
+        return null;
+    }
+    private static void tap(LocalGamesActivity host,String label) {
+        View view=find(host.findViewById(android.R.id.content),label);assertNotNull(label,view);
+        while(!view.isClickable()&&view.getParent() instanceof View)view=(View)view.getParent();assertTrue(view.performClick());
     }
     private static void click(LocalGamesActivity host,int label) {
         View view=find(host.findViewById(android.R.id.content),host.getString(label)); assertNotNull(host.getString(label),view);

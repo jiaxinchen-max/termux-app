@@ -1,0 +1,15 @@
+schema: review_findings_v1
+change_id: organize-selectable-offline-components
+review_type: implementation
+review_method: direct_self_review
+status: APPROVED
+findings: []
+unresolved_must_fix: 0
+verification:
+  java_tests: 59
+  python_tests: 7
+  builder_native_payloads: 85
+  builder_reader_modes: [inspect, all, single, category, cross, wine]
+  local_apk: Passed
+  device: Pending_UserManualInstall
+  strict_gate: Unavailable

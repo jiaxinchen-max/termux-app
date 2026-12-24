@@ -29,9 +29,12 @@ class BundleTest(unittest.TestCase):
             (self.cache / bundler.name(row)).write_bytes(payload)
         self.index = self.root / 'index.json'
         self.index.write_text(json.dumps(dict(schemaVersion=2, packages=self.rows)))
+        self.menu = self.root / 'menu.json'
+        self.menu.write_text(json.dumps(dict(schemaVersion=1, groups=[dict(id='wine', title='Wine', titleZh='Wine')],
+            components={row['id']:'wine' for row in self.rows}, ownedComponents={})))
 
     def args(self, extension='.zip', include=None):
-        return SimpleNamespace(index=self.index, cache=self.cache, cache_only=True, include=include, output=self.root/('bundle'+extension), seven_zip=os.environ.get('OFFLINE_7Z', '7z'))
+        return SimpleNamespace(menu=self.menu, index=self.index, cache=self.cache, cache_only=True, include=include, output=self.root/('bundle'+extension), seven_zip=os.environ.get('OFFLINE_7Z', '7z'))
 
     def test_all_originals_and_manifest_preserved_without_network(self):
         args = self.args()
@@ -51,6 +54,26 @@ class BundleTest(unittest.TestCase):
         args.include=['unknown']
         with self.assertRaises(ValueError): bundler.build(args)
         self.assertFalse(args.output.exists())
+
+    def test_wine_subset_includes_owned_template_with_classified_paths(self):
+        menu=json.loads(self.menu.read_text())
+        menu['ownedComponents']={'wine-a':['wine-b']}
+        self.menu.write_text(json.dumps(menu))
+        args=self.args(include=['wine-a'])
+        self.assertEqual(2, bundler.build(args)['components'])
+        with zipfile.ZipFile(args.output) as archive:
+            manifest=json.loads(archive.read('bundle.json'))
+            self.assertEqual(2,manifest['schemaVersion'])
+            self.assertEqual({'wine/'+bundler.name(row) for row in self.rows},
+                {row['path'] for row in manifest['components']})
+
+    def test_missing_or_unknown_classification_cannot_create_archive(self):
+        for components in ({'wine-a':'wine'}, {'wine-a':'wine','wine-b':'missing'},
+                           {'wine-a':'wine','wine-b':'wine','unknown':'wine'}):
+            menu=json.loads(self.menu.read_text());menu['components']=components
+            self.menu.write_text(json.dumps(menu))
+            with self.assertRaises(ValueError):bundler.build(self.args())
+            self.assertFalse(self.args().output.exists())
 
     def test_corrupt_cache_cannot_publish_final_archive(self):
         args=self.args()

@@ -26,21 +26,21 @@ objdump -d --start-address="$address" --stop-address="$((address + size))" \
     "$RUNTIME/lib/wine/x86_64-unix/winex11.so" > "$WORK/winex11-vulkan-disassembly.txt"
 COMPONENT="$WORK/output/wine-10.0-vulkan-r1"
 [ ! -e "$COMPONENT" ] || { echo 'candidate already exists' >&2; exit 73; }
-cp -a "$RUNTIME" "$COMPONENT"
+: "${WINE_PE_STRIP:?absolute path to LLVM strip required}"
+python3 "$SCRIPT_DIR/slim-wine-runtime.py" --source "$RUNTIME" --destination "$COMPONENT" \
+    --llvm-strip "$WINE_PE_STRIP" --report "$WORK/output/wine10-slim-report.json"
 if [ ! -e "$COMPONENT/bin/wine" ]; then cp "$COMPONENT/bin/wine64" "$COMPONENT/bin/wine"; fi
-# Keep PE files byte-for-byte: GNU strip rewrites their DOS stub and destroys Wine's
-# builtin marker, causing c0000135 even though the PE architecture still looks correct.
+# PE files were checked section-by-section by the LLVM-only slimmer. GNU strip
+# remains restricted to Unix ELF: on PE it destroys the Wine builtin DOS stub.
 find "$COMPONENT/bin" "$COMPONENT/lib" -type f \( -name '*.so' -o -name wine -o -name wine64 -o -name wineserver \) \
     -exec strip --strip-debug {} +
-python3 - "$RUNTIME" "$COMPONENT" <<'PY'
+python3 - "$COMPONENT" <<'PY'
 import pathlib, struct, sys
-source, candidate = map(pathlib.Path, sys.argv[1:])
+candidate = pathlib.Path(sys.argv[1])
 for arch, machine in (('i386', 0x14c), ('x86_64', 0x8664)):
     directory = 'lib/wine/' + arch + '-windows'
     for name in ('ntdll.dll', 'wineboot.exe', 'winevulkan.dll', 'vulkan-1.dll'):
-        original = (source / directory / name).read_bytes()
         data = (candidate / directory / name).read_bytes()
-        assert data == original, 'PE bytes changed during packaging: ' + name
         assert data[64:81] == b'Wine builtin DLL\0', 'missing builtin marker: ' + name
         pe = struct.unpack_from('<I', data, 60)[0]
         assert data[pe:pe+4] == b'PE\0\0' and struct.unpack_from('<H', data, pe+4)[0] == machine

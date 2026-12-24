@@ -27,7 +27,7 @@ public class OfflineBundleTest {
     private File tool() { return new File(System.getProperty("offline.7z", "/nonexistent/7z")); }
     private byte[] payload = "original binary archive; unchanged bytes\n".getBytes(StandardCharsets.UTF_8);
     private ComponentIndex index() throws Exception {
-        JSONObject row = new JSONObject().put("id", "test-support").put("category", "runtime").put("version", 1)
+        JSONObject row = new JSONObject().put("id", "glibc_scripts_29").put("category", "runtime").put("version", 1)
             .put("url", "https://example.invalid/test.deb").put("size", payload.length)
             .put("sha256", OfflineBundleArchive.hex(OfflineBundleArchive.sha256().digest(payload))).put("type", "runtime_support")
             .put("displayName", "Test support").put("versionName", "1").put("summary", "Test support")
@@ -38,7 +38,7 @@ public class OfflineBundleTest {
     }
     private JSONObject manifest(ComponentIndex index) throws Exception {
         ComponentDescriptor descriptor = index.getComponents().get(0);
-        return new JSONObject().put("schemaVersion", 1).put("components", new JSONArray().put(new JSONObject()
+        return new JSONObject().put("schemaVersion", 2).put("components", new JSONArray().put(new JSONObject()
             .put("id", descriptor.getId()).put("version", descriptor.getVersion()).put("size", descriptor.getSize())
             .put("sha256", descriptor.getSha256()).put("path", OfflineBundleManifest.path(descriptor))));
     }
@@ -64,7 +64,7 @@ public class OfflineBundleTest {
         ComponentIndex index = index(); File stage = stage();
         File zip = zip(index, manifest(index), OfflineBundleManifest.path(index.getComponents().get(0)), payload);
         OfflineBundleManifest result = new OfflineBundleArchive(index, null, CONTINUE).stage(zip, stage);
-        assertEquals(1, result.components.size()); assertArrayEquals(payload, Files.readAllBytes(new File(stage, "test-support.archive").toPath()));
+        assertEquals(1, result.components.size()); assertArrayEquals(payload, Files.readAllBytes(new File(stage, "glibc_scripts_29.archive").toPath()));
         assertEquals(2, stage.listFiles().length);
     }
     @Test public void manifestRejectsWrongVersionSizeDigestAndPath() throws Exception {
@@ -74,13 +74,52 @@ public class OfflineBundleTest {
             reject(() -> OfflineBundleManifest.parse(m.toString().getBytes(StandardCharsets.UTF_8), index), "offline_");
         }
     }
+    @Test public void previousSchemaAndFlatPathsAreRejected() throws Exception {
+        ComponentIndex index=index(); JSONObject old=manifest(index).put("schemaVersion",1);
+        reject(()->OfflineBundleManifest.parse(old.toString().getBytes(StandardCharsets.UTF_8),index),"offline_manifest_schema");
+        JSONObject flat=manifest(index);
+        flat.getJSONArray("components").getJSONObject(0).put("path","artifacts/glibc_scripts_29-1.archive");
+        reject(()->OfflineBundleManifest.parse(flat.toString().getBytes(StandardCharsets.UTF_8),index),"offline_component_mismatch");
+    }
+    @Test public void solidSevenZipInspectionAndSubsetRetainOnlySelectedPayloads() throws Exception {
+        JSONObject one=new JSONObject(new String(indexSource(),StandardCharsets.UTF_8));
+        JSONObject second=new JSONObject(one.getJSONArray("packages").getJSONObject(0).toString()).put("id","glibc_fonts_1");
+        one.getJSONArray("packages").put(second);
+        ComponentIndex index=new ComponentIndexParser().parse(new ByteArrayInputStream(one.toString().getBytes(StandardCharsets.UTF_8)));
+        JSONObject m=manifest(index); ComponentDescriptor other=index.getComponents().get(1);
+        m.getJSONArray("components").put(new JSONObject().put("id",other.getId()).put("version",other.getVersion())
+            .put("size",other.getSize()).put("sha256",other.getSha256()).put("path",OfflineBundleManifest.path(other)));
+        File source=temp.newFolder(); Files.write(new File(source,"bundle.json").toPath(),m.toString().getBytes(StandardCharsets.UTF_8));
+        List<String> command=new ArrayList<>(Arrays.asList(tool().getPath(),"a","-t7z","-m0=LZMA2","-ms=on","-bd"));
+        File archive=new File(temp.newFolder(),"subset.7z"); command.add(archive.getPath());command.add("bundle.json");
+        for(ComponentDescriptor d:index.getComponents()) {
+            File file=new File(source,OfflineBundleManifest.path(d));file.getParentFile().mkdirs();Files.write(file.toPath(),payload);
+            command.add(OfflineBundleManifest.path(d));
+        }
+        Process process=new ProcessBuilder(command).directory(source).redirectOutput(ProcessBuilder.Redirect.INHERIT).start();
+        assertEquals(0,process.waitFor());
+        OfflineBundleArchive reader=new OfflineBundleArchive(index,tool(),CONTINUE);File catalog=stage(), selected=stage();
+        assertEquals(2,reader.inspect(archive,catalog).components.size());assertEquals(1,catalog.listFiles().length);
+        assertEquals(Collections.singleton("glibc_fonts_1"),reader.stage(archive,selected,Collections.singleton("glibc_fonts_1")).ids());
+        assertEquals(new HashSet<>(Arrays.asList("bundle.json","glibc_fonts_1.archive")),new HashSet<>(Arrays.asList(selected.list())));
+        assertArrayEquals(payload,Files.readAllBytes(new File(selected,"glibc_fonts_1.archive").toPath()));
+    }
+    private byte[] indexSource() throws Exception {
+        ComponentDescriptor d=index().getComponents().get(0);
+        JSONObject row=new JSONObject().put("id",d.getId()).put("category","runtime").put("version",1)
+            .put("url",d.getUrl()).put("size",d.getSize()).put("sha256",d.getSha256()).put("type","runtime_support")
+            .put("displayName","Test").put("versionName","1").put("summary","Test").put("framework","test")
+            .put("base",false).put("recommended",false).put("hidden",false).put("profileValue","")
+            .put("runtimeBackends",new JSONArray().put("rootfs_proot"));
+        return new JSONObject().put("schemaVersion",2).put("generatedAt","2026-01-01").put("packages",new JSONArray().put(row)).toString().getBytes(StandardCharsets.UTF_8);
+    }
     @Test public void manifestRejectsDuplicateIdsFieldsUnknownFieldsEmptyAndDeepInput() throws Exception {
         ComponentIndex index = index(); JSONObject m = manifest(index); JSONArray a = m.getJSONArray("components"); a.put(a.get(0));
         reject(() -> OfflineBundleManifest.parse(m.toString().getBytes(StandardCharsets.UTF_8), index), "offline_manifest_count");
-        reject(() -> OfflineBundleManifest.parse("{\"schemaVersion\":1,\"schemaVersion\":1,\"components\":[]}".getBytes(StandardCharsets.UTF_8), index), "duplicate");
+        reject(() -> OfflineBundleManifest.parse("{\"schemaVersion\":2,\"schemaVersion\":2,\"components\":[]}".getBytes(StandardCharsets.UTF_8), index), "duplicate");
         JSONObject extra = manifest(index).put("url", "https://evil.invalid");
         reject(() -> OfflineBundleManifest.parse(extra.toString().getBytes(StandardCharsets.UTF_8), index), "offline_manifest_fields");
-        reject(() -> OfflineBundleManifest.parse("{\"schemaVersion\":1,\"components\":[]}".getBytes(StandardCharsets.UTF_8), index), "offline_manifest_count");
+        reject(() -> OfflineBundleManifest.parse("{\"schemaVersion\":2,\"components\":[]}".getBytes(StandardCharsets.UTF_8), index), "offline_manifest_count");
         reject(() -> OfflineBundleManifest.parse("[[[[[[]]]]]]".getBytes(StandardCharsets.UTF_8), index), "offline_manifest_depth");
     }
     @Test public void rejectsUnknownTraversalAndDigestMismatchAndCleansStage() throws Exception {
@@ -116,7 +155,7 @@ public class OfflineBundleTest {
             .putLong(entries).putLong(entries).putLong(size).putLong(offset).putInt(0x07064b50).putInt(0).putLong(end).putInt(1);
         output.putInt(0x06054b50).putShort((short)0).putShort((short)0).putShort((short)-1).putShort((short)-1).putInt(-1).putInt(-1).putShort((short)0);
         Files.write(file.toPath(),output.array()); File stage=stage(); new OfflineBundleArchive(index,null,CONTINUE).stage(file,stage);
-        assertArrayEquals(payload,Files.readAllBytes(new File(stage,"test-support.archive").toPath()));
+        assertArrayEquals(payload,Files.readAllBytes(new File(stage,"glibc_scripts_29.archive").toPath()));
         java.nio.ByteBuffer.wrap(original).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(end+12,2*1024*1024);
         Files.write(file.toPath(),original);
         reject(()->new OfflineBundleArchive(index,null,CONTINUE).stage(file,stage()),"offline_zip_directory_limit");
@@ -140,14 +179,15 @@ public class OfflineBundleTest {
     @Test public void actualSolidSevenZipDecodesListingOrderAndPreservesBytes() throws Exception {
         assertTrue("Pass -Doffline.7z=/path/to/7zz", tool().canExecute()); ComponentIndex index = index(); File source = temp.newFolder();
         Files.write(new File(source, "bundle.json").toPath(), manifest(index).toString().getBytes(StandardCharsets.UTF_8));
-        new File(source, "artifacts").mkdir(); String path = OfflineBundleManifest.path(index.getComponents().get(0));
+        String path = OfflineBundleManifest.path(index.getComponents().get(0));
+        new File(source, path).getParentFile().mkdirs();
         Files.write(new File(source, path).toPath(), payload);
         File archive = new File(temp.newFolder(), "bundle.7z");
         Process process = new ProcessBuilder(tool().getPath(), "a", "-t7z", "-m0=LZMA2", "-md=256m", "-ms=on", archive.getPath(), "bundle.json", path)
             .directory(source).redirectOutput(ProcessBuilder.Redirect.INHERIT).redirectError(ProcessBuilder.Redirect.INHERIT).start();
         assertEquals(0, process.waitFor()); File stage = stage();
         new OfflineBundleArchive(index, tool(), CONTINUE).stage(archive, stage);
-        assertArrayEquals(payload, Files.readAllBytes(new File(stage, "test-support.archive").toPath()));
+        assertArrayEquals(payload, Files.readAllBytes(new File(stage, "glibc_scripts_29.archive").toPath()));
         File missing = stage(); reject(() -> new OfflineBundleArchive(index, null, CONTINUE).stage(archive, missing), "offline_tool_missing:7z");
     }
     @Test public void localInstallNeverDownloadsOrActivatesAndNetworkRecoveryExcludesLocalChildren() throws Exception {
@@ -188,12 +228,12 @@ public class OfflineBundleTest {
     }
     @Test public void storeRetainsProgressAndOnlyCleansOwnedWork() throws Exception {
         OfflineBundleStore store = new OfflineBundleStore(temp.newFolder()); OfflineBundleStore.Job job = store.create();
-        job.phase = OfflineBundleStore.Phase.INSTALLING; job.component = "test-support"; store.save(job);
-        assertEquals("test-support", store.load(job.id).component);
+        job.phase = OfflineBundleStore.Phase.INSTALLING; job.component = "glibc_scripts_29"; store.save(job);
+        assertEquals("glibc_scripts_29", store.load(job.id).component);
         Properties properties = new Properties();
         try (InputStream input = new FileInputStream(new File(store.root(), "tasks/" + job.id + ".properties"))) { properties.load(input); }
         String diagnostic = com.termux.ui.diagnostics.DiagnosticLog.summary(properties);
-        assertTrue(diagnostic.contains("componentId=test-support")); assertTrue(diagnostic.contains("state=INSTALLING"));
+        assertTrue(diagnostic.contains("componentId=glibc_scripts_29")); assertTrue(diagnostic.contains("state=INSTALLING"));
         assertTrue(diagnostic.contains("completedComponents=0"));
         reject(store::create, "offline_clear_previous_first");
         OfflineBundleArchive.delete(store.work(job.id)); assertNotNull(store.create());

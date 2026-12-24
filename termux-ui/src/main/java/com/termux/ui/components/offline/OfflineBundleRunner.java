@@ -36,12 +36,17 @@ public final class OfflineBundleRunner {
         this.context = context.getApplicationContext(); this.store = new OfflineBundleStore(context.getFilesDir()); this.observer = observer;
         this.pinnedIndex = index; this.fileOperations = operations;
     }
-    public static boolean reserve(String id) { return ACTIVE.putIfAbsent(id, new AtomicBoolean()) == null; }
+    public static boolean reserve(String id) {
+        synchronized (OfflineBundleStore.class) { return ACTIVE.putIfAbsent(id, new AtomicBoolean()) == null; }
+    }
     public static boolean active(String id) { return ACTIVE.containsKey(id); }
     public static void cancel(String id) { AtomicBoolean signal = ACTIVE.get(id); if (signal != null) signal.set(true); }
     public static void cancelAll() { for (AtomicBoolean signal : ACTIVE.values()) signal.set(true); }
 
     public void execute(String id, Uri source, boolean install, boolean clear) {
+        execute(id, source, install, clear, null);
+    }
+    public void execute(String id, Uri source, boolean install, boolean clear, Collection<String> requested) {
         try {
             job = store.load(id);
             if (clear) {
@@ -57,28 +62,38 @@ public final class OfflineBundleRunner {
             if (source != null) copy(source, index);
             if (!store.snapshot(id).isFile() || job.sha256.isEmpty()) throw new IOException("offline_snapshot_missing_reselect");
             if (!job.sha256.equals(OfflinePayloads.digest(store.snapshot(id), this::check))) throw new IOException("offline_snapshot_changed_reselect");
-            OfflineBundleManifest manifest;
-            if (!install || job.phase != OfflineBundleStore.Phase.READY) {
-                job.phase = OfflineBundleStore.Phase.VERIFYING; job.error = ""; save();
-                OfflineBundleArchive.delete(store.payloads(id));
-                manifest = new OfflineBundleArchive(index, new File(context.getFilesDir(), "usr/bin/7z"), new OfflineBundleArchive.Monitor() {
-                    public void check() throws IOException { OfflineBundleRunner.this.check(); }
-                    public void progress(String component, long bytes, long total) throws IOException {
-                        job.component = component; job.bytes = bytes; job.totalBytes = total; OfflineBundleRunner.this.progress();
-                    }
-                }).stage(store.snapshot(id), store.payloads(id));
-            } else {
-                File manifestFile = new File(store.payloads(id), "bundle.json");
-                if (manifestFile.length() > OfflineBundleManifest.MAX_BYTES) throw new IOException("offline_manifest_limit");
-                byte[] bytes = Files.readAllBytes(manifestFile.toPath());
-                manifest = OfflineBundleManifest.parse(bytes, index);
+            boolean performInstall = install || job.frozen;
+            if (requested != null && (!install || job.frozen && !new LinkedHashSet<>(requested).equals(job.selected)))
+                throw new IOException("offline_selection_frozen");
+            if (!job.frozen && install) {
+                if (job.phase != OfflineBundleStore.Phase.READY) throw new IOException("offline_selection_not_ready");
+                if (requested != null) {
+                    if (requested.size() != new HashSet<>(requested).size()) throw new IOException("offline_selection_duplicate");
+                    job.selected.clear(); job.selected.addAll(requested);
+                }
             }
+            job.phase = OfflineBundleStore.Phase.VERIFYING; job.error = ""; job.completed = 0; save();
+            OfflineBundleArchive archive = new OfflineBundleArchive(index, new File(context.getFilesDir(), "usr/bin/7z"), new OfflineBundleArchive.Monitor() {
+                public void check() throws IOException { OfflineBundleRunner.this.check(); }
+                public void progress(String component, long bytes, long total) throws IOException {
+                    job.component = component; job.bytes = bytes; job.totalBytes = total; OfflineBundleRunner.this.progress();
+                }
+            });
+            OfflineBundleArchive.delete(store.catalog(id));
+            OfflineBundleManifest complete = archive.inspect(store.snapshot(id), store.catalog(id));
+            if (!performInstall) {
+                job.total = complete.components.size(); job.phase = OfflineBundleStore.Phase.READY; job.component = ""; save(); return;
+            }
+            OfflineBundleManifest manifest = complete.select(job.selected);
+            if (job.frozen && !manifest.ids().equals(job.effective)) throw new IOException("offline_selection_changed");
+            job.effective.clear(); job.effective.addAll(manifest.ids()); job.frozen = true; job.total = job.effective.size(); save();
+            OfflineBundleArchive.delete(store.payloads(id));
+            archive.stage(store.snapshot(id), store.payloads(id), job.effective);
             tools(manifest);
             long headroom = 0;
             for (ComponentDescriptor descriptor : manifest.components) headroom = Math.max(headroom, headroom(descriptor));
             OfflineBundleArchive.space(store.work(id), headroom);
-            job.total = manifest.components.size(); job.phase = OfflineBundleStore.Phase.READY; job.component = ""; job.error = ""; save();
-            if (install) install(manifest);
+            install(manifest);
         } catch (Exception error) {
             if (job != null) {
                 boolean cancelled = Thread.currentThread().isInterrupted() || cancelled();

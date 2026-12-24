@@ -113,9 +113,10 @@ public final class ComponentTaskForegroundService extends Service {
                 com.termux.ui.components.offline.OfflineBundleRunner.cancel(id);
             } else if (com.termux.ui.components.offline.OfflineBundleRunner.reserve(id)) {
                 android.net.Uri uri = intent.getData();
+                java.util.ArrayList<String> selection = intent.getStringArrayListExtra(com.termux.ui.api.OfflineComponentBundles.SELECTED);
                 submit(() -> new com.termux.ui.components.offline.OfflineBundleRunner(this, this::publishOffline).execute(id, uri,
                     com.termux.ui.api.OfflineComponentBundles.INSTALL.equals(action),
-                    com.termux.ui.api.OfflineComponentBundles.CLEAR.equals(action) || com.termux.ui.api.OfflineComponentBundles.CANCEL.equals(action)));
+                    com.termux.ui.api.OfflineComponentBundles.CLEAR.equals(action) || com.termux.ui.api.OfflineComponentBundles.CANCEL.equals(action), selection));
             }
             return START_NOT_STICKY;
         }

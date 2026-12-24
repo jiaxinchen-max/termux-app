@@ -1,0 +1,48 @@
+change_id: organize-selectable-offline-components
+baseline: e81bc69cf0eda599d30165f78ae4ce6a3346f6c9
+working_branch: detached_HEAD_at_master-x11-submodule-tmp
+stage: Verification
+approval:
+  investigation: Authorized_User_Request
+  planning: Approved_User_批准_不用考虑历史数据兼容
+  implementation: Authorized_ApprovedPlan
+  builder_repack: Requested_AfterApprovedImplementation
+  git: Authorized_User_推送所有代码
+  deployment: NotAuthorized_NoDeviceInstallation
+  archive: NotAuthorized
+api_docs:
+  status: N/A
+  reason: 仅修改本地离线归档格式、资产分类和界面任务契约，不修改 HTTP API 方法、路径或请求响应。
+product_docs:
+  status: Required
+  documents:
+    - docs/product/component-management.md
+  planned_knowledge: 恢复包目录结构、选择性安装、Wine 自有 prefix 关联、强制重装和资源限制；能力文档当前不存在，待用户验收后维护。
+  consistency:
+    status: Pending
+    evidence: .harness/runs/organize-selectable-offline-components/product-consistency-evidence.json
+    findings: .harness/runs/organize-selectable-offline-components/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable
+  scope: 预计修改离线读取器、任务存储、前台 Service、设置页面、共用分类资产和 Python 打包器；预期不修改 Android Manifest、签名或 CI。
+  impact: 离线包与任务使用新契约，不接受旧平铺包；确认后的有效集合会执行现有彻底卸载再安装。
+  rollback: 代码可撤销本变更；不增加历史包迁移、双格式运行或旧数据恢复逻辑。
+  verification: 分类覆盖、选择冻结、关联闭合、未选组件零变更、归档边界与故障处理测试，编译和编译机生产读取器验证。
+  approval: Approved_UserPlan_Scope
+planning_review:
+  status: APPROVED_DirectSelfReview_ForUserReviewOnly
+  evidence: .harness/runs/organize-selectable-offline-components/planning-review.md
+  findings: .harness/runs/organize-selectable-offline-components/planning-review-findings.yaml
+  unresolved_must_fix: 0
+implementation:
+  status: Implemented_LocalVerified
+strict_gate:
+  status: Unavailable
+  reason: 缺少四项 Harness 引导文件、verify.sh、baseline specs 和 OpenSpec CLI；人工生成规划，不冒称 strict-run 通过。
+verification:
+  planning: Passed_DirectReviewAndStaticClassificationCoverage
+  code_tests: Passed_59Java_7Python
+  local_apk: Passed_OriginalName_OriginalSignature_NoTestOnly
+  builder_bundle: Passed_85Payloads_18Leaves_CurrentReaderAndNative
+  device: Pending_UserManualInstallationAfterBuild
+git_status: ReadyForCommit_UserAuthorized

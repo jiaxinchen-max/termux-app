@@ -1,0 +1,23 @@
+{
+  "status": "Passed",
+  "componentCommit": "13488b9c1d813e9336328aa32eb1cb436728a608",
+  "changedComponents": [
+    "glibc_wine_10.0",
+    "native_prefix_wine_10.0"
+  ],
+  "wineVersion": 3,
+  "prefixVersion": 4,
+  "apkIndexSha256": "d5dfaf7f6bfc8f93c27204d545f7bbfb1060460bc19cd79065d2f1abc0168da2",
+  "packagedPrefixFiles": [
+    "bundle.json"
+  ],
+  "sourcePrefixFiles": [
+    "bundle.json",
+    "manifest.json",
+    "delta.tgz"
+  ],
+  "removedGeneratedBytecode": [
+    "termux-ui/src/main/assets/local-games/__pycache__/desktop_hyprland_components.cpython-311.pyc",
+    "termux-ui/src/main/assets/local-games/__pycache__/prebuilt_rootfs.cpython-311.pyc"
+  ]
+}

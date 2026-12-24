@@ -9,6 +9,11 @@ case "$WORK" in /*) ;; *) echo 'build directory must be absolute' >&2; exit 64 ;
 case "$JOBS" in 1|2|3|4) ;; *) echo 'JOBS must be between 1 and 4' >&2; exit 64 ;; esac
 [ "$(cat "$SOURCE/VERSION")" = 'Wine version 10.0' ] || exit 65
 [ ! -e "$WORK" ] || { echo 'refusing to reuse a build directory' >&2; exit 73; }
+: "${WINE_PE_STRIP:?absolute path to LLVM strip required}"
+case "$WINE_PE_STRIP" in /*) ;; *) echo 'LLVM strip path must be absolute' >&2; exit 64 ;; esac
+[ -x "$WINE_PE_STRIP" ] || { echo 'LLVM strip is not executable' >&2; exit 64; }
+PE_STRIP_VERSION=$("$WINE_PE_STRIP" --version)
+case "$PE_STRIP_VERSION" in *LLVM*) ;; *) echo 'LLVM strip required; refusing GNU strip for PE' >&2; exit 64 ;; esac
 mkdir -p "$WORK"/{source,build,stage,tmp,output}
 export TMPDIR="$WORK/tmp"
 cp -a "$SOURCE/." "$WORK/source/"

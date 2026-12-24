@@ -1,0 +1,24 @@
+{
+  "phase": "complete",
+  "startedAt": "2026-12-24T18:17:54.452428+00:00",
+  "componentCount": 85,
+  "leafDirectories": 18,
+  "bytes": 1719540428,
+  "sha256": "0fb9593327b198a76afe7fbe8f8edaa46f69628e890216043575d81c6bf561db",
+  "javaReaderSha256": "13d8cf70b0853b4f95a3dbecc8cc8e18bbb3bd3688abe0f96fa9d9b5fe99b623",
+  "path": "/home/builder/offline-components/20261224/termux-components-offline-all-20261224.7z",
+  "nativeAllHashesVerified": true,
+  "javaModes": [
+    "inspect",
+    "all",
+    "single",
+    "cross",
+    "wine",
+    "category"
+  ],
+  "completedAt": "2026-12-24T18:18:07.058243+00:00",
+  "schemaVersion": 2,
+  "manifest": "bundle.json",
+  "layout": "component-menu.json",
+  "indexSha256": "d5dfaf7f6bfc8f93c27204d545f7bbfb1060460bc19cd79065d2f1abc0168da2"
+}

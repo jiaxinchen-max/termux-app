@@ -1,0 +1,8 @@
+schema: review_findings_v1
+change_id: organize-selectable-offline-components
+review_type: planning
+review_method: direct_self_review
+status: APPROVED
+scope: 仅规划完整性与源码约束审查，不代表用户批准或实现验证通过。
+findings: []
+unresolved_must_fix: 0

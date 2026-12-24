@@ -7,19 +7,19 @@
   "translator": "box64",
   "winePackage": "glibc_wine_10.0",
   "windowsUser": "root",
-  "componentVersion": 2,
-  "sourceComponentSha256": "add0620896ebfc39257574a87f8a758ac6bc21173e37396c66786f5938164acf",
+  "componentVersion": 3,
+  "sourceComponentSha256": "9d6d6ea66640ebb234a4d13eeda6fa80f20ceb51739dbc1cb886d0b5d2bdf7e5",
   "prefixComponentId": "native_prefix_wine_10.0",
   "runtimeFiles": {},
   "wineRuntimeFiles": {
     "bin/wine": "c7b9c9adee4634d3c3cac3887a6ed984eb4fb3d54a717b490981abcb91e93cf4",
     "bin/wineserver": "c10b262bafe859ce4d239071a72d6345c911f1f5856b4a527cbd8a55009488ff",
-    "lib/wine/x86_64-windows/ntdll.dll": "fe9240c301284093bf3bee16d40d2f804672dd286a1b02e932ccf9e882711959",
-    "lib/wine/i386-windows/ntdll.dll": "c4dabd69bb596effbcd33b3a1cb89957ad2ef52b5fab6e9117896095d0dc07f9"
+    "lib/wine/x86_64-windows/ntdll.dll": "61542ff0e8374744319aee2ed515378bb58059e15d7c21449de564cc6a209b96",
+    "lib/wine/i386-windows/ntdll.dll": "1884ccd84488c962adc29858edb72302a025d3fb447035921f1dee3ad6c4f08a"
   },
-  "expandedBytes": 1635375445,
+  "expandedBytes": 682120972,
   "assets": {
-    "manifest.json": "6b1cfd0155262c005d2046b460aa037e6f884221f730c977832df34cbebd4f12",
+    "manifest.json": "fc92dd3fd5731109866149fc6bb3c14dd9f825e278b4cebc237fdcad0f9f6793",
     "delta.tgz": "81482acd9bd57cd83e377b6d98d2597ef682fe09a438f5c5b37c5a128a340b3f"
   },
   "provenance": {
@@ -30,8 +30,8 @@
     "appsComponentSha256": "248d960f54f292496ed1b2f48ead53a5b0db697f8fc08d42a5f86e8ce9f22775",
     "omittedStartupEntries": [],
     "nativeAcceptance": "Pending",
-    "baseNativePrefixArchiveSha256": "65e106e34eaf34dacccba8308d2020aa27715df4a7c72542d68cc51ba6c0ab55",
-    "revision": "wine-10.0-vulkan-r1",
+    "baseNativePrefixArchiveSha256": "e6bd507c80c0e0622ff377743993ed341e9939148200c14c9463ac7ec73eeecd",
+    "revision": "wine-10.0-vulkan-r1-slim",
     "fontConfigurationVersion": 3,
     "desktopResources": {
       "schemaVersion": 1,
@@ -48,5 +48,5 @@
       "sizeName": "NormalSize"
     }
   },
-  "prefixComponentVersion": 3
+  "prefixComponentVersion": 4
 }

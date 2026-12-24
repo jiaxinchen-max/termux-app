@@ -1,0 +1,88 @@
+{
+  "operation": "编译机离线组件库清理与重打包",
+  "authorization": "用户：编译机上的组件库清理掉重新打包一下",
+  "result": {
+    "phase": "complete",
+    "started_at": "2026-12-24T17:45:51.584226+00:00",
+    "deleted": [
+      {
+        "path": "archives/glibc_wine_10.0-2.archive",
+        "bytes": 311828080
+      },
+      {
+        "path": "archives/native_prefix_wine_10.0-3.archive",
+        "bytes": 4256086
+      },
+      {
+        "path": "termux-components-offline-all-20261224.zip",
+        "bytes": 1763503718
+      },
+      {
+        "path": "termux-components-offline-all-20261224.zip.sha256",
+        "bytes": 109
+      },
+      {
+        "path": "compression-tools/payload-probe.bin",
+        "bytes": 16711680
+      },
+      {
+        "path": "compression-tools/payload-probe.7z",
+        "bytes": 15917283
+      },
+      {
+        "path": "reader.jar",
+        "bytes": 3583735
+      }
+    ],
+    "scope": "/home/builder/offline-components/20261224",
+    "components": 85,
+    "changed_components": [
+      "glibc_wine_10.0",
+      "native_prefix_wine_10.0"
+    ],
+    "index_sha256": "d5dfaf7f6bfc8f93c27204d545f7bbfb1060460bc19cd79065d2f1abc0168da2",
+    "payload_bytes": 1763469946,
+    "previous_7z_bytes": 1973413789,
+    "elapsed_seconds": 84.59,
+    "output": "/home/builder/offline-components/20261224/termux-components-offline-all-20261224.7z",
+    "bytes": 1719540220,
+    "sha256": "87eb5826a86a3cf029d694efc2e97510a1ae8d3822aad445f78ead0814ada48b",
+    "all_components_verified": true,
+    "native_full_extraction_verified": true,
+    "production_java_reader_verified": true,
+    "reader_sha256": "fa5125c235c75b62aee2155e4b828e1bb9bbac8fe26ebc0610f2191bf1bad3ad",
+    "reader_result": "VERIFIED components=85 payloadBytes=1763469946 elapsedMs=2428",
+    "cache_files": 85,
+    "cache_bytes": 1763469946,
+    "completed_at": "2026-12-24T17:47:16.174775+00:00",
+    "removed_bytes": 2115800691
+  },
+  "final_check": {
+    "status": "Verified",
+    "cache_matches_current_index": true,
+    "no_partial_files": true,
+    "no_staging_directories": true,
+    "no_intermediate_zip": true,
+    "bundle_size_and_magic_match": true,
+    "sha256_sidecar_matches": true,
+    "reader_exit": 0,
+    "all_task_locks_released": true,
+    "free_bytes": 37085003776,
+    "bundle_bytes": 1719540220,
+    "sha256": "87eb5826a86a3cf029d694efc2e97510a1ae8d3822aad445f78ead0814ada48b",
+    "components": 85
+  },
+  "reader_matches_current_apk_classes": {
+    "classes_root": "/home/user/workspace/idap-2031193509335416832/submodule/termux-ui/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes",
+    "classes": 59,
+    "missing": [],
+    "changed": [],
+    "jar_sha256": "fa5125c235c75b62aee2155e4b828e1bb9bbac8fe26ebc0610f2191bf1bad3ad"
+  },
+  "strict_gate": {
+    "status": "Unavailable",
+    "reason": "Repository Harness bootstrap, verify.sh and OpenSpec CLI unavailable"
+  },
+  "runtime": "Not executed; archive restoration verification only",
+  "git": "No stage, commit or push in this task"
+}

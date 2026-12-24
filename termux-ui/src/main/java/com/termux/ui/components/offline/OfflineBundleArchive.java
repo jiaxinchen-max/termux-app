@@ -31,7 +31,17 @@ public final class OfflineBundleArchive {
                 directory.getUsableSpace() < additional + RESERVE_BYTES) throw new IOException("offline_storage_insufficient");
     }
 
+    public OfflineBundleManifest inspect(File source, File output) throws IOException {
+        return read(source, output, Collections.emptySet(), true);
+    }
     public OfflineBundleManifest stage(File source, File output) throws IOException {
+        return read(source, output, null, false);
+    }
+    public OfflineBundleManifest stage(File source, File output, Collection<String> selected) throws IOException {
+        if (selected.isEmpty()) throw new IOException("offline_selection_empty");
+        return read(source, output, new LinkedHashSet<>(selected), false);
+    }
+    private OfflineBundleManifest read(File source, File output, Set<String> selected, boolean inspect) throws IOException {
         if (source.length() > OfflineBundleManifest.maxArchiveBytes(index)) throw new IOException("offline_archive_limit");
         monitor.check();
         if (!output.mkdir()) throw new IOException("offline_staging_exists");
@@ -41,23 +51,26 @@ public final class OfflineBundleArchive {
             byte[] manifest;
             Set<String> paths = new HashSet<>();
             if (Arrays.equals(magic, new byte[]{0x37, 0x7a, (byte)0xbc, (byte)0xaf, 0x27, 0x1c})) {
-                manifest = sevenZip(source, output, paths);
+                manifest = sevenZip(source, output, paths, selected);
             } else if (magic[0] == 'P' && magic[1] == 'K' && magic[2] == 3 && magic[3] == 4) {
-                manifest = zip(source, output, paths);
+                manifest = zip(source, output, paths, selected);
             } else throw new IOException("offline_archive_format");
             OfflineBundleManifest parsed = OfflineBundleManifest.parse(manifest, index);
             Set<String> expected = new HashSet<>(); expected.add("bundle.json");
             for (ComponentDescriptor descriptor : parsed.components) expected.add(OfflineBundleManifest.path(descriptor));
             if (!expected.equals(paths)) throw new IOException("offline_manifest_payload_set");
             Files.write(new File(output, "bundle.json").toPath(), manifest);
-            return parsed;
+            if (inspect || selected == null) return parsed;
+            OfflineBundleManifest result = parsed.select(selected);
+            if (!result.ids().equals(selected)) throw new IOException("offline_selection_not_closed");
+            return result;
         } catch (IOException | RuntimeException error) {
             try { delete(output); } catch (IOException cleanup) { error.addSuppressed(cleanup); }
             throw error;
         }
     }
 
-    private byte[] zip(File source, File output, Set<String> paths) throws IOException {
+    private byte[] zip(File source, File output, Set<String> paths, Set<String> selected) throws IOException {
         Map<String, ComponentDescriptor> allowed = OfflineBundleManifest.allowedPaths(index);
         zipDirectoryBounds(source, allowed.size() + 1);
         try (ZipFile archive = new ZipFile(source)) {
@@ -68,10 +81,14 @@ public final class OfflineBundleArchive {
                 if (entry.isDirectory() || entry.getMethod() != ZipEntry.STORED) throw new IOException("offline_zip_method");
                 total = sum(total, entry.getSize());
             }
-            space(output, total); byte[] manifest = null; long completed = 0;
+            long retained = 0;
+            for (ZipEntry entry : entries) if (selected == null || "bundle.json".equals(entry.getName()) ||
+                    selected.contains(allowed.get(entry.getName()).getId())) retained = sum(retained, entry.getSize());
+            space(output, retained); byte[] manifest = null; long completed = 0;
             for (ZipEntry entry : entries) {
+                if (selected != null && !"bundle.json".equals(entry.getName()) && !selected.contains(allowed.get(entry.getName()).getId())) continue;
                 try (InputStream input = archive.getInputStream(entry)) {
-                    byte[] value = copyEntry(input, output, entry.getName(), entry.getSize(), allowed.get(entry.getName()), completed, total);
+                    byte[] value = copyEntry(input, output, entry.getName(), entry.getSize(), allowed.get(entry.getName()), completed, total, selected);
                     if (value != null) manifest = value;
                     if (input.read() != -1) throw new IOException("offline_entry_size");
                 }
@@ -114,7 +131,7 @@ public final class OfflineBundleArchive {
     private static long u32(byte[] value, int offset) { return (u16(value, offset) & 65535L) | ((long)u16(value, offset + 2) << 16); }
     private static long i64(byte[] value, int offset) { return u32(value, offset) | (u32(value, offset + 4) << 32); }
 
-    private byte[] sevenZip(File source, File output, Set<String> paths) throws IOException {
+    private byte[] sevenZip(File source, File output, Set<String> paths, Set<String> selected) throws IOException {
         if (sevenZip == null || !sevenZip.canExecute()) throw new IOException("offline_tool_missing:7z");
         Map<String, ComponentDescriptor> allowed = OfflineBundleManifest.allowedPaths(index);
         ByteArrayOutputStream listing = new ByteArrayOutputStream();
@@ -133,13 +150,22 @@ public final class OfflineBundleArchive {
                 throw new IOException("offline_7z_method_or_attributes");
             total = sum(total, size);
         }
-        space(output, total); final long allBytes = total;
+        if (selected != null && selected.isEmpty()) {
+            ByteArrayOutputStream manifest = new ByteArrayOutputStream();
+            run(source, output, input -> bounded(input, manifest, OfflineBundleManifest.MAX_BYTES),
+                "x", "-so", "-y", "-bd", "-bsp0", "--", source.getAbsolutePath(), "bundle.json");
+            return manifest.toByteArray();
+        }
+        long retained = 0;
+        for (Map<String, String> entry : entries) if (selected == null || "bundle.json".equals(entry.get("Path")) ||
+                selected.contains(allowed.get(entry.get("Path")).getId())) retained = sum(retained, size(entry));
+        space(output, retained); final long allBytes = total;
         final byte[][] manifest = new byte[1][];
         run(source, output, input -> {
             long completed = 0;
             for (Map<String, String> entry : entries) {
                 String path = entry.get("Path"); long size = size(entry);
-                byte[] value = copyEntry(input, output, path, size, allowed.get(path), completed, allBytes);
+                byte[] value = copyEntry(input, output, path, size, allowed.get(path), completed, allBytes, selected);
                 if (value != null) manifest[0] = value;
                 completed += size;
             }
@@ -177,22 +203,24 @@ public final class OfflineBundleArchive {
     }
 
     private byte[] copyEntry(InputStream input, File output, String path, long size, ComponentDescriptor descriptor,
-                             long completed, long total) throws IOException {
+                             long completed, long total, Set<String> selected) throws IOException {
         monitor.check(); MessageDigest digest = sha256();
         ByteArrayOutputStream manifest = descriptor == null ? new ByteArrayOutputStream() : null;
-        File target = descriptor == null ? null : new File(output, descriptor.getId() + ".archive");
-        try (OutputStream sink = manifest != null ? manifest : new FileOutputStream(target)) {
+        boolean keep = descriptor != null && (selected == null || selected.contains(descriptor.getId()));
+        File target = !keep ? null : new File(output, descriptor.getId() + ".archive");
+        OutputStream discard = new OutputStream() { public void write(int value) { } public void write(byte[] value, int offset, int length) { } };
+        try (OutputStream sink = manifest != null ? manifest : keep ? new FileOutputStream(target) : discard) {
             byte[] buffer = new byte[128 * 1024]; long read = 0;
             while (read < size) {
-                monitor.check(); space(output, Math.min(size - read, buffer.length));
+                monitor.check(); if (keep || manifest != null) space(output, Math.min(size - read, buffer.length));
                 int n = input.read(buffer, 0, (int)Math.min(buffer.length, size - read));
                 if (n < 0) throw new IOException("offline_payload_truncated:" + path);
                 if (n == 0) continue;
-                sink.write(buffer, 0, n); digest.update(buffer, 0, n); read += n;
+                sink.write(buffer, 0, n); if (keep) digest.update(buffer, 0, n); read += n;
                 monitor.progress(descriptor == null ? "bundle.json" : descriptor.getId(), completed + read, total);
             }
         }
-        if (descriptor != null && !hex(digest.digest()).equals(descriptor.getSha256()))
+        if (keep && !hex(digest.digest()).equals(descriptor.getSha256()))
             throw new IOException("offline_payload_sha256:" + descriptor.getId());
         return manifest == null ? null : manifest.toByteArray();
     }

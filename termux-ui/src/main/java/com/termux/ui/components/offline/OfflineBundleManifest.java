@@ -3,6 +3,7 @@ package com.termux.ui.components.offline;
 import com.termux.ui.components.index.ComponentDescriptor;
 import com.termux.ui.components.index.ComponentIndex;
 import com.termux.ui.components.index.StrictJsonParser;
+import com.termux.ui.components.index.ComponentMenuCatalog;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -19,8 +20,32 @@ public final class OfflineBundleManifest {
         this.components = Collections.unmodifiableList(components);
     }
 
-    public static String path(ComponentDescriptor descriptor) {
-        return "artifacts/" + descriptor.getId() + "-" + descriptor.getVersion() + ".archive";
+    public static String path(ComponentDescriptor descriptor) throws IOException {
+        return ComponentMenuCatalog.get().path(descriptor);
+    }
+
+    public OfflineBundleManifest select(Collection<String> explicit) throws IOException {
+        if (explicit.isEmpty()) throw new IOException("offline_selection_empty");
+        Map<String, ComponentDescriptor> available = new LinkedHashMap<>();
+        for (ComponentDescriptor component : components) available.put(component.getId(), component);
+        Set<String> selected = new LinkedHashSet<>(explicit);
+        if (selected.size() != explicit.size()) throw new IOException("offline_selection_duplicate");
+        for (String id : new ArrayList<>(selected)) {
+            if (!available.containsKey(id)) throw new IOException("offline_selection_unknown:" + id);
+            for (String related : ComponentMenuCatalog.get().owned(id)) {
+                if (!available.containsKey(related)) throw new IOException("offline_selection_requires:" + related);
+                selected.add(related);
+            }
+        }
+        List<ComponentDescriptor> result = new ArrayList<>();
+        for (ComponentDescriptor component : components) if (selected.contains(component.getId())) result.add(component);
+        return new OfflineBundleManifest(result);
+    }
+
+    public Set<String> ids() {
+        Set<String> result = new LinkedHashSet<>();
+        for (ComponentDescriptor descriptor : components) result.add(descriptor.getId());
+        return Collections.unmodifiableSet(result);
     }
 
     public static Map<String, ComponentDescriptor> allowedPaths(ComponentIndex index) throws IOException {
@@ -59,7 +84,7 @@ public final class OfflineBundleManifest {
             else if (value == ']' || value == '}') depth--;
         }
         Map<String, Object> root = object(new StrictJsonParser(source).parse(), "schemaVersion", "components");
-        if (!Long.valueOf(1).equals(root.get("schemaVersion")) || !(root.get("components") instanceof List))
+        if (!Long.valueOf(2).equals(root.get("schemaVersion")) || !(root.get("components") instanceof List))
             throw new IOException("offline_manifest_schema");
         List<?> entries = (List<?>) root.get("components");
         if (entries.isEmpty() || entries.size() > trusted.getComponents().size()) throw new IOException("offline_manifest_count");

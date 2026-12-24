@@ -1,0 +1,10 @@
+{
+  "status": "Passed",
+  "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/91962ae4fa1442088241bff4120383b2.apk",
+  "httpStatus": 200,
+  "mimeType": "application/vnd.android.package-archive",
+  "bytes": 55529730,
+  "sha256": "0dc4f64fe14cfcdd38279d309dda667554ee8ccb9d44b1e07bd888f3464e6f00",
+  "magic": "504b0304",
+  "verification": "CompleteAnonymousGET_Size_MIME_ZIPMagic_SHA256"
+}

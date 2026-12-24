@@ -14,6 +14,9 @@ public enum DxvkFamily {
     public String displayName() { return displayName; }
 
     public static DxvkFamily of(String id, String legacyName) {
+        String group = com.termux.ui.components.index.ComponentMenuCatalog.get().group(id);
+        if ("directx/dxvk-gpl-async".equals(group)) return GPL_ASYNC;
+        if ("directx/dxvk".equals(group)) return STANDARD;
         String value = id == null ? "" : id.toLowerCase(Locale.ROOT);
         // Explicit markers on new imports win over user-entered names/slugs.
         if (value.startsWith("custom-dxvk-family-standard-")) return STANDARD;

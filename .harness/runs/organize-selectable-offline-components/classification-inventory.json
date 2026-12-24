@@ -1,0 +1,838 @@
+{
+  "status": "DraftPlanningOnly",
+  "index_sha256": "d5dfaf7f6bfc8f93c27204d545f7bbfb1060460bc19cd79065d2f1abc0168da2",
+  "components": 85,
+  "groups": {
+    "box64/glibc": 3,
+    "box64/proot": 3,
+    "directx/dxvk": 20,
+    "directx/dxvk-gpl-async": 10,
+    "directx/vkd3d": 1,
+    "directx/wined3d": 9,
+    "environment/glibc/fonts": 1,
+    "environment/glibc/prefix": 5,
+    "environment/glibc/support": 2,
+    "environment/proot/images": 2,
+    "environment/proot/prefix": 6,
+    "graphics/turnip-zink/turnip": 6,
+    "graphics/turnip-zink/zink": 1,
+    "graphics/virgl/mesa": 5,
+    "graphics/virgl/renderer": 3,
+    "graphics/vortek": 1,
+    "wine/glibc": 5,
+    "wine/proot": 2
+  },
+  "items": [
+    {
+      "id": "glibc_box64_0.2.8",
+      "group": "box64/glibc",
+      "path": "box64/glibc/glibc_box64_0.2.8-1.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "glibc_box64_0.3.8",
+      "group": "box64/glibc",
+      "path": "box64/glibc/glibc_box64_0.3.8-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "glibc_box64_0.4.4",
+      "group": "box64/glibc",
+      "path": "box64/glibc/glibc_box64_0.4.4-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "glibc_scripts_29",
+      "group": "environment/glibc/support",
+      "path": "environment/glibc/support/glibc_scripts_29-1.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "glibc_prefix-apps_3",
+      "group": "environment/glibc/support",
+      "path": "environment/glibc/support/glibc_prefix-apps_3-1.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "glibc_fonts_1",
+      "group": "environment/glibc/fonts",
+      "path": "environment/glibc/fonts/glibc_fonts_1-1.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "native-turnip-v2",
+      "group": "graphics/turnip-zink/turnip",
+      "path": "graphics/turnip-zink/turnip/native-turnip-v2-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "native-turnip-v3.5",
+      "group": "graphics/turnip-zink/turnip",
+      "path": "graphics/turnip-zink/turnip/native-turnip-v3.5-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "native-turnip-v4",
+      "group": "graphics/turnip-zink/turnip",
+      "path": "graphics/turnip-zink/turnip/native-turnip-v4-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "native-turnip-v5",
+      "group": "graphics/turnip-zink/turnip",
+      "path": "graphics/turnip-zink/turnip/native-turnip-v5-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "native-turnip-v6.5",
+      "group": "graphics/turnip-zink/turnip",
+      "path": "graphics/turnip-zink/turnip/native-turnip-v6.5-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "native-dxvk-0.96",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/native-dxvk-0.96-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "native-dxvk-1.6.1",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/native-dxvk-1.6.1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "native-dxvk-async-1.10.3",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/native-dxvk-async-1.10.3-2.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "native-dxvk-async-2.0",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/native-dxvk-async-2.0-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "native-dxvk-dev",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/native-dxvk-dev-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "native-dxvk-gplasync-2.2",
+      "group": "directx/dxvk-gpl-async",
+      "path": "directx/dxvk-gpl-async/native-dxvk-gplasync-2.2-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "native-dxvk-gplasync-2.3",
+      "group": "directx/dxvk-gpl-async",
+      "path": "directx/dxvk-gpl-async/native-dxvk-gplasync-2.3-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "native-vkd3d",
+      "group": "directx/vkd3d",
+      "path": "directx/vkd3d/native-vkd3d-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "virgl-mesa",
+      "group": "graphics/virgl/mesa",
+      "path": "graphics/virgl/mesa/virgl-mesa-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "wined3d",
+      "group": "directx/wined3d",
+      "path": "directx/wined3d/wined3d-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "glibc_wine_9.0-staging",
+      "group": "wine/glibc",
+      "path": "wine/glibc/glibc_wine_9.0-staging-2.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "glibc_wine_8.18-staging",
+      "group": "wine/glibc",
+      "path": "wine/glibc/glibc_wine_8.18-staging-2.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "glibc_wine_9.3-vanilla",
+      "group": "wine/glibc",
+      "path": "wine/glibc/glibc_wine_9.3-vanilla-2.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "glibc_wine_10.0",
+      "group": "wine/glibc",
+      "path": "wine/glibc/glibc_wine_10.0-3.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "glibc_proton_11.0",
+      "group": "wine/glibc",
+      "path": "wine/glibc/glibc_proton_11.0-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "rootfs_box64_0.2.8",
+      "group": "box64/proot",
+      "path": "box64/proot/rootfs_box64_0.2.8-1.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "rootfs_box64_0.3.8",
+      "group": "box64/proot",
+      "path": "box64/proot/rootfs_box64_0.3.8-1.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "rootfs_box64_0.4.4",
+      "group": "box64/proot",
+      "path": "box64/proot/rootfs_box64_0.4.4-1.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "rootfs_dxvk_2.7",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/rootfs_dxvk_2.7-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "rootfs_dxvk_3.1",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/rootfs_dxvk_3.1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "rootfs_dxvk_1.10.3",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/rootfs_dxvk_1.10.3-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-verteck-1.10.3",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/shared-dxvk-verteck-1.10.3-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "rootfs_wine_10.0",
+      "group": "wine/proot",
+      "path": "wine/proot/rootfs_wine_10.0-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "rootfs_proton_11.0",
+      "group": "wine/proot",
+      "path": "wine/proot/rootfs_proton_11.0-2.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "rootfs_debian13_hangover_pdb2_minimal",
+      "group": "environment/proot/images",
+      "path": "environment/proot/images/rootfs_debian13_hangover_pdb2_minimal-2.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "rootfs_prefix_hangover_pdb2",
+      "group": "environment/proot/prefix",
+      "path": "environment/proot/prefix/rootfs_prefix_hangover_pdb2-1.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "rootfs_prefix_wine10_wow64",
+      "group": "environment/proot/prefix",
+      "path": "environment/proot/prefix/rootfs_prefix_wine10_wow64-1.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "rootfs_prefix_proton11_wow64",
+      "group": "environment/proot/prefix",
+      "path": "environment/proot/prefix/rootfs_prefix_proton11_wow64-1.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "native_prefix_wine_9.0-staging",
+      "group": "environment/glibc/prefix",
+      "path": "environment/glibc/prefix/native_prefix_wine_9.0-staging-2.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "native_prefix_wine_8.18-staging",
+      "group": "environment/glibc/prefix",
+      "path": "environment/glibc/prefix/native_prefix_wine_8.18-staging-2.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "native_prefix_wine_9.3-vanilla",
+      "group": "environment/glibc/prefix",
+      "path": "environment/glibc/prefix/native_prefix_wine_9.3-vanilla-2.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "native_prefix_wine_10.0",
+      "group": "environment/glibc/prefix",
+      "path": "environment/glibc/prefix/native_prefix_wine_10.0-4.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "native_prefix_proton_11.0",
+      "group": "environment/glibc/prefix",
+      "path": "environment/glibc/prefix/native_prefix_proton_11.0-3.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ]
+    },
+    {
+      "id": "rootfs_ubuntu2604_hangover_pdb2_minimal",
+      "group": "environment/proot/images",
+      "path": "environment/proot/images/rootfs_ubuntu2604_hangover_pdb2_minimal-1.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "rootfs_prefix_hangover_pdb2_ubuntu2604",
+      "group": "environment/proot/prefix",
+      "path": "environment/proot/prefix/rootfs_prefix_hangover_pdb2_ubuntu2604-1.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "rootfs_prefix_wine10_wow64_ubuntu2604",
+      "group": "environment/proot/prefix",
+      "path": "environment/proot/prefix/rootfs_prefix_wine10_wow64_ubuntu2604-1.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "rootfs_prefix_proton11_wow64_ubuntu2604",
+      "group": "environment/proot/prefix",
+      "path": "environment/proot/prefix/rootfs_prefix_proton11_wow64_ubuntu2604-1.archive",
+      "hidden": true,
+      "runtimeBackends": [
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "native-turnip-mesa-27.0.0-20261129-r1",
+      "group": "graphics/turnip-zink/turnip",
+      "path": "graphics/turnip-zink/turnip/native-turnip-mesa-27.0.0-20261129-r1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-3.2.1",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/shared-dxvk-3.2.1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-3.1.1",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/shared-dxvk-3.1.1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-3.0.2",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/shared-dxvk-3.0.2-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-2.7.1",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/shared-dxvk-2.7.1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-2.6.2",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/shared-dxvk-2.6.2-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-2.5.3",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/shared-dxvk-2.5.3-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-2.4.1",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/shared-dxvk-2.4.1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-2.3.1",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/shared-dxvk-2.3.1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-2.2",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/shared-dxvk-2.2-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-2.1",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/shared-dxvk-2.1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-2.0",
+      "group": "directx/dxvk",
+      "path": "directx/dxvk/shared-dxvk-2.0-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-gplasync-3.1.1-1",
+      "group": "directx/dxvk-gpl-async",
+      "path": "directx/dxvk-gpl-async/shared-dxvk-gplasync-3.1.1-1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-gplasync-3.0-1",
+      "group": "directx/dxvk-gpl-async",
+      "path": "directx/dxvk-gpl-async/shared-dxvk-gplasync-3.0-1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-gplasync-2.7.1-1",
+      "group": "directx/dxvk-gpl-async",
+      "path": "directx/dxvk-gpl-async/shared-dxvk-gplasync-2.7.1-1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-gplasync-2.6.2-1",
+      "group": "directx/dxvk-gpl-async",
+      "path": "directx/dxvk-gpl-async/shared-dxvk-gplasync-2.6.2-1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-gplasync-2.5.3-1",
+      "group": "directx/dxvk-gpl-async",
+      "path": "directx/dxvk-gpl-async/shared-dxvk-gplasync-2.5.3-1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-gplasync-2.4.1-1",
+      "group": "directx/dxvk-gpl-async",
+      "path": "directx/dxvk-gpl-async/shared-dxvk-gplasync-2.4.1-1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-gplasync-2.3.1-1",
+      "group": "directx/dxvk-gpl-async",
+      "path": "directx/dxvk-gpl-async/shared-dxvk-gplasync-2.3.1-1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-dxvk-gplasync-2.1-4",
+      "group": "directx/dxvk-gpl-async",
+      "path": "directx/dxvk-gpl-async/shared-dxvk-gplasync-2.1-4-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "virglrenderer-host-1.3.0-3",
+      "group": "graphics/virgl/renderer",
+      "path": "graphics/virgl/renderer/virglrenderer-host-1.3.0-3-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "mesa-virgl-18.3.0-devel",
+      "group": "graphics/virgl/mesa",
+      "path": "graphics/virgl/mesa/mesa-virgl-18.3.0-devel-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "mesa-virgl-19.1.8",
+      "group": "graphics/virgl/mesa",
+      "path": "graphics/virgl/mesa/mesa-virgl-19.1.8-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "mesa-virgl-22.1.7",
+      "group": "graphics/virgl/mesa",
+      "path": "graphics/virgl/mesa/mesa-virgl-22.1.7-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "mesa-virgl-24.0.0-devel",
+      "group": "graphics/virgl/mesa",
+      "path": "graphics/virgl/mesa/mesa-virgl-24.0.0-devel-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "virglrenderer-host-1.1.0-19",
+      "group": "graphics/virgl/renderer",
+      "path": "graphics/virgl/renderer/virglrenderer-host-1.1.0-19-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "virglrenderer-host-1.1.1-5",
+      "group": "graphics/virgl/renderer",
+      "path": "graphics/virgl/renderer/virglrenderer-host-1.1.1-5-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-wined3d-10.0",
+      "group": "directx/wined3d",
+      "path": "directx/wined3d/shared-wined3d-10.0-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-wined3d-4.13",
+      "group": "directx/wined3d",
+      "path": "directx/wined3d/shared-wined3d-4.13-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-wined3d-4.21",
+      "group": "directx/wined3d",
+      "path": "directx/wined3d/shared-wined3d-4.21-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-wined3d-7.2",
+      "group": "directx/wined3d",
+      "path": "directx/wined3d/shared-wined3d-7.2-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-wined3d-7.21",
+      "group": "directx/wined3d",
+      "path": "directx/wined3d/shared-wined3d-7.21-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-wined3d-7.8",
+      "group": "directx/wined3d",
+      "path": "directx/wined3d/shared-wined3d-7.8-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-wined3d-8.0.2",
+      "group": "directx/wined3d",
+      "path": "directx/wined3d/shared-wined3d-8.0.2-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-wined3d-8.20",
+      "group": "directx/wined3d",
+      "path": "directx/wined3d/shared-wined3d-8.20-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "mesa-zink-27.0.0-devel-20261129-r1",
+      "group": "graphics/turnip-zink/zink",
+      "path": "graphics/turnip-zink/zink/mesa-zink-27.0.0-devel-20261129-r1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    },
+    {
+      "id": "shared-vortek-client-r1",
+      "group": "graphics/vortek",
+      "path": "graphics/vortek/shared-vortek-client-r1-1.archive",
+      "hidden": false,
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ]
+    }
+  ],
+  "baseline": "e81bc69cf0eda599d30165f78ae4ce6a3346f6c9",
+  "remote_branch": "master-x11-submodule-tmp",
+  "remote_head_matches": true
+}

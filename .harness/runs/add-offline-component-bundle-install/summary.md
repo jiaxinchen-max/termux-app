@@ -9,3 +9,7 @@
 本包覆盖 APK 固化运行索引，不含独立 IDE、apt/npm 和 Termux 基础解压工具。缺少工具时明确停止，不自动联网安装。空间预算覆盖快照、全部原始归档和当前项预留，但最终展开量仍须逐项检查。
 
 APK：`/home/user/workspace/artifacts/add-offline-component-bundle-install/termux-app_apt-android-7-debug_arm64-v8a.apk`。真机需用户手动安装，断网代表组件安装、GLIBC/普通 PRoot/Hangover 实际启动及后台恢复 Pending。直接代码自审无未解决 MUST_FIX。Harness 基础设施及 OpenSpec CLI 缺失，strict gate Unavailable。未提交推送、外部发布、自动设备安装或归档；产品文档一致性等待用户验收。
+
+## 2026-12-24 最新索引重打包
+
+本节替代上文旧恢复包的大小、摘要与缓存状态。用户授权清理编译机后，按当前 APK 索引重建 85 项完整组件；Wine 10 v3 为 58,091,256 字节，prefix v4。最终 7z 为 1,719,540,220 字节，SHA256 `87eb5826a86a3cf029d694efc2e97510a1ae8d3822aad445f78ead0814ada48b`。路径不变，旧 Wine/prefix、ZIP 中转包与验证临时文件已清理。逐项 SHA256、完整解包与当前 App 生产读取器通过；详见 `remote-refresh-verification.json`。本次仅编译机打包，不改变此前应用验收/设备运行状态。
