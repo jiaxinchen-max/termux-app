@@ -78,13 +78,16 @@ public class RuntimeMenuNavigationTest {
             choose(v, R.string.local_game_runtime_menu_common);
             choose(v, R.string.local_game_runtime_common_graphics_driver);
             assertEquals("GRAPHICS", page(v));
-            choose(v, "Turnip");
+            choose(v, R.string.component_turnip_zink);
+            assertEquals("TURNIP_ZINK", page(v));
+            choose(v, R.string.component_turnip_vulkan);
             assertNull("Version browsing stays in the editor Activity", Shadows.shadowOf(a).getNextStartedActivity());
-            assertEquals("GRAPHICS", page(v));
+            assertEquals("TURNIP_ZINK", page(v));
             flush(browser(v));row(browser(v), "turnip-v6.5").performClick(); flush(v);
-            assertEquals("GRAPHICS", page(v));
+            assertEquals("TURNIP_ZINK", page(v));
             assertEquals("native-turnip-v6.5", profile(v).getGraphicsDriver());
             assertEquals(RuntimeProfilePresets.NATIVE_DEFAULT_GRAPHICS, saved(id).getGraphicsDriver());
+            a.onBackPressed(); assertEquals("GRAPHICS", page(v));
             a.onBackPressed(); assertEquals("BASE", page(v));
             choose(v, R.string.local_game_runtime_common_dx); assertEquals("DIRECTX", page(v));
             choose(v, "DXVK");
@@ -188,7 +191,7 @@ public class RuntimeMenuNavigationTest {
         try (ActivityController<GameRuntimeOptionsActivity> c = open(id)) {
             GameRuntimeOptionsView v = options(c.get()); choose(v, R.string.local_game_runtime_menu_common);
             choose(v, R.string.local_game_runtime_common_graphics_driver);
-            assertNotNull(find((View) field(v, "content"), "Turnip")); assertNotNull(find(v, "LLVMpipe"));
+            assertNotNull(find((View) field(v, "content"), context.getString(R.string.component_turnip_zink))); assertNotNull(find(v, "LLVMpipe"));
             choose(v, "VirGL"); assertEquals("VIRGL", page(v));
             File gl = new File(paths.getSharedRootfsDirectory(), "usr/lib/aarch64-linux-gnu/libGL.so.1");
             gl.getParentFile().mkdirs();gl.createNewFile();
@@ -266,7 +269,7 @@ public class RuntimeMenuNavigationTest {
         Intent intent = new Intent(context, GameRuntimeOptionsActivity.class).putExtra(GameRuntimeOptionsActivity.EXTRA_GAME_ID, id);
         try (ActivityController<GameRuntimeOptionsActivity> c = Robolectric.buildActivity(GameRuntimeOptionsActivity.class, intent).create()) {
             GameRuntimeOptionsView v = (GameRuntimeOptionsView) field(c.get(), "optionsView");
-            assertNull(field(v, "profile"));
+            assertNull(v.getEditSource());
             v.restoreComponentSelection(selection("native-turnip-v5", "TURNIP"));
             Bundle pending = v.saveDraftState();
             assertNotNull(pending.getParcelable("pendingComponentSelection"));
@@ -398,7 +401,7 @@ public class RuntimeMenuNavigationTest {
     }
     private GameRuntimeOptionsView options(GameRuntimeOptionsActivity a) throws Exception { GameRuntimeOptionsView v = (GameRuntimeOptionsView) field(a, "optionsView"); flush(v); assertNotNull(profile(v)); return v; }
     private static Intent selection(String id, String kind) { return new Intent().putExtra(RuntimeComponentVersionsActivity.EXTRA_SELECTION_ID, id).putExtra(RuntimeComponentVersionsActivity.EXTRA_KIND, kind).putExtra(RuntimeComponentVersionsActivity.EXTRA_BACKEND, GameRuntimeBackendType.GLIBC_TERMUX_BOX.getStorageValue()); }
-    private static RuntimeProfile profile(GameRuntimeOptionsView v) throws Exception { return (RuntimeProfile) field(v, "profile"); }
+    private static RuntimeProfile profile(GameRuntimeOptionsView v) throws Exception { return v.getProfileForSave(); }
     private static String page(GameRuntimeOptionsView v) throws Exception { return field(v, "page").toString(); }
     private void choose(GameRuntimeOptionsView v, int label) throws Exception { choose(v, context.getString(label)); }
     private void choose(GameRuntimeOptionsView v, String label) throws Exception { row((View) field(v, "content"), label).performClick(); Shadows.shadowOf(Looper.getMainLooper()).idle(); }

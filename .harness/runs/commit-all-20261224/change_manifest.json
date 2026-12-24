@@ -1,0 +1,26 @@
+{
+  "operation": "CommitAndPushAllPendingSourceChanges",
+  "authorization": "用户明确要求“将改动全部提交推送”",
+  "baseline": "7132c5a789a3b87ca7136d7dcb0fd73b271e45ac",
+  "repository": "jiaxinchen-max/termux-app",
+  "targetBranch": "master-x11-submodule-tmp",
+  "includedScope": [
+    "全部待提交的源码、测试、组件索引、打包工具与中文规划",
+    "相关 Harness 摘要、审查和验证记录"
+  ],
+  "generatedSubmodules": "七个原生子模块的差异与仓库现有构建补丁逐文件完全相同；gitlink 没有变化",
+  "excludedLocalOnly": [
+    "Python 生成缓存",
+    "旧设备原始诊断、日志及截图构建证据"
+  ],
+  "componentRepository": {
+    "localCommit": "fe482445daf4c8714c139ec83428084b96b96c5a",
+    "remoteCommit": "fe482445daf4c8714c139ec83428084b96b96c5a",
+    "status": "AlreadyPushedAndVerified"
+  },
+  "api_docs": "N/A: 本轮只提交已授权实现与测试隔离修正，不新增 HTTP 契约",
+  "product_docs": "既有变更的产品一致性、用户验收和归档仍 Pending；提交不代替验收",
+  "strict_gate": "Unavailable: 仓库缺失 Harness 引导、verify.sh 和 OpenSpec CLI",
+  "verification": "Passed: 139 项通过，1 项外部归档语料条件跳过，0 失败/错误",
+  "gitPushVerification": "提交后的真实远端散列核对记录保存在 task-state/commit-all-20261224/push-result.json"
+}

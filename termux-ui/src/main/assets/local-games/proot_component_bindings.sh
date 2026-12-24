@@ -127,7 +127,7 @@ proot_binding_validate() {
                     pb_expected="/opt/games-runtime/$PB_ID"
                     [ "$PB_ROLE" != DXVK64 ] || pb_expected="$pb_expected/system32"
                     [ "$PB_ROLE" != DXVK32 ] || pb_expected="$pb_expected/syswow64" ;;
-                shared-dxvk-3.2.1|shared-dxvk-3.1.1|shared-dxvk-3.0.2|shared-dxvk-2.7.1|shared-dxvk-2.6.2|shared-dxvk-2.5.3|shared-dxvk-2.4.1|shared-dxvk-2.3.1|shared-dxvk-2.2|shared-dxvk-2.1|shared-dxvk-2.0|shared-dxvk-gplasync-3.1.1-1|shared-dxvk-gplasync-3.0-1|shared-dxvk-gplasync-2.7.1-1|shared-dxvk-gplasync-2.6.2-1|shared-dxvk-gplasync-2.5.3-1|shared-dxvk-gplasync-2.4.1-1|shared-dxvk-gplasync-2.3.1-1|shared-dxvk-gplasync-2.1-4)
+                shared-dxvk-verteck-1.10.3|shared-dxvk-3.2.1|shared-dxvk-3.1.1|shared-dxvk-3.0.2|shared-dxvk-2.7.1|shared-dxvk-2.6.2|shared-dxvk-2.5.3|shared-dxvk-2.4.1|shared-dxvk-2.3.1|shared-dxvk-2.2|shared-dxvk-2.1|shared-dxvk-2.0|shared-dxvk-gplasync-3.1.1-1|shared-dxvk-gplasync-3.0-1|shared-dxvk-gplasync-2.7.1-1|shared-dxvk-gplasync-2.6.2-1|shared-dxvk-gplasync-2.5.3-1|shared-dxvk-gplasync-2.4.1-1|shared-dxvk-gplasync-2.3.1-1|shared-dxvk-gplasync-2.1-4)
                     pb_expected="/opt/games-runtime/$PB_ID"
                     [ "$PB_ROLE" != DXVK64 ] || pb_expected="$pb_expected/system32"
                     [ "$PB_ROLE" != DXVK32 ] || pb_expected="$pb_expected/syswow64" ;;

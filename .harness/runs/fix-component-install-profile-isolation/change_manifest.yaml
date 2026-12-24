@@ -1,0 +1,54 @@
+change_id: fix-component-install-profile-isolation
+baseline: 7132c5a789a3b87ca7136d7dcb0fd73b271e45ac
+approval:
+  planning: Approved_用户批准
+  implementation: Approved_用户批准
+  git_stage_commit_push: NotAuthorized
+  component_publication: NotRequired_UnchangedPayload
+  device_installation: NotAuthorized_UserManualOnly
+api_docs:
+  status: N/A
+  reason: 仅调整本地组件维护占用检查及配置诊断，无HTTP合同变化。
+product_docs:
+  status: Required
+  documents: [docs/product/wine-runtime.md]
+  reason: 明确无关游戏配置不阻断组件安装以及相关活动消费者的保护边界。
+  planned_knowledge: 组件维护引用与完整启动校验分离，当前配置严格校验，无历史迁移。
+  consistency:
+    status: Pending
+    evidence_path: .harness/runs/fix-component-install-profile-isolation/product-consistency-evidence.json
+    findings_path: .harness/runs/fix-component-install-profile-isolation/product-consistency-findings.yaml
+data_policy: CurrentContractOnly_NoLegacyMigrationOrFallback
+protected_paths:
+  planned_scope: [component_mutation_stop, current_profile_maintenance_reference_projection, profile_error_diagnostics, focused_tests]
+  impact: 改变安装激活前消费者关联检查，不改原生协议、驱动载荷或配置有效值集合。
+  rollback: 撤销本范围实现和测试并本地重编APK，不删除用户文件或修改已发布组件。
+  verification: 安装激活入口与消费者保护回归、架构区别、本地编译及APK核验、用户手动安装后验收。
+  human_approval: Approved_用户批准
+strict_gate:
+  status: Unavailable
+  reason: 缺少Harness引导文件、verify.sh、OpenSpec CLI与基线规格；不将直接检查报告为严格门禁通过。
+build_location_policy:
+  apk: LocalOnly
+  component: NotRequired_UnchangedPayload
+preserve_existing_dirty_changes: true
+verification:
+  direct_review: NoUnresolvedMustFix_DeviceAcceptancePending
+  local_gradle: Passed
+  tests_total: 58
+  tests_passed: 57
+  tests_skipped: 1
+  tests_failures: 0
+  tests_errors: 0
+  evidence_directory: /home/user/workspace/task-state/vortek-invalid-profile
+  external_payload_test: Skipped_MissingVortekPayloadProperty
+  device_acceptance: Pending_UserManualInstallation
+deliverable:
+  apk: /home/user/workspace/artifacts/vortek-profile-isolation/termux-app_apt-android-7-debug_arm64-v8a.apk
+  filename: termux-app_apt-android-7-debug_arm64-v8a.apk
+  bytes: 55431331
+  sha256: d18b690b2e15ea091197d6694b5fbfd50f9974fb6e2992168da71a132b38655f
+  signer_sha256: b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1
+  testOnly: false
+  url: https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/b0ef232d2d334143862dffb6aabb80ab.apk
+  download_verification: Passed_HTTP200_FullApk_Sha256Matched

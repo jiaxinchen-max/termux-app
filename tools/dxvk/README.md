@@ -40,3 +40,20 @@ system32/syswow64；启动器将内层解到该组件的私有目录，再复制
 × 11 例；旧 Enabled 各有 5 例溢出错误，新 Enabled 全部正确，Strict 和 Disabled
 的逐例读回结果均与旧版一致。Disabled 的溢出用例仍不保证数学期望值；此项结论是
 语义保持一致。游戏画面验收另见运行台账，不由这些算术结果推断。
+
+
+## 跨环境独立候选 dxvk_verteck_1.10.3
+
+`package-shared.py` 复用固定散列的已发布 native Async 修复包，核验内部清单、
+32/64 位 PE 架构与补丁来源，重新封装为 `dxvk_verteck_1.10.3/x32`、`x64`。
+两个独立封装产生相同字节；保留许可、来源和每文件散列。调用：
+
+```sh
+python3 tools/dxvk/package-shared.py /absolute/native-dxvk-async-1.10.3.tar.xz /absolute/dxvk_verteck_1.10.3.tar.gz
+```
+
+共享 ID 为 `shared-dxvk-verteck-1.10.3`，显示名称为 `dxvk_verteck_1.10.3`，
+在 glibc、普通 PRoot Wine 与 ARM64 Hangover 中可选。
+原 `dxvk_1.10.3` / `rootfs_dxvk_1.10.3` 保持官方未打补丁状态，已有 native 包也不覆盖。
+新包是 Windows DLL，不是 Unix GPU 驱动；不会改变 Hangover 的 ARM64 Wine 架构。
+实际前缀复制与双架构解析验证不代表所有后端或其他 GPU 的游戏画面已通过。

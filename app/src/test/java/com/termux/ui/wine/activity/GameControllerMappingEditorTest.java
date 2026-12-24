@@ -49,7 +49,7 @@ import java.util.concurrent.TimeUnit;
 import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28, qualifiers = "w840dp-h660dp-land")
+@Config(sdk = 30, qualifiers = "w840dp-h660dp-land")
 public class GameControllerMappingEditorTest {
     private Object oldFactory;
     private File root;
@@ -58,6 +58,8 @@ public class GameControllerMappingEditorTest {
         oldFactory = field(LocalGames.class, null, "hostFactory");
         root = new File(RuntimeEnvironment.getApplication().getFilesDir(), "controller-test-game");
         assertTrue(root.isDirectory() || root.mkdirs());
+        File executable = new File(root, "game.exe");
+        assertTrue(executable.isFile() || executable.createNewFile());
         LocalGames.install(context -> new LocalGamesHost() {
             @Override public boolean isRuntimeAvailable() { return true; }
             @Override public void forceStopRuntimeProcesses(List<String> paths) {}
@@ -114,7 +116,7 @@ public class GameControllerMappingEditorTest {
                 assertNull(findText(options, activity.getString(R.string.local_game_runtime_enable_xinput)));
                 assertNull(findText(options, activity.getString(R.string.local_game_runtime_enable_dinput)));
                 assertNull(findText(options, activity.getString(R.string.local_game_runtime_gamepad_mapping)));
-                RuntimeProfile unchanged = (RuntimeProfile) field(options.getClass(), options, "profile");
+                RuntimeProfile unchanged = options.getProfileForSave();
                 assertEquals("xinput:3", unchanged.getInputProfileId());
                 assertFalse(unchanged.isXinputEnabled());
                 assertTrue(unchanged.isDinputEnabled());
@@ -132,6 +134,7 @@ public class GameControllerMappingEditorTest {
             for (boolean omitOptionalSettings : new boolean[] {false, true}) {
                 Context context = RuntimeEnvironment.getApplication();
                 GameStoragePaths paths = new GameStoragePaths(context.getFilesDir());
+                completeFixturePreparations(paths);
                 String id = "dll-default-" + UUID.randomUUID();
                 boolean proot = wine.startsWith("rootfs_");
                 boolean hangover = wine.startsWith("rootfs_hangover_");
@@ -167,23 +170,19 @@ public class GameControllerMappingEditorTest {
                         assertNotNull("Default summary must match the launch default", findText(row, mixed));
                     }
                     clickText(options, "DirectInput");
-                    AlertDialog directInput = (AlertDialog) ShadowDialog.getLatestDialog();
-                    assertEquals(hangover ? 2 : 3, directInput.getListView().getCount());
-                    assertEquals(hangover ? 1 : 2, directInput.getListView().getCheckedItemPosition());
-                    if (hangover) {
-                        for (int i = 0; i < directInput.getListView().getCount(); i++) {
-                            assertNotEquals(activity.getString(R.string.local_game_runtime_dll_native),
-                                directInput.getListView().getItemAtPosition(i).toString());
-                        }
-                    }
-                    directInput.getListView().performItemClick(null, 0, 0);
-                    RuntimeProfile draft = (RuntimeProfile) field(options.getClass(), options, "profile");
+                    assertEquals("CHOICE", field(options.getClass(), options, "page").toString());
+                    String nativeLabel = activity.getString(R.string.local_game_runtime_dll_native);
+                    String builtinLabel = activity.getString(R.string.local_game_runtime_dll_builtin);
+                    assertEquals(hangover, findText(options, nativeLabel) == null);
+                    assertTrue(clickableText(options, mixed).isSelected());
+                    assertNull(ShadowDialog.getLatestDialog());
+                    clickText(options, builtinLabel);
+                    RuntimeProfile draft = options.getProfileForSave();
                     assertEquals("builtin", draft.getEnvironment().get("GAMES_DLL_DINPUT"));
                     assertEquals(environment.get("GAMES_DLL_XINPUT"), draft.getEnvironment().get("GAMES_DLL_XINPUT"));
                     clickText(options, "XInput");
-                    AlertDialog xinput = (AlertDialog) ShadowDialog.getLatestDialog();
-                    assertEquals(hangover ? 1 : 2, xinput.getListView().getCheckedItemPosition());
-                    xinput.getListView().performItemClick(null, hangover ? 1 : 2, hangover ? 1 : 2);
+                    assertTrue(clickableText(options, mixed).isSelected());
+                    clickText(options, mixed);
                     assertEquals(environment, profiles.find(id).get().getEnvironment());
                     java.lang.reflect.Method save = GameRuntimeOptionsView.class.getDeclaredMethod("saveAndFinish");
                     save.setAccessible(true);
@@ -215,6 +214,18 @@ public class GameControllerMappingEditorTest {
         }
     }
 
+    // The fake host does not execute setup shells; finish simulated work before reusing a container.
+    private static void completeFixturePreparations(GameStoragePaths paths) throws Exception {
+        com.termux.ui.wine.data.FilePrefixSetupTaskRepository prefixes =
+            new com.termux.ui.wine.data.FilePrefixSetupTaskRepository(paths.getPrefixSetupTasksDirectory());
+        for (com.termux.ui.wine.domain.PrefixSetupTask task : prefixes.list()) if (!task.getState().isTerminal())
+            prefixes.save(task.transition(com.termux.ui.wine.domain.RuntimeSetupTaskState.SUCCEEDED, null, System.currentTimeMillis()));
+        com.termux.ui.wine.data.FileRuntimeSetupTaskRepository setups =
+            new com.termux.ui.wine.data.FileRuntimeSetupTaskRepository(paths.getRuntimeSetupTasksDirectory());
+        for (com.termux.ui.wine.domain.RuntimeSetupTask task : setups.list()) if (!task.getState().isTerminal())
+            setups.save(task.transition(com.termux.ui.wine.domain.RuntimeSetupTaskState.SUCCEEDED, null, System.currentTimeMillis()));
+    }
+
     private static Object field(Class<?> type, Object target, String name) throws Exception {
         Field field = type.getDeclaredField(name);
         field.setAccessible(true);
@@ -240,13 +251,18 @@ public class GameControllerMappingEditorTest {
         return null;
     }
 
-    private static void clickText(View root, String text) {
+    private static View clickableText(View root, String text) {
         View found = findText(root, text);
         assertNotNull("Missing row: " + text, found);
         while (found != null && !found.isClickable()) {
             found = found.getParent() instanceof View ? (View) found.getParent() : null;
         }
         assertNotNull("Row is not clickable: " + text, found);
-        assertTrue(found.performClick());
+        return found;
+    }
+
+    private static void clickText(View root, String text) {
+        assertTrue(clickableText(root, text).performClick());
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
     }
 }

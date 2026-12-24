@@ -1,0 +1,12 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/jiaxinchen-max/termux-app-packages/fe482445daf4c8714c139ec83428084b96b96c5a/catalog-v1.json",
+    "newEntryMatches": true,
+    "vanillaUnchanged": true
+  },
+  {
+    "url": "https://raw.githubusercontent.com/jiaxinchen-max/termux-app-packages/fe482445daf4c8714c139ec83428084b96b96c5a/repository/index-v1.json",
+    "newEntryMatches": true,
+    "vanillaUnchanged": true
+  }
+]

@@ -24,7 +24,7 @@ public class SharedDxvkComponentsTest {
         try (InputStream in = getClass().getClassLoader().getResourceAsStream("termux-app-packages/index-v1.json")) {
             index = new ComponentIndexParser().parse(in);
         }
-        assertEquals(19, SharedDxvkComponents.ids().size());
+        assertEquals(20, SharedDxvkComponents.ids().size());
         for (String id : SharedDxvkComponents.ids()) {
             ComponentDescriptor entry = index.find(id).get();
             assertFalse(entry.getSha256().isEmpty());
@@ -102,11 +102,35 @@ public class SharedDxvkComponentsTest {
         }
     }
 
+    @Test public void realPatchedDllsResolveForBothProotTranslators() throws Exception {
+        String prepared = System.getProperty("dxvk.float.shared.payload");
+        Assume.assumeNotNull(prepared);
+        File directory = new File(prepared);
+        File root = SharedDxvkComponents.payloadRoot(directory);
+        for (RuntimeTranslator translator : RuntimeTranslator.values()) {
+            File[] dlls = ProotDxvkPayload.resolve(directory, translator);
+            assertEquals(new File(root, "x64"), dlls[0]);
+            assertEquals(new File(root, "x32"), dlls[1]);
+        }
+        assertEquals("de6659c853cce60978a3e067b8456692780412b3f7527e536fe18fe8c51e152d",
+            sha(new File(root, "x64/d3d9.dll")));
+        assertEquals("52945367c8c966f152883851e5e0fcd450b1e4864c91b4dfbbecf1ff489f6e0c",
+            sha(new File(root, "x32/d3d9.dll")));
+    }
+
+    private String sha(File file) throws Exception {
+        byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file.toPath()));
+        StringBuilder hex = new StringBuilder();
+        for (byte b : digest) hex.append(String.format(java.util.Locale.ROOT, "%02x", b & 255));
+        return hex.toString();
+    }
+
     private RuntimeProfile profile(GameRuntimeBackendType backend, String dx) {
         boolean nativeBackend = backend == GameRuntimeBackendType.GLIBC_TERMUX_BOX;
         return new RuntimeProfile("game",nativeBackend?"glibc_wine_10.0":"rootfs_hangover_11.16",
             nativeBackend?"native-turnip-v4":"rootfs-llvmpipe",dx,"pulseaudio","1280x720","INTERMEDIATE",
-            Collections.emptyMap(),"xinput",LaunchExecutionMode.APP_SHELL,Collections.emptyMap(),backend,
+            nativeBackend ? Collections.singletonMap(ZinkComponents.KEY, ZinkComponents.DEFAULT_ID) : Collections.emptyMap(),
+            "xinput",LaunchExecutionMode.APP_SHELL,Collections.emptyMap(),backend,
             nativeBackend?"":"ubuntu-26.04-games-rootfs","container");
     }
     private File installed(File root, String id, String version, int marker) throws Exception {

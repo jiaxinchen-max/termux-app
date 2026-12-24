@@ -1,0 +1,21 @@
+schema: review_findings_v1
+change_id: fix-subpage-orientation-and-ide-spacing
+supplement: workspace_header_20261224
+review_type: direct_source_self_review
+status: APPROVED
+findings: []
+evidence:
+  - 工作区只隐藏空根工具栏，左侧栏和面板标题保持；reset 恢复独立页面标题与菜单。
+  - 未调整系统 Insets、方向、输入、Agent 执行、组件或持久化，无旧数据处理。
+  - 配置变化及重建重新进入 showWorkspace，应用 GONE；独立页经 reset 恢复 VISIBLE。
+  - 两项工作区实际顶部测量及六项统一工具栏回归通过；最终构建后复查结果。
+known_baseline_test_errors:
+  count: 4
+  suite: IdeWorkspaceToolbarTest
+  sdk: 26
+  error: Resources$NotFoundException 加载 local_games_surface 失败
+  comparison: 修改前的 IdeActivity.java 同样复现四项相同异常
+limitations:
+  - 没有独立审查代理。
+  - Harness 严格门禁和 OpenSpec CLI 缺失，不计通过。
+  - 新 APK 设备视觉验收等待用户手动安装。

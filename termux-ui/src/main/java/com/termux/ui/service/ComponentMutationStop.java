@@ -8,9 +8,7 @@ import com.termux.ui.domain.*;
 import com.termux.ui.wine.data.FileRuntimeProfileRepository;
 import com.termux.ui.wine.data.FileLaunchTaskRepository;
 import com.termux.ui.wine.domain.LaunchTask;
-import com.termux.ui.wine.domain.RuntimeProfile;
 import com.termux.ui.wine.runtime.RuntimeEditingStop;
-import com.termux.ui.wine.runtime.NativeBox64Versions;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,28 +19,22 @@ public final class ComponentMutationStop {
     public static void stop(File files, LocalGamesHost host, String id) throws java.io.IOException {
         ComponentMaintenance.requireManageable(id);
         GameStoragePaths paths = new GameStoragePaths(files);
-        for (RuntimeProfile profile : new FileRuntimeProfileRepository(paths.getProfilesDirectory()).list()) {
-            String box = profile.getEnvironment().get("GAMES_CUSTOM_BOX64_ID");
-            boolean related = id.equals(profile.getWinePackage()) || id.equals(box) ||
-                id.equals(profile.getEnvironment().get(com.termux.ui.wine.domain.ZinkComponents.KEY)) ||
-                id.equals(profile.getGraphicsDriver()) || id.equals(profile.getDxWrapper()) ||
-                profile.getComponentVersions().containsKey(id);
-            if (com.termux.ui.wine.domain.OpenGLComponents.usesVirgl(profile.getGraphicsDriver()) &&
-                id.equals(com.termux.ui.wine.domain.OpenGLComponents.host(profile))) related = true;
-            if ((box == null || box.isEmpty()) && NativeBox64Versions.DEFAULT_ID.equals(id) && profile.getRuntimeBackendType() ==
-                    com.termux.ui.wine.domain.GameRuntimeBackendType.GLIBC_TERMUX_BOX) related = true;
-            if ("rootfs_box64_0.4.4".equals(id) && (box == null || box.isEmpty()) &&
-                profile.getRuntimeBackendType() == com.termux.ui.wine.domain.GameRuntimeBackendType.ROOTFS_PROOT &&
-                !profile.getWinePackage().startsWith("rootfs_hangover_")) related = true;
-            if (related && com.termux.ui.wine.domain.OpenGLComponents.contains(id)) {
+        FileRuntimeProfileRepository profiles = new FileRuntimeProfileRepository(paths.getProfilesDirectory());
+        // Maintenance needs component ownership, not executable launch settings. Keep metadata
+        // read failures blocking; swallowing them could hide an active consumer of this component.
+        List<String> consumers = new ArrayList<>();
+        for (String profileId : profiles.listProfileIds())
+            if (profiles.componentReferences(profileId).contains(id)) consumers.add(profileId);
+        for (String profileId : consumers) {
+            if (com.termux.ui.wine.domain.OpenGLComponents.contains(id)) {
                 for (LaunchTask launch : new FileLaunchTaskRepository(paths.getLaunchTasksDirectory()).list()) {
-                    if (profile.getId().equals(launch.getGameId()) && (!launch.getState().isTerminal() ||
+                    if (profileId.equals(launch.getGameId()) && (!launch.getState().isTerminal() ||
                         (launch.getPid() > 0 && host.isProcessAlive(launch.getPid()))))
                         throw new java.io.IOException("component_in_use_stop_session:" + id);
                 }
-                if (com.termux.ui.wine.api.ActiveWineInstallation.find(files, profile.getId()) != null)
+                if (com.termux.ui.wine.api.ActiveWineInstallation.find(files, profileId) != null)
                     throw new java.io.IOException("runtime_installation_busy");
-            } else if (related) RuntimeEditingStop.game(files, host, profile.getId());
+            } else RuntimeEditingStop.game(files, host, profileId);
         }
         FileCustomComponentInstallTaskRepository tasks = new FileCustomComponentInstallTaskRepository(
             paths.getCustomComponentInstallTasksDirectory());

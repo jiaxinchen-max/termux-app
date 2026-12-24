@@ -1,0 +1,47 @@
+change_id: fix-proot-dxvk-float-and-inline-profile-editor
+baseline: 7132c5a789a3b87ca7136d7dcb0fd73b271e45ac
+related_changes: [extend-vortek-bionic-wrapper, allow-edit-invalid-runtime-profile]
+approval:
+  requirement_signal: 用户报告PRoot菜单无Async且其他手机仍黑地面，并明确要求去掉截图中的修正中间页。
+  planning: Approved_UserCorrection_AddPatchedPackageKeepVanilla
+  implementation: Approved_User据此实行
+  component_publication: Approved_User据此实行同步组件库和APK索引
+  git_stage_commit_push: ComponentRepoSyncAuthorized_AppNotPerformed
+  device_installation: NotAuthorized_UserManualOnly
+api_docs:
+  status: N/A
+  reason: 修改本地组件构建/索引和Android参数编辑流程，不新增或改变HTTP合同。
+product_docs:
+  status: Required
+  documents: [docs/product/wine-runtime.md]
+  reason: 修改PRoot与Hangover组件补丁可用性和用户可见的运行参数编辑流程。
+  planned_knowledge: 各后端1.10.3普通版与dxvk_verteck_1.10.3补丁包的补丁覆盖、验收边界及正常菜单直接编辑当前格式无效字段。
+  consistency:
+    status: Pending
+    evidence_path: .harness/runs/fix-proot-dxvk-float-and-inline-profile-editor/product-consistency-evidence.json
+    findings_path: .harness/runs/fix-proot-dxvk-float-and-inline-profile-editor/product-consistency-findings.yaml
+protected_paths:
+  planned_scope: [tools/dxvk, component_payload, component_repository_index, apk_component_index, GameRuntimeOptionsView, RuntimeProfileEditDraft, necessary_editor_save_paths, localized_strings, focused_tests]
+  impact: 为glibc、PRoot Wine与Hangover新增dxvk_verteck_1.10.3修复组件，普通版完全不变，移除修正中间页并使正常菜单支持字段草稿；有效性和安全校验保留。
+  rollback: 只撤销本轮构建/索引/UI改动并按发布前快照恢复组件；保留既有未提交修改，不删除游戏或容器。
+  verification: 双架构构建及布局/散列、PRoot和Hangover部署、浮点红绿对照、真实场景和草稿编辑保存冲突/横竖屏回归。
+  human_approval: Approved_User据此实行
+strict_gate:
+  status: Unavailable
+  reason: 当前缺少Harness引导文件、verify.sh、OpenSpec CLI、基线规格及产品文档，不报告严格门禁通过。
+evidence:
+  investigation: evidence/investigation.json
+  raw_inputs: /home/user/workspace/task-state/dxvk-black-floor-other-device
+implementation:
+  status: Implemented_VerifiedLocally_DeliveredPendingDeviceAcceptance
+  device_fix_verification: Pending
+  user_acceptance: Pending
+data_policy: CurrentContractOnly_NoLegacyMigrationOrAutomaticDefaultRepair
+preserve_existing_dirty_changes: true
+
+delivery:
+  component_repo_commit: fe482445daf4c8714c139ec83428084b96b96c5a
+  apk_evidence: evidence/apk-delivery.json
+  component_evidence: evidence/component-publication.json
+  app_commit_push: NotPerformed
+  device_install: NotPerformed_UserManualOnly

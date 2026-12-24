@@ -10,6 +10,7 @@ import java.util.List;
 /** Upstream Windows DLL releases shared by the two Wine backends, never ELF drivers. */
 public final class SharedDxvkComponents {
     private static final List<String> IDS = Collections.unmodifiableList(Arrays.asList(
+        "shared-dxvk-verteck-1.10.3",
         "shared-dxvk-3.2.1",
         "shared-dxvk-3.1.1",
         "shared-dxvk-3.0.2",

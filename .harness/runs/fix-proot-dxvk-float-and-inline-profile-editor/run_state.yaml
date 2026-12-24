@@ -1,0 +1,6 @@
+change_id: fix-proot-dxvk-float-and-inline-profile-editor
+stage: UserAcceptance
+status: ImplementedAndDelivered_PendingDeviceAcceptance
+approval: Approved_UserAllEnvironmentsNewDxvkVerteckKeepVanilla
+strict_gate: Unavailable
+user_acceptance: Pending

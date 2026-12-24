@@ -543,8 +543,8 @@
     <string name="local_game_runtime_enable_xinput">启用 XInput</string>
     <string name="local_game_runtime_enable_dinput">启用 DirectInput</string>
     <string name="local_game_profile_invalid">运行配置无效</string>
-    <string name="local_game_profile_invalid_action">请移除后重新导入</string>
-    <string name="local_game_profile_invalid_details">此程序无法运行，请移除后重新导入。\n%1$s</string>
+    <string name="local_game_profile_invalid_action">编辑运行配置</string>
+    <string name="local_game_profile_invalid_details">请在编辑页修正无效的运行参数。\n%1$s</string>
     <string name="local_game_controller_mapping_xinput">XInput</string>
     <string name="local_game_controller_mapping_dinput">DirectInput</string>
     <string name="local_game_controller_mapping_next_launch">下次启动生效</string>
@@ -649,4 +649,12 @@
     <string name="local_game_session_keyboard_settings">键盘设置</string>
     <string name="local_game_launch_reprepare">编辑并重新准备</string>
     <string name="component_vortek_tooltip">通过内置 Termux:X11 使用手机系统 Vulkan。需要 DXVK 或 VKD3D，兼容性取决于系统驱动。</string>
+    <string name="local_game_profile_repair_title">修正运行参数</string>
+    <string name="local_game_profile_repair_hint">请为错误字段选择有效值。保存前，修改仅保留在当前编辑页。</string>
+    <string name="local_game_profile_repair_apply">校验并继续编辑</string>
+    <string name="local_game_profile_repair_required">请选择一个值</string>
+    <string name="local_game_profile_repair_retry">重新读取配置</string>
+    <string name="local_game_profile_repair_unavailable">无法安全读取配置，请检查诊断后重试。\n%1$s</string>
+    <string name="local_game_profile_repair_error">配置仍然无效：%1$s</string>
+    <string name="local_game_profile_saved_prepare_failed">配置已保存，准备失败：%1$s</string>
 </resources>

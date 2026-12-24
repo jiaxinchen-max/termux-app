@@ -1,0 +1,120 @@
+{
+  "status": "Passed",
+  "total": 140,
+  "passed": 139,
+  "skipped": 1,
+  "failures": 0,
+  "errors": 0,
+  "results": [
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.activity.IdeWorkspaceActivityTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.activity.RuntimeComponentVersionsTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.activity.UnifiedRootToolbarTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.components.install.ComponentInstallerTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.service.ComponentMutationStopTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.wine.data.FileRuntimeProfileRepositoryTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.wine.data.RuntimeProfileEditDraftTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.wine.importer.GameImportDraftsTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.wine.runtime.ProotDxvkPayloadTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.wine.runtime.SharedDxvkComponentsTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "app",
+      "name": "com.termux.ui.wine.activity.GameControllerMappingEditorTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "name": "com.termux.ui.wine.activity.GameEditorActionsTest",
+      "tests": 44,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app",
+      "name": "com.termux.ui.wine.activity.RuntimeMenuNavigationTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "skipReason": "SharedDxvkComponentsTest 全上游归档语料未提供；真实共享补丁包和双后端激活回归已通过",
+  "fixtureCorrection": "每个 GameEditorActionsTest 用例前后结束静态存储授权请求；导航和重建用例显式完成预期权限 Activity，不放宽业务断言",
+  "build": "上一轮完整当前业务源码本地 assembleDebug 成功，本轮只有测试隔离与 Git 记录变化",
+  "apk": "/home/user/workspace/artifacts/ide-workspace-spacing/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "strictGate": "Unavailable",
+  "deviceAcceptance": "PendingManualUserInstallation"
+}

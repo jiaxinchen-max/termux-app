@@ -1,0 +1,18 @@
+schema: review_findings_v1
+status: APPROVED
+review_type: direct_source_review_with_fresh_hash_comparison
+findings: []
+scope:
+  - 运行参数草稿、同一绑定保存和冲突校验、安装占用保护及错误展示
+  - 组件维护与完整可执行配置校验隔离，ARM64 Hangover 与普通 PRoot Box64 引用区别
+  - 独立共享 dxvk_verteck_1.10.3 索引与两后端激活，原 DXVK 包不覆盖
+  - IDE 工作区空工具栏 GONE 及普通页面恢复
+  - 全部变更测试及当前授权规划记录
+evidence:
+  - 既有审查散列与当前二十个文件完全一致，其余相关源文件及补充差异已直接阅读。
+  - 七个原生子模块自动补丁与仓库现有 patch 文件逐字节一致，未遗漏未存储的原生源改动。
+  - 源码和规划凭据模式扫描无命中；原始用户诊断日志、构建截图和 Python 缓存保留在本地。
+  - 游戏编辑回归的静态权限 broker 在测试前后完整结束，遵循已有文件管理测试隔离方式。
+limits:
+  - 非独立代理审查。
+  - 严格 Harness 门禁不可用；设备游戏画面及新包界面验收仍 Pending。

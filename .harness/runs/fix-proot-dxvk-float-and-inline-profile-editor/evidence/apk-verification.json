@@ -1,0 +1,54 @@
+{
+  "apk": "/home/user/workspace/artifacts/dxvk-verteck-1103/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "bytes": 55443619,
+  "sha256": "77cab4e04f55c892852b69e246c96dc8426decc8d043fe385fb598ee93896636",
+  "signer_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+  "testOnly": false,
+  "abi": "arm64-v8a",
+  "zip_integrity": "Passed",
+  "dex_evidence": {
+    "componentReferences": [
+      "classes2.dex"
+    ],
+    "runtime_profile_component_references_invalid:": [
+      "classes2.dex"
+    ],
+    "invalid_runtime_profile:": [
+      "classes2.dex"
+    ],
+    "RuntimeProfileEditDraft;": [
+      "classes2.dex"
+    ],
+    "runtime_profile_edit_conflict": [
+      "classes2.dex"
+    ],
+    "openEditDraft": [
+      "classes2.dex"
+    ],
+    "commitEdited": [
+      "classes2.dex"
+    ]
+  },
+  "baseline": "/home/user/workspace/artifacts/invalid-profile-editor/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "payload_comparison": {
+    "lib/": {
+      "count_before": 6,
+      "count_after": 6,
+      "removed": [],
+      "added": [],
+      "changed": []
+    },
+    "assets/": {
+      "count_before": 238,
+      "count_after": 238,
+      "removed": [],
+      "added": [],
+      "changed": [
+        "assets/local-games/native_runtime_components.sh",
+        "assets/local-games/proot_component_bindings.sh",
+        "assets/local-games/start_rootfs_game.sh",
+        "assets/termux-app-packages/index-v1.json"
+      ]
+    }
+  }
+}

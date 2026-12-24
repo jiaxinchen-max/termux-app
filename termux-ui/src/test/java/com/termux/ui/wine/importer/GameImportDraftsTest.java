@@ -111,4 +111,33 @@ public class GameImportDraftsTest {
         assertTrue(drafts.isDraft(second));
         assertTrue(drafts.editingProfiles(second).find(second).isPresent());
     }
+
+    @Test public void invalidPublishedProfileCanBeCorrectedAndFailedGameWriteLeavesItUntouched() throws Exception {
+        for (GameRuntimeBackendType backend : GameRuntimeBackendType.values()) {
+            String id = stage(backend);
+            Game game = drafts.games().find(id).get();
+            RuntimeProfile originalProfile = drafts.profiles().find(id).get();
+            drafts.commit(game, originalProfile);
+            File file = paths.getCurrentProfileFile(id);
+            java.util.Properties raw = new java.util.Properties();
+            try (java.io.InputStream input = Files.newInputStream(file.toPath())) { raw.load(input); }
+            raw.remove("xinputEnabled");
+            try (java.io.OutputStream output = Files.newOutputStream(file.toPath())) { raw.store(output, null); }
+            byte[] original = Files.readAllBytes(file.toPath());
+            byte[] gameBytes = Files.readAllBytes(new File(paths.getLibraryDirectory(), id + ".properties").toPath());
+            FileRuntimeProfileRepository repository = drafts.editingProfiles(id);
+            RuntimeProfileEditDraft source = repository.openEditDraft(id);
+            source.set("xinputEnabled", "false"); RuntimeProfile corrected = source.build();
+            File obstruction = new File(paths.getLibraryDirectory(), id + ".tmp");
+            assertTrue(obstruction.mkdirs());
+            assertThrows(java.io.IOException.class, () -> drafts.commitEdited(game, corrected, source));
+            assertArrayEquals(original, Files.readAllBytes(file.toPath()));
+            assertArrayEquals(gameBytes, Files.readAllBytes(new File(paths.getLibraryDirectory(), id + ".properties").toPath()));
+            if (obstruction.exists()) assertTrue(obstruction.delete());
+            drafts.commitEdited(game, corrected, source);
+            assertFalse(repository.find(id).get().isXinputEnabled());
+            assertEquals(originalProfile.getContainerId(), repository.find(id).get().getContainerId());
+            assertEquals(originalProfile.getWinePackage(), repository.find(id).get().getWinePackage());
+        }
+    }
 }

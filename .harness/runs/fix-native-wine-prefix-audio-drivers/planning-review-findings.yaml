@@ -1,0 +1,9 @@
+schema: review_findings_v1
+change_id: fix-native-wine-prefix-audio-drivers
+review_type: Planning_DirectSelfReview
+status: ReadyForHumanConfirmation
+findings: []
+limitations:
+  - 非独立审查；未实现，未运行实现回归测试
+  - 通过现有界面重试已新建正式prefix但四驱动仍缺失，真实游戏发声未解决
+  - 仓库Harness基础设施与OpenSpecCLI缺失

@@ -1,0 +1,17 @@
+change_id: allow-edit-invalid-runtime-profile
+stage: UserAcceptance
+status: ImplementationDelivered_AwaitingDeviceAcceptance
+approval: 用户本轮明确批准实施
+implementation: Complete
+review: DirectSelfReview_NoUnresolvedMustFix
+tests: 111_Passed_1_ConditionalSkip
+strict_gate: Unavailable_MissingInfrastructure
+device_acceptance: Pending_UserManualInstallation
+git_stage_commit_push: NotAuthorized_NotPerformed
+product_consistency: Pending_UserAcceptance
+apk_download: https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/8e4cd2bf688048ad96aaeb18207c059d.apk
+apk_sha256: 411b224e49d0d508e85ac8ffce57d41f73c56eb8cc2d9c595792c1e768041a0d
+apk_bytes: 55443619
+apk_original_signer: Verified
+apk_testOnly: false
+download_full_readback: Passed_HTTP200_Mime_Filename_Size_SHA256_Zip

@@ -1,0 +1,49 @@
+{
+  "status": "Passed_RealPayloadInstallationAndIndexPreservation",
+  "component": {
+    "id": "shared-dxvk-verteck-1.10.3",
+    "category": "runtime",
+    "type": "dx_wrapper",
+    "displayName": "dxvk_verteck_1.10.3",
+    "versionName": "1.10.3-async-float-r1",
+    "summary": "DXVK 1.10.3 Async with the upstream D3D9 Exp/ExpP floating-point overflow fix. Windows x86/x64 DLLs shared by glibc Wine, PRoot Wine and ARM64 Hangover via its Windows translation layer.",
+    "framework": "Windows DLL",
+    "base": false,
+    "recommended": false,
+    "hidden": false,
+    "profileValue": "shared-dxvk-verteck-1.10.3",
+    "runtimeBackends": [
+      "glibc_termux_box",
+      "rootfs_proot"
+    ],
+    "version": 1,
+    "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-graphics-components/dxvk_verteck_1.10.3.tar.gz",
+    "size": 8708144,
+    "sha256": "2393d31e8f795264a7cfb38adab16da9feb1a67dbb494182657d57970fbea79d"
+  },
+  "innerHashes": {
+    "LICENSE": "240101b852af584ded719e7335a36f9a3aae3ac816774cf3f460c00d2c88c161",
+    "source-provenance.json": "e2acf50e27afd56d738676b9fe3817a3deae0f7e5b7bbc6ea0d7a7632c0ec162",
+    "toolchain-versions.txt": "479f19bc9e53b7be93d0ffb70d973ff5d5ba83419fce9f27f9ee218b51ed01cd",
+    "x32/d3d10.dll": "dfa9209dc8d693ea240ee8899efcfd75bbd6cfe600703dfd6d2cd0586f008680",
+    "x32/d3d10_1.dll": "13684b26c387bcabb0846e368f87dbf5a675b07be0acaa6b75d14c80e2f7608d",
+    "x32/d3d10core.dll": "c72ecd471bc94bb693c16b534331d214fea7f6e72a6d7388d977512254bb9771",
+    "x32/d3d11.dll": "c4a7ef9b40a35125edc1f3bc22d4598e244eff531a4a3ad566632b01be50b37c",
+    "x32/d3d9.dll": "52945367c8c966f152883851e5e0fcd450b1e4864c91b4dfbbecf1ff489f6e0c",
+    "x32/dxgi.dll": "a179461e3982fda99bcb72022775d73aeff419abfbf42ca6bd74d699198661fc",
+    "x64/d3d10.dll": "510ba1a5de94c35b52107db4fd543ccd7fe35bda8575f33d75a0cedd825bebb1",
+    "x64/d3d10_1.dll": "d2d73b99dd9948aa2a5167924be7a4523abed60a6a4e8af55ccf667a3395211d",
+    "x64/d3d10core.dll": "072090da03bd64201de8e8a5d18819e6cafe55abbe1ce3da413b4bbd69370fdc",
+    "x64/d3d11.dll": "3c19daa04214a7b79650f732ffd3c726a6579ddeac3fbea97360406fd01b6950",
+    "x64/d3d9.dll": "de6659c853cce60978a3e067b8456692780412b3f7527e536fe18fe8c51e152d",
+    "x64/dxgi.dll": "41708444cf888ae8d3414ed059e4a5d7bd90a14656f69de78c87ba01f3dc7710"
+  },
+  "glibcPrefixActivations": 2,
+  "copiedDlls": 12,
+  "prootPeValidation": [
+    "box64",
+    "hangover"
+  ],
+  "existingCatalogEntriesUnchanged": 84,
+  "deviceGameTest": "NotRun"
+}

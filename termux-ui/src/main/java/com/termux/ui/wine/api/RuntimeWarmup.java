@@ -16,6 +16,17 @@ public final class RuntimeWarmup {
 
     private RuntimeWarmup() {}
 
+    /** Invalid edit sources have trusted ownership, but no executable 'before' configuration. */
+    @androidx.annotation.Nullable
+    public static String warmAfterEdit(@NonNull Context context,
+            @NonNull com.termux.ui.wine.data.RuntimeProfileEditDraft source,
+            @NonNull RuntimeProfile profile) throws IOException {
+        if (source.getOriginalProfile().isPresent())
+            return warmAfterSave(context, source.getOriginalProfile().get(), profile);
+        // Prepare this same binding using the newly validated settings, never a replacement import.
+        return warm(context, profile);
+    }
+
     /** A renderer-only Save can reuse the prepared image, bindings and C drive. */
     @androidx.annotation.Nullable
     public static String warmAfterSave(@NonNull Context context, RuntimeProfile before,

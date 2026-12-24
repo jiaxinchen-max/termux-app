@@ -1,0 +1,31 @@
+{
+  "schema": "review_findings_v1",
+  "status": "APPROVED",
+  "findings": [],
+  "reviewedChanges": "Independent shared patched candidate; preserve every original index entry; normal parameter menu with raw draft and save-boundary validation",
+  "checks": [
+    "All original 84 App catalog entries and 69 component catalog entries preserved",
+    "32/64 PE DLL checksums, exact production deployment, source provenance and deterministic repack",
+    "Normal menu edit without repair intermediary; source token, binding, conflict and atomic-write guards retained",
+    "No legacy migrations, defaults added to invalid stored fields or automatic component substitution",
+    "APK original filename/signature, testOnly false, six native libraries unchanged",
+    "Published asset and committed catalogs verified anonymously"
+  ],
+  "sourceHashes": {
+    "termux-ui/src/main/assets/local-games/start_rootfs_game.sh": "171bb14d44850c190f2025c080b25125c55b5ae8238e1305a15b03a79a93b2e1",
+    "termux-ui/src/main/assets/local-games/proot_component_bindings.sh": "2f7406fec891f5ed193c00749dd93c3e0d1d6684dc404e7c1c6fa8752fe6ae70",
+    "termux-ui/src/main/assets/local-games/native_runtime_components.sh": "87325ac8110185e7a3c610e838f619435e9d5b19d18aec9bce35921a877851ed",
+    "termux-ui/src/main/assets/termux-app-packages/index-v1.json": "66796dc58fc135db9ccc311c46ce0fc4c05df07ff95d39ee4c6373d017b06d66",
+    "termux-ui/src/main/java/com/termux/ui/wine/domain/SharedDxvkComponents.java": "1c41f19be26d5c9649eb5b24b4c799e9feae6c718856acbe404d0a80ecf93a5d",
+    "termux-ui/src/main/java/com/termux/ui/wine/activity/GameRuntimeOptionsView.java": "0eca418fb359faf0a106ed2910864479191909f56dfba6bd584d172f209c02cd",
+    "termux-ui/src/main/java/com/termux/ui/wine/activity/GameDetailActivity.java": "fd650cd872ce2fd55887d3720519cae1d30e9173f63a6be7ac76427c7bcfc91b",
+    "termux-ui/src/main/java/com/termux/ui/wine/data/RuntimeProfileEditDraft.java": "09ab2e38b255bbb6d716d55b4442e54a1bc3cac43073e9d85ea4e9d20a12994b",
+    "tools/dxvk/package-shared.py": "1d01e453b1089bd4531b6e5f7968cf8aa94e4c34e94f6e7dc9eae8a2e7e7c7f5"
+  },
+  "verificationLimits": [
+    "Actual game rendering on other phone/PRoot/Hangover/Mali is pending",
+    "No newly built APK installed by agent",
+    "Full upstream shared archive corpus test skipped because inputs absent",
+    "Harness strict verification unavailable"
+  ]
+}

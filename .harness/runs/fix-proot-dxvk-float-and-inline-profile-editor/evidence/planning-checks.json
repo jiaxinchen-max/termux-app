@@ -1,0 +1,30 @@
+{
+  "proposal.md": {
+    "exists": true,
+    "chinese_narrative": true,
+    "nonempty": true
+  },
+  "design.md": {
+    "exists": true,
+    "chinese_narrative": true,
+    "nonempty": true
+  },
+  "tasks.md": {
+    "exists": true,
+    "chinese_narrative": true,
+    "nonempty": true
+  },
+  "specs/wine-runtime/spec.md": {
+    "exists": true,
+    "chinese_narrative": true,
+    "nonempty": true
+  },
+  "manifest_classification": true,
+  "source_evidence": true,
+  "yaml_parsing": "Unavailable_NoPyYaml",
+  "strict_gate": "Unavailable_MissingHarnessAndOpenSpec",
+  "worktree_diff_check": {
+    "exit_code": 0,
+    "output": ""
+  }
+}

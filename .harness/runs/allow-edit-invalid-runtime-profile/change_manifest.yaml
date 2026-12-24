@@ -1,0 +1,42 @@
+change_id: allow-edit-invalid-runtime-profile
+baseline: 7132c5a789a3b87ca7136d7dcb0fd73b271e45ac
+related_change: fix-component-install-profile-isolation
+approval:
+  requirement_signal: 用户指出删除重导和禁止编辑行为不合理
+  planning: Approved_用户本轮批准实施
+  implementation: Approved_用户本轮批准实施
+  git_stage_commit_push: NotAuthorized
+  component_publication: NotRequired_UnchangedPayload
+  device_installation: NotAuthorized_UserManualOnly
+api_docs:
+  status: N/A
+  reason: 仅调整本地当前运行参数编辑与保存流程，无HTTP合同变化。
+product_docs:
+  status: Required
+  documents: [docs/product/wine-runtime.md]
+  reason: 当前无效运行参数的可编辑性与修正保存属于用户可见流程。
+  planned_knowledge: 错误配置可手动修正；草稿与启动校验分离；不要求删除重导。
+  consistency:
+    status: Pending
+    evidence_path: .harness/runs/allow-edit-invalid-runtime-profile/product-consistency-evidence.json
+    findings_path: .harness/runs/allow-edit-invalid-runtime-profile/product-consistency-findings.yaml
+protected_paths:
+  planned_scope: [current_profile_edit_draft, profile_repository, LocalGamesActivity, GameDetailActivity, GameRuntimeOptionsView, necessary_save_warmup_context, localized_strings, focused_tests]
+  impact: 开放字段级无效配置的编辑与修正保存，不修改启动有效值契约或驱动载荷。
+  rollback: 仅撤销本变更源码和测试并重编APK，不删除用户数据。
+  verification: 字段错误与取消不写、有效保存、并发检查、绑定安全、后端架构、占用保护和横竖屏UI验证。
+  human_approval: Approved_用户本轮批准实施
+strict_gate:
+  status: Unavailable
+  reason: 缺少Harness引导文件、verify.sh、OpenSpec CLI与基线规格，不报告严格门禁通过。
+data_policy: CurrentContractOnly_NoLegacyMigrationOrAutomaticDefaultRepair
+preserve_existing_dirty_changes: true
+
+implementation:
+  status: Complete
+  review: code-review-findings.yaml
+  verification_summary: /home/user/workspace/task-state/invalid-profile-editor/verified-unit-summary.json
+  verification_log: /home/user/workspace/task-state/invalid-profile-editor/verified-tests-apk.log
+  apk_verification: /home/user/workspace/task-state/invalid-profile-editor/apk-verification.json
+  download_verification: /home/user/workspace/task-state/invalid-profile-editor/download-verification.json
+  user_acceptance: Pending_UserManualInstallation

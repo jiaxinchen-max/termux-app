@@ -127,6 +127,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private IdeWorkspaceToolbar workspaceToolbar;
     private IdeEditorToolbar editorToolbar;
     private UiNavigation navigation;
+    private androidx.appcompat.widget.Toolbar rootToolbar;
     private View sidebarDivider, searchOverlay;
     private boolean editorFullscreen, fullscreenApplied, editorActionsExpanded, sidebarHidden, sidebarPinned;
     private int previousSystemBarsBehavior;
@@ -289,6 +290,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         root.setBackgroundResource(R.color.local_games_background);
         com.google.android.material.appbar.MaterialToolbar heading =
             new com.google.android.material.appbar.MaterialToolbar(this);
+        rootToolbar = heading;
         heading.setId(R.id.ide_root_toolbar);
         heading.setContentInsetsRelative(0, 0);
         heading.setMinimumHeight(0);
@@ -625,6 +627,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         content.removeAllViews(); title.setText(heading);
         content.setPadding(dp(12), dp(8), dp(12), dp(8));
         title.setVisibility(View.VISIBLE);
+        rootToolbar.setVisibility(View.VISIBLE);
     }
     private File currentProject() throws IOException { return workspace.owner(directory); }
     private void clearStandaloneTask() {
@@ -1320,6 +1323,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         inWorkspace = true; pageScroll.setVisibility(View.GONE);
         if (navigation != null) navigation.setVisible(false);
         title.setVisibility(View.GONE);
+        rootToolbar.setVisibility(View.GONE);
         clearStandaloneTask();
         if (workbench == null) {
             workbench = new LinearLayout(this);

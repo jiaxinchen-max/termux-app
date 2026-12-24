@@ -44,6 +44,11 @@ public final class GameImportDrafts {
     }
 
     /** The library record is the final, atomic publication point. */
+    public void commitEdited(Game game, RuntimeProfile profile, RuntimeProfileEditDraft source) throws IOException {
+        source.publish(profile, () -> commit(game, profile));
+    }
+
+    /** The library record is the final, atomic publication point. */
     public void commit(Game game, RuntimeProfile profile) throws IOException {
         if (!game.getId().equals(profile.getId())) throw new IllegalArgumentException("import_profile_mismatch");
         GameAssetMutationLock.call(() -> {

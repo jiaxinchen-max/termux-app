@@ -841,12 +841,9 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
             withGameInstallation(game.getId(), () -> showLaunchPresentation(item));
         });
         row.getRoot().setFocusable(true);
-        row.localGameDetails.setEnabled(profileError == null);
-        row.localGameDetails.setOnClickListener(view -> {
-            if (!libraryProfileErrors.containsKey(game.getId()))
-                withGameInstallation(game.getId(), () ->
-                    startActivity(LocalGames.createRuntimeOptionsIntent(this, game.getId())));
-        });
+        row.localGameDetails.setEnabled(true);
+        row.localGameDetails.setOnClickListener(view -> withGameInstallation(game.getId(), () ->
+            startActivity(LocalGames.createRuntimeOptionsIntent(this, game.getId()))));
         row.localGameMore.setOnClickListener(view -> showActionsTextMenu(item, view));
         libraryExecutor.execute(() -> {
             Bitmap cover = artworkLoader.load(game, 256);
@@ -959,8 +956,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         popup.setOutsideTouchable(true);
         popup.setElevation(dp(3));
-        if (!libraryProfileErrors.containsKey(item.getGame().getId()))
-            addTextPopupAction(content, popup, item, R.string.local_game_action_edit, GAME_ACTION_EDIT);
+        addTextPopupAction(content, popup, item, R.string.local_game_action_edit, GAME_ACTION_EDIT);
         if (libraryBackends.get(item.getGame().getId()) == GameRuntimeBackendType.ROOTFS_PROOT
                 && !libraryProfileErrors.containsKey(item.getGame().getId()))
             addTextPopupAction(content, popup, item, R.string.local_game_set_entry, GAME_ACTION_IMPORT_ENTRY);
@@ -1142,7 +1138,9 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
             .setTitle(R.string.local_game_profile_invalid)
             .setMessage(getString(R.string.local_game_profile_invalid_details, error))
             .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.local_game_action_remove, (dialog, which) -> confirmRemove(game))
+            .setPositiveButton(R.string.local_game_action_edit, (dialog, which) ->
+                withGameInstallation(game.getId(), () ->
+                    startActivity(LocalGames.createRuntimeOptionsIntent(this, game.getId()))))
             .show();
     }
 

@@ -39,6 +39,7 @@ public class GameEditorActionsTest {
     private int kills;
     private File root;
     @Before public void installHost() throws Exception {
+        resetStorageAccess();
         Field field = LocalGames.class.getDeclaredField("hostFactory"); field.setAccessible(true);
         oldFactory = field.get(null);
         root = new File(RuntimeEnvironment.getApplication().getFilesDir(), "test-game-root");
@@ -62,6 +63,13 @@ public class GameEditorActionsTest {
     }
     @After public void restoreHost() throws Exception {
         Field field = LocalGames.class.getDeclaredField("hostFactory"); field.setAccessible(true); field.set(null, oldFactory);
+        resetStorageAccess();
+    }
+
+    private static void resetStorageAccess() throws Exception {
+        Method complete = com.termux.ui.platform.ExternalStorageAccess.class.getDeclaredMethod("complete", boolean.class);
+        complete.setAccessible(true);
+        complete.invoke(null, false);
     }
 
     @Test @Config(qualifiers = "w400dp-h800dp-port")
@@ -118,7 +126,7 @@ public class GameEditorActionsTest {
         }
     }
 
-    @Test public void preparingGameIsStoppedInsteadOfRejectingEditor() throws Exception {
+    @Test public void activeInstallationIsPreservedAndEditorRoutesToConsole() throws Exception {
         String id = createGame(GameRuntimeBackendType.GLIBC_TERMUX_BOX);
         GameStoragePaths paths = new GameStoragePaths(RuntimeEnvironment.getApplication().getFilesDir());
         FilePrefixSetupTaskRepository tasks = new FilePrefixSetupTaskRepository(paths.getPrefixSetupTasksDirectory());
@@ -126,10 +134,9 @@ public class GameEditorActionsTest {
         tasks.save(PrefixSetupTask.queued(task, id, "glibc_wine_9.3-vanilla", 1));
         try (ActivityController<GameDetailActivity> controller = open(id)) {
             flush(controller.get());
-            assertFalse(controller.get().isFinishing());
-            assertEquals(RuntimeSetupTaskState.CANCELLED, tasks.find(task).get().getState());
-            assertTrue(controller.get().findViewById(R.id.game_detail_delete).isEnabled());
-            assertFalse(controller.get().findViewById(R.id.game_detail_launch).isEnabled());
+            assertTrue(controller.get().isFinishing());
+            assertEquals(RuntimeSetupTaskState.QUEUED, tasks.find(task).get().getState());
+            assertNotNull(Shadows.shadowOf(controller.get()).getNextStartedActivity());
         }
     }
 
@@ -315,6 +322,7 @@ public class GameEditorActionsTest {
                     LocalGamesActivity.class, LocalGames.createLaunchIntent(RuntimeEnvironment.getApplication()))
                     .create().start().resume().visible()) {
                 LocalGamesActivity activity = controller.get(); flushLibrary(activity);
+                dismissStorageApproval(activity);
                 GameStoragePaths paths = new GameStoragePaths(activity.getFilesDir());
                 FileGameRepository games = new FileGameRepository(paths.getLibraryDirectory());
                 Method menu = LocalGamesActivity.class.getDeclaredMethod("showActionsTextMenu", GameLibraryItem.class, View.class);
@@ -327,12 +335,13 @@ public class GameEditorActionsTest {
                         assertTrue(popup.isShowing());
                         android.widget.LinearLayout rows = (android.widget.LinearLayout)
                             ((android.widget.ScrollView) popup.getContentView()).getChildAt(0);
-                        assertEquals(2, rows.getChildCount());
+                        assertEquals(backend == GameRuntimeBackendType.ROOTFS_PROOT ? 3 : 2, rows.getChildCount());
                         assertEquals(activity.getString(R.string.local_game_action_edit),
                             ((android.widget.TextView) rows.getChildAt(0)).getText().toString());
                         assertEquals(activity.getString(R.string.local_game_action_remove),
-                            ((android.widget.TextView) rows.getChildAt(1)).getText().toString());
+                            ((android.widget.TextView) rows.getChildAt(rows.getChildCount() - 1)).getText().toString());
                         clickText(rows, activity.getString(action));
+                        flushLibrary(activity);
                         assertFalse(popup.isShowing());
                         if (action == R.string.local_game_action_edit) {
                             Intent edit = Shadows.shadowOf(activity).getNextStartedActivity();
@@ -359,9 +368,9 @@ public class GameEditorActionsTest {
                 LocalGamesActivity activity = controller.get(); flushLibrary(activity);
                 Method navigation = LocalGamesActivity.class.getDeclaredMethod("onNavigationDestination", int.class);
                 navigation.setAccessible(true); navigation.invoke(activity, R.id.local_games_navigation_settings);
-                View menu = activity.findViewById(R.id.local_games_settings_menu);
+                View menu = activity.findViewById(android.R.id.content);
                 clickText(menu, activity.getString(R.string.local_games_settings_core_components));
-                clickText(menu, activity.getString(backend == GameRuntimeBackendType.ROOTFS_PROOT
+                clickText(activity.findViewById(R.id.local_games_settings_menu), activity.getString(backend == GameRuntimeBackendType.ROOTFS_PROOT
                     ? R.string.collection_mode_proot : R.string.collection_mode_native));
                 assertEnvironmentMenu(activity, backend);
                 controller.recreate(); activity = controller.get(); flushLibrary(activity);
@@ -369,7 +378,9 @@ public class GameEditorActionsTest {
                 activity.getOnBackPressedDispatcher().onBackPressed();
                 assertEquals("CORE_COMPONENTS", field(activity, "settingsPage").toString());
                 activity.getOnBackPressedDispatcher().onBackPressed();
-                assertEquals("ROOT", field(activity, "settingsPage").toString());
+                // In the split layout, categories are the settings root. Back returns to Library.
+                assertEquals("CORE_COMPONENTS", field(activity, "settingsPage").toString());
+                assertEquals(View.GONE, activity.findViewById(R.id.local_games_settings_page).getVisibility());
             }
         }
     }
@@ -380,6 +391,7 @@ public class GameEditorActionsTest {
                     LocalGamesActivity.class, LocalGames.createCoreComponentsIntent(
                         RuntimeEnvironment.getApplication(), backend)).create().start().resume().visible()) {
                 LocalGamesActivity activity = controller.get(); flushLibrary(activity);
+                dismissStorageApproval(activity);
                 assertEnvironmentMenu(activity, backend);
                 assertFalse(activity.getIntent().hasExtra(LocalGamesActivity.EXTRA_CORE_BACKEND));
                 GameRuntimeBackendType other = backend == GameRuntimeBackendType.ROOTFS_PROOT
@@ -387,6 +399,7 @@ public class GameEditorActionsTest {
                 controller.newIntent(LocalGames.createCoreComponentsIntent(RuntimeEnvironment.getApplication(), other));
                 flushLibrary(activity); assertEnvironmentMenu(activity, other);
                 controller.recreate(); activity = controller.get(); flushLibrary(activity);
+                dismissStorageApproval(activity);
                 assertEnvironmentMenu(activity, other);
                 assertNull(Shadows.shadowOf(activity).getNextStartedActivity());
             }
@@ -452,7 +465,7 @@ public class GameEditorActionsTest {
             GameRuntimeOptionsView options = (GameRuntimeOptionsView) field(activity, "runtimeOptionsView"); flushIo(options);
             options.restoreComponentSelection(selection("proton_11.0", GameRuntimeBackendType.GLIBC_TERMUX_BOX));
             flushIo(options);
-            android.os.Bundle draft = options.saveDraftState(); draft.putString("resolution", "1920x1080");
+            android.os.Bundle draft = options.saveDraftState(); draft.getBundle("draftFields").putString("resolution", "1920x1080");
             options.restoreDraftState(draft);
             clickText(options, activity.getString(R.string.local_game_runtime_common_wine_package));
             assertNull(Shadows.shadowOf(activity).getNextStartedActivityForResult());
@@ -633,6 +646,7 @@ public class GameEditorActionsTest {
                 assertEquals(builds[i], profile(options).getEnvironment().get("GAMES_CUSTOM_BOX64_ID"));
                 Method save = GameRuntimeOptionsView.class.getDeclaredMethod("saveAndFinish"); save.setAccessible(true);
                 save.invoke(options); flushIo(options);
+                completeFixturePreparations(activity.getFilesDir());
             }
         }
         GameStoragePaths paths = new GameStoragePaths(RuntimeEnvironment.getApplication().getFilesDir());
@@ -661,6 +675,7 @@ public class GameEditorActionsTest {
                 assertNotNull(findText(options, modeIndex == 1 ? "FEX" : "WowBox64"));
                 Method save = GameRuntimeOptionsView.class.getDeclaredMethod("saveAndFinish"); save.setAccessible(true);
                 save.invoke(options); flushIo(options);
+                completeFixturePreparations(activity.getFilesDir());
             }
             assertEquals(modeIndex == 1 ? "fex" : "wowbox64",
                 profiles.find(gameA).get().getEnvironment().get("GAMES_HANGOVER_EMULATOR"));
@@ -739,6 +754,9 @@ public class GameEditorActionsTest {
                 File file = new File(rootfs, path); file.getParentFile().mkdirs();
                 java.nio.file.Files.write(file.toPath(), new byte[] {1}); file.setExecutable(true);
             }
+            java.nio.file.Files.write(new File(rootfs, "etc/wine-runtime.properties").toPath(),
+                ("schemaVersion=3\nlayout=external-components-v1\nbaseImage=ubuntu:resolute\nrecipeVersion="
+                    + RootfsSetupRecipe.DEFAULT_VERSION + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
             new File(rootfs, "mnt/games/game").mkdirs(); new File(rootfs, "mnt/games/prefix").mkdirs();
             Object browser=field(activity,"browser");
             Method reload = browser.getClass().getDeclaredMethod("reload"); reload.setAccessible(true);
@@ -959,8 +977,18 @@ public class GameEditorActionsTest {
                     LocalGames.createLaunchIntent(RuntimeEnvironment.getApplication())).create().start().resume()) {
                 LocalGamesActivity activity = controller.get(); flushLibrary(activity);
                 setLibraryBackend(activity, backend); flushLibrary(activity);
+                Intent storageApproval = Shadows.shadowOf(activity).getNextStartedActivity();
+                assertNotNull(storageApproval);
+                assertEquals(com.termux.ui.platform.ExternalStoragePermissionActivity.class.getName(),
+                    storageApproval.getComponent().getClassName());
+                try (ActivityController<com.termux.ui.platform.ExternalStoragePermissionActivity> permission =
+                        Robolectric.buildActivity(com.termux.ui.platform.ExternalStoragePermissionActivity.class,
+                            storageApproval).create()) {
+                    assertNotNull(Shadows.shadowOf(activity).getNextStartedActivity());
+                    permission.get().onBackPressed();
+                }
                 android.view.ViewGroup grid = activity.findViewById(R.id.local_games_library_items);
-                assertEquals(3, grid.getChildCount());
+                assertEquals(backend == GameRuntimeBackendType.ROOTFS_PROOT ? 3 : 4, grid.getChildCount());
                 assertEquals(View.GONE, activity.findViewById(R.id.local_games_library_error).getVisibility());
                 Map<?, ?> errors = (Map<?, ?>) field(activity, "libraryProfileErrors");
                 assertTrue(errors.containsKey(broken)); assertFalse(errors.containsKey(valid));
@@ -970,26 +998,40 @@ public class GameEditorActionsTest {
                     if (findText(card, activity.getString(R.string.local_game_profile_invalid)) != null) invalidCard = card;
                 }
                 assertNotNull(invalidCard);
-                assertFalse(invalidCard.findViewById(R.id.local_game_details).isEnabled());
+                assertTrue(invalidCard.findViewById(R.id.local_game_details).isEnabled());
                 invalidCard.performClick();
                 assertNull(Shadows.shadowOf(activity).getNextStartedActivity());
                 android.app.Dialog dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog();
                 assertNotNull(dialog);
                 assertNotNull(findText(dialog.getWindow().getDecorView(), activity.getString(
-                    R.string.local_game_profile_invalid_details, "missing_runtime_profile_field:xinputEnabled")));
+                    R.string.local_game_profile_invalid_details,
+                    "invalid_runtime_profile:" + broken + ":missing_runtime_profile_field:xinputEnabled")));
                 dialog.dismiss();
-                grid.getChildAt(grid.getChildCount() - 1).performClick();
+                View addCard = grid.findViewById(R.id.local_games_add_button);
+                assertNotNull(addCard);
+                addCard.performClick();
+                flushLibrary(activity);
                 Intent picker = Shadows.shadowOf(activity).getNextStartedActivity();
                 assertNotNull(picker);
-                assertEquals(GameFileManagerActivity.class.getName(), picker.getComponent().getClassName());
-                assertEquals(backend.getStorageValue(), picker.getStringExtra(GameFileManagerActivity.EXTRA_IMPORT_BACKEND));
+                if (backend == GameRuntimeBackendType.ROOTFS_PROOT) {
+                    assertEquals(GameDetailActivity.class.getName(), picker.getComponent().getClassName());
+                    String created = picker.getStringExtra(GameDetailActivity.EXTRA_GAME_ID);
+                    assertNotNull(created);
+                    assertEquals(backend, new com.termux.ui.wine.importer.GameImportDrafts(activity.getFilesDir())
+                        .profiles().find(created).get().getRuntimeBackendType());
+                } else {
+                    assertEquals(GameFileManagerActivity.class.getName(), picker.getComponent().getClassName());
+                    assertEquals(backend.getStorageValue(), picker.getStringExtra(GameFileManagerActivity.EXTRA_IMPORT_BACKEND));
+                }
                 assertArrayEquals(before, java.nio.file.Files.readAllBytes(profileFile.toPath()));
                 invalidCard.findViewById(R.id.local_game_more).performClick();
                 android.widget.PopupWindow menu = (android.widget.PopupWindow) field(activity, "moreMenuPopup");
                 assertNotNull(menu);
-                assertNull(findText(menu.getContentView(), activity.getString(R.string.local_game_action_edit)));
+                assertNotNull(findText(menu.getContentView(), activity.getString(R.string.local_game_action_edit)));
                 clickText(menu.getContentView(), activity.getString(R.string.local_game_action_remove));
+                flushLibrary(activity);
                 android.app.Dialog confirmation = org.robolectric.shadows.ShadowDialog.getLatestDialog();
+                assertTrue(confirmation.isShowing());
                 confirmation.findViewById(android.R.id.button1).performClick();
                 flushLibrary(activity);
                 assertTrue(kills > 0);
@@ -1015,8 +1057,8 @@ public class GameEditorActionsTest {
             for (GameRuntimeBackendType backend : GameRuntimeBackendType.values()) {
                 setLibraryBackend(activity, backend); flushLibrary(activity);
                 android.view.ViewGroup grid = activity.findViewById(R.id.local_games_library_items);
-                assertEquals(2, grid.getChildCount());
-                assertFalse(grid.getChildAt(0).findViewById(R.id.local_game_details).isEnabled());
+                assertEquals(backend == GameRuntimeBackendType.ROOTFS_PROOT ? 2 : 3, grid.getChildCount());
+                assertTrue(grid.getChildAt(0).findViewById(R.id.local_game_details).isEnabled());
                 assertNotNull(findText(grid, activity.getString(R.string.local_game_profile_invalid)));
             }
             // A new import can be saved while the unrelated invalid record remains.
@@ -1032,8 +1074,222 @@ public class GameEditorActionsTest {
             assertTrue(((Map<?, ?>) field(activity, "libraryProfileErrors")).isEmpty());
             setLibraryBackend(activity, GameRuntimeBackendType.GLIBC_TERMUX_BOX);
             android.view.ViewGroup grid = activity.findViewById(R.id.local_games_library_items);
-            assertEquals(3, grid.getChildCount());
+            assertEquals(4, grid.getChildCount());
             assertTrue(grid.getChildAt(0).findViewById(R.id.local_game_details).isEnabled());
+        }
+    }
+
+    @Test public void invalidConfigurationCanBeCorrectedAndSavedFromEmbeddedEditorOnAllWineArchitectures() throws Exception {
+        for (String wine : new String[] {"glibc_wine_9.3-vanilla", "rootfs_wine_10.0", "rootfs_hangover_11.16"}) {
+            GameRuntimeBackendType backend = wine.startsWith("glibc_")
+                ? GameRuntimeBackendType.GLIBC_TERMUX_BOX : GameRuntimeBackendType.ROOTFS_PROOT;
+            String id = createGame(backend);
+            GameStoragePaths paths = new GameStoragePaths(RuntimeEnvironment.getApplication().getFilesDir());
+            FileRuntimeProfileRepository repository = new FileRuntimeProfileRepository(paths.getProfilesDirectory());
+            RuntimeProfile previous = repository.find(id).get();
+            RuntimeProfile selected = new RuntimeProfile(id, wine, previous.getGraphicsDriver(), previous.getDxWrapper(),
+                previous.getAudioDriver(), previous.getResolution(), previous.getBox64Preset(), previous.getEnvironment(),
+                previous.getInputProfileId(), previous.getLaunchExecutionMode(), previous.getComponentVersions(),
+                backend, previous.getRootfsPackage(), previous.getContainerId(), false, true).withVirtualDesktopEnabled(false);
+            repository.save(selected);
+            File prefix = paths.getContainerPrefixDirectory(selected.getContainerId(), backend, wine);
+            assertTrue(prefix.isDirectory() || prefix.mkdirs());
+            File marker = new File(prefix, "preserve-c-drive.txt");
+            java.nio.file.Files.write(marker.toPath(), new byte[] {4, 2});
+            byte[] original = corruptForEditing(paths.getCurrentProfileFile(id));
+            try (ActivityController<GameDetailActivity> controller = open(id)) {
+                GameDetailActivity activity = controller.get();
+                activity.findViewById(R.id.game_detail_runtime_profile).performClick();
+                GameRuntimeOptionsView options = (GameRuntimeOptionsView) field(activity, "runtimeOptionsView");
+                flushIo(options);
+                assertNull(options.getProfileForSave());
+                assertNotNull(options.getEditSource());
+                assertFalse(activity.isFinishing());
+                assertNull(findText(options, activity.getString(R.string.local_game_profile_repair_title)));
+                assertNull(findText(options, activity.getString(R.string.local_game_profile_repair_apply)));
+                chooseInputApi(options, false);
+                chooseZink(options);
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+                assertArrayEquals(original, java.nio.file.Files.readAllBytes(paths.getCurrentProfileFile(id).toPath()));
+                controller.recreate(); activity = controller.get(); flush(activity);
+                options = (GameRuntimeOptionsView) field(activity, "runtimeOptionsView"); flushIo(options);
+                assertEquals("false", options.getEditSource().get("xinputEnabled"));
+                assertNotNull(options.getProfileForSave());
+                assertFalse(options.getProfileForSave().isXinputEnabled());
+                activity.findViewById(R.id.game_detail_save).performClick(); flush(activity);
+                assertTrue(activity.isFinishing());
+                RuntimeProfile saved = repository.find(id).get();
+                assertEquals(wine, saved.getWinePackage());
+                assertEquals(selected.getContainerId(), saved.getContainerId());
+                assertEquals(selected.getRuntimeBackendType(), saved.getRuntimeBackendType());
+                assertFalse(saved.isXinputEnabled());
+                assertFalse(saved.isVirtualDesktopEnabled());
+                assertEquals(ZinkComponents.DEFAULT_ID, saved.getEnvironment().get(ZinkComponents.KEY));
+                assertArrayEquals(new byte[] {4, 2}, java.nio.file.Files.readAllBytes(marker.toPath()));
+            }
+        }
+    }
+
+    @Test @Config(qualifiers = "w400dp-h800dp-port")
+    public void cancellingInvalidStandaloneDraftAndRotationDoNotWriteFiles() throws Exception {
+        String id = createGame(GameRuntimeBackendType.GLIBC_TERMUX_BOX);
+        GameStoragePaths paths = new GameStoragePaths(RuntimeEnvironment.getApplication().getFilesDir());
+        byte[] original = corruptForEditing(paths.getCurrentProfileFile(id));
+        try (ActivityController<GameRuntimeOptionsActivity> controller = Robolectric.buildActivity(
+                GameRuntimeOptionsActivity.class, LocalGames.createRuntimeOptionsIntent(RuntimeEnvironment.getApplication(), id))
+                .create().start().resume().visible()) {
+            GameRuntimeOptionsView options = (GameRuntimeOptionsView) field(controller.get(), "optionsView"); flushIo(options);
+            assertNull(options.getProfileForSave());
+            assertNull(options.getEditSource().get("xinputEnabled"));
+            ((View) field(options, "saveFab")).performClick();
+            assertNull(options.getProfileForSave());
+            chooseInputApi(options, false);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            controller.recreate();
+            options = (GameRuntimeOptionsView) field(controller.get(), "optionsView"); flushIo(options);
+            assertNull(options.getProfileForSave());
+            assertEquals("false", options.getEditSource().get("xinputEnabled"));
+            assertEquals("disabled", options.getEditSource().get("environment:" + ZinkComponents.KEY));
+            while (!"ROOT".equals(field(options, "page").toString())) options.navigateBack();
+            controller.get().onBackPressed();
+            androidx.appcompat.app.AlertDialog discard = (androidx.appcompat.app.AlertDialog)
+                org.robolectric.shadows.ShadowDialog.getLatestDialog();
+            assertNotNull(discard);
+            discard.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(controller.get().isFinishing());
+        }
+        assertArrayEquals(original, java.nio.file.Files.readAllBytes(paths.getCurrentProfileFile(id).toPath()));
+    }
+
+    @Test public void unreadableIdentityKeepsErrorAndRetryWithoutClosingOrGuessingBinding() throws Exception {
+        String id = createGame(GameRuntimeBackendType.GLIBC_TERMUX_BOX);
+        GameStoragePaths paths = new GameStoragePaths(RuntimeEnvironment.getApplication().getFilesDir());
+        FileRuntimeProfileRepository repository = new FileRuntimeProfileRepository(paths.getProfilesDirectory());
+        RuntimeProfile valid = repository.find(id).get();
+        java.nio.file.Files.write(paths.getCurrentProfileFile(id).toPath(), "id=../untrusted\n".getBytes());
+        try (ActivityController<GameRuntimeOptionsActivity> controller = Robolectric.buildActivity(
+                GameRuntimeOptionsActivity.class, LocalGames.createRuntimeOptionsIntent(RuntimeEnvironment.getApplication(), id))
+                .create().start().resume().visible()) {
+            GameRuntimeOptionsView options = (GameRuntimeOptionsView) field(controller.get(), "optionsView"); flushIo(options);
+            assertFalse(controller.get().isFinishing());
+            assertNull(options.getProfileForSave()); assertNull(options.getEditSource());
+            int previousKills = kills;
+            assertNotNull(findText(options, controller.get().getString(R.string.local_game_profile_repair_retry)));
+            repository.save(valid);
+            clickText(options, controller.get().getString(R.string.local_game_profile_repair_retry)); flushIo(options);
+            assertNotNull(options.getProfileForSave()); assertTrue(kills > previousKills);
+        }
+    }
+
+    @Test public void concurrentSourceChangeSurvivesRecreationAndCannotBeSavedOver() throws Exception {
+        String id = createGame(GameRuntimeBackendType.GLIBC_TERMUX_BOX);
+        GameStoragePaths paths = new GameStoragePaths(RuntimeEnvironment.getApplication().getFilesDir());
+        FileRuntimeProfileRepository repository = new FileRuntimeProfileRepository(paths.getProfilesDirectory());
+        RuntimeProfile initial = repository.find(id).get();
+        try (ActivityController<GameRuntimeOptionsActivity> controller = Robolectric.buildActivity(
+                GameRuntimeOptionsActivity.class, LocalGames.createRuntimeOptionsIntent(RuntimeEnvironment.getApplication(), id))
+                .create().start().resume().visible()) {
+            GameRuntimeOptionsView options = (GameRuntimeOptionsView) field(controller.get(), "optionsView"); flushIo(options);
+            options.setVirtualDesktopEnabled(false);
+            repository.save(initial.withResolution("1920x1080"));
+            byte[] concurrent = java.nio.file.Files.readAllBytes(paths.getCurrentProfileFile(id).toPath());
+            Method save = GameRuntimeOptionsView.class.getDeclaredMethod("saveAndFinish"); save.setAccessible(true);
+            save.invoke(options); flushIo(options);
+            assertFalse(controller.get().isFinishing());
+            assertArrayEquals(concurrent, java.nio.file.Files.readAllBytes(paths.getCurrentProfileFile(id).toPath()));
+            controller.recreate();
+            options = (GameRuntimeOptionsView) field(controller.get(), "optionsView"); flushIo(options);
+            assertNull(options.getProfileForSave());
+            assertNotNull(findText(options, controller.get().getString(R.string.local_game_profile_repair_retry)));
+            save.invoke(options); flushIo(options);
+            assertArrayEquals(concurrent, java.nio.file.Files.readAllBytes(paths.getCurrentProfileFile(id).toPath()));
+            clickText(options, controller.get().getString(R.string.local_game_profile_repair_retry)); flushIo(options);
+            assertEquals("1920x1080", options.getProfileForSave().getResolution());
+            assertTrue(options.getProfileForSave().isVirtualDesktopEnabled());
+            assertFalse(options.hasUnsavedChanges());
+        }
+    }
+
+    @Test @Config(qualifiers = "w400dp-h800dp-port")
+    public void standaloneSaveRepairsFieldsWithoutEnablingTheDesktop() throws Exception {
+        String id = createGame(GameRuntimeBackendType.GLIBC_TERMUX_BOX);
+        GameStoragePaths paths = new GameStoragePaths(RuntimeEnvironment.getApplication().getFilesDir());
+        FileRuntimeProfileRepository repository = new FileRuntimeProfileRepository(paths.getProfilesDirectory());
+        repository.save(repository.find(id).get().withVirtualDesktopEnabled(false));
+        corruptForEditing(paths.getCurrentProfileFile(id));
+        try (ActivityController<GameRuntimeOptionsActivity> controller = Robolectric.buildActivity(
+                GameRuntimeOptionsActivity.class, LocalGames.createRuntimeOptionsIntent(RuntimeEnvironment.getApplication(), id))
+                .create().start().resume().visible()) {
+            GameRuntimeOptionsView options = (GameRuntimeOptionsView) field(controller.get(), "optionsView"); flushIo(options);
+            chooseInputApi(options, true);
+            chooseZink(options);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            ((View) field(options, "saveFab")).performClick(); flushIo(options);
+            assertTrue(controller.get().isFinishing());
+            assertFalse(repository.find(id).get().isVirtualDesktopEnabled());
+            assertTrue(repository.find(id).get().isXinputEnabled());
+        }
+    }
+
+    private void chooseInputApi(GameRuntimeOptionsView options, boolean enabled) throws Exception {
+        while (!"ROOT".equals(field(options, "page").toString())) options.navigateBack();
+        clickText(options, options.getContext().getString(R.string.local_game_runtime_menu_libraries));
+        assertNotNull(options.findViewWithTag("field-error:xinputEnabled"));
+        clickText(options, options.getContext().getString(R.string.local_game_runtime_enable_xinput));
+        clickText(options, options.getContext().getString(enabled
+            ? R.string.local_game_runtime_common_on : R.string.local_game_runtime_common_off));
+        options.navigateBack();
+    }
+
+    private void chooseZink(GameRuntimeOptionsView options) throws Exception {
+        while (!"ROOT".equals(field(options, "page").toString())) options.navigateBack();
+        clickText(options, options.getContext().getString(R.string.local_game_runtime_menu_common));
+        clickText(options, options.getContext().getString(R.string.local_game_runtime_common_graphics_driver));
+        clickText(options, options.getContext().getString(R.string.component_turnip_zink));
+        assertNotNull(options.findViewWithTag("field-error:environment:" + ZinkComponents.KEY));
+        clickText(options, options.getContext().getString(R.string.component_zink_opengl));
+        assertNotNull(field(options, "componentBrowser"));
+        options.navigateBack();
+        options.restoreComponentSelection(new Intent()
+            .putExtra(RuntimeComponentVersionsActivity.EXTRA_KIND, "ZINK")
+            .putExtra(RuntimeComponentVersionsActivity.EXTRA_SELECTION_ID, ZinkComponents.DEFAULT_ID)
+            .putExtra(RuntimeComponentVersionsActivity.EXTRA_BACKEND,
+                options.getEditSource().getRuntimeBackendType().getStorageValue()));
+        flushIo(options);
+        while (!"ROOT".equals(field(options, "page").toString())) options.navigateBack();
+    }
+
+    private byte[] corruptForEditing(File file) throws Exception {
+        java.util.Properties raw = new java.util.Properties();
+        try (InputStream input = new FileInputStream(file)) { raw.load(input); }
+        raw.remove("xinputEnabled");
+        for (String key : raw.stringPropertyNames())
+            if (key.endsWith(".key") && ZinkComponents.KEY.equals(raw.getProperty(key)))
+                raw.setProperty(key.replace(".key", ".value"), "disabled");
+        try (OutputStream output = new FileOutputStream(file)) { raw.store(output, null); }
+        return java.nio.file.Files.readAllBytes(file.toPath());
+    }
+
+    /** This host has no shell runner; config-only tests must finish their simulated setup task. */
+    private void completeFixturePreparations(File files) throws Exception {
+        GameStoragePaths paths = new GameStoragePaths(files);
+        FilePrefixSetupTaskRepository prefixes = new FilePrefixSetupTaskRepository(paths.getPrefixSetupTasksDirectory());
+        for (PrefixSetupTask task : prefixes.list()) if (!task.getState().isTerminal())
+            prefixes.save(task.transition(RuntimeSetupTaskState.SUCCEEDED, null, System.currentTimeMillis()));
+        FileRuntimeSetupTaskRepository setups = new FileRuntimeSetupTaskRepository(paths.getRuntimeSetupTasksDirectory());
+        for (RuntimeSetupTask task : setups.list()) if (!task.getState().isTerminal())
+            setups.save(task.transition(RuntimeSetupTaskState.SUCCEEDED, null, System.currentTimeMillis()));
+    }
+
+    private void dismissStorageApproval(LocalGamesActivity activity) throws Exception {
+        Intent approval = Shadows.shadowOf(activity).getNextStartedActivity();
+        if (approval == null) return;
+        assertEquals(com.termux.ui.platform.ExternalStoragePermissionActivity.class.getName(), approval.getComponent().getClassName());
+        try (ActivityController<com.termux.ui.platform.ExternalStoragePermissionActivity> permission =
+                Robolectric.buildActivity(com.termux.ui.platform.ExternalStoragePermissionActivity.class, approval).create()) {
+            assertNotNull(Shadows.shadowOf(activity).getNextStartedActivity());
+            permission.get().onBackPressed();
         }
     }
 
@@ -1092,7 +1348,7 @@ public class GameEditorActionsTest {
         if (target instanceof RuntimeComponentVersionsActivity && !"browser".equals(name)) target = field(target, "browser");
         Field field = target.getClass().getDeclaredField(name); field.setAccessible(true); return field.get(target);
     }
-    private static RuntimeProfile profile(GameRuntimeOptionsView view) throws Exception { return (RuntimeProfile) field(view, "profile"); }
+    private static RuntimeProfile profile(GameRuntimeOptionsView view) throws Exception { return view.getProfileForSave(); }
     private static void flushIo(Object target) throws Exception {
         for (int i = 0; i < 4; i++) {
             ((ExecutorService) field(target, "ioExecutor")).submit(() -> {}).get(5, TimeUnit.SECONDS);

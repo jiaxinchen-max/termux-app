@@ -1,0 +1,21 @@
+{
+  "schema": "review_findings_v1",
+  "status": "APPROVED",
+  "findings": [],
+  "scope": "New independent shared DXVK package and catalog additions only",
+  "checks": [
+    {
+      "file": "catalog-v1.json",
+      "preserved": 69,
+      "added": "shared-dxvk-verteck-1.10.3"
+    },
+    {
+      "file": "repository/index-v1.json",
+      "preserved": 69,
+      "added": "shared-dxvk-verteck-1.10.3"
+    }
+  ],
+  "anonymousDownloadVerified": true,
+  "deviceGameVerification": "Pending",
+  "appGitOperations": "NotPerformed"
+}

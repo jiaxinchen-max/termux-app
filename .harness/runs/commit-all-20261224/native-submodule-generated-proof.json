@@ -1,0 +1,44 @@
+{
+  "libepoxy": {
+    "patch": "termux-x11/src/main/cpp/patches/libepoxy.patch",
+    "applyExit": 0,
+    "modifiedFiles": 1,
+    "mismatches": []
+  },
+  "libx11": {
+    "patch": "termux-x11/src/main/cpp/patches/x11.patch",
+    "applyExit": 0,
+    "modifiedFiles": 2,
+    "mismatches": []
+  },
+  "libxkbfile": {
+    "patch": "termux-x11/src/main/cpp/patches/xkbfile.patch",
+    "applyExit": 0,
+    "modifiedFiles": 1,
+    "mismatches": []
+  },
+  "libxtrans": {
+    "patch": "termux-x11/src/main/cpp/patches/Xtrans.patch",
+    "applyExit": 0,
+    "modifiedFiles": 2,
+    "mismatches": []
+  },
+  "pixman": {
+    "patch": "termux-x11/src/main/cpp/patches/pixman.patch",
+    "applyExit": 0,
+    "modifiedFiles": 1,
+    "mismatches": []
+  },
+  "xkbcomp": {
+    "patch": "termux-x11/src/main/cpp/patches/xkbcomp.patch",
+    "applyExit": 0,
+    "modifiedFiles": 5,
+    "mismatches": []
+  },
+  "xserver": {
+    "patch": "termux-x11/src/main/cpp/patches/xserver.patch",
+    "applyExit": 0,
+    "modifiedFiles": 16,
+    "mismatches": []
+  }
+}

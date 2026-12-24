@@ -57,5 +57,46 @@
     "apk": "/home/user/workspace/artifacts/subpage-orientation/termux-app_apt-android-7-debug_arm64-v8a.apk",
     "sha256": "cd092d2d7e3b1aeb8e9bdf835314bc5e5d257b83fc0e04d10618abc7a230b0a5",
     "url": "https://de.shopee.io/api/platform/agent_task/v1/sandbox_proxy/task/2132456807624601600/port/42071/termux-app_apt-android-7-debug_arm64-v8a.apk"
+  },
+  "workspace_header_supplement_20261224": {
+    "baseline": "7132c5a789a3b87ca7136d7dcb0fd73b271e45ac",
+    "scope": "落实既有已批准 IDE 空标题行清理，针对项目工作区截图补修",
+    "planning": "ApprovedExistingScope",
+    "api_docs": "N/A: 无 HTTP 契约变化",
+    "product_docs": "Required/Pending: docs/product/ide-workspace.md",
+    "evidence": ".harness/runs/fix-subpage-orientation-and-ide-spacing/workspace-header-verification.md",
+    "state_directory": "/home/user/workspace/task-state/remove-game-id-header-gap",
+    "baseline_failure": "两项实际布局回归均显示顶部空工具栏占 56dp",
+    "implementation": "工作区隐藏整个根工具栏，reset 恢复普通子页工具栏",
+    "verification": {
+      "focused_passed": 8,
+      "failures": 0,
+      "known_baseline_resource_errors": 4,
+      "baseline_comparison": "四项相同异常已在修改前代码复现",
+      "build": "Passed",
+      "apk_checks": "Passed",
+      "anonymous_download": "Passed",
+      "strict_gate": "Unavailable",
+      "device": "PendingManualUserInstallation"
+    },
+    "device": "PendingManualUserInstallation",
+    "strict_gate": "Unavailable: 缺失 Harness 引导、verify.sh 和 OpenSpec CLI",
+    "git": "Authorized_AllChangesCommitPush_User20261224",
+    "installation": "ManualUserOnly",
+    "delivery": {
+      "url": "https://de.shopee.io/api/platform/file/v1/objects/skynet-platform/08b8301284e44b7883d37f8a534755cc.apk",
+      "filename": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+      "httpStatus": 200,
+      "contentType": "application/vnd.android.package-archive",
+      "bytes": 55443619,
+      "sha256": "5244bd5da5920134c99e0638bd4188c31601617a5a8edda5ccde6dd7eed95f3e",
+      "zipVerified": true,
+      "anonymousFullDownloadVerified": true,
+      "install": "UserManualOnly"
+    },
+    "source_sha256": {
+      "termux-ui/src/main/java/com/termux/ui/activity/IdeActivity.java": "3b440a0e91fd18e5bb90dfc2e3b41a8ec328bc71f0bcc94981b2c7218a90a313",
+      "termux-ui/src/test/java/com/termux/ui/activity/IdeWorkspaceActivityTest.java": "e672a503f540b0912b96b4681b26e44af9d2c7cb2989a8eeee6a76808cc3826a"
+    }
   }
 }

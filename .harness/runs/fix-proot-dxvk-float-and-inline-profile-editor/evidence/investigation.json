@@ -1,0 +1,148 @@
+{
+  "status": "ConfirmedCoverageGap_NotDeviceFixVerification",
+  "components": [
+    {
+      "id": "native-dxvk-async-1.10.3",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "dxvk-async-1.10.3",
+      "versionName": "dxvk-async-1.10.3",
+      "summary": "DXVK 1.10.3 Async for Direct3D 9, 10 and 11, with the upstream D3D9 Exp/ExpP floating-point overflow fix backported.",
+      "framework": "Termux GLIBC",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "native-dxvk-async-1.10.3",
+      "runtimeBackends": [
+        "glibc_termux_box"
+      ],
+      "version": 2,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-graphics-components/native-dxvk-async-1.10.3.tar.xz",
+      "size": 2936128,
+      "sha256": "c9cd5f69e6f074dce3f1897b1ad2bdcbe8266b3f62d22050f993273478213b4b"
+    },
+    {
+      "id": "rootfs_dxvk_1.10.3",
+      "category": "runtime",
+      "type": "dx_wrapper",
+      "displayName": "dxvk_1.10.3",
+      "versionName": "1.10.3",
+      "summary": "Legacy Vulkan-based Direct3D translation layer for the RootFS/Hangover container. Lowest Vulkan requirement (1.1/1.2); most likely to run on weak or software renderers.",
+      "framework": "ROOTFS",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "rootfs_dxvk_1.10.3",
+      "runtimeBackends": [
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/doitsujin/dxvk/releases/download/v1.10.3/dxvk-1.10.3.tar.gz",
+      "size": 8509003,
+      "sha256": "8d1a3c912761b450c879f98478ae64f6f6639e40ce6848170a0f6b8596fd53c6"
+    }
+  ],
+  "official_package_check": {
+    "url": "https://github.com/doitsujin/dxvk/releases/download/v1.10.3/dxvk-1.10.3.tar.gz",
+    "size": 8509003,
+    "sha256": "8d1a3c912761b450c879f98478ae64f6f6639e40ce6848170a0f6b8596fd53c6",
+    "matches_rootfs_index": true,
+    "payloads": [
+      {
+        "path": "dxvk-1.10.3/x32/d3d9.dll",
+        "size": 3305486,
+        "sha256": "b6cfa2cd62af73b80d461085d126004b0e22dd3944c9246c58e3a68e747b56b6",
+        "pe_machine": "0x14c",
+        "patched_version_marker_present": false
+      },
+      {
+        "path": "dxvk-1.10.3/x64/d3d9.dll",
+        "size": 3002382,
+        "sha256": "7129d7e67b9abb06608fe1c30bec4c7a7c7f0649198e39425cd7ef322569c383",
+        "pe_machine": "0x8664",
+        "patched_version_marker_present": false
+      }
+    ]
+  },
+  "install": [
+    {
+      "source": "install/front/components/logs/42bbfe25-8fc6-4718-be71-925ca994a3de.log.txt",
+      "evidence": [
+        "[11:41:48] rootfs_dxvk_1.10.3 · VERIFIED 8509003/8509003 bytes (100%)",
+        "[11:41:49] rootfs_dxvk_1.10.3 · INSTALLED 8509003/8509003 bytes (100%)"
+      ]
+    },
+    {
+      "source": "install/front/components/logs/749663cf-31cd-4494-ab8e-7c0c1a222cd8.log.txt",
+      "evidence": [
+        "[11:09:31] rootfs_dxvk_1.10.3 · VERIFIED 8509003/8509003 bytes (100%)",
+        "[11:09:32] rootfs_dxvk_1.10.3 · INSTALLED 8509003/8509003 bytes (100%)"
+      ]
+    }
+  ],
+  "deployment": [
+    {
+      "source": "wine/front/launches/logs/launch-2344226e-a24c-4d26-b31f-af024c443fbc.log.txt",
+      "evidence": [
+        {
+          "line": 1138,
+          "text": "PRoot DXVK: component=rootfs_dxvk_1.10.3 translator=box64 system32=x64 syswow64=x86"
+        },
+        {
+          "line": 1178,
+          "text": "+ cp /data/user/0/com.termux/files/front/components/install/rootfs_dxvk_1.10.3/versions/v1-8d1a3c912761-42bbfe25-8fc6-4718-be71-925ca994a3de/dxvk-1.10.3/x64/d3d9.dll /data/user/0/com.termux/files/front/wine/container-40d79cb9-5692-4547-b502-2172e003815e/prefix-rootfs_proot/drive_c/windows/system32/"
+        },
+        {
+          "line": 1202,
+          "text": "+ cp /data/user/0/com.termux/files/front/components/install/rootfs_dxvk_1.10.3/versions/v1-8d1a3c912761-42bbfe25-8fc6-4718-be71-925ca994a3de/dxvk-1.10.3/x32/d3d9.dll /data/user/0/com.termux/files/front/wine/container-40d79cb9-5692-4547-b502-2172e003815e/prefix-rootfs_proot/drive_c/windows/syswow64/"
+        }
+      ]
+    },
+    {
+      "source": "wine/front/launches/logs/launch-3b82f3d6-c06b-48da-b748-20d66ddd3b6e.log.txt",
+      "evidence": [
+        {
+          "line": 1142,
+          "text": "PRoot DXVK: component=rootfs_dxvk_1.10.3 translator=box64 system32=x64 syswow64=x86"
+        },
+        {
+          "line": 1182,
+          "text": "+ cp /data/user/0/com.termux/files/front/components/install/rootfs_dxvk_1.10.3/versions/v1-8d1a3c912761-749663cf-31cd-4494-ab8e-7c0c1a222cd8/dxvk-1.10.3/x64/d3d9.dll /data/user/0/com.termux/files/front/wine/container-40d79cb9-5692-4547-b502-2172e003815e/prefix-rootfs_proot/drive_c/windows/system32/"
+        },
+        {
+          "line": 1206,
+          "text": "+ cp /data/user/0/com.termux/files/front/components/install/rootfs_dxvk_1.10.3/versions/v1-8d1a3c912761-749663cf-31cd-4494-ab8e-7c0c1a222cd8/dxvk-1.10.3/x32/d3d9.dll /data/user/0/com.termux/files/front/wine/container-40d79cb9-5692-4547-b502-2172e003815e/prefix-rootfs_proot/drive_c/windows/syswow64/"
+        }
+      ]
+    },
+    {
+      "source": "wine/front/launches/logs/launch-922a9794-f87c-41f5-8ac8-609b63ac32b0.log.txt",
+      "evidence": [
+        {
+          "line": 1155,
+          "text": "PRoot DXVK: component=rootfs_dxvk_1.10.3 translator=hangover system32=x64 syswow64=x86"
+        },
+        {
+          "line": 1894,
+          "text": "+ cp /data/user/0/com.termux/files/front/components/install/rootfs_dxvk_1.10.3/versions/v1-8d1a3c912761-749663cf-31cd-4494-ab8e-7c0c1a222cd8/dxvk-1.10.3/x64/d3d9.dll /data/user/0/com.termux/files/front/wine/container-6fcb99a3-2dcb-428d-81bd-32a6897ceed1/prefix-rootfs_proot/drive_c/windows/system32/"
+        },
+        {
+          "line": 1918,
+          "text": "+ cp /data/user/0/com.termux/files/front/components/install/rootfs_dxvk_1.10.3/versions/v1-8d1a3c912761-749663cf-31cd-4494-ab8e-7c0c1a222cd8/dxvk-1.10.3/x32/d3d9.dll /data/user/0/com.termux/files/front/wine/container-6fcb99a3-2dcb-428d-81bd-32a6897ceed1/prefix-rootfs_proot/drive_c/windows/syswow64/"
+        }
+      ]
+    }
+  ],
+  "screenshot": {
+    "sha256": "56d58f04d2cbc653675df833df738d4e3ea1946d2690a1ebe8891f2c2a6e6102",
+    "title": "修正运行参数",
+    "visible_error": "zink_selection_invalid",
+    "field_value": "disabled",
+    "code": "GameRuntimeOptionsView.renderRepair"
+  },
+  "limitations": [
+    "诊断日志没有提供进程实际加载的全部 DLL 散列。",
+    "未在附件设备执行补丁后游戏场景验证。",
+    "只完成规划，未修改组件、索引或业务代码。"
+  ]
+}

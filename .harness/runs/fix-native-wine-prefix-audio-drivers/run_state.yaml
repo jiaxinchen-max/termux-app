@@ -1,0 +1,10 @@
+change_id: fix-native-wine-prefix-audio-drivers
+stage: PlanningAwaitingConfirmation
+investigation: Confirmed_StaleTemplateAccepted_NewPrefixAlsoMissingDrivers
+reproduction: Passed_NormalApplicationDomain_IsolatedPrefix_32bit_ABComparison
+minimal_remediation: Verified_FourMissingDriversOnly
+implementation: NotStarted
+formal_device_prefix: RecreatedByExistingUiRetry_AllFourDriversStillMissing
+actual_game_sound: Pending_UserValidationAfterRepair
+strict_gate: Unavailable_MissingRepositoryInfrastructure
+git: NotStagedCommittedOrPushed

@@ -2,9 +2,12 @@ package com.termux.ui.activity;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.Rect;
 import android.os.Looper;
 import android.view.Menu;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
@@ -65,8 +68,11 @@ public class IdeWorkspaceActivityTest {
                 TextView status = ReflectionHelpers.getField(activity, "status");
                 status.performClick();
                 assertNotNull(ReflectionHelpers.getField(activity, "logView"));
+                assertWorkbench(activity, project);
                 assertNull(activity.findViewById(R.id.local_games_navigation));
                 drain(activity);
+                activity.getOnBackPressedDispatcher().onBackPressed();
+                assertWorkbench(activity, project);
 
                 Menu menu = new MenuBuilder(activity);
                 ReflectionHelpers.callInstanceMethod(activity, "addWorkspaceMenuItems",
@@ -92,11 +98,49 @@ public class IdeWorkspaceActivityTest {
         }
     }
 
+    @Test @Config(qualifiers = "land")
+    public void workspaceStartsAtContentTopAcrossOrientationChanges() throws Exception {
+        Context context = RuntimeEnvironment.getApplication();
+        IdeWorkspace files = new IdeWorkspace(new File(context.getFilesDir(), "home/projects"));
+        File project = files.project("WorkbenchWithoutBlankHeading");
+        assertTrue(project.mkdir());
+        Intent launch = new Intent().putExtra(IdeWorkspaceActivity.EXTRA_PROJECT, project.getName());
+        try (ActivityController<IdeWorkspaceActivity> host =
+                 Robolectric.buildActivity(IdeWorkspaceActivity.class, launch).setup()) {
+            assertWorkbench(host.get(), project);
+            Configuration portrait = new Configuration(host.get().getResources().getConfiguration());
+            portrait.orientation = Configuration.ORIENTATION_PORTRAIT;
+            portrait.screenWidthDp = 420;
+            portrait.screenHeightDp = 800;
+            host.configurationChange(portrait);
+            assertWorkbench(host.get(), project);
+            Configuration landscape = new Configuration(portrait);
+            landscape.orientation = Configuration.ORIENTATION_LANDSCAPE;
+            landscape.screenWidthDp = 800;
+            landscape.screenHeightDp = 420;
+            host.configurationChange(landscape);
+            assertWorkbench(host.get(), project);
+        }
+    }
+
     private static void assertWorkbench(IdeWorkspaceActivity activity, File project) {
         assertNull(activity.findViewById(R.id.ui_navigation_content));
         assertNull(activity.findViewById(R.id.local_games_navigation));
         assertEquals(project, ReflectionHelpers.getField(activity, "resourceProject"));
-        assertNotNull(ReflectionHelpers.getField(activity, "workspaceToolbar"));
+        View rail = ReflectionHelpers.getField(activity, "workspaceToolbar");
+        assertNotNull(rail);
+        View heading = activity.findViewById(R.id.ide_root_toolbar);
+        ViewGroup root = (ViewGroup) heading.getParent();
+        boolean landscape = activity.getResources().getConfiguration().orientation
+            == Configuration.ORIENTATION_LANDSCAPE;
+        root.measure(View.MeasureSpec.makeMeasureSpec(landscape ? 800 : 420, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(landscape ? 420 : 800, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, root.getMeasuredWidth(), root.getMeasuredHeight());
+        Rect railBounds = new Rect(0, 0, rail.getWidth(), rail.getHeight());
+        root.offsetDescendantRectToMyCoords(rail, railBounds);
+        assertEquals("workbench must start at the safe content top without a blank toolbar",
+            root.getPaddingTop(), railBounds.top);
+        assertEquals(View.GONE, heading.getVisibility());
     }
 
     private static void drain(IdeActivity activity) throws Exception {

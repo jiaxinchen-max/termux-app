@@ -1,0 +1,31 @@
+{
+  "status": "Published_AnonymousFullDownloadVerified",
+  "component": {
+    "id": "shared-dxvk-verteck-1.10.3",
+    "category": "runtime",
+    "type": "dx_wrapper",
+    "displayName": "dxvk_verteck_1.10.3",
+    "versionName": "1.10.3-async-float-r1",
+    "summary": "DXVK 1.10.3 Async with the upstream D3D9 Exp/ExpP floating-point overflow fix. Windows x86/x64 DLLs shared by glibc Wine, PRoot Wine and ARM64 Hangover via its Windows translation layer.",
+    "framework": "Windows DLL",
+    "base": false,
+    "recommended": false,
+    "hidden": false,
+    "profileValue": "shared-dxvk-verteck-1.10.3",
+    "runtimeBackends": [
+      "glibc_termux_box",
+      "rootfs_proot"
+    ],
+    "version": 1,
+    "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/native-graphics-components/dxvk_verteck_1.10.3.tar.gz",
+    "size": 8708144,
+    "sha256": "2393d31e8f795264a7cfb38adab16da9feb1a67dbb494182657d57970fbea79d"
+  },
+  "releaseId": 440060788,
+  "assetId": 932323695,
+  "httpStatus": 200,
+  "contentType": "application/octet-stream",
+  "existingAssetsPreserved": true,
+  "sourceReleaseNotModified": true,
+  "deviceGameTest": "NotRun"
+}

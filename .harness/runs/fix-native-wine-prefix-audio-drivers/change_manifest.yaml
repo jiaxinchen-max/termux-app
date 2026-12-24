@@ -1,0 +1,42 @@
+change_id: fix-native-wine-prefix-audio-drivers
+baseline: b51a2c9fabc99feadd61c8c522f61da7cb0bc4d8
+remote_branch: master-x11-submodule-tmp
+remote_baseline_verified: b51a2c9fabc99feadd61c8c522f61da7cb0bc4d8
+stage: PlanningAwaitingConfirmation
+approval:
+  planning: Authorized_ReportedGameHasNoSound_DeviceRecheckRequested
+  implementation: Pending
+  device_prefix_mutation: Pending
+  deployment: NotAuthorized
+  git: NotAuthorized
+  archive: NotAuthorized
+api_docs:
+  status: N/A
+  reason: 仅本地Wine容器驱动补齐与兼容性，不改变HTTP契约
+product_docs:
+  status: Required
+  documents: [docs/product/wine-runtime.md]
+  planned_knowledge: Wine10模板版本与摘要匹配、新建容器音频完整性及音频验收边界
+  consistency:
+    status: Pending
+    evidence: .harness/runs/fix-native-wine-prefix-audio-drivers/product-consistency-evidence.json
+    findings: .harness/runs/fix-native-wine-prefix-audio-drivers/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable
+  impact: 启动准备和Native模板匹配及新prefix完整性，需游戏停止后更新模板重建
+  approval: Pending
+  rollback: 沿用组件前一活动版本事务，隔离本次新建prefix，保留外部游戏目录
+  verification: 模板匹配和失败不发布成功测试、真机四文件及初始化、游戏发声人工验收
+strict_gate:
+  status: Unavailable
+  reason: 仓库缺少Harness引导与严格验证脚本及OpenSpecCLI
+review:
+  status: DirectSelfReviewComplete
+  findings: .harness/runs/fix-native-wine-prefix-audio-drivers/planning-review-findings.yaml
+verification:
+  diagnostic_evidence: build/agent-tmp/gujian-audio-current/diagnosis.md
+  x86_controlled_driver_completion: Passed_DirectSoundCreate8_HRESULT_0
+  fresh_prefix_reproduction: Confirmed_SucceededButMissingAllFourDrivers
+  active_template: Version1_65e106e34eaf
+  apk_required_template: Version2_b3d84baa7a7f
+  actual_game_sound: Pending

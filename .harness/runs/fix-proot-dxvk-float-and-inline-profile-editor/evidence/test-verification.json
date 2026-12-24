@@ -1,0 +1,55 @@
+{
+  "status": "Passed_FocusedRegressionsAndLocalApkBuild",
+  "currentXmlResults": [
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.activity.RuntimeComponentVersionsTest",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.wine.data.RuntimeProfileEditDraftTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.wine.runtime.ProotDxvkPayloadTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "module": "termux-ui",
+      "name": "com.termux.ui.wine.runtime.SharedDxvkComponentsTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "1"
+    },
+    {
+      "module": "app",
+      "name": "com.termux.ui.wine.activity.GameControllerMappingEditorTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "earlierMenuAndGameEditorResults": {
+    "log": "focused-tests-4.log",
+    "tests": 63,
+    "failed": 1,
+    "reason": "Only mapping fixture lacked an executable and completion of simulated preparation; adjusted only test fixture, then full mapping class passed",
+    "productionSourceUnchangedSinceRun": true
+  },
+  "buildLog": "final-tests-apk-2.log",
+  "strictGate": "Unavailable_MissingHarnessInfrastructure",
+  "deviceUiAndGame": "NotRun_UserManualInstallation"
+}

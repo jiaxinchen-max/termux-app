@@ -1,0 +1,18 @@
+{
+  "openspec/changes/allow-edit-invalid-runtime-profile/design.md": "c9e85ba4aa34073f36f46dd02bdd9789f4923bacefa7635b565404729ef20f36",
+  "openspec/changes/allow-edit-invalid-runtime-profile/proposal.md": "e0132396b8b50d28c7dd76282bf50e6da5ef8fb5e1858222d8c2730a8c847df6",
+  "openspec/changes/allow-edit-invalid-runtime-profile/tasks.md": "1b457497ef4364bfdec9b2c9bb9c45590f440f58851c94338ed2f7911a7454b6",
+  "openspec/changes/allow-edit-invalid-runtime-profile/specs/runtime-profile-editing/spec.md": "556e8c7ef790f261b5310274fc6832d9e5f501bef7f7dcf6e54d214879d2fead",
+  "termux-ui/src/main/java/com/termux/ui/wine/data/RuntimeProfileEditDraft.java": "99bcf40c4cc9abc98ef96c83626a6de58fc9ccfb38edfb5ba66d213e2c57752d",
+  "termux-ui/src/main/java/com/termux/ui/wine/data/FileRuntimeProfileRepository.java": "524a5787f202bc0626b1e1a58eadd43680807edce9bcd6cb911a3ae0c58c4bde",
+  "termux-ui/src/main/java/com/termux/ui/wine/activity/GameRuntimeOptionsView.java": "6e30af771b8c8bb3cc2adb228fdcc6db90f4f705b37cfee3f8ead12231c65820",
+  "termux-ui/src/main/java/com/termux/ui/wine/activity/GameDetailActivity.java": "c96d395dc9a634ca15f5117d00b60bdb3394db46b9002fdc8fd3e62e315df083",
+  "termux-ui/src/main/java/com/termux/ui/activity/LocalGamesActivity.java": "175006d330489804cd0ba474e154c60ceb1d158383aec8aa46a81a8fba217e63",
+  "termux-ui/src/main/java/com/termux/ui/wine/api/RuntimeWarmup.java": "8cf2d8d27289132070a9cbcadd45392cb9ef36118f165d7d57e3971c1deed20b",
+  "termux-ui/src/main/java/com/termux/ui/wine/importer/GameImportDrafts.java": "479f9dde857a9a48bd5bbf5077f4c17d06481471b20333f8ca4aaa2396c9a16b",
+  "termux-ui/src/main/res/values/strings.xml": "5f8715eb2caf58c3ead9dedeb80a2e2df5b2580a93e64f666217e88656c779c5",
+  "termux-ui/src/main/res/values-zh-rCN/strings.xml": "30cef9e4fc24474067b22fc5a9de41b6e7417420dd46fd74da564deab2e16f52",
+  "termux-ui/src/test/java/com/termux/ui/wine/data/RuntimeProfileEditDraftTest.java": "1570228a827e74bf720ef33ed0ecba8084d44473ec547cd586731dc5a5b42393",
+  "termux-ui/src/test/java/com/termux/ui/wine/importer/GameImportDraftsTest.java": "7cb96a8f5bec0e8d5d3ecdbfd9bd3871d68b76b91a100d68a312e606d2e29d8c",
+  "app/src/test/java/com/termux/ui/wine/activity/GameEditorActionsTest.java": "ed873d593a1d6adfaff3e203f7bde32e54b3d82cd621db935da11cf656916828"
+}

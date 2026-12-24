@@ -36,6 +36,7 @@ import com.termux.ui.wine.artwork.GameArtworkEditor;
 import com.termux.ui.wine.artwork.GameArtworkStore;
 import com.termux.ui.wine.data.FileGameRepository;
 import com.termux.ui.wine.data.FileRuntimeProfileRepository;
+import com.termux.ui.wine.data.RuntimeProfileEditDraft;
 import com.termux.ui.wine.data.GameAccessState;
 import com.termux.ui.wine.data.GameRepository;
 import com.termux.ui.wine.domain.Game;
@@ -87,6 +88,7 @@ public final class GameDetailActivity extends AppUiActivity {
     private GameArtworkLoader artworkLoader;
     private String gameId;
     private Game game;
+    @Nullable private RuntimeProfileEditDraft editSource;
     @Nullable private GameRuntimeBackendType runtimeBackend;
     private GameAccessState accessState;
     private int operationGeneration;
@@ -258,6 +260,7 @@ public final class GameDetailActivity extends AppUiActivity {
             String error = null;
             GameRuntimeBackendType loadedBackend = null;
             boolean loadedDesktop = true;
+            RuntimeProfileEditDraft loadedSource = null;
             try {
                 com.termux.ui.wine.api.ActiveWineInstallation installation =
                     com.termux.ui.wine.api.ActiveWineInstallation.find(getFilesDir(), gameId);
@@ -271,12 +274,15 @@ public final class GameDetailActivity extends AppUiActivity {
                     });
                     return;
                 }
-                com.termux.ui.wine.runtime.RuntimeEditingStop.game(getFilesDir(), appHost, gameId);
                 found = gameRepository.find(gameId);
                 if (found.isPresent()) {
                     try {
-                        RuntimeProfile loadedProfile = new com.termux.ui.wine.importer.GameImportDrafts(getFilesDir())
-                            .editingProfiles(gameId).find(gameId).orElse(null);
+                        loadedSource = new com.termux.ui.wine.importer.GameImportDrafts(getFilesDir())
+                            .editingProfiles(gameId).openEditDraft(gameId);
+                        com.termux.ui.wine.runtime.RuntimeEditingStop.game(getFilesDir(), appHost, gameId);
+                        loadedBackend = loadedSource.getBinding().getRuntimeBackendType();
+                        loadedDesktop = !"0".equals(loadedSource.get("environment:" + RuntimeProfile.VIRTUAL_DESKTOP_ENV));
+                        RuntimeProfile loadedProfile = loadedSource.getOriginalProfile().orElse(null);
                         if (loadedProfile != null) {
                             loadedBackend = loadedProfile.getRuntimeBackendType();
                             loadedDesktop = loadedProfile.isVirtualDesktopEnabled();
@@ -301,6 +307,7 @@ public final class GameDetailActivity extends AppUiActivity {
             String failure = error;
             GameRuntimeBackendType backend = loadedBackend;
             boolean desktop = loadedDesktop;
+            RuntimeProfileEditDraft source = loadedSource;
             runOnUiThread(() -> {
                 if (!isCurrent(generation)) return;
                 setProgressVisible(false);
@@ -314,6 +321,7 @@ public final class GameDetailActivity extends AppUiActivity {
                     finish();
                 } else {
                     game = loaded.get();
+                    editSource = source;
                     runtimeBackend = backend;
                     savedVirtualDesktop = desktop;
                     accessState = state;
@@ -460,7 +468,11 @@ public final class GameDetailActivity extends AppUiActivity {
         FrameLayout panel = binding.getRoot().findViewById(R.id.game_detail_runtime_panel);
         runtimeOptionsView = new GameRuntimeOptionsView(this, game.getId(),
             new GameRuntimeOptionsView.Listener() {
-                @Override public void onRuntimeOptionsChanged() { updatePreparedActions(); }
+                @Override public void onRuntimeOptionsChanged() {
+                    if (runtimeOptionsView != null && runtimeOptionsView.getProfileForSave() != null)
+                        binding.gameDetailVirtualDesktop.setChecked(runtimeOptionsView.getProfileForSave().isVirtualDesktopEnabled());
+                    updatePreparedActions();
+                }
                 @Override public void onRuntimeOptionsClosed() { closeRuntimePanel(); }
                 @Override public void onImportDiscarded() { finish(); }
 
@@ -538,6 +550,12 @@ public final class GameDetailActivity extends AppUiActivity {
     private void saveDetails() {
         if (game == null) return;
         if (runtimeOptionsView != null && runtimeOptionsView.isBusy()) return;
+        if ((runtimeOptionsView != null && runtimeOptionsView.getProfileForSave() == null)
+                || (runtimeOptionsView == null && (editSource == null || !editSource.getOriginalProfile().isPresent()))) {
+            openRuntime();
+            if (runtimeOptionsView != null) runtimeOptionsView.showValidationFailure();
+            return;
+        }
         Game runtimeGame = runtimeOptionsView == null ? null : runtimeOptionsView.getGameForSave();
         Game launchDraft = runtimeGame == null ? game : runtimeGame;
         clearErrors();
@@ -559,6 +577,7 @@ public final class GameDetailActivity extends AppUiActivity {
         ++readinessGeneration;
         int generation = ++operationGeneration;
         RuntimeProfile selectedProfile = runtimeOptionsView == null ? null : runtimeOptionsView.getProfileForSave();
+        RuntimeProfileEditDraft source = runtimeOptionsView == null ? editSource : runtimeOptionsView.getEditSource();
         boolean virtualDesktop = binding.gameDetailVirtualDesktop.isChecked();
         setFormEnabled(false);
         setProgressVisible(true);
@@ -575,14 +594,18 @@ public final class GameDetailActivity extends AppUiActivity {
                         .orElseThrow(() -> new IOException("runtime_profile_missing"));
                 profile = profile.withVirtualDesktopEnabled(virtualDesktop);
                 com.termux.ui.wine.api.WineCDriveBackupTasks.requireAvailable(getFilesDir());
-                RuntimeProfile before = new com.termux.ui.wine.data.FileRuntimeProfileRepository(
-                    new com.termux.ui.data.GameStoragePaths(getFilesDir()).getProfilesDirectory())
-                    .find(profile.getId()).orElse(null);
-                drafts.commit(updated, profile);
+                com.termux.ui.wine.runtime.RuntimeEditingStop.game(getFilesDir(), appHost, gameId);
+                drafts.commitEdited(updated, profile, source);
+                editSource = drafts.editingProfiles(gameId).openEditDraft(gameId);
+                if (runtimeOptionsView != null) runtimeOptionsView.rebaseEditSource(editSource);
                 gameRepository = drafts.editingGames(updated.getId());
                 rootfs = profile.getRuntimeBackendType() ==
                     com.termux.ui.wine.domain.GameRuntimeBackendType.ROOTFS_PROOT;
-                preparationTaskId = com.termux.ui.wine.api.RuntimeWarmup.warmAfterSave(this, before, profile);
+                try { preparationTaskId = com.termux.ui.wine.api.RuntimeWarmup.warmAfterEdit(this, source, profile); }
+                catch (IOException | RuntimeException preparation) {
+                    throw new IOException(getString(R.string.local_game_profile_saved_prepare_failed,
+                        safeMessage(preparation)), preparation);
+                }
             } catch (IOException | RuntimeException saveError) {
                 error = safeMessage(saveError);
             }

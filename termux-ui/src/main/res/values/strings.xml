@@ -576,8 +576,8 @@
     <string name="local_game_runtime_enable_xinput">Enable XInput</string>
     <string name="local_game_runtime_enable_dinput">Enable DirectInput</string>
     <string name="local_game_profile_invalid">Runtime configuration unavailable</string>
-    <string name="local_game_profile_invalid_action">Remove and import again</string>
-    <string name="local_game_profile_invalid_details">This program cannot run. Remove it and import again.\n%1$s</string>
+    <string name="local_game_profile_invalid_action">Edit runtime configuration</string>
+    <string name="local_game_profile_invalid_details">Correct the invalid runtime settings in the editor.\n%1$s</string>
     <string name="local_game_controller_mapping_xinput">XInput</string>
     <string name="local_game_controller_mapping_dinput">DirectInput</string>
     <string name="local_game_controller_mapping_next_launch">Applies next launch</string>
@@ -692,4 +692,12 @@
     <string name="local_game_session_keyboard_settings">Keyboard settings</string>
     <string name="local_game_launch_reprepare">Edit and prepare again</string>
     <string name="component_vortek_tooltip">Uses the phone’s system Vulkan through the built-in Termux:X11. Requires DXVK or VKD3D; support depends on the system driver.</string>
+    <string name="local_game_profile_repair_title">Correct runtime settings</string>
+    <string name="local_game_profile_repair_hint">Choose valid values for the reported fields. Changes are kept in this editor until you save.</string>
+    <string name="local_game_profile_repair_apply">Validate and continue editing</string>
+    <string name="local_game_profile_repair_required">Choose a value</string>
+    <string name="local_game_profile_repair_retry">Reload configuration</string>
+    <string name="local_game_profile_repair_unavailable">Configuration could not be decoded safely.\n%1$s</string>
+    <string name="local_game_profile_repair_error">Configuration is still invalid: %1$s</string>
+    <string name="local_game_profile_saved_prepare_failed">Settings saved; preparation failed: %1$s</string>
 </resources>

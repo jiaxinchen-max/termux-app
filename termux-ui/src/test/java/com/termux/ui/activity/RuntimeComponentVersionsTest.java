@@ -14,6 +14,19 @@ public class RuntimeComponentVersionsTest {
     private final GameRuntimeBackendType nativeBackend = GameRuntimeBackendType.GLIBC_TERMUX_BOX;
     private final GameRuntimeBackendType prootBackend = GameRuntimeBackendType.ROOTFS_PROOT;
 
+    @Test public void patchedAsyncIsAnAdditionalChoiceAndVanilla1103IsUnchanged() throws Exception {
+        ComponentDescriptor patched = index().find("shared-dxvk-verteck-1.10.3").get();
+        for (RuntimeTranslator translator : RuntimeTranslator.values())
+            assertTrue(RuntimeComponentVersions.accepts(patched, CustomRuntimeComponent.Kind.DXVK, prootBackend, translator));
+        assertTrue(RuntimeComponentVersions.accepts(patched, CustomRuntimeComponent.Kind.DXVK, nativeBackend, null));
+        assertEquals("2393d31e8f795264a7cfb38adab16da9feb1a67dbb494182657d57970fbea79d", patched.getSha256());
+        assertEquals("dxvk_verteck_1.10.3", patched.getDisplayName());
+        ComponentDescriptor vanilla = index().find("rootfs_dxvk_1.10.3").get();
+        assertEquals("dxvk_1.10.3", vanilla.getDisplayName());
+        assertEquals(1, vanilla.getVersion());
+        assertEquals("8d1a3c912761b450c879f98478ae64f6f6639e40ce6848170a0f6b8596fd53c6", vanilla.getSha256());
+    }
+
     @Test public void otherDirectXFamiliesAreNotMissingSelectionsButRealSelectionsRemainExact() {
         for (String dx : new String[]{"shared-dxvk-gplasync-2.7.1-1", "native-dxvk-async-2.0", "custom-dxvk-family-standard-native-one"}) {
             assertEquals("", RuntimeComponentVersions.selectionForKind(CustomRuntimeComponent.Kind.VKD3D, dx));

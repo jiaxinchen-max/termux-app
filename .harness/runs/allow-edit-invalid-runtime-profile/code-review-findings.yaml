@@ -1,0 +1,38 @@
+schema: review_findings_v1
+change_id: allow-edit-invalid-runtime-profile
+review_type: DirectImplementationSelfReview
+independent_review: false
+decision: NoUnresolvedMustFix_DeviceAcceptancePending
+findings: []
+reviewed:
+  - 当前schema编辑草稿与可执行RuntimeProfile分离，身份和映射结构仍校验；不兼容旧格式、不填默认值。
+  - 配置错误保留编辑和参数入口，错误提示进入编辑；结构不可读时不退出，提供诊断与显式重新读取。
+  - Zink与必填输入开关保留原值或未选择状态，用户显式修正后才构造严格配置。
+  - 独立页和嵌入编辑页均使用源快照保存，不重读无效配置作为保存前提。
+  - 源内容冲突及旋转草稿冲突均阻止保存；重新读取丢弃旧草稿，返回取消不写回。
+  - 共享资产锁与跨仓库实例发布锁串行化比较和原子写入；游戏记录写入失败恢复原配置字节。
+  - 保留活动安装、备份及运行停机保护；修正保存保持后端、容器与C盘，不删除游戏及外部文件。
+  - 保存来源明确区分原有效对象与错误草稿；准备失败明确报告配置已保存。
+  - glibc、普通PRoot Wine和ARM64 Hangover分别覆盖，原不启动桌面选择保留。
+  - 保留上项组件维护隔离改动、原生子模块改动及无关未跟踪文件。
+verification:
+  tests_total: 112
+  passed: 111
+  skipped: 1
+  failures: 0
+  errors: 0
+  command_log: /home/user/workspace/task-state/invalid-profile-editor/verified-tests-apk.log
+  test_summary: /home/user/workspace/task-state/invalid-profile-editor/verified-unit-summary.json
+  apk_build: Passed_LocalGradle
+limitations:
+  - 本轮未获子代理委派授权，实施审查为直接自审。
+  - Harness严格门禁、仓库引导文件和OpenSpec CLI缺失，记录Unavailable。
+  - Vortek实际载荷测试未提供vortek.payload而条件跳过，未修改驱动载荷。
+  - 可见8055模拟器尚未安装此候选包；未获本轮设备安装授权，真实横竖屏和手机验收待用户手动安装。
+  - Robolectric使用模拟Host并结束配置测试的模拟准备任务，不代表实际GPU或游戏启动通过。
+delivery:
+  apk_signature: Passed_OriginalSigner
+  apk_testOnly: false
+  native_assets: All6NativeLibrariesAnd238AssetsUnchanged
+  download: Passed_FullReadback_HTTP200_ApkMime_OriginalFilename_SHA256_Zip
+  artifact: /home/user/workspace/artifacts/invalid-profile-editor/termux-app_apt-android-7-debug_arm64-v8a.apk

@@ -23,6 +23,9 @@ import java.util.Set;
 /** Strict one-file-per-game RuntimeProfile storage with an independent success snapshot. */
 public final class FileRuntimeProfileRepository implements RuntimeProfileRepository {
 
+    // Also serializes compare-and-publish edits across repository instances in this process.
+    static final Object EDIT_LOCK = new Object();
+
     private static final String CURRENT_SUFFIX = ".properties";
     private static final String SUCCESS_SUFFIX = ".last-success.properties";
     private static final int MAX_MAP_ENTRIES = 256;
@@ -78,9 +81,89 @@ public final class FileRuntimeProfileRepository implements RuntimeProfileReposit
         }
     }
 
+    /** Current-format maintenance references only; never validates or repairs launch settings. */
+    public synchronized Set<String> componentReferences(String profileId) throws IOException {
+        File file = fileFor(profileId, CURRENT_SUFFIX);
+        try {
+            Properties properties = load(file);
+            if (parseInt(properties, "schemaVersion") != RuntimeProfile.SCHEMA_VERSION)
+                throw new IOException("unsupported_runtime_profile_schema");
+            if (!profileId.equals(required(properties, "id")))
+                throw new IOException("runtime_profile_id_file_mismatch");
+            RuntimeProfileBinding binding = new RuntimeProfileBinding(profileId,
+                required(properties, "containerId"),
+                GameRuntimeBackendType.fromStorageValue(required(properties, "runtimeBackendType")),
+                required(properties, "winePackage"));
+            Set<String> references = new HashSet<>();
+            addReference(references, binding.getWinePackage());
+            String graphics = required(properties, "graphicsDriver");
+            addReference(references, graphics);
+            addReference(references, required(properties, "dxWrapper"));
+            Map<String, String> environment = referenceMap(properties, "environment");
+            for (String component : referenceMap(properties, "componentVersions").keySet())
+                addReference(references, component);
+            String box = environment.get("GAMES_CUSTOM_BOX64_ID");
+            addReference(references, box);
+            addReference(references, environment.get(com.termux.ui.wine.domain.ZinkComponents.KEY));
+            if (com.termux.ui.wine.domain.OpenGLComponents.usesVirgl(graphics)) {
+                String host = environment.get(com.termux.ui.wine.domain.OpenGLComponents.HOST_KEY);
+                if (host == null || host.isEmpty()) {
+                    if (com.termux.ui.wine.domain.OpenGLComponents.isClient(graphics))
+                        host = com.termux.ui.wine.domain.OpenGLComponents.DEFAULT_HOST;
+                }
+                addReference(references, host);
+            }
+            // These defaults are runtime dependencies, not repairs to invalid profile data.
+            if (box == null || box.isEmpty()) {
+                if (binding.getRuntimeBackendType() == GameRuntimeBackendType.GLIBC_TERMUX_BOX)
+                    addReference(references, com.termux.ui.wine.runtime.NativeBox64Versions.DEFAULT_ID);
+                else if (!binding.getWinePackage().startsWith("rootfs_hangover_"))
+                    addReference(references, com.termux.ui.wine.domain.ProotBox64Versions.DEFAULT_ID);
+            }
+            return Collections.unmodifiableSet(references);
+        } catch (IOException | IllegalArgumentException invalid) {
+            // Unknown ownership must remain a blocking error, never an empty reference set.
+            throw new IOException("runtime_profile_component_references_invalid:" + profileId + ":" +
+                profileFailureReason(invalid), invalid);
+        }
+    }
+
+    private static Map<String, String> referenceMap(Properties properties, String prefix) throws IOException {
+        Map<String, String> result = new LinkedHashMap<>();
+        int size = count(properties, prefix + ".count");
+        Set<String> fields = new HashSet<>();
+        fields.add(prefix + ".count");
+        for (int i = 0; i < size; i++) {
+            String entry = prefix + "." + i;
+            fields.add(entry + ".key");
+            fields.add(entry + ".value");
+            String key = required(properties, entry + ".key");
+            String value = requiredAllowEmpty(properties, entry + ".value");
+            if (result.put(key, value) != null) throw new IOException("duplicate_runtime_profile_key");
+        }
+        for (String field : properties.stringPropertyNames())
+            if (field.startsWith(prefix + ".") && !fields.contains(field))
+                throw new IOException("unknown_runtime_profile_field");
+        return result;
+    }
+
+    private static void addReference(Set<String> references, String value) throws IOException {
+        if (value == null || value.isEmpty()) return;
+        if (!value.matches("[A-Za-z0-9._-]{1,128}") || ".".equals(value) || "..".equals(value))
+            throw new IOException("invalid_component_reference");
+        references.add(value);
+    }
+
     @Override
     public synchronized Optional<RuntimeProfile> find(String profileId) throws IOException {
         return find(profileId, CURRENT_SUFFIX);
+    }
+
+    /** A current-contract, read-only source snapshot; invalid launch fields remain editable. */
+    public RuntimeProfileEditDraft openEditDraft(String profileId) throws IOException {
+        synchronized (EDIT_LOCK) {
+            return new RuntimeProfileEditDraft(fileFor(profileId, CURRENT_SUFFIX), profileId);
+        }
     }
 
     @Override
@@ -90,19 +173,21 @@ public final class FileRuntimeProfileRepository implements RuntimeProfileReposit
     }
 
     @Override
-    public synchronized void save(RuntimeProfile profile) throws IOException {
+    public void save(RuntimeProfile profile) throws IOException {
         save(profile, CURRENT_SUFFIX);
     }
 
     @Override
-    public synchronized void saveLastSuccessful(RuntimeProfile profile) throws IOException {
+    public void saveLastSuccessful(RuntimeProfile profile) throws IOException {
         save(profile, SUCCESS_SUFFIX);
     }
 
     @Override
-    public synchronized void delete(String profileId) throws IOException {
-        deleteFile(fileFor(profileId, CURRENT_SUFFIX));
-        deleteFile(fileFor(profileId, SUCCESS_SUFFIX));
+    public void delete(String profileId) throws IOException {
+        synchronized (EDIT_LOCK) {
+            deleteFile(fileFor(profileId, CURRENT_SUFFIX));
+            deleteFile(fileFor(profileId, SUCCESS_SUFFIX));
+        }
     }
 
     private Optional<RuntimeProfile> find(String profileId, String suffix) throws IOException {
@@ -111,31 +196,63 @@ public final class FileRuntimeProfileRepository implements RuntimeProfileReposit
     }
 
     private void save(RuntimeProfile profile, String suffix) throws IOException {
-        com.termux.ui.wine.domain.ZinkComponents.selected(profile);
-        com.termux.ui.wine.domain.VortekComponents.validateCombination(profile);
-        ensureDirectory();
-        File target = fileFor(profile.getId(), suffix);
-        File temporary = new File(directory, profile.getId() + suffix + ".tmp");
-        Properties properties = encode(profile);
-        try (FileOutputStream output = new FileOutputStream(temporary)) {
-            properties.store(output, null);
-            output.getFD().sync();
-        } catch (IOException error) {
-            temporary.delete();
-            throw error;
-        }
-        if (!temporary.renameTo(target)) {
-            temporary.delete();
-            throw new IOException("runtime_profile_publish_failed");
+        synchronized (EDIT_LOCK) {
+            com.termux.ui.wine.domain.ZinkComponents.selected(profile);
+            com.termux.ui.wine.domain.VortekComponents.validateCombination(profile);
+            ensureDirectory();
+            File target = fileFor(profile.getId(), suffix);
+            File temporary = new File(directory, profile.getId() + suffix + ".tmp");
+            Properties properties = encode(profile);
+            try (FileOutputStream output = new FileOutputStream(temporary)) {
+                properties.store(output, null);
+                output.getFD().sync();
+            } catch (IOException error) {
+                temporary.delete();
+                throw error;
+            }
+            if (!temporary.renameTo(target)) {
+                temporary.delete();
+                throw new IOException("runtime_profile_publish_failed");
+            }
         }
     }
 
     private RuntimeProfile read(File file, String suffix) throws IOException {
-        Properties properties = new Properties();
-        try (FileInputStream input = new FileInputStream(file)) {
-            try { properties.load(input); }
-            catch (IllegalArgumentException malformed) { throw new IOException("invalid_runtime_profile", malformed); }
+        try {
+            return decode(file, suffix);
+        } catch (IOException | IllegalArgumentException invalid) {
+            String id = file.getName().substring(0, file.getName().length() - suffix.length());
+            if (!id.matches("[A-Za-z0-9._-]{1,128}")) id = "unknown";
+            throw new IOException("invalid_runtime_profile:" + id + ":" + profileFailureReason(invalid), invalid);
         }
+    }
+
+    private static Properties load(File file) throws IOException {
+        Properties properties = new Properties();
+        try (FileInputStream input = new FileInputStream(file)) { properties.load(input); }
+        catch (IllegalArgumentException malformed) { throw new IOException("malformed_properties", malformed); }
+        return properties;
+    }
+
+    static String profileFailureReason(Throwable error) {
+        String reason = error.getMessage();
+        if (reason != null && (reason.matches("(?:missing_runtime_profile_field|invalid_runtime_profile_field):[A-Za-z0-9_.]+") ||
+                Arrays.asList("zink_selection_invalid", "virgl_host_selection_invalid", "invalid_wine_virtual_desktop",
+                    "malformed_properties", "unsupported_runtime_profile_schema", "runtime_profile_id_file_mismatch",
+                    "unknown_runtime_profile_field", "duplicate_runtime_profile_key", "invalid_runtime_profile_count",
+                    "invalid_component_reference").contains(reason))) return reason;
+        return error instanceof IOException ? "io_error" : "validation_failed";
+    }
+
+    private RuntimeProfile decode(File file, String suffix) throws IOException {
+        RuntimeProfile profile = decodeProperties(load(file));
+        if (!file.getName().equals(profile.getId() + suffix)) {
+            throw new IOException("runtime_profile_id_file_mismatch");
+        }
+        return profile;
+    }
+
+    static RuntimeProfile decodeProperties(Properties properties) throws IOException {
         int environmentCount = count(properties, "environment.count");
         int componentCount = count(properties, "componentVersions.count");
         int schema = parseInt(properties, "schemaVersion");
@@ -145,8 +262,7 @@ public final class FileRuntimeProfileRepository implements RuntimeProfileReposit
         requireExactKeys(properties, environmentCount, componentCount, schema);
         Map<String, String> environment = readMap(properties, "environment", environmentCount);
         Map<String, String> components = readMap(properties, "componentVersions", componentCount);
-        try {
-            RuntimeProfile profile = new RuntimeProfile(required(properties, "id"),
+        RuntimeProfile profile = new RuntimeProfile(required(properties, "id"),
                 required(properties, "winePackage"), required(properties, "graphicsDriver"),
                 required(properties, "dxWrapper"), required(properties, "audioDriver"),
                 required(properties, "resolution"), required(properties, "box64Preset"),
@@ -161,13 +277,31 @@ public final class FileRuntimeProfileRepository implements RuntimeProfileReposit
                 schema >= 3 ? requiredAllowEmpty(properties, "rootfsPackage") : "",
                 schema >= 4 ? required(properties, "containerId") : "default",
                 inputApi(properties, "xinputEnabled"), inputApi(properties, "dinputEnabled"));
-            if (!file.getName().equals(profile.getId() + suffix)) {
-                throw new IOException("runtime_profile_id_file_mismatch");
+        return profile;
+    }
+
+    static RuntimeProfileBinding validateEditStructure(Properties properties, String id) throws IOException {
+        if (parseInt(properties, "schemaVersion") != RuntimeProfile.SCHEMA_VERSION)
+            throw new IOException("unsupported_runtime_profile_schema");
+        if (!id.equals(required(properties, "id"))) throw new IOException("runtime_profile_id_file_mismatch");
+        RuntimeProfileBinding binding = new RuntimeProfileBinding(id, required(properties, "containerId"),
+            GameRuntimeBackendType.fromStorageValue(required(properties, "runtimeBackendType")),
+            required(properties, "winePackage"));
+        String rootfs = requiredAllowEmpty(properties, "rootfsPackage");
+        if (binding.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT
+                ? !rootfs.matches("[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}")
+                : !rootfs.isEmpty()) throw new IOException("invalid_runtime_profile_field:rootfsPackage");
+        requireExactKeys(properties, count(properties, "environment.count"),
+            count(properties, "componentVersions.count"), RuntimeProfile.SCHEMA_VERSION);
+        // Keys/counts describe structure. Missing or empty values are editable fields.
+        for (String prefix : Arrays.asList("environment", "componentVersions")) {
+            Set<String> keys = new HashSet<>();
+            for (int i = 0; i < count(properties, prefix + ".count"); i++) {
+                String key = required(properties, prefix + "." + i + ".key");
+                if (!keys.add(key)) throw new IOException("duplicate_runtime_profile_key");
             }
-            return profile;
-        } catch (IllegalArgumentException error) {
-            throw new IOException("invalid_runtime_profile", error);
         }
+        return binding;
     }
 
     private static Properties encode(RuntimeProfile profile) {

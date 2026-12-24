@@ -1,0 +1,9 @@
+schema: review_findings_v1
+change_id: allow-edit-invalid-runtime-profile
+review_type: DirectPlanningSelfReview
+independent_review: false
+decision: ReadyForUserConfirmation
+findings: []
+implementation_review: code-review-findings.yaml
+user_approval: Approved_本轮批准实施
+strict_gate: Unavailable_MissingInfrastructure

@@ -45,6 +45,7 @@ import com.termux.ui.wine.api.RuntimeWarmup;
 import com.termux.ui.wine.data.FileGameRepository;
 import com.termux.ui.wine.data.FileRuntimeProfileRepository;
 import com.termux.ui.wine.data.RuntimeProfileRepository;
+import com.termux.ui.wine.data.RuntimeProfileEditDraft;
 import com.termux.ui.wine.domain.Game;
 import com.termux.ui.wine.domain.GameContainer;
 import com.termux.ui.wine.domain.GameRuntimeBackendType;
@@ -107,7 +108,6 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     private Game game;
     private Game gameBaseline;
     private RuntimeProfile baseline;
-    private RuntimeProfile profile;
     private Page page = Page.ROOT;
     private Page choiceParent = Page.ROOT;
     private String choiceKey;
@@ -137,6 +137,8 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     private Intent restoredComponentSelection;
     private Bundle restoredDraft;
     @Nullable private Boolean virtualDesktopDraft;
+    @Nullable private RuntimeProfileEditDraft editSource;
+    @Nullable private String loadFailure;
 
     private enum Page {
         ROOT, GENERAL, BASE, WINE, LIBRARIES, ENVIRONMENT, FOLDERS, ADVANCED, GRAPHICS, TURNIP_ZINK, VIRGL, DIRECTX, CHOICE, CORES
@@ -265,7 +267,9 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         saveFab.setElevation(0f);
         saveFab.setTranslationZ(0f);
         saveFab.setVisibility(View.GONE);
-        saveFab.setOnClickListener(view -> saveAndFinish());
+        saveFab.setOnClickListener(view -> {
+            saveAndFinish();
+        });
         saveFabParams = new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
         saveFabParams.gravity = Gravity.BOTTOM | Gravity.END;
@@ -287,6 +291,9 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     }
 
     private void load() {
+        loadFailure = null;
+        progressHost.setVisibility(View.VISIBLE);
+        optionsScroll.setVisibility(View.GONE);
         ioExecutor.execute(() -> {
             try {
                 com.termux.ui.wine.api.ActiveWineInstallation installation =
@@ -297,6 +304,8 @@ public final class GameRuntimeOptionsView extends LinearLayout {
                     });
                     return;
                 }
+                // Decode ownership before any process/prefix operation. Launch fields may be invalid.
+                RuntimeProfileEditDraft source = ((FileRuntimeProfileRepository) profileRepository).openEditDraft(gameId);
                 com.termux.ui.wine.runtime.RuntimeEditingStop.game(getContext().getFilesDir(),
                     LocalGames.requireHost(getContext()), gameId);
                 try (InputStream input = getContext().getAssets().open("termux-app-packages/index-v1.json")) {
@@ -304,22 +313,21 @@ public final class GameRuntimeOptionsView extends LinearLayout {
                 }
                 Optional<Game> foundGame = gameRepository.find(gameId);
                 if (!foundGame.isPresent()) throw new IOException("game_not_found");
-                RuntimeProfile loaded = profileRepository.find(gameId).orElseThrow(() -> new IOException("runtime_profile_missing"));
+                RuntimeProfile loaded = source.getOriginalProfile().orElse(null);
                 List<CustomRuntimeComponent> entries = customComponents.list();
                 List<RuntimeComponentVariant> variants = new ArrayList<>();
                 for (CustomRuntimeComponent.Kind kind : CustomRuntimeComponent.Kind.values()) {
-                    variants.addAll(LocalGames.requireHost(getContext()).listInstalledRuntimeComponentVariants(kind, loaded.getRuntimeBackendType()));
+                    variants.addAll(LocalGames.requireHost(getContext()).listInstalledRuntimeComponentVariants(kind, source.getBinding().getRuntimeBackendType()));
                 }
                 post(() -> {
                     if (destroyed) return;
                     game = foundGame.get();
                     gameBaseline = game;
+                    editSource = source;
                     baseline = loaded;
-                    profile = loaded;
+                    restoreEditorDraft();
                     applyRestoredDraft();
-                    if (virtualDesktopDraft != null) {
-                        profile = profile.withVirtualDesktopEnabled(virtualDesktopDraft);
-                    }
+                    if (virtualDesktopDraft != null) setVirtualDesktopEnabled(virtualDesktopDraft);
                     customEntries = entries;
                     installedVariants = variants;
                     progressHost.setVisibility(View.GONE);
@@ -335,8 +343,10 @@ public final class GameRuntimeOptionsView extends LinearLayout {
             } catch (IOException | RuntimeException error) {
                 post(() -> {
                     if (!destroyed) {
-                        Toast.makeText(getContext(), R.string.local_game_runtime_load_failed, Toast.LENGTH_LONG).show();
-                        close();
+                        loadFailure = safeLoadFailure(error);
+                        progressHost.setVisibility(View.GONE);
+                        optionsScroll.setVisibility(View.VISIBLE);
+                        render();
                     }
                 });
             }
@@ -345,11 +355,12 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     private void render() {
         if (destroyed) return;
+        if (loadFailure != null || editSource == null) { renderUnavailable(); return; }
         if (renderedRoute != null && !restoringScroll) pageScroll.putInt(renderedRoute, optionsScroll.getScrollY());
         content.removeAllViews();
         choices.clear();
         backendSubtitle.setText(getContext().getString(R.string.local_game_runtime_backend_subtitle,
-            runtimeBackendLabel(profile.getRuntimeBackendType())));
+            runtimeBackendLabel(editSource.getRuntimeBackendType())));
         backendSubtitle.setVisibility(View.VISIBLE);
         if (page == Page.CHOICE) renderChoicePage();
         else if (page == Page.CORES) renderCorePage();
@@ -366,6 +377,75 @@ public final class GameRuntimeOptionsView extends LinearLayout {
                 restoringScroll = false;
             }
         });
+    }
+
+    private static String safeLoadFailure(Throwable error) {
+        String message = error.getMessage();
+        return message != null && message.matches("[A-Za-z0-9_.:-]{1,200}")
+            ? message : "runtime_profile_unreadable";
+    }
+
+    private void renderUnavailable() {
+        content.removeAllViews();
+        pageTitle(game == null ? s(R.string.local_game_runtime_title_default)
+            : getContext().getString(R.string.local_game_runtime_title_root, game.getName()));
+        backendSubtitle.setVisibility(View.GONE);
+        saveFab.setVisibility(View.GONE);
+        addHint(getContext().getString(R.string.local_game_profile_repair_unavailable,
+            loadFailure == null ? "runtime_profile_missing" : loadFailure));
+        addRow(s(R.string.local_game_profile_repair_retry), "", true, view -> {
+            restoredDraft = null;
+            virtualDesktopDraft = null;
+            restoredComponentSelection = null;
+            page = Page.ROOT;
+            editSource = null;
+            load();
+        });
+    }
+
+    private void saveEditorState(Bundle state) {
+        if (editSource == null) return;
+        state.putString("editSourceToken", editSource.sourceToken());
+        Bundle fields = new Bundle();
+        for (String field : editSource.fields()) {
+            String value = editSource.get(field);
+            if (value != null) fields.putString(field, value);
+        }
+        state.putBundle("draftFields", fields);
+        state.putBundle("draftEnvironment", mapBundle(editSource.getEnvironment()));
+    }
+
+    private void restoreEditorDraft() {
+        if (restoredDraft == null || editSource == null || !restoredDraft.containsKey("editSourceToken")) return;
+        if (!editSource.sourceToken().equals(restoredDraft.getString("editSourceToken"))) {
+            loadFailure = "runtime_profile_edit_conflict";
+            return;
+        }
+        Bundle environment = restoredDraft.getBundle("draftEnvironment");
+        if (environment != null) {
+            Map<String, String> entries = new LinkedHashMap<>();
+            for (String key : environment.keySet()) entries.put(key, environment.getString(key));
+            editSource.setEnvironment(entries);
+        }
+        Bundle fields = restoredDraft.getBundle("draftFields");
+        if (fields != null) for (String field : editSource.fields())
+            if (fields.containsKey(field)) editSource.set(field, fields.getString(field));
+    }
+
+    private boolean isHangover() {
+        return editSource.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT
+            && editSource.getWinePackage().startsWith("rootfs_hangover_");
+    }
+
+    private void addFieldError(String field) {
+        String error = editSource.fieldError(field);
+        if (error != null) {
+            TextView hint = text(error.equals("required") ? s(R.string.local_game_profile_repair_required) : error,
+                13, R.color.local_games_on_surface_secondary);
+            hint.setTag("field-error:" + field);
+            hint.setPadding(dp(4), dp(2), dp(4), dp(8));
+            content.addView(hint);
+        }
     }
 
     private void renderPage(Page target) {
@@ -439,11 +519,16 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         pageTitle(getContext().getString(R.string.local_game_runtime_title_root, game.getName()));
         addMenu(s(R.string.local_game_runtime_menu_general), workingDirectoryDisplay() + " · " + executableDisplay(), Page.GENERAL);
         addComponentVersionRow(s(R.string.local_game_runtime_common_wine_package), CustomRuntimeComponent.Kind.WINE,
-            profile.getWinePackage(), lockedRootfsTranslator());
-        if (HangoverEmulationMode.appliesTo(profile)) {
+            editSource.getWinePackage(), lockedRootfsTranslator());
+        if (isHangover()) {
             HangoverEmulationMode[] modes = HangoverEmulationMode.values();
             int selectedMode = -1;
-            try { selectedMode = HangoverEmulationMode.selected(profile).ordinal(); }
+            try {
+                String mode = option(HangoverEmulationMode.ENVIRONMENT_KEY);
+                if (mode.isEmpty()) selectedMode = 0;
+                else for (int i = 0; i < modes.length; i++)
+                    if (modes[i].getStorageValue().equals(mode)) selectedMode = i;
+            }
             catch (IllegalArgumentException invalidMode) {
                 // Show no selection so a manually edited invalid value can be corrected here.
             }
@@ -452,15 +537,15 @@ public final class GameRuntimeOptionsView extends LinearLayout {
                     setOption(HangoverEmulationMode.ENVIRONMENT_KEY, modes[which].getStorageValue()));
             addReadOnly(s(R.string.local_game_runtime_hangover_64bit), "FEX (ARM64EC)");
         }
-        addMenu(s(R.string.local_game_runtime_menu_common), resolutionLabel(profile.getResolution()) + " · "
-            + componentLabel(profile.getGraphicsDriver()) + " · " + componentLabel(profile.getDxWrapper()), Page.BASE);
+        addMenu(s(R.string.local_game_runtime_menu_common), resolutionLabel(editSource.getResolution()) + " · "
+            + componentLabel(editSource.getGraphicsDriver()) + " · " + componentLabel(editSource.getDxWrapper()), Page.BASE);
         addMenu(s(R.string.local_game_runtime_menu_wine), s(R.string.local_game_runtime_menu_wine_summary), Page.WINE);
         addMenu(s(R.string.local_game_runtime_menu_libraries),
             s(R.string.local_game_runtime_menu_libraries_summary), Page.LIBRARIES);
-        addMenu(s(R.string.local_game_runtime_menu_environment), profile.getEnvironment().isEmpty()
+        addMenu(s(R.string.local_game_runtime_menu_environment), editSource.getEnvironment().isEmpty()
             ? s(R.string.local_game_runtime_env_none)
             : getResources().getQuantityString(R.plurals.local_game_runtime_env_count,
-                profile.getEnvironment().size(), profile.getEnvironment().size()), Page.ENVIRONMENT);
+                editSource.getEnvironment().size(), editSource.getEnvironment().size()), Page.ENVIRONMENT);
         addMenu(s(R.string.local_game_runtime_menu_folders), s(R.string.local_game_runtime_menu_folders_summary), Page.FOLDERS);
         addMenu(s(R.string.local_game_runtime_menu_advanced), s(R.string.local_game_runtime_menu_advanced_summary), Page.ADVANCED);
     }
@@ -629,29 +714,33 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     private void renderBase() {
         pageTitle(s(R.string.local_game_runtime_menu_common));
         String[] resolutions = com.termux.ui.wine.runtime.WineDisplayPolicy.resolutions(
-            profile.getResolution(), getResources().getStringArray(com.termux.x11.R.array.displayResolution));
+            editSource.getResolution(), getResources().getStringArray(com.termux.x11.R.array.displayResolution));
         String[] resolutionLabels = new String[resolutions.length];
         for (int i = 0; i < resolutions.length; i++) resolutionLabels[i] = resolutionLabel(resolutions[i]);
         addChoice("resolution", s(R.string.local_game_runtime_common_resolution), resolutionLabels,
-            indexOf(resolutions, profile.getResolution()), which -> {
+            indexOf(resolutions, editSource.getResolution()), which -> {
             String value = resolutions[which];
-            replace(profile.getWinePackage(), profile.getGraphicsDriver(), profile.getDxWrapper(),
-                profile.getAudioDriver(), value, profile.getBox64Preset(), profile.getEnvironment(),
-                profile.getInputProfileId(), profile.getLaunchExecutionMode());
+            replace(editSource.getWinePackage(), editSource.getGraphicsDriver(), editSource.getDxWrapper(),
+                editSource.getAudioDriver(), value, editSource.getBox64Preset(), editSource.getEnvironment(),
+                editSource.getInputProfileId(), editSource.getLaunchExecutionMode());
         });
-        if (com.termux.ui.wine.runtime.WineDisplayPolicy.NATIVE.equals(profile.getResolution()))
+        addFieldError("resolution");
+        if (com.termux.ui.wine.runtime.WineDisplayPolicy.NATIVE.equals(editSource.getResolution()))
             addReadOnly(s(R.string.local_game_runtime_common_resolution), s(R.string.wine_resolution_native_hint));
-        boolean rootfs = profile.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT;
-        addRow(s(R.string.local_game_runtime_common_graphics_driver), componentLabel(profile.getGraphicsDriver()), true,
+        boolean rootfs = editSource.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT;
+        addRow(s(R.string.local_game_runtime_common_graphics_driver), componentLabel(editSource.getGraphicsDriver()), true,
             view -> { page = Page.GRAPHICS; render(); });
-        addRow(s(R.string.local_game_runtime_common_dx), componentLabel(profile.getDxWrapper()), true,
+        addFieldError("graphicsDriver");
+        addRow(s(R.string.local_game_runtime_common_dx), componentLabel(editSource.getDxWrapper()), true,
             view -> { page = Page.DIRECTX; render(); });
+        addFieldError("dxWrapper");
         addComponentVersionRow(s(R.string.local_game_runtime_common_wine_package), CustomRuntimeComponent.Kind.WINE,
-            profile.getWinePackage(), rootfs ? lockedRootfsTranslator() : null);
-        addChoice("audio", s(R.string.local_game_runtime_common_audio_driver), withCurrent(profile.getAudioDriver(), "alsa", "pulseaudio"), profile.getAudioDriver(),
-            value -> replace(profile.getWinePackage(), profile.getGraphicsDriver(), profile.getDxWrapper(),
-                value, profile.getResolution(), profile.getBox64Preset(), profile.getEnvironment(),
-                profile.getInputProfileId(), profile.getLaunchExecutionMode()));
+            editSource.getWinePackage(), rootfs ? lockedRootfsTranslator() : null);
+        addChoice("audio", s(R.string.local_game_runtime_common_audio_driver), withCurrent(editSource.getAudioDriver(), "alsa", "pulseaudio"), editSource.getAudioDriver(),
+            value -> replace(editSource.getWinePackage(), editSource.getGraphicsDriver(), editSource.getDxWrapper(),
+                value, editSource.getResolution(), editSource.getBox64Preset(), editSource.getEnvironment(),
+                editSource.getInputProfileId(), editSource.getLaunchExecutionMode()));
+        addFieldError("audioDriver");
         addChoice("fps", s(R.string.local_game_runtime_common_show_fps),
             labels(s(R.string.local_game_runtime_common_off), s(R.string.local_game_runtime_common_on)), "1".equals(option("GAMES_SHOW_FPS")) ? 1 : 0,
             which -> setOption("GAMES_SHOW_FPS", which == 1 ? "1" : "0"));
@@ -676,7 +765,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         addChoice("font", s(R.string.local_game_runtime_wine_font), labels("Tahoma", "Arial", "Segoe UI"),
             choiceIndex(option("GAMES_WINE_FONT"), "Tahoma", "Arial", "Segoe UI"),
             which -> setOption("GAMES_WINE_FONT", labels("Tahoma", "Arial", "Segoe UI")[which]));
-        if (profile.getRuntimeBackendType() == GameRuntimeBackendType.GLIBC_TERMUX_BOX) {
+        if (editSource.getRuntimeBackendType() == GameRuntimeBackendType.GLIBC_TERMUX_BOX) {
             View repair = FrostedMenuRow.add(getContext(), content, s(R.string.wine_font_repair),
                 "", 1, true, view -> confirmFontRepair());
             androidx.appcompat.widget.TooltipCompat.setTooltipText(repair, s(R.string.wine_font_repair_tooltip));
@@ -739,6 +828,16 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         addDllChoice("DirectPlay", "GAMES_DLL_DPLAY");
         addControllerDllChoice("DirectInput", "GAMES_DLL_DINPUT");
         addControllerDllChoice("XInput", "GAMES_DLL_XINPUT");
+        addInputApiChoice("xinputEnabled", R.string.local_game_runtime_enable_xinput);
+        addInputApiChoice("dinputEnabled", R.string.local_game_runtime_enable_dinput);
+    }
+
+    private void addInputApiChoice(String field, int label) {
+        String value = editSource.get(field);
+        addChoice(field, s(label), labels(s(R.string.local_game_runtime_common_off),
+            s(R.string.local_game_runtime_common_on)), "false".equals(value) ? 0 : "true".equals(value) ? 1 : -1,
+            which -> { editSource.set(field, which == 1 ? "true" : "false"); listener.onRuntimeOptionsChanged(); });
+        addFieldError(field);
     }
 
     private void renderFolders() {
@@ -749,8 +848,9 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     private void renderEnvironment() {
         pageTitle(s(R.string.local_game_runtime_page_environment));
-        for (Map.Entry<String, String> entry : profile.getEnvironment().entrySet()) {
+        for (Map.Entry<String, String> entry : editSource.getEnvironment().entrySet()) {
             addEnvironmentEntry(entry.getKey(), entry.getValue());
+            addFieldError("environment:" + entry.getKey());
         }
         addRow(s(R.string.local_game_runtime_env_add_row), "", true, view -> showAddEnvironmentVariable());
     }
@@ -819,18 +919,18 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     /** Applies the embedded browser selection only to the current editor draft. */
     public void restoreComponentSelection(Intent data) {
-        if (profile == null) { restoredComponentSelection = data; return; }
+        if (editSource == null) { restoredComponentSelection = data; return; }
         try {
             GameRuntimeBackendType backend = GameRuntimeBackendType.fromStorageValue(
                 data.getStringExtra(RuntimeComponentVersionsActivity.EXTRA_BACKEND));
             CustomRuntimeComponent.Kind kind = CustomRuntimeComponent.Kind.valueOf(
                 data.getStringExtra(RuntimeComponentVersionsActivity.EXTRA_KIND));
             String id = data.getStringExtra(RuntimeComponentVersionsActivity.EXTRA_SELECTION_ID);
-            if (id == null || backend != profile.getRuntimeBackendType()) throw new IllegalArgumentException("component_scope_mismatch");
+            if (id == null || backend != editSource.getRuntimeBackendType()) throw new IllegalArgumentException("component_scope_mismatch");
             switch (kind) {
                 case WINE:
-                    replace(id, profile.getGraphicsDriver(), profile.getDxWrapper(), profile.getAudioDriver(),
-                        profile.getResolution(), profile.getBox64Preset(), profile.getEnvironment(), profile.getInputProfileId(), profile.getLaunchExecutionMode()); break;
+                    replace(id, editSource.getGraphicsDriver(), editSource.getDxWrapper(), editSource.getAudioDriver(),
+                        editSource.getResolution(), editSource.getBox64Preset(), editSource.getEnvironment(), editSource.getInputProfileId(), editSource.getLaunchExecutionMode()); break;
                 case DXVK: case VKD3D: case WINED3D:
                     selectDx(id); break;
                 case VIRGL_HOST: setOption(com.termux.ui.wine.domain.OpenGLComponents.HOST_KEY, id); break;
@@ -856,7 +956,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
             @Nullable RuntimeTranslator locked,
             @Nullable com.termux.ui.wine.domain.DxvkFamily family) {
         Intent intent = RuntimeComponentVersionsActivity.createSelectIntent(
-            getContext(), kind, profile.getRuntimeBackendType(), current, locked);
+            getContext(), kind, editSource.getRuntimeBackendType(), current, locked);
         if (family != null) intent.putExtra(RuntimeComponentVersionsActivity.EXTRA_DXVK_FAMILY, family.name());
         browserRequest = intent;
         browserState = null;
@@ -905,7 +1005,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
             try {
                 List<CustomRuntimeComponent> entries = customComponents.list();
                 List<RuntimeComponentVariant> variants = LocalGames.requireHost(getContext())
-                    .listInstalledRuntimeComponentVariants(kind, profile.getRuntimeBackendType());
+                    .listInstalledRuntimeComponentVariants(kind, editSource.getRuntimeBackendType());
                 post(() -> {
                     if (destroyed) return;
                     customEntries = entries;
@@ -924,29 +1024,28 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     /** Keep editor changes in Activity state, never in the saved runtime configuration. */
     @Nullable public Bundle saveDraftState() {
-        if (profile == null || game == null) {
+        if (editSource == null || game == null) {
             Bundle pending = restoredDraft == null ? new Bundle() : new Bundle(restoredDraft);
+            saveEditorState(pending);
             if (virtualDesktopDraft != null) pending.putBoolean("virtualDesktopEnabled", virtualDesktopDraft);
             if (restoredComponentSelection != null) pending.putParcelable("pendingComponentSelection", restoredComponentSelection);
             return pending;
         }
         Bundle state = new Bundle();
-        state.putBoolean("virtualDesktopEnabled", profile.isVirtualDesktopEnabled());
+        saveEditorState(state);
+        state.putBoolean("virtualDesktopEnabled", editSource.isVirtualDesktopEnabled());
         if (restoredComponentSelection != null) state.putParcelable("pendingComponentSelection", restoredComponentSelection);
         state.putString("game", gameId);
-        state.putString("backend", profile.getRuntimeBackendType().getStorageValue());
-        state.putString("container", profile.getContainerId());
-        state.putString("wine", profile.getWinePackage());
-        state.putString("graphics", profile.getGraphicsDriver());
-        state.putString("dx", profile.getDxWrapper());
-        state.putString("audio", profile.getAudioDriver());
-        state.putString("resolution", profile.getResolution());
-        state.putString("box64", profile.getBox64Preset());
-        state.putString("input", profile.getInputProfileId());
-        state.putBoolean("xinputEnabled", profile.isXinputEnabled());
-        state.putBoolean("dinputEnabled", profile.isDinputEnabled());
-        state.putString("execution", profile.getLaunchExecutionMode().name());
-        state.putBundle("environment", mapBundle(profile.getEnvironment()));
+        state.putString("backend", editSource.getRuntimeBackendType().getStorageValue());
+        state.putString("container", editSource.getContainerId());
+        state.putString("wine", editSource.getWinePackage());
+        state.putString("graphics", editSource.getGraphicsDriver());
+        state.putString("dx", editSource.getDxWrapper());
+        state.putString("audio", editSource.getAudioDriver());
+        state.putString("resolution", editSource.getResolution());
+        state.putString("box64", editSource.getBox64Preset());
+        state.putString("input", editSource.getInputProfileId());
+        state.putBundle("environment", mapBundle(editSource.getEnvironment()));
         state.putString("name", game.getName());
         state.putString("rootUri", game.getRootUri());
         state.putString("executable", game.getExecutable());
@@ -967,23 +1066,26 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     /** Carries the main editor's switch into the same save transaction as runtime edits. */
     public void setVirtualDesktopEnabled(boolean enabled) {
         virtualDesktopDraft = enabled;
-        if (profile != null) {
-            profile = profile.withVirtualDesktopEnabled(enabled);
+        if (editSource != null) {
+            Map<String, String> environment = new LinkedHashMap<>(editSource.getEnvironment());
+            if (!enabled) environment.put(RuntimeProfile.VIRTUAL_DESKTOP_ENV, "0");
+            else if (!editSource.isVirtualDesktopEnabled()) environment.remove(RuntimeProfile.VIRTUAL_DESKTOP_ENV);
+            editSource.setEnvironment(environment);
             listener.onRuntimeOptionsChanged();
         }
     }
 
     public void restoreDraftState(@Nullable Bundle state) {
         restoredDraft = state;
-        if (state != null && state.containsKey("pendingComponentSelection")) {
+        if (state != null && state.containsKey("pendingComponentSelection"))
             restoredComponentSelection = state.getParcelable("pendingComponentSelection");
-        }
-        if (state != null && state.containsKey("virtualDesktopEnabled")) {
+        if (state != null && state.containsKey("virtualDesktopEnabled"))
             virtualDesktopDraft = state.getBoolean("virtualDesktopEnabled");
-        }
-        if (profile != null && game != null) {
+        if (editSource != null && game != null) {
+            restoreEditorDraft();
+            if (loadFailure != null) { render(); return; }
             applyRestoredDraft();
-            if (virtualDesktopDraft != null) profile = profile.withVirtualDesktopEnabled(virtualDesktopDraft);
+            if (virtualDesktopDraft != null) setVirtualDesktopEnabled(virtualDesktopDraft);
             render();
             if (restoredComponentSelection != null) {
                 Intent selection = restoredComponentSelection;
@@ -997,16 +1099,8 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         Bundle state = restoredDraft;
         restoredDraft = null;
         if (state == null || !gameId.equals(state.getString("game"))
-            || !profile.getRuntimeBackendType().getStorageValue().equals(state.getString("backend"))
-            || !profile.getContainerId().equals(state.getString("container"))) return;
-        Map<String, String> environment = new java.util.LinkedHashMap<>();
-        Bundle savedEnvironment = state.getBundle("environment");
-        if (savedEnvironment != null) for (String key : savedEnvironment.keySet())
-            environment.put(key, savedEnvironment.getString(key));
-        profile = profile.withInputApis(state.getBoolean("xinputEnabled"), state.getBoolean("dinputEnabled"));
-        replace(state.getString("wine"), state.getString("graphics"), state.getString("dx"),
-            state.getString("audio"), state.getString("resolution"), state.getString("box64"),
-            environment, state.getString("input"), LaunchExecutionMode.valueOf(state.getString("execution")));
+            || !editSource.getRuntimeBackendType().getStorageValue().equals(state.getString("backend"))
+            || !editSource.getContainerId().equals(state.getString("container"))) return;
         game = new Game(game.getId(), state.getString("name"),
             state.getString("rootUri", game.getRootUri()), state.getString("executable", game.getExecutable()),
             state.getString("directory"), LaunchArguments.parse(state.getString("arguments")),
@@ -1021,8 +1115,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         browserState = state.getBundle("componentBrowserState");
         page = restoredPage(state.getString("page"), Page.ROOT);
         choiceParent = restoredPage(state.getString("choiceParent"), Page.ROOT);
-        if (choiceParent != Page.ROOT && choiceParent != Page.BASE && choiceParent != Page.WINE
-            && choiceParent != Page.LIBRARIES && choiceParent != Page.ADVANCED) choiceParent = Page.ROOT;
+
         choiceKey = state.getString("choiceKey");
         coreKey = state.getString("coreKey");
         pendingCores = state.getBooleanArray("pendingCores");
@@ -1054,50 +1147,51 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     }
 
     private boolean usesVulkanWrapper() {
-        String dx = profile.getDxWrapper();
+        String dx = editSource.getDxWrapper();
         return !com.termux.ui.wine.domain.OpenGLComponents.usesWineD3d(dx);
     }
 
     private void renderGraphicsFamily() {
         pageTitle(s(R.string.local_game_runtime_common_graphics_driver));
-        boolean rootfs = profile.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT;
-        addRow(s(R.string.component_turnip_zink), com.termux.ui.wine.domain.TurnipComponents.uses(profile.getGraphicsDriver())
-                ? componentLabel(profile.getGraphicsDriver()) : "",
+        boolean rootfs = editSource.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT;
+        addRow(s(R.string.component_turnip_zink), com.termux.ui.wine.domain.TurnipComponents.uses(editSource.getGraphicsDriver())
+                ? componentLabel(editSource.getGraphicsDriver()) : "",
             true, view -> { page = Page.TURNIP_ZINK; render(); });
-        addRow("Vortek", com.termux.ui.wine.domain.VortekComponents.uses(profile.getGraphicsDriver())
-            ? componentLabel(profile.getGraphicsDriver()) : "", true,
+        addRow("Vortek", com.termux.ui.wine.domain.VortekComponents.uses(editSource.getGraphicsDriver())
+            ? componentLabel(editSource.getGraphicsDriver()) : "", true,
             view -> openVersions(CustomRuntimeComponent.Kind.VORTEK,
-                com.termux.ui.wine.domain.VortekComponents.uses(profile.getGraphicsDriver()) ? profile.getGraphicsDriver() : "", null));
+                com.termux.ui.wine.domain.VortekComponents.uses(editSource.getGraphicsDriver()) ? editSource.getGraphicsDriver() : "", null));
         androidx.appcompat.widget.TooltipCompat.setTooltipText(content.getChildAt(content.getChildCount() - 1),
             s(R.string.component_vortek_tooltip));
-        addRow("VirGL", com.termux.ui.wine.domain.OpenGLComponents.usesVirgl(profile.getGraphicsDriver())
-            ? componentLabel(profile.getGraphicsDriver()) : "", true, view -> { page = Page.VIRGL; render(); });
+        addRow("VirGL", com.termux.ui.wine.domain.OpenGLComponents.usesVirgl(editSource.getGraphicsDriver())
+            ? componentLabel(editSource.getGraphicsDriver()) : "", true, view -> { page = Page.VIRGL; render(); });
         if (rootfs) FrostedMenuRow.addChoice(getContext(), content, "LLVMpipe", null,
-            "rootfs-llvmpipe".equals(profile.getGraphicsDriver()), view -> selectGraphics("rootfs-llvmpipe", true));
+            "rootfs-llvmpipe".equals(editSource.getGraphicsDriver()), view -> selectGraphics("rootfs-llvmpipe", true));
     }
 
     private void renderVirglFamily() {
         pageTitle("VirGL");
         String client = com.termux.ui.activity.RuntimeComponentVersions.selectionForKind(
-            CustomRuntimeComponent.Kind.VIRGL_CLIENT, profile.getGraphicsDriver());
+            CustomRuntimeComponent.Kind.VIRGL_CLIENT, editSource.getGraphicsDriver());
         addRow(s(R.string.component_virgl_client), client.isEmpty() ? "" : componentLabel(client), true,
-            view -> openVersions(CustomRuntimeComponent.Kind.VIRGL_CLIENT, profile.getGraphicsDriver(), null));
-        String host = com.termux.ui.wine.domain.OpenGLComponents.host(profile);
+            view -> openVersions(CustomRuntimeComponent.Kind.VIRGL_CLIENT, editSource.getGraphicsDriver(), null));
+        String host = option(com.termux.ui.wine.domain.OpenGLComponents.HOST_KEY);
         addRow(s(R.string.component_virgl_host), host.isEmpty() ? s(R.string.component_environment_builtin) : componentLabel(host), true,
             view -> openVersions(CustomRuntimeComponent.Kind.VIRGL_HOST, host, null));
     }
 
     private void renderTurnipZinkFamily() {
         pageTitle(s(R.string.component_turnip_zink));
-        boolean turnip = com.termux.ui.wine.domain.TurnipComponents.uses(profile.getGraphicsDriver());
-        addRow(s(R.string.component_turnip_vulkan), turnip ? componentLabel(profile.getGraphicsDriver()) : "", true,
-            view -> openVersions(CustomRuntimeComponent.Kind.TURNIP, turnip ? profile.getGraphicsDriver() : "", null));
-        String selected = profile.getEnvironment().get(com.termux.ui.wine.domain.ZinkComponents.KEY);
+        boolean turnip = com.termux.ui.wine.domain.TurnipComponents.uses(editSource.getGraphicsDriver());
+        addRow(s(R.string.component_turnip_vulkan), turnip ? componentLabel(editSource.getGraphicsDriver()) : "", true,
+            view -> openVersions(CustomRuntimeComponent.Kind.TURNIP, turnip ? editSource.getGraphicsDriver() : "", null));
+        String selected = editSource.getEnvironment().get(com.termux.ui.wine.domain.ZinkComponents.KEY);
         String summary = selected == null ? s(R.string.component_zink_required) : componentLabel(selected);
-        addRow(s(R.string.component_zink_opengl), turnip ? summary : "", turnip,
+        addRow(s(R.string.component_zink_opengl), summary, turnip || selected != null,
             view -> openVersions(CustomRuntimeComponent.Kind.ZINK, selected == null ? "" : selected, null));
         androidx.appcompat.widget.TooltipCompat.setTooltipText(content.getChildAt(content.getChildCount() - 1),
             s(R.string.component_zink_tooltip));
+        if (turnip || selected != null) addFieldError("environment:" + com.termux.ui.wine.domain.ZinkComponents.KEY);
     }
 
     private void selectGraphics(String value, boolean returnToParent) {
@@ -1105,44 +1199,42 @@ public final class GameRuntimeOptionsView extends LinearLayout {
             Toast.makeText(getContext(), R.string.component_versions_virgl_dxvk, Toast.LENGTH_LONG).show();
             return;
         }
-        Map<String, String> environment = new LinkedHashMap<>(profile.getEnvironment());
-        if (com.termux.ui.wine.domain.TurnipComponents.uses(value)) {
-            environment.putIfAbsent(com.termux.ui.wine.domain.ZinkComponents.KEY,
-                com.termux.ui.wine.domain.ZinkComponents.DEFAULT_ID);
-        } else environment.remove(com.termux.ui.wine.domain.ZinkComponents.KEY);
-        replace(profile.getWinePackage(), value, profile.getDxWrapper(), profile.getAudioDriver(),
-            profile.getResolution(), profile.getBox64Preset(), environment,
-            profile.getInputProfileId(), profile.getLaunchExecutionMode());
+        Map<String, String> environment = new LinkedHashMap<>(editSource.getEnvironment());
+        if (!com.termux.ui.wine.domain.TurnipComponents.uses(value))
+            environment.remove(com.termux.ui.wine.domain.ZinkComponents.KEY);
+        replace(editSource.getWinePackage(), value, editSource.getDxWrapper(), editSource.getAudioDriver(),
+            editSource.getResolution(), editSource.getBox64Preset(), environment,
+            editSource.getInputProfileId(), editSource.getLaunchExecutionMode());
         if (returnToParent) page = Page.BASE;
         render();
     }
 
     private void renderDxFamily() {
         pageTitle(s(R.string.local_game_runtime_common_dx));
-        boolean rootfs = profile.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT;
+        boolean rootfs = editSource.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT;
         for (com.termux.ui.wine.domain.DxvkFamily family : com.termux.ui.wine.domain.DxvkFamily.values()) {
             String summary = componentSummary(CustomRuntimeComponent.Kind.DXVK);
-            if (family != com.termux.ui.wine.domain.DxvkFamily.of(profile.getDxWrapper(), summary)) summary = "";
+            if (family != com.termux.ui.wine.domain.DxvkFamily.of(editSource.getDxWrapper(), summary)) summary = "";
             addRow(family.displayName(), summary, true, view -> {
-                if (profile.getGraphicsDriver().contains("virgl")) {
+                if (editSource.getGraphicsDriver().contains("virgl")) {
                     Toast.makeText(getContext(), R.string.component_versions_vulkan_required, Toast.LENGTH_LONG).show();
                     return;
                 }
-                openVersions(CustomRuntimeComponent.Kind.DXVK, profile.getDxWrapper(),
-                    rootfs ? GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths) : null, family);
+                openVersions(CustomRuntimeComponent.Kind.DXVK, editSource.getDxWrapper(),
+                    rootfs ? GameContainerProfileResolver.resolveTranslator(editSource.getWinePackage(), paths) : null, family);
             });
         }
         if (!rootfs) addRow("VKD3D", componentSummary(CustomRuntimeComponent.Kind.VKD3D), true,
             view -> selectDxVersions(CustomRuntimeComponent.Kind.VKD3D));
         String builtin = rootfs ? "rootfs-wined3d" : "wined3d";
-        addRow("WineD3D", com.termux.ui.wine.domain.OpenGLComponents.usesWineD3d(profile.getDxWrapper())
-            ? (builtin.equals(profile.getDxWrapper()) ? s(R.string.component_wine_builtin) : componentLabel(profile.getDxWrapper())) : "", true,
-            view -> openVersions(CustomRuntimeComponent.Kind.WINED3D, profile.getDxWrapper(),
-                GameContainerProfileResolver.resolveTranslator(profile.getWinePackage(), paths)));
+        addRow("WineD3D", com.termux.ui.wine.domain.OpenGLComponents.usesWineD3d(editSource.getDxWrapper())
+            ? (builtin.equals(editSource.getDxWrapper()) ? s(R.string.component_wine_builtin) : componentLabel(editSource.getDxWrapper())) : "", true,
+            view -> openVersions(CustomRuntimeComponent.Kind.WINED3D, editSource.getDxWrapper(),
+                GameContainerProfileResolver.resolveTranslator(editSource.getWinePackage(), paths)));
     }
 
     private String componentSummary(CustomRuntimeComponent.Kind kind) {
-        String current = profile.getDxWrapper();
+        String current = editSource.getDxWrapper();
         if ("wined3d".equals(current) || "rootfs-wined3d".equals(current)) return "";
         for (CustomRuntimeComponent entry : customEntries) if (entry.getId().equals(current))
             return entry.getKind() == kind ? componentLabel(current) : "";
@@ -1154,22 +1246,22 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     }
 
     private void selectDxVersions(CustomRuntimeComponent.Kind kind) {
-        if (profile.getGraphicsDriver().contains("virgl")) {
+        if (editSource.getGraphicsDriver().contains("virgl")) {
             Toast.makeText(getContext(), R.string.component_versions_vulkan_required, Toast.LENGTH_LONG).show();
             return;
         }
-        openVersions(kind, profile.getDxWrapper(), null);
+        openVersions(kind, editSource.getDxWrapper(), null);
     }
 
     private void selectDx(String value) {
         if (!com.termux.ui.wine.domain.OpenGLComponents.usesWineD3d(value)
-            && profile.getGraphicsDriver().contains("virgl")) {
+            && editSource.getGraphicsDriver().contains("virgl")) {
             Toast.makeText(getContext(), R.string.component_versions_vulkan_required, Toast.LENGTH_LONG).show();
             return;
         }
-        replace(profile.getWinePackage(), profile.getGraphicsDriver(), value, profile.getAudioDriver(),
-            profile.getResolution(), profile.getBox64Preset(), profile.getEnvironment(),
-            profile.getInputProfileId(), profile.getLaunchExecutionMode());
+        replace(editSource.getWinePackage(), editSource.getGraphicsDriver(), value, editSource.getAudioDriver(),
+            editSource.getResolution(), editSource.getBox64Preset(), editSource.getEnvironment(),
+            editSource.getInputProfileId(), editSource.getLaunchExecutionMode());
     }
 
     private static String firstLine(File file) throws IOException {
@@ -1181,11 +1273,11 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     }
 
     private RuntimeTranslator lockedRootfsTranslator() {
-        if (profile.getRuntimeBackendType() != GameRuntimeBackendType.ROOTFS_PROOT
-            || GameContainer.DEFAULT_ID.equals(profile.getContainerId())) {
+        if (editSource.getRuntimeBackendType() != GameRuntimeBackendType.ROOTFS_PROOT
+            || GameContainer.DEFAULT_ID.equals(editSource.getContainerId())) {
             return null;
         }
-        File prefix = paths.getContainerPrefixDirectory(profile.getContainerId(),
+        File prefix = paths.getContainerPrefixDirectory(editSource.getContainerId(),
             GameRuntimeBackendType.ROOTFS_PROOT);
         if (!new File(prefix, "system.reg").isFile()) return null;
         try {
@@ -1206,27 +1298,35 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     private void renderAdvanced() {
         pageTitle(s(R.string.local_game_runtime_menu_advanced));
-        addChoice("box64", s(R.string.local_game_runtime_advanced_box64_preset), withCurrent(profile.getBox64Preset(), "STABILITY", "INTERMEDIATE", "PERFORMANCE"), profile.getBox64Preset(),
-            value -> replace(profile.getWinePackage(), profile.getGraphicsDriver(), profile.getDxWrapper(),
-                profile.getAudioDriver(), profile.getResolution(), value, profile.getEnvironment(),
-                profile.getInputProfileId(), profile.getLaunchExecutionMode()));
-        RuntimeTranslator translator = profile.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT
+        addChoice("box64", s(R.string.local_game_runtime_advanced_box64_preset), withCurrent(editSource.getBox64Preset(), "STABILITY", "INTERMEDIATE", "PERFORMANCE"), editSource.getBox64Preset(),
+            value -> replace(editSource.getWinePackage(), editSource.getGraphicsDriver(), editSource.getDxWrapper(),
+                editSource.getAudioDriver(), editSource.getResolution(), value, editSource.getEnvironment(),
+                editSource.getInputProfileId(), editSource.getLaunchExecutionMode()));
+        addFieldError("box64Preset");
+        RuntimeTranslator translator = editSource.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT
             ? lockedRootfsTranslator() : RuntimeTranslator.BOX64;
         if (translator == RuntimeTranslator.BOX64 || translator == null) {
             String box64 = option("GAMES_CUSTOM_BOX64_ID");
             box64 = com.termux.ui.activity.RuntimeComponentVersions.selectedBox64Id(
-                profile.getRuntimeBackendType(), box64);
+                editSource.getRuntimeBackendType(), box64);
             addComponentVersionRow(s(R.string.local_game_runtime_advanced_box64_build), CustomRuntimeComponent.Kind.BOX64,
                 box64, null);
         }
         addChoice("startup", s(R.string.local_game_runtime_advanced_startup),
             labels(s(R.string.local_game_runtime_advanced_app_shell),
                 s(R.string.local_game_runtime_advanced_terminal)),
-            profile.getLaunchExecutionMode() == LaunchExecutionMode.APP_SHELL ? 0 : 1,
-            which -> replace(profile.getWinePackage(), profile.getGraphicsDriver(), profile.getDxWrapper(),
-                profile.getAudioDriver(), profile.getResolution(), profile.getBox64Preset(),
-                profile.getEnvironment(), profile.getInputProfileId(), which == 0
+            editSource.getLaunchExecutionMode() == null ? -1
+                : editSource.getLaunchExecutionMode() == LaunchExecutionMode.APP_SHELL ? 0 : 1,
+            which -> replace(editSource.getWinePackage(), editSource.getGraphicsDriver(), editSource.getDxWrapper(),
+                editSource.getAudioDriver(), editSource.getResolution(), editSource.getBox64Preset(),
+                editSource.getEnvironment(), editSource.getInputProfileId(), which == 0
                     ? LaunchExecutionMode.APP_SHELL : LaunchExecutionMode.TERMINAL_SESSION));
+        addFieldError("launchExecutionMode");
+        for (String field : editSource.fields()) if (field.startsWith("componentVersions:") && editSource.fieldError(field) != null) {
+            addEdit(field.substring("componentVersions:".length()), editSource.get(field), false,
+                value -> editSource.set(field, value));
+            addFieldError(field);
+        }
         addChoice("windows", s(R.string.local_game_runtime_advanced_windows_version), labels("Windows 7", "Windows 10", "Windows 11"),
             choiceIndex(option("GAMES_WINDOWS_VERSION"), "Windows 7", "Windows 10", "Windows 11"),
             which -> setOption("GAMES_WINDOWS_VERSION",
@@ -1321,7 +1421,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     }
 
     private void addControllerDllChoice(String label, String key) {
-        boolean hangover = HangoverEmulationMode.appliesTo(profile);
+        boolean hangover = isHangover();
         String[] modes = hangover ? new String[] { "builtin", "native,builtin" }
             : new String[] { "builtin", "native", "native,builtin" };
         String[] values = hangover ? labels(s(R.string.local_game_runtime_dll_builtin),
@@ -1338,18 +1438,18 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     }
 
     private String option(String key) {
-        String value = profile.getEnvironment().get(key);
+        String value = editSource.getEnvironment().get(key);
         return value == null ? "" : value;
     }
 
     private void setOption(String key, String value) {
-        Map<String, String> environment = new LinkedHashMap<>(profile.getEnvironment());
+        Map<String, String> environment = new LinkedHashMap<>(editSource.getEnvironment());
         if (value == null || value.trim().isEmpty()) environment.remove(key);
         else environment.put(key, value.trim());
         try {
-            replace(profile.getWinePackage(), profile.getGraphicsDriver(), profile.getDxWrapper(),
-                profile.getAudioDriver(), profile.getResolution(), profile.getBox64Preset(), environment,
-                profile.getInputProfileId(), profile.getLaunchExecutionMode());
+            replace(editSource.getWinePackage(), editSource.getGraphicsDriver(), editSource.getDxWrapper(),
+                editSource.getAudioDriver(), editSource.getResolution(), editSource.getBox64Preset(), environment,
+                editSource.getInputProfileId(), editSource.getLaunchExecutionMode());
         } catch (IllegalArgumentException error) {
             Toast.makeText(getContext(), R.string.local_game_runtime_env_invalid, Toast.LENGTH_LONG).show();
         }
@@ -1428,20 +1528,18 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     private void replace(String wine, String graphics, String dx, String audio, String resolution,
                          String box64, Map<String, String> environment, String input,
                          LaunchExecutionMode mode) {
-        profile = new RuntimeProfile(profile.getId(), wine, graphics, dx, audio, resolution, box64,
-            environment, input, mode, profile.getComponentVersions(), profile.getRuntimeBackendType(),
-            profile.getRootfsPackage(), profile.getContainerId(), profile.isXinputEnabled(), profile.isDinputEnabled());
+        editSource.replaceParameters(wine, graphics, dx, audio, resolution, box64, environment, input, mode);
         listener.onRuntimeOptionsChanged();
     }
 
     public boolean hasUnsavedChanges() {
-        return isBusy() || (baseline != null && profile != null
-            && !RuntimeProfileDiff.between(baseline, profile).isEmpty()) || gameChanged();
+        return isBusy() || (editSource != null && editSource.hasChanges()) || gameChanged();
     }
 
     public void navigateBack() {
         if (componentBrowser != null) { componentBrowser.navigateBack(); return; }
         if (isBusy()) return;
+        if (editSource == null || loadFailure != null) { discardAndClose(); return; }
         if (page != Page.ROOT) {
             if (page == Page.CHOICE) page = choiceParent;
             else if (page == Page.CORES) { pendingCores = null; page = Page.ADVANCED; }
@@ -1451,11 +1549,11 @@ public final class GameRuntimeOptionsView extends LinearLayout {
             render();
             return;
         }
-        boolean profileChanged = baseline != null && !RuntimeProfileDiff.between(baseline, profile).isEmpty();
+        boolean profileChanged = editSource.hasChanges();
         android.util.Log.d("GameRuntimeOptionsDebug", "navigateBack at ROOT profileChanged="
             + profileChanged + " gameChanged=" + gameChanged() + " baseline.backend="
             + (baseline == null ? "null" : baseline.getRuntimeBackendType())
-            + " profile.backend=" + profile.getRuntimeBackendType());
+            + " profile.backend=" + editSource.getRuntimeBackendType());
         if (profileChanged || gameChanged()) {
             new FrostedDialogBuilder(getContext(), R.style.ThemeOverlay_TermuxLocalGames_Dialog)
                 .setTitle(R.string.local_game_runtime_save_dialog_title)
@@ -1480,11 +1578,12 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     }
 
     private void saveAndFinish() {
-        if (isBusy() || profile == null || game == null) return;
+        if (isBusy() || game == null || loadFailure != null || editSource == null) return;
+        RuntimeProfile toSave = getProfileForSave();
+        if (toSave == null) { showValidationFailure(); return; }
         saving = true;
         listener.onRuntimeOptionsChanged();
         saveFab.setEnabled(false);
-        RuntimeProfile toSave = profile;
         Game gameToSave = game;
         boolean rootfs = toSave.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT;
         android.util.Log.d("GameRuntimeOptionsDebug", "saveAndFinish toSave.backend="
@@ -1493,11 +1592,17 @@ public final class GameRuntimeOptionsView extends LinearLayout {
             try {
                 GameLaunchPaths.validate(gameToSave, resolvedGameRoot(gameToSave));
                 com.termux.ui.wine.api.WineCDriveBackupTasks.requireAvailable(getContext().getFilesDir());
-                RuntimeProfile before = new com.termux.ui.wine.data.FileRuntimeProfileRepository(
-                    new com.termux.ui.data.GameStoragePaths(getContext().getFilesDir()).getProfilesDirectory())
-                    .find(toSave.getId()).orElse(null);
-                new com.termux.ui.wine.importer.GameImportDrafts(getContext().getFilesDir()).commit(gameToSave, toSave);
-                String warmupTaskId = RuntimeWarmup.warmAfterSave(getContext(), before, toSave);
+                com.termux.ui.wine.runtime.RuntimeEditingStop.game(getContext().getFilesDir(), LocalGames.requireHost(getContext()), gameId);
+                RuntimeProfileEditDraft source = editSource;
+                new com.termux.ui.wine.importer.GameImportDrafts(getContext().getFilesDir()).commitEdited(gameToSave, toSave, source);
+                // Rebase after publication even if the subsequent preparation fails.
+                editSource = new FileRuntimeProfileRepository(paths.getProfilesDirectory()).openEditDraft(gameId);
+                String warmupTaskId;
+                try { warmupTaskId = RuntimeWarmup.warmAfterEdit(getContext(), source, toSave); }
+                catch (IOException | RuntimeException preparation) {
+                    throw new IOException(getContext().getString(R.string.local_game_profile_saved_prepare_failed,
+                        safeLoadFailure(preparation)), preparation);
+                }
                 post(() -> {
                     if (!destroyed) listener.onRuntimeOptionsSaved(warmupTaskId, rootfs);
                 });
@@ -1529,14 +1634,43 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         int visibility = show ? View.VISIBLE : View.GONE;
         if (header.getVisibility() == visibility) return;
         header.setVisibility(visibility);
-        if (profile != null && game != null) {
+        if (editSource != null && game != null) {
             int scrollY = optionsScroll.getScrollY();
             render();
             optionsScroll.post(() -> optionsScroll.scrollTo(0, scrollY));
         }
     }
 
-    @Nullable public RuntimeProfile getProfileForSave() { return profile; }
+    @Nullable public RuntimeProfile getProfileForSave() {
+        if (loadFailure != null || editSource == null) return null;
+        try { return editSource.build(); }
+        catch (IOException invalid) { return null; }
+    }
+
+    public void showValidationFailure() {
+        if (editSource == null || loadFailure != null) { render(); return; }
+        browserRequest = null;
+        if (componentBrowser != null) closeComponentBrowser();
+        String reason;
+        try { editSource.build(); return; }
+        catch (IOException invalid) { reason = invalid.getMessage(); }
+        page = Page.ENVIRONMENT;
+        for (String field : editSource.fields()) if (editSource.fieldError(field) != null) {
+            if (field.equals("environment:" + com.termux.ui.wine.domain.ZinkComponents.KEY)) page = Page.TURNIP_ZINK;
+            else if (field.equals("xinputEnabled") || field.equals("dinputEnabled")) page = Page.LIBRARIES;
+            else if (field.equals("graphicsDriver") || field.equals("audioDriver") || field.equals("resolution")) page = Page.BASE;
+            else if (field.equals("dxWrapper")) page = Page.DIRECTX;
+            else if (field.equals("box64Preset") || field.equals("launchExecutionMode") || field.startsWith("componentVersions:")) page = Page.ADVANCED;
+            break;
+        }
+        if (page == Page.ENVIRONMENT && "zink_selection_required".equals(reason)) page = Page.TURNIP_ZINK;
+        render();
+        Toast.makeText(getContext(), getContext().getString(R.string.local_game_detail_save_failed, reason), Toast.LENGTH_LONG).show();
+    }
+
+    @Nullable public RuntimeProfileEditDraft getEditSource() { return editSource; }
+
+    public void rebaseEditSource(RuntimeProfileEditDraft source) { editSource = source; }
 
     @Nullable public Game getGameForSave() { return game; }
 
@@ -1608,7 +1742,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         applySaveFabMargins();
         if (density != lastDensity) {
             lastDensity = density;
-            if (profile != null && game != null) {
+            if (editSource != null || loadFailure != null) {
                 // Rows were built with the old density: rebuild them, keeping the scroll position.
                 int scrollY = optionsScroll.getScrollY();
                 render();
@@ -1626,11 +1760,11 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     }
     private static int indexOf(String[] values, String value) {
         for (int index = 0; index < values.length; index++) if (values[index].equals(value)) return index;
-        return 0;
+        return -1;
     }
     private static String[] withCurrent(String current, String... defaults) {
         List<String> values = new ArrayList<>();
-        values.add(current);
+        if (current != null && !current.isEmpty()) values.add(current);
         for (String value : defaults) if (!values.contains(value)) values.add(value);
         return values.toArray(new String[0]);
     }

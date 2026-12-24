@@ -1,0 +1,23 @@
+change_id: fix-component-install-profile-isolation
+stage: UserAcceptance
+status: CandidateDelivered_UserReportsEditingGap
+root_cause: ConfirmedByDeviceStackAndIsolatedCurrentClassesReproduction
+business_code_changed: true
+tests:
+  total: 58
+  passed: 57
+  failures: 0
+  errors: 0
+  skipped: 1
+  reason_for_skip: ExternalVortekPayloadPropertyNotProvided
+  app_diagnostic_display: Passed_BothBackends
+apk:
+  build: Passed_LocalGradle
+  verification: Passed_OriginalName_OriginalSigner_NoTestOnly_Arm64
+  download: Passed_HTTP200_FullApk_Sha256Matched
+  device_install: NotPerformed_UserManualOnly
+strict_gate: Unavailable_MissingRepositoryInfrastructure
+product_consistency: Pending_UserAcceptance
+git_stage_commit_push: NotPerformed_NotAuthorized
+component_publication: NotRequired_UnchangedPayload
+next: 用户指出错误配置无法编辑；补充变更allow-edit-invalid-runtime-profile已规划待确认，组件安装修复尚未获得最终验收

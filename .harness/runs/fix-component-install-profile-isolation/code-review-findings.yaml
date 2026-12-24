@@ -1,0 +1,33 @@
+schema: review_findings_v1
+change_id: fix-component-install-profile-isolation
+review_type: DirectSelfReview
+independent_review: false
+decision: NoUnresolvedMustFix_DeviceAcceptancePending
+findings: []
+reviewed:
+  - 维护引用只读当前格式身份和组件依赖，不构造可执行配置、不写回数据。
+  - 必要引用或归属不明保守失败；先枚举全部引用，再执行停机检查。
+  - 环境与组件版本映射拒绝重复、缺失、超范围和未计数条目，避免遗漏组件引用。
+  - Wine、图形、D3D、Zink、VirGL host、版本引用、显式和默认Box64覆盖原有消费者语义。
+  - ARM64 Hangover不被无显式选择的普通PRoot Box64默认规则误判。
+  - 完整配置严格校验保持，配置错误携带合法标识与稳定原因，不回显配置环境值。
+  - 真实安装器提取与激活入口、活动消费者阻断、原active指针保持、停止后的重试已回归。
+  - 无新增旧数据迁移、兼容分支、驱动载荷、原生协议、Manifest或签名变更。
+limitations:
+  - 未使用独立审查子代理；本轮未获委派授权。
+  - 严格Harness脚本、引导文件及OpenSpec CLI缺失。
+  - 受影响手机尚未安装候选APK，设备端Vortek安装和游戏启动验收待用户完成。
+  - 载荷路径参数未提供，Vortek现有外部载荷条件测试跳过；最终聚焦回归57项通过。
+verification:
+  tests_total: 58
+  passed: 57
+  skipped: 1
+  failures: 0
+  errors: 0
+  command_log: /home/user/workspace/task-state/vortek-invalid-profile/final-tests-apk.log
+  app_diagnostic_display: Passed_BothBackends
+  apk_build: Passed_LocalGradle
+  apk_signature: Passed_OriginalSigner
+  apk_testOnly: false
+  apk_contents: Matched_All6NativeLibraries_All238Assets
+  no_payload_or_native_changes: true

@@ -34,6 +34,70 @@ public class ComponentInstallerTest {
     @Rule
     public final TemporaryFolder temporaryFolder = new TemporaryFolder();
 
+    @Test public void vortekActivationGateSurvivesUnrelatedInvalidProfileAndProtectsActiveConsumerOnRetry() throws Exception {
+        Fixture fixture = fixture();
+        com.termux.ui.data.GameStoragePaths paths = new com.termux.ui.data.GameStoragePaths(fixture.root);
+        com.termux.ui.wine.data.FileRuntimeProfileRepository profiles =
+            new com.termux.ui.wine.data.FileRuntimeProfileRepository(paths.getProfilesDirectory());
+        com.termux.ui.wine.domain.RuntimeProfile profile = com.termux.ui.wine.domain.RuntimeProfilePresets.create(
+            "game", com.termux.ui.wine.domain.RuntimeProfilePreset.RECOMMENDED);
+        profiles.save(profile);
+        File record = new File(paths.getProfilesDirectory(), "game.properties");
+        java.util.Properties data = new java.util.Properties();
+        try (InputStream input = new FileInputStream(record)) { data.load(input); }
+        for (String key : data.stringPropertyNames())
+            if (key.startsWith("environment.") && key.endsWith(".key") &&
+                    com.termux.ui.wine.domain.ZinkComponents.KEY.equals(data.getProperty(key)))
+                data.setProperty(key.substring(0, key.length() - 3) + "value", "invalid-test-selection");
+        try (OutputStream output = new FileOutputStream(record)) { data.store(output, null); }
+        String id = com.termux.ui.wine.domain.VortekComponents.ID;
+        java.util.List<File> publications = new java.util.ArrayList<>();
+        com.termux.ui.api.LocalGamesHost host = new com.termux.ui.api.LocalGamesHost() {
+            public boolean isRuntimeAvailable() { return true; }
+            public void forceStopRuntimeProcesses(java.util.List<String> scopes) { }
+        };
+        fixture.installer.setRuntimeComponentActivator((task, directory) -> {
+            com.termux.ui.service.ComponentMutationStop.stop(fixture.root, host, task.getPackageName());
+            publications.add(directory);
+        });
+        // Synthetic payload exercises extraction, the production maintenance gate, and pointer publication.
+        File archive = vortekArchive();
+        ComponentTask first = ComponentTask.queued("first", id, 1, "https://example.invalid/vortek.tar.xz",
+            archive.length(), sha256(archive)).transition(ComponentTaskState.VERIFIED, archive.length(), "", "", "", "");
+        fixture.repository.save(first);
+        InstalledComponent installed = fixture.installer.install(first, archive, ComponentInstallListener.NONE);
+        assertEquals(ComponentTaskState.INSTALLED, fixture.repository.find("first").get().getState());
+        assertEquals(1, publications.size());
+
+        data.setProperty("graphicsDriver", id);
+        try (OutputStream output = new FileOutputStream(record)) { data.store(output, null); }
+        com.termux.ui.wine.data.FileLaunchTaskRepository launches =
+            new com.termux.ui.wine.data.FileLaunchTaskRepository(paths.getLaunchTasksDirectory());
+        com.termux.ui.wine.domain.LaunchTask active = com.termux.ui.wine.domain.LaunchTask.queued("active", "game", 1);
+        launches.save(active);
+        ComponentTask second = ComponentTask.queued("second", id, 1, first.getUrl(), archive.length(), sha256(archive))
+            .transition(ComponentTaskState.VERIFIED, archive.length(), "", "", "", "");
+        fixture.repository.save(second);
+        try { fixture.installer.install(second, archive, com.termux.ui.components.DownloadControl.CONTINUE,
+                ComponentInstallListener.NONE, true); fail("active consumer must prevent publication"); }
+        catch (IOException expected) { assertEquals("component_in_use_stop_session:" + id, expected.getMessage()); }
+        assertEquals(1, publications.size());
+        assertEquals(installed.getDirectory(), fixture.installer.findActive(id).get().getDirectory());
+        assertEquals(ComponentTaskState.FAILED, fixture.repository.find("second").get().getState());
+
+        launches.save(new com.termux.ui.wine.runtime.LaunchTaskStateMachine().apply(active,
+            new com.termux.ui.wine.domain.LaunchEvent("active", 1, com.termux.ui.wine.domain.LaunchTaskState.CANCELLED,
+                com.termux.ui.wine.domain.LaunchStage.COMPLETE, 100, 2, -1, null, "", false, "", "")));
+        ComponentTask retry = ComponentTask.queued("retry", id, 1, first.getUrl(), archive.length(), sha256(archive))
+            .transition(ComponentTaskState.VERIFIED, archive.length(), "", "", "", "");
+        fixture.repository.save(retry);
+        InstalledComponent retried = fixture.installer.install(retry, archive, com.termux.ui.components.DownloadControl.CONTINUE,
+            ComponentInstallListener.NONE, true);
+        assertEquals(2, publications.size());
+        assertEquals(ComponentTaskState.INSTALLED, fixture.repository.find("retry").get().getState());
+        assertEquals(retried.getDirectory(), fixture.installer.findActive(id).get().getDirectory());
+    }
+
     @Test public void contentDigestDifferenceDoesNotBlockInstallation() throws Exception {
         Fixture fixture = fixture();
         File archive = archive("different-digest.tar.xz", "bin/runtime", "runtime");
@@ -262,6 +326,36 @@ public class ComponentInstallerTest {
         ComponentInstaller installer = new ComponentInstaller(repository, installRoot,
             new JvmArchiveFileOperations(), 100, 1024 * 1024);
         return new Fixture(root, installRoot, repository, installer);
+    }
+
+    private File vortekArchive() throws Exception {
+        java.util.Map<String, byte[]> files = new java.util.LinkedHashMap<>();
+        byte[] elf = new byte[64];
+        elf[0] = 0x7f; elf[1] = 'E'; elf[2] = 'L'; elf[3] = 'F'; elf[4] = 2; elf[5] = 1; elf[18] = (byte) 183;
+        files.put("lib/libvulkan_vortek.so", elf);
+        files.put("bin/vortek-probe", elf);
+        files.put("build.properties", ("commit=" + com.termux.ui.wine.domain.VortekComponents.SOURCE_COMMIT +
+            "\nprotocol=termux-v1\narchitecture=aarch64\nlibc=glibc\n").getBytes(StandardCharsets.UTF_8));
+        files.put("LICENSE", "LGPL-2.1".getBytes(StandardCharsets.UTF_8));
+        StringBuilder sums = new StringBuilder();
+        for (java.util.Map.Entry<String, byte[]> entry : files.entrySet()) {
+            for (byte value : MessageDigest.getInstance("SHA-256").digest(entry.getValue()))
+                sums.append(String.format(Locale.ROOT, "%02x", value & 255));
+            sums.append("  ").append(entry.getKey()).append('\n');
+        }
+        files.put("SHA256SUMS", sums.toString().getBytes(StandardCharsets.US_ASCII));
+        File archive = new File(temporaryFolder.getRoot(), "vortek-gate.tar.xz");
+        try (OutputStream output = new FileOutputStream(archive);
+             XZOutputStream xz = new XZOutputStream(output, new LZMA2Options());
+             TarArchiveOutputStream tar = new TarArchiveOutputStream(xz)) {
+            for (java.util.Map.Entry<String, byte[]> entry : files.entrySet()) {
+                TarArchiveEntry item = new TarArchiveEntry(entry.getKey());
+                item.setSize(entry.getValue().length); item.setMode(0755);
+                tar.putArchiveEntry(item); tar.write(entry.getValue()); tar.closeArchiveEntry();
+            }
+            tar.finish();
+        }
+        return archive;
     }
 
     private File archive(String name, String path, String value) throws Exception {
