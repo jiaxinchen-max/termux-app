@@ -53,7 +53,7 @@ final class IdePracticePanel extends LinearLayout implements AutoCloseable {
         random.setId(R.id.ide_practice_spin); random.setText(R.string.ide_practice_spin);
         random.setAllCaps(false); random.setTextSize(12); random.setSingleLine(true);
         random.setMinWidth(0); random.setMinimumWidth(0); random.setMinHeight(0); random.setMinimumHeight(0);
-        random.setInsetTop(0); random.setInsetBottom(0); random.setCornerRadius(dp(12));
+        random.setInsetTop(0); random.setInsetBottom(0); random.setCornerRadius(getResources().getDimensionPixelSize(R.dimen.ui_corner_radius_bubble));
         random.setPadding(dp(10), 0, dp(10), 0); random.setStateListAnimator(null);
         int accent = ContextCompat.getColor(context, R.color.local_games_primary_text);
         random.setTextColor(accent); random.setIconResource(R.drawable.ide_ic_brain); random.setIconSize(dp(17));

@@ -1,0 +1,170 @@
+{
+  "verified_at_utc": "2026-12-24T08:45:52.379559+00:00",
+  "apk": "/home/user/workspace/artifacts/halve-termux-ui-corner-radii/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "bytes": 55480483,
+  "sha256": "f617cc90dd5610ee49b946a26c792d43d78763ff1d8da6ed2cd1555aed086d0e",
+  "signer_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+  "testOnly": false,
+  "zip_integrity": "Passed",
+  "zip_alignment": "Passed",
+  "package": "com.termux",
+  "abi": "arm64-v8a",
+  "baseline_asset_and_native_files": "/home/user/workspace/artifacts/ide-project-unified-row/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "unchanged_asset_and_native_counts": {
+    "assets/": 238,
+    "lib/": 6
+  },
+  "unchanged_asset_and_native_contents": true,
+  "size_difference_bytes": 4096,
+  "apk_corner_dimensions_verified": {
+    "ui_corner_radius_bubble": 6.0,
+    "ui_corner_radius_composer": 11.0,
+    "ui_corner_radius_composer_option": 9.0,
+    "ui_corner_radius_control": 3.0,
+    "ui_corner_radius_detail": 1.5,
+    "ui_corner_radius_model_card": 10.0,
+    "ui_corner_radius_panel": 4.0,
+    "ui_corner_radius_practice": 12.0,
+    "ui_corner_radius_practice_action": 7.0,
+    "ui_corner_radius_project": 8.0,
+    "ui_corner_radius_tile": 2.0
+  },
+  "implementation_dex_markers": "Passed",
+  "source_hashes_match": true,
+  "source_hash_manifest_sha256": "3f5015312a43a49229829efed872b153ba18cf94780dcd28466157d0042db370",
+  "build_log": "/home/user/workspace/task-state/halve-termux-ui-corner-radii/focused-final-build.log",
+  "build_log_sha256": "796e1df1c67698e0aac304255105225517522b99246c76874dba8bae5d17f269",
+  "build_exit_code": 0,
+  "tests": {
+    "count": 63,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.activity.FrostedWindowDialogTest",
+        "timestamp": "2026-12-24T08:43:34",
+        "sha256": "6a60059ddfb196de63231088c3a6070aeea0e57b5e477a9d0b6acd9c20278d87"
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.activity.FrostedWindowTest",
+        "timestamp": "2026-12-24T08:43:34",
+        "sha256": "dc6c3856eac23f96762466bd0dd5a5b50e82d97d892a27537d16322d34a46990"
+      },
+      {
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.activity.IdeAgentChatViewTest",
+        "timestamp": "2026-12-24T08:43:34",
+        "sha256": "1fd7bbc4d470bf9efbab90ad17806aaaa81968ba9d2002300a34b33647bf0d2d"
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.activity.IdePracticeDrawDialogTest",
+        "timestamp": "2026-12-24T08:43:19",
+        "sha256": "14aef8ddcc9c7a06c8f12c07296abf07e381355a7f3c3fd190828cb403ffd8e2"
+      },
+      {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.activity.IdeProjectTransferUiTest",
+        "timestamp": "2026-12-24T08:43:40",
+        "sha256": "f6e828b14cd0445850a605b589270a7725fc9c12a7182f711a003b8c6d081edd"
+      },
+      {
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.ide.IdeLayoutDesignerTest",
+        "timestamp": "2026-12-24T08:43:49",
+        "sha256": "07a60b8de5d9467bf149459859df17acbfd3a3a70ac4e9dee6037fbb806ed796"
+      },
+      {
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.ide.IdeLinuxUiDesignerTest",
+        "timestamp": "2026-12-24T08:43:25",
+        "sha256": "7d50a7fb7c0289a8fc222bfd61a616a2d58b48ce0fb85937921ec1bf9f6b91c0"
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.ide.IdeSignatureWindowTest",
+        "timestamp": "2026-12-24T08:43:33",
+        "sha256": "d3f85b17c146e7964a6cf9b92fd503570c4e8a9031f847420f942a5fa00cf059"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.ide.IdeWelcomeViewTest",
+        "timestamp": "2026-12-24T08:43:50",
+        "sha256": "5a57d4fbf6a52b961eab33d3caf66ca8145e74408b02542683ca7a2350baaf3a"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.platform.UiPaletteTest",
+        "timestamp": "2026-12-24T08:43:50",
+        "sha256": "19852b221ff398268adced275c99311d100f5a134373e6da4fb36f3909428d49"
+      }
+    ]
+  },
+  "additional_test_limitations": {
+    "initial_expanded_run": {
+      "tests": 65,
+      "failures": 16,
+      "log": "/home/user/workspace/task-state/halve-termux-ui-corner-radii/tests-build.log",
+      "resolution": "15 host theme fixture failures resolved without changing assertions; 63 targeted UI tests then passed."
+    },
+    "remaining_out_of_scope_test": {
+      "class": "com.termux.ui.ide.IdeSignatureWindowTest",
+      "method": "javaPairsAreAtomicAndQuoteSurroundKeepsSelectedText",
+      "failure": "org.junit.ComparisonFailure: expected:<<[>]> but was:<<[]>",
+      "scope": "Java editor angle bracket pairing, outside host corner radius behavior",
+      "reproduced_with_pre_change_signature_window": true,
+      "baseline_scope": "Runtime override only for pre-change IdeSignatureWindow compiled in a task-state directory; current XML/resources otherwise used. This is not a full checkout baseline run.",
+      "editor_source_unchanged_from_HEAD": true,
+      "baseline_init": "/home/user/workspace/task-state/halve-termux-ui-corner-radii/signature-baseline.gradle",
+      "baseline_init_sha256": "f2639ce9f014b42921ecbb7f1d81f02657a058ac53697d39510b6cad8595a75e",
+      "baseline_source_sha256": "a80d94ce33bdd582f835c6ebfdf044dfc9a3890fcb9f6048eec3696a841d9a75",
+      "baseline_result_sha256": "84be418adba740561e47a9d78cade3f7bd9718dcd90168df793ab66404d13c47",
+      "baseline_log": "/home/user/workspace/task-state/halve-termux-ui-corner-radii/signature-baseline.log",
+      "baseline_log_sha256": "3a968b9c0567a3b6cedadb5a424b6097d7fab1bf52855553281c695e5e746efc",
+      "baseline_exit_code": 1,
+      "production_code_or_assertion_changed_to_hide_failure": false
+    },
+    "final_targeted_tests": {
+      "tests": 63,
+      "failures": 0,
+      "results": "/home/user/workspace/task-state/halve-termux-ui-corner-radii/focused-final-results"
+    },
+    "device_verification": "Pending_UserManualInstall",
+    "strict_gate": "Unavailable_MissingHarnessInfrastructureAndOpenSpecCLI"
+  },
+  "strict_gate": "Unavailable_MissingHarnessInfrastructureAndOpenSpecCLI",
+  "device_verification": "Pending_UserManualInstall"
+}

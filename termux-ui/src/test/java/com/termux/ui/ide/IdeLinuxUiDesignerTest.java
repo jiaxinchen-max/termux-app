@@ -17,6 +17,12 @@ import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class) @Config(sdk=26)
 public class IdeLinuxUiDesignerTest {
+    private static ActivityController<Activity> host() {
+        ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class);
+        // Avoid Robolectric's color-selector window bug; each test applies the real view theme.
+        controller.get().setTheme(android.R.style.Theme_Material_Light_NoActionBar);
+        return controller.setup();
+    }
     private IdeLinuxUiDesigner designer;
     private IdeLinuxUiDesigner.Pending pending;
     private final List<String> applied=new ArrayList<>();
@@ -40,7 +46,7 @@ public class IdeLinuxUiDesignerTest {
     private void click(Activity context,int string){View view=described(root(),context.getString(string));if(view==null)view=text(root(),context.getString(string));assertNotNull(context.getString(string),view);view.performClick();}
     @After public void cleanup(){if(designer!=null)designer.dismiss();}
     @Test public void nativeCanvasAddsUndoesAndAppliesWithoutStartingAService()throws Exception {
-        for(String framework:Arrays.asList("qt6","gtk3"))try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()){
+        for(String framework:Arrays.asList("qt6","gtk3"))try(ActivityController<Activity> controller=host()){
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);pending=pending(framework);open(activity,pending);
             assertNotNull(described(root(),"ui:button"));
             pending.model.select(IdeLinuxUiDocumentTest.path(pending.model,"layout"));click(activity,R.string.ide_designer_add);assertEquals(5,pending.model.items().size());
@@ -50,7 +56,7 @@ public class IdeLinuxUiDesignerTest {
         }
     }
     @Test public void sourceSyntaxFailureStaysEditableAndCannotApply()throws Exception {
-        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()){
+        try(ActivityController<Activity> controller=host()){
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);pending=pending("qt6");open(activity,pending);
             TextView status=ReflectionHelpers.getField(designer,"status");assertEquals(View.GONE,status.getVisibility());
             click(activity,R.string.ide_designer_code_mode);EditText code=(EditText)described(root(),activity.getString(R.string.ide_linux_ui_source));code.setText("<ui>");
@@ -63,7 +69,7 @@ public class IdeLinuxUiDesignerTest {
         }
     }
     @Test public void detachedViewsCanRebindTheSameDraftAndUndoHistory()throws Exception {
-        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()){
+        try(ActivityController<Activity> controller=host()){
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);pending=pending("gtk3");open(activity,pending);
             pending.model.properties(IdeLinuxUiDocumentTest.path(pending.model,"button"),Collections.singletonMap("text","Retained"));
             click(activity,R.string.ide_designer_code_mode);((EditText)described(root(),activity.getString(R.string.ide_linux_ui_source))).setText("<unfinished");
@@ -81,7 +87,7 @@ public class IdeLinuxUiDesignerTest {
         DragEvent event=dropEvent(payload);try{return listener.onDrag(view,event);}finally{ReflectionHelpers.callInstanceMethod(event,"recycle");}
     }
     @Test public void nativeDropMovesControlsAddsPaletteItemsAndRejectsForeignDrags()throws Exception {
-        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()){
+        try(ActivityController<Activity> controller=host()){
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);pending=pending("qt6");open(activity,pending);
             Class<?> payload=Class.forName("com.termux.ui.ide.IdeLinuxUiDesigner$Drag");java.lang.reflect.Constructor<?> constructor=payload.getDeclaredConstructor(String.class,String.class);constructor.setAccessible(true);
             assertTrue(drop(described(root(),"ui:button"),constructor.newInstance(null,IdeLinuxUiDocumentTest.path(pending.model,"label"))));assertEquals("0/1",IdeLinuxUiDocumentTest.path(pending.model,"label"));
@@ -90,7 +96,7 @@ public class IdeLinuxUiDesignerTest {
         }
     }
     @Test public void propertiesValidateBeforeApplyingAndDirtyCancelRequiresDiscard()throws Exception {
-        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()){
+        try(ActivityController<Activity> controller=host()){
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);pending=pending("gtk3");open(activity,pending);
             described(root(),"ui:button").performClick();click(activity,R.string.ide_designer_properties);Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
             androidx.appcompat.app.AlertDialog properties=ReflectionHelpers.getField(designer,"child");
@@ -105,7 +111,7 @@ public class IdeLinuxUiDesignerTest {
         }
     }
     @Test public void propertyInputsSurviveViewRecreationAndOversizedSourceEditsAreRejected()throws Exception {
-        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()){
+        try(ActivityController<Activity> controller=host()){
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);pending=pending("gtk3");open(activity,pending);
             described(root(),"ui:button").performClick();click(activity,R.string.ide_designer_properties);Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
             androidx.appcompat.app.AlertDialog properties=ReflectionHelpers.getField(designer,"child");
@@ -118,12 +124,12 @@ public class IdeLinuxUiDesignerTest {
         }
     }
     @Test public void closeWithoutChangesCancelsAndNeverApplies()throws Exception {
-        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()){
+        try(ActivityController<Activity> controller=host()){
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);open(activity,pending("qt6"));click(activity,android.R.string.cancel);assertTrue(cancelled);assertTrue(applied.isEmpty());
         }
     }
     @Test public void splitAndCollapsibleHierarchySurviveRebindingAndAdaptToWidth()throws Exception {
-        for(String framework:Arrays.asList("gtk3","qt6"))try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()){
+        for(String framework:Arrays.asList("gtk3","qt6"))try(ActivityController<Activity> controller=host()){
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);pending=pending(framework);open(activity,pending);
             click(activity,R.string.ide_designer_split_mode);assertEquals(2,pending.tab);
             LinearLayout panes=ReflectionHelpers.getField(designer,"page");
@@ -142,7 +148,7 @@ public class IdeLinuxUiDesignerTest {
         }
     }
     @Test public void splitSourceUpdatesPreviewAndInvalidDraftCannotBeDiscardedByModeChanges()throws Exception {
-        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()){
+        try(ActivityController<Activity> controller=host()){
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);pending=pending("qt6");open(activity,pending);
             click(activity,R.string.ide_designer_split_mode);EditText source=(EditText)described(root(),activity.getString(R.string.ide_linux_ui_source));
             source.setText(pending.model.xml().replace("Click me","Split edit"));Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(350,java.util.concurrent.TimeUnit.MILLISECONDS);
@@ -156,7 +162,7 @@ public class IdeLinuxUiDesignerTest {
         }
     }
     @Test public void narrowToolbarKeepsUndoAndRedoAvailableInTheOverflow()throws Exception {
-        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()){
+        try(ActivityController<Activity> controller=host()){
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);pending=pending("gtk3");open(activity,pending);
             int narrow=Math.round(360*activity.getResources().getDisplayMetrics().density);
             ReflectionHelpers.callInstanceMethod(designer,"layoutPanes",ReflectionHelpers.ClassParameter.from(int.class,narrow));

@@ -54,7 +54,7 @@ final class IdeAgentModelPicker implements AutoCloseable {
         slider.setTrackActiveTintList(ColorStateList.valueOf(accent));slider.setTrackInactiveTintList(ColorStateList.valueOf(ColorUtils.blendARGB(surface,foreground,.09f)));
         slider.setTickVisible(true);slider.setTickActiveRadius(dp(2));slider.setTickInactiveRadius(dp(2));slider.setTickActiveTintList(ColorStateList.valueOf(ColorUtils.blendARGB(accent,Color.WHITE,.4f)));slider.setTickInactiveTintList(ColorStateList.valueOf(ColorUtils.blendARGB(surface,foreground,.3f)));
         body.addView(slider,new LinearLayout.LayoutParams(-1,dp(48)));
-        GradientDrawable card=new GradientDrawable();card.setColor(surface);card.setCornerRadius(dp(20));card.setStroke(dp(1),color(R.color.local_games_outline));
+        GradientDrawable card=new GradientDrawable();card.setColor(surface);card.setCornerRadius(context.getResources().getDimension(R.dimen.ui_corner_radius_model_card));card.setStroke(dp(1),color(R.color.local_games_outline));
         window=new PopupWindow(body,dp(288),-2,true);window.setBackgroundDrawable(card);window.setElevation(dp(10));window.setOutsideTouchable(true);window.setInputMethodMode(PopupWindow.INPUT_METHOD_NOT_NEEDED);window.setIsLaidOutInScreen(true);
         model.setOnClickListener(v->{close();models.run();});reset.setOnClickListener(v->{slider.setValue(0);commit();});
         slider.addOnSliderTouchListener(new Slider.OnSliderTouchListener(){public void onStartTrackingTouch(Slider view){dragging=true;}public void onStopTrackingTouch(Slider view){dragging=false;commit();}});

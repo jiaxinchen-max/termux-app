@@ -2,5 +2,5 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <solid android:color="@android:color/transparent" />
     <stroke android:width="2dp" android:color="@color/local_games_primary" />
-    <corners android:radius="4dp" />
+    <corners android:radius="@dimen/ui_corner_radius_tile" />
 </shape>

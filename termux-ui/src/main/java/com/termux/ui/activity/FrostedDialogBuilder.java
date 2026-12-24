@@ -11,7 +11,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 /**
  * The module's Material dialog builder: same API as {@link MaterialAlertDialogBuilder}, but the
  * window background is the single glass fill layer ({@link FrostedWindow#applyDialogSurface}) with
- * zero insets, so the 8 dp radius, the hairline and the API 31+ blur region all come from one
+ * zero insets, so the 4 dp radius, the hairline and the API 31+ blur region all come from one
  * shape, and the page behind gets the warm light-mode scrim ({@link FrostedWindow#applyScrim}).
  */
 public final class FrostedDialogBuilder extends MaterialAlertDialogBuilder {

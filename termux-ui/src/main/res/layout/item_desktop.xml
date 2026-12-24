@@ -2,7 +2,7 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="@dimen/desktop_card_width" android:layout_height="@dimen/desktop_card_height"
-    app:cardBackgroundColor="@color/local_games_surface" app:cardCornerRadius="4dp"
+    app:cardBackgroundColor="@color/local_games_surface" app:cardCornerRadius="@dimen/ui_corner_radius_tile"
     app:cardElevation="0dp" app:strokeWidth="0dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
         <FrameLayout
@@ -62,7 +62,7 @@
                     android:textColor="@color/local_games_on_primary"
                     app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp"
                     app:autoSizeMaxTextSize="10sp" app:autoSizeStepGranularity="1sp"
-                    app:backgroundTint="@color/local_games_primary" app:cornerRadius="6dp" />
+                    app:backgroundTint="@color/local_games_primary" app:cornerRadius="@dimen/ui_corner_radius_control" />
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/desktop_more" style="@style/Widget.MaterialComponents.Button.TextButton"
                     android:layout_width="48dp" android:layout_height="48dp"

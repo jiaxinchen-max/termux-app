@@ -32,9 +32,9 @@ public class FrostedWindowDialogTest {
     }
 
     @Test
-    public void panelRadiusScalesTheEightDpTokenWithDensity() {
-        assertEquals(8f, FrostedWindow.panelRadiusPx(1f), 0f);
-        assertEquals(21f, FrostedWindow.panelRadiusPx(2.625f), 0f);
+    public void panelRadiusScalesTheFourDpTokenWithDensity() {
+        assertEquals(4f, FrostedWindow.panelRadiusPx(1f), 0f);
+        assertEquals(10.5f, FrostedWindow.panelRadiusPx(2.625f), 0f);
     }
 
     @Test

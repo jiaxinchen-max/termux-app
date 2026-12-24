@@ -38,7 +38,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="210dp"
                 app:cardBackgroundColor="@color/local_games_surface"
-                app:cardCornerRadius="8dp"
+                app:cardCornerRadius="@dimen/ui_corner_radius_panel"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
 
@@ -92,7 +92,7 @@
                     android:minWidth="0dp"
                     android:text="@string/local_game_detail_change_cover"
                     android:textAllCaps="false"
-                    app:cornerRadius="6dp"
+                    app:cornerRadius="@dimen/ui_corner_radius_control"
                     app:strokeColor="@color/local_games_outline" />
 
                 <com.google.android.material.button.MaterialButton
@@ -129,7 +129,7 @@
                     android:layout_weight="1"
                     android:text="@string/local_game_detail_runtime_action"
                     android:textAllCaps="false"
-                    app:cornerRadius="6dp"
+                    app:cornerRadius="@dimen/ui_corner_radius_control"
                     app:strokeColor="@color/local_games_outline" />
 
                 <com.google.android.material.button.MaterialButton
@@ -141,7 +141,7 @@
                     android:layout_weight="1"
                     android:text="@string/local_game_detail_assets_action"
                     android:textAllCaps="false"
-                    app:cornerRadius="6dp"
+                    app:cornerRadius="@dimen/ui_corner_radius_control"
                     app:strokeColor="@color/local_games_outline" />
             </LinearLayout>
 
@@ -154,7 +154,7 @@
                 android:textAllCaps="false"
                 android:textColor="@color/game_detail_launch_foreground"
                 app:backgroundTint="@color/game_detail_launch_background"
-                app:cornerRadius="6dp"
+                app:cornerRadius="@dimen/ui_corner_radius_control"
                 app:icon="@drawable/local_games_ic_play"
                 app:iconGravity="textStart"
                 app:iconTint="@color/game_detail_launch_foreground" />
@@ -174,7 +174,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 app:cardBackgroundColor="@color/local_games_surface"
-                app:cardCornerRadius="8dp"
+                app:cardCornerRadius="@dimen/ui_corner_radius_panel"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
 
@@ -229,7 +229,7 @@
                         android:layout_marginTop="18dp"
                         android:text="@string/local_game_detail_save"
                         android:textAllCaps="false"
-                        app:cornerRadius="6dp"
+                        app:cornerRadius="@dimen/ui_corner_radius_control"
                         app:strokeColor="@color/local_games_outline" />
 
                     <com.google.android.material.button.MaterialButton
@@ -241,7 +241,7 @@
                         android:text="@string/local_game_detail_delete"
                         android:textAllCaps="false"
                         android:textColor="@color/local_games_error"
-                        app:cornerRadius="6dp"
+                        app:cornerRadius="@dimen/ui_corner_radius_control"
                         app:strokeColor="@color/local_games_error" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

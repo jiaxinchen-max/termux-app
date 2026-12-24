@@ -100,15 +100,15 @@
         <item name="android:navigationBarColor">@color/local_games_system_bar_legacy</item>
     </style>
 
-    <!-- 6 dp for buttons / tiles / chip-buttons, 8 dp for cards / panels / dialogs / sheets. -->
+    <!-- 3 dp for buttons / tiles / chip-buttons, 4 dp for cards / panels / dialogs / sheets. -->
     <style name="ShapeAppearance.TermuxLocalGames.Small" parent="ShapeAppearance.MaterialComponents.SmallComponent">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">6dp</item>
+        <item name="cornerSize">@dimen/ui_corner_radius_control</item>
     </style>
 
     <style name="ShapeAppearance.TermuxLocalGames.Medium" parent="ShapeAppearance.MaterialComponents.MediumComponent">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">8dp</item>
+        <item name="cornerSize">@dimen/ui_corner_radius_panel</item>
     </style>
 
     <style name="Widget.TermuxLocalGames.Button" parent="Widget.MaterialComponents.Button">
@@ -117,7 +117,7 @@
         <item name="android:minHeight">48dp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="cornerRadius">6dp</item>
+        <item name="cornerRadius">@dimen/ui_corner_radius_control</item>
         <item name="android:stateListAnimator">@null</item>
     </style>
 
@@ -133,10 +133,10 @@
 
     <style name="ShapeAppearanceOverlay.TermuxLocalGames.Button" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">6dp</item>
+        <item name="cornerSize">@dimen/ui_corner_radius_control</item>
     </style>
 
-    <!-- The Save extended FAB follows the same shape as the other buttons (6 dp, not a pill). -->
+    <!-- The Save extended FAB follows the same shape as the other buttons (3 dp, not a pill). -->
     <style name="Widget.TermuxLocalGames.ExtendedFab" parent="Widget.MaterialComponents.ExtendedFloatingActionButton">
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.TermuxLocalGames.Button</item>
         <item name="android:minHeight">@dimen/local_games_save_button_min_height</item>
@@ -162,7 +162,7 @@
         <item name="navigationIconTint">@color/local_games_on_surface</item>
     </style>
 
-    <!-- In-game overlay rows: menu-row geometry (48 dp, 6 dp radius, hairline). -->
+    <!-- In-game overlay rows: menu-row geometry (48 dp, 3 dp radius, hairline). -->
     <style name="Widget.TermuxLocalGames.OverlayRow" parent="Widget.MaterialComponents.Button.OutlinedButton">
         <item name="android:minHeight">@dimen/local_games_menu_row_min_height</item>
         <item name="android:insetTop">0dp</item>
@@ -174,7 +174,7 @@
         <item name="android:gravity">start|center_vertical</item>
         <item name="android:textSize">15.5sp</item>
         <item name="android:textColor">@color/local_games_on_surface</item>
-        <item name="cornerRadius">6dp</item>
+        <item name="cornerRadius">@dimen/ui_corner_radius_control</item>
         <item name="strokeColor">@color/local_games_outline</item>
         <item name="backgroundTint">@color/local_games_surface</item>
     </style>
@@ -211,7 +211,7 @@
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
-    <!-- Frosted dialog: translucent surface + hairline, 8 dp corners. The window blur (API 31+)
+    <!-- Frosted dialog: translucent surface + hairline, 4 dp corners. The window blur (API 31+)
          comes from values-v31/themes.xml and FrostedWindow. -->
     <style name="ThemeOverlay.TermuxLocalGames.Dialog.Base" parent="ThemeOverlay.MaterialComponents.Dialog.Alert">
         <item name="colorSurface">@color/local_games_dialog_surface</item>

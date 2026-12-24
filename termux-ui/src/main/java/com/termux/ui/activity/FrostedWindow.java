@@ -34,9 +34,9 @@ public final class FrostedWindow {
     /** Background blur radius for dialog windows (design: about 20-24 dp). */
     public static final int BLUR_RADIUS_DP = 22;
     /** Corner radius of menu rows (design token). */
-    public static final int ROW_RADIUS_DP = 6;
+    public static final int ROW_RADIUS_DP = 3;
     /** Corner radius of cards, panels, dialogs, popups and the in-game overlay (design token). */
-    public static final int PANEL_RADIUS_DP = 8;
+    public static final int PANEL_RADIUS_DP = 4;
 
     private static final int FIRST_BLUR_API = 31;
     /** Same value as {@code R.dimen.local_games_dialog_dim_amount}, which the dialog theme applies to Material dialogs. */
@@ -106,7 +106,7 @@ public final class FrostedWindow {
 
     /**
      * Makes the window background the ONE glass fill layer of a dialog: the shared dialog shape
-     * (8 dp radius, hairline, no inset). Content containers must stay transparent. A plain shape
+     * (4 dp radius, hairline, no inset). Content containers must stay transparent. A plain shape
      * (not an inset wrapper) is also what gives the API 31+ blur region its rounded corners.
      */
     public static void applyDialogSurface(@Nullable Window window, @NonNull Context context) {
@@ -128,7 +128,7 @@ public final class FrostedWindow {
     }
 
     /**
-     * Window surface of a self-drawn dialog (console dialogs): the rounded 8 dp panel shape with the
+     * Window surface of a self-drawn dialog (console dialogs): the rounded 4 dp panel shape with the
      * given fill and the hairline as the window background, so the API 31+ blur region is rounded
      * like the panel instead of the full square window. Pair with {@link #clipToPanel(View, Context)}
      * for content that draws to its edges.

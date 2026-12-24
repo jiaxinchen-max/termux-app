@@ -15,7 +15,11 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class) @Config(sdk = 26)
 public class IdeSignatureWindowTest {
     @Test public void popupStaysInsideEditorKeepsFocusAndDoesNotChangeContentOrCursor() throws Exception {
-        try (org.robolectric.android.controller.ActivityController<android.app.Activity> activity = Robolectric.buildActivity(android.app.Activity.class).setup()) {
+        try (org.robolectric.android.controller.ActivityController<android.app.Activity> activity = Robolectric.buildActivity(android.app.Activity.class)) {
+            // Use a platform test window, then restore the real theme for the editor and popup.
+            activity.get().setTheme(android.R.style.Theme_Material_Light_NoActionBar);
+            activity.setup();
+            activity.get().setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
             IdeCodeEditor editor = new IdeCodeEditor(activity.get()); activity.get().setContentView(editor);
             try {
                 editor.setText("class Demo {void run(){call(1, );}}"); ready(editor); editor.layout(0, 0, 900, 600);

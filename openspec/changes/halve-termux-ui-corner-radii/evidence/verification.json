@@ -1,0 +1,18 @@
+{
+  "delivery_verification": "/home/user/workspace/task-state/halve-termux-ui-corner-radii/delivery-verification.json",
+  "delivery_sha256": "25a164d7d2b8106e6ac88c09769fb41c5f908699674c31e380849bf687d0c6f5",
+  "scope_verification": "/home/user/workspace/task-state/halve-termux-ui-corner-radii/scope-verification.json",
+  "scope_sha256": "6f9229bba9430bcd69323dbd8a91c7d5f38512b295812906a39c35ee5fcb967c",
+  "source_manifest": "/home/user/workspace/task-state/halve-termux-ui-corner-radii/source-hashes.json",
+  "source_manifest_sha256": "3f5015312a43a49229829efed872b153ba18cf94780dcd28466157d0042db370",
+  "build_log": "/home/user/workspace/task-state/halve-termux-ui-corner-radii/focused-final-build.log",
+  "build_log_sha256": "796e1df1c67698e0aac304255105225517522b99246c76874dba8bae5d17f269",
+  "test_count": 63,
+  "test_failures": 0,
+  "build_exit_code": 0,
+  "additional_test_limitations": "/home/user/workspace/task-state/halve-termux-ui-corner-radii/additional-test-limitations.json",
+  "additional_test_limitations_sha256": "ca209f87047d617f515d0b895c58ed12eb10fed276f80b91086dd0e461b8a94b",
+  "apk_sha256": "f617cc90dd5610ee49b946a26c792d43d78763ff1d8da6ed2cd1555aed086d0e",
+  "device": "Pending",
+  "strict_gate": "Unavailable"
+}

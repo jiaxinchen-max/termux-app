@@ -33,6 +33,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     static final String EXTRA_EMBEDDED_RUN = "ide.embedded.run";
     public static final String EXTRA_SHOW_TASK = "ide.showTask";
     private static final String EXTRA_RETURN_TO_WELCOME = "ide.returnToWelcome";
+    private static final String EXTRA_EXPORT_PROJECT = "ide.exportProject";
+    private static final int IMPORT_ZIP = 305, EXPORT_PROJECT = 306;
     private static final int MAX_EDITOR_SIZE = IdeEditorBuffer.MAX_LENGTH, IMPORT = 301, EXPORT = 302, EXPORT_LOG = 303, EXPORT_RUN_LOG = 304;
     private static final String UI_FONT_PERCENT = "ui_font_percent";
     private static final int MIN_UI_FONT_PERCENT = 50, MAX_UI_FONT_PERCENT = 150;
@@ -49,6 +51,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private String exportLog;
     private Uri exportLogDestination;
     private IdeTaskLogExport.Pending preparingLogExport;
+    private androidx.appcompat.app.AlertDialog projectImportDialog, projectTransferDialog, projectExportDialog;
+    private TextView projectTransferProgress;
     private LinearLayout content;
     private Button taskMenuButton;
     private android.view.MenuItem taskMenuAction;
@@ -183,7 +187,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             if (session.appExitDispatched || session.appExitFailure != null) return;
-            finishFileMutation(); finishDocumentSave(); refreshProjectClose();
+            finishFileMutation(); finishDocumentSave(); refreshProjectClose(); tickProjectTransfer();
             if (session.appExitDispatched || session.appExitFailure != null) return;
             copyPendingLogExport(); copyPendingRunLogExport(); tickAutomaticCompletion(); tickAutomaticSignature(); tickAutomaticDiagnostics(); refreshTask(); refreshDebug(); handler.postDelayed(this, 500); }
     };
@@ -211,6 +215,9 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         Object retained = getLastCustomNonConfigurationInstance();
         if (retained instanceof IdeEditorSession) session = (IdeEditorSession) retained;
         if (session.appExitDispatched) return;
+        if (state == null) session.requestedProjectExport = getIntent().getStringExtra(EXTRA_EXPORT_PROJECT);
+        getIntent().removeExtra(EXTRA_EXPORT_PROJECT);
+        if (session.projectTransfer != null) busy = true;
         restoredLinuxRun = state == null ? null : state.getBundle("embeddedLinuxRun");
         offerLastProject = !isProjectActivity() && !getIntent().getBooleanExtra(EXTRA_RETURN_TO_WELCOME, false)
             && (state == null || state.getBoolean("offerLastProject"));
@@ -386,10 +393,17 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if (legacy != null && session.projectClose == null) acceptLegacyRun(legacy);
         refreshProjectClose();
         if (session.appExitFailure != null) showAppExitFailure();
+        if (Build.VERSION.SDK_INT >= 26 && session.projectTransfer == null && IdeProjectTransferTask.needsRecovery(this)) {
+            session.recoverProjectTransfers = true;
+        }
     }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         resetExitConfirmation();
+        if (intent.hasExtra(EXTRA_EXPORT_PROJECT)) {
+            if (busy) { fail(new IOException(getString(R.string.ide_transfer_busy))); return; }
+            session.requestedProjectExport = intent.getStringExtra(EXTRA_EXPORT_PROJECT);
+        }
         if (intent.getBooleanExtra(EXTRA_RETURN_TO_WELCOME, false)) {
             offerLastProject = false;
             directory = workspace.root;
@@ -508,6 +522,10 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         super.onPause();
     }
     @Override protected void onDestroy() {
+        if (projectImportDialog != null) projectImportDialog.dismiss();
+        if (projectExportDialog != null) projectExportDialog.dismiss();
+        if (projectTransferDialog != null) projectTransferDialog.dismiss();
+        if (!isChangingConfigurations() && session.projectTransfer != null) session.projectTransfer.cancel();
         if (agentPanel != null) agentPanel.detach();
         if (!isChangingConfigurations() && session.agent != null) { session.agent.close(); session.agent = null; }
         resetExitConfirmation();
@@ -858,8 +876,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                 if (busy) return;
                 if (label == R.string.ide_new_project) createProject();
                 else if (label == R.string.ide_open_project || label == R.string.ide_all_projects) chooseProject();
-                else if (label == R.string.ide_import_project) startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), IMPORT);
+                else if (label == R.string.ide_import_project) showProjectImportMenu();
                 else if (label == R.string.ide_git_clone) cloneProject();
                 else if (label == R.string.ide_preferences) showPreferences();
             }
@@ -873,6 +890,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                     background(() -> { new IdeRecentProjects(IdeActivity.this, workspace).remove(project); return true; },
                         done -> showDirectory());
                 } else if (label == R.string.ide_delete_project) deleteProject(project);
+                else if (label == R.string.ide_export_project) requestProjectExport(project);
             }
         });
         content.addView(welcome, new LinearLayout.LayoutParams(-1, -2));
@@ -923,11 +941,23 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private void chooseProject() {
         background(() -> new IdeRecentProjects(this, workspace).projects(true), projects -> {
             if (projects.isEmpty()) { Toast.makeText(this, R.string.ide_no_projects, Toast.LENGTH_LONG).show(); return; }
-            String[] names = new String[projects.size()];
-            for (int i = 0; i < names.length; i++) names[i] = projects.get(i).getName();
-            new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_open_project)
-                .setItems(names, (dialog, which) -> openProject(projects.get(which)))
-                .setNegativeButton(android.R.string.cancel, null).show();
+            LinearLayout rows = new LinearLayout(this); rows.setOrientation(LinearLayout.VERTICAL);
+            ScrollView scroll = new ScrollView(this); scroll.addView(rows);
+            androidx.appcompat.app.AlertDialog choices = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                .setTitle(R.string.ide_open_project).setView(scroll).setNegativeButton(android.R.string.cancel, null).create();
+            for (File project : projects) {
+                LinearLayout row = IdeWelcomeView.projectRow(this, project, () -> {
+                    choices.dismiss(); openProject(project);
+                }, label -> {
+                    choices.dismiss();
+                    if (label == R.string.ide_export_project) requestProjectExport(project);
+                    else if (label == R.string.ide_delete_project) deleteProject(project);
+                    else background(() -> { new IdeRecentProjects(this, workspace).remove(project); return true; }, done -> showDirectory());
+                });
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, dp(54));
+                params.topMargin = dp(8); rows.addView(row, params);
+            }
+            choices.show();
         });
     }
     private void createProject() {
@@ -1208,7 +1238,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             action -> automaticResumed && !busy && editor == target && canRunWorkspaceAction(action),
             this::runSelectionAction));
         editor.setId(R.id.ide_workspace_editor);
-        if (session.fileMutation != null || session.pendingSave != null || document.dependencySource != null || agentRunning()) editor.setEditable(false);
+        if (session.fileMutation != null || session.pendingSave != null || session.projectTransfer != null
+                || document.dependencySource != null || agentRunning()) editor.setEditable(false);
         editor.setText(document.editorText());
         if(Build.VERSION.SDK_INT>=26&&linuxWorkspace&&document.dependencySource==null&&IdeDebugSources.supported(editing.getName()))try {
             File debugProject=currentProject();if(debugProject!=null)debugEditor=new IdeDebugEditorBinding(editor,debugProject,editing,this::fail);
@@ -1511,6 +1542,13 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         popup.show();
     }
     private void addWorkspaceMenuItems(Menu menu) {
+        menu.add(0, R.string.ide_export_project, 4, R.string.ide_export_project)
+            .setIcon(IdeWorkspaceToolbar.actionIcon(this, R.drawable.local_games_ic_download))
+            .setOnMenuItemClickListener(item -> {
+                try { File project = currentProject(); if (project != null) requestProjectExport(project); }
+                catch (IOException error) { fail(error); }
+                return true;
+            });
         menu.add(0, View.NO_ID, 0, R.string.ide_customize_sidebar).setIcon(IdeWorkspaceToolbar.actionIcon(this, R.drawable.local_games_ic_settings))
             .setOnMenuItemClickListener(item -> { openTool(ProjectPane.SHORTCUTS); return true; });
         if (editor != null) menu.add(0, View.NO_ID, 2, R.string.ide_hide_sidebar).setIcon(IdeWorkspaceToolbar.actionIcon(this, R.drawable.ide_ic_sidebar))
@@ -1878,6 +1916,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     }
 
     private boolean canRunWorkspaceAction(Action action) {
+        if (session.projectTransfer != null) return false;
         boolean hasEditor = editor != null;
         boolean editable = hasEditor && editor.isEditable();
         boolean nativeSupported = Build.VERSION.SDK_INT >= 26;
@@ -3279,6 +3318,10 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         operation.applyTo(session);
         session.pendingSave = null;
         busy = false;
+        if (session.saveThenExport != null) {
+            String requested = session.saveThenExport; session.saveThenExport = null;
+            if (operation.failure == null) session.requestedProjectExport = requested;
+        }
         if (editing != null && editor != null) {
             IdeEditorSession.Document document = session.documents.get(editing.getAbsolutePath());
             savedText = document.saved;
@@ -4616,6 +4659,19 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     @Override protected void onActivityResult(int request, int result, @Nullable Intent data) {
         if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null)linuxRunPanel.activityResult(request,result,data);
         super.onActivityResult(request, result, data);
+        if (request == EXPORT_PROJECT) {
+            IdeProjectTransferTask task = session.projectTransfer;
+            Uri destination = result == RESULT_OK && data != null ? data.getData() : null;
+            if (task == null || task.kind != IdeProjectTransferTask.Kind.EXPORT || !task.pickerLaunched
+                    || task.state != IdeProjectTransferTask.State.READY) {
+                if (destination != null && !IdeProjectTransferTask.removeDestination(this, destination))
+                    fail(new IOException(getString(R.string.ide_transfer_partial)));
+                return;
+            }
+            if (destination == null) task.cancel();
+            else task.write(destination);
+            return;
+        }
         if (request == EXPORT_RUN_LOG) {
             if (result != RESULT_OK || data == null || data.getData() == null) { clearRunLogExport(); return; }
             if (exportRunLog == null) { fail(new IOException("Runtime log snapshot is unavailable")); return; }
@@ -4631,12 +4687,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         }
         if (result != RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
-        if (request == IMPORT) {
-            EditText name = input(getString(R.string.ide_project_name), "ImportedProject");
-            new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_import_project).setView(name)
-                .setPositiveButton(android.R.string.ok, (d, w) -> background(() -> importProject(uri, name.getText().toString().trim()),
-                    this::openProject))
-                .setNegativeButton(android.R.string.cancel, null).show();
+        if (request == IMPORT || request == IMPORT_ZIP) {
+            acceptProjectImport(uri, request == IMPORT_ZIP);
         } else if (request == EXPORT && exportFile != null) {
             File source = exportFile;
             background(() -> {
@@ -4647,41 +4699,198 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             }, done -> Toast.makeText(this, R.string.ide_exported, Toast.LENGTH_LONG).show());
         }
     }
-    private File importProject(Uri tree, String name) throws IOException {
-        File target = workspace.project(name);
-        if (target.exists()) throw new IOException("Project already exists");
-        DocumentFile source = DocumentFile.fromTreeUri(this, tree);
-        if (source == null || !source.isDirectory()) throw new IOException("Cannot open project folder");
-        File staging = new File(workspace.root, ".import-" + UUID.randomUUID());
-        if (!staging.mkdir()) throw new IOException("Cannot create import folder");
-        try {
-            importTree(source, staging, "", new long[] {0, 0}, 0);
-            try { IdeLinuxProject.validateRoot(staging); }
-            catch (Exception error) { throw new IOException(error.getMessage(),error); }
-            workspace.markCreated(staging);
-            if (!staging.renameTo(target)) throw new IOException("Cannot publish imported project");
-            return target;
-        } finally { if (staging.exists()) workspace.deleteTree(staging); }
+    private void showProjectImportMenu() {
+        if (Build.VERSION.SDK_INT < 26) { fail(new IOException(getString(R.string.ide_android_version))); return; }
+        View anchor = content.findViewWithTag(R.string.ide_import_project);
+        PopupMenu menu = new PopupMenu(this, anchor == null ? rootToolbar : anchor);
+        menu.getMenu().add(0, R.string.ide_import_directory, 0, R.string.ide_import_directory);
+        menu.getMenu().add(0, R.string.ide_import_zip, 1, R.string.ide_import_zip);
+        menu.setOnMenuItemClickListener(item -> {
+            if (isFinishing() || isDestroyed() || busy) return true;
+            boolean zip = item.getItemId() == R.string.ide_import_zip;
+            Intent picker = zip ? new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/zip", "application/x-zip-compressed", "application/octet-stream"})
+                : new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+            try { startActivityForResult(picker.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), zip ? IMPORT_ZIP : IMPORT); }
+            catch (RuntimeException error) { fail(error); }
+            return true;
+        }); menu.show();
     }
-    private void importTree(DocumentFile source, File staging, String prefix, long[] budget, int depth) throws IOException {
-        if (depth > 40 || Thread.currentThread().isInterrupted()) throw new IOException("Import cancelled or tree too deep");
-        for (DocumentFile child : source.listFiles()) {
-            String name = child.getName();
-            if (name == null || name.equals(".") || name.equals("..") || name.contains("/") || name.contains("\\")) throw new IOException("Invalid import entry");
-            if (name.equals(".gradle") || name.equals(".git") || (prefix.isEmpty() && name.equals("local.properties"))) continue;
-            if (name.equals("build") && child.isDirectory()
-                && (source.findFile("build.gradle") != null || source.findFile("build.gradle.kts") != null || source.findFile("CMakeLists.txt") != null)) continue;
-            if (++budget[1] > 50000) throw new IOException("Too many imported files");
-            String relative = prefix + name; File target = workspace.importTarget(staging, relative);
-            if (child.isDirectory()) {
-                if (!target.mkdir()) throw new IOException("Cannot create imported folder");
-                importTree(child, staging, relative + "/", budget, depth + 1);
-            } else if (child.isFile()) {
-                try (InputStream in = getContentResolver().openInputStream(child.getUri()); OutputStream out = new FileOutputStream(target)) {
-                    if (in == null) throw new IOException("Cannot read imported file"); copy(in, out, budget, 2L * 1024 * 1024 * 1024);
+    private void acceptProjectImport(Uri uri, boolean zip) {
+        if (!"content".equals(uri.getScheme())) { fail(new IOException(getString(R.string.ide_transfer_invalid))); return; }
+        session.pendingProjectImportUri = uri.toString(); session.pendingProjectImportZip = zip;
+        String name = null;
+        try {
+            DocumentFile document = zip ? DocumentFile.fromSingleUri(this, uri) : DocumentFile.fromTreeUri(this, uri);
+            if (document != null) name = document.getName();
+        } catch (RuntimeException ignored) { }
+        if (name != null && zip && name.toLowerCase(Locale.ROOT).endsWith(".zip")) name = name.substring(0, name.length() - 4);
+        try { workspace.project(name == null ? "" : name); }
+        catch (Exception invalid) { name = "ImportedProject"; }
+        session.pendingProjectImportName = name;
+        showProjectImportName();
+    }
+    private void showProjectImportName() {
+        if (busy || projectImportDialog != null || session.pendingProjectImportUri == null) return;
+        EditText name = input(getString(R.string.ide_project_name), session.pendingProjectImportName);
+        name.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence text, int start, int count, int after) { }
+            public void onTextChanged(CharSequence text, int start, int before, int count) { session.pendingProjectImportName = text.toString(); }
+            public void afterTextChanged(android.text.Editable text) { }
+        });
+        projectImportDialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+            .setTitle(R.string.ide_import_project).setView(name)
+            .setPositiveButton(android.R.string.ok, null).setNegativeButton(android.R.string.cancel, (dialog, which) -> session.pendingProjectImportUri = null)
+            .setOnCancelListener(dialog -> session.pendingProjectImportUri = null).create();
+        androidx.appcompat.app.AlertDialog shown = projectImportDialog;
+        shown.setOnDismissListener(dialog -> { if (projectImportDialog == shown) projectImportDialog = null; });
+        shown.show();
+        shown.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+            if (busy || isFinishing() || isDestroyed()) return;
+            String selected = name.getText().toString().trim();
+            try {
+                File target = workspace.project(selected);
+                if (java.nio.file.Files.exists(target.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                    name.setError(getString(R.string.ide_transfer_exists)); return;
                 }
-            } else throw new IOException("Unreadable import entry");
+            } catch (IOException error) { name.setError(getString(R.string.ide_transfer_name)); return; }
+            Uri source = Uri.parse(session.pendingProjectImportUri);
+            IdeProjectTransferTask.Kind kind = session.pendingProjectImportZip ? IdeProjectTransferTask.Kind.ZIP : IdeProjectTransferTask.Kind.DIRECTORY;
+            session.pendingProjectImportUri = null; shown.dismiss();
+            startProjectTransfer(new IdeProjectTransferTask(this, workspace, kind, source, selected, null));
+        });
+    }
+    private void requestProjectExport(File project) {
+        if (busy || session.projectClose != null) return;
+        if (Build.VERSION.SDK_INT < 26) { fail(new IOException(getString(R.string.ide_android_version))); return; }
+        try {
+            if (!project.equals(workspace.project(project.getName())) || !project.isDirectory())
+                throw new IOException(getString(R.string.ide_reopen_project_unavailable));
+            if (!isProjectActivity() || !project.equals(currentProject())) {
+                openProject(project, IdeWorkspaceActivity.open(this, project.getName()).putExtra(EXTRA_EXPORT_PROJECT, project.getName()));
+                return;
+            }
+            captureDocument(); requireProjectExportIdle(project);
+            if (session.dirty()) {
+                if (projectExportDialog != null) return;
+                session.confirmProjectExport = project.getName();
+                projectExportDialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                    .setTitle(R.string.ide_export_project).setMessage(R.string.ide_export_unsaved)
+                    .setPositiveButton(R.string.ide_save_export_project, (dialog, which) -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        session.confirmProjectExport = null;
+                        session.saveThenExport = project.getName(); save(null);
+                        if (session.pendingSave == null) {
+                            session.saveThenExport = null;
+                            if (!session.dirty()) session.requestedProjectExport = project.getName();
+                        }
+                    }).setNegativeButton(android.R.string.cancel, (dialog, which) -> session.confirmProjectExport = null)
+                    .setOnCancelListener(dialog -> session.confirmProjectExport = null).create();
+                projectExportDialog.setOnDismissListener(dialog -> projectExportDialog = null);
+                projectExportDialog.show();
+                return;
+            }
+            startProjectTransfer(new IdeProjectTransferTask(this, workspace, IdeProjectTransferTask.Kind.EXPORT, null, project.getName(), project));
+        } catch (Exception error) { fail(error); }
+    }
+    private void requireProjectExportIdle(File project) throws IOException {
+        Properties task = new IdeJobStore(this).read();
+        boolean terminal = false;
+        for (IdeTerminalSessions.Tab tab : session.terminals.tabs()) if (tab.shell != null) terminal = true;
+        if (session.pendingSave != null || session.fileMutation != null || session.projectClose != null || agentRunning() || terminal
+                || IdeJobStore.active(task) && project.getName().equals(task.getProperty("project")))
+            throw new IOException(getString(R.string.ide_transfer_busy));
+    }
+    private void startProjectTransfer(IdeProjectTransferTask task) {
+        if (busy) return;
+        cancelAutomaticCompletion(); cancelAutomaticSignature();
+        session.projectTransfer = task; busy = true;
+        if (editor != null) editor.setEditable(false);
+        task.start(); tickProjectTransfer();
+    }
+    private void tickProjectTransfer() {
+        if (isFinishing() || isDestroyed() || !automaticResumed) return;
+        IdeProjectTransferTask task = session.projectTransfer;
+        if (task == null) {
+            if (!busy && session.recoverProjectTransfers) {
+                session.recoverProjectTransfers = false;
+                startProjectTransfer(new IdeProjectTransferTask(this, workspace, IdeProjectTransferTask.Kind.RECOVER, null, null, null));
+                return;
+            }
+            if (!busy && session.confirmProjectExport != null && projectExportDialog == null) {
+                try { requestProjectExport(workspace.project(session.confirmProjectExport)); }
+                catch (IOException error) { session.confirmProjectExport = null; fail(error); }
+                return;
+            }
+            if (session.requestedProjectExport != null && !busy && session.projectClose == null) {
+                try {
+                    File requested = workspace.project(session.requestedProjectExport);
+                    session.requestedProjectExport = null;
+                    if (requested.equals(currentProject())) requestProjectExport(requested);
+                } catch (IOException error) { session.requestedProjectExport = null; fail(error); }
+            } else if (!busy && session.pendingProjectImportUri != null) showProjectImportName();
+            return;
         }
+        if (task.state == IdeProjectTransferTask.State.DONE) {
+            if (projectTransferDialog != null) { projectTransferDialog.dismiss(); projectTransferDialog = null; }
+            session.projectTransfer = null; busy = false; updateAgentEditorState();
+            if (task.failure instanceof IdeProjectArchive.Failure
+                    && ((IdeProjectArchive.Failure)task.failure).problem == IdeProjectArchive.Problem.EXISTS
+                    && (task.kind == IdeProjectTransferTask.Kind.DIRECTORY || task.kind == IdeProjectTransferTask.Kind.ZIP)) {
+                session.pendingProjectImportUri = task.sourceUri().toString();
+                session.pendingProjectImportZip = task.kind == IdeProjectTransferTask.Kind.ZIP;
+                session.pendingProjectImportName = task.name;
+                showProjectImportName(); Toast.makeText(this, R.string.ide_transfer_exists, Toast.LENGTH_LONG).show();
+                return;
+            }
+            boolean userCancelled = task.failure instanceof IdeProjectArchive.Failure
+                && ((IdeProjectArchive.Failure)task.failure).problem == IdeProjectArchive.Problem.CANCELLED;
+            if (userCancelled) Toast.makeText(this, R.string.ide_transfer_cancelled, Toast.LENGTH_SHORT).show();
+            else if (task.failure != null) {
+                new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                    .setTitle(R.string.ide_transfer_title).setMessage(IdeProjectTransferTask.message(this, task.failure))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .setNeutralButton(R.string.ide_transfer_retry_cleanup, (dialog, which) -> startProjectTransfer(
+                        new IdeProjectTransferTask(this, workspace, IdeProjectTransferTask.Kind.RECOVER, null, null, null))).show();
+            } else if (task.kind == IdeProjectTransferTask.Kind.EXPORT && !task.cancelled)
+                Toast.makeText(this, R.string.ide_exported, Toast.LENGTH_LONG).show();
+            else if (task.kind == IdeProjectTransferTask.Kind.RECOVER && task.recovered > 0)
+                Toast.makeText(this, R.string.ide_transfer_interrupted, Toast.LENGTH_LONG).show();
+            if (task.result != null && (task.kind == IdeProjectTransferTask.Kind.DIRECTORY || task.kind == IdeProjectTransferTask.Kind.ZIP)) openProject(task.result);
+            return;
+        }
+        if (task.state == IdeProjectTransferTask.State.READY) {
+            if (projectTransferDialog != null) { projectTransferDialog.dismiss(); projectTransferDialog = null; }
+            if (!task.pickerLaunched) {
+                task.pickerLaunched = true;
+                try {
+                    startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("application/zip").putExtra(Intent.EXTRA_TITLE, task.name + ".zip"), EXPORT_PROJECT);
+                } catch (RuntimeException error) { task.failure = error; task.cancel(); }
+            }
+            return;
+        }
+        if (projectTransferDialog == null) {
+            projectTransferProgress = text(14);
+            projectTransferDialog = new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                .setTitle(R.string.ide_transfer_title).setView(projectTransferProgress).setCancelable(false)
+                .setNegativeButton(android.R.string.cancel, null).create();
+            projectTransferDialog.show();
+            TextView progress = projectTransferProgress;
+            projectTransferDialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE)
+                .setOnClickListener(view -> { task.cancel(); progress.setText(R.string.ide_transfer_cleanup); });
+        }
+        int phase;
+        switch (task.phase) {
+            case "scan": phase = R.string.ide_transfer_scan; break;
+            case "import": phase = R.string.ide_transfer_import; break;
+            case "export": phase = R.string.ide_transfer_export; break;
+            case "verify": phase = R.string.ide_transfer_verify; break;
+            case "write": phase = R.string.ide_transfer_write; break;
+            default: phase = task.kind == IdeProjectTransferTask.Kind.RECOVER ? R.string.ide_transfer_cleanup : R.string.ide_transfer_read;
+        }
+        projectTransferProgress.setText(task.cancelled ? getString(R.string.ide_transfer_cleanup) : getString(R.string.ide_transfer_progress,
+            getString(phase), task.entries, android.text.format.Formatter.formatShortFileSize(this, task.bytes)));
     }
     private static void copy(InputStream in, OutputStream out, long[] budget, long max) throws IOException {
         byte[] buffer = new byte[32768]; int n;

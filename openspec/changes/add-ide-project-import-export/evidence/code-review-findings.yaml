@@ -1,0 +1,8 @@
+schema: review_findings_v1
+change_id: add-ide-project-import-export
+review_type: implementation
+review_method: direct_self_review
+status: APPROVED
+scope: 本次项目导入导出实现；不替代设备验收或不可用的 strict gate。
+findings: []
+unresolved_must_fix: 0

@@ -1,0 +1,32 @@
+{
+  "initial_expanded_run": {
+    "tests": 65,
+    "failures": 16,
+    "log": "/home/user/workspace/task-state/halve-termux-ui-corner-radii/tests-build.log",
+    "resolution": "15 host theme fixture failures resolved without changing assertions; 63 targeted UI tests then passed."
+  },
+  "remaining_out_of_scope_test": {
+    "class": "com.termux.ui.ide.IdeSignatureWindowTest",
+    "method": "javaPairsAreAtomicAndQuoteSurroundKeepsSelectedText",
+    "failure": "org.junit.ComparisonFailure: expected:<<[>]> but was:<<[]>",
+    "scope": "Java editor angle bracket pairing, outside host corner radius behavior",
+    "reproduced_with_pre_change_signature_window": true,
+    "baseline_scope": "Runtime override only for pre-change IdeSignatureWindow compiled in a task-state directory; current XML/resources otherwise used. This is not a full checkout baseline run.",
+    "editor_source_unchanged_from_HEAD": true,
+    "baseline_init": "/home/user/workspace/task-state/halve-termux-ui-corner-radii/signature-baseline.gradle",
+    "baseline_init_sha256": "f2639ce9f014b42921ecbb7f1d81f02657a058ac53697d39510b6cad8595a75e",
+    "baseline_source_sha256": "a80d94ce33bdd582f835c6ebfdf044dfc9a3890fcb9f6048eec3696a841d9a75",
+    "baseline_result_sha256": "84be418adba740561e47a9d78cade3f7bd9718dcd90168df793ab66404d13c47",
+    "baseline_log": "/home/user/workspace/task-state/halve-termux-ui-corner-radii/signature-baseline.log",
+    "baseline_log_sha256": "3a968b9c0567a3b6cedadb5a424b6097d7fab1bf52855553281c695e5e746efc",
+    "baseline_exit_code": 1,
+    "production_code_or_assertion_changed_to_hide_failure": false
+  },
+  "final_targeted_tests": {
+    "tests": 63,
+    "failures": 0,
+    "results": "/home/user/workspace/task-state/halve-termux-ui-corner-radii/focused-final-results"
+  },
+  "device_verification": "Pending_UserManualInstall",
+  "strict_gate": "Unavailable_MissingHarnessInfrastructureAndOpenSpecCLI"
+}

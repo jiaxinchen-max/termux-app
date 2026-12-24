@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Host surface corners; independent of layout dimensions and circular control geometry. -->
+    <dimen name="ui_corner_radius_detail">1.5dp</dimen>
+    <dimen name="ui_corner_radius_tile">2dp</dimen>
+    <dimen name="ui_corner_radius_control">3dp</dimen>
+    <dimen name="ui_corner_radius_panel">4dp</dimen>
+    <dimen name="ui_corner_radius_bubble">6dp</dimen>
+    <dimen name="ui_corner_radius_practice_action">7dp</dimen>
+    <dimen name="ui_corner_radius_project">8dp</dimen>
+    <dimen name="ui_corner_radius_composer_option">9dp</dimen>
+    <dimen name="ui_corner_radius_model_card">10dp</dimen>
+    <dimen name="ui_corner_radius_composer">11dp</dimen>
+    <dimen name="ui_corner_radius_practice">12dp</dimen>
+</resources>

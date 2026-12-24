@@ -1,0 +1,29 @@
+<resources>
+    <string name="ide_import_directory">From folder</string>
+    <string name="ide_import_zip">From ZIP</string>
+    <string name="ide_export_project">Export project</string>
+    <string name="ide_save_export_project">Save and export</string>
+    <string name="ide_export_unsaved">Save your changes before exporting this project?</string>
+    <string name="ide_transfer_title">Project transfer</string>
+    <string name="ide_transfer_progress">%1$s · %2$d entries · %3$s</string>
+    <string name="ide_transfer_read">Reading project</string>
+    <string name="ide_transfer_scan">Checking files</string>
+    <string name="ide_transfer_import">Importing project</string>
+    <string name="ide_transfer_export">Creating ZIP</string>
+    <string name="ide_transfer_verify">Verifying ZIP</string>
+    <string name="ide_transfer_write">Saving ZIP</string>
+    <string name="ide_transfer_cleanup">Cleaning up</string>
+    <string name="ide_transfer_cancelled">Project transfer cancelled</string>
+    <string name="ide_transfer_limit">Project exceeds the limit: 2 GiB, 50,000 entries or 40 directory levels.</string>
+    <string name="ide_transfer_exists">A project with this name already exists. Choose another name.</string>
+    <string name="ide_transfer_name">Enter a valid, unused project name.</string>
+    <string name="ide_transfer_project">Choose an Android Gradle, Linux CMake or current IDE Java project root.</string>
+    <string name="ide_transfer_invalid">The project contains an invalid path, link, conflicting entry or damaged ZIP.</string>
+    <string name="ide_transfer_changed">The project changed during export. Try again when file operations have finished.</string>
+    <string name="ide_transfer_busy">Stop this project’s tasks, Agent and terminals before exporting.</string>
+    <string name="ide_transfer_partial">Export failed. The document provider could not remove the partial file; delete it before trying again.</string>
+    <string name="ide_transfer_interrupted">An interrupted project transfer was cleaned up. Please start it again.</string>
+    <string name="ide_transfer_cleanup_failed">Project transfer cleanup failed. Retry cleanup before starting another transfer.</string>
+    <string name="ide_transfer_retry_cleanup">Retry cleanup</string>
+    <string name="ide_transfer_select">Select a project to open, or use its three-dot menu to export.</string>
+</resources>

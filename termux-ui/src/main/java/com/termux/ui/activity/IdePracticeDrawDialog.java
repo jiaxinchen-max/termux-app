@@ -58,7 +58,7 @@ final class IdePracticeDrawDialog extends Dialog {
         Context context = getOwnerActivity() == null ? getContext() : getOwnerActivity();
         LinearLayout body = new LinearLayout(context); body.setOrientation(LinearLayout.VERTICAL);
         body.setPadding(dp(20), dp(12), dp(20), dp(18));
-        GradientDrawable background = new GradientDrawable(); background.setColor(surface); background.setCornerRadius(dp(24));
+        GradientDrawable background = new GradientDrawable(); background.setColor(surface); background.setCornerRadius(context.getResources().getDimension(R.dimen.ui_corner_radius_practice));
         body.setBackground(background); body.setId(R.id.ide_practice_draw_dialog);
         LinearLayout header = new LinearLayout(context); header.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = text(context, 16, ink); title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -81,7 +81,7 @@ final class IdePracticeDrawDialog extends Dialog {
         result.setMaxLines(2); result.setEllipsize(TextUtils.TruncateAt.END); result.setVisibility(View.GONE);
         body.addView(result, new LinearLayout.LayoutParams(-1, dp(64)));
         start = new MaterialButton(context); start.setId(R.id.ide_practice_draw_start);
-        start.setText(R.string.ide_practice_start); start.setAllCaps(false); start.setCornerRadius(dp(14));
+        start.setText(R.string.ide_practice_start); start.setAllCaps(false); start.setCornerRadius(context.getResources().getDimensionPixelSize(R.dimen.ui_corner_radius_practice_action));
         start.setBackgroundTintList(ColorStateList.valueOf(accent));
         start.setTextColor(color(context, R.color.local_games_on_primary)); start.setEnabled(false); start.setVisibility(View.GONE);
         TooltipCompat.setTooltipText(start, context.getString(R.string.ide_practice_start_help));

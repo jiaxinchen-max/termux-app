@@ -127,6 +127,13 @@ public final class IdeEditorSession {
     public final LinkedHashSet<String> expanded = new LinkedHashSet<>();
     public final IdeNavigationHistory navigation = new IdeNavigationHistory();
     public IdeFileMutation fileMutation;
+    public IdeProjectTransferTask projectTransfer;
+    public String requestedProjectExport;
+    public String pendingProjectImportUri, pendingProjectImportName;
+    public boolean pendingProjectImportZip;
+    public String saveThenExport;
+    public String confirmProjectExport;
+    public boolean recoverProjectTransfers;
     public IdeDocumentSave pendingSave;
     public IdeProjectClose projectClose;
     // Retained only across configuration changes; never persisted as permission to exit.

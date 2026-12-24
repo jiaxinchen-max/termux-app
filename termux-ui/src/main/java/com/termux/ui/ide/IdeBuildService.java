@@ -31,6 +31,7 @@ public final class IdeBuildService extends Service {
     private static String ownedProject, ownedTask, ownedOperation;
     private static final Map<String, Long> PROJECT_EPOCHS = new HashMap<>();
     private static final Set<String> CLOSING_PROJECTS = new HashSet<>();
+    private static final Set<String> EXPORTING_PROJECTS = new HashSet<>();
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private volatile boolean cancelled;
     private volatile File taskDirectory;
@@ -86,6 +87,7 @@ public final class IdeBuildService extends Service {
             String project = intent.getStringExtra("project");
             if (projectTask(intent.getStringExtra("operation")) && project != null) {
                 if (CLOSING_PROJECTS.contains(project)) throw new IllegalStateException("Project is closing");
+                if (EXPORTING_PROJECTS.contains(project)) throw new IllegalStateException("Project is exporting");
                 if (!PROJECT_EPOCHS.containsKey(project)) PROJECT_EPOCHS.put(project, UUID.randomUUID().getMostSignificantBits());
                 intent.putExtra("projectEpoch", PROJECT_EPOCHS.get(project));
             }
@@ -103,10 +105,25 @@ public final class IdeBuildService extends Service {
     public static void openWorkspace(String project) {
         synchronized (JOB_LOCK) { CLOSING_PROJECTS.remove(project); }
     }
+    /** Shares the dispatch lock so queued builds cannot start while the source snapshot is read. */
+    public static void beginProjectExport(Context context, String project) throws IOException {
+        synchronized (JOB_LOCK) {
+            Properties task = new IdeJobStore(context).read();
+            if (CLOSING_PROJECTS.contains(project) || EXPORTING_PROJECTS.contains(project)
+                    || owned && Objects.equals(ownedProject, project)
+                    || IdeJobStore.active(task) && project.equals(task.getProperty("project")))
+                throw new IOException(context.getString(R.string.ide_transfer_busy));
+            EXPORTING_PROJECTS.add(project);
+            PROJECT_EPOCHS.put(project, PROJECT_EPOCHS.getOrDefault(project, 0L) + 1);
+        }
+    }
+    public static void endProjectExport(String project) {
+        synchronized (JOB_LOCK) { EXPORTING_PROJECTS.remove(project); }
+    }
     private static boolean staleProjectRequest(Intent intent) {
         String project = intent.getStringExtra("project");
         return projectTask(intent.getStringExtra("operation")) && project != null
-            && (CLOSING_PROJECTS.contains(project)
+            && (CLOSING_PROJECTS.contains(project) || EXPORTING_PROJECTS.contains(project)
                 || intent.getLongExtra("projectEpoch", 0) != PROJECT_EPOCHS.getOrDefault(project, 0L));
     }
     public static void recover(Context context) throws IOException {

@@ -13,7 +13,7 @@
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     app:cardBackgroundColor="@color/local_games_surface"
-    app:cardCornerRadius="4dp"
+    app:cardCornerRadius="@dimen/ui_corner_radius_tile"
     app:cardElevation="0dp"
     app:strokeWidth="0dp">
 

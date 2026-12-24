@@ -20,7 +20,7 @@ final class IdeSignatureWindow extends EditorPopupWindow {
         scroll = new ScrollView(context); scroll.setId(R.id.ide_signature_window); scroll.setFocusable(false); scroll.addView(text);
         GradientDrawable background = new GradientDrawable();
         background.setColor(ContextCompat.getColor(context, R.color.local_games_surface));
-        background.setCornerRadius(padding);
+        background.setCornerRadius(context.getResources().getDimension(R.dimen.ui_corner_radius_panel));
         background.setStroke(Math.max(1, Math.round(editor.getDpUnit())), ContextCompat.getColor(context, R.color.local_games_on_surface_secondary));
         scroll.setBackground(background); setContentView(scroll); getPopup().setFocusable(false);
         getPopup().setOutsideTouchable(false);

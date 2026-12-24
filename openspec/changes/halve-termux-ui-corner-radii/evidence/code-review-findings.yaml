@@ -1,0 +1,13 @@
+schema: review_findings_v1
+change_id: halve-termux-ui-corner-radii
+review_type: implementation
+review_method: direct_self_review
+status: APPROVED
+scope: 仅本次宿主圆角调整与必要测试夹具；产品一致性和设备验收仍 Pending。
+findings: []
+unresolved_must_fix: 0
+limitations:
+- 额外编辑器尖括号配对断言失败已记录；换用修改前 IdeSignatureWindow 仍可复现，并非完整旧检出基线回归。
+- 63 项相关回归通过；设备外观与 Harness strict gate 不标为通过。
+source_manifest_sha256: 3f5015312a43a49229829efed872b153ba18cf94780dcd28466157d0042db370
+reviewed_at_utc: '2026-12-24T08:47:08.966526+00:00'

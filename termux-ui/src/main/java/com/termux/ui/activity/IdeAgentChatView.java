@@ -266,7 +266,7 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
             frame.setTag(R.id.ide_agent_message_role,value.message.role);
             frame.setPadding(0,dp(4),0,0);bubble.setPadding(dp(10),dp(7),dp(10),dp(2));
             FrameLayout.LayoutParams placement=(FrameLayout.LayoutParams)bubble.getLayoutParams();placement.gravity=user?Gravity.RIGHT:Gravity.LEFT;bubble.setLayoutParams(placement);
-            GradientDrawable background=new GradientDrawable();background.setCornerRadius(dp(12));background.setColor(tool?Color.TRANSPARENT:color(user?R.color.ide_agent_send_surface:R.color.local_games_surface_high));if(!user&&!tool)background.setStroke(dp(1),color(R.color.local_games_outline));bubble.setBackground(background);
+            GradientDrawable background=new GradientDrawable();background.setCornerRadius(getResources().getDimension(R.dimen.ui_corner_radius_bubble));background.setColor(tool?Color.TRANSPARENT:color(user?R.color.ide_agent_send_surface:R.color.local_games_surface_high));if(!user&&!tool)background.setStroke(dp(1),color(R.color.local_games_outline));bubble.setBackground(background);
             String caption=user?getContext().getString(R.string.ide_agent_you):thinking?"思考":tool?(value.message.title.startsWith("工具")?value.message.title:"工具 · "+value.message.title):value.message.role.equals(IdeAgentChat.ASSISTANT)?"Agent":value.message.title;
             label.setText((tool||thinking?(value.expanded?"▾ ":"▸ "):"")+caption);label.setVisibility(user||caption.isEmpty()?GONE:VISIBLE);
             label.setTextColor(color(R.color.local_games_on_surface_secondary));frame.setContentDescription(caption);

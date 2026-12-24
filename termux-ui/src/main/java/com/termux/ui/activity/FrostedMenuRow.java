@@ -21,7 +21,7 @@ import com.termux.ui.R;
 
 /**
  * The one menu-row construction shared by the Settings menu and the game runtime options menus:
- * a frosted row (6 dp radius, hairline) with a title, an optional summary and a chevron.
+ * a frosted row (3 dp radius, hairline) with a title, an optional summary and a chevron.
  * The title block and the chevron are both centred on the row's centre line; rows are at least
  * {@code local_games_menu_row_min_height} (48 dp) tall, also without a summary, and text
  * views drop the extra font padding that otherwise makes text sit high in its line box.
@@ -153,7 +153,7 @@ public final class FrostedMenuRow {
     private static Drawable selectedSurface(Context context) {
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(ContextCompat.getColor(context, R.color.local_games_surface_pressed));
-        shape.setCornerRadius(dp(context, FrostedWindow.ROW_RADIUS_DP));
+        shape.setCornerRadius(context.getResources().getDimension(R.dimen.ui_corner_radius_control));
         shape.setStroke(Math.round(dp(context, 1) * 1.5f), ContextCompat.getColor(context, R.color.local_games_primary));
         return shape;
     }

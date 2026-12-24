@@ -1,0 +1,41 @@
+{
+  "xml_files": 29,
+  "xml_corner_definitions": 64,
+  "java_files": 12,
+  "halved_java_corner_arguments": 16,
+  "noncorner_xml_and_java_preserved": true,
+  "excluded_geometry_files_unchanged": [
+    "termux-ui/src/main/java/com/termux/ui/activity/RuntimeModeIcon.java",
+    "termux-ui/src/main/java/com/termux/ui/activity/IdeLinuxGraphicsView.java",
+    "termux-ui/src/main/java/com/termux/ui/desktop/activity/DesktopInstallProgressView.java",
+    "termux-ui/src/main/res/layout/activity_game_launch.xml",
+    "termux-ui/src/main/res/values-v31/themes.xml"
+  ],
+  "slider_geometry_unchanged": true,
+  "previous_project_transfer_sources_preserved": [
+    "termux-ui/src/main/java/com/termux/ui/activity/IdeActivity.java",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeBuildService.java",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeEditorSession.java",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeProjectArchive.java",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeProjectTransferTask.java",
+    "termux-ui/src/main/res/values/strings_ide_project_transfer.xml",
+    "termux-ui/src/main/res/values-zh-rCN/strings_ide_project_transfer.xml",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeProjectArchiveTest.java",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeProjectTransferTaskTest.java",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeWelcomeViewTest.java",
+    "termux-ui/src/test/java/com/termux/ui/activity/IdeProjectTransferUiTest.java"
+  ],
+  "corner_dimensions": {
+    "ui_corner_radius_detail": 1.5,
+    "ui_corner_radius_tile": 2.0,
+    "ui_corner_radius_control": 3.0,
+    "ui_corner_radius_panel": 4.0,
+    "ui_corner_radius_bubble": 6.0,
+    "ui_corner_radius_practice_action": 7.0,
+    "ui_corner_radius_project": 8.0,
+    "ui_corner_radius_composer_option": 9.0,
+    "ui_corner_radius_model_card": 10.0,
+    "ui_corner_radius_composer": 11.0,
+    "ui_corner_radius_practice": 12.0
+  }
+}

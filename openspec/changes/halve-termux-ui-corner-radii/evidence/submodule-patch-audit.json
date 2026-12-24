@@ -1,0 +1,44 @@
+[
+  {
+    "submodule": "libepoxy",
+    "dirty_files": 1,
+    "exactly_reproduced_by_committed_patch": true,
+    "patch": "termux-x11/src/main/cpp/patches/libepoxy.patch"
+  },
+  {
+    "submodule": "libx11",
+    "dirty_files": 2,
+    "exactly_reproduced_by_committed_patch": true,
+    "patch": "termux-x11/src/main/cpp/patches/x11.patch"
+  },
+  {
+    "submodule": "libxkbfile",
+    "dirty_files": 1,
+    "exactly_reproduced_by_committed_patch": true,
+    "patch": "termux-x11/src/main/cpp/patches/xkbfile.patch"
+  },
+  {
+    "submodule": "libxtrans",
+    "dirty_files": 2,
+    "exactly_reproduced_by_committed_patch": true,
+    "patch": "termux-x11/src/main/cpp/patches/Xtrans.patch"
+  },
+  {
+    "submodule": "pixman",
+    "dirty_files": 1,
+    "exactly_reproduced_by_committed_patch": true,
+    "patch": "termux-x11/src/main/cpp/patches/pixman.patch"
+  },
+  {
+    "submodule": "xkbcomp",
+    "dirty_files": 5,
+    "exactly_reproduced_by_committed_patch": true,
+    "patch": "termux-x11/src/main/cpp/patches/xkbcomp.patch"
+  },
+  {
+    "submodule": "xserver",
+    "dirty_files": 16,
+    "exactly_reproduced_by_committed_patch": true,
+    "patch": "termux-x11/src/main/cpp/patches/xserver.patch"
+  }
+]

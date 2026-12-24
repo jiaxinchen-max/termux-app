@@ -7,7 +7,7 @@
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     app:cardBackgroundColor="@color/local_games_surface"
-    app:cardCornerRadius="4dp"
+    app:cardCornerRadius="@dimen/ui_corner_radius_tile"
     app:cardElevation="0dp"
     app:strokeWidth="0dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -53,7 +53,7 @@
                     app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp"
                     app:autoSizeMaxTextSize="10sp" app:autoSizeStepGranularity="1sp"
                     android:textColor="@color/local_games_on_primary"
-                    app:backgroundTint="@color/local_games_primary" app:cornerRadius="6dp" />
+                    app:backgroundTint="@color/local_games_primary" app:cornerRadius="@dimen/ui_corner_radius_control" />
             <com.google.android.material.button.MaterialButton
                     android:id="@+id/desktop_more" style="@style/Widget.MaterialComponents.Button.TextButton"
                     android:layout_width="48dp" android:layout_height="48dp"

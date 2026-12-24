@@ -46,7 +46,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/local_game_detail_land_cover_height"
                 app:cardBackgroundColor="@color/local_games_surface"
-                app:cardCornerRadius="8dp"
+                app:cardCornerRadius="@dimen/ui_corner_radius_panel"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
 
@@ -102,7 +102,7 @@
                     android:text="@string/local_game_detail_change_cover"
                     android:textAllCaps="false"
                     android:textSize="12sp"
-                    app:cornerRadius="6dp"
+                    app:cornerRadius="@dimen/ui_corner_radius_control"
                     app:strokeColor="@color/local_games_outline" />
 
                 <com.google.android.material.button.MaterialButton
@@ -133,7 +133,7 @@
                     android:text="@string/local_game_detail_runtime_action"
                     android:textAllCaps="false"
                     android:textSize="11sp"
-                    app:cornerRadius="6dp"
+                    app:cornerRadius="@dimen/ui_corner_radius_control"
                     app:strokeColor="@color/local_games_outline" />
 
                 <com.google.android.material.button.MaterialButton
@@ -147,7 +147,7 @@
                     android:text="@string/local_game_detail_assets_action"
                     android:textAllCaps="false"
                     android:textSize="11sp"
-                    app:cornerRadius="6dp"
+                    app:cornerRadius="@dimen/ui_corner_radius_control"
                     app:strokeColor="@color/local_games_outline" />
             </LinearLayout>
 
@@ -161,7 +161,7 @@
                 android:textColor="@color/game_detail_launch_foreground"
                 android:textSize="13sp"
                 app:backgroundTint="@color/game_detail_launch_background"
-                app:cornerRadius="6dp"
+                app:cornerRadius="@dimen/ui_corner_radius_control"
                 app:icon="@drawable/local_games_ic_play"
                 app:iconGravity="textStart"
                 app:iconTint="@color/game_detail_launch_foreground" />
@@ -202,7 +202,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     app:cardBackgroundColor="@color/local_games_surface"
-                    app:cardCornerRadius="8dp"
+                    app:cardCornerRadius="@dimen/ui_corner_radius_panel"
                     app:cardElevation="0dp"
                     app:strokeWidth="0dp">
 
@@ -259,7 +259,7 @@
                             android:text="@string/local_game_detail_save"
                             android:textAllCaps="false"
                             android:textSize="13sp"
-                            app:cornerRadius="6dp"
+                            app:cornerRadius="@dimen/ui_corner_radius_control"
                             app:strokeColor="@color/local_games_outline" />
 
                         <com.google.android.material.button.MaterialButton
@@ -272,7 +272,7 @@
                             android:textAllCaps="false"
                             android:textColor="@color/local_games_error"
                             android:textSize="13sp"
-                            app:cornerRadius="6dp"
+                            app:cornerRadius="@dimen/ui_corner_radius_control"
                             app:strokeColor="@color/local_games_error" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -308,7 +308,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         app:cardBackgroundColor="@color/local_games_surface"
-                        app:cardCornerRadius="8dp"
+                        app:cardCornerRadius="@dimen/ui_corner_radius_panel"
                         app:cardElevation="0dp"
                         app:strokeWidth="0dp">
 

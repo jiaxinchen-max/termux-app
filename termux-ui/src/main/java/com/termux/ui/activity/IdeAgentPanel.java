@@ -89,7 +89,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         queued=new TextView(context);queued.setId(R.id.ide_agent_queue);queued.setTextSize(11);queued.setTextColor(color(R.color.local_games_on_surface_secondary));addView(queued,new LayoutParams(-1,-2));
         LinearLayout composer=new LinearLayout(context);composer.setId(R.id.ide_agent_composer);composer.setOrientation(VERTICAL);
         composer.setPadding(dp(8),dp(6),dp(8),dp(6));
-        GradientDrawable card=new GradientDrawable();card.setColor(color(R.color.ide_agent_composer_surface));card.setCornerRadius(dp(22));card.setStroke(dp(1),color(R.color.local_games_outline));
+        GradientDrawable card=new GradientDrawable();card.setColor(color(R.color.ide_agent_composer_surface));card.setCornerRadius(getResources().getDimension(R.dimen.ui_corner_radius_composer));card.setStroke(dp(1),color(R.color.local_games_outline));
         composer.setBackground(card);composer.setElevation(dp(2));
         prompt=new EditText(context);prompt.setId(R.id.ide_agent_prompt);prompt.setTextSize(14);prompt.setHint(host.global()?R.string.ui_agent_prompt:R.string.ide_agent_prompt_hint);
         prompt.setTextColor(color(R.color.local_games_on_surface));prompt.setHintTextColor(color(R.color.local_games_on_surface_secondary));
@@ -103,7 +103,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         toolChoice=choice(actions,R.string.ide_agent_tools);toolChoice.setId(R.id.ide_agent_tools);toolChoice.setOnClickListener(v->tools());
         modeChoice=choice(actions,R.string.ide_agent_mode);modeChoice.setId(R.id.ide_agent_mode);modeChoice.setOnClickListener(v->modes());
         modelChoice=choice(actions,R.string.ide_agent_model);modelChoice.setId(R.id.ide_agent_model);modelChoice.setGravity(Gravity.CENTER);modelChoice.setOnClickListener(v->modelPicker());
-        GradientDrawable pill=new GradientDrawable();pill.setColor(androidx.core.graphics.ColorUtils.blendARGB(color(R.color.ide_agent_composer_surface),color(R.color.local_games_on_surface),.06f));pill.setCornerRadius(dp(18));
+        GradientDrawable pill=new GradientDrawable();pill.setColor(androidx.core.graphics.ColorUtils.blendARGB(color(R.color.ide_agent_composer_surface),color(R.color.local_games_on_surface),.06f));pill.setCornerRadius(getResources().getDimension(R.dimen.ui_corner_radius_composer_option));
         modelChoice.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(androidx.core.graphics.ColorUtils.setAlphaComponent(color(R.color.ide_agent_send_surface),35)),pill,null));modelChoice.setPadding(dp(12),0,dp(12),0);modelChoice.setStateListAnimator(null);modelChoice.setElevation(0);
         LayoutParams modelWidth=new LayoutParams(0,dp(34),1);modelWidth.setMarginStart(dp(4));modelChoice.setLayoutParams(modelWidth);
         modelChoice.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{if(r-l!=or-ol)refreshChoices();});

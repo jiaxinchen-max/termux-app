@@ -36,12 +36,15 @@ public class IdeWelcomeViewTest {
     }
 
     private void checkProjectActions(int widthDp) {
-        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class)) {
             Activity activity = controller.get();
-            activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+            // Keep the view's real palette; a plain host avoids Robolectric 26's color-selector window drawable bug.
+            activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
+            controller.setup().visible();
             List<File> opened = new ArrayList<>(), targets = new ArrayList<>();
             List<Integer> commands = new ArrayList<>();
-            IdeWelcomeView welcome = new IdeWelcomeView(activity, new IdeWelcomeView.Actions() {
+            IdeWelcomeView welcome = new IdeWelcomeView(new androidx.appcompat.view.ContextThemeWrapper(activity,
+                R.style.Theme_TermuxLocalGames_DayNight_NoActionBar), new IdeWelcomeView.Actions() {
                 @Override public void onAction(int label) { fail("Unexpected welcome action"); }
                 @Override public void onProject(File project) { opened.add(project); }
                 @Override public void onProjectAction(File project, int label) { targets.add(project); commands.add(label); }
@@ -61,25 +64,33 @@ public class IdeWelcomeViewTest {
             assertTrue(more.getWidth() >= Math.round(48 * activity.getResources().getDisplayMetrics().density));
             assertTrue(name.getRight() <= more.getLeft());
             assertEquals(1, name.getMaxLines());
-            name.performClick(); assertEquals(Collections.singletonList(project), opened); opened.clear();
+            assertSame(name.getParent(), more.getParent());
+            View row = (View) name.getParent();
+            assertTrue(row.getBackground() instanceof android.graphics.drawable.RippleDrawable);
+            assertNull(name.getBackground());
+            assertFalse(name.isClickable());
+            assertEquals(0, ((ViewGroup.MarginLayoutParams) more.getLayoutParams()).getMarginStart());
+            row.performClick(); assertEquals(Collections.singletonList(project), opened); opened.clear();
 
-            for (int index = 0; index < 2; index++) {
+            for (int index = 0; index < 3; index++) {
                 more.performClick();
                 assertTrue(opened.isEmpty()); assertEquals(index, commands.size());
                 PopupWindow popup = ShadowApplication.getInstance().getLatestPopupWindow();
                 assertNotNull(popup); assertTrue(popup.isShowing());
                 ListView menu = list(popup.getContentView()); assertNotNull(menu);
-                assertEquals(2, menu.getAdapter().getCount());
-                assertEquals(activity.getString(R.string.ide_remove_from_workspace),
+                assertEquals(3, menu.getAdapter().getCount());
+                assertEquals(activity.getString(R.string.ide_export_project),
                     ((MenuItem) menu.getAdapter().getItem(0)).getTitle().toString());
-                assertEquals(activity.getString(R.string.ide_file_delete),
+                assertEquals(activity.getString(R.string.ide_remove_from_workspace),
                     ((MenuItem) menu.getAdapter().getItem(1)).getTitle().toString());
+                assertEquals(activity.getString(R.string.ide_file_delete),
+                    ((MenuItem) menu.getAdapter().getItem(2)).getTitle().toString());
                 menu.performItemClick(menu.getChildAt(index), index, menu.getAdapter().getItemId(index));
                 popup.dismiss();
             }
             assertTrue(opened.isEmpty());
-            assertEquals(Arrays.asList(project, project), targets);
-            assertEquals(Arrays.asList(R.string.ide_remove_from_workspace, R.string.ide_delete_project), commands);
+            assertEquals(Arrays.asList(project, project, project), targets);
+            assertEquals(Arrays.asList(R.string.ide_export_project, R.string.ide_remove_from_workspace, R.string.ide_delete_project), commands);
         }
     }
 

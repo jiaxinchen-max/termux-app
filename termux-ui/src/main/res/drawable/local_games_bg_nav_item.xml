@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Bottom navigation item background: a subtle accent tint behind icon and label for the selected
-     item (6 dp radius, low alpha) and a light press tint; nothing otherwise. -->
+     item (3 dp radius, low alpha) and a light press tint; nothing otherwise. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_checked="true">
         <inset
@@ -10,7 +10,7 @@
             android:insetBottom="6dp">
             <shape android:shape="rectangle">
                 <solid android:color="@color/local_games_nav_indicator" />
-                <corners android:radius="6dp" />
+                <corners android:radius="@dimen/ui_corner_radius_control" />
             </shape>
         </inset>
     </item>
@@ -22,7 +22,7 @@
             android:insetBottom="6dp">
             <shape android:shape="rectangle">
                 <solid android:color="@color/local_games_surface_pressed" />
-                <corners android:radius="6dp" />
+                <corners android:radius="@dimen/ui_corner_radius_control" />
             </shape>
         </inset>
     </item>

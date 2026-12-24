@@ -991,10 +991,10 @@ public final class IdeLayoutDesigner {
 
     private RippleDrawable controlBackground(boolean selected) {
         GradientDrawable surface = new GradientDrawable();
-        surface.setCornerRadius(dp(6));
+        surface.setCornerRadius(context.getResources().getDimension(R.dimen.ui_corner_radius_control));
         surface.setColor(selected ? color(R.color.local_games_selected_surface) : android.graphics.Color.TRANSPARENT);
         GradientDrawable mask = new GradientDrawable();
-        mask.setCornerRadius(dp(6));
+        mask.setCornerRadius(context.getResources().getDimension(R.dimen.ui_corner_radius_control));
         mask.setColor(android.graphics.Color.WHITE);
         return new RippleDrawable(ColorStateList.valueOf(color(R.color.local_games_surface_pressed)), surface, mask);
     }

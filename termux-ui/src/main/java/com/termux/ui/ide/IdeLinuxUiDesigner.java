@@ -121,8 +121,8 @@ public final class IdeLinuxUiDesigner {
         if(action!=null)button.setOnClickListener(v->action.run());row.addView(button,new LinearLayout.LayoutParams(dp(40),-1));return button;
     }
     private RippleDrawable controlBackground(boolean selected){
-        GradientDrawable surface=new GradientDrawable();surface.setCornerRadius(dp(6));surface.setColor(selected?color(R.color.local_games_selected_surface):Color.TRANSPARENT);
-        GradientDrawable mask=new GradientDrawable();mask.setCornerRadius(dp(6));mask.setColor(Color.WHITE);
+        GradientDrawable surface=new GradientDrawable();surface.setCornerRadius(context.getResources().getDimension(R.dimen.ui_corner_radius_control));surface.setColor(selected?color(R.color.local_games_selected_surface):Color.TRANSPARENT);
+        GradientDrawable mask=new GradientDrawable();mask.setCornerRadius(context.getResources().getDimension(R.dimen.ui_corner_radius_control));mask.setColor(Color.WHITE);
         return new RippleDrawable(ColorStateList.valueOf(color(R.color.local_games_surface_pressed)),surface,mask);
     }
     private View rule(){View rule=new View(context);rule.setBackgroundColor(color(R.color.local_games_outline));return rule;}
@@ -226,7 +226,7 @@ public final class IdeLinuxUiDesigner {
     private View render(String path){
         boolean container=model.container(path);FrameLayout tile=container?new FrameLayout(context):new FrameLayout(context){@Override public boolean onInterceptTouchEvent(android.view.MotionEvent event){return true;}};
         tile.setContentDescription("ui:"+model.name(path));tile.setPadding(dp(3),dp(3),dp(3),dp(3));
-        GradientDrawable border=new GradientDrawable();border.setColor(Color.WHITE);border.setCornerRadius(dp(3));border.setStroke(dp(path.equals(model.selected())?2:1),path.equals(model.selected())?0xff1976d2:0xffbbbbbb);tile.setBackground(border);
+        GradientDrawable border=new GradientDrawable();border.setColor(Color.WHITE);border.setCornerRadius(context.getResources().getDimension(R.dimen.ui_corner_radius_detail));border.setStroke(dp(path.equals(model.selected())?2:1),path.equals(model.selected())?0xff1976d2:0xffbbbbbb);tile.setBackground(border);
         tile.setOnClickListener(v->select(path));tile.setOnLongClickListener(v->{drag(v,new Drag(null,path));return true;});drop(tile,path);
         Map<String,String> values=model.properties(path);String type=model.type(path),text=values.getOrDefault("text",type);
         if(container){

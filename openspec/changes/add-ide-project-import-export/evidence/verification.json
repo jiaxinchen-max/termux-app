@@ -1,0 +1,152 @@
+{
+  "apk": "/home/user/workspace/artifacts/ide-project-unified-row/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "bytes": 55476387,
+  "sha256": "584d0a6e7dd52f4dde6fc4372cbb7c79e34cc7d21827a18235e20eb3d5134a5c",
+  "signer_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+  "testOnly": false,
+  "zip_integrity": "Passed",
+  "zip_alignment": "Passed",
+  "package": "com.termux",
+  "abi": "arm64-v8a",
+  "baseline_asset_and_native_files": "/home/user/workspace/artifacts/ide-workspace-spacing/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "unchanged_asset_and_native_counts": {
+    "assets/": 238,
+    "lib/": 6
+  },
+  "unchanged_asset_and_native_contents": true,
+  "implementation_dex_markers": "Passed",
+  "source_hashes_match": true,
+  "source_hash_manifest_sha256": "0c425ce370e095f8dc03b091e3917a0e65585a97bd9513fcdfefecf408e964d1",
+  "build_log": "/home/user/workspace/task-state/ide-project-unified-row/tests-build.log",
+  "build_log_sha256": "60817af58b38706c99bef380d78c4428ef2fdc890c77481934a4e821745b1cd1",
+  "build_exit_code": 0,
+  "tests": {
+    "count": 53,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.activity.IdeProjectTransferUiTest",
+        "timestamp": "2026-12-24T08:05:01",
+        "sha256": "618cb671f46a3c9c210c03bb262f3784823e095aad3b7d8a596467893f05986c"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.activity.IdeWorkspaceActivityTest",
+        "timestamp": "2026-12-24T08:05:26",
+        "sha256": "c3982e1ff2ef773e6e6aa8c51e148ef324a3d069c909a2c60b1386d890e34f8d"
+      },
+      {
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.ide.IdeLinuxProjectTest",
+        "timestamp": "2026-12-24T08:05:30",
+        "sha256": "ce251dd500c74ff4b3532aef35cc38d49e278f9bba8511d416cc5b16c94c3a52"
+      },
+      {
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.ide.IdeProjectArchiveTest",
+        "timestamp": "2026-12-24T08:05:34",
+        "sha256": "45ddfd617ada9d0c19edecb3234d0f9a3c3360be442de984b15cddc610385f9a"
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.ide.IdeProjectTransferTaskTest",
+        "timestamp": "2026-12-24T08:05:34",
+        "sha256": "9f25c90ca64df1da71d2553b041a84c7b873387c3418b3598c6666b9795c2b02"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.ide.IdeWelcomeViewTest",
+        "timestamp": "2026-12-24T08:05:35",
+        "sha256": "659d277246a6d928106a0ad17a863365fefcf4d2698638f5ed15b581ef0b2df0"
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.ide.IdeWorkspaceCloseServiceTest",
+        "timestamp": "2026-12-24T08:05:39",
+        "sha256": "b272f4daf7bf67001d6c05b351b95a1a324d3fe93012f999f6ec1d6efad9a1d1"
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "name": "com.termux.ui.ide.IdeWorkspaceTest",
+        "timestamp": "2026-12-24T08:05:40",
+        "sha256": "9cf7ce9eb1dbe978a66186545bc3d8edc50494d3321d4528092741daf31c9153"
+      }
+    ]
+  },
+  "additional_test_limitations": {
+    "baseline_reexecution": false,
+    "observed_failures": 4,
+    "failure": "Android 8 Robolectric cannot load themed color selector as drawable in plain toolbar hosts",
+    "unchanged_sources": {
+      "termux-ui/src/main/java/com/termux/ui/activity/IdeWorkspaceToolbar.java": {
+        "unchanged": true,
+        "sha256": "4af64cebbbaade7627e9de43a49a8986ac21a55867fc475b0adb3b8b0516afc0"
+      },
+      "termux-ui/src/main/res/values/themes.xml": {
+        "unchanged": true,
+        "sha256": "828573f359c2a0b0e265da17d5abe15ee7811faa5ed2ed8e49feddb7750d9b32"
+      },
+      "termux-ui/src/main/res/color/local_games_background.xml": {
+        "unchanged": true,
+        "sha256": "3da47510e7d0d948228fcb7c8674e7b3a977563ff84501f708f929d3b21d20be"
+      },
+      "termux-ui/src/main/res/color/local_games_surface.xml": {
+        "unchanged": true,
+        "sha256": "dc5b14437c9a49e016584357271558908aa7c44030e62607b6d38666aea5fa32"
+      },
+      "termux-ui/src/test/java/com/termux/ui/activity/IdeWorkspaceToolbarTest.java": {
+        "unchanged": true,
+        "sha256": "cdc4eb9ca4d17a76db243f43911ee45c140a049bbf72856489dc3c83d20df976"
+      }
+    },
+    "rerun_during_row_refinement": false
+  },
+  "strict_gate": "Unavailable_MissingHarnessInfrastructureAndOpenSpecCLI",
+  "device_verification": "Pending_UserManualInstall",
+  "recorded_at": "2026-12-24T08:06:43.428974+00:00",
+  "baseline_head": "9374dda4757ac70a8770fcde37bdcbb6d9fb0531",
+  "command": "./gradlew --offline --no-daemon --max-workers=2 -I /home/user/workspace/task-state/dxvk-black-floor-other-device/local-apk.gradle :termux-ui:testDebugUnitTest --tests com.termux.ui.ide.IdeProjectArchiveTest --tests com.termux.ui.ide.IdeProjectTransferTaskTest --tests com.termux.ui.ide.IdeWelcomeViewTest --tests com.termux.ui.activity.IdeProjectTransferUiTest --tests com.termux.ui.ide.IdeWorkspaceTest --tests com.termux.ui.ide.IdeLinuxProjectTest --tests com.termux.ui.activity.IdeWorkspaceActivityTest --tests com.termux.ui.ide.IdeWorkspaceCloseServiceTest :app:assembleDebug",
+  "source_hashes": {
+    "termux-ui/src/main/java/com/termux/ui/activity/IdeActivity.java": "b8c829ac44597e8e3c497d142f5e2eb585be59601f6c0bd2ca4cc9b2336d6417",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeBuildService.java": "01aab43901bbdf670b372b923c285f3da14cbe86227b776d67080c33bbec524c",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeEditorSession.java": "f43a920f08e6612280bd07a24bdfdf9422035dea64aabf8bb8215593a999de6f",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeWelcomeView.java": "6b9b2700400da8908c952d6a8bc76771688096a1acca3bf573710de7a29f0cb1",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeProjectArchive.java": "ef27df7bb02eed915b2a14395d947d494c14426dd257af16da424ba254a6d9a4",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeProjectTransferTask.java": "54ffdf98c3bdcbcab580066771dc5a055680ca351716a54b63efdda09e64145b",
+    "termux-ui/src/main/res/values/strings_ide_project_transfer.xml": "393c38d2b323a79bb9b244389c10fd24c2fea3880bae5169c500c1e628b2b7a4",
+    "termux-ui/src/main/res/values-zh-rCN/strings_ide_project_transfer.xml": "35ec0a920bd5a3df3042c507783e7eb4ff7557fe64f184c78118eb83abb1464f",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeProjectArchiveTest.java": "039570abdd9a644c154e47f57a9a5844ba76e3cc79a84fffbda28140ccffcbe5",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeProjectTransferTaskTest.java": "43006c2a6bf099a93f5e267d6d46b072043b8519bd757462967849f6e84339eb",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeWelcomeViewTest.java": "c91af0a081e3a4ffdb35e136cc8424cdfbaa7c49cdab542530562ddf5600cb3d",
+    "termux-ui/src/test/java/com/termux/ui/activity/IdeProjectTransferUiTest.java": "7315244135ab90d0938b7f32c16b5af420dabc72120b1dad6036f28288ed3269"
+  },
+  "refinement": "用户明确要求：最近项目和全部项目的三点入口并入同一完整条目，共用背景边框。",
+  "preserved_test_results": "/home/user/workspace/task-state/ide-project-unified-row/verified-test-results"
+}

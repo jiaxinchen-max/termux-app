@@ -30,7 +30,7 @@ public class FrostedWindowTest {
 
     @Test
     public void cornerRadiiStayWithinTheSmallDesignTokens() {
-        assertEquals(6, FrostedWindow.ROW_RADIUS_DP);
-        assertEquals(8, FrostedWindow.PANEL_RADIUS_DP);
+        assertEquals(3, FrostedWindow.ROW_RADIUS_DP);
+        assertEquals(4, FrostedWindow.PANEL_RADIUS_DP);
     }
 }

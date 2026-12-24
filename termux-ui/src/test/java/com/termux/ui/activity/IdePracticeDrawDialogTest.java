@@ -28,7 +28,10 @@ public class IdePracticeDrawDialogTest {
     private List<IdePracticeHistory.Problem> candidates;
     private final List<Integer> picked=new ArrayList<>(),opened=new ArrayList<>();
     @Before public void setup() throws Exception {
-        host=Robolectric.buildActivity(Activity.class).setup().visible();
+        host=Robolectric.buildActivity(Activity.class);
+        // Install the plain test window before applying the real dialog theme.
+        host.get().setTheme(android.R.style.Theme_Material_Light_NoActionBar);
+        host.setup().visible();
         host.get().setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
         IdeWorkspace workspace=new IdeWorkspace(temporary.newFolder());File root=workspace.project("Draw");root.mkdir();
         workspace.write(new File(root,IdeAlgorithmTemplate.MARKER),"{\"version\":2,\"language\":\"cpp\"}");
