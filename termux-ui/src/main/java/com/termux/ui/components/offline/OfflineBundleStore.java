@@ -15,7 +15,6 @@ public final class OfflineBundleStore {
         public String component = "", error = "", sha256 = "";
         public long bytes, totalBytes, updated;
         public int completed, total;
-        public final Map<String, String> fingerprints = new LinkedHashMap<>();
         public Job(String id) {
             if (!id.matches("[a-f0-9-]{36}")) throw new IllegalArgumentException("offline_batch_id");
             this.id = id;
@@ -33,7 +32,6 @@ public final class OfflineBundleStore {
                 p.setProperty("state", j.phase.name()); p.setProperty("componentId", j.component); p.setProperty("errorCode", j.error);
                 p.setProperty("sha256", j.sha256); p.setProperty("downloadedBytes", "" + j.bytes); p.setProperty("expectedSize", "" + j.totalBytes);
                 p.setProperty("completedComponents", "" + j.completed); p.setProperty("componentCount", "" + j.total); p.setProperty("updatedAt", "" + j.updated);
-                for (Map.Entry<String, String> value : j.fingerprints.entrySet()) p.setProperty("done." + value.getKey(), value.getValue());
                 return p;
             }
             public Job fromProperties(Properties p) throws IOException {
@@ -44,7 +42,6 @@ public final class OfflineBundleStore {
                     j.bytes = Long.parseLong(p.getProperty("downloadedBytes")); j.totalBytes = Long.parseLong(p.getProperty("expectedSize"));
                     j.completed = Integer.parseInt(p.getProperty("completedComponents")); j.total = Integer.parseInt(p.getProperty("componentCount"));
                     j.updated = Long.parseLong(p.getProperty("updatedAt"));
-                    for (String key : p.stringPropertyNames()) if (key.startsWith("done.")) j.fingerprints.put(key.substring(5), p.getProperty(key));
                     return j;
                 } catch (RuntimeException error) { throw new IOException("offline_task_invalid", error); }
             }

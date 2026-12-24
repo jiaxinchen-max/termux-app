@@ -7,7 +7,7 @@ SPEC_PATH="${1:?Usage: $0 <termux_glibc_reset_spec>}"
 . "$SPEC_PATH"
 
 emit() {
-    printf '%s\n' "$1" > "$TERMUX_GLIBC_EVENT_FILE"
+    printf '%s\n' "$1" > "${TERMUX_GLIBC_RESET_EVENT_FILE:-$TERMUX_GLIBC_EVENT_FILE}"
 }
 
 run() {

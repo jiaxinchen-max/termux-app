@@ -677,7 +677,7 @@ $name $digest $release $url"
 }
 
 ensure_hyprland_guest_shell() {
-    for helper in desktop_container_plasma_apt.sh desktop_container_apt_sources.sh desktop_container_statx_setup.sh desktop_container_run_config.sh desktop_container_statx_aarch64.bin; do
+    for helper in desktop_component_uninstall.sh desktop_container_plasma_apt.sh desktop_container_apt_sources.sh desktop_container_statx_setup.sh desktop_container_run_config.sh desktop_container_statx_aarch64.bin; do
         cp "$(dirname "$0")/$helper" "$PREFIX/tmp/$helper" || fail 'staging container desktop helper'
     done
     guest_shell_packages='python3-gi gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1 swaybg xfce4-notifyd librsvg2-common xdg-terminal-exec'
@@ -743,7 +743,7 @@ ensure_hyprland_host() {
     fi
     if [ "$DESKTOP_MODE" = native ]; then
         run "$PREFIX/bin/python3" -I -B "$(dirname "$0")/desktop_hyprland_components.py" install \
-        --runtime "$DESKTOP_HYPRLAND_RUNTIME_ID" --theme "$DESKTOP_HYPRLAND_THEME_ID" || fail 'Hyprland theme verification/install'
+        --runtime "$DESKTOP_HYPRLAND_RUNTIME_ID" --theme "$DESKTOP_HYPRLAND_THEME_ID" $REINSTALL_OPTION || fail 'Hyprland theme verification/install'
         run "$PREFIX/bin/python3" -I -B "$(dirname "$0")/desktop_hyprland.py" check-shell \
         --theme-id "$DESKTOP_HYPRLAND_THEME_ID" || fail 'Hyprland shell verification'
     fi
@@ -805,7 +805,7 @@ install_usb_guest() {
     usb_browser_packages=''
     [ "$DESKTOP_DE" != kwin_plasma ] || usb_browser_packages=thunar
         # The guest must load glibc GIO code. Never bind a host Bionic module into it.
-        for helper in desktop_container_plasma_apt.sh desktop_container_apt_sources.sh desktop_container_statx_setup.sh desktop_container_run_config.sh desktop_container_statx_aarch64.bin; do
+        for helper in desktop_component_uninstall.sh desktop_container_plasma_apt.sh desktop_container_apt_sources.sh desktop_container_statx_setup.sh desktop_container_run_config.sh desktop_container_statx_aarch64.bin; do
             cp "$(dirname "$0")/$helper" "$PREFIX/tmp/$helper" || fail "staging USB container helper $helper"
         done
         run proot-distro login "$DESKTOP_PROOT_DISTRO" --user root --shared-tmp -- sh /tmp/desktop_container_plasma_apt.sh \
@@ -890,7 +890,7 @@ if [ "$DESKTOP_DE" = hyprland ]; then
         bootstrap_ubuntu_ca_certificates "$rootfs" "$PREFIX/etc/tls/cert.pem" || fail 'initializing Hyprland container HTTPS trust'
         de_marker="$PREFIX/var/lib/proot-distro/containers/$DESKTOP_PROOT_DISTRO/.desktop-de-hyprland"
         rm -f "$de_marker" "$de_marker-zink" || fail 'resetting Hyprland client install marker'
-        for helper in desktop_container_plasma_apt.sh desktop_container_apt_sources.sh desktop_container_statx_setup.sh desktop_container_run_config.sh desktop_container_statx_aarch64.bin; do
+        for helper in desktop_component_uninstall.sh desktop_container_plasma_apt.sh desktop_container_apt_sources.sh desktop_container_statx_setup.sh desktop_container_run_config.sh desktop_container_statx_aarch64.bin; do
             cp "$(dirname "$0")/$helper" "$PREFIX/tmp/$helper" || fail "staging client helper $helper"
         done
         zink_packages=''
@@ -974,6 +974,17 @@ if [ "$DESKTOP_DE" = gnome ] || [ "$DESKTOP_DE" = ubuntu_gnome ]; then
 fi
 
 if [ "$DESKTOP_MODE" = "native" ]; then
+    if [ "${DESKTOP_REINSTALL:-0}" = 1 ]; then
+        . "$(dirname "$0")/desktop_component_uninstall.sh" || fail 'missing desktop uninstall helper'
+        desktop_package_command() { run "$@"; }
+        DESKTOP_REPLACEMENT_DEBS=$DEB_PATHS
+        case "$DESKTOP_DE" in
+            xfce4) managed_packages='xfce4 xfce4-terminal thunar xfdesktop xfdesktop4 xfwm4 xfce4-panel xfce4-session xfce4-settings xfconf' ;;
+            kwin_plasma) managed_packages='plasma-desktop plasma-workspace kactivitymanagerd dolphin konsole' ;;
+            *) managed_packages='ubuntu-session ubuntu-settings gnome-shell mutter gnome-session gnome-settings-daemon nautilus gnome-terminal gnome-text-editor gnome-control-center gnome-calculator gnome-clocks eog' ;;
+        esac
+        desktop_uninstall_components $managed_packages || fail 'uninstalling native desktop components'
+    fi
     if [ "$DESKTOP_DE" = gnome ] || [ "$DESKTOP_DE" = ubuntu_gnome ]; then
         native_ubuntu_packages=""
         [ "$DESKTOP_DE" != ubuntu_gnome ] || native_ubuntu_packages="gtk3 gnome-desktop3 gnome-terminal gnome-text-editor gnome-calculator eog"
@@ -1030,7 +1041,7 @@ else
     [ "$DESKTOP_DE" = kwin_plasma ] || container_packages="$container_packages $SOFTWARE_CENTER_PACKAGES"
     container_apt="$(dirname "$0")/desktop_container_plasma_apt.sh"
     [ -r "$container_apt" ] || fail "missing $container_apt"
-    for helper in desktop_container_plasma_apt.sh desktop_container_apt_sources.sh desktop_container_statx_setup.sh desktop_container_run_config.sh desktop_container_statx_aarch64.bin; do
+    for helper in desktop_component_uninstall.sh desktop_container_plasma_apt.sh desktop_container_apt_sources.sh desktop_container_statx_setup.sh desktop_container_run_config.sh desktop_container_statx_aarch64.bin; do
         cp "$(dirname "$0")/$helper" "$PREFIX/tmp/$helper" || fail "cannot stage container helper $helper"
     done
     if [ "$DESKTOP_MODE" = proot ]; then

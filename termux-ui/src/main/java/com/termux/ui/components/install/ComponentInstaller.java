@@ -31,6 +31,13 @@ public final class ComponentInstaller {
     private RuntimeComponentActivator activator = RuntimeComponentActivator.NONE;
     private RuntimeComponentActivator publisher = RuntimeComponentActivator.NONE;
     private File openGLTools;
+    public interface Replacement {
+        File beforeInstall(ComponentTask task, File archive, DownloadControl control) throws IOException;
+        void installed(ComponentTask task, File directory) throws IOException;
+        default void failed(ComponentTask task) throws IOException { }
+    }
+    private Replacement replacement;
+    public void setReplacement(Replacement value) { replacement = value; }
 
     public void setOpenGLToolsDirectory(File tools) { openGLTools = tools; }
 
@@ -118,11 +125,7 @@ public final class ComponentInstaller {
         if (initialTask.getState() == ComponentTaskState.CANCELLED) {
             throw new ComponentInstallException("task_cancelled", "Cancelled task cannot install");
         }
-        Optional<InstalledComponent> current = findActive(initialTask.getPackageName());
-        if (initialTask.getState() == ComponentTaskState.INSTALLED && current.isPresent() &&
-            matches(current.get(), initialTask)) {
-            return current.get();
-        }
+        Optional<InstalledComponent> current = Optional.empty();
 
         ComponentTask task = initialTask;
         File staging = new File(stagingRoot(), task.getTaskId());
@@ -133,7 +136,16 @@ public final class ComponentInstaller {
         boolean localPointerRestored = true;
         boolean controlledOpenGL = com.termux.ui.wine.domain.OpenGLComponents.contains(task.getPackageName());
         boolean turnip = com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(task.getPackageName());
+        boolean replacementPrepared = false;
         try {
+            checkControl(control);
+            if (replacement != null) {
+                archive = replacement.beforeInstall(task, archive, control);
+                replacementPrepared = true;
+            }
+            // Resolve after removal: malformed old receipts must not prevent explicit cleanup.
+            current = findActive(task.getPackageName());
+            if (task.getState() == ComponentTaskState.INSTALLED && current.isPresent() && matches(current.get(), task)) return current.get();
             String verifiedSha256 = identifyArchive(archive, task);
             if (!verifiedSha256.equals(task.getSha256())) {
                 task = task.withVerifiedSha256(verifiedSha256);
@@ -194,6 +206,7 @@ public final class ComponentInstaller {
                     pointer.activeDirectory));
             }
             if (publishRuntime) publisher.activate(task, versionDirectory);
+            if (replacement != null) replacement.installed(task, versionDirectory);
             activated = true;
             task = transition(task, ComponentTaskState.INSTALLED, "", "", listener);
             return installed(versionDirectory, task);
@@ -213,6 +226,10 @@ public final class ComponentInstaller {
                 if (!publishRuntime && !activated && localPointerRestored && unpublished != null) deleteTree(unpublished);
             } catch (IOException cleanupError) {
                 error.addSuppressed(cleanupError);
+            }
+            if (replacementPrepared && !activated) {
+                try { replacement.failed(task); }
+                catch (IOException cleanupError) { error.addSuppressed(cleanupError); }
             }
             if (!activated && !task.getState().isTerminal()) {
                 ComponentTaskState failedState = ComponentTaskState.FAILED;

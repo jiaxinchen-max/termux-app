@@ -1,0 +1,76 @@
+{
+  "change_id": "fix-component-reinstall-clean-order",
+  "baseline": "854de86ad1ce5f397bed5772b73a53687e4205ca",
+  "working_branch": "detached_HEAD_at_master-x11-submodule-tmp",
+  "stage": "VerificationComplete_AwaitingDeviceAndUserAcceptance",
+  "approval": {
+    "investigation": "Authorized_User_检查重装并修复",
+    "planning": "Approved_User_批准",
+    "implementation": "Authorized_ApprovedPlan",
+    "git": "Authorized_User_全部推送代码",
+    "publication": "NotAuthorized_ThisChange",
+    "device_installation": "NotAuthorized_ThisChange",
+    "archive": "NotAuthorized_ThisChange"
+  },
+  "api_docs": {
+    "status": "N/A",
+    "reason": "仅 Android 本地组件和环境任务、离线恢复及包管理编排，不修改 HTTP API 契约。"
+  },
+  "product_docs": {
+    "status": "Required",
+    "documents": [
+      "docs/product/component-management.md"
+    ],
+    "planned_knowledge": "先卸载后安装的强制重装、Wine C盘清理影响、各入口范围、离线每次从头安装、失败结果。",
+    "consistency": {
+      "status": "Pending",
+      "evidence": ".harness/runs/fix-component-reinstall-clean-order/product-consistency-evidence.json",
+      "findings": ".harness/runs/fix-component-reinstall-clean-order/product-consistency-findings.yaml"
+    }
+  },
+  "protected_paths": {
+    "status": "PolicyInventoryUnavailable",
+    "scope": "组件安装与维护/Service、桌面和环境重建 shell、菜单确认字符串、聚焦测试及规划台账；不计划修改 Manifest、签名、权限或 CI。",
+    "impact": "显式同组件强制重装执行真实卸载；Wine 含对应受管理 C 盘，桌面组件与环境按各自边界清理。",
+    "rollback": "可撤销本次代码，无法恢复已真实卸载的数据；失败通过新来源重试，不回退旧安装。",
+    "verification": "目录哨兵、失败零安装调用、租约和中断恢复、模板排序、三后端、受控包管理、本地 APK 及可用设备。",
+    "approval": "Approved_User_批准_ScopeMatchesPlan_PolicyInventoryUnavailable"
+  },
+  "planning_review": {
+    "status": "APPROVED_UserConfirmed",
+    "method": "direct_self_review",
+    "evidence": ".harness/runs/fix-component-reinstall-clean-order/planning-review.md",
+    "findings": ".harness/runs/fix-component-reinstall-clean-order/planning-review-findings.yaml",
+    "unresolved_must_fix": 0
+  },
+  "strict_gate": {
+    "status": "Unavailable",
+    "reason": "缺少规定 Harness 引导/规则/verify.sh、OpenSpec CLI 及基线规格，未执行 strict-run。"
+  },
+  "implementation": {
+    "status": "Complete_LocalValidated",
+    "inventory": ".harness/runs/fix-component-reinstall-clean-order/implementation-inventory.json"
+  },
+  "verification": {
+    "planning_static": "Passed_4Artifacts_5Requirements_13Scenarios_14SourceHashes_NoBusinessChanges",
+    "behavior_tests": "Passed_74Java_Current_94PythonUnchangedPriorEvidence",
+    "apk": "Passed_LocalBuild_OriginalName_Signature_NoTestOnly",
+    "device": "Pending_NotInstalled",
+    "planning_evidence": ".harness/runs/fix-component-reinstall-clean-order/planning-validation.json",
+    "evidence": ".harness/runs/fix-component-reinstall-clean-order/verification.json",
+    "apk_delivery": "Uploaded_FullGET_Size_SHA256_MIME_ZIPMagic_Verified"
+  },
+  "inventory": ".harness/runs/fix-component-reinstall-clean-order/source-inventory.json",
+  "updated_at_utc": "2026-12-24T16:00:42.645163+00:00",
+  "followup": {
+    "request": "取消按批次跳过成功项，离线每次全部安装都从第一项先卸载再安装",
+    "authorization": "CurrentUserSteering_WithinApprovedForceReinstallScope",
+    "verification": "Passed_74Java_AndroidBuild_ApkFullGET_DevicePending"
+  },
+  "git_delivery": {
+    "authorization": "本轮用户：全部推送代码",
+    "target": "github.com/jiaxinchen-max/termux-app:master-x11-submodule-tmp",
+    "status": "Authorized_PendingCommitAndPush",
+    "scope": "全部36个源码/测试文件、4件套及本次台账；7个X11子模块与已跟踪补丁完全一致，不产生新子模块提交；构建缓存和旧原始日志不是源码。"
+  }
+}

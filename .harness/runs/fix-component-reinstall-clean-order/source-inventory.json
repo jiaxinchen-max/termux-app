@@ -1,0 +1,284 @@
+{
+  "change_id": "fix-component-reinstall-clean-order",
+  "baseline": "854de86ad1ce5f397bed5772b73a53687e4205ca",
+  "observed_at_utc": "2026-12-24T14:57:22.043035+00:00",
+  "method": "DirectSourceInspection_NoRuntimeReproduction",
+  "sources": [
+    {
+      "entry": "offline",
+      "path": "termux-ui/src/main/java/com/termux/ui/components/offline/OfflineBundleRunner.java",
+      "sha256": "75f9de4fa546ac5b9490136d02095120eabaade0136c113d7a93d31516bca313",
+      "anchors": [
+        {
+          "line": 150,
+          "text": "private void installItems(OfflineBundleManifest manifest, ComponentDeliveryCoordinator local, ComponentInstaller installer,"
+        },
+        {
+          "line": 155,
+          "text": "String fingerprint = job.fingerprints.get(descriptor.getId());"
+        },
+        {
+          "line": 168,
+          "text": "current = local.executeLocal(child, archive, () -> {"
+        },
+        {
+          "line": 175,
+          "text": "job.fingerprints.put(descriptor.getId(), fingerprint);"
+        }
+      ]
+    },
+    {
+      "entry": "lease",
+      "path": "termux-ui/src/main/java/com/termux/ui/components/offline/OfflineBundleLease.java",
+      "sha256": "400542083d012e8e1a0476c124a8fc173f0add9fa232f8f9a27db722912cbff0",
+      "anchors": [
+        {
+          "line": 20,
+          "text": "if (HELD.contains(identity)) throw new IOException(\"offline_installation_busy\");"
+        },
+        {
+          "line": 30,
+          "text": "public static void requireAvailable(File files) throws IOException {"
+        }
+      ]
+    },
+    {
+      "entry": "installer",
+      "path": "termux-ui/src/main/java/com/termux/ui/components/install/ComponentInstaller.java",
+      "sha256": "4caa170200cba61186a92419cd163b322369269b07ea869e522b43e8367f88a8",
+      "anchors": [
+        {
+          "line": 108,
+          "text": "public synchronized InstalledComponent installLocal(ComponentTask task, File archive,"
+        },
+        {
+          "line": 114,
+          "text": "DownloadControl control, ComponentInstallListener listener, boolean fresh, boolean publishRuntime) throws IOException {"
+        },
+        {
+          "line": 193,
+          "text": "writePointer(packageRoot, new ActivePointer(versionDirectoryName,"
+        },
+        {
+          "line": 202,
+          "text": "try { writePointer(packageRoot(task.getPackageName()), originalPointer); }"
+        },
+        {
+          "line": 207,
+          "text": "if (originalPointer != null) writePointer(packageRoot(task.getPackageName()), originalPointer);"
+        },
+        {
+          "line": 278,
+          "text": "writePointer(packageRoot, new ActivePointer(pointer.previousDirectory,"
+        }
+      ]
+    },
+    {
+      "entry": "maintenance",
+      "path": "termux-ui/src/main/java/com/termux/ui/components/install/ComponentMaintenance.java",
+      "sha256": "6e95923c59e12f3b2c7f738b64fca8dd3f54946852e5b947d5a08ffe68a08dc5",
+      "anchors": [
+        {
+          "line": 45,
+          "text": "public void uninstall(String id) throws IOException {"
+        },
+        {
+          "line": 72,
+          "text": "public void removePayload(String id) throws IOException {"
+        },
+        {
+          "line": 155,
+          "text": "public void clearDownload(String id, File downloads) throws IOException {"
+        }
+      ]
+    },
+    {
+      "entry": "wine_cleanup",
+      "path": "termux-ui/src/main/java/com/termux/ui/components/install/WineComponentCleanup.java",
+      "sha256": "e5cb2830b52b8fe5854dcf90641a1d683ff9b5f2e09c36c57d465d559c4a4ec9",
+      "anchors": [
+        {
+          "line": 37,
+          "text": "public static List<String> componentIds(String wine) {"
+        },
+        {
+          "line": 217,
+          "text": "public void begin() throws IOException {"
+        },
+        {
+          "line": 228,
+          "text": "void removeData(ComponentMaintenance maintenance) throws IOException {"
+        }
+      ]
+    },
+    {
+      "entry": "online",
+      "path": "termux-ui/src/main/java/com/termux/ui/service/ComponentTaskForegroundService.java",
+      "sha256": "2117a02906881c3825e5ae61ac544bb522a6fbb45f2bba49dea33d936f9f0316",
+      "anchors": [
+        {
+          "line": 202,
+          "text": "boolean reinstall = ComponentTasks.ACTION_REINSTALL.equals(action);"
+        },
+        {
+          "line": 203,
+          "text": "if (reinstall) {"
+        },
+        {
+          "line": 214,
+          "text": ".clearDownload(componentId, retainedDownloadDirectory());"
+        },
+        {
+          "line": 305,
+          "text": "private void uninstallComponent(ComponentDeliveryCoordinator current, String componentId, String taskId) throws Exception {"
+        }
+      ]
+    },
+    {
+      "entry": "custom",
+      "path": "termux-ui/src/main/java/com/termux/ui/service/CustomComponentInstallForegroundService.java",
+      "sha256": "de165dc9000460f1364f496d8cfa15a2ff00fd7bac969eca2f1f43d1d0084d11",
+      "anchors": [
+        {
+          "line": 153,
+          "text": "if (new FileCustomRuntimeComponentRepository(paths.getCustomRuntimeComponentsDirectory()).find(componentId).isPresent()) {"
+        },
+        {
+          "line": 155,
+          "text": "new com.termux.ui.components.install.ComponentMaintenance(getFilesDir()).removePayload(componentId);"
+        }
+      ]
+    },
+    {
+      "entry": "versions_ui",
+      "path": "termux-ui/src/main/java/com/termux/ui/activity/RuntimeComponentVersionsView.java",
+      "sha256": "216008b96934c6db49182f2e610b6a487e174569f9a4b90775f1fdd5a2980b3a",
+      "anchors": [
+        {
+          "line": 509,
+          "text": "pendingCustomId = row.custom.getId();"
+        },
+        {
+          "line": 513,
+          "text": "if (!isDestroyed()) ComponentTaskConsoleDialog.show(activity, ComponentTasks.install(activity, row.descriptor.getId(), true));"
+        }
+      ]
+    },
+    {
+      "entry": "desktop",
+      "path": "termux-ui/src/main/java/com/termux/ui/desktop/api/DesktopTasks.java",
+      "sha256": "d8326fe0d2bcdeb3f587efc6838b1c14bfaac5be2597f16c1e10869692374f08",
+      "anchors": [
+        {
+          "line": 350,
+          "text": "public String reinstall(@NonNull DesktopDistro desktop) throws LaunchHostException {"
+        },
+        {
+          "line": 364,
+          "text": "return install(current, false, false, false, false, true);"
+        }
+      ]
+    },
+    {
+      "entry": "desktop_script",
+      "path": "termux-ui/src/main/assets/local-games/desktop_install.sh",
+      "sha256": "3e32d94b709a64ff3467c1d8984109e9ab620de40a0b1197c791bb33edbaf6fe",
+      "anchors": [
+        {
+          "line": 75,
+          "text": "if [ \"${DESKTOP_REINSTALL:-0}\" = 1 ]; then"
+        },
+        {
+          "line": 80,
+          "text": "REINSTALL_OPTION=--reinstall"
+        },
+        {
+          "line": 1043,
+          "text": "elif [ \"${DESKTOP_REINSTALL:-0}\" = 1 ]; then"
+        }
+      ]
+    },
+    {
+      "entry": "hyprland",
+      "path": "termux-ui/src/main/assets/local-games/desktop_hyprland.py",
+      "sha256": "e7fdcb8cb1934e8ebaaf71656cf007358916a28226b8aa2342e5895440bbdaa9",
+      "anchors": [
+        {
+          "line": 63,
+          "text": "def install(archive, reinstall=False):"
+        },
+        {
+          "line": 108,
+          "text": "root.rename(backup)"
+        }
+      ]
+    },
+    {
+      "entry": "environment_ui",
+      "path": "termux-ui/src/main/java/com/termux/ui/activity/LocalGamesActivity.java",
+      "sha256": "810932833a173df8cb335de1fa2d8639c3d78308c9ac8639e3577346538dc239",
+      "anchors": [
+        {
+          "line": 1663,
+          "text": "private void confirmNativeRebuild() {"
+        },
+        {
+          "line": 1674,
+          "text": "if (glibc == RuntimeReadinessState.NOT_READY) installGlibcRuntime();"
+        },
+        {
+          "line": 1750,
+          "text": "private void confirmRootfsRebuild() {"
+        },
+        {
+          "line": 1849,
+          "text": "private void installRootfsRuntimeReady() {"
+        }
+      ]
+    },
+    {
+      "entry": "reset_service",
+      "path": "termux-ui/src/main/java/com/termux/ui/wine/service/ResetRuntimeForegroundService.java",
+      "sha256": "6963f1df941b5603cd34054e70c3eecd486c691f85bcb2cb1bf1cb4fb8a8d65e",
+      "anchors": [
+        {
+          "line": 129,
+          "text": "runGlibcReset(taskId);"
+        },
+        {
+          "line": 148,
+          "text": "if (!\"SUCCEEDED\".equals(state)) throw new IOException(\"glibc_reset_failed\");"
+        }
+      ]
+    },
+    {
+      "entry": "rootfs_script",
+      "path": "termux-ui/src/main/assets/local-games/setup_rootfs_runtime.sh",
+      "sha256": "dd112edfe8b412fc188bee1d460928c313071b59ddb1e529e9aa5c960482b5bb",
+      "anchors": [
+        {
+          "line": 332,
+          "text": "if [ \"$BASE_ONLY\" = true ] || ! image_complete \"$SHARED_ROOTFS\"; then"
+        },
+        {
+          "line": 373,
+          "text": "mv \"$SHARED_ROOTFS_CONTAINER_DIRECTORY\" \"$PREVIOUS_ROOTFS\" || fail rootfs_shared_image_publish_failed 70"
+        }
+      ]
+    }
+  ],
+  "infrastructure_missing": [
+    ".harness/agents/application-owner.md",
+    ".harness/workflows/HARNESS_WORKFLOW.md",
+    ".harness/rules/agent-rules.md",
+    ".codex/skills/codex-owner/SKILL.md",
+    ".harness/hermes/README.md",
+    ".harness/hermes/BUGFIX_WORKFLOW.md",
+    ".harness/memory/README.md",
+    ".harness/scripts/verify.sh",
+    "openspec/specs",
+    "docs/product/README.md"
+  ],
+  "openspec_cli": "Unavailable",
+  "scope_note": "新任务仅规划；业务代码、设备和已安装组件未修改。"
+}

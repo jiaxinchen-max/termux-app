@@ -118,7 +118,7 @@ def fetch_theme(entry, directory):
         partial.unlink(missing_ok=True)
 
 
-def install_theme(runtime_id, theme_id, archive=None):
+def install_theme(runtime_id, theme_id, archive=None, reinstall=False):
     _, entry = resolve(runtime_id, theme_id)
     root = theme_root(theme_id)
     archive = None if archive is None else Path(archive)
@@ -137,6 +137,15 @@ def install_theme(runtime_id, theme_id, archive=None):
         backup = root.with_name(root.name + '.repair-backup')
         if backup.is_symlink():
             raise RuntimeError('Unsafe theme repair backup')
+        if reinstall:
+            # Fix and verify the new source before removing app-owned resources.
+            if archive is None:
+                archive = fetch_theme(entry, root.parent)
+            for old in (root, backup):
+                if old.exists():
+                    shutil.rmtree(old)
+                if old.exists():
+                    raise RuntimeError('Hyprland theme uninstall incomplete')
         if backup.exists():
             if root.exists():
                 try:
@@ -210,10 +219,11 @@ if __name__ == '__main__':
     parser.add_argument('command', choices=['install', 'check'])
     parser.add_argument('--runtime', required=True)
     parser.add_argument('--theme', required=True)
+    parser.add_argument('--reinstall', action='store_true')
     args = parser.parse_args()
     try:
         if args.command == 'install':
-            install_theme(args.runtime, args.theme)
+            install_theme(args.runtime, args.theme, reinstall=args.reinstall)
         else:
             verify_theme(theme_root(args.theme), args.runtime, args.theme)
     except (OSError, ValueError, RuntimeError, tarfile.TarError, urllib.error.URLError) as error:

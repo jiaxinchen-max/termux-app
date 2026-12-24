@@ -16,9 +16,30 @@ import java.nio.file.Files;
 public final class ComponentMaintenance {
     private final File files;
     private final ComponentStoragePaths storage;
+    private final com.termux.ui.components.offline.OfflineBundleLease lease;
     public ComponentMaintenance(File files) { this(files, null); }
     public ComponentMaintenance(File files, File downloads) {
+        this(files, downloads, null);
+    }
+    public ComponentMaintenance(File files, File downloads, com.termux.ui.components.offline.OfflineBundleLease lease) {
         this.files = files; storage = new ComponentStoragePaths(files, downloads);
+        this.lease = lease;
+    }
+    private void requireLease() throws IOException {
+        if (lease == null) com.termux.ui.components.offline.OfflineBundleLease.requireAvailable(files);
+        else lease.requireOwned(files);
+    }
+
+    /** Trusted catalog payloads without an independent menu still have scoped private installs. */
+    public void uninstallCatalog(com.termux.ui.components.index.ComponentDescriptor descriptor) throws IOException {
+        requireLease();
+        String id = descriptor.getId();
+        if (!id.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,127}")) throw new IOException("invalid_component_id");
+        boolean manageable = true;
+        try { requireManageable(id); } catch (IOException e) { manageable = false; }
+        if (manageable) uninstall(id);
+        else delete(new File(storage.getInstallDirectory(), id));
+        if (new File(storage.getInstallDirectory(), id).exists()) throw new IOException("component_uninstall_incomplete");
     }
 
     public static String sourceId(String id) {
@@ -43,7 +64,7 @@ public final class ComponentMaintenance {
     }
 
     public void uninstall(String id) throws IOException {
-        com.termux.ui.components.offline.OfflineBundleLease.requireAvailable(files);
+        requireLease();
         String diagnosticOperation = java.util.UUID.randomUUID().toString();
         com.termux.ui.diagnostics.DiagnosticLog.event(files, "install", "uninstall", diagnosticOperation, "started", "componentId=" + id, null);
         boolean diagnosticFailed = false;
@@ -70,7 +91,7 @@ public final class ComponentMaintenance {
 
     /** Internal payload replacement is separate from the user-requested destructive uninstall. */
     public void removePayload(String id) throws IOException {
-        com.termux.ui.components.offline.OfflineBundleLease.requireAvailable(files);
+        requireLease();
         requireManageable(id);
         File glibc = new File(files, "usr/glibc");
         String archive = variantArchive(id);

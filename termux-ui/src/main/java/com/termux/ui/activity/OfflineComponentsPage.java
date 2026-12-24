@@ -44,7 +44,11 @@ public final class OfflineComponentsPage {
         if (job != null) {
             if (!active && job.phase == OfflineBundleStore.Phase.READY)
                 menu.action(activity.getString(R.string.offline_components_install), activity.getString(R.string.offline_components_tooltip), true,
-                    view -> command(OfflineComponentBundles.INSTALL));
+                    view -> new FrostedDialogBuilder(activity, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                        .setTitle(R.string.offline_components_install)
+                        .setMessage(R.string.offline_components_install_confirm)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.offline_components_install, (dialog, which) -> command(OfflineComponentBundles.INSTALL)).show());
             if (!active && (job.phase == OfflineBundleStore.Phase.FAILED || job.phase == OfflineBundleStore.Phase.INTERRUPTED || job.busy()))
                 menu.action(activity.getString(R.string.offline_components_retry), activity.getString(R.string.offline_components_retry_tip), true,
                     view -> command(OfflineComponentBundles.RETRY));

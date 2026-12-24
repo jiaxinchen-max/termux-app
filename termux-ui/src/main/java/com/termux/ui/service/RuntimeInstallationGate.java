@@ -15,7 +15,7 @@ public final class RuntimeInstallationGate {
 
     public static void requireComponentSlot(File filesDirectory, String selfTaskId) throws Exception {
         com.termux.ui.components.offline.OfflineBundleLease.requireAvailable(filesDirectory);
-        com.termux.ui.components.install.WineComponentCleanup.requireAvailable(filesDirectory);
+        com.termux.ui.components.install.ComponentReinstallTransaction.requireCleanupSlot(filesDirectory, selfTaskId);
         requireWineUninstallSlot(filesDirectory, selfTaskId);
     }
 

@@ -504,6 +504,18 @@ public final class RuntimeComponentVersionsView extends LinearLayout implements 
         if (isDestroyed()) return;
         Row row = findOperation();
         if (row == null) { navigateBack(); return; }
+        if ((action == 2 || (action == 3 && row.custom != null)) && kind == CustomRuntimeComponent.Kind.WINE) {
+            new FrostedDialogBuilder(activity, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                .setTitle(R.string.local_games_component_reinstall)
+                .setMessage(getString(R.string.component_reinstall_wine_confirm, row.name))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.local_games_component_reinstall, (dialog, which) -> performOperation(row, action)).show();
+            return;
+        }
+        performOperation(row, action);
+    }
+
+    private void performOperation(Row row, int action) {
         if (action == 1) uninstall(row);
         else if (row.custom != null) {
             pendingCustomId = row.custom.getId();

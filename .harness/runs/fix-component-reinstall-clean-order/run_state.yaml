@@ -1,0 +1,28 @@
+{
+  "change_id": "fix-component-reinstall-clean-order",
+  "stage": "VerificationComplete_AwaitingDeviceAndUserAcceptance",
+  "investigation": "Complete_SourceInspection_RuntimeInjectionPending",
+  "planning": "Approved_User_批准",
+  "implementation": "Complete_LocalValidated",
+  "strict_gate": "Unavailable",
+  "product_consistency": "PendingUserAcceptance",
+  "git": "Authorized_User_全部推送代码_PendingCommitAndPush",
+  "publication": "NotPerformed",
+  "device_installation": "NotPerformed",
+  "archive": "NotAuthorized",
+  "verification": "Passed_74JavaAndBuild_94PythonUnchangedPriorEvidence_DevicePending",
+  "review": "APPROVED_DirectSelfReview",
+  "apk_delivery": "UploadedAndDownloadedVerified",
+  "followup": {
+    "request": "取消按批次跳过成功项，离线每次全部安装都从第一项先卸载再安装",
+    "authorization": "CurrentUserSteering_WithinApprovedForceReinstallScope",
+    "verification": "Passed_74Java_AndroidBuild_ApkFullGET_DevicePending"
+  },
+  "updated_at_utc": "2026-12-24T16:00:42.645163+00:00",
+  "git_delivery": {
+    "authorization": "本轮用户：全部推送代码",
+    "target": "github.com/jiaxinchen-max/termux-app:master-x11-submodule-tmp",
+    "status": "Authorized_PendingCommitAndPush",
+    "scope": "全部36个源码/测试文件、4件套及本次台账；7个X11子模块与已跟踪补丁完全一致，不产生新子模块提交；构建缓存和旧原始日志不是源码。"
+  }
+}

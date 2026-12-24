@@ -128,7 +128,7 @@ public final class CustomComponentInstallForegroundService extends Service {
             throws Exception {
         synchronized (com.termux.ui.wine.runtime.RuntimeEditingStop.LOCK) {
         com.termux.ui.components.offline.OfflineBundleLease.requireAvailable(getFilesDir());
-        com.termux.ui.components.install.WineComponentCleanup.requireAvailable(getFilesDir());
+        com.termux.ui.components.install.ComponentReinstallTransaction.requireCleanupTarget(getFilesDir(), componentId);
         if (tasks.find(taskId).isPresent()) return;
         // The UI stages the SAF-drained file at a path of its own choosing (it does not know
         // taskId yet, since that is minted inside CustomComponentInstallTasks.enqueue()) -- move
@@ -150,10 +150,6 @@ public final class CustomComponentInstallForegroundService extends Service {
             }
             if (!source.renameTo(staged)) throw new IOException("custom_install_staging_move_failed");
         }
-        if (new FileCustomRuntimeComponentRepository(paths.getCustomRuntimeComponentsDirectory()).find(componentId).isPresent()) {
-            ComponentMutationStop.stop(getFilesDir(), host, componentId);
-            new com.termux.ui.components.install.ComponentMaintenance(getFilesDir()).removePayload(componentId);
-        }
         CustomComponentInstallTask task = CustomComponentInstallTask.queued(taskId, componentId,
             kind, translator, displayName, sha256, System.currentTimeMillis(), backendType);
         tasks.save(task);
@@ -164,10 +160,30 @@ public final class CustomComponentInstallForegroundService extends Service {
     private void prepareAndStart(CustomComponentInstallTask task, File payload) throws Exception {
         synchronized (com.termux.ui.wine.runtime.RuntimeEditingStop.LOCK) {
         com.termux.ui.components.offline.OfflineBundleLease.requireAvailable(getFilesDir());
-        com.termux.ui.components.install.WineComponentCleanup.requireAvailable(getFilesDir());
+        com.termux.ui.components.install.ComponentReinstallTransaction.requireCleanupTarget(getFilesDir(), task.getComponentId());
         if (requiredTask(task.getTaskId()).getState().isTerminal()) return;
         if (!submitted.add(task.getTaskId())) return;
         try {
+            com.termux.ui.components.install.ComponentReinstallTransaction replacement =
+                new com.termux.ui.components.install.ComponentReinstallTransaction(getFilesDir(), task.getTaskId(), task.getTaskId());
+            File input = replacement.prepare(task.getComponentId(), payload.isFile() ? payload.length() :
+                    new File(new com.termux.ui.components.ComponentStoragePaths(getFilesDir()).getRoot(),
+                        "reinstall/" + task.getTaskId() + "/payload.archive").length(), task.getSha256(), payload, () -> {
+                try { RuntimeInstallationGate.requireWineUninstallSlot(getFilesDir(), task.getTaskId()); }
+                catch (Exception error) { throw new IOException("runtime_installation_busy", error); }
+                for (CustomComponentInstallTask other : tasks.list())
+                    if (!other.getState().isTerminal() && !other.getComponentId().equals(task.getComponentId()))
+                        throw new IOException("runtime_installation_busy");
+            }, () -> {
+                if (new FileCustomRuntimeComponentRepository(paths.getCustomRuntimeComponentsDirectory()).find(task.getComponentId()).isPresent()) {
+                    ComponentMutationStop.stop(getFilesDir(), host, task.getComponentId(), task.getTaskId());
+                    new com.termux.ui.components.install.ComponentMaintenance(getFilesDir()).uninstall(task.getComponentId());
+                }
+            });
+            // Complete Wine cleanup may have removed this task's staging copy. The transaction
+            // owns the verified replacement input independently of all old installation tasks.
+            if (!payload.getParentFile().isDirectory() && !payload.getParentFile().mkdirs()) throw new IOException("custom_install_staging_directory_failed");
+            java.nio.file.Files.copy(input.toPath(), payload.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             LaunchScriptInstaller installer = new LaunchScriptInstaller(this, paths);
             boolean glibc = task.getBackendType() == GameRuntimeBackendType.GLIBC_TERMUX_BOX;
             File script = glibc ? installer.installCustomGlibcWineComponentScript()
@@ -248,6 +264,8 @@ public final class CustomComponentInstallForegroundService extends Service {
         if (!CustomComponentInstallation.isAvailable(paths, entry)) {
             throw new IOException("custom_component_published_payload_invalid");
         }
+        new com.termux.ui.components.install.ComponentReinstallTransaction(getFilesDir(), task.getTaskId(), task.getTaskId())
+            .installed(CustomComponentInstallation.directory(paths, entry));
         new FileCustomRuntimeComponentRepository(paths.getCustomRuntimeComponentsDirectory())
             .save(entry);
         if (entry.getBackendType() == GameRuntimeBackendType.ROOTFS_PROOT) {
@@ -260,6 +278,11 @@ public final class CustomComponentInstallForegroundService extends Service {
         if (staged.isFile() && !staged.delete()) {
             Log.w(TAG, "Unable to delete staged custom component payload: " + staged);
         }
+        try {
+            CustomComponentInstallTask task = tasks.find(taskId).orElse(null);
+            if (task != null && task.getState() == CustomComponentInstallTaskState.SUCCEEDED)
+                new com.termux.ui.components.install.ComponentReinstallTransaction(getFilesDir(), taskId, taskId).discardInput();
+        } catch (IOException error) { Log.w(TAG, "Unable to retire replacement input", error); }
     }
 
     private File stagedPayloadFile(String taskId) {

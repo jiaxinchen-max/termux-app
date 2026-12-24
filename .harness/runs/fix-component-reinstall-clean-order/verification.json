@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "change_id": "fix-component-reinstall-clean-order",
+  "updated_at_utc": "2026-12-24T16:00:42.645163+00:00",
+  "java": {
+    "status": "Passed",
+    "tests": 74,
+    "failures": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "name": "com.termux.ui.components.install.ComponentInstallerTest",
+        "tests": "12",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-24T15:52:02",
+        "hostname": "tpl-0dd3",
+        "time": "0.728"
+      },
+      {
+        "name": "com.termux.ui.components.install.ComponentMaintenanceTest",
+        "tests": "6",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-24T15:52:02",
+        "hostname": "tpl-0dd3",
+        "time": "0.103"
+      },
+      {
+        "name": "com.termux.ui.components.install.ComponentReinstallTransactionTest",
+        "tests": "9",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-24T15:52:02",
+        "hostname": "tpl-0dd3",
+        "time": "0.169"
+      },
+      {
+        "name": "com.termux.ui.components.install.WineComponentCleanupTest",
+        "tests": "12",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-24T15:52:03",
+        "hostname": "tpl-0dd3",
+        "time": "0.399"
+      },
+      {
+        "name": "com.termux.ui.components.offline.OfflineBundleRunnerTest",
+        "tests": "10",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-24T15:52:03",
+        "hostname": "tpl-0dd3",
+        "time": "4.611"
+      },
+      {
+        "name": "com.termux.ui.components.offline.OfflineBundleTest",
+        "tests": "14",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-24T15:52:08",
+        "hostname": "tpl-0dd3",
+        "time": "0.175"
+      },
+      {
+        "name": "com.termux.ui.service.CustomComponentReinstallTest",
+        "tests": "2",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-24T15:52:08",
+        "hostname": "tpl-0dd3",
+        "time": "0.271"
+      },
+      {
+        "name": "com.termux.ui.service.RuntimeInstallationGateTest",
+        "tests": "9",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-24T15:52:08",
+        "hostname": "tpl-0dd3",
+        "time": "0.044"
+      }
+    ],
+    "real_7z": "/home/user/workspace/task-state/add-offline-component-bundle-install/7zz",
+    "log": "/home/user/workspace/task-state/fix-component-reinstall-clean-order/simplify-retry-tests.log"
+  },
+  "python": {
+    "status": "Passed",
+    "tests": 94,
+    "suites": [
+      {
+        "log": "/home/user/workspace/task-state/fix-component-reinstall-clean-order/native-tests-2.log",
+        "tests": 24,
+        "status": "Passed",
+        "sha256": "057df1fb0f6d853b3f901eb0def2fdaed15f6a127538b57eed8e50020d96db09"
+      },
+      {
+        "log": "/home/user/workspace/task-state/fix-component-reinstall-clean-order/rootfs-tests-4.log",
+        "tests": 16,
+        "status": "Passed",
+        "sha256": "26b444e9e31500ce520f5a2a9239c7631739600e886b8b8c4b4c9cda4138736f"
+      },
+      {
+        "log": "/home/user/workspace/task-state/fix-component-reinstall-clean-order/clean-shell-tests-final.log",
+        "tests": 8,
+        "status": "Passed",
+        "sha256": "b9ab0194c219a995b0aab949e20037d811e3f74b358ea30387b1d10608d85a63"
+      },
+      {
+        "log": "/home/user/workspace/task-state/fix-component-reinstall-clean-order/desktop-tests-final.log",
+        "tests": 3,
+        "status": "Passed",
+        "sha256": "c3ad302622d2b3fe36c4a11b09ddb7378ee2166b1ef2a76e9bc9a7807af0f181"
+      },
+      {
+        "log": "/home/user/workspace/task-state/fix-component-reinstall-clean-order/hyprland-tests-2.log",
+        "tests": 9,
+        "status": "Passed",
+        "sha256": "9093b492b70c8c5f458e0b3be2422f73755df62442d33ecc960ff6ab2eef47f7"
+      },
+      {
+        "log": "/home/user/workspace/task-state/fix-component-reinstall-clean-order/hyprland-theme-tests-2.log",
+        "tests": 18,
+        "status": "Passed",
+        "sha256": "a0e2ab8ace3a1e25e454d754363cac5cf48acec6c264b41da53a314f9355778b"
+      },
+      {
+        "log": "/home/user/workspace/task-state/fix-component-reinstall-clean-order/hyprland-runtime-tests-2.log",
+        "tests": 16,
+        "status": "Passed",
+        "sha256": "39352f0be052376fa9512de9ef2031b5c8f3a52c59823e25f2c1e3b054e6d5ec"
+      }
+    ]
+  },
+  "build": {
+    "status": "Passed",
+    "log": "/home/user/workspace/task-state/fix-component-reinstall-clean-order/simplify-retry-build.log",
+    "sha256": "929900a415d07b6b8c173bffccb9e50db8ee8ce038901a6338f34475047c0309"
+  },
+  "static": {
+    "termux-ui/src/main/assets/local-games/desktop_component_uninstall.sh": "shell syntax passed",
+    "termux-ui/src/main/assets/local-games/desktop_install.sh": "shell syntax passed",
+    "termux-ui/src/main/assets/local-games/desktop_container_plasma_apt.sh": "shell syntax passed",
+    "termux-ui/src/main/assets/local-games/setup_rootfs_runtime.sh": "shell syntax passed",
+    "termux-ui/src/main/assets/local-games/install_termux_glibc_runtime.sh": "shell syntax passed",
+    "termux-ui/src/main/assets/local-games/reset_termux_glibc_runtime.sh": "shell syntax passed",
+    "termux-ui/src/main/assets/local-games/desktop_hyprland.py": "python syntax passed",
+    "termux-ui/src/main/assets/local-games/desktop_hyprland_components.py": "python syntax passed",
+    "termux-ui/src/main/res/values/strings.xml": "XML parsed",
+    "termux-ui/src/main/res/values/offline_components.xml": "XML parsed",
+    "termux-ui/src/main/res/values-zh/strings.xml": "XML parsed",
+    "termux-ui/src/main/res/values-zh/offline_components.xml": "XML parsed",
+    "termux-ui/src/main/res/values-zh-rCN/strings.xml": "XML parsed",
+    "git diff --check": "passed"
+  },
+  "apk": {
+    "name": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "source": "app/build/intermediates/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "bytes": 57077151,
+    "sha256": "512d58ef70dc3d1bcc5e7140dd7b82e295fff1df83fdaf405d576ceca3bb7ed1",
+    "verified_assets": [
+      "termux-ui/src/main/assets/local-games/desktop_container_plasma_apt.sh",
+      "termux-ui/src/main/assets/local-games/desktop_hyprland.py",
+      "termux-ui/src/main/assets/local-games/desktop_hyprland_components.py",
+      "termux-ui/src/main/assets/local-games/desktop_install.sh",
+      "termux-ui/src/main/assets/local-games/install_termux_glibc_runtime.sh",
+      "termux-ui/src/main/assets/local-games/reset_termux_glibc_runtime.sh",
+      "termux-ui/src/main/assets/local-games/setup_rootfs_runtime.sh",
+      "termux-ui/src/main/assets/local-games/desktop_component_uninstall.sh"
+    ],
+    "signature_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+    "testOnly": false,
+    "abi": "arm64-v8a",
+    "new_resources_verified": true,
+    "dex_changed": true
+  },
+  "device": {
+    "status": "Pending",
+    "reason": "未安装本次 APK，未执行小米11或模拟器上的真实卸载/重装；包管理行为通过隔离执行器验证，不等于设备包管理通过。"
+  },
+  "strict_gate": {
+    "status": "Unavailable",
+    "reason": "仓库缺少规定 Harness 引导/规则/verify.sh、OpenSpec CLI 和基线规格，未运行 strict-run。"
+  },
+  "product_consistency": "PendingUserAcceptance",
+  "git": "Authorized_User_全部推送代码_PendingCommitAndPush",
+  "apk_delivery": {
+    "status": "Passed",
+    "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/6bc4fb2d1cf741ba9168869e20516894.apk",
+    "http_status": 200,
+    "mime_type": "application/vnd.android.package-archive",
+    "size_bytes": 57077151,
+    "sha256": "512d58ef70dc3d1bcc5e7140dd7b82e295fff1df83fdaf405d576ceca3bb7ed1",
+    "zip_magic": "504b0304",
+    "verification": "完整GET，核对状态、MIME、大小、ZIP魔数和SHA-256"
+  },
+  "followup": {
+    "request": "每次离线安装都从第一项先卸载再安装，移除持久化完成指纹和同批次跳过；每项使用新操作",
+    "previous_evidence": {
+      "updated_at_utc": "2026-12-24T15:30:00.089396+00:00",
+      "java_tests": 72,
+      "apk_sha256": "1577410426e3e04e079e290acc084ced371e9632a8cff0dec1b81c51cd8eee94",
+      "apk_url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/a45ae0c23cee4778a5f889db64690c6a.apk"
+    },
+    "regressions": [
+      "完整成功项也重装",
+      "连续失败三次后全部重装成功",
+      "进程中断后从第一项重装",
+      "Wine/模板顺序与最终复核"
+    ],
+    "python_evidence": "原94项Python/受控shell验证涉及的文件SHA未变化，沿用原证据，本轮未重复执行",
+    "device": "未安装本轮APK，设备验证Pending"
+  }
+}

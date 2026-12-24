@@ -1,0 +1,146 @@
+[
+  {
+    "path": "termux-ui/scripts/test-component-clean-reinstall.py",
+    "sha256": "91b9a90081211754de25d834c0b0eb2be9f5aa71ffc52b949e9bdfca2a5248cb"
+  },
+  {
+    "path": "termux-ui/scripts/test-desktop-hyprland-components.py",
+    "sha256": "44ae086cbfbc5349de30047575a8bfe4702435fdea290064a3016fabaef330a8"
+  },
+  {
+    "path": "termux-ui/scripts/test-desktop-hyprland-install.py",
+    "sha256": "b3640ac876fff580270660ca962852fbc63d485c8f6a1c3669bbe7797ff73658"
+  },
+  {
+    "path": "termux-ui/scripts/test-desktop-reinstall.py",
+    "sha256": "38b374689fb25e9c980fb068156d71f4b814c34d972fe3ae90614eb336320db9"
+  },
+  {
+    "path": "termux-ui/scripts/test-install-termux-glibc-runtime.py",
+    "sha256": "624967bf83c31977d57e7dfeea6814622373f5c4b4306ba33d831edbf3e3f600"
+  },
+  {
+    "path": "termux-ui/scripts/test-rootfs-v13-staging.py",
+    "sha256": "029e16b153af1b32a9baf7043d2c2e2079478a9541e1e55a3ca8478860506de1"
+  },
+  {
+    "path": "termux-ui/src/main/assets/local-games/desktop_component_uninstall.sh",
+    "sha256": "727bd648763127e9e97960eb969de983d5d2a92503316c11205f968815b91db0"
+  },
+  {
+    "path": "termux-ui/src/main/assets/local-games/desktop_container_plasma_apt.sh",
+    "sha256": "62981edaadbc0c34262d24574acc999bd41c014aa308f3340d4bd277ef5b1bb3"
+  },
+  {
+    "path": "termux-ui/src/main/assets/local-games/desktop_hyprland.py",
+    "sha256": "7b7aee24bb21018ab2b6d3dd13bbad012290ab90193afefdd2fe5b1e08b3c44b"
+  },
+  {
+    "path": "termux-ui/src/main/assets/local-games/desktop_hyprland_components.py",
+    "sha256": "9441f7d2e77846b741d03281c6436652e6eda86d666fd4c7a6c0e07ee779f85e"
+  },
+  {
+    "path": "termux-ui/src/main/assets/local-games/desktop_install.sh",
+    "sha256": "a51d0fe92d2c28e92c0d8b8467c30c31c9143f0c0bea44bf35a7f374cf800f58"
+  },
+  {
+    "path": "termux-ui/src/main/assets/local-games/install_termux_glibc_runtime.sh",
+    "sha256": "de9673b53fe06af015c920542c0d96ee9532154c57f5d6b28c2b49e4e246bf79"
+  },
+  {
+    "path": "termux-ui/src/main/assets/local-games/reset_termux_glibc_runtime.sh",
+    "sha256": "014f18b6ea610802f34e1b7afae9c0cf60f437ed8ab31a2e644ccaa88f2f3ad7"
+  },
+  {
+    "path": "termux-ui/src/main/assets/local-games/setup_rootfs_runtime.sh",
+    "sha256": "dcb1b34771b2f57423836cdee826f4df2a4ebd8c8b436ec1c302506d3e5ee17a"
+  },
+  {
+    "path": "termux-ui/src/main/java/com/termux/ui/activity/LocalGamesActivity.java",
+    "sha256": "e02ecc6c301ef1f440945f806956be3285f5ef1902cc533ed2f421a0568be36f"
+  },
+  {
+    "path": "termux-ui/src/main/java/com/termux/ui/activity/OfflineComponentsPage.java",
+    "sha256": "9a3ab47652eb7f03cbf707661f55a1c2868001c0a64f48b6521d491906a66c19"
+  },
+  {
+    "path": "termux-ui/src/main/java/com/termux/ui/activity/RuntimeComponentVersionsView.java",
+    "sha256": "49a6a1961be6049199986692ebd2acd27b61a13d5d007d838c4714bc414d81fb"
+  },
+  {
+    "path": "termux-ui/src/main/java/com/termux/ui/components/install/ComponentInstaller.java",
+    "sha256": "17f87ecb2ab24d4b365bd9b3a6d79bf8e3f66083cef65a9f8431db53f29c3e4b"
+  },
+  {
+    "path": "termux-ui/src/main/java/com/termux/ui/components/install/ComponentMaintenance.java",
+    "sha256": "47cadc3e24eb1f60703086b9af084657946141d9ae370368a73680d17013d5b9"
+  },
+  {
+    "path": "termux-ui/src/main/java/com/termux/ui/components/install/ComponentReinstallTransaction.java",
+    "sha256": "19fdb0e9df9c64747ecc2072e1ff4d2555a3ce1d236d5ffd935cebe725ccf741"
+  },
+  {
+    "path": "termux-ui/src/main/java/com/termux/ui/components/offline/OfflineBundleLease.java",
+    "sha256": "5c6fbb0317c2de32b58ab5f6cd4bb67191cccaa27ea9e1b79c14e6c9facc57ff"
+  },
+  {
+    "path": "termux-ui/src/main/java/com/termux/ui/components/offline/OfflineBundleRunner.java",
+    "sha256": "8ad8f6eb09b6fe403fa9c1001a293e430278253afc83ac99beaf796e6cc5f9a1"
+  },
+  {
+    "path": "termux-ui/src/main/java/com/termux/ui/components/offline/OfflineBundleStore.java",
+    "sha256": "ac8933d54ac44d1178186c0d26549c88d73cfcac40b0ab47af3d37b3d407bba8"
+  },
+  {
+    "path": "termux-ui/src/main/java/com/termux/ui/service/ComponentMutationStop.java",
+    "sha256": "fa4376d99b1b6e5cdc94adc5fd2fa39047903aaecc6abd3faa132cb2684507d0"
+  },
+  {
+    "path": "termux-ui/src/main/java/com/termux/ui/service/ComponentTaskForegroundService.java",
+    "sha256": "5250f2e33c332c4022d30a5cadc3d6ea20160f2594cb25fa9809d646e5ab8c64"
+  },
+  {
+    "path": "termux-ui/src/main/java/com/termux/ui/service/CustomComponentInstallForegroundService.java",
+    "sha256": "8fe1f7c486fb1e99b78de74834c12ba089cfd0baab9c5659a93a2c0ea3e432b4"
+  },
+  {
+    "path": "termux-ui/src/main/java/com/termux/ui/service/LaunchScriptInstaller.java",
+    "sha256": "c603a0e7766bc18c6307a5a07f5d7524de6b7716107736a68560c581f921f4ad"
+  },
+  {
+    "path": "termux-ui/src/main/java/com/termux/ui/service/RuntimeInstallationGate.java",
+    "sha256": "07687d955a14a468d1372abfcfc9616d5c8ea74e16c65c835467acf072e1feb9"
+  },
+  {
+    "path": "termux-ui/src/main/res/values-zh-rCN/strings.xml",
+    "sha256": "44548b905eb01bae2aa54aa78d730f5b9c14a06f7c72ff29f5dfca8631b5f140"
+  },
+  {
+    "path": "termux-ui/src/main/res/values-zh/offline_components.xml",
+    "sha256": "8c258187826d862c8af620cac0d6f84a4b1ee5c3d1f781f9d2e90ee781b62931"
+  },
+  {
+    "path": "termux-ui/src/main/res/values/offline_components.xml",
+    "sha256": "df587626ae82877e4d971f6ebcdec08500675e0d28f3d1268c26acadda98a9f4"
+  },
+  {
+    "path": "termux-ui/src/main/res/values/strings.xml",
+    "sha256": "03a222c390fb7ce76a0373e0552308e9f297944489eaae1989645f8a4bd5cf2d"
+  },
+  {
+    "path": "termux-ui/src/test/java/com/termux/ui/components/install/ComponentReinstallTransactionTest.java",
+    "sha256": "f1e37c7a94228a34dbcc1b38090a790c3050cc7a3891dcd8b4fbc3d593dc4986"
+  },
+  {
+    "path": "termux-ui/src/test/java/com/termux/ui/components/offline/OfflineBundleRunnerTest.java",
+    "sha256": "83084b0eb1b539fabf06cde99d0e14a168fe4f49b78c8985ceea669bc17f133b"
+  },
+  {
+    "path": "termux-ui/src/test/java/com/termux/ui/components/offline/OfflineBundleTest.java",
+    "sha256": "d76b6d1896fa0613c25ea428da6dfdda1abddf221d40e2ae827ced5b194c5ecb"
+  },
+  {
+    "path": "termux-ui/src/test/java/com/termux/ui/service/CustomComponentReinstallTest.java",
+    "sha256": "c8c63d948f292a9dad14ebdb5234a0d1f64888d141b543764f8911fb6c1d5d29"
+  }
+]

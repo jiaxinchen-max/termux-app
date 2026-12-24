@@ -55,6 +55,11 @@ fi
 run_proot_config proc-fdinfo apt-get update --error-on=any $APT_CA_OPTION
 code=$?
 [ "$code" -eq 0 ] || exit "$code"
+if [ "$REINSTALL_OPTION" = --reinstall ]; then
+    . "$(dirname "$0")/desktop_component_uninstall.sh" || exit 66
+    desktop_package_command() { run_proot_config proc-fdinfo "$@"; }
+    desktop_uninstall_components "$@" || exit "$?"
+fi
 if [ "$NO_INSTALL_RECOMMENDS" -eq 1 ]; then
     run_proot_config proc-fdinfo apt-get install -y --no-remove $REINSTALL_OPTION $HELD_OPTION $APT_CA_OPTION --no-install-recommends -o Dpkg::Options::=--force-confold -o Dpkg::Options::=--force-confdef "$@"
 else

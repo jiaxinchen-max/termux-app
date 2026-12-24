@@ -16,7 +16,7 @@ class ReinstallTests(unittest.TestCase):
     def install(self, de, mode, flag='1', **state):
         return self.fixture.fixture.run_install(de=de, mode=mode, overrides={
             'DESKTOP_GL_MODE': None, 'DESKTOP_SPEC_VERSION': '3',
-            'DESKTOP_REINSTALL': flag, 'DESKTOP_CONTAINER_BASE': 'ubuntu:resolute',
+            'DESKTOP_REINSTALL': flag, 'DESKTOP_CONTAINER_BASE': 'ubuntu:resolute', 'DESKTOP_RELEASE_TAG': 'termux-hwaccel-6.7-r5',
             'DESKTOP_CONTAINER_CODENAME': 'resolute', 'DESKTOP_HOST_GL_MODE': 'system',
             'DESKTOP_GUEST_GL_MODE': 'none' if mode=='native' else 'llvmpipe' if de=='kwin_plasma' else 'default'}, **state)
 

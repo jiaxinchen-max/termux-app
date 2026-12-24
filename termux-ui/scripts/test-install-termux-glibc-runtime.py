@@ -67,6 +67,8 @@ if 'libx11-glibc' in sys.argv:
    if mode=='directory-xrandr':
     target=p/name; target.parent.mkdir(parents=True,exist_ok=True); target.mkdir(); continue
   target=p/name; target.parent.mkdir(parents=True,exist_ok=True); target.write_text('fixture'); target.chmod(0o700)
+  # The sensor ELF helper has its own tests; this fixture's libraries are text sentinels.
+  if name=='bin/python': target.write_text('#!/bin/sh'+chr(10)+'exit 0'+chr(10))
   if mode=='empty-xrandr' and name.endswith('libXrandr.so.2'): target.write_bytes(b'')
   if mode=='nonexecutable-7z' and name=='bin/7z': target.chmod(0o600)
   if mode=='nonexecutable-tool:'+name: target.chmod(0o600)

@@ -17,6 +17,9 @@ import java.util.List;
 public final class ComponentMutationStop {
     private ComponentMutationStop() { }
     public static void stop(File files, LocalGamesHost host, String id) throws java.io.IOException {
+        stop(files, host, id, null);
+    }
+    public static void stop(File files, LocalGamesHost host, String id, String selfTaskId) throws java.io.IOException {
         ComponentMaintenance.requireManageable(id);
         GameStoragePaths paths = new GameStoragePaths(files);
         FileRuntimeProfileRepository profiles = new FileRuntimeProfileRepository(paths.getProfilesDirectory());
@@ -39,7 +42,7 @@ public final class ComponentMutationStop {
         FileCustomComponentInstallTaskRepository tasks = new FileCustomComponentInstallTaskRepository(
             paths.getCustomComponentInstallTasksDirectory());
         List<String> scopes = new ArrayList<>();
-        for (CustomComponentInstallTask task : tasks.list()) if (id.equals(task.getComponentId())) {
+        for (CustomComponentInstallTask task : tasks.list()) if (id.equals(task.getComponentId()) && !task.getTaskId().equals(selfTaskId)) {
             if (!task.getState().isTerminal()) tasks.save(task.transition(
                 CustomComponentInstallTaskState.FAILED, "component_mutation_cancelled", System.currentTimeMillis()));
             scopes.add(new File(paths.getCustomComponentInstallSpecsDirectory(), task.getTaskId() + ".installspec").getAbsolutePath());

@@ -196,25 +196,29 @@ public final class ComponentTaskForegroundService extends Service {
                 uninstallComponent(current, componentId, taskId);
                 if (receiver != null) receiver.send(0, null);
             } else if (ComponentTasks.ACTION_INSTALL.equals(action) || ComponentTasks.ACTION_REINSTALL.equals(action)) {
-                com.termux.ui.components.install.ComponentMaintenance.requireManageable(componentId);
                 ComponentDescriptor descriptor = requiredDescriptor(componentId);
+                if (!isTermuxGlibcRuntime(descriptor)) com.termux.ui.components.install.ComponentMaintenance.requireManageable(componentId);
                 ComponentTaskConsoleLog.clearCommandFailure(getFilesDir(), taskId);
                 boolean reinstall = ComponentTasks.ACTION_REINSTALL.equals(action);
                 if (reinstall) {
                     cancelComponentTasks(current, componentId);
-                    ComponentMutationStop.stop(getFilesDir(), LocalGames.requireHost(this), componentId);
                 }
-                RuntimeInstallationGate.requireComponentSlot(getFilesDir(), taskId);
+                if (reinstall) {
+                    com.termux.ui.components.install.ComponentReinstallTransaction.requireCleanupTarget(getFilesDir(), componentId);
+                    RuntimeInstallationGate.requireWineUninstallSlot(getFilesDir(), taskId);
+                } else RuntimeInstallationGate.requireComponentSlot(getFilesDir(), taskId);
                 if (!reinstall && componentAvailable(descriptor)) {
                     // An explicit ordinary install cannot replace an existing installation.
                     current.enqueue(descriptor, taskId);
                     current.transitionHostManagedTask(taskId, ComponentTaskState.INSTALLED, "", "", this::publishTask);
                 } else {
-                    new com.termux.ui.components.install.ComponentMaintenance(getFilesDir())
+                    if (!isTermuxGlibcRuntime(descriptor)) new com.termux.ui.components.install.ComponentMaintenance(getFilesDir())
                         .clearDownload(componentId, retainedDownloadDirectory());
-                    File fresh = freshFile(taskId);
-                    if (!fresh.getParentFile().isDirectory() && !fresh.getParentFile().mkdirs()) throw new IOException("component_operation_record_failed");
-                    if (!fresh.createNewFile() && !fresh.isFile()) throw new IOException("component_operation_record_failed");
+                    if (reinstall) {
+                        File fresh = freshFile(taskId);
+                        if (!fresh.getParentFile().isDirectory() && !fresh.getParentFile().mkdirs()) throw new IOException("component_operation_record_failed");
+                        if (!fresh.createNewFile() && !fresh.isFile()) throw new IOException("component_operation_record_failed");
+                    }
                     current.enqueue(descriptor, taskId);
                     executeTask(taskId);
                 }
@@ -295,8 +299,11 @@ public final class ComponentTaskForegroundService extends Service {
     }
 
     private void cancelComponentTasks(ComponentDeliveryCoordinator current, String componentId) throws IOException {
+        cancelComponentTasks(current, componentId, null);
+    }
+    private void cancelComponentTasks(ComponentDeliveryCoordinator current, String componentId, String selfTaskId) throws IOException {
         for (ComponentTask task : new FileComponentTaskRepository(new ComponentStoragePaths(getFilesDir()).getTasksDirectory()).list()) {
-            if (task.getPackageName().equals(componentId) && !task.getState().isTerminal()) {
+            if (task.getPackageName().equals(componentId) && !task.getTaskId().equals(selfTaskId) && !task.getState().isTerminal()) {
                 current.requestCancel(task.getTaskId(), this::publishTask);
             }
         }
@@ -312,9 +319,9 @@ public final class ComponentTaskForegroundService extends Service {
             com.termux.ui.components.offline.OfflineBundleLease.requireAvailable(getFilesDir());
             if (wine) {
                 for (String related : com.termux.ui.components.install.WineComponentCleanup.componentIds(componentId))
-                    cancelComponentTasks(current, related);
+                    cancelComponentTasks(current, related, taskId);
                 RuntimeInstallationGate.requireWineUninstallSlot(getFilesDir(), taskId);
-            } else cancelComponentTasks(current, componentId);
+            } else cancelComponentTasks(current, componentId, taskId);
             ComponentMutationStop.stop(getFilesDir(), LocalGames.requireHost(this), componentId);
             if (wine) for (com.termux.ui.domain.CustomComponentInstallTask custom :
                 new com.termux.ui.data.FileCustomComponentInstallTaskRepository(new GameStoragePaths(getFilesDir())
@@ -333,6 +340,22 @@ public final class ComponentTaskForegroundService extends Service {
         try {
             ComponentDeliveryCoordinator current = requireCoordinator();
             for (String id : com.termux.ui.components.install.WineComponentCleanup.pendingIds(getFilesDir())) {
+                String ownerTask = null;
+                for (String candidate : current.recoverableTaskIds()) {
+                    ComponentTask task = current.find(candidate).orElse(null);
+                    if (task != null && id.equals(task.getPackageName()) && freshFile(candidate).isFile()) {
+                        ownerTask = candidate; break;
+                    }
+                }
+                // The owning reinstall continues its durable REMOVING phase. Standalone
+                // recovery must not cancel it or mutate a live offline/custom batch.
+                if (ownerTask != null) continue;
+                boolean customOwner = false;
+                for (com.termux.ui.domain.CustomComponentInstallTask custom :
+                    new com.termux.ui.data.FileCustomComponentInstallTaskRepository(new GameStoragePaths(getFilesDir())
+                        .getCustomComponentInstallTasksDirectory()).list())
+                    if (id.equals(custom.getComponentId()) && !custom.getState().isTerminal()) customOwner = true;
+                if (customOwner) continue;
                 try { uninstallComponent(current, id, null); }
                 catch (Exception error) { publishFailure(error); }
             }
@@ -348,7 +371,10 @@ public final class ComponentTaskForegroundService extends Service {
             if (!runningTasks.add(taskId)) return;
             try {
                 current = requireCoordinator();
-                RuntimeInstallationGate.requireComponentSlot(getFilesDir(), taskId);
+                if (freshFile(taskId).isFile()) {
+                    com.termux.ui.components.install.ComponentReinstallTransaction.requireCleanupTarget(getFilesDir(), current.find(taskId).get().getPackageName());
+                    RuntimeInstallationGate.requireWineUninstallSlot(getFilesDir(), taskId);
+                } else RuntimeInstallationGate.requireComponentSlot(getFilesDir(), taskId);
                 current.prepareExecution(taskId);
             } catch (IOException error) {
                 runningTasks.remove(taskId);
@@ -374,6 +400,8 @@ public final class ComponentTaskForegroundService extends Service {
                 if (com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(descriptor.getId()))
                     ensureTurnipExtractionTool(taskId);
                 current.execute(taskId, this::publishTask, freshFile(taskId).isFile());
+                if (freshFile(taskId).isFile() && current.find(taskId).get().getState() == ComponentTaskState.INSTALLED)
+                    new com.termux.ui.components.install.ComponentReinstallTransaction(getFilesDir(), taskId, taskId).discardInput();
 
             }
         } catch (Exception error) {
@@ -432,6 +460,7 @@ public final class ComponentTaskForegroundService extends Service {
                 this::publishTask);
             GameStoragePaths paths = new GameStoragePaths(getFilesDir());
             File script = new LaunchScriptInstaller(this, paths).installTermuxGlibcRuntime();
+            if (freshFile(taskId).isFile()) hostStopGlibc();
             File specification = new File(paths.getRuntimeSetupSpecsDirectory(),
                 "termux-glibc-" + taskId + ".conf");
             File event = new File(paths.getRuntimeSetupEventsDirectory(),
@@ -439,6 +468,11 @@ public final class ComponentTaskForegroundService extends Service {
             if (event.exists() && !event.delete()) throw new IOException("glibc_event_cleanup_failed");
             writeTermuxGlibcSpecification(specification, taskId,
                 ComponentTaskConsoleLog.file(getFilesDir(), taskId), event);
+            if (freshFile(taskId).isFile()) try (FileOutputStream output = new FileOutputStream(specification, true)) {
+                output.write(("TERMUX_GLIBC_REINSTALL=1\nTERMUX_GLIBC_REINSTALL_STATE=" +
+                    shellValue(new File(new ComponentStoragePaths(getFilesDir()).getTasksDirectory(), taskId + ".removed").getCanonicalPath()) + "\n").getBytes(StandardCharsets.UTF_8));
+                output.getFD().sync();
+            }
 
             LocalGamesHost host = LocalGames.requireHost(this);
             host.startTermuxPackageInstall(new RuntimeSetupRequest(taskId,
@@ -475,6 +509,11 @@ public final class ComponentTaskForegroundService extends Service {
             }
         }
         throw new IOException("glibc_package_install_timeout");
+    }
+
+    private void hostStopGlibc() throws IOException {
+        try { LocalGames.requireHost(this).forceStopRuntimeProcesses(Collections.singletonList(new File(getFilesDir(), "usr/glibc").getCanonicalPath())); }
+            catch (com.termux.ui.api.LaunchHostException e) { throw new IOException("glibc_stop_failed", e); }
     }
 
     private static void writeTermuxGlibcSpecification(File file, String taskId, File log,
@@ -525,6 +564,31 @@ public final class ComponentTaskForegroundService extends Service {
             componentIndex = new ComponentIndexParser().parse(input);
         }
         installer.setOpenGLToolsDirectory(new File(getFilesDir(), "usr/bin"));
+        installer.setReplacement(new ComponentInstaller.Replacement() {
+            public File beforeInstall(ComponentTask task, File archive, com.termux.ui.components.DownloadControl control) throws IOException {
+                if (!freshFile(task.getTaskId()).isFile()) return archive;
+                ComponentTaskConsoleLog.append(getFilesDir(), task.getTaskId(), "Preparing verified input, then uninstalling " + task.getPackageName());
+                File input = new com.termux.ui.components.install.ComponentReinstallTransaction(getFilesDir(), task.getTaskId(), task.getTaskId())
+                    .prepare(task.getPackageName(), task.getExpectedSize(), task.getSha256(), archive,
+                        () -> { if (control.currentDecision() != com.termux.ui.components.DownloadControl.Decision.CONTINUE) throw new IOException("component_operation_interrupted"); },
+                        () -> {
+                            try { uninstallComponent(coordinator, task.getPackageName(), task.getTaskId()); }
+                            catch (IOException e) { throw e; }
+                            catch (Exception e) { throw new IOException("component_uninstall_failed", e); }
+                        });
+                ComponentTaskConsoleLog.append(getFilesDir(), task.getTaskId(), "Uninstall complete; installing " + task.getPackageName());
+                return input;
+            }
+            public void installed(ComponentTask task, File directory) throws IOException {
+                if (freshFile(task.getTaskId()).isFile())
+                    new com.termux.ui.components.install.ComponentReinstallTransaction(getFilesDir(), task.getTaskId(), task.getTaskId()).installed(directory);
+            }
+            public void failed(ComponentTask task) throws IOException {
+                if (freshFile(task.getTaskId()).isFile())
+                    new com.termux.ui.components.install.ComponentReinstallTransaction(getFilesDir(), task.getTaskId(), task.getTaskId())
+                        .installationFailed(() -> new com.termux.ui.components.install.ComponentMaintenance(getFilesDir(), retainedDownloadDirectory()).uninstall(task.getPackageName()));
+            }
+        });
         installer.setRuntimeComponentActivator(new com.termux.ui.components.install.RuntimeComponentActivator() {
             @Override public void activate(ComponentTask task, File directory) throws IOException {
                 activateRuntimeComponent(task, directory);

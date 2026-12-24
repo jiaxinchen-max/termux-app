@@ -1667,13 +1667,9 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
             .setMessage(R.string.local_games_native_rebuild_confirm_message)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.local_games_native_rebuild_action, (dialog, which) -> {
-                String taskId = ResetTasks.enqueue(this, ResetTarget.GLIBC, null);
-                RuntimeSetupConsoleDialog.show(this, taskId).setOnDismissListener(consoleDialog -> {
-                    renderRuntimeStatus();
-                    withReadiness((glibc, rootfs) -> {
-                        if (glibc == RuntimeReadinessState.NOT_READY) installGlibcRuntime();
-                    });
-                });
+                String taskId = ComponentTasks.install(this, TERMUX_GLIBC_ID, true);
+                RuntimeSetupConsoleDialog.showComponent(this, taskId, R.string.local_games_component_console_title)
+                    .setOnDismissListener(consoleDialog -> renderRuntimeStatus());
                 mainHandler.postDelayed(this::renderRuntimeStatus, 400);
             })
             .show();

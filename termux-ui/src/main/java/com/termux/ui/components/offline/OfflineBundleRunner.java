@@ -45,7 +45,10 @@ public final class OfflineBundleRunner {
         try {
             job = store.load(id);
             if (clear) {
-                try (OfflineBundleLease ignored = mutationLease()) { installer().cleanupLocalBatch(id); }
+                try (OfflineBundleLease ignored = mutationLease()) {
+                    installer().cleanupLocalBatch(id);
+                    ComponentReinstallTransaction.discardOwnedInputs(context.getFilesDir(), id);
+                }
                 OfflineBundleArchive.delete(store.work(id)); job.phase = OfflineBundleStore.Phase.CANCELLED; job.error = ""; save(); return;
             }
             check();
@@ -81,7 +84,10 @@ public final class OfflineBundleRunner {
                 boolean cancelled = Thread.currentThread().isInterrupted() || cancelled();
                 job.phase = cancelled ? OfflineBundleStore.Phase.CANCELLED : OfflineBundleStore.Phase.FAILED;
                 job.error = cancelled ? "" : code(error);
-                if (cancelled) try { OfflineBundleArchive.delete(store.work(id)); } catch (IOException cleanup) { job.error = "offline_cleanup_failed"; }
+                if (cancelled) try {
+                    OfflineBundleArchive.delete(store.work(id));
+                    ComponentReinstallTransaction.discardOwnedInputs(context.getFilesDir(), id);
+                } catch (IOException cleanup) { job.error = "offline_cleanup_failed"; }
                 try { save(); } catch (IOException ignored) { }
                 com.termux.ui.diagnostics.DiagnosticLog.event(context.getFilesDir(), "install", "offline_bundle", id,
                     job.phase.name(), "component=" + job.component + " error=" + job.error, null);
@@ -111,12 +117,43 @@ public final class OfflineBundleRunner {
         OfflineBundleLease lease = mutationLease();
         try (OfflineBundleLease ignored = lease) {
             job.phase = OfflineBundleStore.Phase.INSTALLING; job.completed = 0; save();
+            Map<String, String> installedFingerprints = new LinkedHashMap<>();
             ComponentStoragePaths paths = new ComponentStoragePaths(context.getFilesDir());
             FileComponentTaskRepository repository = new FileComponentTaskRepository(paths.getTasksDirectory());
             ComponentInstaller installer = installer();
+            installer.setReplacement(new ComponentInstaller.Replacement() {
+                private ComponentReinstallTransaction transaction(ComponentTask task) throws IOException {
+                    return new ComponentReinstallTransaction(context.getFilesDir(), task.getTaskId(), job.id);
+                }
+                public File beforeInstall(ComponentTask task, File archive, DownloadControl control) throws IOException {
+                    ComponentDescriptor descriptor = manifest.components.stream().filter(d -> d.getId().equals(task.getPackageName()))
+                        .findFirst().orElseThrow(() -> new IOException("offline_component_missing"));
+                    return transaction(task).prepare(task.getPackageName(), task.getExpectedSize(), task.getSha256(), archive,
+                        () -> check(), () -> {
+                            boolean manageable = true;
+                            try { ComponentMaintenance.requireManageable(descriptor.getId()); } catch (IOException e) { manageable = false; }
+                            if (manageable) com.termux.ui.service.ComponentMutationStop.stop(context.getFilesDir(),
+                                com.termux.ui.api.LocalGames.requireHost(context), descriptor.getId());
+                            new ComponentMaintenance(context.getFilesDir(), new File(store.work(job.id), "old-downloads"), lease).uninstallCatalog(descriptor);
+                        });
+                }
+                public void installed(ComponentTask task, File directory) throws IOException { transaction(task).installed(directory); }
+                public void failed(ComponentTask task) throws IOException {
+                    ComponentDescriptor descriptor = manifest.components.stream().filter(d -> d.getId().equals(task.getPackageName()))
+                        .findFirst().orElseThrow(() -> new IOException("offline_component_missing"));
+                    transaction(task).installationFailed(() -> new ComponentMaintenance(context.getFilesDir(),
+                        new File(store.work(job.id), "old-downloads"), lease).uninstallCatalog(descriptor));
+                }
+            });
             installer.cleanupLocalBatch(job.id);
+            ComponentReinstallTransaction.discardOwnedInputs(context.getFilesDir(), job.id);
             ComponentDeliveryCoordinator local = new ComponentDeliveryCoordinator(repository, null, installer, null);
-            installItems(manifest, local, installer, repository);
+            installItems(manifest, local, repository, installedFingerprints);
+            for (ComponentDescriptor descriptor : manifest.components) {
+                InstalledComponent installed = installer.findActive(descriptor.getId()).orElseThrow(() -> new IOException("offline_completed_component_missing"));
+                if (!OfflinePayloads.fingerprint(installed.getDirectory(), this::check).equals(installedFingerprints.get(descriptor.getId())))
+                    throw new IOException("offline_completed_component_changed");
+            }
             job.phase = OfflineBundleStore.Phase.COMPLETE; job.component = ""; save();
             try { OfflineBundleArchive.delete(store.work(job.id)); }
             catch (IOException cleanup) { job.error = "offline_cleanup_failed"; save(); }
@@ -147,39 +184,35 @@ public final class OfflineBundleRunner {
         }
     }
 
-    private void installItems(OfflineBundleManifest manifest, ComponentDeliveryCoordinator local, ComponentInstaller installer,
-            FileComponentTaskRepository repository) throws IOException {
-        for (ComponentDescriptor descriptor : manifest.components) {
+    private void installItems(OfflineBundleManifest manifest, ComponentDeliveryCoordinator local,
+            FileComponentTaskRepository repository, Map<String, String> installedFingerprints) throws IOException {
+        List<ComponentDescriptor> ordered = new ArrayList<>(manifest.components);
+        // Engine cleanup also removes its owned prefix-template component. Install templates later.
+        ordered.sort(Comparator.comparingInt(d -> WineComponentCleanup.isWine(d.getId()) ? 0 : 1));
+        for (ComponentDescriptor descriptor : ordered) {
             check(); job.component = descriptor.getId(); save();
-            InstalledComponent current = installer.findActive(descriptor.getId()).orElse(null);
-            String fingerprint = job.fingerprints.get(descriptor.getId());
-            boolean matches = false;
-            if (current != null && current.getVersion() == descriptor.getVersion() && current.getSha256().equals(descriptor.getSha256()) && fingerprint != null) {
-                try { matches = fingerprint.equals(OfflinePayloads.fingerprint(current.getDirectory(), this::check)); }
-                catch (IOException e) { check(); }
-            }
             File archive = new File(store.payloads(job.id), descriptor.getId() + ".archive");
-            if (!matches) {
-                OfflineBundleArchive.space(store.work(job.id), headroom(descriptor));
-                String child = "offline." + job.id + "." + UUID.randomUUID();
-                local.enqueue(descriptor, child);
-                java.util.concurrent.atomic.AtomicReference<IOException> controlFailure = new java.util.concurrent.atomic.AtomicReference<>();
-                try {
-                    current = local.executeLocal(child, archive, () -> {
-                        try { check(); OfflineBundleArchive.space(store.work(job.id), 0); return DownloadControl.Decision.CONTINUE; }
-                        catch (IOException e) { controlFailure.set(e); return DownloadControl.Decision.CANCEL; }
-                    }, task -> {
-                        try { progress(); } catch (IOException e) { throw new java.io.UncheckedIOException(e); }
-                    });
-                    fingerprint = OfflinePayloads.fingerprint(current.getDirectory(), this::check);
-                    job.fingerprints.put(descriptor.getId(), fingerprint);
-                } catch (IOException e) {
-                    if (!cancelled()) retireChild(repository, child);
-                    if (controlFailure.get() != null) throw controlFailure.get();
-                    throw e;
-                }
+            OfflineBundleArchive.space(store.work(job.id), headroom(descriptor));
+            // Each explicit install starts over; prior child phases must never bypass removal.
+            String child = "offline." + job.id + "." + UUID.randomUUID();
+            local.enqueue(descriptor, child);
+            java.util.concurrent.atomic.AtomicReference<IOException> controlFailure = new java.util.concurrent.atomic.AtomicReference<>();
+            try {
+                local.executeLocal(child, archive, () -> {
+                    try { check(); OfflineBundleArchive.space(store.work(job.id), 0); return DownloadControl.Decision.CONTINUE; }
+                    catch (IOException e) { controlFailure.set(e); return DownloadControl.Decision.CANCEL; }
+                }, task -> {
+                    try { progress(); } catch (IOException e) { throw new java.io.UncheckedIOException(e); }
+                });
+                installedFingerprints.put(descriptor.getId(),
+                    new ComponentReinstallTransaction(context.getFilesDir(), child, job.id).committedFingerprint());
+            } catch (IOException e) {
+                if (!cancelled()) retireChild(repository, child);
+                if (controlFailure.get() != null) throw controlFailure.get();
+                throw e;
             }
             job.completed++; save(); Files.deleteIfExists(archive.toPath());
+            new ComponentReinstallTransaction(context.getFilesDir(), child, job.id).discardInput();
         }
     }
 

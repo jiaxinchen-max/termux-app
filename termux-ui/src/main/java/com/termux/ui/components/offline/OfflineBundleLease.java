@@ -30,6 +30,14 @@ public final class OfflineBundleLease implements AutoCloseable {
     public static void requireAvailable(File files) throws IOException {
         try (OfflineBundleLease ignored = acquire(files)) { }
     }
+    /** Unforgeable ownership capability for this batch's nested cleanup, not a bypass flag. */
+    public void requireOwned(File files) throws IOException {
+        synchronized (OfflineBundleLease.class) {
+            if (closed || !lock.isValid() || !HELD.contains(identity) ||
+                !identity.equals(new OfflineBundleStore(files).root().getCanonicalPath()))
+                throw new IOException("offline_lease_not_owned");
+        }
+    }
     @Override public void close() throws IOException {
         synchronized (OfflineBundleLease.class) {
             if (closed) return;

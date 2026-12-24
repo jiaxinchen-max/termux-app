@@ -69,6 +69,12 @@ def install(archive, reinstall=False):
         raise RuntimeError('Hyprland installation path must not be a symlink')
     install_lock = (root.parent / '.install.lock').open('w')
     fcntl.flock(install_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    if reinstall and root.exists():
+        # The archive digest was checked above. Explicit reinstall must remove the old
+        # runtime first; extraction failure leaves it uninstalled, without restoring it.
+        shutil.rmtree(root)
+        if root.exists():
+            raise RuntimeError('Hyprland uninstall incomplete')
     if root.exists() and not reinstall:
         try:
             verify(root)

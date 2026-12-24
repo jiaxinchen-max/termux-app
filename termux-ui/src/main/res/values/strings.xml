@@ -466,7 +466,8 @@
     <string name="desktop_create_action">Create and install</string>
     <string name="desktop_install_started">Install started in a Termux session.</string>
     <string name="desktop_install_hint">The runtime required by this desktop will be downloaded and installed.</string>
-    <string name="desktop_reinstall_hint">All managed desktop sessions will be stopped before reinstalling this desktop’s components. Existing containers, settings and user files will be preserved.</string>
+    <string name="desktop_reinstall_hint">Desktop sessions will stop. This desktop’s managed components and their package configuration will be uninstalled before installation. Shared dependencies and unrelated container files are outside this operation. Removed data cannot be restored.</string>
+    <string name="component_reinstall_wine_confirm">Reinstall %1$s? Its managed C drives, prepared environments and component files will be deleted before installation. Data inside these C drives cannot be restored.</string>
     <string name="desktop_stop_requested">Stopping the desktop…</string>
     <string name="desktop_error">Could not complete the request (%1$s).</string>
     <string name="desktop_logs_title">Desktop log</string>

@@ -29,8 +29,11 @@ public class OfflineBundleRunnerTest {
     private final byte[] original = "opaque original component archive\n".getBytes(StandardCharsets.UTF_8);
     @Before public void prepare() throws Exception {
         app = RuntimeEnvironment.getApplication(); store = new OfflineBundleStore(app.getFilesDir());
+        bundle("test-a", "test-b");
+    }
+    private void bundle(String... ids) throws Exception {
         JSONArray rows = new JSONArray(); JSONArray entries = new JSONArray();
-        for (String id : Arrays.asList("test-a", "test-b")) {
+        for (String id : ids) {
             String sha = OfflineBundleArchive.hex(OfflineBundleArchive.sha256().digest(original));
             rows.put(new JSONObject().put("id", id).put("category", "runtime").put("version", 1).put("url", "https://example.invalid/"+id+".deb")
                 .put("size", original.length).put("sha256", sha).put("type", "runtime_support").put("displayName", id).put("versionName", "1")
@@ -43,9 +46,31 @@ public class OfflineBundleRunnerTest {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (ZipOutputStream archive = new ZipOutputStream(bytes)) {
             entry(archive, "bundle.json", new JSONObject().put("schemaVersion", 1).put("components", entries).toString().getBytes(StandardCharsets.UTF_8));
-            entry(archive, "artifacts/test-a-1.archive", original); entry(archive, "artifacts/test-b-1.archive", original);
+            for (String id : ids) entry(archive, "artifacts/" + id + "-1.archive", original);
         }
         zip = bytes.toByteArray();
+    }
+    @Test public void wineRemovalRunsBeforeItsTemplateEvenWhenBundleListsTemplateFirst() throws Exception {
+        String template = "rootfs_prefix_wine10_wow64_ubuntu2604", wine = "rootfs_wine_10.0";
+        bundle(template, wine);
+        com.termux.ui.api.LocalGames.install(context -> (com.termux.ui.api.LocalGamesHost) java.lang.reflect.Proxy.newProxyInstance(
+            getClass().getClassLoader(), new Class<?>[]{com.termux.ui.api.LocalGamesHost.class}, (proxy, method, args) -> {
+                if (method.getReturnType() == boolean.class) return false;
+                if (method.getReturnType() == int.class) return 0;
+                if (method.getReturnType() == long.class) return 0L;
+                return null;
+            }));
+        try {
+            OfflineBundleStore.Job first = ready(); run(first.id, null, true, false, state -> {});
+            assertEquals(store.load(first.id).error, OfflineBundleStore.Phase.COMPLETE, store.load(first.id).phase);
+            assertNotNull(installed(wine)); assertNotNull(installed(template));
+            File oldTemplate = installed(template).getDirectory();
+            Files.write(new File(oldTemplate, "old-template-only").toPath(), original);
+            OfflineBundleStore.Job second = ready(); run(second.id, null, true, false, state -> {});
+            assertEquals(store.load(second.id).error, OfflineBundleStore.Phase.COMPLETE, store.load(second.id).phase);
+            assertNotNull(installed(wine)); assertNotNull(installed(template));
+            assertFalse(new File(installed(template).getDirectory(), "old-template-only").exists());
+        } finally { org.robolectric.util.ReflectionHelpers.setStaticField(com.termux.ui.api.LocalGames.class, "hostFactory", null); }
     }
     private static void entry(ZipOutputStream output, String path, byte[] bytes) throws IOException {
         ZipEntry entry=new ZipEntry(path); entry.setMethod(ZipEntry.STORED); entry.setSize(bytes.length); CRC32 crc=new CRC32();crc.update(bytes);entry.setCrc(crc.getValue());
@@ -70,21 +95,63 @@ public class OfflineBundleRunnerTest {
         for(String id:Arrays.asList("test-a","test-b"))assertArrayEquals(original,Files.readAllBytes(new File(installed(id).getDirectory(),id+".deb").toPath()));
         File task=new File(store.root(),"tasks/"+job.id+".properties"); assertFalse(new String(Files.readAllBytes(task.toPath()),StandardCharsets.UTF_8).contains("token"));
     }
+    @Test public void aNewBatchActuallyUninstallsSameVersionAndRemovesOldOnlyFiles() throws Exception {
+        OfflineBundleStore.Job first = ready(); run(first.id, null, true, false, state -> {});
+        File old = installed("test-a").getDirectory();
+        Files.write(new File(old, "old-only-file").toPath(), original);
+        OfflineBundleStore.Job second = ready(); run(second.id, null, true, false, state -> {});
+        assertEquals(store.load(second.id).error, OfflineBundleStore.Phase.COMPLETE, store.load(second.id).phase);
+        assertFalse(old.exists()); assertFalse(new File(installed("test-a").getDirectory(), "old-only-file").exists());
+    }
     @Test public void partialFailureRetriesFromSnapshotAndRepairsDamagedCommittedContent() throws Exception {
         OfflineBundleStore.Job job=ready();
         Files.write(new File(store.payloads(job.id),"test-b.archive").toPath(),new byte[original.length]);
         run(job.id,null,true,false,state->{});job=store.load(job.id);
         assertEquals(OfflineBundleStore.Phase.FAILED,job.phase);assertEquals(1,job.completed); assertEquals("test-b",job.component);
         File first=installed("test-a").getDirectory(); Files.write(new File(first,"test-a.deb").toPath(),new byte[original.length]);
+        Files.write(new File(first,"old-only").toPath(), original);
         run(job.id,null,false,false,state->{}); assertEquals(OfflineBundleStore.Phase.READY,store.load(job.id).phase);
         run(job.id,null,true,false,state->{});assertEquals(store.load(job.id).error,OfflineBundleStore.Phase.COMPLETE,store.load(job.id).phase);
-        assertNotEquals(first,installed("test-a").getDirectory());assertNotNull(installed("test-b"));
+        assertFalse(new File(installed("test-a").getDirectory(),"old-only").exists());
+        assertArrayEquals(original,Files.readAllBytes(new File(installed("test-a").getDirectory(),"test-a.deb").toPath()));assertNotNull(installed("test-b"));
     }
-    @Test public void unchangedCompletedContentIsVerifiedAndSkippedOnRetry() throws Exception {
+    @Test public void retryReinstallsEvenUnchangedSuccessfulComponentsFromTheBeginning() throws Exception {
         OfflineBundleStore.Job job=ready(); Files.write(new File(store.payloads(job.id),"test-b.archive").toPath(),new byte[original.length]);
         run(job.id,null,true,false,state->{});File first=installed("test-a").getDirectory();
+        assertEquals(OfflineBundleStore.Phase.FAILED,store.load(job.id).phase);
+        run(job.id,null,false,false,state->{});
+        List<Integer> progress = new ArrayList<>();
+        run(job.id,null,true,false,state->{if(state.phase==OfflineBundleStore.Phase.INSTALLING)progress.add(state.completed);});
+        assertEquals(store.load(job.id).error,OfflineBundleStore.Phase.COMPLETE,store.load(job.id).phase);
+        assertEquals(Integer.valueOf(0),progress.get(0));
+        assertNotEquals(first,installed("test-a").getDirectory());assertFalse(first.exists());assertNotNull(installed("test-b"));
+    }
+    @Test public void repeatedFailuresStillRestartRemovalAndInstallationOnEveryAttempt() throws Exception {
+        OfflineBundleStore.Job job=ready();
+        File previous = null;
+        for(int attempt=0;attempt<3;attempt++) {
+            Files.write(new File(store.payloads(job.id),"test-b.archive").toPath(),new byte[original.length]);
+            run(job.id,null,true,false,state->{});
+            assertEquals(OfflineBundleStore.Phase.FAILED,store.load(job.id).phase);
+            assertEquals(1,store.load(job.id).completed);
+            File current=installed("test-a").getDirectory();
+            if(previous!=null){assertNotEquals(previous,current);assertFalse(previous.exists());}
+            previous=current;
+            run(job.id,null,false,false,state->{});
+        }
+        run(job.id,null,true,false,state->{});
+        assertEquals(store.load(job.id).error,OfflineBundleStore.Phase.COMPLETE,store.load(job.id).phase);
+        assertFalse(previous.exists());assertNotNull(installed("test-b"));
+    }
+    @Test public void interruptedAfterSuccessfulItemReinstallsItInsteadOfReusingItsTransaction() throws Exception {
+        OfflineBundleStore.Job job=ready();
+        Files.write(new File(store.payloads(job.id),"test-b.archive").toPath(),new byte[original.length]);
+        run(job.id,null,true,false,state->{});
+        File first=installed("test-a").getDirectory();
+        job=store.load(job.id);job.phase=OfflineBundleStore.Phase.INSTALLING;store.save(job);
         run(job.id,null,false,false,state->{});run(job.id,null,true,false,state->{});
-        assertEquals(OfflineBundleStore.Phase.COMPLETE,store.load(job.id).phase);assertEquals(first,installed("test-a").getDirectory());
+        assertEquals(store.load(job.id).error,OfflineBundleStore.Phase.COMPLETE,store.load(job.id).phase);
+        assertNotEquals(first,installed("test-a").getDirectory());assertFalse(first.exists());
     }
     @Test public void cancelDuringPreparationCleansSnapshotAndDoesNotInstall() throws Exception {
         OfflineBundleStore.Job job=store.create(); Uri uri=Uri.parse("content://offline-test/cancel"); Shadows.shadowOf(app.getContentResolver()).registerInputStream(uri,new ByteArrayInputStream(zip));

@@ -4,8 +4,9 @@
     <string name="offline_components_choose">选择 7z / ZIP 文件</string>
     <string name="offline_components_tooltip">导入当前 APK 索引对应的原始组件。需要快照、全部载荷及安装临时空间；保存为私有版本，运行时仍按配置选择。仅覆盖统一运行组件索引，不含独立 IDE、apt/npm 和基础工具。</string>
     <string name="offline_components_install">全部安装</string>
-    <string name="offline_components_retry">重新校验并继续</string>
-    <string name="offline_components_retry_tip">重新检查保留的快照和已安装文件；遇到失败立即停止后续安装。</string>
+    <string name="offline_components_install_confirm">已有的同 ID 组件会先卸载再安装，同版本也强制更新。重装 Wine 会删除对应受管理的 C 盘、prefix 模板及准备缓存，已删除数据无法恢复。是否继续？</string>
+    <string name="offline_components_retry">重新校验</string>
+    <string name="offline_components_retry_tip">重新检查保留的离线包。再次安装时从第一项开始，所有组件都先卸载再安装，已成功项也不跳过；遇到失败立即停止。</string>
     <string name="offline_components_clear">清理临时文件</string>
     <string name="offline_components_clear_tip">只删除当前批次快照和暂存归档，保留已经安装的组件。</string>
     <string name="offline_components_progress">%1$d / %2$d 个组件</string>
@@ -17,7 +18,7 @@
     <string name="offline_components_complete">组件全部安装完成</string>
     <string name="offline_components_failed">失败</string>
     <string name="offline_components_cancelled">已取消</string>
-    <string name="offline_components_interrupted">已中断，请重新校验后继续</string>
+    <string name="offline_components_interrupted">已中断，请重新校验后重新安装</string>
     <string name="offline_components_available">已安装</string>
     <string name="offline_components_pending">未安装</string>
     <string name="offline_components_picker_missing">系统文件选择器不可用</string>

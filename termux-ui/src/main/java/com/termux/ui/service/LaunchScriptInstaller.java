@@ -229,6 +229,7 @@ public final class LaunchScriptInstaller {
     /** Deploys the desktop (KWin) install/start/stop scripts and their shared helper next to each
      *  other, because each of them sources desktop_common.sh through its own location. */
     public DesktopScripts installDesktopScripts() throws IOException {
+        installAsset("local-games/desktop_component_uninstall.sh", new File(runtimeDirectory, "desktop_component_uninstall.sh"));
         installAsset(DESKTOP_COMMON_ASSET, new File(runtimeDirectory, "desktop_common.sh"));
         installAsset(DESKTOP_RENDERING_ASSET, new File(runtimeDirectory, "desktop_rendering.sh"));
         File install = new File(runtimeDirectory, "desktop_install.sh");
@@ -280,6 +281,7 @@ public final class LaunchScriptInstaller {
 
     /** Deploys the trusted terminal script that installs the official Termux GLIBC packages. */
     public File installTermuxGlibcRuntime() throws IOException {
+        installResetTermuxGlibcRuntime();
         File script = new File(runtimeDirectory, "install_termux_glibc_runtime.sh");
         installAsset(TERMUX_GLIBC_INSTALL_ASSET, script);
         installAsset("local-games/prepare_virgl_sensors.py", new File(runtimeDirectory, "prepare_virgl_sensors.py"));

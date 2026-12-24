@@ -50,12 +50,16 @@ class StagingTests(unittest.TestCase):
                     props=shared/'rootfs/etc/wine-runtime.properties'
                     props.write_text(props.read_text().replace('baseImage=ubuntu:resolute','baseImage=debian:trixie').replace('recipeVersion=13','recipeVersion=12'))
                 if case=='changed':write(cache/'wine-rootfs-base.recipe','b'*64)
+                if case=='readonly':
+                    write(shared/'rootfs/readonly/old-only','remove')
+                    (shared/'rootfs/readonly').chmod(0o500)
+                    (shared/'rootfs').chmod(0o500)
                 for name in ('python','zstd'):
                     (host/'bin').mkdir(parents=True,exist_ok=True);(host/'bin'/name).symlink_to(sys.executable if name=='python' else shutil.which('zstd'))
                 if case=='cancel':
                     (host/'bin/zstd').unlink()
                     write(host/'bin/zstd','#!'+sys.executable+'\nimport os,time\nopen('+repr(str(front/'decoder.pid'))+',"w").write(str(os.getpid()))\ntime.sleep(30)\n',True)
-                for name in ('dbus-daemon','pulseaudio'):write(host/'bin'/name,'#!/bin/sh\nexit 0\n',True)
+                for name in ('dbus-daemon','pulseaudio','7z'):write(host/'bin'/name,'#!/bin/sh\nexit 0\n',True)
                 write(host/'lib/libexpat.so.1','library')
                 write(host/'bin/proot','''#!/bin/sh
 if [ "$CASE" = locale-failure ]; then
@@ -69,7 +73,7 @@ if [ "$CASE" = receipt-failure ]; then case "$1" in *.recipe.tmp) exit 1 ;; esac
 exec /bin/mv "$@"
 ''',True)
                 write(host/'bin/pkg','#!/bin/sh\nexit 99\n',True)
-                for name in ('rootfs_script_common.sh','proot_component_bindings.sh'):shutil.copy2(ASSETS/name,runtime/name)
+                for name in ('rootfs_script_common.sh','proot_component_bindings.sh','proot_turnip_runtime.sh','zink_runtime.sh'):shutil.copy2(ASSETS/name,runtime/name)
                 write(runtime/'warmup.sh','''resolve_rootfs_translator() { RUNTIME_TRANSLATOR=hangover; }
 prebuilt_prefix_supported() { return 0; }
 prepare_external_prefix_template() { :; }
@@ -98,7 +102,7 @@ require_external_prepared_prefix() { :; }
                 log=(runtime/'setup/logs/task.log').read_text() if (runtime/'setup/logs/task.log').exists() else ''
                 # Identity/digest gates were removed before this storage change: an existing
                 # structurally usable image is reused without comparing recipe or file hashes.
-                if case in ('fresh','explicit','interrupted','reuse','recipe-update','changed','wrong-image','damaged-image'):
+                if case in ('fresh','explicit','readonly','interrupted','reuse','recipe-update','changed','wrong-image','damaged-image'):
                     self.assertEqual(result.returncode,0,result.stderr[-1500:]+log);self.assertTrue((shared/'rootfs/etc/wine-image-install.json').exists());self.assertEqual((cache/'wine-rootfs-base.recipe').read_text().strip(),'b'*64 if case=='changed' else ('a'*64 if case=='recipe-update' else identity));self.assertFalse(shared.with_name(shared.name+'.previous').exists())
                     if case in ('reuse','recipe-update','changed','wrong-image','damaged-image'):
                         self.assertNotIn('Extracting',log)
@@ -107,13 +111,22 @@ require_external_prepared_prefix() { :; }
                         self.assertEqual(identity+'\n',(front/'wine/test/prefix/.games-runtime/preparation-recipe').read_text())
                         receipt=json.loads((shared/'rootfs/etc/wine-image-install.json').read_text())
                         self.assertEqual('a'*64,receipt['recipeSha256'])
+                    else:
+                        self.assertFalse((shared/'rootfs/old-environment').exists())
+                        self.assertFalse((shared/'rootfs/readonly/old-only').exists())
                 else:
-                    self.assertNotEqual(result.returncode,0,result.stderr+log);self.assertEqual((shared/'rootfs/old-environment').read_text(),'keep');self.assertEqual((cache/'wine-rootfs-base.recipe').read_text().strip(),'b'*64 if case=='changed' else identity)
+                    self.assertNotEqual(result.returncode,0,result.stderr+log)
+                    if case in ('bad-package','unowned','old-base'):
+                        self.assertEqual((shared/'rootfs/old-environment').read_text(),'keep')
+                        self.assertEqual((cache/'wine-rootfs-base.recipe').read_text().strip(),identity)
+                    else:
+                        self.assertFalse((shared/'rootfs/old-environment').exists())
+                        self.assertFalse((cache/'wine-rootfs-base.recipe').exists())
                     if case=='unowned':self.assertEqual((scratch/'do-not-delete').read_text(),'user-data')
                 self.assertEqual((front/'wine/existing/prefix/drive_c/game.save').read_text(),'save-data')
                 self.assertNotIn('apt-get',log);self.assertNotIn('proot-distro install',log)
             finally:seed.doCleanups()
 
-for case in ('fresh','explicit','reuse','recipe-update','wrong-image','damaged-image','changed','bad-package','interrupted','unowned','locale-failure','publish-failure','receipt-failure','cancel','old-base'):
+for case in ('fresh','explicit','readonly','reuse','recipe-update','wrong-image','damaged-image','changed','bad-package','interrupted','unowned','locale-failure','publish-failure','receipt-failure','cancel','old-base'):
     setattr(StagingTests,'test_'+case.replace('-','_'),lambda self,c=case:self.run_case(c))
 if __name__=='__main__':unittest.main()

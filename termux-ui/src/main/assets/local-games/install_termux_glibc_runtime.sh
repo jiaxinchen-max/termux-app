@@ -45,6 +45,20 @@ install_packages() {
         -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$@"
 }
 
+# Explicit rebuild is owned by this background task, never by the console's dismissal.
+# Apt verifies and caches the replacement before removal; a failed purge stops installation.
+if [ "${TERMUX_GLIBC_REINSTALL:-0}" = 1 ] && [ ! -f "$TERMUX_GLIBC_REINSTALL_STATE" ]; then
+    rebuild_packages='glibc glibc-runner glibc-repo libx11-glibc libxext-glibc libxrender-glibc libxrandr-glibc libxfixes-glibc libxcursor-glibc libxi-glibc libxcomposite-glibc libxinerama-glibc libxxf86vm-glibc freetype-glibc fontconfig-glibc libgnutls-glibc vulkan-icd-loader-glibc libxshmfence-glibc libpulse-glibc alsa-lib-glibc libexpat-glibc zstd-glibc libdrm-glibc mesa-demos-glibc'
+    run apt-get update || { emit FAILED; exit 1; }
+    run apt-get install --download-only --reinstall -y $rebuild_packages || { emit FAILED; exit 1; }
+    export TERMUX_GLIBC_RESET_EVENT_FILE="$TERMUX_GLIBC_EVENT_FILE.uninstall"
+    rm -f "$TERMUX_GLIBC_RESET_EVENT_FILE" || { emit FAILED; exit 1; }
+    run sh "$(dirname "$0")/reset_termux_glibc_runtime.sh" "$SPEC_PATH" || { emit FAILED; exit 1; }
+    [ "$(cat "$TERMUX_GLIBC_RESET_EVENT_FILE")" = SUCCEEDED ] && [ ! -e "$PREFIX/glibc" ] && [ ! -x "$PREFIX/bin/grun" ] || { emit FAILED; exit 1; }
+    printf 'removed\n' > "$TERMUX_GLIBC_REINSTALL_STATE" || { emit FAILED; exit 1; }
+    unset TERMUX_GLIBC_RESET_EVENT_FILE
+fi
+
 # A fresh bootstrap has no APT indexes. Load the main repository before looking
 # up glibc-repo, then refresh again below to include the newly enabled repository.
 run "$PACKAGE_MANAGER" update || { emit FAILED; exit 1; }

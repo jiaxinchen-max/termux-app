@@ -1,0 +1,12 @@
+schema: review_findings_v1
+change_id: fix-component-reinstall-clean-order
+review_type: implementation
+review_method: direct_self_review
+status: APPROVED
+findings: []
+unresolved_must_fix: 0
+verification: .harness/runs/fix-component-reinstall-clean-order/verification.json
+limitations:
+  - Harness strict-run 不可用，不作为通过证据。
+  - 本次 APK 尚未在设备安装，真实手机包管理与交互验收 Pending。
+followup: 用户简化要求已复核；每次离线安装都重新卸载所有项，74项Java及APK编译、整包回下载通过。

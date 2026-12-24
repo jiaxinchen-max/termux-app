@@ -350,6 +350,37 @@ if [ "$BASE_ONLY" = true ] || ! image_complete "$SHARED_ROOTFS"; then
     IFS=$OLD_IFS
     [ -n "$image_directory" ] || fail rootfs_image_component_missing 66
     image_name=$("$PREFIX/bin/python" -c 'import json,sys,re; d=json.load(open(sys.argv[1])); n=d["file"]; assert re.fullmatch(r"[A-Za-z0-9_.-]+\.tar\.zst",n); print(n)' "$IMAGE_DESCRIPTOR") || fail rootfs_image_metadata_invalid 66
+    if [ "$BASE_ONLY" = true ]; then
+        progress '==> Verifying replacement and uninstalling the previous shared RootFS'
+        run_logged "$PREFIX/bin/python" - "$IMAGE_DESCRIPTOR" "$image_directory/$image_name" "$SHARED_ROOTFS_CONTAINER_DIRECTORY" "$TEMPLATE_RECIPE" <<'PY' || fail rootfs_uninstall_failed 70
+import hashlib, json, os, pathlib, shutil, sys
+descriptor, archive, target, recipe = map(pathlib.Path, sys.argv[1:])
+data = json.loads(descriptor.read_text())
+if archive.is_symlink() or archive.stat().st_size != data['bytes']:
+    raise RuntimeError('rootfs replacement size mismatch')
+h = hashlib.sha256()
+with archive.open('rb') as stream:
+    for block in iter(lambda: stream.read(1024 * 1024), b''):
+        h.update(block)
+if h.hexdigest() != data['sha256']:
+    raise RuntimeError('rootfs replacement digest mismatch')
+if target.is_symlink() or target.parent.resolve() != target.parent:
+    raise RuntimeError('rootfs uninstall path invalid')
+if target.exists():
+    # Unlink needs a writable parent. Prepare directories before visiting children,
+    # without following RootFS links into external storage.
+    os.chmod(target, 0o700)
+    for parent, directories, _ in os.walk(target, topdown=True, followlinks=False):
+        for name in directories:
+            directory = pathlib.Path(parent, name)
+            if not directory.is_symlink():
+                os.chmod(directory, 0o700)
+    shutil.rmtree(target)
+if target.exists():
+    raise RuntimeError('rootfs uninstall incomplete')
+recipe.unlink(missing_ok=True)
+PY
+    fi
     prefix_reserve=0
     if [ "$BASE_ONLY" = false ]; then
         prefix_reserve=$("$PREFIX/bin/python" -c 'import json,sys; n=json.load(open(sys.argv[1]))["expandedBytes"]; assert type(n) is int and 0 < n <= 2*1024**3; print(n+256*1024**2)' "$RECIPE_DIRECTORY/prefix-hangover-pdb2/bundle.json") || fail rootfs_prefix_budget_invalid 66

@@ -186,10 +186,10 @@ public class OfflineBundleTest {
         }
         OfflineBundleLease.requireAvailable(files);
     }
-    @Test public void storeRetainsRetryCheckpointsButNeverSourceUriAndOnlyCleansOwnedWork() throws Exception {
+    @Test public void storeRetainsProgressAndOnlyCleansOwnedWork() throws Exception {
         OfflineBundleStore store = new OfflineBundleStore(temp.newFolder()); OfflineBundleStore.Job job = store.create();
-        job.phase = OfflineBundleStore.Phase.INSTALLING; job.component = "test-support"; job.fingerprints.put("test-support", "fingerprint"); store.save(job);
-        assertEquals("fingerprint", store.load(job.id).fingerprints.get("test-support"));
+        job.phase = OfflineBundleStore.Phase.INSTALLING; job.component = "test-support"; store.save(job);
+        assertEquals("test-support", store.load(job.id).component);
         Properties properties = new Properties();
         try (InputStream input = new FileInputStream(new File(store.root(), "tasks/" + job.id + ".properties"))) { properties.load(input); }
         String diagnostic = com.termux.ui.diagnostics.DiagnosticLog.summary(properties);

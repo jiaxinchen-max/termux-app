@@ -1,0 +1,34 @@
+{
+  "status": "Passed_PlanningStaticOnly",
+  "change_id": "fix-component-reinstall-clean-order",
+  "checked_at_utc": "2026-12-24T14:57:54.422044+00:00",
+  "artifacts": {
+    "proposal.md": {
+      "exists": true,
+      "chinese_narrative": true,
+      "sha256": "9d136091d8feea445541f339397ea92f2a1b2294a693901d778d971ba9a16e1d"
+    },
+    "design.md": {
+      "exists": true,
+      "chinese_narrative": true,
+      "sha256": "1c41ab4b2d84b22c70dd095345350e91bac919f48afbd63485a62db3cd0c8ca9"
+    },
+    "tasks.md": {
+      "exists": true,
+      "chinese_narrative": true,
+      "sha256": "c35bfde219f1f06c6e5aa4cdfb58cc1a3a2ffa3f301d37a03194bfcd55a13a2b"
+    },
+    "specs/component-management/spec.md": {
+      "exists": true,
+      "chinese_narrative": true,
+      "sha256": "be337e3a9c33977ecad9a4cc840d12ac48ca5f0dd996e424f8a49355a05d1a92"
+    }
+  },
+  "requirements": 5,
+  "scenarios": 13,
+  "source_hashes_current": true,
+  "business_changes": false,
+  "staged_changes": false,
+  "runtime_tests": "NotRun_PlanningOnly",
+  "strict_gate": "Unavailable"
+}

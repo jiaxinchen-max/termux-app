@@ -41,6 +41,22 @@ class ComponentsTests(unittest.TestCase):
         self.assertEqual(b'unchanged-compositor', runtime.read_bytes())
         self.assertEqual('custom', user.read_text())
 
+    def testExplicitReinstallRemovesOldResourcesBeforeExtractAndDoesNotRestoreOnFailure(self):
+        root = c.install_theme('0.57.0-r7', 'classic-r7')
+        old = root / 'old-only'; old.write_text('remove')
+        original = c.tarfile.open
+        def opening(*args, **kwargs):
+            self.assertFalse(root.exists())
+            return original(*args, **kwargs)
+        with patch.object(c.tarfile, 'open', side_effect=opening):
+            c.install_theme('0.57.0-r7', 'classic-r7', reinstall=True)
+        self.assertFalse(old.exists())
+        old.write_text('remove again')
+        with patch.object(c.tarfile, 'open', side_effect=OSError('extraction failed')):
+            with self.assertRaisesRegex(OSError, 'extraction failed'):
+                c.install_theme('0.57.0-r7', 'classic-r7', reinstall=True)
+        self.assertFalse(root.exists())
+
     def testUnknownRuntimeOrThemeNeverCreatesDirectories(self):
         for runtime, theme in [('0.57.0-r8', 'm3ww-v1'), ('0.57.0-r7', '../../evil')]:
             with self.assertRaises(ValueError): c.install_theme(runtime, theme)
