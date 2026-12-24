@@ -101,7 +101,8 @@ final class GlibcRuntimeComponentPreparer {
                                             List<ComponentTask> candidates) {
         ComponentTask best = null;
         for (ComponentTask task : candidates) {
-            if (!task.getPackageName().equals(descriptor.getId()) ||
+            if (com.termux.ui.components.delivery.ComponentDeliveryCoordinator.isLocalTask(task.getTaskId()) ||
+                !task.getPackageName().equals(descriptor.getId()) ||
                 task.getVersion() != descriptor.getVersion() ||
                 task.getState() == ComponentTaskState.CANCELLED ||
                 task.getState() == ComponentTaskState.INSTALLED) {

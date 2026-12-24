@@ -297,6 +297,7 @@ public final class RootfsSetupForegroundService extends Service {
             com.termux.ui.wine.api.WineCDriveBackupTasks.requireAvailable(getFilesDir());
             synchronized (RuntimeEditingStop.LOCK) {
                 RuntimeEditingStop.requireNotCancelled(getFilesDir(), task.getTaskId());
+                com.termux.ui.components.offline.OfflineBundleLease.requireAvailable(getFilesDir());
                 if (task.isBaseOnly()) RuntimeEditingStop.sharedRootfs(getFilesDir(), host);
                 host.startRuntimeSetup(new RuntimeSetupRequest(task.getTaskId(),
                     assets.script.getCanonicalPath(), spec.getCanonicalPath(),

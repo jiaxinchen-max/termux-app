@@ -61,4 +61,19 @@ public class IdeLinuxTaskStateTest {
             assertEquals(replacement,store.read());
         }
     }
+    @Test public void targetSelectionIsTerminalAndDoesNotReportProgramSuccess()throws Exception {
+        service.recordTargetFailure(task,new IdeLinuxProject.TargetException(IdeLinuxProject.TargetProblem.SELECTION_REQUIRED));
+        assertEquals("needs-target",task.getProperty("state"));assertFalse(IdeJobStore.active(task));
+        assertEquals("cmake_selection_required",task.getProperty("errorCode"));assertFalse(task.containsKey("linuxProgramStarted"));
+        store.write(task);assertThrows(InterruptedException.class,()->service.resumeLinuxTask(task));
+    }
+    @Test public void noTargetsAndChangedTargetsAreDistinctFailures() {
+        for(IdeLinuxProject.TargetProblem problem:Arrays.asList(IdeLinuxProject.TargetProblem.NO_EXECUTABLES,
+                IdeLinuxProject.TargetProblem.TARGET_CHANGED,IdeLinuxProject.TargetProblem.INVALID_NAME,IdeLinuxProject.TargetProblem.MODEL_INVALID)) {
+            service.recordTargetFailure(task,new IdeLinuxProject.TargetException(problem));
+            assertEquals("failed",task.getProperty("state"));assertFalse(IdeJobStore.active(task));
+            assertEquals("cmake_"+problem.name().toLowerCase(Locale.ROOT),task.getProperty("errorCode"));
+            assertFalse(task.getProperty("message").isEmpty());
+        }
+    }
 }

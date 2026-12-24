@@ -101,6 +101,24 @@ public class RootfsRuntimeComponentPreparerTest {
         assertArrayEquals(CURRENT, Files.readAllBytes(f.payload().toPath()));
     }
 
+    @Test public void explicitBuildConsumesPinnedOfflineImageWithoutAnyDownloadOrCache() throws Exception {
+        Fixture f = new Fixture(false); File archive = temporary.newFile(); Files.write(archive.toPath(), CURRENT);
+        f.delivery.enqueue(f.current.find(ID).get(), "offline.current-image");
+        f.delivery.executeLocal("offline.current-image", archive, DownloadControl.CONTINUE, ComponentTaskListener.NONE);
+        assertFalse(f.cache.exists());
+        f.preparer.ensure(Collections.singleton(ID), true);
+        assertEquals(0, f.enqueued); assertEquals(0, f.requests); assertArrayEquals(CURRENT, Files.readAllBytes(f.payload().toPath()));
+    }
+
+    @Test public void ordinaryPreparationNeverHandsAnInterruptedOfflineChildToNetworkRecovery() throws Exception {
+        Fixture f = new Fixture(false);
+        f.tasks.save(f.current.find(ID).get().createTask("offline.interrupted").transition(ComponentTaskState.VERIFIED,
+            CURRENT.length, "", "", "", ""));
+        f.preparer.ensure(Collections.singleton(ID));
+        assertEquals(1, f.enqueued); assertEquals(1, f.requests);
+        assertEquals(ComponentTaskState.VERIFIED, f.tasks.find("offline.interrupted").get().getState());
+    }
+
     @Test public void recoveringSameBuildKeepsItsOwnCompletedChild() throws Exception {
         Fixture f = new Fixture(true);
         f.preparer.ensure(Collections.singleton(ID), true);

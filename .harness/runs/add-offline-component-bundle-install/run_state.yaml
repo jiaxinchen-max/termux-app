@@ -1,0 +1,11 @@
+change_id: add-offline-component-bundle-install
+stage: UserValidation
+planning: Approved_User_适配
+implementation: Complete
+verification: Passed_60Java_5Python_85FullBundle_LocalAPK
+strict_gate: Unavailable
+product_consistency: PendingUserAcceptance
+device_installation: NotPerformed_UserManualInstall
+git: Authorized_User_推送全部代码
+publication: NotPerformed
+archive: NotAuthorized

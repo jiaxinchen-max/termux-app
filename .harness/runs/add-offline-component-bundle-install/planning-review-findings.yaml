@@ -1,0 +1,8 @@
+schema: review_findings_v1
+change_id: add-offline-component-bundle-install
+review_type: planning
+review_method: direct_self_review
+status: APPROVED
+scope: 仅规划完整性自审；不代表用户确认、实现通过或 strict gate 通过。
+findings: []
+unresolved_must_fix: 0

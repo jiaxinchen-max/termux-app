@@ -54,6 +54,7 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
     };
     private long dispatchTime;
     private final Runnable poll=this::poll;
+    boolean isDebugging() { return debugging; }
     static Bundle prepare(Context context, String project, String target, boolean debug) throws Exception {
         Properties state=new IdeJobStore(context).read();
         String request=UUID.randomUUID().toString();

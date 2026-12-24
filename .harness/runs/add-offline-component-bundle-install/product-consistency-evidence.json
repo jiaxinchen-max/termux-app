@@ -1,0 +1,11 @@
+{
+  "change_id": "add-offline-component-bundle-install",
+  "status": "Pending",
+  "reason": "实现、主机验证及 APK 已完成；待用户手动安装验收，不提前作现行产品文档最终声明。",
+  "target_documents": [
+    "docs/product/component-management.md"
+  ],
+  "implementation_evidence": "/home/user/workspace/task-state/add-offline-component-bundle-install/source-hashes.json",
+  "verification_evidence": "/home/user/workspace/task-state/add-offline-component-bundle-install/delivery-verification.json",
+  "device": "Pending_UserManualInstall"
+}

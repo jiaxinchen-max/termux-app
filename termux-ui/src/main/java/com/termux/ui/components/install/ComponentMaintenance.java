@@ -43,6 +43,7 @@ public final class ComponentMaintenance {
     }
 
     public void uninstall(String id) throws IOException {
+        com.termux.ui.components.offline.OfflineBundleLease.requireAvailable(files);
         String diagnosticOperation = java.util.UUID.randomUUID().toString();
         com.termux.ui.diagnostics.DiagnosticLog.event(files, "install", "uninstall", diagnosticOperation, "started", "componentId=" + id, null);
         boolean diagnosticFailed = false;
@@ -69,6 +70,7 @@ public final class ComponentMaintenance {
 
     /** Internal payload replacement is separate from the user-requested destructive uninstall. */
     public void removePayload(String id) throws IOException {
+        com.termux.ui.components.offline.OfflineBundleLease.requireAvailable(files);
         requireManageable(id);
         File glibc = new File(files, "usr/glibc");
         String archive = variantArchive(id);

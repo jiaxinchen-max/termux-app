@@ -1,0 +1,38 @@
+{
+  "schema": "review_findings_v1",
+  "review_type": "DirectSelfReview_Implementation",
+  "status": "Reviewed_VerifiedLocally_UserAcceptancePending",
+  "findings": [],
+  "resolved_findings": [
+    {
+      "id": "CMAKE-01",
+      "resolution": "配置成功后区分待选择、无可执行目标、显式选择变化、名称不合法和模型错误，不运行旧产物。"
+    },
+    {
+      "id": "CMAKE-02",
+      "resolution": "按配置完成 receipt 刷新面板，重新打开读取模型；目标加载带项目/sequence，运行呈现带当前请求和前台/busy 检查。"
+    },
+    {
+      "id": "CMAKE-03",
+      "resolution": "损坏模型仍可重新配置；空模型目标名归类为非法名称，不能误报需要用户选择。"
+    },
+    {
+      "id": "CMAKE-04",
+      "resolution": "待选择只在既有 finally 清理后发布终态；清理未完成保持 cleanup-pending，不允许下一任务。"
+    }
+  ],
+  "reviewed_boundaries": [
+    "项目/构建目录身份、路径、名称、产物校验",
+    "失败/取消/待选择不启动程序",
+    "Debug 独立模型",
+    "诊断字段白名单和候选数上限",
+    "无旧数据兼容新增",
+    "保留既有未提交改动与 X11 dirty 子模块"
+  ],
+  "evidence": ".harness/runs/fix-imported-cmake-run-target-selection/verification.json",
+  "limitations": [
+    "此为直接自审，非独立审查。",
+    "真机与用户实际工程尚未验证。",
+    "strict gate 工具缺失，未运行。"
+  ]
+}

@@ -1,0 +1,6 @@
+schema: review_findings_v1
+change_id: add-offline-component-bundle-install
+review_type: product_consistency
+status: Pending
+reason: 等待实施、验证和最终用户验收后开展规范/代码/验证逐条映射。
+findings: []

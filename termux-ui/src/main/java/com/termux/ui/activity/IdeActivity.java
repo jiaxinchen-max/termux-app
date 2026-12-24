@@ -113,6 +113,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private String savedText;
     private Runnable afterSave;
     private boolean busy, refreshingTask;
+    private long linuxBuildLoadSequence;
+    private final IdeLinuxTargetRefresh linuxTargetRefresh = new IdeLinuxTargetRefresh();
     private FrameLayout pageHost, editorHost;
     private ScrollView pageScroll, treeScroll, logScroll;
     private LinearLayout workbench, treeRows, tabs, logPanel;
@@ -1646,6 +1648,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if (!inWorkspace || busy) return;
         if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null)linuxRunPanel.abandonPresentation();
         activePane = pane; session.treeVisible = true; sidebarHidden = false;
+        if (pane == ProjectPane.BUILD && linuxWorkspace) { build(); return; }
         View existing = projectPanes.get(pane);
         if (existing != null) {
             showTool(pane, existing);
@@ -3378,13 +3381,21 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         });
     }
     private void showLinuxBuild(File project) {
+        showLinuxBuild(project, false);
+    }
+    private void showLinuxBuild(File project, boolean debug) {
+        long sequence = ++linuxBuildLoadSequence;
         TextView loading=text(13);loading.setText(R.string.ide_linux_loading);showTool(ProjectPane.BUILD,loading);
         background(()-> {
-            IdeLinuxProject linux=new IdeLinuxProject(project);
-            return android.util.Pair.create(linux,linux.targets());
+            IdeLinuxProject linux=new IdeLinuxProject(project, debug);
+            try {
+                return android.util.Pair.create(linux, android.util.Pair.<List<IdeLinuxProject.Target>,IdeLinuxProject.TargetException>create(linux.targets(), null));
+            } catch (IdeLinuxProject.TargetException failure) {
+                return android.util.Pair.create(linux, android.util.Pair.create(Collections.<IdeLinuxProject.Target>emptyList(), failure));
+            }
         },result->{
-            if (!project.equals(toolProject) || activePane!=ProjectPane.BUILD) return;
-            showTool(ProjectPane.BUILD,new IdeLinuxBuildPanel(this,result.first,result.second,this::runLinux));
+            if (sequence != linuxBuildLoadSequence || !project.equals(toolProject) || activePane!=ProjectPane.BUILD) return;
+            showTool(ProjectPane.BUILD,new IdeLinuxBuildPanel(this,result.first,result.second.first,result.second.second,this::runLinux));
         });
     }
     private void runLinux(String action,String target) {
@@ -3412,6 +3423,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             Runnable launch=()-> {
                 if(!canStartTask())return;
                 try {
+                    ++linuxBuildLoadSequence;
                     if ("run".equals(action) && IdePractice.isAlgorithm(project))
                         IdePractice.selectSource(project, editing);
                     if("debug".equals(action)||"run".equals(action))showLinuxRun(IdeLinuxRunPanel.prepare(this,project.getName(),selected,"debug".equals(action)));
@@ -3435,6 +3447,11 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                     || linuxRunPanel == null || !request.equals(linuxRunPanel.request())) return false;
             editorFullscreen=false;applyFullscreen();
             showBottomPane(destination == IdeRunPresentation.Destination.PROGRAM ? BottomPane.PROGRAM : BottomPane.BUILD);
+            if (destination == IdeRunPresentation.Destination.TARGETS) {
+                activePane = ProjectPane.BUILD; session.treeVisible = true; sidebarHidden = false;
+                applySidebarVisibility();
+                showLinuxBuild(project, linuxRunPanel.isDebugging());
+            }
             if (destination == IdeRunPresentation.Destination.PROGRAM && !linuxRunPanel.isConsole()) logDock.programMaximized(true);
             return true;
         });
@@ -4484,7 +4501,9 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                         || observedProgramActive != linuxProgramActive();
                     nativeBuildActive = taskActive; nativeLinuxTask = matchingLinuxTask;
                     if (activeChanged && workspaceToolbar != null) refreshWorkspaceActions();
-                    if (justFinished && linuxWorkspace && activePane == ProjectPane.BUILD && !sidebarHidden && session.treeVisible && !busy) build();
+                    if (linuxTargetRefresh.claim(toolProject, task, linuxWorkspace && activePane == ProjectPane.BUILD
+                            && !sidebarHidden && session.treeVisible && !busy && inWorkspace))
+                        showLinuxBuild(toolProject, "debug".equals(task.getProperty("linuxAction")));
                     if (justFinished && practicePanel != null) practicePanel.refresh();
                     if (symbolOutline != null && activePane == ProjectPane.OUTLINE && !sidebarHidden && !editorFullscreen)
                         symbolOutline.toolInstalled();
@@ -4526,6 +4545,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             case "cancelling": return R.string.ide_state_cancelling;
             case "cancelled": return R.string.ide_state_cancelled;
             case "succeeded": return R.string.ide_state_succeeded;
+            case "needs-target": return R.string.ide_linux_needs_target;
             case "failed": return R.string.ide_state_failed;
             case "interrupted": return R.string.ide_state_interrupted;
             default: return R.string.ide_state_idle;

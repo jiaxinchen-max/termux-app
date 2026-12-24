@@ -45,4 +45,19 @@ public class IdeRunPresentationTest {
         p.setProperty("id","job-1");view.observe(p,true,d->{assertEquals(IdeRunPresentation.Destination.PROGRAM,d);return true;});
         assertTrue(view.consumed());
     }
+    @Test public void selectionShowsTargetsOnlyAfterCleanupAndForegroundAcceptance() {
+        IdeRunPresentation view=presentation();Properties p=task("cleaning");
+        view.observe(p,false,d->{fail("Cleanup is not complete");return true;});
+        p.setProperty("state","needs-target");
+        view.observe(p,false,d->false);assertFalse(view.consumed());
+        view.observe(p,false,d->{assertEquals(IdeRunPresentation.Destination.TARGETS,d);return true;});
+        assertTrue(view.consumed());
+        view.observe(p,false,d->{fail("Never repeatedly switch the user's panel");return true;});
+    }
+    @Test public void obsoleteSelectionCannotOpenAnotherProjectsPanel() {
+        IdeRunPresentation view=presentation();Properties p=task("needs-target");p.setProperty("linuxRequest","old");
+        view.observe(p,false,d->{fail();return true;});assertFalse(view.consumed());
+        p.setProperty("linuxRequest","request-1");p.setProperty("project","Other");
+        view.observe(p,false,d->{fail();return true;});assertFalse(view.consumed());
+    }
 }

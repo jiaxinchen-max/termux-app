@@ -7,6 +7,13 @@
     <string name="ide_linux_configure">配置 CMake</string>
     <string name="ide_linux_target">可执行目标</string>
     <string name="ide_linux_select_target">先配置，再选择运行目标</string>
+    <string name="ide_linux_choose_target">选择可执行目标</string>
+    <string name="ide_linux_target_required">请在构建面板选择可执行目标，然后再次运行。</string>
+    <string name="ide_linux_no_targets">CMake 配置成功，但此工程没有可执行目标。</string>
+    <string name="ide_linux_target_changed">所选 CMake 目标已不存在，请重新选择目标。</string>
+    <string name="ide_linux_target_invalid">CMake 目标名称不符合要求。</string>
+    <string name="ide_linux_target_model_invalid">无法读取此工程的 CMake 目标，请重新配置并查看任务日志。</string>
+    <string name="ide_linux_needs_target">请选择目标</string>
     <string name="ide_linux_run">运行（Run）</string>
     <string name="ide_linux_stop">停止（Stop）</string>
     <string name="ide_linux_hide">隐藏运行窗口</string>

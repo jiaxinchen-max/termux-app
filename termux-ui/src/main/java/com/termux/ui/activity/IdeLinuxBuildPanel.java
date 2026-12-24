@@ -15,21 +15,40 @@ import java.util.function.BiConsumer;
 final class IdeLinuxBuildPanel extends ScrollView {
     IdeLinuxBuildPanel(Context context, IdeLinuxProject project, List<IdeLinuxProject.Target> targets,
                        BiConsumer<String,String> execute) {
+        this(context, project, targets, null, execute);
+    }
+    IdeLinuxBuildPanel(Context context, IdeLinuxProject project, List<IdeLinuxProject.Target> targets,
+                       IdeLinuxProject.TargetException targetFailure, BiConsumer<String,String> execute) {
         super(context);
         LinearLayout body = new LinearLayout(context); body.setOrientation(LinearLayout.VERTICAL); addView(body);
         TextView title = new TextView(context); title.setText(R.string.ide_linux_target); title.setTextSize(13);
         body.addView(title);
         Spinner selector = new Spinner(context); selector.setContentDescription(context.getString(R.string.ide_linux_target));
-        List<String> labels = new ArrayList<>(); labels.add(context.getString(R.string.ide_linux_select_target));
+        boolean configured;
+        try { configured = project.profile == IdeLinuxProfile.JAVA || project.hasTargetModel(); }
+        catch (java.io.IOException error) { configured = false; }
+        final boolean noTargets = targetFailure == null && configured && targets.isEmpty();
+        final int failureLabel = targetFailure != null && targetFailure.problem == IdeLinuxProject.TargetProblem.INVALID_NAME
+            ? R.string.ide_linux_target_invalid : R.string.ide_linux_target_model_invalid;
+        List<String> labels = new ArrayList<>(); labels.add(context.getString(targetFailure != null ? failureLabel : noTargets ? R.string.ide_linux_no_targets
+            : targets.isEmpty() ? R.string.ide_linux_select_target : R.string.ide_linux_choose_target));
         for (IdeLinuxProject.Target target : targets) labels.add(target.name);
         selector.setAdapter(new ArrayAdapter<>(context, android.R.layout.simple_spinner_dropdown_item, labels));
         String key = "linux-target:" + project.root.getPath();
         String selected = context.getSharedPreferences("termux_ide", 0).getString(key, "");
-        int index = labels.indexOf(selected); if (index < 1 && targets.size() == 1) index = 1;
+        int index = labels.indexOf(selected);
+        if (selected.isEmpty() && targets.size() == 1) {
+            index = 1;
+            context.getSharedPreferences("termux_ide", 0).edit().putString(key, targets.get(0).name).apply();
+        }
         selector.setSelection(Math.max(0,index));
+        final int initial = Math.max(0,index);
         selector.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            private boolean first = true;
             public void onNothingSelected(AdapterView<?> parent) { }
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (first && position == initial) { first = false; return; }
+                first = false;
                 context.getSharedPreferences("termux_ide",0).edit().putString(key,position == 0 ? "" : labels.get(position)).apply();
             }
         });
@@ -49,8 +68,17 @@ final class IdeLinuxBuildPanel extends ScrollView {
             Button run=IdeWorkspaceToolbar.iconButton(context,names[i],"stop".equals(command)?R.drawable.ide_ic_close:R.drawable.local_games_ic_play);
             run.setOnClickListener(view -> {
                 int position=selector.getSelectedItemPosition();
+                if (targetFailure != null && !Arrays.asList("configure","clean","stop").contains(command)) {
+                    Toast.makeText(context,failureLabel,Toast.LENGTH_LONG).show(); return;
+                }
                 if (position==0 && targets.size()>1 && !Arrays.asList("configure","clean","stop").contains(command)) {
-                    Toast.makeText(context,R.string.ide_linux_select_target,Toast.LENGTH_LONG).show(); return;
+                    Toast.makeText(context,R.string.ide_linux_target_required,Toast.LENGTH_LONG).show(); return;
+                }
+                if (noTargets && !Arrays.asList("configure","clean","stop").contains(command)) {
+                    Toast.makeText(context,R.string.ide_linux_no_targets,Toast.LENGTH_LONG).show(); return;
+                }
+                if (position == 0 && !selected.isEmpty() && !Arrays.asList("configure","clean","stop").contains(command)) {
+                    Toast.makeText(context,R.string.ide_linux_target_changed,Toast.LENGTH_LONG).show(); return;
                 }
                 execute.accept(command,position>0?targets.get(position-1).name:null);
             });

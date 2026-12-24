@@ -1,0 +1,13 @@
+{
+  "change_id": "fix-imported-cmake-run-target-selection",
+  "stage": "AwaitingUserAcceptance",
+  "investigation": "Complete_WithExplicitEvidenceLimit",
+  "planning": "Approved_User_批准",
+  "implementation": "Complete_VerifiedLocally",
+  "strict_gate": "Unavailable",
+  "product_consistency": "PendingUserAcceptance",
+  "git": "Authorized_User_推送全部代码",
+  "apk": "BuiltAndVerified_ManualInstallation",
+  "device": "Pending",
+  "actual_user_project": "Pending_NotProvided"
+}

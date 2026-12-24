@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_components_title">Offline component bundle</string>
+    <string name="offline_components_choose">Choose 7z / ZIP file</string>
+    <string name="offline_components_tooltip">Import the original archives pinned by this APK. Requires private storage for a snapshot, all payloads and installation. Installs private versions; runtime selection stays unchanged. Covers the runtime catalog, excluding separate IDE, apt/npm and base tools.</string>
+    <string name="offline_components_install">Install all components</string>
+    <string name="offline_components_retry">Verify and continue</string>
+    <string name="offline_components_retry_tip">Recheck the retained snapshot and committed contents. A failed installation stops the batch.</string>
+    <string name="offline_components_clear">Clear temporary files</string>
+    <string name="offline_components_clear_tip">Delete this batch’s private snapshot and staged archives. Installed components are retained.</string>
+    <string name="offline_components_progress">%1$d / %2$d components</string>
+    <string name="offline_components_empty">Choose a local bundle to verify its contents.</string>
+    <string name="offline_components_copying">Reading file</string>
+    <string name="offline_components_verifying">Verifying bundle</string>
+    <string name="offline_components_ready">Ready to install</string>
+    <string name="offline_components_installing">Installing</string>
+    <string name="offline_components_complete">All components installed</string>
+    <string name="offline_components_failed">Failed</string>
+    <string name="offline_components_cancelled">Cancelled</string>
+    <string name="offline_components_interrupted">Interrupted; verify before continuing</string>
+    <string name="offline_components_available">Installed</string>
+    <string name="offline_components_pending">Not installed</string>
+    <string name="offline_components_picker_missing">No document picker available</string>
+    <string name="offline_components_service_failed">Unable to start the installation service</string>
+    <string name="offline_components_missing_tools">Install the named extraction tool in Termux, then retry. Offline import never installs tools from the network.</string>
+    <string name="offline_components_space">Snapshot, payloads and installation headroom</string>
+</resources>

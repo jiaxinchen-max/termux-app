@@ -1,0 +1,14 @@
+{
+  "status": "Verified",
+  "output": "/home/builder/offline-components/20261224/termux-components-offline-all-20261224.zip",
+  "bytes": 2017244269,
+  "sha256": "487bfe3647334ec0746ee3d50c4e1cc820b796e058b7a69d62946ed9d57c5419",
+  "components": 85,
+  "payload_bytes": 2017210496,
+  "index_sha256": "66796dc58fc135db9ccc311c46ce0fc4c05df07ff95d39ee4c6373d017b06d66",
+  "compression": "ZIP_STORED",
+  "zip64_enabled": true,
+  "all_payloads_reverified_from_zip": true,
+  "proxy_enabled": true,
+  "scope": "APK pinned runtime catalog; excludes separate IDE and apt/npm dependencies"
+}

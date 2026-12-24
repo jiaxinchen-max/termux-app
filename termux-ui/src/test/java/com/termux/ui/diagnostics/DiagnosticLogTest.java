@@ -50,6 +50,15 @@ public class DiagnosticLogTest {
         String safe = DiagnosticLog.summary(properties);
         assertTrue(safe.contains("id")); assertFalse(safe.contains("CREDENTIAL_VALUE")); assertFalse(safe.contains("ENV_VALUE")); assertFalse(safe.contains("PASS_VALUE"));
     }
+    @Test public void linuxTargetDiagnosticsAreExportableWithoutProjectSourceOrCredentials() {
+        Properties p=new Properties();p.setProperty("linuxAction","run");p.setProperty("linuxTarget","app");
+        p.setProperty("linuxTargetCount","2");p.setProperty("linuxTargetNames","app, test_app");
+        p.setProperty("linuxConfigureResult","succeeded");p.setProperty("linuxTargetsTruncated","false");
+        p.setProperty("sourceUri","content://private-project");p.setProperty("source","PRIVATE_SOURCE");p.setProperty("password","PRIVATE_PASSWORD");
+        String safe=DiagnosticLog.summary(p);
+        for(String field:new String[]{"linuxAction=run","linuxTarget=app","linuxTargetCount=2","linuxTargetNames=app, test_app","linuxConfigureResult=succeeded"})assertTrue(safe,safe.contains(field));
+        assertFalse(safe.contains("private-project"));assertFalse(safe.contains("PRIVATE_SOURCE"));assertFalse(safe.contains("PRIVATE_PASSWORD"));
+    }
     @Test public void danglingJournalLinkCannotCreateExternalFile() throws Exception {
         File files = tmp.newFolder("files"), directory = new File(files, "front/diagnostics"); directory.mkdirs();
         File outside = new File(tmp.getRoot(), "must-not-create");

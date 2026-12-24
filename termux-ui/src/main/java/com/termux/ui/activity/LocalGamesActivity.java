@@ -117,6 +117,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     private boolean keyboardSettingsEntry;
     private static final int EXPORT_DIAGNOSTICS = 8145;
     private com.termux.ui.diagnostics.DiagnosticExportModel diagnosticExport;
+    private OfflineComponentsPage offlineComponents;
 
     /** Shared destination for the legacy settings and IDE keyboard preferences. */
     public static Intent keyboardSettingsIntent(android.content.Context context) {
@@ -390,6 +391,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         unregisterReceiver(storageSetupReceiver);
         resetExitConfirmation();
         started = false;
+        if (offlineComponents != null) offlineComponents.hide();
         mainHandler.removeCallbacks(buildingPoll);
         dismissMoreMenu();
         super.onStop();
@@ -431,6 +433,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         }
         UiAgent.pageChanged(this);
         boolean showSettings = selectedTab == TAB_SETTINGS;
+        if (!showSettings && offlineComponents != null) offlineComponents.hide();
         binding.localGamesLibraryPage.setVisibility(showSettings ? View.GONE : View.VISIBLE);
         binding.localGamesSettingsPage.setVisibility(showSettings ? View.VISIBLE : View.GONE);
         updateChrome();
@@ -1357,6 +1360,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
             case KEYBOARD: return getString(com.termux.floatingime.R.string.fime_keyboard_short);
             case AGENT: return getString(R.string.ide_agent);
             case ADVANCED: return getString(R.string.settings_advanced);
+            case OFFLINE_COMPONENTS: return getString(R.string.offline_components_title);
             case CORE_COMPONENTS: return getString(R.string.local_games_settings_core_components);
             case NATIVE: return getString(R.string.collection_mode_native);
             case PROOT: return getString(R.string.collection_mode_proot);
@@ -1491,7 +1495,14 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         if (split || !settingsPage.isRoot()) {
             menu.heading(pageTitle);
         }
+        if (offlineComponents != null) offlineComponents.hide();
         switch (settingsPage) {
+            case OFFLINE_COMPONENTS:
+                if (offlineComponents == null) offlineComponents = new OfflineComponentsPage(this, () -> {
+                    if (started && selectedTab == TAB_SETTINGS && settingsPage == SettingsPage.OFFLINE_COMPONENTS) renderSettingsMenu();
+                });
+                offlineComponents.render(menu, binding.localGamesSettingsMenu);
+                break;
             case BUILTIN_KEYBOARD:
                 BuiltInKeyboardSettingsMenu.render(this, menu, this::renderSettingsMenu);
                 break;
@@ -1534,6 +1545,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
                 }
                 break;
             case CORE_COMPONENTS:
+                menu.row(getString(R.string.offline_components_title), null, view -> openSettingsPage(SettingsPage.OFFLINE_COMPONENTS));
                 menu.row(getString(R.string.collection_mode_native),
                     environmentStateLabel(glibcStatus), view -> openSettingsPage(SettingsPage.NATIVE));
                 menu.row(getString(R.string.collection_mode_proot),
@@ -1931,6 +1943,10 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
 
     @Override protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == OfflineComponentsPage.PICK_BUNDLE) {
+            if (offlineComponents != null) offlineComponents.result(resultCode, data);
+            return;
+        }
         if (requestCode != EXPORT_DIAGNOSTICS) return;
         if (resultCode != RESULT_OK) diagnosticExport.cancel();
         else diagnosticExport.save(data == null ? null : data.getData());
@@ -1938,6 +1954,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
 
     @Override
     protected void onDestroy() {
+        if (offlineComponents != null) offlineComponents.close();
         if (diagnosticExport != null) diagnosticExport.detach();
         if (cdriveBackupFlow != null) cdriveBackupFlow.release();
         RuntimeBackupFlow.instance().detach(this);

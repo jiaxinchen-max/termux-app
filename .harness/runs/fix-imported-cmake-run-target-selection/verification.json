@@ -1,0 +1,160 @@
+{
+  "test_status": "Passed",
+  "suites": [
+    {
+      "name": "com.termux.ui.activity.IdeCmakeTargetRefreshTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "b905249b5488b2cc1e19834e9759faf78e1c5220879f3c571306964bb6b434ad"
+    },
+    {
+      "name": "com.termux.ui.activity.IdeLinuxBuildPanelTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "5c51d18f45797c9a26f3d4d6bc3e917b99cdfade3677ec013ecd9e8be06e513e"
+    },
+    {
+      "name": "com.termux.ui.diagnostics.DiagnosticBundleTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "08f068d9b0e24267630fbfa820164f3aafeed7aecc8908e202077dd1897d3baa"
+    },
+    {
+      "name": "com.termux.ui.diagnostics.DiagnosticLogTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "b120c29661d3511875cafda4a3a6cfa3c645b89d3a5f6f94d71f816a527d9734"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeLinuxJavaBuildTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "b686435fdcb3d0167faf54367a636e78839dc88bda3c6fd4fb9271606fb413c4"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeLinuxProjectTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "1293a57098ef2369071dbe9110081a2235ebf9d7046d694765075ee93da2941f"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeLinuxRunRequestTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "b3b38b2f0d81d49c18b800a87312d776fdf40cf9c9e3b7e5345938c6ece653aa"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeLinuxTargetRefreshTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "b4157aee172d875bdf115a35c0d73f6c173e29812fc89c80b4a8eee569c03d87"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeLinuxTaskStateTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "c2930b776bc0eaac11a9933c108fc9cb18daa1f05038e23d658a330a3867f546"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeProjectArchiveTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "55f58961f3aaf81f27a3d54f9852f07fc16cc359593314dc7e53b46b8705255b"
+    },
+    {
+      "name": "com.termux.ui.ide.IdeRunPresentationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "76c431600ab2a93c1be26673565ebf1970675b6e032aeaa84d1351678c9a68d0"
+    }
+  ],
+  "total_tests": 85,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "regression_log": "/home/user/workspace/task-state/fix-imported-cmake-run-target-selection/regression.log",
+  "regression_log_sha256": "9cb8b65a734921ec8114a6f1593e652d2200e203ba21d30180d287e37c2caed9",
+  "real_cmake_log": "/home/user/workspace/task-state/fix-imported-cmake-run-target-selection/reproduction-after.log",
+  "real_cmake_log_sha256": "b80575ef0b37975a0efba879ebc8dd77c91e253d2a889d89f911cf7c48c4f676",
+  "source_hashes": {
+    "termux-ui/src/main/java/com/termux/ui/activity/IdeActivity.java": "7bbdf8557f9eaf39c4c26514ee9f55cfdc94dd53818c347fe0e53f2ca543a28a",
+    "termux-ui/src/main/java/com/termux/ui/activity/IdeLinuxBuildPanel.java": "6f3e538449b336598e81d9cadd549a83d06fd5334dfb0f2041906594e9e6ff36",
+    "termux-ui/src/main/java/com/termux/ui/activity/IdeLinuxRunPanel.java": "d26ca7475574c4968f53c0c0df223810f9b2ba61688fd53b91ee11b101be318e",
+    "termux-ui/src/main/java/com/termux/ui/diagnostics/DiagnosticLog.java": "b0b66d0720e609d955c2a55ead1b48dbb6f334639e3957f84e9937d667aa3bd5",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeBuildService.java": "0659540d7a5d79d0673dca4c78f8cfa1ebd3fb2034f1e36d4d5b23fd6b013300",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLinuxBuild.java": "55664ef429ae0ba26fb4d4b47838562d19aa401dc46c124011e21f16dfa43ded",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLinuxProject.java": "69dceb6b66b336161818290602aeb6f364cc4e386eaec46dd8c4f8dd2ecd1edc",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeLinuxTargetRefresh.java": "dbe435e8d8ef1d0daad1e81f4e111aa128c8d6d395ae963f5b5c8cf8cde20a69",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeRunPresentation.java": "a98c61e1280d48b3e6002e8ea97b5695c168a62c6e74203971483614b7326057",
+    "termux-ui/src/main/res/values/ide_linux.xml": "de2644143a1b6d3ee8b4ea7c3ce9ba0ea67035b436e8d9f51ab6b1151d0bed78",
+    "termux-ui/src/main/res/values-zh-rCN/ide_linux.xml": "f725681d1579b30aa060ae107f8ba63435831341171a5332f49c487939eb8d76",
+    "termux-ui/src/test/java/com/termux/ui/activity/IdeCmakeTargetRefreshTest.java": "9fbf9a19bf581b5f9857ec2a25f6abf893f2fb3bb95af7ff4d53ab30e588e306",
+    "termux-ui/src/test/java/com/termux/ui/activity/IdeLinuxBuildPanelTest.java": "0132c6fdc4efedbcff0f225f130795d4d476461a92b6c0d53a88890e304320fb",
+    "termux-ui/src/test/java/com/termux/ui/diagnostics/DiagnosticLogTest.java": "5a9504751316268bd83dafbf4eccf078ba3ea2c66871149b233281bbe02b5092",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeLinuxProjectTest.java": "24b26e61e5bf6f2b38744c51cf4fa088bdf26c0c5b35c65f7360b3cac34e78b9",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeLinuxTargetRefreshTest.java": "75845a6ae81f3b286aa85d3d6725adaa0ec7a178ac95487bef0c885433190a34",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeLinuxTaskStateTest.java": "4fdcb5de77e01c97d84aa7459e4244c6821103beb7f885893c0023574e384ec1",
+    "termux-ui/src/test/java/com/termux/ui/ide/IdeRunPresentationTest.java": "7695675543f9b2a9c241601caecfa8b2a265b1d275bac511ea3013407fb73e23"
+  },
+  "strict_gate": "Unavailable_MissingRepositoryHarnessAndOpenSpecCLI",
+  "device_validation": "Pending_OnlyEmulator8055Online_NoInstallationPerformed",
+  "actual_user_project": "Pending_NotProvided",
+  "apk": {
+    "verified_at_utc": "2026-12-24T14:15:10.390763+00:00",
+    "apk": "/home/user/workspace/artifacts/fix-imported-cmake-run-target-selection/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "bytes": 55521443,
+    "sha256": "716c05dc0e9971c2a0113d35e1def17df0260b5741be301dbebc6d9bb0e84d91",
+    "signer_sha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+    "testOnly": false,
+    "package": "com.termux",
+    "abi": "arm64-v8a",
+    "zip_integrity": "Passed",
+    "zip_alignment": "Passed",
+    "implementation_dex_markers": "Passed",
+    "tested_source_hashes_match": true,
+    "changed_asset_or_native_entries_from_prior_apk": [],
+    "tests": 85
+  },
+  "apk_build_log": "/home/user/workspace/task-state/fix-imported-cmake-run-target-selection/apk-build.log",
+  "apk_build_log_sha256": "91959962c56f7959f7320aad8f6d763d916e2e549902d0751b7ce4fbb350f7a1",
+  "download_verification": {
+    "local_range_status": 206,
+    "content_type": "application/vnd.android.package-archive",
+    "content_disposition": "attachment; filename=\"termux-app_apt-android-7-debug_arm64-v8a.apk\"",
+    "range_bytes_match_apk": true,
+    "full_local_http_status": 200,
+    "bytes": 55521443,
+    "sha256": "716c05dc0e9971c2a0113d35e1def17df0260b5741be301dbebc6d9bb0e84d91",
+    "full_body_matches_verified_apk": true,
+    "public_http_status": 401,
+    "public_content_type": "application/json; charset=utf-8",
+    "public_body_is_apk": false,
+    "public_download_verified": false,
+    "url": "https://de.shopee.io/api/platform/agent_task/v1/sandbox_proxy/task/2132456807624601600/port/33649/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "server_pid": 26159,
+    "public_access": "RequiresPlatformAuthentication_AnonymousRequestReturned401Json"
+  },
+  "delivery": "APKArtifactReady_ForManualInstallation"
+}

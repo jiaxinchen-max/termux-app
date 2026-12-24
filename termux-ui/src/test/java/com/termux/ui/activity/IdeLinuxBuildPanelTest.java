@@ -20,6 +20,13 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class) @Config(sdk=26)
 public class IdeLinuxBuildPanelTest {
     @Rule public TemporaryFolder temp=new TemporaryFolder();
+    private ActivityController<Activity> host() {
+        ActivityController<Activity> host=Robolectric.buildActivity(Activity.class);
+        // The framework window inflater on API 26 treats the app color selector as a drawable.
+        // Create the test window with a framework theme; individual views use the app theme below.
+        host.get().setTheme(android.R.style.Theme_Material_Light_NoActionBar);
+        return host.setup();
+    }
     IdeLinuxProject project() throws Exception {
         File root=temp.newFolder();Files.write(new File(root,"CMakeLists.txt").toPath(),new byte[0]);return new IdeLinuxProject(root);
     }
@@ -37,7 +44,7 @@ public class IdeLinuxBuildPanelTest {
         return null;
     }
     @Test public void multipleTargetsRequireSelectionAndPassTheActualTarget()throws Exception {
-        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()) {
+        try(ActivityController<Activity> controller=host()) {
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
             IdeLinuxProject project=project();List<String> calls=new ArrayList<>();
             IdeLinuxBuildPanel panel=new IdeLinuxBuildPanel(activity,project,Arrays.asList(target("one",project),target("two",project)),
@@ -49,7 +56,7 @@ public class IdeLinuxBuildPanelTest {
         }
     }
     @Test public void projectProfileIsReadOnlyAndDoesNotOfferModeSwitching()throws Exception {
-        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()) {
+        try(ActivityController<Activity> controller=host()) {
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
             IdeLinuxProject project=project();
             IdeLinuxBuildPanel panel=new IdeLinuxBuildPanel(activity,project,Arrays.asList(target("app",project)),(action,name)->{});
@@ -63,13 +70,61 @@ public class IdeLinuxBuildPanelTest {
         return false;
     }
     @Test public void unconfiguredProjectCanConfigureAndStaleTargetIsNotReused()throws Exception {
-        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()) {
+        try(ActivityController<Activity> controller=host()) {
             Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
             IdeLinuxProject project=project();List<String> calls=new ArrayList<>();
             activity.getSharedPreferences("termux_ide",0).edit().putString("linux-target:"+project.root,"removed").commit();
             IdeLinuxBuildPanel panel=new IdeLinuxBuildPanel(activity,project,Collections.emptyList(),(action,name)->calls.add(action+":"+name));
             click(panel,activity.getString(R.string.ide_linux_configure));assertEquals(Arrays.asList("configure:null"),calls);
             assertEquals(0,selector(panel).getSelectedItemPosition());
+        }
+    }
+    @Test public void aFreshSingleTargetIsSelectedAndSavedForToolbarRun()throws Exception {
+        try(ActivityController<Activity> controller=host()) {
+            Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+            IdeLinuxProject project=project();List<String> calls=new ArrayList<>();
+            IdeLinuxBuildPanel panel=new IdeLinuxBuildPanel(activity,project,Arrays.asList(target("app",project)),
+                (action,name)->calls.add(action+":"+name));
+            assertEquals(1,selector(panel).getSelectedItemPosition());
+            assertEquals("app",activity.getSharedPreferences("termux_ide",0).getString("linux-target:"+project.root,""));
+            click(panel,activity.getString(R.string.ide_linux_run));assertEquals(Arrays.asList("run:app"),calls);
+        }
+    }
+    @Test public void missingSavedTargetIsNeverSilentlyReplacedByOnlyRemainingTarget()throws Exception {
+        try(ActivityController<Activity> controller=host()) {
+            Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+            IdeLinuxProject project=project();String key="linux-target:"+project.root;List<String> calls=new ArrayList<>();
+            activity.getSharedPreferences("termux_ide",0).edit().putString(key,"removed").commit();
+            IdeLinuxBuildPanel panel=new IdeLinuxBuildPanel(activity,project,Arrays.asList(target("app",project)),
+                (action,name)->calls.add(action+":"+name));
+            activity.setContentView(panel);Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertEquals(0,selector(panel).getSelectedItemPosition());assertEquals("removed",activity.getSharedPreferences("termux_ide",0).getString(key,""));
+            click(panel,activity.getString(R.string.ide_linux_run));assertTrue(calls.isEmpty());
+            selector(panel).setSelection(1);Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            click(panel,activity.getString(R.string.ide_linux_run));assertEquals(Arrays.asList("run:app"),calls);
+        }
+    }
+    @Test public void configuredProjectWithNoExecutablesShowsReasonAndStillAllowsReconfigure()throws Exception {
+        try(ActivityController<Activity> controller=host()) {
+            Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+            IdeLinuxProject project=project();List<String> calls=new ArrayList<>();
+            File reply=new File(project.build,".cmake/api/v1/reply");assertTrue(reply.mkdirs());
+            Files.write(new File(reply,"index-test.json").toPath(),"{}".getBytes("UTF-8"));
+            IdeLinuxBuildPanel panel=new IdeLinuxBuildPanel(activity,project,Collections.emptyList(),(action,name)->calls.add(action+":"+name));
+            assertEquals(activity.getString(R.string.ide_linux_no_targets),selector(panel).getSelectedItem());
+            click(panel,activity.getString(R.string.ide_linux_run));assertTrue(calls.isEmpty());
+            click(panel,activity.getString(R.string.ide_linux_configure));assertEquals(Arrays.asList("configure:null"),calls);
+        }
+    }
+    @Test public void invalidModelStillOffersConfigureWithoutPretendingItHasNoTargets()throws Exception {
+        try(ActivityController<Activity> controller=host()) {
+            Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+            IdeLinuxProject project=project();List<String> calls=new ArrayList<>();
+            IdeLinuxBuildPanel panel=new IdeLinuxBuildPanel(activity,project,Collections.emptyList(),
+                new IdeLinuxProject.TargetException(IdeLinuxProject.TargetProblem.MODEL_INVALID),(action,name)->calls.add(action+":"+name));
+            assertEquals(activity.getString(R.string.ide_linux_target_model_invalid),selector(panel).getSelectedItem());
+            click(panel,activity.getString(R.string.ide_linux_run));assertTrue(calls.isEmpty());
+            click(panel,activity.getString(R.string.ide_linux_configure));assertEquals(Arrays.asList("configure:null"),calls);
         }
     }
 }

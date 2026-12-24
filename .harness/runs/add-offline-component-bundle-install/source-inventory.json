@@ -1,0 +1,41 @@
+{
+  "baseline": "16e38dd2e0e2d168753d4bbbd665e776189e8aee",
+  "remote_branch": "master-x11-submodule-tmp",
+  "remote_head_verified": true,
+  "index": "termux-ui/src/main/assets/termux-app-packages/index-v1.json",
+  "index_schema": 2,
+  "index_sha256": "66796dc58fc135db9ccc311c46ce0fc4c05df07ff95d39ee4c6373d017b06d66",
+  "component_count": 85,
+  "archive_bytes": 2017210496,
+  "all_entries_have_sha256": true,
+  "types": {
+    "translator": 8,
+    "runtime_support": 12,
+    "general_component": 2,
+    "gpu_driver": 16,
+    "dx_wrapper": 40,
+    "container": 5,
+    "image_fs": 2
+  },
+  "source_domains": {
+    "github.com": 84,
+    "packages.termux.dev": 1
+  },
+  "scope": "仅当前统一运行组件索引；IDE 固定 JAR/插件、apt/npm 和基础工具不在本次范围",
+  "sources_reviewed": [
+    "termux-ui/src/main/java/com/termux/ui/components/delivery/ComponentDeliveryCoordinator.java",
+    "termux-ui/src/main/java/com/termux/ui/components/install/ComponentInstaller.java",
+    "termux-ui/src/main/java/com/termux/ui/components/ComponentDownloader.java",
+    "termux-ui/src/main/java/com/termux/ui/components/ComponentStoragePaths.java",
+    "termux-ui/src/main/java/com/termux/ui/components/index/ComponentIndexParser.java",
+    "termux-ui/src/main/java/com/termux/ui/service/ComponentTaskForegroundService.java",
+    "termux-ui/src/main/java/com/termux/ui/service/RuntimeInstallationGate.java",
+    "termux-ui/src/main/java/com/termux/ui/wine/service/GlibcRuntimeComponentPreparer.java",
+    "termux-ui/src/main/java/com/termux/ui/wine/service/RootfsRuntimeComponentPreparer.java",
+    "termux-ui/src/main/java/com/termux/ui/activity/LocalGamesActivity.java",
+    "termux-ui/src/main/java/com/termux/ui/ide/IdeToolingRuntime.java",
+    "termux-ui/src/main/java/com/termux/ui/ide/agent/IdeAgentRuntime.java",
+    "termux-ui/src/main/assets/ide/templates/gallery.properties"
+  ],
+  "checked_at_utc": "2026-12-24T10:38:38.781507+00:00"
+}

@@ -52,12 +52,42 @@ public final class IdeLinuxProject {
         Target(String name, File executable) { this.name = name; this.executable = executable; }
         @Override public String toString() { return name; }
     }
+    public enum TargetProblem { SELECTION_REQUIRED, NO_EXECUTABLES, TARGET_CHANGED, INVALID_NAME, MODEL_INVALID }
+    public static final class TargetException extends IOException {
+        public final TargetProblem problem;
+        public TargetException(TargetProblem problem) {
+            super(message(problem)); this.problem = problem;
+        }
+        public String code() { return "cmake_" + problem.name().toLowerCase(Locale.ROOT); }
+        private static String message(TargetProblem problem) {
+            switch (problem) {
+                case SELECTION_REQUIRED: return "Choose an executable target in the Build panel, then run again.";
+                case NO_EXECUTABLES: return "CMake configured successfully but this project has no executable targets.";
+                case TARGET_CHANGED: return "The selected CMake target no longer exists. Select a target again.";
+                case INVALID_NAME: return "The CMake target name is invalid.";
+                default: return "Cannot read this project's CMake executable targets. Configure again and check the task log.";
+            }
+        }
+    }
     public void query() throws IOException {
         File query = inside(build, new File(build, ".cmake/api/v1/query/client-termux-ide/codemodel-v2"));
         if (!query.getParentFile().isDirectory() && !query.getParentFile().mkdirs()) throw new IOException("Cannot prepare CMake query.");
         try (OutputStream ignored = new FileOutputStream(query)) { }
     }
     public List<Target> targets() throws Exception {
+        try { return readTargets(); }
+        catch (TargetException error) { throw error; }
+        catch (Exception error) {
+            TargetException failure = new TargetException(TargetProblem.MODEL_INVALID);
+            failure.initCause(error); throw failure;
+        }
+    }
+    public boolean hasTargetModel() throws IOException {
+        File reply = inside(build, new File(build, ".cmake/api/v1/reply"));
+        File[] indexes = reply.listFiles(f -> f.getName().startsWith("index-") && f.getName().endsWith(".json"));
+        return indexes != null && indexes.length > 0;
+    }
+    private List<Target> readTargets() throws Exception {
         if(profile==IdeLinuxProfile.JAVA)return Collections.singletonList(new Target("application",
             inside(build,new File(build,"install/termux-app/bin/termux-app"))));
         File reply = inside(build, new File(build, ".cmake/api/v1/reply"));
@@ -84,7 +114,9 @@ public final class IdeLinuxProject {
         for (int i = 0; i < references.length(); i++) {
             JSONObject target = json(inside(reply, new File(reply, references.getJSONObject(i).getString("jsonFile"))));
             if (!"EXECUTABLE".equals(target.optString("type"))) continue;
-            String name = target.getString("name"); validateTarget(name);
+            String name = target.getString("name");
+            if (name.isEmpty()) throw new TargetException(TargetProblem.INVALID_NAME);
+            validateTarget(name);
             JSONArray artifacts = target.optJSONArray("artifacts");
             if (artifacts == null || artifacts.length() != 1) continue;
             String path = artifacts.getJSONObject(0).getString("path");
@@ -96,16 +128,25 @@ public final class IdeLinuxProject {
     }
     public Target requireTarget(String name, boolean runnable) throws Exception {
         validateTarget(name);
-        for (Target target : targets()) if (target.name.equals(name)) {
-            if (runnable && (!target.executable.isFile() || !target.executable.canExecute()))
-                throw new IOException("The selected build produced no executable.");
-            return target;
-        }
-        throw new IOException("The selected CMake target changed. Configure and select it again.");
+        Target target = selectTarget(name, targets());
+        if (runnable && (!target.executable.isFile() || !target.executable.canExecute()))
+            throw new IOException("The selected build produced no executable.");
+        return target;
     }
-    public static void validateTarget(String name) throws IOException {
-        if (name == null || !name.matches("[A-Za-z0-9_][A-Za-z0-9_.+\\-]{0,127}"))
-            throw new IOException("Select a valid CMake executable target.");
+    public static Target selectTarget(String name, List<Target> targets) throws TargetException {
+        if (name == null || name.isEmpty()) {
+            if (targets.isEmpty()) throw new TargetException(TargetProblem.NO_EXECUTABLES);
+            if (targets.size() > 1) throw new TargetException(TargetProblem.SELECTION_REQUIRED);
+            return targets.get(0);
+        }
+        validateTarget(name);
+        for (Target target : targets) if (target.name.equals(name)) return target;
+        throw new TargetException(TargetProblem.TARGET_CHANGED);
+    }
+    public static void validateTarget(String name) throws TargetException {
+        if (name == null || name.isEmpty()) throw new TargetException(TargetProblem.SELECTION_REQUIRED);
+        if (!name.matches("[A-Za-z0-9_][A-Za-z0-9_.+\\-]{0,127}"))
+            throw new TargetException(TargetProblem.INVALID_NAME);
     }
     static File inside(File boundary, File path) throws IOException {
         File resolved = path.getCanonicalFile();

@@ -195,5 +195,6 @@ public final class DiagnosticLog {
         "distroId", "prootDistro", "de", "renderer", "architecture", "arch", "wineVersion", "wine", "box64",
         "dxvk", "vkd3d", "turnip", "launchDesktop", "outputResolution", "resolution", "stage", "result",
         "runtimeBackendType", "rootfsPackage", "translator", "dxWrapper", "audioDriver", "box64Preset",
-        "startedAt", "recoverable", "active", "previous", "box64ComponentId", "bindingCount"};
+        "startedAt", "recoverable", "active", "previous", "box64ComponentId", "bindingCount", "componentCount", "completedComponents",
+        "linuxAction", "linuxTarget", "linuxConfigureResult", "linuxTargetCount", "linuxTargetNames", "linuxTargetsTruncated"};
 }

@@ -103,6 +103,22 @@ public final class ComponentTaskForegroundService extends Service {
 
     @Override
     public int onStartCommand(@Nullable Intent intent, int flags, int startId) {
+        if (intent != null && com.termux.ui.api.OfflineComponentBundles.handles(intent.getAction())) {
+            latestStartId = startId;
+            String id = intent.getStringExtra(com.termux.ui.api.OfflineComponentBundles.ID);
+            String action = intent.getAction();
+            if (id == null || !id.matches("[a-f0-9-]{36}")) { stopSelf(startId); return START_NOT_STICKY; }
+            if (com.termux.ui.api.OfflineComponentBundles.CANCEL.equals(action) &&
+                    com.termux.ui.components.offline.OfflineBundleRunner.active(id)) {
+                com.termux.ui.components.offline.OfflineBundleRunner.cancel(id);
+            } else if (com.termux.ui.components.offline.OfflineBundleRunner.reserve(id)) {
+                android.net.Uri uri = intent.getData();
+                submit(() -> new com.termux.ui.components.offline.OfflineBundleRunner(this, this::publishOffline).execute(id, uri,
+                    com.termux.ui.api.OfflineComponentBundles.INSTALL.equals(action),
+                    com.termux.ui.api.OfflineComponentBundles.CLEAR.equals(action) || com.termux.ui.api.OfflineComponentBundles.CANCEL.equals(action)));
+            }
+            return START_NOT_STICKY;
+        }
         if (com.termux.ui.platform.ExternalStorageAccess.deferServiceIfNeeded(this, intent)) {
             stopSelf(startId);
             return START_NOT_STICKY;
@@ -164,6 +180,7 @@ public final class ComponentTaskForegroundService extends Service {
 
     @Override
     public void onDestroy() {
+        com.termux.ui.components.offline.OfflineBundleRunner.cancelAll();
         ComponentDeliveryCoordinator current = coordinator;
         if (current != null) current.pauseAllRunning();
         if (executor != null) executor.shutdownNow();
@@ -173,6 +190,7 @@ public final class ComponentTaskForegroundService extends Service {
     private void handleCommand(String action, String taskId, String componentId,
                                @Nullable ResultReceiver receiver) {
         try {
+            if (ComponentDeliveryCoordinator.isLocalTask(taskId)) throw new IOException("offline_retry_from_bundle_page");
             ComponentDeliveryCoordinator current = requireCoordinator();
             if (ComponentTasks.ACTION_UNINSTALL.equals(action)) {
                 uninstallComponent(current, componentId, taskId);
@@ -291,6 +309,7 @@ public final class ComponentTaskForegroundService extends Service {
             new com.termux.ui.components.install.ComponentMaintenance(getFilesDir(), downloads);
         boolean wine = com.termux.ui.components.install.WineComponentCleanup.isWine(componentId);
         synchronized (com.termux.ui.wine.runtime.RuntimeEditingStop.LOCK) {
+            com.termux.ui.components.offline.OfflineBundleLease.requireAvailable(getFilesDir());
             if (wine) {
                 for (String related : com.termux.ui.components.install.WineComponentCleanup.componentIds(componentId))
                     cancelComponentTasks(current, related);
@@ -668,6 +687,25 @@ public final class ComponentTaskForegroundService extends Service {
             .setContentText(getString(R.string.local_games_component_preparing))
             .setProgress(0, 0, true)
             .build();
+    }
+
+    private void publishOffline(com.termux.ui.components.offline.OfflineBundleStore.Job job) {
+        boolean busy = job.busy();
+        Notification.Builder builder = baseBuilder().setContentTitle(getString(R.string.offline_components_title))
+            .setContentText(getString(R.string.offline_components_progress, job.completed, job.total) + " · " +
+                getString(com.termux.ui.activity.OfflineComponentsPage.phaseLabel(job.phase)) +
+                (job.component.isEmpty() ? "" : " · " + job.component) + (job.error.isEmpty() ? "" : " · " + job.error))
+            .setOngoing(busy).setProgress(job.totalBytes > 0 && job.phase != com.termux.ui.components.offline.OfflineBundleStore.Phase.INSTALLING ? 100 : 0,
+                job.totalBytes > 0 ? (int)Math.min(100, job.bytes * 100 / job.totalBytes) : 0, busy &&
+                (job.totalBytes == 0 || job.phase == com.termux.ui.components.offline.OfflineBundleStore.Phase.INSTALLING));
+        if (busy) {
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+            builder.addAction(new Notification.Action.Builder(R.drawable.local_games_ic_component, getString(android.R.string.cancel),
+                PendingIntent.getService(this, job.id.hashCode(), com.termux.ui.api.OfflineComponentBundles.intent(this,
+                    com.termux.ui.api.OfflineComponentBundles.CANCEL, job.id), flags)).build());
+        }
+        ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).notify(NOTIFICATION_ID, builder.build());
     }
 
     private Notification buildTaskNotification(ComponentTask task) {

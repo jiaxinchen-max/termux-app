@@ -1,0 +1,14 @@
+{
+  "change_id": "add-offline-component-bundle-install",
+  "delivery": "/home/user/workspace/task-state/add-offline-component-bundle-install/delivery-verification.json",
+  "delivery_sha256": "7e24001cb36e8fa6c433806e5e0af8d7405676a82ac91b6e8efdd3120fa68a92",
+  "tests": {
+    "java": 60,
+    "python": 5,
+    "failures": 0
+  },
+  "full_bundle_components": 85,
+  "apk_sha256": "2866a12963ae2dd87b69aee4384b25dfa2a9f6e000c29290971f5a18d8d0cf0f",
+  "device": "Pending_UserManualInstall",
+  "strict_gate": "Unavailable"
+}

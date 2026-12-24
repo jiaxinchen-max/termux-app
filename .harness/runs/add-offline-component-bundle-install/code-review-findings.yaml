@@ -1,0 +1,20 @@
+schema: review_findings_v1
+change_id: add-offline-component-bundle-install
+review_type: implementation
+review_method: direct_self_review
+status: APPROVED
+findings: []
+unresolved_must_fix: 0
+evidence: /home/user/workspace/task-state/add-offline-component-bundle-install/delivery-verification.json
+source_hashes: /home/user/workspace/task-state/add-offline-component-bundle-install/source-hashes.json
+resolved_findings:
+- 离线 VERIFIED 状态必须记录完整预期字节数；聚焦安装测试通过。
+- ZIP 中央目录在 ZipFile 分配前有界检查；ZIP64/过大目录测试通过。
+- GLIBC/PRoot 网络准备器排除未完成离线子任务，PRoot 精确离线镜像可直接创建环境。
+- 同进程锁探测不得关闭相同 inode 的另一个描述符；真实跨进程 POSIX 锁回归通过。
+- 本地指针发布失败先恢复指针再清理；取消/重试不清除已提交版本。
+- 诊断白名单保留批次状态、组件 ID、计数与错误，排除源 URI 和大载荷。
+limitations:
+- 真机断网安装、三种后端启动和后台恢复待用户手动安装后验证。
+- 缺失规定 Harness 引导、strict verify.sh 和 OpenSpec CLI，未声称 strict gate 通过。
+- 直接自审，不声称独立审查。

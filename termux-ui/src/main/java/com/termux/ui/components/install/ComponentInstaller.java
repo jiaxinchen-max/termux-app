@@ -101,6 +101,17 @@ public final class ComponentInstaller {
 
     public synchronized InstalledComponent install(ComponentTask initialTask, File archive,
             DownloadControl control, ComponentInstallListener listener, boolean fresh) throws IOException {
+        return install(initialTask, archive, control, listener, fresh, true);
+    }
+
+    /** Publishes a private version and receipt without changing the host runtime. */
+    public synchronized InstalledComponent installLocal(ComponentTask task, File archive,
+            DownloadControl control, ComponentInstallListener listener) throws IOException {
+        return install(task, archive, control, listener, true, false);
+    }
+
+    private InstalledComponent install(ComponentTask initialTask, File archive,
+            DownloadControl control, ComponentInstallListener listener, boolean fresh, boolean publishRuntime) throws IOException {
         if (initialTask == null || archive == null || control == null || listener == null) {
             throw new IllegalArgumentException("install arguments must not be null");
         }
@@ -118,6 +129,8 @@ public final class ComponentInstaller {
         boolean activated = false;
         boolean publicationStarted = false;
         ActivePointer originalPointer = null;
+        File unpublished = null;
+        boolean localPointerRestored = true;
         boolean controlledOpenGL = com.termux.ui.wine.domain.OpenGLComponents.contains(task.getPackageName());
         boolean turnip = com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(task.getPackageName());
         try {
@@ -141,6 +154,7 @@ public final class ComponentInstaller {
                 versionDirectoryName += "-" + task.getTaskId();
                 versionDirectory = new File(versions, versionDirectoryName);
             }
+            if (!publishRuntime) unpublished = versionDirectory;
             if (versionDirectory.exists()) {
                 if (!validReceipt(versionDirectory, task)) {
                     throw new ComponentInstallException("version_directory_conflict",
@@ -170,8 +184,8 @@ public final class ComponentInstaller {
             // `activated` also stays false until this succeeds, so the task still fails.
             originalPointer = readPointer(packageRoot);
             checkControl(control);
-            publicationStarted = true;
-            activator.activate(task, versionDirectory);
+            publicationStarted = publishRuntime;
+            if (publishRuntime) activator.activate(task, versionDirectory);
 
             ActivePointer pointer = readPointer(packageRoot);
             if (!controlledOpenGL) checkControl(control);
@@ -179,11 +193,15 @@ public final class ComponentInstaller {
                 writePointer(packageRoot, new ActivePointer(versionDirectoryName,
                     pointer.activeDirectory));
             }
-            publisher.activate(task, versionDirectory);
+            if (publishRuntime) publisher.activate(task, versionDirectory);
             activated = true;
             task = transition(task, ComponentTaskState.INSTALLED, "", "", listener);
             return installed(versionDirectory, task);
         } catch (IOException error) {
+            if (!publishRuntime && !activated && originalPointer != null) {
+                try { writePointer(packageRoot(task.getPackageName()), originalPointer); }
+                catch (IOException restoreError) { localPointerRestored = false; error.addSuppressed(restoreError); }
+            }
             if (controlledOpenGL && publicationStarted && !activated) {
                 try {
                     if (originalPointer != null) writePointer(packageRoot(task.getPackageName()), originalPointer);
@@ -192,6 +210,7 @@ public final class ComponentInstaller {
             }
             try {
                 deleteTree(staging);
+                if (!publishRuntime && !activated && localPointerRestored && unpublished != null) deleteTree(unpublished);
             } catch (IOException cleanupError) {
                 error.addSuppressed(cleanupError);
             }
@@ -226,6 +245,25 @@ public final class ComponentInstaller {
         InstalledComponent component = readReceipt(directory);
         requirePackage(component, packageName);
         return Optional.of(component);
+    }
+
+    /** Reclaims only this batch's abandoned, unpublished work after an interrupted process. */
+    public synchronized void cleanupLocalBatch(String batchId) throws IOException {
+        if (!batchId.matches("[a-f0-9-]{36}")) throw new IOException("offline_batch_id");
+        String prefix = "offline." + batchId + ".";
+        for (ComponentTask task : repository.list()) {
+            if (!task.getTaskId().startsWith(prefix)) continue;
+            deleteTree(new File(stagingRoot(), task.getTaskId()));
+            if (task.getState() == ComponentTaskState.INSTALLED) continue;
+            File root = packageRoot(task.getPackageName()); ActivePointer pointer = readPointer(root);
+            File[] versions = new File(root, "versions").listFiles();
+            if (versions != null) for (File version : versions) {
+                if (version.getName().endsWith("-" + task.getTaskId()) &&
+                        !version.getName().equals(pointer.activeDirectory) && !version.getName().equals(pointer.previousDirectory)) deleteTree(version);
+            }
+            if (!task.getState().isTerminal()) repository.save(task.transition(ComponentTaskState.CANCELLED,
+                task.getDownloadedBytes(), "", "", "", ""));
+        }
     }
 
     public synchronized InstalledComponent rollback(String packageName) throws IOException {

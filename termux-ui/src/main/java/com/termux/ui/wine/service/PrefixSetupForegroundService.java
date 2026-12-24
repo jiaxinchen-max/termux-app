@@ -173,6 +173,7 @@ public final class PrefixSetupForegroundService extends Service {
             writeSpec(spec, preparing, profile, event, log);
             synchronized (RuntimeEditingStop.LOCK) {
                 RuntimeEditingStop.requireNotCancelled(getFilesDir(), task.getTaskId());
+                com.termux.ui.components.offline.OfflineBundleLease.requireAvailable(getFilesDir());
             host.startRuntimeSetup(new RuntimeSetupRequest(task.getTaskId(),
                 script.getCanonicalPath(), spec.getCanonicalPath(),
                 paths.getPrefixSetupDirectory().getCanonicalPath(),

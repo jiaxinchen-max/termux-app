@@ -1,0 +1,19 @@
+{
+  "diagnosis": "configure_succeeded_target_selection_failed",
+  "terminal_jobs": 8,
+  "failed_jobs": 7,
+  "succeeded_jobs": 1,
+  "unmodified_java_sources": true,
+  "real_cmake_version": "3.22.1-g37088a8",
+  "reproduction_log": "/home/user/workspace/task-state/import-project-run-diagnostics-20261224/reproduction.log",
+  "actual_project_target_count": "Unknown_NotIncludedInBundle",
+  "actual_project_target_names": "Unknown_NotIncludedInBundle",
+  "hashes": {
+    "/home/user/workspace/task-state/import-project-run-diagnostics-20261224/diagnostics.zip": "44da0e321de257961b72c5d087a7ade09591ce9e725b38f203adf0b2b4b9a099",
+    "/home/user/workspace/task-state/import-project-run-diagnostics-20261224/reproduction.log": "97d92e4dfd490bd8c557a749c68073439e81b2c1cfa4b6e046e5ea1f45242669",
+    "/home/user/workspace/task-state/import-project-run-diagnostics-20261224/ide-terminal-events.json": "25f0171d7ebd0cd61397d8e3f3a1993a525ae29f1797f78d57b35a76aa356db2",
+    "/home/user/workspace/idap-2031193509335416832/submodule/termux-ui/src/main/java/com/termux/ui/ide/IdeLinuxProfile.java": "3aeae2e36b3b5ab5e6b84b945901bca3df234e4584dc1885be3215d7c24d315c",
+    "/home/user/workspace/idap-2031193509335416832/submodule/termux-ui/src/main/java/com/termux/ui/ide/IdeLinuxProject.java": "a187a39728207f2d0b8ec3cc9095dbcc788ef62173ee782fb887c12ce72aabc4",
+    "/home/user/workspace/idap-2031193509335416832/submodule/termux-ui/src/main/java/com/termux/ui/ide/IdeLinuxBuild.java": "ff618cfc452f8e8f3f621094f4c06257092f2f947d3df2a2917a64f5951e1068"
+  }
+}

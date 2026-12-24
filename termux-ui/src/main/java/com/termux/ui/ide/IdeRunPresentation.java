@@ -5,7 +5,7 @@ import java.util.function.Predicate;
 
 /** Consumes a run's presentation only after the current foreground workspace accepts it. */
 public final class IdeRunPresentation {
-    public enum Destination { PROGRAM, FAILURE }
+    public enum Destination { PROGRAM, FAILURE, TARGETS }
     private final String project, request;
     private String job;
     private boolean consumed;
@@ -23,7 +23,8 @@ public final class IdeRunPresentation {
         if (job == null) job = state.getProperty("id");
         if (!job.equals(state.getProperty("id"))) return;
         boolean started = windowReady || "true".equals(state.getProperty("linuxProgramStarted"));
-        Destination target = started ? Destination.PROGRAM : !IdeJobStore.active(state) ? Destination.FAILURE : null;
+        Destination target = started ? Destination.PROGRAM : "needs-target".equals(state.getProperty("state"))
+            ? Destination.TARGETS : !IdeJobStore.active(state) ? Destination.FAILURE : null;
         if (target != null && present.test(target)) consumed = true;
     }
 }

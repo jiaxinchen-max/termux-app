@@ -7,6 +7,13 @@
     <string name="ide_linux_configure">Configure CMake</string>
     <string name="ide_linux_target">Executable target</string>
     <string name="ide_linux_select_target">Configure, then select a target</string>
+    <string name="ide_linux_choose_target">Choose an executable target</string>
+    <string name="ide_linux_target_required">Choose an executable target in the Build panel, then run again.</string>
+    <string name="ide_linux_no_targets">CMake configured successfully, but this project has no executable targets.</string>
+    <string name="ide_linux_target_changed">The selected CMake target no longer exists. Select a target again.</string>
+    <string name="ide_linux_target_invalid">The CMake target name is invalid.</string>
+    <string name="ide_linux_target_model_invalid">Cannot read this project’s CMake targets. Configure again and check the task log.</string>
+    <string name="ide_linux_needs_target">Choose a target</string>
     <string name="ide_linux_run">Run</string>
     <string name="ide_linux_stop">Stop</string>
     <string name="ide_linux_hide">Hide running program</string>

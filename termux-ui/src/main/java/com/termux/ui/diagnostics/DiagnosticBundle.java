@@ -98,6 +98,7 @@ public final class DiagnosticBundle {
             directory(zip, "state", components.getInstallDirectory(), Kind.PROPERTIES, 1, true);
             directory(zip, "tasks", components.getTasksDirectory(), Kind.PROPERTIES, 0, true);
             directory(zip, "install", new File(components.getRoot(), "logs"), Kind.LOG, 0, false);
+            directory(zip, "tasks", new File(components.getRoot(), "offline/tasks"), Kind.PROPERTIES, 0, true);
             directory(zip, "launch", new File(games.getRuntimeDirectory(), "preparation"), Kind.LOG, 0, false);
             directory(zip, "launch", games.getLaunchTasksDirectory(), Kind.PROPERTIES, 0, true);
             directory(zip, "launch", games.getLaunchEventsDirectory(), Kind.LOG, 0, false);

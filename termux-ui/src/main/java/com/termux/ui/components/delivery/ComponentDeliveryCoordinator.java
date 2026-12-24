@@ -54,6 +54,7 @@ public final class ComponentDeliveryCoordinator {
     }
 
     public ComponentTask execute(String taskId, ComponentTaskListener listener, boolean fresh) throws IOException {
+        if (isLocalTask(taskId)) throw new IOException("offline_retry_from_bundle_page");
         ComponentTask task = requiredTask(taskId);
         if (task.getState() == ComponentTaskState.INSTALLED ||
             task.getState() == ComponentTaskState.CANCELLED) {
@@ -80,6 +81,33 @@ public final class ComponentDeliveryCoordinator {
             return requiredTask(taskId);
         } finally {
             controls.remove(taskId, control);
+        }
+    }
+
+    public static boolean isLocalTask(String id) { return id != null && id.startsWith("offline."); }
+
+    /** No downloader, cache lookup, host activation or network fallback is reachable here. */
+    public InstalledComponent executeLocal(String taskId, File archive, DownloadControl control,
+            ComponentTaskListener listener) throws IOException {
+        if (!isLocalTask(taskId)) throw new IOException("offline_task_required");
+        ComponentTask task = requiredTask(taskId);
+        if (task.getState() != ComponentTaskState.QUEUED) throw new IOException("offline_new_child_required");
+        try {
+            transitionHostManagedTask(taskId, ComponentTaskState.VERIFYING, "", "", listener);
+            com.termux.ui.components.offline.OfflinePayloads.verify(archive, task.getExpectedSize(), task.getSha256(), () -> {
+                if (control.currentDecision() != DownloadControl.Decision.CONTINUE) throw new IOException("offline_cancelled");
+            });
+            ComponentTask verified = requiredTask(taskId).transition(ComponentTaskState.VERIFIED,
+                task.getExpectedSize(), "", "", "", "");
+            repository.save(verified);
+            notifyListener(listener, verified);
+            return installer.installLocal(requiredTask(taskId), archive, control, listener::onTaskUpdated);
+        } catch (IOException error) {
+            ComponentTask current = requiredTask(taskId);
+            if (!current.getState().isTerminal()) transitionHostManagedTask(taskId,
+                control.currentDecision() == DownloadControl.Decision.CONTINUE ? ComponentTaskState.FAILED : ComponentTaskState.CANCELLED,
+                "offline_local_install_failed", "Local component installation failed", listener);
+            throw error;
         }
     }
 
@@ -130,7 +158,7 @@ public final class ComponentDeliveryCoordinator {
     public List<String> recoverableTaskIds() throws IOException {
         List<String> result = new ArrayList<>();
         for (ComponentTask task : repository.list()) {
-            if (task.getState().shouldRecoverAutomatically()) result.add(task.getTaskId());
+            if (task.getState().shouldRecoverAutomatically() && !isLocalTask(task.getTaskId())) result.add(task.getTaskId());
         }
         return result;
     }

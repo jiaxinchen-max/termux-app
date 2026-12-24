@@ -495,6 +495,8 @@ public final class IdeBuildService extends Service {
             state.setProperty("message", cancelled ? getString(R.string.ide_state_cancelled)
                 : e instanceof IdeProjectModelStore.StaleModelException ? getString(com.termux.ui.R.string.ide_model_stale)
                 : e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+            if (!cancelled && e instanceof IdeLinuxProject.TargetException)
+                recordTargetFailure(state, (IdeLinuxProject.TargetException)e);
         } finally {
             boolean cleanupConfirmed=true;
             if(taskDirectory!=null&&new File(taskDirectory,"linux-supervised").isFile()
@@ -527,6 +529,8 @@ public final class IdeBuildService extends Service {
         IdeLinuxProject project = new IdeLinuxProject(workspace.project(name),debugging);
         IdeToolchain tools = new IdeToolchain(this);
         String action = state.getProperty("linuxAction", ""), target = state.getProperty("linuxTarget");
+        state.setProperty("linuxConfigureResult", "not_started");
+        appendTargetDiagnostics(state);
         String request = state.getProperty("linuxRequest");
         String mode=IdeLinuxRunMode.read(this,project,target);
         boolean console=IdeLinuxRunMode.CONSOLE.equals(mode);
@@ -596,7 +600,22 @@ public final class IdeBuildService extends Service {
         }
         IdeLinuxProject.Target built=project.profile==IdeLinuxProfile.JAVA
             ?IdeLinuxJavaBuild.execute(project,new File(tools.prefix,"bin/bash"),tools.gradlePreferences.installation(),javaArguments,action,commands,()->cancelled)
-            :IdeLinuxBuild.execute(project,new File(tools.prefix,"bin/cmake"),action,target,commands,()->cancelled);
+            :IdeLinuxBuild.execute(project,new File(tools.prefix,"bin/cmake"),action,target,commands,()->cancelled,
+                new IdeLinuxBuild.Observer() {
+                    public void configured(List<IdeLinuxProject.Target> targets) throws Exception {
+                        state.setProperty("linuxConfigureResult", "succeeded");
+                        state.setProperty("linuxTargetCount", Integer.toString(targets.size()));
+                        StringJoiner names = new StringJoiner(", ");
+                        for (int i = 0; i < Math.min(16, targets.size()); i++) names.add(targets.get(i).name);
+                        state.setProperty("linuxTargetNames", names.toString());
+                        state.setProperty("linuxTargetsTruncated", Boolean.toString(targets.size() > 16));
+                        resumeLinuxTask(state); appendTargetDiagnostics(state);
+                    }
+                    public void selected(IdeLinuxProject.Target selected) throws Exception {
+                        state.setProperty("linuxTarget", selected.name);
+                        resumeLinuxTask(state); appendTargetDiagnostics(state);
+                    }
+                });
         if(debugging) {
             if(cancelled)throw new InterruptedException();
             state.setProperty("linuxPhase","debugging");state.setProperty("linuxTarget",built.name);resumeLinuxTask(state);
@@ -633,6 +652,35 @@ public final class IdeBuildService extends Service {
             if (code != 0) throw new IOException("Linux program exited with code " + code + ". See task log.");
         } else state.setProperty("exit", "0");
         state.setProperty("state", "succeeded");
+    }
+
+    void recordTargetFailure(Properties state, IdeLinuxProject.TargetException failure) {
+        int message;
+        switch (failure.problem) {
+            case SELECTION_REQUIRED: message = R.string.ide_linux_target_required; break;
+            case NO_EXECUTABLES: message = R.string.ide_linux_no_targets; break;
+            case TARGET_CHANGED: message = R.string.ide_linux_target_changed; break;
+            case INVALID_NAME: message = R.string.ide_linux_target_invalid; break;
+            default: message = R.string.ide_linux_target_model_invalid;
+        }
+        state.setProperty("errorCode", failure.code());
+        if (failure.problem == IdeLinuxProject.TargetProblem.MODEL_INVALID
+                && !"succeeded".equals(state.getProperty("linuxConfigureResult")))
+            state.setProperty("linuxConfigureResult", "model_invalid");
+        state.setProperty("message", getString(message));
+        state.setProperty("state", failure.problem == IdeLinuxProject.TargetProblem.SELECTION_REQUIRED ? "needs-target" : "failed");
+        appendTargetDiagnostics(state);
+        if (failure.getCause() != null) appendTargetLog("CMake model: " + failure.getCause().getMessage());
+    }
+    private void appendTargetDiagnostics(Properties state) {
+        appendTargetLog(com.termux.ui.diagnostics.DiagnosticLog.summary(state));
+    }
+    private void appendTargetLog(String text) {
+        if (taskDirectory == null) return;
+        try (IdeToolingLog log = new IdeToolingLog(taskDirectory)) {
+            byte[] bytes = ("\n[IDE CMake]\n" + com.termux.ui.diagnostics.DiagnosticLog.clean(text) + "\n").getBytes(StandardCharsets.UTF_8);
+            log.write(bytes, bytes.length);
+        } catch (IOException ignored) { /* Diagnostic output cannot replace the task's actual result. */ }
     }
 
     private void prepareLinuxXServer(XServerTasks servers, XServerBackendType backend, String bash,

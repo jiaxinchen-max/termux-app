@@ -1,0 +1,28 @@
+{
+  "schema": "review_findings_v1",
+  "review_type": "PrePush_DirectSelfReview",
+  "findings": [],
+  "unresolved_must_fix": 0,
+  "baseline": "16e38dd2e0e2d168753d4bbbd665e776189e8aee",
+  "target_branch": "master-x11-submodule-tmp",
+  "authorization": "User_推送全部代码",
+  "implementation_hashes": "MatchBothVerifiedImplementations_DiagnosticLogMatchesNewerVerification",
+  "verification": {
+    "latest_java_regressions": 85,
+    "earlier_offline_java_regressions": 60,
+    "offline_python_tests": 5,
+    "full_bundle_components_verified": 85,
+    "latest_local_apk": "Passed",
+    "strict_gate": "Unavailable"
+  },
+  "submodules": "AllSevenDirtyWorktreesExactlyGeneratedByTrackedBuildPatches_NoSourceDeltaToCommit",
+  "excluded_generated_files": [
+    "**/__pycache__/**",
+    "historical device logs/screenshots and build evidence not source"
+  ],
+  "limitations": [
+    "Device acceptance pending",
+    "Original user project not provided",
+    "No product documentation finalization or archive"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "change_id": "fix-imported-cmake-run-target-selection",
+  "baseline": "16e38dd2e0e2d168753d4bbbd665e776189e8aee",
+  "working_branch": "detached_HEAD_at_master-x11-submodule-tmp",
+  "stage": "AwaitingUserAcceptance",
+  "approval": {
+    "investigation": "Authorized_User_BugReport",
+    "planning": "Approved_User_批准",
+    "implementation": "Authorized_ApprovedPlan",
+    "git": "Authorized_User_推送全部代码",
+    "publication": "NotAuthorized",
+    "device_installation": "NotAuthorized_ThisChange",
+    "archive": "NotAuthorized"
+  },
+  "api_docs": {
+    "status": "N/A",
+    "reason": "仅本地 CMake 目标选择、面板刷新和诊断，无 HTTP 契约变化。"
+  },
+  "product_docs": {
+    "status": "Required",
+    "documents": [
+      "docs/product/android-development.md"
+    ],
+    "planned_knowledge": "导入 CMake 工程首次运行、单/多/零目标及配置后刷新。",
+    "consistency": {
+      "status": "Pending",
+      "evidence": ".harness/runs/fix-imported-cmake-run-target-selection/product-consistency-evidence.json",
+      "findings": ".harness/runs/fix-imported-cmake-run-target-selection/product-consistency-findings.yaml"
+    }
+  },
+  "protected_paths": {
+    "status": "PolicyInventoryUnavailable",
+    "scope": "IDE Java、字符串、必要诊断及测试，不涉及 Manifest、权限、签名、依赖。",
+    "impact": "运行前选择与诊断变化，不修改用户源码。",
+    "rollback": "撤销本次 IDE 选择/刷新/诊断，不删除项目。",
+    "verification": "聚焦目标/回调/取消、本地 APK 及设备验证。",
+    "approval": "如发现受保护路径需求须先批准。"
+  },
+  "strict_gate": {
+    "status": "Unavailable",
+    "reason": "缺少规定 Harness 引导、verify.sh 和 OpenSpec CLI。"
+  },
+  "verification": {
+    "investigation": "Passed_ControlledReproduction",
+    "repair": "Passed_85Regressions_RealCMake_LocalArm64Apk",
+    "device": "Pending_UserManualInstallationAndOriginalProjectValidation",
+    "evidence": ".harness/runs/fix-imported-cmake-run-target-selection/verification.json",
+    "apk": "/home/user/workspace/artifacts/fix-imported-cmake-run-target-selection/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "apk_sha256": "716c05dc0e9971c2a0113d35e1def17df0260b5741be301dbebc6d9bb0e84d91"
+  },
+  "uncertainty": [
+    "用户项目实际目标数量和名称未包含在诊断包里，具体分支待核实。"
+  ]
+}

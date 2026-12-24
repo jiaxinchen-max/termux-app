@@ -137,6 +137,7 @@ public final class RootfsBackupForegroundService extends Service {
 
     private void prepareAndStart(RootfsBackupTask task) throws Exception {
         synchronized (com.termux.ui.wine.runtime.RuntimeEditingStop.LOCK) {
+            com.termux.ui.components.offline.OfflineBundleLease.requireAvailable(getFilesDir());
             com.termux.ui.components.install.WineComponentCleanup.requireAvailable(getFilesDir());
             ExternalBackupLocation.requireArchive(new File(task.getArchivePath()));
             com.termux.ui.wine.api.WineCDriveBackupTasks.requireAvailable(getFilesDir());

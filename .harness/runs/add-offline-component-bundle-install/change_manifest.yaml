@@ -1,0 +1,83 @@
+change_id: add-offline-component-bundle-install
+baseline: 16e38dd2e0e2d168753d4bbbd665e776189e8aee
+working_branch: detached_HEAD_at_master-x11-submodule-tmp
+stage: UserValidation
+approval:
+  planning: Approved_User_适配_7z包_完整保留原始组件
+  implementation: Authorized_ApprovedScope
+  git: Authorized_User_推送全部代码
+  publication: NotAuthorized
+  device_installation: NotAuthorized
+  archive: NotAuthorized
+  artifact_preparation: Authorized_User_编译机下载压缩_使用指定代理
+  compression: Authorized_User_保留全部原文件_不得去重_加强压缩
+api_docs:
+  status: N/A
+  reason: 本地 7z/ZIP/ZIP64 导入、安装编排和主机打包工具，不新增或修改 HTTP API 契约。
+product_docs:
+  status: Required
+  documents:
+  - docs/product/component-management.md
+  planned_knowledge: 用户验收后记录离线包入口、运行索引范围、工具与空间要求、全量/子集格式、批量安装与按需激活、失败恢复和生效方式。
+  consistency:
+    status: Pending
+    evidence: .harness/runs/add-offline-component-bundle-install/product-consistency-evidence.json
+    findings: .harness/runs/add-offline-component-bundle-install/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable
+  planned_scope: termux-ui 组件交付/安装/Service/设置/日志、聚焦测试及 tools/components 新打包脚本；优先复用现有前台服务，不计划改
+    Manifest/签名/CI。
+  impact: 新增离线文件入口与批次状态；显式本地安装策略不激活当前运行组件，在线默认行为保留。
+  rollback: 撤销本次功能代码和新任务入口；保留已成功提交的普通组件，不删除游戏或容器。
+  verification: 可信索引、ZIP64、空间/工具、无网络、取消/失败/重启、互斥、在线激活、三后端和方向布局测试。
+  approval: 尚待方案确认；如触达 Manifest/签名/CI 等高风险路径或发现受保护规则，补齐专项批准后再改。
+strict_gate:
+  status: Unavailable
+  reason: 缺少 .harness 引导/规则、verify.sh、OpenSpec CLI 和基线 openspec/specs；未执行 strict-run。
+planning_review:
+  status: APPROVED_DirectSelfReview_UserConfirmationPending
+  method: direct_self_review
+  evidence: .harness/runs/add-offline-component-bundle-install/planning-review.md
+  findings: .harness/runs/add-offline-component-bundle-install/planning-review-findings.yaml
+  unresolved_must_fix: 0
+implementation:
+  status: Complete_ApprovedScope
+  source_hashes: /home/user/workspace/task-state/add-offline-component-bundle-install/source-hashes.json
+  code_review: .harness/runs/add-offline-component-bundle-install/code-review-findings.yaml
+verification:
+  status: Passed_FocusedHostTestsAndLocalAPK_DevicePending
+  java_tests: 60
+  python_tests: 5
+  full_7z_components_verified: 85
+  proof: /home/user/workspace/task-state/add-offline-component-bundle-install/delivery-verification.json
+  device: Pending_UserManualInstall
+  strict_gate: Unavailable
+inventory: .harness/runs/add-offline-component-bundle-install/source-inventory.json
+updated_at_utc: '2026-12-24T13:29:48.358295+00:00'
+artifact_preparation:
+  status: Complete_Verified
+  host: 120.24.191.156
+  ssh_port: 6013
+  directory: /home/builder/offline-components/20261224
+  output: /home/builder/offline-components/20261224/termux-components-offline-all-20261224.zip
+  source: Current_APK_Pinned_RuntimeCatalog
+  component_count: 85
+  proxy_enabled: true
+  app_implementation: Complete_LocalAPKBuilt
+  git: NotPerformed
+  result: .harness/runs/add-offline-component-bundle-install/remote-bundle-result.json
+  bytes: 2017244269
+  sha256: 487bfe3647334ec0746ee3d50c4e1cc820b796e058b7a69d62946ed9d57c5419
+  verified_components: 85
+  all_payloads_reverified_from_zip: true
+  alternative_compression:
+    status: Verified
+    result: .harness/runs/add-offline-component-bundle-install/remote-compression-result.json
+    format: 7z_LZMA2_Ultra_Solid_256MiB
+    output: /home/builder/offline-components/20261224/termux-components-offline-all-20261224.7z
+    bytes: 1973413789
+    sha256: 74ca0b08b674223c76c39e08d6e84ea557af525e3972fd1341a25dde2636f082
+    percent_saved_vs_zip: 2.17279
+    all_original_files_preserved: true
+    deduplication: false
+    all_extracted_payloads_match_pinned_sha256: true

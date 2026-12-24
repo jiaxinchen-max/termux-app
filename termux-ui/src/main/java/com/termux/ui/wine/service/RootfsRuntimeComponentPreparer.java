@@ -109,6 +109,7 @@ final class RootfsRuntimeComponentPreparer {
 
         ComponentTask reusable = rebuildBase ? findBuildTask(descriptor, tasks.list())
             : findReusableTask(descriptor, tasks.list());
+        if (rebuildBase && reusable == null && isCurrentOfflineInstallation(descriptor)) return;
         String taskId;
         if (reusable == null) {
             taskId = commands.enqueue(descriptor.getId());
@@ -133,6 +134,19 @@ final class RootfsRuntimeComponentPreparer {
         waitForTask(descriptor, taskId);
     }
 
+    /** A locally imported current image is already this build's pinned source; no download is needed. */
+    private boolean isCurrentOfflineInstallation(ComponentDescriptor descriptor) throws IOException {
+        InstalledComponent active = installations.read(descriptor.getId()).getActive().orElse(null);
+        if (active == null || active.getVersion() != descriptor.getVersion() || !active.getSha256().equals(descriptor.getSha256()) || !isInstalled(descriptor)) return false;
+        for (ComponentTask task : tasks.list()) {
+            if (com.termux.ui.components.delivery.ComponentDeliveryCoordinator.isLocalTask(task.getTaskId()) &&
+                    task.getState() == ComponentTaskState.INSTALLED && task.getPackageName().equals(descriptor.getId()) &&
+                    task.getVersion() == descriptor.getVersion() && task.getSha256().equals(descriptor.getSha256()) &&
+                    active.getDirectory().getName().endsWith("-" + task.getTaskId())) return true;
+        }
+        return false;
+    }
+
     private ComponentTask findBuildTask(ComponentDescriptor descriptor,
                                          List<ComponentTask> candidates) {
         for (ComponentTask task : candidates) {
@@ -147,7 +161,8 @@ final class RootfsRuntimeComponentPreparer {
                                            List<ComponentTask> candidates) {
         ComponentTask best = null;
         for (ComponentTask task : candidates) {
-            if (!task.getPackageName().equals(descriptor.getId()) ||
+            if (com.termux.ui.components.delivery.ComponentDeliveryCoordinator.isLocalTask(task.getTaskId()) ||
+                !task.getPackageName().equals(descriptor.getId()) ||
                 task.getVersion() != descriptor.getVersion() ||
                 task.getState() == ComponentTaskState.CANCELLED ||
                 task.getState() == ComponentTaskState.INSTALLED) {
