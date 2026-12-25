@@ -47,13 +47,44 @@ public class OfflineBundleCleanupTest {
         OfflineBundleRunner.clearIdle(app);
         assertFalse(store.hasTemporaryFiles()); assertTrue(installed.isFile()); assertTrue(source.isFile());
     }
-    @Test public void readySelectionRequiresExplicitClearAndRemainsIntact() throws Exception {
+    @Test public void readySelectionSurvivesRecoveryButNewSourceAutomaticallyReplacesIt() throws Exception {
         OfflineBundleStore.Job job = store.create(); job.phase = OfflineBundleStore.Phase.READY;
-        job.selected.add("glibc_box64_0.4.4"); store.save(job); write(new File(store.work(job.id), "partial.archive"), "snapshot");
-        reject(() -> OfflineBundleRunner.prepare(app), "offline_clear_previous_first");
-        assertTrue(new File(store.work(job.id), "partial.archive").isFile()); assertEquals(job.selected, store.load(job.id).selected);
-        OfflineBundleRunner.clearIdle(app); assertNull(store.latest()); assertFalse(store.hasTemporaryFiles());
-        OfflineBundleStore.Job next = OfflineBundleRunner.prepare(app); OfflineBundleRunner.release(next.id);
+        job.selected.add("glibc_box64_0.4.4"); store.save(job);
+        File old = write(new File(store.work(job.id), "catalog/bundle.json"), "catalog");
+        OfflineBundleRunner.recoverIdle(app);
+        assertTrue(old.isFile()); assertEquals(job.selected, store.load(job.id).selected);
+        OfflineBundleStore.Job next = OfflineBundleRunner.prepare(app);
+        assertFalse(old.exists()); assertNotEquals(job.id, next.id);
+        OfflineBundleRunner.release(next.id);
+    }
+    @Test public void interruptedRecoveryRetainsResultAndReclaimsWorkWithoutResuming() throws Exception {
+        OfflineBundleStore.Job job=store.create(); job.phase=OfflineBundleStore.Phase.INSTALLING;
+        OfflineBundleStore.Item done=new OfflineBundleStore.Item("one","One");done.phase=OfflineBundleStore.ItemPhase.COMPLETE;
+        OfflineBundleStore.Item pending=new OfflineBundleStore.Item("two","Two");pending.phase=OfflineBundleStore.ItemPhase.INSTALLING;
+        job.items.put(done.id,done);job.items.put(pending.id,pending);job.component=pending.id;job.completed=1;job.total=2;
+        store.save(job);write(new File(store.work(job.id),"partial.archive"),"partial");
+        OfflineBundleRunner.recoverIdle(app);OfflineBundleStore.Job result=store.load(job.id);
+        assertEquals(OfflineBundleStore.Phase.INTERRUPTED,result.phase);assertEquals(OfflineBundleStore.Cleanup.COMPLETE,result.cleanup);
+        assertEquals(OfflineBundleStore.ItemPhase.COMPLETE,result.items.get("one").phase);
+        assertEquals(OfflineBundleStore.ItemPhase.CANCELLED,result.items.get("two").phase);
+        assertFalse(store.work(job.id).exists());assertFalse(store.hasTemporaryFiles());
+        OfflineBundleRunner.recoverIdle(app);assertEquals(job.id,store.latest().id);
+    }
+    @Test public void cleanupFailureKeepsOriginalErrorAndRetriesWhenLeaseBecomesAvailable() throws Exception {
+        OfflineBundleStore.Job job=store.create();job.phase=OfflineBundleStore.Phase.FAILED;job.error="offline_payload_sha256:one";store.save(job);
+        File temporary=write(new File(store.work(job.id),"partial.archive"),"partial");
+        try(OfflineBundleLease ignored=OfflineBundleLease.acquire(app.getFilesDir())) {
+            OfflineBundleRunner.recoverIdle(app);OfflineBundleStore.Job result=store.load(job.id);
+            assertEquals(job.error,result.error);assertEquals(OfflineBundleStore.Cleanup.FAILED,result.cleanup);
+            assertEquals("offline_cleanup_failed",result.cleanupError);assertTrue(temporary.isFile());
+        }
+        OfflineBundleRunner.recoverIdle(app);OfflineBundleStore.Job result=store.load(job.id);
+        assertEquals(job.error,result.error);assertEquals(OfflineBundleStore.Cleanup.COMPLETE,result.cleanup);assertFalse(temporary.exists());
+    }
+    @Test public void recoveryDoesNotTouchQueuedBatch() throws Exception {
+        OfflineBundleStore.Job job=OfflineBundleRunner.prepare(app);File keep=write(new File(store.work(job.id),"queued"),"keep");
+        OfflineBundleRunner.recoverIdle(app);assertTrue(keep.isFile());assertTrue(OfflineBundleRunner.active(job.id));
+        OfflineBundleRunner.release(job.id);
     }
     @Test public void interruptedOrFailedCurrentTaskCanBeReplaced() throws Exception {
         for (OfflineBundleStore.Phase phase : new OfflineBundleStore.Phase[]{OfflineBundleStore.Phase.VERIFYING, OfflineBundleStore.Phase.FAILED}) {
@@ -120,6 +151,7 @@ public class OfflineBundleCleanupTest {
         OfflineBundleStore.Job failed = store.latest();
         assertEquals(OfflineBundleStore.Phase.FAILED, failed.phase);
         assertFalse(OfflineBundleRunner.active(failed.id));
+        assertEquals(OfflineBundleStore.Cleanup.COMPLETE, failed.cleanup);assertFalse(store.work(failed.id).exists());
         OfflineBundleStore.Job next = OfflineBundleRunner.prepare(app);
         assertFalse(store.work(failed.id).exists()); OfflineBundleRunner.release(next.id);
     }

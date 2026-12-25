@@ -72,7 +72,8 @@ if [ "$CASE" = publish-failure ] && [ "$1" = "$SCRATCH" ]; then exit 1; fi
 if [ "$CASE" = receipt-failure ]; then case "$1" in *.recipe.tmp) exit 1 ;; esac; fi
 exec /bin/mv "$@"
 ''',True)
-                write(host/'bin/pkg','#!/bin/sh\nexit 99\n',True)
+                write(host/'bin/pkg','#!/bin/sh\necho network-called > "$PREFIX/network-called"\nexit 99\n',True)
+                if case=='offline-missing-host':(host/'bin/dbus-daemon').unlink()
                 for name in ('rootfs_script_common.sh','proot_component_bindings.sh','proot_turnip_runtime.sh','zink_runtime.sh'):shutil.copy2(ASSETS/name,runtime/name)
                 write(runtime/'warmup.sh','''resolve_rootfs_translator() { RUNTIME_TRANSLATOR=hangover; }
 prebuilt_prefix_supported() { return 0; }
@@ -80,7 +81,7 @@ prepare_external_prefix_template() { :; }
 warmup_rootfs_prefix() { mkdir -p "$PREFIX_PATH/.games-runtime"; }
 require_external_prepared_prefix() { :; }
 ''')
-                values={'taskId':'task','packageName':'ubuntu-26.04-games-rootfs','version':'13','recipeSha256':identity,'containerId':'container','containerName':'container','buildContext':runtime/'setup/staging/task','recipeDirectory':recipe,'eventsPath':runtime/'setup/events/task.jsonl','logPath':runtime/'setup/logs/task.log','baseOnly':'false' if case in ('reuse','changed','recipe-update','wrong-image','damaged-image','old-base') else 'true','winePrefixDirectory':front/'wine/test/prefix','homeDirectory':front/'wine/test/home','winePackage':'rootfs_hangover_11.16','prefixWarmupScript':runtime/'warmup.sh','runtimeTranslator':'hangover','box64ComponentId':''}
+                values={'taskId':'task','packageName':'ubuntu-26.04-games-rootfs','version':'13','recipeSha256':identity,'containerId':'container','containerName':'container','buildContext':runtime/'setup/staging/task','recipeDirectory':recipe,'eventsPath':runtime/'setup/events/task.jsonl','logPath':runtime/'setup/logs/task.log','offlineOnly':'true' if case.startswith('offline-') else 'false','baseOnly':'false' if case in ('reuse','changed','recipe-update','wrong-image','damaged-image','old-base') else 'true','winePrefixDirectory':front/'wine/test/prefix','homeDirectory':front/'wine/test/home','winePackage':'rootfs_hangover_11.16','prefixWarmupScript':runtime/'warmup.sh','runtimeTranslator':'hangover','box64ComponentId':''}
                 lines=['schemaVersion=4']+[k+'='+base64.b64encode(str(v).encode()).decode() for k,v in values.items()]+['componentCount=1','component.0.id='+base64.b64encode(fixture.m.IMAGE_ID.encode()).decode(),'component.0.directory='+base64.b64encode(str(component).encode()).decode(),'bindingCount=0']
                 specpath=runtime/'setup/specs/task.setupspec';write(specpath,'\n'.join(lines)+'\n')
                 command=['sh',str(ASSETS/'setup_rootfs_runtime.sh'),str(specpath)]
@@ -102,7 +103,7 @@ require_external_prepared_prefix() { :; }
                 log=(runtime/'setup/logs/task.log').read_text() if (runtime/'setup/logs/task.log').exists() else ''
                 # Identity/digest gates were removed before this storage change: an existing
                 # structurally usable image is reused without comparing recipe or file hashes.
-                if case in ('fresh','explicit','readonly','interrupted','reuse','recipe-update','changed','wrong-image','damaged-image'):
+                if case in ('fresh','offline-ready','explicit','readonly','interrupted','reuse','recipe-update','changed','wrong-image','damaged-image'):
                     self.assertEqual(result.returncode,0,result.stderr[-1500:]+log);self.assertTrue((shared/'rootfs/etc/wine-image-install.json').exists());self.assertEqual((cache/'wine-rootfs-base.recipe').read_text().strip(),'b'*64 if case=='changed' else ('a'*64 if case=='recipe-update' else identity));self.assertFalse(shared.with_name(shared.name+'.previous').exists())
                     if case in ('reuse','recipe-update','changed','wrong-image','damaged-image'):
                         self.assertNotIn('Extracting',log)
@@ -116,17 +117,20 @@ require_external_prepared_prefix() { :; }
                         self.assertFalse((shared/'rootfs/readonly/old-only').exists())
                 else:
                     self.assertNotEqual(result.returncode,0,result.stderr+log)
-                    if case in ('bad-package','unowned','old-base'):
+                    if case in ('bad-package','unowned','old-base','offline-missing-host'):
                         self.assertEqual((shared/'rootfs/old-environment').read_text(),'keep')
                         self.assertEqual((cache/'wine-rootfs-base.recipe').read_text().strip(),identity)
                     else:
                         self.assertFalse((shared/'rootfs/old-environment').exists())
                         self.assertFalse((cache/'wine-rootfs-base.recipe').exists())
                     if case=='unowned':self.assertEqual((scratch/'do-not-delete').read_text(),'user-data')
+                if case.startswith('offline-'):
+                    self.assertFalse((host/'network-called').exists())
+                    if case=='offline-missing-host':self.assertIn('rootfs_offline_host_dependencies_missing',log)
                 self.assertEqual((front/'wine/existing/prefix/drive_c/game.save').read_text(),'save-data')
                 self.assertNotIn('apt-get',log);self.assertNotIn('proot-distro install',log)
             finally:seed.doCleanups()
 
-for case in ('fresh','explicit','readonly','reuse','recipe-update','wrong-image','damaged-image','changed','bad-package','interrupted','unowned','locale-failure','publish-failure','receipt-failure','cancel','old-base'):
+for case in ('fresh','offline-ready','offline-missing-host','explicit','readonly','reuse','recipe-update','wrong-image','damaged-image','changed','bad-package','interrupted','unowned','locale-failure','publish-failure','receipt-failure','cancel','old-base'):
     setattr(StagingTests,'test_'+case.replace('-','_'),lambda self,c=case:self.run_case(c))
 if __name__=='__main__':unittest.main()

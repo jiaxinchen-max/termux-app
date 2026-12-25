@@ -101,6 +101,7 @@ public class WineComponentCleanupTest {
             File template = new File(new ComponentStoragePaths(files, downloads).getInstallDirectory(),
                 WineComponentCleanup.componentIds(wine).get(1) + "/versions/v1/delta.tgz"); write(template);
             File hashedCache = new File(paths.getTemplateArchiveCacheDirectory(), "v11/unknown-hash/prefix.tar.gz"); write(hashedCache);
+            File sharedRecipe = new File(paths.getTemplateArchiveCacheDirectory(), "wine-rootfs-base.recipe"); write(sharedRecipe, "verified-shared-image");
             File other = paths.getContainerPrefixDirectory("other", GameRuntimeBackendType.ROOTFS_PROOT);
             write(new File(other, ".games-runtime/runtime"), "rootfs|rootfs_wine_other");
             File rootfs = new File(paths.getSharedRootfsDirectory(), "usr/bin/wine"); write(rootfs);
@@ -108,6 +109,7 @@ public class WineComponentCleanupTest {
             new ComponentMaintenance(files, downloads).uninstall(wine);
             for (File f : new File[]{prefix, home, binding, template, hashedCache}) assertFalse(f.toString(), f.exists());
             assertTrue(rootfs.exists()); assertTrue(externalGame.exists()); assertTrue(other.exists());
+            assertEquals("verified-shared-image", new String(Files.readAllBytes(sharedRecipe.toPath()), StandardCharsets.UTF_8));
         }
     }
 
@@ -134,11 +136,13 @@ public class WineComponentCleanupTest {
             FileCustomRuntimeComponentRepository registry = new FileCustomRuntimeComponentRepository(paths.getCustomRuntimeComponentsDirectory());
             registry.save(component);
             File payload = com.termux.ui.data.CustomComponentInstallation.directory(paths, component); write(new File(payload, "bin/wine"));
+            File sharedRecipe = new File(paths.getTemplateArchiveCacheDirectory(), "wine-rootfs-base.recipe"); write(sharedRecipe);
             File prefix = paths.getContainerPrefixDirectory("custom", backend, wine);
             write(new File(prefix, ".games-runtime/runtime"), "custom|" + wine);
             write(new File(prefix, "drive_c/old-dependency.dll"));
             new ComponentMaintenance(files, new File(files, "downloads")).uninstall(wine);
             assertFalse(payload.exists()); assertFalse(prefix.exists()); assertTrue(registry.find(wine).isPresent());
+            assertTrue(sharedRecipe.isFile());
         }
     }
 

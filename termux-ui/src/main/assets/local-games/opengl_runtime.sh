@@ -7,7 +7,7 @@ opengl_is_client() {
 opengl_is_wined3d() {
     case "$1" in shared-wined3d-10.0|shared-wined3d-8.20|shared-wined3d-8.0.2|shared-wined3d-7.21|shared-wined3d-7.8|shared-wined3d-7.2|shared-wined3d-4.21|shared-wined3d-4.13) return 0 ;; *) return 1 ;; esac
 }
-opengl_error() { printf 'ERROR: %s\n' "$*" >&2; return 1; }
+opengl_error() { if command -v graphics_record_failure >/dev/null 2>&1; then graphics_record_failure "${1%%[:;]*}"; fi; printf 'ERROR: %s\n' "$*" >&2; return 1; }
 
 # Check both architectures before modifying the prefix. Publication also verifies PE headers.
 opengl_require_dll_pair() {

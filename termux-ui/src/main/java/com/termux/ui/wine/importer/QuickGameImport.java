@@ -69,6 +69,13 @@ public final class QuickGameImport {
     static String createConfiguration(GameRepository games, RuntimeProfileRepository profiles,
             GameContainerRepository containers, String rootUri, String executable,
             GameRuntimeBackendType backend) throws IOException {
+        return createConfiguration(games, profiles, containers, rootUri, executable, backend,
+            com.termux.ui.wine.runtime.WineDevicePlatform.current());
+    }
+
+    static String createConfiguration(GameRepository games, RuntimeProfileRepository profiles,
+            GameContainerRepository containers, String rootUri, String executable,
+            GameRuntimeBackendType backend, com.termux.ui.wine.runtime.WineDevicePlatform platform) throws IOException {
         if (backend == null) throw new IllegalArgumentException("runtimeBackendRequired");
         if (Game.WINE_FILE_BROWSER.equals(executable) && backend != GameRuntimeBackendType.ROOTFS_PROOT)
             throw new IllegalArgumentException("proot_container_required");
@@ -76,7 +83,7 @@ public final class QuickGameImport {
         String id = UUID.randomUUID().toString();
         Game game = new Game(id, defaultGameName(executable), rootUri, executable, ".",
             Collections.emptyList(), "", 0);
-        RuntimeProfile profile = RuntimeProfilePresets.create(id, RuntimeProfilePreset.RECOMMENDED);
+        RuntimeProfile profile = RuntimeProfilePresets.create(id, RuntimeProfilePreset.RECOMMENDED, platform);
         switch (backend) {
             case GLIBC_TERMUX_BOX:
                 // Native configurations keep their own launch settings and share the existing
@@ -84,8 +91,9 @@ public final class QuickGameImport {
                 break;
             case ROOTFS_PROOT:
                 String containerId = "container-" + UUID.randomUUID();
-                profile = new RuntimeProfile(id, "rootfs_hangover_11.16", "rootfs-llvmpipe",
-                    "rootfs-wined3d", "pulseaudio", profile.getResolution(), profile.getBox64Preset(),
+                profile = new RuntimeProfile(id, "rootfs_hangover_11.16", profile.getGraphicsDriver(),
+                    "wined3d".equals(profile.getDxWrapper()) ? "rootfs-wined3d" : profile.getDxWrapper(),
+                    "pulseaudio", profile.getResolution(), profile.getBox64Preset(),
                     profile.getEnvironment(), profile.getInputProfileId(), profile.getLaunchExecutionMode(),
                     profile.getComponentVersions(), backend, GameContainer.ROOTFS_RUNTIME_PACKAGE,
                     containerId);

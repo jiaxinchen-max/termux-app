@@ -28,9 +28,19 @@ public class RootfsSetupSpecCodecTest {
         assertEquals("schemaVersion=4", lines.get(0));
         assertTrue(lines.contains("componentCount=1"));
         assertTrue(lines.contains("bindingCount=0"));
+        assertTrue(lines.contains("offlineOnly="+Base64Text.encode("false".getBytes(StandardCharsets.UTF_8))));
         String expected = "buildContext=" + Base64Text.encode(root.getCanonicalPath().getBytes(StandardCharsets.UTF_8));
         assertTrue(lines.contains(expected));
         assertFalse(lines.stream().anyMatch(line -> line.contains("$'")));
+    }
+    @Test public void offlineDeploymentPolicyIsPartOfTheEncodedScriptSpec() throws Exception {
+        File root=temp.newFolder("offline");File spec=new File(root,"setup");
+        RuntimeSetupTask task=new RuntimeSetupTask("task","ubuntu-26.04-games-rootfs",13,
+            String.join("",Collections.nCopies(64,"a")),"rootfs_ubuntu2604_hangover_pdb2_minimal",
+            "offline-base","offline-base",true,true,com.termux.ui.wine.domain.RuntimeSetupTaskState.QUEUED,"",0,0);
+        new RootfsSetupSpecCodec().write(spec,task,root,Collections.singletonMap("rootfs_ubuntu2604_hangover_pdb2_minimal",root),
+            root,root,root,"",null,null,root,"","",Collections.emptyList());
+        assertTrue(Files.readAllLines(spec.toPath()).contains("offlineOnly="+Base64Text.encode("true".getBytes(StandardCharsets.UTF_8))));
     }
     @Test public void originalOverloadStillWritesOldSnapshotWithoutNewFields() throws Exception {
         File root = temp.newFolder("legacy");

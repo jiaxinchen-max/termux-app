@@ -215,6 +215,32 @@ public class DxvkMenuViewTest {
         }
     }
 
+    @Test public void maliDefaultsExposeZinkInTheGraphicsMenuWithoutLaunchingAnotherActivity() throws Exception {
+        String id = "mali-menu";
+        GameStoragePaths paths = new GameStoragePaths(host.get().getFilesDir());
+        new FileGameRepository(paths.getLibraryDirectory()).save(new Game(id, "Mali menu",
+            host.get().getFilesDir().toURI().toString(), "game.exe", ".", Collections.emptyList(), "", 0));
+        new FileRuntimeProfileRepository(paths.getProfilesDirectory()).save(RuntimeProfilePresets.create(id,
+            RuntimeProfilePreset.RECOMMENDED, com.termux.ui.wine.runtime.WineDevicePlatform.MALI));
+        options = new GameRuntimeOptionsView(host.get(), id, new GameRuntimeOptionsView.Listener() {
+            public void onRuntimeOptionsClosed() { }
+            public void onRuntimeOptionsSaved(String saved, boolean rootfs) { }
+        });
+        host.get().setContentView(options);
+        settle(options);
+        ReflectionHelpers.callInstanceMethod(options, "renderGraphicsFamily");
+        View row = find(options, host.get().getString(R.string.component_zink_opengl));
+        assertNotNull(row);
+        while (!row.isClickable()) row = (View) row.getParent();
+        row.performClick();
+        Object browser = ReflectionHelpers.getField(options, "componentBrowser");
+        assertNotNull(browser);
+        settle(browser);
+        assertNull(Shadows.shadowOf(host.get()).getNextStartedActivity());
+        assertEquals(VortekComponents.ID, options.getProfileForSave().getGraphicsDriver());
+        assertEquals(ZinkComponents.DEFAULT_ID, ZinkComponents.selected(options.getProfileForSave()));
+    }
+
     private void openVkd3d(String current) throws Exception {
         Intent intent = RuntimeComponentVersionsActivity.createSelectIntent(host.get(), CustomRuntimeComponent.Kind.VKD3D,
             GameRuntimeBackendType.GLIBC_TERMUX_BOX, current, null);

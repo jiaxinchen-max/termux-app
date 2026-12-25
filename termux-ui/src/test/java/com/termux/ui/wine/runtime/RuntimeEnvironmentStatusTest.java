@@ -234,6 +234,21 @@ public class RuntimeEnvironmentStatusTest {
             new RuntimeEnvironmentStatus(paths).rootfsState());
     }
 
+    @Test public void missingOrMismatchedImageReceiptsAreNotReady() throws Exception {
+        GameStoragePaths paths = new GameStoragePaths(temporary.newFolder("files-missing-recipe"));
+        File root = createCompleteSharedRootfs(paths);
+        File recipe = new File(paths.getTemplateArchiveCacheDirectory(), "wine-rootfs-base.recipe");
+        byte[] original = java.nio.file.Files.readAllBytes(recipe.toPath());
+        assertTrue(recipe.delete());
+        assertEquals(RuntimeReadinessState.INCOMPLETE, new RuntimeEnvironmentStatus(paths).rootfsState());
+        java.nio.file.Files.write(recipe.toPath(), (String.join("", Collections.nCopies(64,"b"))+"\n").getBytes());
+        assertEquals(RuntimeReadinessState.INCOMPLETE, new RuntimeEnvironmentStatus(paths).rootfsState());
+        java.nio.file.Files.write(recipe.toPath(), original);
+        assertEquals(RuntimeReadinessState.READY, new RuntimeEnvironmentStatus(paths).rootfsState());
+        assertTrue(new File(root,"etc/wine-image-install.json").delete());
+        assertEquals(RuntimeReadinessState.INCOMPLETE, new RuntimeEnvironmentStatus(paths).rootfsState());
+    }
+
     @Test
     public void rootfsIncompleteAfterImageWasRemoved() throws Exception {
         GameStoragePaths paths = new GameStoragePaths(temporary.newFolder("files-removed"));
@@ -266,6 +281,12 @@ public class RuntimeEnvironmentStatusTest {
         File manifest = new File(root, "etc/wine-runtime.properties");
         assertTrue(manifest.getParentFile().mkdirs());
         java.nio.file.Files.write(manifest.toPath(), "schemaVersion=3\nlayout=external-components-v1\nbaseImage=ubuntu:resolute\nrecipeVersion=13\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        String sha = String.join("", Collections.nCopies(64, "a"));
+        File recipe = new File(paths.getTemplateArchiveCacheDirectory(), "wine-rootfs-base.recipe");
+        assertTrue(recipe.getParentFile().mkdirs());
+        java.nio.file.Files.write(recipe.toPath(), (sha + "\n").getBytes());
+        java.nio.file.Files.write(new File(root, "etc/wine-image-install.json").toPath(),
+            ("{\"schemaVersion\":1,\"imageSha256\":\""+sha+"\",\"manifestSha256\":\""+sha+"\",\"recipeSha256\":\""+sha+"\"}").getBytes());
         assertTrue(new File(root, "mnt/games/game").mkdirs());
         assertTrue(new File(root, "mnt/games/prefix").mkdirs());
         return root;

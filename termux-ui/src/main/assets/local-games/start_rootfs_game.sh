@@ -621,15 +621,15 @@ case "$GRAPHICS_DRIVER" in
         ;;
     native-turnip-*|custom-turnip-*)
         proot_configure_turnip >> "$LOG_PATH" 2>&1 || terminal_failure rootfs_turnip_payload_invalid null true
-        if [ "${ZINK_RUNTIME_ENABLED:-0}" = 1 ]; then
-            (proot_probe_zink_dependencies "$ROOTFS_CANONICAL" "/opt/games-runtime/$GAMES_ZINK_COMPONENT_ID") \
-                >> "$LOG_PATH" 2>&1 || terminal_failure zink_dependencies_missing null true
-        fi
         ( proot_probe_turnip_dependencies "$ROOTFS_CANONICAL" "/opt/games-runtime/$GRAPHICS_DRIVER/lib" ) \
             >> "$LOG_PATH" 2>&1 || terminal_failure rootfs_turnip_dependencies_missing null true
         ;;
     *) terminal_failure renderer_unsupported null true ;;
 esac
+if [ "${ZINK_RUNTIME_ENABLED:-0}" = 1 ]; then
+    (proot_probe_zink_dependencies "$ROOTFS_CANONICAL" "/opt/games-runtime/$GAMES_ZINK_COMPONENT_ID") \
+        >> "$LOG_PATH" 2>&1 || terminal_failure zink_dependencies_missing null true
+fi
 x_server_require || terminal_failure "$X_SERVER_MISSING_ID" null true
 X_SERVER_SCREEN="${RESOLUTION}x24"
 x_server_start :0 "$LOG_PATH"

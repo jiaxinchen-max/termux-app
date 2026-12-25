@@ -23,6 +23,9 @@ public interface RuntimeComponentActivator {
      */
     void activate(ComponentTask task, File preparedDirectory) throws IOException;
 
+    /** Reject replacement of a version while a running consumer still uses its files. */
+    default void beforeReplace(ComponentTask task) throws IOException { }
+
     /** Restore the publication if an OpenGL install transaction cannot commit its pointer. */
     default void restore(ComponentTask attempted, InstalledComponent previous) throws IOException { }
 

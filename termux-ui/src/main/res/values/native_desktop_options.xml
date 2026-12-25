@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="local_games_action_desktop_options" type="id" />
+    <string name="local_game_desktop_runtime_options">Desktop runtime options</string>
+</resources>

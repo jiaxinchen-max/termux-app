@@ -40,7 +40,7 @@ public class VortekComponentsTest {
         }
     }
 
-    @Test public void selectionRoundTripsAndDependsOnVortekWithoutTurnipOrZink() throws Exception {
+    @Test public void selectionRoundTripsAndDependsOnVortekAndZinkWithoutTurnip() throws Exception {
         for (GameRuntimeBackendType backend : GameRuntimeBackendType.values()) {
             for (boolean hangover : new boolean[]{false,true}) {
                 if (hangover && backend != GameRuntimeBackendType.ROOTFS_PROOT) continue;
@@ -52,7 +52,8 @@ public class VortekComponentsTest {
                     ? new ProotDependencyResolver().requiredComponentIds(profile, null)
                     : new GlibcTermuxBoxBackend().requiredComponentIds(profile);
                 assertTrue(ids.contains(ID));
-                assertFalse(ids.stream().anyMatch(x -> x.contains("turnip") || x.contains("zink")));
+                assertFalse(ids.stream().anyMatch(x -> x.contains("turnip")));
+                assertTrue(ids.contains(ZinkComponents.DEFAULT_ID));
                 assertEquals(!hangover, ids.stream().anyMatch(x -> x.startsWith("rootfs_box64_") || x.startsWith("glibc_box64_")));
                 assertTrue(RuntimeComponentVersions.supports(CustomRuntimeComponent.Kind.VORTEK, backend));
                 assertFalse(RuntimeComponentVersions.allowsManualInstall(CustomRuntimeComponent.Kind.VORTEK, backend,
@@ -123,8 +124,11 @@ public class VortekComponentsTest {
 
     private RuntimeProfile profile(GameRuntimeBackendType backend, boolean hangover, String dx, Map<String,String> env) {
         boolean proot = backend == GameRuntimeBackendType.ROOTFS_PROOT;
+        Map<String,String> environment = new LinkedHashMap<>();
+        environment.put(ZinkComponents.KEY, ZinkComponents.DEFAULT_ID);
+        environment.putAll(env);
         return new RuntimeProfile("game", proot ? (hangover ? "rootfs_hangover_11.16" : "rootfs_wine_10.0") : "glibc_wine_10.0",
-            ID, dx, "pulseaudio", "1280x720", "INTERMEDIATE", env, "xinput", LaunchExecutionMode.APP_SHELL,
+            ID, dx, "pulseaudio", "1280x720", "INTERMEDIATE", environment, "xinput", LaunchExecutionMode.APP_SHELL,
             Collections.emptyMap(), backend, proot ? "ubuntu-26.04-games-rootfs" : "", "container");
     }
     private static void payload(File root) throws Exception {

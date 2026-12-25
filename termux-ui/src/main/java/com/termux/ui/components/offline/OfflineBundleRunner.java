@@ -22,6 +22,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /** Owned by the existing foreground service's serial worker, never by an Activity. */
 public final class OfflineBundleRunner {
     public interface Observer { void update(OfflineBundleStore.Job job); }
+    interface Check { void check() throws IOException; }
+    interface RuntimePreparation {
+        void start(String taskId) throws IOException;
+        void await(String taskId, Check control) throws IOException;
+        void cancel(String taskId) throws IOException;
+    }
     private static final Map<String, AtomicBoolean> ACTIVE = new ConcurrentHashMap<>();
     private static final Map<String, OfflineBundleLease> WORK = new HashMap<>();
     private static final Set<String> PENDING = new HashSet<>(), RUNNING = new HashSet<>();
@@ -30,14 +36,20 @@ public final class OfflineBundleRunner {
     private final Observer observer;
     private final ComponentIndex pinnedIndex;
     private final ArchiveFileOperations fileOperations;
+    private final RuntimePreparation runtimePreparation;
     private OfflineBundleStore.Job job;
     private long lastProgress;
     public OfflineBundleRunner(Context context, Observer observer) {
         this(context, observer, null, new AndroidArchiveFileOperations());
     }
     OfflineBundleRunner(Context context, Observer observer, ComponentIndex index, ArchiveFileOperations operations) {
+        this(context, observer, index, operations, new OfflineRootfsSetup(context));
+    }
+    OfflineBundleRunner(Context context, Observer observer, ComponentIndex index, ArchiveFileOperations operations,
+                        RuntimePreparation runtimePreparation) {
         this.context = context.getApplicationContext(); this.store = new OfflineBundleStore(context.getFilesDir()); this.observer = observer;
         this.pinnedIndex = index; this.fileOperations = operations;
+        this.runtimePreparation = runtimePreparation;
     }
     public static boolean reserve(String id) {
         synchronized (OfflineBundleStore.class) { return ACTIVE.putIfAbsent(id, new AtomicBoolean()) == null; }
@@ -71,7 +83,6 @@ public final class OfflineBundleRunner {
         boolean transferred = false;
         try {
             OfflineBundleRunner runner = new OfflineBundleRunner(context, state -> {});
-            if (runner.store.hasReadyWork()) throw new IOException("offline_clear_previous_first");
             runner.clearRetained();
             OfflineBundleStore.Job job = runner.store.create();
             synchronized (OfflineBundleStore.class) {
@@ -91,11 +102,71 @@ public final class OfflineBundleRunner {
             new OfflineBundleRunner(context, state -> {}).clearRetained();
         }
     }
+    /** Called on the page's IO worker. Never resumes an interrupted installation. */
+    public static void recoverIdle(Context context) throws IOException {
+        OfflineBundleLease lease;
+        synchronized (OfflineBundleStore.class) {
+            if (!ACTIVE.isEmpty()) return;
+            lease = OfflineBundleLease.acquireWork(context.getFilesDir());
+        }
+        try (OfflineBundleLease ignored = lease) {
+            OfflineBundleRunner runner = new OfflineBundleRunner(context, state -> {});
+            runner.job = runner.store.latest();
+            if (runner.job == null) { runner.clearRetained(); return; }
+            if (runner.job.phase == OfflineBundleStore.Phase.READY) return;
+            if (!runner.job.terminal()) {
+                runner.job.phase = OfflineBundleStore.Phase.INTERRUPTED;
+                runner.finishItems(OfflineBundleStore.ItemPhase.CANCELLED);
+            }
+            if (runner.job.cleanup != OfflineBundleStore.Cleanup.COMPLETE || runner.store.work(runner.job.id).exists())
+                runner.cleanupJob();
+        }
+    }
+    public static void startupFailed(Context context, OfflineBundleStore.Job job) throws IOException {
+        OfflineBundleRunner runner = new OfflineBundleRunner(context, state -> {});
+        runner.job = job;
+        try {
+            job.phase = OfflineBundleStore.Phase.FAILED; job.error = "offline_service_unavailable";
+            runner.cleanupJob();
+        } finally { release(job.id); }
+    }
+    private void cleanupJob() throws IOException {
+        job.cleanup = OfflineBundleStore.Cleanup.RUNNING; job.cleanupError = "";
+        try {
+            save();
+            if (!job.runtimeSetupId.isEmpty()) runtimePreparation.cancel(job.runtimeSetupId);
+            try (OfflineBundleLease ignored = mutationLease()) {
+                installer().cleanupLocalBatch(job.id);
+                ComponentReinstallTransaction.discardOwnedInputs(context.getFilesDir(), job.id);
+                store.requireSafeRoot();
+                OfflineBundleArchive.delete(store.work(job.id));
+            }
+            job.cleanup = OfflineBundleStore.Cleanup.COMPLETE;
+        } catch (Exception error) {
+            job.cleanup = OfflineBundleStore.Cleanup.FAILED;
+            job.cleanupError = "offline_cleanup_failed";
+        }
+        save();
+    }
+    private void finishItems(OfflineBundleStore.ItemPhase stopped) {
+        for (OfflineBundleStore.Item item : job.items.values()) {
+            if (item.phase == OfflineBundleStore.ItemPhase.COMPLETE) continue;
+            if (item.id.equals(job.component)) { item.phase = stopped; item.error = job.error; }
+            else item.phase = OfflineBundleStore.ItemPhase.NOT_RUN;
+        }
+    }
     private void clearRetained() throws IOException {
         Set<String> owners = store.temporaryOwners();
         if (owners.isEmpty() && !store.hasTemporaryFiles()) return;
         if (owners.isEmpty()) owners.add(UUID.randomUUID().toString());
         for (String owner : owners) {
+            File record = new File(store.root(), "tasks/" + owner + ".properties");
+            if (record.isFile()) {
+                OfflineBundleStore.Job retained = null;
+                try { retained = store.load(owner); }
+                catch (IOException unreadable) { /* Admission below still rejects any active setup. */ }
+                if (retained != null && !retained.runtimeSetupId.isEmpty()) runtimePreparation.cancel(retained.runtimeSetupId);
+            }
             try (OfflineBundleLease ignored = mutationLease(owner)) {
                 installer().cleanupLocalBatch(owner);
                 ComponentReinstallTransaction.discardOwnedInputs(context.getFilesDir(), owner);
@@ -125,12 +196,17 @@ public final class OfflineBundleRunner {
             }
             job = store.load(id);
             if (clear) {
-                try (OfflineBundleLease ignored = mutationLease()) {
-                    installer().cleanupLocalBatch(id);
-                    ComponentReinstallTransaction.discardOwnedInputs(context.getFilesDir(), id);
-                }
-                OfflineBundleArchive.delete(store.work(id)); job.phase = OfflineBundleStore.Phase.CANCELLED; job.error = ""; save(); return;
+                job.phase = OfflineBundleStore.Phase.CANCELLED; job.error = "";
+                finishItems(OfflineBundleStore.ItemPhase.CANCELLED); return;
             }
+            job.cleanup = OfflineBundleStore.Cleanup.NONE; job.cleanupError = "";
+            if (!job.runtimeSetupId.isEmpty()) runtimePreparation.cancel(job.runtimeSetupId);
+            job.runtimeSetupId = "";
+            // A retry starts a fresh attempt, including source validation and all selected items.
+            for (OfflineBundleStore.Item item : job.items.values()) {
+                item.phase = OfflineBundleStore.ItemPhase.WAITING; item.bytes = 0; item.totalBytes = 0; item.error = "";
+            }
+            job.component = ""; job.completed = 0; job.bytes = 0; job.totalBytes = 0;
             check();
             ComponentIndex index = pinnedIndex;
             if (index == null) try (InputStream input = context.getAssets().open("termux-app-packages/index-v1.json")) { index = new ComponentIndexParser().parse(input); }
@@ -158,7 +234,16 @@ public final class OfflineBundleRunner {
                 public void progress(String component, long bytes, long total) throws IOException {
                     job.component = component; job.bytes = bytes; job.totalBytes = total; OfflineBundleRunner.this.progress();
                 }
+                public void itemProgress(String component, long bytes, long total, boolean verified) throws IOException {
+                    OfflineBundleStore.Item item = job.items.get(component);
+                    if (item == null) return;
+                    boolean changed = item.phase != OfflineBundleStore.ItemPhase.VERIFYING;
+                    item.bytes = bytes; item.totalBytes = total;
+                    item.phase = verified ? OfflineBundleStore.ItemPhase.VERIFIED : OfflineBundleStore.ItemPhase.VERIFYING;
+                    if (changed || verified) save(); else OfflineBundleRunner.this.progress();
+                }
             });
+            if (!store.work(id).isDirectory() && !store.work(id).mkdirs()) throw new IOException("offline_work_create_failed");
             OfflineBundleArchive.delete(store.catalog(id));
             OfflineBundleManifest complete = archive.inspect(sourceFile, store.catalog(id));
             verifySource(sourceLimit);
@@ -167,7 +252,12 @@ public final class OfflineBundleRunner {
             }
             OfflineBundleManifest manifest = complete.select(job.selected);
             if (job.frozen && !manifest.ids().equals(job.effective)) throw new IOException("offline_selection_changed");
-            job.effective.clear(); job.effective.addAll(manifest.ids()); job.frozen = true; job.total = job.effective.size(); save();
+            job.effective.clear(); job.effective.addAll(manifest.ids()); job.frozen = true; job.total = job.effective.size();
+            job.component = ""; job.bytes = 0; job.totalBytes = 0;
+            job.items.clear();
+            for (ComponentDescriptor descriptor : ordered(manifest))
+                job.items.put(descriptor.getId(), new OfflineBundleStore.Item(descriptor.getId(), descriptor.getDisplayName()));
+            save();
             OfflineBundleArchive.delete(store.payloads(id));
             OfflineBundleManifest staged = archive.stage(sourceFile, store.payloads(id), job.effective);
             if (!staged.ids().equals(manifest.ids())) throw new IOException("offline_selection_changed");
@@ -186,15 +276,16 @@ public final class OfflineBundleRunner {
                 }
                 job.phase = cancelled ? OfflineBundleStore.Phase.CANCELLED : OfflineBundleStore.Phase.FAILED;
                 job.error = cancelled ? "" : code(error);
-                if (cancelled) try {
-                    OfflineBundleArchive.delete(store.work(id));
-                    ComponentReinstallTransaction.discardOwnedInputs(context.getFilesDir(), id);
-                } catch (IOException cleanup) { job.error = "offline_cleanup_failed"; }
+                finishItems(cancelled ? OfflineBundleStore.ItemPhase.CANCELLED : OfflineBundleStore.ItemPhase.FAILED);
                 try { save(); } catch (IOException ignored) { }
                 com.termux.ui.diagnostics.DiagnosticLog.event(context.getFilesDir(), "install", "offline_bundle", id,
                     job.phase.name(), "component=" + job.component + " error=" + job.error, null);
             }
-        } finally { release(id); }
+        } finally {
+            try { if (job != null && job.terminal()) cleanupJob(); }
+            catch (IOException cleanup) { android.util.Log.w("OfflineBundleRunner", "Unable to persist cleanup result", cleanup); }
+            finally { release(id); }
+        }
     }
 
     private File verifySource(long limit) throws IOException {
@@ -205,9 +296,11 @@ public final class OfflineBundleRunner {
 
     private void install(OfflineBundleManifest manifest, long sourceLimit) throws Exception {
         OfflineBundleLease lease = mutationLease();
-        try (OfflineBundleLease ignored = lease) {
+        final OfflineBundleLease componentLease = lease;
+        try {
             verifySource(sourceLimit);
-            job.phase = OfflineBundleStore.Phase.INSTALLING; job.completed = 0; save();
+            job.phase = OfflineBundleStore.Phase.INSTALLING; job.completed = 0;
+            job.component = ""; job.bytes = 0; job.totalBytes = 0; save();
             Map<String, String> installedFingerprints = new LinkedHashMap<>();
             ComponentStoragePaths paths = new ComponentStoragePaths(context.getFilesDir());
             FileComponentTaskRepository repository = new FileComponentTaskRepository(paths.getTasksDirectory());
@@ -221,11 +314,12 @@ public final class OfflineBundleRunner {
                         .findFirst().orElseThrow(() -> new IOException("offline_component_missing"));
                     return transaction(task).prepare(task.getPackageName(), task.getExpectedSize(), task.getSha256(), archive,
                         () -> check(), () -> {
+                            itemState(descriptor.getId(), OfflineBundleStore.ItemPhase.REMOVING);
                             boolean manageable = true;
                             try { ComponentMaintenance.requireManageable(descriptor.getId()); } catch (IOException e) { manageable = false; }
                             if (manageable) com.termux.ui.service.ComponentMutationStop.stop(context.getFilesDir(),
                                 com.termux.ui.api.LocalGames.requireHost(context), descriptor.getId());
-                            new ComponentMaintenance(context.getFilesDir(), new File(store.work(job.id), "old-downloads"), lease).uninstallCatalog(descriptor);
+                            new ComponentMaintenance(context.getFilesDir(), new File(store.work(job.id), "old-downloads"), componentLease).uninstallCatalog(descriptor);
                         });
                 }
                 public void installed(ComponentTask task, File directory) throws IOException { transaction(task).installed(directory); }
@@ -233,22 +327,50 @@ public final class OfflineBundleRunner {
                     ComponentDescriptor descriptor = manifest.components.stream().filter(d -> d.getId().equals(task.getPackageName()))
                         .findFirst().orElseThrow(() -> new IOException("offline_component_missing"));
                     transaction(task).installationFailed(() -> new ComponentMaintenance(context.getFilesDir(),
-                        new File(store.work(job.id), "old-downloads"), lease).uninstallCatalog(descriptor));
+                        new File(store.work(job.id), "old-downloads"), componentLease).uninstallCatalog(descriptor));
                 }
             });
             installer.cleanupLocalBatch(job.id);
             ComponentReinstallTransaction.discardOwnedInputs(context.getFilesDir(), job.id);
             ComponentDeliveryCoordinator local = new ComponentDeliveryCoordinator(repository, null, installer, null);
             installItems(manifest, local, repository, installedFingerprints);
-            for (ComponentDescriptor descriptor : manifest.components) {
-                InstalledComponent installed = installer.findActive(descriptor.getId()).orElseThrow(() -> new IOException("offline_completed_component_missing"));
-                if (!OfflinePayloads.fingerprint(installed.getDirectory(), this::check).equals(installedFingerprints.get(descriptor.getId())))
-                    throw new IOException("offline_completed_component_changed");
+            verifyInstalled(manifest, installer, installedFingerprints);
+            String image = com.termux.ui.wine.runtime.RootfsSetupRecipe.IMAGE_COMPONENT;
+            if (manifest.ids().contains(image)) {
+                check(); job.component = image; itemState(image, OfflineBundleStore.ItemPhase.DEPLOYING);
+                job.runtimeSetupId = "setup-" + UUID.randomUUID(); save();
+                synchronized (RuntimeEditingStop.LOCK) {
+                    // The persisted setup task takes over admission before any other mutation can enter.
+                    lease.close();
+                    runtimePreparation.start(job.runtimeSetupId);
+                }
+                runtimePreparation.await(job.runtimeSetupId, () -> { check(); progress(); });
+                lease = mutationLease();
+                verifyInstalled(manifest, installer, installedFingerprints);
+                itemState(image, OfflineBundleStore.ItemPhase.COMPLETE); job.completed++;
             }
-            job.phase = OfflineBundleStore.Phase.COMPLETE; job.component = ""; save();
-            try { OfflineBundleArchive.delete(store.work(job.id)); }
-            catch (IOException cleanup) { job.error = "offline_cleanup_failed"; save(); }
-        }
+            check(); job.phase = OfflineBundleStore.Phase.COMPLETE; job.component = ""; save();
+        } finally { lease.close(); }
+    }
+
+    private void verifyInstalled(OfflineBundleManifest manifest, ComponentInstaller installer,
+                                 Map<String, String> installedFingerprints) throws IOException {
+            for (ComponentDescriptor descriptor : manifest.components) {
+                job.component = descriptor.getId();
+                try {
+                    InstalledComponent installed = installer.findActive(descriptor.getId()).orElseThrow(() -> new IOException("offline_completed_component_missing"));
+                    if (!OfflinePayloads.fingerprint(installed.getDirectory(), this::check).equals(installedFingerprints.get(descriptor.getId())))
+                        throw new IOException("offline_completed_component_changed");
+                } catch (IOException error) {
+                    // A provisional per-item success must not survive a failed final integrity check.
+                    if (!Thread.currentThread().isInterrupted() && !cancelled()) {
+                        OfflineBundleStore.Item item = job.items.get(descriptor.getId());
+                        if (item.phase == OfflineBundleStore.ItemPhase.COMPLETE) job.completed--;
+                        item.phase = OfflineBundleStore.ItemPhase.FAILED;
+                    }
+                    throw error;
+                }
+            }
     }
 
     private ComponentInstaller installer() throws IOException {
@@ -280,11 +402,8 @@ public final class OfflineBundleRunner {
 
     private void installItems(OfflineBundleManifest manifest, ComponentDeliveryCoordinator local,
             FileComponentTaskRepository repository, Map<String, String> installedFingerprints) throws IOException {
-        List<ComponentDescriptor> ordered = new ArrayList<>(manifest.components);
-        // Engine cleanup also removes its owned prefix-template component. Install templates later.
-        ordered.sort(Comparator.comparingInt(d -> WineComponentCleanup.isWine(d.getId()) ? 0 : 1));
-        for (ComponentDescriptor descriptor : ordered) {
-            check(); job.component = descriptor.getId(); save();
+        for (ComponentDescriptor descriptor : ordered(manifest)) {
+            check(); job.component = descriptor.getId(); itemState(descriptor.getId(), OfflineBundleStore.ItemPhase.PREPARING);
             File archive = new File(store.payloads(job.id), descriptor.getId() + ".archive");
             OfflineBundleArchive.space(store.work(job.id), headroom(descriptor));
             // Each explicit install starts over; prior child phases must never bypass removal.
@@ -296,7 +415,11 @@ public final class OfflineBundleRunner {
                     try { check(); OfflineBundleArchive.space(store.work(job.id), 0); return DownloadControl.Decision.CONTINUE; }
                     catch (IOException e) { controlFailure.set(e); return DownloadControl.Decision.CANCEL; }
                 }, task -> {
-                    try { progress(); } catch (IOException e) { throw new java.io.UncheckedIOException(e); }
+                    try {
+                        if (task.getState() == ComponentTaskState.INSTALLING)
+                            itemState(descriptor.getId(), OfflineBundleStore.ItemPhase.INSTALLING);
+                        else progress();
+                    } catch (IOException e) { throw new java.io.UncheckedIOException(e); }
                 });
                 installedFingerprints.put(descriptor.getId(),
                     new ComponentReinstallTransaction(context.getFilesDir(), child, job.id).committedFingerprint());
@@ -305,9 +428,23 @@ public final class OfflineBundleRunner {
                 if (controlFailure.get() != null) throw controlFailure.get();
                 throw e;
             }
-            job.completed++; save(); Files.deleteIfExists(archive.toPath());
+            boolean deploy = com.termux.ui.wine.runtime.RootfsSetupRecipe.IMAGE_COMPONENT.equals(descriptor.getId());
+            itemState(descriptor.getId(), deploy ? OfflineBundleStore.ItemPhase.PREPARING : OfflineBundleStore.ItemPhase.COMPLETE);
+            if (!deploy) job.completed++;
+            save(); Files.deleteIfExists(archive.toPath());
             new ComponentReinstallTransaction(context.getFilesDir(), child, job.id).discardInput();
         }
+    }
+
+    private static List<ComponentDescriptor> ordered(OfflineBundleManifest manifest) {
+        List<ComponentDescriptor> result = new ArrayList<>(manifest.components);
+        // Engine removal also removes its prefix-template component. Restore templates later.
+        result.sort(Comparator.comparingInt(d -> WineComponentCleanup.isWine(d.getId()) ? 0 : 1));
+        return result;
+    }
+    private void itemState(String id, OfflineBundleStore.ItemPhase phase) throws IOException {
+        OfflineBundleStore.Item item = job.items.get(id);
+        if (item != null) { item.phase = phase; save(); }
     }
 
     private static void retireChild(FileComponentTaskRepository repository, String child) throws IOException {

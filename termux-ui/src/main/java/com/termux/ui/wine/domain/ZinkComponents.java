@@ -26,9 +26,11 @@ public final class ZinkComponents {
             throw new IllegalArgumentException("zink_selection_invalid");
     }
 
-    /** Non-Turnip renderers cannot inherit private Zink libraries from their profile. */
+    public static boolean supports(String driver) { return TurnipComponents.uses(driver) || VortekComponents.uses(driver); }
+
+    /** VirGL/software renderers cannot inherit private Zink libraries from their profile. */
     public static String selected(RuntimeProfile profile) {
-        if (!TurnipComponents.uses(profile.getGraphicsDriver())) return DISABLED;
+        if (!supports(profile.getGraphicsDriver())) return DISABLED;
         String id = profile.getEnvironment().get(KEY);
         if (id == null) throw new IllegalArgumentException("zink_selection_required");
         validateValue(id);

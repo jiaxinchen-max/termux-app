@@ -12,7 +12,7 @@ import static org.junit.Assert.*;
 
 public class OpenGLComponentExtractorTest {
     @Rule public TemporaryFolder temp = new TemporaryFolder();
-    @Test public void realZinkArchiveInstallsCancelsRetriesAndPreservesActiveOnFailure() throws Exception {
+    @Test public void realZinkArchiveReinstallsAtFixedPathAndRejectsFailedPublication() throws Exception {
         String resource = System.getProperty("zink.archive");
         Assume.assumeNotNull(resource);
         File archive = new File(resource), files = temp.newFolder();
@@ -37,15 +37,15 @@ public class OpenGLComponentExtractorTest {
         com.termux.ui.domain.ComponentTask retry = zinkTask("retry", archive); tasks.save(retry);
         InstalledComponent replacement = installer.install(retry, archive, DownloadControl.CONTINUE, ComponentInstallListener.NONE, true);
         OpenGLComponents.validatePayload(replacement.getDirectory(), id);
-        assertNotEquals(initial.getDirectory(), replacement.getDirectory());
+        assertEquals(initial.getDirectory(), replacement.getDirectory());
         installer.setInstallationPublisher((task, directory) -> { throw new IOException("injected publication failure"); });
         com.termux.ui.domain.ComponentTask failure = zinkTask("failure", archive); tasks.save(failure);
         assertThrows(IOException.class, () -> installer.install(failure, archive, DownloadControl.CONTINUE, ComponentInstallListener.NONE, true));
-        assertEquals(replacement.getDirectory(), new ComponentInstallationReader(new File(files, "install")).read(id).getActive().get().getDirectory());
-        OpenGLComponents.validatePayload(replacement.getDirectory(), id);
+        assertFalse(installer.findActive(id).isPresent());
+        assertFalse(replacement.getDirectory().exists());
     }
 
-    @Test public void realVortekInstallsCancelsRetriesAndKeepsFrozenBindingUntilExplicitRefresh() throws Exception {
+    @Test public void realVortekReinstallKeepsFrozenPathAndRejectsFailedPublication() throws Exception {
         String resource = System.getProperty("vortek.archive");
         Assume.assumeNotNull(resource);
         File archive = new File(resource), files = temp.newFolder();
@@ -72,19 +72,19 @@ public class OpenGLComponentExtractorTest {
         InstalledComponent replacement = installer.install(retry,archive,DownloadControl.CONTINUE,ComponentInstallListener.NONE,true);
         resolver.validate(frozen, com.termux.ui.wine.domain.RuntimeTranslator.HANGOVER);
         assertEquals(initial.getDirectory().getCanonicalPath(),frozen.get(0).getVersionDirectory());
-        assertNotEquals(initial.getDirectory(),replacement.getDirectory());
-        // A current failed/corrupted installation is replaced in a fresh directory.
+        assertEquals(initial.getDirectory(),replacement.getDirectory());
+        // Repair re-extracts the same version at its fixed path.
         Files.write(new File(initial.getDirectory(),"lib/libvulkan_vortek.so").toPath(),new byte[]{1});
         assertThrows(IOException.class, () -> resolver.validate(frozen));
         com.termux.ui.domain.ComponentTask repair = vortekTask("vrepair",archive); tasks.save(repair);
         InstalledComponent repaired = installer.install(repair,archive,ComponentInstallListener.NONE);
-        assertNotEquals(initial.getDirectory(),repaired.getDirectory());
+        assertEquals(initial.getDirectory(),repaired.getDirectory());
         OpenGLComponents.validatePayload(repaired.getDirectory(),id);
         installer.setInstallationPublisher((t,d) -> { throw new IOException("injected publication failure"); });
         com.termux.ui.domain.ComponentTask fail = vortekTask("vfail",archive); tasks.save(fail);
         assertThrows(IOException.class, () -> installer.install(fail,archive,DownloadControl.CONTINUE,ComponentInstallListener.NONE,true));
-        assertEquals(repaired.getDirectory(),installer.findActive(id).get().getDirectory());
-        OpenGLComponents.validatePayload(repaired.getDirectory(),id);
+        assertFalse(installer.findActive(id).isPresent());
+        assertFalse(repaired.getDirectory().exists());
     }
 
     private com.termux.ui.domain.ComponentTask vortekTask(String task, File archive) throws Exception {
@@ -157,25 +157,29 @@ public class OpenGLComponentExtractorTest {
             assertArrayEquals(bytes,Files.readAllBytes(library.toPath()));
         }
     }
-    @Test public void clientNormalizationUsesANewImmutableDirectoryWithoutOverwritingOldInstall() throws Exception {
-        String resources=System.getProperty("opengl.resources"),tools=System.getProperty("opengl.tools");
-        Assume.assumeNotNull(resources,tools);
-        File archive=new File(resources,"payloads/virgl-mesa-24.7z"),root=temp.newFolder();
+    @Test public void clientReinstallKeepsExistingBox64AndHangoverBindingsAtTheSamePath() throws Exception {
+        String decoder=System.getProperty("offline.7z"); Assume.assumeNotNull(decoder);
+        File source=temp.newFolder(),archive=new File(temp.newFolder(),"client.7z"),tools=temp.newFolder(),root=temp.newFolder();
+        new File(source,"lib").mkdirs();
+        for(String library:new String[]{"libGL.so.1","libglapi.so.0"})Files.write(new File(source,"lib/"+library).toPath(),dynamicElf());
+        Process pack=new ProcessBuilder(decoder,"a","-t7z","-y",archive.getPath(),"lib").directory(source)
+            .redirectErrorStream(true).redirectOutput(new File(root,"pack.log")).start();
+        assertEquals(0,pack.waitFor());Files.createSymbolicLink(new File(tools,"7z").toPath(),Paths.get(decoder));
         String sha=ComponentInstaller.sha256(archive),id="mesa-virgl-24.0.0-devel";
         com.termux.ui.data.FileComponentTaskRepository tasks=new com.termux.ui.data.FileComponentTaskRepository(new File(root,"tasks"));
-        ComponentInstaller installer=new ComponentInstaller(tasks,new File(root,"install"),ops);installer.setOpenGLToolsDirectory(new File(tools));
+        ComponentInstaller installer=new ComponentInstaller(tasks,new File(root,"install"),ops);installer.setOpenGLToolsDirectory(tools);
         com.termux.ui.domain.ComponentTask first=new com.termux.ui.domain.ComponentTask("first",id,1,"https://example.com/original.7z",archive.length(),sha,archive.length(),"","",com.termux.ui.domain.ComponentTaskState.VERIFIED,"","");
         tasks.save(first);InstalledComponent initial=installer.install(first,archive,ComponentInstallListener.NONE);
-        File old=new File(initial.getDirectory().getParentFile(),"v1-"+sha.substring(0,12));assertTrue(initial.getDirectory().renameTo(old));
-        String oldHash=ComponentInstaller.sha256(new File(old,"lib/libGL.so.1"));
-        File pointer=new File(root,"install/"+id+"/active.properties");
-        Files.write(pointer.toPath(),("schemaVersion=1\nactive="+old.getName()+"\nprevious=\n").getBytes("UTF-8"));
-        com.termux.ui.domain.ComponentTask next=new com.termux.ui.domain.ComponentTask("next",id,1,first.getUrl(),archive.length(),sha,archive.length(),"","",com.termux.ui.domain.ComponentTaskState.VERIFIED,"","");
-        tasks.save(next);InstalledComponent normalized=installer.install(next,archive,ComponentInstallListener.NONE);
-        assertTrue(normalized.getDirectory().getName().endsWith("-runpath1"));
-        assertNotEquals(old,normalized.getDirectory());assertTrue(old.isDirectory());
-        assertEquals(oldHash,ComponentInstaller.sha256(new File(old,"lib/libGL.so.1")));
-        OpenGLComponents.validatePayload(normalized.getDirectory(),id);
+        com.termux.ui.wine.runtime.ProotBindingResolver resolver=new com.termux.ui.wine.runtime.ProotBindingResolver(new File(root,"install"));
+        List<com.termux.ui.wine.domain.ProotComponentBinding> bindings=resolver.bind(initial);
+        File old=initial.getDirectory();Files.write(new File(old,"old-only").toPath(),new byte[]{1});
+        Files.write(new File(old,"lib/libGL.so.1").toPath(),new byte[]{1});
+        com.termux.ui.domain.ComponentTask next=new com.termux.ui.domain.ComponentTask("offline.next",id,1,first.getUrl(),archive.length(),sha,archive.length(),"","",com.termux.ui.domain.ComponentTaskState.VERIFIED,"","");
+        tasks.save(next);InstalledComponent normalized=installer.installLocal(next,archive,DownloadControl.CONTINUE,ComponentInstallListener.NONE);
+        assertEquals("v1",normalized.getDirectory().getName());assertEquals(old,normalized.getDirectory());
+        assertFalse(new File(old,"old-only").exists());OpenGLComponents.validatePayload(normalized.getDirectory(),id);
+        resolver.validate(bindings,com.termux.ui.wine.domain.RuntimeTranslator.BOX64);
+        resolver.validate(bindings,com.termux.ui.wine.domain.RuntimeTranslator.HANGOVER);
     }
     @Test public void reviewedTurnipArchivesProduceArm64LibrariesWithoutChangingNativeArchive() throws Exception {
         String downloads = System.getProperty("turnip.resources"), tools = System.getProperty("opengl.tools");
@@ -197,7 +201,7 @@ public class OpenGLComponentExtractorTest {
         b.putInt(64,2);b.putLong(72,128);b.putLong(96,48);b.putLong(128,15);b.putLong(136,224);b.putLong(144,1);b.putLong(152,216);
         return b.array();
     }
-    @Test public void failedCommitRestoresPreviousPointerAndPublishedPayload() throws Exception {
+    @Test public void failedSameVersionCommitRemovesNewPayloadAndRestoresPublication() throws Exception {
         String resources=System.getProperty("opengl.resources"),tools=System.getProperty("opengl.tools");
         Assume.assumeNotNull(resources,tools);
         File archive=new File(resources,"newer-client-research/virglrenderer-bin_1.3.0-3_aarch64.deb");
@@ -207,15 +211,16 @@ public class OpenGLComponentExtractorTest {
         installer.setOpenGLToolsDirectory(new File(tools));
         installer.setRuntimeComponentActivator(new RuntimeComponentActivator(){
             public void activate(com.termux.ui.domain.ComponentTask t,File dir)throws IOException{Files.write(published.toPath(),t.getTaskId().getBytes("UTF-8"));}
-            public void restore(com.termux.ui.domain.ComponentTask t,InstalledComponent prev)throws IOException{Files.write(published.toPath(),"original".getBytes("UTF-8"));}
+            public void restore(com.termux.ui.domain.ComponentTask t,InstalledComponent prev)throws IOException{if(prev==null)Files.deleteIfExists(published.toPath());else Files.write(published.toPath(),"previous".getBytes("UTF-8"));}
         });
         com.termux.ui.domain.ComponentTask first=verified("original",archive,ComponentInstaller.sha256(archive));tasks.save(first);
         InstalledComponent previous=installer.install(first,archive,ComponentInstallListener.NONE);
         installer.setInstallationPublisher((t,dir)->{throw new IOException("injected pointer publication failure");});
         com.termux.ui.domain.ComponentTask replacement=verified("replacement",archive,ComponentInstaller.sha256(archive));tasks.save(replacement);
         try{installer.install(replacement,archive,DownloadControl.CONTINUE,ComponentInstallListener.NONE,true);fail();}catch(IOException expected){assertTrue(expected.getMessage().contains("injected"));}
-        assertEquals(previous.getDirectory(),installer.findActive(first.getPackageName()).get().getDirectory());
-        assertEquals("original",new String(Files.readAllBytes(published.toPath()),"UTF-8"));
+        assertFalse(installer.findActive(first.getPackageName()).isPresent());
+        assertFalse(previous.getDirectory().exists());
+        assertFalse(published.exists());
         assertEquals(com.termux.ui.domain.ComponentTaskState.FAILED,tasks.find("replacement").get().getState());
         com.termux.ui.domain.ComponentTask tampered=verified("tampered",archive,"0".repeat(64));tasks.save(tampered);
         try{installer.install(tampered,archive,ComponentInstallListener.NONE);fail();}catch(ComponentInstallException expected){assertEquals("archive_digest_mismatch",expected.getErrorCode());}

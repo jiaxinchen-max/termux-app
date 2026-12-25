@@ -53,10 +53,5 @@ proot_configure_turnip() {
     case "$RUNTIME_TRANSLATOR" in hangover|box64) ;; *) return 1 ;; esac
     printf 'PRoot Vulkan: component=%s translator=%s driver=%s/libvulkan_freedreno.so api=%s\n' \
         "$GRAPHICS_DRIVER" "$RUNTIME_TRANSLATOR" "$pt_guest" "$pt_api"
-    case "$PROOT_BINDING_ROLES" in *' ZINK '*) ;; *) printf 'ERROR: zink_binding_missing\n' >&2; return 1 ;; esac
-    pt_zink_guest="/opt/games-runtime/$GAMES_ZINK_COMPONENT_ID"
-    pt_zink_host=$(proot_binding_host_path "$pt_zink_guest") || return 1
-    zink_check_payload "$pt_zink_host" || { printf 'ERROR: zink_payload_invalid:%s\n' "$GAMES_ZINK_COMPONENT_ID" >&2; return 1; }
-    GUEST_GL_LIBRARY_PATH="$pt_zink_guest/lib:$GUEST_GL_LIBRARY_PATH"
-    zink_activate "$GAMES_ZINK_COMPONENT_ID" "$pt_zink_guest" "$RUNTIME_TRANSLATOR" || return 1
+    proot_configure_zink
 }

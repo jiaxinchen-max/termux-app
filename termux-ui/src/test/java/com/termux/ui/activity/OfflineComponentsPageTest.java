@@ -65,6 +65,16 @@ public class OfflineComponentsPageTest {
             assertFalse(OfflineComponentBundles.handles("com.termux.ui.ENQUEUE"));
         }
     }
+    @Test public void emptyPageHasNoInstructionOrTextPlaceholder() throws Exception {
+        try(ActivityController<LocalGamesActivity> host=launch()) {
+            await(()->summary(host.get())!=null);
+            assertEquals(View.GONE,summary(host.get()).getVisibility());
+            assertEquals("",summary(host.get()).getText().toString());
+            View choose=find(host.get().findViewById(android.R.id.content),host.get().getString(R.string.offline_components_choose));
+            while(!choose.isClickable()&&choose.getParent() instanceof View)choose=(View)choose.getParent();
+            assertNull(choose.getTooltipText());
+        }
+    }
     @Test public void permissionRefusalShowsErrorWithoutCreatingAnOfflineTask() throws Exception {
         try(ActivityController<LocalGamesActivity> host=launch()) {
             click(host.get(),R.string.offline_components_choose);
@@ -108,25 +118,120 @@ public class OfflineComponentsPageTest {
         }
     }
     private interface Condition { boolean done() throws Exception; }
-    @Test public void orphanCleanupIsVisibleWithoutJobAndBusyErrorDisappearsAfterSuccess() throws Exception {
-        android.app.Application app=RuntimeEnvironment.getApplication();
-        OfflineBundleStore store=new OfflineBundleStore(app.getFilesDir());
+    @Test public void orphanWorkIsAutomaticallyReclaimedWhenPageOpens() throws Exception {
+        android.app.Application app=RuntimeEnvironment.getApplication();OfflineBundleStore store=new OfflineBundleStore(app.getFilesDir());
         OfflineBundleStore.Job job=store.create();
-        Files.write(new File(store.work(job.id), "partial.archive").toPath(),new byte[]{1,2,3});
-        Files.write(new File(store.root(),"tasks/"+job.id+".properties").toPath(),"schemaVersion=3\nbroken=true".getBytes(StandardCharsets.UTF_8));
+        Files.write(new File(store.work(job.id),"partial.archive").toPath(),new byte[]{1,2,3});
+        Files.write(new File(store.root(),"tasks/"+job.id+".properties").toPath(),"schemaVersion=4\nbroken=true".getBytes(StandardCharsets.UTF_8));
+        try(ActivityController<LocalGamesActivity> host=launch()) {
+            await(()->!store.hasTemporaryFiles());
+            await(()->summary(host.get())!=null&&summary(host.get()).getVisibility()==View.GONE);
+            assertNull(find(host.get().findViewById(android.R.id.content),host.get().getString(R.string.offline_components_clear)));
+        }
+    }
+    @Test public void queueRemovesSuccessAndKeepsFailureAfterCatalogIsDeleted() throws Exception {
+        android.app.Application app=RuntimeEnvironment.getApplication();OfflineBundleStore store=new OfflineBundleStore(app.getFilesDir());
+        OfflineBundleStore.Job job=store.create();job.phase=OfflineBundleStore.Phase.INSTALLING;job.frozen=true;
+        job.selected.add("one");job.selected.add("two");job.effective.addAll(job.selected);job.total=2;
+        OfflineBundleStore.Item one=new OfflineBundleStore.Item("one","Component One");one.phase=OfflineBundleStore.ItemPhase.VERIFYING;
+        one.bytes=25;one.totalBytes=100;job.items.put(one.id,one);
+        OfflineBundleStore.Item two=new OfflineBundleStore.Item("two","Component Two");job.items.put(two.id,two);store.save(job);
         assertTrue(OfflineBundleRunner.reserve(job.id));
         try(ActivityController<LocalGamesActivity> host=launch()) {
-            await(()->find(host.get().findViewById(android.R.id.content),host.get().getString(R.string.offline_components_clear))!=null);
-            click(host.get(),R.string.offline_components_clear);
-            await(()->find(host.get().findViewById(android.R.id.content),host.get().getString(R.string.offline_components_busy))!=null);
-            assertTrue(new File(store.work(job.id), "partial.archive").isFile());
-            OfflineBundleRunner.release(job.id);
-            click(host.get(),R.string.offline_components_clear);
-            await(()->!store.hasTemporaryFiles());
-            await(()->find(host.get().findViewById(android.R.id.content),host.get().getString(R.string.offline_components_empty))!=null);
-            assertNull(find(host.get().findViewById(android.R.id.content),host.get().getString(R.string.offline_components_busy)));
-        } finally { OfflineBundleRunner.release(job.id); }
+            await(()->host.get().findViewById(android.R.id.content).findViewWithTag("offline-progress:one")!=null);
+            android.widget.ProgressBar first=host.get().findViewById(android.R.id.content).findViewWithTag("offline-progress:one");
+            assertEquals(25,first.getProgress());assertFalse(first.isIndeterminate());
+            one.phase=OfflineBundleStore.ItemPhase.INSTALLING;store.save(job);
+            Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1));
+            await(first::isIndeterminate);
+            assertSame(first,host.get().findViewById(android.R.id.content).findViewWithTag("offline-progress:one"));
+            android.widget.ProgressBar second=host.get().findViewById(android.R.id.content).findViewWithTag("offline-progress:two");
+            one.phase=OfflineBundleStore.ItemPhase.COMPLETE;job.completed=1;two.phase=OfflineBundleStore.ItemPhase.DEPLOYING;store.save(job);
+            tick();await(()->host.get().findViewById(android.R.id.content).findViewWithTag("offline-progress:one")==null);
+            assertNull(first.getParent().getParent());
+            assertNull(find(host.get().findViewById(android.R.id.content),"Component One"));
+            assertSame(second,host.get().findViewById(android.R.id.content).findViewWithTag("offline-progress:two"));
+            assertTrue(second.isIndeterminate());
+            one.phase=OfflineBundleStore.ItemPhase.COMPLETE;two.phase=OfflineBundleStore.ItemPhase.FAILED;
+            job.phase=OfflineBundleStore.Phase.FAILED;job.completed=1;job.cleanup=OfflineBundleStore.Cleanup.COMPLETE;store.save(job);
+            OfflineBundleArchive.delete(store.work(job.id));OfflineBundleRunner.release(job.id);
+            host.recreate();
+            await(()->find(host.get().findViewById(android.R.id.content),"Component Two")!=null);
+            assertNull(host.get().findViewById(android.R.id.content).findViewWithTag("offline-progress:one"));
+            assertNull(find(host.get().findViewById(android.R.id.content),"Component One"));
+            assertNotNull(find(host.get().findViewById(android.R.id.content),"Component Two"));
+            assertNull(find(host.get().findViewById(android.R.id.content),host.get().getString(R.string.offline_components_clear)));
+        } finally {OfflineBundleRunner.release(job.id);}
     }
+    @Test public void allSuccessfulRowsAreRemovedAndStayRemovedAfterRecreation() throws Exception {
+        completeQueue();
+    }
+    @Test @Config(qualifiers="zh-rCN-w800dp-h420dp-land-mdpi")
+    public void landscapeAllSuccessfulRowsAreRemovedAndStayRemovedAfterRecreation() throws Exception {
+        completeQueue();
+    }
+    private void completeQueue() throws Exception {
+        android.app.Application app=RuntimeEnvironment.getApplication();OfflineBundleStore store=new OfflineBundleStore(app.getFilesDir());
+        OfflineBundleStore.Job job=queue(store);assertTrue(OfflineBundleRunner.reserve(job.id));
+        try(ActivityController<LocalGamesActivity> host=launch()) {
+            await(()->queueView(host.get())!=null&&queueView(host.get()).getChildCount()==2);
+            job.items.get("one").phase=OfflineBundleStore.ItemPhase.COMPLETE;job.completed=1;store.save(job);
+            tick();await(()->queueView(host.get()).getChildCount()==1);
+            job.items.get("two").phase=OfflineBundleStore.ItemPhase.COMPLETE;job.completed=2;
+            job.phase=OfflineBundleStore.Phase.COMPLETE;job.cleanup=OfflineBundleStore.Cleanup.COMPLETE;
+            job.bytes=100;job.totalBytes=100;job.component="two";store.save(job);
+            OfflineBundleArchive.delete(store.work(job.id));OfflineBundleRunner.release(job.id);
+            String expected=host.get().getString(R.string.offline_components_complete)+" · "+host.get().getString(R.string.offline_components_progress,2,2);
+            tick();await(()->expected.contentEquals(summary(host.get()).getText()));
+            assertEquals(0,queueView(host.get()).getChildCount());
+            assertNull(find(host.get().findViewById(android.R.id.content),"Component Two"));
+            host.recreate();
+            await(()->queueView(host.get())!=null&&queueView(host.get()).getChildCount()==0);
+            assertEquals(expected,summary(host.get()).getText().toString());
+        } finally {OfflineBundleRunner.release(job.id);}
+    }
+    @Test public void finalVerificationFailureReappearsAndRetryRestoresWholeQueue() throws Exception {
+        android.app.Application app=RuntimeEnvironment.getApplication();OfflineBundleStore store=new OfflineBundleStore(app.getFilesDir());
+        OfflineBundleStore.Job job=queue(store);job.items.get("one").phase=OfflineBundleStore.ItemPhase.COMPLETE;
+        job.items.get("two").phase=OfflineBundleStore.ItemPhase.DEPLOYING;job.completed=1;store.save(job);
+        assertTrue(OfflineBundleRunner.reserve(job.id));
+        try(ActivityController<LocalGamesActivity> host=launch()) {
+            await(()->queueView(host.get())!=null&&queueView(host.get()).getChildCount()==1);
+            View second=host.get().findViewById(android.R.id.content).findViewWithTag("offline-progress:two");
+            job.items.get("one").phase=OfflineBundleStore.ItemPhase.FAILED;
+            job.items.get("one").error="offline_completed_component_changed";job.completed=0;store.save(job);
+            tick();await(()->queueView(host.get()).getChildCount()==2);
+            assertSame(second,host.get().findViewById(android.R.id.content).findViewWithTag("offline-progress:two"));
+            View first=host.get().findViewById(android.R.id.content).findViewWithTag("offline-progress:one");
+            assertSame(queueView(host.get()).getChildAt(0),first.getParent());
+            assertTrue(((TextView)((ViewGroup)first.getParent()).getChildAt(1)).getText().toString().contains("offline_completed_component_changed"));
+            job.items.get("one").phase=OfflineBundleStore.ItemPhase.COMPLETE;
+            job.items.get("one").error="";job.items.get("two").phase=OfflineBundleStore.ItemPhase.FAILED;
+            job.phase=OfflineBundleStore.Phase.FAILED;job.completed=1;job.cleanup=OfflineBundleStore.Cleanup.COMPLETE;store.save(job);
+            OfflineBundleArchive.delete(store.work(job.id));OfflineBundleRunner.release(job.id);
+            tick();await(()->find(host.get().findViewById(android.R.id.content),host.get().getString(R.string.offline_components_retry))!=null);
+            click(host.get(),R.string.offline_components_retry);
+            Intent request,retry=null;
+            while((request=Shadows.shadowOf((android.app.Application)app).getNextStartedService())!=null)
+                if(OfflineComponentBundles.RETRY.equals(request.getAction()))retry=request;
+            assertNotNull(retry);assertEquals(job.id,retry.getStringExtra(OfflineComponentBundles.ID));
+            for(OfflineBundleStore.Item item:job.items.values()) { item.phase=OfflineBundleStore.ItemPhase.WAITING;item.error=""; }
+            job.phase=OfflineBundleStore.Phase.INSTALLING;job.cleanup=OfflineBundleStore.Cleanup.NONE;job.completed=0;
+            assertTrue(OfflineBundleRunner.reserve(job.id));store.save(job);
+            tick();await(()->queueView(host.get()).getChildCount()==2);
+            assertNotNull(find(host.get().findViewById(android.R.id.content),"Component One"));
+            assertEquals(new LinkedHashSet<>(Arrays.asList("one","two")),store.load(job.id).selected);
+        } finally {OfflineBundleRunner.release(job.id);}
+    }
+    private OfflineBundleStore.Job queue(OfflineBundleStore store) throws Exception {
+        OfflineBundleStore.Job job=store.create();job.phase=OfflineBundleStore.Phase.INSTALLING;job.frozen=true;
+        job.selected.addAll(Arrays.asList("one","two"));job.effective.addAll(job.selected);job.total=2;
+        job.items.put("one",new OfflineBundleStore.Item("one","Component One"));
+        job.items.put("two",new OfflineBundleStore.Item("two","Component Two"));store.save(job);return job;
+    }
+    private static void tick() { Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1)); }
+    private static TextView summary(LocalGamesActivity host) { return host.findViewById(android.R.id.content).findViewWithTag("offline-progress-summary"); }
+    private static android.widget.LinearLayout queueView(LocalGamesActivity host) { return host.findViewById(android.R.id.content).findViewWithTag("offline-install-queue"); }
     private static void await(Condition condition) throws Exception {
         long end=System.currentTimeMillis()+5000;
         while(System.currentTimeMillis()<end) { Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();if(condition.done())return;Thread.sleep(20); }

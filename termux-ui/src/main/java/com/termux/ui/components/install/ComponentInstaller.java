@@ -133,7 +133,7 @@ public final class ComponentInstaller {
         boolean publicationStarted = false;
         ActivePointer originalPointer = null;
         File unpublished = null;
-        boolean localPointerRestored = true;
+        boolean pointerRestored = true;
         boolean controlledOpenGL = com.termux.ui.wine.domain.OpenGLComponents.contains(task.getPackageName());
         boolean turnip = com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(task.getPackageName());
         boolean replacementPrepared = false;
@@ -145,7 +145,7 @@ public final class ComponentInstaller {
             }
             // Resolve after removal: malformed old receipts must not prevent explicit cleanup.
             current = findActive(task.getPackageName());
-            if (task.getState() == ComponentTaskState.INSTALLED && current.isPresent() && matches(current.get(), task)) return current.get();
+            if (!fresh && task.getState() == ComponentTaskState.INSTALLED && current.isPresent() && matches(current.get(), task)) return current.get();
             String verifiedSha256 = identifyArchive(archive, task);
             if (!verifiedSha256.equals(task.getSha256())) {
                 task = task.withVerifiedSha256(verifiedSha256);
@@ -157,21 +157,9 @@ public final class ComponentInstaller {
             File packageRoot = packageRoot(task.getPackageName());
             File versions = new File(packageRoot, "versions");
             ensureDirectory(versions);
-            String versionDirectoryName = versionDirectoryName(task) + (fresh ? "-" + task.getTaskId() : "");
+            String versionDirectoryName = versionDirectoryName(task);
             File versionDirectory = new File(versions, versionDirectoryName);
-            if (versionDirectory.exists() &&
-                    ((turnip && !com.termux.ui.wine.domain.TurnipComponents.isReady(versionDirectory)) ||
-                    (com.termux.ui.wine.domain.VortekComponents.uses(task.getPackageName()) &&
-                     !com.termux.ui.wine.domain.VortekComponents.isReady(versionDirectory)))) {
-                versionDirectoryName += "-" + task.getTaskId();
-                versionDirectory = new File(versions, versionDirectoryName);
-            }
-            if (!publishRuntime) unpublished = versionDirectory;
-            if (versionDirectory.exists()) {
-                if (!validReceipt(versionDirectory, task)) {
-                    throw new ComponentInstallException("version_directory_conflict",
-                        "Existing immutable version directory is invalid");
-                }
+            if (!fresh && versionDirectory.exists() && validReceipt(versionDirectory, task)) {
                 deleteTree(staging);
             } else {
                 SafeTarXzExtractor.Result result = controlledOpenGL || turnip
@@ -181,10 +169,24 @@ public final class ComponentInstaller {
                     : copyRawPayload(archive, staging, task, control);
                 writeReceipt(staging, task, result);
                 checkControl(control);
+                if (versionDirectory.exists() || fileOperations.isSymbolicLink(versionDirectory)) {
+                    if (publishRuntime) activator.beforeReplace(task);
+                    // Detach before deleting: a failed replacement must not expose a partial tree.
+                    ActivePointer pointer = readPointer(packageRoot);
+                    if (versionDirectoryName.equals(pointer.activeDirectory)) {
+                        writePointer(packageRoot, new ActivePointer(
+                            versionDirectoryName.equals(pointer.previousDirectory) ? "" : pointer.previousDirectory, ""));
+                    } else if (versionDirectoryName.equals(pointer.previousDirectory)) {
+                        writePointer(packageRoot, new ActivePointer(pointer.activeDirectory, ""));
+                    }
+                    current = findActive(task.getPackageName());
+                    deleteTree(versionDirectory);
+                }
                 if (!staging.renameTo(versionDirectory)) {
                     throw new ComponentInstallException("publish_failed",
                         "Unable to publish staged component version");
                 }
+                unpublished = versionDirectory;
             }
 
             // Reviewed Turnip bundles are normalized before the immutable version is published;
@@ -211,9 +213,9 @@ public final class ComponentInstaller {
             task = transition(task, ComponentTaskState.INSTALLED, "", "", listener);
             return installed(versionDirectory, task);
         } catch (IOException error) {
-            if (!publishRuntime && !activated && originalPointer != null) {
+            if (!activated && originalPointer != null) {
                 try { writePointer(packageRoot(task.getPackageName()), originalPointer); }
-                catch (IOException restoreError) { localPointerRestored = false; error.addSuppressed(restoreError); }
+                catch (IOException restoreError) { pointerRestored = false; error.addSuppressed(restoreError); }
             }
             if (controlledOpenGL && publicationStarted && !activated) {
                 try {
@@ -223,7 +225,7 @@ public final class ComponentInstaller {
             }
             try {
                 deleteTree(staging);
-                if (!publishRuntime && !activated && localPointerRestored && unpublished != null) deleteTree(unpublished);
+                if (!activated && pointerRestored && unpublished != null) deleteTree(unpublished);
             } catch (IOException cleanupError) {
                 error.addSuppressed(cleanupError);
             }
@@ -273,10 +275,13 @@ public final class ComponentInstaller {
             deleteTree(new File(stagingRoot(), task.getTaskId()));
             if (task.getState() == ComponentTaskState.INSTALLED) continue;
             File root = packageRoot(task.getPackageName()); ActivePointer pointer = readPointer(root);
-            File[] versions = new File(root, "versions").listFiles();
-            if (versions != null) for (File version : versions) {
-                if (version.getName().endsWith("-" + task.getTaskId()) &&
-                        !version.getName().equals(pointer.activeDirectory) && !version.getName().equals(pointer.previousDirectory)) deleteTree(version);
+            File version = new File(root, "versions/" + versionDirectoryName(task));
+            if (version.isDirectory() && !fileOperations.isSymbolicLink(version) &&
+                    !version.getName().equals(pointer.activeDirectory) && !version.getName().equals(pointer.previousDirectory)) {
+                InstalledComponent component = readReceipt(version);
+                if (component.getPackageName().equals(task.getPackageName()) && component.getVersion() == task.getVersion() &&
+                        component.getSha256().equals(task.getSha256()) && new ComponentInstallationReader(installRoot)
+                        .isInstalledBy(component, task.getTaskId())) deleteTree(version);
             }
             if (!task.getState().isTerminal()) repository.save(task.transition(ComponentTaskState.CANCELLED,
                 task.getDownloadedBytes(), "", "", "", ""));
@@ -311,7 +316,7 @@ public final class ComponentInstaller {
         return updated;
     }
 
-    /** Checks archive size and computes an identifier for the installed version directory. */
+    /** Checks archive size and computes the identity recorded in the installation receipt. */
     private static String identifyArchive(File archive, ComponentTask task) throws IOException {
         if (!archive.isFile() || archive.length() != task.getExpectedSize()) {
             throw new ComponentInstallException("archive_size_mismatch",
@@ -330,6 +335,7 @@ public final class ComponentInstaller {
         receipt.setProperty("packageName", task.getPackageName());
         receipt.setProperty("version", String.valueOf(task.getVersion()));
         receipt.setProperty("sha256", task.getSha256());
+        receipt.setProperty("taskId", task.getTaskId());
         receipt.setProperty("entries", String.valueOf(result.entries));
         receipt.setProperty("expandedBytes", String.valueOf(result.bytes));
         writeProperties(new File(directory, RECEIPT), receipt);
@@ -420,10 +426,10 @@ public final class ComponentInstaller {
             task.getSha256(), directory);
     }
 
-    /** Component name and version determine whether an installation is reusable. */
+    /** Reuse requires the same payload identity and applicable readiness checks. */
     private static boolean matches(InstalledComponent component, ComponentTask task) {
         if (!component.getPackageName().equals(task.getPackageName()) ||
-            component.getVersion() != task.getVersion()) {
+            component.getVersion() != task.getVersion() || !component.getSha256().equals(task.getSha256())) {
             return false;
         }
         if (com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(task.getPackageName()) &&
@@ -522,8 +528,7 @@ public final class ComponentInstaller {
     }
 
     private static String versionDirectoryName(ComponentTask task) {
-        return "v" + task.getVersion() + "-" + task.getSha256().substring(0, 12) +
-            (com.termux.ui.wine.domain.OpenGLComponents.isClient(task.getPackageName()) ? "-runpath1" : "");
+        return "v" + task.getVersion();
     }
 
     private static String safeDirectory(String value) throws IOException {

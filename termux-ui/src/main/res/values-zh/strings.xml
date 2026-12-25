@@ -5,7 +5,7 @@
     <string name="component_turnip_vulkan">Vulkan 驱动（Turnip）</string>
     <string name="component_zink_opengl">OpenGL（Zink）</string>
     <string name="component_zink_required">请选择 Zink 版本</string>
-    <string name="component_zink_tooltip">Zink 将 OpenGL 转为 Vulkan，使用所选 Turnip 驱动。DXVK、VKD3D 直接使用 Vulkan。</string>
+    <string name="component_zink_tooltip">Zink 将 OpenGL 转为 Vulkan，使用所选 Turnip 或 Vortek 驱动。DXVK、VKD3D 直接使用 Vulkan。</string>
     <string name="component_virgl_host">渲染服务端</string>
     <string name="component_environment_builtin">当前环境内置</string>
     <string name="component_wine_builtin">跟随 Wine 内置</string>

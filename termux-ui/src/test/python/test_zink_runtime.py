@@ -110,6 +110,34 @@ zink_probe_renderer "$TERMUX_FILES_DIR/probe.log" probe
         self.assertIn('zink_client_version_mismatch', result.stderr)
         self.assertFalse(list((self.root / 'usr/tmp').glob('.games-zink-probe.*')))
 
+    def test_mali_is_accepted_only_through_vortek_and_software_is_always_rejected(self):
+        for renderer in ('Mali-G78', 'Immortalis-G720', 'Vortek (Mali-G78)', 'Vortek (llvmpipe)'):
+            for vortek in (0, 1):
+                result = self.run_shell(f'VORTEK_RUNTIME_ENABLED={vortek}\n'
+                    'probe() { printf "%s\\n" ' + shlex.quote('OpenGL renderer string: zink (' + renderer + ')')
+                    + ' "OpenGL version string: 4.6 Mesa 27.0.0-devel"; }\n'
+                    'zink_probe_renderer "$TERMUX_FILES_DIR/probe.log" probe', bool(vortek and 'llvmpipe' not in renderer))
+                if result.returncode:
+                    self.assertIn('zink_hardware_renderer_mismatch', result.stderr)
+
+    def test_graphics_failure_channel_is_whitelisted_first_failure_only_and_task_local(self):
+        self.run_shell('''
+export GAMES_GRAPHICS_FAILURE_FILE="$TERMUX_FILES_DIR/task-one.error"
+graphics_record_failure arbitrary-log-text
+[ ! -e "$GAMES_GRAPHICS_FAILURE_FILE" ]
+graphics_record_failure zink_context_probe_failed
+graphics_record_failure virgl_renderer_mismatch
+[ "$(graphics_read_failure "$GAMES_GRAPHICS_FAILURE_FILE")" = zink_context_probe_failed ]
+! graphics_read_failure "$TERMUX_FILES_DIR/task-two.error"
+printf 'zink_context_probe_failed\nforged\n' > "$GAMES_GRAPHICS_FAILURE_FILE"
+! graphics_read_failure "$GAMES_GRAPHICS_FAILURE_FILE"
+rm "$GAMES_GRAPHICS_FAILURE_FILE"
+ln -s "$TERMUX_FILES_DIR/outside" "$GAMES_GRAPHICS_FAILURE_FILE"
+graphics_record_failure zink_selection_required
+[ ! -e "$TERMUX_FILES_DIR/outside" ]
+! graphics_read_failure "$GAMES_GRAPHICS_FAILURE_FILE"
+''')
+
     def test_failed_context_is_not_reported_as_hardware_success(self):
         result = self.run_shell('probe() { echo no-context >&2; return 8; }\nzink_probe_renderer "$TERMUX_FILES_DIR/probe.log" probe', False)
         self.assertIn('zink_context_probe_failed', result.stderr)

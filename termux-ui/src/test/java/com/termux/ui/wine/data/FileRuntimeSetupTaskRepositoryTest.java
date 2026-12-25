@@ -16,6 +16,20 @@ public class FileRuntimeSetupTaskRepositoryTest {
 
     @Rule public final TemporaryFolder temporary = new TemporaryFolder();
 
+    @Test public void offlineBaseIntentSurvivesRestartAndEveryTransition() throws Exception {
+        java.io.File directory=temporary.newFolder("offline-setup");
+        FileRuntimeSetupTaskRepository store=new FileRuntimeSetupTaskRepository(directory);
+        RuntimeSetupTask task=new RuntimeSetupTask("setup-1","ubuntu-26.04-games-rootfs",13,SHA,
+            "rootfs_ubuntu2604_hangover_pdb2_minimal","offline-base","offline-base",true,true,
+            RuntimeSetupTaskState.QUEUED,"",10,10);
+        for(RuntimeSetupTaskState state:new RuntimeSetupTaskState[]{RuntimeSetupTaskState.PREPARING,
+            RuntimeSetupTaskState.BUILDING,RuntimeSetupTaskState.VERIFYING,RuntimeSetupTaskState.SUCCEEDED}) {
+            task=task.transition(state,"",task.getUpdatedAt()+1);store.save(task);
+            task=new FileRuntimeSetupTaskRepository(directory).find(task.getTaskId()).get();
+            assertTrue(task.isOfflineOnly());assertTrue(task.isBaseOnly());assertEquals(state,task.getState());
+        }
+    }
+
     @Test
     public void persistsBuildStateAcrossRepositoryInstances() throws Exception {
         java.io.File directory = temporary.newFolder("setup-tasks");

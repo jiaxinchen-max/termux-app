@@ -104,7 +104,9 @@ public class ComponentMutationStopTest {
 
     private static RuntimeProfile profile(String id, String wine, String graphics, GameRuntimeBackendType backend) {
         return new RuntimeProfile(id, wine, graphics, "shared-dxvk-gplasync-2.7.1-1", "pulseaudio", "1280x720",
-            "INTERMEDIATE", Collections.emptyMap(), "xinput", com.termux.ui.domain.LaunchExecutionMode.APP_SHELL,
+            "INTERMEDIATE", ZinkComponents.supports(graphics)
+                ? Collections.singletonMap(ZinkComponents.KEY, ZinkComponents.DEFAULT_ID) : Collections.emptyMap(),
+            "xinput", com.termux.ui.domain.LaunchExecutionMode.APP_SHELL,
             Collections.emptyMap(), backend, backend == GameRuntimeBackendType.ROOTFS_PROOT
                 ? "ubuntu-26.04-games-rootfs" : "", "container");
     }

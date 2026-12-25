@@ -63,6 +63,7 @@ public final class RuntimeEnvironmentStatus {
         File root = paths.getSharedRootfsDirectory();
         boolean complete = new File(root, "usr/bin/env").canExecute() &&
             currentExternalLayout(root) &&
+            sharedImageReceiptsReady(root) &&
             new File(root, "usr/bin/wine").canExecute() &&
             new File(root, "usr/bin/wineboot").canExecute() &&
             new File(root, "usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc").isFile() &&
@@ -77,6 +78,23 @@ public final class RuntimeEnvironmentStatus {
         }
         return RuntimeReadinessState.NOT_READY;
     }
+    private boolean sharedImageReceiptsReady(File root) {
+        File recipe = new File(paths.getTemplateArchiveCacheDirectory(), "wine-rootfs-base.recipe");
+        File receipt = new File(root, "etc/wine-image-install.json");
+        try {
+            if (!recipe.isFile() || java.nio.file.Files.isSymbolicLink(recipe.toPath()) || recipe.length() != 65
+                || !receipt.isFile() || java.nio.file.Files.isSymbolicLink(receipt.toPath()) || receipt.length() > 4096)
+                return false;
+            String digest = new String(java.nio.file.Files.readAllBytes(recipe.toPath()), java.nio.charset.StandardCharsets.US_ASCII).trim();
+            org.json.JSONObject identity = new org.json.JSONObject(new String(java.nio.file.Files.readAllBytes(receipt.toPath()),
+                java.nio.charset.StandardCharsets.UTF_8));
+            return digest.matches("[a-f0-9]{64}") && identity.getInt("schemaVersion") == 1
+                && digest.equals(identity.getString("recipeSha256"))
+                && identity.getString("imageSha256").matches("[a-f0-9]{64}")
+                && identity.getString("manifestSha256").matches("[a-f0-9]{64}");
+        } catch (java.io.IOException | org.json.JSONException error) { return false; }
+    }
+
     private boolean currentExternalLayout(File root) {
         try {
             if (ProotPreparedRuntime.usesExternalLayout(root)) return true;

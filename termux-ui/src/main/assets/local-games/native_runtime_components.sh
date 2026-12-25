@@ -1,6 +1,7 @@
 # Exact per-profile Native component selection. Sourced by bootstrap and game launch.
 # Requires TERMUX_GLIBC_DIR, TERMUX_OPT_DIR, WINE_PATH and WINEPREFIX.
 native_component_error() {
+    if command -v graphics_record_failure >/dev/null 2>&1; then graphics_record_failure "${1%%:*}"; fi
     printf 'ERROR: %s\n' "$1" >&2
     return 1
 }
@@ -140,12 +141,13 @@ apply_native_graphics_component() {
     zink_clear_environment
     NATIVE_VIRGL=0
     case "$TERMUX_BOX_GRAPHICS_DRIVER" in
-        custom-turnip-?*|native-turnip-*)
+        custom-turnip-?*|native-turnip-*|shared-vortek-client-r1)
             zink_require_selection "${GAMES_ZINK_COMPONENT_ID:-}" || return 1 ;;
     esac
     case "$TERMUX_BOX_GRAPHICS_DRIVER" in
         shared-vortek-client-r1)
-            vortek_native_configure
+            vortek_native_configure || return 1
+            native_configure_zink
             return $?
             ;;
         custom-turnip-?*)
@@ -195,9 +197,13 @@ apply_native_graphics_component() {
     export VK_DRIVER_FILES="$NATIVE_TURNIP_ICD"
     printf 'Native Vulkan: component=%s api_manifest=%s driver=%s/lib/libvulkan_freedreno.so\n' \
         "$TERMUX_BOX_GRAPHICS_DRIVER" "$NATIVE_TURNIP_API_VERSION" "$NATIVE_TURNIP_ROOT"
+    native_configure_zink
+}
+
+native_configure_zink() {
     NATIVE_GL_ZINK_ROOT="$TERMUX_GLIBC_DIR/components/$GAMES_ZINK_COMPONENT_ID"
     zink_check_payload "$NATIVE_GL_ZINK_ROOT" || { native_component_error zink_payload_invalid; return 1; }
-    NATIVE_GL_LIBRARY_PATH="$NATIVE_GL_ZINK_ROOT/native/lib:$NATIVE_GL_ZINK_ROOT/lib:$TERMUX_GLIBC_DIR/lib"
+    NATIVE_GL_LIBRARY_PATH="$NATIVE_GL_ZINK_ROOT/native/lib:$NATIVE_GL_ZINK_ROOT/lib:${NATIVE_GL_LIBRARY_PATH:-$TERMUX_GLIBC_DIR/lib}"
     for native_zink_library in "$NATIVE_GL_ZINK_ROOT"/native/lib/*.so* "$NATIVE_GL_ZINK_ROOT"/lib/*.so* "$NATIVE_GL_ZINK_ROOT"/lib/dri/*.so; do
         "$NATIVE_GLIBC_LOADER" --library-path "$NATIVE_GL_LIBRARY_PATH" --list "$native_zink_library" || {
             native_component_error "zink_dependencies_missing:$GAMES_ZINK_COMPONENT_ID"; return 1;

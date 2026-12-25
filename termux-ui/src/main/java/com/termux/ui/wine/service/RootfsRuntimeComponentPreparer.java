@@ -86,6 +86,19 @@ final class RootfsRuntimeComponentPreparer {
         ensure(componentIds, false);
     }
 
+    /** Offline restoration may consume only the pinned, already installed source. */
+    void requireInstalled(Collection<String> componentIds) throws IOException {
+        for (String id : componentIds) {
+            com.termux.ui.wine.runtime.RuntimeEditingStop.requireNotCancelled(filesDirectory, parentTaskId);
+            console.append("Checking offline component: " + id);
+            ComponentDescriptor descriptor = requiredDescriptor(id);
+            InstalledComponent active = installations.read(id).getActive().orElse(null);
+            if (active == null || active.getVersion() != descriptor.getVersion()
+                || !active.getSha256().equals(descriptor.getSha256()) || !isInstalled(descriptor))
+                throw new IOException("rootfs_offline_component_missing:" + id);
+        }
+    }
+
     /** An explicit base build prepares the current image even when an old installation exists. */
     void ensure(Collection<String> componentIds, boolean rebuildBase) throws IOException {
         for (String componentId : componentIds) {
@@ -142,7 +155,7 @@ final class RootfsRuntimeComponentPreparer {
             if (com.termux.ui.components.delivery.ComponentDeliveryCoordinator.isLocalTask(task.getTaskId()) &&
                     task.getState() == ComponentTaskState.INSTALLED && task.getPackageName().equals(descriptor.getId()) &&
                     task.getVersion() == descriptor.getVersion() && task.getSha256().equals(descriptor.getSha256()) &&
-                    active.getDirectory().getName().endsWith("-" + task.getTaskId())) return true;
+                    installations.isInstalledBy(active, task.getTaskId())) return true;
         }
         return false;
     }

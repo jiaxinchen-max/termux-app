@@ -1,21 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="offline_components_preparing">正在准备导入并清理临时文件…</string>
-    <string name="offline_components_clear_required">已有恢复包等待选择组件，请先清理其临时文件，再选择其他恢复包。</string>
+    <string name="offline_components_clear_required">上次临时文件未能清理，请重试清理后重新选择恢复包。</string>
     <string name="offline_components_busy">离线任务正在运行或排队，请等待完成或先取消任务。</string>
     <string name="offline_components_cleanup_failed">临时文件清理失败，请检查存储访问后重试。</string>
     <string name="offline_components_error">离线组件操作失败：%1$s</string>
     <string name="offline_components_title">离线组件包</string>
     <string name="offline_components_choose">选择 7z / ZIP 文件</string>
-    <string name="offline_components_tooltip">直接读取共享存储中与当前 APK 匹配的分类恢复包，再勾选分类或版本。只需所选组件暂存及安装空间，保留原恢复包；实心 7z 仍可能解码整包。仅覆盖运行组件，不含独立 IDE、apt/npm 和基础工具。</string>
     <string name="offline_components_install">全部安装</string>
-    <string name="offline_components_install_confirm">已有的同 ID 组件会先卸载再安装，同版本也强制更新。重装 Wine 会删除对应受管理的 C 盘、prefix 模板及准备缓存，已删除数据无法恢复。是否继续？</string>
+    <string name="offline_components_install_confirm">已有的同 ID 组件会先卸载再安装，同版本也强制更新。重装 Wine 会删除对应受管理的 C 盘、prefix 模板及准备缓存；选择共享 Proot 镜像还会重建基础环境。已删除数据无法恢复。是否继续？</string>
     <string name="offline_components_retry">重试</string>
-    <string name="offline_components_retry_tip">重新检查共享存储中的原恢复包。已开始的安装会按冻结的选择集合从第一项重新卸载再安装，已成功项也不跳过；遇到失败立即停止。</string>
-    <string name="offline_components_clear">清理临时文件</string>
-    <string name="offline_components_clear_tip">只删除当前批次清单和暂存归档，保留原恢复包及已经安装的组件。</string>
+    <string name="offline_components_clear">重试清理</string>
     <string name="offline_components_progress">%1$d / %2$d 个组件</string>
-    <string name="offline_components_empty">请选择本地离线包并校验内容。</string>
     <string name="offline_components_verifying">校验离线包中</string>
     <string name="offline_components_ready">目录已就绪，请选择组件</string>
     <string name="offline_components_installing">安装中</string>
@@ -30,4 +26,15 @@
     <string name="offline_components_space">所选组件暂存及安装预留（估算）</string>
     <string name="offline_components_source_unreadable">原恢复包不可读取，请检查共享存储权限并重新选择文件。</string>
     <string name="offline_components_source_changed">原恢复包已变化，请重新选择文件。</string>
+    <string name="offline_components_cleaning">正在自动清理临时文件…</string>
+    <string name="offline_components_decoding">正在读取清单或解码恢复包…</string>
+    <string name="offline_components_item_waiting">等待提取</string>
+    <string name="offline_components_item_verifying">正在提取并校验</string>
+    <string name="offline_components_item_verified">已校验，等待安装</string>
+    <string name="offline_components_item_removing">正在卸载原组件</string>
+    <string name="offline_components_item_installing">正在解压安装</string>
+    <string name="offline_components_item_deploying">正在部署并校验基础环境</string>
+    <string name="offline_components_item_complete">安装完成</string>
+    <string name="offline_components_item_not_run">未执行</string>
+    <string name="offline_components_item_preparing">正在准备安装</string>
 </resources>

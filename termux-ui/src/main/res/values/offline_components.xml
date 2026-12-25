@@ -7,15 +7,11 @@
     <string name="offline_components_error">Offline component operation failed: %1$s</string>
     <string name="offline_components_title">Offline component bundle</string>
     <string name="offline_components_choose">Choose 7z / ZIP file</string>
-    <string name="offline_components_tooltip">Read a categorized bundle directly from shared storage, then select categories or versions. Only selected payloads and installation space are needed; the original bundle is retained. Solid 7z may still decode the entire bundle. Covers runtime components, excluding separate IDE, apt/npm and base tools.</string>
     <string name="offline_components_install">Install all components</string>
-    <string name="offline_components_install_confirm">Existing components with the same ID will be uninstalled before installation, even at the same version. Reinstalling Wine removes its managed C: drives, prefix templates and preparation caches. Deleted data cannot be recovered. Continue?</string>
+    <string name="offline_components_install_confirm">Existing components with the same ID will be uninstalled before installation, even at the same version. Reinstalling Wine removes its managed C: drives, prefix templates and preparation caches. Selecting the shared Proot image also rebuilds its base environment. Deleted data cannot be recovered. Continue?</string>
     <string name="offline_components_retry">Retry</string>
-    <string name="offline_components_retry_tip">Recheck the original shared-storage bundle. A started installation repeats the frozen selection from the beginning, uninstalling before reinstalling each component. Stop at the first failure.</string>
-    <string name="offline_components_clear">Clear temporary files</string>
-    <string name="offline_components_clear_tip">Delete this batch’s catalog and staged archives. The original bundle and installed components are retained.</string>
+    <string name="offline_components_clear">Retry cleanup</string>
     <string name="offline_components_progress">%1$d / %2$d components</string>
-    <string name="offline_components_empty">Choose a local bundle to verify its contents.</string>
     <string name="offline_components_verifying">Verifying bundle</string>
     <string name="offline_components_ready">Catalog ready; choose components</string>
     <string name="offline_components_installing">Installing</string>
@@ -30,4 +26,15 @@
     <string name="offline_components_space">Selected payloads and installation space estimate</string>
     <string name="offline_components_source_unreadable">The original bundle is unavailable. Check shared-storage access and choose the file again.</string>
     <string name="offline_components_source_changed">The original bundle changed. Choose the file again.</string>
+    <string name="offline_components_cleaning">Cleaning temporary files automatically…</string>
+    <string name="offline_components_decoding">Reading catalog or decoding bundle…</string>
+    <string name="offline_components_item_waiting">Waiting for extraction</string>
+    <string name="offline_components_item_verifying">Extracting and verifying</string>
+    <string name="offline_components_item_verified">Verified, waiting to install</string>
+    <string name="offline_components_item_removing">Removing installed component</string>
+    <string name="offline_components_item_installing">Extracting and installing</string>
+    <string name="offline_components_item_deploying">Deploying and verifying the base environment</string>
+    <string name="offline_components_item_complete">Installed</string>
+    <string name="offline_components_item_not_run">Not run</string>
+    <string name="offline_components_item_preparing">Preparing installation</string>
 </resources>

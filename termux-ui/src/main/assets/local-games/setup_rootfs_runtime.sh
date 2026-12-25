@@ -18,6 +18,7 @@ COMPONENTS=
 EVENTS_PATH=
 LOG_PATH=
 BASE_ONLY=false
+OFFLINE_ONLY=
 WINE_PREFIX_DIRECTORY=
 HOME_DIRECTORY=
 WINE_PACKAGE=
@@ -156,6 +157,7 @@ while IFS= read -r line || [ -n "$line" ]; do
         eventsPath) EVENTS_PATH=$value ;;
         logPath) LOG_PATH=$value ;;
         baseOnly) BASE_ONLY=$value ;;
+        offlineOnly) OFFLINE_ONLY=$value ;;
         winePrefixDirectory) WINE_PREFIX_DIRECTORY=$value ;;
         homeDirectory) HOME_DIRECTORY=$value ;;
         winePackage) WINE_PACKAGE=$value ;;
@@ -176,6 +178,8 @@ case "$SETUP_SCHEMA" in
 esac
 [ "$SETUP_SCHEMA" = 4 ] && [ "$VERSION" = 13 ] || fail unsupported_setup_spec 64
 case "$BASE_ONLY" in true|false) ;; *) fail invalid_setup_spec 64 ;; esac
+case "$OFFLINE_ONLY" in true|false) ;; *) fail invalid_setup_spec 64 ;; esac
+[ "$OFFLINE_ONLY" != true ] || [ "$BASE_ONLY" = true ] || fail invalid_setup_spec 64
 # Required unconditionally, even for BASE_ONLY: that path also builds the shared template Wine
 # prefix (see below), sourcing the same rootfs_prefix_warmup.sh functions a per-container warmup
 # uses.
@@ -284,6 +288,7 @@ host_runtime_ready() {
         "$PREFIX/bin/pulseaudio" --version >/dev/null 2>&1
 }
 if ! host_runtime_ready; then
+    [ "$OFFLINE_ONLY" != true ] || fail rootfs_offline_host_dependencies_missing 69
     [ -x "$PREFIX/bin/pkg" ] || fail termux_pkg_missing 69
     export DEBIAN_FRONTEND=noninteractive
     run_logged "$PREFIX/bin/pkg" install -y -o Dpkg::Options::=--force-confdef \

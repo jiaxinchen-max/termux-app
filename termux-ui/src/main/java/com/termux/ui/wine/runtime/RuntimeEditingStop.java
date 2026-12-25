@@ -128,6 +128,16 @@ public final class RuntimeEditingStop {
         }
     }
 
+    /** Persist cancellation before stopping a setup shell, including commands awaiting a terminal. */
+    public static void cancelSetup(File files, LocalGamesHost host, String taskId) throws IOException {
+        synchronized (LOCK) {
+            writeMarker(files, taskId);
+            File spec = new File(new GameStoragePaths(files).getRuntimeSetupSpecsDirectory(), taskId + ".setupspec");
+            try { host.forceStopRuntimeProcesses(java.util.Collections.singletonList(spec.getCanonicalPath())); }
+            catch (LaunchHostException error) { throw new IOException(error.getErrorCode(), error); }
+        }
+    }
+
     private static void writeMarker(File files, String id) throws IOException {
         File marker = marker(files, id);
         if (!marker.getParentFile().isDirectory() && !marker.getParentFile().mkdirs()) throw new IOException("runtime_cancel_directory_failed");

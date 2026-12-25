@@ -22,6 +22,26 @@ public class OfflineBundleRunnerTest {
     private static final String A="glibc_scripts_29", B="glibc_fonts_1";
     private Context app; private ComponentIndex index; private OfflineBundleStore store;
     private byte[] zip; private boolean failNext; private boolean corruptB;
+    private int runtimeStarts, runtimeCancels;
+    private boolean runtimeFail, runtimeCancel;
+    private final OfflineBundleRunner.RuntimePreparation runtime = new OfflineBundleRunner.RuntimePreparation() {
+        public void start(String id) throws IOException {
+            runtimeStarts++;
+            // Deployment is handed to the normal setup slot, not nested under the offline lease.
+            try (OfflineBundleLease lease = OfflineBundleLease.acquire(app.getFilesDir())) { }
+            OfflineBundleStore.Job j = store.latest();
+            assertEquals(id, j.runtimeSetupId);
+            assertEquals(OfflineBundleStore.ItemPhase.DEPLOYING, j.items.get(com.termux.ui.wine.runtime.RootfsSetupRecipe.IMAGE_COMPONENT).phase);
+            assertEquals(j.total - 1, j.completed);
+        }
+        public void await(String id, OfflineBundleRunner.Check control) throws IOException {
+            assertEquals(OfflineBundleStore.Phase.INSTALLING, store.latest().phase);
+            if (runtimeCancel) OfflineBundleRunner.cancel(store.latest().id);
+            control.check();
+            if (runtimeFail) throw new IOException("offline_rootfs_image_restore_failed");
+        }
+        public void cancel(String id) { runtimeCancels++; }
+    };
     private final byte[] original="opaque original component archive\n".getBytes(StandardCharsets.UTF_8);
     @Before public void setup() throws Exception {
         app=RuntimeEnvironment.getApplication();
@@ -61,7 +81,7 @@ public class OfflineBundleRunnerTest {
                 catch(IOException e) { throw new AssertionError(e); }
             }
             observer.update(state);
-        },index,OfflineBundleTest.operations()).execute(id,source,install,clear);
+        },index,OfflineBundleTest.operations(),runtime).execute(id,source,install,clear);
     }
     private File source() throws Exception {
         File file=new File(Environment.getExternalStorageDirectory(),UUID.randomUUID()+".zip");Files.write(file.toPath(),zip);return file;
@@ -78,6 +98,38 @@ public class OfflineBundleRunnerTest {
     private InstalledComponent installed(String id)throws Exception {
         return new ComponentInstallationReader(new ComponentStoragePaths(app.getFilesDir()).getInstallDirectory()).read(id).getActive().orElse(null);
     }
+    @Test public void selectedImageMustFinishBaseDeploymentBeforeBatchSucceeds() throws Exception {
+        String image = com.termux.ui.wine.runtime.RootfsSetupRecipe.IMAGE_COMPONENT;
+        bundle(image,B); OfflineBundleStore.Job job=ready(); run(job.id,null,true,false,s->{});
+        OfflineBundleStore.Job result=store.load(job.id);
+        assertEquals(result.error,OfflineBundleStore.Phase.COMPLETE,result.phase);
+        assertEquals(2,result.completed);assertEquals(1,runtimeStarts);
+        assertEquals(OfflineBundleStore.ItemPhase.COMPLETE,result.items.get(image).phase);
+        assertFalse(result.runtimeSetupId.isEmpty());assertFalse(store.hasTemporaryFiles());
+    }
+    @Test public void deploymentFailureCannotReportAllComponentsInstalled() throws Exception {
+        String image = com.termux.ui.wine.runtime.RootfsSetupRecipe.IMAGE_COMPONENT;
+        bundle(image,B); OfflineBundleStore.Job job=ready();runtimeFail=true;run(job.id,null,true,false,s->{});
+        OfflineBundleStore.Job result=store.load(job.id);
+        assertEquals(OfflineBundleStore.Phase.FAILED,result.phase);assertEquals(1,result.completed);
+        assertEquals("offline_rootfs_image_restore_failed",result.error);
+        assertEquals(OfflineBundleStore.ItemPhase.FAILED,result.items.get(image).phase);
+        assertTrue(runtimeCancels>0);assertEquals(OfflineBundleStore.Cleanup.COMPLETE,result.cleanup);
+        runtimeFail=false;run(job.id,null,true,false,s->{});
+        assertEquals(OfflineBundleStore.Phase.COMPLETE,store.load(job.id).phase);assertEquals(2,runtimeStarts);
+    }
+    @Test public void cancellationStopsBaseDeploymentAndKeepsBatchUnsuccessful() throws Exception {
+        String image = com.termux.ui.wine.runtime.RootfsSetupRecipe.IMAGE_COMPONENT;
+        bundle(image,B);OfflineBundleStore.Job job=ready();runtimeCancel=true;run(job.id,null,true,false,s->{});
+        OfflineBundleStore.Job result=store.load(job.id);
+        assertEquals(OfflineBundleStore.Phase.CANCELLED,result.phase);assertEquals(1,result.completed);
+        assertEquals(OfflineBundleStore.ItemPhase.CANCELLED,result.items.get(image).phase);
+        assertTrue(runtimeCancels>0);assertEquals(OfflineBundleStore.Cleanup.COMPLETE,result.cleanup);
+    }
+    @Test public void selectionWithoutImageDoesNotTouchSharedEnvironment() throws Exception {
+        OfflineBundleStore.Job job=ready();run(job.id,null,true,false,s->{});
+        assertEquals(OfflineBundleStore.Phase.COMPLETE,store.load(job.id).phase);assertEquals(0,runtimeStarts);
+    }
     @Test public void preparationOnlyInspectsCatalogAndDefaultsToEmptySelection()throws Exception {
         OfflineBundleStore.Job job=prepare();assertTrue(job.selected.isEmpty());assertFalse(store.payloads(job.id).exists());
         assertEquals(1,store.catalog(job.id).listFiles().length);assertNull(installed(A));
@@ -93,15 +145,57 @@ public class OfflineBundleRunnerTest {
         String saved=new String(Files.readAllBytes(new File(store.root(),"tasks/"+job.id+".properties").toPath()),StandardCharsets.UTF_8);
         assertTrue(saved.contains("sourcePath="));assertFalse(saved.contains("sha256="));
     }
+    @Test public void progressShowsVerificationRemovalAndInstallationAndSurvivesCleanup() throws Exception {
+        OfflineBundleStore.Job job=ready();Set<OfflineBundleStore.ItemPhase> seen=EnumSet.noneOf(OfflineBundleStore.ItemPhase.class);
+        run(job.id,null,true,false,state->{for(OfflineBundleStore.Item item:state.items.values()) {
+            seen.add(item.phase);
+            if(item.phase==OfflineBundleStore.ItemPhase.VERIFYING) { assertTrue(item.bytes<=item.totalBytes);assertEquals(original.length,item.totalBytes); }
+            if(item.phase==OfflineBundleStore.ItemPhase.INSTALLING || item.phase==OfflineBundleStore.ItemPhase.REMOVING) {
+                assertTrue(item.indeterminate());assertEquals(0,item.percent());
+            }
+        }});
+        assertTrue(seen.containsAll(Arrays.asList(OfflineBundleStore.ItemPhase.VERIFYING,OfflineBundleStore.ItemPhase.VERIFIED,
+            OfflineBundleStore.ItemPhase.REMOVING,OfflineBundleStore.ItemPhase.INSTALLING,OfflineBundleStore.ItemPhase.COMPLETE)));
+        OfflineBundleStore.Job result=store.load(job.id);assertEquals(2,result.items.size());
+        assertEquals(OfflineBundleStore.Cleanup.COMPLETE,result.cleanup);assertFalse(store.hasTemporaryFiles());
+        assertFalse(store.catalog(job.id).exists());assertEquals(100,result.items.get(A).percent());
+        assertEquals(OfflineBundleStore.ItemPhase.COMPLETE,result.items.get(B).phase);
+    }
+    @Test public void finalIntegrityFailureDoesNotLeaveComponentMarkedSuccessful() throws Exception {
+        OfflineBundleStore.Job job=ready();java.util.concurrent.atomic.AtomicBoolean changed=new java.util.concurrent.atomic.AtomicBoolean();
+        run(job.id,null,true,false,state->{if(state.completed==2 && state.phase==OfflineBundleStore.Phase.INSTALLING && changed.compareAndSet(false,true)) {
+            try {Files.write(new File(installed(A).getDirectory(),"corrupted-after-install").toPath(),original);}
+            catch(Exception e) {throw new AssertionError(e);}
+        }});
+        OfflineBundleStore.Job result=store.load(job.id);assertTrue(changed.get());
+        assertEquals(OfflineBundleStore.Phase.FAILED,result.phase);assertEquals("offline_completed_component_changed",result.error);
+        assertEquals(OfflineBundleStore.ItemPhase.FAILED,result.items.get(A).phase);assertEquals(1,result.completed);
+        assertEquals(OfflineBundleStore.Cleanup.COMPLETE,result.cleanup);
+    }
+    @Test public void firstFailureCleansAllInputsAndMarksFollowingItemsNotRun() throws Exception {
+        String c="glibc_box64_0.4.4";bundle(A,B,c);OfflineBundleStore.Job job=ready();failNext=true;
+        run(job.id,null,true,false,state->{});OfflineBundleStore.Job result=store.load(job.id);
+        assertEquals(OfflineBundleStore.Phase.FAILED,result.phase);assertEquals(OfflineBundleStore.Cleanup.COMPLETE,result.cleanup);
+        assertFalse(store.work(job.id).exists());assertFalse(store.hasTemporaryFiles());
+        assertEquals(OfflineBundleStore.ItemPhase.COMPLETE,result.items.get(A).phase);
+        assertEquals(OfflineBundleStore.ItemPhase.FAILED,result.items.get(B).phase);
+        assertEquals(OfflineBundleStore.ItemPhase.NOT_RUN,result.items.get(c).phase);
+        assertTrue(new File(result.sourcePath).isFile());assertNotNull(installed(A));assertNull(installed(c));
+        File reinstall=new File(new ComponentStoragePaths(app.getFilesDir()).getRoot(),"reinstall");
+        if(reinstall.isDirectory())for(File operation:reinstall.listFiles())assertFalse(new File(operation,"payload.archive").exists());
+    }
     @Test public void explicitSubsetReinstallsOnlyChosenVersion()throws Exception {
         OfflineBundleStore.Job first=ready();run(first.id,null,true,false,s->{});File keep=new File(installed(A).getDirectory(),"keep");Files.write(keep.toPath(),original);
-        File oldB=installed(B).getDirectory();OfflineBundleStore.Job second=prepare();store.updateSelection(second.id,Collections.singleton(B),"environment/glibc/fonts");
+        File oldB=installed(B).getDirectory();Files.write(new File(oldB,"old-only").toPath(),original);OfflineBundleStore.Job second=prepare();store.updateSelection(second.id,Collections.singleton(B),"environment/glibc/fonts");
         run(second.id,null,true,false,s->{});assertEquals(OfflineBundleStore.Phase.COMPLETE,store.load(second.id).phase);
-        assertEquals(Collections.singleton(B),store.load(second.id).effective);assertTrue(keep.exists());assertFalse(oldB.exists());assertEquals(1,store.load(second.id).completed);
+        assertEquals(Collections.singleton(B),store.load(second.id).effective);assertTrue(keep.exists());assertEquals(oldB,installed(B).getDirectory());assertFalse(new File(oldB,"old-only").exists());assertEquals(1,store.load(second.id).completed);
     }
     @Test public void sameVersionReallyRemovesOldFilesBeforeInstalling()throws Exception {
         OfflineBundleStore.Job first=ready();run(first.id,null,true,false,s->{});File old=installed(A).getDirectory();Files.write(new File(old,"old-only").toPath(),original);
-        OfflineBundleStore.Job second=ready();run(second.id,null,true,false,s->{});assertFalse(old.exists());assertFalse(new File(installed(A).getDirectory(),"old-only").exists());
+        OfflineBundleStore.Job second=ready();java.util.concurrent.atomic.AtomicBoolean observed=new java.util.concurrent.atomic.AtomicBoolean();
+        run(second.id,null,true,false,s->{if(A.equals(s.component)&&s.items.get(A).phase==OfflineBundleStore.ItemPhase.INSTALLING){
+            observed.set(true);assertFalse("old version must be removed before extraction",old.exists());
+        }});assertTrue(observed.get());assertEquals(old,installed(A).getDirectory());assertFalse(new File(old,"old-only").exists());
     }
     @Test public void corruptSelectedPayloadFailsBeforeAnyUninstall()throws Exception {
         OfflineBundleStore.Job first=ready();run(first.id,null,true,false,s->{});File keep=new File(installed(A).getDirectory(),"keep");Files.write(keep.toPath(),original);
@@ -116,10 +210,10 @@ public class OfflineBundleRunnerTest {
         OfflineBundleStore.Job job=ready();File old=null;
         for(int i=0;i<3;i++) {
             failNext=true;run(job.id,null,true,false,s->{});assertEquals(OfflineBundleStore.Phase.FAILED,store.load(job.id).phase);assertEquals(1,store.load(job.id).completed);
-            File current=installed(A).getDirectory();if(old!=null)assertFalse(old.exists());old=current;Files.write(new File(current,"old-only").toPath(),original);
+            File current=installed(A).getDirectory();if(old!=null){assertEquals(old,current);assertFalse(new File(current,"old-only").exists());}old=current;Files.write(new File(current,"old-only").toPath(),original);
             OfflineBundleStore.Job interrupted=store.load(job.id);interrupted.phase=OfflineBundleStore.Phase.INSTALLING;store.save(interrupted);
         }
-        run(job.id,null,false,false,s->{});assertEquals(store.load(job.id).error,OfflineBundleStore.Phase.COMPLETE,store.load(job.id).phase);assertFalse(old.exists());assertNotNull(installed(B));
+        run(job.id,null,false,false,s->{});assertEquals(store.load(job.id).error,OfflineBundleStore.Phase.COMPLETE,store.load(job.id).phase);assertEquals(old,installed(A).getDirectory());assertFalse(new File(old,"old-only").exists());assertNotNull(installed(B));
     }
     @Test public void frozenSelectionCannotBeChangedByServiceRequest()throws Exception {
         OfflineBundleStore.Job job=ready();failNext=true;run(job.id,null,true,false,s->{});File keep=installed(A).getDirectory();

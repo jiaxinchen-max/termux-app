@@ -107,7 +107,7 @@ while IFS= read -r line || [ -n "$line" ]; do
             PENDING_ENV_KEY=$(decode_text "$value") || fail_before_events invalid_launch_spec_base64
             case "$PENDING_ENV_KEY" in [A-Za-z_]*) ;; *) fail_before_events invalid_launch_environment_key ;; esac
             case "$PENDING_ENV_KEY" in
-                OPENGL_*|ogl_*|NATIVE_GL_*|GUEST_GL_*|ZINK_RUNTIME_*|zk_*|VORTEK_*|vr_*|TERMUX_VULKAN_BROKER_SOCKET|''|*[!A-Za-z0-9_]*) fail_before_events invalid_launch_environment_key ;;
+                GAMES_GRAPHICS_FAILURE_FILE|OPENGL_*|ogl_*|NATIVE_GL_*|GUEST_GL_*|ZINK_RUNTIME_*|zk_*|VORTEK_*|vr_*|TERMUX_VULKAN_BROKER_SOCKET|''|*[!A-Za-z0-9_]*) fail_before_events invalid_launch_environment_key ;;
             esac
             ;;
         environment.*.value)
@@ -215,7 +215,7 @@ release_lock() {
     owned=$2
     if [ "$owned" = 1 ] && [ -f "$lock/pid" ] && [ "$(sed -n '1p' "$lock/pid" 2>/dev/null)" = "$$" ]; then
         rm -f "$lock/pid"
-        rm -f "$lock/termux-box-game.conf"
+        rm -f "$lock/termux-box-game.conf" "$lock/graphics.error"
         rmdir "$lock" 2>/dev/null || true
     fi
 }
@@ -312,7 +312,11 @@ TERMUX_BOX_GAME_CONF="$LOCK_PATH/termux-box-game.conf"
     write_property TERMUX_BOX_DESKTOP_ONLY "$DESKTOP_ONLY"
     write_property TERMUX_BOX_LAUNCH_LOG "$LOG_PATH"
     write_property TERMUX_BOX_INHERITED_ENV_KEYS "$INHERITED_ENV_KEYS"
+    write_property GAMES_GRAPHICS_FAILURE_FILE "$LOCK_PATH/graphics.error"
 } > "$TERMUX_BOX_GAME_CONF" || terminal_failure launch_config_write_failed null true
+. "$SCRIPT_DIR/zink_runtime.sh"
+rm -f "$LOCK_PATH/graphics.error"
+
 
 emit RUNNING STARTING_DISPLAY 45 null '' false starting_display
 emit RUNNING STARTING_AUDIO 60 null '' false starting_audio
@@ -361,5 +365,8 @@ if [ "$CANCELLED" = 1 ] || [ -e "$CANCEL_PATH" ]; then
 elif [ "$EXIT_CODE" -eq 0 ]; then
     emit SUCCEEDED COMPLETE 100 0 '' false exited
 else
+    if failure=$(graphics_read_failure "$LOCK_PATH/graphics.error"); then
+        terminal_failure "$failure" "$EXIT_CODE" true
+    fi
     terminal_failure wine_exit_nonzero "$EXIT_CODE" true
 fi

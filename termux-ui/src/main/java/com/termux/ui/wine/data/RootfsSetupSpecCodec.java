@@ -103,6 +103,7 @@ public final class RootfsSetupSpecCodec {
         encoded(lines, "containerId", task.getContainerId());
         encoded(lines, "containerName", task.getContainerName());
         encoded(lines, "baseOnly", Boolean.toString(task.isBaseOnly()));
+        encoded(lines, "offlineOnly", Boolean.toString(task.isOfflineOnly()));
         encoded(lines, "buildContext", canonical(buildContext));
         encoded(lines, "recipeDirectory", canonical(recipeDirectory));
         lines.add("componentCount=" + components.size());

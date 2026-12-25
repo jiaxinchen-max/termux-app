@@ -33,12 +33,12 @@ public final class OfflineComponentBundles {
         OfflineBundleStore.Job job = OfflineBundleRunner.prepare(context);
         try { ContextCompat.startForegroundService(context, intent(context, PREPARE, job.id).putExtra(SOURCE, source.getPath())); }
         catch (RuntimeException error) {
-            try { job.phase = OfflineBundleStore.Phase.FAILED; job.error = "offline_service_unavailable"; store.save(job); }
-            finally { OfflineBundleRunner.release(job.id); }
+            try { OfflineBundleRunner.startupFailed(context, job); }
+            catch (IOException cleanup) { error.addSuppressed(cleanup); }
             throw error;
         }
     }
-    public static void clear(Context context) throws IOException { OfflineBundleRunner.clearIdle(context); }
+    public static void clear(Context context) throws IOException { OfflineBundleRunner.recoverIdle(context); }
     public static void install(Context context, String id, java.util.Collection<String> selected) {
         ContextCompat.startForegroundService(context, intent(context, INSTALL, id)
             .putStringArrayListExtra(SELECTED, new java.util.ArrayList<>(selected)));

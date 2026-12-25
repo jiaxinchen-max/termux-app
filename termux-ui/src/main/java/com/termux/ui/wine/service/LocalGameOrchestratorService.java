@@ -177,7 +177,8 @@ public final class LocalGameOrchestratorService extends Service {
                 Game game = games.find(task.getGameId()).orElseThrow(() ->
                     new IOException("game_not_found"));
                 RuntimeProfile gameProfile = profiles.find(game.getId()).orElseGet(() ->
-                    RuntimeProfilePresets.create(game.getId(), RuntimeProfilePreset.RECOMMENDED));
+                    RuntimeProfilePresets.create(game.getId(), RuntimeProfilePreset.RECOMMENDED,
+                        com.termux.ui.wine.runtime.WineDevicePlatform.current()));
                 RuntimeProfile profile = resolveContainer(gameProfile);
                 String output = com.termux.ui.wine.runtime.WineDisplayPolicy.NATIVE.equals(profile.getResolution())
                     ? new com.termux.ui.wine.data.LaunchWindowGeometry(paths.getLaunchSpecsDirectory()).read(taskId)

@@ -36,7 +36,7 @@ public final class GameContainerFactory {
         RuntimeProfile source = profile.getRuntimeBackendType() ==
             com.termux.ui.wine.domain.GameRuntimeBackendType.GLIBC_TERMUX_BOX
             ? profile : RuntimeProfilePresets.create(profile.getId(),
-                RuntimeProfilePreset.RECOMMENDED);
+                RuntimeProfilePreset.RECOMMENDED, WineDevicePlatform.current());
         return new GameContainer(GameContainer.DEFAULT_ID, "Global GLIBC",
             com.termux.ui.wine.domain.GameRuntimeBackendType.GLIBC_TERMUX_BOX, "",
             RuntimeTranslator.BOX64, source.getWinePackage(), source.getGraphicsDriver(),

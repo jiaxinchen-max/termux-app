@@ -127,10 +127,12 @@ public final class WineComponentCleanup {
                 for (File nested : children(old)) if (owned(nested, "")) prefix(nested);
             } else if (owned(old, "")) prefix(old);
         }
-        // Both caches are reproducible; old hashed templates contain no engine ownership.
+        // Prefix caches are reproducible; the shared image's validity record is not a prefix.
         // Installation admission ensures no publisher is using them during uninstall.
         if (wine.startsWith("rootfs_") || isCustomProot()) {
-            targets.add(paths.getTemplateArchiveCacheDirectory());
+            for (File cache : children(paths.getTemplateArchiveCacheDirectory())) {
+                if (!"wine-rootfs-base.recipe".equals(cache.getName())) targets.add(cache);
+            }
             targets.add(paths.getRuntimeRecipeDirectory());
         }
         discoverPreparationCopies();

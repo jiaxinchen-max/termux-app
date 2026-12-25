@@ -2,6 +2,7 @@ package com.termux.ui.activity;
 
 import android.app.Activity;
 import android.os.*;
+import android.view.View;
 import android.widget.*;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.termux.ui.R;
@@ -23,29 +24,37 @@ public final class OfflineComponentsPage {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final ComponentMenuCatalog menuCatalog = ComponentMenuCatalog.get();
-    private boolean visible, closed, reading, operating, retained;
+    private boolean visible, closed, reading, operating, retained, recovered;
     private OfflineBundleStore.Job job;
     private OfflineBundleManifest manifest;
     private final Set<String> selected = new LinkedHashSet<>();
     private String route = "", error = "", structure = "";
     private TextView progress;
+    private LinearLayout itemContainer;
+    private final Map<String, LinearLayout> itemRows = new LinkedHashMap<>();
+    private final Map<String, TextView> itemLabels = new LinkedHashMap<>();
+    private final Map<String, ProgressBar> itemBars = new LinkedHashMap<>();
     private long revision;
+    private long nextRecovery;
     private SharedStorageChooserDialog chooser;
     private Map<String, Boolean> installed = Collections.emptyMap();
     public OfflineComponentsPage(Activity activity, Runnable redraw) { this.activity = activity; this.redraw = redraw; }
 
     public void render(SettingsMenuBuilder menu, LinearLayout container) {
         visible = true;
+        clearItemViews();
         boolean active = operating || job != null && OfflineBundleRunner.active(job.id);
         boolean editable = job != null && !active && !job.frozen && job.phase == OfflineBundleStore.Phase.READY;
-        menu.action(activity.getString(R.string.offline_components_choose), activity.getString(R.string.offline_components_tooltip),
-            !active && (job == null || job.phase != OfflineBundleStore.Phase.READY), v -> choose());
+        menu.action(activity.getString(R.string.offline_components_choose), null,
+            !active, v -> choose());
         progress = new TextView(activity); progress.setTextSize(14);
         progress.setTextColor(androidx.core.content.ContextCompat.getColor(activity, R.color.local_games_on_surface));
         int padding = Math.round(12 * activity.getResources().getDisplayMetrics().density);
+        progress.setTag("offline-progress-summary");
         progress.setPadding(padding, padding, padding, padding); container.addView(progress); updateProgress();
         Set<String> effective = Collections.emptySet(); String selectionError = "";
-        if (manifest != null) {
+        if (job != null && !job.items.isEmpty()) renderItems(container);
+        if (manifest != null && (job == null || !job.frozen)) {
             try { if (!selected.isEmpty()) effective = manifest.select(selected).ids(); }
             catch (IOException e) { selectionError = e.getMessage(); }
             long bytes = 0, headroom = 0;
@@ -58,12 +67,12 @@ public final class OfflineComponentsPage {
                 bytes + headroom + OfflineBundleArchive.RESERVE_BYTES), null);
             if (!selectionError.isEmpty()) menu.row(selectionError, null, null);
             if (editable) {
-                menu.action(activity.getString(R.string.offline_components_select_all), activity.getString(R.string.offline_components_tooltip), true,
+                menu.action(activity.getString(R.string.offline_components_select_all), null, true,
                     v -> { selected.clear(); selected.addAll(manifest.ids()); changed(); });
-                menu.action(activity.getString(R.string.offline_components_select_none), activity.getString(R.string.offline_components_tooltip), true,
+                menu.action(activity.getString(R.string.offline_components_select_none), null, true,
                     v -> { selected.clear(); changed(); });
                 final Set<String> confirmed = new LinkedHashSet<>(selected);
-                menu.action(activity.getString(R.string.offline_components_install_selected), activity.getString(R.string.offline_components_tooltip),
+                menu.action(activity.getString(R.string.offline_components_install_selected), null,
                     !effective.isEmpty() && selectionError.isEmpty(), v -> confirm(confirmed));
             }
             if (!route.isEmpty()) menu.row(activity.getString(R.string.offline_components_up), breadcrumb(), v -> back());
@@ -98,15 +107,18 @@ public final class OfflineComponentsPage {
             }
         }
         if (job != null && !operating) {
-            if (!active && (job.phase == OfflineBundleStore.Phase.FAILED || job.phase == OfflineBundleStore.Phase.INTERRUPTED || job.busy()))
-                menu.action(activity.getString(R.string.offline_components_retry), activity.getString(R.string.offline_components_retry_tip), true,
+            if (!active && job.cleanup != OfflineBundleStore.Cleanup.FAILED &&
+                    (job.phase == OfflineBundleStore.Phase.FAILED || job.phase == OfflineBundleStore.Phase.INTERRUPTED))
+                menu.action(activity.getString(R.string.offline_components_retry), null, true,
                     v -> command(OfflineComponentBundles.RETRY));
-            if (active) menu.row(activity.getString(android.R.string.cancel), null, v -> command(OfflineComponentBundles.CANCEL));
-            else menu.action(activity.getString(R.string.offline_components_clear), activity.getString(R.string.offline_components_clear_tip), true,
+            if (active && job.cleanup != OfflineBundleStore.Cleanup.RUNNING)
+                menu.row(activity.getString(android.R.string.cancel), null, v -> command(OfflineComponentBundles.CANCEL));
+            else if (!active && job.cleanup == OfflineBundleStore.Cleanup.FAILED)
+                menu.action(activity.getString(R.string.offline_components_clear), null, true,
                 v -> clear());
         }
         if (job == null && retained && !operating) menu.action(activity.getString(R.string.offline_components_clear),
-            activity.getString(R.string.offline_components_clear_tip), true, v -> clear());
+            null, true, v -> clear());
         refresh();
     }
     private Locale locale() { return activity.getResources().getConfiguration().locale; }
@@ -187,7 +199,12 @@ public final class OfflineComponentsPage {
         catch (RuntimeException e) { error = activity.getString(R.string.offline_components_service_failed); }
         updateProgress(); main.postDelayed(this::refresh, 250);
     }
-    public void hide() { visible = false; progress = null; main.removeCallbacks(poll); }
+    public void hide() {
+        visible = false; recovered = false; progress = null; clearItemViews(); main.removeCallbacks(poll);
+    }
+    private void clearItemViews() {
+        itemContainer = null; itemRows.clear(); itemLabels.clear(); itemBars.clear();
+    }
     public void close() {
         closed = true; hide();
         if (chooser != null) { chooser.dismiss(); chooser = null; }
@@ -198,10 +215,18 @@ public final class OfflineComponentsPage {
     private void refresh() {
         if (!visible || closed || reading) return;
         reading = true; main.removeCallbacks(poll); final long expectedRevision = revision;
+        final boolean recover = !recovered || job != null && job.cleanup == OfflineBundleStore.Cleanup.FAILED &&
+            !OfflineBundleRunner.active(job.id) && SystemClock.elapsedRealtime() >= nextRecovery;
+        recovered = true;
+        if (recover) nextRecovery = SystemClock.elapsedRealtime() + 30_000;
         io.execute(() -> {
             OfflineBundleStore.Job loaded = null; OfflineBundleManifest parsed = null;
             String failure = ""; boolean temporary = false; Map<String, Boolean> receipts = new HashMap<>();
             try {
+                if (recover) {
+                    try { OfflineBundleRunner.recoverIdle(activity.getApplicationContext()); }
+                    catch (IOException e) { if (!"offline_installation_busy".equals(e.getMessage())) failure = safe(e); }
+                }
                 OfflineBundleStore store = new OfflineBundleStore(activity.getFilesDir()); temporary = store.hasTemporaryFiles(); loaded = store.latest();
                 if (loaded != null) {
                     File file = new File(store.catalog(loaded.id), "bundle.json");
@@ -229,7 +254,8 @@ public final class OfflineComponentsPage {
                     if (state != null) { selected.clear(); selected.addAll(state.selected); if (!sameJob || !state.frozen) route = state.menuPath; }
                     else { selected.clear(); route = ""; }
                     if (!message.isEmpty()) error = message;
-                    String next = (job == null ? "none" : job.id + job.phase + job.updated + OfflineBundleRunner.active(job.id)) + retained + operating;
+                    String next = (job == null ? "none" : job.id + job.phase + job.cleanup + job.items.keySet() +
+                        OfflineBundleRunner.active(job.id)) + retained + operating + (manifest != null);
                     boolean changed = !next.equals(structure); structure = next;
                     if (visible && changed) redraw.run(); else updateProgress();
                 }
@@ -238,17 +264,82 @@ public final class OfflineComponentsPage {
         });
     }
     private void updateProgress() {
+        updateItems();
         if (progress == null) return;
+        progress.setVisibility(View.VISIBLE);
         if (operating) { progress.setText(R.string.offline_components_preparing); return; }
         if (!error.isEmpty()) { progress.setText(describe(error)); return; }
-        if (job == null) { progress.setText(R.string.offline_components_empty); return; }
+        if (job == null) { progress.setText(""); progress.setVisibility(View.GONE); return; }
         OfflineBundleStore.Phase phase = job.busy() && !OfflineBundleRunner.active(job.id) ? OfflineBundleStore.Phase.INTERRUPTED : job.phase;
         String value = activity.getString(phaseLabel(phase)) + " · " + activity.getString(R.string.offline_components_progress, job.completed, job.total);
-        if (job.bytes > 0) value += "\n" + android.text.format.Formatter.formatFileSize(activity, job.bytes) +
+        if (phase != OfflineBundleStore.Phase.COMPLETE && job.bytes > 0) value += "\n" + android.text.format.Formatter.formatFileSize(activity, job.bytes) +
             (job.totalBytes > 0 ? " / " + android.text.format.Formatter.formatFileSize(activity, job.totalBytes) : "");
-        if (!job.component.isEmpty()) value += "\n" + job.component;
+        if (phase != OfflineBundleStore.Phase.COMPLETE && !job.component.isEmpty()) {
+            OfflineBundleStore.Item current = job.items.get(job.component);
+            if (current == null) value += "\n" + activity.getString(R.string.offline_components_decoding);
+            else if (current.phase != OfflineBundleStore.ItemPhase.COMPLETE) value += "\n" + current.name;
+        }
         if (!job.error.isEmpty()) value += "\n" + describe(job.error);
+        if (job.cleanup == OfflineBundleStore.Cleanup.RUNNING) value += "\n" + activity.getString(R.string.offline_components_cleaning);
+        if (job.cleanup == OfflineBundleStore.Cleanup.FAILED) value += "\n" + describe(job.cleanupError);
         progress.setText(value);
+    }
+    private void renderItems(LinearLayout container) {
+        itemContainer = new LinearLayout(activity); itemContainer.setOrientation(LinearLayout.VERTICAL);
+        itemContainer.setTag("offline-install-queue"); container.addView(itemContainer);
+        updateItems();
+    }
+    private void updateItems() {
+        if (job == null || itemContainer == null) return;
+        for (Iterator<Map.Entry<String, LinearLayout>> rows = itemRows.entrySet().iterator(); rows.hasNext();) {
+            Map.Entry<String, LinearLayout> row = rows.next();
+            OfflineBundleStore.Item item = job.items.get(row.getKey());
+            if (item == null || item.phase == OfflineBundleStore.ItemPhase.COMPLETE) {
+                itemContainer.removeView(row.getValue()); itemLabels.remove(row.getKey()); itemBars.remove(row.getKey()); rows.remove();
+            }
+        }
+        int padding = Math.round(12 * activity.getResources().getDisplayMetrics().density), index = 0;
+        for (OfflineBundleStore.Item item : job.items.values()) {
+            if (item.phase == OfflineBundleStore.ItemPhase.COMPLETE) continue;
+            if (!itemRows.containsKey(item.id)) {
+                LinearLayout row = new LinearLayout(activity); row.setOrientation(LinearLayout.VERTICAL);
+                row.setPadding(padding, padding / 2, padding, padding / 2);
+                TextView name = new TextView(activity); name.setText(item.name); name.setTextSize(14);
+                name.setTextColor(androidx.core.content.ContextCompat.getColor(activity, R.color.local_games_on_surface));
+                row.addView(name);
+                TextView label = new TextView(activity); label.setTextSize(12);
+                label.setTextColor(androidx.core.content.ContextCompat.getColor(activity, R.color.local_games_on_surface));
+                row.addView(label); itemLabels.put(item.id, label);
+                ProgressBar bar = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
+                bar.setMax(100); bar.setTag("offline-progress:" + item.id); bar.setContentDescription(item.name);
+                row.addView(bar, new LinearLayout.LayoutParams(-1, -2)); itemBars.put(item.id, bar);
+                itemContainer.addView(row, index); itemRows.put(item.id, row);
+            }
+            index++;
+            ProgressBar bar = itemBars.get(item.id); TextView label = itemLabels.get(item.id);
+            if (bar == null || label == null) continue;
+            String text = activity.getString(itemLabel(item.phase));
+            if (item.phase == OfflineBundleStore.ItemPhase.VERIFYING && item.totalBytes > 0)
+                text += " · " + item.percent() + "% · " + android.text.format.Formatter.formatFileSize(activity, item.bytes) +
+                    " / " + android.text.format.Formatter.formatFileSize(activity, item.totalBytes);
+            if (!item.error.isEmpty()) text += "\n" + describe(item.error);
+            label.setText(text); bar.setIndeterminate(item.indeterminate()); bar.setProgress(item.percent());
+        }
+    }
+    public static int itemLabel(OfflineBundleStore.ItemPhase phase) {
+        switch (phase) {
+            case VERIFYING: return R.string.offline_components_item_verifying;
+            case VERIFIED: return R.string.offline_components_item_verified;
+            case PREPARING: return R.string.offline_components_item_preparing;
+            case REMOVING: return R.string.offline_components_item_removing;
+            case INSTALLING: return R.string.offline_components_item_installing;
+            case DEPLOYING: return R.string.offline_components_item_deploying;
+            case COMPLETE: return R.string.offline_components_item_complete;
+            case FAILED: return R.string.offline_components_failed;
+            case CANCELLED: return R.string.offline_components_cancelled;
+            case NOT_RUN: return R.string.offline_components_item_not_run;
+            default: return R.string.offline_components_item_waiting;
+        }
     }
     private String describe(String code) {
         switch (code) {

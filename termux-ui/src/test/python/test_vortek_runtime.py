@@ -6,6 +6,7 @@ import socket
 import subprocess
 import tempfile
 import unittest
+from zink_fixture import ZINK_ID, make_zink_payload, write_dependency_loader
 
 ASSETS = Path(__file__).resolve().parents[2] / 'main/assets/local-games'
 ID = 'shared-vortek-client-r1'
@@ -83,6 +84,62 @@ zink_clear_environment
 [ "${VORTEK_RUNTIME_ENABLED:-0}" = 0 ]
 [ -z "${VORTEK_RUNTIME_CLIENT_SOCKET+x}" ]
 [ "$TERMUX_VULKAN_BROKER_SOCKET" = /host/tmp/.vortek/V0 ]
+''')
+
+    def test_native_configures_zink_with_vortek_icd_and_preserves_host_socket(self):
+        components = self.root / 'glibc/components'
+        import shutil
+        shutil.copytree(self.payload, components / ID)
+        make_zink_payload(components / ZINK_ID)
+        loader = self.root / 'loader'
+        write_dependency_loader(loader)
+        self.run_shell(f'''
+. {shlex.quote(str(ASSETS / 'native_runtime_components.sh'))}
+TERMUX_GLIBC_DIR="$TERMUX_FILES_DIR/glibc"
+TERMUX_OPT_DIR="$TERMUX_FILES_DIR/opt"
+TERMUX_BOX_GRAPHICS_DRIVER={ID}
+TERMUX_BOX_DXWRAPPER=shared-dxvk-verteck-1.10.3
+GAMES_ZINK_COMPONENT_ID={ZINK_ID}
+NATIVE_GLIBC_LOADER="$TERMUX_FILES_DIR/loader"
+WINEPREFIX="$TERMUX_FILES_DIR/prefix"
+mkdir -p "$WINEPREFIX"
+X_SERVER_BACKEND=legacy
+export TERMUX_VULKAN_BROKER_SOCKET=/host/broker
+apply_native_graphics_component
+[ "$VORTEK_RUNTIME_ENABLED" = 1 ]
+[ "$ZINK_RUNTIME_ENABLED" = 1 ]
+[ "$VK_DRIVER_FILES" = "$WINEPREFIX/termux-boxmeta/vortek-icd.json" ]
+case "$NATIVE_GL_LIBRARY_PATH" in *{ZINK_ID}/native/lib:*{ZINK_ID}/lib:*{ID}/lib:*) ;; *) exit 1 ;; esac
+zink_run_client sh -ec '[ "$GALLIUM_DRIVER" = zink ] && [ "$TERMUX_VULKAN_BROKER_SOCKET" = /host/broker ]'
+[ -z "${{GALLIUM_DRIVER+x}}" ]
+''')
+
+    def test_proot_binds_zink_without_native_xcb_and_hangover_never_sets_box64_libgl(self):
+        make_zink_payload(self.root / 'zink')
+        for translator in ('box64', 'hangover'):
+            self.run_shell(f'''
+GRAPHICS_DRIVER={ID}
+DX_WRAPPER=shared-dxvk-verteck-1.10.3
+GAMES_ZINK_COMPONENT_ID={ZINK_ID}
+PROOT_BINDING_ROLES=' VORTEK ZINK '
+RUNTIME_TRANSLATOR={translator}
+PREFIX_PATH="$TERMUX_FILES_DIR/prefix"
+GUEST_PREFIX=/root/.wine
+mkdir -p "$PREFIX_PATH"
+X_SERVER_BACKEND=legacy
+export TERMUX_VULKAN_BROKER_SOCKET=/host/tmp/.vortek/V0
+proot_binding_host_path() {{
+ case "$1" in */{ID}) printf '%s' "$PAYLOAD";; */{ZINK_ID}) printf '%s' "$TERMUX_FILES_DIR/zink";; *) return 1;; esac
+}}
+vortek_proot_configure
+[ "$VK_DRIVER_FILES" = /root/.wine/termux-boxmeta/vortek-icd.json ]
+[ "$GUEST_GL_LIBRARY_PATH" = /opt/games-runtime/{ZINK_ID}/lib:/opt/games-runtime/{ID}/lib:/usr/lib/aarch64-linux-gnu ]
+zink_run_client sh -ec '
+ [ "$TERMUX_VULKAN_BROKER_SOCKET" = /tmp/.vortek/V0 ]
+ [ "$GALLIUM_DRIVER" = zink ]
+ {('[ -z "${BOX64_LIBGL+x}" ]') if translator == 'hangover' else '[ "$BOX64_LIBGL" = /opt/games-runtime/' + ZINK_ID + '/lib/libGL.so.1 ]'}'
+[ "$TERMUX_VULKAN_BROKER_SOCKET" = /host/tmp/.vortek/V0 ]
+[ -z "${{GALLIUM_DRIVER+x}}" ]
 ''')
 
     def test_wined3d_and_external_xserver_fail_before_launch(self):

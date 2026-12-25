@@ -194,7 +194,9 @@ public final class RootfsSetupForegroundService extends Service {
             if (prefix != null) required.add(prefix);
         }
         if (PENDING_RECIPE.equals(task.getRecipeSha256())) {
-            new RootfsRuntimeComponentPreparer(this, task.getTaskId()).ensure(required, task.isBaseOnly());
+            RootfsRuntimeComponentPreparer preparer = new RootfsRuntimeComponentPreparer(this, task.getTaskId());
+            if (task.isOfflineOnly()) preparer.requireInstalled(required);
+            else preparer.ensure(required, task.isBaseOnly());
         }
         RuntimeEditingStop.requireNotCancelled(getFilesDir(), task.getTaskId());
         RuntimeInstallationGate.requireRootfsSlot(getFilesDir(), task.getTaskId());
@@ -206,9 +208,10 @@ public final class RootfsSetupForegroundService extends Service {
                 selectedProfile(task).getWinePackage());
         }
         if (PENDING_RECIPE.equals(task.getRecipeSha256())) {
-            task = RuntimeSetupTask.queued(task.getTaskId(), task.getPackageName(), task.getVersion(),
+            task = new RuntimeSetupTask(task.getTaskId(), task.getPackageName(), task.getVersion(),
                 assets.getRecipeSha256(), task.getSourceComponentId(), task.getContainerId(),
-                task.getContainerName(), task.isBaseOnly(), task.getCreatedAt());
+                task.getContainerName(), task.isBaseOnly(), task.isOfflineOnly(),
+                RuntimeSetupTaskState.QUEUED, "", task.getCreatedAt(), task.getCreatedAt());
             if (!task.isBaseOnly()) {
                 com.termux.ui.wine.domain.RuntimeProfile p = selectedProfile(task);
                 taskBindings().write(task.getTaskId(), new com.termux.ui.wine.domain.ProotBindingSnapshot(

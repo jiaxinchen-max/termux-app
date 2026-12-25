@@ -16,7 +16,7 @@ public class NativeRuntimeDefaultsTest {
         assertEquals("glibc_wine_11.0",NativeWineVersions.latest(Arrays.asList("glibc_wine_11.0","glibc_wine_10.9",null)));
         assertEquals("glibc_wine_10.0",NativeWineVersions.latest(Collections.singletonList("glibc_wine_9.3-vanilla")));
     }
-    @Test public void defaultsStayAtTheHighestPublishedVersionOfEachFamily()throws Exception{
+    @Test public void wineAndBox64DefaultsStayAtTheHighestPublishedVersion()throws Exception{
         String json;
         try(InputStream input=getClass().getClassLoader().getResourceAsStream("termux-app-packages/index-v1.json")){
             assertNotNull(input);json=new String(input.readAllBytes(),StandardCharsets.UTF_8);
@@ -25,8 +25,6 @@ public class NativeRuntimeDefaultsTest {
         Map<String,String> defaults=new LinkedHashMap<>();
         defaults.put("glibc_wine_([0-9.]+)(?:-.*)?",NativeWineVersions.DEFAULT_ID);
         defaults.put("glibc_box64_([0-9.]+)",NativeBox64Versions.DEFAULT_ID);
-        defaults.put("native-turnip-v([0-9.]+)",RuntimeProfilePresets.NATIVE_DEFAULT_GRAPHICS);
-        defaults.put("native-dxvk-(?:(?:gplasync|async)-)?([0-9.]+)",RuntimeProfilePresets.NATIVE_DEFAULT_DX);
         for(int i=0;i<rows.length();i++){
             String id=rows.getJSONObject(i).getString("id");ids.add(id);wines.add(id);
             for(Map.Entry<String,String> entry:defaults.entrySet()){

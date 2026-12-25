@@ -56,9 +56,14 @@ public class ComponentInstallerTest {
             public boolean isRuntimeAvailable() { return true; }
             public void forceStopRuntimeProcesses(java.util.List<String> scopes) { }
         };
-        fixture.installer.setRuntimeComponentActivator((task, directory) -> {
-            com.termux.ui.service.ComponentMutationStop.stop(fixture.root, host, task.getPackageName());
-            publications.add(directory);
+        fixture.installer.setRuntimeComponentActivator(new RuntimeComponentActivator() {
+            @Override public void beforeReplace(ComponentTask task) throws IOException {
+                com.termux.ui.service.ComponentMutationStop.stop(fixture.root, host, task.getPackageName());
+            }
+            @Override public void activate(ComponentTask task, File directory) throws IOException {
+                com.termux.ui.service.ComponentMutationStop.stop(fixture.root, host, task.getPackageName());
+                publications.add(directory);
+            }
         });
         // Synthetic payload exercises extraction, the production maintenance gate, and pointer publication.
         File archive = vortekArchive();
@@ -82,6 +87,7 @@ public class ComponentInstallerTest {
                 ComponentInstallListener.NONE, true); fail("active consumer must prevent publication"); }
         catch (IOException expected) { assertEquals("component_in_use_stop_session:" + id, expected.getMessage()); }
         assertEquals(1, publications.size());
+        com.termux.ui.wine.domain.OpenGLComponents.validatePayload(installed.getDirectory(), id);
         assertEquals(installed.getDirectory(), fixture.installer.findActive(id).get().getDirectory());
         assertEquals(ComponentTaskState.FAILED, fixture.repository.find("second").get().getState());
 
@@ -115,11 +121,76 @@ public class ComponentInstallerTest {
         InstalledComponent first = fixture.installer.install(fixture.verified("first", 1, archive), archive,
             ComponentInstallListener.NONE);
         Files.write(new File(first.getDirectory(), "bin/runtime").toPath(), "damaged".getBytes(StandardCharsets.UTF_8));
+        Files.write(new File(first.getDirectory(), "old-only").toPath(), new byte[]{1});
         InstalledComponent second = fixture.installer.install(fixture.verified("explicit", 1, archive), archive,
             DownloadControl.CONTINUE, ComponentInstallListener.NONE, true);
-        assertFalse(first.getDirectory().equals(second.getDirectory()));
+        assertEquals(first.getDirectory(), second.getDirectory());
+        assertEquals("v1", second.getDirectory().getName());
+        assertFalse(new File(second.getDirectory(), "old-only").exists());
         assertEquals("original", text(new File(second.getDirectory(), "bin/runtime")));
         assertEquals(second.getDirectory(), fixture.installer.findActive("runtime").get().getDirectory());
+    }
+
+    @Test public void onlineAndOfflineInstallUseTheSamePathWithoutPublishingOfflineRuntime() throws Exception {
+        Fixture fixture = fixture();
+        File archive = archive("online-offline.tar.xz", "bin/runtime", "original");
+        InstalledComponent online = fixture.installer.install(fixture.verified("online", 1, archive), archive,
+            ComponentInstallListener.NONE);
+        Files.write(new File(online.getDirectory(), "old-only").toPath(), new byte[]{1});
+        fixture.installer.setRuntimeComponentActivator((task, dir) -> fail("offline must not activate host runtime"));
+        fixture.installer.setInstallationPublisher((task, dir) -> fail("offline must not publish host runtime"));
+        InstalledComponent offline = fixture.installer.installLocal(fixture.verified("offline.current", 1, archive), archive,
+            DownloadControl.CONTINUE, ComponentInstallListener.NONE);
+        assertEquals(online.getDirectory(), offline.getDirectory());
+        assertFalse(new File(offline.getDirectory(), "old-only").exists());
+        assertTrue(new ComponentInstallationReader(fixture.installRoot).isInstalledBy(offline, "offline.current"));
+    }
+
+    @Test public void failedSameVersionPublicationLeavesNoConsumableInstallation() throws Exception {
+        Fixture fixture = fixture(); File archive = archive("failed-replacement.tar.xz", "bin/runtime", "original");
+        InstalledComponent old = fixture.installer.install(fixture.verified("old", 1, archive), archive, ComponentInstallListener.NONE);
+        fixture.installer.setInstallationPublisher((task, directory) -> { throw new IOException("injected publication failure"); });
+        try {
+            fixture.installer.install(fixture.verified("new", 1, archive), archive, DownloadControl.CONTINUE, ComponentInstallListener.NONE, true);
+            fail("publication must fail");
+        } catch (IOException expected) { assertEquals("injected publication failure", expected.getMessage()); }
+        assertEquals(ComponentTaskState.FAILED, fixture.repository.find("new").get().getState());
+        assertFalse(fixture.installer.findActive("runtime").isPresent()); assertFalse(old.getDirectory().exists());
+    }
+
+    @Test public void interruptedBatchCleanupUsesReceiptOwnershipAndProtectsActiveAndLaterInstalls() throws Exception {
+        Fixture fixture = fixture(); File archive = archive("cleanup.tar.xz", "bin/runtime", "original");
+        String batch = "12345678-1234-1234-1234-123456789abc", owner = "offline." + batch + ".one";
+        InstalledComponent old = fixture.installer.installLocal(fixture.verified(owner, 1, archive), archive,
+            DownloadControl.CONTINUE, ComponentInstallListener.NONE);
+        ComponentTask interrupted = fixture.verified(owner, 1, archive).transition(ComponentTaskState.INSTALLING,
+            archive.length(), "", "", "", "");
+        fixture.repository.save(interrupted);
+        fixture.installer.cleanupLocalBatch(batch); assertTrue(old.getDirectory().isDirectory());
+        // A different task can later install into the same path. An old batch may not reclaim it.
+        InstalledComponent later = fixture.installer.installLocal(fixture.verified("offline.later", 1, archive), archive,
+            DownloadControl.CONTINUE, ComponentInstallListener.NONE);
+        File pointer = new File(fixture.installRoot, "runtime/active.properties");
+        Files.write(pointer.toPath(), "schemaVersion=1\nactive=\nprevious=\n".getBytes(StandardCharsets.UTF_8));
+        fixture.repository.save(interrupted);
+        fixture.installer.cleanupLocalBatch(batch); assertTrue(later.getDirectory().isDirectory());
+        // A directory genuinely published by the interrupted task, with no references, is reclaimed.
+        fixture.installer.installLocal(fixture.verified(owner, 1, archive), archive, DownloadControl.CONTINUE, ComponentInstallListener.NONE);
+        Files.write(pointer.toPath(), "schemaVersion=1\nactive=\nprevious=\n".getBytes(StandardCharsets.UTF_8));
+        fixture.repository.save(interrupted);
+        fixture.installer.cleanupLocalBatch(batch); assertFalse(old.getDirectory().exists());
+        assertEquals(ComponentTaskState.CANCELLED, fixture.repository.find(owner).get().getState());
+    }
+
+    @Test public void interruptedBatchCleanupPreservesPreviousVersionForRollback() throws Exception {
+        Fixture fixture = fixture(); File archive = archive("previous.tar.xz", "bin/runtime", "original");
+        String batch = "12345678-1234-1234-1234-123456789abc", owner = "offline." + batch + ".previous";
+        fixture.installer.installLocal(fixture.verified(owner, 1, archive), archive, DownloadControl.CONTINUE, ComponentInstallListener.NONE);
+        ComponentTask interrupted = fixture.verified(owner, 1, archive).transition(ComponentTaskState.INSTALLING,
+            archive.length(), "", "", "", ""); fixture.repository.save(interrupted);
+        fixture.installer.install(fixture.verified("other-version", 2, archive), archive, ComponentInstallListener.NONE);
+        fixture.installer.cleanupLocalBatch(batch);
+        assertEquals(1, fixture.installer.rollback("runtime").getVersion());
     }
 
     @Test

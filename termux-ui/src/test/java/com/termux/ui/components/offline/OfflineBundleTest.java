@@ -98,11 +98,23 @@ public class OfflineBundleTest {
         }
         Process process=new ProcessBuilder(command).directory(source).redirectOutput(ProcessBuilder.Redirect.INHERIT).start();
         assertEquals(0,process.waitFor());
-        OfflineBundleArchive reader=new OfflineBundleArchive(index,tool(),CONTINUE);File catalog=stage(), selected=stage();
+        List<String> itemEvents=new ArrayList<>();List<Long> decoded=new ArrayList<>();
+        OfflineBundleArchive reader=new OfflineBundleArchive(index,tool(),new OfflineBundleArchive.Monitor(){
+            public void check() { }
+            public void progress(String id,long bytes,long total) { decoded.add(bytes); }
+            public void itemProgress(String id,long bytes,long total,boolean verified) {
+                assertEquals("glibc_fonts_1",id);assertEquals(payload.length,total);assertTrue(bytes<=total);
+                itemEvents.add(id+":"+bytes+":"+verified);
+            }
+        });File catalog=stage(), selected=stage();
         assertEquals(2,reader.inspect(archive,catalog).components.size());assertEquals(1,catalog.listFiles().length);
         assertEquals(Collections.singleton("glibc_fonts_1"),reader.stage(archive,selected,Collections.singleton("glibc_fonts_1")).ids());
         assertEquals(new HashSet<>(Arrays.asList("bundle.json","glibc_fonts_1.archive")),new HashSet<>(Arrays.asList(selected.list())));
         assertArrayEquals(payload,Files.readAllBytes(new File(selected,"glibc_fonts_1.archive").toPath()));
+        assertTrue(itemEvents.contains("glibc_fonts_1:0:false"));
+        assertTrue(itemEvents.contains("glibc_fonts_1:"+payload.length+":true"));
+        assertTrue(Collections.max(decoded)>payload.length);
+
     }
     private byte[] indexSource() throws Exception {
         ComponentDescriptor d=index().getComponents().get(0);

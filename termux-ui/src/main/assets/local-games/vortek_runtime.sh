@@ -46,7 +46,7 @@ vortek_require_combination() {
     if [ -z "$vr_xserver" ]; then
         vr_xserver=$(sed -n '1p' "${GAMES_RUNTIME_SCRIPT_DIR:-${SCRIPT_DIR:-.}}/x-server-backend" 2>/dev/null)
     fi
-    case "$vr_xserver" in ''|legacy) ;; *) printf 'ERROR: vortek_xserver_unsupported\n' >&2; return 1 ;; esac
+    case "$vr_xserver" in ''|legacy) ;; *) graphics_record_failure vortek_xserver_unsupported; printf 'ERROR: vortek_xserver_unsupported\n' >&2; return 1 ;; esac
 }
 
 vortek_write_icd() {
@@ -63,12 +63,12 @@ vortek_write_icd() {
 vortek_native_configure() {
     vortek_require_combination "$TERMUX_BOX_DXWRAPPER" || return 1
     VORTEK_RUNTIME_HOST_ROOT="$TERMUX_GLIBC_DIR/components/$TERMUX_BOX_GRAPHICS_DRIVER"
-    vortek_check_payload "$VORTEK_RUNTIME_HOST_ROOT" || { printf 'ERROR: vortek_payload_invalid\n' >&2; return 1; }
+    vortek_check_payload "$VORTEK_RUNTIME_HOST_ROOT" || { graphics_record_failure vortek_payload_invalid; printf 'ERROR: vortek_payload_invalid\n' >&2; return 1; }
     vortek_write_icd "$WINEPREFIX" "$VORTEK_RUNTIME_HOST_ROOT" || return 1
     NATIVE_GL_LIBRARY_PATH="$VORTEK_RUNTIME_HOST_ROOT/lib:$TERMUX_GLIBC_DIR/lib"
     for vr_binary in "$VORTEK_RUNTIME_HOST_ROOT/lib/libvulkan_vortek.so" "$VORTEK_RUNTIME_HOST_ROOT/bin/vortek-probe"; do
         "$NATIVE_GLIBC_LOADER" --library-path "$NATIVE_GL_LIBRARY_PATH" --list "$vr_binary" || {
-            printf 'ERROR: vortek_dependencies_missing\n' >&2; return 1;
+            graphics_record_failure vortek_dependencies_missing; printf 'ERROR: vortek_dependencies_missing\n' >&2; return 1;
         }
     done
     export VK_DRIVER_FILES="$WINEPREFIX/termux-boxmeta/vortek-icd.json" VK_ICD_FILENAMES="$WINEPREFIX/termux-boxmeta/vortek-icd.json"
@@ -84,7 +84,7 @@ vortek_proot_configure() {
     case "$PROOT_BINDING_ROLES" in *' VORTEK '*) ;; *) return 1 ;; esac
     VORTEK_RUNTIME_GUEST_ROOT="/opt/games-runtime/$GRAPHICS_DRIVER"
     VORTEK_RUNTIME_HOST_ROOT=$(proot_binding_host_path "$VORTEK_RUNTIME_GUEST_ROOT") || return 1
-    vortek_check_payload "$VORTEK_RUNTIME_HOST_ROOT" || { printf 'ERROR: vortek_payload_invalid\n' >&2; return 1; }
+    vortek_check_payload "$VORTEK_RUNTIME_HOST_ROOT" || { graphics_record_failure vortek_payload_invalid; printf 'ERROR: vortek_payload_invalid\n' >&2; return 1; }
     vortek_write_icd "$PREFIX_PATH" "$VORTEK_RUNTIME_GUEST_ROOT" || return 1
     export VK_DRIVER_FILES="$GUEST_PREFIX/termux-boxmeta/vortek-icd.json" VK_ICD_FILENAMES="$GUEST_PREFIX/termux-boxmeta/vortek-icd.json"
     GUEST_GL_LIBRARY_PATH="$VORTEK_RUNTIME_GUEST_ROOT/lib:/usr/lib/aarch64-linux-gnu"
@@ -93,6 +93,7 @@ vortek_proot_configure() {
     VORTEK_RUNTIME_ENABLED=1
     printf 'Vortek selected: component=%s translator=%s ICD=%s host_socket=%s guest_socket=%s driver=Android-system-Vulkan\n' \
         "$GRAPHICS_DRIVER" "$RUNTIME_TRANSLATOR" "$VK_DRIVER_FILES" "$TERMUX_VULKAN_BROKER_SOCKET" "$VORTEK_RUNTIME_CLIENT_SOCKET"
+    proot_configure_zink
 }
 
 # Called only in Wine/probe children. Host helpers keep the real host socket path.
@@ -112,17 +113,17 @@ vortek_probe_option() {
 
 vortek_probe_renderer() (
     vr_log=$1; shift
-    [ -S "$TERMUX_VULKAN_BROKER_SOCKET" ] || { printf 'ERROR: vortek_broker_socket_missing\n' >&2; exit 1; }
+    [ -S "$TERMUX_VULKAN_BROKER_SOCKET" ] || { graphics_record_failure vortek_broker_socket_missing; printf 'ERROR: vortek_broker_socket_missing\n' >&2; exit 1; }
     vr_output=$(mktemp "$TERMUX_FILES_DIR/usr/tmp/.games-vortek-probe.XXXXXXXX") || exit 1
     trap 'rm -f "$vr_output"' EXIT
     if ! "$@" > "$vr_output" 2>&1; then
         cat "$vr_output" >> "$vr_log"
-        printf 'ERROR: vortek_device_probe_failed; see %s\n' "$vr_log" >&2; exit 1
+        graphics_record_failure vortek_device_probe_failed; printf 'ERROR: vortek_device_probe_failed; see %s\n' "$vr_log" >&2; exit 1
     fi
     cat "$vr_output" >> "$vr_log"
     grep -Fqx VORTEK_PROBE_OK "$vr_output" && grep -Fqx VORTEK_DEVICE_MEMORY_SUBMIT_OK "$vr_output" &&
         grep -Fq 'Vortek: protocol=termux-v1 client=b1730c5-r1' "$vr_output" &&
         grep -Fq 'Vortek device: Vortek (' "$vr_output" || {
-        printf 'ERROR: vortek_hardware_renderer_mismatch\n' >&2; exit 1;
+        graphics_record_failure vortek_hardware_renderer_mismatch; printf 'ERROR: vortek_hardware_renderer_mismatch\n' >&2; exit 1;
     }
 )

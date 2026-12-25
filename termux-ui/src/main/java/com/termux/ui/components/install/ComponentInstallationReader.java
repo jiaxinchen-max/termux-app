@@ -56,10 +56,17 @@ public final class ComponentInstallationReader {
         }
         InstalledComponent component = readVersion(packageRoot, packageName,
             safeDirectory(canonical.getName()));
-        if (component == null || component.getVersion() != version ) {
+        if (component == null || component.getVersion() != version || !component.getSha256().equals(sha256)) {
             throw invalid("Frozen component identity mismatch");
         }
         return component;
+    }
+
+    /** Installation provenance belongs to the receipt, never to the version directory name. */
+    public boolean isInstalledBy(InstalledComponent component, String taskId) throws IOException {
+        InstalledComponent verified = readFrozen(component.getPackageName(), component.getDirectory(),
+            component.getVersion(), component.getSha256());
+        return taskId.equals(readProperties(new File(verified.getDirectory(), RECEIPT)).getProperty("taskId"));
     }
 
     private static InstalledComponent readVersion(File packageRoot, String packageName,

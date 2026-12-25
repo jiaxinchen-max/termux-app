@@ -359,6 +359,36 @@ grep -q '"state":"SUCCEEDED".*"stage":"COMPLETE"' "$EVENT_FILE"
 grep -q '^--start ' "$PULSE_FAKE_CALLS"
 grep -qx -- '-k' "$PULSE_FAKE_CALLS"
 
+# The real outer launcher must preserve only a task-private, whitelisted graphics
+# failure. This child fixture does not execute Wine or pretend to probe hardware.
+cp "$RUNTIME_DIR/start_termux_box_game.sh" "$RUNTIME_DIR/start_termux_box_game.saved"
+cat > "$RUNTIME_DIR/start_termux_box_game.sh" <<'GRAPHICS_CHILD'
+#!/bin/sh
+. "$1"
+if [ "${FIXTURE_GRAPHICS_LOG_ONLY:-0}" = 1 ]; then
+    printf 'ERROR: zink_context_probe_failed\n' >&2
+else
+    printf '%s\n' "$FIXTURE_GRAPHICS_CODE" > "$GAMES_GRAPHICS_FAILURE_FILE"
+fi
+[ "${FIXTURE_GRAPHICS_CANCEL:-0}" != 1 ] || touch "$FIXTURE_CANCEL_FILE"
+exit 9
+GRAPHICS_CHILD
+for graphics_code in zink_hardware_renderer_mismatch virgl_context_probe_failed untrusted-error; do
+    if FIXTURE_GRAPHICS_CODE="$graphics_code" PATH="$FAKE_BIN:$PATH" "$LAUNCH_SCRIPT" "$SPEC_FILE"; then exit 1; fi
+    expected_graphics=$graphics_code
+    [ "$graphics_code" != untrusted-error ] || expected_graphics=wine_exit_nonzero
+    grep -q "\"errorCode\":\"$expected_graphics\"" "$EVENT_FILE"
+    [ ! -e "$LOCK_PATH" ]
+done
+if FIXTURE_GRAPHICS_LOG_ONLY=1 PATH="$FAKE_BIN:$PATH" "$LAUNCH_SCRIPT" "$SPEC_FILE"; then exit 1; fi
+grep -q '"errorCode":"wine_exit_nonzero"' "$EVENT_FILE"
+FIXTURE_GRAPHICS_CODE=zink_context_probe_failed FIXTURE_GRAPHICS_CANCEL=1 FIXTURE_CANCEL_FILE="$CANCEL_PATH" \
+    PATH="$FAKE_BIN:$PATH" "$LAUNCH_SCRIPT" "$SPEC_FILE"
+grep -q '"state":"CANCELLED".*"stage":"COMPLETE"' "$EVENT_FILE"
+[ ! -e "$LOCK_PATH" ]
+rm -f "$CANCEL_PATH"
+mv "$RUNTIME_DIR/start_termux_box_game.saved" "$RUNTIME_DIR/start_termux_box_game.sh"
+
 : > "$CANCEL_PATH"
 PATH="$FAKE_BIN:$PATH" \
     "$LAUNCH_SCRIPT" "$SPEC_FILE"

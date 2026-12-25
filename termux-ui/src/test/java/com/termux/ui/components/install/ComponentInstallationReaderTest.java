@@ -93,6 +93,16 @@ public class ComponentInstallationReaderTest {
         expectInvalid(safe);
     }
 
+    @Test public void frozenVersionRejectsDifferentPayloadAtTheSamePath() throws Exception {
+        File root = temporaryFolder.newFolder("frozen");
+        writeReceipt(root, "runtime", "v1", 1, SHA_B);
+        ComponentInstallationReader reader = new ComponentInstallationReader(root);
+        File directory = new File(root, "runtime/versions/v1").getCanonicalFile();
+        assertEquals(SHA_B, reader.readFrozen("runtime", directory, 1, SHA_B).getSha256());
+        try { reader.readFrozen("runtime", directory, 1, SHA_A); fail("changed payload must not match frozen identity"); }
+        catch (ComponentInstallException expected) { assertEquals("invalid_install_metadata", expected.getErrorCode()); }
+    }
+
     private static void expectInvalid(File root) throws Exception {
         try {
             new ComponentInstallationReader(root).read("runtime");

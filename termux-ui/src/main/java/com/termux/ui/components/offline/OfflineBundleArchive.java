@@ -16,6 +16,7 @@ public final class OfflineBundleArchive {
     public interface Monitor {
         void check() throws IOException;
         void progress(String component, long bytes, long total) throws IOException;
+        default void itemProgress(String component, long bytes, long total, boolean verified) throws IOException { }
     }
     public static final long RESERVE_BYTES = 64L * 1024 * 1024;
     private final ComponentIndex index;
@@ -208,6 +209,7 @@ public final class OfflineBundleArchive {
         ByteArrayOutputStream manifest = descriptor == null ? new ByteArrayOutputStream() : null;
         boolean keep = descriptor != null && (selected == null || selected.contains(descriptor.getId()));
         File target = !keep ? null : new File(output, descriptor.getId() + ".archive");
+        if (keep) monitor.itemProgress(descriptor.getId(), 0, size, false);
         OutputStream discard = new OutputStream() { public void write(int value) { } public void write(byte[] value, int offset, int length) { } };
         try (OutputStream sink = manifest != null ? manifest : keep ? new FileOutputStream(target) : discard) {
             byte[] buffer = new byte[128 * 1024]; long read = 0;
@@ -218,10 +220,12 @@ public final class OfflineBundleArchive {
                 if (n == 0) continue;
                 sink.write(buffer, 0, n); if (keep) digest.update(buffer, 0, n); read += n;
                 monitor.progress(descriptor == null ? "bundle.json" : descriptor.getId(), completed + read, total);
+                if (keep) monitor.itemProgress(descriptor.getId(), read, size, false);
             }
         }
         if (keep && !hex(digest.digest()).equals(descriptor.getSha256()))
             throw new IOException("offline_payload_sha256:" + descriptor.getId());
+        if (keep) monitor.itemProgress(descriptor.getId(), size, size, true);
         return manifest == null ? null : manifest.toByteArray();
     }
 

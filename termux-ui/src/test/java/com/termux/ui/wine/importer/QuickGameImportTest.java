@@ -87,4 +87,25 @@ public class QuickGameImportTest {
         assertTrue(profiles.list().isEmpty());
         assertTrue(containers.list().isEmpty());
     }
+
+    @Test public void platformDefaultsApplyToBothBackendsWithoutAddingBox64ToHangover() throws Exception {
+        for (com.termux.ui.wine.runtime.WineDevicePlatform platform : com.termux.ui.wine.runtime.WineDevicePlatform.values()) {
+            for (GameRuntimeBackendType backend : GameRuntimeBackendType.values()) {
+                String id = QuickGameImport.createConfiguration(games, profiles, containers,
+                    "file:///storage/emulated/0/Game", "game.exe", backend, platform);
+                RuntimeProfile p = profiles.find(id).get();
+                RuntimeProfile expected = com.termux.ui.wine.domain.RuntimeProfilePresets.create(id,
+                    com.termux.ui.wine.domain.RuntimeProfilePreset.RECOMMENDED, platform);
+                assertEquals(expected.getGraphicsDriver(), p.getGraphicsDriver());
+                assertEquals(expected.getEnvironment(), p.getEnvironment());
+                if (backend == GameRuntimeBackendType.ROOTFS_PROOT) {
+                    assertEquals("rootfs_hangover_11.16", p.getWinePackage());
+                    assertEquals("wined3d".equals(expected.getDxWrapper()) ? "rootfs-wined3d" : expected.getDxWrapper(), p.getDxWrapper());
+                    java.util.Set<String> ids = new com.termux.ui.wine.runtime.ProotDependencyResolver().requiredComponentIds(p, null);
+                    assertFalse(ids.stream().anyMatch(value -> value.contains("box64")));
+                    assertEquals(com.termux.ui.wine.domain.RuntimeTranslator.HANGOVER, containers.find(p.getContainerId()).get().getTranslator());
+                } else assertEquals(expected.getDxWrapper(), p.getDxWrapper());
+            }
+        }
+    }
 }

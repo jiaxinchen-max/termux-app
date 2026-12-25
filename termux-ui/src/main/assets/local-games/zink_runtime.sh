@@ -1,13 +1,34 @@
 #!/bin/sh
 # The caller supplies a validated component root and runs probes in a child process.
 # Never export LD_LIBRARY_PATH here: Android host services must remain Bionic processes.
+# Fixed codes only; a task-private file carries failures across the Native child process.
+graphics_known_failure() {
+    case "$1" in
+        zink_selection_required|zink_selection_invalid|zink_payload_invalid|zink_dependencies_missing|zink_binding_missing|zink_context_probe_failed|zink_hardware_renderer_mismatch|zink_client_version_mismatch|vortek_payload_invalid|vortek_dependencies_missing|vortek_broker_socket_missing|vortek_device_probe_failed|vortek_hardware_renderer_mismatch|vortek_xserver_unsupported|virgl_client_library_missing|virgl_client_dependencies_missing|virgl_socket_busy|virgl_session_busy|virgl_server_missing|virgl_server_exited|virgl_socket_timeout|virgl_context_probe_failed|virgl_renderer_mismatch) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+graphics_record_failure() {
+    graphics_known_failure "$1" || return 0
+    [ -n "${GAMES_GRAPHICS_FAILURE_FILE:-}" ] || return 0
+    [ ! -L "$GAMES_GRAPHICS_FAILURE_FILE" ] || return 0
+    # The enclosing task owns this directory; first failure is the primary cause.
+    [ -e "$GAMES_GRAPHICS_FAILURE_FILE" ] || printf '%s\n' "$1" > "$GAMES_GRAPHICS_FAILURE_FILE"
+}
+graphics_read_failure() {
+    [ -f "$1" ] && [ ! -L "$1" ] && [ "$(wc -c < "$1")" -le 128 ] || return 1
+    graphics_code=$(cat "$1") || return 1
+    graphics_known_failure "$graphics_code" || return 1
+    printf '%s' "$graphics_code"
+}
+
 zink_is_component() {
     [ "$1" = mesa-zink-27.0.0-devel-20261129-r1 ]
 }
 
 zink_require_selection() {
-    [ -n "$1" ] || { printf 'ERROR: zink_selection_required\n' >&2; return 1; }
-    zink_is_component "$1" || { printf 'ERROR: zink_selection_invalid\n' >&2; return 1; }
+    [ -n "$1" ] || { graphics_record_failure zink_selection_required; printf 'ERROR: zink_selection_required\n' >&2; return 1; }
+    zink_is_component "$1" || { graphics_record_failure zink_selection_invalid; printf 'ERROR: zink_selection_invalid\n' >&2; return 1; }
 }
 
 zink_clear_environment() {
@@ -81,17 +102,21 @@ zink_probe_renderer() (
     trap 'exit 129' HUP
     if ! "$@" > "$zk_probe" 2>&1; then
         cat "$zk_probe" >> "$zk_log"; rm -f "$zk_probe"
-        printf 'ERROR: zink_context_probe_failed; see %s\n' "$zk_log" >&2; return 1
+        graphics_record_failure zink_context_probe_failed; printf 'ERROR: zink_context_probe_failed; see %s\n' "$zk_log" >&2; return 1
     fi
     cat "$zk_probe" >> "$zk_log"
-    if ! LC_ALL=C grep -Ei 'OpenGL renderer string:.*zink.*(Adreno|freedreno)' "$zk_probe" >/dev/null ||
+    zk_gpu_pattern='OpenGL renderer string:.*zink.*(Adreno|freedreno)'
+    if [ "${VORTEK_RUNTIME_ENABLED:-0}" = 1 ]; then
+        zk_gpu_pattern='OpenGL renderer string:.*zink.*(Adreno|freedreno|Mali|Immortalis|Vortek)'
+    fi
+    if ! LC_ALL=C grep -Ei "$zk_gpu_pattern" "$zk_probe" >/dev/null ||
             LC_ALL=C grep -Ei '(renderer string|Device:).*(llvmpipe|lavapipe|softpipe|software rasterizer)' "$zk_probe" >/dev/null; then
         rm -f "$zk_probe"
-        printf 'ERROR: zink_hardware_renderer_mismatch; see %s\n' "$zk_log" >&2; return 1
+        graphics_record_failure zink_hardware_renderer_mismatch; printf 'ERROR: zink_hardware_renderer_mismatch; see %s\n' "$zk_log" >&2; return 1
     fi
     if ! LC_ALL=C grep -E 'OpenGL (core profile )?version string:.*Mesa 27\.0\.0-devel([[:space:]]|$)' "$zk_probe" >/dev/null; then
         rm -f "$zk_probe"
-        printf 'ERROR: zink_client_version_mismatch; see %s\n' "$zk_log" >&2; return 1
+        graphics_record_failure zink_client_version_mismatch; printf 'ERROR: zink_client_version_mismatch; see %s\n' "$zk_log" >&2; return 1
     fi
     rm -f "$zk_probe"
 )
@@ -105,4 +130,15 @@ proot_probe_zink_dependencies() {
         /bin/sh -ec 'for library in "$1"/lib/*.so* "$1"/lib/dri/*.so; do
             /lib/ld-linux-aarch64.so.1 --library-path "$1/lib:/usr/lib/aarch64-linux-gnu" --list "$library"
         done' sh "$zk_guest"
+}
+
+# Shared by Turnip and Vortek after their selected ICD has been configured.
+proot_configure_zink() {
+    zink_require_selection "${GAMES_ZINK_COMPONENT_ID:-}" || return 1
+    case "$PROOT_BINDING_ROLES" in *' ZINK '*) ;; *) graphics_record_failure zink_binding_missing; printf 'ERROR: zink_binding_missing\n' >&2; return 1 ;; esac
+    pt_zink_guest="/opt/games-runtime/$GAMES_ZINK_COMPONENT_ID"
+    pt_zink_host=$(proot_binding_host_path "$pt_zink_guest") || return 1
+    zink_check_payload "$pt_zink_host" || { printf 'ERROR: zink_payload_invalid:%s\n' "$GAMES_ZINK_COMPONENT_ID" >&2; return 1; }
+    GUEST_GL_LIBRARY_PATH="$pt_zink_guest/lib:$GUEST_GL_LIBRARY_PATH"
+    zink_activate "$GAMES_ZINK_COMPONENT_ID" "$pt_zink_guest" "$RUNTIME_TRANSLATOR" || return 1
 }

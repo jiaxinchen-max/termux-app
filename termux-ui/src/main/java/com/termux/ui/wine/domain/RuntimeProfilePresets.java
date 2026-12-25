@@ -9,13 +9,21 @@ public final class RuntimeProfilePresets {
 
     public static final String NATIVE_DEFAULT_WINE = com.termux.ui.wine.runtime.NativeWineVersions.DEFAULT_ID;
 
-    public static final String NATIVE_DEFAULT_GRAPHICS = "native-turnip-v6.5";
-    public static final String NATIVE_DEFAULT_DX = "native-dxvk-gplasync-2.3";
+    public static final String NATIVE_DEFAULT_GRAPHICS = com.termux.ui.wine.runtime.NativeTurnipVersions.MESA_27;
+    public static final String NATIVE_DEFAULT_DX = "shared-dxvk-gplasync-2.7.1-1";
     public static final String DEFAULT_CONTROLLER_DLL_LOAD_ORDER = "native,builtin";
 
     private RuntimeProfilePresets() {}
 
     public static RuntimeProfile create(String gameId, RuntimeProfilePreset preset) {
+        // Deterministic reference preset for explicit callers; device creation sites pass
+        // their detected platform to the overload below.
+        return create(gameId, preset, com.termux.ui.wine.runtime.WineDevicePlatform.QUALCOMM);
+    }
+
+    public static RuntimeProfile create(String gameId, RuntimeProfilePreset preset,
+                                        com.termux.ui.wine.runtime.WineDevicePlatform platform) {
+        java.util.Objects.requireNonNull(platform, "platform");
         if (preset == null || preset == RuntimeProfilePreset.CUSTOM) {
             throw new IllegalArgumentException("CUSTOM requires an existing profile");
         }
@@ -26,13 +34,21 @@ public final class RuntimeProfilePresets {
         environment.put("GAMES_DLL_XINPUT", DEFAULT_CONTROLLER_DLL_LOAD_ORDER);
         switch (preset) {
             case RECOMMENDED:
-                environment.put(ZinkComponents.KEY, ZinkComponents.DEFAULT_ID);
                 environment.put("ZINK_DESCRIPTORS", "lazy");
-                return profile(gameId, NATIVE_DEFAULT_WINE, NATIVE_DEFAULT_GRAPHICS, NATIVE_DEFAULT_DX,
-                    "alsa", "1280x720", "INTERMEDIATE", environment, "xinput");
             case STABLE:
-                environment.put(ZinkComponents.KEY, ZinkComponents.DEFAULT_ID);
-                return profile(gameId, NATIVE_DEFAULT_WINE, NATIVE_DEFAULT_GRAPHICS, NATIVE_DEFAULT_DX,
+                String graphics = NATIVE_DEFAULT_GRAPHICS, dx = NATIVE_DEFAULT_DX;
+                if (platform == com.termux.ui.wine.runtime.WineDevicePlatform.MALI) {
+                    graphics = VortekComponents.ID;
+                    dx = "shared-dxvk-verteck-1.10.3";
+                } else if (platform == com.termux.ui.wine.runtime.WineDevicePlatform.OTHER) {
+                    graphics = OpenGLComponents.CLIENTS.get(0);
+                    dx = "wined3d";
+                    environment.remove("ZINK_DESCRIPTORS");
+                    environment.put(OpenGLComponents.HOST_KEY, OpenGLComponents.DEFAULT_HOST);
+                }
+                if (platform != com.termux.ui.wine.runtime.WineDevicePlatform.OTHER)
+                    environment.put(ZinkComponents.KEY, ZinkComponents.DEFAULT_ID);
+                return profile(gameId, NATIVE_DEFAULT_WINE, graphics, dx,
                     "alsa", "1280x720", "INTERMEDIATE", environment, "xinput");
             case COMPATIBILITY:
                 environment.put("MESA_GL_VERSION_OVERRIDE", "4.5");

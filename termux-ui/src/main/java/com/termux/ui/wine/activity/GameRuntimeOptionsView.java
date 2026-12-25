@@ -1163,6 +1163,8 @@ public final class GameRuntimeOptionsView extends LinearLayout {
                 com.termux.ui.wine.domain.VortekComponents.uses(editSource.getGraphicsDriver()) ? editSource.getGraphicsDriver() : "", null));
         androidx.appcompat.widget.TooltipCompat.setTooltipText(content.getChildAt(content.getChildCount() - 1),
             s(R.string.component_vortek_tooltip));
+        if (com.termux.ui.wine.domain.VortekComponents.uses(editSource.getGraphicsDriver()))
+            addZinkSelection();
         addRow("VirGL", com.termux.ui.wine.domain.OpenGLComponents.usesVirgl(editSource.getGraphicsDriver())
             ? componentLabel(editSource.getGraphicsDriver()) : "", true, view -> { page = Page.VIRGL; render(); });
         if (rootfs) FrostedMenuRow.addChoice(getContext(), content, "LLVMpipe", null,
@@ -1185,13 +1187,17 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         boolean turnip = com.termux.ui.wine.domain.TurnipComponents.uses(editSource.getGraphicsDriver());
         addRow(s(R.string.component_turnip_vulkan), turnip ? componentLabel(editSource.getGraphicsDriver()) : "", true,
             view -> openVersions(CustomRuntimeComponent.Kind.TURNIP, turnip ? editSource.getGraphicsDriver() : "", null));
+        addZinkSelection();
+    }
+
+    private void addZinkSelection() {
         String selected = editSource.getEnvironment().get(com.termux.ui.wine.domain.ZinkComponents.KEY);
         String summary = selected == null ? s(R.string.component_zink_required) : componentLabel(selected);
-        addRow(s(R.string.component_zink_opengl), summary, turnip || selected != null,
+        addRow(s(R.string.component_zink_opengl), summary, com.termux.ui.wine.domain.ZinkComponents.supports(editSource.getGraphicsDriver()) || selected != null,
             view -> openVersions(CustomRuntimeComponent.Kind.ZINK, selected == null ? "" : selected, null));
         androidx.appcompat.widget.TooltipCompat.setTooltipText(content.getChildAt(content.getChildCount() - 1),
             s(R.string.component_zink_tooltip));
-        if (turnip || selected != null) addFieldError("environment:" + com.termux.ui.wine.domain.ZinkComponents.KEY);
+        if (com.termux.ui.wine.domain.ZinkComponents.supports(editSource.getGraphicsDriver()) || selected != null) addFieldError("environment:" + com.termux.ui.wine.domain.ZinkComponents.KEY);
     }
 
     private void selectGraphics(String value, boolean returnToParent) {
@@ -1200,7 +1206,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
             return;
         }
         Map<String, String> environment = new LinkedHashMap<>(editSource.getEnvironment());
-        if (!com.termux.ui.wine.domain.TurnipComponents.uses(value))
+        if (!com.termux.ui.wine.domain.ZinkComponents.supports(value))
             environment.remove(com.termux.ui.wine.domain.ZinkComponents.KEY);
         replace(editSource.getWinePackage(), value, editSource.getDxWrapper(), editSource.getAudioDriver(),
             editSource.getResolution(), editSource.getBox64Preset(), environment,
@@ -1656,16 +1662,21 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         catch (IOException invalid) { reason = invalid.getMessage(); }
         page = Page.ENVIRONMENT;
         for (String field : editSource.fields()) if (editSource.fieldError(field) != null) {
-            if (field.equals("environment:" + com.termux.ui.wine.domain.ZinkComponents.KEY)) page = Page.TURNIP_ZINK;
+            if (field.equals("environment:" + com.termux.ui.wine.domain.ZinkComponents.KEY)) page = zinkSelectionPage();
             else if (field.equals("xinputEnabled") || field.equals("dinputEnabled")) page = Page.LIBRARIES;
             else if (field.equals("graphicsDriver") || field.equals("audioDriver") || field.equals("resolution")) page = Page.BASE;
             else if (field.equals("dxWrapper")) page = Page.DIRECTX;
             else if (field.equals("box64Preset") || field.equals("launchExecutionMode") || field.startsWith("componentVersions:")) page = Page.ADVANCED;
             break;
         }
-        if (page == Page.ENVIRONMENT && "zink_selection_required".equals(reason)) page = Page.TURNIP_ZINK;
+        if (page == Page.ENVIRONMENT && "zink_selection_required".equals(reason)) page = zinkSelectionPage();
         render();
         Toast.makeText(getContext(), getContext().getString(R.string.local_game_detail_save_failed, reason), Toast.LENGTH_LONG).show();
+    }
+
+    private Page zinkSelectionPage() {
+        return com.termux.ui.wine.domain.VortekComponents.uses(editSource.getGraphicsDriver())
+            ? Page.GRAPHICS : Page.TURNIP_ZINK;
     }
 
     @Nullable public RuntimeProfileEditDraft getEditSource() { return editSource; }

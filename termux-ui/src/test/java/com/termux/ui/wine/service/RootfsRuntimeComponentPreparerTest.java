@@ -43,6 +43,24 @@ public class RootfsRuntimeComponentPreparerTest {
     private static final byte[] CURRENT = "trimmed rootfs".getBytes(StandardCharsets.UTF_8);
     @Rule public TemporaryFolder temporary = new TemporaryFolder();
 
+    @Test public void offlineRequiresExactInstalledSourceAndNeverStartsDownload() throws Exception {
+        Fixture f=new Fixture(false);
+        try { f.preparer.requireInstalled(Collections.singleton(ID));fail(); }
+        catch(IOException expected) {assertEquals("rootfs_offline_component_missing:"+ID,expected.getMessage());}
+        assertEquals(0,f.enqueued);assertEquals(0,f.requests);
+        File archive=temporary.newFile();Files.write(archive.toPath(),CURRENT);
+        f.delivery.enqueue(f.current.find(ID).get(),"offline.source");
+        f.delivery.executeLocal("offline.source",archive,DownloadControl.CONTINUE,ComponentTaskListener.NONE);
+        f.preparer.requireInstalled(Collections.singleton(ID));
+        assertEquals(0,f.enqueued);assertEquals(0,f.requests);
+    }
+    @Test public void offlineRejectsDifferentSameVersionPayloadWithoutDownloading() throws Exception {
+        Fixture f=new Fixture(true);
+        try { f.preparer.requireInstalled(Collections.singleton(ID));fail(); }
+        catch(IOException expected) {assertEquals("rootfs_offline_component_missing:"+ID,expected.getMessage());}
+        assertEquals(0,f.enqueued);assertEquals(0,f.requests);
+    }
+
     @Test public void explicitBuildReplacesSameVersionAndNeverResumesOldFailedTask() throws Exception {
         Fixture f = new Fixture(true);
         ComponentDescriptor oldDescriptor = index(OLD).find(ID).get();
@@ -55,7 +73,7 @@ public class RootfsRuntimeComponentPreparerTest {
         assertEquals(1, f.requests);
         assertEquals(2, f.active().getVersion());
         assertArrayEquals(CURRENT, Files.readAllBytes(f.payload().toPath()));
-        assertArrayEquals(OLD, Files.readAllBytes(f.originalPayload.toPath()));
+        assertEquals(f.originalPayload, f.payload());
         assertEquals(ComponentTaskState.FAILED, f.tasks.find("stale-failed").get().getState());
         assertEquals(ComponentTaskState.INSTALLED, f.tasks.find("current-1").get().getState());
         assertTrue(new File(f.files, "front/runtime/setup/dependencies/parent/current-1").isFile());
@@ -108,6 +126,19 @@ public class RootfsRuntimeComponentPreparerTest {
         assertFalse(f.cache.exists());
         f.preparer.ensure(Collections.singleton(ID), true);
         assertEquals(0, f.enqueued); assertEquals(0, f.requests); assertArrayEquals(CURRENT, Files.readAllBytes(f.payload().toPath()));
+    }
+
+    @Test public void oldOfflineTaskCannotMakeALaterOnlineInstallationAnOfflineBuildSource() throws Exception {
+        Fixture f = new Fixture(false); File archive = temporary.newFile(); Files.write(archive.toPath(), CURRENT);
+        f.delivery.enqueue(f.current.find(ID).get(), "offline.earlier");
+        f.delivery.executeLocal("offline.earlier", archive, DownloadControl.CONTINUE, ComponentTaskListener.NONE);
+        File fixed = f.active().getDirectory();
+        ComponentTask online = f.current.find(ID).get().createTask("online-later").transition(ComponentTaskState.VERIFIED,
+            CURRENT.length, "", "", "", ""); f.tasks.save(online);
+        f.installer.install(online, archive, DownloadControl.CONTINUE, ComponentInstallListener.NONE, true);
+        assertEquals(fixed, f.active().getDirectory());
+        f.preparer.ensure(Collections.singleton(ID), true);
+        assertEquals(1, f.enqueued); assertEquals(1, f.requests);
     }
 
     @Test public void ordinaryPreparationNeverHandsAnInterruptedOfflineChildToNetworkRecovery() throws Exception {

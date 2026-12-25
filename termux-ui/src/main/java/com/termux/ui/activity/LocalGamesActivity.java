@@ -231,8 +231,16 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
                 if (renderedLibraryItems != null) populateLibraryGrid(renderedLibraryItems, libraryGeneration);
             });
         collectionToolbar.enableRuntimeSelector(() -> {
+            binding.localGamesLibraryToolbar.getMenu().findItem(R.id.local_games_action_desktop_options)
+                .setVisible(!collectionToolbar.isProot());
             if (renderedLibraryItems != null) populateLibraryGrid(renderedLibraryItems, libraryGeneration);
         });
+        binding.localGamesLibraryToolbar.getMenu().add(android.view.Menu.NONE,
+            R.id.local_games_action_desktop_options, android.view.Menu.NONE, R.string.local_game_desktop_runtime_options)
+            .setVisible(!collectionToolbar.isProot()).setOnMenuItemClickListener(item -> {
+                openNativeDesktop(true);
+                return true;
+            });
         selectedTab = savedInstanceState == null ? TAB_LIBRARY
             : savedInstanceState.getInt(STATE_SELECTED_TAB, TAB_LIBRARY);
         SettingsPage restoredSettingsPage = savedInstanceState == null ? SettingsPage.ROOT
@@ -753,6 +761,10 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     }
 
     private void launchNativeDesktop() {
+        openNativeDesktop(false);
+    }
+
+    private void openNativeDesktop(boolean options) {
         if (openingNativeDesktop) return;
         openingNativeDesktop = true;
         libraryExecutor.execute(() -> {
@@ -761,7 +773,9 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
                     getString(R.string.local_game_native_desktop_title));
                 mainHandler.post(() -> {
                     openingNativeDesktop = false;
-                    if (started && binding != null) startActivity(LocalGames.createGameDesktopLaunchIntent(this,id));
+                    if (started && binding != null) startActivity(options
+                        ? LocalGames.createRuntimeOptionsIntent(this, id)
+                        : LocalGames.createGameDesktopLaunchIntent(this,id));
                 });
             } catch (IOException | RuntimeException error) {
                 mainHandler.post(() -> {

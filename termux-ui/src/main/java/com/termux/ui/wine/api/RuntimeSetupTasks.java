@@ -46,6 +46,18 @@ public final class RuntimeSetupTasks {
     @NonNull
     private static String enqueue(@NonNull Context context, @NonNull String packageName,
                                   @NonNull String containerId, boolean baseOnly) {
+        return enqueue(context, packageName, containerId, baseOnly, false, null);
+    }
+
+    /** The offline owner persists this ID before handing its mutation lease to the setup service. */
+    public static String enqueueOfflineBase(@NonNull Context context, @NonNull String taskId) {
+        requireId(taskId, "taskId");
+        return enqueue(context, com.termux.ui.wine.runtime.RootfsSetupRecipe.DEFAULT_PACKAGE,
+            "offline-base-" + taskId, true, true, taskId);
+    }
+
+    private static String enqueue(Context context, String packageName, String containerId,
+                                  boolean baseOnly, boolean offlineOnly, String requestedId) {
         requireId(packageName, "packageName");
         requireId(containerId, "containerId");
         GameStoragePaths paths = new GameStoragePaths(context.getFilesDir());
@@ -54,13 +66,17 @@ public final class RuntimeSetupTasks {
             RuntimeSetupTask task = com.termux.ui.service.SetupTaskSubmission.submit(
                 com.termux.ui.wine.runtime.RuntimeEditingStop.LOCK,
                 () -> {
+                    if (offlineOnly) {
+                        try { com.termux.ui.service.RuntimeInstallationGate.requireRootfsSlot(context.getFilesDir(), requestedId); }
+                        catch (Exception error) { throw new IOException("runtime_installation_busy", error); }
+                    }
                     for (RuntimeSetupTask current : repository.list())
                         if (!current.getState().isTerminal() && (current.getContainerId().equals(containerId)
                             || (baseOnly && current.isBaseOnly() && current.getPackageName().equals(packageName)))) return current;
                     return null;
                 },
                 () -> {
-                    String id = "setup-" + UUID.randomUUID();
+                    String id = requestedId == null ? "setup-" + UUID.randomUUID() : requestedId;
                     com.termux.ui.wine.runtime.RootfsSetupRecipe recipe = com.termux.ui.wine.runtime.RootfsSetupRecipe.require(packageName);
                     if (!baseOnly) {
                         com.termux.ui.wine.domain.GameContainer container = new com.termux.ui.wine.data.FileGameContainerRepository(
@@ -68,9 +84,11 @@ public final class RuntimeSetupTasks {
                         new com.termux.ui.wine.data.FileGameContainerRepository(new java.io.File(
                             paths.getRuntimeSetupDirectory(), "selections/" + id)).save(container);
                     }
-                    return RuntimeSetupTask.queued(id, packageName, recipe.getVersion(),
+                    return new RuntimeSetupTask(id, packageName, recipe.getVersion(),
                         new String(new char[64]).replace('\0', '0'), recipe.getSourceComponentId(),
-                        containerId, containerId, baseOnly, System.currentTimeMillis());
+                        containerId, containerId, baseOnly, offlineOnly,
+                        com.termux.ui.wine.domain.RuntimeSetupTaskState.QUEUED, "",
+                        System.currentTimeMillis(), System.currentTimeMillis());
                 }, repository::save,
                 queued -> {
                     if (!baseOnly) com.termux.ui.wine.runtime.RuntimeEditingStop.register(queued.getTaskId(), "container:" + containerId);

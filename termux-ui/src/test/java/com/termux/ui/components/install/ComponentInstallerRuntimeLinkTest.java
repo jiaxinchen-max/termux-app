@@ -132,8 +132,8 @@ public class ComponentInstallerRuntimeLinkTest {
         ComponentTask stored = fixture.repository.find(taskId()).get();
         assertEquals(ComponentTaskState.FAILED, stored.getState());
         assertEquals(expectedCode, stored.getErrorCode());
-        assertFalse("failed installs must not publish a version",
-            new File(new File(fixture.installRoot, packageName), "active.properties").isFile());
+        assertFalse("failed installs must not publish a version", fixture.installer.findActive(packageName).isPresent());
+        assertFalse(new File(fixture.installRoot, packageName + "/versions/v1").exists());
     }
 
     private static String taskId() {

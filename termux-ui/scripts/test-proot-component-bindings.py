@@ -63,10 +63,10 @@ proot_bindings_complete || exit 65
         self.assertEqual(64, p.returncode)
         self.assertEqual('', p.stdout)
 
-    def test_changed_digest_still_uses_selected_version(self):
+    def test_changed_digest_rejects_selected_version_before_proot(self):
         p = self.run_fields(self.fields(sha256='b'*64))
-        self.assertEqual(0,p.returncode,p.stderr)
-        self.assertIn(str(self.version), p.stdout)
+        self.assertEqual(64, p.returncode)
+        self.assertEqual('', p.stdout)
 
     def test_content_link_escape_is_rejected(self):
         (self.version / 'outside').symlink_to(self.files, target_is_directory=True)
@@ -93,7 +93,7 @@ proot_bindings_complete || exit 65
             version = self.files / 'front/components/install' / component / 'versions/one'
             version.mkdir(parents=True)
             (version / '.wine-component.properties').write_text(
-                f'schemaVersion=1\npackageName={component}\nversion=1\n')
+                f'schemaVersion=1\npackageName={component}\nversion=1\nsha256={SHA}\n')
             fields = self.fields(componentId=component, versionDirectory=str(version),
                 contentRelativePath='', role='BOX64', guestTarget='/opt/box64/' + component)
             p = self.run_fields(fields)
@@ -130,7 +130,7 @@ class SetupInputsTest(unittest.TestCase):
         self.component = self.private / 'components/install/rootfs_hangover_11.16/versions/v1-aaaa'
         self.component.mkdir(parents=True)
         self.values = dict(taskId='task', packageName='ubuntu-26.04-games-rootfs', version='13',
-            recipeSha256=SHA, containerId='container', containerName='container', baseOnly='true',
+            recipeSha256=SHA, containerId='container', containerName='container', baseOnly='true', offlineOnly='false',
             buildContext=str(self.context), recipeDirectory=str(self.recipe),
             eventsPath=str(self.events), logPath=str(self.log), winePackage='',
             winePrefixDirectory='', homeDirectory='', prefixWarmupScript=str(self.runtime / 'rootfs_prefix_warmup.sh'),
