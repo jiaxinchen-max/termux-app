@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="offline_components_preparing">正在准备导入并清理临时文件…</string>
+    <string name="offline_components_clear_required">已有恢复包等待选择组件，请先清理其临时文件，再选择其他恢复包。</string>
+    <string name="offline_components_busy">离线任务正在运行或排队，请等待完成或先取消任务。</string>
+    <string name="offline_components_cleanup_failed">临时文件清理失败，请检查存储访问后重试。</string>
+    <string name="offline_components_error">离线组件操作失败：%1$s</string>
     <string name="offline_components_title">离线组件包</string>
     <string name="offline_components_choose">选择 7z / ZIP 文件</string>
-    <string name="offline_components_tooltip">导入与当前 APK 匹配的分类恢复包，再勾选分类或版本。需要整包私有快照、所选载荷及安装空间；实心 7z 仍可能解码整包。仅覆盖运行组件，不含独立 IDE、apt/npm 和基础工具。</string>
+    <string name="offline_components_tooltip">直接读取共享存储中与当前 APK 匹配的分类恢复包，再勾选分类或版本。只需所选组件暂存及安装空间，保留原恢复包；实心 7z 仍可能解码整包。仅覆盖运行组件，不含独立 IDE、apt/npm 和基础工具。</string>
     <string name="offline_components_install">全部安装</string>
     <string name="offline_components_install_confirm">已有的同 ID 组件会先卸载再安装，同版本也强制更新。重装 Wine 会删除对应受管理的 C 盘、prefix 模板及准备缓存，已删除数据无法恢复。是否继续？</string>
     <string name="offline_components_retry">重试</string>
-    <string name="offline_components_retry_tip">重新检查保留的离线包。已开始的安装会按冻结的选择集合从第一项重新卸载再安装，已成功项也不跳过；遇到失败立即停止。</string>
+    <string name="offline_components_retry_tip">重新检查共享存储中的原恢复包。已开始的安装会按冻结的选择集合从第一项重新卸载再安装，已成功项也不跳过；遇到失败立即停止。</string>
     <string name="offline_components_clear">清理临时文件</string>
-    <string name="offline_components_clear_tip">只删除当前批次快照和暂存归档，保留已经安装的组件。</string>
+    <string name="offline_components_clear_tip">只删除当前批次清单和暂存归档，保留原恢复包及已经安装的组件。</string>
     <string name="offline_components_progress">%1$d / %2$d 个组件</string>
     <string name="offline_components_empty">请选择本地离线包并校验内容。</string>
-    <string name="offline_components_copying">读取文件中</string>
     <string name="offline_components_verifying">校验离线包中</string>
     <string name="offline_components_ready">目录已就绪，请选择组件</string>
     <string name="offline_components_installing">安装中</string>
@@ -21,8 +25,9 @@
     <string name="offline_components_interrupted">已中断，请重新校验后重新安装</string>
     <string name="offline_components_available">已安装</string>
     <string name="offline_components_pending">未安装</string>
-    <string name="offline_components_picker_missing">系统文件选择器不可用</string>
     <string name="offline_components_service_failed">无法启动安装服务</string>
     <string name="offline_components_missing_tools">请先在 Termux 安装提示缺少的解压工具，再重试。离线导入不会联网补装工具。</string>
-    <string name="offline_components_space">快照、所选载荷及安装预留（估算）</string>
+    <string name="offline_components_space">所选组件暂存及安装预留（估算）</string>
+    <string name="offline_components_source_unreadable">原恢复包不可读取，请检查共享存储权限并重新选择文件。</string>
+    <string name="offline_components_source_changed">原恢复包已变化，请重新选择文件。</string>
 </resources>

@@ -1940,10 +1940,6 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
 
     @Override protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == OfflineComponentsPage.PICK_BUNDLE) {
-            if (offlineComponents != null) offlineComponents.result(resultCode, data);
-            return;
-        }
         if (requestCode != EXPORT_DIAGNOSTICS) return;
         if (resultCode != RESULT_OK) diagnosticExport.cancel();
         else diagnosticExport.save(data == null ? null : data.getData());

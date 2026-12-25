@@ -55,6 +55,7 @@ public final class SharedStorageChooserDialog {
     private final boolean saveMode;
     private final boolean allowOverwrite;
     private final String extension;
+    private final String[] extensions;
     private final OnChosen callback;
     private final ExecutorService executor = Executors.newSingleThreadExecutor(runnable ->
         new Thread(runnable, "GamesBackupChooserIo"));
@@ -70,12 +71,13 @@ public final class SharedStorageChooserDialog {
     private int generation;
 
     private SharedStorageChooserDialog(Activity activity, File root, boolean saveMode,
-                                       boolean allowOverwrite, String extension, OnChosen callback) {
+                                       boolean allowOverwrite, String[] extensions, OnChosen callback) {
         this.activity = activity;
         this.root = root;
         this.saveMode = saveMode;
         this.allowOverwrite = allowOverwrite;
-        this.extension = extension;
+        this.extensions = extensions.clone();
+        this.extension = extensions[0];
         this.callback = callback;
         this.current = root;
         adapter = new ArrayAdapter<String>(activity, android.R.layout.simple_list_item_1, new ArrayList<>()) {
@@ -99,7 +101,7 @@ public final class SharedStorageChooserDialog {
     public static SharedStorageChooserDialog chooseSaveFile(Activity activity, File root, String defaultName,
                                                      String extension, OnChosen callback) {
         SharedStorageChooserDialog chooser =
-            new SharedStorageChooserDialog(activity, root, true, true, extension, callback);
+            new SharedStorageChooserDialog(activity, root, true, true, new String[]{extension}, callback);
         chooser.show(defaultName);
         return chooser;
     }
@@ -108,7 +110,7 @@ public final class SharedStorageChooserDialog {
     public static SharedStorageChooserDialog chooseNewSaveFile(Activity activity, File root, String defaultName,
                                                        String extension, OnChosen callback) {
         SharedStorageChooserDialog chooser =
-            new SharedStorageChooserDialog(activity, root, true, false, extension, callback);
+            new SharedStorageChooserDialog(activity, root, true, false, new String[]{extension}, callback);
         chooser.show(defaultName);
         return chooser;
     }
@@ -116,8 +118,15 @@ public final class SharedStorageChooserDialog {
     /** Pick one existing file ending in {@code extension} inside {@code root}. */
     public static SharedStorageChooserDialog chooseArchive(Activity activity, File root, String extension,
                                                     OnChosen callback) {
+        return chooseArchives(activity, root, new String[]{extension}, callback);
+    }
+
+    /** Pick a local archive matching any supported extension. */
+    public static SharedStorageChooserDialog chooseArchives(Activity activity, File root, String[] extensions,
+                                                     OnChosen callback) {
+        if (extensions.length == 0) throw new IllegalArgumentException("archive extensions required");
         SharedStorageChooserDialog chooser =
-            new SharedStorageChooserDialog(activity, root, false, false, extension, callback);
+            new SharedStorageChooserDialog(activity, root, false, false, extensions, callback);
         chooser.show(null);
         return chooser;
     }
@@ -151,7 +160,7 @@ public final class SharedStorageChooserDialog {
         content.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, listHeight()));
 
         emptyView = new TextView(activity);
-        emptyView.setText(activity.getString(R.string.local_games_chooser_empty, extension));
+        emptyView.setText(activity.getString(R.string.local_games_chooser_empty, String.join(" / ", extensions)));
         emptyView.setPadding(0, dp(8), 0, dp(8));
         emptyView.setVisibility(View.GONE);
         content.addView(emptyView);
@@ -220,7 +229,7 @@ public final class SharedStorageChooserDialog {
         int token = ++generation;
         pathView.setText(displayPath(directory));
         executor.execute(() -> {
-            List<File> listing = RuntimeBackupSharedStorage.listChoices(root, directory, saveMode, extension);
+            List<File> listing = RuntimeBackupSharedStorage.listChoices(root, directory, saveMode, extensions);
             activity.runOnUiThread(() -> {
                 if (token == generation && dialog != null && dialog.isShowing()) showListing(directory, listing);
             });

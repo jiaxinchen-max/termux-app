@@ -71,6 +71,21 @@ public final class RuntimeBackupSharedStorageTest {
     }
 
     @Test
+    public void listsSevenZipAndZipTogetherWithoutLeavingTheRoot() throws IOException {
+        File root = temp.newFolder("bundles");
+        assertTrue(new File(root, "folder").mkdir());
+        assertTrue(new File(root, "a.7z").createNewFile());
+        assertTrue(new File(root, "b.ZIP").createNewFile());
+        assertTrue(new File(root, "c.txt").createNewFile());
+        assertTrue(new File(root, ".hidden.zip").createNewFile());
+        File outside = temp.newFile("outside.zip");
+        java.nio.file.Files.createSymbolicLink(new File(root,"escape.zip").toPath(),outside.toPath());
+        assertEquals("[folder, a.7z, b.ZIP]", names(
+            RuntimeBackupSharedStorage.listChoices(root, root, false, ".7z", ".zip")));
+        assertEquals("[folder]", names(RuntimeBackupSharedStorage.listChoices(root,root,true,".7z",".zip")));
+    }
+
+    @Test
     public void exportNamesAreEnglishAndTimestamped() {
         Date now = new Date(0L);
         assertTrue(RuntimeBackupSharedStorage.rootfsExportFileName(now)

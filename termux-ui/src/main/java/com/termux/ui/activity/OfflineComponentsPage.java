@@ -1,12 +1,12 @@
 package com.termux.ui.activity;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.os.*;
 import android.widget.*;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.termux.ui.R;
 import com.termux.ui.api.OfflineComponentBundles;
+import com.termux.ui.platform.ExternalStorageAccess;
 import com.termux.ui.components.*;
 import com.termux.ui.components.offline.*;
 import com.termux.ui.components.index.*;
@@ -18,28 +18,28 @@ import java.util.concurrent.*;
 
 /** Settings navigation and selection; archive IO belongs to the worker/service. */
 public final class OfflineComponentsPage {
-    public static final int PICK_BUNDLE = 8146;
     private final Activity activity;
     private final Runnable redraw;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final ComponentMenuCatalog menuCatalog = ComponentMenuCatalog.get();
-    private boolean visible, closed, reading;
+    private boolean visible, closed, reading, operating, retained;
     private OfflineBundleStore.Job job;
     private OfflineBundleManifest manifest;
     private final Set<String> selected = new LinkedHashSet<>();
     private String route = "", error = "", structure = "";
     private TextView progress;
-    private long snapshotBytes, revision;
+    private long revision;
+    private SharedStorageChooserDialog chooser;
     private Map<String, Boolean> installed = Collections.emptyMap();
     public OfflineComponentsPage(Activity activity, Runnable redraw) { this.activity = activity; this.redraw = redraw; }
 
     public void render(SettingsMenuBuilder menu, LinearLayout container) {
         visible = true;
-        boolean active = job != null && OfflineBundleRunner.active(job.id);
+        boolean active = operating || job != null && OfflineBundleRunner.active(job.id);
         boolean editable = job != null && !active && !job.frozen && job.phase == OfflineBundleStore.Phase.READY;
         menu.action(activity.getString(R.string.offline_components_choose), activity.getString(R.string.offline_components_tooltip),
-            job == null || (!active && (job.phase == OfflineBundleStore.Phase.COMPLETE || job.phase == OfflineBundleStore.Phase.CANCELLED)), v -> choose());
+            !active && (job == null || job.phase != OfflineBundleStore.Phase.READY), v -> choose());
         progress = new TextView(activity); progress.setTextSize(14);
         progress.setTextColor(androidx.core.content.ContextCompat.getColor(activity, R.color.local_games_on_surface));
         int padding = Math.round(12 * activity.getResources().getDisplayMetrics().density);
@@ -55,7 +55,7 @@ public final class OfflineComponentsPage {
             menu.row(activity.getString(R.string.offline_components_selected, effective.size()),
                 android.text.format.Formatter.formatFileSize(activity, bytes), null);
             menu.row(activity.getString(R.string.offline_components_space), android.text.format.Formatter.formatFileSize(activity,
-                snapshotBytes + bytes + headroom + OfflineBundleArchive.RESERVE_BYTES), null);
+                bytes + headroom + OfflineBundleArchive.RESERVE_BYTES), null);
             if (!selectionError.isEmpty()) menu.row(selectionError, null, null);
             if (editable) {
                 menu.action(activity.getString(R.string.offline_components_select_all), activity.getString(R.string.offline_components_tooltip), true,
@@ -97,14 +97,16 @@ public final class OfflineComponentsPage {
                 });
             }
         }
-        if (job != null) {
+        if (job != null && !operating) {
             if (!active && (job.phase == OfflineBundleStore.Phase.FAILED || job.phase == OfflineBundleStore.Phase.INTERRUPTED || job.busy()))
                 menu.action(activity.getString(R.string.offline_components_retry), activity.getString(R.string.offline_components_retry_tip), true,
                     v -> command(OfflineComponentBundles.RETRY));
             if (active) menu.row(activity.getString(android.R.string.cancel), null, v -> command(OfflineComponentBundles.CANCEL));
             else menu.action(activity.getString(R.string.offline_components_clear), activity.getString(R.string.offline_components_clear_tip), true,
-                v -> command(OfflineComponentBundles.CLEAR));
+                v -> clear());
         }
+        if (job == null && retained && !operating) menu.action(activity.getString(R.string.offline_components_clear),
+            activity.getString(R.string.offline_components_clear_tip), true, v -> clear());
         refresh();
     }
     private Locale locale() { return activity.getResources().getConfiguration().locale; }
@@ -149,18 +151,35 @@ public final class OfflineComponentsPage {
         } catch (IOException e) { error = safe(e); updateProgress(); }
     }
     private void choose() {
-        try { activity.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*")
-            .addCategory(Intent.CATEGORY_OPENABLE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), PICK_BUNDLE); }
-        catch (RuntimeException e) { error = activity.getString(R.string.offline_components_picker_missing); updateProgress(); }
+        ExternalStorageAccess.ensure(activity, () -> {
+            if (closed || !visible) return;
+            chooser = SharedStorageChooserDialog.chooseArchives(activity, Environment.getExternalStorageDirectory(),
+                new String[]{".7z", ".zip"}, file -> {
+                    chooser = null;
+                    if (!closed && visible) selectedFile(file);
+                });
+        }, () -> {
+            if (!closed) { error = "offline_source_unreadable_reselect"; updateProgress(); }
+        });
     }
-    public void result(int resultCode, Intent data) {
-        if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) return;
+    private void selectedFile(File file) {
+        operating = true; error = ""; redraw.run();
         io.execute(() -> {
             String failure = "";
-            try { OfflineComponentBundles.prepare(activity.getApplicationContext(), data.getData()); }
+            try { OfflineComponentBundles.prepare(activity.getApplicationContext(), file); }
             catch (Exception e) { failure = safe(e); }
             final String message = failure;
-            main.post(() -> { if (!closed) { error = message; refresh(); } });
+            main.post(() -> { if (!closed) { operating = false; error = message; structure = ""; refresh(); } });
+        });
+    }
+    private void clear() {
+        operating = true; error = ""; redraw.run();
+        io.execute(() -> {
+            String failure = "";
+            try { OfflineComponentBundles.clear(activity.getApplicationContext()); }
+            catch (Exception e) { failure = safe(e); }
+            final String message = failure;
+            main.post(() -> { if (!closed) { operating = false; error = message; structure = ""; refresh(); } });
         });
     }
     private void command(String action) {
@@ -171,6 +190,7 @@ public final class OfflineComponentsPage {
     public void hide() { visible = false; progress = null; main.removeCallbacks(poll); }
     public void close() {
         closed = true; hide();
+        if (chooser != null) { chooser.dismiss(); chooser = null; }
         // Finish queued selection writes when rotation replaces this Activity.
         io.shutdown(); main.removeCallbacksAndMessages(null);
     }
@@ -180,11 +200,11 @@ public final class OfflineComponentsPage {
         reading = true; main.removeCallbacks(poll); final long expectedRevision = revision;
         io.execute(() -> {
             OfflineBundleStore.Job loaded = null; OfflineBundleManifest parsed = null;
-            String failure = ""; long snapshot = 0; Map<String, Boolean> receipts = new HashMap<>();
+            String failure = ""; boolean temporary = false; Map<String, Boolean> receipts = new HashMap<>();
             try {
-                OfflineBundleStore store = new OfflineBundleStore(activity.getFilesDir()); loaded = store.latest();
+                OfflineBundleStore store = new OfflineBundleStore(activity.getFilesDir()); temporary = store.hasTemporaryFiles(); loaded = store.latest();
                 if (loaded != null) {
-                    snapshot = store.snapshot(loaded.id).length(); File file = new File(store.catalog(loaded.id), "bundle.json");
+                    File file = new File(store.catalog(loaded.id), "bundle.json");
                     if (file.isFile()) {
                         if (file.length() > OfflineBundleManifest.MAX_BYTES) throw new IOException("offline_manifest_limit");
                         ComponentIndex index;
@@ -199,16 +219,17 @@ public final class OfflineComponentsPage {
                 }
             } catch (Exception e) { failure = safe(e); }
             final OfflineBundleStore.Job state = loaded; final OfflineBundleManifest catalog = parsed;
-            final String message = failure; final long size = snapshot;
+            final String message = failure;
+            final boolean leftovers = temporary;
             main.post(() -> {
                 reading = false; if (closed) return;
                 if (expectedRevision == revision) {
                     boolean sameJob = job != null && state != null && job.id.equals(state.id);
-                    job = state; manifest = catalog; snapshotBytes = size; installed = receipts;
+                    job = state; manifest = catalog; installed = receipts; retained = leftovers;
                     if (state != null) { selected.clear(); selected.addAll(state.selected); if (!sameJob || !state.frozen) route = state.menuPath; }
                     else { selected.clear(); route = ""; }
                     if (!message.isEmpty()) error = message;
-                    String next = job == null ? "none" : job.id + job.phase + job.updated + OfflineBundleRunner.active(job.id);
+                    String next = (job == null ? "none" : job.id + job.phase + job.updated + OfflineBundleRunner.active(job.id)) + retained + operating;
                     boolean changed = !next.equals(structure); structure = next;
                     if (visible && changed) redraw.run(); else updateProgress();
                 }
@@ -218,22 +239,32 @@ public final class OfflineComponentsPage {
     }
     private void updateProgress() {
         if (progress == null) return;
-        if (!error.isEmpty()) { progress.setText(error); return; }
+        if (operating) { progress.setText(R.string.offline_components_preparing); return; }
+        if (!error.isEmpty()) { progress.setText(describe(error)); return; }
         if (job == null) { progress.setText(R.string.offline_components_empty); return; }
         OfflineBundleStore.Phase phase = job.busy() && !OfflineBundleRunner.active(job.id) ? OfflineBundleStore.Phase.INTERRUPTED : job.phase;
         String value = activity.getString(phaseLabel(phase)) + " · " + activity.getString(R.string.offline_components_progress, job.completed, job.total);
         if (job.bytes > 0) value += "\n" + android.text.format.Formatter.formatFileSize(activity, job.bytes) +
             (job.totalBytes > 0 ? " / " + android.text.format.Formatter.formatFileSize(activity, job.totalBytes) : "");
         if (!job.component.isEmpty()) value += "\n" + job.component;
-        if (!job.error.isEmpty()) value += "\n" + job.error;
+        if (!job.error.isEmpty()) value += "\n" + describe(job.error);
         progress.setText(value);
+    }
+    private String describe(String code) {
+        switch (code) {
+            case "offline_clear_previous_first": return activity.getString(R.string.offline_components_clear_required);
+            case "offline_installation_busy": return activity.getString(R.string.offline_components_busy);
+            case "offline_source_unreadable_reselect": return activity.getString(R.string.offline_components_source_unreadable);
+            case "offline_source_changed_reselect": return activity.getString(R.string.offline_components_source_changed);
+            case "offline_cleanup_failed": case "offline_path_invalid": return activity.getString(R.string.offline_components_cleanup_failed);
+            default: return activity.getString(R.string.offline_components_error, code);
+        }
     }
     private static String safe(Exception e) {
         String value = e.getMessage(); return value != null && value.matches("offline_[a-z0-9_]+(?::[A-Za-z0-9_.-]+)?") ? value : "offline_io_error";
     }
     public static int phaseLabel(OfflineBundleStore.Phase phase) {
         switch (phase) {
-            case COPYING: return R.string.offline_components_copying;
             case VERIFYING: return R.string.offline_components_verifying;
             case READY: return R.string.offline_components_ready;
             case INSTALLING: return R.string.offline_components_installing;

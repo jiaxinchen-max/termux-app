@@ -1,7 +1,7 @@
 package com.termux.ui.components.offline;
 
 import android.content.Context;
-import android.net.Uri;
+import android.os.Environment;
 import com.termux.ui.components.*;
 import com.termux.ui.components.index.*;
 import com.termux.ui.components.install.*;
@@ -24,7 +24,9 @@ public class OfflineBundleRunnerTest {
     private byte[] zip; private boolean failNext; private boolean corruptB;
     private final byte[] original="opaque original component archive\n".getBytes(StandardCharsets.UTF_8);
     @Before public void setup() throws Exception {
-        app=RuntimeEnvironment.getApplication(); store=new OfflineBundleStore(app.getFilesDir()); bundle(A,B);
+        app=RuntimeEnvironment.getApplication();
+        Shadows.shadowOf((android.app.Application)app).grantPermissions(android.Manifest.permission.READ_EXTERNAL_STORAGE, android.Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        Environment.getExternalStorageDirectory().mkdirs(); store=new OfflineBundleStore(app.getFilesDir()); bundle(A,B);
     }
     private void bundle(String... ids) throws Exception {
         JSONArray rows=new JSONArray(), entries=new JSONArray();
@@ -50,7 +52,7 @@ public class OfflineBundleRunnerTest {
         ZipEntry e=new ZipEntry(path);e.setMethod(ZipEntry.STORED);e.setSize(bytes.length);CRC32 crc=new CRC32();crc.update(bytes);e.setCrc(crc.getValue());
         output.putNextEntry(e);output.write(bytes);output.closeEntry();
     }
-    private void run(String id,Uri uri,boolean install,boolean clear,OfflineBundleRunner.Observer observer)throws Exception {
+    private void run(String id,File source,boolean install,boolean clear,OfflineBundleRunner.Observer observer)throws Exception {
         assertTrue(OfflineBundleRunner.reserve(id));
         new OfflineBundleRunner(app,state->{
             if(failNext&&state.phase==OfflineBundleStore.Phase.INSTALLING&&B.equals(state.component)) {
@@ -59,11 +61,14 @@ public class OfflineBundleRunnerTest {
                 catch(IOException e) { throw new AssertionError(e); }
             }
             observer.update(state);
-        },index,OfflineBundleTest.operations()).execute(id,uri,install,clear);
+        },index,OfflineBundleTest.operations()).execute(id,source,install,clear);
     }
+    private File source() throws Exception {
+        File file=new File(Environment.getExternalStorageDirectory(),UUID.randomUUID()+".zip");Files.write(file.toPath(),zip);return file;
+    }
+    @After public void releaseWork() { OfflineBundleRunner.cancelAll(); }
     private OfflineBundleStore.Job prepare()throws Exception {
-        OfflineBundleStore.Job job=store.create();Uri uri=Uri.parse("content://offline-test/bundle?token=must-not-persist");
-        Shadows.shadowOf(app.getContentResolver()).registerInputStream(uri,new ByteArrayInputStream(zip));run(job.id,uri,false,false,s->{});
+        OfflineBundleStore.Job job=store.create();File source=source();run(job.id,source,false,false,s->{});
         assertEquals(store.load(job.id).error,OfflineBundleStore.Phase.READY,store.load(job.id).phase);return store.load(job.id);
     }
     private OfflineBundleStore.Job ready()throws Exception {
@@ -76,13 +81,17 @@ public class OfflineBundleRunnerTest {
     @Test public void preparationOnlyInspectsCatalogAndDefaultsToEmptySelection()throws Exception {
         OfflineBundleStore.Job job=prepare();assertTrue(job.selected.isEmpty());assertFalse(store.payloads(job.id).exists());
         assertEquals(1,store.catalog(job.id).listFiles().length);assertNull(installed(A));
+        assertFalse(new File(store.work(job.id),"snapshot").exists());assertEquals(1,store.work(job.id).listFiles().length);
+        assertArrayEquals(zip,Files.readAllBytes(new File(job.sourcePath).toPath()));
         run(job.id,null,true,false,s->{});assertEquals("offline_selection_empty",store.load(job.id).error);assertNull(installed(A));
     }
-    @Test public void installsActualReceiptsAndDeletesSnapshotWithoutPersistingUri()throws Exception {
+    @Test public void installsActualReceiptsDirectlyAndPreservesSharedSource()throws Exception {
         OfflineBundleStore.Job job=ready();run(job.id,null,true,false,s->{});job=store.load(job.id);
         assertEquals(job.error,OfflineBundleStore.Phase.COMPLETE,job.phase);assertEquals(2,job.completed);assertFalse(store.work(job.id).exists());
         for(String id:Arrays.asList(A,B))assertArrayEquals(original,Files.readAllBytes(new File(installed(id).getDirectory(),id+".deb").toPath()));
-        assertFalse(new String(Files.readAllBytes(new File(store.root(),"tasks/"+job.id+".properties").toPath()),StandardCharsets.UTF_8).contains("token"));
+        assertArrayEquals(zip,Files.readAllBytes(new File(job.sourcePath).toPath()));
+        String saved=new String(Files.readAllBytes(new File(store.root(),"tasks/"+job.id+".properties").toPath()),StandardCharsets.UTF_8);
+        assertTrue(saved.contains("sourcePath="));assertFalse(saved.contains("sha256="));
     }
     @Test public void explicitSubsetReinstallsOnlyChosenVersion()throws Exception {
         OfflineBundleStore.Job first=ready();run(first.id,null,true,false,s->{});File keep=new File(installed(A).getDirectory(),"keep");Files.write(keep.toPath(),original);
@@ -123,19 +132,52 @@ public class OfflineBundleRunnerTest {
         new OfflineBundleRunner(app,s->{},index,OfflineBundleTest.operations()).execute(job.id,null,true,false,Collections.singleton("unknown"));
         assertEquals("offline_selection_unknown:unknown",store.load(job.id).error);assertNull(installed(A));
     }
-    @Test public void cancelDuringPreparationCleansSnapshotWithoutInstalling()throws Exception {
-        OfflineBundleStore.Job job=store.create();Uri uri=Uri.parse("content://offline-test/cancel");Shadows.shadowOf(app.getContentResolver()).registerInputStream(uri,new ByteArrayInputStream(zip));
-        run(job.id,uri,false,false,s->{if(s.phase==OfflineBundleStore.Phase.VERIFYING)OfflineBundleRunner.cancel(s.id);});
+    @Test public void cancelDuringPreparationCleansPrivateWorkAndKeepsSource()throws Exception {
+        OfflineBundleStore.Job job=store.create();File source=source();
+        run(job.id,source,false,false,s->{if(s.phase==OfflineBundleStore.Phase.VERIFYING)OfflineBundleRunner.cancel(s.id);});
+        assertArrayEquals(zip,Files.readAllBytes(source.toPath()));
         assertEquals(OfflineBundleStore.Phase.CANCELLED,store.load(job.id).phase);assertFalse(store.work(job.id).exists());assertNull(installed(A));
     }
     @Test public void cancelDuringInstallPreservesOnlyCommittedItem()throws Exception {
         OfflineBundleStore.Job job=ready();run(job.id,null,true,false,s->{if(s.phase==OfflineBundleStore.Phase.INSTALLING&&s.completed==1)OfflineBundleRunner.cancel(s.id);});
         assertEquals(OfflineBundleStore.Phase.CANCELLED,store.load(job.id).phase);assertNotNull(installed(A));assertNull(installed(B));assertFalse(store.work(job.id).exists());
     }
-    @Test public void snapshotTamperingStopsRetryAndClearPreservesCommittedAndExternalFiles()throws Exception {
-        OfflineBundleStore.Job job=ready();failNext=true;run(job.id,null,true,false,s->{});Files.write(store.snapshot(job.id).toPath(),new byte[]{1,2,3});run(job.id,null,false,false,s->{});
-        assertEquals("offline_snapshot_changed_reselect",store.load(job.id).error);File keep=new File(app.getFilesDir(),"keep.archive");Files.write(keep.toPath(),original);
+    @Test public void sourceChangeStopsRetryAndClearPreservesCommittedAndExternalFiles()throws Exception {
+        OfflineBundleStore.Job job=ready();failNext=true;run(job.id,null,true,false,s->{});Files.write(new File(job.sourcePath).toPath(),new byte[]{1,2,3});run(job.id,null,false,false,s->{});
+        assertEquals("offline_source_changed_reselect",store.load(job.id).error);File keep=new File(app.getFilesDir(),"keep.archive");Files.write(keep.toPath(),original);
         run(job.id,null,false,true,s->{});assertTrue(keep.exists());assertNotNull(installed(A));assertFalse(store.work(job.id).exists());
+        assertTrue(new File(job.sourcePath).isFile());
+    }
+    @Test public void missingSourceStopsBeforeReplacingInstalledComponents() throws Exception {
+        OfflineBundleStore.Job first=ready();run(first.id,null,true,false,s->{});File keep=installed(A).getDirectory();
+        OfflineBundleStore.Job next=ready();assertTrue(new File(next.sourcePath).delete());run(next.id,null,true,false,s->{});
+        assertEquals("offline_source_unreadable_reselect",store.load(next.id).error);assertTrue(keep.exists());
+    }
+    @Test public void sourceChangesDuringStagingCannotReachUninstall() throws Exception {
+        OfflineBundleStore.Job first=ready();run(first.id,null,true,false,s->{});File keep=installed(A).getDirectory();
+        OfflineBundleStore.Job next=ready();java.util.concurrent.atomic.AtomicBoolean changed=new java.util.concurrent.atomic.AtomicBoolean();
+        run(next.id,null,true,false,s->{if(s.frozen&&s.phase==OfflineBundleStore.Phase.VERIFYING&&changed.compareAndSet(false,true))
+            assertTrue(new File(s.sourcePath).setLastModified(s.sourceModified+10000));});
+        assertTrue(changed.get());assertEquals("offline_source_changed_reselect",store.load(next.id).error);assertTrue(keep.exists());
+    }
+    @Test public void sourceRemovedDuringCatalogReadReportsReselectAndPreservesInstallation() throws Exception {
+        OfflineBundleStore.Job first=ready();run(first.id,null,true,false,s->{});File keep=installed(A).getDirectory();
+        OfflineBundleStore.Job next=ready();java.util.concurrent.atomic.AtomicBoolean removed=new java.util.concurrent.atomic.AtomicBoolean();
+        run(next.id,null,true,false,s->{if(s.phase==OfflineBundleStore.Phase.VERIFYING&&removed.compareAndSet(false,true))
+            assertTrue(new File(s.sourcePath).delete());});
+        assertTrue(removed.get());assertEquals("offline_source_unreadable_reselect",store.load(next.id).error);assertTrue(keep.exists());
+    }
+    @Test public void payloadHashStillProtectsInstallWhenSourceMetadataIsUnchanged() throws Exception {
+        OfflineBundleStore.Job first=ready();run(first.id,null,true,false,s->{});File keep=installed(A).getDirectory();
+        OfflineBundleStore.Job next=ready();corruptB=true;bundle(A,B);File file=new File(next.sourcePath);
+        assertEquals(next.sourceBytes,zip.length);Files.write(file.toPath(),zip);assertTrue(file.setLastModified(next.sourceModified));
+        run(next.id,null,true,false,s->{});assertEquals("offline_payload_sha256:"+B,store.load(next.id).error);assertTrue(keep.exists());
+    }
+    @Test public void revokedStoragePermissionStopsBeforeAnyUninstall() throws Exception {
+        OfflineBundleStore.Job next=ready();
+        Shadows.shadowOf((android.app.Application)app).denyPermissions(android.Manifest.permission.READ_EXTERNAL_STORAGE,android.Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        run(next.id,null,true,false,s->{});assertEquals("offline_source_unreadable_reselect",store.load(next.id).error);
+        assertNull(installed(A));assertTrue(new File(next.sourcePath).isFile());
     }
     @Test public void wineSelectionAutomaticallyRestoresOwnedTemplateInCorrectOrder()throws Exception {
         String wine="rootfs_wine_10.0",prefix="rootfs_prefix_wine10_wow64_ubuntu2604";bundle(prefix,wine);

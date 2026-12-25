@@ -99,7 +99,7 @@ public final class RuntimeBackupSharedStorage {
      * are skipped.
      */
     public static List<File> listChoices(File root, File directory, boolean foldersOnly,
-                                         String extension) {
+                                         String... extensions) {
         List<File> folders = new ArrayList<>();
         List<File> archives = new ArrayList<>();
         File[] children = isWithin(root, directory) ? directory.listFiles() : null;
@@ -109,7 +109,8 @@ public final class RuntimeBackupSharedStorage {
             if (child.isDirectory()) {
                 folders.add(child);
             } else if (!foldersOnly && child.isFile()
-                && child.getName().toLowerCase(Locale.ROOT).endsWith(extension)) {
+                && java.util.Arrays.stream(extensions).anyMatch(extension ->
+                    child.getName().toLowerCase(Locale.ROOT).endsWith(extension.toLowerCase(Locale.ROOT)))) {
                 archives.add(child);
             }
         }

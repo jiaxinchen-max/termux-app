@@ -111,10 +111,12 @@ public final class ComponentTaskForegroundService extends Service {
             if (com.termux.ui.api.OfflineComponentBundles.CANCEL.equals(action) &&
                     com.termux.ui.components.offline.OfflineBundleRunner.active(id)) {
                 com.termux.ui.components.offline.OfflineBundleRunner.cancel(id);
-            } else if (com.termux.ui.components.offline.OfflineBundleRunner.reserve(id)) {
-                android.net.Uri uri = intent.getData();
+            } else if (com.termux.ui.components.offline.OfflineBundleRunner.accept(getFilesDir(), id,
+                    com.termux.ui.api.OfflineComponentBundles.PREPARE.equals(action))) {
+                String sourcePath = intent.getStringExtra(com.termux.ui.api.OfflineComponentBundles.SOURCE);
+                File source = sourcePath == null ? null : new File(sourcePath);
                 java.util.ArrayList<String> selection = intent.getStringArrayListExtra(com.termux.ui.api.OfflineComponentBundles.SELECTED);
-                submit(() -> new com.termux.ui.components.offline.OfflineBundleRunner(this, this::publishOffline).execute(id, uri,
+                submit(() -> new com.termux.ui.components.offline.OfflineBundleRunner(this, this::publishOffline).execute(id, source,
                     com.termux.ui.api.OfflineComponentBundles.INSTALL.equals(action),
                     com.termux.ui.api.OfflineComponentBundles.CLEAR.equals(action) || com.termux.ui.api.OfflineComponentBundles.CANCEL.equals(action), selection));
             }

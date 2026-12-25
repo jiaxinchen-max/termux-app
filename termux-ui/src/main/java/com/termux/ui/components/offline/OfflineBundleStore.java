@@ -6,13 +6,14 @@ import java.io.*;
 import java.util.*;
 import java.util.regex.Pattern;
 
-/** One private snapshot at a time; no document URI or access token is persisted. */
+/** One borrowed shared-storage source and one private staging area at a time. */
 public final class OfflineBundleStore {
-    public enum Phase { COPYING, VERIFYING, READY, INSTALLING, COMPLETE, FAILED, CANCELLED, INTERRUPTED }
+    public enum Phase { VERIFYING, READY, INSTALLING, COMPLETE, FAILED, CANCELLED, INTERRUPTED }
     public static final class Job {
         public final String id;
-        public Phase phase = Phase.COPYING;
-        public String component = "", error = "", sha256 = "";
+        public Phase phase = Phase.VERIFYING;
+        public String component = "", error = "", sourcePath = "";
+        public long sourceBytes, sourceModified;
         public long bytes, totalBytes, updated;
         public int completed, total;
         public final Set<String> selected = new LinkedHashSet<>(), effective = new LinkedHashSet<>();
@@ -22,7 +23,7 @@ public final class OfflineBundleStore {
             if (!id.matches("[a-f0-9-]{36}")) throw new IllegalArgumentException("offline_batch_id");
             this.id = id;
         }
-        public boolean busy() { return phase == Phase.COPYING || phase == Phase.VERIFYING || phase == Phase.INSTALLING; }
+        public boolean busy() { return phase == Phase.VERIFYING || phase == Phase.INSTALLING; }
     }
     private final File root;
     private final PropertiesTaskStore<Job> store;
@@ -31,9 +32,11 @@ public final class OfflineBundleStore {
         store = new PropertiesTaskStore<>(new File(root, "tasks"), new PropertiesTaskStore.Codec<Job>() {
             public String taskId(Job job) { return job.id; }
             public Properties toProperties(Job j) {
-                Properties p = new Properties(); p.setProperty("schemaVersion", "2"); p.setProperty("id", j.id);
+                Properties p = new Properties(); p.setProperty("schemaVersion", "3"); p.setProperty("id", j.id);
                 p.setProperty("state", j.phase.name()); p.setProperty("componentId", j.component); p.setProperty("errorCode", j.error);
-                p.setProperty("sha256", j.sha256); p.setProperty("downloadedBytes", "" + j.bytes); p.setProperty("expectedSize", "" + j.totalBytes);
+                p.setProperty("sourcePath", j.sourcePath); p.setProperty("sourceBytes", "" + j.sourceBytes);
+                p.setProperty("sourceModified", "" + j.sourceModified);
+                p.setProperty("downloadedBytes", "" + j.bytes); p.setProperty("expectedSize", "" + j.totalBytes);
                 p.setProperty("completedComponents", "" + j.completed); p.setProperty("componentCount", "" + j.total); p.setProperty("updatedAt", "" + j.updated);
                 p.setProperty("selectedComponents", String.join(",", j.selected));
                 p.setProperty("effectiveComponents", String.join(",", j.effective));
@@ -43,9 +46,13 @@ public final class OfflineBundleStore {
             }
             public Job fromProperties(Properties p) throws IOException {
                 try {
-                    if (!"2".equals(p.getProperty("schemaVersion"))) throw new IllegalArgumentException();
+                    if (!"3".equals(p.getProperty("schemaVersion"))) throw new IllegalArgumentException();
                     Job j = new Job(p.getProperty("id")); j.phase = Phase.valueOf(p.getProperty("state"));
-                    j.component = p.getProperty("componentId", ""); j.error = p.getProperty("errorCode", ""); j.sha256 = p.getProperty("sha256", "");
+                    j.component = p.getProperty("componentId", ""); j.error = p.getProperty("errorCode", "");
+                    j.sourcePath = Objects.requireNonNull(p.getProperty("sourcePath"));
+                    j.sourceBytes = Long.parseLong(p.getProperty("sourceBytes")); j.sourceModified = Long.parseLong(p.getProperty("sourceModified"));
+                    if (j.sourceBytes < 0 || j.sourceModified < 0 || (!j.sourcePath.isEmpty() && !new File(j.sourcePath).isAbsolute()))
+                        throw new IllegalArgumentException();
                     j.bytes = Long.parseLong(p.getProperty("downloadedBytes")); j.totalBytes = Long.parseLong(p.getProperty("expectedSize"));
                     j.completed = Integer.parseInt(p.getProperty("completedComponents")); j.total = Integer.parseInt(p.getProperty("componentCount"));
                     j.updated = Long.parseLong(p.getProperty("updatedAt"));
@@ -70,7 +77,6 @@ public final class OfflineBundleStore {
     }
     public File root() { return root; }
     public File work(String id) { new Job(id); return new File(new File(root, "work"), id); }
-    public File snapshot(String id) { return new File(work(id), "snapshot"); }
     public File catalog(String id) { return new File(work(id), "catalog"); }
     public File payloads(String id) { return new File(work(id), "payloads"); }
     public void save(Job j) throws IOException { j.updated = System.currentTimeMillis(); store.save(j); }
@@ -83,9 +89,57 @@ public final class OfflineBundleStore {
     }
     public Job load(String id) throws IOException { return store.find(id).orElseThrow(() -> new IOException("offline_task_missing")); }
     public Job latest() throws IOException {
+        requireSafeRoot();
+        if (java.nio.file.Files.isSymbolicLink(new File(root, "tasks").toPath())) return null;
         Job result = null;
         for (Job job : store.list()) if (result == null || job.updated > result.updated) result = job;
         return result;
+    }
+    public boolean hasTemporaryFiles() throws IOException {
+        requireSafeRoot();
+        for (String name : new String[]{"work", "tasks"}) {
+            File dir = new File(root, name);
+            if (java.nio.file.Files.isSymbolicLink(dir.toPath())) return true;
+            if (dir.exists() && !dir.isDirectory()) return true;
+            File[] entries = children(dir);
+            if (entries.length > 0) return true;
+        }
+        return false;
+    }
+    public boolean hasReadyWork() throws IOException {
+        requireSafeRoot();
+        if (java.nio.file.Files.isSymbolicLink(new File(root, "tasks").toPath()) ||
+                java.nio.file.Files.isSymbolicLink(new File(root, "work").toPath())) return false;
+        for (Job job : store.list()) if (job.phase == Phase.READY && work(job.id).exists()) return true;
+        return false;
+    }
+    /** Enumerate ownership from filenames only; never decode an obsolete/damaged record. */
+    Set<String> temporaryOwners() throws IOException {
+        Set<String> owners = new LinkedHashSet<>();
+        for (String name : new String[]{"work", "tasks"}) {
+            File dir = new File(root, name);
+            if (java.nio.file.Files.isSymbolicLink(dir.toPath()) || !dir.isDirectory()) continue;
+            for (File entry : children(dir)) {
+                String id = entry.getName().replaceFirst("\\.properties(?:\\.bak)?$", "");
+                if (id.matches("[a-f0-9-]{36}")) owners.add(id);
+            }
+        }
+        return owners;
+    }
+    void clearTemporaryFiles() throws IOException {
+        requireSafeRoot();
+        for (String name : new String[]{"work", "tasks"}) OfflineBundleArchive.delete(new File(root, name));
+    }
+    private File[] children(File dir) throws IOException {
+        requireSafeRoot();
+        if (!dir.exists()) return new File[0];
+        File[] entries = dir.listFiles();
+        if (entries == null) throw new IOException("offline_cleanup_failed");
+        return entries;
+    }
+    void requireSafeRoot() throws IOException {
+        for (File dir = root, stop = root.getParentFile().getParentFile().getParentFile(); !dir.equals(stop); dir = dir.getParentFile())
+            if (java.nio.file.Files.isSymbolicLink(dir.toPath())) throw new IOException("offline_path_invalid");
     }
     public Job create() throws IOException { synchronized (OfflineBundleStore.class) {
         File work = new File(root, "work"); File[] retained = work.listFiles();

@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="offline_components_preparing">Preparing import and clearing temporary files…</string>
+    <string name="offline_components_clear_required">A bundle is waiting for selection. Clear its temporary files before choosing another bundle.</string>
+    <string name="offline_components_busy">An offline task is running or queued. Wait for it to finish or cancel it first.</string>
+    <string name="offline_components_cleanup_failed">Unable to clear temporary files. Check storage access and try again.</string>
+    <string name="offline_components_error">Offline component operation failed: %1$s</string>
     <string name="offline_components_title">Offline component bundle</string>
     <string name="offline_components_choose">Choose 7z / ZIP file</string>
-    <string name="offline_components_tooltip">Import a categorized bundle matching this APK, then select categories or versions. Requires a private snapshot of the entire bundle, selected payloads and installation space. Solid 7z may still decode the entire bundle. Covers runtime components, excluding separate IDE, apt/npm and base tools.</string>
+    <string name="offline_components_tooltip">Read a categorized bundle directly from shared storage, then select categories or versions. Only selected payloads and installation space are needed; the original bundle is retained. Solid 7z may still decode the entire bundle. Covers runtime components, excluding separate IDE, apt/npm and base tools.</string>
     <string name="offline_components_install">Install all components</string>
     <string name="offline_components_install_confirm">Existing components with the same ID will be uninstalled before installation, even at the same version. Reinstalling Wine removes its managed C: drives, prefix templates and preparation caches. Deleted data cannot be recovered. Continue?</string>
     <string name="offline_components_retry">Retry</string>
-    <string name="offline_components_retry_tip">Recheck the retained bundle. A started installation repeats the frozen selection from the beginning, uninstalling before reinstalling each component. Stop at the first failure.</string>
+    <string name="offline_components_retry_tip">Recheck the original shared-storage bundle. A started installation repeats the frozen selection from the beginning, uninstalling before reinstalling each component. Stop at the first failure.</string>
     <string name="offline_components_clear">Clear temporary files</string>
-    <string name="offline_components_clear_tip">Delete this batch’s private snapshot and staged archives. Installed components are retained.</string>
+    <string name="offline_components_clear_tip">Delete this batch’s catalog and staged archives. The original bundle and installed components are retained.</string>
     <string name="offline_components_progress">%1$d / %2$d components</string>
     <string name="offline_components_empty">Choose a local bundle to verify its contents.</string>
-    <string name="offline_components_copying">Reading file</string>
     <string name="offline_components_verifying">Verifying bundle</string>
     <string name="offline_components_ready">Catalog ready; choose components</string>
     <string name="offline_components_installing">Installing</string>
@@ -21,8 +25,9 @@
     <string name="offline_components_interrupted">Interrupted; verify before reinstalling</string>
     <string name="offline_components_available">Installed</string>
     <string name="offline_components_pending">Not installed</string>
-    <string name="offline_components_picker_missing">No document picker available</string>
     <string name="offline_components_service_failed">Unable to start the installation service</string>
     <string name="offline_components_missing_tools">Install the named extraction tool in Termux, then retry. Offline import never installs tools from the network.</string>
-    <string name="offline_components_space">Snapshot, selected payloads and installation estimate</string>
+    <string name="offline_components_space">Selected payloads and installation space estimate</string>
+    <string name="offline_components_source_unreadable">The original bundle is unavailable. Check shared-storage access and choose the file again.</string>
+    <string name="offline_components_source_changed">The original bundle changed. Choose the file again.</string>
 </resources>

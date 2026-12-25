@@ -37,16 +37,21 @@ public class OfflineComponentsPageTest {
         click(host.get(), R.string.offline_components_title);
         return host;
     }
-    @Test public void portraitPickerUsesSafAndKeepsSettingsHierarchy() {
+    @Test public void portraitPickerUsesSharedStorageAndKeepsSettingsHierarchy() throws Exception {
         try(ActivityController<LocalGamesActivity> host=launch()) {
+            // The common permission flow initializes links before opening the in-app chooser.
+            java.lang.reflect.Method complete=com.termux.ui.platform.ExternalStorageAccess.class.getDeclaredMethod("complete",boolean.class);
+            complete.setAccessible(true);complete.invoke(null,true);
             click(host.get(), R.string.offline_components_choose);
-            Intent intent, picker=null;
-            while((intent=Shadows.shadowOf(host.get()).getNextStartedActivity())!=null) {
-                if(Intent.ACTION_OPEN_DOCUMENT.equals(intent.getAction())) picker=intent;
-                assertFalse("No extra settings Activity", intent.getComponent()!=null && intent.getComponent().getClassName().contains("Offline"));
-            }
-            assertNotNull(picker); assertTrue(picker.hasCategory(Intent.CATEGORY_OPENABLE));
-            assertEquals("*/*", picker.getType());
+            complete.invoke(null,true);
+            await(()->androidx.appcompat.app.AlertDialog.class.isInstance(org.robolectric.shadows.ShadowDialog.getLatestDialog()) &&
+                org.robolectric.shadows.ShadowDialog.getLatestDialog().isShowing());
+            Intent intent;
+            while((intent=Shadows.shadowOf(host.get()).getNextStartedActivity())!=null)
+                assertFalse("No system document picker",Intent.ACTION_OPEN_DOCUMENT.equals(intent.getAction()));
+            assertTrue(org.robolectric.shadows.ShadowDialog.getLatestDialog().isShowing());
+            host.recreate();
+            assertFalse(org.robolectric.shadows.ShadowDialog.getLatestDialog().isShowing());
             assertEquals(com.termux.ui.data.SettingsPage.CORE_COMPONENTS, com.termux.ui.data.SettingsPage.OFFLINE_COMPONENTS.parent());
             host.get().getOnBackPressedDispatcher().onBackPressed();
             assertNotNull(find(host.get().findViewById(R.id.local_games_settings_menu), host.get().getString(R.string.offline_components_title)));
@@ -58,6 +63,16 @@ public class OfflineComponentsPageTest {
             assertNotNull(find(host.get().findViewById(R.id.local_games_settings_menu), host.get().getString(R.string.offline_components_choose)));
             assertTrue(OfflineComponentBundles.handles(OfflineComponentBundles.PREPARE));
             assertFalse(OfflineComponentBundles.handles("com.termux.ui.ENQUEUE"));
+        }
+    }
+    @Test public void permissionRefusalShowsErrorWithoutCreatingAnOfflineTask() throws Exception {
+        try(ActivityController<LocalGamesActivity> host=launch()) {
+            click(host.get(),R.string.offline_components_choose);
+            java.lang.reflect.Method complete=com.termux.ui.platform.ExternalStorageAccess.class.getDeclaredMethod("complete",boolean.class);
+            complete.setAccessible(true);complete.invoke(null,false);
+            await(()->find(host.get().findViewById(android.R.id.content),host.get().getString(R.string.offline_components_source_unreadable))!=null);
+            assertNull(new OfflineBundleStore(host.get().getFilesDir()).latest());
+            assertNull(org.robolectric.shadows.ShadowDialog.getLatestDialog());
         }
     }
     @Test public void categoriesSupportPartialSelectionBackAndPersistedNavigation() throws Exception {
@@ -93,6 +108,25 @@ public class OfflineComponentsPageTest {
         }
     }
     private interface Condition { boolean done() throws Exception; }
+    @Test public void orphanCleanupIsVisibleWithoutJobAndBusyErrorDisappearsAfterSuccess() throws Exception {
+        android.app.Application app=RuntimeEnvironment.getApplication();
+        OfflineBundleStore store=new OfflineBundleStore(app.getFilesDir());
+        OfflineBundleStore.Job job=store.create();
+        Files.write(new File(store.work(job.id), "partial.archive").toPath(),new byte[]{1,2,3});
+        Files.write(new File(store.root(),"tasks/"+job.id+".properties").toPath(),"schemaVersion=3\nbroken=true".getBytes(StandardCharsets.UTF_8));
+        assertTrue(OfflineBundleRunner.reserve(job.id));
+        try(ActivityController<LocalGamesActivity> host=launch()) {
+            await(()->find(host.get().findViewById(android.R.id.content),host.get().getString(R.string.offline_components_clear))!=null);
+            click(host.get(),R.string.offline_components_clear);
+            await(()->find(host.get().findViewById(android.R.id.content),host.get().getString(R.string.offline_components_busy))!=null);
+            assertTrue(new File(store.work(job.id), "partial.archive").isFile());
+            OfflineBundleRunner.release(job.id);
+            click(host.get(),R.string.offline_components_clear);
+            await(()->!store.hasTemporaryFiles());
+            await(()->find(host.get().findViewById(android.R.id.content),host.get().getString(R.string.offline_components_empty))!=null);
+            assertNull(find(host.get().findViewById(android.R.id.content),host.get().getString(R.string.offline_components_busy)));
+        } finally { OfflineBundleRunner.release(job.id); }
+    }
     private static void await(Condition condition) throws Exception {
         long end=System.currentTimeMillis()+5000;
         while(System.currentTimeMillis()<end) { Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();if(condition.done())return;Thread.sleep(20); }

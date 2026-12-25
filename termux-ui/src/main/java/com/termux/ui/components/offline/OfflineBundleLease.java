@@ -12,13 +12,24 @@ public final class OfflineBundleLease implements AutoCloseable {
     private boolean closed;
     private OfflineBundleLease(FileChannel channel, FileLock lock, String identity) { this.channel = channel; this.lock = lock; this.identity = identity; }
     public static synchronized OfflineBundleLease acquire(File files) throws IOException {
-        File root = new OfflineBundleStore(files).root();
+        return acquire(files, "installation.lock");
+    }
+    /** Covers selection admission, queued work and archive IO, independently of installation. */
+    public static synchronized OfflineBundleLease acquireWork(File files) throws IOException {
+        return acquire(files, "work.lock");
+    }
+    private static OfflineBundleLease acquire(File files, String name) throws IOException {
+        OfflineBundleStore store = new OfflineBundleStore(files);
+        store.requireSafeRoot();
+        File root = store.root();
         if (!root.isDirectory() && !root.mkdirs()) throw new IOException("offline_lock_directory");
-        String identity = root.getCanonicalPath();
+        File file = new File(root, name);
+        if (java.nio.file.Files.isSymbolicLink(file.toPath())) throw new IOException("offline_path_invalid");
+        String identity = file.getCanonicalPath();
         // On POSIX, closing another descriptor for this inode can release this process's lock.
         // Reject same-process probes before opening a descriptor, not just on tryLock failure.
         if (HELD.contains(identity)) throw new IOException("offline_installation_busy");
-        FileChannel channel = new RandomAccessFile(new File(root, "installation.lock"), "rw").getChannel();
+        FileChannel channel = new RandomAccessFile(file, "rw").getChannel();
         try {
             FileLock lock = channel.tryLock();
             if (lock == null) throw new IOException("offline_installation_busy");
@@ -34,7 +45,7 @@ public final class OfflineBundleLease implements AutoCloseable {
     public void requireOwned(File files) throws IOException {
         synchronized (OfflineBundleLease.class) {
             if (closed || !lock.isValid() || !HELD.contains(identity) ||
-                !identity.equals(new OfflineBundleStore(files).root().getCanonicalPath()))
+                !identity.equals(new File(new OfflineBundleStore(files).root(), "installation.lock").getCanonicalPath()))
                 throw new IOException("offline_lease_not_owned");
         }
     }
