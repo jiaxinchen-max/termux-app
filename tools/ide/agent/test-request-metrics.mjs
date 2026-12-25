@@ -19,14 +19,14 @@ function fixture(replies){
   }
   unlimitedRequests(Client,{});const client=new Client();
   const transport=(model,context,options)=>{const s=stream();queueMicrotask(async()=>{try{
-    const {data}=await client.post('/chat/completions',{body:{stream:true,model:model.id},signal:options.signal}).withResponse();
+    const {data}=await client.post('/chat/completions',{body:{stream:true,model:model.id,messages:context.messages??[]},signal:options.signal}).withResponse();
     s.push({type:'start',partial:done()});
     for await(const c of data){for(const choice of c.choices??[])if(choice.delta?.content)s.push({type:'text_delta',delta:choice.delta.content,partial:done()});}
     const last=replies[Math.min(calls.length-1,replies.length-1)].terminal??done();s.push(last.stopReason==='error'?{type:'error',error:last}:{type:'done',message:last});
   }catch(e){s.push({type:'error',error:error(e.message)});}s.end();});return s;};
   const wrapped=recoveringTransport(transport,stream,{onMetrics:m=>metrics.push(m),sleep:async()=>{},isOverflow:m=>explicitContextOverflow(m)});
   const model={id:'metrics-'+(++sequence),baseUrl:'https://fixture.invalid/v1'};
-  return {calls,metrics,run:(options={})=>wrapped(model,{},options).result(),transport,model};
+  return {calls,metrics,run:(options={},context={})=>wrapped(model,context,options).result(),transport,model};
 }
 test('monotonic first meaningful response differs from body text; starts and empty deltas do not count',()=>{
   let now=100;const m=attemptMetrics({request_id:'r',attempt:0,now:()=>now});now=130;m.event({type:'start'});m.event({type:'text_delta',delta:''});
@@ -93,4 +93,31 @@ test('cancellation before content ignores late parsed chunks and keeps all missi
   const controller=new AbortController(),f=fixture([{beforeStream:()=>controller.abort(),chunks:[{choices:[{delta:{content:'late'}}],usage:{prompt_tokens:100,completion_tokens:10}}]}]);
   const result=await f.run({signal:controller.signal});assert.equal(result.stopReason,'aborted');assert.equal(f.calls.length,1);
   assert.equal(f.metrics[0].status,'aborted');assert.equal(f.metrics[0].first_response_ms,null);assert.equal(f.metrics[0].first_text_ms,null);assert.equal(f.metrics[0].input_tokens,null);
+});
+
+test('parsed reasoning usage and first thinking/tool times remain distinct from body output',()=>{
+  let time=0;const m=attemptMetrics({request_id:'r',attempt:0,now:()=>time});time=20;
+  m.chunk({choices:[{delta:{reasoning_content:'think'}}]});time=40;
+  m.chunk({choices:[{delta:{tool_calls:[{function:{arguments:'{}'}}]}}]});time=60;
+  m.chunk({choices:[{delta:{content:'answer'}}],usage:{prompt_tokens:100,completion_tokens:20,
+    prompt_tokens_details:{cached_tokens:75},completion_tokens_details:{reasoning_tokens:12}}});
+  const result=m.finish('stop');assert.deepEqual([result.first_thinking_ms,result.first_tool_ms,result.first_text_ms],[20,40,60]);
+  assert.equal(result.reasoning_tokens,12);assert.equal(result.uncached_input_tokens,25);
+  for(const bad of [-1,1.5,'12',21]){
+    m.chunk({usage:{prompt_tokens:100,completion_tokens:20,completion_tokens_details:{reasoning_tokens:bad}}});
+    assert.equal(m.finish('stop').reasoning_tokens,null);assert.equal(m.finish('stop').uncached_input_tokens,null);
+  }
+});
+test('final SDK payload diagnostics isolate main, each child, summaries and retry attempts',async()=>{
+  const f=fixture([{chunks:[]}]),first={messages:[{role:'user',content:'first'}]},next={messages:[...first.messages,{role:'assistant',content:'answer'}]};
+  await f.run({},first);assert.equal(f.metrics.at(-1).request_prefix.state,'initial');
+  const childA={id:'a'},childB={id:'b'};
+  await withRequestOwner(childA,()=>f.run({},first));assert.equal(f.metrics.at(-1).request_prefix.state,'initial');
+  await withRequestOwner(childB,()=>f.run({},next));assert.equal(f.metrics.at(-1).request_prefix.state,'initial');
+  await withRequestOwner(childA,()=>f.run({},next));assert.equal(f.metrics.at(-1).request_prefix.state,'appended');
+  await withResponseMetadata(()=>f.transport(f.model,next,{}).result(),{model:f.model});
+  await f.run({},next);assert.equal(f.metrics.at(-1).request_prefix.state,'appended');assert.equal(f.metrics.at(-1).request_prefix.shared_messages,1);
+  const retry=fixture([{error:'400 Unknown parameter: stream_options'},{chunks:[]}]);await retry.run({},first);
+  assert.deepEqual(retry.metrics.map(m=>m.request_prefix.state),['initial','identical']);
+  assert.equal(retry.metrics[1].request_prefix.previous_request_id,retry.metrics[0].request_id);assert.equal(retry.metrics[1].request_prefix.previous_attempt,0);
 });

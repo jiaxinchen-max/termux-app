@@ -313,6 +313,13 @@ public final class IdeAgentClient implements AutoCloseable {
     }
     private void event(JSONObject event) throws Exception {
         if(closed)return;
+        // Maintenance/child request IDs deliberately do not own the main UI state,
+        // but their numeric diagnostics must remain available in the log export.
+        if("request_metrics".equals(event.optString("type"))){
+            JSONObject safe=IdeAgentRequestMetrics.diagnostic(event);
+            if(safe!=null)com.termux.ui.diagnostics.DiagnosticLog.event(context.getFilesDir(),"ide","agent_request",
+                safe.getString("request_id"),safe.getString("status"),safe.toString(),null);
+        }
         if(!"request_state".equals(event.optString("type"))&&event.has("request_id"))synchronized(this){
             if(!requestOpen||!requestId.equals(event.optString("request_id"))||requestAttempt!=event.optInt("attempt",-1))return;
         }
@@ -361,6 +368,9 @@ public final class IdeAgentClient implements AutoCloseable {
                 contextInfo="上下文约 "+event.optInt("tokens")+" token（"+("calibrated".equals(event.optString("source"))?"用量校准估算":"本地估算")+"），整理阈值 "+event.optInt("trigger")+"，模型窗口 "+event.optInt("window")+"，窗口来源："+("detected".equals(windowSource)?"模型接口":"cached".equals(windowSource)?"已验证缓存":"连接设置");changed();break;
             case "context_compaction":synchronized(this){
                 String value=redact(event.optString("text")),phase=event.optString("phase");
+                String reason=event.optString("reason");
+                if(Arrays.asList("screenshots","manual","tokens").contains(reason)&&Arrays.asList("start","complete","failed").contains(phase))
+                    com.termux.ui.diagnostics.DiagnosticLog.event(context.getFilesDir(),"ide","agent_compaction",conversationId,phase,"reason="+reason,null);
                 boolean active="start".equals(phase)||"progress".equals(phase)||"recovering".equals(phase);
                 if(active)chat.contextActivity(value);status(value);
                 if(!active){append("系统",value);persist(running?"running":"idle",false);}}break;

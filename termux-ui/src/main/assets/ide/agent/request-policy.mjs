@@ -1,6 +1,7 @@
 import {AsyncLocalStorage} from 'node:async_hooks';
 import {randomUUID} from 'node:crypto';
 import {attemptMetrics,usageIdentity,usageCapabilities,refusesUsage} from './request-metrics.mjs';
+import {requestPrefixes} from './request-prefix.mjs';
 const capabilities=usageCapabilities();
 import {thinkingBudget,correctionContext} from './reasoning-budget.mjs';
 
@@ -10,9 +11,9 @@ const requestOwner=new AsyncLocalStorage();
 export const withRequestOwner=(owner,run)=>requestOwner.run(owner,run);
 /** Isolated maintenance calls need HTTP status/Retry-After without joining a main attempt. */
 export async function withResponseMetadata(run,{model,options={},onMetrics=()=>{},purpose='summary'}={}){
-  const request_id=randomUUID(),identity=usageIdentity(model,options);let downgraded=false;
+  const request_id=randomUUID(),identity=usageIdentity(model,options),prefixes=requestPrefixes();let downgraded=false;
   for(let attempt=0;;attempt++){
-    const metadata={omitUsage:capabilities.omit(identity),metrics:attemptMetrics({request_id,attempt,purpose})};
+    const metadata={omitUsage:capabilities.omit(identity),metrics:attemptMetrics({request_id,attempt,purpose,prefixes,identity})};
     const response=await requestScope.run(metadata,run);
     await metadata.details;
     metadata.cancelled=!!options.signal?.aborted;
@@ -55,6 +56,7 @@ export function unlimitedRequests(OpenAI,dispatcher){
     const body={...options.body};
     if(metadata.omitUsage)delete body.stream_options;
     else body.stream_options={...body.stream_options,include_usage:true};
+    metadata.metrics.request(body);
     const request=post.call(this,path,{...options,body}),withResponse=request.withResponse.bind(request);
     request.withResponse=async()=>{
       const result=await withResponse(),source=result.data;
@@ -127,8 +129,11 @@ function addUsage(total,usage){
 
 /** One logical SDK response, many abortable attempts. SDK alone parses SSE and executes tools. */
 export function recoveringTransport(transport,createStream,{seconds=0,onState=()=>{},onRequest=()=>{},sleep=retrySleep,random=Math.random,isOverflow=()=>false,reasoning=()=>({seconds:0,task:{corrections:0}}),budgetFactory=thinkingBudget,onMetrics=()=>{},onOverflow=()=>{}}={}){
+  const mainPrefixes=requestPrefixes(),children=new WeakMap();
   return(model,context,options={})=>{
     const output=createStream(),request_id=randomUUID(),usage={},owner=requestOwner.getStore();let started=false,last;
+    if(owner&&!children.has(owner))children.set(owner,requestPrefixes());
+    const prefixes=owner?children.get(owner):mainPrefixes;
     let activeController,budget,exhausted=false,corrected=false,downgraded=false,networkRetries=0,currentContext=context;
     const identity=usageIdentity(model,options);
     const state=event=>onState(event,owner);
@@ -144,7 +149,7 @@ export function recoveringTransport(transport,createStream,{seconds=0,onState=()
         budget=newBudget();
         for(let attempt=0;;attempt++){
           if(options.signal?.aborted){final(failure('已停止','aborted'),'error');return;}
-          const metadata={omitUsage:capabilities.omit(identity),metrics:attemptMetrics({request_id,attempt,purpose:owner?'subagent':'main'})};let terminal;
+          const metadata={omitUsage:capabilities.omit(identity),metrics:attemptMetrics({request_id,attempt,purpose:owner?'subagent':'main',prefixes,identity})};let terminal;
           state({type:'request_state',phase:'attempt',request_id,attempt,correction:corrected?1:0});
           activeController=new AbortController();
           const signal=options.signal?AbortSignal.any([options.signal,activeController.signal]):activeController.signal;

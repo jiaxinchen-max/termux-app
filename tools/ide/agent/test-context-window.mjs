@@ -73,12 +73,58 @@ test('checks between tool rounds, keeping parallel calls and results together an
   }
   assert.ok(f.events.filter(e=>e.phase==='complete').length>1);
 });
-test('older tool screenshots leave the request view; user attachments and stored images are unchanged',async()=>{
+function screenshots(start,count,{parallel=false}={}){
+  const calls=Array.from({length:count},(_,n)=>({type:'toolCall',id:'shot-'+(start+n),name:'ide_screenshot',arguments:{}}));
+  const result=call=>({role:'toolResult',toolCallId:call.id,toolName:call.name,content:[{type:'image',data:call.id}]});
+  return parallel?[{role:'assistant',stopReason:'toolUse',content:calls},...calls.map(result)]:
+    calls.flatMap(call=>[{role:'assistant',stopReason:'toolUse',content:[call]},result(call)]);
+}
+const toolImages=view=>view.filter(m=>m.role==='toolResult').flatMap(m=>m.content).filter(c=>c.type==='image').map(c=>c.data);
+function assertPaired(view){
+  const pending=new Set();for(const m of view){
+    for(const c of m.role==='assistant'?m.content:[])if(c.type==='toolCall')pending.add(c.id);
+    if(m.role==='toolResult'){assert.ok(pending.has(m.toolCallId));pending.delete(m.toolCallId);}
+  }assert.equal(pending.size,0);
+}
+test('each screenshot append retains the entire previous request prefix up to the image bound',async()=>{
   const messages=[user('picture')];messages[0].content.push({type:'image',data:'user'});
-  for(let i=0;i<5;i++)messages.push({role:'toolResult',toolName:'ide_screenshot',content:[{type:'image',data:'tool'+i}]});
-  const snapshot=structuredClone(messages),view=await contextWindow({config:{contextTriggerTokens:0},summarize:good}).transform(messages);
-  assert.deepEqual(messages,snapshot);assert.equal(view.filter(m=>m.role==='toolResult').flatMap(m=>m.content).filter(c=>c.type==='image').length,2);
-  assert.equal(view[0].content[1].data,'user');
+  const control=contextWindow({config:{contextTriggerTokens:0},summarize:()=>{assert.fail('below screenshot bound');}});let before=[];
+  for(let i=0;i<8;i++){
+    messages.push(...screenshots(i,1));const snapshot=structuredClone(messages),view=await control.transform(messages);
+    assert.deepEqual(view.slice(0,before.length),before);assert.deepEqual(messages,snapshot);
+    assert.deepEqual(toolImages(view),Array.from({length:i+1},(_,n)=>'shot-'+n));assert.equal(view[0].content[1].data,'user');before=structuredClone(view);
+  }
+});
+test('ninth screenshot compacts at complete exchanges, retains recent two and reopens its checkpoint',async t=>{
+  const f=fixture(t,{config:{contextTriggerTokens:0}}),messages=[user('keep current attachment'),...screenshots(0,9)];
+  messages[0].content.push({type:'image',data:'user'});const snapshot=structuredClone(messages);
+  const view=await f.make().transform(messages);assert.deepEqual(toolImages(view),['shot-7','shot-8']);
+  assertPaired(view);assert.deepEqual(messages,snapshot);assert.ok(view.some(m=>m.role==='user'&&m.content.some(c=>c.data==='user')));
+  assert.ok(f.events.some(e=>e.phase==='complete'&&e.reason==='screenshots'));const calls=f.calls;
+  assert.deepEqual(await f.make().transform(messages),view);assert.equal(f.calls,calls);
+});
+test('screenshot compaction retains the full parallel batch that owns the newest two images',async t=>{
+  const f=fixture(t,{config:{contextTriggerTokens:0}}),messages=[user('goal'),...screenshots(0,6),...screenshots(6,4,{parallel:true})];
+  const view=await f.make().transform(messages);assertPaired(view);assert.deepEqual(toolImages(view),['shot-6','shot-7','shot-8','shot-9']);
+});
+test('an indivisible oversized screenshot batch stops sending without changing history',async t=>{
+  const f=fixture(t,{config:{contextTriggerTokens:0}}),messages=[user('goal'),...screenshots(0,9,{parallel:true})],snapshot=structuredClone(messages);
+  await assert.rejects(f.make().transform(messages),/运行截图超过请求上限.*原始历史已保留/);assert.deepEqual(messages,snapshot);
+  assert.ok(!fs.existsSync(f.file));assert.ok(!f.events.some(e=>e.phase==='complete'));
+});
+test('failed screenshot compaction preserves every image and can be explicitly retried',async t=>{
+  let available=false;const f=fixture(t,{config:{contextTriggerTokens:0},summarize:async()=>available?good():{stopReason:'error',errorMessage:'401 unavailable'}});
+  const control=f.make(),messages=[user('goal'),...screenshots(0,9)],snapshot=structuredClone(messages);
+  await assert.rejects(control.transform(messages),/运行截图超过请求上限.*401/);assert.deepEqual(messages,snapshot);assert.ok(!fs.existsSync(f.file));
+  assert.ok(f.events.some(e=>e.phase==='failed'&&e.reason==='screenshots'));
+  available=true;const view=await control.transform(messages,{force:true});assert.deepEqual(toolImages(view),['shot-7','shot-8']);assertPaired(view);
+});
+test('a later screenshot summary failure stops this request even after a safe partial commit reduces image count',async t=>{
+  let calls=0;const f=fixture(t,{config:{contextTriggerTokens:0},summarize:async()=>++calls===1?good():{stopReason:'error',errorMessage:'401 unavailable'}});
+  const messages=[user('goal'),...screenshots(0,9)];messages[2].content.push({type:'text',text:'a'.repeat(20000)});
+  const snapshot=structuredClone(messages);await assert.rejects(f.make().transform(messages),/运行截图超过请求上限.*401/);
+  assert.deepEqual(messages,snapshot);assert.ok(JSON.parse(fs.readFileSync(f.file,'utf8')).committed.cut>0);
+  const view=await f.make({summarize:good}).transform(messages,{force:true});assertPaired(view);assert.ok(toolImages(view).length<=8);
 });
 test('failed summary is visible, rolls back, and is not retried on every adjacent request',async t=>{
   for(const result of [{text:'',stopReason:'stop'},{text:'incomplete',stopReason:'length'},{text:'中'.repeat(3000),stopReason:'stop'}]){
