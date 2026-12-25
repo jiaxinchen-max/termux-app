@@ -138,6 +138,92 @@ public class UnifiedRootToolbarTest {
         }
     }
 
+    @Test @Config(qualifiers = "zh-rCN-w420dp-h1000dp-port-mdpi")
+    public void portraitIdeWelcomeStartsAtTheTopWithEmptyOrRecentProjects() {
+        try (ActivityController<IdeActivity> host = launch(IdeActivity.class, new Intent())) {
+            IdeActivity activity = host.get();
+            layout(activity, 420, 1000);
+            for (boolean hasProjects : new boolean[]{false, true}) {
+                welcome(activity.findViewById(android.R.id.content)).setProjects(hasProjects
+                    ? java.util.Collections.singletonList(new File(activity.getFilesDir(), "RecentProject"))
+                    : java.util.Collections.emptyList());
+                layout(activity, 420, 1000);
+                assertPortraitWelcomeCompact(activity);
+            }
+            screenshot(activity, "ide-welcome-compact-portrait.png");
+        }
+    }
+
+    @Test @Config(qualifiers = "zh-rCN-w420dp-h900dp-port-mdpi")
+    public void portraitIdeWelcomeRestoresItsTopAfterPreferencesAndTasks() throws Exception {
+        try (ActivityController<IdeActivity> host = launch(IdeActivity.class, new Intent())) {
+            IdeActivity activity = host.get();
+            for (String page : new String[]{"showPreferences", "showTask"}) {
+                Method show = IdeActivity.class.getDeclaredMethod(page);
+                show.setAccessible(true);
+                show.invoke(activity);
+                layout(activity, 420, 900);
+                View toolbar = activity.findViewById(R.id.ide_root_toolbar);
+                assertEquals("subpages retain their title toolbar", View.VISIBLE, toolbar.getVisibility());
+                assertTrue("subpage toolbar keeps its content height", toolbar.getHeight() > 0);
+                activity.getOnBackPressedDispatcher().onBackPressed();
+                layout(activity, 420, 900);
+                assertPortraitWelcomeCompact(activity);
+            }
+        }
+    }
+
+    @Test @Config(qualifiers = "zh-rCN-w420dp-h900dp-port-mdpi")
+    public void ideWelcomeKeepsCompactPortraitAndMergedLandscapeAfterRecreation() {
+        try (ActivityController<IdeActivity> host = launch(IdeActivity.class, new Intent())) {
+            Configuration landscape = new Configuration(host.get().getResources().getConfiguration());
+            landscape.orientation = Configuration.ORIENTATION_LANDSCAPE;
+            landscape.screenWidthDp = 900; landscape.screenHeightDp = 420;
+            host.configurationChange(landscape);
+            assertMerged(host.get(), R.id.ide_root_toolbar, 900);
+            assertWelcomeStartsBelowToolbar(host.get());
+            Configuration portrait = new Configuration(landscape);
+            portrait.orientation = Configuration.ORIENTATION_PORTRAIT;
+            portrait.screenWidthDp = 420; portrait.screenHeightDp = 900;
+            host.configurationChange(portrait);
+            host.recreate();
+            layout(host.get(), 420, 900);
+            assertPortraitWelcomeCompact(host.get());
+        }
+    }
+
+    @Test @Config(qualifiers = "zh-rCN-w320dp-h640dp-port-mdpi")
+    public void narrowPortraitIdeWelcomeKeepsLargeFontActionsReachable() {
+        try (ActivityController<IdeActivity> host = launch(IdeActivity.class, new Intent())) {
+            Configuration config = new Configuration(host.get().getResources().getConfiguration());
+            config.fontScale = 1.6f;
+            host.configurationChange(config);
+            IdeActivity activity = host.get();
+            layout(activity, 320, 640);
+            assertPortraitWelcomeCompact(activity);
+            assertWelcomeActionsScrollable(activity);
+            screenshot(activity, "ide-welcome-compact-portrait-large-font.png");
+        }
+    }
+
+    private void assertPortraitWelcomeCompact(IdeActivity activity) {
+        View toolbar = activity.findViewById(R.id.ide_root_toolbar);
+        ViewGroup page = (ViewGroup) toolbar.getParent();
+        IdeWelcomeView welcome = welcome(page);
+        assertNotNull(welcome);
+        Rect first = new Rect();
+        welcome.getChildAt(0).getDrawingRect(first);
+        page.offsetDescendantRectToMyCoords(welcome.getChildAt(0), first);
+        int expectedGap = Math.round(8 * activity.getResources().getDisplayMetrics().density);
+        System.out.println("Portrait IDE gap below toolbar=" + (first.top - toolbar.getBottom())
+            + ", preserved toolbar height=" + toolbar.getHeight());
+        assertEquals("portrait welcome starts directly below the preserved toolbar", toolbar.getBottom() + expectedGap, first.top);
+        assertEquals("portrait toolbar remains visible as requested", View.VISIBLE, toolbar.getVisibility());
+        assertEquals("portrait toolbar retains its original row height", Math.round(56 * activity.getResources().getDisplayMetrics().density), toolbar.getHeight());
+        assertEquals(View.VISIBLE, activity.findViewById(R.id.local_games_navigation).getVisibility());
+        assertEquals(View.GONE, activity.findViewById(R.id.ui_navigation_toolbar).getVisibility());
+    }
+
     @Test public void ideWelcomeReturnsToTheTopAfterToolsAndTasksEvenInATallWindow() throws Exception {
         try (ActivityController<IdeActivity> host = launch(IdeActivity.class, new Intent())) {
             IdeActivity activity = host.get();
@@ -163,21 +249,25 @@ public class UnifiedRootToolbarTest {
             activity = host.get();
             layout(activity, 420, 320);
             assertWelcomeStartsBelowToolbar(activity);
-            IdeWelcomeView welcome = welcome(activity.findViewById(android.R.id.content));
-            for (int label : new int[]{R.string.ide_new_project, R.string.ide_open_project,
-                    R.string.ide_import_project, R.string.ide_git_clone, R.string.ide_preferences}) {
-                java.util.ArrayList<View> matches = new java.util.ArrayList<>();
-                welcome.findViewsWithText(matches, activity.getString(label), View.FIND_VIEWS_WITH_TEXT);
-                assertFalse("welcome action must be retained", matches.isEmpty());
-                View action = matches.get(0);
-                assertTrue(action.getHeight() >= 48);
-                assertTrue(action.getWidth() > 0);
-                action.requestRectangleOnScreen(new Rect(0, 0, action.getWidth(), action.getHeight()), true);
-                Rect visible = new Rect();
-                assertTrue("each action must be reachable by scrolling", action.getGlobalVisibleRect(visible));
-                assertEquals("the scrolled action must not be clipped vertically", action.getHeight(), visible.height());
-            }
+            assertWelcomeActionsScrollable(activity);
             screenshot(activity, "ide-welcome-large-font-landscape.png");
+        }
+    }
+
+    private void assertWelcomeActionsScrollable(IdeActivity activity) {
+        IdeWelcomeView welcome = welcome(activity.findViewById(android.R.id.content));
+        for (int label : new int[]{R.string.ide_new_project, R.string.ide_open_project,
+                R.string.ide_import_project, R.string.ide_git_clone, R.string.ide_preferences}) {
+            java.util.ArrayList<View> matches = new java.util.ArrayList<>();
+            welcome.findViewsWithText(matches, activity.getString(label), View.FIND_VIEWS_WITH_TEXT);
+            assertFalse("welcome action must be retained", matches.isEmpty());
+            View action = matches.get(0);
+            assertTrue(action.getHeight() >= 48);
+            assertTrue(action.getWidth() > 0);
+            action.requestRectangleOnScreen(new Rect(0, 0, action.getWidth(), action.getHeight()), true);
+            Rect visible = new Rect();
+            assertTrue("each action must be reachable by scrolling", action.getGlobalVisibleRect(visible));
+            assertEquals("the scrolled action must not be clipped vertically", action.getHeight(), visible.height());
         }
     }
 

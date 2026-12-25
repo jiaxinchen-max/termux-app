@@ -2,7 +2,6 @@ package com.termux.ui.ide;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -37,14 +36,10 @@ public final class IdeWelcomeView extends LinearLayout {
         super(context);
         this.actions = actions;
         boolean wide = getResources().getConfiguration().screenWidthDp >= 720;
-        boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         setOrientation(wide ? HORIZONTAL : VERTICAL);
-        setGravity(landscape ? Gravity.TOP : Gravity.CENTER_VERTICAL);
+        setGravity(Gravity.TOP);
         int inset = wide ? 36 : 20;
-        setPadding(dp(inset), dp(landscape ? 8 : 24), dp(inset), dp(24));
-        if (!landscape) {
-            setMinimumHeight(dp(Math.max(360, getResources().getConfiguration().screenHeightDp - 180)));
-        }
+        setPadding(dp(inset), dp(8), dp(inset), dp(24));
         setContentDescription(context.getString(R.string.ide_welcome));
 
         LinearLayout introduction = column();
