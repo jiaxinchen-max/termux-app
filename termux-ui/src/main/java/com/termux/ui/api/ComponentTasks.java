@@ -78,7 +78,8 @@ public final class ComponentTasks {
         requireIdentifier(componentId, "componentId");
         String taskId = UUID.randomUUID().toString();
         com.termux.ui.service.RuntimeInstallationGate.registerDependency(context.getFilesDir(), parent, taskId);
-        start(context, command(context, ACTION_ACTIVATE, taskId).putExtra(EXTRA_COMPONENT_ID, componentId));
+        startAndAwait(context, command(context, ACTION_ACTIVATE, taskId)
+            .putExtra(EXTRA_COMPONENT_ID, componentId), taskId, 30L * 60L * 1000L);
     }
 
     public static void pause(@NonNull Context context, @NonNull String taskId) {
@@ -96,6 +97,12 @@ public final class ComponentTasks {
     /** Worker-only handshake: old PAUSED/FAILED state is valid until this command is accepted. */
     public static void resumeAndAwaitAcceptance(Context context, String taskId, boolean retry,
                                                 long timeoutMs) throws IOException {
+        startAndAwait(context, command(context, retry ? ACTION_RETRY : ACTION_RESUME, taskId),
+            taskId, timeoutMs);
+    }
+
+    private static void startAndAwait(Context context, Intent intent, String taskId,
+                                      long timeoutMs) throws IOException {
         CountDownLatch accepted = new CountDownLatch(1);
         AtomicReference<String> rejected = new AtomicReference<>();
         ResultReceiver receiver = new ResultReceiver(null) {
@@ -105,8 +112,7 @@ public final class ComponentTasks {
                 accepted.countDown();
             }
         };
-        start(context, command(context, retry ? ACTION_RETRY : ACTION_RESUME, taskId)
-            .putExtra(EXTRA_COMMAND_RECEIVER, receiver));
+        start(context, intent.putExtra(EXTRA_COMMAND_RECEIVER, receiver));
         try {
             if (!accepted.await(timeoutMs, TimeUnit.MILLISECONDS)) {
                 throw new IOException("component_command_timeout:" + taskId);

@@ -213,7 +213,24 @@ public final class ComponentTaskForegroundService extends Service {
                 if (!reinstall && componentAvailable(descriptor)) {
                     // An explicit ordinary install cannot replace an existing installation.
                     current.enqueue(descriptor, taskId);
-                    current.transitionHostManagedTask(taskId, ComponentTaskState.INSTALLED, "", "", this::publishTask);
+                    try {
+                        InstalledComponent local = new ComponentInstallationReader(new ComponentStoragePaths(getFilesDir())
+                            .getInstallDirectory()).read(componentId).getActive().orElse(null);
+                        if (local != null && descriptor.supportsBackend(GameRuntimeBackendType.GLIBC_TERMUX_BOX)
+                            && !LocalGames.requireHost(this).isRuntimeComponentAvailable(componentId,
+                                local.getVersion(), local.getSha256())) {
+                            activateRuntimeComponent(descriptor, local.getDirectory());
+                            if (!LocalGames.requireHost(this).isRuntimeComponentAvailable(componentId,
+                                    local.getVersion(), local.getSha256()))
+                                throw new IOException("runtime_activation_failed:" + componentId);
+                        }
+                        current.transitionHostManagedTask(taskId, ComponentTaskState.INSTALLED, "", "", this::publishTask);
+                    } catch (Exception failure) {
+                        // A failed local activation must not leave a QUEUED task that recovery downloads.
+                        current.transitionHostManagedTask(taskId, ComponentTaskState.FAILED,
+                            "runtime_activation_failed", stableMessage(failure), this::publishTask);
+                        throw failure;
+                    }
                 } else {
                     if (!isTermuxGlibcRuntime(descriptor)) new com.termux.ui.components.install.ComponentMaintenance(getFilesDir())
                         .clearDownload(componentId, retainedDownloadDirectory());
@@ -266,6 +283,7 @@ public final class ComponentTaskForegroundService extends Service {
             } else if (ComponentTasks.ACTION_ACTIVATE.equals(action)) {
                 RuntimeInstallationGate.requireComponentSlot(getFilesDir(), taskId);
                 activateInstalledComponent(requiredIdentifier(componentId, "componentId"));
+                if (receiver != null) receiver.send(0, null);
             } else if (ComponentTasks.ACTION_RECONCILE.equals(action)) {
                 recoverTasks();
             } else {
@@ -296,9 +314,9 @@ public final class ComponentTaskForegroundService extends Service {
     private boolean componentAvailable(ComponentDescriptor descriptor) throws IOException {
         InstalledComponent active = new ComponentInstallationReader(new ComponentStoragePaths(getFilesDir())
             .getInstallDirectory()).read(descriptor.getId()).getActive().orElse(null);
-        return descriptor.supportsBackend(GameRuntimeBackendType.GLIBC_TERMUX_BOX)
-            ? LocalGames.requireHost(this).isRuntimeComponentAvailable(descriptor.getId())
-            : active != null && active.getDirectory().isDirectory();
+        if (isTermuxGlibcRuntime(descriptor))
+            return LocalGames.requireHost(this).isRuntimeComponentAvailable(descriptor.getId());
+        return com.termux.ui.components.install.ComponentInstallationStatus.isInstalled(descriptor, active);
     }
 
     private void cancelComponentTasks(ComponentDeliveryCoordinator current, String componentId) throws IOException {

@@ -452,6 +452,7 @@ public final class LocalGameOrchestratorService extends Service {
             !new File(prefix, "system.reg").isFile() || !new File(prefix, "user.reg").isFile()) {
             throw new IOException("rootfs_configuration_prepare_required");
         }
+        new RootfsHostComponentPreparer(this, launchTaskId).ensure(profile);
         return true;
     }
 

@@ -163,7 +163,7 @@ final class GlibcRuntimeComponentPreparer {
     }
 
     private static boolean matches(InstalledComponent installed, ComponentDescriptor descriptor) {
-        return installed != null && installed.getDirectory().isDirectory() ;
+        return com.termux.ui.components.install.ComponentInstallationStatus.isInstalled(descriptor, installed);
     }
 
     private static void sleep() throws IOException {

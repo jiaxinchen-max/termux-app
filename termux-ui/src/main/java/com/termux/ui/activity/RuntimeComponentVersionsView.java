@@ -312,17 +312,8 @@ public final class RuntimeComponentVersionsView extends LinearLayout implements 
                     if (descriptor.getId().equals(selected)) selectedName = descriptor.getDisplayName();
                     if (!acceptsFamily(descriptor.getId(), descriptor.getDisplayName())) continue;
                     InstalledComponent receipt = receipts.read(descriptor.getId()).getActive().orElse(null);
-                    boolean available = receipt != null &&
-                        receipt.getDirectory().isDirectory();
-                    if (backend == GameRuntimeBackendType.GLIBC_TERMUX_BOX || com.termux.ui.wine.domain.OpenGLComponents.isHost(descriptor.getId())) {
-                        available = LocalGames.requireHost(activity).isRuntimeComponentAvailable(descriptor.getId(),
-                            descriptor.getVersion(), descriptor.getSha256());
-                    }
-                    if (available && com.termux.ui.wine.domain.OpenGLComponents.contains(descriptor.getId())) {
-                        try { if (receipt == null) throw new IOException("opengl_receipt_missing");
-                            com.termux.ui.wine.domain.OpenGLComponents.validatePayload(receipt.getDirectory(), descriptor.getId()); }
-                        catch (IOException error) { available = false; }
-                    }
+                    boolean available = com.termux.ui.components.install.ComponentInstallationStatus
+                        .isInstalled(descriptor, receipt);
                     String selectionId = RuntimeComponentVersions.catalogSelectionId(descriptor, kind, backend);
                     ComponentTask task = item.getTask().orElse(null);
                     Row row = new Row(selectionId, componentName(selectionId, descriptor.getDisplayName()), descriptor, task, available);

@@ -43,6 +43,23 @@ public class RootfsRuntimeComponentPreparerTest {
     private static final byte[] CURRENT = "trimmed rootfs".getBytes(StandardCharsets.UTF_8);
     @Rule public TemporaryFolder temporary = new TemporaryFolder();
 
+    @Test public void restoredVirglHostPreparationPublishesLocallyWithoutStartingDownload() throws Exception {
+        File files = temporary.newFolder(); String id = "virglrenderer-host-1.1.1-5";
+        com.termux.ui.components.install.RestoredComponentFixture.hostPayload(
+            com.termux.ui.components.install.RestoredComponentFixture.restore(files, id));
+        java.util.List<String> prepared = new java.util.ArrayList<>();
+        RootfsRuntimeComponentPreparer preparer = new RootfsRuntimeComponentPreparer(files, "parent",
+            com.termux.ui.components.install.RestoredComponentFixture.index(), new RootfsRuntimeComponentPreparer.Commands() {
+                public String enqueue(String selected) { throw new AssertionError("Use restored source"); }
+                public void resume(String selected, boolean retry) { throw new AssertionError("No retry"); }
+                public void reconcile() { throw new AssertionError("No download recovery"); }
+                public void prepareHost(String selected) { prepared.add(selected); }
+            });
+        preparer.ensure(Collections.singleton(id));
+        preparer.requireInstalled(Collections.singleton(id));
+        assertEquals(java.util.Arrays.asList(id, id), prepared);
+    }
+
     @Test public void offlineRequiresExactInstalledSourceAndNeverStartsDownload() throws Exception {
         Fixture f=new Fixture(false);
         try { f.preparer.requireInstalled(Collections.singleton(ID));fail(); }

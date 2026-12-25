@@ -27,8 +27,8 @@ import java.util.List;
  *
  * <p>Mirrors {@link GlibcRuntimeComponentPreparer}, but RootFS components are consumed by the
  * in-container build rather than published into the host GLIBC prefix, so "ready" means the
- * component's private active directory exists -- there is no host activation
- * step. This closes the gap where a rebuild threw {@code rootfs_source_component_missing} (and
+ * component's private active directory exists. The shared Bionic VirGL server is the exception:
+ * it must also be published into the host before use. This closes the gap where a rebuild threw {@code rootfs_source_component_missing} (and
  * created no task, leaving the UI stuck) when a required component had never been downloaded.</p>
  *
  */
@@ -54,6 +54,9 @@ final class RootfsRuntimeComponentPreparer {
                 ComponentTasks.resumeAndAwaitAcceptance(context, id, retry, 30000L);
             }
             @Override public void reconcile() { ComponentTasks.reconcile(context); }
+            @Override public void prepareHost(String id) throws IOException {
+                new RootfsHostComponentPreparer(context, parentTaskId).ensure(id);
+            }
         });
     }
 
@@ -79,6 +82,9 @@ final class RootfsRuntimeComponentPreparer {
         String enqueue(String componentId) throws IOException;
         void resume(String taskId, boolean retry) throws IOException;
         void reconcile();
+        default void prepareHost(String id) throws IOException {
+            throw new IOException("runtime_host_preparation_unavailable:" + id);
+        }
     }
 
     /** Ordinary program preparation reuses installed components without catalog upgrades. */
@@ -96,6 +102,7 @@ final class RootfsRuntimeComponentPreparer {
             if (active == null || active.getVersion() != descriptor.getVersion()
                 || !active.getSha256().equals(descriptor.getSha256()) || !isInstalled(descriptor))
                 throw new IOException("rootfs_offline_component_missing:" + id);
+            if (com.termux.ui.wine.domain.OpenGLComponents.isHost(id)) commands.prepareHost(id);
         }
     }
 
@@ -106,7 +113,11 @@ final class RootfsRuntimeComponentPreparer {
                 if (!installations.read(componentId).getActive().isPresent()) {
                     throw new IOException("rootfs_custom_component_prepare_required:" + componentId);
                 }
-            } else ensure(requiredDescriptor(componentId), rebuildBase);
+            } else {
+                ensure(requiredDescriptor(componentId), rebuildBase);
+                if (com.termux.ui.wine.domain.OpenGLComponents.isHost(componentId))
+                    commands.prepareHost(componentId);
+            }
         }
     }
 
@@ -217,14 +228,7 @@ final class RootfsRuntimeComponentPreparer {
     /** Availability follows the installed identity, never the catalog revision. */
     private boolean isInstalled(ComponentDescriptor descriptor) throws IOException {
         InstalledComponent active = installations.read(descriptor.getId()).getActive().orElse(null);
-        if (active != null && com.termux.ui.wine.domain.VortekComponents.uses(descriptor.getId())) {
-            try {
-                com.termux.ui.wine.domain.VortekComponents.validatePayload(active.getDirectory());
-            } catch (IOException damaged) { return false; }
-        }
-        return active != null && active.getDirectory().isDirectory() &&
-            (!com.termux.ui.wine.domain.TurnipComponents.isBuiltIn(descriptor.getId()) ||
-                com.termux.ui.wine.domain.TurnipComponents.isReady(active.getDirectory()));
+        return com.termux.ui.components.install.ComponentInstallationStatus.isInstalled(descriptor, active);
     }
 
     private static void sleep() throws IOException {
