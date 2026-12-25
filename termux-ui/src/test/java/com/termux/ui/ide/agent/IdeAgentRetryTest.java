@@ -107,4 +107,47 @@ public class IdeAgentRetryTest {
         java.nio.file.Files.write(new java.io.File(sdk,"session.jsonl").toPath(),(entry+"\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
         java.util.List<IdeAgentChat.Message> rows=new IdeAgentChat.Source(conversation,"",null).read();assertEquals(2,rows.size());assertEquals("partial response",rows.get(0).text);assertTrue(rows.get(1).error);assertEquals("401 unauthorized",rows.get(1).text);
     }
+    private void metrics(String id,int attempt,String purpose,Object input,Object read,Object output)throws Exception {
+        event("request_metrics","request_id",id,"attempt",attempt,"purpose",purpose,"status","stop","elapsed_ms",500,"first_response_ms",100,"first_text_ms",JSONObject.NULL,
+            "input_tokens",input,"cache_read_tokens",read,"output_tokens",output);
+    }
+    @Test public void metricsUseExistingTooltipAndCannotBeOverwrittenByChildrenRetriesOrLateEvents()throws Exception {
+        request("metrics",0);int rows=client.chatMessages().size();String status=client.status;
+        metrics("metrics",0,"main",100,0,20);
+        assertTrue(client.contextInfo().contains("缓存读取 0"));assertTrue(client.contextInfo().contains("命中 0.0%"));
+        assertTrue(client.contextInfo().contains("首字 未产生正文"));assertTrue(client.contextInfo().contains("首响应 100 ms"));
+        assertEquals(rows,client.chatMessages().size());assertEquals(status,client.status);
+        String valid=client.contextInfo();metrics("child",0,"subagent",99999,99999,3);metrics("summary",0,"summary",99999,99999,3);assertEquals(valid,client.contextInfo());
+        retry("metrics",0);request("metrics",1);metrics("metrics",0,"main",999,99,3);assertEquals(valid,client.contextInfo());
+        metrics("metrics",1,"main",80,40,10);assertTrue(client.contextInfo().contains("含重试合计：输入 180，输出 30"));
+        event("message_complete","request_id","metrics","attempt",1);String complete=client.contextInfo();metrics("metrics",1,"main",999,999,3);assertEquals(complete,client.contextInfo());
+    }
+    @Test public void missingMalformedAndInconsistentMetricsNeverPretendToBeZeroOrHit()throws Exception {
+        request("missing",0);metrics("missing",0,"main",JSONObject.NULL,JSONObject.NULL,JSONObject.NULL);
+        assertTrue(client.contextInfo().contains("输入 未返回"));assertTrue(client.contextInfo().contains("命中率未返回"));assertFalse(client.contextInfo().contains("0.0%"));
+        request("malformed",0);metrics("malformed",0,"main","100",-1,2.5);assertTrue(client.contextInfo().contains("输入 未返回"));assertTrue(client.contextInfo().contains("输出 未返回"));
+        request("inconsistent",0);metrics("inconsistent",0,"main",100,101,5);assertTrue(client.contextInfo().contains("缓存读取 未返回"));
+    }
+    @Test public void sameSessionListenerRebindingRetainsMetricsWithoutAddingRows()throws Exception {
+        request("rotate",0);metrics("rotate",0,"main",100,50,10);String before=client.contextInfo();int rows=client.chatMessages().size();
+        client.listen(null);client.listen(new IdeAgentClient.Listener(){public void changed(){}public void approval(JSONObject value){}public void finished(){}});
+        assertEquals(before,client.contextInfo());assertEquals(rows,client.chatMessages().size());
+    }
+
+    @Test public void explicitOverflowInvalidatesOnlyActiveIdentityWithoutReplayingTheTurn()throws Exception {
+        java.lang.reflect.Field field=IdeAgentClient.class.getDeclaredField("contextResolver");field.setAccessible(true);
+        IdeAgentContextResolver resolver=(IdeAgentContextResolver)field.get(client);resolver.resolve(client.settings(),()->1048576);
+        java.lang.reflect.Field active=IdeAgentClient.class.getDeclaredField("activeSettings");active.setAccessible(true);active.set(client,client.settings());
+        request("overflow",0);event("context_overflow","request_id","overflow","attempt",0);
+        assertEquals(32768,resolver.resolve(client.settings(),()->32768).settings.contextWindow);
+        event("message_complete","request_id","overflow","attempt",0);event("context_overflow","request_id","overflow","attempt",0);
+        assertEquals("cached",resolver.resolve(client.settings(),()->{fail("late overflow must not invalidate");return 0;}).source);
+    }
+    @Test public void manualDirectoryRefreshInvalidatesSuccessfulWindowForTheNextQuery()throws Exception {
+        java.lang.reflect.Field field=IdeAgentClient.class.getDeclaredField("contextResolver");field.setAccessible(true);
+        IdeAgentContextResolver resolver=(IdeAgentContextResolver)field.get(client);resolver.resolve(client.settings(),()->1048576);
+        IdeAgentClient.refreshModelMetadata(RuntimeEnvironment.getApplication(),client.settings());
+        assertEquals("detected",resolver.resolve(client.settings(),()->32768).source);
+    }
+
 }

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {latestSnapshot} from './context-snapshots.mjs';
 import {createHash} from 'node:crypto';
 import {atomicText} from './context.mjs';
 import {withResponseMetadata,retryDecision,retrySleep} from './request-policy.mjs';
@@ -6,14 +7,14 @@ import {withResponseMetadata,retryDecision,retrySleep} from './request-policy.mj
 const SUMMARY_BUDGET=2048, MAX_SUMMARY=4096;
 
 /** Maintenance has its own reasoning policy, independent of interactive defaults. */
-export function summaryTransport(transport){
+export function summaryTransport(transport,onMetrics=()=>{}){
   let withoutEffort=false;
   return async(model,context,options={})=>{
     const {onCompatibilityRetry,...wireOptions}=options;
     const generic=model.compat?.thinkingFormat==='reasoning_effort';
     const request=async omit=>{
       const {response,metadata}=await withResponseMetadata(()=>transport({...model,reasoning:!omit,compat:{...model.compat,supportsReasoningEffort:generic&&!omit}},
-        context,{...wireOptions,reasoning:'off',maxRetries:0}).result());
+        context,{...wireOptions,reasoning:'off',maxRetries:0}).result(),{model,options,onMetrics});
       return {...response,contextMetadata:metadata};
     };
     let response=await request(generic&&withoutEffort);
@@ -155,7 +156,7 @@ export function contextWindow({config={},file,fixed=()=>({}),summarize,emit=()=>
   }
   function apply(messages,state=checkpoint){
     if(!state)return messages;
-    const user=latestUser(messages),pinned=user>=0&&user<state.cut?[messages[user]]:[];
+    const pinned=[latestUser(messages),latestSnapshot(messages)].filter(i=>i>=0&&i<state.cut).sort((a,b)=>a-b).map(i=>messages[i]);
     return [summaryMessage(state.summary),...pinned,...messages.slice(state.cut)];
   }
   function usage(messages){

@@ -34,7 +34,7 @@ export function memoryContext(config, checkedPath, redact) {
   };
   function instructions() {
     const parts=[];let total=0;
-    for(const scope of [...scopes].sort((a,b)=>a.length-b.length)) {
+    for(const scope of [...scopes].sort((a,b)=>a.length-b.length||a.localeCompare(b))) {
       const candidate=path.join(scope,'AGENTS.md');checkedPath(path.relative(config.project,candidate));
       const text=read(candidate);
       if(text){total+=text.length;if(total>32000)throw new Error('适用的 AGENTS.md 总长度超过 32000 字符');parts.push({path:candidate,text});}
@@ -75,7 +75,12 @@ export function memoryContext(config, checkedPath, redact) {
     if(after.length>16000)throw new Error('记忆超过 16000 字符，请先整理或删除旧条目');
     atomicText(target,after);return '记忆已'+(action==='remember'?'保存':'删除');
   }
-  return {prompt,discover,update};
+  return {prompt,discover,update,
+    directories:()=>[...scopes].map(p=>path.relative(config.project,p)).sort(),
+    restoreScopes:directories=>{
+      if(config.scope==='ui')return;
+      for(const directory of directories)if(typeof directory==='string')scopes.add(checkedPath(directory||'.'));
+    }};
 }
 
 export function persistentSession(sdk, config, redact) {

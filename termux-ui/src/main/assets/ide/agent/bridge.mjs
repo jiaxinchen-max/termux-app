@@ -1,6 +1,7 @@
 // MIT pi coding agent SDK adapter. The upstream engine and dependencies are installed on demand.
 // stdin/stdout use bounded JSONL. Credentials arrive through stdin and remain in memory.
 import fs from 'node:fs';
+import {contextSnapshots} from './context-snapshots.mjs';
 import {contextWindow,contextLimits,summaryTransport,summaryContext} from './context-window.mjs';
 import {attachmentImages,runAttachedPrompt} from './attachments.mjs';
 import {toolCodeStream} from './tool-code.mjs';
@@ -41,7 +42,7 @@ async function configure(config) {
   if(config.tools!==undefined&&(!Array.isArray(config.tools)||config.tools.some(name=>!knownTools.includes(name))))throw new Error('工具配置无效');
   const allowedTools=new Set(config.tools??knownTools),mode=config.mode??'manual';
   decision(mode,'read');
-  const selectedTools=[...allowedTools].filter(name=>mode!=='plan'||!['write','edit','bash','ide_build','ide_run','ide_input','ui_control'].includes(name));
+  const selectedTools=[...allowedTools].filter(name=>mode!=='plan'||!['write','edit','bash','ide_build','ide_run','ide_input','ui_control'].includes(name)).sort();
   const reasoningLevel=config.reasoningLevel??'default',reasoningFormat=config.reasoningFormat??'reasoning_effort';
   const reasoningLevels=reasoningFormat==='reasoning_effort'?['default','off','minimal','low','medium','high','xhigh']:['default','off','high'];
   if(!['reasoning_effort','qwen','qwen-chat-template'].includes(reasoningFormat)||!reasoningLevels.includes(reasoningLevel))throw new Error('思考级别或协议无效');
@@ -78,6 +79,8 @@ async function configure(config) {
     streamSimple:recoveringTransport(outputTransport(streamSimpleOpenAICompletions,config.maxTokens),createAssistantMessageEventStream,{
       seconds:config.apiTimeoutSeconds??0,onRequest:owner=>owner?.request(),isOverflow:(message,model)=>isContextOverflow(message,model.contextWindow),
       reasoning:()=>({seconds:config.thinkingTimeoutSeconds??0,task:taskRecovery}),
+      onMetrics:event=>{if(!closing)emit(event);},
+      onOverflow:(event,owner)=>{if(!owner&&!closing)emit(event);},
       onState:(event,owner)=>{
         if(closing)return;
         if(owner){delegates?.activity(owner.id,event);return;}
@@ -104,16 +107,23 @@ async function configure(config) {
       contextWindow: limits.window, maxTokens: config.maxTokens>0?config.maxTokens:32768, // SDK metadata only; no implicit wire limit.
       cost: {input: 0, output: 0, cacheRead: 0, cacheWrite: 0},
       compat: {supportsDeveloperRole: false, supportsReasoningEffort: reasoning, thinkingFormat: reasoningFormat,
-        supportsStore: false, supportsUsageInStreaming: false, maxTokensField: 'max_tokens'}}]
+        supportsStore: false, supportsUsageInStreaming: true, maxTokensField: 'max_tokens'}}]
   });
   const settingsManager = sdk.SettingsManager.inMemory({
     compaction: {enabled: false}, retry: {enabled: false},
     enableInstallTelemetry: false
   });
   function attachContext(owned,context,file,notify=emit){
-    const summarize=summaryTransport(requestTransport(streamSimpleOpenAICompletions,config.apiTimeoutSeconds??0));
+    const snapshot=contextSnapshots(owned,context);
+    const snapshotAtBoundary=async(messages,signal)=>{
+      // pi 0.73.1 queues persistence after core events. Drain older messages before
+      // appending a snapshot so the journal and the live loop keep identical order.
+      if(!owned._agentEventQueue?.then)throw new Error('SDK 会话记录同步接口已变化');
+      await owned._agentEventQueue;signal?.throwIfAborted();return snapshot(messages);
+    };
+    const summarize=summaryTransport(requestTransport(streamSimpleOpenAICompletions,config.apiTimeoutSeconds??0),event=>{if(!closing)emit(event);});
     const control=contextWindow({config,file,redact,emit:notify,
-      fixed:()=>({system:owned.agent.state.systemPrompt,memory:context.prompt(),tools:owned.agent.state.tools.map(t=>({name:t.name,description:t.description,parameters:t.parameters}))}),
+      fixed:()=>({system:owned.agent.state.systemPrompt,tools:owned.agent.state.tools.map(t=>({name:t.name,description:t.description,parameters:t.parameters}))}),
       // The registry's default maxTokens is synthetic metadata, not known provider capacity.
       summaryOutputLimit:()=>config.maxTokens>0?Math.min(4096,config.maxTokens):2048,
       summarize:async({previous,text,maxTokens,compact,signal,onCompatibilityRetry})=>{
@@ -125,7 +135,10 @@ async function configure(config) {
       }});
     const original=owned.agent.transformContext;
     owned.agent.transformContext=async(messages,signal)=>{
-      try{return await control.transform(original?await original(messages,signal):messages,{signal});}
+      try{
+        const current=await snapshotAtBoundary(messages,signal);
+        return await control.transform(original?await original(current,signal):current,{signal});
+      }
       catch(error){
         // Pre-provider failures only produce SDK agent_end, not message_end.
         // No provider attempt exists yet: do not attach a stale request id.
@@ -133,8 +146,8 @@ async function configure(config) {
         throw error;
       }
     };
-    owned.subscribe(event=>{if(event.type==='message_end'&&event.message?.role==='assistant')control.observe(event.message.usage);});
-    return control;
+    owned.subscribe(event=>{if(event.type==='message_end'&&event.message?.role==='assistant')control.observe({input:event.message.providerInputTokens});});
+    return {...control,transform:async(messages,options)=>control.transform(await snapshotAtBoundary(messages,options?.signal),options)};
   }
   async function gate(event,child=false,context=memory){
     try{
@@ -151,7 +164,6 @@ async function configure(config) {
   }
   function payload(event,context=memory){
     const result={...event.payload};
-    result.messages=result.messages.map(message=>message.role==='system'?{...message,content:Array.isArray(message.content)?[...message.content,{type:'text',text:context.prompt()}]:message.content+'\n\n'+context.prompt()}:message);
     return JSON.parse(safeJson(result));
   }
   delegates=subagents(Type,async id=>{
@@ -163,7 +175,7 @@ async function configure(config) {
     });
     await childLoader.reload();
     const child=await sdk.createAgentSession({cwd:root,agentDir:config.state,authStorage,modelRegistry,settingsManager:childSettings,model:modelRegistry.find('termux-ide',config.model),thinkingLevel:reasoning?reasoningLevel:'off',
-      tools:[...allowedTools].filter(name=>['read','ls','find','grep','ide_status','ide_logs','ui_context','ui_logs','ui_files'].includes(name)),customTools:[...ideDefinitions(Type,ide,true).filter(t=>allowedTools.has(t.name)),...uiDefinitions(Type,ide,true,config.pageKind)],resourceLoader:childLoader,sessionManager:sdk.SessionManager.inMemory(root)});
+      tools:[...allowedTools].sort().filter(name=>['read','ls','find','grep','ide_status','ide_logs','ui_context','ui_logs','ui_files'].includes(name)),customTools:[...ideDefinitions(Type,ide,true).filter(t=>allowedTools.has(t.name)),...uiDefinitions(Type,ide,true,config.pageKind)],resourceLoader:childLoader,sessionManager:sdk.SessionManager.inMemory(root)});
     const owned=child.session;
     attachContext(owned,childMemory,undefined,()=>{});
     const owner={id,request:()=>{if(++requests>8)throw new Error('子 Agent 已达到八次模型请求上限');}};

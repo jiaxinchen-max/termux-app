@@ -1,5 +1,7 @@
 import {AsyncLocalStorage} from 'node:async_hooks';
 import {randomUUID} from 'node:crypto';
+import {attemptMetrics,usageIdentity,usageCapabilities,refusesUsage} from './request-metrics.mjs';
+const capabilities=usageCapabilities();
 import {thinkingBudget,correctionContext} from './reasoning-budget.mjs';
 
 // Scoped to one provider attempt, including concurrent read-only agents.
@@ -7,11 +9,19 @@ const requestScope=new AsyncLocalStorage();
 const requestOwner=new AsyncLocalStorage();
 export const withRequestOwner=(owner,run)=>requestOwner.run(owner,run);
 /** Isolated maintenance calls need HTTP status/Retry-After without joining a main attempt. */
-export async function withResponseMetadata(run){
-  const metadata={};
-  const response=await requestScope.run(metadata,run);
-  await metadata.details;
-  return {response,metadata};
+export async function withResponseMetadata(run,{model,options={},onMetrics=()=>{},purpose='summary'}={}){
+  const request_id=randomUUID(),identity=usageIdentity(model,options);let downgraded=false;
+  for(let attempt=0;;attempt++){
+    const metadata={omitUsage:capabilities.omit(identity),metrics:attemptMetrics({request_id,attempt,purpose})};
+    const response=await requestScope.run(metadata,run);
+    await metadata.details;
+    metadata.cancelled=!!options.signal?.aborted;
+    onMetrics(metadata.metrics.finish(metadata.cancelled?'aborted':response.stopReason??'error'));
+    if(!downgraded&&!metadata.omitUsage&&response.stopReason==='error'&&refusesUsage(response,metadata)){
+      capabilities.refuse(identity);downgraded=true;options.onCompatibilityRetry?.();continue;
+    }
+    return {response,metadata};
+  }
 }
 async function errorCode(response){
   const reader=response.clone().body?.getReader();if(!reader)return '';
@@ -37,6 +47,22 @@ export function deadline(seconds,expire){
  * The private dispatcher disables Undici's separate connect/header/body deadlines.
  */
 export function unlimitedRequests(OpenAI,dispatcher){
+  // Observe the client's already-parsed stream. The pinned SDK still owns SSE parsing.
+  const post=OpenAI.prototype.post;
+  if(typeof post==='function')OpenAI.prototype.post=function(path,options){
+    const metadata=requestScope.getStore();
+    if(!metadata||path!=='/chat/completions'||!options?.body?.stream)return post.call(this,path,options);
+    const body={...options.body};
+    if(metadata.omitUsage)delete body.stream_options;
+    else body.stream_options={...body.stream_options,include_usage:true};
+    const request=post.call(this,path,{...options,body}),withResponse=request.withResponse.bind(request);
+    request.withResponse=async()=>{
+      const result=await withResponse(),source=result.data;
+      if(!source?.[Symbol.asyncIterator])throw new Error('OpenAI SDK 流适配接口已变化');
+      return {...result,data:{async *[Symbol.asyncIterator](){for await(const chunk of source){if(!options.signal?.aborted)metadata.metrics?.chunk(chunk);yield chunk;}}}};
+    };
+    return request;
+  };
   const original=OpenAI.prototype.fetchWithTimeout;
   if(typeof original!=='function')throw new Error('OpenAI SDK 超时适配接口已变化');
   OpenAI.prototype.fetchWithTimeout=function(url,init,ms,controller){
@@ -63,6 +89,12 @@ export function retryDelay(retry,headers={},random=Math.random,wallNow=Date.now(
     if(Number.isFinite(value)&&value>=0&&value<=Number.MAX_SAFE_INTEGER)delay=Math.max(delay,value);
   }
   return delay;
+}
+export function explicitContextOverflow(message,metadata={}){
+  const text=String(message?.errorMessage??''),status=metadata.status;
+  return !metadata.cancelled&&(!status||[400,413,422].includes(status))&&message?.stopReason==='error'&&
+    /context_length_exceeded|context.{0,25}(?:exceed|too long|limit)|maximum.{0,20}(?:context|input).{0,20}(?:length|tokens)|prompt.{0,20}(?:long|exceed)|too many tokens|input.{0,25}(?:exceed|too long)/i.test(text)&&
+    !/unsupported|unknown parameter|unrecognized parameter|invalid (?:parameter|value)|insufficient_quota|quota_exceeded/i.test(text);
 }
 export function retryDecision(message,metadata={}){
   if(metadata.cancelled)return {retry:false,reason:'已停止'};
@@ -94,10 +126,11 @@ function addUsage(total,usage){
 }
 
 /** One logical SDK response, many abortable attempts. SDK alone parses SSE and executes tools. */
-export function recoveringTransport(transport,createStream,{seconds=0,onState=()=>{},onRequest=()=>{},sleep=retrySleep,random=Math.random,isOverflow=()=>false,reasoning=()=>({seconds:0,task:{corrections:0}}),budgetFactory=thinkingBudget}={}){
+export function recoveringTransport(transport,createStream,{seconds=0,onState=()=>{},onRequest=()=>{},sleep=retrySleep,random=Math.random,isOverflow=()=>false,reasoning=()=>({seconds:0,task:{corrections:0}}),budgetFactory=thinkingBudget,onMetrics=()=>{},onOverflow=()=>{}}={}){
   return(model,context,options={})=>{
     const output=createStream(),request_id=randomUUID(),usage={},owner=requestOwner.getStore();let started=false,last;
-    let activeController,budget,exhausted=false,corrected=false,networkRetries=0,currentContext=context;
+    let activeController,budget,exhausted=false,corrected=false,downgraded=false,networkRetries=0,currentContext=context;
+    const identity=usageIdentity(model,options);
     const state=event=>onState(event,owner);
     const failure=(error,reason='error')=>({...last,role:'assistant',api:model.api,provider:model.provider,model:model.id,content:last?.content||[],timestamp:Date.now(),stopReason:reason,errorMessage:String(error?.message||error),usage:last?.usage||{}});
     // Keep failed-attempt accounting separate: SDK uses the final input usage to
@@ -111,7 +144,7 @@ export function recoveringTransport(transport,createStream,{seconds=0,onState=()
         budget=newBudget();
         for(let attempt=0;;attempt++){
           if(options.signal?.aborted){final(failure('已停止','aborted'),'error');return;}
-          const metadata={};let terminal;
+          const metadata={omitUsage:capabilities.omit(identity),metrics:attemptMetrics({request_id,attempt,purpose:owner?'subagent':'main'})};let terminal;
           state({type:'request_state',phase:'attempt',request_id,attempt,correction:corrected?1:0});
           activeController=new AbortController();
           const signal=options.signal?AbortSignal.any([options.signal,activeController.signal]):activeController.signal;
@@ -119,6 +152,7 @@ export function recoveringTransport(transport,createStream,{seconds=0,onState=()
           try{
             const stream=requestScope.run(metadata,()=>once(model,currentContext,{...options,signal,maxRetries:0}));
             for await(const event of stream){
+              if(!options.signal?.aborted&&!exhausted)metadata.metrics.event(event);
               if(event.type==='error'||event.type==='done'){terminal=event;last=event.message??event.error;break;}
               if(options.signal?.aborted||exhausted)continue;
               budget.observe(event);
@@ -135,6 +169,7 @@ export function recoveringTransport(transport,createStream,{seconds=0,onState=()
           finally{budget.pause();activeController=undefined;}
           await metadata.details;
           metadata.cancelled=!!options.signal?.aborted;
+          onMetrics(metadata.metrics.finish(metadata.cancelled?'aborted':exhausted?'correcting':last?.stopReason??'error'),owner);
           if(metadata.cancelled){final({...last,stopReason:'aborted',errorMessage:'已停止'},'error');return;}
           if(exhausted){
             addUsage(usage,last?.usage);
@@ -150,8 +185,14 @@ export function recoveringTransport(transport,createStream,{seconds=0,onState=()
             currentContext=correctionContext(context);last=undefined;networkRetries=0;
             budget.dispose();exhausted=false;budget=newBudget();continue;
           }
-          if(terminal?.type==='done'){final(last,'done');return;}
-          const decision=isOverflow(last,model)?{retry:false}:retryDecision(last,metadata);
+          if(terminal?.type==='done'){last={...last,providerInputTokens:metadata.metrics.value.input_tokens};final(last,'done');return;}
+          const overflow=isOverflow(last,model);
+          if(overflow&&explicitContextOverflow(last,metadata))onOverflow({type:'context_overflow',request_id,attempt},owner);
+          if(!overflow&&!downgraded&&!metadata.omitUsage&&refusesUsage(last,metadata)){
+            capabilities.refuse(identity);downgraded=true;addUsage(usage,last?.usage);last=undefined;
+            state({type:'request_state',phase:'waiting',request_id,attempt,retry:++networkRetries,delay_ms:0,reason:'服务不支持流式用量，移除可选字段后重试'});continue;
+          }
+          const decision=overflow?{retry:false}:retryDecision(last,metadata);
           if(!decision.retry){final(last,'error');return;}
           addUsage(usage,last.usage);last=undefined;
           const retry=++networkRetries,delay_ms=retryDelay(retry,metadata.headers,random);

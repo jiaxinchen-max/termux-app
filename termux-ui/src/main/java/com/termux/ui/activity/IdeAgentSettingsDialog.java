@@ -119,7 +119,7 @@ final class IdeAgentSettingsDialog {
             request=fetching;button.setEnabled(false);status.setText(R.string.ide_agent_models_fetching);
             new Thread(()->{
                 List<String> found=null;String failure=null;
-                try{found=fetching.fetch();}catch(InterruptedException stopped){return;}catch(Exception e){failure=e.getMessage();}
+                try{if(!automatic&&current.configured())IdeAgentClient.refreshModelMetadata(context,current);found=fetching.fetch();}catch(InterruptedException stopped){return;}catch(Exception e){failure=e.getMessage();}
                 List<String> result=found;String error=failure;
                 main.post(()->{
                     if(closed||version!=generation)return;request=null;button.setEnabled(true);

@@ -22,6 +22,13 @@ public final class IdeAgentClient implements AutoCloseable {
         List<IdeAgentClient> snapshot; synchronized(clients){snapshot=new ArrayList<>(clients);}
         for(IdeAgentClient client:snapshot)if(client.testSettings==null&&IdeAgentSettings.file(context).getBaseFile().equals(IdeAgentSettings.file(client.context).getBaseFile()))client.close();
     }
+    /** The manual model-directory refresh also invalidates verified context metadata. */
+    public static void refreshModelMetadata(Context context,IdeAgentSettings configured)throws Exception {
+        List<IdeAgentContextResolver> resolvers=new ArrayList<>();
+        resolvers.add(new IdeAgentContextResolver(new File(context.getNoBackupFilesDir(),"ide-agent")));
+        synchronized(clients){for(IdeAgentClient client:clients)resolvers.add(client.contextResolver);}
+        for(IdeAgentContextResolver resolver:resolvers)for(String model:configured.models)resolver.invalidate(configured.withModel(model));
+    }
     public interface HostTools {
         String guide();
         default List<String> tools(){return null;}
@@ -59,7 +66,9 @@ public final class IdeAgentClient implements AutoCloseable {
     private String lastPrompt = "";
     private boolean interrupted,maintenanceOnly,maintenanceInterrupted;
     private volatile String contextInfo="下一次请求前将估算上下文用量";
-    public String contextInfo(){return contextInfo;}
+    private final IdeAgentRequestMetrics requestMetrics=new IdeAgentRequestMetrics();
+    private volatile long contextPreparationMillis=-1;
+    public synchronized String contextInfo(){return contextInfo+(contextPreparationMillis<0?"":"\n窗口准备 "+contextPreparationMillis+" ms")+(requestMetrics.detail().isEmpty()?"":"\n"+requestMetrics.detail());}
     private volatile boolean incompleteResponse;
     private volatile boolean persistenceFailed;
     private final CountDownLatch stopped = new CountDownLatch(1);
@@ -188,7 +197,7 @@ public final class IdeAgentClient implements AutoCloseable {
             if(!id.equals(requestId)){
                 if(!requestId.isEmpty())retiredRequests.add(requestId);
                 while(retiredRequests.size()>64)retiredRequests.remove(retiredRequests.iterator().next());
-                requestId=id;requestAttempt=-1;requestOpen=true;requestTranscript=transcript.toString();chat.beginRequest();
+                requestMetrics.begin(id);requestId=id;requestAttempt=-1;requestOpen=true;requestTranscript=transcript.toString();chat.beginRequest();
             }
             if(!requestOpen||attempt<=requestAttempt)return;
             if(requestAttempt>=0)resetRequest();
@@ -213,18 +222,19 @@ public final class IdeAgentClient implements AutoCloseable {
         status("读取模型上下文窗口");
         IdeAgentModelDiscovery discovery=new IdeAgentModelDiscovery(context,settings.baseUrl,settings.apiKey,settings.apiTimeoutSeconds);
         modelDiscovery=discovery;
+        long started=android.os.SystemClock.elapsedRealtime();
         try{
             if(closed)throw new InterruptedException();
             return contextResolver.resolve(settings,()->discovery.fetchContextWindow(settings.model));
-        }finally{discovery.close();modelDiscovery=null;}
+        }finally{contextPreparationMillis=android.os.SystemClock.elapsedRealtime()-started;discovery.close();modelDiscovery=null;}
     }
     private synchronized void applyContext(IdeAgentContextResolver.Resolution result){
         if(closed)return;
         activeSettings=result.settings;contextWindowSource=result.source;
         String state=result.source+":"+result.settings.contextWindow;
         if(!state.equals(lastWindowState)){
-            if(!"detected".equals(result.source))append("系统","本次未读取到模型窗口，使用"+("cached".equals(result.source)?"最近验证缓存":"连接设置")+"："+result.settings.contextWindow+" token；下次发送前会重新探测");
-            else if(!lastWindowState.isEmpty()&&!lastWindowState.startsWith("detected:"))append("系统","已重新读取模型窗口："+result.settings.contextWindow+" token");
+            if("configured".equals(result.source))append("系统","未读取到模型窗口，使用连接设置："+result.settings.contextWindow+" token；探测失败后冷却 30 秒");
+            else if("detected".equals(result.source)&&!lastWindowState.isEmpty()&&!lastWindowState.startsWith("detected:"))append("系统","已重新读取模型窗口："+result.settings.contextWindow+" token");
             lastWindowState=state;
         }
     }
@@ -308,6 +318,10 @@ public final class IdeAgentClient implements AutoCloseable {
         }
         switch(event.getString("type")) {
             case "request_state":requestState(event);break;
+            case "request_metrics":synchronized(this){if(requestOpen&&requestMetrics.record(event))changed();}break;
+            case "context_overflow":
+                if(activeSettings!=null)contextResolver.invalidate(activeSettings);
+                break;
             case "ready":
                 if(event.optInt("protocol")!=1)throw new IOException("Agent 协议不匹配");
                 synchronized(this){
@@ -344,7 +358,7 @@ public final class IdeAgentClient implements AutoCloseable {
             case "plan": plan=event.getJSONArray("steps");persist(running?"running":"idle",false);changed();break;
             case "context_usage":
                 String windowSource=event.optString("windowSource",contextWindowSource);
-                contextInfo="上下文约 "+event.optInt("tokens")+" token（"+("calibrated".equals(event.optString("source"))?"用量校准估算":"本地估算")+"），整理阈值 "+event.optInt("trigger")+"，模型窗口 "+event.optInt("window")+"，窗口来源："+("detected".equals(windowSource)?"模型接口":"cached".equals(windowSource)?"最近验证缓存（本次未读到）":"连接设置（本次未读到）");changed();break;
+                contextInfo="上下文约 "+event.optInt("tokens")+" token（"+("calibrated".equals(event.optString("source"))?"用量校准估算":"本地估算")+"），整理阈值 "+event.optInt("trigger")+"，模型窗口 "+event.optInt("window")+"，窗口来源："+("detected".equals(windowSource)?"模型接口":"cached".equals(windowSource)?"已验证缓存":"连接设置");changed();break;
             case "context_compaction":synchronized(this){
                 String value=redact(event.optString("text")),phase=event.optString("phase");
                 boolean active="start".equals(phase)||"progress".equals(phase)||"recovering".equals(phase);
