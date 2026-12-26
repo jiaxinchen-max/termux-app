@@ -30,7 +30,13 @@ public class ComponentIndexParserTest {
 
         assertEquals(2, index.getSchemaVersion());
         assertFalse(Instant.parse(index.getGeneratedAt()).isAfter(Instant.now()));
-        assertEquals(85, index.getComponents().size());
+        assertEquals(81, index.getComponents().size());
+        for (String obsolete : new String[]{"rootfs_debian13_hangover_pdb2_minimal",
+                "rootfs_prefix_hangover_pdb2", "rootfs_prefix_wine10_wow64",
+                "rootfs_prefix_proton11_wow64"}) {
+            assertFalse("obsolete component must not be offered or bundled: " + obsolete,
+                index.find(obsolete).isPresent());
+        }
         ComponentDescriptor image = index.find("rootfs_ubuntu2604_hangover_pdb2_minimal").get();
         assertEquals(ComponentType.IMAGE_FS, image.getType());
         assertTrue(image.isBase());

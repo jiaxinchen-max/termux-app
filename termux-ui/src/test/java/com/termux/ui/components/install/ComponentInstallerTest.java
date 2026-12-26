@@ -285,7 +285,7 @@ public class ComponentInstallerTest {
         byte[] payload = {0x28, (byte) 0xb5, 0x2f, (byte) 0xfd, 0x20, 0x00, 0x01, 0x00, 0x00};
         Files.write(archive.toPath(), payload);
         String image = com.termux.ui.wine.runtime.RootfsSetupRecipe.IMAGE_COMPONENT;
-        String name = "rootfs-debian13-hangover-pdb2-minimal-v1.tar.zst";
+        String name = "rootfs-ubuntu2604-hangover-pdb2-minimal-v1.tar.zst";
         ComponentTask task = ComponentTask.queued("image-1", image, 1,
                 "https://example.invalid/" + name, archive.length(), sha256(archive))
             .transition(ComponentTaskState.VERIFIED, archive.length(), "", "", "", "");
