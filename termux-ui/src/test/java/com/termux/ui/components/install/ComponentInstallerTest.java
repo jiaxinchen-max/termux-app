@@ -34,7 +34,7 @@ public class ComponentInstallerTest {
     @Rule
     public final TemporaryFolder temporaryFolder = new TemporaryFolder();
 
-    @Test public void vortekActivationGateSurvivesUnrelatedInvalidProfileAndProtectsActiveConsumerOnRetry() throws Exception {
+    @Test public void vortekReplacementStopsConsumerAndRetriesARealForceStopFailure() throws Exception {
         Fixture fixture = fixture();
         com.termux.ui.data.GameStoragePaths paths = new com.termux.ui.data.GameStoragePaths(fixture.root);
         com.termux.ui.wine.data.FileRuntimeProfileRepository profiles =
@@ -52,9 +52,14 @@ public class ComponentInstallerTest {
         try (OutputStream output = new FileOutputStream(record)) { data.store(output, null); }
         String id = com.termux.ui.wine.domain.VortekComponents.ID;
         java.util.List<File> publications = new java.util.ArrayList<>();
+        java.util.List<String> stopped = new java.util.ArrayList<>();
+        boolean[] stopFails = {false};
         com.termux.ui.api.LocalGamesHost host = new com.termux.ui.api.LocalGamesHost() {
             public boolean isRuntimeAvailable() { return true; }
-            public void forceStopRuntimeProcesses(java.util.List<String> scopes) { }
+            public void forceStopRuntimeProcesses(java.util.List<String> scopes) throws com.termux.ui.api.LaunchHostException {
+                stopped.addAll(scopes);
+                if (stopFails[0]) throw new com.termux.ui.api.LaunchHostException("runtime_force_stop_failed", true, null);
+            }
         };
         fixture.installer.setRuntimeComponentActivator(new RuntimeComponentActivator() {
             @Override public void beforeReplace(ComponentTask task) throws IOException {
@@ -83,17 +88,18 @@ public class ComponentInstallerTest {
         ComponentTask second = ComponentTask.queued("second", id, 1, first.getUrl(), archive.length(), sha256(archive))
             .transition(ComponentTaskState.VERIFIED, archive.length(), "", "", "", "");
         fixture.repository.save(second);
+        stopFails[0] = true;
         try { fixture.installer.install(second, archive, com.termux.ui.components.DownloadControl.CONTINUE,
-                ComponentInstallListener.NONE, true); fail("active consumer must prevent publication"); }
-        catch (IOException expected) { assertEquals("component_in_use_stop_session:" + id, expected.getMessage()); }
+                ComponentInstallListener.NONE, true); fail("failed force stop must prevent publication"); }
+        catch (IOException expected) { assertEquals("runtime_force_stop_failed", expected.getMessage()); }
+        assertEquals(com.termux.ui.wine.domain.LaunchTaskState.CANCELLED, launches.find("active").get().getState());
+        assertTrue(stopped.contains(new File(paths.getLaunchSpecsDirectory(), "active.launchspec").getAbsolutePath()));
         assertEquals(1, publications.size());
         com.termux.ui.wine.domain.OpenGLComponents.validatePayload(installed.getDirectory(), id);
         assertEquals(installed.getDirectory(), fixture.installer.findActive(id).get().getDirectory());
         assertEquals(ComponentTaskState.FAILED, fixture.repository.find("second").get().getState());
 
-        launches.save(new com.termux.ui.wine.runtime.LaunchTaskStateMachine().apply(active,
-            new com.termux.ui.wine.domain.LaunchEvent("active", 1, com.termux.ui.wine.domain.LaunchTaskState.CANCELLED,
-                com.termux.ui.wine.domain.LaunchStage.COMPLETE, 100, 2, -1, null, "", false, "", "")));
+        stopFails[0] = false;
         ComponentTask retry = ComponentTask.queued("retry", id, 1, first.getUrl(), archive.length(), sha256(archive))
             .transition(ComponentTaskState.VERIFIED, archive.length(), "", "", "", "");
         fixture.repository.save(retry);

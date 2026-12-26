@@ -6,8 +6,6 @@ import com.termux.ui.components.install.ComponentMaintenance;
 import com.termux.ui.data.*;
 import com.termux.ui.domain.*;
 import com.termux.ui.wine.data.FileRuntimeProfileRepository;
-import com.termux.ui.wine.data.FileLaunchTaskRepository;
-import com.termux.ui.wine.domain.LaunchTask;
 import com.termux.ui.wine.runtime.RuntimeEditingStop;
 import java.io.File;
 import java.util.ArrayList;
@@ -28,17 +26,7 @@ public final class ComponentMutationStop {
         List<String> consumers = new ArrayList<>();
         for (String profileId : profiles.listProfileIds())
             if (profiles.componentReferences(profileId).contains(id)) consumers.add(profileId);
-        for (String profileId : consumers) {
-            if (com.termux.ui.wine.domain.OpenGLComponents.contains(id)) {
-                for (LaunchTask launch : new FileLaunchTaskRepository(paths.getLaunchTasksDirectory()).list()) {
-                    if (profileId.equals(launch.getGameId()) && (!launch.getState().isTerminal() ||
-                        (launch.getPid() > 0 && host.isProcessAlive(launch.getPid()))))
-                        throw new java.io.IOException("component_in_use_stop_session:" + id);
-                }
-                if (com.termux.ui.wine.api.ActiveWineInstallation.find(files, profileId) != null)
-                    throw new java.io.IOException("runtime_installation_busy");
-            } else RuntimeEditingStop.game(files, host, profileId);
-        }
+        for (String profileId : consumers) RuntimeEditingStop.game(files, host, profileId);
         FileCustomComponentInstallTaskRepository tasks = new FileCustomComponentInstallTaskRepository(
             paths.getCustomComponentInstallTasksDirectory());
         List<String> scopes = new ArrayList<>();

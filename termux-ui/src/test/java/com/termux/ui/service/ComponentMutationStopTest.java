@@ -31,20 +31,23 @@ public class ComponentMutationStopTest {
         catch (java.io.IOException expected) { assertTrue(expected.getMessage().contains("zink_selection_invalid")); }
     }
 
-    @Test public void invalidLaunchSettingsCannotHideAnActiveVortekConsumer() throws Exception {
+    @Test public void invalidLaunchSettingsDoNotPreventStoppingAnActiveVortekConsumer() throws Exception {
         File files = temp.newFolder();
         GameStoragePaths paths = new GameStoragePaths(files);
         RuntimeProfile profile = profile("vortek-game", "glibc_wine_10.0", VortekComponents.ID,
             GameRuntimeBackendType.GLIBC_TERMUX_BOX);
-        saveWithInvalidZink(paths, profile);
-        new com.termux.ui.wine.data.FileLaunchTaskRepository(paths.getLaunchTasksDirectory())
-            .save(LaunchTask.queued("active", profile.getId(), System.currentTimeMillis()));
+        File record = saveWithInvalidZink(paths, profile);
+        byte[] before = java.nio.file.Files.readAllBytes(record.toPath());
+        com.termux.ui.wine.data.FileLaunchTaskRepository launches =
+            new com.termux.ui.wine.data.FileLaunchTaskRepository(paths.getLaunchTasksDirectory());
+        launches.save(LaunchTask.queued("active", profile.getId(), System.currentTimeMillis()));
         List<String> stopped = new ArrayList<>();
-        try { ComponentMutationStop.stop(files, host(stopped), VortekComponents.ID); fail(); }
-        catch (java.io.IOException expected) {
-            assertEquals("component_in_use_stop_session:" + VortekComponents.ID, expected.getMessage());
-        }
-        assertTrue(stopped.isEmpty());
+        ComponentMutationStop.stop(files, host(stopped), VortekComponents.ID);
+        assertTrue(stopped.contains(new File(paths.getLaunchSpecsDirectory(), "active.launchspec").getAbsolutePath()));
+        assertTrue(stopped.contains(paths.getContainerPrefixDirectory(profile.getContainerId(),
+            profile.getRuntimeBackendType(), profile.getWinePackage()).getAbsolutePath()));
+        assertEquals(LaunchTaskState.CANCELLED, launches.find("active").get().getState());
+        assertArrayEquals(before, java.nio.file.Files.readAllBytes(record.toPath()));
     }
 
     @Test public void relatedWineStillStopsItsConsumerWithInvalidLaunchSettings() throws Exception {
@@ -93,6 +96,68 @@ public class ComponentMutationStopTest {
                 profile.getRuntimeBackendType(), profile.getWinePackage()).getAbsolutePath());
             assertEquals(wine, !wine.startsWith("rootfs_hangover_"), prefixStopped);
         }
+    }
+
+    @Test public void terminalReusedPidDoesNotBlockReplacementOrRewriteTask() throws Exception {
+        File files = temp.newFolder(); GameStoragePaths paths = new GameStoragePaths(files);
+        RuntimeProfile profile = profile("vortek-game", "glibc_wine_10.0", VortekComponents.ID,
+            GameRuntimeBackendType.GLIBC_TERMUX_BOX);
+        new FileRuntimeProfileRepository(paths.getProfilesDirectory()).save(profile);
+        cancelled(paths, profile.getId(), 22066);
+        File record = new File(paths.getLaunchTasksDirectory(), "cancelled.properties");
+        byte[] before = java.nio.file.Files.readAllBytes(record.toPath());
+        List<String> stopped = new ArrayList<>();
+        ComponentMutationStop.stop(files, new LocalGamesHost() {
+            public boolean isRuntimeAvailable() { return true; }
+            public boolean isProcessAlive(long pid) { fail("historical pid is not a session identity"); return true; }
+            public void forceStopRuntimeProcesses(List<String> scopes) { stopped.addAll(scopes); }
+        }, VortekComponents.ID);
+        assertTrue(stopped.contains(new File(paths.getLaunchSpecsDirectory(), "cancelled.launchspec").getAbsolutePath()));
+        assertFalse(stopped.isEmpty());
+        assertArrayEquals(before, java.nio.file.Files.readAllBytes(record.toPath()));
+    }
+
+    @Test public void terminalTaskWithNoRecordedPidStillStopsItsDetachedSession() throws Exception {
+        File files = temp.newFolder(); GameStoragePaths paths = new GameStoragePaths(files);
+        RuntimeProfile profile = profile("vortek-game", "glibc_wine_10.0", VortekComponents.ID,
+            GameRuntimeBackendType.GLIBC_TERMUX_BOX);
+        new FileRuntimeProfileRepository(paths.getProfilesDirectory()).save(profile);
+        cancelled(paths, profile.getId(), -1);
+        List<String> stopped = new ArrayList<>();
+        ComponentMutationStop.stop(files, host(stopped), VortekComponents.ID);
+        assertTrue(stopped.contains(new File(paths.getLaunchSpecsDirectory(), "cancelled.launchspec").getAbsolutePath()));
+        assertTrue(stopped.contains(paths.getContainerPrefixDirectory(profile.getContainerId(),
+            profile.getRuntimeBackendType(), profile.getWinePackage()).getAbsolutePath()));
+    }
+
+    @Test public void forceStopFailureBlocksReplacementAndNextAttemptRetries() throws Exception {
+        File files = temp.newFolder(); GameStoragePaths paths = new GameStoragePaths(files);
+        RuntimeProfile profile = profile("zink-game", "glibc_wine_10.0", "native-turnip-mesa-27.0.0-20261129-r1",
+            GameRuntimeBackendType.GLIBC_TERMUX_BOX);
+        new FileRuntimeProfileRepository(paths.getProfilesDirectory()).save(profile);
+        cancelled(paths, profile.getId(), 22066);
+        List<List<String>> stopped = new ArrayList<>();
+        LocalGamesHost host = new LocalGamesHost() {
+            public boolean isRuntimeAvailable() { return true; }
+            public void forceStopRuntimeProcesses(List<String> scopes) throws com.termux.ui.api.LaunchHostException {
+                stopped.add(new ArrayList<>(scopes));
+                if (stopped.size() == 1) throw new com.termux.ui.api.LaunchHostException("runtime_force_stop_failed", true, null);
+            }
+        };
+        assertEquals("runtime_force_stop_failed", assertThrows(java.io.IOException.class,
+            () -> ComponentMutationStop.stop(files, host, ZinkComponents.DEFAULT_ID)).getMessage());
+        assertEquals(1, stopped.size());
+        ComponentMutationStop.stop(files, host, ZinkComponents.DEFAULT_ID);
+        assertEquals(3, stopped.size());
+        assertEquals(stopped.get(0), stopped.get(1));
+        assertTrue(stopped.get(1).contains(new File(paths.getLaunchSpecsDirectory(), "cancelled.launchspec").getAbsolutePath()));
+        assertTrue(stopped.get(2).contains(new File(files, "usr/glibc/components/" + ZinkComponents.DEFAULT_ID).getAbsolutePath()));
+    }
+
+    private static void cancelled(GameStoragePaths paths, String gameId, long pid) throws Exception {
+        LaunchTask queued = LaunchTask.queued("cancelled", gameId, 1);
+        new com.termux.ui.wine.data.FileLaunchTaskRepository(paths.getLaunchTasksDirectory()).save(
+            queued.transition(LaunchTaskState.CANCELLED, LaunchStage.COMPLETE, 100, pid, null, "", false, ""));
     }
 
     private static LocalGamesHost host(List<String> stopped) {
@@ -162,23 +227,34 @@ public class ComponentMutationStopTest {
             profile.getRuntimeBackendType(), profile.getWinePackage()).getAbsolutePath()));
     }
 
-    @Test public void versionedOpenGLMaintenanceRequiresStoppingConsumerBeforeAnyMutation() throws Exception {
-        File files=temp.newFolder();GameStoragePaths paths=new GameStoragePaths(files);
-        RuntimeProfile profile=new RuntimeProfile("game","glibc_wine_10.0",OpenGLComponents.CLIENTS.get(0),
-            OpenGLComponents.WINED3D.get(0),"pulseaudio","1280x720","INTERMEDIATE",Collections.emptyMap(),
-            "xinput",com.termux.ui.domain.LaunchExecutionMode.APP_SHELL,Collections.emptyMap(),
-            GameRuntimeBackendType.GLIBC_TERMUX_BOX,"","container");
-        new FileRuntimeProfileRepository(paths.getProfilesDirectory()).save(profile);
-        new com.termux.ui.wine.data.FileLaunchTaskRepository(paths.getLaunchTasksDirectory())
-            .save(LaunchTask.queued("launch","game",System.currentTimeMillis()));
-        List<String> stopped=new ArrayList<>();
-        LocalGamesHost host=new LocalGamesHost(){public boolean isRuntimeAvailable(){return true;}
-            public void forceStopRuntimeProcesses(List<String> scopes){stopped.addAll(scopes);}};
-        for(String id:new String[]{profile.getGraphicsDriver(),profile.getDxWrapper(),OpenGLComponents.DEFAULT_HOST}){
-            try{ComponentMutationStop.stop(files,host,id);fail();}
-            catch(java.io.IOException expected){assertEquals("component_in_use_stop_session:"+id,expected.getMessage());}
+    @Test public void versionedOpenGLMaintenanceStopsConsumerBeforeComponentCleanup() throws Exception {
+        for (String id : new String[]{OpenGLComponents.CLIENTS.get(0), OpenGLComponents.WINED3D.get(0),
+                OpenGLComponents.DEFAULT_HOST}) {
+            File files = temp.newFolder(); GameStoragePaths paths = new GameStoragePaths(files);
+            RuntimeProfile profile = new RuntimeProfile("game", "glibc_wine_10.0", OpenGLComponents.CLIENTS.get(0),
+                OpenGLComponents.WINED3D.get(0), "pulseaudio", "1280x720", "INTERMEDIATE", Collections.emptyMap(),
+                "xinput", com.termux.ui.domain.LaunchExecutionMode.APP_SHELL, Collections.emptyMap(),
+                GameRuntimeBackendType.GLIBC_TERMUX_BOX, "", "container");
+            new FileRuntimeProfileRepository(paths.getProfilesDirectory()).save(profile);
+            com.termux.ui.wine.data.FileLaunchTaskRepository launches =
+                new com.termux.ui.wine.data.FileLaunchTaskRepository(paths.getLaunchTasksDirectory());
+            LaunchTask queued = LaunchTask.queued("launch", "game", System.currentTimeMillis());
+            launches.save(queued.withFirstFrame(queued.getStartedAt())
+                .transition(LaunchTaskState.RUNNING, LaunchStage.RUNNING, 100, 1234, null, "", false, ""));
+            List<List<String>> stopped = new ArrayList<>();
+            ComponentMutationStop.stop(files, new LocalGamesHost() {
+                public boolean isRuntimeAvailable() { return true; }
+                public void forceStopRuntimeProcesses(List<String> scopes) {
+                    try { assertEquals(LaunchTaskState.CANCELLED, launches.find("launch").get().getState()); }
+                    catch (java.io.IOException error) { throw new AssertionError(error); }
+                    assertTrue(new File(paths.getRuntimeDirectory(), "edit-cancel/launch").isFile());
+                    stopped.add(new ArrayList<>(scopes));
+                }
+            }, id);
+            assertEquals(id, 2, stopped.size());
+            assertTrue(stopped.get(0).contains(new File(paths.getLaunchSpecsDirectory(), "launch.launchspec").getAbsolutePath()));
+            assertTrue(stopped.get(1).contains(new File(files, "usr/glibc/components/" + id).getAbsolutePath()));
         }
-        assertTrue(stopped.isEmpty());
     }
 
     @Test public void wineUninstallStopsOrphanPrefixProcessesWithoutAGameProfile() throws Exception {
