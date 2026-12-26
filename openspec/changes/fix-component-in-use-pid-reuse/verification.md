@@ -15,7 +15,7 @@ OpenGL 组件维护已统一复用 RuntimeEditingStop.game，先取消关联启�
 - 共 79 个测试，0 失败、0 错误、0 跳过。
 - 本地 Gradle :app:assembleDebug 通过；ARM64、原签名、无 android:testOnly、ZIP 完整性、zipalign、组件索引与源码一致均通过；最终 DEX 不含旧的 component_in_use_stop_session: 拒绝字符串。
 
-APK 大小 59,801,746 字节，SHA-256 为 `8f441d04adfa9fa40d8760c2134a7d9091f4b0f16c4bfaa5255a705c441e208b`。已对上传链接执行匿名完整 GET：HTTP 200，MIME 为 application/vnd.android.package-archive，59,801,746 字节与 SHA-256 完全匹配。远端 Git 提交核对结果在交付时记录。
+APK 大小 59,801,746 字节，SHA-256 为 `8f441d04adfa9fa40d8760c2134a7d9091f4b0f16c4bfaa5255a705c441e208b`。已对上传链接执行匿名完整 GET：HTTP 200，MIME 为 application/vnd.android.package-archive，59,801,746 字节与 SHA-256 完全匹配。实现提交 `3ad99df902e4292501fdb5de51f419de55bf46c0` 已推送至 `master-x11-submodule-tmp` 并通过 ls-remote 核对，未推送原生子模块。
 
 ## 验证限制
 
