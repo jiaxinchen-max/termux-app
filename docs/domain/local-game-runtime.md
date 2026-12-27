@@ -1,5 +1,7 @@
 # Local Game Runtime Domain
 
+建议将游戏解压到 App 内部存储，运行更快。
+
 ## 概念
 
 - Game：用户可识别的本地游戏资产，引用外部目录和主 EXE。

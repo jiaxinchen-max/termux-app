@@ -431,21 +431,28 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
         watchedDirectory = null;
     }
 
-    /** Ordinary files have read-only details; import appears only after content inspection. */
+    /** Inspect before showing a dialog so private Windows programs import without a prompt. */
     private void showFileDetails(File file) {
         if (destroyed || operating || importing) return;
         dismissFileInspection();
-        String details = getString(R.string.local_game_file_details_body,
-            Formatter.formatShortFileSize(this, Math.max(0, file.length())),
-            DateFormat.getDateTimeInstance().format(new Date(file.lastModified())));
         GameRuntimeBackendType backend = selectedImportBackend();
-        AlertDialog dialog = new FrostedDialogBuilder(this)
-            .setTitle(file.getName())
-            .setMessage(details)
-            .setNegativeButton(android.R.string.ok, null)
-            .setPositiveButton(importLabel(backend),
-                (closed, which) -> importConfiguration(file, backend))
-            .create();
+        inspectWindowsProgram(file, executable -> {
+            if (executable) {
+                importConfiguration(file, backend);
+                return;
+            }
+            String details = getString(R.string.local_game_file_details_body,
+                Formatter.formatShortFileSize(this, Math.max(0, file.length())),
+                DateFormat.getDateTimeInstance().format(new Date(file.lastModified())));
+            showFileInspectionDialog(new FrostedDialogBuilder(this)
+                .setTitle(file.getName())
+                .setMessage(details)
+                .setNegativeButton(android.R.string.ok, null)
+                .create());
+        });
+    }
+
+    private void showFileInspectionDialog(AlertDialog dialog) {
         activeFileDetails = dialog;
         dialog.setOnDismissListener(closed -> {
             if (activeFileDetails == dialog) {
@@ -454,13 +461,6 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
             }
         });
         showBrowserDialog(dialog);
-        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setVisibility(View.GONE);
-        inspectWindowsProgram(file, executable -> {
-            if (!executable || activeFileDetails != dialog || !dialog.isShowing()) return;
-            dialog.setMessage(details + "\n\n" + getString(R.string.local_game_file_details_c_drive_tip));
-            dialog.getButton(DialogInterface.BUTTON_NEGATIVE).setText(android.R.string.cancel);
-            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setVisibility(View.VISIBLE);
-        });
     }
 
     private boolean isWindowsProgram(File file) {
@@ -891,9 +891,22 @@ public final class GameFileManagerActivity extends AppUiActivity implements com.
     }
 
     private void importConfiguration(File file, GameRuntimeBackendType backend) {
-        if (isWithin(sharedStorageRoot, file)) {
-            ensureSharedStoragePermission(() -> importConfigurationReady(file, backend));
-        } else importConfigurationReady(file, backend);
+        if (destroyed || importing || operating) return;
+        dismissFileInspection();
+        if (isWithin(filesRoot, file)) {
+            importConfigurationReady(file, backend);
+            return;
+        }
+        showFileInspectionDialog(new FrostedDialogBuilder(this)
+            .setTitle(file.getName())
+            .setMessage(R.string.local_game_import_external_storage_hint)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(importLabel(backend), (closed, which) -> {
+                if (isWithin(sharedStorageRoot, file)) {
+                    ensureSharedStoragePermission(() -> importConfigurationReady(file, backend));
+                } else importConfigurationReady(file, backend);
+            })
+            .create());
     }
 
     private void importConfigurationReady(File file, GameRuntimeBackendType backend) {

@@ -8,6 +8,7 @@
     <string name="ide_designer_system_preparing">正在准备只读预览…</string>
     <string name="ide_designer_system_error">暂时无法预览这些资源：\n%1$s</string>
     <string name="local_game_file_details_body">大小：%1$s\n修改时间：%2$s</string>
+    <string name="local_game_import_external_storage_hint">建议将游戏解压到 App 内部存储，运行更快。</string>
     <string name="browser_not_windows_program">该文件不是可读取的 Windows 程序，可能在选择后已发生变化。</string>
     <string name="wine_cdrive_title">C 盘备份</string>
     <string name="wine_cdrive_completed">C 盘操作完成</string>
