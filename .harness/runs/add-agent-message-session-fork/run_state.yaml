@@ -1,0 +1,20 @@
+change_id: add-agent-message-session-fork
+stage: ReadyForAcceptance_WithDeviceVerificationLimitation
+planning: Approved_User_批准
+planning_review: Approved_DirectSelfReview_NotIndependent
+implementation: Implemented
+verification:
+  planning_structure: Passed_9Files_7Requirements_15Scenarios_YamlAndApprovalBoundaries
+  java: Passed_91_Final_NoFailuresOrSkips
+  node: Passed_144_Final_NoFailuresOrSkips
+  sdk_mock_http: Passed_RealPinnedSDK_ZeroCreationRequests_OneNextPrompt_NoToolReplay
+  emulator_ui: NotRun_AdbInstallOver5MinutesAndReadOnlyHealthTimeout
+  emulator_node: Passed_17_ARM64Bionic_InstalledSDK
+  apk: Passed_LocalARM64_OriginalSigner_NoTestOnly_AnonymousFullDownload
+  strict_harness: Unavailable_MissingBootstrapVerifierAndCLI
+product_acceptance: Pending
+product_document_consistency: Pending
+git_commit: Authorized_Pending
+git_push: Authorized_Pending
+installation: NotAuthorized_NotPerformed
+archive: NotAuthorized_NotPerformed

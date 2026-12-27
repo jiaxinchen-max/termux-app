@@ -24,6 +24,9 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
     private final Set<String> expanded=new HashSet<>(),collapsedThinking=new HashSet<>();
     private final Map<String,Long> stableIds=new HashMap<>();
     private final Map<String,IdeAgentChat.Message> currentMessages=new HashMap<>();
+    private java.util.function.Consumer<IdeAgentChat.ForkPoint> fork;
+    private java.util.function.BooleanSupplier canFork=()->false;
+    private static final int COPY_MESSAGE=0x6167656e,FORK_MESSAGE=0x6167656f;
     private IdeAgentMarkdown markdown;
     private Document document;
     private Request pending;
@@ -52,7 +55,7 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
     }
     private static final class Document {
         final IdeAgentChat.Source source;final IdeAgentMarkdown markdown;
-        List<IdeAgentChat.Message> history;boolean contentPrepared,initialized,latest=true;int first,end;
+        List<IdeAgentChat.Message> history;boolean contentPrepared,initialized,refreshed,latest=true;int first,end;
         List<Item> rows=Collections.emptyList();
         final Map<String,Prepared> prepared=new HashMap<>();
         Document(IdeAgentChat.Source source,IdeAgentMarkdown markdown){this.source=source;this.markdown=markdown;}
@@ -61,7 +64,7 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
         final IdeAgentChat.Message message;final boolean open;final List<Item> rows;
         Prepared(IdeAgentChat.Message message,boolean open,List<Item> rows){this.message=message;this.open=open;this.rows=rows;}
         boolean matches(IdeAgentChat.Message value,boolean expanded){return open==expanded&&message.streaming==value.streaming
-            &&message.role.equals(value.role)&&message.title.equals(value.title)&&message.text.equals(value.text)&&message.images.equals(value.images)&&Objects.equals(message.code,value.code);}
+            &&message.role.equals(value.role)&&message.title.equals(value.title)&&message.text.equals(value.text)&&message.images.equals(value.images)&&Objects.equals(message.code,value.code)&&Objects.equals(message.forkPoint,value.forkPoint);}
     }
     private static final class Request {
         final Document document;final List<IdeAgentChat.Message> live;final Set<String> expanded,collapsed;
@@ -79,7 +82,7 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
             id=message.id;this.message=message;this.text=text;this.images=images;this.expanded=expanded;
         }
         boolean same(Item other){return expanded==other.expanded&&message.text.equals(other.message.text)&&message.images.equals(other.message.images)&&message.streaming==other.message.streaming
-            &&message.role.equals(other.message.role)&&message.title.equals(other.message.title)&&Objects.equals(message.code,other.message.code);}
+            &&message.role.equals(other.message.role)&&message.title.equals(other.message.title)&&Objects.equals(message.code,other.message.code)&&Objects.equals(message.forkPoint,other.message.forkPoint);}
     }
     IdeAgentChatView(Context context,Runnable changed){
         super(context);this.changed=changed;setId(R.id.ide_agent_transcript);setPadding(dp(3),dp(4),dp(3),dp(8));
@@ -97,10 +100,15 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
         show(null,Collections.emptyList());
     }
     void introduction(CharSequence value){introduction=value.toString();request();}
+    void forks(java.util.function.BooleanSupplier enabled,java.util.function.Consumer<IdeAgentChat.ForkPoint> action){canFork=enabled;fork=action;}
     void show(IdeAgentChat.Source source,List<IdeAgentChat.Message> messages){
         if(closed)return;live=messages;
         if(document==null||document.source!=source){
             Document old=document;
+            if(old!=null&&source!=null&&old.source!=null&&source.conversation.equals(old.source.conversation)){
+                Document next=new Document(source,markdown);next.rows=adapter.items;next.first=windowStart;next.end=windowEnd;next.latest=latestWindow;next.initialized=true;next.contentPrepared=true;next.refreshed=true;document=next;
+                request();return;
+            }
             markdown=new IdeAgentMarkdown(new TextView(getContext()),changed,source==null?null:source.project,source==null?null:source.conversation);
             document=new Document(source,markdown);expanded.clear();collapsedThinking.clear();stableIds.clear();currentMessages.clear();
             paging=false;latestWindow=true;windowStart=windowEnd=requestedMove=0;
@@ -217,7 +225,10 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
                 currentMessages.clear();for(Item row:rows)currentMessages.put(row.message.id,row.message);
                 windowStart=first;windowEnd=end;latestWindow=latest;paging=false;
                 adapter.items=rows;diff.dispatchUpdatesTo(adapter);
-                if(moved&&anchorId!=null)for(int i=0;i<rows.size();i++)if(anchorId.equals(rows.get(i).id)){layout.scrollToPositionWithOffset(i,offset);break;}
+                boolean restored=false;
+                if(anchorId!=null)for(int i=0;i<rows.size();i++)if(anchorId.equals(rows.get(i).id)){if(moved||doc.refreshed)layout.scrollToPositionWithOffset(i,offset);restored=true;break;}
+                if(!follow&&!restored&&visible>=0&&!rows.isEmpty())layout.scrollToPositionWithOffset(Math.min(visible,rows.size()-1),offset);
+                doc.refreshed=false;
                 changed.run();
             });
     }
@@ -247,17 +258,28 @@ final class IdeAgentChatView extends RecyclerView implements AutoCloseable {
                     if(item.expanded){expanded.remove(id);collapsedThinking.add(id);}else{expanded.add(id);collapsedThinking.remove(id);}request();
                 }
             });
+            bubble.setOnLongClickListener(this::messageMenu);label.setOnLongClickListener(this::messageMenu);previews.setOnLongClickListener(this::messageMenu);
             body.setCustomSelectionActionModeCallback(new ActionMode.Callback(){
-                public boolean onCreateActionMode(ActionMode mode,Menu menu){menu.add(0,0x6167656e,0,R.string.ide_agent_copy_message);return true;}
-                public boolean onPrepareActionMode(ActionMode mode,Menu menu){return false;}
+                public boolean onCreateActionMode(ActionMode mode,Menu menu){menu.add(0,COPY_MESSAGE,0,R.string.ide_agent_copy_message);updateFork(menu);return true;}
+                public boolean onPrepareActionMode(ActionMode mode,Menu menu){updateFork(menu);return true;}
+                private void updateFork(Menu menu){menu.removeItem(FORK_MESSAGE);if(forkable())menu.add(0,FORK_MESSAGE,1,R.string.ide_agent_fork_message);}
                 public boolean onActionItemClicked(ActionMode mode,MenuItem action){
-                    if(action.getItemId()!=0x6167656e||item==null)return false;
+                    if(item==null)return false;
                     IdeAgentChat.Message message=currentMessages.get(item.message.id);
                     if(message==null)return false;
+                    if(action.getItemId()==FORK_MESSAGE){if(forkable())fork.accept(message.forkPoint);mode.finish();return true;}
+                    if(action.getItemId()!=COPY_MESSAGE)return false;
                     ((android.content.ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Agent",message.text));mode.finish();return true;
                 }
                 public void onDestroyActionMode(ActionMode mode){}
             });
+        }
+        boolean forkable(){IdeAgentChat.Message message=item==null?null:currentMessages.get(item.message.id);return fork!=null&&canFork.getAsBoolean()&&message!=null&&message.forkPoint!=null&&!message.streaming&&!message.error;}
+        boolean messageMenu(View anchor){
+            if(!forkable())return false;
+            androidx.appcompat.widget.PopupMenu menu=new androidx.appcompat.widget.PopupMenu(new androidx.appcompat.view.ContextThemeWrapper(getContext(),R.style.ThemeOverlay_TermuxLocalGames_IdePopup),anchor);
+            menu.getMenu().add(0,FORK_MESSAGE,0,R.string.ide_agent_fork_message).setOnMenuItemClickListener(action->{if(forkable())fork.accept(currentMessages.get(item.message.id).forkPoint);return true;});
+            menu.show();return true;
         }
         void bind(Item value){
             Item before=item;boolean reuse=before!=null&&before.id.equals(value.id)&&owner==markdown;

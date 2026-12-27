@@ -1,0 +1,42 @@
+{
+  "source": "read-only emulator statistics and checked-out implementation",
+  "collected_date_utc": "2026-12-27",
+  "baseline_commit": "13c4007d58459e1b4d0f99c4dd86813c7f29b6c9",
+  "session_id": "6b1677ed-1ba1-423f-9dfe-c1136d801921",
+  "compaction": {
+    "time": "2026-12-27T14:35:53.437Z",
+    "reason": "screenshots",
+    "before_estimated_tokens": 508088,
+    "after_estimated_tokens": 44298,
+    "summary_chars": 1276,
+    "summary_text_estimated_tokens": 1124,
+    "summary_message_estimated_tokens": 1225,
+    "snapshot_estimated_tokens": 19488,
+    "recent_messages": 14,
+    "recent_estimated_tokens": 15884,
+    "recent_images": 2,
+    "estimated_tokens_per_image": 4096
+  },
+  "snapshot_sections": {
+    "environment_and_header_estimated_tokens": 1251,
+    "toolchain_guide_estimated_tokens": 7216,
+    "project_instructions_estimated_tokens": 6952,
+    "project_memory_estimated_tokens": 4000
+  },
+  "duplicate_candidates": {
+    "identical_long_lines": 45,
+    "estimated_duplicate_text_tokens": 6384,
+    "note": "行级候选统计不等于完整章节安全去重收益；实施后需另测。"
+  },
+  "first_subsequent_provider_request": {
+    "purpose": "main",
+    "input_tokens": 21643,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "limitations": [
+    "本地估算、实际供应商输入与不同包装层的分项不能当作同一精确分词口径。",
+    "未记录原始消息、规则内容、思考正文、工具参数、图片或认证信息。",
+    "当前仅有基线，无本次优化后的收益或功能验证。"
+  ]
+}

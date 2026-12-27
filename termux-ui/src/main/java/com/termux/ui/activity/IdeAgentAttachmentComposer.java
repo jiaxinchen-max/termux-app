@@ -30,6 +30,7 @@ final class IdeAgentAttachmentComposer implements AutoCloseable {
     boolean importing(){return draft!=null&&(draft.busy||draft.pdf!=null);}
     IdeAgentAttachments.Message message(String text)throws Exception{if(importing())throw new java.io.IOException("附件仍在导入，请稍候");return IdeAgentAttachments.message(draft.conversation,text,draft.entries());}
     void sent(){draft.sent();}
+    void discard(){if(draft!=null)draft.discardDraft();}
     private void registerPicker(){
         Activity activity=activity(context);if(!(activity instanceof ComponentActivity))return;
         IdeAgentAttachments.Draft target=draft;Context app=context.getApplicationContext();

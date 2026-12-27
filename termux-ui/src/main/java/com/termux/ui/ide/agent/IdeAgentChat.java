@@ -45,17 +45,31 @@ public final class IdeAgentChat {
         }
         return text.toString();
     }
+    public static final class ForkPoint {
+        public final String conversationId,journal,entryId;public final long length;
+        public ForkPoint(String conversationId,String journal,long length,String entryId){this.conversationId=conversationId;this.journal=journal;this.length=length;this.entryId=entryId;}
+        @Override public boolean equals(Object other){if(!(other instanceof ForkPoint))return false;ForkPoint p=(ForkPoint)other;return conversationId.equals(p.conversationId)&&journal.equals(p.journal)&&length==p.length&&entryId.equals(p.entryId);}
+        @Override public int hashCode(){return Objects.hash(conversationId,journal,length,entryId);}
+    }
+    public static final class Snapshot {
+        public final Source history;public final List<Message> live;
+        Snapshot(Source history,List<Message> live){this.history=history;this.live=live;}
+    }
     public static final class Message {
         public final String id,role,title,text;public final boolean error,streaming;public final List<String> images;public final CodePreview code;
+        public final ForkPoint forkPoint;
         public Message(String id,String role,String title,String text,boolean error){this(id,role,title,text,error,false);}
         public Message(String id,String role,String title,String text,boolean error,boolean streaming){this(id,role,title,text,error,streaming,Collections.emptyList());}
         public Message(String id,String role,String title,String text,boolean error,boolean streaming,List<String> images){this(id,role,title,text,error,streaming,images,null);}
-        private Message(String id,String role,String title,String text,boolean error,boolean streaming,List<String> images,CodePreview code){this.images=Collections.unmodifiableList(new ArrayList<>(images));this.id=id;this.role=role;this.title=title;this.text=text;this.error=error;this.streaming=streaming;this.code=code;}
+        private Message(String id,String role,String title,String text,boolean error,boolean streaming,List<String> images,CodePreview code){this(id,role,title,text,error,streaming,images,code,null);}
+        private Message(String id,String role,String title,String text,boolean error,boolean streaming,List<String> images,CodePreview code,ForkPoint forkPoint){this.images=Collections.unmodifiableList(new ArrayList<>(images));this.id=id;this.role=role;this.title=title;this.text=text;this.error=error;this.streaming=streaming;this.code=code;this.forkPoint=forkPoint;}
+        Message forkable(ForkPoint point){return new Message(id,role,title,text,error,streaming,images,code,point);}
     }
     /** Captured before a new prompt can append to the journal, preventing history/live duplication. */
     public static final class Source {
         public final File project,conversation;
         private final File journal;private final long length;private final String fallback,pending;private final boolean oversized;
+        private boolean currentFormat,readFailed;
         public Source(File conversation,String fallback,String pending){this(conversation,fallback,pending,null);}
         public Source(File conversation,String fallback,String pending,File project){
             this.conversation=conversation;this.project=project;
@@ -93,7 +107,7 @@ public final class IdeAgentChat {
                     line.write(buffer,start,n-start);
                 }
                 if(line.size()>0){Entry e=entry(line.toByteArray(),offset);if(e!=null){entries.put(e.id,e);leaf=e.id;}}
-            }catch(IOException unavailable){tail.add(new Message("history-error",SYSTEM,"错误","历史消息读取失败，请重新打开会话重试。",true));}
+            }catch(IOException unavailable){readFailed=true;tail.add(new Message("history-error",SYSTEM,"错误","历史消息读取失败，请重新打开会话重试。",true));}
             List<Entry> chain=new ArrayList<>();Set<String> seen=new HashSet<>();String lastUser="";
             while(leaf!=null&&!leaf.isEmpty()&&seen.add(leaf)){
                 Entry e=entries.get(leaf);if(e==null)break;if(e.count>0)chain.add(e);leaf=e.parent;
@@ -121,9 +135,12 @@ public final class IdeAgentChat {
             return index;
         }
         private Entry entry(byte[] bytes,long offset){
-            try{JSONObject value=new JSONObject(new String(bytes,StandardCharsets.UTF_8));if(value.optString("id").isEmpty())return null;return new Entry(offset,bytes.length,value,decode(value,false).size());}
-            catch(org.json.JSONException incomplete){return null;}
+            try{JSONObject value=new JSONObject(new String(bytes,StandardCharsets.UTF_8));
+                if("session".equals(value.optString("type"))){currentFormat=offset==0&&value.optInt("version")==3&&project!=null&&project.getPath().equals(value.optString("cwd"));return null;}
+                if(value.optString("id").isEmpty())return null;return new Entry(offset,bytes.length,value,decode(value,false).size());}
+            catch(org.json.JSONException incomplete){readFailed=true;return null;}
         }
+        public synchronized boolean durable(){indexed();return currentFormat&&!readFailed&&journal!=null&&length>0&&!java.nio.file.Files.isSymbolicLink(journal.toPath())&&!java.nio.file.Files.isSymbolicLink(journal.getParentFile().toPath());}
         private List<Message> load(Entry entry){
             try(RandomAccessFile input=new RandomAccessFile(journal,"r")){input.seek(entry.offset);byte[] bytes=new byte[entry.bytes];input.readFully(bytes);return decode(new JSONObject(new String(bytes,StandardCharsets.UTF_8)),true);}
             catch(IOException|org.json.JSONException unavailable){return Collections.emptyList();}
@@ -173,6 +190,13 @@ public final class IdeAgentChat {
                     }
                 }
             Collections.reverse(out);
+            if(currentFormat&&!readFailed&&journal!=null&&message!=null&&"message".equals(entry.optString("type"))){
+                boolean safe=USER.equals(message.optString("role"));
+                if(ASSISTANT.equals(message.optString("role"))&&"stop".equals(message.optString("stopReason"))&&!message.optBoolean("reasoningBudgetExhausted")&&message.optString("errorMessage").isEmpty()){
+                    safe=true;JSONArray blocks=message.optJSONArray("content");if(blocks!=null)for(int i=0;i<blocks.length();i++)if(blocks.optJSONObject(i)!=null&&"toolCall".equals(blocks.optJSONObject(i).optString("type")))safe=false;
+                }
+                if(safe)for(int i=0;i<out.size();i++){Message row=out.get(i);if((USER.equals(row.role)||ASSISTANT.equals(row.role))&&!row.error)out.set(i,row.forkable(new ForkPoint(conversation.getName(),journal.getName(),length,leaf)));}
+            }
             return out;
         }
         private static String content(Object value){
@@ -198,6 +222,7 @@ public final class IdeAgentChat {
             private String part(Map<String,StringBuilder> fields,String key){return fields==null||!fields.containsKey(key)?null:fields.get(key).toString();}
         }
         private final Map<String,Code> codes=new HashMap<>();
+        public void clear(){messages.clear();codes.clear();length=requestStart=0;requestRow=null;contextProgress=null;}
         private int requestStart;private Mutable requestRow;
         /** Only the unfinished model request is replaced; prior tool results and images survive. */
         public void beginRequest(){

@@ -1,0 +1,10 @@
+schema: review_findings_v1
+change_id: optimize-agent-compacted-context-size
+review_type: Implementation
+reviewer: DirectSelfReview
+result: APPROVED_WITH_VERIFICATION_LIMITATIONS
+findings: []
+limitations:
+  - 未使用独立审查者；Harness严格工作流基础设施不可用。
+  - 新主APK未安装到用户设备，真实主界面与供应商效果待用户安装后验收。
+  - 规则节省量为本地估算与实际字节，不能直接等同于供应商token或时延收益。

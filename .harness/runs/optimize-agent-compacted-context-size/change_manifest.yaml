@@ -1,0 +1,50 @@
+change_id: optimize-agent-compacted-context-size
+baseline: 13c4007d58459e1b4d0f99c4dd86813c7f29b6c9
+stage: ReadyForAcceptance_WithMainUIVerificationPending
+approval:
+  planning: Approved_User_批准实施
+  implementation: Approved_User_批准实施
+  git: Approved_User_推送代码
+  installation: NotAuthorized_MainAPKManual
+  deployment: NotAuthorized
+  archive: NotAuthorized
+api_docs:
+  status: N/A
+  reason: 仅修改本地上下文构造、原文预算与既有统计展示，不新增或改变HTTP方法路径、认证、供应商请求或响应合同。
+product_docs:
+  status: Required
+  documents: [docs/product/android-development.md]
+  planned_knowledge: Agent规则去重边界、普通8K原文目标及截图例外、本地预估分项与上次主请求实际输入语义。
+  consistency:
+    status: Pending
+    evidence: .harness/runs/optimize-agent-compacted-context-size/product-consistency-evidence.json
+    findings: .harness/runs/optimize-agent-compacted-context-size/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable
+  policy_id: Unavailable_RepositoryPolicyMissing
+  scope: 计划涉及Agent上下文Node模块、Java统计展示和聚焦测试；不涉及权限、认证、签名、依赖、Manifest、组件库或原生模块。
+  impact: 新快照内容、普通整理保留原文目标和数字提示变化；不改原始会话日志、项目AGENTS或持久记忆。
+  rollback: 撤销本次实现并保留用户文件、原会话日志及当前检查点，不增加迁移或旧数据适配。
+  verification: 完全相同章节及作用域、工具批次、截图例外、数字分项、实际SDK请求、前缀和断点恢复回归。
+  approval: Approved_User_批准实施_SeparateApprovalIfProtectedPathDiscovered
+strict_gate:
+  status: Unavailable
+  reason: 缺少Harness引导与规则、strict verifier、OpenSpec CLI、基线specs和产品知识索引；直接检查不等于严格门禁通过。
+review:
+  status: Approved_DirectSelfReview_WithWorkflowLimitations
+  report: .harness/runs/optimize-agent-compacted-context-size/planning-review.md
+  findings: .harness/runs/optimize-agent-compacted-context-size/planning-review-findings.yaml
+remote_baseline:
+  status: Verified_LsRemoteAtPlanning
+  branch: master-x11-submodule-tmp
+  commit: 13c4007d58459e1b4d0f99c4dd86813c7f29b6c9
+  worktree: DetachedHEAD_ExistingDirtyChangesPreserved
+  recheck_before_implementation: Passed_LsRemote_13c4007d58459e1b4d0f99c4dd86813c7f29b6c9
+evidence:
+  baseline: .harness/runs/optimize-agent-compacted-context-size/baseline-evidence.json
+  comparison: .harness/runs/optimize-agent-compacted-context-size/size-comparison.json
+  sources: .harness/runs/optimize-agent-compacted-context-size/verified-source-hashes.json
+implementation_review:
+  status: Approved_DirectSelfReview_WithVerificationLimitations
+  report: .harness/runs/optimize-agent-compacted-context-size/code-review.md
+  findings: .harness/runs/optimize-agent-compacted-context-size/code-review-findings.yaml

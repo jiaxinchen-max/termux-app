@@ -1,0 +1,9 @@
+{
+  "unchanged_preexisting_modified_files": 10,
+  "shared_files": [
+    "termux-ui/src/main/java/com/termux/ui/ide/agent/IdeAgentClient.java",
+    "termux-ui/src/main/java/com/termux/ui/ide/agent/IdeAgentRuntime.java"
+  ],
+  "preexisting_fork_symbols_preserved": true,
+  "native_submodules_edited": false
+}

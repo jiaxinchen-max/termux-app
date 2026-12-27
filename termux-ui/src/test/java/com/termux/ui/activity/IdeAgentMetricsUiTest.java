@@ -35,12 +35,16 @@ public class IdeAgentMetricsUiTest {
                 };
                 IdeAgentPanel panel=new IdeAgentPanel(activity,host,()->{});root.addView(panel,new FrameLayout.LayoutParams(-1,-1));layout(root);
                 int children=panel.getChildCount(),height=status(panel).getHeight();String visible=status(panel).getText().toString();
+                event(client,new JSONObject().put("type","context_usage").put("tokens",44298).put("localTokens",44298).put("source","estimated")
+                    .put("breakdown",new JSONObject().put("summary",1225).put("rules",19488).put("recent",15884).put("fixed",7701)));
                 event(client,new JSONObject().put("type","request_state").put("phase","attempt").put("request_id","ui").put("attempt",0));
                 event(client,new JSONObject().put("type","request_metrics").put("request_id","ui").put("attempt",0).put("purpose","main").put("status","stop")
                     .put("input_tokens",100).put("output_tokens",20).put("cache_read_tokens",50).put("elapsed_ms",400).put("first_response_ms",100));
                 panel.changed();layout(root);
                 assertEquals(children,panel.getChildCount());assertEquals(height,status(panel).getHeight());assertEquals(visible,status(panel).getText().toString());
                 assertTrue(status(panel).getTooltipText().toString().contains("命中 50.0%"));assertTrue(status(panel).getContentDescription().toString().contains("首字 未产生正文"));
+                assertTrue(status(panel).getTooltipText().toString().contains("本地预估输入 44298"));assertTrue(status(panel).getTooltipText().toString().contains("摘要 1225"));
+                assertTrue(status(panel).getContentDescription().toString().contains("上次主请求实际输入 100"));
                 String tooltip=status(panel).getTooltipText().toString();panel.detach();root.removeAllViews();
                 IdeAgentPanel restored=new IdeAgentPanel(activity,host,()->{});root.addView(restored);layout(root);
                 assertEquals(tooltip,status(restored).getTooltipText().toString());restored.detach();

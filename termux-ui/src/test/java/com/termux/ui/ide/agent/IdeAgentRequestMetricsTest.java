@@ -61,6 +61,25 @@ public class IdeAgentRequestMetricsTest {
     private static void event(IdeAgentClient client,JSONObject value) throws Exception {
         java.lang.reflect.Method method=IdeAgentClient.class.getDeclaredMethod("event",JSONObject.class);method.setAccessible(true);method.invoke(client,value);
     }
+    @Test public void localViewAndLastProviderInputStaySeparateAndOldEventsCannotReplaceThem() throws Exception {
+        android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
+        IdeAgentClient client=new IdeAgentClient(context,temporary.newFolder("usage-project"),true,
+            new IdeAgentSettings("http://127.0.0.1:1/v1","fixture","fixture",0),temporary.newFolder("usage-state"));
+        client.running=true;
+        try {
+            event(client,new JSONObject().put("type","context_usage").put("tokens",44298).put("source","estimated").put("localTokens",44298)
+                .put("breakdown",new JSONObject().put("summary",1225).put("rules",19488).put("recent",15884).put("fixed",7701)));
+            event(client,new JSONObject().put("type","request_state").put("phase","attempt").put("request_id",ID).put("attempt",0));
+            event(client,metrics().put("type","request_metrics").put("input_tokens",21643).put("output_tokens",100));
+            String value=client.contextInfo();assertTrue(value.contains("本地预估输入 44298"));assertTrue(value.contains("摘要 1225"));assertTrue(value.contains("上次主请求实际输入 21643"));
+            for(String purpose:new String[]{"summary","subagent"})event(client,metrics().put("type","request_metrics").put("purpose",purpose).put("input_tokens",999));
+            event(client,new JSONObject().put("type","context_usage").put("request_id","outdated").put("attempt",0).put("tokens",999));
+            assertEquals(value,client.contextInfo());
+            event(client,new JSONObject().put("type","context_usage").put("tokens",400).put("localTokens",400).put("source","estimated")
+                .put("breakdown",new JSONObject().put("summary",0).put("rules",100).put("recent",200).put("fixed",100)));
+            value=client.contextInfo();assertTrue(value.contains("本地预估输入 400"));assertTrue(value.contains("上次主请求实际输入 21643"));assertFalse(value.contains("近期原文 15884"));
+        } finally {client.close();}
+    }
     @Test public void summaryAndChildDiagnosticsReachExportLogWithoutOwningMainUi() throws Exception {
         android.content.Context context=org.robolectric.RuntimeEnvironment.getApplication();
         IdeAgentClient client=new IdeAgentClient(context,temporary.newFolder("project"),true,

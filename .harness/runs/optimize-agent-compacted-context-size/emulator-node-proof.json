@@ -1,0 +1,9 @@
+{
+  "serial": "120.24.191.156:8055",
+  "owned_fixture": "/data/user/0/com.termux/files/home/.cache/agent-context-size-ebbac554ca63436a9a8496f52495df6a",
+  "stage": "/data/local/tmp/agent-context-size-ebbac554ca63436a9a8496f52495df6a",
+  "main_apk_installed": false,
+  "user_session_modified": false,
+  "exit_code": 0,
+  "stage_cleanup_exit_code": 0
+}

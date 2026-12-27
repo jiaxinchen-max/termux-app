@@ -21,7 +21,8 @@ public class IdeAgentProgressTest {
         ((IdeAgentContextResolver)cache.get(client)).resolve(client.settings(),()->131072);
     }
     @After public void close(){client.close();Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2));}
-    private void event(String type,String... fields)throws Exception {JSONObject value=new JSONObject().put("type",type);for(int i=0;i<fields.length;i+=2)value.put(fields[i],fields[i+1]);Method m=IdeAgentClient.class.getDeclaredMethod("event",JSONObject.class);m.setAccessible(true);m.invoke(client,value);}
+    private void event(String type,String... fields)throws Exception {JSONObject value=new JSONObject().put("type",type);for(int i=0;i<fields.length;i+=2)value.put(fields[i],fields[i+1]);event(value);}
+    private void event(JSONObject value)throws Exception {Method m=IdeAgentClient.class.getDeclaredMethod("event",JSONObject.class);m.setAccessible(true);m.invoke(client,value);}
     private void awaitMetadata()throws Exception {java.lang.reflect.Field field=IdeAgentClient.class.getDeclaredField("metadataWorker");field.setAccessible(true);((java.util.concurrent.ExecutorService)field.get(client)).submit(()->{}).get(5,java.util.concurrent.TimeUnit.SECONDS);}
     private void activity(String phase)throws Exception {event("activity","phase",phase);}
     private void advance(int seconds){Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(seconds));}
@@ -37,7 +38,7 @@ public class IdeAgentProgressTest {
         assertTrue(client.transcript().contains("已恢复并整理完成"));
     }
     @Test public void contextUsageAndCompletionAreVisibleWithoutAddingModelText()throws Exception {
-        event("context_usage","tokens","14000","trigger","32768","window","131072","source","estimated");
+        event(new JSONObject().put("type","context_usage").put("tokens",14000).put("trigger",32768).put("window",131072).put("source","estimated"));
         assertTrue(client.contextInfo().contains("14000"));assertTrue(client.contextInfo().contains("本地估算"));
         activity("thinking");assertEquals("正在思考",client.chatMessages().get(0).text);
         event("context_compaction","phase","start","text","正在整理会话上下文");assertTrue(client.status.contains("正在整理"));

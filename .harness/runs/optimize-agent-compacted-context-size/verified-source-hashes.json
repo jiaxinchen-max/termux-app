@@ -1,0 +1,14 @@
+{
+  "termux-ui/src/main/assets/ide/agent/context-guide.mjs": "ee291fc74d673c3af42743ece1bcd94bdd5987725fa93421a4e5af97cf8ab280",
+  "termux-ui/src/main/assets/ide/agent/context.mjs": "9e75743d3df1b1a00578bbc61c6e8a5f35b54d097f20cb5e80d433574e1a73e2",
+  "termux-ui/src/main/assets/ide/agent/context-window.mjs": "99e7c0f4d1759a0bce33e036d244dde5c96b8f853985ea64df6373d786c12bd5",
+  "termux-ui/src/main/java/com/termux/ui/ide/agent/IdeAgentContextUsage.java": "062b910c180ab15c7c7812a74298a3e650e7580d758a186e6df6cf5526975f27",
+  "termux-ui/src/main/java/com/termux/ui/ide/agent/IdeAgentClient.java": "579a4d4f6e65e76e272a188fa747433bc5c20311e880f01d656a4d23e029c45c",
+  "termux-ui/src/main/java/com/termux/ui/ide/agent/IdeAgentRequestMetrics.java": "325d1be88530a4f67bc6fb655d149e7a92eda4621d6d6f51902170a13013b016",
+  "termux-ui/src/main/java/com/termux/ui/ide/agent/IdeAgentRuntime.java": "41e74dddecc43914a4789b5f90d824d0dec9c35560550b71d665ca995942d546",
+  "tools/ide/agent/test-compacted-context-size.mjs": "b6f773d813cc4d5491627c903d18b469b344ebb911c493fb15ae0c6d5005581e",
+  "termux-ui/src/test/java/com/termux/ui/ide/agent/IdeAgentContextUsageTest.java": "5709db0559dfa8669909c8605b5cb0e52a6ddb9fb51945ed02be19405fec05ec",
+  "termux-ui/src/test/java/com/termux/ui/ide/agent/IdeAgentProgressTest.java": "f8c782aabb279f5b227eee88edfef4e264f5dd77591e423a327f4b8b8077df9a",
+  "termux-ui/src/test/java/com/termux/ui/ide/agent/IdeAgentRequestMetricsTest.java": "f96a41534629b419ab5e091fc4461188cef916c133618e94a27cf6f3361effcf",
+  "termux-ui/src/test/java/com/termux/ui/activity/IdeAgentMetricsUiTest.java": "211b018810b95accfc20cb99a12c2661b5b03b3cf9c1d637d3f2a6eaab777afa"
+}

@@ -1,0 +1,13 @@
+{
+  "change_id": "optimize-agent-compacted-context-size",
+  "checked_files": 10,
+  "chinese_planning_documents": 4,
+  "requirements": 5,
+  "scenarios": 14,
+  "yaml_files_parsed": 3,
+  "planning_structure": "passed",
+  "planning_review": "direct_self_review_not_independent",
+  "implementation": "not_started",
+  "strict_harness": "unavailable",
+  "functional_tests": "not_run_no_implementation"
+}

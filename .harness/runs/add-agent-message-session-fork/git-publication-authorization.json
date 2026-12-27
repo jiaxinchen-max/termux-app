@@ -1,0 +1,17 @@
+{
+  "authorized_by": "用户：推送代码",
+  "authorized_at": "2026-12-27T15:19:55.016589+00:00",
+  "branch": "master-x11-submodule-tmp",
+  "baseline": "13c4007d58459e1b4d0f99c4dd86813c7f29b6c9",
+  "scope": [
+    "add-agent-message-session-fork",
+    "optimize-agent-compacted-context-size"
+  ],
+  "commit": "Pending",
+  "push": "Pending",
+  "submodules": "Excluded",
+  "installation": "NotPerformed",
+  "deployment": "NotPerformed",
+  "archive": "NotPerformed",
+  "review": "ExistingDirectSelfReviews_WithDocumentedVerificationLimitations"
+}

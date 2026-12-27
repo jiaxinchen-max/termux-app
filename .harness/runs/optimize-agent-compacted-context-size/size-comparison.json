@@ -1,0 +1,26 @@
+{
+  "source": "read-only rule snapshot from emulator; no journal mutation",
+  "snapshotTime": "2026-12-26T14:56:13.374Z",
+  "removedExactSections": 7,
+  "rules": {
+    "beforeChars": 12482,
+    "afterChars": 7582,
+    "beforeEstimatedTokens": 14168,
+    "afterEstimatedTokens": 8888,
+    "beforeBytes": 24490,
+    "afterBytes": 15214
+  },
+  "realProviderSpeedMeasured": false,
+  "syntheticText": {
+    "originalMessages": 25,
+    "viewMessages": 9,
+    "beforeEstimatedTokens": 24969,
+    "afterEstimatedTokens": 7430,
+    "afterBreakdown": {
+      "summary": 131,
+      "rules": 0,
+      "recent": 7299,
+      "fixed": 4
+    }
+  }
+}

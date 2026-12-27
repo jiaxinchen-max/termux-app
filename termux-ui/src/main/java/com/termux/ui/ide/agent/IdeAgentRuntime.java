@@ -40,6 +40,10 @@ public final class IdeAgentRuntime {
         } catch (IOException error) { return false; }
     }
     public void cancel() { cancelled = true; File current = job; if (current != null) IdeSupervisor.stop(current); }
+    public File offlineForkScript()throws IOException {
+        if(!installed())throw new IOException("请先安装 Agent 引擎");
+        copyBridge();return new File(root,"session-fork.mjs");
+    }
     private void check() throws InterruptedException { if (cancelled || Thread.currentThread().isInterrupted()) throw new InterruptedException("已停止"); }
     public File prepare(Consumer<String> status) throws Exception {
         check(); Files.createDirectories(root.toPath());
@@ -107,7 +111,7 @@ public final class IdeAgentRuntime {
         }
     }
     private void copyBridge() throws IOException {
-        for(String name:Arrays.asList("bridge.mjs","tool-code.mjs","attachments.mjs","policy.mjs","context.mjs","context-window.mjs","context-snapshots.mjs","ide-tools.mjs","ui-tools.mjs","reasoning-budget.mjs","request-policy.mjs","request-metrics.mjs","request-prefix.mjs"))
+        for(String name:Arrays.asList("bridge.mjs","session-fork.mjs","tool-code.mjs","attachments.mjs","policy.mjs","context.mjs","context-guide.mjs","context-window.mjs","context-snapshots.mjs","ide-tools.mjs","ui-tools.mjs","reasoning-budget.mjs","request-policy.mjs","request-metrics.mjs","request-prefix.mjs"))
             try (InputStream input = context.getAssets().open("ide/agent/"+name)) {
                 java.nio.file.Path temp=Files.createTempFile(root.toPath(),".adapter-",".tmp");
                 try{Files.copy(input,temp,StandardCopyOption.REPLACE_EXISTING);Files.move(temp,new File(root,name).toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}

@@ -1,0 +1,45 @@
+change_id: add-agent-message-session-fork
+baseline: 13c4007d58459e1b4d0f99c4dd86813c7f29b6c9
+stage: ReadyForAcceptance_WithDeviceVerificationLimitation
+approval:
+  planning: Approved_User_批准
+  implementation: Approved_User_批准
+  git: Approved_User_推送代码
+  installation: NotAuthorized
+  deployment: NotAuthorized
+  archive: NotAuthorized
+api_docs:
+  status: N/A
+  reason: 仅增加本地Java与Node会话分支命令，不新增或改变HTTP接口、模型供应商协议或认证合同。
+product_docs:
+  status: Required
+  documents: [docs/product/android-development.md]
+  planned_knowledge: 历史消息分支入口、包含截点的复制语义、附件独立性、草稿确认、空闲限制、项目文件与执行权限边界。
+  consistency:
+    status: Pending
+    evidence: .harness/runs/add-agent-message-session-fork/product-consistency-evidence.json
+    findings: .harness/runs/add-agent-message-session-fork/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable
+  policy_id: Unavailable_RepositoryPolicyMissing
+  scope: 计划修改Agent Java、Node本地模块、字符串及聚焦测试；不改认证、权限、签名、依赖、原生模块与子模块。
+  impact: 增加新会话目录及本地active切换；保留源日志，不改项目文件或共享记忆。
+  rollback: 撤销本次实现并保留原会话及项目文件；不添加旧数据迁移或兼容层。
+  verification: 固定SDK父链与重开、事务异常、附件独立性、实际provider输入、Java和Node测试及模拟器独立夹具。
+  approval: Approved_User_批准_SeparateApprovalIfProtectedPathDiscovered
+strict_gate:
+  status: Unavailable
+  reason: 仓库缺少Harness引导文件、规则、strict verifier、OpenSpec CLI与基线specs；只能直接核对规划与后续聚焦验证。
+review:
+  status: Approved_DirectSelfReview_WithWorkflowLimitations
+  report: .harness/runs/add-agent-message-session-fork/planning-review.md
+  findings: .harness/runs/add-agent-message-session-fork/planning-review-findings.yaml
+remote_baseline:
+  status: Verified_AtInvestigationStart
+  branch: master-x11-submodule-tmp
+  commit: 13c4007d58459e1b4d0f99c4dd86813c7f29b6c9
+  recheck_before_implementation: Passed_LsRemote_13c4007d58459e1b4d0f99c4dd86813c7f29b6c9
+implementation_review:
+  status: Approved_DirectSelfReview_WithVerificationLimitations
+  report: .harness/runs/add-agent-message-session-fork/code-review.md
+  findings: .harness/runs/add-agent-message-session-fork/code-review-findings.yaml

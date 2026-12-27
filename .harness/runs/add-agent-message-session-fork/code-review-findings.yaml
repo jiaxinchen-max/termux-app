@@ -1,0 +1,10 @@
+schema: review_findings_v1
+change_id: add-agent-message-session-fork
+review_type: Implementation
+reviewer: DirectSelfReview
+result: APPROVED_WITH_VERIFICATION_LIMITATIONS
+findings: []
+limitations:
+  - 未使用独立审查者。
+  - 仓库缺少Harness引导、严格验证脚本、OpenSpec CLI与基线specs。
+  - 主APK未安装，实际主应用完整成功分支、旋转提交边界及手工长会话交互待验收。

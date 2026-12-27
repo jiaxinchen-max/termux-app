@@ -44,6 +44,7 @@ public final class IdeAgentStore {
     }
     private File metadata(String id)throws IOException{return new File(directory(id),"conversation.json");}
     public synchronized Conversation current(boolean fresh)throws Exception {
+      synchronized(IdeAgentStore.class){
         if(!fresh) {
             File pointer=new File(projectDirectory,"active");
             if(pointer.isFile())try{return load(read(pointer,128).trim());}catch(FileNotFoundException|NoSuchFileException ignored){}
@@ -51,6 +52,7 @@ public final class IdeAgentStore {
         long now=System.currentTimeMillis();String id=UUID.randomUUID().toString();
         JSONObject value=new JSONObject().put("schema",1).put("id",id).put("title","新对话").put("created",now).put("updated",now).put("turns",0).put("status","idle");
         write(metadata(id),value.toString());activate(id);return new Conversation(value,"");
+      }
     }
     public synchronized Conversation load(String id)throws Exception {
         JSONObject value=new JSONObject(read(metadata(id),512*1024));
@@ -62,7 +64,51 @@ public final class IdeAgentStore {
         if(dirs!=null)for(File dir:dirs)if(dir.isDirectory())try{Conversation c=new Conversation(loadMetadata(dir.getName()),"");if(c.turns>0)values.add(c);}catch(Exception invalid){/* A damaged entry never hides other history. */}
         values.sort((a,b)->Long.compare(b.updated,a.updated));return values;
     }
-    public synchronized void activate(String id)throws Exception {loadMetadata(id);write(new File(projectDirectory,"active"),id);}
+    public synchronized void activate(String id)throws Exception {synchronized(IdeAgentStore.class){loadMetadata(id);write(new File(projectDirectory,"active"),id);}}
+    public interface ForkWriter {void write(File source,File stage,String destinationId)throws Exception;}
+    /** The source lease spans validation/copy. Publish complete data before changing the pointer. */
+    public synchronized String fork(IdeAgentChat.ForkPoint point,ForkWriter writer,java.util.function.BooleanSupplier cancelled)throws Exception {
+        File source=directory(point.conversationId);
+        if(!source.isDirectory()||!point.journal.matches("[^/\\\\]+\\.jsonl")||point.length<=0||point.length>32L*1024*1024)throw new IOException("会话分支位置无效");
+        try(Lease sourceOwner=lease(point.conversationId)){
+            cleanForks();checkForkSource(point,cancelled);
+            String id=UUID.randomUUID().toString();File stage=inside(new File(conversations,".fork-"+id)),target=directory(id);boolean published=false,committed=false;
+            Files.createDirectory(stage.toPath());
+            try(Lease stageOwner=new Lease(new File(stage,"owner.lock"))){
+                    writer.write(source,stage,id);checkForkSource(point,cancelled);
+                    File resultFile=new File(stage,"fork-result.json");
+                    if(Files.isSymbolicLink(resultFile.toPath()))throw new IOException("会话分支结果无效");
+                    JSONObject result=new JSONObject(read(resultFile,2*1024*1024));
+                    File sdk=new File(stage,"sdk");File[] journals=sdk.listFiles(f->f.getName().endsWith(".jsonl"));
+                    if(Files.isSymbolicLink(sdk.toPath())||journals==null||journals.length!=1||Files.isSymbolicLink(journals[0].toPath())||!journals[0].isFile()||journals[0].length()==0||journals[0].length()>32L*1024*1024)throw new IOException("新会话日志无效");
+                    String transcript=result.getString("transcript"),prompt=result.getString("lastPrompt");int turns=result.getInt("turns");JSONArray plan=result.getJSONArray("plan");
+                    if(turns<=0||transcript.length()>TRANSCRIPT_LIMIT||prompt.length()>64000)throw new IOException("会话分支元数据无效");
+                    long now=System.currentTimeMillis();String title=loadMetadata(point.conversationId).getString("title"),suffix=" · 分支";
+                    title=title.substring(0,Math.min(120-suffix.length(),title.length()))+suffix;
+                    JSONObject value=new JSONObject().put("schema",1).put("id",id).put("title",title).put("manualTitle",true).put("created",now).put("updated",now)
+                        .put("turns",turns).put("status","idle").put("lastPrompt",prompt).put("plan",plan)
+                        .put("origin",new JSONObject().put("conversation",point.conversationId).put("journal",point.journal).put("entry",point.entryId));
+                    if(value.toString().getBytes(StandardCharsets.UTF_8).length>512*1024)throw new IOException("会话分支元数据超过大小限制");
+                    write(new File(stage,"transcript.txt"),transcript);write(new File(stage,"conversation.json"),value.toString());Files.delete(resultFile.toPath());
+                    synchronized(IdeAgentStore.class){
+                        checkForkSource(point,cancelled);
+                        Files.move(stage.toPath(),target.toPath(),StandardCopyOption.ATOMIC_MOVE);published=true;
+                        activate(id);committed=true;
+                    }
+                    return id;
+            }finally{if(!committed)deleteTree((published?target:stage).toPath());}
+        }
+    }
+    private void checkForkSource(IdeAgentChat.ForkPoint point,java.util.function.BooleanSupplier cancelled)throws Exception {
+        if(cancelled.getAsBoolean()||Thread.currentThread().isInterrupted())throw new InterruptedIOException("已取消创建会话");
+        File pointer=new File(projectDirectory,"active"),sdk=new File(directory(point.conversationId),"sdk"),journal=new File(sdk,point.journal);
+        if(!pointer.isFile()||!read(pointer,128).trim().equals(point.conversationId))throw new IOException("当前会话已切换");
+        if(Files.isSymbolicLink(sdk.toPath())||Files.isSymbolicLink(journal.toPath())||!journal.isFile()||journal.length()!=point.length)throw new IOException("会话记录已变化，请重新选择消息");
+    }
+    private void cleanForks()throws IOException {
+        File[] abandoned=conversations.listFiles(f->f.getName().matches("\\.fork-[a-f0-9-]{36}")&&!Files.isSymbolicLink(f.toPath())&&f.isDirectory());
+        if(abandoned!=null)for(File dir:abandoned)try(Lease owner=new Lease(new File(dir,"owner.lock"))){deleteTree(dir.toPath());}catch(IOException busy){/* Another creator retains its own staging lease. */}
+    }
     private JSONObject loadMetadata(String id)throws Exception{return new JSONObject(read(metadata(id),512*1024));}
     public synchronized void snapshot(String id,String transcript,String status,String prompt,boolean newTurn,JSONArray plan)throws Exception {
         JSONObject value=loadMetadata(id);

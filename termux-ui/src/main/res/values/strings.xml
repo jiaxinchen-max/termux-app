@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ide_agent_fork_message">从这里新建会话</string>
+    <string name="ide_agent_fork_progress">正在创建会话…</string>
+    <string name="ide_agent_fork_draft_note">清空未发送的草稿并切换到新会话？</string>
+    <string name="ide_agent_fork_discard">清空并切换</string>
     <string name="wine_shared_storage_unavailable">Shared storage G: is unavailable. The private Wine desktop can still run. Grant storage access and reopen the desktop to retry.</string>
     <string name="ide_designer_images_needed">Load designer resources to preview this content.</string>
     <string name="ide_designer_images_local_theme">Use system preview for these locally themed resources.</string>

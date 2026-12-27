@@ -19,9 +19,44 @@ import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class) @Config(sdk=28) @LooperMode(LooperMode.Mode.PAUSED)
 public class IdeAgentChatViewTest {
+    @Rule public org.junit.rules.TemporaryFolder temporary=new org.junit.rules.TemporaryFolder();
     private IdeAgentChatView chat;
     @Before public void create(){Context context=new ContextThemeWrapper(RuntimeEnvironment.getApplication(),R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);chat=new IdeAgentChatView(context,()->{});}
     @After public void close(){chat.close();}
+    private IdeAgentChat.Source history(boolean imageOnly)throws Exception {
+        java.io.File project=temporary.newFolder(),dir=new java.io.File(temporary.newFolder(),UUID.randomUUID().toString()),sdk=new java.io.File(dir,"sdk");assertTrue(sdk.mkdirs());
+        org.json.JSONObject content=new org.json.JSONObject().put("role","user").put("content","selected user text");
+        if(imageOnly){byte[] image={(byte)255,(byte)216,0,0,0,0,0,0};String name="images/"+"a".repeat(64)+".jpg";assertTrue(new java.io.File(dir,"images").mkdir());java.nio.file.Files.write(new java.io.File(dir,name).toPath(),image);content.put("content",new org.json.JSONArray().put(new org.json.JSONObject().put("type","image").put("mimeType","image/jpeg").put("data","").put("termuxImage",name)));}
+        String journal=new org.json.JSONObject().put("type","session").put("version",3).put("id",UUID.randomUUID().toString()).put("cwd",project.getPath())+"\n"+
+            new org.json.JSONObject().put("type","message").put("id","selected").put("parentId",org.json.JSONObject.NULL).put("message",content)+"\n";
+        java.nio.file.Files.write(new java.io.File(sdk,"history.jsonl").toPath(),journal.getBytes(java.nio.charset.StandardCharsets.UTF_8));return new IdeAgentChat.Source(dir,"",null,project);
+    }
+    @Test public void messageSelectionOffersForkWithExactIdentityAndPreservesCopy()throws Exception {
+        IdeAgentChat.Source source=history(false);java.util.concurrent.atomic.AtomicReference<IdeAgentChat.ForkPoint> selected=new java.util.concurrent.atomic.AtomicReference<>();boolean[] enabled={true};chat.forks(()->enabled[0],selected::set);
+        chat.show(source,Collections.emptyList());await(()->chat.getAdapter().getItemCount()==1&&chat.getChildCount()>0);
+        TextView body=chat.getChildAt(0).findViewById(R.id.ide_agent_message_body);ActionMode.Callback actions=body.getCustomSelectionActionModeCallback();MenuBuilder menu=new MenuBuilder(chat.getContext());actions.onCreateActionMode(new EmptyActionMode(),menu);
+        assertNotNull(menu.findItem(0x6167656e));MenuItem fork=menu.findItem(0x6167656f);assertNotNull(fork);assertEquals("从这里新建会话",fork.getTitle());assertTrue(actions.onActionItemClicked(new EmptyActionMode(),fork));
+        assertEquals("selected",selected.get().entryId);assertEquals(source.conversation.getName(),selected.get().conversationId);
+        actions.onActionItemClicked(new EmptyActionMode(),menu.findItem(0x6167656e));ClipboardManager copy=(ClipboardManager)chat.getContext().getSystemService(Context.CLIPBOARD_SERVICE);assertEquals("selected user text",copy.getPrimaryClip().getItemAt(0).getText().toString());
+        enabled[0]=false;actions.onPrepareActionMode(new EmptyActionMode(),menu);assertNull(menu.findItem(0x6167656f));assertNotNull(menu.findItem(0x6167656e));
+    }
+    @Test public void imageOnlyMessagesHaveForkActionWithoutLosingInteractivePreview()throws Exception {
+        IdeAgentChat.Source source=history(true);java.util.concurrent.atomic.AtomicReference<IdeAgentChat.ForkPoint> selected=new java.util.concurrent.atomic.AtomicReference<>();chat.forks(()->true,selected::set);chat.show(source,Collections.emptyList());await(()->chat.getAdapter().getItemCount()==1&&chat.getChildCount()>0);
+        TextView body=chat.getChildAt(0).findViewById(R.id.ide_agent_message_body),preview=chat.getChildAt(0).findViewById(R.id.ide_agent_message_images);assertEquals(View.GONE,body.getVisibility());assertTrue(preview.isLongClickable());assertTrue(((View)preview.getParent()).isLongClickable());
+        assertTrue(preview.getMovementMethod() instanceof android.text.method.LinkMovementMethod);assertTrue(((android.text.Spanned)preview.getText()).getSpans(0,preview.length(),android.text.style.ClickableSpan.class).length>0);
+        MenuBuilder menu=new MenuBuilder(chat.getContext());body.getCustomSelectionActionModeCallback().onCreateActionMode(new EmptyActionMode(),menu);MenuItem fork=menu.findItem(0x6167656f);assertNotNull(fork);body.getCustomSelectionActionModeCallback().onActionItemClicked(new EmptyActionMode(),fork);assertEquals("selected",selected.get().entryId);
+    }
+    @Test public void refreshingSameConversationKeepsHistoryAnchorAndRemovesLiveDuplicate()throws Exception {
+        IdeAgentChat.Source initial=history(false);java.io.File journal=new java.io.File(initial.conversation,"sdk/history.jsonl");StringBuilder rows=new StringBuilder();String parent="selected";
+        for(int i=0;i<99;i++){String id="h"+i;rows.append(new org.json.JSONObject().put("type","message").put("id",id).put("parentId",parent).put("message",new org.json.JSONObject().put("role","user").put("content","history "+i))).append('\n');parent=id;}
+        java.nio.file.Files.write(journal.toPath(),rows.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8),java.nio.file.StandardOpenOption.APPEND);
+        IdeAgentChat.Source source=new IdeAgentChat.Source(initial.conversation,"",null,initial.project);chat.show(source,Collections.singletonList(new IdeAgentChat.Message("live",IdeAgentChat.ASSISTANT,"","new answer",false)));await(()->chat.getAdapter().getItemCount()==101);
+        chat.following(false);LinearLayoutManager manager=(LinearLayoutManager)chat.getLayoutManager();manager.scrollToPositionWithOffset(40,chat.getPaddingTop());layout();View anchor=manager.findViewByPosition(40);int top=anchor.getTop();
+        String answer=new org.json.JSONObject().put("type","message").put("id","new").put("parentId",parent).put("message",new org.json.JSONObject().put("role","assistant").put("stopReason","stop").put("content",new org.json.JSONArray().put(new org.json.JSONObject().put("type","text").put("text","new answer"))))+"\n";
+        java.nio.file.Files.write(journal.toPath(),answer.getBytes(java.nio.charset.StandardCharsets.UTF_8),java.nio.file.StandardOpenOption.APPEND);chat.show(new IdeAgentChat.Source(initial.conversation,"",null,initial.project),Collections.emptyList());
+        java.lang.reflect.Field current=chat.getClass().getDeclaredField("currentMessages");current.setAccessible(true);await(()->((Map<?,?>)unchecked(current,chat)).containsKey("sdk:new:0"));
+        assertEquals(101,chat.getAdapter().getItemCount());assertSame(anchor,manager.findViewByPosition(40));assertEquals(top,anchor.getTop());
+    }
     @Test public void actualToolCodeViewKeepsHighlightingAndExpansionAfterStreamingCompletes()throws Exception {
         IdeAgentChat.Buffer buffer=new IdeAgentChat.Buffer();buffer.toolCode(new org.json.JSONObject().put("id","code").put("tool","write").put("path","Demo.java").put("field","content").put("text","public class Demo {\n int value = 42;\n}"));
         chat.show(null,buffer.snapshot(true));await(()->{TextView body=chat.findViewById(R.id.ide_agent_message_body);return body!=null&&body.getText().toString().contains("value = 42");});

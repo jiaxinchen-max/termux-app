@@ -93,7 +93,8 @@ function safeCut(messages,minimum,keep){
     if(m.role==='toolResult')pending.delete(m.toolCallId);
   }
   // Keep the latest complete exchange, including all results of parallel calls.
-  if(messages.at(-1)?.role==='toolResult')maxCut=cuts.at(-1)??0;
+  const lastContent=messages.findLastIndex(m=>!isSnapshot(m)&&!failedAssistant(m));
+  if(messages[lastContent]?.role==='toolResult')maxCut=cuts.filter(i=>i<=lastContent).at(-1)??0;
   for(let i=messages.length-1;i>=minimum;i--){tokens+=estimate(requestView([messages[i]]));if(tokens>=keep){desired=i+1;break;}}
   return cuts.find(i=>i>minimum&&i>=Math.min(desired,maxCut)&&i<=maxCut)??minimum;
 }
@@ -179,7 +180,17 @@ export function contextWindow({config={},file,fixed=()=>({}),summarize,emit=()=>
     const local=estimate(fixed())+estimate(requestView(messages));lastEstimate=local;
     return Math.ceil(local*ratio);
   }
-  function report(tokens){emit({type:'context_usage',tokens,source:ratio>1?'calibrated':'estimated',window:limits.window,windowSource:config.contextWindowSource??'configured',trigger:Number.isFinite(limits.trigger)?limits.trigger:limits.capacity});}
+  function report(tokens,messages){
+    const breakdown={summary:0,rules:0,recent:0,fixed:estimate(fixed())};
+    for(const [index,message] of messages.entries()){
+      if(failedAssistant(message))continue;
+      const category=checkpoint&&index===0?'summary':isSnapshot(message)?'rules':'recent';
+      breakdown[category]+=estimate(message)+4;
+    }
+    emit({type:'context_usage',tokens,localTokens:Object.values(breakdown).reduce((a,b)=>a+b,0),breakdown,
+      source:ratio>1?'calibrated':'estimated',window:limits.window,windowSource:config.contextWindowSource??'configured',
+      trigger:Number.isFinite(limits.trigger)?limits.trigger:limits.capacity});
+  }
   async function transform(messages,{signal,force=false}={}){
     signal?.throwIfAborted();
     const boundaries=safeBoundaries(messages);
@@ -196,7 +207,7 @@ export function contextWindow({config={},file,fixed=()=>({}),summarize,emit=()=>
     }
     if(invalid){emit({type:'context_compaction',phase:'invalid',reason:'checkpoint_invalid',text:'上下文整理检查点不可用，已保留完整历史并重新计算'});invalid=false;}
     let view=apply(messages),before=usage(view),screenshotFailure=false;const minimum=checkpoint?.cut??0,user=latestUser(messages);
-    const fixedTokens=estimate(fixed()),keep=Math.max(1024,Math.min(32768,Math.floor(((Number.isFinite(limits.trigger)?limits.trigger:limits.capacity)-fixedTokens-MAX_SUMMARY)/3)));
+    const fixedTokens=estimate(fixed()),keep=Math.max(1024,Math.min(8192,Math.floor(((Number.isFinite(limits.trigger)?limits.trigger:limits.capacity)-fixedTokens-MAX_SUMMARY)/3)));
     const overLimit=before>limits.trigger||before>limits.capacity,overScreenshots=screenshotIndexes(view).length>MAX_SCREENSHOTS;
     const reason=overScreenshots?'screenshots':force?'manual':'tokens';
     const cut=Math.max(overScreenshots?screenshotCut(messages,minimum):force||overLimit?safeCut(messages,minimum,keep):minimum,pending?.end??minimum);
@@ -302,7 +313,7 @@ export function contextWindow({config={},file,fixed=()=>({}),summarize,emit=()=>
         }
       }else if(force)emit({type:'context_compaction',phase:'skipped',before,text:'当前内容无需整理；当前用户要求和最新工具结果已保留'});
     }
-    const tokens=usage(view);report(tokens);
+    const tokens=usage(view);report(tokens,view);
     if(screenshotFailure||screenshotIndexes(view).length>MAX_SCREENSHOTS)throw new Error('运行截图超过请求上限，未能在完整工具交换边界完成整理，本轮未发送到模型。原始历史已保留，请重试整理或减少单次工具返回的截图。'+(lastFailure?' 整理失败：'+lastFailure:''));
     if(tokens>limits.capacity)throw new Error((lastFailure?'上下文整理尚未完成：'+lastFailure+'。':'')+'会话内容超过模型可用上下文，本轮未发送到模型。当前本地窗口 '+limits.window+'，可用容量 '+limits.capacity+'，估算 '+tokens+' token。原始历史已保留，可在服务恢复后重试整理或确认模型窗口；若最新输入、附件或固定提示本身超限，需减少内容后继续。');
     return requestView(view);

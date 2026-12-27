@@ -75,7 +75,8 @@ public final class IdeAgentClient implements AutoCloseable {
     private final StringBuilder transcript = new StringBuilder();
     private final List<IdeAgentToolOutput> toolOutputs=new ArrayList<>();
     private final IdeAgentChat.Buffer chat=new IdeAgentChat.Buffer();
-    public final IdeAgentChat.Source chatHistory;
+    public volatile IdeAgentChat.Source chatHistory;
+    private long chatEpoch;
     private volatile Listener listener;
     private volatile Process process;
     private volatile File job;
@@ -142,6 +143,7 @@ public final class IdeAgentClient implements AutoCloseable {
     public synchronized String transcript() { return transcript.toString(); }
     public File transcriptDirectory(){return state;}
     public synchronized List<IdeAgentChat.Message> chatMessages(){return chat.snapshot(running);}
+    public synchronized IdeAgentChat.Snapshot chatSnapshot(){return new IdeAgentChat.Snapshot(chatHistory,chat.snapshot(running));}
     public synchronized List<IdeAgentToolOutput> toolOutputs(){return new ArrayList<>(toolOutputs);}
     public String redact(String value) { return secret.isEmpty() ? value : value.replace(secret,"[REDACTED]"); }
     private synchronized void append(String role, String value) {
@@ -248,6 +250,7 @@ public final class IdeAgentClient implements AutoCloseable {
     }
     private synchronized void start(String message,boolean maintenance) {
         if (closed || running || !maintenance&&message.trim().isEmpty()) return;
+        chatEpoch++;
         maintenanceOnly=maintenance;maintenanceInterrupted=interrupted;
         final IdeAgentSettings configured;
         try{configured=settings();if(!configured.configured())throw new IOException("请先配置模型服务");secret=configured.apiKey;}
@@ -364,8 +367,7 @@ public final class IdeAgentClient implements AutoCloseable {
             case "checkpoint": persist(running?"running":"idle",false);break;
             case "plan": plan=event.getJSONArray("steps");persist(running?"running":"idle",false);changed();break;
             case "context_usage":
-                String windowSource=event.optString("windowSource",contextWindowSource);
-                contextInfo="上下文约 "+event.optInt("tokens")+" token（"+("calibrated".equals(event.optString("source"))?"用量校准估算":"本地估算")+"），整理阈值 "+event.optInt("trigger")+"，模型窗口 "+event.optInt("window")+"，窗口来源："+("detected".equals(windowSource)?"模型接口":"cached".equals(windowSource)?"已验证缓存":"连接设置");changed();break;
+                contextInfo=IdeAgentContextUsage.format(event,contextWindowSource);changed();break;
             case "context_compaction":synchronized(this){
                 String value=redact(event.optString("text")),phase=event.optString("phase");
                 String reason=event.optString("reason");
@@ -408,6 +410,14 @@ public final class IdeAgentClient implements AutoCloseable {
     private synchronized void completeTurn() {
         if(!steering.isEmpty()||closed)return;
         attachmentImages.clear();chat.finish();running=false;interrupted=maintenanceOnly&&maintenanceInterrupted;maintenanceOnly=false;approval=null;approvals.clear();ideGrants.clear();persist(interrupted?"interrupted":"idle",false);main.removeCallbacks(deadline);status(!reasoningPause.isEmpty()?"已暂停："+reasoningPause:incompleteResponse?"未完成：模型未返回完整回答":"就绪");
+        if(!persistenceFailed&&!closed){
+            long epoch=++chatEpoch;String savedTranscript=transcript.toString();
+            try{metadataWorker.execute(()->{
+                IdeAgentChat.Source next=new IdeAgentChat.Source(state,savedTranscript,null,project);
+                if(!next.durable())return;
+                synchronized(this){if(!closed&&!running&&epoch==chatEpoch){chatHistory=next;chat.clear();changed();}}
+            });}catch(RejectedExecutionException closing){/* Closing owns the final snapshot. */}
+        }
         main.post(()->{Listener target=listener;if(target!=null&&!running)target.finished();});
     }
     private synchronized void showApproval(){

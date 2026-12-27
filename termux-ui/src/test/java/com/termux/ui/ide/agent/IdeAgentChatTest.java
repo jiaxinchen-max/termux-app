@@ -10,6 +10,27 @@ import java.util.List;
 import static org.junit.Assert.*;
 
 public class IdeAgentChatTest {
+    @Test public void forkIdentityBelongsToPersistedLogicalMessagesNotDisplayChunksOrNotices()throws Exception {
+        File project=temporary.newFolder(),dir=new File(temporary.newFolder(),java.util.UUID.randomUUID().toString()),sdk=new File(dir,"sdk");assertTrue(sdk.mkdirs());File journal=new File(sdk,"history.jsonl");
+        String header=new org.json.JSONObject().put("type","session").put("version",3).put("id","session").put("cwd",project.getPath())+"\n";
+        String data=header+"{\"type\":\"message\",\"id\":\"user\",\"parentId\":null,\"message\":{\"role\":\"user\",\"content\":\"same\"}}\n"+
+            "{\"type\":\"message\",\"id\":\"reply\",\"parentId\":\"user\",\"message\":{\"role\":\"assistant\",\"stopReason\":\"stop\",\"content\":[{\"type\":\"text\",\"text\":\"same\"},{\"type\":\"thinking\",\"thinking\":\"thought\"},{\"type\":\"text\",\"text\":\"last\"}]}}\n"+
+            "{\"type\":\"custom\",\"id\":\"notice\",\"parentId\":\"reply\",\"customType\":\"termux-unprocessed-steering\",\"data\":{\"text\":\"same\"}}\n";
+        Files.write(journal.toPath(),data.getBytes(StandardCharsets.UTF_8));IdeAgentChat.Source source=new IdeAgentChat.Source(dir,"",null,project);List<IdeAgentChat.Message> rows=source.read();assertTrue(source.durable());
+        assertEquals(5,rows.size());assertEquals("user",rows.get(0).forkPoint.entryId);assertEquals("reply",rows.get(1).forkPoint.entryId);assertNull(rows.get(2).forkPoint);assertEquals(rows.get(1).forkPoint,rows.get(3).forkPoint);assertNull(rows.get(4).forkPoint);
+        assertEquals(dir.getName(),rows.get(1).forkPoint.conversationId);assertEquals(journal.length(),rows.get(1).forkPoint.length);assertEquals("history.jsonl",rows.get(1).forkPoint.journal);
+    }
+    @Test public void toolsFailuresAndUnverifiedTextNeverBecomeForkTargets()throws Exception {
+        File project=temporary.newFolder(),dir=temporary.newFolder(),sdk=new File(dir,"sdk");assertTrue(sdk.mkdir());File journal=new File(sdk,"history.jsonl");
+        String header=new org.json.JSONObject().put("type","session").put("version",3).put("id","session").put("cwd",project.getPath())+"\n";
+        for(String reason:new String[]{"error","length","aborted","toolUse"}){
+            String content=reason.equals("toolUse")?"[{\"type\":\"text\",\"text\":\"plan\"},{\"type\":\"toolCall\",\"id\":\"call\",\"name\":\"read\"}]":"[{\"type\":\"text\",\"text\":\"partial\"}]";
+            String record="{\"type\":\"message\",\"id\":\"a\",\"parentId\":null,\"message\":{\"role\":\"assistant\",\"stopReason\":\""+reason+"\",\"content\":"+content+"}}\n";
+            Files.write(journal.toPath(),(header+record).getBytes(StandardCharsets.UTF_8));for(IdeAgentChat.Message row:new IdeAgentChat.Source(dir,"",null,project).read())assertNull(reason,row.forkPoint);
+        }
+        assertNull(new IdeAgentChat.Source(null,"text only",null,project).read().get(0).forkPoint);
+        IdeAgentChat.Buffer live=new IdeAgentChat.Buffer();live.append("你","q");live.delta("a");live.finish();for(IdeAgentChat.Message row:live.snapshot(false))assertNull(row.forkPoint);live.clear();assertTrue(live.snapshot(false).isEmpty());
+    }
     @Test public void contextNoticesRestoreWithoutHidingOriginalHistory()throws Exception {
         File dir=temporary.newFolder(),sdk=new File(dir,"sdk");assertTrue(sdk.mkdir());File journal=new File(sdk,"history.jsonl");
         String original=new org.json.JSONObject().put("type","message").put("id","a").put("message",new org.json.JSONObject().put("role","user").put("content","original task"))+"\n"+

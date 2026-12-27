@@ -1,0 +1,11 @@
+schema: review_findings_v1
+change_id: optimize-agent-compacted-context-size
+review_type: PlanningAndTestDesign
+reviewer: DirectSelfReview
+result: APPROVED_WITH_WORKFLOW_LIMITATIONS
+findings: []
+limitations:
+  - 缺少Harness引导规则、strict verifier、OpenSpec CLI、基线specs和产品知识索引。
+  - 本次为直接自审，未使用独立审查者。
+  - 完整章节安全去重收益尚待实施后实测，行级重复统计不是收益承诺。
+  - 用户尚未确认本次规划，业务实现、编译和功能验证均未开始。

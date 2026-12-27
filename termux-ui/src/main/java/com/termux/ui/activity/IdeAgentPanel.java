@@ -51,7 +51,9 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     private AlertDialog approval,approvalDetail;
     private AlertDialog auxiliary;
     private String shownApproval;
-    private boolean detached;
+    private volatile boolean detached;
+    private static final class ForkOperation {volatile boolean cancelled;}
+    private ForkOperation forkOperation;
     private final Runnable followBottom=()->{if(!detached&&following)scrollToBottom();};
     private boolean deleting;
     private final Runnable settings;
@@ -114,6 +116,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         LayoutParams sendSize=new LayoutParams(dp(38),dp(38));sendSize.setMarginStart(dp(6));actions.addView(send,sendSize);
         composer.addView(actions,new LayoutParams(-1,dp(42)));addView(composer,new LayoutParams(-1,-2));
         client=host.client(false);keyboard=host.keyboard(prompt,()->!detached&&isShown(),this::navigateConversation);client.listen(this);
+        transcript.forks(this::canFork,this::fork);
     }
     private void send() {
         String text=prompt.getText().toString().trim();if(text.isEmpty()&&!attachments.hasAttachments())return;
@@ -140,6 +143,8 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         attachments.bind(client);
         if(approval!=null&&client.approval==null){approval.dismiss();approval=null;shownApproval=null;}
         status.setText(client.title+"\n"+client.status);androidx.appcompat.widget.TooltipCompat.setTooltipText(status,client.contextInfo());status.setContentDescription(client.title+"，"+client.status+"，"+client.contextInfo());send.setEnabled(!deleting&&!client.compacting());
+        if(forkOperation!=null)status.setText(client.title+"\n"+getContext().getString(R.string.ide_agent_fork_progress));
+        prompt.setEnabled(forkOperation==null);
         android.graphics.drawable.Drawable action=androidx.appcompat.content.res.AppCompatResources.getDrawable(getContext(),R.drawable.ide_agent_ic_send).mutate();
         action.setTint(color(R.color.ide_agent_send_foreground));send.setImageDrawable(action);send.setAlpha(deleting?.4f:1f);
         send.setContentDescription(getContext().getString(client.running?R.string.ide_agent_steer:R.string.ide_agent_send));
@@ -151,7 +156,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         JSONArray steps=client.plan();int done=0;String current="";
         for(int i=0;i<steps.length();i++){JSONObject step=steps.optJSONObject(i);if(step==null)continue;if("completed".equals(step.optString("status")))done++;if("in_progress".equals(step.optString("status")))current=step.optString("step");}
         plan.setVisibility(steps.length()==0?GONE:VISIBLE);plan.setText(done+"/"+steps.length()+"  "+current);
-        transcript.show(client.chatHistory,client.chatMessages());
+        IdeAgentChat.Snapshot snapshot=client.chatSnapshot();transcript.show(snapshot.history,snapshot.live);
         followLatest();
         host.runningChanged();
     }
@@ -182,6 +187,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
     }
     @Override public void finished(){if(approval!=null){approval.dismiss();approval=null;}shownApproval=null;host.finished();changed();}
     private void menu(View anchor){
+        if(deleting)return;
         androidx.appcompat.widget.PopupMenu popup=new androidx.appcompat.widget.PopupMenu(new androidx.appcompat.view.ContextThemeWrapper(getContext(),R.style.ThemeOverlay_TermuxLocalGames_IdePopup),anchor);
         popup.getMenu().add(host.global()?R.string.ui_agent_device_memory:R.string.ide_agent_project_memory).setEnabled(!client.running).setOnMenuItemClickListener(i->{memory(false);return true;});
         popup.getMenu().add(host.global()?R.string.ui_agent_page_preferences:R.string.ide_agent_user_memory).setEnabled(!client.running).setOnMenuItemClickListener(i->{memory(true);return true;});
@@ -217,6 +223,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         }catch(Exception e){error(e);}
     }
     private void contextMenu(View anchor){
+        if(deleting)return;
         androidx.appcompat.widget.PopupMenu popup=new androidx.appcompat.widget.PopupMenu(new androidx.appcompat.view.ContextThemeWrapper(getContext(),R.style.ThemeOverlay_TermuxLocalGames_IdePopup),anchor);
         popup.getMenu().add("选择图片").setIcon(android.R.drawable.ic_menu_gallery).setOnMenuItemClickListener(i->{attachments.choose(true);return true;});
         popup.getMenu().add("选择文件").setIcon(android.R.drawable.ic_menu_upload).setOnMenuItemClickListener(i->{attachments.choose(false);return true;});
@@ -294,6 +301,37 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
             });
         }catch(Exception e){error(e);}
     }
+    private boolean canFork(){return client!=null&&!client.running&&!deleting&&!detached&&client.approval==null&&client.pendingMessages()==0&&!attachments.importing();}
+    private void fork(IdeAgentChat.ForkPoint point){
+        if(!canFork()||!client.conversationId.equals(point.conversationId))return;
+        if(prompt.length()>0||attachments.hasAttachments()){
+            auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_agent_fork_message)
+                .setMessage(R.string.ide_agent_fork_draft_note).setNegativeButton(android.R.string.cancel,null)
+                .setPositiveButton(R.string.ide_agent_fork_discard,(d,w)->startFork(point)).show();
+        }else startFork(point);
+    }
+    private void startFork(IdeAgentChat.ForkPoint point){
+        if(!canFork()||!client.conversationId.equals(point.conversationId))return;
+        ForkOperation operation=new ForkOperation();forkOperation=operation;IdeAgentClient previous=client;
+        previous.listen(null);previous.close();deleting=true;changed();Context app=getContext().getApplicationContext();
+        new Thread(()->{
+            String id=null;Exception failure=null;
+            try{
+                if(!previous.awaitClosed(12000))throw new java.io.IOException("会话仍在停止，请稍后重试");
+                id=IdeAgentSessionFork.create(app,previous,point,()->operation.cancelled||detached);
+            }catch(Exception error){failure=error;}
+            String created=id;Exception result=failure;
+            post(()->{
+                if(forkOperation!=operation)return;forkOperation=null;deleting=false;if(detached)return;
+                try{
+                    IdeAgentClient next=host.resume(result==null?created:previous.conversationId);
+                    if(result==null)attachments.discard();
+                    client=next;following=true;client.listen(this);
+                    if(result!=null)error(result);
+                }catch(Exception error){previous.listen(this);error(error);}
+            });
+        },"ide-agent-fork").start();
+    }
     private void rename(String id){
         EditText value=new EditText(getContext());value.setSingleLine();
         try{value.setText(client.store.load(id).title);}catch(Exception e){error(e);return;}
@@ -355,7 +393,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         else{layout.scrollToPosition(count-1);scroll.postOnAnimation(followBottom);}
     }
     private void followLatest(){transcript.following(following);scroll.removeCallbacks(followBottom);if(following&&!scrolling)scroll.postOnAnimation(followBottom);}
-    void detach(){detached=true;attachments.close();if(modelPicker!=null)modelPicker.close();keyboard.close();transcript.close();scroll.removeCallbacks(followBottom);client.listen(null);if(approval!=null)approval.dismiss();if(auxiliary!=null)auxiliary.dismiss();}
+    void detach(){detached=true;if(forkOperation!=null)forkOperation.cancelled=true;attachments.close();if(modelPicker!=null)modelPicker.close();keyboard.close();transcript.close();scroll.removeCallbacks(followBottom);client.listen(null);if(approval!=null)approval.dismiss();if(auxiliary!=null)auxiliary.dismiss();}
     private void error(Exception error){Toast.makeText(getContext(),String.valueOf(error.getMessage()),Toast.LENGTH_LONG).show();}
     private Button tool(LinearLayout row,int title,int icon,Runnable click){
         Button button=IdeWorkspaceToolbar.iconButton(getContext(),title,icon);button.setPadding(dp(6),0,dp(6),0);button.setOnClickListener(v->click.run());row.addView(button,new LayoutParams(dp(36),dp(36)));return button;

@@ -1,0 +1,22 @@
+change_id: optimize-agent-compacted-context-size
+stage: ReadyForAcceptance_WithMainUIVerificationPending
+planning: Approved_User_批准实施
+planning_review: Approved_DirectSelfReview_NotIndependent
+implementation: Implemented
+verification:
+  baseline: ReadOnlyEmulatorMetricsAndSourceInspected
+  planning_structure: Passed_4ChineseDocuments_5Requirements_14Scenarios_ApprovalBoundaries
+  node: Passed_148_NoFailuresOrSkips
+  java: Passed_47_NoFailuresOrSkips_IncludingTooltipLayout
+  sdk_http: Passed_OneSummary_TwoMainRequests_PairedTools_DeduplicatedRules_StablePrefix
+  emulator_node: Passed_83_ARM64Bionic_IsolatedFixture_NoFailuresOrSkips
+  emulator_ui: NotRun_MainAPKManualInstallationPending_ActiveTaskNotInterrupted
+  apk: Passed_LocalARM64_OriginalSigner_NoTestOnly_AllPayloadsMatch
+  download: Passed_AnonymousFullDownload_HTTP200_ApkMime_ExactBytesAndHash_ZipValid
+  strict_harness: Unavailable_MissingBootstrapVerifierAndCLI
+product_acceptance: Pending
+product_document_consistency: Pending
+git_commit: Authorized_Pending
+git_push: Authorized_Pending
+installation: NotAuthorized_MainAPKManual
+archive: NotAuthorized_NotPerformed

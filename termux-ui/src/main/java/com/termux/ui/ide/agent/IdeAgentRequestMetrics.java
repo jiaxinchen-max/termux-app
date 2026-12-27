@@ -10,7 +10,7 @@ final class IdeAgentRequestMetrics {
     private Long totalInput=0L,totalOutput=0L;
     void begin(String id){if(!request.equals(id)){request=id;recorded=-1;totalInput=totalOutput=0L;}}
     String detail(){return detail;}
-    private static Long number(JSONObject value,String name){
+    static Long number(JSONObject value,String name){
         Object raw=value.opt(name);if(!(raw instanceof Number))return null;
         double n=((Number)raw).doubleValue();return Double.isFinite(n)&&n>=0&&n<=9007199254740991L&&n==Math.floor(n)?((Number)raw).longValue():null;
     }
@@ -58,7 +58,7 @@ final class IdeAgentRequestMetrics {
         totalInput=sum(totalInput,input);totalOutput=sum(totalOutput,output);
         Long elapsed=number(value,"elapsed_ms"),first=number(value,"first_response_ms"),text=number(value,"first_text_ms");
         if(elapsed!=null){if(first!=null&&first>elapsed)first=null;if(text!=null&&text>elapsed)text=null;}
-        detail="最近主请求 · 尝试 "+(recorded+1)+"\n输入 "+count(input)+"，输出 "+count(output)+" token；缓存读取 "+count(read)+"，写入 "+count(write)+
+        detail="上次主请求实际输入 "+count(input)+"，输出 "+count(output)+" token（尝试 "+(recorded+1)+"）；缓存读取 "+count(read)+"，写入 "+count(write)+
             (input!=null&&input>0&&read!=null?"；命中 "+String.format(Locale.ROOT,"%.1f%%",100.0*read/input):"；命中率未返回")+
             "\n首响应 "+time(first,"未产生有效输出")+"；首字 "+time(text,"未产生正文")+"；请求耗时 "+time(elapsed,"未返回")+
             (recorded>0?"\n含重试合计：输入 "+count(totalInput)+"，输出 "+count(totalOutput)+" token（仅累加实际返回值）":"");
