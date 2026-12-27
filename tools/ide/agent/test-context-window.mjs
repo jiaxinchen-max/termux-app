@@ -121,7 +121,7 @@ test('failed screenshot compaction preserves every image and can be explicitly r
 });
 test('a later screenshot summary failure stops this request even after a safe partial commit reduces image count',async t=>{
   let calls=0;const f=fixture(t,{config:{contextTriggerTokens:0},summarize:async()=>++calls===1?good():{stopReason:'error',errorMessage:'401 unavailable'}});
-  const messages=[user('goal'),...screenshots(0,9)];messages[2].content.push({type:'text',text:'a'.repeat(20000)});
+  const messages=[user('goal'),...screenshots(0,9)];messages[2].content.push({type:'text',text:'a'.repeat(90000)});messages[4].content.push({type:'text',text:'b'.repeat(20000)});
   const snapshot=structuredClone(messages);await assert.rejects(f.make().transform(messages),/运行截图超过请求上限.*401/);
   assert.deepEqual(messages,snapshot);assert.ok(JSON.parse(fs.readFileSync(f.file,'utf8')).committed.cut>0);
   const view=await f.make({summarize:good}).transform(messages,{force:true});assertPaired(view);assert.ok(toolImages(view).length<=8);
@@ -151,7 +151,7 @@ test('summary truncation, empty text and oversized text report distinct reasons 
   const cases=[
     [{text:'',stopReason:'length',thinkingChars:6000,outputTokens:2048},/输出额度用尽.*2048.*思考字符.*6000/],
     [{text:'',stopReason:'stop',thinkingChars:120},/正文为空.*思考字符.*120/],
-    [{text:'中'.repeat(3000),stopReason:'stop'},/摘要过长.*6000.*4096/]
+    [{text:'中'.repeat(3000),stopReason:'stop'},/摘要过长.*6000.*2048/]
   ];
   for(const [result,reason] of cases){
     const f=fixture(t,{summarize:async()=>({...result,thinking:'private thinking'})});
@@ -185,10 +185,10 @@ test('manual cancellation aborts summary and never replaces a successful checkpo
   const control=f.make({summarize:async()=>{abort.abort(new Error('stop'));abort.signal.throwIfAborted();}});
   await assert.rejects(control.transform(messages,{force:true,signal:abort.signal}),/stop/);assert.equal(fs.readFileSync(f.file,'utf8'),saved);
 });
-test('old huge history is summarized in bounded blocks with its previous summary',async t=>{
-  let blocks=0;const f=fixture(t,{summarize:async({text,previous,maxTokens})=>{assert.ok(textTokens(text)<=12002);assert.equal(maxTokens,2048);if(blocks++)assert.ok(previous);return good();}});
+test('large history batches use bounded 32K inputs and shorter output with their previous summary',async t=>{
+  let blocks=0;const f=fixture(t,{summarize:async({text,previous,maxTokens})=>{assert.ok(textTokens(text)<=32768);assert.equal(maxTokens,1024);if(blocks++)assert.ok(previous);return good();}});
   const messages=[user('initial'),assistant('a'.repeat(240000)),user('continue')];
-  await f.make().transform(messages);assert.ok(blocks>4);assert.ok(f.events.some(e=>e.phase==='complete'));
+  await f.make().transform(messages);assert.equal(blocks,3);assert.ok(f.events.some(e=>e.phase==='complete'));
 });
 test('zero proactive threshold still permits manual compaction and protects hard capacity',async t=>{
   const f=fixture(t,{config:{contextTriggerTokens:0}}),control=f.make(),messages=history();
@@ -238,7 +238,7 @@ test('a late failure durably saves sub-block progress without hiding an unfinish
   assert.ok(JSON.parse(fs.readFileSync(f.file,'utf8')).committed.cut>0);
 });
 test('safe prefixes commit before a later failure and are reused after appending a command',async t=>{
-  let calls=0;const f=fixture(t,{summarize:async()=>++calls<3?good():{stopReason:'error',errorMessage:'403 forbidden'}}),messages=history();
+  let calls=0;const f=fixture(t,{summarize:async()=>++calls<3?good():{stopReason:'error',errorMessage:'403 forbidden'}}),messages=[user('old'),...Array.from({length:5},()=>assistant('a'.repeat(60000))),user('now')];
   const view=await f.make().transform(messages),state=JSON.parse(fs.readFileSync(f.file,'utf8'));
   assert.ok(state.committed.cut>0);assert.ok(view.length<messages.length);assert.deepEqual(view.at(-1),messages.at(-1));
   messages.push(user('new command'));let previous;
@@ -262,10 +262,10 @@ test('input capacity repair shrinks a block and resumes all remaining text',asyn
 });
 test('output truncation uses a shorter prompt then an independently bounded allowance',async t=>{
   const requests=[];const f=fixture(t,{summaryOutputLimit:()=>4096,summarize:async args=>{
-    requests.push({maxTokens:args.maxTokens,compact:args.compact});return args.maxTokens<4096?{stopReason:'length',text:'truncated'}:good();
+    requests.push({maxTokens:args.maxTokens,compact:args.compact});return args.maxTokens<2048?{stopReason:'length',text:'truncated'}:good();
   }});
-  await f.make().transform(history());assert.equal(requests[0].maxTokens,2048);
-  assert.ok(requests.some(r=>r.compact));assert.ok(requests.some(r=>r.maxTokens===4096));assert.ok(f.events.some(e=>e.phase==='complete'));
+  await f.make().transform(history());assert.equal(requests[0].maxTokens,1024);
+  assert.ok(requests.some(r=>r.compact));assert.ok(requests.some(r=>r.maxTokens===2048));assert.ok(requests.every(r=>r.maxTokens<=2048));assert.ok(f.events.some(e=>e.phase==='complete'));
 });
 test('all recovery and compatibility attempts share one budget at the unprocessed cursor',async t=>{
   let calls=0;const f=fixture(t,{summarize:async args=>{
@@ -301,13 +301,6 @@ test('a giant parallel tool group is never partly replaced by an unfinished summ
   const view=await f.make().transform(messages);assert.ok(view.some(m=>m.toolCallId==='x'));assert.ok(view.some(m=>m.toolCallId==='y'));
   assert.ok(view.some(m=>m.content?.some(c=>c.type==='toolCall'&&c.id==='x')));
 });
-test('an existing v1 checkpoint is readable and upgrades only when new progress is saved',async t=>{
-  const f=fixture(t),messages=history();await f.make().transform(messages);
-  const {committed}=JSON.parse(fs.readFileSync(f.file,'utf8'));delete committed.serializer;fs.writeFileSync(f.file,JSON.stringify({version:1,...committed}));
-  const saved=fs.readFileSync(f.file,'utf8'),count=f.calls;await f.make().transform(messages);assert.equal(f.calls,count);assert.equal(fs.readFileSync(f.file,'utf8'),saved);
-  messages.push(assistant('新结果。'.repeat(6000)),user('继续'));await f.make().transform(messages);
-  assert.equal(JSON.parse(fs.readFileSync(f.file,'utf8')).version,2);
-});
 test('small-window summary requests reserve both the exact prompt and output',async t=>{
   const f=fixture(t,{config:{contextWindow:8192,contextTriggerTokens:6000},summarize:async args=>{
     assert.ok(estimate(summaryContext(args.previous,args.text,args.compact))+args.maxTokens<=Math.floor(8192*.9));return good();
@@ -332,7 +325,7 @@ test('writing the next progress fails without advancing the previously durable c
   fs.rmdirSync(f.file);fs.renameSync(f.file+'.saved',f.file);let first;
   const cursor=JSON.parse(saved).pending.cursor;
   await f.make({summarize:async args=>{first??=args;return good();}}).transform(messages);
-  assert.equal(textTokens(first.text),12000);assert.ok(cursor>0);assert.ok(f.events.some(e=>e.phase==='failed'));
+  assert.ok(textTokens(first.text)>0&&textTokens(first.text)<=32768);assert.ok(cursor>0);assert.ok(f.events.some(e=>e.phase==='failed'));
 });
 test('UTF-16 progress never divides a surrogate pair when resuming an image-heavy history',async t=>{
   let calls=0;const messages=[user('old'),assistant('😀'.repeat(40000)),user('now')];

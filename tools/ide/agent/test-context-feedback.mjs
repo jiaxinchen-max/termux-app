@@ -51,20 +51,20 @@ test('pending manual compaction below the automatic trigger waits until explicit
  let resumed=0;const next=contextWindow({file,config:{contextWindow:1000000},summarize:async()=>{resumed++;return good();}});
  await next.transform(messages);assert.equal(resumed,0);await next.transform(messages,{force:true});assert.ok(resumed>0);
 });
-test('legacy pending serialization restarts safely without applying old string offsets',async t=>{
+test('invalid pending serialization cannot apply unverified string offsets',async t=>{
  const file=fixture(t);let calls=0;const messages=[user('goal'),answer('HEADER '+'a'.repeat(150000)),user('now')];
  await contextWindow({file,summarize:async()=>++calls===1?good():{stopReason:'error',errorMessage:'401 denied'}}).transform(messages,{force:true});
  const old=JSON.parse(fs.readFileSync(file));old.pending.serializer=1;old.pending.summary='OLD_PARTIAL_MARKER';fs.writeFileSync(file,JSON.stringify(old));let first;
  await contextWindow({file,summarize:async args=>{first??=args;return good();}}).transform(messages,{force:true});
  assert.equal(first.previous,'');assert.ok(first.text.includes('HEADER'));assert.ok(!first.text.includes('OLD_PARTIAL_MARKER'));
 });
-test('legacy committed memory containing old thinking is rebuilt without trusting its summary',async t=>{
+test('invalid committed metadata is rejected without trusting its summary',async t=>{
  const file=fixture(t);const messages=[user('goal'),answer('a'.repeat(120000),{content:[{type:'thinking',thinking:'OLD_THINKING'},{type:'text',text:'a'.repeat(120000)}]}),user('continue')];
  await contextWindow({file,summarize:good}).transform(messages,{force:true});const old=JSON.parse(fs.readFileSync(file));delete old.committed.serializer;old.committed.summary='TAINTED_OLD_MARKER';fs.writeFileSync(file,JSON.stringify(old));
  let input='';const view=await contextWindow({file,summarize:async args=>{input+=args.previous+args.text;return good();}}).transform(messages,{force:true});
  assert.ok(!input.includes('TAINTED_OLD_MARKER'));assert.ok(!JSON.stringify(view).includes('TAINTED_OLD_MARKER'));assert.ok(!input.includes('OLD_THINKING'));assert.equal(JSON.parse(fs.readFileSync(file)).committed.serializer,2);
 });
-test('failed rebuild preserves the old checkpoint bytes and the original user history',async t=>{
+test('failed replacement preserves invalid checkpoint bytes and original history',async t=>{
  const file=fixture(t),messages=[user('goal'),answer('a'.repeat(120000),{content:[{type:'thinking',thinking:'UNTRUSTED_OLD_THOUGHT'},{type:'text',text:'a'.repeat(120000)}]}),user('now')];
  await contextWindow({file,summarize:good}).transform(messages,{force:true});const old=JSON.parse(fs.readFileSync(file));delete old.committed.serializer;old.committed.summary='TAINTED_OLD_MARKER';fs.writeFileSync(file,JSON.stringify(old));const bytes=fs.readFileSync(file,'utf8'),snapshot=structuredClone(messages);
  const view=await contextWindow({file,summarize:async()=>({stopReason:'error',errorMessage:'401 denied'})}).transform(messages,{force:true});

@@ -74,11 +74,21 @@ try{
   const compactStart=events.length;child.stdin.write(JSON.stringify({type:'compact'})+'\n');await wait('done',compactStart);
   assert.ok(events.slice(compactStart).some(e=>e.type==='context_compaction'&&e.phase==='complete'),'manual compaction completed');
   const checkpoint=JSON.parse(fs.readFileSync(path.join(config.conversation,'context-checkpoint.json')));assert.ok(checkpoint.committed);
+  assert.equal(checkpoint.version,3);assert.ok(Array.isArray(checkpoint.committed.anchors));
+  await prompt('first request after compaction');const compacted=requests.at(-1);
+  await prompt('new user after compaction');const appendedUser=requests.at(-1);
+  assert.deepEqual(appendedUser.messages.slice(0,compacted.messages.length),compacted.messages);
+  fs.writeFileSync(path.join(project,'AGENTS.md'),'CURRENT_RULE_C');await prompt('new rule after compaction');
+  assert.deepEqual(requests.at(-1).messages.slice(0,appendedUser.messages.length),appendedUser.messages);
+  assert.deepEqual(events.filter(e=>e.type==='request_metrics'&&e.purpose==='main').slice(-2).map(e=>e.request_prefix.state),['appended','appended']);
+  const summaryRequests=requests.filter(r=>!r.tools?.length);assert.ok(summaryRequests.length>0);
+  assert.ok(summaryRequests.every(r=>r.max_tokens===1024||r.max_completion_tokens===1024));
   await stop();events=[];launch();await wait('ready');await prompt('after restart');
   const restored=requests.at(-1);
   assert.ok(!events.some(e=>e.type==='context_compaction'&&e.phase==='invalid'),JSON.stringify(events.filter(e=>e.type==='context_compaction')));
-  assert.equal(snapshots(restored).length,1,'compacted request keeps only the latest exact snapshot');
+  assert.equal(snapshots(restored).length,2,'frozen checkpoint snapshot and newly appended snapshot both survive');
   assert.ok(JSON.stringify(snapshots(restored)[0]).includes('CURRENT_RULE_B'));
+  assert.ok(JSON.stringify(snapshots(restored).at(-1)).includes('CURRENT_RULE_C'));
   assert.ok(!events.some(e=>e.type==='context_compaction'&&e.phase==='invalid'),'restored snapshot timestamps preserve checkpoint digest');
   assert.equal(restored.messages[0].content,requests[3].messages[0].content);
   assert.equal(events.find(e=>e.type==='request_metrics').request_prefix.state,'initial','restart never reuses private fingerprint key');
@@ -100,5 +110,6 @@ try{
   assert.ok(events.some(e=>e.type==='request_metrics'&&e.purpose==='summary'));
   console.log(JSON.stringify({passed:true,sdk:'pi-coding-agent 0.73.1 / openai 6.26.0',httpRequests:requests.length,
     checks:['parsed SSE usage and reasoning counts','stable wire prefix and private diagnostics','single snapshot across tools','rules refresh','journal restart',
-      'compaction checkpoint restart','strict capability retry and attempt linkage','eight screenshot append-only requests','ninth screenshot safe compaction'],realProvider:false,realDevice:false}));
+      'compaction checkpoint restart','stable user and rules append after compaction','1024-token maintenance output',
+      'strict capability retry and attempt linkage','eight screenshot append-only requests','ninth screenshot safe compaction'],realProvider:false,realDevice:false}));
 }finally{if(child?.exitCode===null)child.kill();await new Promise(r=>server.close(r));fs.rmSync(root,{recursive:true,force:true});}
