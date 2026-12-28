@@ -1,0 +1,48 @@
+change_id: preserve-agent-cache-prefix-across-compaction
+baseline: bff0851879fe2dfa519cfec40152fbcf90646102
+stage: ReadyForAcceptance
+approval:
+  planning: Approved_ConversationalDirection_ArtifactsCodifiedAfterApproval
+  implementation: Approved_User_批准尽量用会话命中缓存
+  git: Approved_User_推送代码_ThisChange_NoSubmodulePush
+  installation: NotAuthorized
+  deployment: NotAuthorized
+  archive: NotAuthorized
+api_docs:
+  status: N/A
+  reason: 只调整既有供应商请求内容顺序与统计，不新增字段或HTTP接口合同。
+product_docs:
+  status: Required
+  documents: [docs/product/android-development.md]
+  consistency:
+    status: Pending
+    evidence: .harness/runs/preserve-agent-cache-prefix-across-compaction/product-consistency-evidence.json
+    findings: .harness/runs/preserve-agent-cache-prefix-across-compaction/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable
+  scope: Agent上下文Node模块及测试，不涉及权限认证签名依赖或原生子模块。
+  impact: 请求规则前置，规则更新时有意失效前缀，原始日志不变。
+  rollback: 撤销本次实现，保留原始日志与检查点，无旧格式兼容。
+  verification: SDK实际HTTP请求、隔离模拟器、Node回归、本地APK检查。
+strict_gate:
+  status: Unavailable
+  reason: 缺少Harness引导规则和严格验证器、OpenSpec CLI；不得声称通过。
+remote_baseline:
+  branch: master-x11-submodule-tmp
+  status: Verified_LsRemote
+  commit: bff0851879fe2dfa519cfec40152fbcf90646102
+review:
+  status: DirectSelfReview_NotIndependent
+  report: .harness/runs/preserve-agent-cache-prefix-across-compaction/planning-review.md
+implementation_review:
+  status: Approved_DirectSelfReview_WithVerificationLimitations
+  report: .harness/runs/preserve-agent-cache-prefix-across-compaction/code-review.md
+  findings: .harness/runs/preserve-agent-cache-prefix-across-compaction/code-review-findings.yaml
+verification:
+  node: Passed_154_NoFailuresOrSkips
+  sdk_http: Passed_TwoSummaries_FiveMains_StablePrefix_CurrentRules_StableTools
+  session_copy: Passed_657SDKMessages_FreshIsolatedCheckpoint_NoExternalModelCalls
+  emulator: Passed_89_SerialFocused_AfterWholeSuiteTimeout
+  apk: Passed_LocalARM64_OriginalSigner_NoTestOnly_AllAssetsMatch
+  download: Passed_AnonymousFullDownload_HTTP200_ExactBytesHashAndZip
+  real_provider_cache_billing: NotMeasured

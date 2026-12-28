@@ -1,0 +1,17 @@
+{
+  "status": "Pending",
+  "target": "docs/product/android-development.md",
+  "reason": "Awaiting user acceptance and real-provider cache usage",
+  "planned_claims": [
+    "最新完整规则先于摘要",
+    "规则变更有意失效前缀",
+    "本地估算不等于实际缓存计费"
+  ],
+  "implementation": "contextWindow.apply; contextWindow.report",
+  "tests": [
+    "test-cache-prefix.mjs",
+    "test-compaction-prefix-latency.mjs"
+  ],
+  "strictGate": "Unavailable",
+  "gitNexus": "NotRun_NoArchive"
+}

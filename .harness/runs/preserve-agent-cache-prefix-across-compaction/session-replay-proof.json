@@ -1,0 +1,34 @@
+{
+  "source": "captured_emulator_session_decoded_by_pinned_SDK",
+  "sourceMessages": 657,
+  "sourceSnapshots": 3,
+  "originalCheckpointUsed": false,
+  "isolatedFreshCheckpoint": true,
+  "externalModelCalls": 0,
+  "before": {
+    "firstViewMessages": 11,
+    "secondViewMessages": 3,
+    "sharedLeadingMessages": 0,
+    "sharedLeadingBytes": 0,
+    "rulesCharacters": 14290,
+    "rulesLocalTextTokenEstimate": 14139,
+    "latestRulesExact": true,
+    "sourceUnchanged": true,
+    "toolsPaired": true,
+    "summaryRequestsSimulated": 11,
+    "actualCacheTokens": "not measured"
+  },
+  "after": {
+    "firstViewMessages": 11,
+    "secondViewMessages": 3,
+    "sharedLeadingMessages": 1,
+    "sharedLeadingBytes": 25945,
+    "rulesCharacters": 14290,
+    "rulesLocalTextTokenEstimate": 14139,
+    "latestRulesExact": true,
+    "sourceUnchanged": true,
+    "toolsPaired": true,
+    "summaryRequestsSimulated": 11,
+    "actualCacheTokens": "not measured"
+  }
+}

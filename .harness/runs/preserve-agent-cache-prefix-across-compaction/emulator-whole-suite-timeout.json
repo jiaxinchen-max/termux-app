@@ -1,0 +1,13 @@
+{
+  "serial": "120.24.191.156:8055",
+  "owned_fixture": "/data/user/0/com.termux/files/home/.cache/agent-cache-prefix-1463db838602412e86de34250520c3ab",
+  "stage": "/data/local/tmp/agent-cache-prefix-1463db838602412e86de34250520c3ab",
+  "main_apk_installed": false,
+  "user_session_modified": false,
+  "deployed_runtime_modified": false,
+  "owned_cleanup_exit_code": 0,
+  "stage_cleanup_exit_code": 0,
+  "exit_code": 124,
+  "timed_out": true,
+  "tests": "whole suite did not complete; no pass claim"
+}

@@ -155,6 +155,7 @@ function summaryFailure(result,maxTokens){
 /** The journal remains authoritative and complete. Only the provider's view changes. */
 export function contextWindow({config={},file,fixed=()=>({}),summarize,emit=()=>{},redact=value=>value,sleep=retrySleep,summaryOutputLimit=()=>2048}){
   const limits=contextLimits(config);let checkpoint,pending,invalid=false,failedAt=-Infinity,failedTime=0,failedUser=-1,ratio=1,lastEstimate=0,lastFailure='';
+  const summaryMessages=new WeakSet();
   if(file&&fs.existsSync(file))try{
     const stat=fs.lstatSync(file);if(!stat.isFile()||stat.isSymbolicLink()||stat.size>128000)throw new Error('检查点无效');
     const saved=JSON.parse(fs.readFileSync(file,'utf8'));
@@ -170,11 +171,20 @@ export function contextWindow({config={},file,fixed=()=>({}),summarize,emit=()=>
     checkpoint=committed;pending=progress;
   }
   function apply(messages,state=checkpoint){
-    if(!state)return messages;
-    // Anchors belong to this committed prefix. Re-selecting on each request drops
-    // an earlier anchor as soon as a new user/snapshot is appended after the cut.
-    const pinned=state.anchors.map(i=>messages[i]);
-    return [summaryMessage(state.summary),...pinned,...messages.slice(state.cut)];
+    // Start with the latest complete rules even before the first compaction, so
+    // a new summary does not invalidate their unchanged serialized prefix.
+    // Superseded snapshots remain in the journal; rule changes intentionally
+    // replace this header rather than letting stale rules override current ones.
+    const current=messages[latestSnapshot(messages)];
+    let history=messages;
+    if(state){
+      const summary=summaryMessage(state.summary);summaryMessages.add(summary);
+      // User anchors still belong to this committed prefix. Never re-select
+      // them merely because another user command was appended after the cut.
+      history=[summary,...state.anchors.map(i=>messages[i]),...messages.slice(state.cut)];
+    }
+    const ordinary=history.filter(m=>!isSnapshot(m));
+    return current?[current,...ordinary]:ordinary;
   }
   function usage(messages){
     const local=estimate(fixed())+estimate(requestView(messages));lastEstimate=local;
@@ -182,9 +192,9 @@ export function contextWindow({config={},file,fixed=()=>({}),summarize,emit=()=>
   }
   function report(tokens,messages){
     const breakdown={summary:0,rules:0,recent:0,fixed:estimate(fixed())};
-    for(const [index,message] of messages.entries()){
+    for(const message of messages){
       if(failedAssistant(message))continue;
-      const category=checkpoint&&index===0?'summary':isSnapshot(message)?'rules':'recent';
+      const category=summaryMessages.has(message)?'summary':isSnapshot(message)?'rules':'recent';
       breakdown[category]+=estimate(message)+4;
     }
     emit({type:'context_usage',tokens,localTokens:Object.values(breakdown).reduce((a,b)=>a+b,0),breakdown,

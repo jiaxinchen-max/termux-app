@@ -1,0 +1,16 @@
+{
+  "serial": "120.24.191.156:8055",
+  "owned_fixture": "/data/user/0/com.termux/files/home/.cache/agent-cache-prefix-focused-64cca1c40f1240a3b4ff823add2a7661",
+  "stage": "/data/local/tmp/agent-cache-prefix-focused-64cca1c40f1240a3b4ff823add2a7661",
+  "main_apk_installed": false,
+  "user_session_modified": false,
+  "deployed_runtime_modified": false,
+  "exit_code": 0,
+  "tests": 89,
+  "pass": 89,
+  "fail": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "owned_cleanup_exit_code": 0,
+  "stage_cleanup_exit_code": 0
+}

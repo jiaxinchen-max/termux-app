@@ -1,0 +1,10 @@
+{
+  "termux-ui/src/main/assets/ide/agent/context-window.mjs": "6802efc38f56089c7231d2015f5e978eea52e620b6472f9fd488e2f05044016c",
+  "tools/ide/agent/test-cache-prefix.mjs": "11672fc86493e9454f9cf931c44ceb135cefb5f09342ded5eea351b001f6f6ac",
+  "tools/ide/agent/test-compacted-context-size.mjs": "be92c0c5a39afe93c72c46468d44a2d7d8d22ee890ba69d080938a01408c8946",
+  "tools/ide/agent/test-compaction-prefix-latency.mjs": "123edd935cf7be6dd670cdbc87cbddc3cc78f8887b0f18321bd3038c8faf99be",
+  "openspec/changes/preserve-agent-cache-prefix-across-compaction/design.md": "82aac4907816ffc8c7b7d1e78464d40b75a29a05b554e2d26d251b4519d5685a",
+  "openspec/changes/preserve-agent-cache-prefix-across-compaction/proposal.md": "d8dabe1388f153d13c0bfdb8f52f2f5f48ce30af1c0714464ace211b1291fbe5",
+  "openspec/changes/preserve-agent-cache-prefix-across-compaction/tasks.md": "a9bbe9b349dfc01649e631615bc22bda221b96cd7e3a03c994ecd47acb80a6c3",
+  "openspec/changes/preserve-agent-cache-prefix-across-compaction/specs/agent-compaction/spec.md": "3b90f3de0ce05d25596e70780939d8da0bf9f1dd5b52e6d5e568d4eb7c05e4f8"
+}

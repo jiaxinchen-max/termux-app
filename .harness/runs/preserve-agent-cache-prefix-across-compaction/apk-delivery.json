@@ -1,0 +1,11 @@
+{
+  "url": "https://de.shopee.io/api/platform/file/v1/objects/skynet-platform/1f8a53c56e8a42569b1ddcffecdac8d0.apk",
+  "filename": "termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "httpStatus": 200,
+  "contentType": "application/vnd.android.package-archive",
+  "bytes": 55595737,
+  "sha256": "c5240164d7ba498b912b348137ed519fe540726cb2d84675671d1d7e17f507f9",
+  "zipVerified": true,
+  "anonymousFullDownloadVerified": true,
+  "install": "UserManualOnly"
+}

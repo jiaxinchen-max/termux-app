@@ -17,14 +17,17 @@ function fixture(t){
 }
 function original(){return [user('EXACT_USER_A'),rule('EXACT_RULE_A'),answer('old records '.repeat(12000)),answer('last exchange')];}
 
-test('new users and rules append after frozen checkpoint anchors, including restart and another compaction',async t=>{
+test('user anchors stay frozen while current rules replace the header, including restart and another compaction',async t=>{
   const f=fixture(t),messages=original(),raw=structuredClone(messages),control=f.make();
   let before=await control.transform(messages,{force:true});
   assert.ok(before.some(m=>m.content==='EXACT_USER_A'));assert.ok(before.some(m=>m.content==='EXACT_RULE_A'));
   assert.deepEqual(JSON.parse(fs.readFileSync(f.file)).committed.anchors,[0,1]);
   for(const added of [user('EXACT_USER_B'),rule('EXACT_RULE_B'),answer('new result')]){
     messages.push(added);const after=await control.transform(messages);
-    assert.deepEqual(after.slice(0,before.length),before);assert.deepEqual(after.at(-1),added);before=after;
+    if(isSnapshot(added)){
+      assert.deepEqual(after[0],added);assert.deepEqual(after.slice(1),before.slice(1));assert.equal(after.filter(isSnapshot).length,1);
+    }else{assert.deepEqual(after.slice(0,before.length),before);assert.deepEqual(after.at(-1),added);}
+    before=after;
   }
   const restored=f.make({summarize:()=>assert.fail('no new compaction')});
   assert.deepEqual(await restored.transform(messages),before);
@@ -42,7 +45,9 @@ test('an empty frozen anchor set stays empty when later messages arrive',async t
   const control=f.make(),before=await control.transform(messages,{force:true});
   assert.deepEqual(JSON.parse(fs.readFileSync(f.file)).committed.anchors,[]);
   messages.push(user('new'),rule('new rule'));
-  assert.deepEqual((await control.transform(messages)).slice(0,before.length),before);
+  const after=await control.transform(messages);assert.equal(after[0].content,'new rule');
+  assert.deepEqual(after.slice(1,before.length),before.slice(1));assert.equal(after.filter(isSnapshot).length,1);
+  assert.deepEqual(JSON.parse(fs.readFileSync(f.file)).committed.anchors,[]);
 });
 
 test('invalid checkpoint anchors and format cannot hide raw history or silently migrate',async t=>{
@@ -53,7 +58,7 @@ test('invalid checkpoint anchors and format cannot hide raw history or silently 
   for(const corrupt of corruptions){
     const saved=structuredClone(valid);corrupt(saved);const bytes=JSON.stringify(saved);fs.writeFileSync(f.file,bytes);
     const snapshot=structuredClone(messages),view=await f.make({summarize:()=>assert.fail('no migration')}).transform(messages);
-    assert.deepEqual(view,messages);assert.deepEqual(messages,snapshot);assert.equal(fs.readFileSync(f.file,'utf8'),bytes);
+    assert.deepEqual(view,[messages[1],...messages.filter(m=>!isSnapshot(m))]);assert.deepEqual(messages,snapshot);assert.equal(fs.readFileSync(f.file,'utf8'),bytes);
     assert.equal(f.events.at(-2).reason,'checkpoint_invalid');
   }
 });

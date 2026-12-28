@@ -1,0 +1,7 @@
+schema: review_findings_v1
+change_id: preserve-agent-cache-prefix-across-compaction
+review_type: ProductConsistency
+result: PENDING_USER_ACCEPTANCE
+findings: []
+limitations:
+  - 产品知识在用户验收后同步，未完成最终一致性审查或归档。

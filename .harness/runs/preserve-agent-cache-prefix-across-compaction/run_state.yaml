@@ -1,0 +1,22 @@
+change_id: preserve-agent-cache-prefix-across-compaction
+stage: ReadyForAcceptance
+planning: Approved_ConversationalDirection_ArtifactsCodified
+implementation: Implemented
+verification:
+  node: Passed_154_NoFailuresOrSkips
+  sdk_http: Passed_TwoSummaries_FiveMains_StableRulesPrefix_ToolsUnchanged
+  real_session_copy: Passed_PinnedSDK_657Messages_SimulatedSummaries_SourceUnchanged
+  emulator_whole_suite: TimedOut_150Seconds_OwnedDirectoriesCleaned_NoRemainingOwnedProcessesFound
+  emulator_focused: Passed_89_NoFailuresOrSkips_Serial_ARM64Bionic
+  apk: Passed_LocalBuild_OriginalSigner_NoTestOnly_AllAgentAssetsMatch_SixNativePayloadsUnchanged
+  download: Passed_HTTP200_55595737Bytes_HashAndZipVerified
+  main_apk_ui: NotRun_UserManualInstallation
+  actual_provider_cache_usage: NotMeasured
+  strict_harness: Unavailable_MissingRepositoryInfrastructure
+product_acceptance: Pending
+product_document_consistency: Pending
+git_commit: Authorized_User_推送代码_ThisChange
+git_push: Authorized_User_推送代码_NoSubmodules_VerifyRemoteAfterPush
+installation: NotAuthorized_NotPerformed
+deployment: NotAuthorized_NotPerformed
+archive: NotAuthorized_NotPerformed

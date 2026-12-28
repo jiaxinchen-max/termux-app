@@ -1,0 +1,12 @@
+{
+  "source": "/home/user/workspace/idap-2031193509335416832/submodule/app/build/intermediates/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "sourceBytes": 57136511,
+  "compactedBytes": 55595737,
+  "preservedEntries": 2760,
+  "preservedUncompressedContents": true,
+  "zipAlignmentVerified": true,
+  "signatureVerified": true,
+  "signerSha256": "b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1",
+  "testOnly": false,
+  "sha256": "c5240164d7ba498b912b348137ed519fe540726cb2d84675671d1d7e17f507f9"
+}

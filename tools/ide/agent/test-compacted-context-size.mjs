@@ -79,7 +79,7 @@ test('latest parallel exchanges are retained whole even when they exceed the 8K 
 });
 test('a trailing metadata snapshot does not make the latest oversized parallel exchange disposable',async t=>{
   const f=control(t),messages=[user('CURRENT_USER'),answer('a'.repeat(60000)),...exchange(['a','b'],'x'.repeat(15000)),rule('LATEST_RULE')];
-  const view=await f.make().transform(messages,{force:true});paired(view);assert.deepEqual(view.slice(-4),messages.slice(-4));
+  const view=await f.make().transform(messages,{force:true});paired(view);assert.deepEqual(view.slice(-3),messages.slice(-4,-1));assert.deepEqual(view[0],messages.at(-1));
   assert.ok(lastUsage(f.events).breakdown.recent>8192);
   await assert.rejects(f.make({config:{contextWindow:8192}}).transform(messages),/超过模型可用上下文/);
 });
@@ -103,10 +103,10 @@ test('breakdown covers exactly the returned view with images, snapshots and fail
 });
 test('calibrated totals keep their local components and new views never reuse old components',async t=>{
   const f=control(t),control_=f.make(),messages=[user('goal'),rule('rules'),answer('a'.repeat(90000)),answer('tail')];
-  let view=await control_.transform(messages,{force:true}),usage=lastUsage(f.events);assert.equal(usage.breakdown.summary,estimate(view[0])+4);
+  let view=await control_.transform(messages,{force:true}),usage=lastUsage(f.events);assert.equal(usage.breakdown.summary,estimate(view[1])+4);
   control_.observe({input:usage.localTokens*2});messages.push(user('NEW_USER'),rule('NEW_RULE'));
   view=await control_.transform(messages);usage=lastUsage(f.events);assert.equal(usage.source,'calibrated');assert.ok(usage.tokens>usage.localTokens);
-  assert.equal(usage.localTokens,estimate({})+estimate(view));assert.equal(usage.breakdown.rules,estimate(messages[1])+estimate(messages.at(-1))+8);
+  assert.equal(usage.localTokens,estimate({})+estimate(view));assert.equal(usage.breakdown.rules,estimate(messages.at(-1))+4);
 });
 
 test('real pinned SDK sends compacted paired history and one copy of shared rules with an append-stable next request',{skip:!process.env.AGENT_TEST_ENGINE},async t=>{
