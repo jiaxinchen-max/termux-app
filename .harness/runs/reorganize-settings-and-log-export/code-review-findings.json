@@ -1,0 +1,30 @@
+{
+  "schema": "review_findings_v1",
+  "reviewer": "DirectSelfReview_NotIndependent",
+  "scope": [
+    "termux-ui/src/main/java/com/termux/ui/activity/LocalGamesActivity.java",
+    "termux-ui/src/main/java/com/termux/ui/activity/SettingsMenuBuilder.java",
+    "termux-ui/src/main/java/com/termux/ui/data/SettingsPage.java",
+    "termux-ui/src/main/java/com/termux/ui/diagnostics/DiagnosticLevel.java",
+    "termux-ui/src/main/java/com/termux/ui/diagnostics/DiagnosticExportModel.java",
+    "termux-ui/src/main/java/com/termux/ui/diagnostics/DiagnosticBundle.java",
+    "termux-ui/src/main/java/com/termux/ui/diagnostics/DiagnosticLog.java"
+  ],
+  "result": "APPROVED",
+  "findings": [],
+  "reviewed_behaviors": [
+    "当前菜单父级、顺序、横屏祖先高亮及键盘共享返回路径",
+    "保存位置先行、重复调用防护、旋转保留任务、应用内事件拦截",
+    "成功和失败删除临时文件、销毁 Activity 释放弹窗",
+    "等级阈值、默认全部日志、多行堆栈、截断结构化行、状态元数据保留"
+  ],
+  "source_sha256": {
+    "termux-ui/src/main/java/com/termux/ui/activity/LocalGamesActivity.java": "899913bc88cbaf244594b90a42295099015f0ae46467e47d4d0a9c6d7ecd11b2",
+    "termux-ui/src/main/java/com/termux/ui/activity/SettingsMenuBuilder.java": "cc48d373095d65d799c40a886ad60876ad5363849bec8168dbc5f5618c44b195",
+    "termux-ui/src/main/java/com/termux/ui/data/SettingsPage.java": "037a4a3e3de467f66f50bdcedb65d46e6f7d087e622efba633ce78aec9ffb319",
+    "termux-ui/src/main/java/com/termux/ui/diagnostics/DiagnosticLevel.java": "add7cd98e77e0a7a3591a8d7acc8a2a782096c69f631e8b51557b268422872f4",
+    "termux-ui/src/main/java/com/termux/ui/diagnostics/DiagnosticExportModel.java": "1a71a5ad4e628cb913024b8d60a2986301a5bfb2b6c65ace7f174213e5ecdbb6",
+    "termux-ui/src/main/java/com/termux/ui/diagnostics/DiagnosticBundle.java": "f06c83168359278a173e59f49279e613c79e39c94347cf0eec53ae0bfb0a249c",
+    "termux-ui/src/main/java/com/termux/ui/diagnostics/DiagnosticLog.java": "2a4db579578cefb256912d46490bf4269a176d42783266669cb6dc1f09381518"
+  }
+}

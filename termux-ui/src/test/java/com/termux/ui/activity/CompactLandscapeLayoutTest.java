@@ -71,7 +71,8 @@ public class CompactLandscapeLayoutTest {
             assertEquals(View.VISIBLE, left.getVisibility());
             assertTrue(left.getWidth() >= 160 && left.getWidth() <= 240);
             assertEquals(left.getRight(), right.getLeft());
-            assertNotNull(find(menu(activity), activity.getString(R.string.local_games_app_mode_title)));
+            assertNull(find(menu(activity), activity.getString(R.string.local_games_app_mode_title)));
+            assertNotNull(find(menu(activity), activity.getString(R.string.ui_keep_screen_on)));
             assertNull(find(menu(activity), activity.getString(R.string.local_games_settings_core_components)));
             assertSelectedCategory(activity, activity.getString(R.string.local_game_runtime_menu_general));
             assertNull(((Toolbar) activity.findViewById(R.id.local_games_toolbar)).getNavigationIcon());
@@ -82,11 +83,12 @@ public class CompactLandscapeLayoutTest {
     @Test public void categoriesAndDeeperPagesKeepSelectionAndBackDoesNotLoop() {
         try (ActivityController<LocalGamesActivity> host = launch(settings())) {
             LocalGamesActivity activity = host.get();
-            click(categories(activity), activity.getString(com.termux.floatingime.R.string.fime_keyboard_short));
+            click(categories(activity), activity.getString(R.string.settings_input_output));
+            click(menu(activity), activity.getString(com.termux.floatingime.R.string.fime_keyboard_short));
             assertNotNull(find(menu(activity), activity.getString(com.termux.floatingime.R.string.fime_mode)));
             click(menu(activity), activity.getString(com.termux.floatingime.R.string.fime_builtin_settings));
             assertNotNull(find(menu(activity), activity.getString(com.termux.floatingime.R.string.fime_display_mode)));
-            assertSelectedCategory(activity, activity.getString(com.termux.floatingime.R.string.fime_keyboard_short));
+            assertSelectedCategory(activity, activity.getString(R.string.settings_input_output));
             screenshot(activity, "settings-keyboard-landscape.png", 800, 420);
             activity.getOnBackPressedDispatcher().onBackPressed();
             assertNotNull(find(menu(activity), activity.getString(com.termux.floatingime.R.string.fime_mode)));
@@ -115,7 +117,7 @@ public class CompactLandscapeLayoutTest {
             host.recreate();
             activity = host.get();
             assertEquals(View.VISIBLE, activity.findViewById(R.id.local_games_settings_categories_scroll).getVisibility());
-            assertSelectedCategory(activity, activity.getString(com.termux.floatingime.R.string.fime_keyboard_short));
+            assertSelectedCategory(activity, activity.getString(R.string.settings_input_output));
             assertNotNull(find(menu(activity), activity.getString(com.termux.floatingime.R.string.fime_display_mode)));
             activity.getOnBackPressedDispatcher().onBackPressed();
             assertNotNull(find(menu(activity), activity.getString(com.termux.floatingime.R.string.fime_mode)));
@@ -144,6 +146,7 @@ public class CompactLandscapeLayoutTest {
     public void independentScrollSurvivesRefreshCategorySwitchAndRecreation() throws Exception {
         try (ActivityController<LocalGamesActivity> host = launch(settings())) {
             LocalGamesActivity activity = host.get();
+            click(categories(activity), activity.getString(R.string.settings_advanced));
             layout(activity, 800, 260);
             ScrollView right = activity.findViewById(R.id.local_games_settings_details_scroll);
             ScrollView left = activity.findViewById(R.id.local_games_settings_categories_scroll);
@@ -156,10 +159,11 @@ public class CompactLandscapeLayoutTest {
             refresh.invoke(activity);
             layout(activity, 800, 260);
             assertEquals(saved, right.getScrollY());
-            click(categories(activity), activity.getString(com.termux.floatingime.R.string.fime_keyboard_short));
+            click(categories(activity), activity.getString(R.string.settings_input_output));
+            click(menu(activity), activity.getString(com.termux.floatingime.R.string.fime_keyboard_short));
             layout(activity, 800, 260);
             assertEquals(0, right.getScrollY());
-            click(categories(activity), activity.getString(R.string.local_game_runtime_menu_general));
+            click(categories(activity), activity.getString(R.string.settings_advanced));
             layout(activity, 800, 260);
             assertEquals(saved, right.getScrollY());
             host.recreate();
@@ -314,9 +318,9 @@ public class CompactLandscapeLayoutTest {
     }
 
     private static void screenshot(android.app.Activity activity, String name, int width, int height) {
+        layout(activity, width, height);
         String dir = System.getProperty("compact.layout.evidence");
         if (dir == null) return;
-        layout(activity, width, height);
         Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         activity.getWindow().getDecorView().draw(new Canvas(bitmap));
         File file = new File(dir, name);

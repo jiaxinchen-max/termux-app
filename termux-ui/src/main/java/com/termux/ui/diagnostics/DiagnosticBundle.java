@@ -28,6 +28,7 @@ public final class DiagnosticBundle {
     private final File files, cache;
     private final JSONObject device;
     private final Logcat logcat;
+    private final DiagnosticLevel level;
     private final JSONArray entries = new JSONArray(), sources = new JSONArray();
     private final List<SourceGroup> groups = new ArrayList<>();
     private final Set<String> failedTasks = new HashSet<>();
@@ -42,11 +43,18 @@ public final class DiagnosticBundle {
         Result(File file, boolean partial) { this.file = file; this.partial = partial; }
     }
     public DiagnosticBundle(File files, File cache, JSONObject device, Logcat logcat) throws IOException {
+        this(files, cache, device, logcat, DiagnosticLevel.DEBUG);
+    }
+    public DiagnosticBundle(File files, File cache, JSONObject device, Logcat logcat, DiagnosticLevel level) throws IOException {
         this.files = files.getCanonicalFile(); this.cache = cache.getCanonicalFile();
-        this.device = device; this.logcat = logcat;
+        this.device = device; this.logcat = logcat; this.level = level;
     }
 
     public static DiagnosticBundle forApp(Context context) throws Exception {
+        return forApp(context, DiagnosticLevel.load(context));
+    }
+
+    public static DiagnosticBundle forApp(Context context, DiagnosticLevel level) throws Exception {
         JSONObject info = new JSONObject();
         android.content.pm.PackageInfo app = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
         info.put("package", context.getPackageName()).put("version", app.versionName).put("versionCode", app.versionCode);
@@ -57,18 +65,19 @@ public final class DiagnosticBundle {
             .put("orientation", context.getResources().getConfiguration().orientation)
             .put("timezone", TimeZone.getDefault().getID());
         JSONObject settings = new JSONObject();
+        settings.put("logLevel", level.name());
         settings.put("orientation", com.termux.ui.platform.OrientationPreference.load(context).getStorageValue());
         settings.put("theme", com.termux.ui.platform.UiThemePreference.load(context).name());
         settings.put("keyboard", com.termux.floatingime.KeyboardMode.builtIn(context) ? "builtin" : "system");
         for (com.termux.ui.platform.RootTabPreference tab : com.termux.ui.platform.RootTabPreference.values())
             settings.put("tab." + tab.name(), tab.isEnabled(context));
         info.put("settings", settings);
-        DiagnosticBundle collector = new DiagnosticBundle(context.getFilesDir(), context.getCacheDir(), info, DiagnosticBundle::appLogcat);
+        DiagnosticBundle collector = new DiagnosticBundle(context.getFilesDir(), context.getCacheDir(), info, DiagnosticBundle::appLogcat, level);
         com.termux.ui.ide.IdeRunLogs.Snapshot run = com.termux.ui.ide.IdeRunLogs.snapshot("", 0);
         if (!run.sessionId.isEmpty()) collector.supplements.put("ide/runtime-session.txt",
             ("application=" + DiagnosticLog.clean(run.applicationId) + "\nsessionId=" + run.sessionId
                 + "\nactive=" + run.active + "\ndropped=" + run.dropped + "\ncapturedAt=" + run.capturedAt
-                + "\n" + scrubLines(run.text.getBytes(StandardCharsets.UTF_8))).getBytes(StandardCharsets.UTF_8));
+                + "\n" + level.filter(scrubLines(run.text.getBytes(StandardCharsets.UTF_8)))).getBytes(StandardCharsets.UTF_8));
         return collector;
     }
 
@@ -117,7 +126,7 @@ public final class DiagnosticBundle {
             for (String name : new String[]{"crash_log.md", "crash_log_backup.md"})
                 single(zip, "app", new File(files, "home/" + name), Kind.LOG);
             if (logcat != null && available() && deadline - System.nanoTime() >= TimeUnit.SECONDS.toNanos(10)) {
-                try { put(zip, "app/logcat.txt", logcat.read().getBytes(StandardCharsets.UTF_8), false); }
+                try { put(zip, "app/logcat.txt", level.filter(logcat.read()).getBytes(StandardCharsets.UTF_8), false); }
                 catch (InterruptedException error) { throw error; }
                 catch (Exception error) { source("app/logcat", "unavailable", error.toString()); }
             }
@@ -126,7 +135,7 @@ public final class DiagnosticBundle {
             collectSources(zip);
             JSONObject manifest = new JSONObject().put("format", 1).put("capturedAt", new Date().toString())
                 .put("device", device).put("entries", entries).put("sources", sources)
-                .put("partial", partial).put("bytesBeforeCompression", used).put("journalDroppedThisProcess", DiagnosticLog.dropped())
+                .put("logLevel", level.name()).put("partial", partial).put("bytesBeforeCompression", used).put("journalDroppedThisProcess", DiagnosticLog.dropped())
                 .put("limits", new JSONObject().put("entryBytes", ENTRY_LIMIT).put("entries", MAX_ENTRIES)
                     .put("totalBytes", BYTE_LIMIT).put("recentDays", 7).put("sourceEntries", 24)
                     .put("sourceDiscoveryEntries", 256).put("dependencyRelations", 512));
@@ -336,6 +345,7 @@ public final class DiagnosticBundle {
             if (text.isEmpty()) text = "No allowlisted diagnostic fields; raw configuration excluded.\n";
         } else {
             text = scrubLines(raw);
+            if (kind == Kind.LOG || kind == Kind.IDE) text = level.filter(text);
             if (truncated) text = "[tail snapshot; originalBytes=" + length + "; startOffset=" + Math.max(0, length - raw.length) + "]\n" + text;
         }
         if (truncated) partial = true;

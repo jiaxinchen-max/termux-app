@@ -161,7 +161,7 @@
     <string name="local_games_runtime_options_help_title">运行参数</string>
     <string name="local_games_runtime_options_help">设置此程序的运行方式：执行环境、Wine 与 Box64 版本、图形及其他启动参数。点击“保存”后更改才会生效；返回时会询问保存或放弃更改。</string>
     <string name="local_games_settings_help">终端模式以集成 X11 的终端为主界面；UI 模式默认进入图形界面，终端只管理进程和会话。切换模式会重启 App。UI 模式下，导航栏的“终端”打开会话终端，不集成 X11。</string>
-    <string name="local_games_app_mode_title">默认模式</string>
+    <string name="local_games_app_mode_title">运行模式</string>
     <string name="local_games_app_mode_terminal">终端模式</string>
     <string name="local_games_app_mode_games">UI 模式</string>
     <string name="local_games_app_mode_restart_title">重启并切换模式？</string>
@@ -220,7 +220,7 @@
     <string name="local_game_action_engine">引擎</string>
     <string name="local_games_settings_core_components">基础组件</string>
     <string name="local_games_settings_core_components_summary">Native / Proot</string>
-    <string name="local_games_settings_orientation">应用界面方向</string>
+    <string name="local_games_settings_orientation">屏幕方向</string>
     <string name="local_games_settings_theme">界面主题</string>
     <string name="local_games_theme_auto">自动</string>
     <string name="local_games_theme_light">浅色</string>

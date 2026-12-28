@@ -1,0 +1,4 @@
+{
+  "strict_harness": "仓库无 .harness/scripts/verify.sh 和 OpenSpec CLI，未执行严格门禁",
+  "full_device_test_compilation": "已有 IdeEditorRestoreTest.java 第 107、135 行引用不存在的 R.string.ide_tools；本次通过临时 init 脚本仅选择设置设备测试与既有测试 Application/Runner，不修改生产构建配置。"
+}

@@ -1,0 +1,13 @@
+{
+  "authorized_by": "用户：推送代码",
+  "authorized_at": "2026-12-28T09:32:49.982046+00:00",
+  "branch": "master-x11-submodule-tmp",
+  "baseline": "13e3d7477ef03fe04f4d6d6ff7579914209f5434",
+  "scope": [
+    "reorganize-settings-and-log-export"
+  ],
+  "submodules": "Excluded",
+  "deployment": "NotRequested",
+  "archive": "NotRequested",
+  "review": "Approved_DirectSelfReview_WithRecordedLimitations"
+}

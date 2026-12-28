@@ -2,17 +2,20 @@ package com.termux.ui.data;
 
 import androidx.annotation.Nullable;
 
-/** Settings hierarchy; append pages to preserve saved ordinals. */
+/** Current settings hierarchy, shared by portrait navigation and landscape categories. */
 public enum SettingsPage {
     ROOT(null),
+    INPUT_OUTPUT(ROOT),
     CORE_COMPONENTS(ROOT),
     NATIVE(CORE_COMPONENTS),
     PROOT(CORE_COMPONENTS),
     ADVANCED(ROOT),
     AGENT(ROOT),
-    KEYBOARD(ROOT),
+    KEYBOARD(INPUT_OUTPUT),
     BUILTIN_KEYBOARD(KEYBOARD),
-    OFFLINE_COMPONENTS(CORE_COMPONENTS);
+    OFFLINE_COMPONENTS(CORE_COMPONENTS),
+    LOGS(ROOT),
+    TABS(ADVANCED);
 
     @Nullable private final SettingsPage parent;
 

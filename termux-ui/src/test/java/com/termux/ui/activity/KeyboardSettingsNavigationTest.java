@@ -55,6 +55,7 @@ public class KeyboardSettingsNavigationTest {
             assertEquals("键盘", activity.getString(com.termux.floatingime.R.string.fime_keyboard_short));
             assertFalse(IdePreference.isEnabled(activity));
             assertNull(find(menu(activity), activity.getString(R.string.extra_keyboard_title)));
+            click(menu(activity), activity.getString(R.string.settings_input_output));
             click(menu(activity), activity.getString(com.termux.floatingime.R.string.fime_keyboard_short));
             assertNotNull(find(menu(activity), activity.getString(com.termux.floatingime.R.string.fime_builtin_settings)));
             click(menu(activity), activity.getString(com.termux.floatingime.R.string.fime_mode));
@@ -216,7 +217,7 @@ public class KeyboardSettingsNavigationTest {
         android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(420, 800,
             android.graphics.Bitmap.Config.ARGB_8888);
         root.draw(new android.graphics.Canvas(bitmap));
-        java.io.File output = new java.io.File(System.getProperty("keyboard.menu.evidence"), name);
+        java.io.File output = new java.io.File(System.getProperty("keyboard.menu.evidence", "build/keyboard-menu"), name);
         output.getParentFile().mkdirs();
         try (java.io.OutputStream stream = new java.io.FileOutputStream(output)) {
             assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream));

@@ -38,7 +38,7 @@ public class DiagnosticSettingsTest {
         ActivityController<LocalGamesActivity> controller = Robolectric.buildActivity(LocalGamesActivity.class, intent);
         controller.get().setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
         controller.setup().visible();
-        click(controller.get(), controller.get().getString(R.string.settings_advanced));
+        click(controller.get(), controller.get().getString(R.string.settings_logs));
         return controller;
     }
     private static View find(View view, String value) {
@@ -81,6 +81,23 @@ public class DiagnosticSettingsTest {
         try (OutputStream out = new FileOutputStream(new File(directory, name))) { bitmap.compress(Bitmap.CompressFormat.PNG, 100, out); }
         bitmap.recycle();
     }
+    @Test public void levelDialogIsSingleChoiceAndPersistsSelectionAcrossRecreation() throws Exception {
+        try (ActivityController<LocalGamesActivity> host = launch()) {
+            assertEquals(DiagnosticLevel.DEBUG, DiagnosticLevel.load(host.get()));
+            click(host.get(), host.get().getString(R.string.diagnostics_level));
+            androidx.appcompat.app.AlertDialog dialog = (androidx.appcompat.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+            assertEquals(android.widget.AbsListView.CHOICE_MODE_SINGLE, dialog.getListView().getChoiceMode());
+            assertEquals(0, dialog.getListView().getCheckedItemPosition());
+            assertEquals(4, dialog.getListView().getCount());
+            assertEquals("Error", dialog.getListView().getAdapter().getItem(3));
+            dialog.getListView().performItemClick(null, 3, 3);
+            assertFalse(dialog.isShowing());
+            assertEquals(DiagnosticLevel.ERROR, DiagnosticLevel.load(host.get()));
+            host.recreate();
+            assertNotNull(find(host.get().findViewById(android.R.id.content), "Error"));
+        }
+    }
+
     @Test public void portraitEntryMatchesSettingsAndOpensZipSavePickerOnce() throws Exception {
         try (ActivityController<LocalGamesActivity> host = launch()) {
             LocalGamesActivity activity = host.get();
@@ -93,10 +110,10 @@ public class DiagnosticSettingsTest {
             assertEquals(Intent.ACTION_CREATE_DOCUMENT, picker.getAction()); assertEquals("application/zip", picker.getType());
             assertTrue(picker.getStringExtra(Intent.EXTRA_TITLE).endsWith(".zip"));
             assertNull(Shadows.shadowOf(activity).getNextStartedActivity());
-            Bundle saved = new Bundle(); model(activity).store(saved);
-            File snapshot = DiagnosticBundle.snapshot(activity.getCacheDir(), saved.getString("diagnostics.snapshot"));
+            File directory = new File(activity.getCacheDir(), "diagnostic-exports");
+            assertTrue("picker must not collect or create a snapshot", !directory.exists() || directory.list().length == 0);
             activity.onActivityResult(8145, Activity.RESULT_CANCELED, null);
-            assertFalse(snapshot.exists()); assertEquals(DiagnosticExportModel.Phase.IDLE, model(activity).phase.getValue());
+            assertEquals(DiagnosticExportModel.Phase.IDLE, model(activity).phase.getValue());
         }
     }
     @Test @Config(qualifiers = "zh-rCN-w900dp-h420dp-land-mdpi")
@@ -109,11 +126,12 @@ public class DiagnosticSettingsTest {
     }
     @Test public void rotationDoesNotRepeatPickerOrDocumentCopy() throws Exception {
         File output = File.createTempFile("diagnostics-saved", ".zip"); AtomicInteger opens = new AtomicInteger();
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
         ContentProvider provider = new ContentProvider() {
             @Override public boolean onCreate() { return true; }
             @Override public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
                 opens.incrementAndGet();
-                try { Thread.sleep(100); } catch (InterruptedException error) { Thread.currentThread().interrupt(); }
+                try { release.await(5, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException error) { Thread.currentThread().interrupt(); }
                 return ParcelFileDescriptor.open(output, ParcelFileDescriptor.MODE_CREATE | ParcelFileDescriptor.MODE_TRUNCATE | ParcelFileDescriptor.MODE_READ_WRITE);
             }
             @Override public Cursor query(Uri u, String[] p, String s, String[] a, String sort) { return null; }
@@ -135,11 +153,27 @@ public class DiagnosticSettingsTest {
             assertEquals(DiagnosticExportModel.Phase.CHOOSING, model(host.get()).phase.getValue());
             assertNull(nextPicker(host.get()));
             host.get().onActivityResult(8145, Activity.RESULT_OK, new Intent().setData(Uri.parse("content://diagnostic-test/out")));
+            waitFor(() -> model(host.get()).phase.getValue() == DiagnosticExportModel.Phase.SAVING);
+            assertTrue(model(host.get()).blocksInteraction());
+            android.view.MotionEvent touch = android.view.MotionEvent.obtain(0, 1, android.view.MotionEvent.ACTION_DOWN, 10, 10, 0);
+            assertTrue(host.get().dispatchTouchEvent(touch)); touch.recycle();
+            assertTrue(host.get().dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_CENTER)));
+            model(host.get()).request(); model(host.get()).cancel();
+            assertEquals(DiagnosticExportModel.Phase.SAVING, model(host.get()).phase.getValue());
+            androidx.appcompat.app.AlertDialog progress = org.robolectric.util.ReflectionHelpers.getField(host.get(), "diagnosticProgress");
+            assertNotNull(progress); assertTrue(progress.isShowing());
+            assertFalse(Shadows.shadowOf(progress).isCancelable());
+            host.get().getOnBackPressedDispatcher().onBackPressed();
+            assertEquals(com.termux.ui.data.SettingsPage.LOGS, org.robolectric.util.ReflectionHelpers.getField(host.get(), "settingsPage"));
             host.recreate();
+            progress = org.robolectric.util.ReflectionHelpers.getField(host.get(), "diagnosticProgress");
+            assertNotNull(progress); assertTrue(progress.isShowing());
+            release.countDown();
             waitFor(() -> model(host.get()).phase.getValue() == DiagnosticExportModel.Phase.IDLE);
+            assertNull(org.robolectric.util.ReflectionHelpers.getField(host.get(), "diagnosticProgress"));
             assertEquals(String.valueOf(ShadowToast.getTextOfLatestToast()), 1, opens.get());
             try (ZipFile zip = new ZipFile(output)) { assertNotNull(zip.getEntry("manifest.json")); assertNotNull(zip.getEntry("summary.txt")); }
-        } finally { output.delete(); }
+        } finally { release.countDown(); output.delete(); }
     }
 
     @Test public void destinationFailureIsReportedAndSnapshotIsRemovedWithoutRetry() throws Exception {
@@ -163,13 +197,10 @@ public class DiagnosticSettingsTest {
         androidx.lifecycle.ViewModelStore store = new androidx.lifecycle.ViewModelStore();
         DiagnosticExportModel model = new DiagnosticExportModel(app); store.put("diagnostic", model);
         try {
-            model.prepare(); waitFor(() -> model.phase.getValue() == DiagnosticExportModel.Phase.READY);
-            Bundle saved = new Bundle(); model.store(saved);
-            File snapshot = DiagnosticBundle.snapshot(app.getCacheDir(), saved.getString("diagnostics.snapshot"));
-            model.choosing(); model.save(Uri.parse("content://diagnostic-read-only/out"));
+            model.request(); model.choosing(); model.save(Uri.parse("content://diagnostic-read-only/out"));
             waitFor(() -> model.phase.getValue() == DiagnosticExportModel.Phase.FAILED);
             assertTrue(model.failure(), model.failure().contains("destination_read_only"));
-            assertFalse(snapshot.exists());
+            assertEquals(0, DiagnosticBundle.exportDirectory(app.getCacheDir()).list().length);
             model.save(Uri.parse("content://diagnostic-read-only/out"));
             assertEquals(1, opens.get());
         } finally { store.clear(); }

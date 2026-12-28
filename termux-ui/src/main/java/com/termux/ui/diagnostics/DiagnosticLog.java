@@ -55,6 +55,7 @@ public final class DiagnosticLog {
             value.put("time", format.format(new Date()));
             value.put("timezone", TimeZone.getDefault().getID());
             value.put("pid", android.os.Process.myPid());
+            value.put("level", DiagnosticLevel.eventLevel(phase, failure).name());
             value.put("module", clean(module)); value.put("operation", clean(operation));
             value.put("operationId", clean(id)); value.put("phase", clean(phase));
             value.put("thread", Thread.currentThread().getName()); value.put("detail", clean(detail));

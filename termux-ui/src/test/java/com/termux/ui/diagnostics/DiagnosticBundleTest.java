@@ -42,6 +42,21 @@ public class DiagnosticBundleTest {
         }
         return values;
     }
+    @Test public void exportThresholdFiltersLogsButKeepsTaskStateAndManifest() throws Exception {
+        init();
+        write("front/launches/logs/levels.log", "[DEBUG] low-detail\n[INFO] low-info\n[WARN] warning-entry\n[ERROR] render-failed\n  at renderer()\n");
+        write("front/launches/tasks/one.properties", "taskId=one\nstate=RUNNING\n");
+        DiagnosticBundle.Result result = new DiagnosticBundle(files, cache, new JSONObject(),
+            () -> "12-28 12:34:56.001  123  456 D Game: hidden-logcat\n12-28 12:34:56.002  123  456 E Game: visible-logcat\n", DiagnosticLevel.ERROR).create();
+        Map<String,String> zip = unzip(result.file);
+        String all = zip.toString();
+        assertFalse(all.contains("low-detail")); assertFalse(all.contains("low-info")); assertFalse(all.contains("warning-entry"));
+        assertFalse(all.contains("hidden-logcat")); assertTrue(all.contains("visible-logcat"));
+        assertTrue(all.contains("render-failed")); assertTrue(all.contains("at renderer()"));
+        assertTrue(all.contains("taskId=one")); assertTrue(all.contains("state=RUNNING"));
+        assertEquals("ERROR", new JSONObject(zip.get("manifest.json")).getString("logLevel"));
+    }
+
     @Test public void exportsFailureChainAcrossAllModulesWithoutMutatingSource() throws Exception {
         init();
         write("front/launches/logs/launch-1.log", "hangover: failed to initialize Vulkan\n");

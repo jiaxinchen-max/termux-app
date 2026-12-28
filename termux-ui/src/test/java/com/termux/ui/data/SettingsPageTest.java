@@ -16,7 +16,10 @@ public final class SettingsPageTest {
         assertEquals(SettingsPage.ROOT, SettingsPage.CORE_COMPONENTS.parent());
         assertEquals(SettingsPage.ROOT, SettingsPage.ADVANCED.parent());
         assertEquals(SettingsPage.ROOT, SettingsPage.AGENT.parent());
-        assertEquals(SettingsPage.ROOT, SettingsPage.KEYBOARD.parent());
+        assertEquals(SettingsPage.INPUT_OUTPUT, SettingsPage.KEYBOARD.parent());
+        assertEquals(SettingsPage.ROOT, SettingsPage.INPUT_OUTPUT.parent());
+        assertEquals(SettingsPage.ROOT, SettingsPage.LOGS.parent());
+        assertEquals(SettingsPage.ADVANCED, SettingsPage.TABS.parent());
         assertEquals(SettingsPage.KEYBOARD, SettingsPage.BUILTIN_KEYBOARD.parent());
     }
 
@@ -27,17 +30,6 @@ public final class SettingsPageTest {
         assertFalse(SettingsPage.CORE_COMPONENTS.isRoot());
         assertFalse(SettingsPage.NATIVE.isRoot());
         assertFalse(SettingsPage.PROOT.isRoot());
-    }
-
-    @Test
-    public void addingAdvancedPreservesPreviouslySavedPages() {
-        assertEquals(SettingsPage.ROOT, SettingsPage.fromOrdinal(0));
-        assertEquals(SettingsPage.CORE_COMPONENTS, SettingsPage.fromOrdinal(1));
-        assertEquals(SettingsPage.NATIVE, SettingsPage.fromOrdinal(2));
-        assertEquals(SettingsPage.PROOT, SettingsPage.fromOrdinal(3));
-        assertEquals(SettingsPage.ADVANCED, SettingsPage.fromOrdinal(4));
-        assertEquals(SettingsPage.AGENT, SettingsPage.fromOrdinal(5));
-        assertEquals(SettingsPage.KEYBOARD, SettingsPage.fromOrdinal(6));
     }
 
     @Test

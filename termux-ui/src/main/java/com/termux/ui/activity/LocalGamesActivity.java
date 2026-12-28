@@ -117,6 +117,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     private boolean keyboardSettingsEntry;
     private static final int EXPORT_DIAGNOSTICS = 8145;
     private com.termux.ui.diagnostics.DiagnosticExportModel diagnosticExport;
+    private androidx.appcompat.app.AlertDialog diagnosticProgress;
     private OfflineComponentsPage offlineComponents;
 
     /** Shared destination for the legacy settings and IDE keyboard preferences. */
@@ -1374,6 +1375,9 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
             case KEYBOARD: return getString(com.termux.floatingime.R.string.fime_keyboard_short);
             case AGENT: return getString(R.string.ide_agent);
             case ADVANCED: return getString(R.string.settings_advanced);
+            case INPUT_OUTPUT: return getString(R.string.settings_input_output);
+            case LOGS: return getString(R.string.settings_logs);
+            case TABS: return getString(R.string.settings_tabs);
             case OFFLINE_COMPONENTS: return getString(R.string.offline_components_title);
             case CORE_COMPONENTS: return getString(R.string.local_games_settings_core_components);
             case NATIVE: return getString(R.string.collection_mode_native);
@@ -1393,8 +1397,9 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     }
 
     private SettingsPage settingsCategory() {
-        SettingsPage parent = settingsPage.parent();
-        return parent != null && parent != SettingsPage.ROOT ? parent : settingsPage;
+        SettingsPage category = settingsPage;
+        while (category.parent() != null && category.parent() != SettingsPage.ROOT) category = category.parent();
+        return category;
     }
 
     private void updateSettingsCategoryWidth() {
@@ -1419,8 +1424,8 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     private void renderSettingsCategories() {
         LinearLayout categories = binding.localGamesSettingsCategories;
         categories.removeAllViews();
-        for (SettingsPage page : new SettingsPage[] {SettingsPage.ROOT, SettingsPage.KEYBOARD,
-                SettingsPage.CORE_COMPONENTS, SettingsPage.AGENT, SettingsPage.ADVANCED}) {
+        for (SettingsPage page : new SettingsPage[] {SettingsPage.ROOT, SettingsPage.INPUT_OUTPUT,
+                SettingsPage.CORE_COMPONENTS, SettingsPage.AGENT, SettingsPage.LOGS, SettingsPage.ADVANCED}) {
             if (page == SettingsPage.AGENT && android.os.Build.VERSION.SDK_INT < 26) continue;
             String title = page == SettingsPage.ROOT ? getString(R.string.local_game_runtime_menu_general)
                 : settingsPageTitle(page);
@@ -1440,6 +1445,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     }
 
     private void navigateBackOrConfirmExit() {
+        if (diagnosticExport != null && diagnosticExport.blocksInteraction()) return;
         if (navigateBackInLibraryScreen()) {
             resetExitConfirmation();
             return;
@@ -1540,22 +1546,36 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
                 menu.row(getString(R.string.ui_agent_connections),null,
                     view->IdeAgentConnectionsDialog.show(this,this::renderSettingsMenu));
                 break;
+            case INPUT_OUTPUT:
+                menu.row(getString(com.termux.floatingime.R.string.fime_keyboard_short), null,
+                    view -> openSettingsPage(SettingsPage.KEYBOARD));
+                XServerSettings.render(this, menu, this::renderSettingsMenu);
+                break;
+            case LOGS:
+                com.termux.ui.diagnostics.DiagnosticLevel level = com.termux.ui.diagnostics.DiagnosticLevel.load(this);
+                menu.row(getString(R.string.diagnostics_level), level.label(this), view -> {
+                    com.termux.ui.diagnostics.DiagnosticLevel[] levels = com.termux.ui.diagnostics.DiagnosticLevel.values();
+                    String[] labels = new String[levels.length];
+                    for (int i = 0; i < levels.length; i++) labels[i] = levels[i].label(this);
+                    new FrostedDialogBuilder(this).opaque()
+                        .setTitle(R.string.diagnostics_level)
+                        .setSingleChoiceItems(labels, level.ordinal(), (dialog, which) -> {
+                            levels[which].save(this);
+                            dialog.dismiss();
+                            renderSettingsMenu();
+                        }).setNegativeButton(android.R.string.cancel, null).show();
+                });
+                menu.action(getString(R.string.diagnostics_export), getString(R.string.diagnostics_tooltip),
+                    !diagnosticExport.busy(), view -> diagnosticExport.request());
+                break;
             case ADVANCED:
-                com.termux.ui.diagnostics.DiagnosticExportModel.Phase exportPhase = diagnosticExport.phase.getValue();
-                boolean preparing = exportPhase == com.termux.ui.diagnostics.DiagnosticExportModel.Phase.PREPARING;
-                boolean saving = exportPhase == com.termux.ui.diagnostics.DiagnosticExportModel.Phase.SAVING;
-                menu.action(getString(preparing ? R.string.diagnostics_preparing : saving
-                        ? R.string.diagnostics_saving : R.string.diagnostics_export),
-                    getString(R.string.diagnostics_tooltip), !saving, view -> {
-                        if (preparing) diagnosticExport.cancel(); else diagnosticExport.prepare();
-                    });
-                String[] tabChoices = {getString(R.string.settings_tab_off), getString(R.string.settings_tab_on)};
+                renderAdvancedSettings(menu);
+                break;
+            case TABS:
                 for (RootTabPreference tab : RootTabPreference.values()) {
-                    menu.choice(getString(R.string.settings_navigation_tab, getString(tab.label)),
-                        tabChoices, tab.isEnabled(this) ? 1 : 0, which -> {
-                        tab.setEnabled(this, which == 1);
+                    menu.toggle(getString(tab.label), tab.isEnabled(this), (button, checked) -> {
+                        tab.setEnabled(this, checked);
                         navigation.refreshOptionalDestinations();
-                        renderSettingsMenu();
                     });
                 }
                 break;
@@ -1599,6 +1619,25 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     }
 
     private void renderSettingsRoot(SettingsMenuBuilder menu) {
+        if (!splitSettings()) {
+            menu.row(getString(R.string.settings_input_output), null,
+                view -> openSettingsPage(SettingsPage.INPUT_OUTPUT));
+            menu.row(getString(R.string.local_games_settings_core_components), null,
+                view -> openSettingsPage(SettingsPage.CORE_COMPONENTS));
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                menu.row(getString(R.string.ide_agent), null, view -> openSettingsPage(SettingsPage.AGENT));
+            }
+            menu.row(getString(R.string.settings_logs), null, view -> openSettingsPage(SettingsPage.LOGS));
+            menu.row(getString(R.string.settings_advanced), null, view -> openSettingsPage(SettingsPage.ADVANCED));
+        }
+        menu.choice(getString(R.string.ui_keep_screen_on),
+            new String[]{getString(R.string.settings_tab_off),getString(R.string.settings_tab_on)},
+            com.termux.ui.platform.UiScreenOn.enabled(this)?1:0,which->{
+                com.termux.ui.platform.UiScreenOn.setEnabled(this,which==1);renderSettingsMenu();
+            });
+    }
+
+    private void renderAdvancedSettings(SettingsMenuBuilder menu) {
         String modeTitle = getString(R.string.local_games_app_mode_title);
         if (appHost != null) {
             String[] modes = {getString(R.string.local_games_app_mode_terminal),
@@ -1609,22 +1648,7 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         } else {
             menu.row(modeTitle, null, null);
         }
-        if (!splitSettings()) {
-            menu.row(getString(com.termux.floatingime.R.string.fime_keyboard_short), null,
-                view -> openSettingsPage(SettingsPage.KEYBOARD));
-            menu.row(getString(R.string.local_games_settings_core_components),
-                getString(R.string.local_games_settings_core_components_summary),
-                view -> openSettingsPage(SettingsPage.CORE_COMPONENTS));
-            if (android.os.Build.VERSION.SDK_INT >= 26) {
-                menu.row(getString(R.string.ide_agent),null,view->openSettingsPage(SettingsPage.AGENT));
-            }
-        }
-        menu.choice(getString(R.string.ui_keep_screen_on),
-            new String[]{getString(R.string.settings_tab_off),getString(R.string.settings_tab_on)},
-            com.termux.ui.platform.UiScreenOn.enabled(this)?1:0,which->{
-                com.termux.ui.platform.UiScreenOn.setEnabled(this,which==1);renderSettingsMenu();
-            });
-        XServerSettings.render(this, menu, this::renderSettingsMenu);
+        menu.row(getString(R.string.settings_tabs), null, view -> openSettingsPage(SettingsPage.TABS));
         UiThemePreference[] themes = UiThemePreference.values();
         String[] themeLabels = new String[themes.length];
         for (int index = 0; index < themes.length; index++) {
@@ -1647,10 +1671,6 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
                 // already stored, so onCreate applies it again.
                 setRequestedOrientation(choices[which].getRequestedOrientation());
             });
-        if (!splitSettings()) {
-            menu.row(getString(R.string.settings_advanced), getString(R.string.settings_advanced_summary),
-                view -> openSettingsPage(SettingsPage.ADVANCED));
-        }
     }
 
     /** Common status and network installation/rebuild actions. */
@@ -1927,9 +1947,10 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     private void observeDiagnosticExport() {
         diagnosticExport.phase.observe(this, phase -> {
             if (binding == null) return;
+            updateDiagnosticProgress();
             if (selectedTab == TAB_SETTINGS) renderSettingsMenu();
             switch (phase) {
-                case READY:
+                case PICKER_REQUIRED:
                     diagnosticExport.choosing();
                     try {
                         String date = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(new Date());
@@ -1952,6 +1973,39 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
         });
     }
 
+    private void updateDiagnosticProgress() {
+        if (!diagnosticExport.blocksInteraction()) {
+            if (diagnosticProgress != null) diagnosticProgress.dismiss();
+            diagnosticProgress = null;
+            return;
+        }
+        if (diagnosticProgress != null || isFinishing()) return;
+        LinearLayout content = new LinearLayout(this);
+        content.setGravity(Gravity.CENTER_VERTICAL);
+        content.setPadding(dp(24), dp(24), dp(24), dp(24));
+        android.widget.ProgressBar spinner = new android.widget.ProgressBar(this);
+        spinner.setIndeterminate(true);
+        content.addView(spinner, new LinearLayout.LayoutParams(dp(32), dp(32)));
+        TextView label = new TextView(this);
+        label.setText(R.string.diagnostics_exporting);
+        label.setTextSize(16);
+        label.setTextColor(ContextCompat.getColor(this, R.color.local_games_on_surface));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+        params.setMarginStart(dp(20));
+        content.addView(label, params);
+        diagnosticProgress = new FrostedDialogBuilder(this).opaque().setView(content).setCancelable(false).create();
+        diagnosticProgress.setCanceledOnTouchOutside(false);
+        diagnosticProgress.show();
+    }
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        return (diagnosticExport != null && diagnosticExport.blocksInteraction()) || super.dispatchTouchEvent(event);
+    }
+
+    @Override public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        return (diagnosticExport != null && diagnosticExport.blocksInteraction()) || super.dispatchKeyEvent(event);
+    }
+
     @Override protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode != EXPORT_DIAGNOSTICS) return;
@@ -1962,7 +2016,10 @@ public final class LocalGamesActivity extends AppUiActivity implements com.termu
     @Override
     protected void onDestroy() {
         if (offlineComponents != null) offlineComponents.close();
-        if (diagnosticExport != null) diagnosticExport.detach();
+        if (diagnosticProgress != null) {
+            diagnosticProgress.dismiss();
+            diagnosticProgress = null;
+        }
         if (cdriveBackupFlow != null) cdriveBackupFlow.release();
         RuntimeBackupFlow.instance().detach(this);
         libraryExecutor.shutdownNow();

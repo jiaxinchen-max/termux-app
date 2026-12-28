@@ -60,6 +60,10 @@ public final class SettingsMenuBuilder {
         androidx.appcompat.widget.TooltipCompat.setTooltipText(row, tooltip);
     }
 
+    public void toggle(String label, boolean checked, android.widget.CompoundButton.OnCheckedChangeListener changed) {
+        FrostedMenuRow.addToggle(context, container, label, null, checked, true, changed);
+    }
+
     /** A row showing the current choice; tapping it opens a single-choice selector. */
     public void choice(String label, String[] options, int checked, IndexCallback onChoose) {
         String current = checked >= 0 && checked < options.length ? options[checked] : "";

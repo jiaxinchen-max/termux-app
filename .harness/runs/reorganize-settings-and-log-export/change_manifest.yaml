@@ -1,0 +1,23 @@
+change_id: reorganize-settings-and-log-export
+baseline: 13e3d7477ef03fe04f4d6d6ff7579914209f5434
+approval:
+  implementation: Approved_User_继续实施_After_UI_Design_v5
+  git: Approved_User_推送代码
+api_docs:
+  status: N/A
+  reason: 本次无 HTTP API 变化。
+product_docs:
+  status: Required
+  documents: [docs/product/termux-ui-settings.md]
+  consistency:
+    status: Pending
+    evidence: .harness/runs/reorganize-settings-and-log-export/product-consistency-evidence.json
+    findings: .harness/runs/reorganize-settings-and-log-export/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable
+  scope: 设置 Java、日志导出、资源和测试，不改签名/权限/原生子模块。
+  rollback: 撤销本次设置及导出变更，不迁移旧数据。
+  approval: Approved_User_继续实施
+strict_gate:
+  status: Unavailable
+  reason: 缺少 Harness bootstrap、verify.sh 和 OpenSpec CLI。

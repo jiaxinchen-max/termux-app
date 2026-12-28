@@ -1,0 +1,54 @@
+{
+  "tests": 51,
+  "suites": [
+    {
+      "name": "com.termux.ui.data.SettingsPageTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "sha256": "7f14564051cdbec1206c47863aae9085424006dadc7e6d0dfa446bd578fe3dd8"
+    },
+    {
+      "name": "com.termux.ui.diagnostics.DiagnosticLogTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "sha256": "6e901e3fc87dc2aadcfea0bdd0bca12e56ea2484b91aba29a5e4c7c488894994"
+    },
+    {
+      "name": "com.termux.ui.diagnostics.DiagnosticBundleTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "sha256": "9c49384ccef19989e6720900dbc7d7c71863d3c4de629dd047866517f37eac63"
+    },
+    {
+      "name": "com.termux.ui.diagnostics.DiagnosticLevelTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "sha256": "a2f082117445d8fcd0ce24f165562363ba5b19c1315a2d306a94492b03b7640f"
+    },
+    {
+      "name": "com.termux.ui.activity.DiagnosticSettingsTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "sha256": "af7028fdcda8dd924c5eddd82d0b8188ed6fe86aa43a2a5cc25e57d42b91d7df"
+    },
+    {
+      "name": "com.termux.ui.activity.KeyboardSettingsNavigationTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "sha256": "1b98399e05b78393ba090751e21b80eae46adb0bd49a7381eec0e6e9424aee63"
+    },
+    {
+      "name": "com.termux.ui.activity.CompactLandscapeLayoutTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "sha256": "1aa9be0f81a47ea33744a4303dcab1a23fd07f6c4dd2e0f14ebf9da486813eaa"
+    }
+  ]
+}

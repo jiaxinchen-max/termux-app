@@ -1,0 +1,16 @@
+{
+  "file": "app/build/intermediates/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "size": 59805515,
+  "sha256": "45b1717c0ff9883fb2ef07722da61756cbe05356bf05c816f01df9d54bb12a9e",
+  "native_code": [
+    "native-code: 'arm64-v8a'"
+  ],
+  "testOnly": false,
+  "zip_integrity": "PASS",
+  "url": "https://de.shopee.io/api/platform/file/v1/objects/de-agent-task/adb0ad16366841668c765ad5bc7ffbe2.apk",
+  "download_http": 200,
+  "download_mime": "application/vnd.android.package-archive",
+  "download_bytes": 59805515,
+  "download_sha256": "45b1717c0ff9883fb2ef07722da61756cbe05356bf05c816f01df9d54bb12a9e",
+  "signature_matches_previous": true
+}

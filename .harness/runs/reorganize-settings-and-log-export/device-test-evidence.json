@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "tests": 3,
+  "device": "120.24.191.156:8055",
+  "model": "sdk_gphone64_arm64",
+  "package": "com.termux.ui.test",
+  "host_application_replaced": false,
+  "coverage": [
+    "竖屏高级菜单顺序、标签开关、输入输出和键盘返回",
+    "横屏祖先分类高亮、日志单选保存和重建",
+    "注入导出阶段验证真实等待弹窗、返回拦截、重建和解锁；实际采集/写出/清理由 Robolectric 覆盖"
+  ],
+  "screenshots": {
+    "/home/user/workspace/task-state/settings-logs-ui-design/verification/device-screenshots-final/export-progress-portrait.png": "ee1d7e1dcb8e742dcd5ecf00b73a7720d541440a07003b91eaef727d7da0dc24",
+    "/home/user/workspace/task-state/settings-logs-ui-design/verification/device-screenshots-final/input-output-portrait.png": "930d50aa0a3b6feadd6915679d3e0c9d84b8ba850b9d3f03e51001f25b923782",
+    "/home/user/workspace/task-state/settings-logs-ui-design/verification/device-screenshots-final/log-level-landscape.png": "b818fd4b571a76415b8719f821c01741248009aef26d4e249d74fdd5cda70a34"
+  },
+  "visual_review": "已检查动画完成后的实色单选框、转圈等待弹窗及输入输出页面",
+  "test_source_sha256": "db789ccbfb1dcbd91fa7d9bb9418ebe1c3d4d16bb9660115fb526e27d5e1610b",
+  "log": ".harness/runs/reorganize-settings-and-log-export/device-tests-final.log",
+  "completed_at": "2026-12-28T09:23:04.338895+00:00"
+}

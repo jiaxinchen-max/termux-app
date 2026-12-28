@@ -223,7 +223,7 @@
     <string name="local_games_runtime_options_help_title">Runtime parameters</string>
     <string name="local_games_runtime_options_help">Choose how this program runs: the execution environment, Wine and Box64 builds, graphics and other launch parameters. Changes apply after you tap Save; going back asks whether to save or discard them.</string>
     <string name="local_games_settings_help">Terminal mode keeps the integrated X11 terminal as the main interface. UI mode opens the graphical interface first; Terminal only manages processes and sessions. Switching modes restarts the app. In UI mode, the Terminal navigation item opens a session-only terminal without integrated X11.</string>
-    <string name="local_games_app_mode_title">Default mode</string>
+    <string name="local_games_app_mode_title">Runtime mode</string>
     <string name="local_games_app_mode_terminal">Terminal</string>
     <string name="local_games_app_mode_games">UI</string>
     <string name="local_games_app_mode_restart_title">Restart in another mode?</string>
@@ -282,7 +282,7 @@
     <string name="local_game_action_engine">Engine</string>
     <string name="local_games_settings_core_components">Core components</string>
     <string name="local_games_settings_core_components_summary">Native / Proot</string>
-    <string name="local_games_settings_orientation">App UI orientation</string>
+    <string name="local_games_settings_orientation">Screen orientation</string>
     <string name="local_games_settings_theme">UI theme</string>
     <string name="local_games_theme_auto">Auto</string>
     <string name="local_games_theme_light">Light</string>
