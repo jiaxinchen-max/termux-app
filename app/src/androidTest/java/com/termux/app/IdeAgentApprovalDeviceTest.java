@@ -36,7 +36,7 @@ public class IdeAgentApprovalDeviceTest {
             IdePreference.setEnabled(app,true);app.getSharedPreferences("termux_ide",0).edit().putString("workspace_shortcuts","FILES,AGENT").commit();
             client=new IdeAgentClient(app,project,false,new IdeAgentSettings(model.url(),"fixture-model","fixture",0).withChoices(Collections.singletonList("fixture-model"),Arrays.asList("write","bash")),null);IdeAgentClient owner=client;
             try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
-                scenario.onActivity(a->{IdeEditorSession session=(IdeEditorSession)get(a,IdeActivity.class,"session");session.agent=owner;UiAgent.setEnabled(a,true);});
+                scenario.onActivity(a->{IdeEditorSession session=(IdeEditorSession)get(a,IdeActivity.class,"session");try{IdeAgentUiStateRule.attach(a,owner);}catch(Exception error){throw new RuntimeException(error);}UiAgent.setEnabled(a,true);});
                 await(scenario,a->a.getWindow().getDecorView().findViewById(R.id.ui_agent_robot)!=null);
                 scenario.onActivity(a->a.getWindow().getDecorView().findViewById(R.id.ui_agent_robot).performClick());
                 for(int turn=0;turn<2;turn++){

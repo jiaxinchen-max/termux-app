@@ -54,6 +54,11 @@ public final class IdeAgentSettings {
     public IdeAgentSettings withChoices(Collection<String> models, Collection<String> tools) {
         return new IdeAgentSettings(baseUrl,model,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode,connectionId,taskTimeoutSeconds,apiTimeoutSeconds,thinkingTimeoutSeconds,contextWindow,contextTriggerTokens);
     }
+    /** Applied only by the user's explicit preset choice; no implicit reasoning downgrade. */
+    public IdeAgentSettings withGuiTools(boolean lightweight) {
+        IdeAgentSettings selected=withChoices(models,Arrays.asList("ide_status","ide_run","ide_wait","ide_logs","ide_screenshot","ide_input"));
+        return lightweight?selected.withReasoning("reasoning_effort".equals(reasoningFormat)?"low":"off",reasoningFormat):selected;
+    }
     public IdeAgentSettings withModel(String selected) {
         if(!models.contains(selected))throw new IllegalArgumentException("请先添加模型");
         return new IdeAgentSettings(baseUrl,selected,apiKey,maxTokens,models,tools,reasoningLevel,reasoningFormat,mode,connectionId,taskTimeoutSeconds,apiTimeoutSeconds,thinkingTimeoutSeconds,contextWindow,contextTriggerTokens);

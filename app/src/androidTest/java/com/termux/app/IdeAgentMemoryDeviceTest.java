@@ -179,7 +179,9 @@ public class IdeAgentMemoryDeviceTest {
         void loop(){while(!closed)try(Socket socket=server.accept()){
             socket.setSoTimeout(30000);InputStream in=socket.getInputStream();ByteArrayOutputStream header=new ByteArrayOutputStream();int value;
             while((value=in.read())!=-1){header.write(value);byte[] bytes=header.toByteArray();int n=bytes.length;if(n>=4&&bytes[n-4]==13&&bytes[n-3]==10&&bytes[n-2]==13&&bytes[n-1]==10)break;if(n>32768)throw new IOException("Header too large");}
-            String h=header.toString("UTF-8");int length=-1;for(String line:h.split("\r\n"))if(line.toLowerCase(Locale.ROOT).startsWith("content-length:"))length=Integer.parseInt(line.substring(15).trim());
+            String h=header.toString("UTF-8");
+            if(h.startsWith("GET ")){byte[] metadata="{\"data\":[{\"id\":\"fixture-model\",\"context_length\":131072}]}".getBytes(StandardCharsets.UTF_8);OutputStream meta=socket.getOutputStream();meta.write(("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "+metadata.length+"\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));meta.write(metadata);meta.flush();continue;}
+            int length=-1;for(String line:h.split("\r\n"))if(line.toLowerCase(Locale.ROOT).startsWith("content-length:"))length=Integer.parseInt(line.substring(15).trim());
             if(length<0||length>2*1024*1024)throw new IOException("Invalid request length");byte[] body=new byte[length];new DataInputStream(in).readFully(body);requests.incrementAndGet();
             JSONObject delta=reply.respond(new JSONObject(new String(body,StandardCharsets.UTF_8)));boolean tools=delta.has("tool_calls");delta.put("role","assistant");
             if(tools){JSONArray a=delta.getJSONArray("tool_calls");for(int i=0;i<a.length();i++)a.getJSONObject(i).put("index",i);}

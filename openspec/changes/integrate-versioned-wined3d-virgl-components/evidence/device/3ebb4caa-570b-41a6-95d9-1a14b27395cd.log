@@ -1,0 +1,8 @@
+[22:31:05] Starting download, extraction and activation pipeline.
+[22:31:05] mesa-virgl-24.0.0-devel · DOWNLOADING 0/2954291 bytes (0%)
+[22:31:05] mesa-virgl-24.0.0-devel · DOWNLOADING 1051648/2954291 bytes (35%)
+[22:31:05] mesa-virgl-24.0.0-devel · DOWNLOADING 2106368/2954291 bytes (71%)
+[22:31:05] mesa-virgl-24.0.0-devel · VERIFYING 2954291/2954291 bytes (100%)
+[22:31:05] mesa-virgl-24.0.0-devel · VERIFIED 2954291/2954291 bytes (100%)
+[22:31:05] mesa-virgl-24.0.0-devel · INSTALLING 2954291/2954291 bytes (100%)
+[22:31:06] mesa-virgl-24.0.0-devel · INSTALLED 2954291/2954291 bytes (100%)

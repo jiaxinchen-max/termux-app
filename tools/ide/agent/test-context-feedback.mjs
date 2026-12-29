@@ -62,7 +62,7 @@ test('invalid committed metadata is rejected without trusting its summary',async
  const file=fixture(t);const messages=[user('goal'),answer('a'.repeat(120000),{content:[{type:'thinking',thinking:'OLD_THINKING'},{type:'text',text:'a'.repeat(120000)}]}),user('continue')];
  await contextWindow({file,summarize:good}).transform(messages,{force:true});const old=JSON.parse(fs.readFileSync(file));delete old.committed.serializer;old.committed.summary='TAINTED_OLD_MARKER';fs.writeFileSync(file,JSON.stringify(old));
  let input='';const view=await contextWindow({file,summarize:async args=>{input+=args.previous+args.text;return good();}}).transform(messages,{force:true});
- assert.ok(!input.includes('TAINTED_OLD_MARKER'));assert.ok(!JSON.stringify(view).includes('TAINTED_OLD_MARKER'));assert.ok(!input.includes('OLD_THINKING'));assert.equal(JSON.parse(fs.readFileSync(file)).committed.serializer,2);
+ assert.ok(!input.includes('TAINTED_OLD_MARKER'));assert.ok(!JSON.stringify(view).includes('TAINTED_OLD_MARKER'));assert.ok(!input.includes('OLD_THINKING'));assert.equal(JSON.parse(fs.readFileSync(file)).committed.serializer,3);
 });
 test('failed replacement preserves invalid checkpoint bytes and original history',async t=>{
  const file=fixture(t),messages=[user('goal'),answer('a'.repeat(120000),{content:[{type:'thinking',thinking:'UNTRUSTED_OLD_THOUGHT'},{type:'text',text:'a'.repeat(120000)}]}),user('now')];

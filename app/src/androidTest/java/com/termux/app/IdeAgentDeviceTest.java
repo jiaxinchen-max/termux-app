@@ -64,7 +64,7 @@ public class IdeAgentDeviceTest {
                 scenario.onActivity(a->{((EditText)a.findViewById(R.id.ide_agent_prompt)).setText("未配置服务时，不应发送此请求");a.findViewById(R.id.ide_agent_send).performClick();});
                 assertFalse(IdeAgentSettings.load(context).configured());
                 scenario.onActivity(a->{try{
-                    Field f=IdeActivity.class.getDeclaredField("session");f.setAccessible(true);assertFalse(((IdeEditorSession)f.get(a)).agent.running);
+                    Field f=IdeActivity.class.getDeclaredField("session");f.setAccessible(true);assertFalse(((IdeEditorSession)f.get(a)).agents.running());
                     Field settings=IdeActivity.class.getDeclaredField("settingsDialog");settings.setAccessible(true);
                     androidx.appcompat.app.AlertDialog dialog=(androidx.appcompat.app.AlertDialog)settings.get(a);assertNotNull(dialog);assertTrue(dialog.isShowing());
                     for(int id:new int[]{R.id.ide_agent_url_input,R.id.ide_agent_model_input,R.id.ide_agent_key_input})
@@ -115,10 +115,10 @@ public class IdeAgentDeviceTest {
                 deadline=SystemClock.uptimeMillis()+120000;
                 while(!complete.get()&&SystemClock.uptimeMillis()<deadline){
                     scenario.onActivity(a->{try{
-                        Field field=IdeActivity.class.getDeclaredField("session");field.setAccessible(true);IdeEditorSession current=(IdeEditorSession)field.get(a);owner.set(current.agent);
+                        Field field=IdeActivity.class.getDeclaredField("session");field.setAccessible(true);IdeEditorSession current=(IdeEditorSession)field.get(a);owner.set(current.agents.current());
                         IdeCodeEditor editor=a.findViewById(R.id.ide_workspace_editor);
-                        if(current.agent!=null&&current.agent.running&&!editor.isEditable())locked.set(true);
-                        if(current.agent!=null&&!current.agent.running&&current.agent.transcript().contains("UI_AGENT_OK")&&editor.isEditable()&&editor.getText().toString().equals("value=42\n"))complete.set(true);
+                        if(current.agents!=null&&current.agents.running()&&(editor==null||!editor.isEditable()))locked.set(true);
+                        if(current.agents!=null&&!current.agents.running()&&current.agents.current().transcript().contains("UI_AGENT_OK")&&(editor==null||editor.isEditable())&&new String(java.nio.file.Files.readAllBytes(source.toPath()),java.nio.charset.StandardCharsets.UTF_8).equals("value=42\n"))complete.set(true);
                     }catch(Exception e){throw new RuntimeException(e);}});
                     IdeAgentClient client=owner.get();JSONObject request=client==null?null:client.approval;
                     if(request!=null){

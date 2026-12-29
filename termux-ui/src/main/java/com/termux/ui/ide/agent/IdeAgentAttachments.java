@@ -44,7 +44,7 @@ public final class IdeAgentAttachments {
         public void listen(Runnable listener){listeners.add(listener);}
         public void unlisten(Runnable listener){listeners.remove(listener);}
         private void changed(){for(Runnable listener:new ArrayList<>(listeners))listener.run();}
-        public void add(Context context,List<Uri> uris){selected.addAll(uris);next(context.getApplicationContext());}
+        public void add(Context context,List<Uri> uris){if(deleted)return;selected.addAll(uris);next(context.getApplicationContext());}
         private void next(Context context){
             if(busy||pdf!=null||selected.isEmpty()||deleted){changed();return;}
             Uri uri=selected.removeFirst();if(entries.size()>=8){error="每条消息最多 8 个附件";selected.clear();changed();return;}

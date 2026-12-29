@@ -3,7 +3,7 @@ package com.termux.ui.activity;
 import android.os.Handler;
 import android.os.SystemClock;
 import android.view.KeyEvent;
-import com.termux.x11.X11FrameGeometry;
+import com.termux.x11.X11RootGeometry;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.ArrayList;
@@ -21,11 +21,10 @@ final class IdeGuiInput {
         boolean valid();
         void move(float x,float y);void button(int button,boolean down);void scroll(float dx,float dy);
         void touch(int action,int x,int y);void text(String text);void key(int code,boolean down);
-        void viewport(String mode,float dx,float dy);
         void close();
     }
     static final class Command {
-        String action,text,mode;int button=1,duration=100;int[] keys=new int[0];
+        String action,text;int button=1,duration=100;int[] keys=new int[0];
         float x,y,toX,toY,dx,dy;
     }
     private static int integer(JSONObject args,String name,int min,int max,int fallback) throws Exception {
@@ -39,7 +38,7 @@ final class IdeGuiInput {
     private static String string(JSONObject args,String name) throws Exception {
         Object value=args.get(name);if(!(value instanceof String))throw new IllegalArgumentException("参数应为字符串："+name);return (String)value;
     }
-    static Command parse(JSONObject args,X11FrameGeometry geometry,int imageWidth,int imageHeight) throws Exception {
+    static Command parse(JSONObject args,X11RootGeometry geometry,int imageWidth,int imageHeight) throws Exception {
         Command c=new Command();c.action=string(args,"action");
         Set<String> allowed=new HashSet<>(Arrays.asList("action","frame_id"));
         boolean position=Arrays.asList("move","click","double_click","drag","scroll","touch_tap","touch_swipe").contains(c.action);
@@ -87,16 +86,6 @@ final class IdeGuiInput {
                 codes.add(key(string(args,"key")));c.keys=new int[codes.size()];for(int i=0;i<codes.size();i++)c.keys[i]=codes.get(i);
                 break;
             }
-            case "viewport":
-                allowed.add("mode");c.mode=string(args,"mode");
-                if(!Arrays.asList("fit","native","pan").contains(c.mode))throw new IllegalArgumentException("未知视口模式");
-                if("pan".equals(c.mode)) {
-                    allowed.addAll(Arrays.asList("delta_x","delta_y"));
-                    c.dx=integer(args,"delta_x",-16000,16000,0)*geometry.width/(float)imageWidth;
-                    c.dy=integer(args,"delta_y",-16000,16000,0)*geometry.height/(float)imageHeight;
-                    if(c.dx==0&&c.dy==0)throw new IllegalArgumentException("平移量不能全为 0");
-                }
-                break;
             default:throw new IllegalArgumentException("未知图形输入动作");
         }
         java.util.Iterator<String> fields=args.keys();while(fields.hasNext()){String field=fields.next();if(!allowed.contains(field))throw new IllegalArgumentException("该动作不接受参数："+field);}
@@ -150,28 +139,46 @@ final class IdeGuiInput {
             case "key":
                 steps.add(new Step(0,()->{for(int code:c.keys)sink.key(code,true);}));
                 steps.add(new Step(100,()->{for(int i=c.keys.length-1;i>=0;i--)sink.key(c.keys[i],false);}));break;
-            case "viewport":steps.add(new Step(0,()->sink.viewport(c.mode,c.dx,c.dy)));break;
             default:throw new IllegalArgumentException("未知动作");
         }
-        long start=SystemClock.uptimeMillis();String actionId=UUID.randomUUID().toString();
-        handler.post(new Runnable(){int index;boolean submitted;
+        long queued=SystemClock.uptimeMillis();String actionId=UUID.randomUUID().toString();
+        handler.post(new Runnable(){int index;boolean submitted;long started=-1,lastSent,nextDue;
+            final JSONArray timings=new JSONArray();
             private void finish(String state,String error) {
                 try { sink.close(); }catch(Exception release){state="cancelled";error="输入释放失败："+release.getMessage();}
                 try { JSONObject out=new JSONObject().put("action_id",actionId).put("action",c.action).put("submitted",submitted)
-                    .put("completed","completed".equals(state)).put("state",state).put("steps_sent",index);
+                    .put("completed","completed".equals(state)).put("state",state).put("steps_sent",index)
+                    .put("queued_at_uptime_ms",queued).put("started_at_uptime_ms",started)
+                    .put("finished_at_uptime_ms",SystemClock.uptimeMillis()).put("queue_delay_ms",started<0?0:started-queued)
+                    .put("step_timings",timings);
+                    if(Arrays.asList("move","click","double_click","drag","scroll","touch_tap","touch_swipe").contains(c.action)) {
+                        JSONObject coordinates=new JSONObject().put("x",(int)c.x).put("y",(int)c.y);
+                        if(Arrays.asList("drag","touch_swipe").contains(c.action))coordinates.put("to_x",(int)c.toX).put("to_y",(int)c.toY);
+                        out.put("mapped_coordinates",coordinates).put("input_coordinate_space","x11_root_pixels");
+                    }
                     if(error!=null)out.put("reason",error);result.complete(out);
                 }catch(Exception failed){result.completeExceptionally(failed);}
             }
             @Override public void run() {
                 if(result.isDone()){sink.close();return;}
                 try {
-                    if(cancelled.getAsBoolean()||!sink.valid()){finish("cancelled","Agent 已停止或视口/连接/人工输入已变化");return;}
-                    long elapsed=SystemClock.uptimeMillis()-start;
-                    while(index<steps.size()&&steps.get(index).at<=elapsed) {
+                    if(cancelled.getAsBoolean()||!sink.valid()){finish("cancelled","Agent 已停止或源几何/连接/人工输入已变化");return;}
+                    long now=SystemClock.uptimeMillis();
+                    if(started<0){started=now;nextDue=now;}
+                    while(index<steps.size()&&now>=nextDue) {
                         if(cancelled.getAsBoolean()||!sink.valid()){finish("cancelled","输入中断");return;}
-                        submitted=true;steps.get(index).emit.run();index++;
+                        Step step=steps.get(index);long sent=SystemClock.uptimeMillis();
+                        submitted=true;step.emit.run();
+                        timings.put(new JSONObject().put("step",index).put("planned_ms",step.at)
+                            .put("sent_at_uptime_ms",sent).put("interval_ms",index==0?0:sent-lastSent));
+                        index++;lastSent=sent;
+                        // Base every next interval on the actual previous emission. Never catch up
+                        // a delayed press/release or the gap between two clicks in one callback.
+                        if(index<steps.size())nextDue=SystemClock.uptimeMillis()+steps.get(index).at-step.at;
+                        now=SystemClock.uptimeMillis();
                     }
-                    if(index==steps.size())finish("completed",null);else handler.postDelayed(this,Math.min(16,Math.max(1,steps.get(index).at-elapsed)));
+                    if(index==steps.size())finish("completed",null);
+                    else handler.postDelayed(this,Math.min(16,Math.max(1,nextDue-SystemClock.uptimeMillis())));
                 }catch(Exception error){finish("cancelled",error.getMessage());}
             }
         });return result;

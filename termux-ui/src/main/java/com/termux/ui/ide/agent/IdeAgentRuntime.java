@@ -47,8 +47,7 @@ public final class IdeAgentRuntime {
     private void check() throws InterruptedException { if (cancelled || Thread.currentThread().isInterrupted()) throw new InterruptedException("已停止"); }
     public File prepare(Consumer<String> status) throws Exception {
         check(); Files.createDirectories(root.toPath());
-        try (RandomAccessFile file = new RandomAccessFile(new File(root, "install.lock"), "rw"); FileLock lock = file.getChannel().tryLock()) {
-            if (lock == null) throw new IOException("Agent 正在另一窗口安装");
+        try (RandomAccessFile file = new RandomAccessFile(new File(root, "install.lock"), "rw"); FileLock lock = awaitInstallLock(file,status)) {
             IdeToolchain tools = new IdeToolchain(context);
             restoreLegacyLz4(tools.prefix);
             List<String> missing = new ArrayList<>();
@@ -110,8 +109,15 @@ public final class IdeAgentRuntime {
             copyBridge(); return engine;
         }
     }
+    private FileLock awaitInstallLock(RandomAccessFile file,Consumer<String> status)throws Exception {
+        boolean notified=false;
+        while(true){
+            check();try{FileLock lock=file.getChannel().tryLock();if(lock!=null)return lock;}catch(java.nio.channels.OverlappingFileLockException busy){}
+            if(!notified){status.accept("等待 Agent 引擎准备");notified=true;}Thread.sleep(100);
+        }
+    }
     private void copyBridge() throws IOException {
-        for(String name:Arrays.asList("bridge.mjs","session-fork.mjs","tool-code.mjs","attachments.mjs","policy.mjs","context.mjs","context-guide.mjs","context-window.mjs","context-snapshots.mjs","ide-tools.mjs","ui-tools.mjs","reasoning-budget.mjs","request-policy.mjs","request-metrics.mjs","request-prefix.mjs"))
+        for(String name:Arrays.asList("bridge.mjs","workspace-resources.mjs","session-fork.mjs","tool-code.mjs","attachments.mjs","policy.mjs","context.mjs","context-guide.mjs","context-window.mjs","context-snapshots.mjs","ide-tools.mjs","ui-tools.mjs","execution-profile.mjs","reasoning-budget.mjs","request-policy.mjs","request-metrics.mjs","request-prefix.mjs"))
             try (InputStream input = context.getAssets().open("ide/agent/"+name)) {
                 java.nio.file.Path temp=Files.createTempFile(root.toPath(),".adapter-",".tmp");
                 try{Files.copy(input,temp,StandardCopyOption.REPLACE_EXISTING);Files.move(temp,new File(root,name).toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}

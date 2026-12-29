@@ -1,0 +1,11 @@
+{
+  "device": "小米11 / d779997b",
+  "mode": "只读截图与源码调查；未安装、导航点击、旋转设备或修改偏好",
+  "wine_landscape": "截图确认独立导航行、工具栏、Proot · 2标题、卡片四层",
+  "desktop": "源码确认相同UiNavigation、CollectionToolbar和独立计数标题；未获取Desktop实际页面截图",
+  "screenshot": "build/agent-tmp/compact-library-toolbar/mi11-current.png",
+  "business_changes": "NotStarted",
+  "baseline": "1cecc863d4c73edf92d2164bac3f70e850d95c98",
+  "remote": "master-x11-submodule-tmp，ls-remote一致",
+  "settings": "源码确认单ScrollView与单菜单容器，ROOT混合直接设置与子菜单；未操作小米11进入设置，无当前设置截图"
+}

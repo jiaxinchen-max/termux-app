@@ -10,6 +10,12 @@ import java.util.*;
 
 /** Runs outside JUnit's timed test thread, so ActivityScenario timeouts cannot skip recovery. */
 public final class IdeAgentUiStateRule extends ExternalResource {
+    public static void attach(android.app.Activity activity,com.termux.ui.ide.agent.IdeAgentClient client)throws Exception {
+        java.lang.reflect.Field field=com.termux.ui.activity.IdeActivity.class.getDeclaredField("session");field.setAccessible(true);
+        com.termux.ui.ide.IdeEditorSession session=(com.termux.ui.ide.IdeEditorSession)field.get(activity);
+        if(session.agents!=null)session.agents.close();
+        session.agents=new com.termux.ui.ide.agent.IdeAgentWorkspace(activity,client.project);session.agents.attach(client);
+    }
     private Context app;
     private File config,backup;
     private boolean existed;

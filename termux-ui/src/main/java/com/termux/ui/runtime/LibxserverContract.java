@@ -7,7 +7,7 @@ import java.nio.charset.StandardCharsets;
 
 /** The executable and bridge must both have this build contract before launch. */
 public final class LibxserverContract {
-    public static final int PROTOCOL_VERSION = 2;
+    public static final int PROTOCOL_VERSION = 3;
     public static boolean isReady(File prefix) {
         File executable = new File(prefix, "bin/Xlorie");
         File bridge = new File(prefix, "lib/libtermux-render.so");

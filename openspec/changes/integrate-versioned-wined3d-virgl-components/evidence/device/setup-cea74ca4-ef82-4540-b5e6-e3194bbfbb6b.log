@@ -1,0 +1,69 @@
+==> Checking Termux host dependencies
+{"imageSha256": "fc6ad4f58e9136639768edccaf27245bbea48fc20d403724c05035f72e9dcf99", "protectedFiles": 1594, "state": "Ready"}
+{"imageSha256": "fc6ad4f58e9136639768edccaf27245bbea48fc20d403724c05035f72e9dcf99", "protectedFiles": 1594, "state": "Ready"}
+{"imageSha256": "fc6ad4f58e9136639768edccaf27245bbea48fc20d403724c05035f72e9dcf99", "protectedFiles": 1594, "state": "Ready"}
+==> Preparing the Wine prefix for this container
+==> Checking VirGL client diagnostics and native dependencies
+Checking availability of current mirror: ok
+
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Hit:2 https://packages-cf.termux.dev/apt/termux-glibc glibc InRelease
+Hit:3 https://packages-cf.termux.dev/apt/termux-x11 x11 InRelease
+Hit:1 https://packages-cf.termux.dev/apt/termux-main stable InRelease
+Reading package lists...
+Building dependency tree...
+Reading state information...
+64 packages can be upgraded. Run 'apt list --upgradable' to see them.
+
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Reading package lists...
+Building dependency tree...
+Reading state information...
+libdrm is already the newest version (2.4.134).
+libepoxy is already the newest version (1.5.10-3).
+libglvnd is already the newest version (1.7.1).
+libx11 is already the newest version (1.8.14).
+mesa is already the newest version (26.3.2).
+0 upgraded, 0 newly installed, 0 to remove and 64 not upgraded.
++ proot_probe_client_dependencies /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs /data/user/0/com.termux/files/front/runtime/opengl-tools
++ ppc_library_path=
++ IFS= read -r ppc_bind
++ ppc_library_path=/opt/games-runtime/mesa-virgl-24.0.0-devel/lib
++ IFS= read -r ppc_bind
++ IFS= read -r ppc_bind
++ [ -n /opt/games-runtime/mesa-virgl-24.0.0-devel/lib ]
++ [ -x /data/user/0/com.termux/files/front/runtime/opengl-tools/glxinfo ]
++ proot_exec_bound --kill-on-exit --link2symlink --sysvipc -0 -r /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs -b /dev -b /proc -b /sys -w /root -b /data/user/0/com.termux/files/front/runtime/opengl-tools:/opt/games-runtime/diagnostics /usr/bin/env -i HOME=/root PATH=/usr/bin:/bin /lib/ld-linux-aarch64.so.1 --library-path /opt/games-runtime/mesa-virgl-24.0.0-devel/lib:/usr/lib/aarch64-linux-gnu --list /opt/games-runtime/diagnostics/glxinfo
++ IFS= read -r peb_bind
++ [ -n /data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib:/opt/games-runtime/mesa-virgl-24.0.0-devel/lib ]
++ set -- -b /data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib:/opt/games-runtime/mesa-virgl-24.0.0-devel/lib --kill-on-exit --link2symlink --sysvipc -0 -r /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs -b /dev -b /proc -b /sys -w /root -b /data/user/0/com.termux/files/front/runtime/opengl-tools:/opt/games-runtime/diagnostics /usr/bin/env -i HOME=/root PATH=/usr/bin:/bin /lib/ld-linux-aarch64.so.1 --library-path /opt/games-runtime/mesa-virgl-24.0.0-devel/lib:/usr/lib/aarch64-linux-gnu --list /opt/games-runtime/diagnostics/glxinfo
++ IFS= read -r peb_bind
++ [ -n  ]
++ continue
++ IFS= read -r peb_bind
++ exec /data/data/com.termux/files/usr/bin/proot -b /data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib:/opt/games-runtime/mesa-virgl-24.0.0-devel/lib --kill-on-exit --link2symlink --sysvipc -0 -r /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs -b /dev -b /proc -b /sys -w /root -b /data/user/0/com.termux/files/front/runtime/opengl-tools:/opt/games-runtime/diagnostics /usr/bin/env -i HOME=/root PATH=/usr/bin:/bin /lib/ld-linux-aarch64.so.1 --library-path /opt/games-runtime/mesa-virgl-24.0.0-devel/lib:/usr/lib/aarch64-linux-gnu --list /opt/games-runtime/diagnostics/glxinfo
+	 (0x0000007c4c630000)
+	linux-vdso.so.1 (0x0000007c4c6c7000)
+	libGL.so.1 => /opt/games-runtime/mesa-virgl-24.0.0-devel/lib/libGL.so.1 (0x0000007c4b980000)
+	libX11.so.6 => /usr/lib/aarch64-linux-gnu/libX11.so.6 (0x0000007c4b810000)
+	libc.so.6 => /usr/lib/aarch64-linux-gnu/libc.so.6 (0x0000007c4b640000)
+	/data/data/com.termux/files/usr/glibc/lib/ld-linux-aarch64.so.1 => /lib/ld-linux-aarch64.so.1 (0x0000005500000000)
+	libglapi.so.0 => /opt/games-runtime/mesa-virgl-24.0.0-devel/lib/libglapi.so.0 (0x0000007c4b5d0000)
+	libz.so.1 => /usr/lib/aarch64-linux-gnu/libz.so.1 (0x0000007c4b590000)
+	libzstd.so.1 => /usr/lib/aarch64-linux-gnu/libzstd.so.1 (0x0000007c4b4d0000)
+	libXext.so.6 => /usr/lib/aarch64-linux-gnu/libXext.so.6 (0x0000007c4b490000)
+	libdrm.so.2 => /usr/lib/aarch64-linux-gnu/libdrm.so.2 (0x0000007c4b450000)
+	libsensors.so.5 => /usr/lib/aarch64-linux-gnu/libsensors.so.5 (0x0000007c4b420000)
+	libexpat.so.1 => /usr/lib/aarch64-linux-gnu/libexpat.so.1 (0x0000007c4b3d0000)
+	libstdc++.so.6 => /usr/lib/aarch64-linux-gnu/libstdc++.so.6 (0x0000007c4b130000)
+	libm.so.6 => /usr/lib/aarch64-linux-gnu/libm.so.6 (0x0000007c4b060000)
+	libgcc_s.so.1 => /usr/lib/aarch64-linux-gnu/libgcc_s.so.1 (0x0000007c4b020000)
+	libxcb.so.1 => /usr/lib/aarch64-linux-gnu/libxcb.so.1 (0x0000007c4afd0000)
+	libXau.so.6 => /usr/lib/aarch64-linux-gnu/libXau.so.6 (0x0000007c4afa0000)
+	libXdmcp.so.6 => /usr/lib/aarch64-linux-gnu/libXdmcp.so.6 (0x0000007c4af70000)
+==> Restoring prebuilt Wine prefix and verifying public DLLs/fonts
+Prebuilt Wine prefix restored: 1948 independent files, 867517062 estimated bytes; no wineboot.
+==> Prebuilt Wine prefix restored without wineboot
+==> Runtime installation completed

@@ -1,4 +1,13 @@
 <resources>
+    <item name="ide_agent_editor_tab" type="id"/>
+    <item name="ide_agent_close_tab" type="id"/>
+    <item name="ide_agent_history_list" type="id"/>
+    <item name="ide_agent_new_conversation" type="id"/>
+    <string name="ide_agent_waiting_approval">Waiting for approval</string>
+    <string name="ide_agent_completed">Completed</string>
+    <string name="ide_agent_stopped">Stopped</string>
+    <string name="ide_agent_deleting">Deleting…</string>
+    <string name="ide_agent_stop_delete_note">Stop this conversation and delete its history? Other tasks will continue.</string>
     <string name="ide_agent_copy_message">Copy entire message</string>
     <string name="ide_agent">Agent</string>
     <string name="ide_agent_settings">Agent settings</string>
@@ -42,6 +51,10 @@
     <string name="ide_agent_models">Available model IDs (one per line)</string>
     <string name="ide_agent_manage_models">Manage models…</string>
     <string name="ide_agent_tools">Tools</string>
+    <string name="ide_agent_gui_preset">GUI operation</string>
+    <string name="ide_agent_gui_keep_reasoning">Use GUI tools · keep reasoning</string>
+    <string name="ide_agent_gui_low_reasoning">Use GUI tools · low reasoning</string>
+    <string name="ide_agent_gui_no_reasoning">Use GUI tools · thinking off</string>
     <string name="ide_agent_tools_count">Tools · %1$d</string>
     <string name="ide_agent_context">Add context</string>
     <string-array name="ide_agent_tool_labels"><item>Read files</item><item>List directory</item><item>Find files</item><item>Search text</item><item>Write files</item><item>Edit files</item><item>Shell commands</item><item>Persistent memory</item><item>Task plan</item><item>IDE status</item><item>IDE build</item><item>IDE run/install</item><item>IDE debugging</item><item>IDE diagnostics/logs</item><item>Wait for IDE job</item><item>Subagents</item><item>View running graphics</item><item>UI context</item><item>Program logs</item><item>Terminal interaction</item><item>Find UI files</item><item>Control programs</item><item>Wine/desktop screenshot</item></string-array>

@@ -1,0 +1,13 @@
+test_complete_wined3d_switch_and_builtin_restore (test_opengl_runtime.OpenGLRuntimeTests.test_complete_wined3d_switch_and_builtin_restore) ... ok
+test_frozen_virgl_client_binding_builds_guest_path_from_receipt (test_opengl_runtime.OpenGLRuntimeTests.test_frozen_virgl_client_binding_builds_guest_path_from_receipt) ... ok
+test_missing_architecture_preserves_existing_prefix (test_opengl_runtime.OpenGLRuntimeTests.test_missing_architecture_preserves_existing_prefix) ... ok
+test_pinned_dependency_extracts_only_aarch64_library_and_rejects_tampering (test_opengl_runtime.OpenGLRuntimeTests.test_pinned_dependency_extracts_only_aarch64_library_and_rejects_tampering) ... ok
+test_real_probe_output_rejects_software_fallback (test_opengl_runtime.OpenGLRuntimeTests.test_real_probe_output_rejects_software_fallback) ... ok
+test_selected_host_has_isolated_environment_and_owned_cleanup (test_opengl_runtime.OpenGLRuntimeTests.test_selected_host_has_isolated_environment_and_owned_cleanup) ... ok
+test_server_crash_releases_lock_and_reports_failure (test_opengl_runtime.OpenGLRuntimeTests.test_server_crash_releases_lock_and_reports_failure) ... ok
+test_unowned_socket_is_preserved (test_opengl_runtime.OpenGLRuntimeTests.test_unowned_socket_is_preserved) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 3.534s
+
+OK

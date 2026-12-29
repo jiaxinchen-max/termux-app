@@ -8,7 +8,11 @@ import java.util.List;
 
 /** View-independent drafts: changing tabs never writes a file or loses another draft. */
 public final class IdeEditorSession {
-    public com.termux.ui.ide.agent.IdeAgentClient agent;
+    public com.termux.ui.ide.agent.IdeAgentWorkspace agents;
+    public boolean agentTabOpen, agentTabSelected;
+    public String agentSelection;
+    public void selectAgentTab(){agentTabOpen=true;agentTabSelected=true;}
+    public void closeAgentTab(){agentTabOpen=false;agentTabSelected=false;}
     public static final int MAX_DOCUMENTS = 12;
     static final int MAX_RETAINED_DOCUMENTS = MAX_DOCUMENTS + IdeProjectSearch.MAX_RESULTS;
     static final int MAX_REPLACEMENT_CHARS = IdeProjectSearch.MAX_BYTES / 2;
@@ -161,6 +165,7 @@ public final class IdeEditorSession {
         return paths;
     }
     public void selectDocument(String path, Document document) {
+        agentTabSelected=false;
         if (document.isReviewOnly() && tabCount() < MAX_DOCUMENTS) document.reviewOnly = false;
         documents.put(path, document);
         active = path;

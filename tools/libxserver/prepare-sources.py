@@ -26,9 +26,12 @@ with tarfile.open(args.archive) as archive:
 subprocess.run(['patch', '--batch', '--fuzz=0', '-p1', '-i',
     str(repo / 'tools/libxserver/patches/0001-libxserver-parity.patch')],
     cwd=source / 'xserver', check=True)
+subprocess.run(['patch', '--batch', '--fuzz=0', '-p1', '-i',
+    str(repo / 'tools/libxserver/patches/0002-root-capture.patch')],
+    cwd=source / 'xserver', check=True)
 shutil.copytree(repo / 'termux-render/src/main/cpp', source / 'cpp')
 shutil.copy2(repo / 'tools/libxserver/src/window-rpc.c', source / 'xserver/hw/lorie/window-rpc.c')
 if (source / 'xserver/hw/lorie/stylus.c').read_bytes() != (repo / 'termux-x11/src/main/cpp/lorie/stylus.c').read_bytes():
     raise SystemExit('Stylus source drift: regenerate the external source patch')
-(args.root / 'source-pin.txt').write_text(f'xserver={SOURCE_COMMIT}\narchive_sha256={SOURCE_SHA}\nprotocol=2\n')
+(args.root / 'source-pin.txt').write_text(f'xserver={SOURCE_COMMIT}\narchive_sha256={SOURCE_SHA}\nprotocol=3\n')
 print(source)

@@ -49,7 +49,7 @@ public class IdeAgentInteractionDeviceTest {
             IdePreference.setEnabled(app,true);app.getSharedPreferences("termux_ide",0).edit().putString("workspace_shortcuts","FILES,AGENT").commit();
             try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
                 await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,10000);
-                scenario.onActivity(a->{try{Object session=field(a,IdeActivity.class,"session");Field f=session.getClass().getDeclaredField("agent");f.setAccessible(true);IdeAgentClient old=(IdeAgentClient)f.get(session);if(old!=null)old.close();f.set(session,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception e){throw new RuntimeException(e);}});
+                scenario.onActivity(a->{try{IdeAgentUiStateRule.attach(a,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception e){throw new RuntimeException(e);}});
                 client.prompt("Check response progress.");
                 await(scenario,a->panelStatus(a).contains("连接模型服务 · ")&&messageText(a.findViewById(R.id.ide_agent_transcript),"连接模型服务")!=null,20000);
                 String connecting=owner.status;SystemClock.sleep(1200);await(scenario,a->!owner.status.equals(connecting)&&panelStatus(a).contains(owner.status),3000);assertEquals(1,model.requests.get());headersGate.countDown();
@@ -74,7 +74,7 @@ public class IdeAgentInteractionDeviceTest {
             IdePreference.setEnabled(app,true);app.getSharedPreferences("termux_ide",0).edit().putString("workspace_shortcuts","FILES,AGENT").commit();
             try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
                 await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,10000);
-                scenario.onActivity(a->{try{Object session=field(a,IdeActivity.class,"session");Field f=session.getClass().getDeclaredField("agent");f.setAccessible(true);IdeAgentClient old=(IdeAgentClient)f.get(session);if(old!=null)old.close();f.set(session,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception e){throw new RuntimeException(e);}});
+                scenario.onActivity(a->{try{IdeAgentUiStateRule.attach(a,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception e){throw new RuntimeException(e);}});
                 client.prompt("Generate ti84.cpp, then edit its first comment.");assertTrue(writeArrived.await(20,TimeUnit.SECONDS));
                 await(scenario,a->messageText(a.findViewById(R.id.ide_agent_transcript),"BEGIN_GENERATED_CODE")!=null,10000);assertFalse("Partial tool arguments executed early",output.exists());assertEquals("正在生成代码",owner.status);
                 String call=owner.chatMessages().stream().filter(m->m.role.equals(IdeAgentChat.TOOL_CODE)).findFirst().get().id;
@@ -101,7 +101,7 @@ public class IdeAgentInteractionDeviceTest {
             IdePreference.setEnabled(app,true);app.getSharedPreferences("termux_ide",0).edit().putString("workspace_shortcuts","FILES,AGENT").commit();
             try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
                 await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,10000);
-                scenario.onActivity(a->{try{Object session=field(a,IdeActivity.class,"session");Field f=session.getClass().getDeclaredField("agent");f.setAccessible(true);IdeAgentClient old=(IdeAgentClient)f.get(session);if(old!=null)old.close();f.set(session,owner);description(a.getWindow().getDecorView(),"Agent").performClick();chat.set(a.findViewById(R.id.ide_agent_transcript));}catch(Exception error){throw new RuntimeException(error);}});
+                scenario.onActivity(a->{try{IdeAgentUiStateRule.attach(a,owner);description(a.getWindow().getDecorView(),"Agent").performClick();chat.set(a.findViewById(R.id.ide_agent_transcript));}catch(Exception error){throw new RuntimeException(error);}});
                 await(scenario,a->chat.get()!=null&&chat.get().getAdapter().getItemCount()>=7,10000);SystemClock.sleep(500);
                 boolean trace="true".equals(InstrumentationRegistry.getArguments().getString("trace-layout")),disableAuto="true".equals(InstrumentationRegistry.getArguments().getString("disable-auto-measure"));
                 if(trace||disableAuto){scenario.onActivity(a->{LinearLayoutManager probe=new LinearLayoutManager(a){
@@ -236,7 +236,7 @@ public class IdeAgentInteractionDeviceTest {
             client=new IdeAgentClient(app,project,false,new IdeAgentSettings(model.url(),"fixture-model","stream-test-key-89a23e",512).withChoices(Collections.singletonList("fixture-model"),Collections.emptyList()),null);IdeAgentClient owner=client;
             try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
                 await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,10000);
-                scenario.onActivity(a->{try{Object s=field(a,IdeActivity.class,"session");Field f=s.getClass().getDeclaredField("agent");f.setAccessible(true);f.set(s,owner);com.termux.ui.activity.UiAgent.setEnabled(a,true);}catch(Exception e){throw new RuntimeException(e);}});
+                scenario.onActivity(a->{try{IdeAgentUiStateRule.attach(a,owner);com.termux.ui.activity.UiAgent.setEnabled(a,true);}catch(Exception e){throw new RuntimeException(e);}});
                 await(scenario,a->a.getWindow().getDecorView().findViewById(R.id.ui_agent_robot)!=null,5000);
                 scenario.onActivity(a->a.getWindow().getDecorView().findViewById(R.id.ui_agent_robot).performClick());
                 client.prompt("THINKING_STREAM");await(scenario,a->owner.running&&messageText(a.findViewById(R.id.ide_agent_transcript),"PRIVATE_REASONING_TEST")!=null,20000);
@@ -260,7 +260,7 @@ public class IdeAgentInteractionDeviceTest {
             client=new IdeAgentClient(app,project,false,new IdeAgentSettings(model.url(),"fixture-model","fixture",0).withChoices(Collections.singletonList("fixture-model"),Collections.emptyList()).withMode("plan"),null);IdeAgentClient owner=client;
             try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
                 await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,10000);
-                scenario.onActivity(a->{try{Object session=field(a,IdeActivity.class,"session");Field f=session.getClass().getDeclaredField("agent");f.setAccessible(true);IdeAgentClient old=(IdeAgentClient)f.get(session);if(old!=null)old.close();f.set(session,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception e){throw new RuntimeException(e);}});
+                scenario.onActivity(a->{try{IdeAgentUiStateRule.attach(a,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception e){throw new RuntimeException(e);}});
                 client.prompt("BLOCK_STREAM");await(scenario,a->owner.running&&messageText(a.findViewById(R.id.ide_agent_transcript),"THOUGHT_LIVE")!=null,20000);
                 await(scenario,a->owner.transcript().contains("CODE_PENDING")&&!owner.transcript().contains("CODE_DONE")&&messageText(a.findViewById(R.id.ide_agent_transcript),"PROSE_LIVE")!=null,10000);
                 await(scenario,a->messageText(a.findViewById(R.id.ide_agent_transcript),"CODE_PENDING")!=null,5000);assertTrue(owner.running);codeGate.countDown();
@@ -321,7 +321,7 @@ public class IdeAgentInteractionDeviceTest {
             try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
                 await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,10000);
                 scenario.onActivity(a->{try{
-                    Object session=field(a,IdeActivity.class,"session");Field f=session.getClass().getDeclaredField("agent");f.setAccessible(true);IdeAgentClient old=(IdeAgentClient)f.get(session);if(old!=null)old.close();f.set(session,owner);
+                    IdeAgentUiStateRule.attach(a,owner);
                     description(a.getWindow().getDecorView(),"Agent").performClick();
                 }catch(Exception e){throw new RuntimeException(e);}});
                 await(scenario,a->a.findViewById(R.id.ide_agent_prompt)!=null,10000);
@@ -396,7 +396,7 @@ public class IdeAgentInteractionDeviceTest {
             try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
                 await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,10000);
                 scenario.onActivity(a->{try{
-                    Object session=field(a,IdeActivity.class,"session");Field f=session.getClass().getDeclaredField("agent");f.setAccessible(true);IdeAgentClient old=(IdeAgentClient)f.get(session);if(old!=null)old.close();f.set(session,owner);
+                    IdeAgentUiStateRule.attach(a,owner);
                     description(a.getWindow().getDecorView(),"Agent").performClick();
                 }catch(Exception e){throw new RuntimeException(e);}});
                 await(scenario,a->a.findViewById(R.id.ide_agent_prompt)!=null,10000);

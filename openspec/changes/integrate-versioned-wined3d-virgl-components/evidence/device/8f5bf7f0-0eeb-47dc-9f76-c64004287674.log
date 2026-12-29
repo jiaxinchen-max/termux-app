@@ -1,0 +1,9 @@
+[22:27:36] Starting download, extraction and activation pipeline.
+[22:27:36] shared-wined3d-10.0 · DOWNLOADING 0/3509091 bytes (0%)
+[22:27:37] shared-wined3d-10.0 · DOWNLOADING 1055801/3509091 bytes (30%)
+[22:27:37] shared-wined3d-10.0 · DOWNLOADING 2110521/3509091 bytes (60%)
+[22:27:37] shared-wined3d-10.0 · DOWNLOADING 3165184/3509091 bytes (90%)
+[22:27:37] shared-wined3d-10.0 · VERIFYING 3509091/3509091 bytes (100%)
+[22:27:37] shared-wined3d-10.0 · VERIFIED 3509091/3509091 bytes (100%)
+[22:27:37] shared-wined3d-10.0 · INSTALLING 3509091/3509091 bytes (100%)
+[22:27:37] shared-wined3d-10.0 · INSTALLED 3509091/3509091 bytes (100%)

@@ -2,6 +2,7 @@
 #include "../../../termux-render/src/main/cpp/include/xserver_io.h"
 #include "../../../termux-x11/src/main/cpp/lorie/event_channel.h"
 #include <assert.h>
+#include "../../../termux-render/src/main/cpp/include/root_capture.h"
 #include <fcntl.h>
 #include <stdio.h>
 #include <unistd.h>
@@ -158,4 +159,37 @@ static void serialFdJobs(void) {
     assert(!lorieChannelSendJob(NULL,&e,writeFd,destroyFd,newFdJob(&destroyed,false)));
     assert(destroyed==3);
 }
-int main(void) {layout();fragmentedHello();fragmented();fdMarker();serialFdJobs();backpressure();partialStop();puts("protocol/channel tests: PASS");}
+static struct lorie_shared_server_state geometryState;
+static void *updateRootGeometry(void *unused) {
+    (void)unused;
+    for (int i=0;i<10000;i++) {
+        lorieRootGeometryUpdateLocked(&geometryState, i%2?1600:900, i%2?900:1600);
+    }
+    return NULL;
+}
+static void *completeRootSnapshot(void *unused) {
+    (void)unused;usleep(15000);
+    __atomic_store_n(&geometryState.rootSnapshot.completedSerial, 78, __ATOMIC_RELEASE);
+    return NULL;
+}
+static void rootSnapshotContract(void) {
+    lorieEvent request = { .rootSnapshot = { .t = EVENT_ROOT_SNAPSHOT, .serial = UINT64_C(0x1234567887654321) } };
+    assert(request.type == EVENT_ROOT_SNAPSHOT && request.rootSnapshot.serial == UINT64_C(0x1234567887654321));
+    lorieRootGeometryUpdateLocked(&geometryState,1600,900);
+    int64_t geometry[3];assert(lorieRootGeometryRead(&geometryState,geometry));
+    uint64_t generation=geometry[2];
+    lorieRootGeometryUpdateLocked(&geometryState,1600,900);
+    assert(lorieRootGeometryRead(&geometryState,geometry) && (uint64_t)geometry[2]==generation);
+    pthread_t writer;assert(!pthread_create(&writer,NULL,updateRootGeometry,NULL));
+    for(int i=0;i<10000;i++)if(lorieRootGeometryRead(&geometryState,geometry))
+        assert((geometry[0]==1600 && geometry[1]==900) || (geometry[0]==900 && geometry[1]==1600));
+    pthread_join(writer,NULL);
+    int64_t before=lorieMonotonicMs();
+    assert(!pthread_create(&writer,NULL,completeRootSnapshot,NULL));
+    lorieRootSnapshotWait(&geometryState,78);pthread_join(writer,NULL);
+    assert(lorieMonotonicMs()-before>=10 && lorieMonotonicMs()-before<1000);
+    LorieProtocolHello hello=lorieProtocolHello(LORIE_ROLE_XSERVER,0);
+    hello.version=2;assert(!lorieProtocolCompatible(&hello));
+    puts("root snapshot type, geometry generation/seqlock and completion barrier: PASS");
+}
+int main(void) {rootSnapshotContract();layout();fragmentedHello();fragmented();fdMarker();serialFdJobs();backpressure();partialStop();puts("protocol/channel tests: PASS");}

@@ -4,6 +4,13 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class IdeEditorSessionTest {
+    @Test public void virtualAgentTabDoesNotConsumeFileCapacityOrLoseDrafts(){
+        IdeEditorSession session=new IdeEditorSession();
+        for(int i=0;i<IdeEditorSession.MAX_DOCUMENTS;i++)session.selectDocument("file"+i,new IdeEditorSession.Document("draft"+i,"saved"));
+        String active=session.active;session.selectAgentTab();assertEquals(12,session.tabCount());assertTrue(session.agentTabSelected);assertEquals(active,session.active);
+        session.closeDocuments(new java.util.ArrayList<>(session.documents.keySet()));assertEquals(0,session.tabCount());assertTrue(session.agentTabSelected);assertTrue(session.agentTabOpen);
+        session.closeAgentTab();assertFalse(session.agentTabSelected);assertFalse(session.agentTabOpen);
+    }
     @Test public void discardingAllDraftsLeavesOriginalBuffersAndCursorsIndependent() {
         IdeEditorSession session = new IdeEditorSession();
         IdeEditorSession.Document java = new IdeEditorSession.Document("new Java", "old Java");

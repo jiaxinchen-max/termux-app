@@ -400,8 +400,11 @@ public class LorieView extends SurfaceView implements InputStub {
     private Runnable automationInvalidation;
     void setAutomationInvalidation(Runnable observer) { automationInvalidation = observer; }
     void invalidateAutomation() {
-        automationRevision++;
+        invalidatePresentation();
         if (automationInvalidation != null) automationInvalidation.run();
+    }
+    private void invalidatePresentation() {
+        automationRevision++;
     }
     X11FrameGeometry automationGeometry() {
         Rect frame = getHolder().getSurfaceFrame();
@@ -419,8 +422,13 @@ public class LorieView extends SurfaceView implements InputStub {
         invalidateAutomation(); return super.dispatchTouchEvent(event);
     }
     @Override public boolean dispatchGenericMotionEvent(MotionEvent event) {
-        automationManualButtons=event.getButtonState();
-        invalidateAutomation(); return super.dispatchGenericMotionEvent(event);
+        // Android also synthesizes hover enter/exit when a host View is shown or hidden.
+        // Those presentation transitions are not manual movement in the X11 root.
+        if(event.getActionMasked()!=MotionEvent.ACTION_HOVER_ENTER&&event.getActionMasked()!=MotionEvent.ACTION_HOVER_EXIT) {
+            automationManualButtons=event.getButtonState();
+            invalidateAutomation();
+        }
+        return super.dispatchGenericMotionEvent(event);
     }
     private EmbeddedViewport embeddedViewport;
     private int embeddedX, embeddedY;
@@ -649,12 +657,12 @@ public class LorieView extends SurfaceView implements InputStub {
     });
     private final SurfaceHolder.Callback mSurfaceCallback = new SurfaceHolder.Callback() {
         @Override public void surfaceCreated(@NonNull SurfaceHolder holder) {
-            invalidateAutomation();
+            invalidatePresentation();
             holder.setFormat(PixelFormat.BGRA_8888);
         }
 
         @Override public void surfaceChanged(@NonNull SurfaceHolder holder, int f, int width, int height) {
-            invalidateAutomation();
+            invalidatePresentation();
             if (!isActiveDisplay()) return;
             LorieView.this.surfaceChanged(holder.getSurface());
             width = getMeasuredWidth();
@@ -665,7 +673,7 @@ public class LorieView extends SurfaceView implements InputStub {
         }
 
         @Override public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
-            invalidateAutomation();
+            invalidatePresentation();
             if (isActiveDisplay()) LorieView.this.surfaceChanged(null);
         }
     };
@@ -903,7 +911,7 @@ public class LorieView extends SurfaceView implements InputStub {
         }
 
         if (automationSourceWidth != p.x || automationSourceHeight != p.y || viewport.left != left || viewport.top != top || viewport.width() != drawW || viewport.height() != drawH)
-            invalidateAutomation();
+            invalidatePresentation();
         automationSourceWidth=p.x;automationSourceHeight=p.y;
         viewport.set(left, top, left + drawW, top + drawH);
         String geometry = "surface=" + surfaceW + "x" + surfaceH
@@ -937,7 +945,7 @@ public class LorieView extends SurfaceView implements InputStub {
     }
 
     void releaseDisplaySurface() {
-        invalidateAutomation();
+        invalidatePresentation();
         if (isActiveDisplay()) surfaceChanged(null);
     }
 
@@ -1174,8 +1182,9 @@ public class LorieView extends SurfaceView implements InputStub {
         if (registry != null) registry.onFramePresented();
     }
 
-    @FastNative
-    private native void nativeInit();
+    static native int[] captureRootNative(int maxEdge, long serial, long connection, java.util.concurrent.atomic.AtomicBoolean cancelled);
+    static native long[] rootGeometryNative();
+    @FastNative private native void nativeInit();
     @FastNative private native void surfaceChanged(Surface surface);
     @FastNative private native void setFiltering(int filtering);
     @FastNative static native void connect(int fd);

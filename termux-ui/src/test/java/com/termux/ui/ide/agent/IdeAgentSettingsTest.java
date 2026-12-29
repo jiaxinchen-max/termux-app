@@ -4,6 +4,28 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class IdeAgentSettingsTest {
+    @Test public void guiPresetChangesOnlyExplicitlySelectedToolsAndReasoning()throws Exception {
+        for(String format:IdeAgentSettings.REASONING_FORMATS){
+            String level="reasoning_effort".equals(format)?"xhigh":"high";
+            IdeAgentSettings source=new IdeAgentSettings("https://example.com/v1","a","fixture",4096)
+                .withChoices(java.util.Arrays.asList("a","b"),IdeAgentSettings.TOOL_NAMES).withReasoning(level,format)
+                .withMode("manual").withContext(65536,20000).withTimeouts(123,45).withThinkingTimeout(30).withConnection("same");
+            IdeAgentSettings kept=source.withGuiTools(false),light=source.withGuiTools(true);
+            assertEquals(level,kept.reasoningLevel);assertEquals(format,kept.reasoningFormat);
+            assertEquals("reasoning_effort".equals(format)?"low":"off",light.reasoningLevel);
+            for(IdeAgentSettings value:new IdeAgentSettings[]{kept,light}){
+                assertEquals(java.util.Arrays.asList("ide_status","ide_run","ide_wait","ide_logs","ide_screenshot","ide_input"),value.tools);
+                assertEquals(source.models,value.models);assertEquals(source.apiKey,value.apiKey);assertEquals(source.baseUrl,value.baseUrl);
+                assertEquals(source.connectionId,value.connectionId);assertEquals(source.mode,value.mode);assertEquals(format,value.reasoningFormat);
+                assertEquals(4096,value.maxTokens);assertEquals(123,value.taskTimeoutSeconds);assertEquals(45,value.apiTimeoutSeconds);
+                assertEquals(30,value.thinkingTimeoutSeconds);assertEquals(65536,value.contextWindow);assertEquals(20000,value.contextTriggerTokens);
+                assertEquals(value.reasoningLevel,value.wire().getString("reasoningLevel"));
+            }
+            assertEquals(level,source.reasoningLevel);assertEquals(IdeAgentSettings.TOOL_NAMES,source.tools);
+        }
+        IdeAgentSettings defaults=new IdeAgentSettings("https://example.com/v1","a","fixture",0).withGuiTools(true);
+        assertEquals(0,defaults.maxTokens);assertEquals(0,defaults.taskTimeoutSeconds);assertEquals(0,defaults.apiTimeoutSeconds);assertEquals(0,defaults.thinkingTimeoutSeconds);
+    }
     @Test public void contextBudgetsSurviveModelModeToolAndConnectionCopies()throws Exception {
         IdeAgentSettings base=new IdeAgentSettings("https://example.com/v1","a","fixture",0);
         assertEquals(131072,base.contextWindow);assertEquals(-1,base.contextTriggerTokens);

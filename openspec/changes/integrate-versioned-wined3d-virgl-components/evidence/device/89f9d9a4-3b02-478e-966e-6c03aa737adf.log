@@ -1,0 +1,6 @@
+[22:28:42] Starting download, extraction and activation pipeline.
+[22:28:42] virglrenderer-host-1.3.0-3 · DOWNLOADING 0/555136 bytes (0%)
+[22:28:44] virglrenderer-host-1.3.0-3 · VERIFYING 555136/555136 bytes (100%)
+[22:28:44] virglrenderer-host-1.3.0-3 · VERIFIED 555136/555136 bytes (100%)
+[22:28:44] virglrenderer-host-1.3.0-3 · INSTALLING 555136/555136 bytes (100%)
+[22:28:44] virglrenderer-host-1.3.0-3 · INSTALLED 555136/555136 bytes (100%)

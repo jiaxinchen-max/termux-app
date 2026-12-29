@@ -1,0 +1,3230 @@
++ printf '%s\n' 'Verbose command tracing enabled.'
+Verbose command tracing enabled.
++ trap cleanup EXIT
++ trap on_signal HUP INT TERM
++ emit RUNNING PRECHECK 5 null '' false precheck
++ SEQUENCE=1 
++ date +%s
++ now=1797607589 
++ >>/data/user/0/com.termux/files/front/launches/events/launch-opengl-proot-permissions-20261218.jsonl 
++ printf '{"schemaVersion":1,"taskId":"%s","sequence":%s,"state":"%s","stage":"%s","progress":%s,"timestamp":%s000,"pid":%s,"exitCode":%s,"errorCode":"%s","recoverable":%s,"message":"%s","logRef":"%s"}\n' launch-opengl-proot-permissions-20261218 1 RUNNING PRECHECK 5 1797607589 23957 null '' false precheck /data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log
++ '[' -x /data/user/0/com.termux/files/usr/bin/proot ']'
++ 2>/dev/null 
++ realpath /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs
++ ROOTFS_CANONICAL=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs 
++ 2>/dev/null 
++ realpath /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs
++ SHARED_ROOTFS_CANONICAL=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs 
++ '[' /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs '=' /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs ']'
++ '[' -d /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs ']'
++ '[' -x /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/bin/env ']'
++ RUNTIME_MANIFEST=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/etc/wine-runtime.properties 
++ '[' -f /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/etc/wine-runtime.properties ']'
++ 2>/dev/null 
++ manifest_value schemaVersion
++ awk '-F=' -v 'expected_key=schemaVersion' $'\n        $1 == expected_key { sub(/^[^=]*=/, ""); print; found=1; exit }\n        END { if (!found) exit 1 }\n    ' /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/etc/wine-runtime.properties
++ MANIFEST_SCHEMA=3 
++ 2>/dev/null 
++ manifest_value baseImage
++ awk '-F=' -v 'expected_key=baseImage' $'\n        $1 == expected_key { sub(/^[^=]*=/, ""); print; found=1; exit }\n        END { if (!found) exit 1 }\n    ' /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/etc/wine-runtime.properties
++ '[' ubuntu:resolute '=' ubuntu:resolute ']'
++ 2>/dev/null 
++ manifest_value recipeVersion
++ awk '-F=' -v 'expected_key=recipeVersion' $'\n        $1 == expected_key { sub(/^[^=]*=/, ""); print; found=1; exit }\n        END { if (!found) exit 1 }\n    ' /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/etc/wine-runtime.properties
++ '[' 13 '=' 13 ']'
++ dirname /data/user/0/com.termux/files/front/runtime/verify_proot_opengl.sh
++ . /data/user/0/com.termux/files/front/runtime/opengl_runtime.sh
++ OPENGL_SERVER_OWNED=0 
++ OPENGL_LOCK_OWNED=0 
++ '[' 3 '!=' 1 ']'
++ 2>/dev/null 
++ manifest_value runtimeBackend
++ awk '-F=' -v 'expected_key=runtimeBackend' $'\n        $1 == expected_key { sub(/^[^=]*=/, ""); print; found=1; exit }\n        END { if (!found) exit 1 }\n    ' /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/etc/wine-runtime.properties
++ '[' rootfs_proot '=' rootfs_proot ']'
++ 2>/dev/null 
++ manifest_value architecture
++ awk '-F=' -v 'expected_key=architecture' $'\n        $1 == expected_key { sub(/^[^=]*=/, ""); print; found=1; exit }\n        END { if (!found) exit 1 }\n    ' /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/etc/wine-runtime.properties
++ '[' aarch64 '=' aarch64 ']'
++ uname -m
++ manifest_has audioDrivers pulseaudio
++ awk '-F=' -v 'expected_key=audioDrivers' -v 'expected_value=pulseaudio' $'\n        $1 == expected_key {\n            found=1\n            count=split($2, values, ",")\n            for (item=1; item<=count; item++) if (values[item] == expected_value) matched=1\n            exit\n        }\n        END { if (!found || !matched) exit 1 }\n    ' /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/etc/wine-runtime.properties
++ '[' 3 '=' 3 ']'
++ '[' 7 '=' 7 ']'
++ manifest_value layout
++ awk '-F=' -v 'expected_key=layout' $'\n        $1 == expected_key { sub(/^[^=]*=/, ""); print; found=1; exit }\n        END { if (!found) exit 1 }\n    ' /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/etc/wine-runtime.properties
++ '[' external-components-v1 '=' external-components-v1 ']'
++ opengl_is_client mesa-virgl-24.0.0-devel
++ return 0
++ dirname /data/user/0/com.termux/files/front/runtime/verify_proot_opengl.sh
++ . /data/user/0/com.termux/files/front/runtime/rootfs_prefix_warmup.sh
++ >/dev/null 
++ 2>&1 
++ command -v proot_exec_bound
++ dirname /data/user/0/com.termux/files/front/runtime/verify_proot_opengl.sh
++ X_SERVER_DIR=/data/user/0/com.termux/files/front/runtime 
++ . /data/user/0/com.termux/files/front/runtime/x_server_common.sh
++ X_SERVER_PID='' 
++ X_SERVER_MISSING_ID='' 
++ X_SERVER_READY_ATTEMPTS=40 
++ X_SERVER_STARTED_AT=0 
++ . /data/user/0/com.termux/files/front/runtime/x_server_legacy.sh
++ . /data/user/0/com.termux/files/front/runtime/x_server_xlorie.sh
++ X_SERVER_PREFIX=/data/data/com.termux/files/usr 
++ X_SERVER_RENDER_SOCKET=/data/data/com.termux/files/home/tmp/termux-render 
++ resolve_rootfs_translator
++ RUNTIME_TRANSLATOR=hangover 
++ '[' -n hangover ']'
++ SELECTED_CUSTOM_WINE_ROOT='' 
++ GUEST_COMMAND=/usr/bin/wine 
++ GUEST_WINE='' 
++ GUEST_WINEBOOT=/usr/bin/wineboot 
++ rootfs_component_host /usr/bin/wine
++ >/dev/null 
++ 2>&1 
++ command -v proot_binding_host_path
++ proot_binding_host_path /usr/bin/wine
++ <<BINDINGS 
+$PROOT_COMPONENT_BINDS
+BINDINGS
+
++ IFS='' read -r pbh_bind
++ '[' -n /data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib:/opt/games-runtime/mesa-virgl-24.0.0-devel/lib ']'
++ pbh_source=/data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib 
++ pbh_target=/opt/games-runtime/mesa-virgl-24.0.0-devel/lib 
++ IFS='' read -r pbh_bind
++ '[' -n '' ']'
++ continue
++ IFS='' read -r pbh_bind
++ printf '%s%s\n' /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs /usr/bin/wine
++ return 0
++ '[' -x /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/bin/wine ']'
++ rootfs_component_host /usr/bin/wineboot
++ >/dev/null 
++ 2>&1 
++ command -v proot_binding_host_path
++ proot_binding_host_path /usr/bin/wineboot
++ <<BINDINGS 
+$PROOT_COMPONENT_BINDS
+BINDINGS
+
++ IFS='' read -r pbh_bind
++ '[' -n /data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib:/opt/games-runtime/mesa-virgl-24.0.0-devel/lib ']'
++ pbh_source=/data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib 
++ pbh_target=/opt/games-runtime/mesa-virgl-24.0.0-devel/lib 
++ IFS='' read -r pbh_bind
++ '[' -n '' ']'
++ continue
++ IFS='' read -r pbh_bind
++ printf '%s%s\n' /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs /usr/bin/wineboot
++ return 0
++ '[' -x /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/bin/wineboot ']'
++ '[' -n '' ']'
++ GUEST_BOX64_LIBRARY_PATH=/opt/box64/rootfs_box64_0.4.4/lib/x86_64-linux-gnu 
++ '[' hangover '=' box64 ']'
++ dirname /usr/bin/wine
++ GUEST_WINESERVER=/usr/bin/wineserver 
++ configure_hangover_emulator
++ '[' hangover '=' hangover ']'
++ HODLL=wowbox64.dll 
++ HODLL64=libarm64ecfex.dll 
++ hangover_dll_root=/usr/lib/wine/aarch64-windows 
++ rootfs_component_host /usr/lib/wine/aarch64-windows/wowbox64.dll
++ >/dev/null 
++ 2>&1 
++ command -v proot_binding_host_path
++ proot_binding_host_path /usr/lib/wine/aarch64-windows/wowbox64.dll
++ <<BINDINGS 
+$PROOT_COMPONENT_BINDS
+BINDINGS
+
++ IFS='' read -r pbh_bind
++ '[' -n /data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib:/opt/games-runtime/mesa-virgl-24.0.0-devel/lib ']'
++ pbh_source=/data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib 
++ pbh_target=/opt/games-runtime/mesa-virgl-24.0.0-devel/lib 
++ IFS='' read -r pbh_bind
++ '[' -n '' ']'
++ continue
++ IFS='' read -r pbh_bind
++ printf '%s%s\n' /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs /usr/lib/wine/aarch64-windows/wowbox64.dll
++ return 0
++ hangover_dll_host=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/wowbox64.dll 
++ '[' -s /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/wowbox64.dll ']'
++ rootfs_component_host /usr/lib/wine/aarch64-windows/libarm64ecfex.dll
++ >/dev/null 
++ 2>&1 
++ command -v proot_binding_host_path
++ proot_binding_host_path /usr/lib/wine/aarch64-windows/libarm64ecfex.dll
++ <<BINDINGS 
+$PROOT_COMPONENT_BINDS
+BINDINGS
+
++ IFS='' read -r pbh_bind
++ '[' -n /data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib:/opt/games-runtime/mesa-virgl-24.0.0-devel/lib ']'
++ pbh_source=/data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib 
++ pbh_target=/opt/games-runtime/mesa-virgl-24.0.0-devel/lib 
++ IFS='' read -r pbh_bind
++ '[' -n '' ']'
++ continue
++ IFS='' read -r pbh_bind
++ printf '%s%s\n' /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs /usr/lib/wine/aarch64-windows/libarm64ecfex.dll
++ return 0
++ hangover_dll_host=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/libarm64ecfex.dll 
++ '[' -s /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/libarm64ecfex.dll ']'
++ export HODLL HODLL64
++ 2>/dev/null 
++ realpath /data/user/0/com.termux/files/front/imports/opengl-proot-verification
++ ROOT_CANONICAL=/data/user/0/com.termux/files/front/imports/opengl-proot-verification 
++ WINE_FILE_BROWSER=0 
++ '[' probe.exe '=' .wine-builtins/winefile.exe ']'
++ 2>/dev/null 
++ realpath /data/user/0/com.termux/files/front/imports/opengl-proot-verification/probe.exe
++ EXE_CANONICAL=/data/user/0/com.termux/files/front/imports/opengl-proot-verification/probe.exe 
++ '[' . '=' . ']'
++ WORK_CANONICAL=/data/user/0/com.termux/files/front/imports/opengl-proot-verification 
++ '[' 0 '=' 0 ']'
++ '[' -f /data/user/0/com.termux/files/front/imports/opengl-proot-verification/probe.exe ']'
++ '[' -d /data/user/0/com.termux/files/front/imports/opengl-proot-verification ']'
++ '[' -d /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/mnt/games/game ']'
++ '[' -d /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/mnt/games/prefix ']'
++ GUEST_GAME_ROOT=/mnt/games/game 
++ GUEST_PREFIX=/mnt/games/prefix 
++ GUEST_EXECUTABLE=/mnt/games/game/probe.exe 
++ GUEST_LOCALE=C.UTF-8 
++ '[' . '=' . ']'
++ GUEST_WORKING_DIRECTORY=/mnt/games/game 
++ 2>/dev/null 
++ mkdir /data/user/0/com.termux/files/front/launches/locks/launch-opengl-proot-permissions-20261218
++ >/data/user/0/com.termux/files/front/launches/locks/launch-opengl-proot-permissions-20261218/pid 
++ printf '%s\n' 23957
++ TASK_LOCK_OWNED=1 
++ emit RUNNING PREPARING_PREFIX 25 null '' false preparing_prefix
++ SEQUENCE=2 
++ date +%s
++ now=1797607589 
++ >>/data/user/0/com.termux/files/front/launches/events/launch-opengl-proot-permissions-20261218.jsonl 
++ printf '{"schemaVersion":1,"taskId":"%s","sequence":%s,"state":"%s","stage":"%s","progress":%s,"timestamp":%s000,"pid":%s,"exitCode":%s,"errorCode":"%s","recoverable":%s,"message":"%s","logRef":"%s"}\n' launch-opengl-proot-permissions-20261218 2 RUNNING PREPARING_PREFIX 25 1797607589 23957 null '' false preparing_prefix /data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log
++ export 'WINEPREFIX=/mnt/games/prefix'
++ export 'DISPLAY=:0'
++ export 'PULSE_SERVER=127.0.0.1'
++ export 'TERMUX_VULKAN_BROKER_SOCKET=/data/user/0/com.termux/files/usr/tmp/.vortek/V0'
++ export RESOLUTION
++ export 'GAMES_RUNTIME_PACKAGE=rootfs_hangover_11.16'
++ export 'GAMES_DX_WRAPPER=rootfs-wined3d'
++ export 'BOX64_PROFILE=default'
++ export 'WINEESYNC=0'
++ export 'WINEFSYNC=0'
++ unset LD_PRELOAD
++ dirname /data/user/0/com.termux/files/front/runtime/verify_proot_opengl.sh
++ . /data/user/0/com.termux/files/front/runtime/wine_shared_storage.sh
++ wine_shared_storage_resolve /data/user/0/com.termux/files/home
++ WINE_SHARED_SOURCE='' 
++ '[' -d /sdcard ']'
++ continue
++ '[' -d /data/user/0/com.termux/files/home/storage/shared ']'
++ continue
++ return 1
++ true
++ <<"EOS" 
+"$@" &
+pid=$!
+trap 'kill "$pid" 2>/dev/null' TERM INT HUP
+wait "$pid"
+rc=$?
+while kill -0 "$pid" 2>/dev/null; do wait "$pid"; rc=$?; done
+trap - TERM INT HUP
+$GAMES_WINESERVER -k >/dev/null 2>&1
+timeout 15 $GAMES_WINESERVER -w >/dev/null 2>&1
+exit $rc
+EOS
+
++ cat
++ GAME_SESSION_SCRIPT=$'"$@" &\npid=$!\ntrap \047kill "$pid" 2>/dev/null\047 TERM INT HUP\nwait "$pid"\nrc=$?\nwhile kill -0 "$pid" 2>/dev/null; do wait "$pid"; rc=$?; done\ntrap - TERM INT HUP\n$GAMES_WINESERVER -k >/dev/null 2>&1\ntimeout 15 $GAMES_WINESERVER -w >/dev/null 2>&1\nexit $rc' 
++ emit RUNNING STARTING_DISPLAY 45 null '' false starting_display
++ SEQUENCE=3 
++ date +%s
++ now=1797607589 
++ >>/data/user/0/com.termux/files/front/launches/events/launch-opengl-proot-permissions-20261218.jsonl 
++ printf '{"schemaVersion":1,"taskId":"%s","sequence":%s,"state":"%s","stage":"%s","progress":%s,"timestamp":%s000,"pid":%s,"exitCode":%s,"errorCode":"%s","recoverable":%s,"message":"%s","logRef":"%s"}\n' launch-opengl-proot-permissions-20261218 3 RUNNING STARTING_DISPLAY 45 1797607589 23957 null '' false starting_display /data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log
++ export 'GALLIUM_DRIVER=virpipe'
++ unset LIBGL_ALWAYS_SOFTWARE MESA_LOADER_DRIVER_OVERRIDE VK_ICD_FILENAMES VK_DRIVER_FILES
++ opengl_is_client mesa-virgl-24.0.0-devel
++ return 0
++ GUEST_GL_LIBRARY_PATH=/opt/games-runtime/mesa-virgl-24.0.0-devel/lib:/usr/lib/aarch64-linux-gnu 
++ export 'BOX64_LIBGL=/opt/games-runtime/mesa-virgl-24.0.0-devel/lib/libGL.so.1'
++ proot_binding_host_path /opt/games-runtime/mesa-virgl-24.0.0-devel/lib/libGL.so.1
++ <<BINDINGS 
+$PROOT_COMPONENT_BINDS
+BINDINGS
+
++ IFS='' read -r pbh_bind
++ '[' -n /data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib:/opt/games-runtime/mesa-virgl-24.0.0-devel/lib ']'
++ pbh_source=/data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib 
++ pbh_target=/opt/games-runtime/mesa-virgl-24.0.0-devel/lib 
++ printf '%s/%s\n' /data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib libGL.so.1
++ return 0
++ ogl_client_host=/data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib/libGL.so.1 
++ '[' -s /data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib/libGL.so.1 ']'
++ export 'VTEST_SOCKET_NAME=/data/data/com.termux/files/usr/tmp/.virgl_test'
++ x_server_require
++ x_server_backend
++ _x_value='' 
++ '[' -n '' ']'
++ 2>/dev/null 
++ sed -n 1p /data/user/0/com.termux/files/front/runtime/x-server-backend
++ _x_value='' 
++ printf %s legacy
++ '[' legacy '=' xlorie ']'
++ x_server_legacy_require
++ >/dev/null 
++ 2>&1 
++ command -v termux-x11
++ return 0
++ X_SERVER_SCREEN=1280x720x24 
++ x_server_start :0 /data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log
++ date +%s
++ X_SERVER_STARTED_AT=1797607589 
++ x_server_backend
++ _x_value='' 
++ '[' -n '' ']'
++ 2>/dev/null 
++ sed -n 1p /data/user/0/com.termux/files/front/runtime/x-server-backend
++ _x_value='' 
++ printf %s legacy
++ '[' legacy '=' xlorie ']'
++ x_server_legacy_start :0 /data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log
++ X_SERVER_READY_ATTEMPTS=200 
++ X_SERVER_PID=24171 
++ DISPLAY_PID=24171 
++ x_server_wait_ready :0
++ _x_socket=/data/data/com.termux/files/usr/tmp/.X11-unix/X0 
++ _x_attempt=0 
++ '[' 0 -lt 200 ']'
++ '[' -S /data/data/com.termux/files/usr/tmp/.X11-unix/X0 ']'
++ >>/data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log 
++ 2>&1 
++ termux-x11 :0
++ 2>/dev/null 
++ stat -c %Y /data/data/com.termux/files/usr/tmp/.X11-unix/X0
++ _x_mtime=1797607472 
++ '[' 1797607472 -ge 1797607588 ']'
++ '[' -n 24171 ']'
++ 2>/dev/null 
++ kill -0 24171
++ sleep 0.1
++ _x_attempt=1 
++ '[' 1 -lt 200 ']'
++ '[' -S /data/data/com.termux/files/usr/tmp/.X11-unix/X0 ']'
++ 2>/dev/null 
++ stat -c %Y /data/data/com.termux/files/usr/tmp/.X11-unix/X0
++ _x_mtime=1797607472 
++ '[' 1797607472 -ge 1797607588 ']'
++ '[' -n 24171 ']'
++ 2>/dev/null 
++ kill -0 24171
++ sleep 0.1
++ _x_attempt=2 
++ '[' 2 -lt 200 ']'
++ '[' -S /data/data/com.termux/files/usr/tmp/.X11-unix/X0 ']'
++ 2>/dev/null 
++ stat -c %Y /data/data/com.termux/files/usr/tmp/.X11-unix/X0
++ _x_mtime=1797607472 
++ '[' 1797607472 -ge 1797607588 ']'
++ '[' -n 24171 ']'
++ 2>/dev/null 
++ kill -0 24171
++ sleep 0.1
++ _x_attempt=3 
++ '[' 3 -lt 200 ']'
++ '[' -S /data/data/com.termux/files/usr/tmp/.X11-unix/X0 ']'
++ 2>/dev/null 
++ stat -c %Y /data/data/com.termux/files/usr/tmp/.X11-unix/X0
++ _x_mtime=1797607472 
++ '[' 1797607472 -ge 1797607588 ']'
++ '[' -n 24171 ']'
++ 2>/dev/null 
++ kill -0 24171
++ sleep 0.1
++ _x_attempt=4 
++ '[' 4 -lt 200 ']'
++ '[' -S /data/data/com.termux/files/usr/tmp/.X11-unix/X0 ']'
++ 2>/dev/null 
++ stat -c %Y /data/data/com.termux/files/usr/tmp/.X11-unix/X0
++ _x_mtime=1797607472 
++ '[' 1797607472 -ge 1797607588 ']'
++ '[' -n 24171 ']'
++ 2>/dev/null 
++ kill -0 24171
++ sleep 0.1
++ _x_attempt=5 
++ '[' 5 -lt 200 ']'
++ '[' -S /data/data/com.termux/files/usr/tmp/.X11-unix/X0 ']'
++ 2>/dev/null 
++ stat -c %Y /data/data/com.termux/files/usr/tmp/.X11-unix/X0
++ _x_mtime=1797607590 
++ '[' 1797607590 -ge 1797607588 ']'
++ return 0
++ x_server_log_dimensions :0 1280x720 rootfs_hangover_11.16 /data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log
++ x_server_backend
++ _x_value='' 
++ '[' -n '' ']'
++ 2>/dev/null 
++ sed -n 1p /data/user/0/com.termux/files/front/runtime/x-server-backend
++ _x_value='' 
++ printf %s legacy
++ >>/data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log 
++ printf 'X11 display: server=%s wine=%s target=%s\n' legacy rootfs_hangover_11.16 1280x720
+X11 display: server=legacy wine=rootfs_hangover_11.16 target=1280x720
++ >/dev/null 
++ 2>&1 
++ command -v python
++ '[' -f /data/user/0/com.termux/files/front/runtime/x_server_dimensions.py ']'
++ >>/data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log 
++ 2>&1 
++ python /data/user/0/com.termux/files/front/runtime/x_server_dimensions.py /data/data/com.termux/files/usr/tmp/.X11-unix/X0 1280x720
+X11 dimensions: root=1280x1024 target=1280x720 match=false
++ ogl_host=virglrenderer-host-1.3.0-3 
++ opengl_is_client mesa-virgl-24.0.0-devel
++ return 0
++ '[' -z virglrenderer-host-1.3.0-3 ']'
++ opengl_start_server virglrenderer-host-1.3.0-3 /data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log
++ ogl_host=virglrenderer-host-1.3.0-3 
++ OPENGL_LOG=/data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log 
++ OPENGL_SOCKET=/data/user/0/com.termux/files/usr/tmp/.virgl_test 
++ OPENGL_LOCK=/data/user/0/com.termux/files/usr/tmp/.games-vtest.lock 
++ mkdir -p /data/user/0/com.termux/files/usr/tmp
++ '[' ! -e /data/user/0/com.termux/files/usr/tmp/.virgl_test ']'
++ '[' ! -L /data/user/0/com.termux/files/usr/tmp/.virgl_test ']'
++ 2>/dev/null 
++ mkdir /data/user/0/com.termux/files/usr/tmp/.games-vtest.lock
++ OPENGL_LOCK_OWNED=1 
++ >/data/user/0/com.termux/files/usr/tmp/.games-vtest.lock/pid 
++ printf '%s\n' 23957
++ ogl_root=/data/user/0/com.termux/files/usr/opt/virglrenderer/virglrenderer-host-1.3.0-3 
++ ogl_bin=/data/user/0/com.termux/files/usr/opt/virglrenderer/virglrenderer-host-1.3.0-3/bin/virgl_test_server 
++ ogl_lib=/data/user/0/com.termux/files/usr/opt/virglrenderer/virglrenderer-host-1.3.0-3/lib:/data/user/0/com.termux/files/usr/lib 
++ set -- --no-fork --use-egl-surfaceless --socket-path /data/user/0/com.termux/files/usr/tmp/.virgl_test
++ '[' -x /data/user/0/com.termux/files/usr/opt/virglrenderer/virglrenderer-host-1.3.0-3/bin/virgl_test_server ']'
++ >>/data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log 
++ printf 'VirGL host: id=%s binary=%s protocol=vtest socket=%s\n' virglrenderer-host-1.3.0-3 /data/user/0/com.termux/files/usr/opt/virglrenderer/virglrenderer-host-1.3.0-3/bin/virgl_test_server /data/user/0/com.termux/files/usr/tmp/.virgl_test
+VirGL host: id=virglrenderer-host-1.3.0-3 binary=/data/user/0/com.termux/files/usr/opt/virglrenderer/virglrenderer-host-1.3.0-3/bin/virgl_test_server protocol=vtest socket=/data/user/0/com.termux/files/usr/tmp/.virgl_test
++ OPENGL_SERVER_PID=24226 
++ OPENGL_SERVER_OWNED=1 
++ ogl_wait=0 
++ '[' 0 -lt 10 ']'
++ 2>/dev/null 
++ kill -0 24226
++ '[' ! -S /data/user/0/com.termux/files/usr/tmp/.virgl_test ']'
++ sleep 1
++ >>/data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log 
++ 2>&1 
++ unset LD_PRELOAD GALLIUM_DRIVER LIBGL_ALWAYS_SOFTWARE MESA_LOADER_DRIVER_OVERRIDE BOX64_LIBGL
++ unset VK_ICD_FILENAMES VK_DRIVER_FILES
++ export 'LD_LIBRARY_PATH=/data/user/0/com.termux/files/usr/opt/virglrenderer/virglrenderer-host-1.3.0-3/lib:/data/user/0/com.termux/files/usr/lib' 'TMPDIR=/data/user/0/com.termux/files/usr/tmp'
++ /data/user/0/com.termux/files/usr/opt/virglrenderer/virglrenderer-host-1.3.0-3/bin/virgl_test_server --no-fork --use-egl-surfaceless --socket-path /data/user/0/com.termux/files/usr/tmp/.virgl_test
++ ogl_wait=1 
++ '[' 1 -lt 10 ']'
++ 2>/dev/null 
++ kill -0 24226
++ '[' ! -S /data/user/0/com.termux/files/usr/tmp/.virgl_test ']'
++ return 0
++ >>/data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log 
++ printf 'VirGL client: id=%s libGL=%s\n' mesa-virgl-24.0.0-devel /opt/games-runtime/mesa-virgl-24.0.0-devel/lib/libGL.so.1
+VirGL client: id=mesa-virgl-24.0.0-devel libGL=/opt/games-runtime/mesa-virgl-24.0.0-devel/lib/libGL.so.1
++ dirname /data/user/0/com.termux/files/front/runtime/verify_proot_opengl.sh
++ '[' -x /data/user/0/com.termux/files/front/runtime/opengl-tools/glxinfo ']'
++ opengl_probe_renderer rootfs_probe_gl
++ ogl_probe=/data/user/0/com.termux/files/usr/tmp/.games-gl-probe.23957 
++ >/data/user/0/com.termux/files/usr/tmp/.games-gl-probe.23957 
++ 2>&1 
++ rootfs_probe_gl
++ run_rootfs_command /usr/bin/timeout 15 /lib/ld-linux-aarch64.so.1 /opt/games-runtime/diagnostics/glxinfo -B
++ export GAMES_LAUNCH_TOKEN
++ '[' 0 '=' 1 ']'
++ dirname /data/user/0/com.termux/files/front/runtime/verify_proot_opengl.sh
++ wine_shared_proot_exec --kill-on-exit --link2symlink --sysvipc -0 -r /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs -b /dev -b /proc -b /sys -b /data/user/0/com.termux/files/usr/tmp:/tmp -b /data/user/0/com.termux/files/usr/tmp:/data/data/com.termux/files/usr/tmp -b /data/user/0/com.termux/files/front/runtime/opengl-tools:/opt/games-runtime/diagnostics -b /data/user/0/com.termux/files/front/wine/opengl-proot-verification/home-rootfs_proot:/root -b /data/user/0/com.termux/files/front/imports/opengl-proot-verification:/mnt/games/game -b /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot:/mnt/games/prefix -w /mnt/games/game /usr/bin/env -u PULSE_SERVER -u FONTCONFIG_PATH -u FONTCONFIG_FILE -u FONTCONFIG_SYSROOT 'HOME=/root' 'USER=root' 'LOGNAME=root' 'LANG=C.UTF-8' 'LC_ALL=C.UTF-8' 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' 'FONTCONFIG_PATH=/etc/fonts' 'FONTCONFIG_FILE=/etc/fonts/fonts.conf' 'XDG_DATA_DIRS=/usr/local/share:/usr/share' 'DISPLAY=:0' 'WINEPREFIX=/mnt/games/prefix' 'LD_LIBRARY_PATH=/opt/games-runtime/mesa-virgl-24.0.0-devel/lib:/usr/lib/aarch64-linux-gnu' 'BOX64_LD_LIBRARY_PATH=/opt/box64/rootfs_box64_0.4.4/lib/x86_64-linux-gnu' /usr/bin/timeout 15 /lib/ld-linux-aarch64.so.1 /opt/games-runtime/diagnostics/glxinfo -B
++ '[' -n '' ']'
++ proot_exec_bound --kill-on-exit --link2symlink --sysvipc -0 -r /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs -b /dev -b /proc -b /sys -b /data/user/0/com.termux/files/usr/tmp:/tmp -b /data/user/0/com.termux/files/usr/tmp:/data/data/com.termux/files/usr/tmp -b /data/user/0/com.termux/files/front/runtime/opengl-tools:/opt/games-runtime/diagnostics -b /data/user/0/com.termux/files/front/wine/opengl-proot-verification/home-rootfs_proot:/root -b /data/user/0/com.termux/files/front/imports/opengl-proot-verification:/mnt/games/game -b /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot:/mnt/games/prefix -w /mnt/games/game /usr/bin/env -u PULSE_SERVER -u FONTCONFIG_PATH -u FONTCONFIG_FILE -u FONTCONFIG_SYSROOT 'HOME=/root' 'USER=root' 'LOGNAME=root' 'LANG=C.UTF-8' 'LC_ALL=C.UTF-8' 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' 'FONTCONFIG_PATH=/etc/fonts' 'FONTCONFIG_FILE=/etc/fonts/fonts.conf' 'XDG_DATA_DIRS=/usr/local/share:/usr/share' 'DISPLAY=:0' 'WINEPREFIX=/mnt/games/prefix' 'LD_LIBRARY_PATH=/opt/games-runtime/mesa-virgl-24.0.0-devel/lib:/usr/lib/aarch64-linux-gnu' 'BOX64_LD_LIBRARY_PATH=/opt/box64/rootfs_box64_0.4.4/lib/x86_64-linux-gnu' /usr/bin/timeout 15 /lib/ld-linux-aarch64.so.1 /opt/games-runtime/diagnostics/glxinfo -B
++ <<BINDINGS 
+$PROOT_COMPONENT_BINDS
+BINDINGS
+
++ IFS='' read -r peb_bind
++ '[' -n /data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib:/opt/games-runtime/mesa-virgl-24.0.0-devel/lib ']'
++ set -- -b /data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib:/opt/games-runtime/mesa-virgl-24.0.0-devel/lib --kill-on-exit --link2symlink --sysvipc -0 -r /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs -b /dev -b /proc -b /sys -b /data/user/0/com.termux/files/usr/tmp:/tmp -b /data/user/0/com.termux/files/usr/tmp:/data/data/com.termux/files/usr/tmp -b /data/user/0/com.termux/files/front/runtime/opengl-tools:/opt/games-runtime/diagnostics -b /data/user/0/com.termux/files/front/wine/opengl-proot-verification/home-rootfs_proot:/root -b /data/user/0/com.termux/files/front/imports/opengl-proot-verification:/mnt/games/game -b /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot:/mnt/games/prefix -w /mnt/games/game /usr/bin/env -u PULSE_SERVER -u FONTCONFIG_PATH -u FONTCONFIG_FILE -u FONTCONFIG_SYSROOT 'HOME=/root' 'USER=root' 'LOGNAME=root' 'LANG=C.UTF-8' 'LC_ALL=C.UTF-8' 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' 'FONTCONFIG_PATH=/etc/fonts' 'FONTCONFIG_FILE=/etc/fonts/fonts.conf' 'XDG_DATA_DIRS=/usr/local/share:/usr/share' 'DISPLAY=:0' 'WINEPREFIX=/mnt/games/prefix' 'LD_LIBRARY_PATH=/opt/games-runtime/mesa-virgl-24.0.0-devel/lib:/usr/lib/aarch64-linux-gnu' 'BOX64_LD_LIBRARY_PATH=/opt/box64/rootfs_box64_0.4.4/lib/x86_64-linux-gnu' /usr/bin/timeout 15 /lib/ld-linux-aarch64.so.1 /opt/games-runtime/diagnostics/glxinfo -B
++ IFS='' read -r peb_bind
++ '[' -n '' ']'
++ continue
++ IFS='' read -r peb_bind
++ /data/user/0/com.termux/files/usr/bin/proot -b /data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib:/opt/games-runtime/mesa-virgl-24.0.0-devel/lib --kill-on-exit --link2symlink --sysvipc -0 -r /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs -b /dev -b /proc -b /sys -b /data/user/0/com.termux/files/usr/tmp:/tmp -b /data/user/0/com.termux/files/usr/tmp:/data/data/com.termux/files/usr/tmp -b /data/user/0/com.termux/files/front/runtime/opengl-tools:/opt/games-runtime/diagnostics -b /data/user/0/com.termux/files/front/wine/opengl-proot-verification/home-rootfs_proot:/root -b /data/user/0/com.termux/files/front/imports/opengl-proot-verification:/mnt/games/game -b /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot:/mnt/games/prefix -w /mnt/games/game /usr/bin/env -u PULSE_SERVER -u FONTCONFIG_PATH -u FONTCONFIG_FILE -u FONTCONFIG_SYSROOT 'HOME=/root' 'USER=root' 'LOGNAME=root' 'LANG=C.UTF-8' 'LC_ALL=C.UTF-8' 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' 'FONTCONFIG_PATH=/etc/fonts' 'FONTCONFIG_FILE=/etc/fonts/fonts.conf' 'XDG_DATA_DIRS=/usr/local/share:/usr/share' 'DISPLAY=:0' 'WINEPREFIX=/mnt/games/prefix' 'LD_LIBRARY_PATH=/opt/games-runtime/mesa-virgl-24.0.0-devel/lib:/usr/lib/aarch64-linux-gnu' 'BOX64_LD_LIBRARY_PATH=/opt/box64/rootfs_box64_0.4.4/lib/x86_64-linux-gnu' /usr/bin/timeout 15 /lib/ld-linux-aarch64.so.1 /opt/games-runtime/diagnostics/glxinfo -B
++ >>/data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log 
++ cat /data/user/0/com.termux/files/usr/tmp/.games-gl-probe.23957
+name of display: :0
+display: :0  screen: 0
+direct rendering: Yes
+Memory info (GL_ATI_meminfo):
+    VBO free memory - total: 0 MB, largest block: 0 MB
+    VBO free aux. memory - total: 495 MB, largest block: 495 MB
+    Texture free memory - total: 0 MB, largest block: 0 MB
+    Texture free aux. memory - total: 494 MB, largest block: 494 MB
+    Renderbuffer free memory - total: 0 MB, largest block: 0 MB
+    Renderbuffer free aux. memory - total: 494 MB, largest block: 494 MB
+Memory info (GL_NVX_gpu_memory_info):
+    Dedicated video memory: 0 MB
+    Total available memory: 1978 MB
+    Currently available dedicated video memory: 0 MB
+OpenGL vendor string: Mesa
+OpenGL renderer string: virgl (LLVMPIPE (LLVM 21.1.8, 128 bits))
+OpenGL core profile version string: 4.3 (Core Profile) Mesa 24.0.0-devel
+OpenGL core profile shading language version string: 4.30
+OpenGL core profile context flags: (none)
+OpenGL core profile profile mask: core profile
+
+OpenGL version string: 4.3 (Compatibility Profile) Mesa 24.0.0-devel
+OpenGL shading language version string: 4.30
+OpenGL context flags: (none)
+OpenGL profile mask: compatibility profile
+
++ >/dev/null 
++ grep -Ei 'OpenGL renderer string:.*virgl' /data/user/0/com.termux/files/usr/tmp/.games-gl-probe.23957
++ rm -f /data/user/0/com.termux/files/usr/tmp/.games-gl-probe.23957
++ emit RUNNING STARTING_AUDIO 60 null '' false starting_audio
++ SEQUENCE=4 
++ date +%s
++ now=1797607591 
++ >>/data/user/0/com.termux/files/front/launches/events/launch-opengl-proot-permissions-20261218.jsonl 
++ printf '{"schemaVersion":1,"taskId":"%s","sequence":%s,"state":"%s","stage":"%s","progress":%s,"timestamp":%s000,"pid":%s,"exitCode":%s,"errorCode":"%s","recoverable":%s,"message":"%s","logRef":"%s"}\n' launch-opengl-proot-permissions-20261218 4 RUNNING STARTING_AUDIO 60 1797607591 23957 null '' false starting_audio /data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log
++ GUEST_PULSE_SERVER=0 
++ unset PULSE_SERVER
++ HOST_PULSEAUDIO=/data/user/0/com.termux/files/usr/bin/pulseaudio 
++ HOST_PKG=/data/user/0/com.termux/files/usr/bin/pkg 
++ '[' ! -x /data/user/0/com.termux/files/usr/bin/pulseaudio ']'
++ '[' ! -x /data/user/0/com.termux/files/usr/bin/pulseaudio ']'
++ >/dev/null 
++ 2>&1 
++ /data/user/0/com.termux/files/usr/bin/pulseaudio --check
++ >>/data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log 
++ 2>&1 
++ /data/user/0/com.termux/files/usr/bin/pulseaudio --start '--load=module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1' '--exit-idle-time=-1'
+W: [pulseaudio] main.c: /proc/self/exe does not point to /data/data/com.termux/files/usr/bin/pulseaudio, cannot self execute. Are you playing games?
++ >/dev/null 
++ 2>&1 
++ /data/user/0/com.termux/files/usr/bin/pulseaudio --check
++ AUDIO_OWNED=1 
++ '[' -x /data/user/0/com.termux/files/usr/bin/pulseaudio ']'
++ >/dev/null 
++ 2>&1 
++ /data/user/0/com.termux/files/usr/bin/pulseaudio --check
++ export 'PULSE_SERVER=127.0.0.1'
++ GUEST_PULSE_SERVER=1 
++ '[' 3 '=' 3 ']'
++ resolve_external_template_identity
++ sed -n 's/^recipeSha256=//p' /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/etc/wine-runtime.properties
++ external_recipe=f27c794fed1008d600712ab7b7a623a75eaf97c8499be79c9b3e6db048f40ec0 
++ '[' 64 '=' 64 ']'
++ preparation_recipe='' 
++ '[' -z '' ']'
++ '[' -e /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/.games-runtime/preparation-recipe ']'
++ '[' ! -L /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/.games-runtime/preparation-recipe ']'
++ cat /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/.games-runtime/preparation-recipe
++ preparation_recipe=c68a344ee3408e905d5ad00f4b87499dc099fb65fe7fb9de75722f9dfbe267a8 
++ '[' -n c68a344ee3408e905d5ad00f4b87499dc099fb65fe7fb9de75722f9dfbe267a8 ']'
++ '[' -n c68a344ee3408e905d5ad00f4b87499dc099fb65fe7fb9de75722f9dfbe267a8 ']'
++ '[' 64 '=' 64 ']'
++ external_recipe='f27c794fed1008d600712ab7b7a623a75eaf97c8499be79c9b3e6db048f40ec0|c68a344ee3408e905d5ad00f4b87499dc099fb65fe7fb9de75722f9dfbe267a8' 
++ printf '%s\n' prefix-v12-init7-prebuilt-wow64 'f27c794fed1008d600712ab7b7a623a75eaf97c8499be79c9b3e6db048f40ec0|c68a344ee3408e905d5ad00f4b87499dc099fb65fe7fb9de75722f9dfbe267a8' rootfs_hangover_11.16 hangover '' ''
++ sha256sum
++ GAMES_TEMPLATE_KEY='e9cf828be6615a80035acf1d9bd1c1912f0b7dec0a4c3b446d72485dccf1877b  -' 
++ GAMES_TEMPLATE_KEY=e9cf828be6615a80035acf1d9bd1c1912f0b7dec0a4c3b446d72485dccf1877b 
++ EXTERNAL_TEMPLATE_DIR=/data/user/0/com.termux/files/front/wine/templates/v11/e9cf828be6615a80035acf1d9bd1c1912f0b7dec0a4c3b446d72485dccf1877b 
++ require_external_prepared_prefix
++ rootfs_assert_prefix_write_directories
++ realpath /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot
++ prefix_write_root=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot 
++ prefix_write_path=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c 
++ '[' -e /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c ']'
++ realpath /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c
++ prefix_write_canonical=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c 
++ prefix_write_path=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows 
++ '[' -e /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows ']'
++ realpath /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows
++ prefix_write_canonical=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows 
++ prefix_write_path=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32 
++ '[' -e /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32 ']'
++ realpath /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32
++ prefix_write_canonical=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32 
++ prefix_write_path=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64 
++ '[' -e /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64 ']'
++ realpath /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64
++ prefix_write_canonical=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64 
++ prefix_write_path=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/Fonts 
++ '[' -e /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/Fonts ']'
++ realpath /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/Fonts
++ prefix_write_canonical=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/Fonts 
++ prefix_write_path=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/dosdevices 
++ '[' -e /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/dosdevices ']'
++ realpath /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/dosdevices
++ prefix_write_canonical=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/dosdevices 
++ prefix_write_path=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/.games-runtime 
++ '[' -e /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/.games-runtime ']'
++ realpath /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/.games-runtime
++ prefix_write_canonical=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/.games-runtime 
++ '[' -n e9cf828be6615a80035acf1d9bd1c1912f0b7dec0a4c3b446d72485dccf1877b ']'
++ '[' -s /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/system.reg ']'
++ '[' -s /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/user.reg ']'
++ '[' -d /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c ']'
++ 2>/dev/null 
++ cat /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/.games-runtime/runtime
++ '[' '/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs|rootfs_hangover_11.16' '=' '/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs|rootfs_hangover_11.16' ']'
++ '[' ! -e /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/.games-runtime/wine-dlls-pending ']'
++ GUEST_LOCALE=zh_CN.UTF-8 
++ clear_rootfs_dx_dlls
++ rm -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/d3d8.dll /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/d3d8.dll
++ rm -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/d3d9.dll /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/d3d9.dll
++ rm -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/d3d10.dll /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/d3d10.dll
++ rm -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/d3d10_1.dll /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/d3d10_1.dll
++ rm -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/d3d10core.dll /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/d3d10core.dll
++ rm -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/d3d11.dll /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/d3d11.dll
++ rm -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/dxgi.dll /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/dxgi.dll
++ rm -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/d3d12.dll /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/d3d12.dll
++ rm -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/d3d12core.dll /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/d3d12core.dll
++ rm -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/ddraw.dll /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/ddraw.dll
++ rm -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/wined3d.dll /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/wined3d.dll
++ export 'WINEDLLOVERRIDES=d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi,d3d12,d3d12core,ddraw,wined3d=b'
++ apply_rootfs_game_options
++ eval 'target=${GAMES_DRIVE_D:-}'
++ target='' 
++ continue
++ eval 'target=${GAMES_DRIVE_E:-}'
++ target='' 
++ continue
++ '[' 0 '=' 1 ']'
++ '[' -z '' ']'
++ '[' -n '' ']'
++ '[' -n '' ']'
++ '[' -n '' ']'
++ '[' -n '' ']'
++ '[' -n '' ']'
++ dirname /data/user/0/com.termux/files/front/runtime/verify_proot_opengl.sh
++ . /data/user/0/com.termux/files/front/runtime/controller_runtime.sh
++ GAMES_WINE_BRIDGE_WINDOWS_PATH='C:\windows\wine-bridge.exe' 
++ '[' hangover '=' hangover ']'
++ '[' rootfs_hangover_11.16 '!=' rootfs_hangover_11.16 ']'
++ '[' hangover '=' hangover ']'
++ dirname /data/user/0/com.termux/files/front/runtime/verify_proot_opengl.sh
++ >>/data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log 
++ 2>&1 
++ install_games_controller_hangover /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot /data/user/0/com.termux/files/front/runtime /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine
++ _prefix=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot 
++ _runtime_dir=/data/user/0/com.termux/files/front/runtime 
++ _wine_dir=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine 
++ _system32=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32 
++ _syswow64=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64 
++ '[' -d /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32 ']'
++ '[' -d /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows ']'
++ '[' -f /data/user/0/com.termux/files/front/runtime/wine-bridge.exe ']'
++ _games_controller_stage /data/user/0/com.termux/files/front/runtime
++ _runtime_dir=/data/user/0/com.termux/files/front/runtime 
++ _archive=/data/user/0/com.termux/files/front/runtime/controller_wine.tar 
++ _stage=/data/user/0/com.termux/files/front/runtime/controller-stage 
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller_wine.tar ']'
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller_wine.tar
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller_wine.tar ']'
++ </data/user/0/com.termux/files/front/runtime/controller_wine.tar 
++ 2>/dev/null 
++ cksum
++ _archive_sum='2693012 7577600' 
++ '[' -n '2693012 7577600' ']'
++ 2>/dev/null 
++ cat /data/user/0/com.termux/files/front/runtime/controller-stage/.archive-sum
++ '[' '2693012 7577600' '=' '2693012 7577600' ']'
++ '[' -d /data/user/0/com.termux/files/front/runtime/controller-stage/wine-native ']'
++ _games_controller_validate_tree /data/user/0/com.termux/files/front/runtime/controller-stage/wine/x86_64-windows
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine/x86_64-windows/dinput.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine/x86_64-windows/dinput8.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine/x86_64-windows/xinput1_1.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine/x86_64-windows/xinput1_2.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine/x86_64-windows/xinput1_3.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine/x86_64-windows/xinput1_4.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine/x86_64-windows/xinput9_1_0.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine/x86_64-windows/xinputuap.dll ']'
++ _games_controller_validate_tree /data/user/0/com.termux/files/front/runtime/controller-stage/wine/i386-windows
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine/i386-windows/dinput.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine/i386-windows/dinput8.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine/i386-windows/xinput1_1.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine/i386-windows/xinput1_2.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine/i386-windows/xinput1_3.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine/i386-windows/xinput1_4.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine/i386-windows/xinput9_1_0.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine/i386-windows/xinputuap.dll ']'
++ return 0
++ _hangover=/data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover 
++ _games_controller_validate_tree /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput8.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_1.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_2.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_3.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_4.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput9_1_0.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinputuap.dll ']'
++ _games_controller_validate_tree /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput8.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_1.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_2.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_3.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_4.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput9_1_0.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinputuap.dll ']'
++ _games_controller_copy_dlls /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows keep
++ _games_controller_validate_tree /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput8.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_1.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_2.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_3.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_4.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput9_1_0.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinputuap.dll ']'
++ mkdir -p /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput.dll ']'
++ _target=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/dinput.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/dinput.dll
++ '[' -f /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/dinput.dll ']'
++ </data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/dinput.dll 
++ 2>/dev/null 
++ cksum
++ '[' '4103497268 917504' '=' '4103497268 917504' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput8.dll ']'
++ _target=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/dinput8.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput8.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput8.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput8.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/dinput8.dll
++ '[' -f /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/dinput8.dll ']'
++ </data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/dinput8.dll 
++ 2>/dev/null 
++ cksum
++ '[' '8703009 917504' '=' '8703009 917504' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_1.dll ']'
++ _target=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput1_1.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_1.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_1.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_1.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput1_1.dll
++ '[' -f /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput1_1.dll ']'
++ </data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput1_1.dll 
++ 2>/dev/null 
++ cksum
++ '[' '3337473916 589824' '=' '3337473916 589824' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_2.dll ']'
++ _target=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput1_2.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_2.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_2.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_2.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput1_2.dll
++ '[' -f /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput1_2.dll ']'
++ </data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput1_2.dll 
++ 2>/dev/null 
++ cksum
++ '[' '3685105777 589824' '=' '3685105777 589824' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_3.dll ']'
++ _target=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput1_3.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_3.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_3.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_3.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput1_3.dll
++ '[' -f /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput1_3.dll ']'
++ </data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput1_3.dll 
++ 2>/dev/null 
++ cksum
++ '[' '3869418531 589824' '=' '3869418531 589824' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_4.dll ']'
++ _target=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput1_4.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_4.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_4.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_4.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput1_4.dll
++ '[' -f /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput1_4.dll ']'
++ </data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput1_4.dll 
++ 2>/dev/null 
++ cksum
++ '[' '2357790321 589824' '=' '2357790321 589824' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput9_1_0.dll ']'
++ _target=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput9_1_0.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput9_1_0.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput9_1_0.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput9_1_0.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput9_1_0.dll
++ '[' -f /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput9_1_0.dll ']'
++ </data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput9_1_0.dll 
++ 2>/dev/null 
++ cksum
++ '[' '2751217828 589824' '=' '2751217828 589824' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinputuap.dll ']'
++ _target=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinputuap.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinputuap.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinputuap.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinputuap.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinputuap.dll
++ '[' -f /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinputuap.dll ']'
++ </data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinputuap.dll 
++ 2>/dev/null 
++ cksum
++ '[' '1915261821 589824' '=' '1915261821 589824' ']'
++ continue
++ _games_controller_copy_dlls /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32 keep
++ _games_controller_validate_tree /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput8.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_1.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_2.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_3.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_4.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput9_1_0.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinputuap.dll ']'
++ mkdir -p /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput.dll ']'
++ _target=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/dinput.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/dinput.dll
++ '[' -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/dinput.dll ']'
++ </data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/dinput.dll 
++ 2>/dev/null 
++ cksum
++ '[' '4103497268 917504' '=' '4103497268 917504' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput8.dll ']'
++ _target=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/dinput8.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput8.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput8.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/dinput8.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/dinput8.dll
++ '[' -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/dinput8.dll ']'
++ </data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/dinput8.dll 
++ 2>/dev/null 
++ cksum
++ '[' '8703009 917504' '=' '8703009 917504' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_1.dll ']'
++ _target=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput1_1.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_1.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_1.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_1.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput1_1.dll
++ '[' -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput1_1.dll ']'
++ </data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput1_1.dll 
++ 2>/dev/null 
++ cksum
++ '[' '3337473916 589824' '=' '3337473916 589824' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_2.dll ']'
++ _target=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput1_2.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_2.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_2.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_2.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput1_2.dll
++ '[' -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput1_2.dll ']'
++ </data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput1_2.dll 
++ 2>/dev/null 
++ cksum
++ '[' '3685105777 589824' '=' '3685105777 589824' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_3.dll ']'
++ _target=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput1_3.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_3.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_3.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_3.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput1_3.dll
++ '[' -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput1_3.dll ']'
++ </data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput1_3.dll 
++ 2>/dev/null 
++ cksum
++ '[' '3869418531 589824' '=' '3869418531 589824' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_4.dll ']'
++ _target=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput1_4.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_4.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_4.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput1_4.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput1_4.dll
++ '[' -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput1_4.dll ']'
++ </data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput1_4.dll 
++ 2>/dev/null 
++ cksum
++ '[' '2357790321 589824' '=' '2357790321 589824' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput9_1_0.dll ']'
++ _target=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput9_1_0.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput9_1_0.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput9_1_0.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinput9_1_0.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput9_1_0.dll
++ '[' -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput9_1_0.dll ']'
++ </data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinput9_1_0.dll 
++ 2>/dev/null 
++ cksum
++ '[' '2751217828 589824' '=' '2751217828 589824' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinputuap.dll ']'
++ _target=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinputuap.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinputuap.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinputuap.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/aarch64-windows/xinputuap.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinputuap.dll
++ '[' -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinputuap.dll ']'
++ </data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/system32/xinputuap.dll 
++ 2>/dev/null 
++ cksum
++ '[' '1915261821 589824' '=' '1915261821 589824' ']'
++ continue
++ '[' -d /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows ']'
++ _games_controller_copy_dlls /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows keep
++ _games_controller_validate_tree /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput8.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_1.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_2.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_3.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_4.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput9_1_0.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinputuap.dll ']'
++ mkdir -p /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput.dll ']'
++ _target=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/dinput.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/dinput.dll
++ '[' -f /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/dinput.dll ']'
++ </data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/dinput.dll 
++ 2>/dev/null 
++ cksum
++ '[' '1724475117 258048' '=' '1724475117 258048' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput8.dll ']'
++ _target=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/dinput8.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput8.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput8.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput8.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/dinput8.dll
++ '[' -f /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/dinput8.dll ']'
++ </data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/dinput8.dll 
++ 2>/dev/null 
++ cksum
++ '[' '4167143185 258048' '=' '4167143185 258048' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_1.dll ']'
++ _target=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput1_1.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_1.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_1.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_1.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput1_1.dll
++ '[' -f /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput1_1.dll ']'
++ </data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput1_1.dll 
++ 2>/dev/null 
++ cksum
++ '[' '1789463111 32768' '=' '1789463111 32768' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_2.dll ']'
++ _target=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput1_2.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_2.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_2.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_2.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput1_2.dll
++ '[' -f /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput1_2.dll ']'
++ </data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput1_2.dll 
++ 2>/dev/null 
++ cksum
++ '[' '1860811548 32768' '=' '1860811548 32768' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_3.dll ']'
++ _target=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput1_3.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_3.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_3.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_3.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput1_3.dll
++ '[' -f /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput1_3.dll ']'
++ </data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput1_3.dll 
++ 2>/dev/null 
++ cksum
++ '[' '1717598108 36864' '=' '1717598108 36864' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_4.dll ']'
++ _target=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput1_4.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_4.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_4.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_4.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput1_4.dll
++ '[' -f /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput1_4.dll ']'
++ </data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput1_4.dll 
++ 2>/dev/null 
++ cksum
++ '[' '3343545979 36864' '=' '3343545979 36864' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput9_1_0.dll ']'
++ _target=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput9_1_0.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput9_1_0.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput9_1_0.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput9_1_0.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput9_1_0.dll
++ '[' -f /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput9_1_0.dll ']'
++ </data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinput9_1_0.dll 
++ 2>/dev/null 
++ cksum
++ '[' '139052434 32768' '=' '139052434 32768' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinputuap.dll ']'
++ _target=/data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinputuap.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinputuap.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinputuap.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinputuap.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinputuap.dll
++ '[' -f /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinputuap.dll ']'
++ </data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/i386-windows/xinputuap.dll 
++ 2>/dev/null 
++ cksum
++ '[' '3446219978 36864' '=' '3446219978 36864' ']'
++ continue
++ '[' -d /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64 ']'
++ _games_controller_copy_dlls /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64 keep
++ _games_controller_validate_tree /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput8.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_1.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_2.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_3.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_4.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput9_1_0.dll ']'
++ '[' -s /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinputuap.dll ']'
++ mkdir -p /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput.dll ']'
++ _target=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/dinput.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/dinput.dll
++ '[' -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/dinput.dll ']'
++ </data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/dinput.dll 
++ 2>/dev/null 
++ cksum
++ '[' '1724475117 258048' '=' '1724475117 258048' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput8.dll ']'
++ _target=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/dinput8.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput8.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput8.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/dinput8.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/dinput8.dll
++ '[' -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/dinput8.dll ']'
++ </data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/dinput8.dll 
++ 2>/dev/null 
++ cksum
++ '[' '4167143185 258048' '=' '4167143185 258048' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_1.dll ']'
++ _target=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput1_1.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_1.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_1.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_1.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput1_1.dll
++ '[' -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput1_1.dll ']'
++ </data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput1_1.dll 
++ 2>/dev/null 
++ cksum
++ '[' '1789463111 32768' '=' '1789463111 32768' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_2.dll ']'
++ _target=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput1_2.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_2.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_2.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_2.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput1_2.dll
++ '[' -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput1_2.dll ']'
++ </data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput1_2.dll 
++ 2>/dev/null 
++ cksum
++ '[' '1860811548 32768' '=' '1860811548 32768' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_3.dll ']'
++ _target=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput1_3.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_3.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_3.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_3.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput1_3.dll
++ '[' -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput1_3.dll ']'
++ </data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput1_3.dll 
++ 2>/dev/null 
++ cksum
++ '[' '1717598108 36864' '=' '1717598108 36864' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_4.dll ']'
++ _target=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput1_4.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_4.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_4.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput1_4.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput1_4.dll
++ '[' -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput1_4.dll ']'
++ </data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput1_4.dll 
++ 2>/dev/null 
++ cksum
++ '[' '3343545979 36864' '=' '3343545979 36864' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput9_1_0.dll ']'
++ _target=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput9_1_0.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput9_1_0.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput9_1_0.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinput9_1_0.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput9_1_0.dll
++ '[' -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput9_1_0.dll ']'
++ </data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinput9_1_0.dll 
++ 2>/dev/null 
++ cksum
++ '[' '139052434 32768' '=' '139052434 32768' ']'
++ continue
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinputuap.dll ']'
++ _target=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinputuap.dll 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinputuap.dll
++ '[' -f /data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinputuap.dll ']'
++ </data/user/0/com.termux/files/front/runtime/controller-stage/wine-hangover/i386-windows/xinputuap.dll 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinputuap.dll
++ '[' -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinputuap.dll ']'
++ </data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/syswow64/xinputuap.dll 
++ 2>/dev/null 
++ cksum
++ '[' '3446219978 36864' '=' '3446219978 36864' ']'
++ continue
++ _games_controller_install_bridge /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot /data/user/0/com.termux/files/front/runtime
++ _wine_bridge=/data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/wine-bridge.exe 
++ _games_controller_sum /data/user/0/com.termux/files/front/runtime/wine-bridge.exe
++ '[' -f /data/user/0/com.termux/files/front/runtime/wine-bridge.exe ']'
++ </data/user/0/com.termux/files/front/runtime/wine-bridge.exe 
++ 2>/dev/null 
++ cksum
++ _games_controller_sum /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/wine-bridge.exe
++ '[' -f /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/wine-bridge.exe ']'
++ </data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/wine-bridge.exe 
++ 2>/dev/null 
++ cksum
++ '[' '3294847405 52243' '!=' '3294847405 52243' ']'
++ '[' 0 -eq 0 ']'
++ CONTROLLER_WRAPPER='C:\windows\wine-bridge.exe' 
++ games_controller_dll_overrides hangover
++ _games_dinput_order=native,builtin 
++ _games_xinput_order=native,builtin 
++ '[' hangover '=' hangover ']'
++ printf '%s=%s;' dinput native,builtin
++ printf '%s=%s;' dinput8 native,builtin
++ printf '%s=%s;' xinput1_1 native,builtin
++ printf '%s=%s;' xinput1_2 native,builtin
++ printf '%s=%s;' xinput1_3 native,builtin
++ printf '%s=%s;' xinput1_4 native,builtin
++ printf '%s=%s;' xinput9_1_0 native,builtin
++ printf '%s=%s;' xinputuap native,builtin
++ return 0
++ CONTROLLER_DLL_OVERRIDES='dinput=native,builtin;dinput8=native,builtin;xinput1_1=native,builtin;xinput1_2=native,builtin;xinput1_3=native,builtin;xinput1_4=native,builtin;xinput9_1_0=native,builtin;xinputuap=native,builtin;' 
++ '[' -z 'dinput=native,builtin;dinput8=native,builtin;xinput1_1=native,builtin;xinput1_2=native,builtin;xinput1_3=native,builtin;xinput1_4=native,builtin;xinput9_1_0=native,builtin;xinputuap=native,builtin;' ']'
++ export 'WINEDLLOVERRIDES=d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi,d3d12,d3d12core,ddraw,wined3d=b;dinput=native,builtin;dinput8=native,builtin;xinput1_1=native,builtin;xinput1_2=native,builtin;xinput1_3=native,builtin;xinput1_4=native,builtin;xinput9_1_0=native,builtin;xinputuap=native,builtin;'
++ '[' ! -e /data/user/0/com.termux/files/front/launches/cancel/launch-opengl-proot-permissions-20261218.cancel ']'
++ '[' 0 '=' 1 ']'
++ emit RUNNING STARTING_GAME 80 null '' false starting_game
++ SEQUENCE=5 
++ date +%s
++ now=1797607592 
++ >>/data/user/0/com.termux/files/front/launches/events/launch-opengl-proot-permissions-20261218.jsonl 
++ printf '{"schemaVersion":1,"taskId":"%s","sequence":%s,"state":"%s","stage":"%s","progress":%s,"timestamp":%s000,"pid":%s,"exitCode":%s,"errorCode":"%s","recoverable":%s,"message":"%s","logRef":"%s"}\n' launch-opengl-proot-permissions-20261218 5 RUNNING STARTING_GAME 80 1797607592 23957 null '' false starting_game /data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log
++ '[' 0 '=' 1 ']'
++ '[' 0 '=' 1 ']'
++ GAME_TARGET=/mnt/games/game/probe.exe 
++ '[' 0 '=' 0 ']'
++ '[' -n 'C:\windows\wine-bridge.exe' ']'
++ games_controller_windows_target /mnt/games/game/probe.exe
++ printf %s /mnt/games/game/probe.exe
++ tr / '\\'
++ printf Z:%s '\mnt\games\game\probe.exe'
++ GAME_TARGET='Z:\mnt\games\game\probe.exe' 
++ set -- 'C:\windows\wine-bridge.exe' 'Z:\mnt\games\game\probe.exe'
++ '[' 1 '=' 1 ']'
++ >>/data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log 
++ printf 'Wine launch mode: virtual-desktop (%s)\n' 1280x720
+Wine launch mode: virtual-desktop (1280x720)
++ set -- explorer '/desktop=shell,1280x720' 'C:\windows\wine-bridge.exe' 'Z:\mnt\games\game\probe.exe'
++ '[' hangover '!=' hangover ']'
++ GAMES_EFFECTIVE_CPU_CORES='' 
++ '[' -n '' ']'
++ PROOT_PID=24450 
++ emit RUNNING WAITING_FIRST_FRAME 90 null '' false waiting_first_frame
++ SEQUENCE=6 
++ >>/data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log 
++ 2>&1 
++ run_game_session /usr/bin/wine explorer '/desktop=shell,1280x720' 'C:\windows\wine-bridge.exe' 'Z:\mnt\games\game\probe.exe'
++ '[' -n /usr/bin/wineserver ']'
++ run_rootfs_command 'GAMES_WINESERVER=/usr/bin/wineserver' /bin/sh -c $'"$@" &\npid=$!\ntrap \047kill "$pid" 2>/dev/null\047 TERM INT HUP\nwait "$pid"\nrc=$?\nwhile kill -0 "$pid" 2>/dev/null; do wait "$pid"; rc=$?; done\ntrap - TERM INT HUP\n$GAMES_WINESERVER -k >/dev/null 2>&1\ntimeout 15 $GAMES_WINESERVER -w >/dev/null 2>&1\nexit $rc' game-session /usr/bin/wine explorer '/desktop=shell,1280x720' 'C:\windows\wine-bridge.exe' 'Z:\mnt\games\game\probe.exe'
++ export GAMES_LAUNCH_TOKEN
++ '[' 1 '=' 1 ']'
++ date +%s
++ dirname /data/user/0/com.termux/files/front/runtime/verify_proot_opengl.sh
++ now=1797607592 
++ >>/data/user/0/com.termux/files/front/launches/events/launch-opengl-proot-permissions-20261218.jsonl 
++ printf '{"schemaVersion":1,"taskId":"%s","sequence":%s,"state":"%s","stage":"%s","progress":%s,"timestamp":%s000,"pid":%s,"exitCode":%s,"errorCode":"%s","recoverable":%s,"message":"%s","logRef":"%s"}\n' launch-opengl-proot-permissions-20261218 6 RUNNING WAITING_FIRST_FRAME 90 1797607592 23957 null '' false waiting_first_frame /data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log
++ wine_shared_proot_exec --kill-on-exit --link2symlink --sysvipc -0 -r /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs -b /dev -b /proc -b /sys -b /data/user/0/com.termux/files/usr/tmp:/tmp -b /data/user/0/com.termux/files/usr/tmp:/data/data/com.termux/files/usr/tmp -b /data/user/0/com.termux/files/front/runtime/opengl-tools:/opt/games-runtime/diagnostics -b /data/user/0/com.termux/files/front/wine/opengl-proot-verification/home-rootfs_proot:/root -b /data/user/0/com.termux/files/front/imports/opengl-proot-verification:/mnt/games/game -b /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot:/mnt/games/prefix -w /mnt/games/game /usr/bin/env -u FONTCONFIG_PATH -u FONTCONFIG_FILE -u FONTCONFIG_SYSROOT 'HOME=/root' 'USER=root' 'LOGNAME=root' 'LANG=zh_CN.UTF-8' 'LC_ALL=zh_CN.UTF-8' 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' 'FONTCONFIG_PATH=/etc/fonts' 'FONTCONFIG_FILE=/etc/fonts/fonts.conf' 'XDG_DATA_DIRS=/usr/local/share:/usr/share' 'DISPLAY=:0' 'PULSE_SERVER=127.0.0.1' 'WINEPREFIX=/mnt/games/prefix' 'LD_LIBRARY_PATH=/opt/games-runtime/mesa-virgl-24.0.0-devel/lib:/usr/lib/aarch64-linux-gnu' 'BOX64_LD_LIBRARY_PATH=/opt/box64/rootfs_box64_0.4.4/lib/x86_64-linux-gnu' 'GAMES_WINESERVER=/usr/bin/wineserver' /bin/sh -c $'"$@" &\npid=$!\ntrap \047kill "$pid" 2>/dev/null\047 TERM INT HUP\nwait "$pid"\nrc=$?\nwhile kill -0 "$pid" 2>/dev/null; do wait "$pid"; rc=$?; done\ntrap - TERM INT HUP\n$GAMES_WINESERVER -k >/dev/null 2>&1\ntimeout 15 $GAMES_WINESERVER -w >/dev/null 2>&1\nexit $rc' game-session /usr/bin/wine explorer '/desktop=shell,1280x720' 'C:\windows\wine-bridge.exe' 'Z:\mnt\games\game\probe.exe'
++ '[' -n '' ']'
++ proot_exec_bound --kill-on-exit --link2symlink --sysvipc -0 -r /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs -b /dev -b /proc -b /sys -b /data/user/0/com.termux/files/usr/tmp:/tmp -b /data/user/0/com.termux/files/usr/tmp:/data/data/com.termux/files/usr/tmp -b /data/user/0/com.termux/files/front/runtime/opengl-tools:/opt/games-runtime/diagnostics -b /data/user/0/com.termux/files/front/wine/opengl-proot-verification/home-rootfs_proot:/root -b /data/user/0/com.termux/files/front/imports/opengl-proot-verification:/mnt/games/game -b /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot:/mnt/games/prefix -w /mnt/games/game /usr/bin/env -u FONTCONFIG_PATH -u FONTCONFIG_FILE -u FONTCONFIG_SYSROOT 'HOME=/root' 'USER=root' 'LOGNAME=root' 'LANG=zh_CN.UTF-8' 'LC_ALL=zh_CN.UTF-8' 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' 'FONTCONFIG_PATH=/etc/fonts' 'FONTCONFIG_FILE=/etc/fonts/fonts.conf' 'XDG_DATA_DIRS=/usr/local/share:/usr/share' 'DISPLAY=:0' 'PULSE_SERVER=127.0.0.1' 'WINEPREFIX=/mnt/games/prefix' 'LD_LIBRARY_PATH=/opt/games-runtime/mesa-virgl-24.0.0-devel/lib:/usr/lib/aarch64-linux-gnu' 'BOX64_LD_LIBRARY_PATH=/opt/box64/rootfs_box64_0.4.4/lib/x86_64-linux-gnu' 'GAMES_WINESERVER=/usr/bin/wineserver' /bin/sh -c $'"$@" &\npid=$!\ntrap \047kill "$pid" 2>/dev/null\047 TERM INT HUP\nwait "$pid"\nrc=$?\nwhile kill -0 "$pid" 2>/dev/null; do wait "$pid"; rc=$?; done\ntrap - TERM INT HUP\n$GAMES_WINESERVER -k >/dev/null 2>&1\ntimeout 15 $GAMES_WINESERVER -w >/dev/null 2>&1\nexit $rc' game-session /usr/bin/wine explorer '/desktop=shell,1280x720' 'C:\windows\wine-bridge.exe' 'Z:\mnt\games\game\probe.exe'
++ <<BINDINGS 
+$PROOT_COMPONENT_BINDS
+BINDINGS
+
++ IFS='' read -r peb_bind
++ '[' -n /data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib:/opt/games-runtime/mesa-virgl-24.0.0-devel/lib ']'
++ set -- -b /data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib:/opt/games-runtime/mesa-virgl-24.0.0-devel/lib --kill-on-exit --link2symlink --sysvipc -0 -r /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs -b /dev -b /proc -b /sys -b /data/user/0/com.termux/files/usr/tmp:/tmp -b /data/user/0/com.termux/files/usr/tmp:/data/data/com.termux/files/usr/tmp -b /data/user/0/com.termux/files/front/runtime/opengl-tools:/opt/games-runtime/diagnostics -b /data/user/0/com.termux/files/front/wine/opengl-proot-verification/home-rootfs_proot:/root -b /data/user/0/com.termux/files/front/imports/opengl-proot-verification:/mnt/games/game -b /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot:/mnt/games/prefix -w /mnt/games/game /usr/bin/env -u FONTCONFIG_PATH -u FONTCONFIG_FILE -u FONTCONFIG_SYSROOT 'HOME=/root' 'USER=root' 'LOGNAME=root' 'LANG=zh_CN.UTF-8' 'LC_ALL=zh_CN.UTF-8' 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' 'FONTCONFIG_PATH=/etc/fonts' 'FONTCONFIG_FILE=/etc/fonts/fonts.conf' 'XDG_DATA_DIRS=/usr/local/share:/usr/share' 'DISPLAY=:0' 'PULSE_SERVER=127.0.0.1' 'WINEPREFIX=/mnt/games/prefix' 'LD_LIBRARY_PATH=/opt/games-runtime/mesa-virgl-24.0.0-devel/lib:/usr/lib/aarch64-linux-gnu' 'BOX64_LD_LIBRARY_PATH=/opt/box64/rootfs_box64_0.4.4/lib/x86_64-linux-gnu' 'GAMES_WINESERVER=/usr/bin/wineserver' /bin/sh -c $'"$@" &\npid=$!\ntrap \047kill "$pid" 2>/dev/null\047 TERM INT HUP\nwait "$pid"\nrc=$?\nwhile kill -0 "$pid" 2>/dev/null; do wait "$pid"; rc=$?; done\ntrap - TERM INT HUP\n$GAMES_WINESERVER -k >/dev/null 2>&1\ntimeout 15 $GAMES_WINESERVER -w >/dev/null 2>&1\nexit $rc' game-session /usr/bin/wine explorer '/desktop=shell,1280x720' 'C:\windows\wine-bridge.exe' 'Z:\mnt\games\game\probe.exe'
++ IFS='' read -r peb_bind
++ '[' -n '' ']'
++ continue
++ IFS='' read -r peb_bind
++ /data/user/0/com.termux/files/usr/bin/proot -b /data/user/0/com.termux/files/front/components/install/mesa-virgl-24.0.0-devel/versions/v1-0a337e66d33d-runpath1-c4749d27-4d19-43f6-9f78-179e47714939/lib:/opt/games-runtime/mesa-virgl-24.0.0-devel/lib --kill-on-exit --link2symlink --sysvipc -0 -r /data/user/0/com.termux/files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs -b /dev -b /proc -b /sys -b /data/user/0/com.termux/files/usr/tmp:/tmp -b /data/user/0/com.termux/files/usr/tmp:/data/data/com.termux/files/usr/tmp -b /data/user/0/com.termux/files/front/runtime/opengl-tools:/opt/games-runtime/diagnostics -b /data/user/0/com.termux/files/front/wine/opengl-proot-verification/home-rootfs_proot:/root -b /data/user/0/com.termux/files/front/imports/opengl-proot-verification:/mnt/games/game -b /data/user/0/com.termux/files/front/wine/opengl-proot-verification/prefix-rootfs_proot:/mnt/games/prefix -w /mnt/games/game /usr/bin/env -u FONTCONFIG_PATH -u FONTCONFIG_FILE -u FONTCONFIG_SYSROOT 'HOME=/root' 'USER=root' 'LOGNAME=root' 'LANG=zh_CN.UTF-8' 'LC_ALL=zh_CN.UTF-8' 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' 'FONTCONFIG_PATH=/etc/fonts' 'FONTCONFIG_FILE=/etc/fonts/fonts.conf' 'XDG_DATA_DIRS=/usr/local/share:/usr/share' 'DISPLAY=:0' 'PULSE_SERVER=127.0.0.1' 'WINEPREFIX=/mnt/games/prefix' 'LD_LIBRARY_PATH=/opt/games-runtime/mesa-virgl-24.0.0-devel/lib:/usr/lib/aarch64-linux-gnu' 'BOX64_LD_LIBRARY_PATH=/opt/box64/rootfs_box64_0.4.4/lib/x86_64-linux-gnu' 'GAMES_WINESERVER=/usr/bin/wineserver' /bin/sh -c $'"$@" &\npid=$!\ntrap \047kill "$pid" 2>/dev/null\047 TERM INT HUP\nwait "$pid"\nrc=$?\nwhile kill -0 "$pid" 2>/dev/null; do wait "$pid"; rc=$?; done\ntrap - TERM INT HUP\n$GAMES_WINESERVER -k >/dev/null 2>&1\ntimeout 15 $GAMES_WINESERVER -w >/dev/null 2>&1\nexit $rc' game-session /usr/bin/wine explorer '/desktop=shell,1280x720' 'C:\windows\wine-bridge.exe' 'Z:\mnt\games\game\probe.exe'
++ date +%s
++ STARTED_AT=1797607592 
++ 2>/dev/null 
++ kill -0 24450
++ '[' -e /data/user/0/com.termux/files/front/launches/cancel/launch-opengl-proot-permissions-20261218.cancel ']'
++ date +%s
++ now=1797607592 
++ '[' 0 -ge 30 ']'
++ sleep 1
+002c:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .text, noexec filesystem?
+002c:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .hexpthk, noexec filesystem?
+002c:err:virtual:virtual_setup_exception stack overflow 272 bytes addr 0x6fffea7940 stack 0x7dc5af0ef0 (0x7dc5af0000-0x7dc5af1000-0x7dc5bf0000)
+0024:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .text, noexec filesystem?
+0024:err:virtual:map_image_into_view failed to set 60000020 protection on L"\\??\\C:\\windows\\system32\\ntdll.dll" section .hexpthk, noexec filesystem?
+0024:err:virtual:virtual_setup_exception stack overflow 272 bytes addr 0x6fffea7940 stack 0x747aef0ef0 (0x747aef0000-0x747aef1000-0x747aff0000)
++ 2>/dev/null 
++ kill -0 24450
++ EXIT_CODE=0 
++ '[' -n 24450 ']'
++ wait 24450
++ EXIT_CODE=1 
++ PROOT_PID='' 
++ emit RUNNING CLEANING 95 null '' false cleaning
++ SEQUENCE=7 
++ date +%s
++ now=1797607593 
++ >>/data/user/0/com.termux/files/front/launches/events/launch-opengl-proot-permissions-20261218.jsonl 
++ printf '{"schemaVersion":1,"taskId":"%s","sequence":%s,"state":"%s","stage":"%s","progress":%s,"timestamp":%s000,"pid":%s,"exitCode":%s,"errorCode":"%s","recoverable":%s,"message":"%s","logRef":"%s"}\n' launch-opengl-proot-permissions-20261218 7 RUNNING CLEANING 95 1797607593 23957 null '' false cleaning /data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log
++ stop_owned_session
++ '[' -n '' ']'
++ session_pids
++ '[' -r /proc/1/environ ']'
++ continue
++ '[' -r /proc/100/environ ']'
++ continue
++ '[' -r /proc/1008/environ ']'
++ continue
++ '[' -r /proc/101/environ ']'
++ continue
++ '[' -r /proc/102/environ ']'
++ continue
++ '[' -r /proc/10347/environ ']'
++ continue
++ '[' -r /proc/104/environ ']'
++ continue
++ '[' -r /proc/105/environ ']'
++ continue
++ '[' -r /proc/108/environ ']'
++ continue
++ '[' -r /proc/109/environ ']'
++ continue
++ '[' -r /proc/11/environ ']'
++ continue
++ '[' -r /proc/110/environ ']'
++ continue
++ '[' -r /proc/111/environ ']'
++ continue
++ '[' -r /proc/113/environ ']'
++ continue
++ '[' -r /proc/114/environ ']'
++ continue
++ '[' -r /proc/116/environ ']'
++ continue
++ '[' -r /proc/118/environ ']'
++ continue
++ '[' -r /proc/119/environ ']'
++ continue
++ '[' -r /proc/12/environ ']'
++ continue
++ '[' -r /proc/120/environ ']'
++ continue
++ '[' -r /proc/121/environ ']'
++ continue
++ '[' -r /proc/122/environ ']'
++ continue
++ '[' -r /proc/123/environ ']'
++ continue
++ '[' -r /proc/125/environ ']'
++ continue
++ '[' -r /proc/1254/environ ']'
++ continue
++ '[' -r /proc/126/environ ']'
++ continue
++ '[' -r /proc/127/environ ']'
++ continue
++ '[' -r /proc/129/environ ']'
++ continue
++ '[' -r /proc/12935/environ ']'
++ continue
++ '[' -r /proc/12963/environ ']'
++ continue
++ '[' -r /proc/13/environ ']'
++ continue
++ '[' -r /proc/13376/environ ']'
++ continue
++ '[' -r /proc/13378/environ ']'
++ continue
++ '[' -r /proc/134/environ ']'
++ continue
++ '[' -r /proc/13400/environ ']'
++ continue
++ '[' -r /proc/135/environ ']'
++ continue
++ '[' -r /proc/136/environ ']'
++ continue
++ '[' -r /proc/13658/environ ']'
++ continue
++ '[' -r /proc/137/environ ']'
++ continue
++ '[' -r /proc/14/environ ']'
++ continue
++ '[' -r /proc/143/environ ']'
++ continue
++ '[' -r /proc/14338/environ ']'
++ continue
++ '[' -r /proc/145/environ ']'
++ continue
++ '[' -r /proc/146/environ ']'
++ continue
++ '[' -r /proc/14612/environ ']'
++ continue
++ '[' -r /proc/147/environ ']'
++ continue
++ '[' -r /proc/148/environ ']'
++ continue
++ '[' -r /proc/149/environ ']'
++ continue
++ '[' -r /proc/1498/environ ']'
++ continue
++ '[' -r /proc/15/environ ']'
++ continue
++ '[' -r /proc/150/environ ']'
++ continue
++ '[' -r /proc/15060/environ ']'
++ continue
++ '[' -r /proc/1518/environ ']'
++ continue
++ '[' -r /proc/152/environ ']'
++ continue
++ '[' -r /proc/153/environ ']'
++ continue
++ '[' -r /proc/154/environ ']'
++ continue
++ '[' -r /proc/15472/environ ']'
++ continue
++ '[' -r /proc/15474/environ ']'
++ continue
++ '[' -r /proc/155/environ ']'
++ continue
++ '[' -r /proc/156/environ ']'
++ continue
++ '[' -r /proc/158/environ ']'
++ continue
++ '[' -r /proc/1594/environ ']'
++ continue
++ '[' -r /proc/16/environ ']'
++ continue
++ '[' -r /proc/1602/environ ']'
++ continue
++ '[' -r /proc/16591/environ ']'
++ continue
++ '[' -r /proc/167/environ ']'
++ continue
++ '[' -r /proc/168/environ ']'
++ continue
++ '[' -r /proc/17/environ ']'
++ continue
++ '[' -r /proc/170/environ ']'
++ continue
++ '[' -r /proc/17167/environ ']'
++ continue
++ '[' -r /proc/17168/environ ']'
++ continue
++ '[' -r /proc/17319/environ ']'
++ continue
++ '[' -r /proc/175/environ ']'
++ continue
++ '[' -r /proc/176/environ ']'
++ continue
++ '[' -r /proc/177/environ ']'
++ continue
++ '[' -r /proc/17771/environ ']'
++ continue
++ '[' -r /proc/178/environ ']'
++ continue
++ '[' -r /proc/18/environ ']'
++ continue
++ '[' -r /proc/18322/environ ']'
++ continue
++ '[' -r /proc/18442/environ ']'
++ continue
++ '[' -r /proc/18453/environ ']'
++ continue
++ '[' -r /proc/18532/environ ']'
++ continue
++ '[' -r /proc/18640/environ ']'
++ continue
++ '[' -r /proc/190/environ ']'
++ continue
++ '[' -r /proc/19013/environ ']'
++ continue
++ '[' -r /proc/19451/environ ']'
++ continue
++ '[' -r /proc/19481/environ ']'
++ continue
++ '[' -r /proc/19742/environ ']'
++ continue
++ '[' -r /proc/2/environ ']'
++ continue
++ '[' -r /proc/20/environ ']'
++ continue
++ '[' -r /proc/200/environ ']'
++ continue
++ '[' -r /proc/201/environ ']'
++ continue
++ '[' -r /proc/205/environ ']'
++ continue
++ '[' -r /proc/20622/environ ']'
++ continue
++ '[' -r /proc/20686/environ ']'
++ continue
++ '[' -r /proc/20853/environ ']'
++ continue
++ '[' -r /proc/20909/environ ']'
++ continue
++ '[' -r /proc/20929/environ ']'
++ continue
++ '[' -r /proc/21/environ ']'
++ continue
++ '[' -r /proc/21009/environ ']'
++ continue
++ '[' -r /proc/21066/environ ']'
++ 2>/dev/null 
++ </proc/21066/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/21157/environ ']'
++ continue
++ '[' -r /proc/21871/environ ']'
++ continue
++ '[' -r /proc/22/environ ']'
++ continue
++ '[' -r /proc/22517/environ ']'
++ continue
++ '[' -r /proc/22986/environ ']'
++ continue
++ '[' -r /proc/23/environ ']'
++ continue
++ '[' -r /proc/23091/environ ']'
++ continue
++ '[' -r /proc/23957/environ ']'
++ 2>/dev/null 
++ </proc/23957/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24171/environ ']'
++ 2>/dev/null 
++ </proc/24171/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24179/environ ']'
++ continue
++ '[' -r /proc/24226/environ ']'
++ 2>/dev/null 
++ </proc/24226/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24251/environ ']'
++ 2>/dev/null 
++ </proc/24251/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24264/environ ']'
++ 2>/dev/null 
++ </proc/24264/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24265/environ ']'
++ 2>/dev/null 
++ </proc/24265/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24483/environ ']'
++ 2>/dev/null 
++ </proc/24483/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/248/environ ']'
++ continue
++ '[' -r /proc/249/environ ']'
++ continue
++ '[' -r /proc/250/environ ']'
++ continue
++ '[' -r /proc/251/environ ']'
++ continue
++ '[' -r /proc/252/environ ']'
++ continue
++ '[' -r /proc/253/environ ']'
++ continue
++ '[' -r /proc/254/environ ']'
++ continue
++ '[' -r /proc/255/environ ']'
++ continue
++ '[' -r /proc/256/environ ']'
++ continue
++ '[' -r /proc/257/environ ']'
++ continue
++ '[' -r /proc/258/environ ']'
++ continue
++ '[' -r /proc/259/environ ']'
++ continue
++ '[' -r /proc/26/environ ']'
++ continue
++ '[' -r /proc/260/environ ']'
++ continue
++ '[' -r /proc/261/environ ']'
++ continue
++ '[' -r /proc/262/environ ']'
++ continue
++ '[' -r /proc/263/environ ']'
++ continue
++ '[' -r /proc/264/environ ']'
++ continue
++ '[' -r /proc/265/environ ']'
++ continue
++ '[' -r /proc/266/environ ']'
++ continue
++ '[' -r /proc/267/environ ']'
++ continue
++ '[' -r /proc/268/environ ']'
++ continue
++ '[' -r /proc/269/environ ']'
++ continue
++ '[' -r /proc/27/environ ']'
++ continue
++ '[' -r /proc/270/environ ']'
++ continue
++ '[' -r /proc/271/environ ']'
++ continue
++ '[' -r /proc/277/environ ']'
++ continue
++ '[' -r /proc/27760/environ ']'
++ continue
++ '[' -r /proc/278/environ ']'
++ continue
++ '[' -r /proc/279/environ ']'
++ continue
++ '[' -r /proc/28/environ ']'
++ continue
++ '[' -r /proc/280/environ ']'
++ continue
++ '[' -r /proc/281/environ ']'
++ continue
++ '[' -r /proc/285/environ ']'
++ continue
++ '[' -r /proc/286/environ ']'
++ continue
++ '[' -r /proc/287/environ ']'
++ continue
++ '[' -r /proc/288/environ ']'
++ continue
++ '[' -r /proc/289/environ ']'
++ continue
++ '[' -r /proc/290/environ ']'
++ continue
++ '[' -r /proc/291/environ ']'
++ continue
++ '[' -r /proc/292/environ ']'
++ continue
++ '[' -r /proc/293/environ ']'
++ continue
++ '[' -r /proc/294/environ ']'
++ continue
++ '[' -r /proc/295/environ ']'
++ continue
++ '[' -r /proc/296/environ ']'
++ continue
++ '[' -r /proc/297/environ ']'
++ continue
++ '[' -r /proc/298/environ ']'
++ continue
++ '[' -r /proc/299/environ ']'
++ continue
++ '[' -r /proc/3/environ ']'
++ continue
++ '[' -r /proc/300/environ ']'
++ continue
++ '[' -r /proc/302/environ ']'
++ continue
++ '[' -r /proc/303/environ ']'
++ continue
++ '[' -r /proc/304/environ ']'
++ continue
++ '[' -r /proc/305/environ ']'
++ continue
++ '[' -r /proc/306/environ ']'
++ continue
++ '[' -r /proc/308/environ ']'
++ continue
++ '[' -r /proc/309/environ ']'
++ continue
++ '[' -r /proc/31/environ ']'
++ continue
++ '[' -r /proc/310/environ ']'
++ continue
++ '[' -r /proc/31055/environ ']'
++ continue
++ '[' -r /proc/311/environ ']'
++ continue
++ '[' -r /proc/312/environ ']'
++ continue
++ '[' -r /proc/313/environ ']'
++ continue
++ '[' -r /proc/314/environ ']'
++ continue
++ '[' -r /proc/315/environ ']'
++ continue
++ '[' -r /proc/32/environ ']'
++ continue
++ '[' -r /proc/3259/environ ']'
++ continue
++ '[' -r /proc/33/environ ']'
++ continue
++ '[' -r /proc/340/environ ']'
++ continue
++ '[' -r /proc/351/environ ']'
++ continue
++ '[' -r /proc/352/environ ']'
++ continue
++ '[' -r /proc/353/environ ']'
++ continue
++ '[' -r /proc/354/environ ']'
++ continue
++ '[' -r /proc/355/environ ']'
++ continue
++ '[' -r /proc/356/environ ']'
++ continue
++ '[' -r /proc/357/environ ']'
++ continue
++ '[' -r /proc/358/environ ']'
++ continue
++ '[' -r /proc/36/environ ']'
++ continue
++ '[' -r /proc/362/environ ']'
++ continue
++ '[' -r /proc/363/environ ']'
++ continue
++ '[' -r /proc/364/environ ']'
++ continue
++ '[' -r /proc/365/environ ']'
++ continue
++ '[' -r /proc/366/environ ']'
++ continue
++ '[' -r /proc/367/environ ']'
++ continue
++ '[' -r /proc/368/environ ']'
++ continue
++ '[' -r /proc/369/environ ']'
++ continue
++ '[' -r /proc/37/environ ']'
++ continue
++ '[' -r /proc/370/environ ']'
++ continue
++ '[' -r /proc/371/environ ']'
++ continue
++ '[' -r /proc/372/environ ']'
++ continue
++ '[' -r /proc/373/environ ']'
++ continue
++ '[' -r /proc/374/environ ']'
++ continue
++ '[' -r /proc/375/environ ']'
++ continue
++ '[' -r /proc/376/environ ']'
++ continue
++ '[' -r /proc/379/environ ']'
++ continue
++ '[' -r /proc/38/environ ']'
++ continue
++ '[' -r /proc/380/environ ']'
++ continue
++ '[' -r /proc/381/environ ']'
++ continue
++ '[' -r /proc/382/environ ']'
++ continue
++ '[' -r /proc/383/environ ']'
++ continue
++ '[' -r /proc/384/environ ']'
++ continue
++ '[' -r /proc/385/environ ']'
++ continue
++ '[' -r /proc/386/environ ']'
++ continue
++ '[' -r /proc/387/environ ']'
++ continue
++ '[' -r /proc/388/environ ']'
++ continue
++ '[' -r /proc/389/environ ']'
++ continue
++ '[' -r /proc/39/environ ']'
++ continue
++ '[' -r /proc/390/environ ']'
++ continue
++ '[' -r /proc/393/environ ']'
++ continue
++ '[' -r /proc/394/environ ']'
++ continue
++ '[' -r /proc/4/environ ']'
++ continue
++ '[' -r /proc/40/environ ']'
++ continue
++ '[' -r /proc/41/environ ']'
++ continue
++ '[' -r /proc/42/environ ']'
++ continue
++ '[' -r /proc/426/environ ']'
++ continue
++ '[' -r /proc/43/environ ']'
++ continue
++ '[' -r /proc/430/environ ']'
++ continue
++ '[' -r /proc/431/environ ']'
++ continue
++ '[' -r /proc/439/environ ']'
++ continue
++ '[' -r /proc/44/environ ']'
++ continue
++ '[' -r /proc/440/environ ']'
++ continue
++ '[' -r /proc/442/environ ']'
++ continue
++ '[' -r /proc/443/environ ']'
++ continue
++ '[' -r /proc/445/environ ']'
++ continue
++ '[' -r /proc/446/environ ']'
++ continue
++ '[' -r /proc/447/environ ']'
++ continue
++ '[' -r /proc/448/environ ']'
++ continue
++ '[' -r /proc/449/environ ']'
++ continue
++ '[' -r /proc/45/environ ']'
++ continue
++ '[' -r /proc/450/environ ']'
++ continue
++ '[' -r /proc/453/environ ']'
++ continue
++ '[' -r /proc/455/environ ']'
++ continue
++ '[' -r /proc/456/environ ']'
++ continue
++ '[' -r /proc/457/environ ']'
++ continue
++ '[' -r /proc/46/environ ']'
++ continue
++ '[' -r /proc/47/environ ']'
++ continue
++ '[' -r /proc/4923/environ ']'
++ continue
++ '[' -r /proc/4925/environ ']'
++ continue
++ '[' -r /proc/4958/environ ']'
++ continue
++ '[' -r /proc/4974/environ ']'
++ continue
++ '[' -r /proc/5/environ ']'
++ continue
++ '[' -r /proc/5103/environ ']'
++ continue
++ '[' -r /proc/52/environ ']'
++ continue
++ '[' -r /proc/537/environ ']'
++ continue
++ '[' -r /proc/54/environ ']'
++ continue
++ '[' -r /proc/55/environ ']'
++ continue
++ '[' -r /proc/56/environ ']'
++ continue
++ '[' -r /proc/57/environ ']'
++ continue
++ '[' -r /proc/59/environ ']'
++ continue
++ '[' -r /proc/60/environ ']'
++ continue
++ '[' -r /proc/61/environ ']'
++ continue
++ '[' -r /proc/6197/environ ']'
++ continue
++ '[' -r /proc/62/environ ']'
++ continue
++ '[' -r /proc/63/environ ']'
++ continue
++ '[' -r /proc/64/environ ']'
++ continue
++ '[' -r /proc/68/environ ']'
++ continue
++ '[' -r /proc/69/environ ']'
++ continue
++ '[' -r /proc/709/environ ']'
++ continue
++ '[' -r /proc/73/environ ']'
++ continue
++ '[' -r /proc/738/environ ']'
++ continue
++ '[' -r /proc/74/environ ']'
++ continue
++ '[' -r /proc/75/environ ']'
++ continue
++ '[' -r /proc/750/environ ']'
++ continue
++ '[' -r /proc/76/environ ']'
++ continue
++ '[' -r /proc/77/environ ']'
++ continue
++ '[' -r /proc/78/environ ']'
++ continue
++ '[' -r /proc/787/environ ']'
++ continue
++ '[' -r /proc/79/environ ']'
++ continue
++ '[' -r /proc/80/environ ']'
++ continue
++ '[' -r /proc/82/environ ']'
++ continue
++ '[' -r /proc/822/environ ']'
++ continue
++ '[' -r /proc/83/environ ']'
++ continue
++ '[' -r /proc/84/environ ']'
++ continue
++ '[' -r /proc/845/environ ']'
++ continue
++ '[' -r /proc/86/environ ']'
++ continue
++ '[' -r /proc/869/environ ']'
++ continue
++ '[' -r /proc/88/environ ']'
++ continue
++ '[' -r /proc/888/environ ']'
++ continue
++ '[' -r /proc/9/environ ']'
++ continue
++ '[' -r /proc/908/environ ']'
++ continue
++ '[' -r /proc/930/environ ']'
++ continue
++ '[' -r /proc/98/environ ']'
++ continue
++ '[' -r /proc/99/environ ']'
++ continue
++ '[' -n '' ']'
++ return 0
++ '[' 0 '=' 1 ']'
++ '[' -e /data/user/0/com.termux/files/front/launches/cancel/launch-opengl-proot-permissions-20261218.cancel ']'
++ '[' 1 -eq 0 ']'
++ terminal_failure wine_exit_nonzero 1 true
++ stop_owned_session
++ '[' -n '' ']'
++ session_pids
++ '[' -r /proc/1/environ ']'
++ continue
++ '[' -r /proc/100/environ ']'
++ continue
++ '[' -r /proc/1008/environ ']'
++ continue
++ '[' -r /proc/101/environ ']'
++ continue
++ '[' -r /proc/102/environ ']'
++ continue
++ '[' -r /proc/10347/environ ']'
++ continue
++ '[' -r /proc/104/environ ']'
++ continue
++ '[' -r /proc/105/environ ']'
++ continue
++ '[' -r /proc/108/environ ']'
++ continue
++ '[' -r /proc/109/environ ']'
++ continue
++ '[' -r /proc/11/environ ']'
++ continue
++ '[' -r /proc/110/environ ']'
++ continue
++ '[' -r /proc/111/environ ']'
++ continue
++ '[' -r /proc/113/environ ']'
++ continue
++ '[' -r /proc/114/environ ']'
++ continue
++ '[' -r /proc/116/environ ']'
++ continue
++ '[' -r /proc/118/environ ']'
++ continue
++ '[' -r /proc/119/environ ']'
++ continue
++ '[' -r /proc/12/environ ']'
++ continue
++ '[' -r /proc/120/environ ']'
++ continue
++ '[' -r /proc/121/environ ']'
++ continue
++ '[' -r /proc/122/environ ']'
++ continue
++ '[' -r /proc/123/environ ']'
++ continue
++ '[' -r /proc/125/environ ']'
++ continue
++ '[' -r /proc/1254/environ ']'
++ continue
++ '[' -r /proc/126/environ ']'
++ continue
++ '[' -r /proc/127/environ ']'
++ continue
++ '[' -r /proc/129/environ ']'
++ continue
++ '[' -r /proc/12935/environ ']'
++ continue
++ '[' -r /proc/12963/environ ']'
++ continue
++ '[' -r /proc/13/environ ']'
++ continue
++ '[' -r /proc/13376/environ ']'
++ continue
++ '[' -r /proc/13378/environ ']'
++ continue
++ '[' -r /proc/134/environ ']'
++ continue
++ '[' -r /proc/13400/environ ']'
++ continue
++ '[' -r /proc/135/environ ']'
++ continue
++ '[' -r /proc/136/environ ']'
++ continue
++ '[' -r /proc/13658/environ ']'
++ continue
++ '[' -r /proc/137/environ ']'
++ continue
++ '[' -r /proc/14/environ ']'
++ continue
++ '[' -r /proc/143/environ ']'
++ continue
++ '[' -r /proc/14338/environ ']'
++ continue
++ '[' -r /proc/145/environ ']'
++ continue
++ '[' -r /proc/146/environ ']'
++ continue
++ '[' -r /proc/14612/environ ']'
++ continue
++ '[' -r /proc/147/environ ']'
++ continue
++ '[' -r /proc/148/environ ']'
++ continue
++ '[' -r /proc/149/environ ']'
++ continue
++ '[' -r /proc/1498/environ ']'
++ continue
++ '[' -r /proc/15/environ ']'
++ continue
++ '[' -r /proc/150/environ ']'
++ continue
++ '[' -r /proc/15060/environ ']'
++ continue
++ '[' -r /proc/1518/environ ']'
++ continue
++ '[' -r /proc/152/environ ']'
++ continue
++ '[' -r /proc/153/environ ']'
++ continue
++ '[' -r /proc/154/environ ']'
++ continue
++ '[' -r /proc/15472/environ ']'
++ continue
++ '[' -r /proc/15474/environ ']'
++ continue
++ '[' -r /proc/155/environ ']'
++ continue
++ '[' -r /proc/156/environ ']'
++ continue
++ '[' -r /proc/158/environ ']'
++ continue
++ '[' -r /proc/1594/environ ']'
++ continue
++ '[' -r /proc/16/environ ']'
++ continue
++ '[' -r /proc/1602/environ ']'
++ continue
++ '[' -r /proc/16591/environ ']'
++ continue
++ '[' -r /proc/167/environ ']'
++ continue
++ '[' -r /proc/168/environ ']'
++ continue
++ '[' -r /proc/17/environ ']'
++ continue
++ '[' -r /proc/170/environ ']'
++ continue
++ '[' -r /proc/17167/environ ']'
++ continue
++ '[' -r /proc/17168/environ ']'
++ continue
++ '[' -r /proc/17319/environ ']'
++ continue
++ '[' -r /proc/175/environ ']'
++ continue
++ '[' -r /proc/176/environ ']'
++ continue
++ '[' -r /proc/177/environ ']'
++ continue
++ '[' -r /proc/17771/environ ']'
++ continue
++ '[' -r /proc/178/environ ']'
++ continue
++ '[' -r /proc/18/environ ']'
++ continue
++ '[' -r /proc/18322/environ ']'
++ continue
++ '[' -r /proc/18442/environ ']'
++ continue
++ '[' -r /proc/18453/environ ']'
++ continue
++ '[' -r /proc/18532/environ ']'
++ continue
++ '[' -r /proc/18640/environ ']'
++ continue
++ '[' -r /proc/190/environ ']'
++ continue
++ '[' -r /proc/19013/environ ']'
++ continue
++ '[' -r /proc/19451/environ ']'
++ continue
++ '[' -r /proc/19481/environ ']'
++ continue
++ '[' -r /proc/19742/environ ']'
++ continue
++ '[' -r /proc/2/environ ']'
++ continue
++ '[' -r /proc/20/environ ']'
++ continue
++ '[' -r /proc/200/environ ']'
++ continue
++ '[' -r /proc/201/environ ']'
++ continue
++ '[' -r /proc/205/environ ']'
++ continue
++ '[' -r /proc/20622/environ ']'
++ continue
++ '[' -r /proc/20686/environ ']'
++ continue
++ '[' -r /proc/20853/environ ']'
++ continue
++ '[' -r /proc/20909/environ ']'
++ continue
++ '[' -r /proc/20929/environ ']'
++ continue
++ '[' -r /proc/21/environ ']'
++ continue
++ '[' -r /proc/21009/environ ']'
++ continue
++ '[' -r /proc/21066/environ ']'
++ 2>/dev/null 
++ </proc/21066/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/21157/environ ']'
++ continue
++ '[' -r /proc/21871/environ ']'
++ continue
++ '[' -r /proc/22/environ ']'
++ continue
++ '[' -r /proc/22517/environ ']'
++ continue
++ '[' -r /proc/22986/environ ']'
++ continue
++ '[' -r /proc/23/environ ']'
++ continue
++ '[' -r /proc/23091/environ ']'
++ continue
++ '[' -r /proc/23957/environ ']'
++ 2>/dev/null 
++ </proc/23957/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24171/environ ']'
++ 2>/dev/null 
++ </proc/24171/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24179/environ ']'
++ continue
++ '[' -r /proc/24226/environ ']'
++ 2>/dev/null 
++ </proc/24226/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24251/environ ']'
++ 2>/dev/null 
++ </proc/24251/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24264/environ ']'
++ 2>/dev/null 
++ </proc/24264/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24265/environ ']'
++ 2>/dev/null 
++ </proc/24265/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24500/environ ']'
++ 2>/dev/null 
++ </proc/24500/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/248/environ ']'
++ continue
++ '[' -r /proc/249/environ ']'
++ continue
++ '[' -r /proc/250/environ ']'
++ continue
++ '[' -r /proc/251/environ ']'
++ continue
++ '[' -r /proc/252/environ ']'
++ continue
++ '[' -r /proc/253/environ ']'
++ continue
++ '[' -r /proc/254/environ ']'
++ continue
++ '[' -r /proc/255/environ ']'
++ continue
++ '[' -r /proc/256/environ ']'
++ continue
++ '[' -r /proc/257/environ ']'
++ continue
++ '[' -r /proc/258/environ ']'
++ continue
++ '[' -r /proc/259/environ ']'
++ continue
++ '[' -r /proc/26/environ ']'
++ continue
++ '[' -r /proc/260/environ ']'
++ continue
++ '[' -r /proc/261/environ ']'
++ continue
++ '[' -r /proc/262/environ ']'
++ continue
++ '[' -r /proc/263/environ ']'
++ continue
++ '[' -r /proc/264/environ ']'
++ continue
++ '[' -r /proc/265/environ ']'
++ continue
++ '[' -r /proc/266/environ ']'
++ continue
++ '[' -r /proc/267/environ ']'
++ continue
++ '[' -r /proc/268/environ ']'
++ continue
++ '[' -r /proc/269/environ ']'
++ continue
++ '[' -r /proc/27/environ ']'
++ continue
++ '[' -r /proc/270/environ ']'
++ continue
++ '[' -r /proc/271/environ ']'
++ continue
++ '[' -r /proc/277/environ ']'
++ continue
++ '[' -r /proc/27760/environ ']'
++ continue
++ '[' -r /proc/278/environ ']'
++ continue
++ '[' -r /proc/279/environ ']'
++ continue
++ '[' -r /proc/28/environ ']'
++ continue
++ '[' -r /proc/280/environ ']'
++ continue
++ '[' -r /proc/281/environ ']'
++ continue
++ '[' -r /proc/285/environ ']'
++ continue
++ '[' -r /proc/286/environ ']'
++ continue
++ '[' -r /proc/287/environ ']'
++ continue
++ '[' -r /proc/288/environ ']'
++ continue
++ '[' -r /proc/289/environ ']'
++ continue
++ '[' -r /proc/290/environ ']'
++ continue
++ '[' -r /proc/291/environ ']'
++ continue
++ '[' -r /proc/292/environ ']'
++ continue
++ '[' -r /proc/293/environ ']'
++ continue
++ '[' -r /proc/294/environ ']'
++ continue
++ '[' -r /proc/295/environ ']'
++ continue
++ '[' -r /proc/296/environ ']'
++ continue
++ '[' -r /proc/297/environ ']'
++ continue
++ '[' -r /proc/298/environ ']'
++ continue
++ '[' -r /proc/299/environ ']'
++ continue
++ '[' -r /proc/3/environ ']'
++ continue
++ '[' -r /proc/300/environ ']'
++ continue
++ '[' -r /proc/302/environ ']'
++ continue
++ '[' -r /proc/303/environ ']'
++ continue
++ '[' -r /proc/304/environ ']'
++ continue
++ '[' -r /proc/305/environ ']'
++ continue
++ '[' -r /proc/306/environ ']'
++ continue
++ '[' -r /proc/308/environ ']'
++ continue
++ '[' -r /proc/309/environ ']'
++ continue
++ '[' -r /proc/31/environ ']'
++ continue
++ '[' -r /proc/310/environ ']'
++ continue
++ '[' -r /proc/31055/environ ']'
++ continue
++ '[' -r /proc/311/environ ']'
++ continue
++ '[' -r /proc/312/environ ']'
++ continue
++ '[' -r /proc/313/environ ']'
++ continue
++ '[' -r /proc/314/environ ']'
++ continue
++ '[' -r /proc/315/environ ']'
++ continue
++ '[' -r /proc/32/environ ']'
++ continue
++ '[' -r /proc/3259/environ ']'
++ continue
++ '[' -r /proc/33/environ ']'
++ continue
++ '[' -r /proc/340/environ ']'
++ continue
++ '[' -r /proc/351/environ ']'
++ continue
++ '[' -r /proc/352/environ ']'
++ continue
++ '[' -r /proc/353/environ ']'
++ continue
++ '[' -r /proc/354/environ ']'
++ continue
++ '[' -r /proc/355/environ ']'
++ continue
++ '[' -r /proc/356/environ ']'
++ continue
++ '[' -r /proc/357/environ ']'
++ continue
++ '[' -r /proc/358/environ ']'
++ continue
++ '[' -r /proc/36/environ ']'
++ continue
++ '[' -r /proc/362/environ ']'
++ continue
++ '[' -r /proc/363/environ ']'
++ continue
++ '[' -r /proc/364/environ ']'
++ continue
++ '[' -r /proc/365/environ ']'
++ continue
++ '[' -r /proc/366/environ ']'
++ continue
++ '[' -r /proc/367/environ ']'
++ continue
++ '[' -r /proc/368/environ ']'
++ continue
++ '[' -r /proc/369/environ ']'
++ continue
++ '[' -r /proc/37/environ ']'
++ continue
++ '[' -r /proc/370/environ ']'
++ continue
++ '[' -r /proc/371/environ ']'
++ continue
++ '[' -r /proc/372/environ ']'
++ continue
++ '[' -r /proc/373/environ ']'
++ continue
++ '[' -r /proc/374/environ ']'
++ continue
++ '[' -r /proc/375/environ ']'
++ continue
++ '[' -r /proc/376/environ ']'
++ continue
++ '[' -r /proc/379/environ ']'
++ continue
++ '[' -r /proc/38/environ ']'
++ continue
++ '[' -r /proc/380/environ ']'
++ continue
++ '[' -r /proc/381/environ ']'
++ continue
++ '[' -r /proc/382/environ ']'
++ continue
++ '[' -r /proc/383/environ ']'
++ continue
++ '[' -r /proc/384/environ ']'
++ continue
++ '[' -r /proc/385/environ ']'
++ continue
++ '[' -r /proc/386/environ ']'
++ continue
++ '[' -r /proc/387/environ ']'
++ continue
++ '[' -r /proc/388/environ ']'
++ continue
++ '[' -r /proc/389/environ ']'
++ continue
++ '[' -r /proc/39/environ ']'
++ continue
++ '[' -r /proc/390/environ ']'
++ continue
++ '[' -r /proc/393/environ ']'
++ continue
++ '[' -r /proc/394/environ ']'
++ continue
++ '[' -r /proc/4/environ ']'
++ continue
++ '[' -r /proc/40/environ ']'
++ continue
++ '[' -r /proc/41/environ ']'
++ continue
++ '[' -r /proc/42/environ ']'
++ continue
++ '[' -r /proc/426/environ ']'
++ continue
++ '[' -r /proc/43/environ ']'
++ continue
++ '[' -r /proc/430/environ ']'
++ continue
++ '[' -r /proc/431/environ ']'
++ continue
++ '[' -r /proc/439/environ ']'
++ continue
++ '[' -r /proc/44/environ ']'
++ continue
++ '[' -r /proc/440/environ ']'
++ continue
++ '[' -r /proc/442/environ ']'
++ continue
++ '[' -r /proc/443/environ ']'
++ continue
++ '[' -r /proc/445/environ ']'
++ continue
++ '[' -r /proc/446/environ ']'
++ continue
++ '[' -r /proc/447/environ ']'
++ continue
++ '[' -r /proc/448/environ ']'
++ continue
++ '[' -r /proc/449/environ ']'
++ continue
++ '[' -r /proc/45/environ ']'
++ continue
++ '[' -r /proc/450/environ ']'
++ continue
++ '[' -r /proc/453/environ ']'
++ continue
++ '[' -r /proc/455/environ ']'
++ continue
++ '[' -r /proc/456/environ ']'
++ continue
++ '[' -r /proc/457/environ ']'
++ continue
++ '[' -r /proc/46/environ ']'
++ continue
++ '[' -r /proc/47/environ ']'
++ continue
++ '[' -r /proc/4923/environ ']'
++ continue
++ '[' -r /proc/4925/environ ']'
++ continue
++ '[' -r /proc/4958/environ ']'
++ continue
++ '[' -r /proc/4974/environ ']'
++ continue
++ '[' -r /proc/5/environ ']'
++ continue
++ '[' -r /proc/5103/environ ']'
++ continue
++ '[' -r /proc/52/environ ']'
++ continue
++ '[' -r /proc/537/environ ']'
++ continue
++ '[' -r /proc/54/environ ']'
++ continue
++ '[' -r /proc/55/environ ']'
++ continue
++ '[' -r /proc/56/environ ']'
++ continue
++ '[' -r /proc/57/environ ']'
++ continue
++ '[' -r /proc/59/environ ']'
++ continue
++ '[' -r /proc/60/environ ']'
++ continue
++ '[' -r /proc/61/environ ']'
++ continue
++ '[' -r /proc/6197/environ ']'
++ continue
++ '[' -r /proc/62/environ ']'
++ continue
++ '[' -r /proc/63/environ ']'
++ continue
++ '[' -r /proc/64/environ ']'
++ continue
++ '[' -r /proc/68/environ ']'
++ continue
++ '[' -r /proc/69/environ ']'
++ continue
++ '[' -r /proc/709/environ ']'
++ continue
++ '[' -r /proc/73/environ ']'
++ continue
++ '[' -r /proc/738/environ ']'
++ continue
++ '[' -r /proc/74/environ ']'
++ continue
++ '[' -r /proc/75/environ ']'
++ continue
++ '[' -r /proc/750/environ ']'
++ continue
++ '[' -r /proc/76/environ ']'
++ continue
++ '[' -r /proc/77/environ ']'
++ continue
++ '[' -r /proc/78/environ ']'
++ continue
++ '[' -r /proc/787/environ ']'
++ continue
++ '[' -r /proc/79/environ ']'
++ continue
++ '[' -r /proc/80/environ ']'
++ continue
++ '[' -r /proc/82/environ ']'
++ continue
++ '[' -r /proc/822/environ ']'
++ continue
++ '[' -r /proc/83/environ ']'
++ continue
++ '[' -r /proc/84/environ ']'
++ continue
++ '[' -r /proc/845/environ ']'
++ continue
++ '[' -r /proc/86/environ ']'
++ continue
++ '[' -r /proc/869/environ ']'
++ continue
++ '[' -r /proc/88/environ ']'
++ continue
++ '[' -r /proc/888/environ ']'
++ continue
++ '[' -r /proc/9/environ ']'
++ continue
++ '[' -r /proc/908/environ ']'
++ continue
++ '[' -r /proc/930/environ ']'
++ continue
++ '[' -r /proc/98/environ ']'
++ continue
++ '[' -r /proc/99/environ ']'
++ continue
++ '[' -n '' ']'
++ return 0
++ emit FAILED COMPLETE 100 1 wine_exit_nonzero true wine_exit_nonzero
++ SEQUENCE=8 
++ date +%s
++ now=1797607593 
++ >>/data/user/0/com.termux/files/front/launches/events/launch-opengl-proot-permissions-20261218.jsonl 
++ printf '{"schemaVersion":1,"taskId":"%s","sequence":%s,"state":"%s","stage":"%s","progress":%s,"timestamp":%s000,"pid":%s,"exitCode":%s,"errorCode":"%s","recoverable":%s,"message":"%s","logRef":"%s"}\n' launch-opengl-proot-permissions-20261218 8 FAILED COMPLETE 100 1797607593 23957 1 wine_exit_nonzero true wine_exit_nonzero /data/user/0/com.termux/files/front/launches/logs/launch-opengl-proot-permissions-20261218.log
++ exit 1
++ cleanup
++ stop_owned_session
++ '[' -n '' ']'
++ session_pids
++ '[' -r /proc/1/environ ']'
++ continue
++ '[' -r /proc/100/environ ']'
++ continue
++ '[' -r /proc/1008/environ ']'
++ continue
++ '[' -r /proc/101/environ ']'
++ continue
++ '[' -r /proc/102/environ ']'
++ continue
++ '[' -r /proc/10347/environ ']'
++ continue
++ '[' -r /proc/104/environ ']'
++ continue
++ '[' -r /proc/105/environ ']'
++ continue
++ '[' -r /proc/108/environ ']'
++ continue
++ '[' -r /proc/109/environ ']'
++ continue
++ '[' -r /proc/11/environ ']'
++ continue
++ '[' -r /proc/110/environ ']'
++ continue
++ '[' -r /proc/111/environ ']'
++ continue
++ '[' -r /proc/113/environ ']'
++ continue
++ '[' -r /proc/114/environ ']'
++ continue
++ '[' -r /proc/116/environ ']'
++ continue
++ '[' -r /proc/118/environ ']'
++ continue
++ '[' -r /proc/119/environ ']'
++ continue
++ '[' -r /proc/12/environ ']'
++ continue
++ '[' -r /proc/120/environ ']'
++ continue
++ '[' -r /proc/121/environ ']'
++ continue
++ '[' -r /proc/122/environ ']'
++ continue
++ '[' -r /proc/123/environ ']'
++ continue
++ '[' -r /proc/125/environ ']'
++ continue
++ '[' -r /proc/1254/environ ']'
++ continue
++ '[' -r /proc/126/environ ']'
++ continue
++ '[' -r /proc/127/environ ']'
++ continue
++ '[' -r /proc/129/environ ']'
++ continue
++ '[' -r /proc/12935/environ ']'
++ continue
++ '[' -r /proc/12963/environ ']'
++ continue
++ '[' -r /proc/13/environ ']'
++ continue
++ '[' -r /proc/13376/environ ']'
++ continue
++ '[' -r /proc/13378/environ ']'
++ continue
++ '[' -r /proc/134/environ ']'
++ continue
++ '[' -r /proc/13400/environ ']'
++ continue
++ '[' -r /proc/135/environ ']'
++ continue
++ '[' -r /proc/136/environ ']'
++ continue
++ '[' -r /proc/13658/environ ']'
++ continue
++ '[' -r /proc/137/environ ']'
++ continue
++ '[' -r /proc/14/environ ']'
++ continue
++ '[' -r /proc/143/environ ']'
++ continue
++ '[' -r /proc/14338/environ ']'
++ continue
++ '[' -r /proc/145/environ ']'
++ continue
++ '[' -r /proc/146/environ ']'
++ continue
++ '[' -r /proc/14612/environ ']'
++ continue
++ '[' -r /proc/147/environ ']'
++ continue
++ '[' -r /proc/148/environ ']'
++ continue
++ '[' -r /proc/149/environ ']'
++ continue
++ '[' -r /proc/1498/environ ']'
++ continue
++ '[' -r /proc/15/environ ']'
++ continue
++ '[' -r /proc/150/environ ']'
++ continue
++ '[' -r /proc/15060/environ ']'
++ continue
++ '[' -r /proc/1518/environ ']'
++ continue
++ '[' -r /proc/152/environ ']'
++ continue
++ '[' -r /proc/153/environ ']'
++ continue
++ '[' -r /proc/154/environ ']'
++ continue
++ '[' -r /proc/15472/environ ']'
++ continue
++ '[' -r /proc/15474/environ ']'
++ continue
++ '[' -r /proc/155/environ ']'
++ continue
++ '[' -r /proc/156/environ ']'
++ continue
++ '[' -r /proc/158/environ ']'
++ continue
++ '[' -r /proc/1594/environ ']'
++ continue
++ '[' -r /proc/16/environ ']'
++ continue
++ '[' -r /proc/1602/environ ']'
++ continue
++ '[' -r /proc/16591/environ ']'
++ continue
++ '[' -r /proc/167/environ ']'
++ continue
++ '[' -r /proc/168/environ ']'
++ continue
++ '[' -r /proc/17/environ ']'
++ continue
++ '[' -r /proc/170/environ ']'
++ continue
++ '[' -r /proc/17167/environ ']'
++ continue
++ '[' -r /proc/17168/environ ']'
++ continue
++ '[' -r /proc/17319/environ ']'
++ continue
++ '[' -r /proc/175/environ ']'
++ continue
++ '[' -r /proc/176/environ ']'
++ continue
++ '[' -r /proc/177/environ ']'
++ continue
++ '[' -r /proc/17771/environ ']'
++ continue
++ '[' -r /proc/178/environ ']'
++ continue
++ '[' -r /proc/18/environ ']'
++ continue
++ '[' -r /proc/18322/environ ']'
++ continue
++ '[' -r /proc/18442/environ ']'
++ continue
++ '[' -r /proc/18453/environ ']'
++ continue
++ '[' -r /proc/18532/environ ']'
++ continue
++ '[' -r /proc/18640/environ ']'
++ continue
++ '[' -r /proc/190/environ ']'
++ continue
++ '[' -r /proc/19013/environ ']'
++ continue
++ '[' -r /proc/19451/environ ']'
++ continue
++ '[' -r /proc/19481/environ ']'
++ continue
++ '[' -r /proc/19742/environ ']'
++ continue
++ '[' -r /proc/2/environ ']'
++ continue
++ '[' -r /proc/20/environ ']'
++ continue
++ '[' -r /proc/200/environ ']'
++ continue
++ '[' -r /proc/201/environ ']'
++ continue
++ '[' -r /proc/205/environ ']'
++ continue
++ '[' -r /proc/20622/environ ']'
++ continue
++ '[' -r /proc/20686/environ ']'
++ continue
++ '[' -r /proc/20853/environ ']'
++ continue
++ '[' -r /proc/20909/environ ']'
++ continue
++ '[' -r /proc/20929/environ ']'
++ continue
++ '[' -r /proc/21/environ ']'
++ continue
++ '[' -r /proc/21009/environ ']'
++ continue
++ '[' -r /proc/21066/environ ']'
++ 2>/dev/null 
++ </proc/21066/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/21157/environ ']'
++ continue
++ '[' -r /proc/21871/environ ']'
++ continue
++ '[' -r /proc/22/environ ']'
++ continue
++ '[' -r /proc/22517/environ ']'
++ continue
++ '[' -r /proc/22986/environ ']'
++ continue
++ '[' -r /proc/23/environ ']'
++ continue
++ '[' -r /proc/23091/environ ']'
++ continue
++ '[' -r /proc/23957/environ ']'
++ 2>/dev/null 
++ </proc/23957/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24171/environ ']'
++ 2>/dev/null 
++ </proc/24171/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24179/environ ']'
++ continue
++ '[' -r /proc/24226/environ ']'
++ 2>/dev/null 
++ </proc/24226/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24251/environ ']'
++ 2>/dev/null 
++ </proc/24251/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24264/environ ']'
++ 2>/dev/null 
++ </proc/24264/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24265/environ ']'
++ 2>/dev/null 
++ </proc/24265/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/24519/environ ']'
++ 2>/dev/null 
++ </proc/24519/environ 
++ tr '\000' '\n'
++ grep -Fxq 'GAMES_LAUNCH_TOKEN=launch-opengl-proot-permissions-20261218:23957'
++ '[' -r /proc/248/environ ']'
++ continue
++ '[' -r /proc/249/environ ']'
++ continue
++ '[' -r /proc/250/environ ']'
++ continue
++ '[' -r /proc/251/environ ']'
++ continue
++ '[' -r /proc/252/environ ']'
++ continue
++ '[' -r /proc/253/environ ']'
++ continue
++ '[' -r /proc/254/environ ']'
++ continue
++ '[' -r /proc/255/environ ']'
++ continue
++ '[' -r /proc/256/environ ']'
++ continue
++ '[' -r /proc/257/environ ']'
++ continue
++ '[' -r /proc/258/environ ']'
++ continue
++ '[' -r /proc/259/environ ']'
++ continue
++ '[' -r /proc/26/environ ']'
++ continue
++ '[' -r /proc/260/environ ']'
++ continue
++ '[' -r /proc/261/environ ']'
++ continue
++ '[' -r /proc/262/environ ']'
++ continue
++ '[' -r /proc/263/environ ']'
++ continue
++ '[' -r /proc/264/environ ']'
++ continue
++ '[' -r /proc/265/environ ']'
++ continue
++ '[' -r /proc/266/environ ']'
++ continue
++ '[' -r /proc/267/environ ']'
++ continue
++ '[' -r /proc/268/environ ']'
++ continue
++ '[' -r /proc/269/environ ']'
++ continue
++ '[' -r /proc/27/environ ']'
++ continue
++ '[' -r /proc/270/environ ']'
++ continue
++ '[' -r /proc/271/environ ']'
++ continue
++ '[' -r /proc/277/environ ']'
++ continue
++ '[' -r /proc/27760/environ ']'
++ continue
++ '[' -r /proc/278/environ ']'
++ continue
++ '[' -r /proc/279/environ ']'
++ continue
++ '[' -r /proc/28/environ ']'
++ continue
++ '[' -r /proc/280/environ ']'
++ continue
++ '[' -r /proc/281/environ ']'
++ continue
++ '[' -r /proc/285/environ ']'
++ continue
++ '[' -r /proc/286/environ ']'
++ continue
++ '[' -r /proc/287/environ ']'
++ continue
++ '[' -r /proc/288/environ ']'
++ continue
++ '[' -r /proc/289/environ ']'
++ continue
++ '[' -r /proc/290/environ ']'
++ continue
++ '[' -r /proc/291/environ ']'
++ continue
++ '[' -r /proc/292/environ ']'
++ continue
++ '[' -r /proc/293/environ ']'
++ continue
++ '[' -r /proc/294/environ ']'
++ continue
++ '[' -r /proc/295/environ ']'
++ continue
++ '[' -r /proc/296/environ ']'
++ continue
++ '[' -r /proc/297/environ ']'
++ continue
++ '[' -r /proc/298/environ ']'
++ continue
++ '[' -r /proc/299/environ ']'
++ continue
++ '[' -r /proc/3/environ ']'
++ continue
++ '[' -r /proc/300/environ ']'
++ continue
++ '[' -r /proc/302/environ ']'
++ continue
++ '[' -r /proc/303/environ ']'
++ continue
++ '[' -r /proc/304/environ ']'
++ continue
++ '[' -r /proc/305/environ ']'
++ continue
++ '[' -r /proc/306/environ ']'
++ continue
++ '[' -r /proc/308/environ ']'
++ continue
++ '[' -r /proc/309/environ ']'
++ continue
++ '[' -r /proc/31/environ ']'
++ continue
++ '[' -r /proc/310/environ ']'
++ continue
++ '[' -r /proc/31055/environ ']'
++ continue
++ '[' -r /proc/311/environ ']'
++ continue
++ '[' -r /proc/312/environ ']'
++ continue
++ '[' -r /proc/313/environ ']'
++ continue
++ '[' -r /proc/314/environ ']'
++ continue
++ '[' -r /proc/315/environ ']'
++ continue
++ '[' -r /proc/32/environ ']'
++ continue
++ '[' -r /proc/3259/environ ']'
++ continue
++ '[' -r /proc/33/environ ']'
++ continue
++ '[' -r /proc/340/environ ']'
++ continue
++ '[' -r /proc/351/environ ']'
++ continue
++ '[' -r /proc/352/environ ']'
++ continue
++ '[' -r /proc/353/environ ']'
++ continue
++ '[' -r /proc/354/environ ']'
++ continue
++ '[' -r /proc/355/environ ']'
++ continue
++ '[' -r /proc/356/environ ']'
++ continue
++ '[' -r /proc/357/environ ']'
++ continue
++ '[' -r /proc/358/environ ']'
++ continue
++ '[' -r /proc/36/environ ']'
++ continue
++ '[' -r /proc/362/environ ']'
++ continue
++ '[' -r /proc/363/environ ']'
++ continue
++ '[' -r /proc/364/environ ']'
++ continue
++ '[' -r /proc/365/environ ']'
++ continue
++ '[' -r /proc/366/environ ']'
++ continue
++ '[' -r /proc/367/environ ']'
++ continue
++ '[' -r /proc/368/environ ']'
++ continue
++ '[' -r /proc/369/environ ']'
++ continue
++ '[' -r /proc/37/environ ']'
++ continue
++ '[' -r /proc/370/environ ']'
++ continue
++ '[' -r /proc/371/environ ']'
++ continue
++ '[' -r /proc/372/environ ']'
++ continue
++ '[' -r /proc/373/environ ']'
++ continue
++ '[' -r /proc/374/environ ']'
++ continue
++ '[' -r /proc/375/environ ']'
++ continue
++ '[' -r /proc/376/environ ']'
++ continue
++ '[' -r /proc/379/environ ']'
++ continue
++ '[' -r /proc/38/environ ']'
++ continue
++ '[' -r /proc/380/environ ']'
++ continue
++ '[' -r /proc/381/environ ']'
++ continue
++ '[' -r /proc/382/environ ']'
++ continue
++ '[' -r /proc/383/environ ']'
++ continue
++ '[' -r /proc/384/environ ']'
++ continue
++ '[' -r /proc/385/environ ']'
++ continue
++ '[' -r /proc/386/environ ']'
++ continue
++ '[' -r /proc/387/environ ']'
++ continue
++ '[' -r /proc/388/environ ']'
++ continue
++ '[' -r /proc/389/environ ']'
++ continue
++ '[' -r /proc/39/environ ']'
++ continue
++ '[' -r /proc/390/environ ']'
++ continue
++ '[' -r /proc/393/environ ']'
++ continue
++ '[' -r /proc/394/environ ']'
++ continue
++ '[' -r /proc/4/environ ']'
++ continue
++ '[' -r /proc/40/environ ']'
++ continue
++ '[' -r /proc/41/environ ']'
++ continue
++ '[' -r /proc/42/environ ']'
++ continue
++ '[' -r /proc/426/environ ']'
++ continue
++ '[' -r /proc/43/environ ']'
++ continue
++ '[' -r /proc/430/environ ']'
++ continue
++ '[' -r /proc/431/environ ']'
++ continue
++ '[' -r /proc/439/environ ']'
++ continue
++ '[' -r /proc/44/environ ']'
++ continue
++ '[' -r /proc/440/environ ']'
++ continue
++ '[' -r /proc/442/environ ']'
++ continue
++ '[' -r /proc/443/environ ']'
++ continue
++ '[' -r /proc/445/environ ']'
++ continue
++ '[' -r /proc/446/environ ']'
++ continue
++ '[' -r /proc/447/environ ']'
++ continue
++ '[' -r /proc/448/environ ']'
++ continue
++ '[' -r /proc/449/environ ']'
++ continue
++ '[' -r /proc/45/environ ']'
++ continue
++ '[' -r /proc/450/environ ']'
++ continue
++ '[' -r /proc/453/environ ']'
++ continue
++ '[' -r /proc/455/environ ']'
++ continue
++ '[' -r /proc/456/environ ']'
++ continue
++ '[' -r /proc/457/environ ']'
++ continue
++ '[' -r /proc/46/environ ']'
++ continue
++ '[' -r /proc/47/environ ']'
++ continue
++ '[' -r /proc/4923/environ ']'
++ continue
++ '[' -r /proc/4925/environ ']'
++ continue
++ '[' -r /proc/4958/environ ']'
++ continue
++ '[' -r /proc/4974/environ ']'
++ continue
++ '[' -r /proc/5/environ ']'
++ continue
++ '[' -r /proc/5103/environ ']'
++ continue
++ '[' -r /proc/52/environ ']'
++ continue
++ '[' -r /proc/537/environ ']'
++ continue
++ '[' -r /proc/54/environ ']'
++ continue
++ '[' -r /proc/55/environ ']'
++ continue
++ '[' -r /proc/56/environ ']'
++ continue
++ '[' -r /proc/57/environ ']'
++ continue
++ '[' -r /proc/59/environ ']'
++ continue
++ '[' -r /proc/60/environ ']'
++ continue
++ '[' -r /proc/61/environ ']'
++ continue
++ '[' -r /proc/6197/environ ']'
++ continue
++ '[' -r /proc/62/environ ']'
++ continue
++ '[' -r /proc/63/environ ']'
++ continue
++ '[' -r /proc/64/environ ']'
++ continue
++ '[' -r /proc/68/environ ']'
++ continue
++ '[' -r /proc/69/environ ']'
++ continue
++ '[' -r /proc/709/environ ']'
++ continue
++ '[' -r /proc/73/environ ']'
++ continue
++ '[' -r /proc/738/environ ']'
++ continue
++ '[' -r /proc/74/environ ']'
++ continue
++ '[' -r /proc/75/environ ']'
++ continue
++ '[' -r /proc/750/environ ']'
++ continue
++ '[' -r /proc/76/environ ']'
++ continue
++ '[' -r /proc/77/environ ']'
++ continue
++ '[' -r /proc/78/environ ']'
++ continue
++ '[' -r /proc/787/environ ']'
++ continue
++ '[' -r /proc/79/environ ']'
++ continue
++ '[' -r /proc/80/environ ']'
++ continue
++ '[' -r /proc/82/environ ']'
++ continue
++ '[' -r /proc/822/environ ']'
++ continue
++ '[' -r /proc/83/environ ']'
++ continue
++ '[' -r /proc/84/environ ']'
++ continue
++ '[' -r /proc/845/environ ']'
++ continue
++ '[' -r /proc/86/environ ']'
++ continue
++ '[' -r /proc/869/environ ']'
++ continue
++ '[' -r /proc/88/environ ']'
++ continue
++ '[' -r /proc/888/environ ']'
++ continue
++ '[' -r /proc/9/environ ']'
++ continue
++ '[' -r /proc/908/environ ']'
++ continue
++ '[' -r /proc/930/environ ']'
++ continue
++ '[' -r /proc/98/environ ']'
++ continue
++ '[' -r /proc/99/environ ']'
++ continue
++ '[' -n '' ']'
++ return 0
++ >/dev/null 
++ 2>&1 
++ command -v opengl_stop_server
++ opengl_stop_server
++ '[' 1 '=' 1 ']'
++ 2>/dev/null 
++ kill 24226
++ ogl_wait=0 
++ 2>/dev/null 
++ kill -0 24226
++ '[' 0 -lt 3 ']'
++ sleep 1
++ ogl_wait=1 
++ 2>/dev/null 
++ kill -0 24226
++ 2>/dev/null 
++ kill -KILL 24226
++ true
++ 2>/dev/null 
++ wait 24226
++ true
++ rm -f /data/user/0/com.termux/files/usr/tmp/.virgl_test
++ OPENGL_SERVER_OWNED=0 
++ '[' 1 '=' 1 ']'
++ 2>/dev/null 
++ cat /data/user/0/com.termux/files/usr/tmp/.games-vtest.lock/pid
++ '[' 23957 '=' 23957 ']'
++ rm -f /data/user/0/com.termux/files/usr/tmp/.games-vtest.lock/pid
++ 2>/dev/null 
++ rmdir /data/user/0/com.termux/files/usr/tmp/.games-vtest.lock
++ OPENGL_LOCK_OWNED=0 
++ '[' -z 24171 ']'
++ 2>/dev/null 
++ kill 24171
++ '[' 1 '=' 1 ']'
++ unset PULSE_SERVER
++ >/dev/null 
++ 2>&1 
++ pulseaudio --kill
++ AUDIO_OWNED=0 
++ '[' -z '' ']'
++ '[' 1 '=' 1 ']'
++ '[' -f /data/user/0/com.termux/files/front/launches/locks/launch-opengl-proot-permissions-20261218/pid ']'
++ 2>/dev/null 
++ sed -n 1p /data/user/0/com.termux/files/front/launches/locks/launch-opengl-proot-permissions-20261218/pid
++ '[' 23957 '=' 23957 ']'
++ rm -f /data/user/0/com.termux/files/front/launches/locks/launch-opengl-proot-permissions-20261218/pid
++ 2>/dev/null 
++ rmdir /data/user/0/com.termux/files/front/launches/locks/launch-opengl-proot-permissions-20261218

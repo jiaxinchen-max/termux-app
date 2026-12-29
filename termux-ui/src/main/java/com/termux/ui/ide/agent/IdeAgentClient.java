@@ -20,7 +20,7 @@ public final class IdeAgentClient implements AutoCloseable {
     private static final Set<IdeAgentClient> clients=Collections.newSetFromMap(new WeakHashMap<>());
     public static void connectionsChanged(Context context){
         List<IdeAgentClient> snapshot; synchronized(clients){snapshot=new ArrayList<>(clients);}
-        for(IdeAgentClient client:snapshot)if(client.testSettings==null&&IdeAgentSettings.file(context).getBaseFile().equals(IdeAgentSettings.file(client.context).getBaseFile()))client.close();
+        for(IdeAgentClient client:snapshot)if(!client.running&&client.testSettings==null&&IdeAgentSettings.file(context).getBaseFile().equals(IdeAgentSettings.file(client.context).getBaseFile()))client.close();
     }
     /** The manual model-directory refresh also invalidates verified context metadata. */
     public static void refreshModelMetadata(Context context,IdeAgentSettings configured)throws Exception {
@@ -111,6 +111,12 @@ public final class IdeAgentClient implements AutoCloseable {
         this(context,project,fresh,testSettings,testStorage,null);
     }
     public IdeAgentClient(Context context,File project,boolean fresh,IdeAgentSettings testSettings,File testStorage,HostTools hostTools)throws Exception {
+        this(context,project,fresh,testSettings,testStorage,hostTools,null);
+    }
+    public IdeAgentClient(Context context,File project,String conversationId)throws Exception {
+        this(context,project,false,null,null,null,conversationId);
+    }
+    private IdeAgentClient(Context context,File project,boolean fresh,IdeAgentSettings testSettings,File testStorage,HostTools hostTools,String requestedConversation)throws Exception {
         this.context = context.getApplicationContext(); this.project = project.getCanonicalFile();this.hostTools=hostTools;
         this.testSettings=testSettings;
         IdeAgentSettings initial=testSettings==null?IdeAgentSettings.load(this.context):testSettings;
@@ -118,7 +124,7 @@ public final class IdeAgentClient implements AutoCloseable {
         runtime = new IdeAgentRuntime(this.context);ideTools=new IdeAgentIdeTools(this.context,this.project);
         store=new IdeAgentStore(testStorage==null?new File(context.getNoBackupFilesDir(),"ide-agent"):testStorage,this.project);
         contextResolver=new IdeAgentContextResolver(store.root);
-        IdeAgentStore.Conversation saved=store.current(fresh);conversationId=saved.id;
+        IdeAgentStore.Conversation saved=requestedConversation==null?store.current(fresh):store.load(requestedConversation);conversationId=saved.id;
         state=store.directory(conversationId);transcript.append(saved.transcript);plan=saved.plan;
         title=saved.title;
         lastPrompt=saved.lastPrompt;interrupted="running".equals(saved.status)||"interrupted".equals(saved.status);
@@ -135,7 +141,7 @@ public final class IdeAgentClient implements AutoCloseable {
     public void ideUi(IdeAgentIdeTools.Ui value){ideTools.ui(value);}
     public void ideRunRequest(String request){ideTools.runRequest(request);}
     public synchronized JSONArray subagents(){return new JSONArray(new ArrayList<>(children.values()));}
-    public IdeAgentSettings settings()throws Exception{IdeAgentSettings base=testSettings==null?IdeAgentSettings.load(context):testSettings;return hostTools==null?base:hostTools.settings(base);}
+    public IdeAgentSettings settings()throws Exception{if(running&&activeSettings!=null)return activeSettings;IdeAgentSettings base=testSettings==null?IdeAgentSettings.load(context):testSettings;return hostTools==null?base:hostTools.settings(base);}
     public void saveSettings(IdeAgentSettings value)throws Exception{if(hostTools==null||!hostTools.saveSettings(value))value.save(context);}
     public boolean configured() throws Exception {return settings().configured();}
     public JSONArray plan(){return plan;}
@@ -383,6 +389,10 @@ public final class IdeAgentClient implements AutoCloseable {
                     JSONObject response=new JSONObject();
                     try{
                         String tool=event.getString("tool");JSONObject args=event.getJSONObject("args");IdeAgentSettings cfg=activeSettings;
+                        if("__workspace_resource".equals(tool)){
+                            if(hostTools!=null||cfg==null||closed)throw new IOException("会话不能访问工程资源");
+                            response.put("result",resource(args));
+                        }else{
                         if(cfg==null||!cfg.tools.contains(tool))throw new IOException("IDE 工具未启用");
                         boolean read=tool.startsWith("ui_")?(Arrays.asList("ui_context","ui_logs","ui_files","ui_screenshot").contains(tool)||"ui_terminal".equals(tool)&&"read".equals(args.optString("action","read"))):IdeAgentIdeTools.readOnly(tool,args);
                         if(("plan".equals(cfg.mode)||event.optBoolean("child"))&&!read)throw new IOException("当前模式不允许修改或执行");
@@ -391,6 +401,7 @@ public final class IdeAgentClient implements AutoCloseable {
                         if(tool.startsWith("ui_")&&hostTools==null)throw new IOException("当前会话没有 UI 实体连接");
                         Thread worker=Thread.currentThread();
                         response.put("result",tool.startsWith("ui_")?hostTools.execute(tool,args,()->closed||worker.isInterrupted()):ideTools.execute(tool,args,()->closed||worker.isInterrupted()));
+                        }
                     }catch(Exception error){try{response.put("error",redact(error.getMessage()==null?error.getClass().getSimpleName():error.getMessage()));}catch(Exception ignored){}}
                     try{send(response.put("type","ide_response").put("id",event.getString("id")));}catch(Exception ignored){}
                 });break;
@@ -409,6 +420,7 @@ public final class IdeAgentClient implements AutoCloseable {
     }
     private synchronized void completeTurn() {
         if(!steering.isEmpty()||closed)return;
+        IdeAgentResources.releaseAll(this);
         attachmentImages.clear();chat.finish();running=false;interrupted=maintenanceOnly&&maintenanceInterrupted;maintenanceOnly=false;approval=null;approvals.clear();ideGrants.clear();persist(interrupted?"interrupted":"idle",false);main.removeCallbacks(deadline);status(!reasoningPause.isEmpty()?"已暂停："+reasoningPause:incompleteResponse?"未完成：模型未返回完整回答":"就绪");
         if(!persistenceFailed&&!closed){
             long epoch=++chatEpoch;String savedTranscript=transcript.toString();
@@ -458,6 +470,36 @@ public final class IdeAgentClient implements AutoCloseable {
             if(!child.waitFor(6,TimeUnit.SECONDS)){child.destroy();if(!child.waitFor(2,TimeUnit.SECONDS))child.destroyForcibly().waitFor();}
         }catch(InterruptedException e){Thread.currentThread().interrupt();}
         process=null;
-        if(lease!=null)try{lease.close();}catch(IOException ignored){}lease=null;stopped.countDown();
+        if(lease!=null)try{lease.close();}catch(IOException ignored){}lease=null;IdeAgentResources.releaseAll(this);stopped.countDown();
+    }
+    private JSONObject resource(JSONObject args)throws Exception {
+        String token=args.getString("token"),action=args.getString("action");
+        if(token.length()>100||token.isEmpty())throw new IOException("资源请求标识无效");
+        if("release".equals(action)){
+            String job=args.optString("job_id","");
+            if(!job.isEmpty())ideTools.releaseAfterJob(job,IdeAgentResources.transfer(this,token),token);
+            else IdeAgentResources.release(this,token);
+            return new JSONObject().put("released",true);
+        }
+        if(!"acquire".equals(action))throw new IOException("未知资源操作");
+        String kind=args.getString("resource"),key;
+        switch(kind){
+            case "gui":key="gui:device";break;
+            case "project":key="files:"+project.getCanonicalPath();break;
+            case "memory":
+                String scope=args.getString("scope");if(!Arrays.asList("user","project").contains(scope))throw new IOException("记忆范围无效");
+                key="memory:"+("user".equals(scope)?store.userMemory:store.projectMemory).getCanonicalPath();break;
+            case "file":
+                File file=new File(args.getString("path")).getCanonicalFile();
+                if(!file.getPath().startsWith(project.getPath()+File.separator))throw new IOException("资源文件不属于工程");
+                key="files:"+file.getPath();break;
+            default:throw new IOException("未知共享资源");
+        }
+        java.util.concurrent.atomic.AtomicBoolean waiting=new java.util.concurrent.atomic.AtomicBoolean();
+        String before=status;
+        try{IdeAgentResources.acquire(this,token,key,()->closed,()->{
+            waiting.set(true);main.post(()->{if(waiting.get()&&!closed)status("等待共享资源");});
+        });}finally{waiting.set(false);if(status.equals("等待共享资源")&&!closed)status(before);}
+        return new JSONObject().put("acquired",true);
     }
 }

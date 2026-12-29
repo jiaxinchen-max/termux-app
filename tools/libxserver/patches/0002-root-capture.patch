@@ -1,0 +1,102 @@
+--- a/hw/lorie/InitOutput.c
++++ b/hw/lorie/InitOutput.c
+@@ -53,6 +53,7 @@
+ #include "window.h"
+ 
+ #include "lorie.h"
++#include <termux/render/root_capture.h>
+ #include "log.h"
+ 
+ #ifdef LORIE_HAVE_GLAMOR
+@@ -444,6 +445,37 @@
+     }
+ }
+ 
++/* One-shot root-frame barrier. The Xorg main thread does not mutate the root
++ * while the renderer holds its snapshot. No visible Surface is required. */
++void
++lorieRequestRootSnapshot(uint64_t serial)
++{
++    struct lorie_shared_server_state *state = lorieRenderState();
++    if (!serial || !state) return;
++    if (lorieRootDamaged()) {
++#ifdef LORIE_HAVE_GLAMOR
++        if (presentFlipped) {
++            LorieBuffer *root = lorieScreen.rootBuffer ? lorieScreen.rootBuffer : lorieRenderBuffer();
++            if (!lorieRenderUseBuffer(root)) return;
++            presentFlipped = FALSE;
++        }
++#endif
++        if (!lorieFlushRootBuffer()) return;
++        lorieMarkRootClean();
++    } else if (!lorieFlushRootBuffer()) return;
++    if (!lorieRenderSignalFrame()) return;
++    lorie_mutex_lock(&state->lock, &state->lockingPid);
++    lorieRootGeometryUpdateLocked(state, lorieScreen.width, lorieScreen.height);
++    state->rootSnapshot.bufferId = state->rootWindowTextureID;
++    state->rootSnapshot.width = state->rootGeometry.width;
++    state->rootSnapshot.height = state->rootGeometry.height;
++    state->rootSnapshot.generation = state->rootGeometry.generation;
++    __atomic_store_n(&state->rootSnapshot.serial, serial, __ATOMIC_RELEASE);
++    lorie_mutex_unlock(&state->lock, &state->lockingPid);
++    if (rendererCond) pthread_cond_signal(rendererCond);
++    lorieRootSnapshotWait(state, serial);
++}
++
+ static void
+ lorieWakeupHandler(void *blockData, int result)
+ {
+@@ -1492,6 +1524,12 @@
+     }
+ 
+     SetRootClip(pScreen, ROOT_CLIP_FULL);
++    struct lorie_shared_server_state *geometryState = lorieRenderState();
++    if (geometryState) {
++        lorie_mutex_lock(&geometryState->lock, &geometryState->lockingPid);
++        lorieRootGeometryUpdateLocked(geometryState, width, height);
++        lorie_mutex_unlock(&geometryState->lock, &geometryState->lockingPid);
++    }
+     RRScreenSizeNotify(pScreen);
+     RRTellChanged(pScreen);
+     update_desktop_dimensions();
+--- a/hw/lorie/InitInput.c
++++ b/hw/lorie/InitInput.c
+@@ -357,6 +357,9 @@
+         case EVENT_STYLUS_ENABLE:
+             lorieSetStylusEnabled(event.stylusEnable.enable);
+             break;
++        case EVENT_ROOT_SNAPSHOT:
++            lorieRequestRootSnapshot(event.rootSnapshot.serial);
++            break;
+         case EVENT_STOP_RENDER:
+             return false;
+         default:
+--- a/hw/lorie/lorie.h
++++ b/hw/lorie/lorie.h
+@@ -48,3 +48,5 @@
+ 
+ void lorieWindowRpcRefresh(void);
+ void lorieWindowRpcClose(void);
++
++void lorieRequestRootSnapshot(uint64_t serial);
+--- a/hw/lorie/render-adapter.c
++++ b/hw/lorie/render-adapter.c
+@@ -10,6 +10,7 @@
+ #include <unistd.h>
+ 
+ #include "lorie.h"
++#include <termux/render/root_capture.h>
+ #include <termux/render/event_channel.h>
+ static LorieEventChannel *returnChannel;
+ #include "log.h"
+@@ -133,6 +134,10 @@
+ 
+     returnChannel = lorieChannelStart(dup(get_conn_fd()), NULL, NULL);
+     if (!returnChannel) { stopEventLoop(); return false; }
++    struct lorie_shared_server_state *geometryState = get_serverState();
++    lorie_mutex_lock(&geometryState->lock, &geometryState->lockingPid);
++    lorieRootGeometryUpdateLocked(geometryState, width, height);
++    lorie_mutex_unlock(&geometryState->lock, &geometryState->lockingPid);
+     connected = true;
+     return true;
+ }

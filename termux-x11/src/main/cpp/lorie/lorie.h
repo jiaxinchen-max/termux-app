@@ -53,6 +53,9 @@ bool lorieVulkanBrokerPresentWindowBuffer(XID windowId,
                                           LorieVulkanWindowBuffer *windowBuffer);
 bool lorieVulkanBrokerGetWindowSize(XID windowId, uint32_t *outWidth, uint32_t *outHeight);
 
+void lorieRequestRootSnapshot(uint64_t serial);
+__unused jintArray rendererCaptureRoot(JNIEnv* env, jclass cls, jint maxEdge, jlong serial, jlong connection, jobject cancellation);
+__unused jlongArray rendererRootGeometry(JNIEnv* env, jclass cls);
 __unused void rendererInit(JNIEnv* env);
 __unused void rendererSetFiltering(JNIEnv* env, jobject self, jint filtering);
 __unused void rendererSetExternalBufferMode(bool enabled);

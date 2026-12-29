@@ -1,0 +1,54 @@
+{
+  "apk": "/home/user/workspace/artifacts/compact-library-toolbar/termux-app_apt-android-7-debug_arm64-v8a.apk",
+  "bytes": 56990792,
+  "sha256": "ea30b6c8444ef38fec74588a2208e934952747cd09239e74966e506b4c1a4841",
+  "test_only": false,
+  "signature": "verified",
+  "alignment": "16KiB verified",
+  "native_libraries_identical_to_previous_apk": 6,
+  "assets_identical_to_previous_apk": 236,
+  "tests": {
+    "tests": 42,
+    "failures": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "name": "com.termux.ui.activity.CompactLandscapeLayoutTest",
+        "tests": 8,
+        "failures": 0
+      },
+      {
+        "name": "com.termux.ui.activity.KeyboardSettingsNavigationTest",
+        "tests": 7,
+        "failures": 0
+      },
+      {
+        "name": "com.termux.ui.activity.LibraryGridColumnsTest",
+        "tests": 13,
+        "failures": 0
+      },
+      {
+        "name": "com.termux.ui.activity.LocalGamesBackNavigationTest",
+        "tests": 13,
+        "failures": 0
+      },
+      {
+        "name": "com.termux.ui.desktop.activity.DesktopCardLayoutTest",
+        "tests": 1,
+        "failures": 0
+      }
+    ]
+  },
+  "device_verification": "PendingManualInstallation",
+  "native_build": "Reused existing X11 native output; Java/resources rebuilt",
+  "download": {
+    "url": "https://de.shopee.io/api/platform/agent_task/v1/sandbox_proxy/task/2132456807624601600/port/42067/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "local_http_status": 200,
+    "content_type": "application/vnd.android.package-archive",
+    "full_download_hash_matches": true,
+    "proxy_head": {
+      "status": "unverified",
+      "reason": "HTTP Error 401: Unauthorized"
+    }
+  }
+}

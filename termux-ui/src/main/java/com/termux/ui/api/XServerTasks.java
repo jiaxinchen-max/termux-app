@@ -28,7 +28,7 @@ public final class XServerTasks {
 
     private static final String MANIFEST_ASSET = "local-games/x-server-packages.txt";
     private static final String BASE_URL =
-        "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r12";
+        "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r13";
 
     private final Context context;
     private final GameStoragePaths paths;

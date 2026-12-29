@@ -23,6 +23,15 @@ public final class IdeAgentIdeTools {
 
     public IdeAgentIdeTools(Context context,File project)throws IOException{this.context=context.getApplicationContext();this.project=project.getCanonicalFile();jobs=new IdeJobStore(context);}
     public void ui(Ui value){ui=value;}
+    public void releaseAfterJob(String id,Object owner,String token)throws IOException {
+        if(!owned.contains(id)){IdeAgentResources.releaseAll(owner);throw new IOException("任务不属于当前会话");}
+        Thread monitor=new Thread(()->{
+            try{
+                while(true){Properties current=jobs.read();if(!id.equals(current.getProperty("id"))||!IdeJobStore.active(current))break;Thread.sleep(100);}
+            }catch(Exception unavailable){/* Always release a lease whose task can no longer be observed. */}
+            finally{IdeAgentResources.release(owner,token);}
+        },"agent-build-lease");monitor.setDaemon(true);monitor.start();
+    }
     public static boolean readOnly(String tool,JSONObject args){return Arrays.asList("ide_status","ide_logs","ide_wait","ide_screenshot").contains(tool)||"ide_debug".equals(tool)&&"status".equals(args.optString("action","status"));}
     private CompletableFuture<JSONObject> present(String action,JSONObject args)throws IOException{
         Ui target=ui;if(target==null)throw new IOException("需要打开当前工程的 IDE 界面执行此操作");return target.perform(action,args,()->stopped);
@@ -115,7 +124,7 @@ public final class IdeAgentIdeTools {
             }
             case "ide_run":{
                 workspace();String action=args.optString("action","start");
-                if("stop".equals(action)){Properties p=task(args.optString("job_id",null));if(p.isEmpty()||!IdeJobStore.active(p))throw new IOException("当前工程没有活动 IDE 任务；系统应用不能通过此入口强制结束");IdeBuildService.cancelAgentJob(context,project.getName(),p.getProperty("id"));return job(p).put("stop_requested",true);}
+                if("stop".equals(action)){Properties p=task(args.optString("job_id",null));if(p.isEmpty()||!IdeJobStore.active(p))throw new IOException("当前工程没有活动 IDE 任务；系统应用不能通过此入口强制结束");if(!owned.contains(p.getProperty("id"))&&!runs.contains(p.getProperty("linuxRequest","")))throw new IOException("不能停止其他会话或用户启动的任务");IdeBuildService.cancelAgentJob(context,project.getName(),p.getProperty("id"));return job(p).put("stop_requested",true);}
                 if("install".equals(action)){
                     File apk=checked(args.getString("path"));if(!apk.isFile()||!apk.getName().endsWith(".apk"))throw new IOException("不是当前工程的 APK");
                     return present("install",new JSONObject().put("path",apk.getPath())).get(15,TimeUnit.SECONDS);
@@ -177,6 +186,8 @@ public final class IdeAgentIdeTools {
             if(IdeJobStore.active(jobs.read()))throw new IOException("已有 IDE 任务运行");
             String request=present("debug",args).get(15,TimeUnit.SECONDS).getString("request");return acknowledge(request,true,cancelled);
         }
+        Properties active=task(null);
+        if(IdeJobStore.active(active)&&!owned.contains(active.getProperty("id"))&&!runs.contains(active.getProperty("linuxRequest","")))throw new IOException("不能控制其他会话或用户启动的调试任务");
         if("breakpoint".equals(action)){
             File source=checked(args.getString("path"));int line=args.getInt("line");if(line<1||line>1000000)throw new IOException("断点行号无效");IdeBreakpointStore store=new IdeBreakpointStore(context,project);boolean enabled=args.optBoolean("enabled",true),found=false;
             for(IdeBreakpointStore.Point p:store.read())if(p.path.equals(store.relative(source))&&p.line==line){found=true;if(!enabled)store.remove(p);else store.enabled(p,true);break;}

@@ -38,6 +38,7 @@
 #include "drm_fourcc.h"
 
 #include "lorie.h"
+#include "../../../../../termux-render/src/main/cpp/include/root_capture.h"
 
 #ifndef DRM_FORMAT_MOD_LINEAR
 #define DRM_FORMAT_MOD_LINEAR 0
@@ -554,53 +555,45 @@ static miPointerScreenFuncRec loriePointerCursorFuncs = {
 
 static void loriePerformVblanks(void);
 
-static Bool lorieRedraw(__unused ClientPtr pClient, __unused void *closure) {
-    int status, nonEmpty;
-    LoriePixmapPriv* priv;
+/* Both normal presentation and on-demand captures flush CPU writes on the Xorg main
+ * thread. Captures never set surfaceAvailable or start a background render loop. */
+static void loriePublishRoot(uint64_t snapshotSerial) {
     PixmapPtr root = pScreenPtr && pScreenPtr->root ? pScreenPtr->GetWindowPixmap(pScreenPtr->root) : NULL;
-
-    pvfb->current_msc++;
-    loriePerformVblanks();
-
-    pvfb->state->waitForNextFrame = false;
-
-    if (!lorieConnectionAlive() || !pvfb->state->surfaceAvailable)
-        return TRUE;
-
-    nonEmpty = RegionNotEmpty(DamageRegion(pvfb->damage));
-    priv = root ? exaGetPixmapDriverPrivate(root) : NULL;
-
-    if (!priv)
-        // Impossible situation, but let's skip this step
-        return TRUE;
-
-    if (nonEmpty && priv->buffer) {
-        // We should unlock and lock buffer in order to update texture content on some devices
-        // In most cases AHardwareBuffer uses DMA memory which is shared between CPU and GPU
-        // and this is not needed. But according to docs we should do it for any case.
-        // Also according to AHardwareBuffer docs simultaneous reading in rendering thread and
-        // locking for writing in other thread is fine.
+    LoriePixmapPriv *priv = root ? exaGetPixmapDriverPrivate(root) : NULL;
+    if (!priv || !priv->buffer) return;
+    lorie_mutex_lock(&pvfb->state->lock, &pvfb->state->lockingPid);
+    if (RegionNotEmpty(DamageRegion(pvfb->damage))) {
         if (priv->locked) {
             LorieBuffer_unlock(priv->buffer);
-            status = LorieBuffer_lock(priv->buffer, &priv->locked);
-            if (status)
-                FatalError("Failed to lock the surface: %d\n", status);
+            int status = LorieBuffer_lock(priv->buffer, &priv->locked);
+            if (status) FatalError("Failed to lock the surface: %d\n", status);
         }
-
         DamageEmpty(pvfb->damage);
         pvfb->state->drawRequested = TRUE;
     }
-
-    if (pvfb->state->drawRequested || pvfb->state->cursor.moved || pvfb->state->cursor.updated) {
-        pvfb->state->rootWindowTextureID = LorieBuffer_description(priv->buffer)->id;
-
-        // Sending signal about pending root window changes to renderer thread.
-        // We do not explicitly lock the pvfb->state->lock here because we do not want to wait
-        // for all drawing operations to be finished.
-        // Renderer thread will check the `drawRequested` flag right before going to sleep.
-        pthread_cond_signal(rendererCond);
+    bool notify = snapshotSerial || pvfb->state->drawRequested || pvfb->state->cursor.moved || pvfb->state->cursor.updated;
+    if (notify) pvfb->state->rootWindowTextureID = LorieBuffer_description(priv->buffer)->id;
+    if (snapshotSerial) {
+        pvfb->state->rootSnapshot.bufferId = pvfb->state->rootWindowTextureID;
+        pvfb->state->rootSnapshot.width = pvfb->state->rootGeometry.width;
+        pvfb->state->rootSnapshot.height = pvfb->state->rootGeometry.height;
+        pvfb->state->rootSnapshot.generation = pvfb->state->rootGeometry.generation;
+        __atomic_store_n(&pvfb->state->rootSnapshot.serial, snapshotSerial, __ATOMIC_RELEASE);
     }
+    lorie_mutex_unlock(&pvfb->state->lock, &pvfb->state->lockingPid);
+    if (notify) pthread_cond_signal(rendererCond);
+    if (snapshotSerial) lorieRootSnapshotWait(pvfb->state, snapshotSerial);
+}
 
+void lorieRequestRootSnapshot(uint64_t serial) {
+    if (serial && lorieConnectionAlive()) loriePublishRoot(serial);
+}
+
+static Bool lorieRedraw(__unused ClientPtr pClient, __unused void *closure) {
+    pvfb->current_msc++;
+    loriePerformVblanks();
+    pvfb->state->waitForNextFrame = false;
+    if (lorieConnectionAlive() && pvfb->state->surfaceAvailable) loriePublishRoot(0);
     return TRUE;
 }
 
@@ -618,6 +611,9 @@ static CARD32 lorieFramecounter(unused OsTimerPtr timer, unused CARD32 time, unu
 }
 
 static Bool lorieCreateScreenResources(ScreenPtr pScreen) {
+    lorie_mutex_lock(&pvfb->state->lock, &pvfb->state->lockingPid);
+    lorieRootGeometryUpdateLocked(pvfb->state, pScreen->width, pScreen->height);
+    lorie_mutex_unlock(&pvfb->state->lock, &pvfb->state->lockingPid);
     pScreen->devPrivate = pScreen->CreatePixmap(pScreen, pScreen->width, pScreen->height, pScreen->rootDepth, CREATE_PIXMAP_USAGE_LORIEBUFFER_BACKED);
 
     pvfb->damage = DamageCreate(NULL, NULL, DamageReportNone, TRUE, pScreen, NULL);
@@ -679,6 +675,8 @@ static Bool lorieRRScreenSetSize(ScreenPtr pScreen, CARD16 width, CARD16 height,
     PixmapPtr oldPixmap, newPixmap;
     BoxRec box = { 0, 0, width, height };
 
+    lorie_mutex_lock(&pvfb->state->lock, &pvfb->state->lockingPid);
+    lorieRootGeometryUpdateLocked(pvfb->state, width, height);
     // Drain all pending vblanks.
     loriePerformVblanks();
 
@@ -724,6 +722,7 @@ static Bool lorieRRScreenSetSize(ScreenPtr pScreen, CARD16 width, CARD16 height,
 
     SetRootClip(pScreen, ROOT_CLIP_FULL);
 
+    lorie_mutex_unlock(&pvfb->state->lock, &pvfb->state->lockingPid);
     RRScreenSizeNotify(pScreen);
     update_desktop_dimensions();
     pvfb->state->cursor.moved = TRUE;

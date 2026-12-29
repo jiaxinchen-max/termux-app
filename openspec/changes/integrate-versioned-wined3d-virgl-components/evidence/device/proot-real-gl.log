@@ -1,0 +1,46 @@
+VirGL host: id=virglrenderer-host-1.3.0-3 binary=/data/user/0/com.termux/files/usr/opt/virglrenderer/virglrenderer-host-1.3.0-3/bin/virgl_test_server protocol=vtest socket=/data/user/0/com.termux/files/usr/tmp/.virgl_test
+	 (0x0000007dd4210000)
+	linux-vdso.so.1 (0x0000007dd42a5000)
+	libGL.so.1 => /opt/games-runtime/mesa-virgl-24.0.0-devel/lib/libGL.so.1 (0x0000007dd3560000)
+	libX11.so.6 => /usr/lib/aarch64-linux-gnu/libX11.so.6 (0x0000007dd33f0000)
+	libc.so.6 => /usr/lib/aarch64-linux-gnu/libc.so.6 (0x0000007dd3220000)
+	/data/data/com.termux/files/usr/glibc/lib/ld-linux-aarch64.so.1 => /lib/ld-linux-aarch64.so.1 (0x0000005500000000)
+	libglapi.so.0 => /opt/games-runtime/mesa-virgl-24.0.0-devel/lib/libglapi.so.0 (0x0000007dd31b0000)
+	libz.so.1 => /usr/lib/aarch64-linux-gnu/libz.so.1 (0x0000007dd3170000)
+	libzstd.so.1 => /usr/lib/aarch64-linux-gnu/libzstd.so.1 (0x0000007dd30b0000)
+	libXext.so.6 => /usr/lib/aarch64-linux-gnu/libXext.so.6 (0x0000007dd3070000)
+	libdrm.so.2 => /usr/lib/aarch64-linux-gnu/libdrm.so.2 (0x0000007dd3030000)
+	libsensors.so.5 => /usr/lib/aarch64-linux-gnu/libsensors.so.5 (0x0000007dd3000000)
+	libexpat.so.1 => /usr/lib/aarch64-linux-gnu/libexpat.so.1 (0x0000007dd2fb0000)
+	libstdc++.so.6 => /usr/lib/aarch64-linux-gnu/libstdc++.so.6 (0x0000007dd2d10000)
+	libm.so.6 => /usr/lib/aarch64-linux-gnu/libm.so.6 (0x0000007dd2c40000)
+	libgcc_s.so.1 => /usr/lib/aarch64-linux-gnu/libgcc_s.so.1 (0x0000007dd2c00000)
+	libxcb.so.1 => /usr/lib/aarch64-linux-gnu/libxcb.so.1 (0x0000007dd2bb0000)
+	libXau.so.6 => /usr/lib/aarch64-linux-gnu/libXau.so.6 (0x0000007dd2b80000)
+	libXdmcp.so.6 => /usr/lib/aarch64-linux-gnu/libXdmcp.so.6 (0x0000007dd2b50000)
+name of display: :77
+display: :77  screen: 0
+direct rendering: Yes
+Memory info (GL_ATI_meminfo):
+    VBO free memory - total: 0 MB, largest block: 0 MB
+    VBO free aux. memory - total: 509 MB, largest block: 509 MB
+    Texture free memory - total: 0 MB, largest block: 0 MB
+    Texture free aux. memory - total: 509 MB, largest block: 509 MB
+    Renderbuffer free memory - total: 0 MB, largest block: 0 MB
+    Renderbuffer free aux. memory - total: 509 MB, largest block: 509 MB
+Memory info (GL_NVX_gpu_memory_info):
+    Dedicated video memory: 0 MB
+    Total available memory: 1978 MB
+    Currently available dedicated video memory: 0 MB
+OpenGL vendor string: Mesa
+OpenGL renderer string: virgl (LLVMPIPE (LLVM 21.1.8, 128 bits))
+OpenGL core profile version string: 4.3 (Core Profile) Mesa 24.0.0-devel
+OpenGL core profile shading language version string: 4.30
+OpenGL core profile context flags: (none)
+OpenGL core profile profile mask: core profile
+
+OpenGL version string: 4.3 (Compatibility Profile) Mesa 24.0.0-devel
+OpenGL shading language version string: 4.30
+OpenGL context flags: (none)
+OpenGL profile mask: compatibility profile
+

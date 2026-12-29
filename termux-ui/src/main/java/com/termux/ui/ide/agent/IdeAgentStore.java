@@ -93,7 +93,9 @@ public final class IdeAgentStore {
                     synchronized(IdeAgentStore.class){
                         checkForkSource(point,cancelled);
                         Files.move(stage.toPath(),target.toPath(),StandardCopyOption.ATOMIC_MOVE);published=true;
-                        activate(id);committed=true;
+                        File pointer=new File(projectDirectory,"active");
+                        if(pointer.isFile()&&read(pointer,128).trim().equals(point.conversationId))activate(id);
+                        committed=true;
                     }
                     return id;
             }finally{if(!committed)deleteTree((published?target:stage).toPath());}
@@ -101,8 +103,8 @@ public final class IdeAgentStore {
     }
     private void checkForkSource(IdeAgentChat.ForkPoint point,java.util.function.BooleanSupplier cancelled)throws Exception {
         if(cancelled.getAsBoolean()||Thread.currentThread().isInterrupted())throw new InterruptedIOException("已取消创建会话");
-        File pointer=new File(projectDirectory,"active"),sdk=new File(directory(point.conversationId),"sdk"),journal=new File(sdk,point.journal);
-        if(!pointer.isFile()||!read(pointer,128).trim().equals(point.conversationId))throw new IOException("当前会话已切换");
+        loadMetadata(point.conversationId);
+        File sdk=new File(directory(point.conversationId),"sdk"),journal=new File(sdk,point.journal);
         if(Files.isSymbolicLink(sdk.toPath())||Files.isSymbolicLink(journal.toPath())||!journal.isFile()||journal.length()!=point.length)throw new IOException("会话记录已变化，请重新选择消息");
     }
     private void cleanForks()throws IOException {
@@ -111,6 +113,7 @@ public final class IdeAgentStore {
     }
     private JSONObject loadMetadata(String id)throws Exception{return new JSONObject(read(metadata(id),512*1024));}
     public synchronized void snapshot(String id,String transcript,String status,String prompt,boolean newTurn,JSONArray plan)throws Exception {
+      synchronized(IdeAgentStore.class){
         JSONObject value=loadMetadata(id);
         if(newTurn){
             value.put("turns",value.optInt("turns")+1);String title=prompt.replaceFirst("\\n\\n\\[附件消息 [a-f0-9-]{36}\\][\\s\\S]*$","").replaceAll("\\s+"," ").trim();
@@ -120,21 +123,33 @@ public final class IdeAgentStore {
         value.put("status",status).put("updated",System.currentTimeMillis());if(plan!=null)value.put("plan",plan);
         String text=transcript.length()>TRANSCRIPT_LIMIT?transcript.substring(transcript.length()-TRANSCRIPT_LIMIT):transcript;
         write(new File(directory(id),"transcript.txt"),text);write(metadata(id),value.toString());
+      }
     }
     public synchronized void rename(String id,String title)throws Exception {
+      synchronized(IdeAgentStore.class){
         if(title.trim().isEmpty()||title.length()>120)throw new IOException("会话名称长度应为 1–120 字符");
         JSONObject value=loadMetadata(id);value.put("title",title.trim()).put("manualTitle",true);write(metadata(id),value.toString());
+      }
     }
     public synchronized String memory(boolean user)throws IOException {File file=user?userMemory:projectMemory;return file.isFile()?read(file,MEMORY_LIMIT*4):"";}
     public synchronized void memory(boolean user,String text)throws IOException {
         if(text.length()>MEMORY_LIMIT)throw new IOException("记忆不能超过 "+MEMORY_LIMIT+" 字符");write(user?userMemory:projectMemory,text);
     }
+    public synchronized void memory(boolean user,String text,String expected)throws IOException {
+        synchronized(IdeAgentResources.class){
+            String key="memory:"+(user?userMemory:projectMemory).getCanonicalPath();
+            if(IdeAgentResources.busy(key)||!memory(user).equals(expected))throw new IOException("记忆已被其他会话修改或正在使用，请重新打开后编辑");
+            memory(user,text);
+        }
+    }
     public Lease lease(String id)throws IOException {
         File dir=directory(id);Files.createDirectories(dir.toPath());return new Lease(new File(dir,"owner.lock"));
     }
     public synchronized void delete(String id)throws Exception {
+      synchronized(IdeAgentStore.class){
         try(Lease lease=lease(id)){deleteTree(directory(id).toPath());IdeAgentAttachments.forget(directory(id));}
         File active=new File(projectDirectory,"active");if(active.isFile()&&read(active,128).trim().equals(id))Files.delete(active.toPath());
+      }
     }
     private void deleteTree(Path file)throws IOException {
         if(Files.isDirectory(file,LinkOption.NOFOLLOW_LINKS))try(DirectoryStream<Path> children=Files.newDirectoryStream(file)){for(Path child:children)deleteTree(child);}

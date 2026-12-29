@@ -1,0 +1,3 @@
+SERVER_SOCKET_READY
+SERVER_PROCESS_ALIVE
+VirGL host: id=virglrenderer-host-1.3.0-3 binary=/data/data/com.termux/files/usr/opt/virglrenderer/virglrenderer-host-1.3.0-3/bin/virgl_test_server protocol=vtest socket=/data/data/com.termux/files/usr/tmp/.virgl_test

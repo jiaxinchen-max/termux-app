@@ -213,7 +213,7 @@ zink_run_client sh -ec '
                          'share/libxserver/protocol-version', 'share/termux-render/protocol-version'):
             path = self.root / 'usr' / relative
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text('2\n' if relative.endswith('protocol-version') else 'fixture')
+            path.write_text('3\n' if relative.endswith('protocol-version') else 'fixture')
             if relative.startswith('bin/'): path.chmod(0o700)
         self.run_shell(command)
         (self.root / 'usr/share/termux-render/protocol-version').write_text('1\n')

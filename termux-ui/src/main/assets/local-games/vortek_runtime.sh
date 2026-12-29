@@ -60,8 +60,8 @@ vortek_require_combination() {
         libxserver)
             vr_prefix=${X_SERVER_PREFIX:-${PREFIX:-${TERMUX_FILES_DIR:-/data/data/com.termux/files}/usr}}
             [ -x "$vr_prefix/bin/Xlorie" ] && [ -s "$vr_prefix/lib/libtermux-render.so" ] &&
-                [ "$(cat "$vr_prefix/share/libxserver/protocol-version" 2>/dev/null)" = 2 ] &&
-                [ "$(cat "$vr_prefix/share/termux-render/protocol-version" 2>/dev/null)" = 2 ] || {
+                [ "$(cat "$vr_prefix/share/libxserver/protocol-version" 2>/dev/null)" = 3 ] &&
+                [ "$(cat "$vr_prefix/share/termux-render/protocol-version" 2>/dev/null)" = 3 ] || {
                 graphics_record_failure libxserver_components_missing
                 printf 'ERROR: libxserver_components_missing\n' >&2; return 1;
             } ;;

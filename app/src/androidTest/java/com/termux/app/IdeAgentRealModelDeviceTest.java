@@ -50,7 +50,7 @@ public class IdeAgentRealModelDeviceTest {
             client=new IdeAgentClient(app,project,true,effective,null);IdeAgentClient owner=client;IdePreference.setEnabled(app,true);app.getSharedPreferences("termux_ide",0).edit().putString("workspace_shortcuts","FILES,AGENT").commit();
             try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
                 await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,15000);
-                scenario.onActivity(a->{try{Object session=field(a,IdeActivity.class,"session");Field agent=session.getClass().getDeclaredField("agent");agent.setAccessible(true);IdeAgentClient old=(IdeAgentClient)agent.get(session);if(old!=null)old.close();agent.set(session,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception error){throw new RuntimeException(error);}});
+                scenario.onActivity(a->{try{IdeAgentUiStateRule.attach(a,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception error){throw new RuntimeException(error);}});
                 await(scenario,a->a.findViewById(R.id.ide_agent_prompt)!=null,15000);
                 scenario.onActivity(a->{try{
                     RecyclerView view=a.findViewById(R.id.ide_agent_transcript);chat.set(view);
@@ -105,7 +105,7 @@ public class IdeAgentRealModelDeviceTest {
             IdePreference.setEnabled(app,true);app.getSharedPreferences("termux_ide",0).edit().putString("workspace_shortcuts","FILES,AGENT").commit();
             try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
                 await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,15000);
-                scenario.onActivity(a->{try{Object session=field(a,IdeActivity.class,"session");Field agent=session.getClass().getDeclaredField("agent");agent.setAccessible(true);IdeAgentClient old=(IdeAgentClient)agent.get(session);if(old!=null)old.close();agent.set(session,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception error){throw new RuntimeException(error);}});
+                scenario.onActivity(a->{try{IdeAgentUiStateRule.attach(a,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception error){throw new RuntimeException(error);}});
                 await(scenario,a->a.findViewById(R.id.ide_agent_prompt)!=null,15000);
                 String[] prompts={
                     "Do not use tools. Reply in exactly three short paragraphs separated by blank lines. The paragraphs must contain NATURAL_FIRST_ONE, NATURAL_FIRST_TWO, NATURAL_FIRST_THREE respectively. No lists.",
@@ -156,7 +156,7 @@ public class IdeAgentRealModelDeviceTest {
             IdePreference.setEnabled(app,true);app.getSharedPreferences("termux_ide",0).edit().putString("workspace_shortcuts","FILES,AGENT").commit();
             try(ActivityScenario<IdeWorkspaceActivity> scenario=ActivityScenario.launch(new Intent(app,IdeWorkspaceActivity.class).putExtra("ide.workspace.project",project.getName()))){
                 await(scenario,a->description(a.getWindow().getDecorView(),"Agent")!=null,15000);
-                scenario.onActivity(a->{try{Object session=field(a,IdeActivity.class,"session");Field agent=session.getClass().getDeclaredField("agent");agent.setAccessible(true);IdeAgentClient old=(IdeAgentClient)agent.get(session);if(old!=null)old.close();agent.set(session,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception error){throw new RuntimeException(error);}});
+                scenario.onActivity(a->{try{IdeAgentUiStateRule.attach(a,owner);description(a.getWindow().getDecorView(),"Agent").performClick();}catch(Exception error){throw new RuntimeException(error);}});
                 long started=SystemClock.uptimeMillis();owner.prompt("Use write immediately to create preview.txt with the exact text below. No project inspection or other work is needed. After writing reply REAL_WRITE_OK. File content:\n"+source);
                 await(scenario,a->{
                     for(IdeAgentChat.Message message:owner.chatMessages())if(message.role.equals(IdeAgentChat.TOOL_CODE)&&message.streaming&&message.text.contains("BEGIN_REAL_TOOL_CODE")){streaming.set(true);samples.incrementAndGet();if(!output.exists())beforeWrite.set(true);}

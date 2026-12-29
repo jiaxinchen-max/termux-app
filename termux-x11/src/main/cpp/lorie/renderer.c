@@ -25,6 +25,7 @@
 #include <unistd.h>
 #include "list.h"
 #include "lorie.h"
+#include "../../../../../termux-render/src/main/cpp/include/root_capture.h"
 
 #define log(...) __android_log_print(ANDROID_LOG_DEBUG, "gles-renderer", __VA_ARGS__)
 #define loge(...) __android_log_print(ANDROID_LOG_ERROR, "gles-renderer", __VA_ARGS__)
@@ -155,6 +156,7 @@ static struct {
 
 // FBO used to blit deferred Present "copy" entries (see lorieTryScheduleGpuCopy) into the root texture.
 static GLuint gpuCopyFbo = 0;
+static uint64_t gpuCopyFailures;
 
 // The renderer's end of activity.c's socket to the X server; used to notify it immediately when a
 // GPU copy batch finishes instead of it waiting for the next vblank-tick poll.
@@ -778,6 +780,7 @@ static uint64_t rendererApplyPendingGpuCopiesLocked(void) {
         if (!dst)
             log("rendererApplyPendingGpuCopies: destination buffer %llu not found after waiting, skipping\n", (unsigned long long) entry.dstBufferId);
 
+        if (!src || !dst) gpuCopyFailures++;
         if (src && dst) {
             const LorieBuffer_Desc *srcDesc = LorieBuffer_description(src);
             const LorieBuffer_Desc *dstDesc = LorieBuffer_description(dst);
@@ -1047,6 +1050,181 @@ void rendererRedrawLocked(bool* waitingForBuffers) {
     state->renderedFrames++;
 }
 
+/* On-demand root capture. Request/response waiters never wait on the renderer's
+ * shared wakeup condition, and own no GL objects. All readback stays on GL thread. */
+typedef struct {
+    uint64_t serial, connection;
+    int maxEdge, width, height, rootWidth, rootHeight;
+    uint64_t geometry;
+    uint32_t *pixels;
+    bool done;
+} RootCapture;
+static RootCapture *rootCapture;
+static pthread_cond_t rootCaptureFinished = PTHREAD_COND_INITIALIZER;
+
+static void rootCaptureError(JNIEnv *env, const char *message) {
+    jclass error = (*env)->FindClass(env, "java/io/IOException");
+    if (error) (*env)->ThrowNew(env, error, message);
+}
+
+jlongArray rendererRootGeometry(JNIEnv *env, __unused jclass cls) {
+    int64_t values[3];
+    pthread_mutex_lock(&stateLock);
+    bool valid = state && !stateChanged && lorieRootGeometryRead((struct lorie_shared_server_state*)state, values);
+    pthread_mutex_unlock(&stateLock);
+    if (!valid) return NULL;
+    jlongArray result = (*env)->NewLongArray(env, 3);
+    if (result) (*env)->SetLongArrayRegion(env, result, 0, 3, (const jlong*)values);
+    return result;
+}
+
+jintArray rendererCaptureRoot(JNIEnv *env, __unused jclass cls, jint maxEdge, jlong serial, jlong connection, jobject cancellation) {
+    RootCapture capture = { .serial = (uint64_t)serial, .connection = (uint64_t)connection, .maxEdge = maxEdge };
+    if (maxEdge < 256 || maxEdge > 1600 || serial <= 0) {
+        rootCaptureError(env, "Invalid root capture request"); return NULL;
+    }
+    jclass cancellationClass = cancellation ? (*env)->GetObjectClass(env, cancellation) : NULL;
+    jmethodID isCancelled = cancellationClass ? (*env)->GetMethodID(env, cancellationClass, "get", "()Z") : NULL;
+    if (!isCancelled || (*env)->CallBooleanMethod(env, cancellation, isCancelled)) return NULL;
+    pthread_mutex_lock(&stateLock);
+    if (rootCapture || !state || stateChanged || capture.connection != lorieEventGeneration()) {
+        pthread_mutex_unlock(&stateLock);
+        rootCaptureError(env, "X11 root capture unavailable or busy"); return NULL;
+    }
+    rootCapture = &capture;
+    lorieEvent event = { .rootSnapshot = { .t = EVENT_ROOT_SNAPSHOT, .serial = capture.serial } };
+    bool sent = lorieSendEventToActiveConnection(&event, NULL, 0);
+    struct timespec deadline;
+    clock_gettime(CLOCK_REALTIME, &deadline);
+    deadline.tv_sec += 6;
+    // Timed wakeups also check cancellation/connection without sharing or stealing stateCond.
+    while (sent && !capture.done && capture.connection == lorieEventGeneration() &&
+           !(*env)->CallBooleanMethod(env, cancellation, isCancelled)) {
+        struct timespec now, wake;
+        clock_gettime(CLOCK_REALTIME, &now);
+        if (now.tv_sec > deadline.tv_sec || (now.tv_sec == deadline.tv_sec && now.tv_nsec >= deadline.tv_nsec)) break;
+        wake = now; wake.tv_nsec += 100000000;
+        if (wake.tv_nsec >= 1000000000) { wake.tv_sec++; wake.tv_nsec -= 1000000000; }
+        pthread_cond_signal(stateCond);
+        pthread_cond_timedwait(&rootCaptureFinished, &stateLock, &wake);
+    }
+    if (state && capture.connection == lorieEventGeneration())
+        __atomic_store_n(&state->rootSnapshot.completedSerial, capture.serial, __ATOMIC_RELEASE);
+    rootCapture = NULL;
+    bool valid = capture.done && capture.pixels && !stateChanged &&
+        capture.connection == lorieEventGeneration() &&
+        !(*env)->CallBooleanMethod(env, cancellation, isCancelled);
+    pthread_mutex_unlock(&stateLock);
+    jintArray result = NULL;
+    if (valid) {
+        // Single object carries atomic pixels + geometry; int ARGB values are endian independent.
+        jint header[8] = {capture.width, capture.height, capture.rootWidth, capture.rootHeight,
+            (jint)capture.geometry, (jint)(capture.geometry >> 32), (jint)capture.serial, (jint)(capture.serial >> 32)};
+        result = (*env)->NewIntArray(env, capture.width * capture.height + 8);
+        if (result) {
+            (*env)->SetIntArrayRegion(env, result, 0, 8, header);
+            (*env)->SetIntArrayRegion(env, result, 8, capture.width * capture.height, (jint*)capture.pixels);
+        }
+    } else rootCaptureError(env, "X11 root capture cancelled, changed or timed out; request a fresh frame");
+    free(capture.pixels);
+    return result;
+}
+
+/* stateLock and state->lock held. Buffer membership is pinned through the entire
+ * draw/readback; ordinary same-size buffer swaps do not change root geometry. */
+static void rendererCaptureRootLocked(void) {
+    RootCapture *capture = rootCapture;
+    if (!capture || capture->done || !state) return;
+    if (capture->connection != lorieEventGeneration()) {
+        capture->done = true; pthread_cond_signal(&rootCaptureFinished); return;
+    }
+    if (__atomic_load_n(&state->rootSnapshot.serial, __ATOMIC_ACQUIRE) != capture->serial) return;
+    lorie_mutex_lock(&state->lock, &state->lockingPid);
+    LorieBuffer *buffer = NULL;
+    if (state->rootSnapshot.generation == state->rootGeometry.generation &&
+        state->rootSnapshot.width == state->rootGeometry.width && state->rootSnapshot.height == state->rootGeometry.height) {
+        // Buffer registration travels on an asynchronous FD channel. Give it a bounded
+        // chance to arrive; absence is a failed capture, never an old-frame fallback.
+        for (int attempt = 0; attempt < 20 && !buffer; attempt++) {
+            pthread_spin_lock(&bufferLock);
+            buffer = LorieBufferList_findById(&buffers, state->rootSnapshot.bufferId);
+            if (!buffer) buffer = LorieBufferList_findById(&removedBuffers, state->rootSnapshot.bufferId);
+            if (!buffer && (buffer = LorieBufferList_findById(&addedBuffers, state->rootSnapshot.bufferId))) {
+                LorieBuffer_attachToGL(buffer);
+                LorieBuffer_addToList(buffer, &buffers);
+            }
+            LorieBuffer_acquire(buffer);
+            pthread_spin_unlock(&bufferLock);
+            if (!buffer) usleep(5000);
+        }
+    }
+    if (buffer) {
+        const LorieBuffer_Desc *desc = LorieBuffer_description(buffer);
+        capture->rootWidth = state->rootSnapshot.width;
+        capture->rootHeight = state->rootSnapshot.height;
+        capture->geometry = state->rootSnapshot.generation;
+        if (desc->width == capture->rootWidth && desc->height == capture->rootHeight) {
+            double scale = fmin(1., (double)capture->maxEdge / fmax(desc->width, desc->height));
+            capture->width = fmax(1., floor(desc->width * scale + .5));
+            capture->height = fmax(1., floor(desc->height * scale + .5));
+            size_t size = (size_t)capture->width * capture->height * 4;
+            uint8_t *rgba = malloc(size);
+            capture->pixels = malloc(size);
+            GLint oldFbo, oldTexture, oldActive, oldProgram, oldViewport[4], oldPack;
+            GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST), blend = glIsEnabled(GL_BLEND);
+            glGetIntegerv(GL_FRAMEBUFFER_BINDING, &oldFbo); glGetIntegerv(GL_VIEWPORT, oldViewport);
+            glGetIntegerv(GL_ACTIVE_TEXTURE, &oldActive); glActiveTexture(GL_TEXTURE0);
+            glGetIntegerv(GL_TEXTURE_BINDING_2D, &oldTexture); glGetIntegerv(GL_CURRENT_PROGRAM, &oldProgram);
+            glGetIntegerv(GL_PACK_ALIGNMENT, &oldPack);
+            glDisable(GL_SCISSOR_TEST); glDisable(GL_BLEND);
+            // Finish pending Present copies before sampling, while retaining the shared lock.
+            uint64_t failuresBefore = gpuCopyFailures;
+            uint64_t copySerial = rendererApplyPendingGpuCopiesLocked();
+            GLuint texture = 0, fbo = 0;
+            if (rgba && capture->pixels) {
+                glGenTextures(1, &texture); glBindTexture(GL_TEXTURE_2D, texture);
+                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, capture->width, capture->height, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+                glGenFramebuffers(1, &fbo); glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+                glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
+                if (glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE) {
+                    glViewport(0, 0, capture->width, capture->height);
+                    LorieBuffer_bindTexture(buffer);
+                    float u = desc->type == LORIEBUFFER_FD ? (float)desc->width / desc->stride : 1.f;
+                    drawRegion(0, -1.f, -1.f, 1.f, 1.f, 0.f, 0.f, u, 1.f, LorieBuffer_isRgba(buffer));
+                    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+                    glReadPixels(0, 0, capture->width, capture->height, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+                    if (glGetError() == GL_NO_ERROR && failuresBefore == gpuCopyFailures) {
+                        for (int y = 0; y < capture->height; y++) for (int x = 0; x < capture->width; x++) {
+                            uint8_t *p = rgba + ((capture->height - 1 - y) * capture->width + x) * 4;
+                            capture->pixels[y * capture->width + x] = 0xff000000u | ((uint32_t)p[0]<<16) | ((uint32_t)p[1]<<8) | p[2];
+                        }
+                    } else { free(capture->pixels); capture->pixels = NULL; }
+                } else { free(capture->pixels); capture->pixels = NULL; }
+            } else { free(capture->pixels); capture->pixels = NULL; }
+            // Readback normally synchronizes. Fence also covers copies on all failure paths.
+            EGLSync fence = eglCreateSyncKHR(egl_display, EGL_SYNC_FENCE_KHR, NULL);
+            glFlush();
+            EGLint waited = fence != EGL_NO_SYNC_KHR ? eglClientWaitSyncKHR(egl_display, fence, EGL_SYNC_FLUSH_COMMANDS_BIT_KHR, EGL_FOREVER_KHR) : EGL_FALSE;
+            if (fence != EGL_NO_SYNC_KHR) eglDestroySyncKHR(egl_display, fence);
+            if (waited != EGL_CONDITION_SATISFIED_KHR) {
+                glFinish(); free(capture->pixels); capture->pixels = NULL;
+            }
+            if (copySerial) { state->gpuCopyQueue.completedSerial = copySerial; notifyGpuCopyDone(); }
+            glBindFramebuffer(GL_FRAMEBUFFER, oldFbo); glDeleteFramebuffers(1, &fbo); glDeleteTextures(1, &texture);
+            glBindTexture(GL_TEXTURE_2D, oldTexture); glActiveTexture(oldActive); glUseProgram(oldProgram);
+            glViewport(oldViewport[0], oldViewport[1], oldViewport[2], oldViewport[3]);
+            glPixelStorei(GL_PACK_ALIGNMENT, oldPack);
+            if (scissor) glEnable(GL_SCISSOR_TEST); if (blend) glEnable(GL_BLEND);
+            free(rgba);
+        }
+        LorieBuffer_release(buffer);
+    }
+    lorie_mutex_unlock(&state->lock, &state->lockingPid);
+    __atomic_store_n(&state->rootSnapshot.completedSerial, capture->serial, __ATOMIC_RELEASE);
+    capture->done = true;
+    pthread_cond_signal(&rootCaptureFinished);
+}
+
 static inline __always_inline bool rendererShouldWait(bool *waitingForBuffers) {
     static uint64_t lastRequestedBufferId = 0;
     bool buffersChanged, gpuCopyPending;
@@ -1054,7 +1232,9 @@ static inline __always_inline bool rendererShouldWait(bool *waitingForBuffers) {
     buffersChanged = !xorg_list_is_empty(&addedBuffers) || !xorg_list_is_empty(&removedBuffers);
     pthread_spin_unlock(&bufferLock);
     gpuCopyPending = state && state->gpuCopyQueue.readIndex != state->gpuCopyQueue.writeIndex;
-    if (stateChanged || windowChanged || buffersChanged || gpuCopyPending)
+    bool snapshotReady = rootCapture && !rootCapture->done && state &&
+        __atomic_load_n(&state->rootSnapshot.serial, __ATOMIC_ACQUIRE) == rootCapture->serial;
+    if (stateChanged || windowChanged || buffersChanged || gpuCopyPending || snapshotReady)
         // If there are pending changes we should process them immediately.
         return false;
 
@@ -1123,6 +1303,7 @@ __noreturn static void* rendererThread(void) {
         }
         pthread_spin_unlock(&bufferLock);
 
+        rendererCaptureRootLocked();
         pthread_cond_signal(&stateChangeFinishCond);
         pthread_mutex_unlock(&stateLock);
 

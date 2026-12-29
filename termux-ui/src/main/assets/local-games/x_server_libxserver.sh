@@ -18,8 +18,8 @@ X_SERVER_RENDER_SOCKET="${X_SERVER_RENDER_SOCKET:-/data/data/com.termux/files/ho
 x_server_libxserver_require() {
     if command -v Xlorie >/dev/null 2>&1 &&
         [ -s "$X_SERVER_PREFIX/lib/libtermux-render.so" ] &&
-        [ "$(cat "$X_SERVER_PREFIX/share/libxserver/protocol-version" 2>/dev/null)" = 2 ] &&
-        [ "$(cat "$X_SERVER_PREFIX/share/termux-render/protocol-version" 2>/dev/null)" = 2 ]; then return 0; fi
+        [ "$(cat "$X_SERVER_PREFIX/share/libxserver/protocol-version" 2>/dev/null)" = 3 ] &&
+        [ "$(cat "$X_SERVER_PREFIX/share/termux-render/protocol-version" 2>/dev/null)" = 3 ]; then return 0; fi
     X_SERVER_MISSING_ID=libxserver_components_missing
     return 1
 }

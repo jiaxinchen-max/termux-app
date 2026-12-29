@@ -35,12 +35,13 @@ final class IdeAgentAttachmentComposer implements AutoCloseable {
         Activity activity=activity(context);if(!(activity instanceof ComponentActivity))return;
         IdeAgentAttachments.Draft target=draft;Context app=context.getApplicationContext();
         picker=((ComponentActivity)activity).getActivityResultRegistry().register("agent-attachment-"+target.conversation.getName(),new ActivityResultContracts.StartActivityForResult(),result->{
+            target.returning=false;
             if(result.getResultCode()==Activity.RESULT_OK&&result.getData()!=null){Intent data=result.getData();List<Uri> selected=new ArrayList<>();if(data.getClipData()!=null){for(int i=0;i<data.getClipData().getItemCount()&&i<9;i++)selected.add(data.getClipData().getItemAt(i).getUri());}else if(data.getData()!=null)selected.add(data.getData());target.add(app,selected);}
             target.refresh();
         });
     }
     void choose(boolean images){
-        IdeAgentAttachments.Draft target=draft;if(target==null||importing())return;
+        IdeAgentAttachments.Draft target=draft;if(target==null||target.deleted||importing())return;
         if(picker==null){Toast.makeText(context,"当前页面不支持系统文件选择器",Toast.LENGTH_LONG).show();return;}
         try{target.returning=true;Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType(images?"image/*":"*/*").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);picker.launch(intent);}
         catch(Exception error){target.returning=false;Toast.makeText(context,error.getMessage(),Toast.LENGTH_LONG).show();}

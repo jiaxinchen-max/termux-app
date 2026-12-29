@@ -33,6 +33,7 @@ typedef enum {
     EVENT_STOP_RENDER,
     EVENT_RENDERER_WAKEUP_COND,
     EVENT_GPU_COPY_DONE,
+    EVENT_ROOT_SNAPSHOT,
 } eventType;
 
 typedef enum {
@@ -86,6 +87,7 @@ typedef union {
         uint8_t t;
         uint32_t code;
     } unicode;
+    struct { uint8_t t; uint64_t serial; } rootSnapshot;
     struct {
         uint8_t t;
         uint8_t enable;
@@ -139,6 +141,12 @@ struct lorie_shared_server_state {
         LorieGpuCopyEntry entries[LORIE_GPU_COPY_QUEUE_CAPACITY];
     } gpuCopyQueue;
 
+    /* Authoritative root geometry. Only actual X11 resolution changes advance generation.
+     * Snapshot publication is a same-connection server-main-thread barrier; it does not
+     * acknowledge that a client application has handled earlier input. Protected by lock. */
+    struct { uint32_t width, height; uint64_t generation, sequence; } rootGeometry;
+    struct { uint64_t serial, completedSerial, bufferId, generation; uint32_t width, height; } rootSnapshot;
+
     /* ID of root window texture to be drawn. */
     uint64_t rootWindowTextureID;
 
@@ -180,8 +188,8 @@ struct lorie_shared_server_state {
 };
 
 
-#define LORIE_PROTOCOL_MAGIC UINT32_C(0x3253584c) /* LXS2 */
-#define LORIE_PROTOCOL_VERSION 2u
+#define LORIE_PROTOCOL_MAGIC UINT32_C(0x3353584c) /* LXS3 */
+#define LORIE_PROTOCOL_VERSION 3u
 #define LORIE_CLIPBOARD_LIMIT (16u * 1024u * 1024u)
 #define LORIE_SCREEN_NAME_LIMIT 4096u
 #define LORIE_ROLE_RENDER_CLIENT 1u
@@ -220,6 +228,8 @@ static inline uint64_t lorieProtocolLayout(void) {
         offsetof(struct lorie_shared_server_state, gpuCopyQueue),
         offsetof(struct lorie_shared_server_state, cursor),
         offsetof(struct lorie_shared_server_state, rootWindowTextureID),
+        offsetof(struct lorie_shared_server_state, rootGeometry),
+        offsetof(struct lorie_shared_server_state, rootSnapshot),
         sizeof(LorieGpuCopyEntry), offsetof(LorieGpuCopyEntry, sourceEncoding),
         offsetof(LorieGpuCopyEntry, rects), LORIE_GPU_COPY_QUEUE_CAPACITY,
         offsetof(lorieEvent, screenSize.keycode_format), offsetof(lorieEvent, stylus.proximity) };

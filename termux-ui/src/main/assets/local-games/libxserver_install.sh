@@ -67,9 +67,9 @@ run apt-get install -y --no-remove --allow-downgrades --allow-change-held-packag
     xkeyboard-config "$@" || fail "apt install"
 run apt-mark hold xorg-server
 [ -x "$PREFIX/bin/Xlorie" ] && [ -s "$PREFIX/lib/libtermux-render.so" ] &&
-    [ "$(cat "$PREFIX/share/libxserver/protocol-version" 2>/dev/null)" = 2 ] &&
-    [ "$(cat "$PREFIX/share/termux-render/protocol-version" 2>/dev/null)" = 2 ] ||
-    fail "libxserver executable/bridge protocol 2 is not installed after apt finished"
+    [ "$(cat "$PREFIX/share/libxserver/protocol-version" 2>/dev/null)" = 3 ] &&
+    [ "$(cat "$PREFIX/share/termux-render/protocol-version" 2>/dev/null)" = 3 ] ||
+    fail "libxserver executable/bridge protocol 3 is not installed after apt finished"
 
 audit=$(dpkg --audit 2>&1)
 [ -z "$audit" ] || fail "dpkg --audit reported problems: $audit"

@@ -363,6 +363,13 @@ static void queueStylusEvent(const lorieEvent *event) {
     queueInputWork(stylusOnMainThread, copy);
     lorieWakeServer();
 }
+static Bool handleRootSnapshot(__unused ClientPtr client, void *closure) {
+    lorieEvent *event = closure;
+    lorieRequestRootSnapshot(event->rootSnapshot.serial);
+    free(event);
+    return TRUE;
+}
+
 static bool inputEvent(__unused void *context, const lorieEvent *incoming, const void *payload) {
     lorieEvent e = *incoming;
     ValuatorMask mask;
@@ -454,6 +461,14 @@ static bool inputEvent(__unused void *context, const lorieEvent *incoming, const
                 int wakeupFd = ancil_recv_fd(conn_fd);
                 if (wakeupFd >= 0)
                     lorieSetRendererWakeupCond(wakeupFd);
+                break;
+            }
+            case EVENT_ROOT_SNAPSHOT: {
+                lorieEvent *copy = malloc(sizeof(*copy));
+                if (!copy) return false;
+                *copy = e;
+                queueInputWork(handleRootSnapshot, copy);
+                lorieWakeServer();
                 break;
             }
             case EVENT_GPU_COPY_DONE:

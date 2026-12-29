@@ -83,12 +83,18 @@ public class IdeAgentStoreTest {
         assertThrows(IOException.class,()->store.fork(p,(source,stage,id)->{materialize(stage);Files.delete(new File(stage,"sdk/branch.jsonl").toPath());},()->false));
         assertEquals(p.conversationId,store.current(false).id);assertEquals(1,store.list().size());
     }
-    @Test public void concurrentSwitchIsNotOverwrittenAndOrphanedCurrentStagingIsReclaimed()throws Exception {
+    @Test public void selectingAnotherConversationDoesNotInvalidateSourceForkOrStealSelection()throws Exception {
         File root=temp.newFolder(),project=temp.newFolder();IdeAgentStore store=new IdeAgentStore(root,project);IdeAgentChat.ForkPoint p=point(store);
         File orphan=new File(store.conversations,".fork-"+java.util.UUID.randomUUID());assertTrue(orphan.mkdir());Files.write(new File(orphan,"partial").toPath(),new byte[]{1});
         IdeAgentStore other=new IdeAgentStore(root,project);String[] switched={null};
-        assertThrows(IOException.class,()->store.fork(p,(source,stage,id)->{materialize(stage);switched[0]=other.current(true).id;},()->false));
+        String branch=store.fork(p,(source,stage,id)->{materialize(stage);switched[0]=other.current(true).id;},()->false);
+        assertEquals("past transcript",store.load(branch).transcript);assertEquals("original future transcript",store.load(p.conversationId).transcript);
         assertEquals(switched[0],store.current(false).id);assertFalse(orphan.exists());assertEquals(0,store.conversations.listFiles(f->f.getName().startsWith(".fork-")).length);
+    }
+    @Test public void memoryEditorRejectsStaleTextAndActiveMemoryLease()throws Exception {
+        IdeAgentStore store=new IdeAgentStore(temp.newFolder(),temp.newFolder());store.memory(false,"one");
+        store.memory(false,"two","one");assertThrows(IOException.class,()->store.memory(false,"stale","one"));assertEquals("two",store.memory(false));
+        Object owner=new Object();try{IdeAgentResources.acquire(owner,"memory","memory:"+store.projectMemory.getCanonicalPath(),()->false,()->{});assertThrows(IOException.class,()->store.memory(false,"overwrite","two"));}finally{IdeAgentResources.releaseAll(owner);}
     }
     @Test public void oversizedSerializedMetadataNeverBecomesAnUnreadablePublishedConversation()throws Exception {
         IdeAgentStore store=new IdeAgentStore(temp.newFolder(),temp.newFolder());IdeAgentChat.ForkPoint p=point(store);

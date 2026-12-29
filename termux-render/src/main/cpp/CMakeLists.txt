@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22.1)
 
-project("termux-render" VERSION 0.2.2)
+project("termux-render" VERSION 0.3.0)
 
 include(GNUInstallDirs)
 
@@ -46,6 +46,7 @@ install(TARGETS ${CMAKE_PROJECT_NAME}
 install(FILES
         ${CMAKE_CURRENT_LIST_DIR}/include/buffer.h
         ${CMAKE_CURRENT_LIST_DIR}/include/render.h
+        ${CMAKE_CURRENT_LIST_DIR}/include/root_capture.h
         ${CMAKE_CURRENT_LIST_DIR}/include/xserver_protocol.h
         ${CMAKE_CURRENT_LIST_DIR}/include/event_channel.h
         ${CMAKE_CURRENT_LIST_DIR}/include/vortek_perf.h

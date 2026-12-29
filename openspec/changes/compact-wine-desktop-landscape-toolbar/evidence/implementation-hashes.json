@@ -1,0 +1,15 @@
+{
+  "termux-ui/src/main/java/com/termux/ui/activity/UiNavigation.java": "1db93decbe0485b9ab8eace8488046b6e7e80f2ab24143164c6be3f6a23423dd",
+  "termux-ui/src/main/java/com/termux/ui/activity/CollectionToolbar.java": "d7ab6c8c974544a8eb1c0efbd3a6fe1512f9cfe24c88039e88feef41d3383181",
+  "termux-ui/src/main/java/com/termux/ui/activity/LocalGamesActivity.java": "e4c95f9d958b1b50a7192a5bd7ea3d58126583bb86d8aeb8e3186f399d238907",
+  "termux-ui/src/main/java/com/termux/ui/desktop/activity/DesktopActivity.java": "0b4939f87d07484ba1ca1d5fa40ed7acc587e685544fb56d6544b561a04620f6",
+  "termux-ui/src/main/res/layout/view_ui_navigation.xml": "c9e70626c3b54fb0366c089beebbcd1994e74636abeccc452157c78340e2ae82",
+  "termux-ui/src/main/res/layout/activity_local_games.xml": "befa31564497f1a2c96a09d6cda6b593c103cf12a2e0e38c4c02a6c71b04b413",
+  "termux-ui/src/main/res/layout/activity_desktop.xml": "83e225e3a9502acac742b7bdf6fb5650ee5e323d7e485f27c0a17b7311f170f4",
+  "termux-ui/src/main/java/com/termux/ui/data/SettingsPage.java": "cb3ff7c99d730d111f8d7fe1e6d62c626fa683daf450006d3981d80a3476304c",
+  "termux-ui/src/main/java/com/termux/ui/activity/SettingsMenuBuilder.java": "69a45c123df0a679dff4e74b0b3ef390978114441263be04e588092b7291f57b",
+  "termux-ui/src/main/java/com/termux/ui/activity/BuiltInKeyboardSettingsMenu.java": "fe3f57f52e9ef98a85c4414fc99789eb76350f97da288ab3fcad7e6aee5f417f",
+  "termux-ui/src/main/java/com/termux/ui/activity/XServerSettings.java": "307ff2c6ef998677448f96e97ed998cce5156b0bfbfd1a5825231502d4cb9361",
+  "termux-ui/src/main/res/values/collection.xml": "1b7ab3b71e259d02bc0e4bc7d295749873353e5623466060adf6e2af3265e095",
+  "termux-ui/src/test/java/com/termux/ui/activity/CompactLandscapeLayoutTest.java": "687c395b7aa9a48f03f9832a4c1a9a090021674e060550e67389525f3c48873d"
+}

@@ -160,6 +160,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private IdeSymbolOutlinePanel symbolOutline;
     private IdePracticePanel practicePanel;
     private IdeAgentPanel agentPanel;
+    private IdeAgentHistoryPanel agentHistory;
     private Runnable cancelCodeNavigation;
     private enum PreferenceCategory {
         APPEARANCE(R.string.ide_preferences_appearance), GRADLE(R.string.ide_preferences_gradle),
@@ -495,6 +496,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         resumeIde();
     }
     private void resumeIde() {
+        if(agentPanel!=null)agentPanel.presented(session.agentTabSelected);
         languageSession.setPaused(false);
         if (!IdePreference.isEnabled(this)) { UiNavigation.openDestination(this, R.id.local_games_navigation_library); finish(); return; }
         automaticResumed = true;
@@ -507,6 +509,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if (runLogWindow != null) runLogWindow.setVisible(inWorkspace && !editorFullscreen && activeBottomPane == BottomPane.RUN);
     }
     @Override protected void onPause() {
+        if(agentPanel!=null)agentPanel.presented(false);
         if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null)linuxRunPanel.abandonPresentation();
         resetExitConfirmation();
         languageSession.setPaused(true);
@@ -529,7 +532,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if (projectTransferDialog != null) projectTransferDialog.dismiss();
         if (!isChangingConfigurations() && session.projectTransfer != null) session.projectTransfer.cancel();
         if (agentPanel != null) agentPanel.detach();
-        if (!isChangingConfigurations() && session.agent != null) { session.agent.close(); session.agent = null; }
+        if(agentHistory!=null)agentHistory.close();
+        if(session.agents!=null){session.agents.detach();if(!isChangingConfigurations()){session.agents.close();session.agents=null;}}
         resetExitConfirmation();
         if (appExitDialog != null) appExitDialog.dismiss();
         cancelAutomaticCompletionWakeup();
@@ -802,7 +806,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         configureAutomaticDiagnostics(); configureAutomaticCompletion(); configureAutomaticSignature();
     }
     private void startWorkspaceClose() {
-        if (session.agent != null) session.agent.close();
+        if (session.agents != null) session.agents.close();
         IdeProjectClose close = session.projectClose;
         if (close == null) return;
         if (close.state == IdeProjectClose.State.FAILED && close.hasCleanup()) {
@@ -828,6 +832,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if (runLogWindow != null) runLogWindow.close();
         final Context application = getApplicationContext();
         final List<IdeProjectClose.Cleanup> pending = new ArrayList<>(session.pendingCloseResources);
+        final Collection<IdeAgentClient> closingAgents=session.agents==null?Collections.emptyList():session.agents.clients();
         close.start(deadline -> {
             // Start all terminal stops before waiting for the service. Retry can collect fresh receipts.
             IdeTerminalSessions.Cleanup result = new IdeTerminalSessions.Cleanup();
@@ -843,6 +848,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             if (signature != null) waits.add(signature::awaitClosed);
             waits.add(logs);
             waits.addAll(pending);
+            for(IdeAgentClient client:closingAgents)waits.add(until->{if(!client.awaitClosed(TimeUnit.NANOSECONDS.toMillis(IdeProjectClose.remaining(until))))throw new TimeoutException("Agent 仍在停止");});
             for (ExecutorService panel : panels) waits.add(until -> {
                 if (!panel.awaitTermination(IdeProjectClose.remaining(until), TimeUnit.NANOSECONDS)) throw new TimeoutException();
             });
@@ -1231,7 +1237,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         captureDocument();
         IdeEditorSession.Document document = session.documents.get(path);
         if (document == null) return;
-        releaseEditor();
+        if(agentPanel!=null)agentPanel.presented(false);
+        releaseEditor();session.agentTabSelected=false;
         editing = new File(path); savedText = document.saved; session.active = path;
         editorHost.removeAllViews();
         editor = new IdeCodeEditor(this, editing.getName());
@@ -1526,7 +1533,8 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if (session.fileMutation != null) {
             releaseEditor(); editing = null; editorHost.removeAllViews();
             TextView progress = text(14); progress.setText(R.string.ide_file_working); editorHost.addView(progress); renderTabs();
-        } else if (session.active != null && session.documents.containsKey(session.active)) displayDocument(session.active);
+        } else if (session.agentTabSelected && Build.VERSION.SDK_INT>=26) displayAgentTab();
+        else if (session.active != null && session.documents.containsKey(session.active)) displayDocument(session.active);
         else { editorHost.removeAllViews(); TextView hint = text(14); hint.setText(R.string.ide_no_open_file); IdeHelp.label(hint, R.string.ide_select_file); editorHost.addView(hint); renderTabs(); }
         if (editor == null) {
             editorFullscreen = false;
@@ -1626,6 +1634,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     }
 
     private void restoreVisibleProjectPane() {
+        if(activePane==ProjectPane.AGENT&&Build.VERSION.SDK_INT>=26){try{ensureAgentWorkspace();showTool(ProjectPane.AGENT,agentHistory);}catch(Exception error){fail(error);}return;}
         if (!sidebarHidden && session.treeVisible && !editorFullscreen && activePane != null && projectPanes.get(activePane) == null)
             openTool(activePane);
     }
@@ -1652,6 +1661,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         View existing = projectPanes.get(pane);
         if (existing != null) {
             showTool(pane, existing);
+            if(pane==ProjectPane.AGENT)displayAgentTab();
             if (pane == ProjectPane.SEARCH) projectSearch.refresh();
             if (pane == ProjectPane.OUTLINE) symbolOutline.toolInstalled();
             if (pane == ProjectPane.PRACTICE && practicePanel != null) practicePanel.refresh();
@@ -1722,7 +1732,9 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
 
     private void clearProjectPanes() {
         if (agentPanel != null) { agentPanel.detach(); agentPanel = null; }
-        if (session.agent != null) { session.agent.close(); session.agent = null; }
+        if(agentHistory!=null){agentHistory.close();agentHistory=null;}
+        if(session.agents!=null){session.agents.close();session.agents=null;}
+        session.closeAgentTab();
         treeExpandAll = false; treeCollapsed = false; treeReveal = null;
         if (practicePanel != null) { practicePanel.close(); practicePanel = null; }
         if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null){linuxRunPanel.close();if(logDock!=null)logDock.content.removeView(linuxRunPanel);linuxRunPanel=null;}
@@ -1938,9 +1950,9 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
             case REDO:
                 return editable && editor.canRedo();
             case CLOSE_TAB:
-                return session.active != null;
+                return session.agentTabSelected || session.active != null;
             case CLOSE_OTHERS:
-                return session.active != null && session.documents.size() > 1;
+                return !session.agentTabSelected && session.active != null && session.documents.size() > 1;
             case CLOSE_ALL:
                 return !session.documents.isEmpty();
             case UNDO_REPLACEMENT:
@@ -2851,21 +2863,26 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                 + (entry.getValue().dirty() ? " •" : ""));
             tab.setContentDescription(dependency == null ? path : dependency.label()); tab.setSingleLine(); tab.setMaxWidth(dp(220));
             tab.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
-            if (path.equals(session.active)) {
+            if ((path.equals(session.active) && !session.agentTabSelected)) {
                 tab.setTypeface(null, Typeface.BOLD); tab.setBackgroundResource(R.color.local_games_selected_surface);
                 tab.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.local_games_primary_text));
             }
-            tab.setAlpha(path.equals(session.active) ? 1f : 0.65f);
+            tab.setAlpha((path.equals(session.active) && !session.agentTabSelected) ? 1f : 0.65f);
             tab.setOnClickListener(v -> { if (!busy) displayDocument(path); });
             tab.setOnLongClickListener(v -> { if (!busy) { displayDocument(path); fileTabMenu(tabs); } return true; });
             LinearLayout tabItem = new LinearLayout(this); tabItem.setGravity(Gravity.CENTER_VERTICAL);
-            tabItem.setBackgroundResource(path.equals(session.active) ? R.color.local_games_selected_surface : R.color.local_games_surface);
+            tabItem.setBackgroundResource((path.equals(session.active) && !session.agentTabSelected) ? R.color.local_games_selected_surface : R.color.local_games_surface);
             tabItem.addView(tab, new LinearLayout.LayoutParams(-2, dp(22)));
             TextView close = text(9); close.setText("×"); close.setGravity(Gravity.CENTER);
             close.setPadding(0, 0, 0, 0); close.setContentDescription(getString(R.string.ide_close_file, new File(path).getName()));
             close.setOnClickListener(v -> { if (!busy) { displayDocument(path); closeDocument(); } });
             tabItem.addView(close, new LinearLayout.LayoutParams(dp(22), dp(22)));
             tabs.addView(tabItem);
+        }
+        if(session.agentTabOpen){
+            LinearLayout item=new LinearLayout(this);item.setGravity(Gravity.CENTER_VERTICAL);item.setBackgroundResource(session.agentTabSelected?R.color.local_games_selected_surface:R.color.local_games_surface);
+            TextView tab=text(7);tab.setId(R.id.ide_agent_editor_tab);tab.setText(R.string.ide_agent);tab.setGravity(Gravity.CENTER_VERTICAL);tab.setPadding(dp(6),0,dp(6),0);tab.setAlpha(session.agentTabSelected?1f:.65f);tab.setOnClickListener(v->{if(!busy)displayAgentTab();});item.addView(tab,new LinearLayout.LayoutParams(-2,dp(22)));
+            TextView close=text(9);close.setId(R.id.ide_agent_close_tab);close.setText("×");close.setGravity(Gravity.CENTER);close.setContentDescription(getString(R.string.ide_close_tab));close.setOnClickListener(v->{if(!busy)closeAgentTab();});item.addView(close,new LinearLayout.LayoutParams(dp(22),dp(22)));tabs.addView(item);
         }
     }
     private void showReplacementDrafts() {
@@ -2886,6 +2903,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         } catch (IOException error) { fail(error); }
     }
     private void closeDocument() {
+        if(session.agentTabSelected){closeAgentTab();return;}
         if (session.active != null) closeDocuments(Collections.singletonList(session.active));
     }
     private void fileTabMenu(View anchor) {
@@ -3646,7 +3664,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         } catch (Exception e) { fail(e); }
         return false;
     }
-    private boolean agentRunning() { return Build.VERSION.SDK_INT >= 26 && session.agent != null && session.agent.running; }
+    private boolean agentRunning() { return Build.VERSION.SDK_INT >= 26 && session.agents != null && session.agents.running(); }
 
     private void updateAgentEditorState() {
         if (editor == null || busy) return;
@@ -3662,35 +3680,66 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     }
 
     @androidx.annotation.RequiresApi(26)
-    private void showAgent() {
-        try {
-            File project = currentProject();
-            if (project == null) return;
-            agentPanel = new IdeAgentPanel(this, new IdeAgentPanel.Host() {
-                @Override public IdeAgentClient client(boolean fresh) throws Exception {
-                    if (session.agent != null && (!project.equals(session.agent.project) || fresh || session.agent.closed())) {
-                        session.agent.close(); session.agent = null;
-                    }
-                    if (session.agent == null) session.agent = new IdeAgentClient(IdeActivity.this, project, fresh);
-                    bindAgentIdeTools(session.agent,project);return session.agent;
-                }
-                @Override public IdeAgentClient resume(String id) throws Exception {
-                    IdeAgentStore store=new IdeAgentStore(new File(getNoBackupFilesDir(),"ide-agent"),project);store.activate(id);
-                    if(session.agent!=null)session.agent.close();session.agent=new IdeAgentClient(IdeActivity.this,project);bindAgentIdeTools(session.agent,project);return session.agent;
-                }
-                @Override public void beforeSend(Runnable send) { save(send); }
-                @Override public IdeAgentKeysBar keyboard(EditText input,java.util.function.BooleanSupplier visible,java.util.function.Predicate<String> navigate){return new IdeAgentKeysBar(IdeActivity.this,pageHost,input,visible,imeController,navigate);}
-                @Override public void runningChanged() { updateAgentEditorState(); }
-                @Override public void finished() { refreshAgentFiles(project); }
-                @Override public String selection() {
-                    if (editor == null || editing == null) return "";
-                    int left = editor.getSelectionStart(), right = editor.getCursor().getRight();
-                    String code = editor.getText().toString();
-                    return "文件：" + editing.getName() + (right > left ? "\n```\n" + code.substring(left, Math.min(right, left + 12000)) + "\n```" : "");
-                }
-            }, ()->UiNavigation.openDestination(this,R.id.local_games_navigation_settings));
-            showTool(ProjectPane.AGENT, agentPanel);
-        } catch (Exception error) { fail(error); }
+    private void ensureAgentWorkspace() throws Exception {
+        File project=currentProject();if(project==null)throw new IOException("没有打开工程");
+        if(session.agents==null)session.agents=new IdeAgentWorkspace(this,project);
+        IdeAgentWorkspace agents=session.agents;
+        if(!project.equals(agents.project))throw new IOException("Agent 工程已变化");
+        agents.listen(new IdeAgentWorkspace.Listener(){
+            @Override public void changed(IdeAgentClient client){if(agentHistory!=null)agentHistory.changed(client);updateAgentEditorState();}
+            @Override public void finished(IdeAgentClient client){if(agentHistory!=null)agentHistory.refresh();refreshAgentFiles(project);}
+            @Override public void selectionChanged(){
+                if(isDestroyed())return;
+                try{if(agentPanel!=null)agentPanel.select(agents.current());if(agentHistory!=null)agentHistory.refresh();}catch(Exception error){fail(error);}
+            }
+        });
+        for(IdeAgentClient client:agents.clients())bindAgentIdeTools(client,project);
+        if(agentHistory==null)agentHistory=new IdeAgentHistoryPanel(this,agents,new IdeAgentHistoryPanel.Host(){
+            @Override public void renamed(){if(agentPanel!=null)agentPanel.changed();}
+            @Override public void open(String id){selectAgentConversation(id,false);}
+            @Override public void create(){selectAgentConversation(null,true);}
+            @Override public void deleted(String id){
+                if(agentHistory!=null)agentHistory.refresh();
+            }
+        });
+        if(agentPanel!=null)return;
+        agentPanel=new IdeAgentPanel(this,new IdeAgentPanel.Host(){
+            @Override public IdeAgentWorkspace workspace(){return agents;}
+            @Override public IdeAgentClient client(boolean fresh)throws Exception{IdeAgentClient client=fresh?agents.create():agents.current();bindAgentIdeTools(client,project);return client;}
+            @Override public IdeAgentClient resume(String id)throws Exception{IdeAgentClient client=agents.select(id);bindAgentIdeTools(client,project);return client;}
+            @Override public void conversationSelected(String id){if(agentHistory!=null)agentHistory.refresh();}
+            @Override public void beforeSend(Runnable send){save(send);}
+            @Override public IdeAgentKeysBar keyboard(EditText input,java.util.function.BooleanSupplier visible,java.util.function.Predicate<String> navigate){return new IdeAgentKeysBar(IdeActivity.this,pageHost,input,visible,imeController,navigate);}
+            @Override public void runningChanged(){updateAgentEditorState();}
+            @Override public void finished(){if(agentHistory!=null)agentHistory.refresh();refreshAgentFiles(project);}
+            @Override public String selection(){return session.agentSelection==null?"":session.agentSelection;}
+        },()->UiNavigation.openDestination(this,R.id.local_games_navigation_settings));
+    }
+    private void selectAgentConversation(String id,boolean fresh){
+        if(busy||session.projectClose!=null)return;
+        try{ensureAgentWorkspace();IdeAgentClient client=fresh?session.agents.create():session.agents.select(id);bindAgentIdeTools(client,currentProject());agentPanel.select(client);displayAgentTab();agentHistory.refresh();
+            if(getResources().getConfiguration().screenWidthDp<600){session.treeVisible=false;applySidebarVisibility();}
+        }catch(Exception error){fail(error);}
+    }
+    private void displayAgentTab(){
+        if(Build.VERSION.SDK_INT<26||editorHost==null)return;
+        try{
+            ensureAgentWorkspace();
+            if(editor!=null&&editing!=null){int left=editor.getSelectionStart(),right=editor.getCursor().getRight();String code=editor.getText().toString();session.agentSelection="文件："+editing.getName()+(right>left?"\n```\n"+code.substring(left,Math.min(right,left+12000))+"\n```":"");}
+            captureDocument();releaseEditor();editing=null;session.selectAgentTab();
+            if(agentPanel.getParent()!=editorHost){if(agentPanel.getParent() instanceof ViewGroup)((ViewGroup)agentPanel.getParent()).removeView(agentPanel);editorHost.removeAllViews();editorHost.addView(agentPanel,new FrameLayout.LayoutParams(-1,-1));}
+            agentPanel.presented(true);agentPanel.post(()->{if(agentPanel!=null&&session.agentTabSelected)agentPanel.presented(true);});renderTabs();
+        }catch(Exception error){fail(error);}
+    }
+    private void closeAgentTab(){
+        if(agentPanel!=null)agentPanel.presented(false);boolean selected=session.agentTabSelected;session.closeAgentTab();
+        if(!selected){renderTabs();return;}
+        if(session.active!=null&&session.documents.containsKey(session.active))displayDocument(session.active);
+        else{editorHost.removeAllViews();TextView hint=text(14);hint.setText(R.string.ide_no_open_file);editorHost.addView(hint);renderTabs();}
+    }
+    @androidx.annotation.RequiresApi(26)
+    private void showAgent(){
+        try{ensureAgentWorkspace();showTool(ProjectPane.AGENT,agentHistory);displayAgentTab();}catch(Exception error){fail(error);}
     }
 
     private void bindAgentIdeTools(IdeAgentClient client,File project){
@@ -3707,15 +3756,12 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                         if(text.length()>16000)text=text.substring(text.length()-16000);result.complete(new org.json.JSONObject().put("text",text));
                     }else if("screenshot".equals(action)){
                         if(owner.linuxRunPanel==null||!owner.linuxRunPanel.request().equals(args.getString("request")))throw new IOException("当前工程没有匹配的运行窗口");
-                        owner.editorFullscreen=false;owner.applyFullscreen();owner.showBottomPane(BottomPane.PROGRAM);
                         owner.linuxRunPanel.screenshot(args.getString("request"),args.optInt("max_edge",0),client,cancelled).whenComplete((image,error)->{
                             if(error!=null)result.completeExceptionally(error);
                             else owner.handler.post(()->{try{if(client.closed()||owner.isDestroyed()||!project.equals(owner.currentProject()))throw new IOException("工程已变化或 Agent 已停止");result.complete(image);}catch(Exception changed){result.completeExceptionally(changed);}});
                         });
                     }else if("input".equals(action)){
                         if(owner.linuxRunPanel==null)throw new IdeGuiToolError("run_unavailable","没有运行窗口","先 ide_status / ide_logs 检查运行");
-                        if(!owner.automaticResumed||!owner.hasWindowFocus())throw new IdeGuiToolError("window_unfocused","IDE 不在前台或窗口已失焦","回到 IDE 前台后重新截图；不会自动注入后台窗口");
-                        if(owner.activeBottomPane!=BottomPane.PROGRAM||owner.editorFullscreen)throw new IdeGuiToolError("panel_hidden","程序面板不可见","先 ide_screenshot 展开并重新观察");
                         owner.linuxRunPanel.input(args.getString("request"),args.getJSONObject("input"),client,()->{try{return cancelled.getAsBoolean()||client.closed()||owner.isDestroyed()||!owner.inWorkspace||!project.equals(owner.currentProject());}catch(Exception changed){return true;}})
                             .whenComplete((value,error)->{if(error!=null)result.completeExceptionally(error);else result.complete(value);});
                     }else if("logs".equals(action)){owner.showBottomPane(BottomPane.BUILD);result.complete(new org.json.JSONObject().put("shown",true));}
@@ -3738,7 +3784,15 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                         install.setClipData(android.content.ClipData.newRawUri(apk.getName(),uri));owner.startActivity(install);
                         result.complete(new org.json.JSONObject().put("installation_requested",true).put("requires_user_action",true));
                     }else throw new IOException("未知 IDE 界面操作");
-                }catch(Exception error){result.completeExceptionally(error);}
+                }catch(Exception error){
+                    // This catch only covers synchronous pre-dispatch guards. Never recast a
+                    // future failure after input as safe-to-repeat rejection.
+                    if("input".equals(action)&&error instanceof IdeGuiToolError&&owner.linuxRunPanel!=null) {
+                        owner.linuxRunPanel.recoverInput((IdeGuiToolError)error,args.optString("request"),client,
+                            ()->{try{return cancelled.getAsBoolean()||client.closed()||owner.isDestroyed()||!owner.inWorkspace||!project.equals(owner.currentProject());}catch(IOException changed){return true;}})
+                            .whenComplete((value,failure)->{if(failure!=null)result.completeExceptionally(failure);else result.complete(value);});
+                    }else result.completeExceptionally(error);
+                }
             });return result;
         });
     }
@@ -3774,7 +3828,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                 next.scroll = old.scroll; next.scrollX = old.scrollX;
                 session.documents.put(entry.getKey(), next);
             }
-            if (reload) displayDocument(active);
+            if (reload && !session.agentTabSelected) displayDocument(active);
             renderTabs(); renderTree(project); updateAgentEditorState();
         });
     }

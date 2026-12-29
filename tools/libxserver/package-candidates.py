@@ -24,11 +24,11 @@ for line in (config / 'baseline-packages.txt').read_text().splitlines():
     baselines[name] = path
 out = root / 'output'
 out.mkdir(exist_ok=True)
-manifest = {'release': 'libxserver-21.1.16-r12', 'published': False, 'protocol': 2,
+manifest = {'release': 'libxserver-21.1.16-r13', 'published': False, 'protocol': 3,
     'xserver_source': 'ebf4a76b8e0f24c69a820c1043dc11f9cb92c39b',
     'scope': 'Xlorie and termux-render rebuilt; unrelated Xorg binaries/data preserved from verified r9 package',
     'packages': []}
-for package, previous, version in [('xorg-server','21.1.16-9','21.1.16-12'),('termux-render','0.1.0-1','0.2.2')]:
+for package, previous, version in [('xorg-server','21.1.16-9','21.1.16-13'),('termux-render','0.1.0-1','0.3.0')]:
     target = root / 'packaging' / package
     if target.exists():
         raise SystemExit('Refusing to overwrite existing candidate packaging directory: ' + str(target))
@@ -39,7 +39,7 @@ for package, previous, version in [('xorg-server','21.1.16-9','21.1.16-12'),('te
         shutil.copy2(out / 'Xlorie', dest / 'bin/Xlorie')
         (dest / 'bin/Xlorie').chmod(0o755)
         (dest / 'share/libxserver').mkdir(parents=True, exist_ok=True)
-        (dest / 'share/libxserver/protocol-version').write_text('2\n')
+        (dest / 'share/libxserver/protocol-version').write_text('3\n')
     else:
         shutil.copy2(root / 'build-render/libtermux-render.so', dest / 'lib/libtermux-render.so')
         for name in ['termux-render-sample', 'termux-render-sample-cpp']:
@@ -48,7 +48,7 @@ for package, previous, version in [('xorg-server','21.1.16-9','21.1.16-12'),('te
             shutil.copy2(path, dest / 'include/termux/render' / path.name)
         shutil.copy2(root / 'build-render/termux-render.pc', dest / 'lib/pkgconfig/termux-render.pc')
         (dest / 'share/termux-render').mkdir(parents=True, exist_ok=True)
-        (dest / 'share/termux-render/protocol-version').write_text('2\n')
+        (dest / 'share/termux-render/protocol-version').write_text('3\n')
     strip = os.environ.get('NDK_BIN', '/home/builder/lib/android-ndk-r30/toolchains/llvm/prebuilt/linux-x86_64/bin') + '/llvm-strip'
     for name in (['bin/Xlorie'] if package == 'xorg-server' else ['lib/libtermux-render.so','bin/termux-render-sample','bin/termux-render-sample-cpp']):
         subprocess.run([strip, '--strip-unneeded', str(dest / name)], check=True)
@@ -57,8 +57,8 @@ for package, previous, version in [('xorg-server','21.1.16-9','21.1.16-12'),('te
     control = re.sub(r'^Version:.*$', 'Version: ' + version, control, flags=re.M)
     if package == 'xorg-server':
         match = re.search(r'^Depends: (.*)$', control, re.M)
-        depends = re.sub(r'termux-render(?: \([^)]*\))?', 'termux-render (>= 0.2.2)', match[1])
-        if 'termux-render' not in depends: depends += ', termux-render (>= 0.2.2)'
+        depends = re.sub(r'termux-render(?: \([^)]*\))?', 'termux-render (>= 0.3.0)', match[1])
+        if 'termux-render' not in depends: depends += ', termux-render (>= 0.3.0)'
         for dependency in ['libxdmcp', 'libandroid-stub (>= 30-3)']:
             if dependency.split()[0] not in depends: depends += ', ' + dependency
         control = control[:match.start()] + 'Depends: ' + depends + control[match.end():]

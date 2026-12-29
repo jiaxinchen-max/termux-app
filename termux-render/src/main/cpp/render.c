@@ -109,6 +109,7 @@ static const char *eventTypeName(uint8_t type) {
     case EVENT_STOP_RENDER: return "EVENT_STOP_RENDER";
     case EVENT_RENDERER_WAKEUP_COND: return "EVENT_RENDERER_WAKEUP_COND";
     case EVENT_GPU_COPY_DONE: return "EVENT_GPU_COPY_DONE";
+    case EVENT_ROOT_SNAPSHOT: return "EVENT_ROOT_SNAPSHOT";
     default: return "UNKNOWN";
     }
 }
@@ -150,6 +151,7 @@ static bool isKnownEventType(uint8_t type) {
     case EVENT_STOP_RENDER:
     case EVENT_RENDERER_WAKEUP_COND:
     case EVENT_GPU_COPY_DONE:
+    case EVENT_ROOT_SNAPSHOT:
         return true;
     default:
         return false;

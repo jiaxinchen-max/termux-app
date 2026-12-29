@@ -237,23 +237,23 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
         if(observingInput&&!observation){result.completeExceptionally(new IdeGuiToolError("input_busy","正在执行输入或观察回图","等待当前 ide_input 完成"));return result;}
         if(closed){result.completeExceptionally(new IdeGuiToolError("run_closed","运行窗口已关闭","先 ide_status / ide_logs 检查运行"));return result;}
         captures.add(result);result.whenComplete((value,error)->captures.remove(result));
-        // Allow the existing dock to finish layout before binding pixels to a geometry snapshot.
+        // Root captures are independent of the dock layout.
         int edge=maxEdge==0?frameEdge:maxEdge;
-        handler.postDelayed(()->{
+        handler.post(()->{
             if(cancelled.getAsBoolean()){result.completeExceptionally(new IdeGuiToolError("observation_cancelled","截图已取消","重新截图"));return;}
             captureScreenshot(expected,edge,owner,cancelled,result);
-        },100);
+        });
         return result;
     }
     private void captureScreenshot(String expected,int maxEdge,Object owner,java.util.function.BooleanSupplier cancelled,CompletableFuture<org.json.JSONObject> result) {
         if(result.isDone())return;
-        if(closed||!visible||!request.equals(expected)||isConsole()||display==null||!bound||!IdeLinuxSession.owns(request)){
-            result.completeExceptionally(new IdeGuiToolError(!visible?"panel_hidden":"run_unavailable","当前工程没有可操作的图形运行窗口；控制台请使用 ide_logs","先 ide_status / ide_logs 检查运行，再 ide_screenshot"));return;
+        if(closed||!request.equals(expected)||isConsole()||display==null||!bound||!IdeLinuxSession.owns(request)){
+            result.completeExceptionally(new IdeGuiToolError("run_unavailable","当前工程没有可操作的图形运行窗口；控制台请使用 ide_logs","先 ide_status / ide_logs 检查运行，再 ide_screenshot"));return;
         }
-        final X11SessionView.AutomationFrame frame;
-        try { frame=display.automationFrame(); }catch(Exception unavailable){result.completeExceptionally(unavailable);return;}
-        display.captureFrame(maxEdge).whenComplete((bitmap,error)->{
+        display.captureRootFrame(maxEdge,()->cancelled.getAsBoolean()||result.isDone()).whenComplete((capture,error)->{
             if(error!=null){result.completeExceptionally(error);return;}
+            android.graphics.Bitmap bitmap=capture.bitmap;
+            X11SessionView.AutomationFrame frame=capture.frame;
             try{encoder.execute(()->{
                 android.graphics.Bitmap current=bitmap;
                 try{
@@ -273,7 +273,7 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
                     for(int y=0;y<height;y++) {current.getPixels(pixels,0,width,0,y,width,1);row.asIntBuffer().put(pixels);digest.update(row.array());}
                     StringBuilder hex=new StringBuilder();for(byte b:digest.digest())hex.append(String.format(java.util.Locale.ROOT,"%02x",b&255));
                     String pixelDigest=width+"x"+height+":"+hex;
-                    org.json.JSONObject image=new org.json.JSONObject().put("project",project).put("request",request).put("scope","x11_presented_viewport")
+                    org.json.JSONObject image=new org.json.JSONObject().put("project",project).put("request",request).put("scope","x11_root")
                         .put("width",width).put("height",height).put("captured_at",System.currentTimeMillis())
                         .put("max_edge",Math.max(width,height)).put("pixel_digest",pixelDigest).put("coordinate_space","image_pixels")
                         .put("mime_type","image/jpeg").put("data",android.util.Base64.encodeToString(bytes.toByteArray(),android.util.Base64.NO_WRAP));
@@ -281,14 +281,12 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
                         try {
                             if(result.isDone())return;
                             if(cancelled.getAsBoolean())throw new IdeGuiToolError("observation_cancelled","截图已取消","重新截图");
-                            if(closed||!visible||!request.equals(expected)||!IdeLinuxSession.owns(request)||!frame.current())throw new IdeGuiToolError("viewport_changed","截图期间视口或运行已变化","重新 ide_screenshot，不沿用旧坐标");
+                            if(closed||!request.equals(expected)||!IdeLinuxSession.owns(request)||!frame.current())throw new IdeGuiToolError("geometry_changed","截图期间源几何或运行已变化","重新 ide_screenshot，不沿用旧坐标");
                             String id=java.util.UUID.randomUUID().toString();
-                            com.termux.x11.X11FrameGeometry g=frame.geometry;
-                            image.put("frame_id",id).put("viewport_revision",g.revision)
-                                .put("content_rect",new org.json.JSONObject().put("left",Math.max(0,g.left)*width/(double)g.width)
-                                    .put("top",Math.max(0,g.top)*height/(double)g.height)
-                                    .put("right",Math.min(g.width,g.left+g.drawWidth)*width/(double)g.width)
-                                    .put("bottom",Math.min(g.height,g.top+g.drawHeight)*height/(double)g.height));
+                            com.termux.x11.X11RootGeometry g=frame.geometry;
+                            image.put("frame_id",id).put("root_geometry_generation",g.generation)
+                                .put("x11_width",g.width).put("x11_height",g.height).put("cursor_included",false)
+                                .put("coordinate_mapping","floor((image_pixel + 0.5) * x11_size / image_size)");
                             lastFrame=frame;frameId=id;frameOwner=owner;frameWidth=width;frameHeight=height;
                             frameEdge=Math.max(256,Math.max(width,height));frameDigest=pixelDigest;result.complete(image);
                         }catch(Exception changed){result.completeExceptionally(changed);}
@@ -301,7 +299,6 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
     CompletableFuture<org.json.JSONObject> input(String expected,org.json.JSONObject args,Object owner,java.util.function.BooleanSupplier cancelled) throws Exception {
         if(observingInput)throw new IdeGuiToolError("input_busy","正在执行输入或观察回图","等待当前 ide_input 完成");
         if(cancelled.getAsBoolean())throw new IdeGuiToolError("input_cancelled","Agent 已停止","恢复会话后重新截图");
-        if(!visible)throw new IdeGuiToolError("panel_hidden","程序面板已隐藏","先 ide_screenshot 展开并重新观察");
         if(closed||!active||!request.equals(expected)||display==null||graphics==null||!bound||!IdeLinuxSession.owns(request))throw new IdeGuiToolError("run_unavailable","当前图形运行不可操作","先 ide_status / ide_logs 检查运行");
         if(frameOwner!=owner||frameId==null||!frameId.equals(args.optString("frame_id"))||lastFrame==null)throw new IdeGuiToolError("stale_frame","截图已失效或已消费","先 ide_screenshot，再按新图坐标操作");
         String invalid=lastFrame.invalidReason();
@@ -312,25 +309,39 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
         com.termux.x11.X11Automation lease;
         try {lease=display.beginAutomation(lastFrame);}
         catch(IllegalStateException busy){throw new IdeGuiToolError("input_busy",busy.getMessage(),"等人工或自动输入结束后重新截图");}
-        int edge=frameEdge;String baseline=frameDigest;
+        int edge=frameEdge;String baseline=frameDigest,inputFrameId=frameId;
         observingInput=true;
         frameId=null;lastFrame=null;frameOwner=null;
         IdeGuiInput.Sink sink=new IdeGuiInput.Sink(){
-            public boolean valid(){return !closed&&visible&&active&&IdeLinuxSession.owns(request)&&lease.valid();}
+            public boolean valid(){return !closed&&active&&IdeLinuxSession.owns(request)&&lease.valid();}
             public void move(float x,float y){lease.move(x,y);}public void button(int b,boolean down){lease.button(b,down);}
             public void scroll(float dx,float dy){lease.scroll(dx,dy);}public void touch(int a,int x,int y){lease.touch(a,x,y);}
             public void text(String text){lease.text(text);}public void key(int key,boolean down){lease.key(key,down);}
-            public void viewport(String mode,float dx,float dy){lease.close();graphics.agentViewport(mode,dx,dy);}
             public void close(){lease.close();}
         };
         return IdeGuiInput.run(new Handler(Looper.getMainLooper()),command,sink,cancelled)
             .thenCompose(action->{
-                try {action.put("project",project).put("request",request);}
+                try {action.put("project",project).put("request",request).put("input_frame_id",inputFrameId);}
                 catch(org.json.JSONException impossible){throw new CompletionException(impossible);}
                 return IdeGuiObservation.after(handler,action,baseline,
                     ()->screenshot(expected,edge,owner,cancelled,true),cancelled);
             })
             .whenComplete((value,error)->{observingInput=false;if(error!=null||value.has("screenshot_error")){frameId=null;lastFrame=null;frameOwner=null;}});
+    }
+    CompletableFuture<org.json.JSONObject> recoverInput(IdeGuiToolError refusal,String expected,Object owner,java.util.function.BooleanSupplier cancelled) {
+        CompletableFuture<org.json.JSONObject> result=new CompletableFuture<>();
+        final org.json.JSONObject rejected;
+        try {rejected=refusal.rejected();}catch(org.json.JSONException error){result.completeExceptionally(error);return result;}
+        if(cancelled.getAsBoolean()||observingInput||closed) {result.complete(rejected);return result;}
+        screenshot(expected,0,owner,cancelled).whenComplete((image,error)->{
+            try {
+                if(image!=null&&!cancelled.getAsBoolean()) {
+                    java.util.Iterator<String> keys=image.keys();while(keys.hasNext()){String key=keys.next();rejected.put(key,image.get(key));}
+                }else if(error!=null)rejected.put("screenshot_error",String.valueOf(IdeGuiToolError.cause(error).getMessage()));
+                result.complete(rejected);
+            }catch(Exception failed){result.completeExceptionally(failed);}
+        });
+        return result;
     }
     boolean isRunning() { return initializing || active; }
     void show(boolean shown) {

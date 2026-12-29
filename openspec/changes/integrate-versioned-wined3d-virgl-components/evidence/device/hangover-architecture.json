@@ -1,0 +1,33 @@
+{
+  "modules": [
+    {
+      "path": "files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/ntdll.dll",
+      "format": "PE",
+      "machine": "0xaa64"
+    },
+    {
+      "path": "files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/notepad.exe",
+      "format": "PE",
+      "machine": "0xaa64"
+    },
+    {
+      "path": "files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-unix/ntdll.so",
+      "format": "ELF",
+      "machine": "0xb7"
+    },
+    {
+      "path": "files/usr/var/lib/proot-distro/games-shared-rootfs/rootfs/usr/lib/wine/aarch64-windows/xinput1_3.dll",
+      "format": "PE",
+      "machine": "0xaa64"
+    },
+    {
+      "path": "files/front/wine/opengl-proot-verification/prefix-rootfs_proot/drive_c/windows/wine-bridge.exe",
+      "format": "PE",
+      "machine": "0x8664"
+    }
+  ],
+  "prefixNtdllSha256": "415693140959321a1ac119ab64ab9653efb0637692cdc00525f66d9d0ab67a57",
+  "runtimeNtdllSha256": "415693140959321a1ac119ab64ab9653efb0637692cdc00525f66d9d0ab67a57",
+  "actualAppDomain": "u:r:untrusted_app_27:s0:c190,c256,c512,c768",
+  "debugRunAsDomain": "u:r:runas_app:s0:c190,c256,c512,c768"
+}

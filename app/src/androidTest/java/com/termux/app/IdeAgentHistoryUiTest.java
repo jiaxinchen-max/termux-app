@@ -38,11 +38,8 @@ public class IdeAgentHistoryUiTest {
                 AtomicBoolean opened=new AtomicBoolean();long deadline=SystemClock.uptimeMillis()+10000;
                 while(!opened.get()&&SystemClock.uptimeMillis()<deadline){scenario.onActivity(a->{View v=description(a.getWindow().getDecorView(),"Agent");if(v!=null){v.performClick();opened.set(true);}});SystemClock.sleep(100);}assertTrue(opened.get());
                 awaitTranscript(scenario,"HISTORY_BETA");
-                scenario.onActivity(a->{
-                    a.findViewById(R.id.ide_agent_history).performClick();View panel=a.findViewById(R.id.ide_agent_panel);AlertDialog dialog=auxiliary(panel);ListView list=dialog.getListView();
-                    int selected=-1;for(int i=0;i<list.getAdapter().getCount();i++)if(list.getAdapter().getItem(i).toString().startsWith("Alpha\n"))selected=i;assertTrue(selected>=0);
-                    list.performItemClick(list.getAdapter().getView(selected,null,list),selected,selected);
-                });
+                awaitRow(scenario,"Alpha");
+                scenario.onActivity(a->description(a.findViewById(R.id.ide_agent_history_list),"Alpha").performClick());
                 awaitTranscript(scenario,"HISTORY_ALPHA");
                 scenario.onActivity(a->{View panel=a.findViewById(R.id.ide_agent_panel);AlertDialog dialog;
                     invoke(panel,"memory",new Class[]{boolean.class},false);dialog=auxiliary(panel);EditText memory=dialog.findViewById(R.id.ide_agent_memory_input);assertEquals("existing project fact",memory.getText().toString());
@@ -50,15 +47,14 @@ public class IdeAgentHistoryUiTest {
                 });
                 assertEquals("edited project fact",store.memory(false));scenario.recreate();
                 awaitTranscript(scenario,"HISTORY_ALPHA");
-                scenario.onActivity(a->{
-                    View panel=a.findViewById(R.id.ide_agent_panel);invoke(panel,"delete",new Class[]{String.class},alpha);auxiliary(panel).getButton(AlertDialog.BUTTON_POSITIVE).performClick();});
+                // Delete through the retained workspace, then verify the permanent history list.
+                scenario.onActivity(a->{try{
+                    Field f=com.termux.ui.activity.IdeActivity.class.getDeclaredField("session");f.setAccessible(true);
+                    com.termux.ui.ide.IdeEditorSession session=(com.termux.ui.ide.IdeEditorSession)f.get(a);session.agents.delete(alpha);
+                }catch(Exception e){throw new RuntimeException(e);}});
                 deadline=SystemClock.uptimeMillis()+15000;while(store.list().size()!=1&&SystemClock.uptimeMillis()<deadline)SystemClock.sleep(100);assertEquals(1,store.list().size());assertEquals(beta,store.list().get(0).id);
                 assertTrue(new File(project,"source.txt").isFile());assertEquals("edited project fact",store.memory(false));
-                AtomicBoolean historyReady=new AtomicBoolean();deadline=SystemClock.uptimeMillis()+5000;
-                while(!historyReady.get()&&SystemClock.uptimeMillis()<deadline){scenario.onActivity(a->{
-                    View panel=a.findViewById(R.id.ide_agent_panel);try{Field f=panel.getClass().getDeclaredField("deleting");f.setAccessible(true);if((boolean)f.get(panel))return;}catch(Exception e){throw new RuntimeException(e);}
-                    a.findViewById(R.id.ide_agent_history).performClick();AlertDialog dialog=auxiliary(panel);assertNotNull(dialog.getListView());assertEquals(1,dialog.getListView().getAdapter().getCount());historyReady.set(true);
-                });SystemClock.sleep(100);}assertTrue(historyReady.get());
+                awaitRow(scenario,"Beta");
                 InstrumentationRegistry.getInstrumentation().waitForIdleSync();SystemClock.sleep(400);
                 android.graphics.Bitmap shot=InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
                 try(OutputStream out=new FileOutputStream(new File(app.getExternalFilesDir(null),"ide-agent-history.png"))){shot.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);}finally{shot.recycle();}
@@ -69,9 +65,10 @@ public class IdeAgentHistoryUiTest {
             workspace.deleteTree(project);IdeAgentMemoryDeviceTest.remove(store.projectDirectory.toPath());
         }
     }
+    private static void awaitRow(ActivityScenario<IdeWorkspaceActivity> scenario,String title){AtomicBoolean ready=new AtomicBoolean();long end=SystemClock.uptimeMillis()+6000;while(!ready.get()&&SystemClock.uptimeMillis()<end){scenario.onActivity(a->ready.set(description(a.findViewById(R.id.ide_agent_history_list),title)!=null));SystemClock.sleep(50);}assertTrue("Missing history row "+title,ready.get());}
     private static boolean containsMessage(View view,String expected){if(view instanceof TextView&&((TextView)view).getText().toString().contains(expected))return true;if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++)if(containsMessage(group.getChildAt(i),expected))return true;}return false;}
     private static void awaitTranscript(ActivityScenario<IdeWorkspaceActivity> scenario,String expected){AtomicBoolean ready=new AtomicBoolean();long end=SystemClock.uptimeMillis()+5000;while(!ready.get()&&SystemClock.uptimeMillis()<end){scenario.onActivity(a->{ready.set(containsMessage(a.findViewById(R.id.ide_agent_transcript),expected));});if(!ready.get())SystemClock.sleep(50);}assertTrue("Missing rendered history "+expected,ready.get());}
     private static AlertDialog auxiliary(View panel){try{Field f=panel.getClass().getDeclaredField("auxiliary");f.setAccessible(true);return (AlertDialog)f.get(panel);}catch(Exception e){throw new RuntimeException(e);}}
     private static void invoke(View target,String name,Class[] types,Object... args){try{Method m=target.getClass().getDeclaredMethod(name,types);m.setAccessible(true);m.invoke(target,args);}catch(Exception e){throw new RuntimeException(e);}}
-    private static View description(View view,String value){if(view.getContentDescription()!=null&&value.contentEquals(view.getContentDescription()))return view;if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){View found=description(g.getChildAt(i),value);if(found!=null)return found;}}return null;}
+    private static View description(View view,String value){if(view==null)return null;if(view.getContentDescription()!=null&&value.contentEquals(view.getContentDescription()))return view;if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){View found=description(g.getChildAt(i),value);if(found!=null)return found;}}return null;}
 }
