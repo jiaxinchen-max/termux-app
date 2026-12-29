@@ -687,9 +687,9 @@ public final class IdeBuildService extends Service {
             IdeLinuxBuild.Runner runner, String taskId) throws Exception {
         File directory = new File(taskDirectory, "x11");
         List<String> command;
-        if (backend == XServerBackendType.XLORIE_EXTERNAL) {
+        if (backend == XServerBackendType.LIBXSERVER_EXTERNAL) {
             if (servers.isInstalled(backend)) return;
-            RuntimeSetupRequest installer = servers.stageXlorieInstaller(taskId, directory);
+            RuntimeSetupRequest installer = servers.stageLibxserverInstaller(taskId, directory);
             command = Arrays.asList(bash, installer.getScriptPath(), installer.getSpecPath());
         } else {
             File script = new LaunchScriptInstaller(this, new GameStoragePaths(getFilesDir())).installX11BridgeInstaller(directory);
@@ -702,7 +702,7 @@ public final class IdeBuildService extends Service {
     }
 
     private static String backendLabel(XServerBackendType backend) {
-        return backend == XServerBackendType.XLORIE_EXTERNAL ? "Xlorie" : "Termux:X11";
+        return backend == XServerBackendType.LIBXSERVER_EXTERNAL ? "libxserver" : "Termux:X11";
     }
 
     private void programStarted(Properties state) throws Exception {

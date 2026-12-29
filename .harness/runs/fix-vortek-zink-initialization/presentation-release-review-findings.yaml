@@ -1,0 +1,16 @@
+schema: review_findings_v1
+change_id: fix-vortek-zink-initialization
+review_type: DirectReleaseSelfReview_NotIndependent
+verdict: Published_ApkVerifiedAndDelivered_PendingDeviceGameAcceptance
+findings: []
+reviewed:
+  - 新版本ID、构建元数据、客户端标记、Java及Shell契约、菜单与组件目录一致。
+  - 两个独立发布不覆盖既有归档，完整源码配方和许可证随包公开，附件匿名完整下载核验。
+  - 两份组件目录原子更新，其他组件条目保持不变；APK正式索引使用已发布URL、大小和散列。
+  - 桌面及XServer安装清单同时更新归档散列和实际载荷散列，不仅替换版本字符串。
+  - APK本地构建，签名匹配、无testOnly、原生Build ID与当前构建一致，ZIP完整且无条目增删。
+limitations:
+  - 额外桌面总脚本夹具没有提供当前音频服务所需的私有Python及py文件，检查失败，未声明通过。
+  - 用户自行安装；真实GLX、游戏画面、退出重启、PRoot与Hangover以及Mali均尚待验证。
+  - 严格Harness脚本与OpenSpec CLI缺失，无独立审查者，不声明strict-run通过。
+  - App仓库未提交推送，既有未提交改动和dirty子模块保留。

@@ -45,6 +45,29 @@ public final class LorieViewRuntimeRegistry {
     }
 
     @Keep
+    static void dispatchServerEvent(int kind, byte[] payload, long generation) {
+        LorieViewRuntimeController controller = current();
+        LorieView view = controller == null ? null : controller.getLorieView();
+        if (view == null) return;
+        view.post(() -> {
+            if (!isCurrent(controller) || generation != LorieView.serverEventGeneration()) return;
+            switch (kind) {
+                case 0:
+                    view.setClipboardText(new String(payload, java.nio.charset.StandardCharsets.UTF_8));
+                    break;
+                case 1:
+                    view.requestClipboard();
+                    break;
+                case 2:
+                    view.resetIme();
+                    break;
+                default:
+                    break;
+            }
+        });
+    }
+
+    @Keep
     void clientConnectedStateChanged() {
         LorieViewRuntimeController controller = current();
         if (controller != null) controller.clientConnectedStateChanged();

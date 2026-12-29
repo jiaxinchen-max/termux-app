@@ -23,7 +23,7 @@ public class SessionOpenPolicyTest {
 
     @Test
     public void xlorieOpensBeforeTheServerStarts() {
-        XServerBackendType b = XServerBackendType.XLORIE_EXTERNAL;
+        XServerBackendType b = XServerBackendType.LIBXSERVER_EXTERNAL;
         assertFalse(SessionOpenPolicy.shouldOpen(b, LaunchStage.PRECHECK, LIVE));
         assertTrue(SessionOpenPolicy.shouldOpen(b, LaunchStage.PREPARING_PREFIX, LIVE));
         assertTrue(SessionOpenPolicy.shouldOpen(b, LaunchStage.STARTING_DISPLAY, LIVE));
@@ -33,7 +33,7 @@ public class SessionOpenPolicyTest {
 
     @Test
     public void terminalTasksNeverOpen() {
-        assertFalse(SessionOpenPolicy.shouldOpen(XServerBackendType.XLORIE_EXTERNAL,
+        assertFalse(SessionOpenPolicy.shouldOpen(XServerBackendType.LIBXSERVER_EXTERNAL,
             LaunchStage.STARTING_DISPLAY, LaunchTaskState.FAILED));
     }
 }

@@ -1,0 +1,23 @@
+schema: review_findings_v1
+change_id: fix-vortek-zink-initialization
+review_type: PreCommitDirectSelfReview
+independent_review: false
+authorization: User_推送代码_2026-12-29
+verdict: ReadyForAuthorizedCommitAndPush_WithRecordedLimits
+open_must_fix: 0
+findings: []
+reviewed:
+  - 三组相关OpenSpec与已有逐阶段自审和构建、发布、真机验证记录已核对。
+  - 当前83项App运行资源与已安装验收的r4 APK逐字节一致；当前原生库散列与发布证据一致。
+  - glibc两套XServer及Hangover的真实游戏画面通过；不把PRoot窗口和Turnip片头扩大为完整游戏验收。
+  - 正式索引和XServer包清单指向已发布r4、r12、termux-render0.2.2；源码、头文件、配方及聚焦测试完整纳入。
+  - 远端master-x11-submodule-tmp与本地提交基线31965649c1374ad85d874985b6b6cf322b678813一致，可快进推送。
+  - 源码git diff --check通过（排除需保留上下文空白的.patch归档）；待提交文件未检出GitHub token或私钥格式；不提交子模块、缓存和无关历史原始日志。
+known_nonblocking_findings:
+  - P2: XServer设置页已安装外置后端没有更新入口，详见presentation-device-review-findings.yaml。
+  - P2: 程序库移除后遗留profile，与确认文案不符，详见presentation-device-review-findings.yaml。
+limitations:
+  - 本次为直接自审，不是独立审查。
+  - PRoot Wine真实游戏、Mali及完整矩阵和长期性能未验收；Turnip6.5加DXVK2.7.1在本机shaderInt64检查失败。
+  - 全桌面脚本的额外音频夹具检查曾失败，聚焦检查与App构建结果详见presentation-publication-evidence.json。
+  - 仓库缺少Harness严格门禁，strict-run未执行；产品一致性及最终验收仍Pending，未归档。

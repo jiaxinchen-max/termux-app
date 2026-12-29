@@ -525,7 +525,7 @@ grep -n 'run apt install .*\$DEB_PATHS xfce4' "$ASSETS/desktop_install.sh" \
 # The Xlorie xorg-server is held (apt-mark hold) so `pkg upgrade` cannot replace it; a second desktop
 # install must still be able to change it to the pinned build, or apt refuses with "Held packages
 # were changed and -y was used without --allow-change-held-packages".
-for script in desktop_install.sh xlorie_install.sh; do
+for script in desktop_install.sh libxserver_install.sh; do
     grep -n 'apt install -y .*--allow-downgrades' "$ASSETS/$script" | grep -v -- '--allow-change-held-packages' \
         && fail "$script has an apt install of the pinned debs that a held xorg-server would block"
 done

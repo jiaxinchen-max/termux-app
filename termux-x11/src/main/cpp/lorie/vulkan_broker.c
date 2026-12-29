@@ -136,6 +136,15 @@ static struct VulkanBrokerState broker = {
     .listener = -1,
 };
 
+static const LorieWindowProvider *windowProvider;
+bool vulkanBrokerSetWindowProvider(const LorieWindowProvider *provider) {
+    pthread_mutex_lock(&broker.lock);
+    bool ok = !broker.running && !broker.stopping && !broker.clientCount;
+    if (ok) windowProvider = provider;
+    pthread_mutex_unlock(&broker.lock);
+    return ok;
+}
+
 static bool writeAll(int fd, const void *data, size_t length) {
     const uint8_t *cursor = data;
     while (length > 0) {
@@ -803,7 +812,21 @@ bool vulkanBrokerStart(const char *socketPath) {
 
     struct sockaddr_un address = { .sun_family = AF_UNIX };
     snprintf(address.sun_path, sizeof(address.sun_path), "%s", socketPath);
-    unlink(address.sun_path);
+    struct stat existing;
+    if (lstat(address.sun_path, &existing) == 0) {
+        int probe = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
+        int result = probe >= 0 ? connect(probe, (const struct sockaddr *)&address, sizeof(address)) : -1;
+        int connectError = errno;
+        if (probe >= 0) close(probe);
+        if (!S_ISSOCK(existing.st_mode) || existing.st_uid != getuid() || result == 0 ||
+            (connectError != ECONNREFUSED && connectError != ENOENT)) {
+            BROKER_LOG(ERROR, "Refusing to replace a live or unowned Vulkan broker socket");
+            close(listener); pthread_mutex_unlock(&broker.lock); return false;
+        }
+        if (unlink(address.sun_path) != 0 && errno != ENOENT) {
+            close(listener); pthread_mutex_unlock(&broker.lock); return false;
+        }
+    }
     if (bind(listener, (const struct sockaddr *) &address, sizeof(address)) != 0 ||
         chmod(address.sun_path, S_IRUSR | S_IWUSR) != 0 ||
         listen(listener, 8) != 0) {
@@ -885,15 +908,18 @@ bool vulkanBrokerAcquireWindowBuffer(uint32_t windowId, bool bgra8888,
                                      AHardwareBuffer **outBuffer,
                                      uint32_t *outWidth, uint32_t *outHeight) {
     if (!vulkanBrokerIsRunning()) return false;
-    return acquireWindowBuffer((XID) windowId, bgra8888, outBuffer, outWidth, outHeight);
+    return windowProvider ? windowProvider->acquire(windowId, bgra8888, outBuffer, outWidth, outHeight)
+        : acquireWindowBuffer((XID) windowId, bgra8888, outBuffer, outWidth, outHeight);
 }
 
 bool vulkanBrokerGetWindowSize(uint32_t windowId, uint32_t *outWidth, uint32_t *outHeight) {
     if (!vulkanBrokerIsRunning()) return false;
-    return getWindowSize((XID) windowId, outWidth, outHeight);
+    return windowProvider ? windowProvider->size(windowId, outWidth, outHeight)
+        : getWindowSize((XID) windowId, outWidth, outHeight);
 }
 
 void vulkanBrokerReleaseWindowBuffer(AHardwareBuffer *buffer) {
+    if (windowProvider) { windowProvider->release(buffer); return; }
     struct BrokerWindowBuffer *record = NULL;
     bool destroy = false;
     bool alreadyReleased = false;
@@ -929,10 +955,11 @@ void vulkanBrokerReleaseWindowBuffer(AHardwareBuffer *buffer) {
     }
 }
 
-void vulkanBrokerNotifyWindowContent(uint32_t windowId, AHardwareBuffer *buffer) {
+int vulkanBrokerNotifyWindowContent(uint32_t windowId, AHardwareBuffer *buffer) {
+    if (windowProvider) return windowProvider->present(windowId, buffer);
     struct BrokerWindowBuffer *record;
-    if (!vulkanBrokerIsRunning()) return;
-    if (!buffer) return;
+    if (!vulkanBrokerIsRunning()) return -EPIPE;
+    if (!buffer) return -EINVAL;
 
     pthread_mutex_lock(&broker.lock);
     for (record = broker.windowBuffers; record; record = record->next) {
@@ -944,27 +971,30 @@ void vulkanBrokerNotifyWindowContent(uint32_t windowId, AHardwareBuffer *buffer)
     pthread_mutex_unlock(&broker.lock);
     if (!record) {
         BROKER_LOG(WARN, "Present for unknown Vulkan window buffer %p", buffer);
-        return;
+        return -ENOENT;
     }
 
     struct WindowContentRequest *request = calloc(1, sizeof(*request));
-    if (!request) {
-        bool destroy = false;
-        pthread_mutex_lock(&broker.lock);
-        if (record->presentRefs > 0) record->presentRefs--;
-        if (record->released && record->presentRefs == 0) {
-            unlinkWindowBufferLocked(record);
-            destroy = true;
+    if (request) {
+        request->windowId = (XID) windowId;
+        request->record = record;
+        if (QueueWorkProc(notifyWindowContentOnXorgThread, NULL, request)) {
+            lorieWakeServer();
+            return 0;
         }
-        pthread_mutex_unlock(&broker.lock);
-        if (destroy) {
-            destroyWindowBuffer(record->lorieBuffer);
-            free(record);
-        }
-        return;
+        free(request);
     }
-    request->windowId = (XID) windowId;
-    request->record = record;
-    QueueWorkProc(notifyWindowContentOnXorgThread, NULL, request);
-    lorieWakeServer();
+    bool destroy = false;
+    pthread_mutex_lock(&broker.lock);
+    if (record->presentRefs > 0) record->presentRefs--;
+    if (record->released && record->presentRefs == 0) {
+        unlinkWindowBufferLocked(record);
+        destroy = true;
+    }
+    pthread_mutex_unlock(&broker.lock);
+    if (destroy) {
+        destroyWindowBuffer(record->lorieBuffer);
+        free(record);
+    }
+    return -ENOMEM;
 }

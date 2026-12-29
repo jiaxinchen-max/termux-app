@@ -41,7 +41,8 @@ from The Open Group.
 #define XI_PEN	"TERMUX-X11 PEN"
 #define XI_ERASER	"TERMUX-X11 ERASER"
 
-__unused DeviceIntPtr lorieMouse, lorieTouch, lorieKeyboard, loriePen, lorieEraser;
+__unused DeviceIntPtr lorieMouse, lorieTouch, lorieKeyboard;
+extern DeviceIntPtr loriePen, lorieEraser;
 
 void
 ProcessInputEvents(void) {
@@ -184,88 +185,6 @@ lorieTouchProc(DeviceIntPtr device, int what) {
 #undef NTOUCHPOINTS
 }
 
-static int
-lorieStylusProc(DeviceIntPtr device, int what) {
-#define NBUTTONS 3
-#define NAXES 6
-    Atom btn_labels[NBUTTONS] = { 0 };
-    Atom axes_labels[NAXES] = { 0 };
-    BYTE map[NBUTTONS + 1] = { 0 };
-    int i;
-
-    switch (what) {
-        case DEVICE_INIT:
-            device->public.on = FALSE;
-
-            for (i = 1; i <= NBUTTONS; i++)
-                map[i] = i;
-
-            axes_labels[0] = XIGetKnownProperty(AXIS_LABEL_PROP_ABS_X);
-            axes_labels[1] = XIGetKnownProperty(AXIS_LABEL_PROP_ABS_Y);
-            axes_labels[2] = XIGetKnownProperty(AXIS_LABEL_PROP_ABS_PRESSURE);
-            axes_labels[3] = XIGetKnownProperty(AXIS_LABEL_PROP_ABS_TILT_X);
-            axes_labels[4] = XIGetKnownProperty(AXIS_LABEL_PROP_ABS_TILT_Y);
-            axes_labels[5] = XIGetKnownProperty(AXIS_LABEL_PROP_ABS_WHEEL);
-
-            /* Valuators - match the xf86-input-wacom ranges */
-            if (!InitValuatorClassDeviceStruct(device, NAXES, axes_labels, GetMotionHistorySize(), Absolute)
-                || !InitValuatorAxisStruct(device, 0, axes_labels[0], 0, 0x3FFFF, 10000, 0, 10000, Absolute)
-                || !InitValuatorAxisStruct(device, 1, axes_labels[1], 0, 0x3FFFF, 10000, 0, 10000, Absolute)
-                || !InitValuatorAxisStruct(device, 2, axes_labels[2], 0, 0xFFFF, 1, 0, 1, Absolute) // pressure
-                || !InitValuatorAxisStruct(device, 3, axes_labels[3], -64, 63, 57, 0, 57, Absolute) // tilt x
-                || !InitValuatorAxisStruct(device, 4, axes_labels[4], -64, 63, 57, 0, 57, Absolute) // tilt y
-                || !InitValuatorAxisStruct(device, 5, axes_labels[5], -900, 899, 1, 0, 1, Absolute) // abs wheel (airbrush) or rotation (artpen)
-                || !InitPtrFeedbackClassDeviceStruct(device, (PtrCtrlProcPtr) NoopDDA)
-                || !InitButtonClassDeviceStruct(device, NBUTTONS, btn_labels, map))
-                return BadValue;
-
-            return Success;
-
-        case DEVICE_ON:
-            device->public.on = TRUE;
-            return Success;
-
-        case DEVICE_OFF:
-        case DEVICE_CLOSE:
-            device->public.on = FALSE;
-            return Success;
-    }
-
-    return BadMatch;
-#undef NAXES
-#undef NBUTTONS
-}
-
-void
-lorieSetStylusEnabled(Bool enabled) {
-    __android_log_print(ANDROID_LOG_DEBUG, "LorieNative", "Requested stylus: %d, current loriePen %p, current lorieEraser %p\n", enabled, loriePen, lorieEraser);
-    if (enabled) {
-        if (loriePen == NULL) {
-            loriePen = AddInputDevice(serverClient, lorieStylusProc, TRUE);
-            AssignTypeAndName(loriePen, MakeAtom(XI_PEN, sizeof(XI_PEN) - 1, TRUE), "Lorie pen");
-            ActivateDevice(loriePen, FALSE);
-            EnableDevice(loriePen, TRUE);
-            AttachDevice(NULL, loriePen, inputInfo.pointer);
-        }
-        if (lorieEraser == NULL) {
-            lorieEraser = AddInputDevice(serverClient, lorieStylusProc, TRUE);
-            AssignTypeAndName(lorieEraser, MakeAtom(XI_ERASER, sizeof(XI_ERASER) - 1, TRUE), "Lorie eraser");
-            ActivateDevice(lorieEraser, FALSE);
-            EnableDevice(lorieEraser, TRUE);
-            AttachDevice(NULL, lorieEraser, inputInfo.pointer);
-        }
-    } else {
-        if (loriePen != NULL) {
-            RemoveDevice(loriePen, TRUE);
-            loriePen = NULL;
-        }
-        if (lorieEraser != NULL) {
-            RemoveDevice(lorieEraser, TRUE);
-            lorieEraser = NULL;
-        }
-    }
-}
-
 void
 InitInput(__unused int argc, __unused char *argv[]) {
     lorieMouse = AddInputDevice(serverClient, lorieMouseProc, TRUE);
@@ -295,5 +214,6 @@ InitInput(__unused int argc, __unused char *argv[]) {
 
 void
 CloseInput(void) {
+    lorieResetStylus();
     mieqFini();
 }

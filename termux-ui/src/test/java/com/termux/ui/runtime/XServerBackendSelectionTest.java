@@ -45,10 +45,10 @@ public class XServerBackendSelectionTest {
 
     @Test
     public void persistsTheChoiceAndFlipsBack() throws Exception {
-        XServerBackendSelection.write(paths(), XServerBackendType.XLORIE_EXTERNAL);
-        assertEquals(XServerBackendType.XLORIE_EXTERNAL, XServerBackendSelection.read(paths()));
-        assertEquals("xlorie", XServerBackendSelection.hostCapabilityId(paths()));
-        assertEquals("xlorie\n", new String(java.nio.file.Files.readAllBytes(
+        XServerBackendSelection.write(paths(), XServerBackendType.LIBXSERVER_EXTERNAL);
+        assertEquals(XServerBackendType.LIBXSERVER_EXTERNAL, XServerBackendSelection.read(paths()));
+        assertEquals("libxserver", XServerBackendSelection.hostCapabilityId(paths()));
+        assertEquals("libxserver\n", new String(java.nio.file.Files.readAllBytes(
             paths().getXServerBackendMarker().toPath())));
 
         XServerBackendSelection.write(paths(), XServerBackendType.LEGACY_IN_PROCESS);
@@ -57,21 +57,21 @@ public class XServerBackendSelectionTest {
     }
 
     @Test
-    public void unknownOrOversizedMarkerMeansLegacy() throws Exception {
-        writeMarker("wayland\n");
-        assertEquals(XServerBackendType.LEGACY_IN_PROCESS, XServerBackendSelection.read(paths()));
-        writeMarker("");
-        assertEquals(XServerBackendType.LEGACY_IN_PROCESS, XServerBackendSelection.read(paths()));
-        StringBuilder huge = new StringBuilder();
-        for (int i = 0; i < 100; i++) huge.append("xlorie");
-        writeMarker(huge.toString());
-        assertEquals(XServerBackendType.LEGACY_IN_PROCESS, XServerBackendSelection.read(paths()));
+    public void invalidSelectionIsRejectedWithoutChangingBackend() throws Exception {
+        for (String value : new String[]{"wayland\n", "", "xlorie\n"}) {
+            writeMarker(value);
+            org.junit.Assert.assertThrows(IllegalArgumentException.class,
+                () -> XServerBackendSelection.read(paths()));
+        }
+        writeMarker(new String(new char[65]).replace('\0', 'x'));
+        org.junit.Assert.assertThrows(IllegalStateException.class,
+            () -> XServerBackendSelection.read(paths()));
     }
 
     @Test
     public void markerIsTolerantOfSurroundingWhitespace() throws Exception {
-        writeMarker("  xlorie \n");
-        assertEquals(XServerBackendType.XLORIE_EXTERNAL, XServerBackendSelection.read(paths()));
+        writeMarker("  libxserver \n");
+        assertEquals(XServerBackendType.LIBXSERVER_EXTERNAL, XServerBackendSelection.read(paths()));
     }
 
     @Test
@@ -87,14 +87,14 @@ public class XServerBackendSelectionTest {
 
         Set<String> legacyGlibc = new GlibcTermuxBoxBackend().requiredHostCapabilityIds(glibc, paths());
         Set<String> legacyRootfs = new RootfsProotBackend().requiredHostCapabilityIds(rootfs, paths());
-        assertTrue(legacyGlibc.contains("termux-x11") && !legacyGlibc.contains("xlorie"));
-        assertTrue(legacyRootfs.contains("termux-x11") && !legacyRootfs.contains("xlorie"));
+        assertTrue(legacyGlibc.contains("termux-x11") && !legacyGlibc.contains("libxserver"));
+        assertTrue(legacyRootfs.contains("termux-x11") && !legacyRootfs.contains("libxserver"));
 
-        XServerBackendSelection.write(paths(), XServerBackendType.XLORIE_EXTERNAL);
+        XServerBackendSelection.write(paths(), XServerBackendType.LIBXSERVER_EXTERNAL);
         Set<String> xlorieGlibc = new GlibcTermuxBoxBackend().requiredHostCapabilityIds(glibc, paths());
         Set<String> xlorieRootfs = new RootfsProotBackend().requiredHostCapabilityIds(rootfs, paths());
-        assertTrue(xlorieGlibc.contains("xlorie") && !xlorieGlibc.contains("termux-x11"));
-        assertTrue(xlorieRootfs.contains("xlorie") && !xlorieRootfs.contains("termux-x11"));
+        assertTrue(xlorieGlibc.contains("libxserver") && !xlorieGlibc.contains("termux-x11"));
+        assertTrue(xlorieRootfs.contains("libxserver") && !xlorieRootfs.contains("termux-x11"));
         // Everything else a launch needs is unchanged by the choice.
         assertTrue(xlorieGlibc.contains("termux-glibc"));
         assertTrue(xlorieRootfs.contains("proot"));

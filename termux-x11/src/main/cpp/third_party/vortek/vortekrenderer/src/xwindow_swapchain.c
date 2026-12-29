@@ -2,13 +2,20 @@
 #include "vulkan_helper.h"
 
 #include <android/log.h>
+#include <errno.h>
+#include "../../../../../../../../termux-render/src/main/cpp/include/vortek_perf.h"
 
 #define VORTEK_SWAPCHAIN_LOG(priority, ...) \
     __android_log_print(ANDROID_LOG_##priority, "VortekSwapchain", __VA_ARGS__)
 
 void getWindowExtent(JMethods* jmethods, int windowId, VkExtent2D* extent) {
-    extent->width = (*jmethods->env)->CallIntMethod(jmethods->env, jmethods->obj, jmethods->getWindowWidth, windowId);
-    extent->height = (*jmethods->env)->CallIntMethod(jmethods->env, jmethods->obj, jmethods->getWindowHeight, windowId);
+    static _Thread_local LoriePerf perf = { .stage = "window-size" };
+    uint64_t start = loriePerfBegin(&perf);
+    uint64_t packed = (uint64_t)(*jmethods->env)->CallLongMethod(jmethods->env, jmethods->obj,
+                                                               jmethods->getWindowExtent, windowId);
+    extent->width = (uint32_t)(packed >> 32);
+    extent->height = (uint32_t)packed;
+    loriePerfEnd(&perf, start, !packed);
 }
 
 static AHardwareBuffer* getWindowHardwareBuffer(JMethods* jmethods, int windowId, jboolean useHALPixelFormatBGRA8888) {
@@ -135,6 +142,8 @@ VkSurfaceFormatKHR* getSurfaceFormats(uint32_t* formatCount) {
 
 XWindowSwapchain* XWindowSwapchain_create(VkDevice device, uint32_t graphicsQueueIndex, VkSwapchainCreateInfoKHR* swapchainInfo, JMethods* jmethods, int windowId) {
     XWindowSwapchain* swapchain = calloc(1, sizeof(XWindowSwapchain));
+    if (!swapchain) return NULL;
+    swapchain->device = device;
     swapchain->windowId = windowId;
     swapchain->imageCount = swapchainInfo->minImageCount;
     swapchain->images = calloc(swapchain->imageCount, sizeof(XWindowSwapchain_Image));
@@ -159,6 +168,9 @@ error:
 
 void XWindowSwapchain_destroy(VkDevice device, XWindowSwapchain* swapchain) {
     if (!swapchain) return;
+    /* Resource destruction must not race GPU work, including a timed-out present. */
+    if (swapchain->presentPending) (void)vulkanWrapper.vkDeviceWaitIdle(device);
+    if (swapchain->presentFence) vulkanWrapper.vkDestroyFence(device, swapchain->presentFence, NULL);
     for (int i = 0; i < swapchain->imageCount; i++) {
         if (swapchain->images[i].image) vulkanWrapper.vkDestroyImage(device, swapchain->images[i].image, NULL);
         if (swapchain->images[i].memory) vulkanWrapper.vkFreeMemory(device, swapchain->images[i].memory, NULL);
@@ -173,6 +185,13 @@ void XWindowSwapchain_destroy(VkDevice device, XWindowSwapchain* swapchain) {
 }
 
 VkResult XWindowSwapchain_acquireNextImage(XWindowSwapchain* swapchain, uint64_t timeout, VkSemaphore signalSemaphore, VkFence fence, uint32_t* imageIndex) {
+    if (!swapchain || swapchain->presentFailed) return VK_ERROR_DEVICE_LOST;
+    if (swapchain->presentResult < 0) return swapchain->presentResult;
+    VkExtent2D windowSize;
+    getWindowExtent(swapchain->jmethods, swapchain->windowId, &windowSize);
+    if (!windowSize.width || !windowSize.height) return VK_ERROR_SURFACE_LOST_KHR;
+    if (swapchain->imageExtent.width != windowSize.width || swapchain->imageExtent.height != windowSize.height)
+        return VK_ERROR_OUT_OF_DATE_KHR;
     if (signalSemaphore || fence) {
         VkSubmitInfo submitInfo = {0};
         submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
@@ -182,24 +201,64 @@ VkResult XWindowSwapchain_acquireNextImage(XWindowSwapchain* swapchain, uint64_t
         }
 
         VkResult result = vulkanWrapper.vkQueueSubmit(swapchain->queue, 1, &submitInfo, fence);
-        if (result == VK_ERROR_DEVICE_LOST) return result;
+        if (result != VK_SUCCESS) return result;
     }
 
-    VkExtent2D windowSize;
-    getWindowExtent(swapchain->jmethods, swapchain->windowId, &windowSize);
+    *imageIndex = swapchain->nextImageIndex++ % (uint32_t)swapchain->imageCount;
+    return VK_SUCCESS;
+}
 
-    VkResult result = VK_SUCCESS;
-    if (swapchain->imageExtent.width != windowSize.width || swapchain->imageExtent.height != windowSize.height) {
-        result = VK_ERROR_SURFACE_LOST_KHR;
+/* The WSI serializer carries the present wait semaphores. Consume them once on
+ * this device's graphics queue, then wait for a real GPU fence before exposing
+ * the AHB to another process. A socket ACK alone cannot provide this ordering. */
+VkResult XWindowSwapchain_waitPresent(XWindowSwapchain *swapchain, uint32_t count,
+                                     const VkSemaphore *semaphores) {
+    if (!swapchain || swapchain->presentFailed || count > 4096 || (count && !semaphores))
+        return VK_ERROR_DEVICE_LOST;
+    static _Thread_local LoriePerf perf = { .stage = "present-gpu-wait" };
+    uint64_t start = loriePerfBegin(&perf);
+    VkResult result;
+    if (!swapchain->presentFence) {
+        VkFenceCreateInfo info = { .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO };
+        result = vulkanWrapper.vkCreateFence(swapchain->device, &info, NULL, &swapchain->presentFence);
+    } else result = vulkanWrapper.vkResetFences(swapchain->device, 1, &swapchain->presentFence);
+    if (result != VK_SUCCESS) { loriePerfEnd(&perf, start, 1); return result; }
+    VkPipelineStageFlags stages[count ? count : 1];
+    for (uint32_t i = 0; i < count; ++i) stages[i] = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
+    VkSubmitInfo submit = { .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO,
+        .waitSemaphoreCount = count, .pWaitSemaphores = semaphores, .pWaitDstStageMask = stages };
+    result = vulkanWrapper.vkQueueSubmit(swapchain->queue, 1, &submit, swapchain->presentFence);
+    if (result == VK_SUCCESS) {
+        swapchain->presentPending = true;
+        result = vulkanWrapper.vkWaitForFences(swapchain->device, 1, &swapchain->presentFence,
+                                              VK_TRUE, UINT64_C(5000000000));
+        if (result == VK_SUCCESS || result == VK_ERROR_DEVICE_LOST) swapchain->presentPending = false;
     }
-
-    *imageIndex = swapchain->nextImageIndex++ % (uint32_t) swapchain->imageCount;
+    if (result != VK_SUCCESS) {
+        swapchain->presentFailed = true;
+        VORTEK_SWAPCHAIN_LOG(ERROR, "GPU present synchronization failed: %d", result);
+    }
+    loriePerfEnd(&perf, start, result != VK_SUCCESS);
     return result;
 }
 
-void XWindowSwapchain_presentImage(XWindowSwapchain* swapchain, uint32_t imageIndex) {
-    if (!swapchain || imageIndex >= (uint32_t) swapchain->imageCount) return;
-    (*swapchain->jmethods->env)->CallVoidMethod(swapchain->jmethods->env, swapchain->jmethods->obj,
-                                                swapchain->jmethods->updateWindowContent, swapchain->windowId,
-                                                (jlong) swapchain->images[imageIndex].hardwareBuffer);
+VkResult XWindowSwapchain_presentImage(XWindowSwapchain* swapchain, uint32_t imageIndex) {
+    if (!swapchain || imageIndex >= (uint32_t)swapchain->imageCount) return VK_ERROR_SURFACE_LOST_KHR;
+    if (swapchain->presentResult < 0) return swapchain->presentResult;
+    static _Thread_local LoriePerf perf = { .stage = "window-present" };
+    uint64_t start = loriePerfBegin(&perf);
+    int status = (*swapchain->jmethods->env)->CallIntMethod(swapchain->jmethods->env,
+        swapchain->jmethods->obj, swapchain->jmethods->updateWindowContent, swapchain->windowId,
+        (jlong)swapchain->images[imageIndex].hardwareBuffer);
+    loriePerfEnd(&perf, start, status < 0 && status != -EAGAIN);
+    /* The client batches Present without a reply. Latch failures so the next
+     * Acquire can report them; stopping the request thread here would strand it. */
+    if (status == 0) return VK_SUCCESS;
+    if (status == -EAGAIN) return VK_NOT_READY;
+    VkResult result = status == -ESTALE ? VK_ERROR_OUT_OF_DATE_KHR :
+        status == -ENOENT ? VK_ERROR_SURFACE_LOST_KHR :
+        status == -ENOMEM ? VK_ERROR_OUT_OF_HOST_MEMORY : VK_ERROR_DEVICE_LOST;
+    swapchain->presentResult = result;
+    VORTEK_SWAPCHAIN_LOG(ERROR, "Window %d present rejected: status=%d result=%d", swapchain->windowId, status, result);
+    return result;
 }

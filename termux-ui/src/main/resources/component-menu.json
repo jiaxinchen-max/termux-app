@@ -57,6 +57,16 @@
       "titleZh": "Vortek"
     },
     {
+      "id": "graphics/vortek/driver",
+      "title": "Vulkan driver",
+      "titleZh": "Vulkan 驱动"
+    },
+    {
+      "id": "graphics/vortek/zink",
+      "title": "OpenGL (Zink)",
+      "titleZh": "OpenGL（Zink）"
+    },
+    {
       "id": "graphics/virgl",
       "title": "VirGL",
       "titleZh": "VirGL"
@@ -218,7 +228,8 @@
     "shared-wined3d-8.0.2": "directx/wined3d",
     "shared-wined3d-8.20": "directx/wined3d",
     "mesa-zink-27.0.0-devel-20261129-r1": "graphics/turnip-zink/zink",
-    "shared-vortek-client-r1": "graphics/vortek"
+    "shared-vortek-client-r4": "graphics/vortek/driver",
+    "mesa-zink-vortek-24.1.7-20261228-r1": "graphics/vortek/zink"
   },
   "ownedComponents": {
     "glibc_wine_9.0-staging": [

@@ -1,0 +1,7 @@
+{
+  "status": "Pending",
+  "document": "docs/product/xserver-rendering.md",
+  "reason": "等待真实设备验证与用户验收，不改写基线产品文档或宣称完整GPU行为已验收。",
+  "verification": "verification.json",
+  "direct_review": "implementation-review-findings.yaml"
+}

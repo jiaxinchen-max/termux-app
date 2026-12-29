@@ -1,0 +1,16 @@
+schema: review_findings_v1
+change_id: fix-vortek-zink-initialization
+review_type: DirectImplementationSelfReview_NotIndependent
+verdict: SourceAndNativeCandidatesVerified_PendingPublicationAndDeviceVerification
+findings: []
+reviewed:
+  - glibc探针显式指定DISPLAY，临时赋值不污染宿主；无profile变量时和冲突变量时均有行为测试。
+  - Android共享内存大小以平台API为准，保留状态精确长度及buffer长度/偏移边界，错误映射与FD关闭均有行为回归。
+  - 已核对固定Xserver源码的glamor_get_pixmap_texture类型限制及实际FBO谓词；测试覆盖DRM目标、无FBO、导入/alpha/pixmap失败和禁止CPU回退。
+  - 最后一帧的延迟错误通过同交换链Acquire消费，Fence等待后读取实际XCB/Xlib像素；失败路径等待设备并销毁Fence，读回reply/error均释放。
+  - Android与GLIBC产物由指定编译机分别交叉编译为AArch64；探针依赖未增加，原生APK库本地编译。
+limitations:
+  - 本轮只做小米11独立共享内存诊断，未安装新APK或替换当前组件；真实游戏两后端、退出重启尚未复验。
+  - 候选为独立构建的二进制，尚未封装版本包或发布；正式组件目录和APK索引未变。
+  - 当前没有独立审查者；仓库缺少Harness严格门禁脚本与OpenSpec CLI，不能声明strict-run通过。
+  - 不把初始buffer或像素探针等同真实游戏验收；glibc通过后才继续PRoot/Hangover，Mali未测。

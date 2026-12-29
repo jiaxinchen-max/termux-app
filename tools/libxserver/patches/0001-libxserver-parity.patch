@@ -1,0 +1,503 @@
+--- a/hw/lorie/InitInput.c
++++ b/hw/lorie/InitInput.c
+@@ -27,11 +27,13 @@
+ 
+ #include "lorie.h"
+ #include "log.h"
+-
+-static DeviceIntPtr lorieMouse;
++#include <termux/render/xserver_io.h>
++
++DeviceIntPtr lorieMouse;
+ static DeviceIntPtr lorieTouch;
+ DeviceIntPtr lorieKeyboard;
+ static int registeredInputFd = -1;
++static LorieEventReader inputReader;
+ 
+ extern int ucs2keysym(long ucs);
+ void lorieKeysymKeyboardEvent(KeySym keysym, int down);
+@@ -212,45 +214,6 @@
+ #undef NTOUCHPOINTS
+ }
+ 
+-static void
+-drainBytes(int fd, size_t count)
+-{
+-    char buffer[256];
+-
+-    while (count > 0) {
+-        size_t chunk = count > sizeof(buffer) ? sizeof(buffer) : count;
+-        ssize_t ret = read(fd, buffer, chunk);
+-
+-        if (ret > 0) {
+-            count -= ret;
+-            continue;
+-        }
+-        if (ret < 0 && errno == EINTR)
+-            continue;
+-        break;
+-    }
+-}
+-
+-static Bool
+-readBytes(int fd, void *buffer, size_t count)
+-{
+-    size_t offset = 0;
+-
+-    while (offset < count) {
+-        ssize_t ret = read(fd, (char *) buffer + offset, count - offset);
+-
+-        if (ret > 0) {
+-            offset += ret;
+-            continue;
+-        }
+-        if (ret < 0 && errno == EINTR)
+-            continue;
+-        return FALSE;
+-    }
+-
+-    return TRUE;
+-}
+-
+ static Bool
+ handleClipboardAnnounce(ClientPtr client, void *closure)
+ {
+@@ -344,17 +307,10 @@
+     }
+ }
+ 
+-static void
+-lorieInputNotify(int fd, int ready, void *data)
+-{
+-    lorieEvent event;
+-
+-    if (ready & X_NOTIFY_ERROR) {
+-        lorieInputUnregister();
+-        return;
+-    }
+-
+-    while (read(fd, &event, sizeof(event)) == sizeof(event)) {
++static bool
++lorieInputEvent(void *context, const lorieEvent *incoming, const void *payload)
++{
++    lorieEvent event = *incoming;
+         switch (event.type) {
+         case EVENT_TOUCH:
+             handleTouchEvent(&event);
+@@ -379,11 +335,8 @@
+             }
+             break;
+         case EVENT_SCREEN_SIZE:
+-            lorieConfigureNotify(event.screenSize.width,
+-                                  event.screenSize.height,
+-                                  event.screenSize.framerate,
+-                                  0, NULL);
+-            drainBytes(fd, event.screenSize.name_size);
++            lorieConfigureNotify(event.screenSize.width, event.screenSize.height,
++                event.screenSize.framerate, event.screenSize.name_size, payload);
+             break;
+         case EVENT_CLIPBOARD_ENABLE:
+             lorieEnableClipboardSync(event.clipboardEnable.enable);
+@@ -392,38 +345,31 @@
+             QueueWorkProc(handleClipboardAnnounce, NULL, NULL);
+             break;
+         case EVENT_CLIPBOARD_SEND: {
+-            char *data;
+-
+-            if (event.clipboardSend.count > 16 * 1024 * 1024) {
+-                drainBytes(fd, event.clipboardSend.count);
+-                break;
+-            }
+-            data = calloc(1, event.clipboardSend.count + 1);
+-            if (!data) {
+-                drainBytes(fd, event.clipboardSend.count);
+-                break;
+-            }
+-            if (!readBytes(fd, data, event.clipboardSend.count)) {
+-                free(data);
+-                lorieInputUnregister();
+-                return;
+-            }
+-            data[event.clipboardSend.count] = '\0';
+-            QueueWorkProc(handleClipboardData, NULL, data);
++            char *data = calloc(1, (size_t)event.clipboardSend.count + 1);
++            if (!data) return false;
++            if (event.clipboardSend.count) memcpy(data, payload, event.clipboardSend.count);
++            lorieHandleClipboardData(data);
+             break;
+         }
++        case EVENT_STYLUS:
++            lorieHandleStylusEvent(&event);
++            break;
++        case EVENT_STYLUS_ENABLE:
++            lorieSetStylusEnabled(event.stylusEnable.enable);
++            break;
+         case EVENT_STOP_RENDER:
+-            lorieInputUnregister();
+-            return;
++            return false;
+         default:
+             break;
+         }
+-
+-        int pending = 0;
+-        if (ioctl(fd, FIONREAD, &pending) < 0 ||
+-            pending < (int) sizeof(event))
+-            break;
+-    }
++    return true;
++}
++
++static void
++lorieInputNotify(int fd, int ready, void *data)
++{
++    if ((ready & X_NOTIFY_ERROR) || !lorieEventReaderPump(fd, &inputReader, lorieInputEvent, NULL))
++        lorieInputUnregister();
+ }
+ 
+ int
+@@ -447,6 +393,7 @@
+ void
+ lorieInputRefresh(void)
+ {
++    lorieWindowRpcRefresh();
+     int fd = lorieRenderInputFd();
+ 
+     if (fd < 0 || fd == registeredInputFd)
+@@ -459,6 +406,8 @@
+ lorieInputUnregister(void)
+ {
+     lorieEnableClipboardSync(FALSE);
++    lorieEventReaderReset(&inputReader);
++    lorieSetStylusEnabled(FALSE);
+ 
+     if (registeredInputFd >= 0) {
+         RemoveNotifyFd(registeredInputFd);
+--- /dev/null
++++ b/hw/lorie/stylus.c
+@@ -0,0 +1,167 @@
++#ifdef HAVE_DIX_CONFIG_H
++#include <dix-config.h>
++#endif
++#include "lorie.h"
++#include "dix.h"
++#include "inputstr.h"
++#include "exevents.h"
++#include "events.h"
++#include "inpututils.h"
++#include "exglobals.h"
++#include <X11/extensions/XIproto.h>
++#include "xserver-properties.h"
++#include "scrnintstr.h"
++#include "mi.h"
++#include "os.h"
++#include <X11/extensions/XI.h>
++#include <math.h>
++#include <string.h>
++#define XI_PEN "TERMUX-X11 PEN"
++#define XI_ERASER "TERMUX-X11 ERASER"
++extern DeviceIntPtr lorieMouse;
++DeviceIntPtr loriePen, lorieEraser;
++static DeviceIntPtr activeStylus;
++static unsigned activeButtons;
++static bool activeProximity;
++
++void lorieResetStylus(void) {
++    if (activeStylus) {
++        for (unsigned i = 0; i < 3; ++i)
++            if (activeButtons & (1u << i))
++                QueuePointerEvents(activeStylus, ButtonRelease, i + 1, POINTER_RELATIVE, NULL);
++        if (activeProximity && activeStylus != lorieMouse)
++            {
++                ValuatorMask mask;
++                valuator_mask_zero(&mask);
++                QueueProximityEvents(activeStylus, ProximityOut, &mask);
++            }
++    }
++    activeStylus = NULL; activeButtons = 0; activeProximity = false;
++}
++
++static int
++lorieStylusProc(DeviceIntPtr device, int what) {
++#define NBUTTONS 3
++#define NAXES 6
++    Atom btn_labels[NBUTTONS] = { 0 };
++    Atom axes_labels[NAXES] = { 0 };
++    BYTE map[NBUTTONS + 1] = { 0 };
++    int i;
++
++    switch (what) {
++        case DEVICE_INIT:
++            device->public.on = FALSE;
++
++            for (i = 1; i <= NBUTTONS; i++)
++                map[i] = i;
++
++            axes_labels[0] = XIGetKnownProperty(AXIS_LABEL_PROP_ABS_X);
++            axes_labels[1] = XIGetKnownProperty(AXIS_LABEL_PROP_ABS_Y);
++            axes_labels[2] = XIGetKnownProperty(AXIS_LABEL_PROP_ABS_PRESSURE);
++            axes_labels[3] = XIGetKnownProperty(AXIS_LABEL_PROP_ABS_TILT_X);
++            axes_labels[4] = XIGetKnownProperty(AXIS_LABEL_PROP_ABS_TILT_Y);
++            axes_labels[5] = XIGetKnownProperty(AXIS_LABEL_PROP_ABS_WHEEL);
++
++            /* Valuators - match the xf86-input-wacom ranges */
++            if (!InitProximityClassDeviceStruct(device)
++                || !InitValuatorClassDeviceStruct(device, NAXES, axes_labels, GetMotionHistorySize(), Absolute)
++                || !InitValuatorAxisStruct(device, 0, axes_labels[0], 0, 0x3FFFF, 10000, 0, 10000, Absolute)
++                || !InitValuatorAxisStruct(device, 1, axes_labels[1], 0, 0x3FFFF, 10000, 0, 10000, Absolute)
++                || !InitValuatorAxisStruct(device, 2, axes_labels[2], 0, 0xFFFF, 1, 0, 1, Absolute) // pressure
++                || !InitValuatorAxisStruct(device, 3, axes_labels[3], -64, 63, 57, 0, 57, Absolute) // tilt x
++                || !InitValuatorAxisStruct(device, 4, axes_labels[4], -64, 63, 57, 0, 57, Absolute) // tilt y
++                || !InitValuatorAxisStruct(device, 5, axes_labels[5], -900, 899, 1, 0, 1, Absolute) // abs wheel (airbrush) or rotation (artpen)
++                || !InitPtrFeedbackClassDeviceStruct(device, (PtrCtrlProcPtr) NoopDDA)
++                || !InitButtonClassDeviceStruct(device, NBUTTONS, btn_labels, map))
++                return BadValue;
++
++            return Success;
++
++        case DEVICE_ON:
++            device->public.on = TRUE;
++            return Success;
++
++        case DEVICE_OFF:
++        case DEVICE_CLOSE:
++            device->public.on = FALSE;
++            return Success;
++    }
++
++    return BadMatch;
++#undef NAXES
++#undef NBUTTONS
++}
++
++void
++lorieSetStylusEnabled(Bool enabled) {
++    if (!loriePen && !lorieEraser) { activeStylus = NULL; activeButtons = 0; activeProximity = false; }
++    if (!enabled) lorieResetStylus();
++    ErrorF("libxserver requested stylus: %d, current loriePen %p, current lorieEraser %p\n", enabled, loriePen, lorieEraser);
++    if (enabled) {
++        if (loriePen == NULL) {
++            loriePen = AddInputDevice(serverClient, lorieStylusProc, TRUE);
++            if (!loriePen) return;
++            AssignTypeAndName(loriePen, MakeAtom(XI_PEN, sizeof(XI_PEN) - 1, TRUE), "Lorie pen");
++            ActivateDevice(loriePen, FALSE);
++            EnableDevice(loriePen, TRUE);
++            AttachDevice(NULL, loriePen, inputInfo.pointer);
++        }
++        if (lorieEraser == NULL) {
++            lorieEraser = AddInputDevice(serverClient, lorieStylusProc, TRUE);
++            if (!lorieEraser) { lorieSetStylusEnabled(FALSE); return; }
++            AssignTypeAndName(lorieEraser, MakeAtom(XI_ERASER, sizeof(XI_ERASER) - 1, TRUE), "Lorie eraser");
++            ActivateDevice(lorieEraser, FALSE);
++            EnableDevice(lorieEraser, TRUE);
++            AttachDevice(NULL, lorieEraser, inputInfo.pointer);
++        }
++    } else {
++        if (loriePen != NULL) {
++            RemoveDevice(loriePen, TRUE);
++            loriePen = NULL;
++        }
++        if (lorieEraser != NULL) {
++            RemoveDevice(lorieEraser, TRUE);
++            lorieEraser = NULL;
++        }
++    }
++}
++
++
++void lorieHandleStylusEvent(const lorieEvent *event) {
++    if (!screenInfo.numScreens || !isfinite(event->stylus.x) || !isfinite(event->stylus.y)) return;
++    DeviceIntPtr device = event->stylus.mouse ? lorieMouse
++        : event->stylus.eraser ? lorieEraser : loriePen;
++    if (!device) return;
++    if (device != activeStylus) lorieResetStylus();
++    activeStylus = device;
++    if (!event->stylus.proximity) { lorieResetStylus(); return; }
++    ValuatorMask mask;
++    valuator_mask_zero(&mask);
++    ScreenPtr screen = screenInfo.screens[0];
++    double x = fmax(0, fmin(event->stylus.x, screen->width));
++    double y = fmax(0, fmin(event->stylus.y, screen->height));
++    valuator_mask_set_double(&mask, 0, x);
++    valuator_mask_set_double(&mask, 1, y);
++    if (device != lorieMouse) {
++        valuator_mask_set_double(&mask, 2, event->stylus.pressure);
++        valuator_mask_set_double(&mask, 3, event->stylus.tilt_x);
++        valuator_mask_set_double(&mask, 4, event->stylus.tilt_y);
++        valuator_mask_set_double(&mask, 5, event->stylus.orientation);
++        if (!activeProximity) {
++            ValuatorMask proximityMask;
++            valuator_mask_copy(&proximityMask, &mask);
++            valuator_mask_set_double(&proximityMask, 0, x * 0x3ffff / screen->width);
++            valuator_mask_set_double(&proximityMask, 1, y * 0x3ffff / screen->height);
++            QueueProximityEvents(device, ProximityIn, &proximityMask);
++        }
++    }
++    activeProximity = true;
++    QueuePointerEvents(device, MotionNotify, 0,
++        POINTER_ABSOLUTE | POINTER_DESKTOP | (device == lorieMouse ? POINTER_NORAW : 0), &mask);
++    unsigned next = event->stylus.buttons & 7;
++    for (unsigned i = 0; i < 3; ++i)
++        if ((next ^ activeButtons) & (1u << i))
++            QueuePointerEvents(device, next & (1u << i) ? ButtonPress : ButtonRelease,
++                               i + 1, POINTER_RELATIVE, NULL);
++    activeButtons = next;
++}
+--- a/hw/lorie/lorie.h
++++ b/hw/lorie/lorie.h
+@@ -41,4 +41,10 @@
+ void lorieRequestClipboard(void);
+ void lorieSendClipboardData(const char *data);
+ 
++void lorieSetStylusEnabled(Bool enabled);
++void lorieHandleStylusEvent(const lorieEvent *event);
++void lorieResetStylus(void);
+ #endif
++
++void lorieWindowRpcRefresh(void);
++void lorieWindowRpcClose(void);
+--- a/hw/lorie/Makefile.am
++++ b/hw/lorie/Makefile.am
+@@ -7,6 +7,8 @@
+ 	    $(DIX_CFLAGS)
+ 
+ SRCS =	InitInput.c \
++	stylus.c \
++	window-rpc.c \
+ 	InputXKB.c \
+ 	InitOutput.c \
+ 	clipboard.c \
+@@ -44,7 +46,7 @@
+ 	$(top_builddir)/Xi/libXistubs.la \
+ 	$(GLAMOR_LINK)
+ 
+-Xlorie_LDADD = $(XLORIE_LIBS) $(GLAMOR_EXTRA_LIBS) $(XLORIE_SYS_LIBS) $(XSERVER_SYS_LIBS)
++Xlorie_LDADD = $(XLORIE_LIBS) $(GLAMOR_EXTRA_LIBS) $(XLORIE_SYS_LIBS) $(XSERVER_SYS_LIBS) -landroid
+ Xlorie_DEPENDENCIES = $(XLORIE_LIBS)
+ Xlorie_LDFLAGS = $(LD_EXPORT_SYMBOLS_FLAG)
+ 
+--- a/hw/lorie/meson.build
++++ b/hw/lorie/meson.build
+@@ -4,6 +4,8 @@
+ 
+ lorie_srcs = [
+     'InitInput.c',
++    'stylus.c',
++  'window-rpc.c',
+     'InputXKB.c',
+     'InitOutput.c',
+     'clipboard.c',
+--- a/hw/lorie/render-adapter.c
++++ b/hw/lorie/render-adapter.c
+@@ -10,6 +10,8 @@
+ #include <unistd.h>
+ 
+ #include "lorie.h"
++#include <termux/render/event_channel.h>
++static LorieEventChannel *returnChannel;
+ #include "log.h"
+ 
+ #define TERMUX_RENDER_SOCKET_PATH "/data/data/com.termux/files/home/tmp/termux-render"
+@@ -61,25 +63,6 @@
+ static bool connected;
+ static uint64_t activeRootBufferId;
+ 
+-static bool
+-writeFull(int fd, const void *buffer, size_t size)
+-{
+-    size_t offset = 0;
+-
+-    while (offset < size) {
+-        ssize_t ret = write(fd, (const char *) buffer + offset, size - offset);
+-
+-        if (ret > 0) {
+-            offset += ret;
+-            continue;
+-        }
+-        if (ret < 0 && errno == EINTR)
+-            continue;
+-        return false;
+-    }
+-
+-    return true;
+-}
+ 
+ void
+ lorieRenderSetSocketPath(const char *path)
+@@ -127,6 +110,7 @@
+     setScreenConfig(width, height, framerate, renderBufferFormat,
+                     XLORIE_RENDER_BUFFER_TYPE);
+     setKeycodeFormat(LORIE_KEYCODE_XKB);
++    setProtocolRole(LORIE_ROLE_XSERVER, LORIE_CAP_CLIPBOARD | LORIE_CAP_FOCUS | LORIE_CAP_STYLUS | LORIE_CAP_WINDOW_RPC);
+     if (connectToRender() != 0) {
+         lorieLog("connectToRender failed: %s\n", strerror(errno));
+         return false;
+@@ -147,6 +131,8 @@
+              desc->type,
+              (unsigned long long) desc->id);
+ 
++    returnChannel = lorieChannelStart(dup(get_conn_fd()), NULL, NULL);
++    if (!returnChannel) { stopEventLoop(); return false; }
+     connected = true;
+     return true;
+ }
+@@ -157,6 +143,7 @@
+     if (!connected)
+         return;
+ 
++    lorieChannelStop(returnChannel); returnChannel = NULL;
+     connected = false;
+     activeRootBufferId = 0;
+     stopEventLoop();
+@@ -203,18 +190,7 @@
+ lorieRenderSendEvent(const lorieEvent *event, const void *payload,
+                      size_t payloadSize)
+ {
+-    int fd = get_conn_fd();
+-
+-    if (fd < 0 || !event)
+-        return false;
+-
+-    if (!writeFull(fd, event, sizeof(*event)))
+-        return false;
+-
+-    if (payload && payloadSize && !writeFull(fd, payload, payloadSize))
+-        return false;
+-
+-    return true;
++    return event && lorieChannelSend(returnChannel, event, payload, payloadSize);
+ }
+ 
+ bool
+@@ -289,3 +265,8 @@
+ {
+     return get_conn_fd();
+ }
++
++void DDXNotifyFocusChanged(void) {
++    lorieEvent event = { .type = EVENT_WINDOW_FOCUS_CHANGED };
++    (void)lorieRenderSendEvent(&event, NULL, 0);
++}
+--- a/hw/lorie/InitOutput.c
++++ b/hw/lorie/InitOutput.c
+@@ -1217,6 +1217,7 @@
+     lorieVblankRec *vblank, *tmp;
+ #endif
+ 
++    lorieWindowRpcClose();
+     lorieLog("Xlorie: lorieCloseScreen called\n");
+     egl_log_backtrace();
+ 
+--- a/dix/enterleave.c
++++ b/dix/enterleave.c
+@@ -1550,6 +1550,10 @@
+ void
+ DoFocusEvents(DeviceIntPtr pDev, WindowPtr from, WindowPtr to, int mode)
+ {
++#if defined(__GNUC__)
++    extern void DDXNotifyFocusChanged(void) __attribute__((weak));
++    if (DDXNotifyFocusChanged && IsKeyboardDevice(pDev) && from != to) DDXNotifyFocusChanged();
++#endif
+     if (!IsKeyboardDevice(pDev))
+         return;
+ 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Contract test of x_server_common.sh / x_server_legacy.sh / x_server_xlorie.sh with fake servers,
+# Contract test of x_server_common.sh / x_server_legacy.sh / x_server_libxserver.sh with fake servers,
 # plus a static check that the launch scripts go through the helper.
 
 set -eu
@@ -62,12 +62,16 @@ wait_for_file() {
 # --- 1. default and marker selection -------------------------------------------------------
 CASE='x_server_backend'
 assert_eq "$(run_case)" legacy "no marker means legacy"
-printf 'xlorie\n' > "$DIR/x-server-backend"
-assert_eq "$(run_case)" xlorie "marker xlorie"
+printf 'libxserver\n' > "$DIR/x-server-backend"
+assert_eq "$(run_case)" libxserver "marker libxserver"
 printf 'wayland\n' > "$DIR/x-server-backend"
-assert_eq "$(run_case)" legacy "unknown marker means legacy"
+if run_case; then fail "unknown backend must be rejected"; fi
+printf '  libxserver \n' > "$DIR/x-server-backend"
+assert_eq "$(run_case)" libxserver "marker whitespace matches Java"
+printf 'libxserver\nlegacy\n' > "$DIR/x-server-backend"
+if run_case; then fail "multiple selections must be rejected"; fi
 printf 'legacy\n' > "$DIR/x-server-backend"
-assert_eq "$(run_case X_SERVER_BACKEND=xlorie)" xlorie "environment overrides the marker"
+assert_eq "$(run_case X_SERVER_BACKEND=libxserver)" libxserver "environment overrides the marker"
 rm -f "$DIR/x-server-backend"
 
 # --- 2. legacy: exactly the old command ------------------------------------------------------
@@ -82,40 +86,44 @@ wait_for_file "$TEST_ROOT/termux-x11.capture"
 assert_eq "$(sed -n 's/^ARGS=//p' "$TEST_ROOT/termux-x11.capture")" ":0" "legacy argv is just the display"
 case "$out" in *"attempts=200"*) ;; *) fail "legacy gets the long ready window for cold starts: $out" ;; esac
 
-# --- 3. xlorie: arguments, environment, wait window ------------------------------------------
+# --- 3. libxserver: arguments, environment, wait window ------------------------------------------
 rm -f "$DIR/x-server-backend"
 CASE='x_server_require; echo "id=$X_SERVER_MISSING_ID"'
-assert_eq "$(run_case X_SERVER_BACKEND=xlorie || true)" "id=xlorie_missing" "xlorie reports xlorie_missing"
+assert_eq "$(run_case X_SERVER_BACKEND=libxserver || true)" "id=libxserver_components_missing" "libxserver reports libxserver_components_missing"
 fake Xlorie
+mkdir -p "$PFX/lib" "$PFX/share/libxserver" "$PFX/share/termux-render"
+printf elf > "$PFX/lib/libtermux-render.so"
+printf '2\n' > "$PFX/share/libxserver/protocol-version"
+printf '2\n' > "$PFX/share/termux-render/protocol-version"
 : > "$PFX/tmp/.X11-unix/X0"
 : > "$PFX/tmp/.X0-lock"
 CASE='x_server_start :0 "$TEST_LOG"; echo "attempts=$X_SERVER_READY_ATTEMPTS"; sleep 1; kill $X_SERVER_PID'
-out=$(run_case X_SERVER_BACKEND=xlorie X_SERVER_SCREEN=1920x1080x24 X_SERVER_FRAMERATE=45 \
-    TEST_LOG="$TEST_ROOT/xlorie.log")
+out=$(run_case X_SERVER_BACKEND=libxserver X_SERVER_SCREEN=1920x1080x24 X_SERVER_FRAMERATE=45 \
+    TEST_LOG="$TEST_ROOT/libxserver.log")
 wait_for_file "$TEST_ROOT/Xlorie.capture"
 assert_eq "$(sed -n 's/^ARGS=//p' "$TEST_ROOT/Xlorie.capture")" \
     ":0 -noreset -screen 0 1920x1080x24 -framerate 45 -render-socket $TEST_ROOT/termux-render -xkbdir $PFX/share/X11/xkb" \
-    "xlorie argv"
+    "libxserver argv"
 assert_eq "$(sed -n 's/^AHB=//p' "$TEST_ROOT/Xlorie.capture")" native "AHB receive mode for system GL"
 assert_eq "$(sed -n 's/^GLMODE=//p' "$TEST_ROOT/Xlorie.capture")" system "GL mode"
 assert_eq "$(sed -n 's/^XKB=//p' "$TEST_ROOT/Xlorie.capture")" "$PFX/share/X11/xkb" "XKB_CONFIG_ROOT"
 [ ! -e "$PFX/tmp/.X11-unix/X0" ] || fail "stale X socket was not removed"
 [ ! -e "$PFX/tmp/.X0-lock" ] || fail "stale X lock was not removed"
-case "$out" in *"attempts=600"*) ;; *) fail "xlorie gets the long ready window: $out" ;; esac
-grep -q "termux-render socket not found" "$TEST_ROOT/xlorie.log" || fail "missing render socket is logged"
+case "$out" in *"attempts=600"*) ;; *) fail "libxserver gets the long ready window: $out" ;; esac
+grep -q "termux-render socket not found" "$TEST_ROOT/libxserver.log" || fail "missing render socket is logged"
 
 # Defaults when the caller passes nothing.
 rm -f "$TEST_ROOT/Xlorie.capture"
 CASE='x_server_start :1 "$TEST_LOG"; sleep 1; kill $X_SERVER_PID'
-run_case X_SERVER_BACKEND=xlorie TEST_LOG="$TEST_ROOT/xlorie2.log" >/dev/null
+run_case X_SERVER_BACKEND=libxserver TEST_LOG="$TEST_ROOT/libxserver2.log" >/dev/null
 wait_for_file "$TEST_ROOT/Xlorie.capture"
 assert_eq "$(sed -n 's/^ARGS=//p' "$TEST_ROOT/Xlorie.capture" | cut -d' ' -f1-7)" \
-    ":1 -noreset -screen 0 1280x720x24 -framerate 60" "xlorie defaults"
+    ":1 -noreset -screen 0 1280x720x24 -framerate 60" "libxserver defaults"
 
 # Software GL mode must not ask for native AHB receive.
 rm -f "$TEST_ROOT/Xlorie.capture"
 CASE='x_server_start :0 "$TEST_LOG"; sleep 1; kill $X_SERVER_PID'
-run_case X_SERVER_BACKEND=xlorie XLORIE_GL_MODE=llvmpipe TEST_LOG="$TEST_ROOT/xlorie3.log" >/dev/null
+run_case X_SERVER_BACKEND=libxserver XLORIE_GL_MODE=llvmpipe TEST_LOG="$TEST_ROOT/libxserver3.log" >/dev/null
 wait_for_file "$TEST_ROOT/Xlorie.capture"
 assert_eq "$(sed -n 's/^AHB=//p' "$TEST_ROOT/Xlorie.capture")" "" "no AHB override outside system mode"
 assert_eq "$(sed -n 's/^GLMODE=//p' "$TEST_ROOT/Xlorie.capture")" llvmpipe "explicit GL mode is kept"
@@ -123,7 +131,7 @@ assert_eq "$(sed -n 's/^GLMODE=//p' "$TEST_ROOT/Xlorie.capture")" llvmpipe "expl
 # --- 4. kill_all stops only the selected implementation ---------------------------------------
 fake Xlorie
 CASE='x_server_start :0 "$TEST_LOG"; sleep 0.5; x_server_kill_all; sleep 0.5; kill -0 $X_SERVER_PID 2>/dev/null && echo alive || echo dead'
-assert_eq "$(run_case X_SERVER_BACKEND=xlorie TEST_LOG="$TEST_ROOT/k.log")" dead "xlorie kill_all"
+assert_eq "$(run_case X_SERVER_BACKEND=libxserver TEST_LOG="$TEST_ROOT/k.log")" dead "libxserver kill_all"
 
 # --- 4b. supervisor: restart while the render bridge refuses, stay down once killed ----------
 cat > "$FAKE_BIN/Xlorie" <<FAKE
@@ -136,14 +144,14 @@ FAKE
 chmod +x "$FAKE_BIN/Xlorie"
 rm -f "$TEST_ROOT/tries" "$PFX/tmp/.X11-unix/X0"
 CASE='x_server_start :0 "$TEST_LOG"; x_server_wait_ready :0 && echo ready || echo notready; kill $X_SERVER_PID'
-assert_eq "$(run_case X_SERVER_BACKEND=xlorie TEST_LOG="$TEST_ROOT/retry.log")" ready "xlorie retried until it connected"
-assert_eq "$(cat "$TEST_ROOT/tries")" 3 "xlorie was started three times"
+assert_eq "$(run_case X_SERVER_BACKEND=libxserver TEST_LOG="$TEST_ROOT/retry.log")" ready "libxserver retried until it connected"
+assert_eq "$(cat "$TEST_ROOT/tries")" 3 "libxserver was started three times"
 grep -q "retrying" "$TEST_ROOT/retry.log" || fail "retry is logged"
 CASE='x_server_start :0 "$TEST_LOG"; sleep 1; x_server_kill_all; sleep 1.5; cat "$TEST_ROOT/tries"'
 rm -f "$TEST_ROOT/tries"
-assert_eq "$(run_case X_SERVER_BACKEND=xlorie TEST_ROOT="$TEST_ROOT" TEST_LOG="$TEST_ROOT/retry2.log")" 3 "kill_all is not undone by the supervisor"
+assert_eq "$(run_case X_SERVER_BACKEND=libxserver TEST_ROOT="$TEST_ROOT" TEST_LOG="$TEST_ROOT/retry2.log")" 3 "kill_all is not undone by the supervisor"
 CASE='x_server_wait_ready :9 && echo ready || echo notready'
-assert_eq "$(run_case X_SERVER_BACKEND=xlorie X_SERVER_READY_ATTEMPTS=2)" notready "wait_ready times out"
+assert_eq "$(run_case X_SERVER_BACKEND=libxserver X_SERVER_READY_ATTEMPTS=2)" notready "wait_ready times out"
 # wait_ready is shared: a fresh socket counts, a stale one only once the launcher is gone.
 mksock() { python3 -c 'import socket,sys; s=socket.socket(socket.AF_UNIX); s.bind(sys.argv[1])' "$1"; }
 sock0="$PFX/tmp/.X11-unix/X0"

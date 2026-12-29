@@ -6,7 +6,11 @@ WORK=${2:?new absolute work directory required}
 JOBS=${JOBS:-4}
 XCB_ARCHIVE=${3:?pinned libxcb source archive required}
 SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
-SOURCE_SHA=00cf67dfb00b2b070322ab515eeef07b1cd1175dbad491304a6ecf1055ac9b61
+case "${ZINK_BUILD_VARIANT:-turnip}" in
+    turnip) SOURCE_SHA=00cf67dfb00b2b070322ab515eeef07b1cd1175dbad491304a6ecf1055ac9b61; SOURCE_VERSION=27.0.0-devel ;;
+    vortek) SOURCE_SHA=69712e5d76ca586c668ffdd55f1535ab45267454d66e911947fde4b027ea8bcf; SOURCE_VERSION=24.1.7 ;;
+    *) exit 64 ;;
+esac
 case "$WORK" in /*) ;; *) exit 64 ;; esac
 case "$JOBS" in 1|2|3|4) ;; *) exit 64 ;; esac
 printf '%s  %s\n' "$SOURCE_SHA" "$SOURCE_ARCHIVE" | sha256sum -c -
@@ -14,7 +18,7 @@ printf '%s  %s\n' "$SOURCE_SHA" "$SOURCE_ARCHIVE" | sha256sum -c -
 mkdir -p "$WORK/tmp" "$WORK/source"
 tar -xzf "$SOURCE_ARCHIVE" -C "$WORK/source" --strip-components=1
 SOURCE="$WORK/source"
-[ "$(cat "$SOURCE/VERSION")" = '27.0.0-devel' ] || exit 65
+[ "$(cat "$SOURCE/VERSION")" = "$SOURCE_VERSION" ] || exit 65
 export TMPDIR="$WORK/tmp"
 export SOURCE_DATE_EPOCH=1795900800
 cat > "$WORK/aarch64.ini" <<'CROSS'

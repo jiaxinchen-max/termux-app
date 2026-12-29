@@ -1020,6 +1020,7 @@ public class TouchInputHandler {
     }
 
     private class StylusListener {
+        private boolean proximity;
         private float x = 0, y = 0, pressure = 0, tilt = 0, orientation = 0;
         private int buttons = 0;
 
@@ -1059,18 +1060,19 @@ public class TouchInputHandler {
 
         @SuppressLint("ClickableViewAccessibility")
         boolean onTouch(MotionEvent e) {
-            int action = e.getAction();
+            int action = e.getActionMasked();
+            boolean inRange = action != MotionEvent.ACTION_HOVER_EXIT && action != MotionEvent.ACTION_CANCEL;
             int tiltX = 0, tiltY = 0;
-            int newButtons = extractButtons(e);
+            int newButtons = inRange ? extractButtons(e) : 0;
             float newX = e.getX(e.getActionIndex()), newY = e.getY(e.getActionIndex());
             InputDevice dev = e.getDevice();
-            InputDevice.MotionRange rangeX = dev.getMotionRange(MotionEvent.AXIS_X);
-            InputDevice.MotionRange rangeY = dev.getMotionRange(MotionEvent.AXIS_Y);
-            boolean hasTilt = e.getDevice().getMotionRange(MotionEvent.AXIS_TILT) != null;
-            boolean hasOrientation = e.getDevice().getMotionRange(MotionEvent.AXIS_ORIENTATION) != null;
+            InputDevice.MotionRange rangeX = dev != null ? dev.getMotionRange(MotionEvent.AXIS_X) : null;
+            InputDevice.MotionRange rangeY = dev != null ? dev.getMotionRange(MotionEvent.AXIS_Y) : null;
+            boolean hasTilt = dev != null && dev.getMotionRange(MotionEvent.AXIS_TILT) != null;
+            boolean hasOrientation = dev != null && dev.getMotionRange(MotionEvent.AXIS_ORIENTATION) != null;
 
             if (mHost.getLorieView().hasPointerCapture() &&
-                isExternal(dev) && rangeX != null && rangeY != null) {
+                dev != null && isExternal(dev) && rangeX != null && rangeY != null) {
                 newX *= mRenderData.imageWidth / rangeX.getMax();
                 newY *= mRenderData.imageHeight / rangeY.getMax();
             } else {
@@ -1078,7 +1080,7 @@ public class TouchInputHandler {
                 newY = mRenderData.mapScreenY(newY);
             }
 
-            if (x == newX && y == newY && pressure == e.getPressure() && tilt == e.getAxisValue(MotionEvent.AXIS_TILT) &&
+            if (proximity == inRange && x == newX && y == newY && pressure == e.getPressure() && tilt == e.getAxisValue(MotionEvent.AXIS_TILT) &&
                 orientation == e.getAxisValue(MotionEvent.AXIS_ORIENTATION) && buttons == newButtons)
                 return true;
 
@@ -1093,13 +1095,14 @@ public class TouchInputHandler {
             mInjector.sendStylusEvent(
                 x = newX,
                 y = newY,
-                (int) ((pressure = e.getPressure()) * 65535),
+                (int) ((pressure = inRange ? e.getPressure() : 0) * 65535),
                 tiltX,
                 tiltY,
                 convertOrientation(orientation),
                 buttons = newButtons,
                 e.getToolType(e.getActionIndex()) == MotionEvent.TOOL_TYPE_ERASER,
-                mInjector.stylusIsMouse);
+                mInjector.stylusIsMouse,
+                proximity = inRange);
 
             return true;
         }

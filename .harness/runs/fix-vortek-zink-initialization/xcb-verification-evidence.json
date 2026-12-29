@@ -1,0 +1,227 @@
+{
+  "changeId": "fix-vortek-zink-initialization",
+  "revision": "XcbWsiRepair_r3_Candidate",
+  "approval": "用户：批准修复方案",
+  "nativeContracts": {
+    "tests": 5,
+    "failures": 0,
+    "includes": [
+      "Xvfb真实XCB窗口与surface创建/销毁",
+      "无效连接/visual/队列/窗口",
+      "对象和handle分配失败清理",
+      "真实probe缺XCB扩展/入口明确失败",
+      "实例扩展数量、容量截断、原生错误及数量增长"
+    ]
+  },
+  "python": {
+    "vortek": 12,
+    "zink": 13,
+    "failures": 0
+  },
+  "java": [
+    {
+      "name": "com.termux.ui.wine.runtime.VortekComponentsTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.termux.ui.components.index.ComponentMenuCatalogTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.termux.ui.wine.data.FileRuntimeProfileRepositoryTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "actualClientLookup": {
+    "passed": true,
+    "loaderInterface": 5,
+    "registeredEntrypoints": [
+      "vkCreateXcbSurfaceKHR",
+      "vkGetPhysicalDeviceXcbPresentationSupportKHR"
+    ],
+    "brokerConnected": false
+  },
+  "androidNative": "Passed_Incremental_Xlorie_WithExistingGeneratedCodeWarnings",
+  "component": {
+    "size": 131168,
+    "sha256": "014afa5739d9e42d4aafa1d03a724a41ce61a32b11b31407d0ffd60373cc5b7b",
+    "elf": [
+      {
+        "file": "lib/libvulkan_vortek.so",
+        "needed": [
+          "libxcb.so.1",
+          "libc.so.6"
+        ],
+        "glibcVersions": [
+          "2.17",
+          "2.28",
+          "2.34"
+        ]
+      },
+      {
+        "file": "bin/vortek-probe",
+        "needed": [
+          "libvulkan.so.1",
+          "libX11.so.6",
+          "libxcb.so.1",
+          "libc.so.6"
+        ],
+        "glibcVersions": [
+          "2.17",
+          "2.34"
+        ]
+      }
+    ],
+    "published": false,
+    "deviceVerified": false
+  },
+  "productionCatalog": "UnchangedFromPublishedR2_CandidateOverlayOnly",
+  "apk": "NotBuiltThisRevision",
+  "device": "NotChangedThisRevision_PendingMatchingNewApkAndComponent",
+  "strictGate": "Unavailable_MissingHarnessAndOpenSpecCli",
+  "git": "NotStagedCommittedOrPushed",
+  "limitations": [
+    "本轮未发布r3；不得将候选索引中的未来发布地址视为可下载组件。",
+    "尚未验证小米11上的新XCB呈现、GLX或实际游戏；PRoot/Hangover仍等待glibc验收。",
+    "不以Xvfb/host测试代替Android真实GPU验证。"
+  ],
+  "sources": {
+    "termux-ui/scripts/native-wine-vulkan/patch-vortek-client.py": "e619271da11961eb13336bfade7b55019becdc92155db70fbc6b054193c2ef5a",
+    "termux-ui/scripts/native-wine-vulkan/build-vortek.sh": "0833ccc808ff9b6becf2105721f78be2ca483bc67f9f4615e24f9793c076c01f",
+    "termux-ui/scripts/native-wine-vulkan/vortek-xcb-wsi.h": "b103db0dc1b7919a8c54cba5bb65f415576e1aa339a90ecfd237c9a7e2691d23",
+    "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/include/instance_extensions.h": "5f2fa6d274ca90e154a09e36eb092e36cc114cf1ee847ec58beac56ac21e6cce",
+    "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/request_handler.c": "dd03621eddf6a751a852b4ba834e161f3a0acd3caa6f6534338f4a21d45269f7",
+    "tools/wine/vortek-probes/probe.c": "e58fa251f7fc23926dad1a4ea0d887d6d5ca10b40a269bafd1d9087e5a853c38",
+    "termux-x11/src/test/python/test_vortek_xcb_contract.py": "823a1ec02283548e4c010267badc06ad5793857116bb19e4da85707be09d37f0",
+    "termux-ui/src/main/assets/local-games/vortek_runtime.sh": "3ad7c86c2f9a9543023f664c3e376ecddc4daa3f6c47b3566dec8a6f58dc683b",
+    "termux-ui/src/main/java/com/termux/ui/wine/domain/VortekComponents.java": "35eed23b65b9989a8ff8e85ed9e039424fa9a6d3fb0e9e3ab67b26cc9a283926"
+  },
+  "logs": {
+    "native-contract-tests.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/xcb-repair/native-contract-tests.log",
+      "sha256": "854c52c569e99eef2e5fb5967e99bea674e1e98bdce9def9332906a3afd14890"
+    },
+    "python-vortek.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/xcb-repair/python-vortek.log",
+      "sha256": "a4b44b3d6a6074bb6b61e462a41a7262a83f79b6fa5047e868254a9e1cf9c3c9"
+    },
+    "python-zink.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/xcb-repair/python-zink.log",
+      "sha256": "699157968b21494d374ac29c2f371ecbab836f2ecbfa3716232b1a118f667303"
+    },
+    "android-native.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/xcb-repair/android-native.log",
+      "sha256": "589dfe282558e2f0fad8d76a837fbb4f31d1524b30ba8b619ecd5335a10b75ef"
+    },
+    "java-focused-final.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/xcb-repair/java-focused-final.log",
+      "sha256": "9308b0cd70a045ca8b239ba566446961ca4b94a3dca90b510da1243bd54612a1"
+    }
+  },
+  "currentPublicationAndApk": {
+    "status": "ComponentPublished_ApkBuiltAndDelivered_DeviceValidationPending",
+    "completedAt": "2026-12-29T02:40:38.084547+00:00",
+    "authorization": "用户：发布组件，构建新 APK",
+    "componentRelease": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/wine-vortek-xcb-20261229-r1",
+    "componentRepositoryCommit": "727b35562224ae65d4e39ae9d0b2790f7402826c",
+    "componentArchive": {
+      "id": "shared-vortek-client-r3",
+      "size": 131168,
+      "sha256": "014afa5739d9e42d4aafa1d03a724a41ce61a32b11b31407d0ffd60373cc5b7b"
+    },
+    "apk": {
+      "apk": "/home/user/workspace/idap-2031193509335416832/submodule/app/build/intermediates/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+      "size": 57173397,
+      "sha256": "3067224beebcbf49d21d1a6fca37b9a7f7a03b3e9825361b63c3a995cc7b58d9",
+      "testOnly": false,
+      "signatureVerified": true,
+      "certificateMatchesPrevious": true,
+      "alignmentVerified": true,
+      "abi": "arm64-v8a",
+      "nativeBuildId": "59750e517d559705746225b252135cccc3856dd7",
+      "nativeUnstrippedSha256": "9db0671f8a246424742098a1e4cf50f7a580dd45dec72313aa30eab5f5e692f2",
+      "nativePackagedSha256": "f39e448e431edc30e5d5bd9b199db7abc355b76ff4e6288f1e71053ba3893d82",
+      "verifiedCurrentScripts": [
+        "zink_runtime.sh",
+        "vortek_runtime.sh",
+        "proot_component_bindings.sh",
+        "native_runtime_components.sh",
+        "setup_rootfs_runtime.sh",
+        "start_rootfs_game.sh"
+      ],
+      "allOtherCatalogEntriesUnchanged": true,
+      "catalogStatus": "Published_AnonymousDownloadsVerified_ProductionCatalogActivated",
+      "componentRelease": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/wine-vortek-xcb-20261229-r1",
+      "componentRepositoryCommit": "727b35562224ae65d4e39ae9d0b2790f7402826c",
+      "javaTests": [
+        {
+          "name": "com.termux.ui.wine.runtime.VortekComponentsTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.termux.ui.components.index.ComponentMenuCatalogTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.termux.ui.wine.data.FileRuntimeProfileRepositoryTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "deviceValidation": "NotPerformed_NewApkNotInstalled",
+      "deliverable": "/home/user/workspace/artifacts/apk-download/termux-app-vortek-xcb-r3-20261229-arm64.apk"
+    },
+    "delivery": {
+      "status": "Verified_AnonymousFullDownload",
+      "url": "https://de.shopee.io/api/platform/file/v1/objects/skynet-platform/efe6419e04544b748b710f71da62a89d.apk",
+      "file": "/home/user/workspace/artifacts/apk-download/termux-app-vortek-xcb-r3-20261229-arm64.apk",
+      "size": 57173397,
+      "sha256": "3067224beebcbf49d21d1a6fca37b9a7f7a03b3e9825361b63c3a995cc7b58d9",
+      "anonymousFullDownloadVerified": true,
+      "httpStatus": 200,
+      "contentType": "application/vnd.android.package-archive"
+    },
+    "appGitPushed": false,
+    "deviceValidation": "Pending_UserInstallation",
+    "strictGate": "Unavailable_MissingHarnessBootstrapAndOpenSpecCli",
+    "logs": {
+      "public-download-verification.log": {
+        "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/xcb-repair/public-download-verification.log",
+        "sha256": "d006592ce7d1d4e06be36a85d2f4dbd57470c66d320d62788bb236dc26a78517"
+      },
+      "catalog-activation.log": {
+        "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/xcb-repair/catalog-activation.log",
+        "sha256": "0f580523da41d22a74a3962b1713ad9976359e339e6cacb7de0b7896f38ba565"
+      },
+      "published-apk-build.log": {
+        "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/xcb-repair/published-apk-build.log",
+        "sha256": "63f662e6998dd404c3630f6b384af14ae3e4c3601417cbcc45ee651de6791649"
+      },
+      "apk-verification.log": {
+        "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/xcb-repair/apk-verification.log",
+        "sha256": "7006fb507a79763548c434832cfcf4b48d7fad315ce6d0893f53b45f6b7c07a6"
+      },
+      "apk-delivery.log": {
+        "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/xcb-repair/apk-delivery.log",
+        "sha256": "6dc62904068080e8b6a004ddf39361e71ad6469cef6a382887f1ff654d6d7645"
+      }
+    }
+  }
+}

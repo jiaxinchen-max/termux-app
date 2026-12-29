@@ -1,6 +1,6 @@
 #!/bin/sh
 # GLIBC client only; the Android X server retains its system Vulkan loader.
-vortek_is_component() { [ "$1" = shared-vortek-client-r1 ]; }
+vortek_is_component() { [ "$1" = shared-vortek-client-r4 ]; }
 
 vortek_check_payload() (
     vr_root=$1
@@ -31,6 +31,8 @@ vortek_check_payload() (
     [ -z "$vr_unlisted" ] || exit 1
     grep -Fqx 'commit=b1730c5def9b575672e671aee11d79ae7adc63d1' "$vr_root/build.properties" &&
         grep -Fqx 'protocol=termux-v1' "$vr_root/build.properties" &&
+        grep -Fqx 'clientRevision=4' "$vr_root/build.properties" &&
+        grep -Fqx 'loaderInterface=5' "$vr_root/build.properties" &&
         grep -Fqx 'architecture=aarch64' "$vr_root/build.properties" &&
         grep -Fqx 'libc=glibc' "$vr_root/build.properties" || exit 1
     cd "$vr_root" && sha256sum -c --quiet SHA256SUMS
@@ -42,11 +44,28 @@ vortek_require_combination() {
     esac
     # Prefix preparation can run before x_server_common is sourced.
     vr_xserver=${X_SERVER_BACKEND:-}
-    if command -v x_server_backend >/dev/null 2>&1; then vr_xserver=$(x_server_backend); fi
-    if [ -z "$vr_xserver" ]; then
-        vr_xserver=$(sed -n '1p' "${GAMES_RUNTIME_SCRIPT_DIR:-${SCRIPT_DIR:-.}}/x-server-backend" 2>/dev/null)
+    if command -v x_server_backend >/dev/null 2>&1; then
+        vr_xserver=$(x_server_backend) || return 1
+    elif [ -z "$vr_xserver" ]; then
+        vr_marker="${GAMES_RUNTIME_SCRIPT_DIR:-${SCRIPT_DIR:-.}}/x-server-backend"
+        if [ -e "$vr_marker" ]; then
+            [ -f "$vr_marker" ] && [ "$(wc -c < "$vr_marker")" -le 64 ] || return 1
+            vr_xserver=$(cat "$vr_marker") || return 1
+        else vr_xserver=legacy; fi
     fi
-    case "$vr_xserver" in ''|legacy) ;; *) graphics_record_failure vortek_xserver_unsupported; printf 'ERROR: vortek_xserver_unsupported\n' >&2; return 1 ;; esac
+    vr_xserver=${vr_xserver#"${vr_xserver%%[![:space:]]*}"}
+    vr_xserver=${vr_xserver%"${vr_xserver##*[![:space:]]}"}
+    case "$vr_xserver" in
+        legacy) ;;
+        libxserver)
+            vr_prefix=${X_SERVER_PREFIX:-${PREFIX:-${TERMUX_FILES_DIR:-/data/data/com.termux/files}/usr}}
+            [ -x "$vr_prefix/bin/Xlorie" ] && [ -s "$vr_prefix/lib/libtermux-render.so" ] &&
+                [ "$(cat "$vr_prefix/share/libxserver/protocol-version" 2>/dev/null)" = 2 ] &&
+                [ "$(cat "$vr_prefix/share/termux-render/protocol-version" 2>/dev/null)" = 2 ] || {
+                graphics_record_failure libxserver_components_missing
+                printf 'ERROR: libxserver_components_missing\n' >&2; return 1;
+            } ;;
+        *) graphics_record_failure vortek_xserver_unsupported; printf 'ERROR: vortek_xserver_unsupported\n' >&2; return 1 ;; esac
 }
 
 vortek_write_icd() {
@@ -107,22 +126,31 @@ vortek_client_environment() {
 vortek_probe_option() {
     case "$1" in
         shared-dxvk-2.*|shared-dxvk-3.*|shared-dxvk-gplasync-2.*|shared-dxvk-gplasync-3.*|native-dxvk-async-2.*|native-dxvk-gplasync-2.*|rootfs_dxvk_2.*|rootfs_dxvk_3.*)
-            printf '%s\n' --dxvk2 ;;
+            printf '%s\n' --zink-dxvk2 ;;
+        *) printf '%s\n' --zink ;;
     esac
 }
 
 vortek_probe_renderer() (
     vr_log=$1; shift
+    vr_attempt=0
+    while [ ! -S "$TERMUX_VULKAN_BROKER_SOCKET" ] && [ "$vr_attempt" -lt 50 ]; do
+        sleep 0.1; vr_attempt=$((vr_attempt + 1))
+    done
     [ -S "$TERMUX_VULKAN_BROKER_SOCKET" ] || { graphics_record_failure vortek_broker_socket_missing; printf 'ERROR: vortek_broker_socket_missing\n' >&2; exit 1; }
     vr_output=$(mktemp "$TERMUX_FILES_DIR/usr/tmp/.games-vortek-probe.XXXXXXXX") || exit 1
     trap 'rm -f "$vr_output"' EXIT
+    trap 'exit 129' HUP
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
     if ! "$@" > "$vr_output" 2>&1; then
         cat "$vr_output" >> "$vr_log"
         graphics_record_failure vortek_device_probe_failed; printf 'ERROR: vortek_device_probe_failed; see %s\n' "$vr_log" >&2; exit 1
     fi
     cat "$vr_output" >> "$vr_log"
-    grep -Fqx VORTEK_PROBE_OK "$vr_output" && grep -Fqx VORTEK_DEVICE_MEMORY_SUBMIT_OK "$vr_output" &&
-        grep -Fq 'Vortek: protocol=termux-v1 client=b1730c5-r1' "$vr_output" &&
+    grep -Fqx 'VORTEK_XCB_PRESENT_OK frames=1' "$vr_output" &&
+        grep -Fqx VORTEK_PROBE_OK "$vr_output" && grep -Fqx VORTEK_DEVICE_MEMORY_SUBMIT_OK "$vr_output" &&
+        grep -Fq 'Vortek: protocol=termux-v1 client=b1730c5-r4' "$vr_output" &&
         grep -Fq 'Vortek device: Vortek (' "$vr_output" || {
         graphics_record_failure vortek_hardware_renderer_mismatch; printf 'ERROR: vortek_hardware_renderer_mismatch\n' >&2; exit 1;
     }

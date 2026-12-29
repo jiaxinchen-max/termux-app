@@ -242,13 +242,19 @@ public class TermuxRuntimeComponentProbeTest {
     public void xloriePackageRequiresTheExecutableXlorie() throws Exception {
         File files = temporary.newFolder("xlorie-files");
         TermuxRuntimeComponentProbe probe = new TermuxRuntimeComponentProbe(files);
-        assertFalse(probe.isAvailable("xlorie"));
+        assertFalse(probe.isAvailable("libxserver"));
 
         File xlorie = new File(files, "usr/bin/Xlorie");
         write(xlorie, "elf");
-        assertFalse("a non-executable file is not an installed server", probe.isAvailable("xlorie"));
+        assertFalse("a non-executable file is not an installed server", probe.isAvailable("libxserver"));
         assertTrue(xlorie.setExecutable(true, false));
-        assertTrue(probe.isAvailable("xlorie"));
+        assertFalse("the executable alone does not prove protocol readiness", probe.isAvailable("libxserver"));
+        write(new File(files, "usr/lib/libtermux-render.so"), "elf");
+        write(new File(files, "usr/share/libxserver/protocol-version"), "2\n");
+        write(new File(files, "usr/share/termux-render/protocol-version"), "2\n");
+        assertTrue(probe.isAvailable("libxserver"));
+        write(new File(files, "usr/share/termux-render/protocol-version"), "1\n");
+        assertFalse("mismatched bridge is rejected", probe.isAvailable("libxserver"));
         // The legacy launcher is independent of it.
         assertFalse(probe.isAvailable("termux-x11"));
     }

@@ -403,7 +403,7 @@ if [ "${VORTEK_RUNTIME_ENABLED:-0}" = 1 ]; then
         set --
         vr_option=$(vortek_probe_option "$TERMUX_BOX_DXWRAPPER")
         [ -z "$vr_option" ] || set -- "$vr_option"
-        zink_run_client timeout 20 "$NATIVE_GLIBC_LOADER" --library-path "$NATIVE_GL_LIBRARY_PATH" "$VORTEK_RUNTIME_HOST_ROOT/bin/vortek-probe" "$@"
+        DISPLAY=:0 zink_run_client timeout 20 "$NATIVE_GLIBC_LOADER" --library-path "$NATIVE_GL_LIBRARY_PATH" "$VORTEK_RUNTIME_HOST_ROOT/bin/vortek-probe" "$@"
     }
     vortek_probe_renderer "${TERMUX_BOX_LAUNCH_LOG:-/dev/null}" native_probe_vortek || exit 1
 fi

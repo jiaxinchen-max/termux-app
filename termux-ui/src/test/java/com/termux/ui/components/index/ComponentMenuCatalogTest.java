@@ -33,8 +33,10 @@ public class ComponentMenuCatalogTest {
                             assertEquals(menu.group(d.getId()).endsWith("dxvk-gpl-async"),DxvkFamily.of(d.getId(),d.getDisplayName())==DxvkFamily.GPL_ASYNC);
                     }
         }
-        assertEquals(81,ids.size()); assertEquals(ids,menu.ids()); assertEquals(18,leaves.size());
+        assertEquals(82,ids.size()); assertEquals(ids,menu.ids()); assertEquals(19,leaves.size());
         assertEquals(5,menu.children("",index.getComponents()).size());
         assertEquals(2,menu.children("graphics/turnip-zink",index.getComponents()).size());
+        assertEquals(2,menu.children("graphics/vortek",index.getComponents()).size());
+        assertEquals("graphics/vortek/zink", menu.group(ZinkComponents.VORTEK_ID));
     }
 }

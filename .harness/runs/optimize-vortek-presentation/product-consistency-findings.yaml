@@ -1,0 +1,6 @@
+schema: review_findings_v1
+change_id: optimize-vortek-presentation
+review_type: product_consistency
+status: Pending
+decision: PENDING_DEVICE_VALIDATION_AND_USER_ACCEPTANCE
+findings: []

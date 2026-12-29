@@ -37,8 +37,9 @@ public class DxvkMenuViewTest {
             @Override public void forceStopRuntimeProcesses(List<String> scopes) { }
             @Override public List<RuntimeComponentVariant> listInstalledRuntimeComponentVariants(
                     CustomRuntimeComponent.Kind kind, GameRuntimeBackendType backend) {
-                if (kind == CustomRuntimeComponent.Kind.ZINK) return Collections.singletonList(
-                    new RuntimeComponentVariant(ZinkComponents.DEFAULT_ID, "Zink 27.0.0-devel", kind, backend));
+                if (kind == CustomRuntimeComponent.Kind.ZINK) return Arrays.asList(
+                    new RuntimeComponentVariant(ZinkComponents.DEFAULT_ID, "Zink 27.0.0-devel", kind, backend),
+                    new RuntimeComponentVariant(ZinkComponents.VORTEK_ID, "Zink 24.1.7 (Vortek)", kind, backend));
                 if (kind == CustomRuntimeComponent.Kind.VKD3D) return Collections.singletonList(
                     new RuntimeComponentVariant("native-vkd3d", "Installed VKD3D", kind, backend));
                 if (kind != CustomRuntimeComponent.Kind.DXVK) return Collections.emptyList();
@@ -153,12 +154,12 @@ public class DxvkMenuViewTest {
         }
     }
 
-    @Test public void vortekPublishedCandidateIsVisibleInBothRuntimeScopes() throws Exception {
+    @Test public void vortekBuiltCandidateIsVisibleInBothRuntimeScopes() throws Exception {
         for (GameRuntimeBackendType backend : GameRuntimeBackendType.values()) {
             Intent intent = RuntimeComponentVersionsActivity.createManageIntent(host.get(), CustomRuntimeComponent.Kind.VORTEK, backend);
             versions = Robolectric.buildActivity(RuntimeComponentVersionsActivity.class, intent).setup();
             settle(versions.get());
-            assertNotNull(find(versions.get().findViewById(android.R.id.content), "Vortek r1"));
+            assertNotNull(find(versions.get().findViewById(android.R.id.content), "Vortek r2"));
             versions.close(); versions = null;
         }
     }
@@ -238,7 +239,28 @@ public class DxvkMenuViewTest {
         settle(browser);
         assertNull(Shadows.shadowOf(host.get()).getNextStartedActivity());
         assertEquals(VortekComponents.ID, options.getProfileForSave().getGraphicsDriver());
-        assertEquals(ZinkComponents.DEFAULT_ID, ZinkComponents.selected(options.getProfileForSave()));
+        assertEquals(ZinkComponents.VORTEK_ID, ZinkComponents.selected(options.getProfileForSave()));
+        assertEquals(VortekComponents.ID, ((com.termux.ui.activity.RuntimeComponentVersionsView)browser)
+            .request().getStringExtra(RuntimeComponentVersionsActivity.EXTRA_GRAPHICS_DRIVER));
+        assertNull(find((View) browser, "Zink 27.0.0-devel"));
+        assertNotNull(find((View) browser, "Zink 24.1.7 (Vortek)"));
+    }
+
+    @Test public void zinkPickerFiltersTheInstalledVersionsForBothBackends() throws Exception {
+        for (GameRuntimeBackendType backend : GameRuntimeBackendType.values()) {
+            for (boolean vortek : new boolean[]{false, true}) {
+                Intent intent = RuntimeComponentVersionsActivity.createSelectIntent(host.get(), CustomRuntimeComponent.Kind.ZINK,
+                    backend, vortek ? ZinkComponents.VORTEK_ID : ZinkComponents.DEFAULT_ID, null)
+                    .putExtra(RuntimeComponentVersionsActivity.EXTRA_GRAPHICS_DRIVER,
+                        vortek ? VortekComponents.ID : "native-turnip-v6.5");
+                versions = Robolectric.buildActivity(RuntimeComponentVersionsActivity.class, intent);
+                versions.setup(); settle(versions.get());
+                View content = versions.get().findViewById(android.R.id.content);
+                assertNotNull(find(content, vortek ? "Zink 24.1.7 (Vortek)" : "Zink 27.0.0-devel"));
+                assertNull(find(content, vortek ? "Zink 27.0.0-devel" : "Zink 24.1.7 (Vortek)"));
+                versions.close(); versions = null;
+            }
+        }
     }
 
     private void openVkd3d(String current) throws Exception {

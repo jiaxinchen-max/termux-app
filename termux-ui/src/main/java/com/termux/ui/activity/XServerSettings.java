@@ -23,16 +23,16 @@ final class XServerSettings {
         XServerTasks tasks = new XServerTasks(activity);
         XServerBackendType selected = tasks.selected();
         String[] labels = {activity.getString(R.string.local_games_x_server_legacy),
-            activity.getString(R.string.local_games_x_server_xlorie)};
+            activity.getString(R.string.local_games_x_server_libxserver)};
         menu.choice(activity.getString(R.string.local_games_settings_x_server), labels,
-            selected == XServerBackendType.XLORIE_EXTERNAL ? 1 : 0, which -> choose(activity,
-                tasks, which == 1 ? XServerBackendType.XLORIE_EXTERNAL
+            selected == XServerBackendType.LIBXSERVER_EXTERNAL ? 1 : 0, which -> choose(activity,
+                tasks, which == 1 ? XServerBackendType.LIBXSERVER_EXTERNAL
                     : XServerBackendType.LEGACY_IN_PROCESS, rerender));
     }
 
     private static void choose(AppCompatActivity activity, XServerTasks tasks,
                                XServerBackendType type, Runnable rerender) {
-        if (type == XServerBackendType.XLORIE_EXTERNAL) {
+        if (type == XServerBackendType.LIBXSERVER_EXTERNAL) {
             if (!tasks.isSupported(type)) {
                 Toast.makeText(activity, R.string.local_games_x_server_abi_unsupported,
                     Toast.LENGTH_LONG).show();
@@ -41,7 +41,7 @@ final class XServerSettings {
             if (!tasks.isInstalled(type)) {
                 // Selecting an X server that is not there would only fail the next launch.
                 new FrostedDialogBuilder(activity)
-                    .setTitle(R.string.local_games_x_server_xlorie)
+                    .setTitle(R.string.local_games_x_server_libxserver)
                     .setMessage(R.string.local_games_x_server_install_message)
                     .setNegativeButton(android.R.string.cancel, null)
                     .setPositiveButton(R.string.desktop_action_install, (dialog, which) ->
@@ -62,7 +62,7 @@ final class XServerSettings {
     private static void install(AppCompatActivity activity, XServerTasks tasks) {
         String message;
         try {
-            tasks.installXlorie();
+            tasks.installLibxserver();
             message = activity.getString(R.string.desktop_install_started);
         } catch (LaunchHostException error) {
             message = activity.getString(R.string.desktop_error, error.getErrorCode());

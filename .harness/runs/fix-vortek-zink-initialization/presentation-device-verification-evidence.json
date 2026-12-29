@@ -1,0 +1,331 @@
+{
+  "changeId": "fix-vortek-zink-initialization",
+  "createdAt": "2026-12-29T05:01:20.224525+00:00",
+  "authorization": "User_小米11装好了apk开始验证",
+  "result": "PartialAcceptance_GlibcBothAndHangoverScenePassed_Turnip65CombinationFailed_ProotWineGameUntested",
+  "device": {
+    "model": "Xiaomi M2102K1C / star",
+    "android": "14",
+    "gpu": "Adreno 660"
+  },
+  "apkSha256": "52c9ba8cab22802cef421b18a9a36f3f5afe792aed3f01bd7d935b5b07ddeb26",
+  "components": {
+    "vortek": "shared-vortek-client-r4",
+    "zink": "mesa-zink-vortek-24.1.7-20261228-r1",
+    "externalXserver": "21.1.16-12",
+    "termuxRender": "0.2.2",
+    "installedEvidence": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/device-mi11-r4/installed-r4-r12.txt",
+    "externalUpdateMethod": {
+      "method": "Bundled installer invoked via diagnostic shell",
+      "reason": "Settings only offers install when contract missing; no update action for installed r11",
+      "scriptSource": "/home/user/workspace/idap-2031193509335416832/submodule/termux-ui/src/main/assets/local-games",
+      "remote": "/data/data/com.termux/files/front/diagnostics/presentation-r4-verification",
+      "proxy": "192.168.1.5:7897"
+    }
+  },
+  "matrix": [
+    {
+      "environment": "glibc Wine 10",
+      "xserver": "Termux-X11 built-in",
+      "driver": "Vortek r4",
+      "zink": "24.1.7",
+      "dxvk": "verteck 1.10.3",
+      "glx": "Passed_HardwareGL3.1",
+      "presentProbe": "Passed_XcbPixelReadback",
+      "game": "Passed_Observed3dRoom",
+      "exitRestart": "Passed",
+      "tasks": [
+        "launch-07d25e7f-dbc2-4738-b09a-2eac1ee4af18",
+        "launch-1204f8e7-b75e-4381-b558-fda1fddeed76"
+      ],
+      "screenshots": [
+        "94-builtin-room.png",
+        "102-builtin-restart-status.png"
+      ],
+      "screenshotSha256": {
+        "94-builtin-room.png": "6a23f1d1b8c4e8de0127b978a23bf0d68f66bcc31f3def01064d22e60b03347f",
+        "102-builtin-restart-status.png": "f1e9a16cd0d425ca7044e86f7263f89dbf63cb90507f4317b0a3f487f65ac0c7"
+      }
+    },
+    {
+      "environment": "glibc Wine 10",
+      "xserver": "libxserver r12",
+      "driver": "Vortek r4",
+      "zink": "24.1.7",
+      "dxvk": "verteck 1.10.3",
+      "glx": "Passed_HardwareGL3.1",
+      "presentProbe": "Passed_XcbPixelReadback",
+      "game": "Passed_Observed3dRoom",
+      "exitRestart": "Passed",
+      "tasks": [
+        "launch-2d2aa040-000b-4725-8da0-acb69746f725",
+        "launch-8f80124d-b443-45cf-a0f9-a87b664486cb",
+        "launch-6cbfbe06-3cf1-4460-8832-936fff521dcd"
+      ],
+      "screenshots": [
+        "140-external-scene-uncovered.png",
+        "141-external-room-confirmed.png"
+      ],
+      "screenshotSha256": {
+        "140-external-scene-uncovered.png": "ca36bfa49dba44687a04a4e8accdf6d7f57d7a6c0d5a18e0b3febf6c26ff0523",
+        "141-external-room-confirmed.png": "5abd41c4346014df6ec6953aec0dbc6f4fe343d630822a1bd75d7bcbe6a52ced"
+      }
+    },
+    {
+      "environment": "ARM64 Hangover 11.16",
+      "xserver": "libxserver r12",
+      "driver": "Vortek r4",
+      "zink": "24.1.7",
+      "dxvk": "verteck 1.10.3",
+      "glx": "Passed_HardwareGL3.1",
+      "presentProbe": "Passed_XcbPixelReadback",
+      "game": "Passed_Observed3dRoom",
+      "exit": "Passed",
+      "restart": "NotTested",
+      "tasks": [
+        "launch-89def8de-d81d-412e-99cf-ff0f87400640"
+      ],
+      "screenshots": [
+        "189-hangover-room-confirmed.png"
+      ],
+      "translator": "NativeARM64Wine_InternalWowBox64_NoOuterBox64",
+      "d3d9HashMatchesSelectedComponent": true,
+      "screenshotSha256": {
+        "189-hangover-room-confirmed.png": "c8bc59fd86e49030381b112fb06b1c6d7bd7f906da45dcfb5ca5894777cef377"
+      }
+    },
+    {
+      "environment": "PRoot Wine 10 + Box64 0.4.4",
+      "xserver": "libxserver r12",
+      "driver": "Vortek r4",
+      "zink": "24.1.7",
+      "dxvk": "verteck 1.10.3",
+      "glx": "Passed_HardwareGL3.1",
+      "presentProbe": "Passed_XcbPixelReadback",
+      "wineWindow": "Passed_WineFileManager",
+      "game": "NotTested",
+      "exit": "Passed",
+      "tasks": [
+        "launch-48d785ec-6d2c-4156-bdcc-090d1895823c"
+      ],
+      "screenshots": [
+        "219-proot-wine-window.png"
+      ],
+      "temporaryGameId": "8fa2b9d5-21cf-4912-8522-6fbd6e7177cf",
+      "temporaryContainerId": "container-915da517-8b26-43b7-9146-6d718074fa67",
+      "screenshotSha256": {
+        "219-proot-wine-window.png": "535b3b0be20a2f7797844a4ef2cd8e3fc4f16ef9de3572d5d1d9cefa63ba8627"
+      }
+    },
+    {
+      "environment": "glibc Wine 10",
+      "xserver": "libxserver r12",
+      "driver": "Turnip v6.6",
+      "zink": "27.0.0-devel",
+      "dxvk": "GPLAsync 2.7.1-1",
+      "glx": "Passed_HardwareGL4.6",
+      "game": "Passed_StartupAnimatedIntro_3dRoomNotTested",
+      "exit": "Passed",
+      "tasks": [
+        "launch-691ffaa0-3f49-4eac-8157-5d74bdabad4a"
+      ],
+      "screenshots": [
+        "244-turnip66-display.png"
+      ],
+      "screenshotSha256": {
+        "244-turnip66-display.png": "c440bc1f7fd106332387be4d25ec583932bcffd13e5abe11646ab3633433cd0f"
+      }
+    },
+    {
+      "environment": "glibc Wine 10",
+      "xserver": "libxserver r12",
+      "driver": "Turnip v6.5",
+      "zink": "27.0.0-devel",
+      "dxvk": "GPLAsync 2.7.1-1",
+      "glx": "Passed_HardwareGL4.6",
+      "game": "Failed_DxvkNoAdapters_shaderInt64",
+      "exit": "Passed_ManualUiExit",
+      "tasks": [
+        "launch-fc801580-b8df-470b-a7f5-a87ddfb18e18"
+      ],
+      "screenshots": [
+        "260-turnip65-status.png"
+      ],
+      "failureLines": [
+        "Found device: Turnip Adreno (TM) 660 (turnip Mesa driver 24.0.99)",
+        "Skipping: Device does not support required feature 'shaderInt64'",
+        "DXVK: No adapters found. Please check your device filter settings"
+      ],
+      "causality": "CurrentCombinationIncompatible_OnThisDevice_NoPreChangeComparison_NoAttributionToVortekRepair",
+      "screenshotSha256": {
+        "260-turnip65-status.png": "7e92f5ff9b3674637ed4fb99d3bc10b1afda27ce6d989ed00e169784ef803dd8"
+      }
+    }
+  ],
+  "taskFinalStates": [
+    {
+      "taskId": "launch-2d2aa040-000b-4725-8da0-acb69746f725",
+      "gameId": "3848e31e-3db5-4d63-86ca-3db4a2a9a011",
+      "state": "CANCELLED",
+      "stage": "COMPLETE",
+      "errorCode": "",
+      "startedAt": "1798516473585",
+      "updatedAt": "1798516996836",
+      "pid": "16203"
+    },
+    {
+      "taskId": "launch-8f80124d-b443-45cf-a0f9-a87b664486cb",
+      "gameId": "3848e31e-3db5-4d63-86ca-3db4a2a9a011",
+      "state": "CANCELLED",
+      "stage": "COMPLETE",
+      "errorCode": "",
+      "startedAt": "1798517030935",
+      "updatedAt": "1798517124042",
+      "pid": "19167"
+    },
+    {
+      "taskId": "launch-07d25e7f-dbc2-4738-b09a-2eac1ee4af18",
+      "gameId": "3848e31e-3db5-4d63-86ca-3db4a2a9a011",
+      "state": "CANCELLED",
+      "stage": "COMPLETE",
+      "errorCode": "",
+      "startedAt": "1798517197132",
+      "updatedAt": "1798517804084",
+      "pid": "20903"
+    },
+    {
+      "taskId": "launch-1204f8e7-b75e-4381-b558-fda1fddeed76",
+      "gameId": "3848e31e-3db5-4d63-86ca-3db4a2a9a011",
+      "state": "CANCELLED",
+      "stage": "COMPLETE",
+      "errorCode": "",
+      "startedAt": "1798517816791",
+      "updatedAt": "1798518036950",
+      "pid": "24390"
+    },
+    {
+      "taskId": "launch-6cbfbe06-3cf1-4460-8832-936fff521dcd",
+      "gameId": "3848e31e-3db5-4d63-86ca-3db4a2a9a011",
+      "state": "CANCELLED",
+      "stage": "COMPLETE",
+      "errorCode": "",
+      "startedAt": "1798518093214",
+      "updatedAt": "1798518478836",
+      "pid": "26376"
+    },
+    {
+      "taskId": "launch-89def8de-d81d-412e-99cf-ff0f87400640",
+      "gameId": "bf3676d4-66ff-430f-9f42-989a4c0e8bb1",
+      "state": "CANCELLED",
+      "stage": "COMPLETE",
+      "errorCode": "",
+      "startedAt": "1798518774700",
+      "updatedAt": "1798519223396",
+      "pid": "31240"
+    },
+    {
+      "taskId": "launch-48d785ec-6d2c-4156-bdcc-090d1895823c",
+      "gameId": "8fa2b9d5-21cf-4912-8522-6fbd6e7177cf",
+      "state": "CANCELLED",
+      "stage": "COMPLETE",
+      "errorCode": "",
+      "startedAt": "1798519615779",
+      "updatedAt": "1798519709861",
+      "pid": "8462"
+    },
+    {
+      "taskId": "launch-691ffaa0-3f49-4eac-8157-5d74bdabad4a",
+      "gameId": "3848e31e-3db5-4d63-86ca-3db4a2a9a011",
+      "state": "CANCELLED",
+      "stage": "COMPLETE",
+      "errorCode": "",
+      "startedAt": "1798519994746",
+      "updatedAt": "1798520107695",
+      "pid": "11920"
+    },
+    {
+      "taskId": "launch-fc801580-b8df-470b-a7f5-a87ddfb18e18",
+      "gameId": "3848e31e-3db5-4d63-86ca-3db4a2a9a011",
+      "state": "CANCELLED",
+      "stage": "COMPLETE",
+      "errorCode": "",
+      "startedAt": "1798520239659",
+      "updatedAt": "1798520326211",
+      "pid": "14362"
+    }
+  ],
+  "restoration": {
+    "startedAt": "2026-12-29T04:59:34.112731+00:00",
+    "restored": [
+      {
+        "path": "files/front/profiles/3848e31e-3db5-4d63-86ca-3db4a2a9a011.properties",
+        "sha256": "c3c277b333708271b6ce63b4b04c8bdb48d807583d4ba5cddb95429056c18ec1",
+        "verified": true
+      },
+      {
+        "path": "files/front/profiles/native-wine-desktop.properties",
+        "sha256": "25ea01cc0720cd79c8d23e0d5b2c6ea8edc02f0d8edca3823ddc5b424b8c3508",
+        "verified": true
+      },
+      {
+        "path": "files/front/profiles/bf3676d4-66ff-430f-9f42-989a4c0e8bb1.properties",
+        "sha256": "9b406ed50b1c554265e6e46977f680484d059e67edbd8140df2cc2ac9f9fae4c",
+        "verified": true
+      },
+      {
+        "path": "files/front/profiles/bf3676d4-66ff-430f-9f42-989a4c0e8bb1.last-success.properties",
+        "sha256": "8ec05fbb1404510830c76422a410772cf712437e8fd4d775fdaf82efa83b98ca",
+        "verified": true
+      },
+      {
+        "path": "files/front/profiles/3848e31e-3db5-4d63-86ca-3db4a2a9a011.last-success.properties",
+        "sha256": "b9ece825bd1b330f678a1b89d669aa715d994d7aa4fc1407ae42b7370e30b6d7",
+        "verified": true
+      },
+      {
+        "path": "files/front/runtime/x-server-backend",
+        "sha256": "fe45a4dcf1e8df751916b2d669ba38d13863f5c653dda2c6d077e4f498c11dc0",
+        "verified": true
+      },
+      {
+        "path": "shared_prefs/local_games_settings.xml",
+        "sha256": "f02c8ac3762cbe5cd787cabe9852d6449a3cd14d9a838771b3fa9987d70dde91",
+        "verified": true
+      },
+      {
+        "path": "shared_prefs/games_x11_session_preferences.xml",
+        "sha256": "8a3d226f399f2da9dbdfca6e1962af95c16c8fbb06dfd4bd9eaeb85a1f9dd896",
+        "verified": true
+      }
+    ],
+    "gameConfigRestored": {
+      "path": "files/front/wine/default/native-prefixes/glibc_wine_10.0/drive_c/users/root/AppData/Local/Aurogon/GuJian2/GujianConfig.ini",
+      "sha256": "7d49af1144a2541ac225e828c1a24d45ce6561bc0b7bf335de967b2042902c16"
+    },
+    "temporaryTestProfileRemoved": "8fa2b9d5-21cf-4912-8522-6fbd6e7177cf",
+    "keyboardPosition": "Dragged back to observed original position; exact original keyboard_layout.xml was not backed up.",
+    "remainingAppUidProcesses": [],
+    "powerState": "mWakefulness=Asleep\n  mHoldingDisplaySuspendBlocker=false",
+    "completedAt": "2026-12-29T04:59:55.266893+00:00"
+  },
+  "limits": [
+    "验证设备为小米11/Adreno660/Android14，Mali未验证。",
+    "三维画面仅覆盖古剑奇谭二开场房间，非全游戏/长时间稳定性或性能验收。",
+    "PRoot Wine 10只验硬件GLX、呈现探针、Wine文件管理器窗口和退出；真实游戏未验。",
+    "Hangover及PRoot在本轮仅验外置libxserver；glibc验内外两后端。",
+    "Turnip v6.6只验启动片头；v6.5+DXVK GPLAsync 2.7.1-1在本机缺少shaderInt64失败，不声称该驱动对所有GPU均不支持，也无前后版本对照证明由本次改动导致。",
+    "外置r11更新r12使用APK同源安装器/清单经诊断shell执行；不宣称已通过UI更新验收。",
+    "ADB合成点击不可靠，不能据此确认真实鼠标/手柄缺陷；进入游戏使用应用内置键盘。",
+    "Hangover日志含custom_border_color缺失警告，观察到的房间没有可归因的渲染异常，不能代表所有场景正常。",
+    "8项备份配置及本轮保存的原生游戏INI已精确恢复；悬浮键盘按观察位置拖回，未备份原keyboard_layout.xml，不能保证该偏好文件逐字节复原。",
+    "缺少Harness bootstrap、verify.sh及OpenSpec CLI，strict-run未执行。"
+  ],
+  "evidenceDirectory": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/device-mi11-r4",
+  "acceptance": "Pending_User",
+  "productConsistency": "Pending",
+  "strictGate": "Unavailable",
+  "appBusinessCodeChangedThisTurn": false,
+  "appGitOperations": "NotPerformed",
+  "publicationThisTurn": "None",
+  "newComponentsRetained": true
+}

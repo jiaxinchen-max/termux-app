@@ -1,0 +1,195 @@
+{
+  "changeId": "fix-vortek-zink-initialization",
+  "status": "PreImplementationDiagnosticSnapshot_CandidateNowBuilt_DeviceStillPending",
+  "baseline": "31965649c1374ad85d874985b6b6cf322b678813",
+  "device": "M2102K1C / Adreno 660 / Android 14",
+  "releaseMesa": {
+    "commit": "406c855703729224ee9eb2cbe9334f687167f99d",
+    "version": "27.0.0-devel",
+    "requiredExtensions": [
+      {
+        "extension": "VK_KHR_maintenance1",
+        "line": 62
+      },
+      {
+        "extension": "VK_KHR_maintenance5",
+        "line": 69
+      },
+      {
+        "extension": "VK_KHR_create_renderpass2",
+        "line": 101
+      },
+      {
+        "extension": "VK_KHR_dynamic_rendering",
+        "line": 217
+      },
+      {
+        "extension": "VK_KHR_descriptor_update_template",
+        "line": 330
+      }
+    ],
+    "requiresNullDescriptor": true
+  },
+  "ordinaryVortekProbe": {
+    "engineName": "NotMesaZink",
+    "extensions": [
+      "VK_KHR_incremental_present",
+      "VK_EXT_hdr_metadata",
+      "VK_KHR_shared_presentable_image",
+      "VK_GOOGLE_display_timing",
+      "VK_EXT_swapchain_maintenance1",
+      "VK_EXT_subgroup_size_control",
+      "VK_KHR_external_memory",
+      "VK_EXT_pipeline_creation_feedback",
+      "VK_KHR_shader_float16_int8",
+      "VK_KHR_get_memory_requirements2",
+      "VK_KHR_spirv_1_4",
+      "VK_EXT_fragment_density_map",
+      "VK_KHR_external_semaphore_fd",
+      "VK_QCOM_render_pass_store_ops",
+      "VK_EXT_astc_decode_mode",
+      "VK_KHR_external_memory_fd",
+      "VK_QCOM_render_pass_shader_resolve",
+      "VK_KHR_maintenance1",
+      "VK_KHR_maintenance2",
+      "VK_KHR_maintenance3",
+      "VK_KHR_separate_depth_stencil_layouts",
+      "VK_EXT_image_robustness",
+      "VK_KHR_buffer_device_address",
+      "VK_EXT_extended_dynamic_state",
+      "VK_EXT_queue_family_foreign",
+      "VK_KHR_bind_memory2",
+      "VK_KHR_external_semaphore",
+      "VK_EXT_scalar_block_layout",
+      "VK_KHR_sampler_ycbcr_conversion",
+      "VK_EXT_vertex_attribute_divisor",
+      "VK_KHR_variable_pointers",
+      "VK_KHR_push_descriptor",
+      "VK_KHR_timeline_semaphore",
+      "VK_EXT_device_memory_report",
+      "VK_KHR_imageless_framebuffer",
+      "VK_KHR_device_group",
+      "VK_KHR_relaxed_block_layout",
+      "VK_KHR_external_fence",
+      "VK_EXT_host_query_reset",
+      "VK_EXT_index_type_uint8",
+      "VK_KHR_multiview",
+      "VK_KHR_storage_buffer_storage_class",
+      "VK_EXT_fragment_density_map2",
+      "VK_KHR_shader_subgroup_extended_types",
+      "VK_EXT_private_data",
+      "VK_EXT_pipeline_creation_cache_control",
+      "VK_EXT_separate_stencil_usage",
+      "VK_IMG_filter_cubic",
+      "VK_EXT_filter_cubic",
+      "VK_KHR_image_format_list",
+      "VK_EXT_sampler_filter_minmax",
+      "VK_KHR_16bit_storage",
+      "VK_EXT_shader_demote_to_helper_invocation",
+      "VK_QCOM_render_pass_transform",
+      "VK_KHR_create_renderpass2",
+      "VK_EXT_transform_feedback",
+      "VK_EXT_blend_operation_advanced",
+      "VK_KHR_depth_stencil_resolve",
+      "VK_KHR_shader_float_controls",
+      "VK_EXT_texture_compression_astc_hdr",
+      "VK_EXT_global_priority",
+      "VK_KHR_shader_draw_parameters",
+      "VK_KHR_vulkan_memory_model",
+      "VK_EXT_descriptor_indexing",
+      "VK_EXT_line_rasterization",
+      "VK_KHR_descriptor_update_template",
+      "VK_KHR_draw_indirect_count",
+      "VK_KHR_driver_properties",
+      "VK_KHR_uniform_buffer_standard_layout",
+      "VK_ANDROID_external_memory_android_hardware_buffer",
+      "VK_KHR_dedicated_allocation",
+      "VK_EXT_sample_locations",
+      "VK_KHR_swapchain",
+      "VK_KHR_sampler_mirror_clamp_to_edge",
+      "VK_KHR_external_fence_fd",
+      "VK_EXT_memory_budget",
+      "VK_EXT_map_memory_placed",
+      "VK_KHR_map_memory2"
+    ],
+    "missingFromEnumeration": [
+      "VK_KHR_maintenance5",
+      "VK_KHR_dynamic_rendering",
+      "VK_EXT_robustness2"
+    ],
+    "probeSucceeded": true
+  },
+  "serverSource": {
+    "zinkEngineAppliesAdditionalFiltering": true,
+    "deviceApiVersionOverwrittenWithConfiguredMaximum": true,
+    "icdClientNegotiatesVersion": 3,
+    "reportedApiVersion": "1.3.128",
+    "maintenance5SerializerImplemented": false
+  },
+  "candidateMesa": {
+    "version": "24.1.7",
+    "repository": "https://github.com/chaotic-cx/mesa-mirror",
+    "tagObject": "c891c973933646a4f08ccff36e99646b725880db",
+    "commit": "c096106587dda93e7d80ebef08a61702556c14a9",
+    "requiredExtensions": [
+      {
+        "extension": "VK_KHR_maintenance1",
+        "line": 62
+      },
+      {
+        "extension": "VK_KHR_create_renderpass2",
+        "line": 83
+      },
+      {
+        "extension": "VK_KHR_imageless_framebuffer",
+        "line": 170
+      },
+      {
+        "extension": "VK_KHR_descriptor_update_template",
+        "line": 296
+      }
+    ],
+    "nullDescriptorMandatoryForTraditionalDescriptors": false,
+    "built": false,
+    "deviceVerified": false
+  },
+  "diagnosticLimitations": [
+    "尚未测得mesa zink引擎下的完整feature链结果",
+    "扩展提升为核心功能的情况仍须结合真实API版本及feature查询判定",
+    "尚未在真机精确定位Zink首次goto fail分支",
+    "ICD loader警告尚未被证明是唯一或首个终止原因",
+    "候选静态需求匹配不等于已验证可以运行游戏"
+  ],
+  "evidence": [
+    {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/research/src/gallium/drivers/zink/zink_device_info.py",
+      "sha256": "88135f335fe8fd969c242865deddacd480148a7e5a129c14b176c7ec2f66d5a2"
+    },
+    {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/research/src/gallium/drivers/zink/zink_screen.c",
+      "sha256": "e4d0847f9248c62bb10290daeb0206625250c7ef6f56924f53fabf080725a456"
+    },
+    {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/research/mesa-24.1.7/zink_device_info.py",
+      "sha256": "7297d16032037e2b6ed900ca3fc5558ec677bf83476ae316aae17291f6ef5ee0"
+    },
+    {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/research/mesa-24.1.7/zink_screen.c",
+      "sha256": "484cc3050d4285e2e9ef2c36b4018be4ce42f2b8dc670ceae890272763dbd9cd"
+    },
+    {
+      "path": "/home/user/workspace/idap-2031193509335416832/submodule/termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/vulkan_helper.c",
+      "sha256": "375da0600e5eb80a78b2a0be86c9f69bf0448f5149570cc8efd4a69a8d026246"
+    },
+    {
+      "path": "/home/user/workspace/idap-2031193509335416832/submodule/termux-ui/src/main/assets/local-games/zink_runtime.sh",
+      "sha256": "ed1f35e850d86abd92078507bac8d5b75e8c94e34cc4d326b10d1a1a700bb7f8"
+    },
+    {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/device-mi11-r11/launch-010cce93-5cbc-468c-be9a-b53acfda4139.log",
+      "sha256": "753cc5d06d58e46cb977d34e614ef249cd408cc6579a41241b02d5cfa0a28f5e"
+    }
+  ],
+  "deviceMutationsThisTurn": [],
+  "businessCodeEditsThisTurn": []
+}

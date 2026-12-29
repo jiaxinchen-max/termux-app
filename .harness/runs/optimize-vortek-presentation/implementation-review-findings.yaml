@@ -1,0 +1,29 @@
+schema: review_findings_v1
+change_id: optimize-vortek-presentation
+review_type: implementation_candidate
+reviewer: primary_agent_direct_self_review
+independent_review: false
+decision: CANDIDATE_READY_FOR_DEVICE_VALIDATION
+open_must_fix: 0
+findings: []
+fixed_during_review:
+  - 内置QueueWorkProc接收失败返回ENOMEM，释放request与presentRefs；新增分配失败、入队失败、并发释放注入测试。
+  - 独立组件使用现有ErrorF日志接口，避免额外liblog链接依赖；远程make退出码0。
+reviewed_boundaries:
+  - JNI声明、注册与查找签名同步；宽高使用单次快照。
+  - 异步Present错误由后续Acquire反馈，失败不终止请求线程；EAGAIN保留重试能力。
+  - Glamor缓存pixmap、EGLImage与AHB所有权，GPU完成后再ACK；失败不静默改走CPU。
+  - 软件模式复用staging；关闭诊断时无逐帧计时时钟或矩形日志。
+  - prepare复制canonical源码与新头文件，固定源归档无fuzz应用补丁；远程输入哈希与本地一致。
+limitations:
+  - 这是直接自审，不是独立审查或发布审批。
+  - 真实GPU导入、颜色、坐标、遮挡、窗口调整及帧率尚未装机验证。
+  - 内置broker仍异步合成，只反馈立即入队状态；独立RPC在GPU消费完成后ACK。
+  - 保留现有GPU完成等待；本轮不引入异步native-fence或BC资源池。
+  - 驱动本身的阻塞不能由host测试排除。
+  - 仓库缺少Harness严格门禁，strict-run未执行。
+
+publication_verification:
+  - r11新编号、包依赖和共享bridge各入口pin一致，全部公开附件完整下载校验通过。
+  - 本地APK新native与索引一致、证书相同、无testOnly，去除ZIP空洞后所有载荷保持一致。
+  - 交付对象匿名完整下载验证通过，实际画面和性能仍待设备验收。

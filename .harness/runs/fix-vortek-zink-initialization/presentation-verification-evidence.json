@@ -1,0 +1,104 @@
+{
+  "changeId": "fix-vortek-zink-initialization",
+  "phase": "presentation-followup",
+  "approval": "用户：继续排查修复问题",
+  "sourceHashes": {
+    "termux-ui/src/main/assets/local-games/start_termux_box_game.sh": "b59792be9ba8cba1bddbcfe99b6b443e1f8e63dd23e25ff483faaccfbbab0724",
+    "termux-x11/src/main/cpp/lorie/activity.c": "e6e369a3b3cd79e47a802ea3cebbe74bf4c21b471fb87f5ef723b4dffbd7664e",
+    "termux-x11/src/main/cpp/lorie/buffer.c": "877d727f343787eeb55661510eba274457f37b9c54f65c17bc007e8b2a42dee0",
+    "tools/libxserver/src/window-rpc.c": "50abe244ea855868b27d1026895269621b925c366f681663c787f4f9e07f7690",
+    "tools/libxserver/tests/test_window_upload.py": "9c45157dae59c1f1fe62f4150dc02f57be6218945e980d3cc36713519431c33d",
+    "tools/libxserver/tests/test_protocol.c": "f3c64290c07303166d8f960c33a11b2b2ea2918ca88f1385b1e168c6b4a81f6b",
+    "tools/libxserver/tests/run-host-tests.sh": "8457afe6df9f15aa22a4504064e62f47388f3af528ac5c6149ba474acaf415b3",
+    "tools/wine/vortek-probes/probe.c": "e4d9b910ce3bf3e8e2f23ba23d61ed878e1f90c0aea00afcab69654b8fb57e18",
+    "termux-x11/src/test/python/test_vortek_xcb_contract.py": "14936544a82459fb8648050d8f2d2cf76076697b588ecadf8cea4c4eaa981c02",
+    "termux-ui/src/test/python/test_vortek_runtime.py": "93c64f40b095c5664c538fa5b35647f7beb911bb525db15095cb95e1fc4fd524",
+    "termux-render/src/main/cpp/CMakeLists.txt": "eb648f746ef727e46888d9ac097544b38181d5011d256c99a2f8b00f13404fbe",
+    "termux-render/src/main/cpp/include/shared_memory.h": "30892a35a8c03ed758618edb30cf110d3b294188eaeb0cc3db2c02ac3430d38f",
+    "tools/libxserver/tests/test_shared_memory.py": "211022aba7dfbc4b59fbc4e4f55cbd46c9fc8c007e2f0246a44e01e3b4fefd81"
+  },
+  "checks": {
+    "libxserver_python": {
+      "methods": 5,
+      "status": "Passed",
+      "log": "libxserver-python.log",
+      "sha256": "a763e360901062e96b483b564c9bb85ff022dff4c5a1b57ea18308601a510fca"
+    },
+    "vortek_contracts": {
+      "methods": 6,
+      "status": "Passed",
+      "log": "vortek-contracts.log",
+      "sha256": "eacf1c4e048e759b77a6d8904af0ab29502e338a3dfb23a5ad7534586487fb0e"
+    },
+    "vortek_zink_runtime": {
+      "methods": 26,
+      "status": "Passed",
+      "log": "runtime-python.log",
+      "sha256": "0a91c09715ecda7a3a1d89e4946fb34d7fedbce2e143bb28b2d7ebe7b9c9473d"
+    },
+    "protocol_fd_lifecycle_present_sync_perf": {
+      "executables": 4,
+      "status": "Passed",
+      "log": "libxserver-host.log",
+      "sha256": "bac9e99c209ac765d57b515b74598d8a1cc72fbe37fd1047561bdb2792bca7a1"
+    },
+    "host_ubsan": {
+      "executables": 4,
+      "status": "Passed",
+      "log": "host-ubsan.log",
+      "sha256": "bac9e99c209ac765d57b515b74598d8a1cc72fbe37fd1047561bdb2792bca7a1"
+    },
+    "local_android_native": {
+      "abi": "arm64-v8a",
+      "status": "Passed",
+      "log": "android-native.log",
+      "sha256": "8b23a31c6949a28945db5584365e1fc09ad1de0576ce79c9e4967c90e47f6e33"
+    },
+    "builder_android_and_glibc_candidates": {
+      "abi": "AArch64",
+      "status": "Passed",
+      "log": "component-build.log",
+      "sha256": "59215ecea84094572ebb4b12279a36621ac2cb2349896bbf7f012fca55ec2e68"
+    }
+  },
+  "native": {
+    "sha256": "899a94a1e605849dbb745f6a3ebe1785897bc7e3bf004b9f35183acb3e5dab84",
+    "buildId": "430371fc7ce6eaea30c79aa1e41cebbfdaf21234"
+  },
+  "deviceDiagnostic": {
+    "status": "RootCauseConfirmed",
+    "requestedBytes": 1050008,
+    "fstatBytes": 0,
+    "androidSharedMemoryBytes": 1050008,
+    "evidence": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/mi11-shared-size.txt",
+    "appConfigurationModified": false,
+    "temporaryExecutableRemoved": true
+  },
+  "candidates": {
+    "published": false,
+    "packaged": false,
+    "builderDirectory": "/workspace/vortek-presentation-repair/output",
+    "checksums": [
+      "b0b3aa721f4ed309cacc48999dd7e01e6c87e9adec625a4dcb2c2ac7e3f52155  /workspace/vortek-presentation-repair/output/Xlorie",
+      "ed681e5344f288940a374dbf571fc455327734cf7c92d4f9fa7b95ad6359e9ff  /workspace/vortek-presentation-repair/output/vortek-probe"
+    ],
+    "probeDependenciesUnchanged": true,
+    "probeMaxGlibc": "2.34"
+  },
+  "gameVerification": {
+    "status": "PendingNewComponentsAndApk",
+    "glibcBothXserversPassed": false,
+    "prootHangoverTested": false,
+    "maliTested": false
+  },
+  "strictGate": "Unavailable_MissingHarnessScriptsAndOpenSpecCli",
+  "git": {
+    "staged": false,
+    "committed": false,
+    "pushed": false
+  },
+  "apk": {
+    "built": false,
+    "installed": false
+  }
+}

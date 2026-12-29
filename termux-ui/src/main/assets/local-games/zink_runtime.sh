@@ -23,7 +23,15 @@ graphics_read_failure() {
 }
 
 zink_is_component() {
-    [ "$1" = mesa-zink-27.0.0-devel-20261129-r1 ]
+    case "$1" in mesa-zink-27.0.0-devel-20261129-r1|mesa-zink-vortek-24.1.7-20261228-r1) return 0 ;; *) return 1 ;; esac
+}
+
+zink_component_version() {
+    case "$1" in
+        mesa-zink-27.0.0-devel-20261129-r1) printf '%s' '27.0.0-devel' ;;
+        mesa-zink-vortek-24.1.7-20261228-r1) printf '%s' '24.1.7' ;;
+        *) return 1 ;;
+    esac
 }
 
 zink_require_selection() {
@@ -36,17 +44,22 @@ zink_clear_environment() {
     unset LIBGL_DRIVERS_PATH GALLIUM_PIPE_SEARCH_DIR __GLX_VENDOR_LIBRARY_NAME
     unset __EGL_VENDOR_LIBRARY_FILENAMES LIBGL_KOPPER_DRI2 LIBGL_KOPPER_DISABLE VTEST_SOCKET_NAME
     unset MESA_DRIRC_CONFIGDIR VK_DRIVER_FILES VK_ICD_FILENAMES
-    unset NATIVE_GL_LIBRARY_PATH ZINK_RUNTIME_ROOT ZINK_RUNTIME_TRANSLATOR
+    unset NATIVE_GL_LIBRARY_PATH ZINK_RUNTIME_ROOT ZINK_RUNTIME_TRANSLATOR ZINK_RUNTIME_COMPONENT_ID ZINK_RUNTIME_VERSION
     unset VORTEK_RUNTIME_ENABLED VORTEK_RUNTIME_HOST_ROOT VORTEK_RUNTIME_GUEST_ROOT VORTEK_RUNTIME_CLIENT_SOCKET
     ZINK_RUNTIME_ENABLED=0
 }
 
 zink_check_payload() {
     zk_root=$1
+    zk_id=${2:-mesa-zink-27.0.0-devel-20261129-r1}
+    zink_is_component "$zk_id" || return 1
     [ -d "$zk_root" ] && [ ! -L "$zk_root" ] &&
         [ -f "$zk_root/SHA256SUMS" ] && [ ! -L "$zk_root/SHA256SUMS" ] &&
         [ "$(wc -c < "$zk_root/SHA256SUMS")" -le 32768 ] || return 1
-    for zk_file in lib/libGL.so.1 lib/libgallium-27.0.0-devel.so lib/dri/zink_dri.so lib/libvulkan.so.1 \
+    if [ "$zk_id" = mesa-zink-27.0.0-devel-20261129-r1 ]; then
+        [ -s "$zk_root/lib/libgallium-27.0.0-devel.so" ] && [ ! -L "$zk_root/lib/libgallium-27.0.0-devel.so" ] || return 1
+    fi
+    for zk_file in lib/libGL.so.1 lib/dri/zink_dri.so lib/libvulkan.so.1 \
             lib/libGLX_mesa.so.0 lib/libEGL_mesa.so.0 lib/libEGL.so.1 lib/libGLX.so.0 \
             lib/libOpenGL.so.0 lib/libGLdispatch.so.0 share/glvnd/egl_vendor.d/50_mesa.json native/lib/libxcb.so.1; do
         [ -s "$zk_root/$zk_file" ] && [ ! -L "$zk_root/$zk_file" ] || return 1
@@ -64,6 +77,12 @@ zink_check_payload() {
 zink_activate() {
     zink_is_component "$1" || return 1
     ZINK_RUNTIME_ROOT=$2
+    ZINK_RUNTIME_COMPONENT_ID=$1
+    ZINK_RUNTIME_VERSION=$(zink_component_version "$1") || return 1
+    case "${VORTEK_RUNTIME_ENABLED:-0}:$1" in
+        1:mesa-zink-vortek-24.1.7-20261228-r1|0:mesa-zink-27.0.0-devel-20261129-r1) ;;
+        *) graphics_record_failure zink_selection_invalid; printf 'ERROR: zink_selection_invalid\n' >&2; return 1 ;;
+    esac
     case "$3" in box64|hangover) ;; *) return 1 ;; esac
     ZINK_RUNTIME_TRANSLATOR=$3
     ZINK_RUNTIME_ENABLED=1
@@ -80,6 +99,9 @@ zink_client_environment() {
     export MESA_DRIRC_CONFIGDIR="$ZINK_RUNTIME_ROOT/share/drirc.d"
     export __GLX_VENDOR_LIBRARY_NAME=mesa LIBGL_KOPPER_DRI2=true
     export __EGL_VENDOR_LIBRARY_FILENAMES="$ZINK_RUNTIME_ROOT/share/glvnd/egl_vendor.d/50_mesa.json"
+    if [ "$ZINK_RUNTIME_COMPONENT_ID" = mesa-zink-vortek-24.1.7-20261228-r1 ]; then
+        export ZINK_DESCRIPTORS=lazy
+    fi
     case "$ZINK_RUNTIME_TRANSLATOR" in
         box64) export BOX64_LIBGL="$ZINK_RUNTIME_ROOT/lib/libGL.so.1" ;;
         hangover) unset BOX64_LIBGL ;;
@@ -97,6 +119,9 @@ zink_probe_renderer() (
     zk_log=$1; shift
     zk_probe=$(mktemp "$TERMUX_FILES_DIR/usr/tmp/.games-zink-probe.XXXXXXXX") || return 1
     trap 'rm -f "$zk_probe"' EXIT
+    trap 'exit 129' HUP
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
     trap 'exit 143' TERM
     trap 'exit 130' INT
     trap 'exit 129' HUP
@@ -105,6 +130,11 @@ zink_probe_renderer() (
         graphics_record_failure zink_context_probe_failed; printf 'ERROR: zink_context_probe_failed; see %s\n' "$zk_log" >&2; return 1
     fi
     cat "$zk_probe" >> "$zk_log"
+    if ! LC_ALL=C grep -Eq '^OpenGL renderer string: .+[^[:space:]]' "$zk_probe" ||
+            ! LC_ALL=C grep -Eq '^OpenGL (core profile )?version string: [0-9]+\.[0-9]+' "$zk_probe"; then
+        graphics_record_failure zink_context_probe_failed
+        printf 'ERROR: zink_context_probe_failed; see %s\n' "$zk_log" >&2; return 1
+    fi
     zk_gpu_pattern='OpenGL renderer string:.*zink.*(Adreno|freedreno)'
     if [ "${VORTEK_RUNTIME_ENABLED:-0}" = 1 ]; then
         zk_gpu_pattern='OpenGL renderer string:.*zink.*(Adreno|freedreno|Mali|Immortalis|Vortek)'
@@ -114,7 +144,11 @@ zink_probe_renderer() (
         rm -f "$zk_probe"
         graphics_record_failure zink_hardware_renderer_mismatch; printf 'ERROR: zink_hardware_renderer_mismatch; see %s\n' "$zk_log" >&2; return 1
     fi
-    if ! LC_ALL=C grep -E 'OpenGL (core profile )?version string:.*Mesa 27\.0\.0-devel([[:space:]]|$)' "$zk_probe" >/dev/null; then
+    zk_expected_version=${ZINK_RUNTIME_VERSION:-27.0.0-devel}
+    if ! LC_ALL=C awk -v expected="$zk_expected_version" '
+        /^OpenGL (core profile )?version string:/ {
+            for (i=1; i<NF; i++) if ($i == "Mesa" && $(i+1) == expected) found=1
+        } END { exit !found }' "$zk_probe"; then
         rm -f "$zk_probe"
         graphics_record_failure zink_client_version_mismatch; printf 'ERROR: zink_client_version_mismatch; see %s\n' "$zk_log" >&2; return 1
     fi
@@ -123,7 +157,7 @@ zink_probe_renderer() (
 
 proot_probe_zink_dependencies() {
     zk_guest=$2
-    case "$zk_guest" in /opt/games-runtime/mesa-zink-27.0.0-devel-20261129-r1) ;; *) return 1 ;; esac
+    case "$zk_guest" in /opt/games-runtime/*) zink_is_component "${zk_guest#/opt/games-runtime/}" || return 1 ;; *) return 1 ;; esac
     proot_exec_bound --kill-on-exit --link2symlink --sysvipc -0 \
         -r "$1" -b /dev -b /proc -b /sys -w /root \
         /usr/bin/env -i HOME=/root PATH=/usr/bin:/bin \
@@ -138,7 +172,7 @@ proot_configure_zink() {
     case "$PROOT_BINDING_ROLES" in *' ZINK '*) ;; *) graphics_record_failure zink_binding_missing; printf 'ERROR: zink_binding_missing\n' >&2; return 1 ;; esac
     pt_zink_guest="/opt/games-runtime/$GAMES_ZINK_COMPONENT_ID"
     pt_zink_host=$(proot_binding_host_path "$pt_zink_guest") || return 1
-    zink_check_payload "$pt_zink_host" || { printf 'ERROR: zink_payload_invalid:%s\n' "$GAMES_ZINK_COMPONENT_ID" >&2; return 1; }
+    zink_check_payload "$pt_zink_host" "$GAMES_ZINK_COMPONENT_ID" || { printf 'ERROR: zink_payload_invalid:%s\n' "$GAMES_ZINK_COMPONENT_ID" >&2; return 1; }
     GUEST_GL_LIBRARY_PATH="$pt_zink_guest/lib:$GUEST_GL_LIBRARY_PATH"
     zink_activate "$GAMES_ZINK_COMPONENT_ID" "$pt_zink_guest" "$RUNTIME_TRANSLATOR" || return 1
 }

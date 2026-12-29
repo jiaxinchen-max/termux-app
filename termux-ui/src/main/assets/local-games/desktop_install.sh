@@ -153,14 +153,14 @@ esac
 
 # Xlorie (independent X server) packages, pinned to the xserver release that carries the
 # termux-render fixes; needed by every XFCE4 desktop and shared with the KWin ones.
-XLORIE_RELEASE_TAG="termux-xlorie-21.1.16-r9"
-XLORIE_BASE_URL="https://github.com/jiaxinchen-max/xserver/releases/download/$XLORIE_RELEASE_TAG"
-XLORIE_DEBS="
+LIBXSERVER_RELEASE_TAG="libxserver-21.1.16-r12"
+LIBXSERVER_BASE_URL="https://github.com/jiaxinchen-max/xserver/releases/download/$LIBXSERVER_RELEASE_TAG"
+LIBXSERVER_DEBS="
 libandroid-stub_30-3_aarch64.deb 88c7f4ba78a5eb57eafc2f1102ceea562a156fe7346528ca35c771eb0927fefc
-xorg-server_21.1.16-9_aarch64.deb fa06b6bcc1dcc19b4b78d7497fc33acce43cc72320c62b7a9679a9113aeceaac
+xorg-server_21.1.16-12_aarch64.deb fb6ab6518909bc824735bb5471540b2fc288315825668c2b9301701baf4f9787
 libepoxy_1.5.10-6_aarch64.deb c78f1674337e4a90a9c933d6301d058bf2be85bc926baae6202320e803582d83
 libxshmfence_1.3.3-2_aarch64.deb be95caf500b002fed8b5c0142ad360efbdec4ff1334be5565e9b9628f8663dc2
-termux-render_0.1.0-1_aarch64.deb 4dc75a1aed887a59790f03a8c76948de514678fd7c8a00fb04fbc2975a0ac0d6
+termux-render_0.2.2_aarch64.deb 76df540db05294ce0614ccf7e97806af3ed9d17b4a052f39ce34ed731d055679
 "
 
 DEBS="
@@ -172,7 +172,7 @@ libepoxy_1.5.10-6_aarch64.deb c78f1674337e4a90a9c933d6301d058bf2be85bc926baae620
 qt6-qtbase-cross-tools_6.12.0-1+termuxkwin1_all.deb 07b9a9ae857225a814e85c74fdc613cc0720c328d3b2f4f5270a47b67169bf5f
 qt6-qtbase-gtk-platformtheme_6.12.0-1+termuxkwin1_aarch64.deb 88174bce8ca6f5f5034c6a9b14360e1d1bc7f8e5af014cfbcd2440840897c622
 qt6-qtbase_6.12.0-1+termuxkwin1_aarch64.deb ac6a509819084af9601db572d88d02e384a034cbc27923f8c9b0780dd6a29cfb
-termux-render_0.1.0-1_aarch64.deb 4dc75a1aed887a59790f03a8c76948de514678fd7c8a00fb04fbc2975a0ac0d6
+termux-render_0.2.2_aarch64.deb 76df540db05294ce0614ccf7e97806af3ed9d17b4a052f39ce34ed731d055679
 xwayland_24.1.11-1_aarch64.deb 3cc2999ae0ba90495abad71445f794723efc06a97c001b383467665e3038e8a4
 "
 
@@ -216,7 +216,7 @@ mutter_50.1-4_aarch64.deb 294a5de617a3da94aa8c81a486bdcd021eb0d0524e278cea8b10fd
 spidermonkey_140.17.0-1_aarch64.deb dd60c5d67bbff83038202b796bb2dcc6e9c01acaddae5c1a4ff32f6f35134f9e
 libandroid-stub_30-3_aarch64.deb 88c7f4ba78a5eb57eafc2f1102ceea562a156fe7346528ca35c771eb0927fefc
 libepoxy_1.5.10-6_aarch64.deb c78f1674337e4a90a9c933d6301d058bf2be85bc926baae6202320e803582d83
-termux-render_0.1.0-1_aarch64.deb 4dc75a1aed887a59790f03a8c76948de514678fd7c8a00fb04fbc2975a0ac0d6
+termux-render_0.2.2_aarch64.deb 76df540db05294ce0614ccf7e97806af3ed9d17b4a052f39ce34ed731d055679
 "
 GNOME_GLYCIN_ARTIFACT="termux-gnome-glycin-resolute-aarch64-2.1.1-r1.tar.gz cb72b99666baacb5cd8b4fd62960f3a54568c49c04a05bd8b5f9280ba8493eb9"
 
@@ -264,6 +264,7 @@ fetch_debs() { # tag base_url deb_list -> prints paths
         target="$deb_dir/$name"
         asset_url="$base_url/$name"
         case "$name" in
+            termux-render_0.2.2_aarch64.deb) asset_url="$LIBXSERVER_BASE_URL/$name" ;;
             libandroid-stub_30-3_aarch64.deb) asset_url="https://packages-cf.termux.org/apt/termux-main/pool/main/liba/libandroid-stub/$name" ;;
         esac
         if [ -f "$target" ]; then
@@ -436,9 +437,11 @@ qt6-qtbase-cross-tools opt/qt6/cross/lib/qt6/moc 7bdd400ea3e8eb2d888774f92505894
 gl4es lib/gl4es/libGL.so.1 4cef5efd53f4ba96447bcefdc755a1fc466d9c3031df69536c59287c83ff5813
 libandroid-stub lib/libtermux-platform-ns.so 6c39c6a3318accd5e34f4f2c9e5c9e14eed113fb3a92e8c0be86006dc9256e34
 libepoxy lib/libepoxy.so aa2b42ea59a8e9fd7769f29d5480cee0808aa14d543c5110116149affcf331b2
-termux-render lib/libtermux-render.so e233a5479d8f353eb83181d98e0eb82fbcd9bb5ec7ec873167c96d998cc53ddc
+termux-render share/termux-render/protocol-version 53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3
+termux-render lib/libtermux-render.so 23c5aa1579ce2350c89ad4ddd8421d2101222f505c46d213cb67766cc9a2584d
 xwayland bin/Xwayland 7475e64912162047442e6de9f96213a21bfc38ca2ce902b06a609869a28a4476
-xorg-server bin/Xlorie a709d798dd347c72166a0572ece320f5d2c47d2a29dedb2f5f871297208be0a8
+xorg-server share/libxserver/protocol-version 53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3
+xorg-server bin/Xlorie 390df742753d1de7332d28aab5590489a4efd47c1d988879a95479defb30df3c
 libxshmfence lib/libxshmfence.so 1ccd07bab7c2d89a8ae37bc97254a2022e8a49fe131aede93c80ecf6c6173c3d
 gnome-shell bin/gnome-extensions 1c6557a1b2adf4282bd0ab9e3ea6bba47093f3bae5a8615ccbaf0e0c5a686c2e
 gnome-shell bin/gnome-shell 0ec8baedfd6a59c0f08d59ff7fe07b2b5010b9f62785e53ab5607275d1482ef1
@@ -476,6 +479,10 @@ package_version() {
 pinned_package_valid() { # package version
     current=$(package_version "$1") || return 1
     [ "$current" = "$2" ] || return 1
+    case "$1" in
+        termux-render) [ "$(cat "$PREFIX/share/termux-render/protocol-version" 2>/dev/null)" = 2 ] || return 1 ;;
+        xorg-server) [ "$(cat "$PREFIX/share/libxserver/protocol-version" 2>/dev/null)" = 2 ] || return 1 ;;
+    esac
     printf '%s\n' "$HOST_FILES" | while read -r package relative digest; do
         [ "$package" = "$1" ] || continue
         [ -f "$PREFIX/$relative" ] || exit 1
@@ -562,7 +569,10 @@ install_gnome_launchers() {
 host_manifest_group() {
     printf '%s\n' "$1" | while read -r name digest; do
         [ -n "$name" ] || continue
-        printf '%s %s %s %s\n' "$name" "$digest" "$2" "$3"
+        case "$name" in
+            termux-render_0.2.2_aarch64.deb) printf '%s %s %s %s\n' "$name" "$digest" "$LIBXSERVER_RELEASE_TAG" "$LIBXSERVER_BASE_URL" ;;
+            *) printf '%s %s %s %s\n' "$name" "$digest" "$2" "$3" ;;
+        esac
     done
 }
 
@@ -580,7 +590,7 @@ check_host_prerequisites() {
     release="$DESKTOP_RELEASE_TAG"
     url="$BASE_URL"
     if [ "$DESKTOP_DE" = xfce4 ]; then
-        manifest="$XLORIE_DEBS"; release="$XLORIE_RELEASE_TAG"; url="$XLORIE_BASE_URL"
+        manifest="$LIBXSERVER_DEBS"; release="$LIBXSERVER_RELEASE_TAG"; url="$LIBXSERVER_BASE_URL"
     fi
     host_manifest="$DESKTOP_LOG_FILE.host-manifest.$$"
     if [ "$DESKTOP_DE" = ubuntu_gnome ]; then
@@ -954,7 +964,7 @@ if [ "$DESKTOP_DE" = gnome ] || [ "$DESKTOP_DE" = ubuntu_gnome ]; then
         DEB_PATHS="$DEB_PATHS $GNOME_PATHS"
     fi
 elif [ "$DESKTOP_DE" = "xfce4" ]; then
-    DEB_PATHS=$(fetch_debs "$XLORIE_RELEASE_TAG" "$XLORIE_BASE_URL" "$XLORIE_DEBS") \
+    DEB_PATHS=$(fetch_debs "$LIBXSERVER_RELEASE_TAG" "$LIBXSERVER_BASE_URL" "$LIBXSERVER_DEBS") \
         || fail "downloading the $DESKTOP_LABEL packages"
 else
     DEB_PATHS=$(fetch_debs "$DESKTOP_RELEASE_TAG" "$BASE_URL" "$DEBS") \
@@ -1092,7 +1102,7 @@ if [ "$DESKTOP_DE" = "xfce4" ]; then
 fi
 verification_manifest="$DEBS"
 case "$DESKTOP_DE" in
-    xfce4) verification_manifest="$XLORIE_DEBS" ;;
+    xfce4) verification_manifest="$LIBXSERVER_DEBS" ;;
     gnome|ubuntu_gnome) verification_manifest="$GNOME_RUNTIME_DEBS
 $GNOME_SHELL_SUPPORT_DEBS"
         [ "$DESKTOP_MODE" != native ] || verification_manifest="$verification_manifest

@@ -28,7 +28,7 @@ public final class XServerTasks {
 
     private static final String MANIFEST_ASSET = "local-games/x-server-packages.txt";
     private static final String BASE_URL =
-        "https://github.com/jiaxinchen-max/xserver/releases/download/termux-xlorie-21.1.16-r9";
+        "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r12";
 
     private final Context context;
     private final GameStoragePaths paths;
@@ -57,24 +57,25 @@ public final class XServerTasks {
     /** Whether the selected implementation's executable is present in the Termux prefix. */
     public boolean isInstalled(@NonNull XServerBackendType type) {
         File bin = new File(context.getFilesDir(), "usr/bin");
-        File executable = new File(bin, type == XServerBackendType.XLORIE_EXTERNAL
+        File executable = new File(bin, type == XServerBackendType.LIBXSERVER_EXTERNAL
             ? "Xlorie" : "termux-x11");
         if (!executable.isFile() || !executable.canExecute() || executable.length() == 0) return false;
-        if (type == XServerBackendType.XLORIE_EXTERNAL) return true;
+        if (type == XServerBackendType.LIBXSERVER_EXTERNAL)
+            return com.termux.ui.runtime.LibxserverContract.isReady(new File(context.getFilesDir(), "usr"));
         File loader = new File(context.getFilesDir(), "usr/libexec/termux-x11/loader.apk");
         return loader.isFile() && loader.length() > 0;
     }
 
     /** Runs the Xlorie package installer in a visible Termux terminal; returns the task id. */
     @NonNull
-    public String installXlorie() throws LaunchHostException {
-        if (!isSupported(XServerBackendType.XLORIE_EXTERNAL)) {
+    public String installLibxserver() throws LaunchHostException {
+        if (!isSupported(XServerBackendType.LIBXSERVER_EXTERNAL)) {
             throw new LaunchHostException("x_server_abi_unsupported", false, null);
         }
-        String taskId = "xlorie-install-" + System.currentTimeMillis();
+        String taskId = "libxserver-install-" + System.currentTimeMillis();
         try {
             LocalGames.requireHost(context).startTermuxPackageInstall(
-                stageXlorieInstaller(taskId, paths.getRuntimeDirectory()));
+                stageLibxserverInstaller(taskId, paths.getRuntimeDirectory()));
         } catch (IOException | RuntimeException error) {
             throw new LaunchHostException("x_server_prepare_failed", true, error);
         }
@@ -83,12 +84,12 @@ public final class XServerTasks {
 
     /** Stages the pinned installer so either the terminal or an IDE task can supervise it. */
     @NonNull
-    public RuntimeSetupRequest stageXlorieInstaller(String taskId, File directory) throws IOException {
+    public RuntimeSetupRequest stageLibxserverInstaller(String taskId, File directory) throws IOException {
         String arch = XServerPackageManifest.termuxArchFor(primaryAbi());
-        if (arch == null || !isSupported(XServerBackendType.XLORIE_EXTERNAL)) {
+        if (arch == null || !isSupported(XServerBackendType.LIBXSERVER_EXTERNAL)) {
             throw new IOException("No Xlorie package is published for " + primaryAbi() + ".");
         }
-        File script = new LaunchScriptInstaller(context, paths).installXlorieInstaller(directory);
+        File script = new LaunchScriptInstaller(context, paths).installLibxserverInstaller(directory);
         File spec = new File(directory, "x-server-install.spec");
         String content = "XSERVER_ARCH=" + arch + "\n"
             + "XSERVER_BASE_URL=" + BASE_URL + "\n"

@@ -1,0 +1,1425 @@
+{
+  "changeId": "fix-vortek-zink-initialization",
+  "java": {
+    "tests": 113,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "python": {
+    "zink": 13,
+    "vortek": 12
+  },
+  "nativeContractTests": 2,
+  "nativeBuild": "Passed_WithExistingGeneratedCodeWarnings",
+  "apk": {
+    "apk": "/home/user/workspace/idap-2031193509335416832/submodule/app/build/intermediates/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "size": 66066663,
+    "sha256": "0acda288dd768e9533bbfbcb1ecdf9f24d75abd3d39d7cdb35b6cd714c7636bc",
+    "testOnly": false,
+    "signatureVerified": true,
+    "certificateMatchesPrevious": true,
+    "alignmentVerified": true,
+    "abi": "arm64-v8a",
+    "nativeBuildId": "7812cc337400b9ec1d7899b3351556f346a3eddf",
+    "nativeUnstrippedSha256": "147d9b4d49d9403b72e83c7e88f857f3b385d70acabce414c536ef85bcae5a37",
+    "nativePackagedSha256": "d40ab4d61eacf704fd9ef0b7b7ee3baf42a70e576ae4da02ab6c772726c763ee",
+    "verifiedCurrentScripts": [
+      "zink_runtime.sh",
+      "vortek_runtime.sh",
+      "proot_component_bindings.sh",
+      "native_runtime_components.sh",
+      "setup_rootfs_runtime.sh"
+    ],
+    "turnipCatalogUnchanged": true,
+    "catalogStatus": "Published_AnonymousDownloadsVerified_ProductionCatalogActivated",
+    "productionCatalogUnchanged": false,
+    "deviceValidation": "Failed_BothXservers_ZinkGlxProbeSegmentationFault_BeforeWineGame",
+    "componentRelease": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/wine-vortek-zink-20261228-r1",
+    "deliverable": "/home/user/workspace/artifacts/apk-download/termux-app-vortek-zink-r2-20261228-arm64.apk",
+    "deviceVerificationEvidence": "/home/user/workspace/task-state/fix-vortek-zink-initialization/device-mi11/verification-result.json"
+  },
+  "components": [
+    {
+      "archive": "shared-vortek-client-r2.tar.xz",
+      "size": 128992,
+      "sha256": "64e7234a3b22cf191b320a7f47812b342af04349cbbf3461e25c92ea88156bf1",
+      "manifestFiles": 4,
+      "maximumGlibc": "2.34",
+      "elf": [
+        {
+          "path": "lib/libvulkan_vortek.so",
+          "needed": [
+            "libc.so.6"
+          ],
+          "glibc": [
+            "2.17",
+            "2.28",
+            "2.34"
+          ]
+        },
+        {
+          "path": "bin/vortek-probe",
+          "needed": [
+            "libvulkan.so.1",
+            "libX11.so.6",
+            "libc.so.6"
+          ],
+          "glibc": [
+            "2.17",
+            "2.34"
+          ]
+        }
+      ]
+    },
+    {
+      "archive": "mesa-zink-vortek-24.1.7-20261228-r1.tar.xz",
+      "size": 5517576,
+      "sha256": "3aeada9761ca46c00d1172ffaaad60b09fdaf05ad26882c8e5c4ad3df24f4a1c",
+      "manifestFiles": 69,
+      "maximumGlibc": "2.38",
+      "elf": [
+        {
+          "path": "native/lib/libxcb.so.1",
+          "needed": [
+            "libXau.so.6",
+            "libXdmcp.so.6",
+            "libc.so.6"
+          ],
+          "glibc": [
+            "2.17",
+            "2.33",
+            "2.38"
+          ]
+        },
+        {
+          "path": "lib/libxcb-present.so.0",
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17"
+          ]
+        },
+        {
+          "path": "lib/libvulkan.so.1",
+          "needed": [
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17",
+            "2.33",
+            "2.34",
+            "2.38"
+          ]
+        },
+        {
+          "path": "lib/libxcb-dri3.so.0",
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17"
+          ]
+        },
+        {
+          "path": "lib/libxcb-sync.so.1",
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17"
+          ]
+        },
+        {
+          "path": "lib/libGL.so.1",
+          "needed": [
+            "libGLdispatch.so.0",
+            "libGLX.so.0",
+            "libc.so.6"
+          ],
+          "glibc": [
+            "2.17"
+          ]
+        },
+        {
+          "path": "lib/libxcb-xfixes.so.0",
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17"
+          ]
+        },
+        {
+          "path": "lib/libGLX.so.0",
+          "needed": [
+            "libGLdispatch.so.0",
+            "libX11.so.6",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17",
+            "2.34",
+            "2.38"
+          ]
+        },
+        {
+          "path": "lib/libxcb-shm.so.0",
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17"
+          ]
+        },
+        {
+          "path": "lib/libxcb.so.1",
+          "needed": [
+            "libXau.so.6",
+            "libXdmcp.so.6",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17",
+            "2.33",
+            "2.38"
+          ]
+        },
+        {
+          "path": "lib/libxshmfence.so.1",
+          "needed": [
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17",
+            "2.27",
+            "2.38"
+          ]
+        },
+        {
+          "path": "lib/libXxf86vm.so.1",
+          "needed": [
+            "libX11.so.6",
+            "libXext.so.6",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17"
+          ]
+        },
+        {
+          "path": "lib/libglapi.so.0",
+          "needed": [
+            "libc.so.6"
+          ],
+          "glibc": [
+            "2.17",
+            "2.34"
+          ]
+        },
+        {
+          "path": "lib/libxcb-randr.so.0",
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17"
+          ]
+        },
+        {
+          "path": "lib/libGLX_mesa.so.0",
+          "needed": [
+            "libglapi.so.0",
+            "libdrm.so.2",
+            "libX11.so.6",
+            "libxcb-glx.so.0",
+            "libxcb.so.1",
+            "libX11-xcb.so.1",
+            "libxcb-dri2.so.0",
+            "libXext.so.6",
+            "libXfixes.so.3",
+            "libXxf86vm.so.1",
+            "libxcb-shm.so.0",
+            "libexpat.so.1",
+            "libxshmfence.so.1",
+            "libxcb-randr.so.0",
+            "libxcb-dri3.so.0",
+            "libxcb-present.so.0",
+            "libxcb-sync.so.1",
+            "libxcb-xfixes.so.0",
+            "libm.so.6",
+            "libc.so.6"
+          ],
+          "glibc": [
+            "2.17",
+            "2.28",
+            "2.29",
+            "2.33",
+            "2.34",
+            "2.38"
+          ]
+        },
+        {
+          "path": "lib/libXau.so.6",
+          "needed": [
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17",
+            "2.25",
+            "2.33"
+          ]
+        },
+        {
+          "path": "lib/libexpat.so.1",
+          "needed": [
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17",
+            "2.25",
+            "2.36"
+          ]
+        },
+        {
+          "path": "lib/libOpenGL.so.0",
+          "needed": [
+            "libGLdispatch.so.0",
+            "libc.so.6"
+          ],
+          "glibc": [
+            "2.17"
+          ]
+        },
+        {
+          "path": "lib/libXfixes.so.3",
+          "needed": [
+            "libX11.so.6",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17"
+          ]
+        },
+        {
+          "path": "lib/libXext.so.6",
+          "needed": [
+            "libX11.so.6",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17"
+          ]
+        },
+        {
+          "path": "lib/libz.so.1",
+          "needed": [
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17"
+          ]
+        },
+        {
+          "path": "lib/libgcc_s.so.1",
+          "needed": [
+            "libc.so.6"
+          ],
+          "glibc": [
+            "2.0",
+            "2.17",
+            "2.34",
+            "2.35"
+          ]
+        },
+        {
+          "path": "lib/libEGL_mesa.so.0",
+          "needed": [
+            "libgbm.so.1",
+            "libglapi.so.0",
+            "libexpat.so.1",
+            "libX11-xcb.so.1",
+            "libxcb.so.1",
+            "libxcb-dri2.so.0",
+            "libxcb-randr.so.0",
+            "libxcb-xfixes.so.0",
+            "libdrm.so.2",
+            "libxcb-dri3.so.0",
+            "libxcb-present.so.0",
+            "libxcb-sync.so.1",
+            "libxshmfence.so.1",
+            "libm.so.6",
+            "libc.so.6"
+          ],
+          "glibc": [
+            "2.17",
+            "2.28",
+            "2.29",
+            "2.33",
+            "2.34",
+            "2.38"
+          ]
+        },
+        {
+          "path": "lib/libXdmcp.so.6",
+          "needed": [
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17",
+            "2.36"
+          ]
+        },
+        {
+          "path": "lib/libzstd.so.1",
+          "needed": [
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17",
+            "2.34"
+          ]
+        },
+        {
+          "path": "lib/libxcb-dri2.so.0",
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17"
+          ]
+        },
+        {
+          "path": "lib/libGLdispatch.so.0",
+          "needed": [
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17",
+            "2.34",
+            "2.38"
+          ]
+        },
+        {
+          "path": "lib/libstdc++.so.6",
+          "needed": [
+            "libm.so.6",
+            "libc.so.6",
+            "libgcc_s.so.1"
+          ],
+          "glibc": [
+            "2.17",
+            "2.18",
+            "2.25",
+            "2.32",
+            "2.33",
+            "2.34",
+            "2.36",
+            "2.38"
+          ]
+        },
+        {
+          "path": "lib/libX11-xcb.so.1",
+          "needed": [],
+          "glibc": []
+        },
+        {
+          "path": "lib/libEGL.so.1",
+          "needed": [
+            "libGLdispatch.so.0",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17",
+            "2.33",
+            "2.34",
+            "2.38"
+          ]
+        },
+        {
+          "path": "lib/libX11.so.6",
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17",
+            "2.26",
+            "2.33",
+            "2.34",
+            "2.38"
+          ]
+        },
+        {
+          "path": "lib/libdrm.so.2",
+          "needed": [
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17",
+            "2.33",
+            "2.38"
+          ]
+        },
+        {
+          "path": "lib/libxcb-glx.so.0",
+          "needed": [
+            "libxcb.so.1",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "glibc": [
+            "2.17"
+          ]
+        },
+        {
+          "path": "lib/libgbm.so.1",
+          "needed": [
+            "libdrm.so.2",
+            "libexpat.so.1",
+            "libxcb-randr.so.0",
+            "libm.so.6",
+            "libc.so.6"
+          ],
+          "glibc": [
+            "2.17",
+            "2.29",
+            "2.33",
+            "2.34",
+            "2.38"
+          ]
+        },
+        {
+          "path": "lib/dri/zink_dri.so",
+          "needed": [
+            "libglapi.so.0",
+            "libdrm.so.2",
+            "libexpat.so.1",
+            "libz.so.1",
+            "libzstd.so.1",
+            "libxcb-dri3.so.0",
+            "libstdc++.so.6",
+            "libm.so.6",
+            "libgcc_s.so.1",
+            "libc.so.6"
+          ],
+          "glibc": [
+            "2.17",
+            "2.25",
+            "2.27",
+            "2.28",
+            "2.29",
+            "2.32",
+            "2.33",
+            "2.34",
+            "2.38"
+          ]
+        }
+      ]
+    }
+  ],
+  "strictGate": "Unavailable",
+  "device": {
+    "changeId": "fix-vortek-zink-initialization",
+    "timestamp": "2026-12-28T17:04:44.228167+00:00",
+    "authorization": "User_小米11装好了开始验证",
+    "device": {
+      "model": "M2102K1C Xiaomi11",
+      "serial": "d779997b",
+      "android": "14",
+      "gpu": "Adreno660"
+    },
+    "installedApkSha256": "0acda288dd768e9533bbfbcb1ecdf9f24d75abd3d39d7cdb35b6cd714c7636bc",
+    "components": {
+      "installation": "AppUiDownloadVerifyExtractActivatePassed",
+      "vortek": "shared-vortek-client-r2",
+      "zink": "mesa-zink-vortek-24.1.7-20261228-r1",
+      "installedPayloadHashesMatched": true,
+      "dxvk": "shared-dxvk-verteck-1.10.3",
+      "wine": "glibc_wine_10.0"
+    },
+    "attempts": [
+      {
+        "backend": "libxserver",
+        "taskId": "launch-893c7dc0-997f-4dc9-9be4-0b62e78ee189",
+        "state": "FAILED",
+        "errorCode": "zink_context_probe_failed",
+        "durationMs": 4249,
+        "vulkanDeviceMemorySubmitPassed": true,
+        "vortekProbePassed": true,
+        "zinkGlxSegmentationFault": true,
+        "warningMissingExtension": "VK_EXT_custom_border_color",
+        "warningCausality": "Unproven",
+        "glxContextCreated": false,
+        "gameExecuted": false
+      },
+      {
+        "backend": "legacy",
+        "taskId": "launch-9f89a5d0-b023-47e5-bb0a-590348283291",
+        "state": "FAILED",
+        "errorCode": "zink_context_probe_failed",
+        "durationMs": 4996,
+        "vulkanDeviceMemorySubmitPassed": true,
+        "vortekProbePassed": true,
+        "zinkGlxSegmentationFault": true,
+        "warningMissingExtension": "VK_EXT_custom_border_color",
+        "warningCausality": "Unproven",
+        "glxContextCreated": false,
+        "gameExecuted": false
+      }
+    ],
+    "verdict": "FAILED_COMMON_GLX_CONTEXT_PROBE_SIGSEGV_BEFORE_WINE_GAME",
+    "rootCause": "Confirmed_NullCreateXcbSurfaceKHR_VortekXcbWsiMissing",
+    "unverified": [
+      "Actual game rendering and input",
+      "Game exit and restart",
+      "PRoot Wine",
+      "ARM64 Hangover",
+      "Turnip regression",
+      "Mali"
+    ],
+    "cleanup": {
+      "profileChecks": {
+        "files/front/profiles/3848e31e-3db5-4d63-86ca-3db4a2a9a011.properties": {
+          "restoredByteForByte": true,
+          "sha256": "c3c277b333708271b6ce63b4b04c8bdb48d807583d4ba5cddb95429056c18ec1"
+        },
+        "files/front/profiles/3848e31e-3db5-4d63-86ca-3db4a2a9a011.last-success.properties": {
+          "restoredByteForByte": true,
+          "sha256": "b9ece825bd1b330f678a1b89d669aa715d994d7aa4fc1407ae42b7370e30b6d7"
+        },
+        "files/front/profiles/bf3676d4-66ff-430f-9f42-989a4c0e8bb1.properties": {
+          "restoredByteForByte": true,
+          "sha256": "9b406ed50b1c554265e6e46977f680484d059e67edbd8140df2cc2ac9f9fae4c"
+        },
+        "files/front/profiles/bf3676d4-66ff-430f-9f42-989a4c0e8bb1.last-success.properties": {
+          "restoredByteForByte": true,
+          "sha256": "8ec05fbb1404510830c76422a410772cf712437e8fd4d775fdaf82efa83b98ca"
+        },
+        "files/front/runtime/x-server-backend": {
+          "restoredByteForByte": true,
+          "sha256": "fe45a4dcf1e8df751916b2d669ba38d13863f5c653dda2c6d077e4f498c11dc0"
+        },
+        "shared_prefs/local_games_settings.xml": {
+          "valuesRestored": true
+        },
+        "shared_prefs/games_x11_session_preferences.xml": {
+          "valuesRestored": true
+        }
+      },
+      "temporaryProbeFilesRemaining": false,
+      "testLaunchPidsRemaining": false,
+      "logcatCollectorStopped": true,
+      "newComponentsRetained": true,
+      "libraryModeRestored": "Proot",
+      "xserverBackendRestored": "libxserver"
+    },
+    "evidence": {
+      "24-zink-selected.png": {
+        "size": 108915,
+        "sha256": "2b021905acb196af348aeb12b2081aafa6e2bc8e28ea75ff5a4eb83beb547aac"
+      },
+      "29-saved.png": {
+        "size": 292933,
+        "sha256": "d56b664c8b48e86376b744019af37d4bceeb88712db49690fc82755cffa3433a"
+      },
+      "40-library-builtin.xml": {
+        "size": 7641,
+        "sha256": "9d3454ef2021b6e05e33ed240969ab70bbcf61bd27fa1aa7ed3946e54817e12f"
+      },
+      "before-bf3676d4-66ff-430f-9f42-989a4c0e8bb1.last-success.properties": {
+        "size": 1092,
+        "sha256": "8ec05fbb1404510830c76422a410772cf712437e8fd4d775fdaf82efa83b98ca"
+      },
+      "22-zink-installed.png": {
+        "size": 82533,
+        "sha256": "3692a7b25ede9fed216296ed652cdefff1ce0c3d9a33ca5632168c6534884a0b"
+      },
+      "27-dxvk.xml": {
+        "size": 16230,
+        "sha256": "e540d2aff24ffd89b43ac6a603dc2e42f3148309c4866fbdfef8e066363c1995"
+      },
+      "04-game-menu.xml": {
+        "size": 1372,
+        "sha256": "120a36d41dd371f2281af6361bfce7514dd011e1828b375c9602891b9fe0b18f"
+      },
+      "15-zink-list.xml": {
+        "size": 4088,
+        "sha256": "dd6344dfb7f2c2cc693cbb39485eccf140e4c63af2fd24f1212b0a72ccd21a28"
+      },
+      "28-dxvk-selected.png": {
+        "size": 110036,
+        "sha256": "38bdeb8b4bd2026332f6183fcbd04998bd7b080f71f9a8099e70ea5f307a4cef"
+      },
+      "01-initial.png": {
+        "size": 219996,
+        "sha256": "01a85861c8c4988d1507b4c6c0c190ac22ec2c1706542428bbcfb90d7cbf6a25"
+      },
+      "25-environment.png": {
+        "size": 149359,
+        "sha256": "477b8e7498943285f9cc9a604c2cfb08fe95b8b437fa262750eb7f1008276e9e"
+      },
+      "51-restored-proot.png": {
+        "size": 215677,
+        "sha256": "d652b68a1dbbe12a019648e9873d72a9faf80eaf1041293469c08c06ee006045"
+      },
+      "31-launch-sheet.xml": {
+        "size": 3977,
+        "sha256": "86b05037b5087d326d4cdaf9725115a0531121894358bda3cd2004976adce6de"
+      },
+      "01-initial.xml": {
+        "size": 7277,
+        "sha256": "7451a9682c7ceef4244b0d7630d6ea2e2b589ea7b63ca7b3032c58d2c4e7fc42"
+      },
+      "52-final-processes.txt": {
+        "size": 51,
+        "sha256": "069609ba3060645e371d86958130943f9af192c481f1f51f7cd7cd95264d0211"
+      },
+      "before-local_games_settings.xml": {
+        "size": 571,
+        "sha256": "f02c8ac3762cbe5cd787cabe9852d6449a3cd14d9a838771b3fa9987d70dde91"
+      },
+      "05-edit.xml": {
+        "size": 6184,
+        "sha256": "c3bcb7a7075522a4aa2db61a03270364214093e6080897257ec8530fc280b3c4"
+      },
+      "10-install-vortek.png": {
+        "size": 68257,
+        "sha256": "ecc2291fe131538ae1809ce9f0607dc00e9983ab066d4cb95b57e8017c2c5d40"
+      },
+      "37-xserver.xml": {
+        "size": 2514,
+        "sha256": "abbbb608a4f31be1d46c7e4ac55df23660d766fef4e416896f9538289c513202"
+      },
+      "12-vortek-installed.png": {
+        "size": 77258,
+        "sha256": "c1d0d19cae6849cb67614d593fead2c62a37e3c3b47b90fdb5bb46e56ce7cea6"
+      },
+      "00-initial-state.json": {
+        "size": 2681,
+        "sha256": "8ad40d519c5cc6e7b9a13a53bef2b3ba5f9aec0b1e53eac59a3af175ec4f980e"
+      },
+      "26-directx.xml": {
+        "size": 5290,
+        "sha256": "89e8b03fddc7a587b96e7e90d4d95cace14a2d72640caf59cb15d5e59e5e6e87"
+      },
+      "39-builtin-selected.png": {
+        "size": 107372,
+        "sha256": "588f21f8e9b13a03688904843e729990e6f40f311407dcfa97fc3c9862595315"
+      },
+      "07-environment.xml": {
+        "size": 8240,
+        "sha256": "33d80293934837a0f1f74d1cf4010d958b6460666720b42d10ad49ed80e90a3c"
+      },
+      "25-environment.xml": {
+        "size": 8238,
+        "sha256": "0ce0f199ff1e5e9ba49b2c8f1c52bd1cd7180a39727cf76fb5a9d0fe47a2c60b"
+      },
+      "20-logcat.txt": {
+        "size": 846039,
+        "sha256": "eb0be68f8e73bedad174e8f952545d9ee20bc8e2340cff39a3d727b6d97faaff"
+      },
+      "21-zink-status.xml": {
+        "size": 3428,
+        "sha256": "0b9f37550c193337ddfdfd9d1541743ade914f3095bd986056d3cf5c6e0bcc64"
+      },
+      "launch-9f89a5d0-b023-47e5-bb0a-590348283291.properties": {
+        "size": 592,
+        "sha256": "bb33844c510f1282e3a4353001d9d26c09078f876db208527b7051759204e20e"
+      },
+      "13-vortek-list.xml": {
+        "size": 3347,
+        "sha256": "e6b348c8a845cccb0d9782fcc8d8cde14b6533d22d2104679b6a088a5ef42ed0"
+      },
+      "10-install-vortek.xml": {
+        "size": 2680,
+        "sha256": "646a2546568034e00fcee9130f57f2b4f0b7e5a6f5e0b6aa280bb29a25469964"
+      },
+      "05-edit.png": {
+        "size": 1420249,
+        "sha256": "4b7ce008ae587526d6a0751e0e6c2d4c1303cda40f5402a009dcb89c0e2a7842"
+      },
+      "49-restored-xserver.png": {
+        "size": 104597,
+        "sha256": "9f0608772951d243bc106db297a2ca5bc75831d593fd621633a96d0bd5dcc8fd"
+      },
+      "30-before-tasks.txt": {
+        "size": 8870,
+        "sha256": "9baf8d106d545581d37753523014f68323d4186fadcf4378b0465e8cd26173b1"
+      },
+      "35-settings.png": {
+        "size": 91542,
+        "sha256": "c41dd45d7412fb549c49a0cdef10c1604ca5ab4a19b2fb13e71613b0ab64728d"
+      },
+      "19-zink-status.xml": {
+        "size": 2868,
+        "sha256": "5ea680b5b68af9cd5761c40c12894743bfab177e92963ce075b826677e926d41"
+      },
+      "22-zink-installed.xml": {
+        "size": 3341,
+        "sha256": "ce32c01c9d75c0525a53755fb88e05f7956aa54c9cb1bb9c6de2e30cbfd3e9ff"
+      },
+      "15-zink-list.png": {
+        "size": 148637,
+        "sha256": "d2cfd7b161ea0942d68a3f32e69608fdaa844462432651f472b47a21c8a13e56"
+      },
+      "09-vortek.png": {
+        "size": 106558,
+        "sha256": "97e4ed0c07e2b7c638bddb5edf0a887961e2438d8eeef27a1c884c41c92797eb"
+      },
+      "43-zink-installed-sha.txt": {
+        "size": 149,
+        "sha256": "f40ed90447569c430204c9c0d676a4ab6f2f16fb2bdad8bf3c21d49154f1b551"
+      },
+      "18-component-check.json": {
+        "size": 548,
+        "sha256": "c1fa25df6c9b23c04df8f957e12179fd7fd607e84d2096885040160ad4181164"
+      },
+      "27-dxvk.png": {
+        "size": 213969,
+        "sha256": "d87bfacbf56fd55e7a425628520191f1884b6095a7b5b7084be3342ac0dc5de5"
+      },
+      "before-bf3676d4-66ff-430f-9f42-989a4c0e8bb1.properties": {
+        "size": 1092,
+        "sha256": "9b406ed50b1c554265e6e46977f680484d059e67edbd8140df2cc2ac9f9fae4c"
+      },
+      "cleanup-result.json": {
+        "size": 1432,
+        "sha256": "efa8c512db17755887b3e57fe6044499ee045e3731bebb751d52e7e384c580f5"
+      },
+      "09-vortek.xml": {
+        "size": 3688,
+        "sha256": "0739a15c890ce1a0ac89fd199ab44e47852eb769205724d221aef355d9cf211f"
+      },
+      "launch-9f89a5d0-b023-47e5-bb0a-590348283291.launchspec": {
+        "size": 2146,
+        "sha256": "0ca4d480a48cde0cedd44f26478e8a3874d6d90f3615cbeabd94c020324bf00a"
+      },
+      "03-native.xml": {
+        "size": 7645,
+        "sha256": "a941902e2cbf5f3fc907468379eb963bff2e11e01c23bc5634aab315fb9688b6"
+      },
+      "12-vortek-installed.xml": {
+        "size": 3330,
+        "sha256": "120e0eda8a1908425f5c6bbfc9ffee6661f8cf375bf3635dd0dad5c1e3a8e473"
+      },
+      "06-runtime.xml": {
+        "size": 10449,
+        "sha256": "f46b685cfd8698fb5fa6a9e6890d7c186e3372452f4b0855394efe94e005f471"
+      },
+      "06-runtime.png": {
+        "size": 287440,
+        "sha256": "2162c542563683f4dd33d59a5ad8b234c1cab72fd444f404eacd78a83bf267d0"
+      },
+      "launch-893c7dc0-997f-4dc9-9be4-0b62e78ee189.launchspec": {
+        "size": 2146,
+        "sha256": "af23dcfa9f453598215da0286b3be3a292fe91f773d9823add201bac42ab2085"
+      },
+      "02-ready.xml": {
+        "size": 7277,
+        "sha256": "7451a9682c7ceef4244b0d7630d6ea2e2b589ea7b63ca7b3032c58d2c4e7fc42"
+      },
+      "31-launch-sheet.png": {
+        "size": 325366,
+        "sha256": "03e5df09da44080ac88570669becf3837892625baea48e80a11f253704655f68"
+      },
+      "36-io.png": {
+        "size": 103683,
+        "sha256": "a6e04d08dfa88513b57182b33bea93ab4a69662c8d393fae46ffdd95d6ad8db8"
+      },
+      "23-zink-list.xml": {
+        "size": 3385,
+        "sha256": "4648a7583fb4b7b1a9dabccb72d083a688d55d2e445eb08349e4abb3189593d2"
+      },
+      "45-builtin-result.xml": {
+        "size": 7641,
+        "sha256": "9d3454ef2021b6e05e33ed240969ab70bbcf61bd27fa1aa7ed3946e54817e12f"
+      },
+      "launch-9f89a5d0-b023-47e5-bb0a-590348283291.log": {
+        "size": 145542,
+        "sha256": "63dd7a11d1a89f11e44601b5b176be6b475c37deb1e544beb38faea617db26f8"
+      },
+      "17-zink-installing.png": {
+        "size": 175972,
+        "sha256": "908236bd9b23af3aae2b78f928b70a4a444db96316f98e1ac8f334283b22e27b"
+      },
+      "04-game-menu.png": {
+        "size": 225028,
+        "sha256": "0ea4e9e388a854385df64b8bebc2b4b1529343dcef13a6bb5c9dde3c6baaf5a0"
+      },
+      "36-io.xml": {
+        "size": 9127,
+        "sha256": "e9474a5c58a5aa4bf48a511d901232547e37ec13f02ab87d34a4ae740f07558a"
+      },
+      "23-zink-list.png": {
+        "size": 93398,
+        "sha256": "65b7c340bcb70fcdd6cde8c7f8197b429f2658d00198a3c946db4775ab326023"
+      },
+      "13-vortek-list.png": {
+        "size": 82997,
+        "sha256": "79689d6dd601eed379b53fe678d810da294557ec283dcf0400e928769db6c353"
+      },
+      "16-zink-detail.xml": {
+        "size": 2691,
+        "sha256": "7364bf2aa4b908910a34e031c83606668b048310c6d379884acc0ea9f990d5a7"
+      },
+      "before-3848e31e-3db5-4d63-86ca-3db4a2a9a011.properties": {
+        "size": 1023,
+        "sha256": "c3c277b333708271b6ce63b4b04c8bdb48d807583d4ba5cddb95429056c18ec1"
+      },
+      "02-ready.png": {
+        "size": 220065,
+        "sha256": "751b3f0c11556ec0730f7fa2c5d6ffa2cf5ab1958ceb249542ca55cfa1b414d0"
+      },
+      "44-builtin-task-id.txt": {
+        "size": 44,
+        "sha256": "f6de5ff461fd04f7f0158af22b7ceb919026573b01ce0fb8fe41ee6d2a37f5fa"
+      },
+      "41-launch-sheet-builtin.xml": {
+        "size": 3975,
+        "sha256": "ecae796bbd40e51ba73c5984d29bcf3754103b9d1f8c1429844df548883186c0"
+      },
+      "08-driver.xml": {
+        "size": 4631,
+        "sha256": "05a55d0ae4c946eec7de6feb227cf9a1f466251fd6989ef26dbdcdaf6f12b331"
+      },
+      "before-3848e31e-3db5-4d63-86ca-3db4a2a9a011.last-success.properties": {
+        "size": 1023,
+        "sha256": "b9ece825bd1b330f678a1b89d669aa715d994d7aa4fc1407ae42b7370e30b6d7"
+      },
+      "launch-893c7dc0-997f-4dc9-9be4-0b62e78ee189.properties": {
+        "size": 603,
+        "sha256": "1151593fff48db780978b97fecb8248d44f185ad2e298c232c2e05d9a055c464"
+      },
+      "48-restore-xserver.png": {
+        "size": 137220,
+        "sha256": "83b49f04887d0507de893e3648ddf7c98a69c0d4b7cfb91406b2dd1fb269fcc3"
+      },
+      "11-vortek-installing.png": {
+        "size": 158406,
+        "sha256": "5b97299d6d20fcf64373999001262395d62118ec951a60c37904a7b0e91f8966"
+      },
+      "03-native.png": {
+        "size": 239232,
+        "sha256": "8c126e3561f950ac258cb2cce3aa49d93a52560f2adadfad2a93fa244b8c9089"
+      },
+      "11-vortek-installing.xml": {
+        "size": 2876,
+        "sha256": "60f004decfdef76cf50d416df4810d07fc48aaec473dbb24befab0b6310b95c1"
+      },
+      "40-library-builtin.png": {
+        "size": 232073,
+        "sha256": "b4c7a846ec2649191fcaf70a06a3f2ed1e40dc9d8bb378798409f3484fb1f41a"
+      },
+      "32-launch-result.png": {
+        "size": 95357,
+        "sha256": "f52739d3ca1f514c706fe78afb8e538479cb1334db95269fe27f76c3e4031a2a"
+      },
+      "30-tested-profile.properties": {
+        "size": 1008,
+        "sha256": "616106e27fc64bcbc46f0103a29837c14f80b01daef80071659f6bad73bd5e87"
+      },
+      "50-restored-library.png": {
+        "size": 233533,
+        "sha256": "4beffbb97b25dd5e2b06060802206e54897631b168fd21c0d51e0944bd8ed69b"
+      },
+      "07-environment.png": {
+        "size": 147526,
+        "sha256": "73ac44a55acf82159075f949c278ee6cf50f844f3cabb24c18341557cd64259e"
+      },
+      "before-x-server-backend": {
+        "size": 11,
+        "sha256": "fe45a4dcf1e8df751916b2d669ba38d13863f5c653dda2c6d077e4f498c11dc0"
+      },
+      "38-crash-buffer.txt": {
+        "size": 36566,
+        "sha256": "302e328cd1a99019e57b2cbab81370cb6e4945a10b8f1602936ff09817e597c8"
+      },
+      "37-xserver.png": {
+        "size": 135593,
+        "sha256": "1142587b8e9c60fb4c885a66e9b85a0b4c88c2ea43a9d68d34062c9efb3d22a9"
+      },
+      "49-restored-xserver.xml": {
+        "size": 9127,
+        "sha256": "e9474a5c58a5aa4bf48a511d901232547e37ec13f02ab87d34a4ae740f07558a"
+      },
+      "42-launch-builtin.png": {
+        "size": 68307,
+        "sha256": "3416fe1860f52819dcc8b8ab625cd952604cd530954fb544d21b3bd503c13e15"
+      },
+      "39-builtin-selected.xml": {
+        "size": 9139,
+        "sha256": "eda2a95823020692ebb9fa8267e26c1fb080dc58e47525ca7b55cbfa2e834b3c"
+      },
+      "16-zink-detail.png": {
+        "size": 74844,
+        "sha256": "f4dfc4e5291517ee45d3d0c4863d9092754d89aed0c0b4ac370564147dc8fede"
+      },
+      "32-launch-result.xml": {
+        "size": 748,
+        "sha256": "dc2e041c5c84dcd00f4742bea28ceb2009e0b4f086e3c4f7747a87cde7e45bf4"
+      },
+      "29-saved.xml": {
+        "size": 7643,
+        "sha256": "cdaa12b342fe870694ba3b878b0d808951916f4ba6a8cdcc5163f3afc63f8eba"
+      },
+      "08-driver.png": {
+        "size": 88850,
+        "sha256": "d48714ddc4e5a64ab5991850223ec1baa6593972228a4aca71508c899792eadf"
+      },
+      "before-games_x11_session_preferences.xml": {
+        "size": 334,
+        "sha256": "8a3d226f399f2da9dbdfca6e1962af95c16c8fbb06dfd4bd9eaeb85a1f9dd896"
+      },
+      "50-restored-library.xml": {
+        "size": 7643,
+        "sha256": "abb12285a8b0a1a3b63a32025bfa557121f15fd1222917ba146c12223270b17f"
+      },
+      "45-builtin-result.png": {
+        "size": 232700,
+        "sha256": "a551386bccf12b2e8a8cea2a0aeb7ab476123ff7096a6cdb5dbf49f90fa5780a"
+      },
+      "46-restore-settings.xml": {
+        "size": 9139,
+        "sha256": "eda2a95823020692ebb9fa8267e26c1fb080dc58e47525ca7b55cbfa2e834b3c"
+      },
+      "21-zink-status.png": {
+        "size": 366008,
+        "sha256": "1057512c319b6b03e7569cdc27297cda1d1e110b6290eb3a2a45bb29b4592d0d"
+      },
+      "34-current.png": {
+        "size": 231474,
+        "sha256": "844ca874329e57b40622a823c5bd1169b30ac747239873c355d42091c72f86aa"
+      },
+      "42-launch-builtin.xml": {
+        "size": 1445,
+        "sha256": "aba9ce2374e360a6465fe03b89c0e1711aafe31c2967101d44a3f78be769d32b"
+      },
+      "14-vortek-selected.png": {
+        "size": 109063,
+        "sha256": "172b605da550e2260a30bc486adc85c7bf2889a0d5553d1e05f2fa7e3c7d7101"
+      },
+      "logcat-process.json": {
+        "size": 43,
+        "sha256": "79887f2048ba0d42b8b96c31ea5e22f642d0ec64030b266589b1c8e311976dd2"
+      },
+      "51-restored-proot.xml": {
+        "size": 7274,
+        "sha256": "8b6e9a7e002a4c51a205f346f7407fa42d37113d0261898e174612c77ba6f12e"
+      },
+      "26-directx.png": {
+        "size": 113042,
+        "sha256": "99f00ef61c847a8e3abc7c23f9e347fbf393b8c6b8d903d3fe8e89fc3ec3bb11"
+      },
+      "35-settings.xml": {
+        "size": 8474,
+        "sha256": "6d823034c5b1b71b6546a6b8afbe6fb13909b31195eecc6fc1d541729d65595f"
+      },
+      "24-zink-selected.xml": {
+        "size": 5622,
+        "sha256": "68fb7eb0c44ba8e6cbc9ee65797de50433677d6297a80aca92b7c271cfc556e4"
+      },
+      "28-dxvk-selected.xml": {
+        "size": 5288,
+        "sha256": "5c5cb7aa354f49944dabfa5b07c3d0fc0b774e7cb59b975fcd084895707f4738"
+      },
+      "19-zink-status.png": {
+        "size": 253167,
+        "sha256": "f543bcfdcafa0dab0686d74f59f8e0c07ee735667ca289cfcaf33b7cefd9132f"
+      },
+      "launch-893c7dc0-997f-4dc9-9be4-0b62e78ee189.log": {
+        "size": 148947,
+        "sha256": "bf5f7328f1acab0d7553aa5d3586efe4d0e9e1601c3fa47bfa074e08131ea832"
+      },
+      "34-current.xml": {
+        "size": 7641,
+        "sha256": "9d3454ef2021b6e05e33ed240969ab70bbcf61bd27fa1aa7ed3946e54817e12f"
+      },
+      "14-vortek-selected.xml": {
+        "size": 5622,
+        "sha256": "68fb7eb0c44ba8e6cbc9ee65797de50433677d6297a80aca92b7c271cfc556e4"
+      },
+      "46-restore-settings.png": {
+        "size": 108005,
+        "sha256": "6653e8ab833801cff9eb70d32de6ef3cc7df6f4954e85dbddb80c97b0fc12d48"
+      },
+      "17-zink-installing.xml": {
+        "size": 2579,
+        "sha256": "3b8d11e6bf3b7ce74bcf790700f45125f0f4b0e6ae6e96fd9ee204ef1b0c9d1a"
+      },
+      "48-restore-xserver.xml": {
+        "size": 2514,
+        "sha256": "d3e78fdc2e14119b42ee4ed541a3cb656a31bce5bf32b4cf1478c932d0302880"
+      },
+      "41-launch-sheet-builtin.png": {
+        "size": 325015,
+        "sha256": "52610b6e01f9f230959ff62e3ae507a62df768b8e87d0e7cb1df02ada1ef063e"
+      }
+    }
+  },
+  "productionCatalog": {
+    "status": "Activated",
+    "componentRepositoryCommit": "98cc14d32bc50f2f7de6197cf34bc8d77f829e74",
+    "componentRepositoryPaths": [
+      {
+        "path": "catalog-v1.json",
+        "beforeBlob": "95a78ca195528bf8e745fb5129c1808ff243ae27",
+        "size": 51622,
+        "sha256": "d9c3dd6cc0396f5bc8b584e9aa9508f6a444ddb858effc2ffff622ad10aab241",
+        "removedIds": [
+          "shared-vortek-client-r1"
+        ],
+        "addedIds": [
+          "mesa-zink-vortek-24.1.7-20261228-r1",
+          "shared-vortek-client-r2"
+        ],
+        "unrelatedEntriesUnchanged": true,
+        "anonymousDownloadVerified": true
+      },
+      {
+        "path": "repository/index-v1.json",
+        "beforeBlob": "95a78ca195528bf8e745fb5129c1808ff243ae27",
+        "size": 51622,
+        "sha256": "d9c3dd6cc0396f5bc8b584e9aa9508f6a444ddb858effc2ffff622ad10aab241",
+        "removedIds": [
+          "shared-vortek-client-r1"
+        ],
+        "addedIds": [
+          "mesa-zink-vortek-24.1.7-20261228-r1",
+          "shared-vortek-client-r2"
+        ],
+        "unrelatedEntriesUnchanged": true,
+        "anonymousDownloadVerified": true
+      }
+    ],
+    "appCatalogSha256": "b425e4d1fa4e4b4134e9f2d5ba921bd981fa1caf046cc385765b52c6b7d66761",
+    "appCatalogPackages": 82,
+    "appCatalogEqualsCandidate": true,
+    "appGitPushed": false,
+    "deviceValidation": "NotPerformed"
+  },
+  "evidenceFiles": {
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/local-apk-final.log": "fcd7dee6db93000762f15b307a71bd4dcb87215236fac77cc36ee2beb9a5da64",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/apk-repack-final.log": "d1f03e8dd833817e7f80a5aa170a914a0ad33958d72696183262b836119d99f6",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/android-native.log": "e3ca350b1b726a062cfe684cecb8baab5cdd86aa2d03c987e43d34995418bef9",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/python-zink.log": "98bfb1d30f19706289950a413ebb7fc1fb58d058b1bc5529d43449171877b879",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/python-vortek.log": "cd11d6e8ce79389dc2d72afffe971c0f288e2dff38581195ecd08d1619bb21d1",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/native-contract-tests.log": "7c61b72b7c7ec90ec089b1df04a62c99c0205e7e5f3dd491f7d435a44cc315a8",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/shell-native-launch.log": "048720b8a0a0d14cfa622a47b67eb1792f97ec9bef9c5fa00e59643ab98b5874",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/shell-proot-launch-trace.log": "37dbcd7dc7219f0ec50b5e2258f4dcf62063dd849e19e8ba4c90f0756d38c93b",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/candidate-audit.json": "578e196262c873c88112384961c7eeb95d5f8c0c3e60a52e33b81bd4f6974966",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/apk-verification.json": "990198dc443171e9d5fe6ed262cf83d34ca304b9f9b6e663346ac014b803865a",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/candidate-catalog.patch": "84521df1df166bc2a377ad0c3d9fc832814d674183d838176e89c46b5963b5af",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/publication-plan.json": "ae1dd0cd9c9f65565b154e01ee6e6993f29b2067463ded2f8a26a872b875a1c5",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/implementation-files.json": "142a249f60104962344361d8495d143a0d1a1fc98d48bdb332173257ef66856e",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/published-apk-build.log": "199f84ebd5f2bd64728660cb3ae81f92691bf1f599059dffed8f7e8cdd412b6e",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/published-catalog-tests.json": "a4a33c61e41b4a7524c737d8b67eebfb465aa0902c93befdbad5af2cda0c9104",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/published-apk.gradle": "d8e4ec66b39e48dea2638a096126482c3de2e948e1af7ad433538179caa3450e",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/publication-result.json": "cb8c90b27fb2cffc7167d77dddac00d632c4ca0f80b37f841b9eb4d082042d8c",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/public-download-verification.log": "450def81d8e65d60df2737d65b2dc6992d6aacf66ce5aa02b349f1a46c045634",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/catalog-activation.json": "78eb2b39590b7ef43fe369900ebc1177f39c19418943f732aba0b9b63fb2cce5",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/catalog-activation.log": "a4e749752cada2870d2e70f62e325a264770f9dbbe90de2c5055e1385dd3ea0e",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/production-catalog.patch": "84521df1df166bc2a377ad0c3d9fc832814d674183d838176e89c46b5963b5af",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/apk-manifest.log": "d12f02f200a3626c34b43b3b8feff98fd71a57232e43a9b0f33121d09b1f88fe",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/apk-signature.log": "2b1d14f5fbced1180da046a3c9e61ab804a8947131f2df45cd7b1c8ecf6ffbb9",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/apk-alignment.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/apk-delivery.json": "af464a3228d661891572739c7d2d2eae9fb310e0f4b367f9d6995f9b8dcafca5",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/device-mi11/verification-result.json": "9c70156977d25d520fd57cbfc8cbf3119fa577a82c1e1df6574c7055261d2b0b",
+    "/home/user/workspace/task-state/fix-vortek-zink-initialization/device-mi11/cleanup-result.json": "efa8c512db17755887b3e57fe6044499ee045e3731bebb751d52e7e384c580f5"
+  },
+  "publication": {
+    "authorization": "User_发布组件编译apk给我",
+    "tag": "wine-vortek-zink-20261228-r1",
+    "status": "Published_AnonymousFullDownloadsVerified",
+    "appGitPushed": false,
+    "deviceValidation": "NotPerformed",
+    "assets": [
+      {
+        "id": 959648236,
+        "name": "build-provenance.json",
+        "size": 4695,
+        "digest": "sha256:0eef4588cbec67c2bc849b655f538d2a7bcdc339be41a24708090ef11a2f5d83",
+        "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-zink-20261228-r1/build-provenance.json",
+        "anonymousFullDownloadVerified": true,
+        "contentType": "application/octet-stream"
+      },
+      {
+        "id": 959648120,
+        "name": "mesa-zink-vortek-24.1.7-20261228-r1.tar.xz",
+        "size": 5517576,
+        "digest": "sha256:3aeada9761ca46c00d1172ffaaad60b09fdaf05ad26882c8e5c4ad3df24f4a1c",
+        "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-zink-20261228-r1/mesa-zink-vortek-24.1.7-20261228-r1.tar.xz",
+        "anonymousFullDownloadVerified": true,
+        "contentType": "application/octet-stream"
+      },
+      {
+        "id": 959648410,
+        "name": "SHA256SUMS",
+        "size": 401,
+        "digest": "sha256:3f239dbdd831304fb3de1aa4c7027f8ecaddfcc2e3b442a20469b01615975e04",
+        "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-zink-20261228-r1/SHA256SUMS",
+        "anonymousFullDownloadVerified": true,
+        "contentType": "application/octet-stream"
+      },
+      {
+        "id": 959647993,
+        "name": "shared-vortek-client-r2.tar.xz",
+        "size": 128992,
+        "digest": "sha256:64e7234a3b22cf191b320a7f47812b342af04349cbbf3461e25c92ea88156bf1",
+        "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-zink-20261228-r1/shared-vortek-client-r2.tar.xz",
+        "anonymousFullDownloadVerified": true,
+        "contentType": "application/octet-stream"
+      },
+      {
+        "id": 959648299,
+        "name": "wine-vortek-zink-20261228-r1-recipes.zip",
+        "size": 196985,
+        "digest": "sha256:6a0711619dee6676c9402229bd2160f1c04e2c7ace54379d019a07756ffb3624",
+        "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-zink-20261228-r1/wine-vortek-zink-20261228-r1-recipes.zip",
+        "anonymousFullDownloadVerified": true,
+        "contentType": "application/octet-stream"
+      }
+    ],
+    "releaseId": 501167878,
+    "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/wine-vortek-zink-20261228-r1",
+    "verifiedAt": "2026-12-28T16:44:46.473652+00:00"
+  },
+  "apkDelivery": {
+    "status": "Verified_AnonymousFullDownload",
+    "url": "https://de.shopee.io/api/platform/file/v1/objects/skynet-platform/7a798abcc4ab48f482e3d53361097f7c.apk",
+    "file": "/home/user/workspace/artifacts/apk-download/termux-app-vortek-zink-r2-20261228-arm64.apk",
+    "size": 66066663,
+    "sha256": "0acda288dd768e9533bbfbcb1ecdf9f24d75abd3d39d7cdb35b6cd714c7636bc",
+    "anonymousFullDownloadVerified": true,
+    "httpStatus": 200,
+    "contentType": "application/vnd.android.package-archive"
+  },
+  "publishedCatalogFocusedTests": [
+    {
+      "name": "com.termux.ui.wine.runtime.VortekComponentsTest",
+      "tests": "7",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "com.termux.ui.wine.runtime.ZinkComponentsTest",
+      "tests": "11",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0"
+    },
+    {
+      "name": "com.termux.ui.components.index.ComponentMenuCatalogTest",
+      "tests": "1",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0"
+    }
+  ],
+  "nativeBacktrace": {
+    "timestamp": "2026-12-29T01:56:10.878665+00:00",
+    "authorization": "User_抓取原生崩溃栈继续定位",
+    "verdict": "DIAGNOSIS_COMPLETE_PRODUCT_VALIDATION_STILL_FAILED",
+    "backend": "libxserver",
+    "captures": [
+      {
+        "capture": 1,
+        "taskId": "launch-fb50a1b0-784a-4838-836b-a24da880feaf",
+        "propertiesFile": "/home/user/workspace/task-state/fix-vortek-zink-initialization/native-backtrace-mi11/launch-capture1.properties",
+        "gdbFile": "/home/user/workspace/task-state/fix-vortek-zink-initialization/native-backtrace-mi11/gdb-first.txt"
+      },
+      {
+        "capture": 2,
+        "taskId": "launch-3ab9489d-8b16-431b-9232-e6e0b1d3c156",
+        "propertiesFile": "/home/user/workspace/task-state/fix-vortek-zink-initialization/native-backtrace-mi11/launch-capture2.properties",
+        "gdbFile": "/home/user/workspace/task-state/fix-vortek-zink-initialization/native-backtrace-mi11/gdb-second.txt"
+      },
+      {
+        "capture": 3,
+        "taskId": "launch-463b5015-9a2a-4184-a7b0-def8e8b4c17e",
+        "propertiesFile": "/home/user/workspace/task-state/fix-vortek-zink-initialization/native-backtrace-mi11/launch-capture3.properties",
+        "gdbFile": "/home/user/workspace/task-state/fix-vortek-zink-initialization/native-backtrace-mi11/gdb-third.txt"
+      }
+    ],
+    "zinkBuildId": "992bd68ecaed77ee9186464bba0af814a59ae9e9",
+    "signal": "SIGSEGV",
+    "pc": "0x0",
+    "callSite": "zink_dri.so+0x7e3c4c",
+    "returnAddress": "zink_dri.so+0x7e3c50",
+    "function": "zink_kopper_displaytarget_create",
+    "nullEntryPoint": "vkCreateXcbSurfaceKHR",
+    "surfaceSType": 1000005000,
+    "icdQueries": {
+      "vkCreateXcbSurfaceKHR": "NULL",
+      "vkGetPhysicalDeviceXcbPresentationSupportKHR": "NULL",
+      "vkCreateXlibSurfaceKHR": "NONNULL"
+    },
+    "diagnosedCause": "VortekMissingXcbWsi_KopperNullCreateXcbSurfaceKHRCall",
+    "customBorderColorWarning": "NotTheImmediateCause_OtherRenderingImpactUnverified",
+    "gameExecuted": false,
+    "implementationModified": false,
+    "newApkBuilt": false,
+    "gitActionsPerformed": false,
+    "cleanup": {
+      "files/front/profiles/3848e31e-3db5-4d63-86ca-3db4a2a9a011.properties": {
+        "restoredByteForByte": true,
+        "sha256": "c3c277b333708271b6ce63b4b04c8bdb48d807583d4ba5cddb95429056c18ec1"
+      },
+      "files/front/profiles/3848e31e-3db5-4d63-86ca-3db4a2a9a011.last-success.properties": {
+        "restoredByteForByte": true,
+        "sha256": "b9ece825bd1b330f678a1b89d669aa715d994d7aa4fc1407ae42b7370e30b6d7"
+      },
+      "files/front/profiles/bf3676d4-66ff-430f-9f42-989a4c0e8bb1.properties": {
+        "restoredByteForByte": true,
+        "sha256": "9b406ed50b1c554265e6e46977f680484d059e67edbd8140df2cc2ac9f9fae4c"
+      },
+      "files/front/runtime/x-server-backend": {
+        "restoredByteForByte": true,
+        "sha256": "fe45a4dcf1e8df751916b2d669ba38d13863f5c653dda2c6d077e4f498c11dc0"
+      },
+      "shared_prefs/local_games_settings.xml": {
+        "valuesRestored": true,
+        "differences": {}
+      },
+      "shared_prefs/games_x11_session_preferences.xml": {
+        "valuesRestored": true,
+        "differences": {}
+      },
+      "timeoutSymlinkRestored": "coreutils",
+      "diagnosticTimeoutBackupRemoved": true,
+      "diagnosticProcessesRemaining": false,
+      "remoteDiagnosticDirectoryRemoved": true,
+      "initialHomeAndScreenOffRestored": true,
+      "newComponentsRetained": true
+    }
+  },
+  "xcbRepairAndPublication": {
+    "status": "ComponentPublished_ApkBuiltAndDelivered_DeviceValidationPending",
+    "completedAt": "2026-12-29T02:40:38.084547+00:00",
+    "authorization": "用户：发布组件，构建新 APK",
+    "componentRelease": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/wine-vortek-xcb-20261229-r1",
+    "componentRepositoryCommit": "727b35562224ae65d4e39ae9d0b2790f7402826c",
+    "componentArchive": {
+      "id": "shared-vortek-client-r3",
+      "size": 131168,
+      "sha256": "014afa5739d9e42d4aafa1d03a724a41ce61a32b11b31407d0ffd60373cc5b7b"
+    },
+    "apk": {
+      "apk": "/home/user/workspace/idap-2031193509335416832/submodule/app/build/intermediates/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+      "size": 57173397,
+      "sha256": "3067224beebcbf49d21d1a6fca37b9a7f7a03b3e9825361b63c3a995cc7b58d9",
+      "testOnly": false,
+      "signatureVerified": true,
+      "certificateMatchesPrevious": true,
+      "alignmentVerified": true,
+      "abi": "arm64-v8a",
+      "nativeBuildId": "59750e517d559705746225b252135cccc3856dd7",
+      "nativeUnstrippedSha256": "9db0671f8a246424742098a1e4cf50f7a580dd45dec72313aa30eab5f5e692f2",
+      "nativePackagedSha256": "f39e448e431edc30e5d5bd9b199db7abc355b76ff4e6288f1e71053ba3893d82",
+      "verifiedCurrentScripts": [
+        "zink_runtime.sh",
+        "vortek_runtime.sh",
+        "proot_component_bindings.sh",
+        "native_runtime_components.sh",
+        "setup_rootfs_runtime.sh",
+        "start_rootfs_game.sh"
+      ],
+      "allOtherCatalogEntriesUnchanged": true,
+      "catalogStatus": "Published_AnonymousDownloadsVerified_ProductionCatalogActivated",
+      "componentRelease": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/wine-vortek-xcb-20261229-r1",
+      "componentRepositoryCommit": "727b35562224ae65d4e39ae9d0b2790f7402826c",
+      "javaTests": [
+        {
+          "name": "com.termux.ui.wine.runtime.VortekComponentsTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.termux.ui.components.index.ComponentMenuCatalogTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.termux.ui.wine.data.FileRuntimeProfileRepositoryTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "deviceValidation": "NotPerformed_NewApkNotInstalled",
+      "deliverable": "/home/user/workspace/artifacts/apk-download/termux-app-vortek-xcb-r3-20261229-arm64.apk"
+    },
+    "delivery": {
+      "status": "Verified_AnonymousFullDownload",
+      "url": "https://de.shopee.io/api/platform/file/v1/objects/skynet-platform/efe6419e04544b748b710f71da62a89d.apk",
+      "file": "/home/user/workspace/artifacts/apk-download/termux-app-vortek-xcb-r3-20261229-arm64.apk",
+      "size": 57173397,
+      "sha256": "3067224beebcbf49d21d1a6fca37b9a7f7a03b3e9825361b63c3a995cc7b58d9",
+      "anonymousFullDownloadVerified": true,
+      "httpStatus": 200,
+      "contentType": "application/vnd.android.package-archive"
+    },
+    "appGitPushed": false,
+    "deviceValidation": "Pending_UserInstallation",
+    "strictGate": "Unavailable_MissingHarnessBootstrapAndOpenSpecCli",
+    "logs": {
+      "public-download-verification.log": {
+        "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/xcb-repair/public-download-verification.log",
+        "sha256": "d006592ce7d1d4e06be36a85d2f4dbd57470c66d320d62788bb236dc26a78517"
+      },
+      "catalog-activation.log": {
+        "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/xcb-repair/catalog-activation.log",
+        "sha256": "0f580523da41d22a74a3962b1713ad9976359e339e6cacb7de0b7896f38ba565"
+      },
+      "published-apk-build.log": {
+        "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/xcb-repair/published-apk-build.log",
+        "sha256": "63f662e6998dd404c3630f6b384af14ae3e4c3601417cbcc45ee651de6791649"
+      },
+      "apk-verification.log": {
+        "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/xcb-repair/apk-verification.log",
+        "sha256": "7006fb507a79763548c434832cfcf4b48d7fad315ce6d0893f53b45f6b7c07a6"
+      },
+      "apk-delivery.log": {
+        "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/xcb-repair/apk-delivery.log",
+        "sha256": "6dc62904068080e8b6a004ddf39361e71ad6469cef6a382887f1ff654d6d7645"
+      }
+    }
+  }
+}

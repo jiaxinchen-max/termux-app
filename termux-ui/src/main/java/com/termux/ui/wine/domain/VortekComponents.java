@@ -14,7 +14,7 @@ import java.util.Set;
 
 /** GLIBC Vulkan RPC client for the matching in-app Android Vortek server. */
 public final class VortekComponents {
-    public static final String ID = "shared-vortek-client-r1";
+    public static final String ID = "shared-vortek-client-r4";
     public static final String SOURCE_COMMIT = "b1730c5def9b575672e671aee11d79ae7adc63d1";
     private static final Set<String> FILES = new HashSet<>(Arrays.asList(
         "lib/libvulkan_vortek.so", "bin/vortek-probe", "build.properties", "LICENSE"));
@@ -53,6 +53,7 @@ public final class VortekComponents {
             build.load(input);
         }
         for (String[] entry : new String[][]{{"commit", SOURCE_COMMIT}, {"protocol", "termux-v1"},
+                {"clientRevision", "4"}, {"loaderInterface", "5"},
                 {"architecture", "aarch64"}, {"libc", "glibc"}})
             if (!entry[1].equals(build.getProperty(entry[0]))) throw new IOException("vortek_metadata_mismatch:" + entry[0]);
         java.util.ArrayDeque<File> pending = new java.util.ArrayDeque<>();

@@ -1,3 +1,4 @@
+#include <stdatomic.h>
 #include <jni.h>
 #include <android/log.h>
 #include <sys/socket.h>
@@ -24,6 +25,9 @@
 #include "waylandRenderServer.h"
 #include "buffer.h"
 #include "lorie.h"
+#include "event_channel.h"
+#include "external_window_provider.h"
+#include "../../../../../termux-render/src/main/cpp/include/xserver_io.h"
 
 #define MAX_WAITING_CONNECT_CLIENTS 5
 #define SOCKET_DIR "/data/data/com.termux/files/home/tmp"
@@ -45,11 +49,16 @@
 #endif
 #define log(prio, ...) __android_log_print(ANDROID_LOG_ ## prio, "LorieNative", __VA_ARGS__)
 #define min(a, b) (((a) < (b)) ? (a) : (b))
-static int event_fd = -1;
-static int render_input_fd = -1;
+static _Atomic int event_fd = -1;
+static int pending_window_fd = -1;
+static uint32_t render_role, render_caps;
+static LorieEventChannel *render_input_channel;
+static JavaVM *render_vm;
+typedef struct { JavaVM *vm; uint64_t generation; int controlFd; } RenderInputContext;
+static RenderInputContext *render_input_context;
 static struct lorie_shared_server_state *shared_state = NULL;
 static int shared_state_fd = -1;
-static volatile int connection_alive = 1;
+static _Atomic int connection_alive = 1;
 static pthread_mutex_t render_connection_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t render_server_init_lock = PTHREAD_MUTEX_INITIALIZER;
 static int render_keycode_format = LORIE_KEYCODE_XKB;
@@ -76,7 +85,7 @@ static const char *eventTypeName(uint8_t type) {
 
 extern struct {
     jclass self;
-    jmethodID getInstance, clientConnectedStateChanged, resetIme, onRenderConnectionChanged;
+    jmethodID getInstance, clientConnectedStateChanged, resetIme, onRenderConnectionChanged, dispatchServerEvent;
 } LorieViewRuntimeRegistry;
 
 static int textureId = 0;
@@ -88,16 +97,45 @@ static void notifyRenderConnectionChanged(JNIEnv *env) {
     jobject instance = (*env)->CallStaticObjectMethod(env,
                                                       LorieViewRuntimeRegistry.self,
                                                       LorieViewRuntimeRegistry.getInstance);
-    if (instance)
+    if (instance) {
         (*env)->CallVoidMethod(env, instance,
                                LorieViewRuntimeRegistry.onRenderConnectionChanged);
+        (*env)->DeleteLocalRef(env, instance);
+    }
+}
+
+static void renderInputEvent(void *context, const lorieEvent *event, const void *payload) {
+    RenderInputContext *input = context;
+    if (input->generation != lorieEventGeneration()) return;
+    if (!event) { shutdown(input->controlFd, SHUT_RDWR); return; }
+    JNIEnv *env = NULL;
+    bool attached = (*input->vm)->GetEnv(input->vm, (void **)&env, JNI_VERSION_1_6) == JNI_EDETACHED;
+    if (attached && (*input->vm)->AttachCurrentThread(input->vm, &env, NULL) != JNI_OK) return;
+    if (env) lorieDispatchServerEvent(env, event, payload, input->generation);
+    if (attached) (*input->vm)->DetachCurrentThread(input->vm);
 }
 
 static void setRenderInputFd(int fd) {
     pthread_mutex_lock(&render_connection_lock);
-    if (render_input_fd != -1)
-        close(render_input_fd);
-    render_input_fd = fd;
+    LorieEventChannel *old = render_input_channel;
+    RenderInputContext *oldContext = render_input_context;
+    render_input_channel = NULL;
+    render_input_context = NULL;
+    pthread_mutex_unlock(&render_connection_lock);
+    uint64_t generation = lorieAdvanceEventGeneration();
+    lorieChannelStop(old);
+    free(oldContext);
+    if (fd == -1) return;
+    RenderInputContext *context = calloc(1, sizeof(*context));
+    if (!context) { close(fd); return; }
+    context->controlFd = event_fd;
+    context->vm = render_vm;
+    context->generation = generation;
+    LorieEventChannel *channel = lorieChannelStart(fd, renderInputEvent, context);
+    if (!channel) { free(context); return; }
+    pthread_mutex_lock(&render_connection_lock);
+    render_input_context = context;
+    render_input_channel = channel;
     pthread_mutex_unlock(&render_connection_lock);
 }
 
@@ -170,22 +208,9 @@ bool waylandRenderKillExternalServer(int signal) {
     return false;
 }
 
-bool waylandRenderSendEvent(const lorieEvent *event, const void *payload, size_t payloadSize) {
-    bool sent = false;
-
+bool waylandRenderSendEvent(const lorieEvent *event, const void *payload, size_t size) {
     pthread_mutex_lock(&render_connection_lock);
-    if (render_input_fd == -1)
-        goto out;
-
-    if (write(render_input_fd, event, sizeof(*event)) != sizeof(*event))
-        goto out;
-
-    if (payload && payloadSize && write(render_input_fd, payload, payloadSize) != (ssize_t) payloadSize)
-        goto out;
-
-    sent = true;
-
-out:
+    bool sent = lorieChannelSend(render_input_channel, event, payload, size);
     pthread_mutex_unlock(&render_connection_lock);
     return sent;
 }
@@ -293,6 +318,8 @@ static void cleanupSharedResources(JNIEnv *env);
 
 static void cleanupSharedResources(JNIEnv *env) {
     connection_alive = 0;
+    if (pending_window_fd >= 0) { close(pending_window_fd); pending_window_fd = -1; }
+    lorieExternalWindowsStop();
 
     rendererSetSharedState(NULL);
     pthread_mutex_lock(&render_connection_lock);
@@ -426,6 +453,17 @@ static int process(JNIEnv *env, int fd) {
                     log(INFO, "Sent EVENT_SHARED_EVENT_FD fd=%d type=%s result=%d",
                         client[1], RENDER_INPUT_SOCKET_TYPE_NAME, ret);
                     close(client[1]);
+                    if (ret < 0) { cleanupSharedResources(env); return -1; }
+                    if (render_role == LORIE_ROLE_XSERVER && (render_caps & LORIE_CAP_WINDOW_RPC)) {
+                        int rpc[2];
+                        if (socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, rpc) != 0) {
+                            cleanupSharedResources(env); return -1;
+                        }
+                        pending_window_fd = rpc[0];
+                        ret = ancil_send_fd(fd, rpc[1]);
+                        close(rpc[1]);
+                        if (ret < 0) { cleanupSharedResources(env); return -1; }
+                    }
                     break;
                 }
                 case EVENT_ADD_BUFFER: {
@@ -440,6 +478,11 @@ static int process(JNIEnv *env, int fd) {
                 }
                 case EVENT_CLIENT_VERIFY_SUCCEED: {
                     log(INFO, "Handling EVENT_CLIENT_VERIFY_SUCCEED");
+                    if (pending_window_fd >= 0) {
+                        int rpc = pending_window_fd; pending_window_fd = -1;
+                        if (!lorieExternalWindowsStart(rpc, lorieEventGeneration(), fd))
+                            log(ERROR, "libxserver window/broker probe failed; Vortek unavailable for this session");
+                    }
                     notifyRenderConnectionChanged(env);
 
                     // Forward the renderer's process-shared cond var fd to the X server
@@ -491,9 +534,9 @@ static int process(JNIEnv *env, int fd) {
 }
 
 static void startRenderServer(JavaVM *vm) {
-    int server_fd, client_fd, count;
+    int server_fd, client_fd;
     struct sockaddr_un address;
-    uint8_t buffer[512] = {0};
+    LorieProtocolHello hello;
 
     // 创建socket
     server_fd = socket(AF_UNIX, RENDER_SOCKET_TYPE, 0);
@@ -543,9 +586,16 @@ static void startRenderServer(JavaVM *vm) {
             continue;
         }
 
-        count = read(client_fd, buffer, sizeof(buffer));
-        if (count > 0) {
-            if (!memcmp(buffer, MAGIC, count < (int) sizeof(MAGIC) ? count : (int) sizeof(MAGIC))) {
+        if (lorieSocketTransfer(client_fd, &hello, sizeof(hello), false, 5000)) {
+            if (lorieProtocolCompatible(&hello)) {
+                render_role = hello.role;
+                render_caps = hello.role == LORIE_ROLE_XSERVER ? hello.capabilities &
+                    (LORIE_CAP_CLIPBOARD | LORIE_CAP_FOCUS | LORIE_CAP_STYLUS | LORIE_CAP_WINDOW_RPC) : 0;
+                LorieProtocolHello peer = lorieProtocolHello(LORIE_ROLE_RENDER_CLIENT, render_caps);
+                if (!lorieSocketTransfer(client_fd, &peer, sizeof(peer), true, 5000)) {
+                    close(client_fd);
+                    continue;
+                }
                 log(DEBUG, "New client connection!");
                 updateRenderClientProcess(client_fd);
                 lorieEvent e = {.type = EVENT_SERVER_VERIFY_SUCCEED};
@@ -561,9 +611,9 @@ static void startRenderServer(JavaVM *vm) {
                 (*vm)->DetachCurrentThread(vm);
             } else {
                 close(client_fd);
-                log(ERROR, "Invalid client connection!");
+                log(ERROR, "libxserver protocol version/layout mismatch");
             }
-        }
+        } else close(client_fd);
     }
 
     close(server_fd);
@@ -571,6 +621,7 @@ static void startRenderServer(JavaVM *vm) {
 }
 
 void waylandRenderInit(JavaVM *vm) {
+    render_vm = vm;
     pthread_t t;
     pthread_mutex_lock(&render_server_init_lock);
     if (render_server_started) {

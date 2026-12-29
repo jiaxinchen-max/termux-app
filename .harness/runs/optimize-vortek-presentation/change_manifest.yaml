@@ -1,0 +1,28 @@
+change_id: optimize-vortek-presentation
+baseline: 31965649c1374ad85d874985b6b6cf322b678813
+approval:
+  planning: Approved_User_开始优化吧_2026_12_28_ReportScope
+  implementation: Approved_User_开始优化吧_2026_12_28
+  git: NotAuthorized
+  deployment: Approved_User_发布组件_编译出apk_2026_12_28
+  device_verification: Approved_User_小米11装好了开始验证_2026_12_28
+api_docs:
+  status: N/A
+  reason: 仅本地原生回调与窗口IPC实现，无HTTP接口变更。
+product_docs:
+  status: Required
+  documents: [docs/product/xserver-rendering.md]
+  consistency:
+    status: Pending
+    evidence: .harness/runs/optimize-vortek-presentation/product-consistency-evidence.json
+    findings: .harness/runs/optimize-vortek-presentation/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable
+  scope: 原生JNI、Vortek交换链和libxserver组件源码补丁
+  impact: 呈现失败分类、窗口颜色和缓冲生命周期可能受影响。
+  rollback: 仅撤销本变更差异，保留先前未提交修改；基线副本在task-state/optimize-vortek-presentation/baseline。
+  verification: 原生故障和资源生命周期测试、补丁应用、App原生与组件编译；真实设备性能待后续部署验证。
+  approval: Approved_User_开始优化吧_2026_12_28
+strict_gate:
+  status: Unavailable
+  reason: 仓库缺少Harness bootstrap和verify.sh，环境无OpenSpec CLI。

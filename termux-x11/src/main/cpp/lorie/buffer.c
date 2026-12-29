@@ -22,6 +22,9 @@
 #include <android/sharedmem.h>
 #include "list.h"
 #include "buffer.h"
+#include "../../../../../termux-render/src/main/cpp/include/xserver_io.h"
+#include "../../../../../termux-render/src/main/cpp/include/shared_memory.h"
+#include <sys/stat.h>
 
 #define buffer_log(prio, ...) __android_log_print(ANDROID_LOG_ ## prio, "LorieNative", __VA_ARGS__)
 
@@ -398,11 +401,12 @@ __LIBC_HIDDEN__ void LorieBuffer_sendHandleToUnixSocket(LorieBuffer* _Nonnull bu
                sizeof(*buffer), sizeof(buffer->desc), buffer->desc.width, buffer->desc.stride,
                buffer->desc.height, buffer->desc.format, buffer->desc.type,
                (unsigned long long) buffer->desc.id);
-    write(socketFd, buffer, sizeof(*buffer));
-    if (buffer->desc.type == LORIEBUFFER_FD)
-        ancil_send_fd(socketFd, buffer->fd);
-    else if (buffer->desc.type == LORIEBUFFER_AHARDWAREBUFFER)
-        AHardwareBuffer_sendHandleToUnixSocket(buffer->desc.buffer, socketFd);
+    bool ok = lorieSocketTransfer(socketFd, buffer, sizeof(*buffer), true, 5000);
+    if (ok && buffer->desc.type == LORIEBUFFER_FD)
+        ok = ancil_send_fd(socketFd, buffer->fd) == 0;
+    else if (ok && buffer->desc.type == LORIEBUFFER_AHARDWAREBUFFER)
+        ok = AHardwareBuffer_sendHandleToUnixSocket(buffer->desc.buffer, socketFd) == 0;
+    if (!ok) shutdown(socketFd, SHUT_RDWR);
 }
 
 __LIBC_HIDDEN__ void LorieBuffer_recvHandleFromUnixSocket(int socketFd, LorieBuffer** outBuffer) {
@@ -418,13 +422,23 @@ __LIBC_HIDDEN__ void LorieBuffer_recvHandleFromUnixSocket(int socketFd, LorieBuf
     buffer.lockedData = NULL;
     __sync_fetch_and_add(&buffer.refcount, 1); // refcount is the first object in the struct
 
-    read(socketFd, &buffer, sizeof(buffer));
+    if (outBuffer) *outBuffer = NULL;
+    if (!lorieSocketTransfer(socketFd, &buffer, sizeof(buffer), false, 5000)) {
+        shutdown(socketFd, SHUT_RDWR); return;
+    }
     buffer.refcount = 1;
     buffer.locked = false;
     buffer.lockedData = NULL;
     buffer.fd = -1;
     buffer.id = 0;
     buffer.image = NULL; // Only for process-local use
+    buffer.desc.data = NULL; buffer.desc.buffer = NULL;
+    if (buffer.desc.width <= 0 || buffer.desc.height <= 0 || buffer.desc.stride < buffer.desc.width ||
+        buffer.desc.stride > 32768 || buffer.desc.height > 32768 ||
+        (uint64_t)buffer.desc.stride * buffer.desc.height * 4 > 256u * 1024u * 1024u ||
+        (buffer.desc.type != LORIEBUFFER_FD && buffer.desc.type != LORIEBUFFER_AHARDWAREBUFFER)) {
+        shutdown(socketFd, SHUT_RDWR); return;
+    }
     if (buffer.desc.type == LORIEBUFFER_FD) {
         size_t size = buffer.desc.stride * buffer.desc.height * sizeof(uint32_t);
         buffer.fd = ancil_recv_fd(socketFd);
@@ -434,15 +448,32 @@ __LIBC_HIDDEN__ void LorieBuffer_recvHandleFromUnixSocket(int socketFd, LorieBuf
             return;
         }
 
-        buffer.desc.data = mmap(NULL, size, PROT_READ|PROT_WRITE, MAP_SHARED, buffer.fd, 0);
+        size_t regionSize = lorieSharedMemorySize(buffer.fd);
+        if (buffer.offset < 0 || (uint64_t)buffer.offset > regionSize ||
+                size > regionSize - (size_t)buffer.offset) {
+            buffer_log(ERROR, "Shared buffer region too small: bytes=%zu offset=%lld needed=%zu",
+                regionSize, (long long)buffer.offset, size);
+            close(buffer.fd); shutdown(socketFd, SHUT_RDWR); return;
+        }
+        buffer.size = size;
+        buffer.desc.data = mmap(NULL, size, PROT_READ|PROT_WRITE, MAP_SHARED, buffer.fd, buffer.offset);
         if (buffer.desc.data == NULL || buffer.desc.data == MAP_FAILED) {
             close(buffer.fd);
             if (outBuffer)
                 *outBuffer = NULL;
             return;
         }
-    } else if (buffer.desc.type == LORIEBUFFER_AHARDWAREBUFFER)
-        AHardwareBuffer_recvHandleFromUnixSocket(socketFd, &buffer.desc.buffer);
+    } else if (buffer.desc.type == LORIEBUFFER_AHARDWAREBUFFER) {
+        if (AHardwareBuffer_recvHandleFromUnixSocket(socketFd, &buffer.desc.buffer) != 0 || !buffer.desc.buffer) {
+            shutdown(socketFd, SHUT_RDWR); return;
+        }
+        AHardwareBuffer_Desc desc;
+        AHardwareBuffer_describe(buffer.desc.buffer, &desc);
+        if (desc.width != (uint32_t)buffer.desc.width || desc.height != (uint32_t)buffer.desc.height ||
+            desc.stride != (uint32_t)buffer.desc.stride || desc.format != (uint32_t)buffer.desc.format) {
+            AHardwareBuffer_release(buffer.desc.buffer); shutdown(socketFd, SHUT_RDWR); return;
+        }
+    }
 
 #pragma clang diagnostic push
 #pragma ide diagnostic ignored "MemoryLeak"
@@ -450,6 +481,8 @@ __LIBC_HIDDEN__ void LorieBuffer_recvHandleFromUnixSocket(int socketFd, LorieBuf
         ret = calloc(1, sizeof(buffer));
 #pragma clang diagnostic pop
     if (!ret) {
+        if (buffer.desc.type == LORIEBUFFER_FD && buffer.desc.data && buffer.desc.data != MAP_FAILED)
+            munmap(buffer.desc.data, buffer.size);
         if (buffer.fd >= 0)
             close(buffer.fd);
         if (buffer.desc.buffer)

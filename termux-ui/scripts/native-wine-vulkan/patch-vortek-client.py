@@ -127,7 +127,7 @@ static void initialize(void) {
     }
     ready = true;
     atexit(terminationCallback);
-    fprintf(stderr, "Vortek: protocol=termux-v1 client=b1730c5-r1 socket=%s\n",
+    fprintf(stderr, "Vortek: protocol=termux-v1 client=b1730c5-r4 socket=%s\n",
         getenv("TERMUX_VULKAN_BROKER_SOCKET"));
 }
 
@@ -202,6 +202,42 @@ def with_capacity(match):
 calls_text = re.sub(r"recv_fds\(serverFd, (&fd|pFd|fds), &numFds, ([^;]+)\);", with_capacity, calls_text)
 assert count == 8, count
 calls.write_text(calls_text)
+
+# Implement the complete loader interface contract without changing the wire.
+calls_text = calls.read_text()
+tail = '''PFN_vkVoidFunction vk_icdGetInstanceProcAddr(VkInstance instance, const char* pName) {
+    if (!vortekInitOnce()) return NULL;
+    return findVkDispatchFuncWithName(pName);
+}
+
+VkResult vk_icdNegotiateLoaderICDInterfaceVersion(uint32_t* pSupportedVersion) {
+    *pSupportedVersion = 3;
+    return VK_SUCCESS;
+}'''
+assert calls_text.count(tail) == 1
+interface = pathlib.Path(__file__).with_name('vortek-icd-interface.h').read_text()
+calls_text = calls_text.replace(tail, '')
+anchor = 'static void* findVkDispatchFuncWithName(const char* name);'
+assert calls_text.count(anchor) == 1
+calls_text = calls_text.replace(anchor, anchor + '\n' + interface)
+for signature in [
+    'VkResult vt_call_vkCreateInstance(const VkInstanceCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkInstance* pInstance) {',
+    'VkResult vt_call_vkEnumerateInstanceVersion(uint32_t* pApiVersion) {',
+    'VkResult vt_call_vkEnumerateInstanceExtensionProperties(const char* pLayerName, uint32_t* pPropertyCount, VkExtensionProperties* pProperties) {',
+]:
+    assert calls_text.count(signature) == 1
+    init = '\n    if (!vortekInitOnce()) return VK_ERROR_INITIALIZATION_FAILED;'
+    if 'vt_call_vkCreateInstance(' in signature:
+        init = '''
+    *pInstance = VK_NULL_HANDLE;
+    uint32_t api = pCreateInfo->pApplicationInfo ? pCreateInfo->pApplicationInfo->apiVersion : 0;
+    if (atomic_load(&vortekLoaderInterface) < 5 && api > VK_API_VERSION_1_0)
+        return VK_ERROR_INCOMPATIBLE_DRIVER;''' + init
+    calls_text = calls_text.replace(signature, signature + init)
+anchor = '    uint64_t instanceId;\n    vt_unserialize_VkInstance('
+assert calls_text.count(anchor) == 1
+calls_text = calls_text.replace(anchor, '    if (result != VK_SUCCESS) { VT_CALL_UNLOCK(); return (VkResult)result; }\n' + anchor)
+calls.write_text(calls_text)
 utils = source / "include/socket_utils.h"
 text = utils.read_text()
 start = text.index("static inline int recv_fds(")
@@ -255,3 +291,39 @@ text = text[:start] + r'''static inline int recv_fds(int sockFd, int* outFds, in
 ''' + text[end:]
 text = "#include <errno.h>\n" + text
 utils.write_text(text)
+
+# XCB WSI uses the same XID-backed surface and broker wire as Xlib.
+cmake = source / "CMakeLists.txt"
+cmake_text = cmake.read_text()
+assert cmake_text.count("-DVK_USE_PLATFORM_XLIB_KHR") == 1
+cmake.write_text(cmake_text.replace("-DVK_USE_PLATFORM_XLIB_KHR",
+    "-DVK_USE_PLATFORM_XLIB_KHR -DVK_USE_PLATFORM_XCB_KHR") +
+    "\ntarget_link_libraries(vulkan_vortek PRIVATE xcb)\n")
+text = calls.read_text()
+anchor = "VkResult vt_call_vkCreateXlibSurfaceKHR("
+assert text.count(anchor) == 1
+index = text.index(anchor)
+text = text[:index] + pathlib.Path(__file__).with_name('vortek-xcb-wsi.h').read_text() + "\n" + text[index:]
+anchor = '    {"vkCreateXlibSurfaceKHR", vt_call_vkCreateXlibSurfaceKHR},'
+assert text.count(anchor) == 1
+text = text.replace(anchor, anchor + '\n    {"vkCreateXcbSurfaceKHR", vt_call_vkCreateXcbSurfaceKHR},\n    {"vkGetPhysicalDeviceXcbPresentationSupportKHR", vt_call_vkGetPhysicalDeviceXcbPresentationSupportKHR},')
+# The shared surface query must agree with the XCB queue-specific query.
+anchor = "VkResult vt_call_vkGetPhysicalDeviceSurfaceSupportKHR("
+index = text.index(anchor)
+end = text.index("\n}", index)
+part = text[index:end]
+assert part.count("*pSupported = VK_TRUE;") == 1
+text = text[:index] + part.replace("*pSupported = VK_TRUE;",
+    "*pSupported = surface && vortekGraphicsQueue(physicalDevice, queueFamilyIndex);") + text[end:]
+anchor = "static void* findVkDispatchFuncWithName(const char* name);"
+text = text.replace(anchor, anchor + "\nstatic VkBool32 vortekGraphicsQueue(VkPhysicalDevice gpu, uint32_t family);")
+anchor = '    if (!vortekInitOnce()) return VK_ERROR_INITIALIZATION_FAILED;\n    VT_CALL_LOCK();\n    if (!pProperties) *pPropertyCount = 0;'
+assert text.count(anchor) == 1
+text = text.replace(anchor, '    if (pLayerName) return VK_ERROR_LAYER_NOT_PRESENT;\n    if (!pPropertyCount) return VK_ERROR_INITIALIZATION_FAILED;\n    if (pProperties && !*pPropertyCount) return VK_INCOMPLETE;\n' + anchor)
+calls.write_text(text)
+# Make both allocations used by a surface return failure instead of dereferencing NULL.
+objects = source / 'src/vk_object.c'
+text = objects.read_text()
+text = text.replace('    object->type = type;', '    if (!object) return NULL;\n    object->type = type;', 1)
+text = text.replace('    *(uint64_t*)(handle + sizeof(uint64_t))', '    if (!handle) return NULL;\n    *(uint64_t*)(handle + sizeof(uint64_t))', 1)
+objects.write_text(text)

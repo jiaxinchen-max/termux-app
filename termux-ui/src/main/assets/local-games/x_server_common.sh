@@ -24,31 +24,43 @@ X_SERVER_STARTED_AT=0
 
 x_server_backend() {
     _x_value="${X_SERVER_BACKEND:-}"
-    [ -n "$_x_value" ] || _x_value=$(sed -n '1p' "$X_SERVER_DIR/x-server-backend" 2>/dev/null)
+    if [ -z "$_x_value" ]; then
+        if [ -e "$X_SERVER_DIR/x-server-backend" ]; then
+            [ -f "$X_SERVER_DIR/x-server-backend" ] &&
+                [ "$(wc -c < "$X_SERVER_DIR/x-server-backend")" -le 64 ] || return 1
+            _x_value=$(cat "$X_SERVER_DIR/x-server-backend") || return 1
+        else _x_value=legacy; fi
+    fi
+    _x_value=${_x_value#"${_x_value%%[![:space:]]*}"}
+    _x_value=${_x_value%"${_x_value##*[![:space:]]}"}
     case "$_x_value" in
-        xlorie) printf '%s' xlorie ;;
-        *) printf '%s' legacy ;;
+        libxserver) printf '%s' libxserver ;;
+        legacy) printf '%s' legacy ;;
+        *) printf 'ERROR: unknown_x_server_backend:%s\n' "$_x_value" >&2; return 1 ;;
     esac
 }
 
 . "$X_SERVER_DIR/x_server_legacy.sh"
-. "$X_SERVER_DIR/x_server_xlorie.sh"
+. "$X_SERVER_DIR/x_server_libxserver.sh"
 
 x_server_require() {
-    if [ "$(x_server_backend)" = xlorie ]; then x_server_xlorie_require; else x_server_legacy_require; fi
+    _x_backend=$(x_server_backend) || return 1
+    if [ "$_x_backend" = libxserver ]; then x_server_libxserver_require; else x_server_legacy_require; fi
 }
 
 x_server_start() {
     X_SERVER_STARTED_AT=$(date +%s)
-    if [ "$(x_server_backend)" = xlorie ]; then
-        x_server_xlorie_start "$@"
+    _x_backend=$(x_server_backend) || return 1
+    if [ "$_x_backend" = libxserver ]; then
+        x_server_libxserver_start "$@"
     else
         x_server_legacy_start "$@"
     fi
 }
 
 x_server_kill_all() {
-    if [ "$(x_server_backend)" = xlorie ]; then x_server_xlorie_kill_all; else x_server_legacy_kill_all; fi
+    _x_backend=$(x_server_backend) || return 1
+    if [ "$_x_backend" = libxserver ]; then x_server_libxserver_kill_all; else x_server_legacy_kill_all; fi
 }
 
 x_server_wait_ready() { # display

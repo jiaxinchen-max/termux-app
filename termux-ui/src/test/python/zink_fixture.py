@@ -2,13 +2,14 @@
 import hashlib
 
 ZINK_ID = 'mesa-zink-27.0.0-devel-20261129-r1'
+VORTEK_ZINK_ID = 'mesa-zink-vortek-24.1.7-20261228-r1'
 
 
-def make_zink_payload(root):
+def make_zink_payload(root, component=ZINK_ID):
     elf = bytearray(64)
     elf[:6] = b'\x7fELF\x02\x01'
     elf[18:20] = b'\xb7\0'
-    for name in ('lib/libGL.so.1', 'lib/libgallium-27.0.0-devel.so',
+    for name in ('lib/libGL.so.1',
                  'lib/dri/zink_dri.so', 'lib/libvulkan.so.1', 'native/lib/libxcb.so.1',
                  'lib/libGLX_mesa.so.0', 'lib/libEGL_mesa.so.0', 'lib/libEGL.so.1',
                  'lib/libGLX.so.0', 'lib/libOpenGL.so.0', 'lib/libGLdispatch.so.0',
@@ -17,6 +18,8 @@ def make_zink_payload(root):
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(elf if '/lib/' in '/' + name or name.startswith('lib/') else b'fixture')
+    if component == ZINK_ID:
+        (root / 'lib/libgallium-27.0.0-devel.so').write_bytes(elf)
     refresh_manifest(root)
 
 

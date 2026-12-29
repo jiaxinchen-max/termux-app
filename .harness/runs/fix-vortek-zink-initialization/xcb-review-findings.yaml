@@ -1,0 +1,16 @@
+schema: review_findings_v1
+change_id: fix-vortek-zink-initialization
+review_type: DirectImplementationSelfReview_NotIndependent
+verdict: Published_ApkDelivered_PendingDeviceVerification
+findings: []
+reviewed:
+  - 客户端XCB入口已注册到真实派发表，实例和物理设备查询均可解析，查询不连接broker。
+  - XCB连接、窗口visual及graphics队列校验；对象和handle分配失败清理；通用surface查询不再无条件为真。
+  - broker统一桌面扩展枚举与消费列表，不转发AndroidICD；按真实原生数量分配，再按caller容量序列化。
+  - 探针缺入口先失败；XCB实际交换链路径与部分失败清理；保留GLX启动验收。
+  - r3独立发布，不覆盖r2；组件库两份目录与APK正式索引一致，匿名完整下载及新APK校验通过。
+release_gates:
+  - r3发布与APK构建交付已完成；手机验收尚未进行。
+  - APK须包含新broker及r3契约；用户安装后先验收glibc两套XServer实际GLX、游戏、退出重启。
+  - glibc实际游戏通过后才继续PRootWine与Hangover；Mali未验证。
+  - 缺失的Harness工具不能视为strict-run通过。

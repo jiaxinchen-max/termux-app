@@ -1,0 +1,118 @@
+{
+  "status": "Published_AnonymousFullDownloadsVerified",
+  "tag": "libxserver-21.1.16-r11",
+  "releaseId": 501044996,
+  "url": "https://github.com/jiaxinchen-max/xserver/releases/tag/libxserver-21.1.16-r11",
+  "authorization": "User_发布组件_编译出apk_2026_12_28",
+  "assets": [
+    {
+      "id": 959164308,
+      "name": "build-provenance.json",
+      "size": 6398,
+      "digest": "sha256:d581e089704a00bbdc7278b3d3df4b9db33eb45465f0590bbee48aab81ca1f8f",
+      "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r11/build-provenance.json",
+      "anonymousFullDownloadVerified": true,
+      "contentType": "application/octet-stream"
+    },
+    {
+      "id": 959164261,
+      "name": "BUILD-README.md",
+      "size": 1645,
+      "digest": "sha256:856c5a8159d8225a918b5a23efbbbae21bd27a17ae79b091aaf375abe48280fb",
+      "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r11/BUILD-README.md",
+      "anonymousFullDownloadVerified": true,
+      "contentType": "application/octet-stream"
+    },
+    {
+      "id": 959163079,
+      "name": "gl4es_1.1.7.20260927_aarch64.deb",
+      "size": 389112,
+      "digest": "sha256:eb0ba70d084c87b84b144ef2ce6ad415ca3810dcb356d77e4e8cefe962157913",
+      "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r11/gl4es_1.1.7.20260927_aarch64.deb",
+      "anonymousFullDownloadVerified": true,
+      "contentType": "application/octet-stream"
+    },
+    {
+      "id": 959163212,
+      "name": "libandroid-stub_30-3_aarch64.deb",
+      "size": 27348,
+      "digest": "sha256:88c7f4ba78a5eb57eafc2f1102ceea562a156fe7346528ca35c771eb0927fefc",
+      "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r11/libandroid-stub_30-3_aarch64.deb",
+      "anonymousFullDownloadVerified": true,
+      "contentType": "application/octet-stream"
+    },
+    {
+      "id": 959163282,
+      "name": "libepoxy_1.5.10-6_aarch64.deb",
+      "size": 299448,
+      "digest": "sha256:c78f1674337e4a90a9c933d6301d058bf2be85bc926baae6202320e803582d83",
+      "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r11/libepoxy_1.5.10-6_aarch64.deb",
+      "anonymousFullDownloadVerified": true,
+      "contentType": "application/octet-stream"
+    },
+    {
+      "id": 959164147,
+      "name": "libxserver-21.1.16-r11-recipes.zip",
+      "size": 142281,
+      "digest": "sha256:7cd8cc92c70659d3b85061ad3657786177ab2f9ca26a37b694463a22f43a2df4",
+      "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r11/libxserver-21.1.16-r11-recipes.zip",
+      "anonymousFullDownloadVerified": true,
+      "contentType": "application/octet-stream"
+    },
+    {
+      "id": 959163919,
+      "name": "libxserver-21.1.16-r11-sources.tar.gz",
+      "size": 10111824,
+      "digest": "sha256:80b1fe708359443d4619ffba1f4e4aaed7088453aeca43bbb412a374da683e4b",
+      "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r11/libxserver-21.1.16-r11-sources.tar.gz",
+      "anonymousFullDownloadVerified": true,
+      "contentType": "application/octet-stream"
+    },
+    {
+      "id": 959163435,
+      "name": "libxshmfence_1.3.3-2_aarch64.deb",
+      "size": 5396,
+      "digest": "sha256:be95caf500b002fed8b5c0142ad360efbdec4ff1334be5565e9b9628f8663dc2",
+      "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r11/libxshmfence_1.3.3-2_aarch64.deb",
+      "anonymousFullDownloadVerified": true,
+      "contentType": "application/octet-stream"
+    },
+    {
+      "id": 959164355,
+      "name": "publication-manifest.json",
+      "size": 3382,
+      "digest": "sha256:d8090c6f938c3533664b7325c93ee15ab5185408ebb80e459befa7bbe5e14854",
+      "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r11/publication-manifest.json",
+      "anonymousFullDownloadVerified": true,
+      "contentType": "application/octet-stream"
+    },
+    {
+      "id": 959164419,
+      "name": "SHA256SUMS",
+      "size": 1059,
+      "digest": "sha256:6f4a80853d1983c7c3b4bfa487df34ae65c1ef3cfcfbd263efd086f7aeff3b37",
+      "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r11/SHA256SUMS",
+      "anonymousFullDownloadVerified": true,
+      "contentType": "application/octet-stream"
+    },
+    {
+      "id": 959163511,
+      "name": "termux-render_0.2.1_aarch64.deb",
+      "size": 3583636,
+      "digest": "sha256:7306ca0f91df1290c3eb4460d94c96063d91ea414a51ae58324dcc346fd32da6",
+      "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r11/termux-render_0.2.1_aarch64.deb",
+      "anonymousFullDownloadVerified": true,
+      "contentType": "application/octet-stream"
+    },
+    {
+      "id": 959163739,
+      "name": "xorg-server_21.1.16-11_aarch64.deb",
+      "size": 1462484,
+      "digest": "sha256:1858169f91579cc44073bba16a1143d500361ac48a4c6bf6b2a0f0284135ae53",
+      "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r11/xorg-server_21.1.16-11_aarch64.deb",
+      "anonymousFullDownloadVerified": true,
+      "contentType": "application/octet-stream"
+    }
+  ],
+  "verifiedAt": "2026-12-28T15:10:12.050455+00:00"
+}

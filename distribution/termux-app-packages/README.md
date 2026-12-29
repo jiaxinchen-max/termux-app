@@ -742,3 +742,13 @@ WineD3D 样例。设备上应从 Termux 应用上下文运行，`adb run-as` 的
 两组 Turnip v6.5/v6.6、三后端 PE32/PE64 WGL/WineD3D 共 24 个样例通过；
 Proton、实际游戏及新菜单的用户安装验收未验证。组件编译使用指定远端，APK 使用本地构建。
 详见本 change 的发布及验证证据。
+
+### Vortek 专用 Zink 候选（2026-12-28，尚未发布或设备验收）
+
+`ZINK_BUILD_VARIANT=vortek` 固定构建 Mesa 24.1.7，源码为
+`chaotic-cx/mesa-mirror@c096106587dda93e7d80ebef08a61702556c14a9`，归档 SHA256 为
+`69712e5d76ca586c668ffdd55f1535ab45267454d66e911947fde4b027ea8bcf`。
+打包时指定 `--component mesa-zink-vortek-24.1.7-20261228-r1`；该版本只打包其实际
+提供的 `00-mesa-defaults.conf`，不要求新版的 `libgallium-27` 或 Zink drirc 文件。
+依赖闭包、ARM64 ABI、原生 XCB、许可证和完整清单仍逐项验证。默认构建变体仍为原 Turnip 版本。
+候选必须先完成实际 GLX、游戏、退出再启动验证，不能以构建成功声明硬件支持。

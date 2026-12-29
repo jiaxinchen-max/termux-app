@@ -958,6 +958,8 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         Intent intent = RuntimeComponentVersionsActivity.createSelectIntent(
             getContext(), kind, editSource.getRuntimeBackendType(), current, locked);
         if (family != null) intent.putExtra(RuntimeComponentVersionsActivity.EXTRA_DXVK_FAMILY, family.name());
+        if (kind == CustomRuntimeComponent.Kind.ZINK)
+            intent.putExtra(RuntimeComponentVersionsActivity.EXTRA_GRAPHICS_DRIVER, editSource.getGraphicsDriver());
         browserRequest = intent;
         browserState = null;
         showComponentBrowser();
@@ -1208,6 +1210,9 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         Map<String, String> environment = new LinkedHashMap<>(editSource.getEnvironment());
         if (!com.termux.ui.wine.domain.ZinkComponents.supports(value))
             environment.remove(com.termux.ui.wine.domain.ZinkComponents.KEY);
+        else if (!value.equals(editSource.getGraphicsDriver()))
+            environment.put(com.termux.ui.wine.domain.ZinkComponents.KEY,
+                com.termux.ui.wine.domain.ZinkComponents.defaultForDriver(value));
         replace(editSource.getWinePackage(), value, editSource.getDxWrapper(), editSource.getAudioDriver(),
             editSource.getResolution(), editSource.getBox64Preset(), environment,
             editSource.getInputProfileId(), editSource.getLaunchExecutionMode());
@@ -1669,7 +1674,8 @@ public final class GameRuntimeOptionsView extends LinearLayout {
             else if (field.equals("box64Preset") || field.equals("launchExecutionMode") || field.startsWith("componentVersions:")) page = Page.ADVANCED;
             break;
         }
-        if (page == Page.ENVIRONMENT && "zink_selection_required".equals(reason)) page = zinkSelectionPage();
+        if (page == Page.ENVIRONMENT && ("zink_selection_required".equals(reason) ||
+                "zink_selection_invalid".equals(reason))) page = zinkSelectionPage();
         render();
         Toast.makeText(getContext(), getContext().getString(R.string.local_game_detail_save_failed, reason), Toast.LENGTH_LONG).show();
     }

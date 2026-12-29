@@ -235,6 +235,9 @@ public final class RuntimeComponentVersionsView extends LinearLayout implements 
     }
 
     private boolean acceptsFamily(String id, String name) {
+        String graphics = request.getStringExtra(EXTRA_GRAPHICS_DRIVER);
+        if (kind == CustomRuntimeComponent.Kind.ZINK && graphics != null)
+            return com.termux.ui.wine.domain.ZinkComponents.matchesDriver(graphics, id);
         return dxvkFamily == null || dxvkFamily == DxvkFamily.of(id, name);
     }
 

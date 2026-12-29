@@ -1,0 +1,378 @@
+{
+  "status": "PresentationComponentsPublished_ApkBuiltAndDelivered_DeviceValidationPending",
+  "completedAt": "2026-12-29T03:31:15.197641+00:00",
+  "authorization": "用户：发布组件，构建新 APK",
+  "componentReleases": [
+    {
+      "repository": "jiaxinchen-max/termux-app-packages",
+      "tag": "wine-vortek-presentation-20261229-r1",
+      "id": 501810244,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/wine-vortek-presentation-20261229-r1",
+      "status": "Published_AnonymousFullDownloadsVerified",
+      "assets": [
+        {
+          "name": "build-provenance.json",
+          "size": 7713,
+          "digest": "sha256:28ff1f0b83184233ad3a86d787c07bc652be89cc4027a9718a0304c946880a47",
+          "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-presentation-20261229-r1/build-provenance.json",
+          "anonymousFullDownloadVerified": true,
+          "contentType": "application/octet-stream"
+        },
+        {
+          "name": "SHA256SUMS",
+          "size": 300,
+          "digest": "sha256:5ca39550388fad57a667d5561cf42856987be318e64c93c0a8c4a5d0e7da1603",
+          "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-presentation-20261229-r1/SHA256SUMS",
+          "anonymousFullDownloadVerified": true,
+          "contentType": "application/octet-stream"
+        },
+        {
+          "name": "shared-vortek-client-r4.tar.xz",
+          "size": 131796,
+          "digest": "sha256:c6d2ed99cdda14d85f021db48195dacb79347c377dae443935ea7e58420e39ad",
+          "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-presentation-20261229-r1/shared-vortek-client-r4.tar.xz",
+          "anonymousFullDownloadVerified": true,
+          "contentType": "application/octet-stream"
+        },
+        {
+          "name": "wine-vortek-presentation-20261229-r1-recipes.zip",
+          "size": 332191,
+          "digest": "sha256:849bb10ddffba47665fdaaf6ea53a6427d5f193922f0da6cfc9d4637d9169a6f",
+          "browser_download_url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-presentation-20261229-r1/wine-vortek-presentation-20261229-r1-recipes.zip",
+          "anonymousFullDownloadVerified": true,
+          "contentType": "application/octet-stream"
+        }
+      ],
+      "verifiedAt": "2026-12-29T03:23:03.659819+00:00"
+    },
+    {
+      "repository": "jiaxinchen-max/xserver",
+      "tag": "libxserver-21.1.16-r12",
+      "id": 501810408,
+      "url": "https://github.com/jiaxinchen-max/xserver/releases/tag/libxserver-21.1.16-r12",
+      "status": "Published_AnonymousFullDownloadsVerified",
+      "assets": [
+        {
+          "name": "build-provenance.json",
+          "size": 7713,
+          "digest": "sha256:28ff1f0b83184233ad3a86d787c07bc652be89cc4027a9718a0304c946880a47",
+          "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r12/build-provenance.json",
+          "anonymousFullDownloadVerified": true,
+          "contentType": "application/octet-stream"
+        },
+        {
+          "name": "gl4es_1.1.7.20260927_aarch64.deb",
+          "size": 389112,
+          "digest": "sha256:eb0ba70d084c87b84b144ef2ce6ad415ca3810dcb356d77e4e8cefe962157913",
+          "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r12/gl4es_1.1.7.20260927_aarch64.deb",
+          "anonymousFullDownloadVerified": true,
+          "contentType": "application/octet-stream"
+        },
+        {
+          "name": "libandroid-stub_30-3_aarch64.deb",
+          "size": 27348,
+          "digest": "sha256:88c7f4ba78a5eb57eafc2f1102ceea562a156fe7346528ca35c771eb0927fefc",
+          "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r12/libandroid-stub_30-3_aarch64.deb",
+          "anonymousFullDownloadVerified": true,
+          "contentType": "application/octet-stream"
+        },
+        {
+          "name": "libepoxy_1.5.10-6_aarch64.deb",
+          "size": 299448,
+          "digest": "sha256:c78f1674337e4a90a9c933d6301d058bf2be85bc926baae6202320e803582d83",
+          "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r12/libepoxy_1.5.10-6_aarch64.deb",
+          "anonymousFullDownloadVerified": true,
+          "contentType": "application/octet-stream"
+        },
+        {
+          "name": "libxserver-21.1.16-r12-recipes.zip",
+          "size": 144480,
+          "digest": "sha256:b28a5f7830a24d72a98b2716440a747785cd07bdba474f5f37898457e9780e1a",
+          "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r12/libxserver-21.1.16-r12-recipes.zip",
+          "anonymousFullDownloadVerified": true,
+          "contentType": "application/octet-stream"
+        },
+        {
+          "name": "libxserver-21.1.16-r12-sources.tar.gz",
+          "size": 9554304,
+          "digest": "sha256:ac5293343b6d8baae3cf21cbd14b87ce9e3c0d1e65efcd7f92737d39a5b94311",
+          "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r12/libxserver-21.1.16-r12-sources.tar.gz",
+          "anonymousFullDownloadVerified": true,
+          "contentType": "application/octet-stream"
+        },
+        {
+          "name": "libxshmfence_1.3.3-2_aarch64.deb",
+          "size": 5396,
+          "digest": "sha256:be95caf500b002fed8b5c0142ad360efbdec4ff1334be5565e9b9628f8663dc2",
+          "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r12/libxshmfence_1.3.3-2_aarch64.deb",
+          "anonymousFullDownloadVerified": true,
+          "contentType": "application/octet-stream"
+        },
+        {
+          "name": "publication-manifest.json",
+          "size": 3489,
+          "digest": "sha256:8e2ada782a1e3af2362f275bc4c1c84e44e275d76689eb572c1607752c0e52ca",
+          "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r12/publication-manifest.json",
+          "anonymousFullDownloadVerified": true,
+          "contentType": "application/octet-stream"
+        },
+        {
+          "name": "SHA256SUMS",
+          "size": 977,
+          "digest": "sha256:8da83e0d9abbd797cb42008523e5b837b36ad81b274f26f45dae701f3929f521",
+          "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r12/SHA256SUMS",
+          "anonymousFullDownloadVerified": true,
+          "contentType": "application/octet-stream"
+        },
+        {
+          "name": "termux-render_0.2.2_aarch64.deb",
+          "size": 3583596,
+          "digest": "sha256:76df540db05294ce0614ccf7e97806af3ed9d17b4a052f39ce34ed731d055679",
+          "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r12/termux-render_0.2.2_aarch64.deb",
+          "anonymousFullDownloadVerified": true,
+          "contentType": "application/octet-stream"
+        },
+        {
+          "name": "xorg-server_21.1.16-12_aarch64.deb",
+          "size": 1462348,
+          "digest": "sha256:fb6ab6518909bc824735bb5471540b2fc288315825668c2b9301701baf4f9787",
+          "browser_download_url": "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r12/xorg-server_21.1.16-12_aarch64.deb",
+          "anonymousFullDownloadVerified": true,
+          "contentType": "application/octet-stream"
+        }
+      ],
+      "verifiedAt": "2026-12-29T03:23:32.634408+00:00"
+    }
+  ],
+  "componentRepositoryCommit": "feffc2a520674b47a2aea01287d5a0291de26642",
+  "apk": {
+    "apk": "/home/user/workspace/idap-2031193509335416832/submodule/app/build/intermediates/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "size": 57173418,
+    "sha256": "52c9ba8cab22802cef421b18a9a36f3f5afe792aed3f01bd7d935b5b07ddeb26",
+    "testOnly": false,
+    "signatureVerified": true,
+    "certificateMatchesPrevious": true,
+    "alignmentVerified": true,
+    "abi": "arm64-v8a",
+    "nativeBuildId": "430371fc7ce6eaea30c79aa1e41cebbfdaf21234",
+    "nativeUnstrippedSha256": "899a94a1e605849dbb745f6a3ebe1785897bc7e3bf004b9f35183acb3e5dab84",
+    "nativePackagedSha256": "3ff3f76dc73cbc45070f4c80b5ff780b09aa81247dbaef7250243bb3b94d1ace",
+    "verifiedCurrentScripts": [
+      "start_termux_box_game.sh",
+      "zink_runtime.sh",
+      "vortek_runtime.sh",
+      "proot_component_bindings.sh",
+      "native_runtime_components.sh",
+      "setup_rootfs_runtime.sh",
+      "start_rootfs_game.sh",
+      "desktop_install.sh",
+      "x-server-packages.txt"
+    ],
+    "addedEntries": [],
+    "missingEntries": [],
+    "allOtherCatalogEntriesUnchanged": true,
+    "catalogStatus": "Published_AnonymousDownloadsVerified_ProductionCatalogActivated",
+    "componentReleases": [
+      "https://github.com/jiaxinchen-max/termux-app-packages/releases/tag/wine-vortek-presentation-20261229-r1",
+      "https://github.com/jiaxinchen-max/xserver/releases/tag/libxserver-21.1.16-r12"
+    ],
+    "componentRepositoryCommit": "feffc2a520674b47a2aea01287d5a0291de26642",
+    "javaTests": [
+      {
+        "name": "com.termux.ui.wine.runtime.VortekComponentsTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.termux.ui.components.index.ComponentMenuCatalogTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.termux.ui.wine.data.FileRuntimeProfileRepositoryTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "deviceValidation": "NotPerformed_UserManualInstallation",
+    "deliverable": "/home/user/workspace/artifacts/apk-download/termux-app-vortek-presentation-r4-20261229-arm64.apk"
+  },
+  "delivery": {
+    "status": "Verified_AnonymousFullDownload",
+    "url": "https://de.shopee.io/api/platform/file/v1/objects/skynet-platform/9be7d31545084b189e73a49ac5d240c4.apk",
+    "file": "/home/user/workspace/artifacts/apk-download/termux-app-vortek-presentation-r4-20261229-arm64.apk",
+    "size": 57173418,
+    "sha256": "52c9ba8cab22802cef421b18a9a36f3f5afe792aed3f01bd7d935b5b07ddeb26",
+    "anonymousFullDownloadVerified": true,
+    "httpStatus": 200,
+    "contentType": "application/vnd.android.package-archive"
+  },
+  "focusedPythonTests": 74,
+  "javaTests": 19,
+  "xserverShellContract": "Passed",
+  "desktopBroadShellContract": "Failed_StaleFixture_OmitsPrefixPythonAndDesktopAudioService_NotProductRegressionEvidence",
+  "desktopRestoreShellContract": "PASS: 60 restore prerequisite fixtures\n",
+  "appGitPushed": false,
+  "deviceValidation": "Pending_UserManualInstallation",
+  "strictGate": "Unavailable_MissingHarnessBootstrapAndOpenSpecCli",
+  "logs": {
+    "release-packaging.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/release-packaging.log",
+      "sha256": "c8e124957486c8cff010a1275dfd7b9b210635807c4b92dd4f02cd967314e352"
+    },
+    "release-libxserver-tests.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/release-libxserver-tests.log",
+      "sha256": "8da2c1ce4b359fd355bd488e1067669fae042934a3f294106a35800b7d71d135"
+    },
+    "release-native-contract-tests.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/release-native-contract-tests.log",
+      "sha256": "8da9c0a9adcf8bdae1834245d3df30f527cd08f0db170920acfec9b0a9248e09"
+    },
+    "release-runtime-tests.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/release-runtime-tests.log",
+      "sha256": "23c23b95968412014acfe2b26fb002256a47055994abe565c0889242d549038f"
+    },
+    "release-android-native.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/release-android-native.log",
+      "sha256": "7946ea61e46457054d55b807d634f060eda2dd5f542f4a8f48bb936300826a51"
+    },
+    "release-xserver-shell.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/release-xserver-shell.log",
+      "sha256": "de3c28151178e6bd8885f272e2314f286ae7bbce5ae4f7938d800ca2e6e620bd"
+    },
+    "release-desktop-shell.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/release-desktop-shell.log",
+      "sha256": "5efacd4b218701d456df010695732999578a17ee4b0590a714247bde418a7d1c"
+    },
+    "release-desktop-restore-shell.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/release-desktop-restore-shell.log",
+      "sha256": "a4eb20d5a918e21b10ee565f9d65109bb068d203446c47b4aa51c0e569135e1b"
+    },
+    "release-apk-build.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/release-apk-build.log",
+      "sha256": "97de2f9fc3f2d9c64b41ff6b5e9c41d8d1e7665754e6f06c22f4cf2d6c4166e0"
+    },
+    "release-apk-build-final.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/release-apk-build-final.log",
+      "sha256": "b3e8eddcbbbec34edcb03b345e157010381996b02ef97d6e4678333dff49100b"
+    },
+    "release-apk-installable.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/release-apk-installable.log",
+      "sha256": "3dc4f1c58cfff08dda9c6810178448dca03f699d5bf64efd447550eca79aad28"
+    },
+    "release-apk-compact.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/release-apk-compact.log",
+      "sha256": "794f394ac7feb2e54922390be0cac2bd4c26247f3f877963123dee4c3119176e"
+    },
+    "build-invocations.txt": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/build-invocations.txt",
+      "sha256": "2f1616b87e2dd624696b229893f3bc3d8d77f599945791541ec8f6c10e4d86ea"
+    },
+    "release-publication.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/release-publication.log",
+      "sha256": "94bb2d46f35cf645cbf29091ae73d762ee4b79a269f165a7ffa76a4faee16f0e"
+    },
+    "release-catalog-activation.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/release-catalog-activation.log",
+      "sha256": "d3dab479945aad4c5b64b4e3f99a290899f0f6886ab4b357dd3a1424031a6e02"
+    },
+    "apk-manifest.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/apk-manifest.log",
+      "sha256": "d12f02f200a3626c34b43b3b8feff98fd71a57232e43a9b0f33121d09b1f88fe"
+    },
+    "apk-signature.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/apk-signature.log",
+      "sha256": "2b1d14f5fbced1180da046a3c9e61ab804a8947131f2df45cd7b1c8ecf6ffbb9"
+    },
+    "apk-alignment.log": {
+      "path": "/home/user/workspace/task-state/fix-vortek-zink-initialization/presentation-repair/apk-alignment.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "compactPackaging": {
+    "beforeSize": 57173397,
+    "afterSize": 57173418,
+    "totalDelta": 21,
+    "compactPackaging": true,
+    "entries": [
+      {
+        "name": "lib/arm64-v8a/libXlorie.so",
+        "compressedDelta": 504,
+        "beforeSize": 6211680,
+        "afterSize": 6212184
+      },
+      {
+        "name": "assets/termux-app-packages/index-v1.json",
+        "compressedDelta": 18,
+        "beforeSize": 63678,
+        "afterSize": 63725
+      },
+      {
+        "name": "META-INF/MANIFEST.MF",
+        "compressedDelta": 8,
+        "beforeSize": 318331,
+        "afterSize": 318331
+      },
+      {
+        "name": "classes2.dex",
+        "compressedDelta": -7,
+        "beforeSize": 6485456,
+        "afterSize": 6485456
+      },
+      {
+        "name": "assets/local-games/native_runtime_components.sh",
+        "compressedDelta": -3,
+        "beforeSize": 17303,
+        "afterSize": 17303
+      },
+      {
+        "name": "META-INF/CERT.RSA",
+        "compressedDelta": -3,
+        "beforeSize": 1170,
+        "afterSize": 1170
+      },
+      {
+        "name": "assets/local-games/desktop_install.sh",
+        "compressedDelta": -2,
+        "beforeSize": 72537,
+        "afterSize": 72537
+      },
+      {
+        "name": "assets/local-games/x-server-packages.txt",
+        "compressedDelta": 2,
+        "beforeSize": 1148,
+        "afterSize": 1148
+      },
+      {
+        "name": "assets/local-games/proot_component_bindings.sh",
+        "compressedDelta": -1,
+        "beforeSize": 10243,
+        "afterSize": 10243
+      },
+      {
+        "name": "assets/local-games/start_rootfs_game.sh",
+        "compressedDelta": 1,
+        "beforeSize": 47532,
+        "afterSize": 47532
+      },
+      {
+        "name": "component-menu.json",
+        "compressedDelta": 1,
+        "beforeSize": 7844,
+        "afterSize": 7844
+      },
+      {
+        "name": "META-INF/CERT.SF",
+        "compressedDelta": -1,
+        "beforeSize": 318405,
+        "afterSize": 318405
+      }
+    ]
+  }
+}

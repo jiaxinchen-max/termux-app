@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "status": "PublishedComponents_DeviceValidationPending",
+  "component": "mesa-zink-vortek-24.1.7-20261228-r1",
+  "mesa": {
+    "repository": "https://github.com/chaotic-cx/mesa-mirror",
+    "commit": "c096106587dda93e7d80ebef08a61702556c14a9",
+    "archiveSha256": "69712e5d76ca586c668ffdd55f1535ab45267454d66e911947fde4b027ea8bcf",
+    "version": "24.1.7"
+  },
+  "nativeXcb": {
+    "source": "https://xcb.freedesktop.org/dist/libxcb-1.17.0.tar.gz",
+    "archiveSha256": "2c69287424c9e2128cb47ffe92171e10417041ec2963bceafb65cb3fcf8f0b85",
+    "version": "1.17.0",
+    "socketPrefix": "/data/data/com.termux/files/usr/tmp/.X11-unix/X"
+  },
+  "builder": {
+    "endpoint": "120.24.191.156:7013",
+    "crossSysroot": "Debian 13",
+    "architecture": "aarch64",
+    "gcc": "14.2.0",
+    "glibc": "2.41-12+deb13u5",
+    "glvnd": "1.7.0-1+b2",
+    "vulkanLoader": "1.4.309.0-1",
+    "xcb": "1.17.0-2+b1",
+    "meson": "1.7.0-1",
+    "ninja": "1.12.1-1"
+  },
+  "options": {
+    "gallium": [
+      "zink"
+    ],
+    "llvm": false,
+    "glvnd": true,
+    "glx": "dri",
+    "egl": true,
+    "gles1": false,
+    "gles2": false,
+    "platforms": [
+      "x11"
+    ],
+    "embeddedVulkanDrivers": []
+  },
+  "runtime": {
+    "minimumGlibc": "2.38",
+    "graphicsDriver": "shared-vortek-client-r3",
+    "descriptors": "lazy",
+    "nativeLibraryDirectory": "native/lib",
+    "guestLibraryDirectory": "lib"
+  },
+  "candidate": {
+    "size": 5517576,
+    "sha256": "3aeada9761ca46c00d1172ffaaad60b09fdaf05ad26882c8e5c4ad3df24f4a1c"
+  },
+  "vortekClient": {
+    "id": "shared-vortek-client-r3",
+    "release": "wine-vortek-xcb-20261229-r1",
+    "size": 131168,
+    "sha256": "014afa5739d9e42d4aafa1d03a724a41ce61a32b11b31407d0ffd60373cc5b7b",
+    "loaderInterface": 5,
+    "xcbWsi": true
+  }
+}

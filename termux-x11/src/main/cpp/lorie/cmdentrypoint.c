@@ -27,6 +27,8 @@
 #include "lorie.h"
 #include "vulkan_broker.h"
 #include "vortek_backend.h"
+#include "event_channel.h"
+#include "../../../../../termux-render/src/main/cpp/include/xserver_io.h"
 
 #define log(prio, ...) __android_log_print(ANDROID_LOG_ ## prio, "LorieNative", __VA_ARGS__)
 
@@ -235,8 +237,8 @@ Java_com_termux_x11_CmdEntryPoint_start(JNIEnv *env, __unused jclass cls, jobjec
 static Bool sendConfigureNotify(__unused ClientPtr pClient, void *closure) {
     // This must be done only on X server thread.
     lorieEvent* e = closure;
-    __android_log_print(ANDROID_LOG_ERROR, "tx11-request", "window changed: %d %d %s", e->screenSize.width, e->screenSize.height, e->screenSize.name);
-    lorieConfigureNotify(e->screenSize.width, e->screenSize.height, e->screenSize.framerate, e->screenSize.name_size, e->screenSize.name);
+    __android_log_print(ANDROID_LOG_ERROR, "tx11-request", "window changed: %d %d %s", e->screenSize.width, e->screenSize.height, e->screenSize.name_size ? (char *)(e + 1) : NULL);
+    lorieConfigureNotify(e->screenSize.width, e->screenSize.height, e->screenSize.framerate, e->screenSize.name_size, e->screenSize.name_size ? (char *)(e + 1) : NULL);
     free(e);
     return TRUE;
 }
@@ -293,87 +295,103 @@ static Bool handleTouchEvent(__unused ClientPtr pClient, void *closure) {
     return TRUE;
 }
 
-void handleLorieEvents(int fd, __unused int ready, __unused void *ignored) {
+static LorieEventReader inputReader;
+static LorieEventChannel *returnChannel;
+static pthread_mutex_t returnChannelLock = PTHREAD_MUTEX_INITIALIZER;
+static _Atomic uint64_t inputGeneration;
+static void stopReturnChannel(void) {
+    pthread_mutex_lock(&returnChannelLock);
+    LorieEventChannel *old = returnChannel; returnChannel = NULL;
+    pthread_mutex_unlock(&returnChannelLock);
+    lorieChannelStop(old);
+}
+static bool sendReturnEvent(const lorieEvent *event, const void *payload, size_t size) {
+    pthread_mutex_lock(&returnChannelLock);
+    bool ok = lorieChannelSend(returnChannel, event, payload, size);
+    pthread_mutex_unlock(&returnChannelLock);
+    return ok;
+}
+static bool sendReturnJob(const lorieEvent *event, LorieChannelWrite writer,
+                          LorieChannelDestroy destroy, void *context) {
+    pthread_mutex_lock(&returnChannelLock);
+    bool ok = lorieChannelSendJob(returnChannel, event, writer, destroy, context);
+    pthread_mutex_unlock(&returnChannelLock);
+    return ok;
+}
+static LorieHelloReader clientHello;
+static _Atomic bool clientVerified;
+typedef struct {
+    Bool (*function)(ClientPtr, void *);
+    void *closure;
+    uint64_t generation;
+} InputWork;
+static Bool runInputWork(ClientPtr client, void *closure) {
+    InputWork *work = closure;
+    if (work->generation == inputGeneration && conn_fd >= 0)
+        work->function(client, work->closure);
+    else free(work->closure);
+    free(work);
+    return TRUE;
+}
+static void queueInputWork(Bool (*function)(ClientPtr, void *), void *closure) {
+    InputWork *work = malloc(sizeof(*work));
+    if (!work) { free(closure); return; }
+    *work = (InputWork){function, closure, inputGeneration};
+    if (!QueueWorkProc(runInputWork, NULL, work)) { free(closure); free(work); }
+}
+static void resetInputConnection(void) {
+    LorieBuffer *buffer;
+    lorieSetStylusEnabled(FALSE);
+    lorieEnableClipboardSync(FALSE);
+    while ((buffer = LorieBufferList_first(&registeredBuffers))) LorieBuffer_removeFromList(buffer);
+}
+static Bool inputConnectionClosed(__unused ClientPtr client, void *closure) {
+    if ((uint64_t)(uintptr_t)closure == inputGeneration && conn_fd < 0) resetInputConnection();
+    return TRUE;
+}
+static Bool stylusOnMainThread(__unused ClientPtr client, void *closure) {
+    lorieEvent *event = closure;
+    if (event->type == EVENT_STYLUS) lorieHandleStylusEvent(event);
+    else lorieSetStylusEnabled(event->stylusEnable.enable);
+    free(event);
+    return TRUE;
+}
+static void queueStylusEvent(const lorieEvent *event) {
+    lorieEvent *copy = malloc(sizeof(*copy));
+    if (!copy) return;
+    *copy = *event;
+    queueInputWork(stylusOnMainThread, copy);
+    lorieWakeServer();
+}
+static bool inputEvent(__unused void *context, const lorieEvent *incoming, const void *payload) {
+    lorieEvent e = *incoming;
     ValuatorMask mask;
-    lorieEvent e = {0};
     valuator_mask_zero(&mask);
-
-    if (ready & X_NOTIFY_ERROR) {
-        LorieBuffer* buf;
-        InputThreadUnregisterDev(fd);
-        close(fd);
-        conn_fd = -1;
-        lorieEnableClipboardSync(FALSE);
-        while ((buf = LorieBufferList_first(&registeredBuffers)))
-            LorieBuffer_removeFromList(buf);
-        return;
-    }
-
-    again:
-    if (read(fd, &e, sizeof(e)) == sizeof(e)) {
         switch(e.type) {
             case EVENT_SCREEN_SIZE: {
                 lorieEvent *copy = calloc(1, sizeof(lorieEvent) + e.screenSize.name_size + 1);
+                if (!copy) return false;
                 memcpy(copy, &e, sizeof(e));
-                copy->screenSize.name = copy->screenSize.name_size ? (char*) (copy + 1) : NULL;
                 if (copy->screenSize.name_size)
-                    read(fd, copy->screenSize.name, copy->screenSize.name_size);
-                QueueWorkProc(sendConfigureNotify, NULL, copy);
+                    memcpy(copy + 1, payload, copy->screenSize.name_size);
+                queueInputWork(sendConfigureNotify, copy);
                 lorieWakeServer();
                 break;
             }
             case EVENT_TOUCH: {
                 lorieEvent *copy = calloc(1, sizeof(lorieEvent));
+                if (!copy) return false;
                 memcpy(copy, &e, sizeof(e));
-                QueueWorkProc(handleTouchEvent, NULL, copy);
+                queueInputWork(handleTouchEvent, copy);
                 lorieWakeServer();
                 break;
             }
-            case EVENT_STYLUS: {
-                static int buttons_prev = 0;
-                uint32_t released, pressed, diff;
-                DeviceIntPtr device = e.stylus.mouse ? lorieMouse : (e.stylus.eraser ? lorieEraser : loriePen);
-                if (!device) {
-                    __android_log_print(ANDROID_LOG_DEBUG, "LorieNative", "got stylus event but device is not requested\n");
-                    break;
-                }
-                __android_log_print(ANDROID_LOG_DEBUG, "LorieNative", "got stylus event %f %f %d %d %d %d %s\n", e.stylus.x, e.stylus.y, e.stylus.pressure, e.stylus.tilt_x, e.stylus.tilt_y, e.stylus.orientation,
-                                    device == lorieMouse ? "lorieMouse" : (device == loriePen ? "loriePen" : "lorieEraser"));
-
-                valuator_mask_set_double(&mask, 0, max(min(e.stylus.x, pScreenPtr->width), 0));
-                valuator_mask_set_double(&mask, 1, max(min(e.stylus.y, pScreenPtr->height), 0));
-                if (device != lorieMouse) {
-                    valuator_mask_set_double(&mask, 2, e.stylus.pressure);
-                    valuator_mask_set_double(&mask, 3, e.stylus.tilt_x);
-                    valuator_mask_set_double(&mask, 4, e.stylus.tilt_y);
-                    valuator_mask_set_double(&mask, 5, e.stylus.orientation);
-                }
-                QueuePointerEvents(device, MotionNotify, 0, POINTER_ABSOLUTE | POINTER_DESKTOP | (device == lorieMouse ? POINTER_NORAW : 0), &mask);
-
-                diff = buttons_prev ^ e.stylus.buttons;
-                released = diff & ~e.stylus.buttons;
-                pressed = diff & e.stylus.buttons;
-
-                for (int i=0; i<3; i++) {
-                    if (released & 0x1) {
-                        QueuePointerEvents(device, ButtonRelease, i + 1, POINTER_RELATIVE, NULL);
-                        __android_log_print(ANDROID_LOG_DEBUG, "LorieNative", "sending %d press", i+1);
-                    }
-                    if (pressed & 0x1) {
-                        QueuePointerEvents(device, ButtonPress, i + 1, POINTER_RELATIVE, NULL);
-                        __android_log_print(ANDROID_LOG_DEBUG, "LorieNative", "sending %d release", i+1);
-                    }
-                    released >>= 1;
-                    pressed >>= 1;
-                }
-                buttons_prev = e.stylus.buttons;
-
+            case EVENT_STYLUS:
+                queueStylusEvent(&e);
                 break;
-            }
-            case EVENT_STYLUS_ENABLE: {
-                lorieSetStylusEnabled(e.stylusEnable.enable);
+            case EVENT_STYLUS_ENABLE:
+                queueStylusEvent(&e);
                 break;
-            }
             case EVENT_MOUSE: {
                 int flags;
                 switch(e.mouse.detail) {
@@ -420,14 +438,15 @@ void handleLorieEvents(int fd, __unused int ready, __unused void *ignored) {
                 lorieEnableClipboardSync(e.clipboardEnable.enable);
                 break;
             case EVENT_CLIPBOARD_ANNOUNCE:
-                QueueWorkProc(handleClipboardAnnounce, NULL, NULL);
+                queueInputWork(handleClipboardAnnounce, NULL);
                 lorieWakeServer();
                 break;
             case EVENT_CLIPBOARD_SEND: {
                 char *data = calloc(1, e.clipboardSend.count + 1);
-                read(conn_fd, data, e.clipboardSend.count);
+                if (!data) return false;
+                if (e.clipboardSend.count) memcpy(data, payload, e.clipboardSend.count);
                 data[e.clipboardSend.count] = 0;
-                QueueWorkProc(handleClipboardData, NULL, data);
+                queueInputWork(handleClipboardData, data);
                 lorieWakeServer();
                 break;
             }
@@ -438,31 +457,49 @@ void handleLorieEvents(int fd, __unused int ready, __unused void *ignored) {
                 break;
             }
             case EVENT_GPU_COPY_DONE:
-                QueueWorkProc(handleGpuCopyDoneEvent, NULL, NULL);
+                queueInputWork(handleGpuCopyDoneEvent, NULL);
                 lorieWakeServer();
                 break;
         }
 
-        int n;
-        if (ioctl(fd, FIONREAD, &n) >= 0 && n > sizeof(e))
-            goto again;
+    return true;
+}
+static Bool peerVerified(__unused ClientPtr client, void *closure) {
+    if ((uint64_t)(uintptr_t)closure == inputGeneration && clientVerified && conn_fd >= 0) lorieActivityConnected();
+    return TRUE;
+}
+void handleLorieEvents(int fd, int ready, __unused void *ignored) {
+    if (fd != conn_fd) return;
+    int status = clientVerified ? 1 : lorieReadHello(fd, &clientHello);
+    if (status > 0 && clientHello.hello.role != LORIE_ROLE_RENDER_CLIENT) status = -1;
+    if (status == 0 && !(ready & X_NOTIFY_ERROR)) return;
+    if (status > 0 && !clientVerified) {
+        clientVerified = true;
+        QueueWorkProc(peerVerified, NULL, (void *)(uintptr_t)inputGeneration);
+        lorieWakeServer();
+    }
+    if (status < 0 || (ready & X_NOTIFY_ERROR) || !lorieEventReaderPump(fd, &inputReader, inputEvent, NULL)) {
+        if (status < 0) log(ERROR, "Embedded XServer protocol version/layout mismatch or EOF");
+        InputThreadUnregisterDev(fd);
+        close(fd);
+        conn_fd = -1;
+        stopReturnChannel();
+        lorieEventReaderReset(&inputReader);
+        QueueWorkProc(inputConnectionClosed, NULL, (void *)(uintptr_t)inputGeneration);
+        lorieWakeServer();
     }
 }
 
-void lorieSendClipboardData(const char* data) {
-    if (data && conn_fd != -1) {
-        size_t len = strlen(data);
-        lorieEvent e = { .clipboardSend = { .t = EVENT_CLIPBOARD_SEND, .count = len } };
-        write(conn_fd, &e, sizeof(e));
-        write(conn_fd, data, len);
-    }
+void lorieSendClipboardData(const char *data) {
+    if (!data) return;
+    size_t length = strlen(data);
+    if (length > LORIE_CLIPBOARD_LIMIT) return;
+    lorieEvent e = { .clipboardSend = { .t = EVENT_CLIPBOARD_SEND, .count = length } };
+    (void)sendReturnEvent(&e, data, length);
 }
-
 void lorieRequestClipboard(void) {
-    if (conn_fd != -1) {
-        lorieEvent e = { .type = EVENT_CLIPBOARD_REQUEST };
-        write(conn_fd, &e, sizeof(e));
-    }
+    lorieEvent e = { .type = EVENT_CLIPBOARD_REQUEST };
+    (void)sendReturnEvent(&e, NULL, 0);
 }
 
 bool lorieConnectionAlive(void) {
@@ -475,17 +512,43 @@ bool lorieConnectionAlive(void) {
 }
 
 static Bool addFd(__unused ClientPtr pClient, void *closure) {
-    InputThreadRegisterDev((int) (int64_t) closure, handleLorieEvents, NULL);
+    if (conn_fd >= 0) { InputThreadUnregisterDev(conn_fd); close(conn_fd); conn_fd = -1; }
+    stopReturnChannel();
+    resetInputConnection();
+    lorieEventReaderReset(&inputReader);
+    struct timeval timeout = { .tv_sec = 5 };
+    setsockopt((int)(int64_t)closure, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
+    pthread_mutex_lock(&returnChannelLock);
+    returnChannel = lorieChannelStart(dup((int)(int64_t)closure), NULL, NULL);
+    pthread_mutex_unlock(&returnChannelLock);
     conn_fd = (int) (int64_t) closure;
-    lorieActivityConnected();
+    ++inputGeneration;
+    memset(&clientHello, 0, sizeof(clientHello)); clientVerified = false;
+    LorieProtocolHello hello = lorieProtocolHello(LORIE_ROLE_XSERVER,
+        LORIE_CAP_CLIPBOARD | LORIE_CAP_FOCUS | LORIE_CAP_STYLUS);
+    lorieEvent bytes;
+    memcpy(&bytes, &hello, sizeof(bytes));
+    (void)sendReturnEvent(&bytes, NULL, 0);
+    InputThreadRegisterDev(conn_fd, handleLorieEvents, NULL);
     return TRUE;
 }
 
+static bool sendFdJob(int fd, void *context) { return ancil_send_fd(fd, *(int *)context) >= 0; }
+static void closeFdJob(void *context) { close(*(int *)context); free(context); }
+static bool sendBufferJob(int fd, void *context) {
+    LorieBuffer_sendHandleToUnixSocket(context, fd);
+    struct pollfd p = { fd, POLLOUT, 0 };
+    return poll(&p, 1, 0) >= 0 && !(p.revents & (POLLHUP | POLLERR | POLLNVAL));
+}
+static void releaseBufferJob(void *context) { LorieBuffer_release(context); }
 void lorieSendSharedServerState(int memfd) {
     if (conn_fd != -1) {
         lorieEvent e = { .type = EVENT_SHARED_SERVER_STATE };
-        write(conn_fd, &e, sizeof(e));
-        ancil_send_fd(conn_fd, memfd);
+        int *copy = malloc(sizeof(*copy));
+        if (!copy) return;
+        *copy = dup(memfd);
+        if (*copy < 0) { free(copy); return; }
+        (void)sendReturnJob(&e, sendFdJob, closeFdJob, copy);
     }
 }
 
@@ -496,8 +559,8 @@ void lorieRegisterBuffer(LorieBuffer* buffer) {
 
     if (conn_fd != -1 && buffer) {
         lorieEvent e = { .type = EVENT_ADD_BUFFER };
-        write(conn_fd, &e, sizeof(e));
-        LorieBuffer_sendHandleToUnixSocket(buffer, conn_fd);
+        LorieBuffer_acquire(buffer);
+        if (!sendReturnJob(&e, sendBufferJob, releaseBufferJob, buffer)) return;
         LorieBuffer_addToList(buffer, &registeredBuffers);
         const LorieBuffer_Desc* desc = LorieBuffer_description(buffer);
         log(INFO, "Sent shared buffer width %d stride %d height %d format %d type %d id %llu", desc->width, desc->stride, desc->height, desc->format, desc->type, desc->id);
@@ -511,7 +574,7 @@ void lorieUnregisterBuffer(LorieBuffer* buffer) {
 
     if (conn_fd != -1 && buffer) {
         lorieEvent e = { .removeBuffer = { .t = EVENT_REMOVE_BUFFER, .id = id } };
-        write(conn_fd, &e, sizeof(e));
+        (void)sendReturnEvent(&e, NULL, 0);
         LorieBuffer_removeFromList(buffer);
     }
 }
@@ -519,7 +582,7 @@ void lorieUnregisterBuffer(LorieBuffer* buffer) {
 void DDXNotifyFocusChanged(void) {
     if (conn_fd != -1) {
         lorieEvent e = { .type = EVENT_WINDOW_FOCUS_CHANGED };
-        write(conn_fd, &e, sizeof(e));
+        (void)sendReturnEvent(&e, NULL, 0);
     }
 }
 

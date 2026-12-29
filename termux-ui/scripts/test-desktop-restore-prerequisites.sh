@@ -12,7 +12,7 @@ def block(name, quote):
 manifests = {}
 versions = {'proot': '5.1.107', 'proot-distro': '5.10.3',
             **{p: '1.0' for p in ('python', 'dbus', 'dconf', 'gsettings-desktop-schemas', 'librsvg')}}
-for name in ('DEBS', 'XLORIE_DEBS', 'GNOME_RUNTIME_DEBS', 'GNOME_SHELL_SUPPORT_DEBS'):
+for name in ('DEBS', 'LIBXSERVER_DEBS', 'GNOME_RUNTIME_DEBS', 'GNOME_SHELL_SUPPORT_DEBS'):
     for line in block(name, '"').splitlines():
         if not line.strip(): continue
         filename, digest = line.split()
@@ -148,14 +148,14 @@ with tempfile.TemporaryDirectory(prefix='desktop-prereq-', dir='/tmp') as tempor
         for package, relative, digest in files:
             file = case/'usr'/relative
             file.parent.mkdir(parents=True, exist_ok=True)
-            file.touch()
+            file.write_text('2\n') if relative.endswith('/protocol-version') else file.touch()
         embedded = case/'usr/share/embedded-api'
         embedded.mkdir(parents=True, exist_ok=True)
         for package in ('termux-api', 'upower'):
             if package not in data.get('missing_embedded', []): (embedded/(package+'.deb')).touch()
-        for asset in ('desktop_install.sh','desktop_common.sh','desktop_rendering.sh','desktop_gnome_launch.py',
-                      'desktop_usb_storage.py','desktop_ubuntu_gnome.py','desktop_install_glycin.py','desktop_install_gio.py'):
-            shutil.copy(assets/asset, case/asset)
+        for asset in assets.glob('desktop_*'):
+            if asset.suffix in ('.sh', '.py'):
+                shutil.copy(asset, case/asset.name)
         spec = dict(DESKTOP_MODE='proot', DESKTOP_DE=de,
                     DESKTOP_SPEC_VERSION='3', DESKTOP_HOST_GL_MODE='llvmpipe' if de=='kwin_plasma' else 'system',
                     DESKTOP_GUEST_GL_MODE='llvmpipe' if de=='kwin_plasma' else 'default', DESKTOP_USB_STORAGE='off',

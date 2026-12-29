@@ -1,0 +1,85 @@
+{
+  "change_id": "optimize-vortek-presentation",
+  "status": "Passed_HostAndBuild_PendingDevice",
+  "timestamp_utc": "2026-12-28T14:59:19.925337+00:00",
+  "checks": {
+    "host_suites": 4,
+    "python_tests": 4,
+    "x11_python_tests": 1,
+    "asan_ubsan": "host suites + broker/upload Python-compiled harnesses; dispatcher and pin checks do not use sanitizer flags",
+    "jni_java_compile": "Passed",
+    "app_arm64_native_compile": "Passed",
+    "remote_arm64_component_compile": "Passed_make_exit_0",
+    "pinned_patch_prepare": "Passed_fuzz_0_and_canonical_copy_hashes",
+    "real_gpu_visual_fps": "NotRun",
+    "strict_run": "Unavailable"
+  },
+  "logs": {
+    "host-tests-final.log": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/host-tests-final.log",
+      "sha256": "bac9e99c209ac765d57b515b74598d8a1cc72fbe37fd1047561bdb2792bca7a1"
+    },
+    "host-sanitizers-final.log": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/host-sanitizers-final.log",
+      "sha256": "bac9e99c209ac765d57b515b74598d8a1cc72fbe37fd1047561bdb2792bca7a1"
+    },
+    "python-tests-final.log": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/python-tests-final.log",
+      "sha256": "c90fedb2b35ad3b133c89c0ea38304d1e61c62738d287512dfc89e84af1888ad"
+    },
+    "python-sanitizers-final.log": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/python-sanitizers-final.log",
+      "sha256": "12f58c2368ab5e14e2a0d17bf58381724f580752ffc040e322eeb90c5b142539"
+    },
+    "x11-python-tests.log": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/x11-python-tests.log",
+      "sha256": "250b8e03cea6078b621954219161ea9387300e0c2c0a35dd2d20f99467db8c85"
+    },
+    "native-build-final.log": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/native-build-final.log",
+      "sha256": "6fda0dbef5340147dc8b6798a06e8127cf18261d781ccadb042b584076904a04"
+    },
+    "java-build.log": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/java-build.log",
+      "sha256": "81e7088f7ab74d7a9907ef667656efba123b56616967b4730e08be11d6f6f188"
+    },
+    "prepare-final.log": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/prepare-final.log",
+      "sha256": "2210f94c6cb9da941dc6342017e01ba3f0835d8f2d99fbca0b26cf1744605518"
+    },
+    "component-rebuild.log": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/component-rebuild.log",
+      "sha256": "7d70a5ff5c3d527954a15d0687055bef9d6aaad168ae1653e608c62b1dc7e003"
+    },
+    "component-verify-build.log": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/component-verify-build.log",
+      "sha256": "5860c5ae249c4708ae97ca03325c9263d9f7e88441ee9f9c6614198f6ac02679"
+    },
+    "component-build-evidence.json": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/component-build-evidence.json",
+      "sha256": "83e14310266fe4c4ae2a8f9a1def5fcc99eab7af35dc889f3951df7bc0528912"
+    }
+  },
+  "remote_build": {
+    "make_exit": 0,
+    "proxy_enabled": true,
+    "files": {
+      "src/xserver/hw/lorie/window-rpc.c": {
+        "bytes": 13649,
+        "sha256": "9ed92284c8605ce7d2798486280be2a5587c7f621d3350ac68f942088cebf807"
+      },
+      "src/cpp/include/vortek_perf.h": {
+        "bytes": 1926,
+        "sha256": "27d450faa2be246c9ea562fd4c1a32a55abb259629bd3495fea764ebee829111"
+      },
+      "output/Xlorie": {
+        "bytes": 2477856,
+        "sha256": "83a3ba80d80fe83022f1aafb320ddfa7d499075c650e2ecdf7e6da9cb7b86e84"
+      },
+      "build-render/libtermux-render.so": {
+        "bytes": 43784,
+        "sha256": "28771ff94404b8e39fb564a32358d5d1dc153e5e1b36bb7cc7027bc79d66daa8"
+      }
+    }
+  }
+}

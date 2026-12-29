@@ -16,10 +16,26 @@ public final class ZinkComponents {
     /** Internal absence marker for non-Turnip renderers; never a selectable value. */
     public static final String DISABLED = "disabled";
     public static final String DEFAULT_ID = "mesa-zink-27.0.0-devel-20261129-r1";
+    public static final String VORTEK_ID = "mesa-zink-vortek-24.1.7-20261228-r1";
 
     private ZinkComponents() { }
 
-    public static boolean isBuiltIn(String id) { return DEFAULT_ID.equals(id); }
+    public static boolean isBuiltIn(String id) { return DEFAULT_ID.equals(id) || VORTEK_ID.equals(id); }
+
+    public static String defaultForDriver(String driver) {
+        if (VortekComponents.uses(driver)) return VORTEK_ID;
+        if (TurnipComponents.uses(driver)) return DEFAULT_ID;
+        return DISABLED;
+    }
+
+    public static boolean matchesDriver(String driver, String id) {
+        return supports(driver) && defaultForDriver(driver).equals(id);
+    }
+
+    public static String version(String id) {
+        validateValue(id);
+        return VORTEK_ID.equals(id) ? "24.1.7" : "27.0.0-devel";
+    }
 
     public static void validateValue(String id) {
         if (!isBuiltIn(id))
@@ -34,6 +50,8 @@ public final class ZinkComponents {
         String id = profile.getEnvironment().get(KEY);
         if (id == null) throw new IllegalArgumentException("zink_selection_required");
         validateValue(id);
+        if (!matchesDriver(profile.getGraphicsDriver(), id))
+            throw new IllegalArgumentException("zink_selection_invalid");
         return id;
     }
 
@@ -57,11 +75,13 @@ public final class ZinkComponents {
             if (!line.substring(0, 64).equals(sha256(file))) throw new IOException("zink_payload_digest_mismatch:" + path);
             if (path.startsWith("lib/") || path.startsWith("native/lib/")) OpenGLComponents.validateElf(file);
         }
-        if (!paths.containsAll(Arrays.asList("lib/libGL.so.1", "lib/libgallium-27.0.0-devel.so",
+        if (!paths.containsAll(Arrays.asList("lib/libGL.so.1",
                 "lib/dri/zink_dri.so", "lib/libvulkan.so.1", "native/lib/libxcb.so.1",
                 "lib/libGLX_mesa.so.0", "lib/libEGL_mesa.so.0", "lib/libEGL.so.1", "lib/libGLX.so.0",
                 "lib/libOpenGL.so.0", "lib/libGLdispatch.so.0", "share/glvnd/egl_vendor.d/50_mesa.json",
                 "share/build.properties", "share/licenses/mesa.txt", "share/licenses/native-libxcb.txt")))
+            throw new IOException("zink_payload_incomplete");
+        if (DEFAULT_ID.equals(id) && !paths.contains("lib/libgallium-27.0.0-devel.so"))
             throw new IOException("zink_payload_incomplete");
         java.util.Properties build = new java.util.Properties();
         try (java.io.InputStream input = Files.newInputStream(new File(canonical, "share/build.properties").toPath())) {
@@ -70,7 +90,7 @@ public final class ZinkComponents {
             throw new IOException("zink_build_metadata_invalid", invalid);
         }
         String[][] required = {{"componentId", id}, {"architecture", "aarch64"}, {"libc", "glibc"},
-            {"sourceCommit", "406c855703729224ee9eb2cbe9334f687167f99d"}, {"version", "27.0.0-devel"},
+            {"sourceCommit", VORTEK_ID.equals(id) ? "c096106587dda93e7d80ebef08a61702556c14a9" : "406c855703729224ee9eb2cbe9334f687167f99d"}, {"version", version(id)},
             {"minimumGlibc", "2.38"}, {"galliumDrivers", "zink"}, {"llvm", "disabled"},
             {"glvnd", "enabled"}, {"egl", "enabled"}, {"glx", "dri"}, {"nativeXcbVersion", "1.17.0"},
             {"nativeXcbSocketPrefix", "/data/data/com.termux/files/usr/tmp/.X11-unix/X"},

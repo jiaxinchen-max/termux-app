@@ -1,0 +1,75 @@
+{
+  "recorded_at_utc": "2026-12-28T10:08:39.860047+00:00",
+  "app_head": "31965649c1374ad85d874985b6b6cf322b678813",
+  "remote_task_branch_verified": "31965649c1374ad85d874985b6b6cf322b678813",
+  "source_sha256": {
+    "termux-ui/src/main/java/com/termux/ui/domain/XServerBackendType.java": "ffdc8c47ffb885e2a2dc11c2b0e8fb1103b393f3ac1414449e30eef2c2ea12c7",
+    "termux-ui/src/main/java/com/termux/ui/api/XServerTasks.java": "5e9b3cee5e9940cdf6305c422184ae299cc3c674509316073208fb7fabe845cf",
+    "termux-ui/src/main/java/com/termux/ui/wine/runtime/VortekRuntime.java": "3f89d1cf1d624705234ab28018f919b979eee9b570dda7b4afcfb81889f2993b",
+    "termux-ui/src/main/assets/local-games/vortek_runtime.sh": "a6a5a26226d93db400ea55753bb7aba8b5038537c7367512e937ee4d3557a1e1",
+    "termux-ui/src/main/assets/local-games/desktop_install.sh": "a51d0fe92d2c28e92c0d8b8467c30c31c9143f0c0bea44bf35a7f374cf800f58",
+    "termux-ui/src/main/assets/local-games/x-server-packages.txt": "4b50f7737ad0a9633866b074f076a768a3c511e824c41751617ad30453412794",
+    "termux-x11/src/main/cpp/lorie/lorie.h": "d036c66e681e35c2bf1278dbbad1db9c41f1183d62feb8d73d169f52978550da",
+    "termux-x11/src/main/cpp/lorie/activity.c": "57d13680977122c521ff548eb991a1f20c14ad21ebff761fc1a2c96dcfc56801",
+    "termux-x11/src/main/cpp/lorie/waylandRenderServer.c": "0e3474eb4295ce8339b361d579293e7f579ea3633809e415ce79e25b796e99a9",
+    "termux-x11/src/main/cpp/lorie/vulkan_broker.c": "19ad8e36a1adf4326bf0507cc461533776ab6419a0cceb8e3f16bb253e13edb8",
+    "termux-render/src/main/cpp/include/render.h": "92729523c0b7f6cc3f3847a47e56e2f984555e258e039c976c1062dd58e180fd"
+  },
+  "published_external": {
+    "release": "termux-xlorie-21.1.16-r9",
+    "revision": "ebf4a76b8e0f24c69a820c1043dc11f9cb92c39b",
+    "termux_render_sha256": "4dc75a1aed887a59790f03a8c76948de514678fd7c8a00fb04fbc2975a0ac0d6"
+  },
+  "remote_readonly_observations": {
+    "endpoint": "120.24.191.156:7013",
+    "username": "builder",
+    "workspace": "/workspace",
+    "ssh_connected": true,
+    "xserver": {
+      "path": "/workspace/xserver",
+      "branch": "termuxdc",
+      "head": "1ad7ec77bb6a54e8c000e6dc081522876160b4eb",
+      "working_tree": "clean",
+      "recipe_revision": 5
+    },
+    "render": {
+      "path": "/workspace/termux-display-client",
+      "branch": "main",
+      "head": "9585a5dd90f838f03e965a96c963d888cc010bf2",
+      "working_tree": "clean",
+      "header_sha256": "92729523c0b7f6cc3f3847a47e56e2f984555e258e039c976c1062dd58e180fd"
+    },
+    "recipes": {
+      "path": "/workspace/termux-packages",
+      "branch": "termux-dc",
+      "head": "218278272be54973b1eb4a162cfdfca609b3de6d",
+      "working_tree": "preexisting staged and unstaged changes including target recipes",
+      "xserver_recipe": "x11-packages/xorg-server/build.sh",
+      "render_recipe": "x11-packages/termux-render/build.sh"
+    },
+    "proxy_tcp_reachable": "172.17.0.1:7897",
+    "proxy_http_download_verified": false,
+    "workspace_free_bytes_at_observation": 28878217216,
+    "remote_instruction_scan": "No named AGENTS/CLAUDE/AGENT files found in /, /workspace, and scanned relevant repository paths (depth <= 3); refresh full affected scope before edits."
+  },
+  "preexisting_native_submodules": [
+    "libepoxy",
+    "libx11",
+    "libxkbfile",
+    "libxtrans",
+    "pixman",
+    "xkbcomp",
+    "xserver"
+  ],
+  "verification_scope": "Read-only source, published dependency header and build-machine inspection; no business changes, component builds or device tests.",
+  "tooling_unavailable": [
+    ".harness/agents/application-owner.md",
+    ".harness/workflows/HARNESS_WORKFLOW.md",
+    ".harness/rules/agent-rules.md",
+    ".codex/skills/codex-owner/SKILL.md",
+    ".harness/scripts/verify.sh",
+    "openspec CLI",
+    "openspec/specs",
+    "docs/product/README.md"
+  ]
+}

@@ -12,8 +12,7 @@ import java.nio.charset.StandardCharsets;
  * The persisted X server choice: a one-line marker file under the games runtime directory.
  *
  * <p>A file rather than preferences so the launch shell scripts read the very same value the app
- * shows (and so it can be flipped by hand for A/B runs). Missing, empty or unknown content always
- * means {@link XServerBackendType#LEGACY_IN_PROCESS}.
+ * shows (and so it can be flipped by hand for A/B runs). Missing configuration defaults to {@link XServerBackendType#LEGACY_IN_PROCESS}.
  */
 public final class XServerBackendSelection {
 
@@ -22,14 +21,15 @@ public final class XServerBackendSelection {
     public static XServerBackendType read(GameStoragePaths paths) {
         if (paths == null) return XServerBackendType.LEGACY_IN_PROCESS;
         File marker = paths.getXServerBackendMarker();
-        if (!marker.isFile() || marker.length() > 64) return XServerBackendType.LEGACY_IN_PROCESS;
+        if (!marker.exists()) return XServerBackendType.LEGACY_IN_PROCESS;
+        if (!marker.isFile() || marker.length() > 64) throw new IllegalStateException("invalid_x_server_backend");
         try (java.io.FileInputStream input = new java.io.FileInputStream(marker)) {
             byte[] bytes = new byte[(int) marker.length()];
             int read = input.read(bytes);
             String value = new String(bytes, 0, Math.max(0, read), StandardCharsets.UTF_8).trim();
             return XServerBackendType.fromStorageValue(value);
-        } catch (IOException | IllegalArgumentException error) {
-            return XServerBackendType.LEGACY_IN_PROCESS;
+        } catch (IOException error) {
+            throw new IllegalStateException("x_server_backend_read_failed", error);
         }
     }
 

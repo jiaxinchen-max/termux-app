@@ -22,14 +22,14 @@ public class VortekComponentsTest {
     private static final String ID = VortekComponents.ID;
     private static final String SHA = String.join("", Collections.nCopies(64, "a"));
 
-    @Test public void publishedCatalogOffersTheVerifiedPayloadForBothRuntimeScopes() throws Exception {
+    @Test public void candidateCatalogOffersTheBuiltPayloadForBothRuntimeScopes() throws Exception {
         com.termux.ui.components.index.ComponentIndex index;
         try (InputStream input = getClass().getClassLoader().getResourceAsStream("termux-app-packages/index-v1.json")) {
             index = new com.termux.ui.components.index.ComponentIndexParser().parse(input);
         }
         com.termux.ui.components.index.ComponentDescriptor entry = index.find(ID).get();
-        assertEquals(127824L, entry.getSize());
-        assertEquals("34ec9b03226a21201e45d7d6049f746dae4e201a88620af9c0d77c3989ec6c76", entry.getSha256());
+        assertEquals(131796L, entry.getSize());
+        assertEquals("c6d2ed99cdda14d85f021db48195dacb79347c377dae443935ea7e58420e39ad", entry.getSha256());
         for (GameRuntimeBackendType backend : GameRuntimeBackendType.values()) {
             for (RuntimeTranslator translator : RuntimeTranslator.values()) {
                 assertTrue(RuntimeComponentVersions.accepts(entry, CustomRuntimeComponent.Kind.VORTEK, backend, translator));
@@ -53,7 +53,7 @@ public class VortekComponentsTest {
                     : new GlibcTermuxBoxBackend().requiredComponentIds(profile);
                 assertTrue(ids.contains(ID));
                 assertFalse(ids.stream().anyMatch(x -> x.contains("turnip")));
-                assertTrue(ids.contains(ZinkComponents.DEFAULT_ID));
+                assertTrue(ids.contains(ZinkComponents.VORTEK_ID));
                 assertEquals(!hangover, ids.stream().anyMatch(x -> x.startsWith("rootfs_box64_") || x.startsWith("glibc_box64_")));
                 assertTrue(RuntimeComponentVersions.supports(CustomRuntimeComponent.Kind.VORTEK, backend));
                 assertFalse(RuntimeComponentVersions.allowsManualInstall(CustomRuntimeComponent.Kind.VORTEK, backend,
@@ -62,15 +62,15 @@ public class VortekComponentsTest {
         }
     }
 
-    @Test public void openglAndExternalXserverAreRejectedBeforePreparingAnything() throws Exception {
+    @Test public void openglAndUnpreparedLibxserverAreRejectedBeforePreparingAnything() throws Exception {
         for (String dx : new String[]{"wined3d", "rootfs-wined3d", "shared-wined3d-10.0"}) {
             RuntimeProfile profile = profile(GameRuntimeBackendType.GLIBC_TERMUX_BOX, false, dx, Collections.emptyMap());
             assertEquals("runtime_combination_unsupported:vortek_opengl", assertThrows(IllegalArgumentException.class,
                 () -> new FileRuntimeProfileRepository(temp.newFolder()).save(profile)).getMessage());
         }
         GameStoragePaths paths = new GameStoragePaths(temp.newFolder());
-        XServerBackendSelection.write(paths, XServerBackendType.XLORIE_EXTERNAL);
-        assertEquals("vortek_xserver_unsupported", assertThrows(IllegalArgumentException.class,
+        XServerBackendSelection.write(paths, XServerBackendType.LIBXSERVER_EXTERNAL);
+        assertEquals("libxserver_components_missing", assertThrows(IllegalArgumentException.class,
             () -> VortekRuntime.requireHost(profile(GameRuntimeBackendType.ROOTFS_PROOT, true,
                 "shared-dxvk-2.7.1", Collections.emptyMap()), paths)).getMessage());
     }
@@ -125,7 +125,7 @@ public class VortekComponentsTest {
     private RuntimeProfile profile(GameRuntimeBackendType backend, boolean hangover, String dx, Map<String,String> env) {
         boolean proot = backend == GameRuntimeBackendType.ROOTFS_PROOT;
         Map<String,String> environment = new LinkedHashMap<>();
-        environment.put(ZinkComponents.KEY, ZinkComponents.DEFAULT_ID);
+        environment.put(ZinkComponents.KEY, ZinkComponents.VORTEK_ID);
         environment.putAll(env);
         return new RuntimeProfile("game", proot ? (hangover ? "rootfs_hangover_11.16" : "rootfs_wine_10.0") : "glibc_wine_10.0",
             ID, dx, "pulseaudio", "1280x720", "INTERMEDIATE", environment, "xinput", LaunchExecutionMode.APP_SHELL,
@@ -138,7 +138,7 @@ public class VortekComponentsTest {
             Files.write(file.toPath(),elf);
         }
         Files.write(new File(root,"LICENSE").toPath(),"LGPL-2.1".getBytes("UTF-8"));
-        Files.write(new File(root,"build.properties").toPath(),("commit="+VortekComponents.SOURCE_COMMIT+"\nprotocol=termux-v1\narchitecture=aarch64\nlibc=glibc\n").getBytes("UTF-8"));
+        Files.write(new File(root,"build.properties").toPath(),("commit="+VortekComponents.SOURCE_COMMIT+"\nprotocol=termux-v1\nclientRevision=4\nloaderInterface=5\narchitecture=aarch64\nlibc=glibc\n").getBytes("UTF-8"));
         manifest(root);
     }
     private static void manifest(File root) throws Exception {

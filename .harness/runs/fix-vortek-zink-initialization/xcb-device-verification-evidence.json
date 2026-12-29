@@ -1,0 +1,180 @@
+{
+  "timestamp": "2026-12-29T02:58:31.579633+00:00",
+  "authorization": "用户：小米11装好了apk，开始验证",
+  "apk": {
+    "sha256": "3067224beebcbf49d21d1a6fca37b9a7f7a03b3e9825361b63c3a995cc7b58d9",
+    "installedApkHashMatched": true
+  },
+  "components": {
+    "vortek": "shared-vortek-client-r3",
+    "installedThroughAppUi": true,
+    "payloadSha256Check": "passed",
+    "zink": "mesa-zink-vortek-24.1.7-20261228-r1",
+    "wine": "glibc_wine_10.0",
+    "dxvk": "shared-dxvk-verteck-1.10.3"
+  },
+  "attempts": [
+    {
+      "taskId": "launch-37ba3ccb-1f9d-4a12-a2a5-0d77f770cf01",
+      "backend": "libxserver",
+      "temporaryDisplayOverride": false,
+      "state": "FAILED",
+      "errorCode": "vortek_device_probe_failed",
+      "startedAt": "1798512603660",
+      "updatedAt": "1798512608000",
+      "displayConnected": "false",
+      "firstFrameAt": "1798512607379",
+      "deviceMemorySubmitMarker": true,
+      "xcbPresentMarker": false,
+      "xcbConnectionFailure": true,
+      "glxContextCreated": false,
+      "glxVersion": null,
+      "gamePictureVerified": false
+    },
+    {
+      "taskId": "launch-4068d1e6-e97c-4905-861b-1fe8ecb359f1",
+      "backend": "legacy",
+      "temporaryDisplayOverride": false,
+      "state": "FAILED",
+      "errorCode": "vortek_device_probe_failed",
+      "startedAt": "1798512695349",
+      "updatedAt": "1798512699537",
+      "displayConnected": "false",
+      "firstFrameAt": "0",
+      "deviceMemorySubmitMarker": true,
+      "xcbPresentMarker": false,
+      "xcbConnectionFailure": true,
+      "glxContextCreated": false,
+      "glxVersion": null,
+      "gamePictureVerified": false
+    },
+    {
+      "taskId": "launch-24fcff6e-31a3-419f-a95e-c8bb1fbc4233",
+      "backend": "legacy",
+      "temporaryDisplayOverride": true,
+      "state": "FAILED",
+      "errorCode": "host_process_lost",
+      "startedAt": "1798512721117",
+      "updatedAt": "1798512796638",
+      "displayConnected": "false",
+      "firstFrameAt": "0",
+      "deviceMemorySubmitMarker": true,
+      "xcbPresentMarker": true,
+      "xcbConnectionFailure": false,
+      "glxContextCreated": true,
+      "glxVersion": "3.1 Mesa 24.1.7",
+      "gamePictureVerified": false
+    },
+    {
+      "taskId": "launch-f4589c1b-c605-4849-810e-3d420efecc94",
+      "backend": "libxserver",
+      "temporaryDisplayOverride": true,
+      "state": "CANCELLED",
+      "errorCode": "",
+      "startedAt": "1798512908867",
+      "updatedAt": "1798512998381",
+      "displayConnected": "true",
+      "firstFrameAt": "1798512913648",
+      "deviceMemorySubmitMarker": true,
+      "xcbPresentMarker": true,
+      "xcbConnectionFailure": false,
+      "glxContextCreated": true,
+      "glxVersion": "3.1 Mesa 24.1.7",
+      "gamePictureVerified": false
+    }
+  ],
+  "findings": [
+    {
+      "id": "display_missing",
+      "severity": "High",
+      "confirmed": true,
+      "detail": "glibc native_probe_vortek未指定DISPLAY，默认配置两套XServer均XCB connection failed。只增加profile DISPLAY=:0后两套XServer均通过XCB调用并创建GLX上下文。",
+      "source": "termux-ui/src/main/assets/local-games/start_termux_box_game.sh:402"
+    },
+    {
+      "id": "external_present_rejected",
+      "severity": "High",
+      "confirmed": true,
+      "detail": "libxserver实际游戏黑屏；VortekSwapchain记录status=-95 result=-4。GPU上传路径返回操作不支持，尚未区分texture import、pixmap绑定或目标纹理具体分支。不能归因于设备缺少某Vulkan扩展。",
+      "evidence": "46-libxserver-display-logcat.txt"
+    },
+    {
+      "id": "legacy_reconnect_churn",
+      "severity": "High",
+      "confirmed": true,
+      "detail": "内置Termux-X11未显示首帧，持续disconnected和重复surface应用；最终10:53:11.583系统lowmemorykiller终止com.termux，任务host_process_lost。重绑与系统内存压力因果尚未独立证明。",
+      "evidence": [
+        "33-builtin-display-logcat.txt.gz",
+        "36-host-loss-logcat.txt"
+      ]
+    },
+    {
+      "id": "single_frame_probe_false_positive",
+      "severity": "Medium",
+      "confirmed": true,
+      "detail": "XCB单帧探针打印OK，但libxserver同一窗口2097152在后台present被拒绝。服务端异步Present错误保留到下一次Acquire；单帧没有下一次Acquire，不能证明实际显示。",
+      "source": [
+        "tools/wine/vortek-probes/probe.c:159",
+        "termux-x11/src/main/cpp/third_party/vortek/vortekrenderer/src/xwindow_swapchain.c:253"
+      ]
+    }
+  ],
+  "verdict": "FAILED_ACTUAL_GAME_RENDERING_ON_BOTH_XSERVERS",
+  "diagnosticProgress": "Original_GLX_null_XCB_entry_crash_not_reproduced_with_explicit_DISPLAY_Both_GLX_contexts_created",
+  "unverified": [
+    "正常配置启动成功",
+    "游戏画面与输入",
+    "游戏退出再启动成功",
+    "PRoot Wine",
+    "ARM64 Hangover",
+    "Turnip regression",
+    "Mali"
+  ],
+  "cleanup": {
+    "configurations": {
+      "files/front/profiles/3848e31e-3db5-4d63-86ca-3db4a2a9a011.properties": {
+        "restoredByteForByte": true,
+        "sha256": "c3c277b333708271b6ce63b4b04c8bdb48d807583d4ba5cddb95429056c18ec1"
+      },
+      "files/front/profiles/native-wine-desktop.properties": {
+        "restoredByteForByte": true,
+        "sha256": "25ea01cc0720cd79c8d23e0d5b2c6ea8edc02f0d8edca3823ddc5b424b8c3508"
+      },
+      "files/front/profiles/bf3676d4-66ff-430f-9f42-989a4c0e8bb1.properties": {
+        "restoredByteForByte": true,
+        "sha256": "9b406ed50b1c554265e6e46977f680484d059e67edbd8140df2cc2ac9f9fae4c"
+      },
+      "files/front/profiles/bf3676d4-66ff-430f-9f42-989a4c0e8bb1.last-success.properties": {
+        "restoredByteForByte": true,
+        "sha256": "8ec05fbb1404510830c76422a410772cf712437e8fd4d775fdaf82efa83b98ca"
+      },
+      "files/front/profiles/3848e31e-3db5-4d63-86ca-3db4a2a9a011.last-success.properties": {
+        "restoredByteForByte": true,
+        "sha256": "b9ece825bd1b330f678a1b89d669aa715d994d7aa4fc1407ae42b7370e30b6d7"
+      },
+      "files/front/runtime/x-server-backend": {
+        "restoredByteForByte": true,
+        "sha256": "fe45a4dcf1e8df751916b2d669ba38d13863f5c653dda2c6d077e4f498c11dc0"
+      },
+      "shared_prefs/local_games_settings.xml": {
+        "restoredByteForByte": true,
+        "sha256": "f02c8ac3762cbe5cd787cabe9852d6449a3cd14d9a838771b3fa9987d70dde91"
+      },
+      "shared_prefs/games_x11_session_preferences.xml": {
+        "restoredByteForByte": true,
+        "sha256": "8a3d226f399f2da9dbdfca6e1962af95c16c8fbb06dfd4bd9eaeb85a1f9dd896"
+      }
+    },
+    "allBackupsRestored": true,
+    "testProcessesRemaining": false,
+    "newR3ComponentRetained": true,
+    "temporaryDisplayOverrideRemoved": true,
+    "xserverRestored": "libxserver",
+    "screenAsleep": true,
+    "appStopped": true,
+    "screenPowerState": "Asleep"
+  },
+  "businessCodeChanged": false,
+  "gitOperationsPerformed": false,
+  "strictGate": "Unavailable"
+}

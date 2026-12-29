@@ -12,6 +12,26 @@ import static org.junit.Assert.*;
 public class RuntimeProfileEditDraftTest {
     @Rule public final TemporaryFolder temporary = new TemporaryFolder();
 
+    @Test public void normalEditorReportsBackendZinkMismatchAndOnlyPublishesAfterExplicitSelection() throws Exception {
+        File folder = temporary.newFolder();
+        FileRuntimeProfileRepository repository = new FileRuntimeProfileRepository(folder);
+        repository.save(RuntimeProfilePresets.create("game", RuntimeProfilePreset.RECOMMENDED));
+        File file = new File(folder, "game.properties");
+        byte[] original = Files.readAllBytes(file.toPath());
+        RuntimeProfileEditDraft draft = repository.openEditDraft("game");
+        draft.set("graphicsDriver", VortekComponents.ID);
+        draft.set("dxWrapper", "shared-dxvk-verteck-1.10.3");
+        String field = "environment:" + ZinkComponents.KEY;
+        assertEquals("zink_selection_invalid", draft.fieldError(field));
+        assertThrows(IOException.class, draft::build);
+        assertArrayEquals(original, Files.readAllBytes(file.toPath()));
+        draft.set(field, ZinkComponents.VORTEK_ID);
+        assertNull(draft.fieldError(field));
+        RuntimeProfile profile = draft.build();
+        draft.publish(profile, () -> repository.save(profile));
+        assertEquals(ZinkComponents.VORTEK_ID, ZinkComponents.selected(repository.find("game").get()));
+    }
+
     @Test public void normalEditorCanChangeUnrelatedFieldsWithoutRepairingOrPublishingInvalidValues() throws Exception {
         File folder = temporary.newFolder();
         FileRuntimeProfileRepository repository = new FileRuntimeProfileRepository(folder);

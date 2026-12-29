@@ -9,9 +9,9 @@ package com.termux.x11;
  * {@link #releaseWindowHardwareBuffer(long)} after destroying its Vulkan import.</p>
  */
 final class VortekServerCallbacks {
-    native int getWindowWidth(int windowId);
-    native int getWindowHeight(int windowId);
+    /** Width in the high 32 bits, height in the low 32 bits; zero on failure. */
+    native long getWindowExtent(int windowId);
     native long getWindowHardwareBuffer(int windowId, boolean bgra8888);
     native void releaseWindowHardwareBuffer(long buffer);
-    native void updateWindowContent(int windowId, long buffer);
+    native int updateWindowContent(int windowId, long buffer);
 }

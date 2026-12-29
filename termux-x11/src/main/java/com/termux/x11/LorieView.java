@@ -1035,7 +1035,10 @@ public class LorieView extends SurfaceView implements InputStub {
     }
 
     // It is used in native code
+    static native long serverEventGeneration();
+
     void setClipboardText(String text) {
+        if (!clipboardSyncEnabled) return;
         clipboard.setPrimaryClip(ClipData.newPlainText("X11 clipboard", text));
 
         // Android does not send PrimaryClipChanged event to the window which posted event
@@ -1052,11 +1055,7 @@ public class LorieView extends SurfaceView implements InputStub {
         }
 
         CharSequence clip = clipboard.getText();
-        if (clip != null) {
-            String text = String.valueOf(clipboard.getText());
-            sendClipboardEvent(text.getBytes(UTF_8));
-            Log.d("CLIP", "sending clipboard contents: " + text);
-        }
+        sendClipboardEvent((clip == null ? "" : clip.toString()).getBytes(UTF_8));
     }
 
     public void handleClipboardChange() {
@@ -1222,7 +1221,7 @@ public class LorieView extends SurfaceView implements InputStub {
     }
     @FastNative public native void sendMouseEvent(float x, float y, int whichButton, boolean buttonDown, boolean relative);
     @FastNative public native void sendTouchEvent(int action, int id, int x, int y);
-    @FastNative public native void sendStylusEvent(float x, float y, int pressure, int tiltX, int tiltY, int orientation, int buttons, boolean eraser, boolean mouseMode);
+    @FastNative public native void sendStylusEvent(float x, float y, int pressure, int tiltX, int tiltY, int orientation, int buttons, boolean eraser, boolean mouseMode, boolean proximity);
     @FastNative static public native void requestStylusEnabled(boolean enabled);
     public boolean sendKeyEvent(int scanCode, int keyCode, boolean keyDown) {
 //        if (keyCode == 67)

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22.1)
 
-project("termux-render" VERSION 0.1.0)
+project("termux-render" VERSION 0.2.2)
 
 include(GNUInstallDirs)
 
@@ -29,7 +29,8 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
         # List C/C++ source files with relative paths to this CMakeLists.txt.
         tlog.c
         buffer.c
-        render.c)
+        render.c
+        event_channel.c)
 
 target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC
         $<$<BOOL:${TERMUX_RENDER_FD_ONLY}>:TERMUX_RENDER_FD_ONLY>
@@ -45,6 +46,11 @@ install(TARGETS ${CMAKE_PROJECT_NAME}
 install(FILES
         ${CMAKE_CURRENT_LIST_DIR}/include/buffer.h
         ${CMAKE_CURRENT_LIST_DIR}/include/render.h
+        ${CMAKE_CURRENT_LIST_DIR}/include/xserver_protocol.h
+        ${CMAKE_CURRENT_LIST_DIR}/include/event_channel.h
+        ${CMAKE_CURRENT_LIST_DIR}/include/vortek_perf.h
+        ${CMAKE_CURRENT_LIST_DIR}/include/xserver_io.h
+        ${CMAKE_CURRENT_LIST_DIR}/include/shared_memory.h
         ${CMAKE_CURRENT_LIST_DIR}/include/tlog.h
         DESTINATION include/termux/render
 )

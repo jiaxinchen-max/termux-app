@@ -1,0 +1,31 @@
+change_id: align-libxserver-feature-parity
+baseline: 31965649c1374ad85d874985b6b6cf322b678813
+approval:
+  planning: Requested_By_User_对齐相关功能_库名使用libxserver
+  implementation: Approved_User_继续执行_2026_12_28
+  git: NotAuthorized_ForThisChange
+  publication: Approved_User_发布候选组件_编译apk_2026_12_28
+  device_deployment: User_Manual_DownloadAndInstall_2026_12_28
+api_docs:
+  status: N/A
+  reason: 本次调整本地原生IPC、构建组件和App设置，不改变HTTP API契约。
+product_docs:
+  status: Required
+  documents: [docs/product/xserver-rendering.md]
+  reason: 影响独立XServer功能、设置身份、输入、剪贴板和Vortek运行流程。
+  consistency:
+    status: Pending
+    evidence: .harness/runs/align-libxserver-feature-parity/product-consistency-evidence.json
+    findings: .harness/runs/align-libxserver-feature-parity/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable
+  policy_id: N/A_RepositoryPolicyAbsent
+  scope: 原生IPC与JNI、共享协议头、XServer配方、下载固定索引；不改签名和Android权限。
+  impact: 跨进程协议、窗口资源与多个渲染消费者可能受影响。
+  rollback: 配套撤回本次源码、协议头、组件和APK；保留既有工作区，不添加旧格式兼容。
+  verification: 协议布局、分帧、事件、窗口RPC及资源清理测试，真实原生编译和设备UI验证。
+  approval: Approved_User_继续执行_2026_12_28
+strict_gate:
+  status: Unavailable
+  reason: 缺少Harness bootstrap、verify.sh、OpenSpec CLI和protected-path策略清单；不能宣称strict-run通过。
+planning_evidence: .harness/runs/align-libxserver-feature-parity/baseline-evidence.json

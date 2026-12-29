@@ -21,6 +21,51 @@ public class ZinkComponentsTest {
     private static final String ID = ZinkComponents.DEFAULT_ID;
     private static final String SHA = String.join("", Collections.nCopies(64, "a"));
 
+    @Test public void backendMismatchCannotBeSavedOrSilentlyRewriteTheCurrentProfile() throws Exception {
+        for (GameRuntimeBackendType backend : GameRuntimeBackendType.values()) {
+            File directory = temp.newFolder();
+            FileRuntimeProfileRepository store = new FileRuntimeProfileRepository(directory);
+            RuntimeProfile turnip = profile(backend, false, "native-turnip-v6.5", Collections.singletonMap(ZinkComponents.KEY, ID));
+            store.save(turnip);
+            byte[] original = Files.readAllBytes(new File(directory, "game.properties").toPath());
+            String[][] mismatches = {{"native-turnip-v6.5", ZinkComponents.VORTEK_ID}, {VortekComponents.ID, ID}};
+            for (String[] pair : mismatches) {
+                RuntimeProfile wrong = profile(backend, false, pair[0],
+                    Collections.singletonMap(ZinkComponents.KEY, pair[1]), "shared-dxvk-verteck-1.10.3");
+                assertEquals("zink_selection_invalid", assertThrows(IllegalArgumentException.class,
+                    () -> store.save(wrong)).getMessage());
+                assertArrayEquals(original, Files.readAllBytes(new File(directory, "game.properties").toPath()));
+            }
+            RuntimeProfile vortek = profile(backend, backend == GameRuntimeBackendType.ROOTFS_PROOT,
+                VortekComponents.ID, Collections.singletonMap(ZinkComponents.KEY, ZinkComponents.VORTEK_ID),
+                "shared-dxvk-verteck-1.10.3");
+            store.save(vortek);
+            assertEquals(ZinkComponents.VORTEK_ID, ZinkComponents.selected(store.find("game").get()));
+            ProotComponentBinding binding = new ProotComponentBinding(ZinkComponents.VORTEK_ID, 1, SHA,
+                "/private/vortek-zink", "", "/opt/games-runtime/" + ZinkComponents.VORTEK_ID, ProotComponentBinding.Role.ZINK);
+            assertEquals(ZinkComponents.VORTEK_ID, binding.getComponentId());
+        }
+    }
+
+    @Test public void vortekPayloadUsesItsOwnMetadataAndDoesNotRequireTheTurnipGalliumLibrary() throws Exception {
+        File root = temp.newFolder(); payload(root);
+        new File(root, "lib/libgallium-27.0.0-devel.so").delete();
+        File build = new File(root, "share/build.properties");
+        String metadata = new String(Files.readAllBytes(build.toPath()), "UTF-8")
+            .replace(ID, ZinkComponents.VORTEK_ID)
+            .replace("406c855703729224ee9eb2cbe9334f687167f99d", "c096106587dda93e7d80ebef08a61702556c14a9")
+            .replace("version=27.0.0-devel", "version=24.1.7");
+        Files.write(build.toPath(), metadata.getBytes("UTF-8")); manifest(root);
+        ZinkComponents.validatePayload(root, ZinkComponents.VORTEK_ID);
+        assertThrows(IOException.class, () -> ZinkComponents.validatePayload(root, ID));
+    }
+
+    @Test public void actualVortekZinkCandidatePassesTheInstallerContract() throws Exception {
+        String path = System.getProperty("zink.vortek.payload");
+        Assume.assumeNotNull(path);
+        ZinkComponents.validatePayload(new File(path), ZinkComponents.VORTEK_ID);
+    }
+
     @Test public void publishedCatalogOffersTheVerifiedPayloadForBothBackends() throws Exception {
         com.termux.ui.components.index.ComponentIndex index;
         try (InputStream input = getClass().getClassLoader().getResourceAsStream("termux-app-packages/index-v1.json")) {

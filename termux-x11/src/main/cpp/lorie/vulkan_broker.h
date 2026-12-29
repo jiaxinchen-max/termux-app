@@ -13,6 +13,16 @@
 /* Vulkan device extensions required for importing a Lorie AHardwareBuffer. */
 #define LORIE_VULKAN_BROKER_CAPABILITY_ANDROID_HARDWARE_BUFFER (1u << 0)
 
+typedef struct {
+    bool (*acquire)(uint32_t, bool, AHardwareBuffer **, uint32_t *, uint32_t *);
+    bool (*size)(uint32_t, uint32_t *, uint32_t *);
+    void (*release)(AHardwareBuffer *);
+    /* 0 on enqueue/consumption success; negative errno on failure. */
+    int (*present)(uint32_t, AHardwareBuffer *);
+} LorieWindowProvider;
+/* Set only while the broker is stopped; immutable for that broker lifetime. */
+bool vulkanBrokerSetWindowProvider(const LorieWindowProvider *provider);
+
 bool vulkanBrokerStart(const char *socketPath);
 void vulkanBrokerStop(void);
 bool vulkanBrokerIsRunning(void);
@@ -23,6 +33,6 @@ bool vulkanBrokerGetWindowSize(uint32_t windowId, uint32_t *outWidth, uint32_t *
 /* Releases the reference returned by vulkanBrokerAcquireWindowBuffer(). */
 void vulkanBrokerReleaseWindowBuffer(AHardwareBuffer *buffer);
 /* Presents the independently allocated swapchain image identified by buffer. */
-void vulkanBrokerNotifyWindowContent(uint32_t windowId, AHardwareBuffer *buffer);
+int vulkanBrokerNotifyWindowContent(uint32_t windowId, AHardwareBuffer *buffer);
 
 #endif

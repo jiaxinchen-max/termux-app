@@ -16,9 +16,19 @@
 #include "include/buffer.h"
 #define TERMUX_RENDER_NO_SET_SCREEN_CONFIG_MACRO
 #include "include/render.h"
+#include "include/xserver_io.h"
 #include "include/tlog.h"
 
-static int event_fd = -1, conn_fd=-1, stateFd = -1;
+static uint32_t protocolRole = LORIE_ROLE_RENDER_CLIENT;
+static uint32_t protocolCapabilities;
+void setProtocolRole(uint32_t role, uint32_t capabilities) {
+    protocolRole = role;
+    protocolCapabilities = capabilities;
+}
+
+static int event_fd = -1, conn_fd=-1, stateFd = -1, window_rpc_fd = -1;
+static uint32_t negotiatedCaps;
+int get_window_rpc_fd(void) { return window_rpc_fd; }
 static int connect_retry = 0;
 static pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t control_write_mutex = PTHREAD_MUTEX_INITIALIZER;
@@ -459,7 +469,11 @@ static void waylandApplyEventFD(){
         tlog(LOG_ERR, "Failed to parse event fd: %s", strerror(errno));
         exit(EXIT_FAILURE);
     }
-    tlog(LOG_INFO, "Received input event fd=%d", conn_fd);
+    if (protocolRole == LORIE_ROLE_XSERVER && (negotiatedCaps & LORIE_CAP_WINDOW_RPC)) {
+        window_rpc_fd = ancil_recv_fd(event_fd);
+        if (window_rpc_fd < 0) { tlog(LOG_ERR, "Missing libxserver window RPC fd"); exit(EXIT_FAILURE); }
+    }
+    tlog(LOG_INFO, "Received input event fd=%d window RPC fd=%d", conn_fd, window_rpc_fd);
     serverState->lockingPid = getpid();
     lorieEvent e = {.type = EVENT_CLIENT_VERIFY_SUCCEED};
     write(event_fd, &e, sizeof(e));
@@ -591,6 +605,10 @@ static void *eventLoopThread(void *arg) {
     }
     pthread_mutex_unlock(&mutex);
 
+    if (protocolRole == LORIE_ROLE_XSERVER) {
+        tlog(LOG_ERR, "libxserver render session disconnected; terminating native server");
+        _exit(EXIT_FAILURE);
+    }
     waylandDestroyBuffer();
     waylandDestroySharedServerState();
 
@@ -598,6 +616,7 @@ static void *eventLoopThread(void *arg) {
         close(event_fd);
         event_fd = -1;
     }
+    if (window_rpc_fd != -1) { shutdown(window_rpc_fd, SHUT_RDWR); close(window_rpc_fd); window_rpc_fd = -1; }
     if (conn_fd != -1) {
         close(conn_fd);
         conn_fd = -1;
@@ -665,21 +684,22 @@ int connectToRender() {
         tlog(LOG_INFO, "Connected to render socket, event_fd=%d attempt=%d/%d",
              event_fd, connect_retry + 1, MAX_RETRY_TIMES);
 
-        if (pthread_create(&event_thread_id, NULL, eventLoopThread, NULL) != 0) {
-            tlog(LOG_ERR, "Failed to create event loop thread");
+        LorieProtocolHello hello = lorieProtocolHello(protocolRole, protocolCapabilities), peer;
+        if (!lorieSocketTransfer(event_fd, &hello, sizeof(hello), true, 5000) ||
+            !lorieSocketTransfer(event_fd, &peer, sizeof(peer), false, 5000) ||
+            !lorieProtocolCompatible(&peer) || peer.role != LORIE_ROLE_RENDER_CLIENT ||
+            (protocolRole == LORIE_ROLE_XSERVER && (peer.capabilities & protocolCapabilities) != protocolCapabilities)) {
+            tlog(LOG_ERR, "libxserver protocol version/layout mismatch or handshake I/O failure");
             close(event_fd);
             event_fd = -1;
             return EXIT_FAILURE;
         }
-        tlog(LOG_INFO, "Created render event thread");
-
-        char hello[] = MAGIC;
-        if (write(event_fd, hello, sizeof(hello)) != sizeof(hello)) {
-            tlog(LOG_ERR, "Failed to send handshake");
-            stopEventLoop();
+        negotiatedCaps = peer.capabilities;
+        if (pthread_create(&event_thread_id, NULL, eventLoopThread, NULL) != 0) {
+            close(event_fd);
+            event_fd = -1;
             return EXIT_FAILURE;
         }
-        tlog(LOG_INFO, "Sent handshake magic length=%zu", sizeof(hello));
 
         if (waitForInitialization() != 0) {
             tlog(LOG_ERR, "Resource initialization failed");

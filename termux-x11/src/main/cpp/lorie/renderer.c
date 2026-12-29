@@ -163,7 +163,7 @@ extern volatile int conn_fd;
 static void notifyGpuCopyDone(void) {
     if (conn_fd != -1) {
         lorieEvent e = { .type = EVENT_GPU_COPY_DONE };
-        write(conn_fd, &e, sizeof(e));
+        (void)lorieSendEventToActiveConnection(&e, NULL, 0);
     }
 }
 
@@ -843,7 +843,7 @@ static uint64_t rendererApplyPendingGpuCopiesLocked(void) {
                 uint8_t needsSwizzle = entry.sourceEncoding == LORIE_GPU_COPY_VULKAN_COLORS
                     ? LorieBuffer_isRgba(dst)
                     : LorieBuffer_isRgba(src) != LorieBuffer_isRgba(dst);
-                log("rendererApplyPendingGpuCopies: rect (%d,%d)-(%d,%d) off=(%d,%d) -> ndc=(%.3f,%.3f)-(%.3f,%.3f) uv=(%.3f,%.3f)-(%.3f,%.3f) srcTex=%u dstTex=%u sourceEncoding=%u swizzle=%d\n",
+                if (lorieDebugEnabled) log("rendererApplyPendingGpuCopies: rect (%d,%d)-(%d,%d) off=(%d,%d) -> ndc=(%.3f,%.3f)-(%.3f,%.3f) uv=(%.3f,%.3f)-(%.3f,%.3f) srcTex=%u dstTex=%u sourceEncoding=%u swizzle=%d\n",
                     r.x1, r.y1, r.x2, r.y2, entry.xOff, entry.yOff, x0, y0, x1, y1, u0, v0, u1, v1,
                     LorieBuffer_getGLTextureId(src), LorieBuffer_getGLTextureId(dst), entry.sourceEncoding, needsSwizzle);
                 drawRegion(0, x0, y0, x1, y1, u0, v0, u1, v1, needsSwizzle);

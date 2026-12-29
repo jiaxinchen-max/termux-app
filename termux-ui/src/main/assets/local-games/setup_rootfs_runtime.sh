@@ -487,8 +487,8 @@ esac
 . "$(dirname "$PREFIX_WARMUP_SCRIPT")/zink_runtime.sh"
 case " $PROOT_BINDING_ROLES " in *' ZINK '*)
     while IFS= read -r zink_bind; do
-        case "${zink_bind##*:}" in /opt/games-runtime/mesa-zink-27.0.0-devel-20261129-r1)
-            zink_check_payload "${zink_bind%:*}" || fail zink_payload_invalid 70
+        case "${zink_bind##*:}" in /opt/games-runtime/mesa-zink-27.0.0-devel-20261129-r1|/opt/games-runtime/mesa-zink-vortek-24.1.7-20261228-r1)
+            zink_check_payload "${zink_bind%:*}" "${zink_bind##*/}" || fail zink_payload_invalid 70
             (proot_probe_zink_dependencies "$ROOTFS_CANONICAL" "${zink_bind##*:}") >> "$LOG_PATH" 2>&1 &
             IMAGE_PID=$!
             wait "$IMAGE_PID" || fail zink_dependencies_missing 70

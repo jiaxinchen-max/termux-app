@@ -1,0 +1,11 @@
+schema: review_findings_v1
+change_id: fix-vortek-zink-initialization
+review_type: DirectImplementationSelfReview_NotIndependent
+verdict: CandidateReady_PendingPublicationAndDeviceVerification
+findings: []
+release_gates:
+  - 新候选发布和APK安装必须另获明确授权。
+  - 正式索引保持实施前内容，候选索引及其补丁存于任务目录；发布后核验公开完整下载，再应用正式索引。
+  - 小米11实际GLX、游戏画面、退出重启及两个XServer均待新候选安装验证。
+  - glibc实际游戏通过后才继续PRootWine和Hangover；Mali无本次设备验证。
+  - Harness严格门禁工具缺失，不能声明strict-run通过。

@@ -616,7 +616,7 @@ case "$GRAPHICS_DRIVER" in
         export GALLIUM_DRIVER=llvmpipe
         export LP_NUM_THREADS=${LP_NUM_THREADS:-4}
         ;;
-    shared-vortek-client-r1)
+    shared-vortek-client-r4)
         vortek_proot_configure >> "$LOG_PATH" 2>&1 || terminal_failure vortek_payload_or_configuration_invalid null true
         ;;
     native-turnip-*|custom-turnip-*)

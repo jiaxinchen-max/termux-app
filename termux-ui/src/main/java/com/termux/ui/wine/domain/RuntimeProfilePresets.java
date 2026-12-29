@@ -47,7 +47,7 @@ public final class RuntimeProfilePresets {
                     environment.put(OpenGLComponents.HOST_KEY, OpenGLComponents.DEFAULT_HOST);
                 }
                 if (platform != com.termux.ui.wine.runtime.WineDevicePlatform.OTHER)
-                    environment.put(ZinkComponents.KEY, ZinkComponents.DEFAULT_ID);
+                    environment.put(ZinkComponents.KEY, ZinkComponents.defaultForDriver(graphics));
                 return profile(gameId, NATIVE_DEFAULT_WINE, graphics, dx,
                     "alsa", "1280x720", "INTERMEDIATE", environment, "xinput");
             case COMPATIBILITY:

@@ -1,0 +1,475 @@
+{
+  "schema": "device_verification_v1",
+  "change_id": "optimize-vortek-presentation",
+  "timestamp": "2026-12-28T15:39:34.380736+00:00",
+  "authorization": "User_小米11装好了开始验证_2026_12_28",
+  "device": {
+    "model": "M2102K1C Xiaomi 11",
+    "serial": "d779997b",
+    "gpu": "Adreno 660",
+    "android": "14"
+  },
+  "installed_apk_sha256": "78c5f751d81eb33dde3529e09e1db1d83c0654359adb5bc769a0d79a6f199f01",
+  "apk_installation": "PerformedByUser_HashConfirmed",
+  "component_upgrade": {
+    "method": "Original r11 installer and manifest extracted from delivered APK; validation preparation via run-as; installation log retained",
+    "xorg-server": "21.1.16-11",
+    "termux-render": "0.2.1",
+    "Xlorie_sha256": "5bf6ddd0d0d97dc78c53531d586fd3c847e246a879de64541ecd656434c62d1d",
+    "dpkg_audit": "empty"
+  },
+  "tested_profile": {
+    "environment": "glibc_termux_box",
+    "wine": "glibc_wine_10.0",
+    "driver": "shared-vortek-client-r1",
+    "dxvk": "shared-dxvk-verteck-1.10.3",
+    "zink": "mesa-zink-27.0.0-devel-20261129-r1",
+    "resolution": "1366x768",
+    "game": "古剑奇谭二"
+  },
+  "checks": {
+    "vortek_device_memory_submit": "Passed",
+    "vortek_probe": "Passed",
+    "external_glamor_initialization": "Passed_Adreno660",
+    "external_game_launch": "Failed_ZinkGLXInitialization",
+    "builtin_comparison": "SameFailure",
+    "game_visuals": "NotReached",
+    "game_input": "NotReached",
+    "window_lifecycle": "NotReached",
+    "fps_and_performance": "NotMeasured",
+    "hangover_and_proot": "NotTested"
+  },
+  "finding": "Both App UI launches fail before game execution: GLX fails to create drisw screen/load zink, then zink_hardware_renderer_mismatch. Vulkan loader also warns ICD interface v3 is insufficient for advertised Vulkan 1.3 (v5 required); causality is unproven. Not evidence of a presentation regression or speed improvement.",
+  "attempts": [
+    {
+      "task_id": "launch-30ff7356-fe65-4cc0-933e-22bdfc7c5b0d",
+      "xserver": "libxserver-r11",
+      "state": "FAILED",
+      "error": "zink_hardware_renderer_mismatch",
+      "duration_ms": 4780,
+      "game_process_started": false,
+      "valid_product_sample": true,
+      "note": "Failed in Zink GLX probe before Wine game execution"
+    },
+    {
+      "task_id": "launch-6a3f0a20-6918-4669-9ea4-be0ab9c8586e",
+      "xserver": "legacy-in-process",
+      "state": "FAILED",
+      "error": "zink_hardware_renderer_mismatch",
+      "duration_ms": 4969,
+      "game_process_started": false,
+      "valid_product_sample": true,
+      "note": "Failed in Zink GLX probe before Wine game execution"
+    },
+    {
+      "task_id": "launch-52a151ef-d29d-4c15-8512-9e025959caa4",
+      "xserver": "legacy-in-process",
+      "state": "FAILED",
+      "error": "zink_context_probe_failed",
+      "duration_ms": 5012,
+      "game_process_started": false,
+      "valid_product_sample": false,
+      "note": "Diagnostic validation layer requested but unavailable; excluded from product verdict"
+    },
+    {
+      "task_id": "launch-010cce93-5cbc-468c-be9a-b53acfda4139",
+      "xserver": "legacy-in-process",
+      "state": "FAILED",
+      "error": "zink_hardware_renderer_mismatch",
+      "duration_ms": 4680,
+      "game_process_started": false,
+      "valid_product_sample": true,
+      "note": "Failed in Zink GLX probe before Wine game execution"
+    }
+  ],
+  "cleanup": {
+    "original_game_profile_restored_byte_for_byte": true,
+    "debug_environment_removed": true,
+    "xserver_backend_restored": "libxserver",
+    "library_mode_restored": "Proot",
+    "test_processes_remaining": false,
+    "temporary_installer_directory_removed": true,
+    "component_r11_retained": true,
+    "logcat_collector_stopped": true
+  },
+  "verdict": "FAILED_BEFORE_GAME_PRESENTATION_UNVERIFIED",
+  "evidence_directory": "/home/user/workspace/task-state/optimize-vortek-presentation/device-mi11-r11",
+  "evidence": {
+    "00-initial.png": {
+      "sha256": "4bde0d5dcbf742cdd9d7ff43d465e16447ba9170e430c7e2a0eb4e76ac1aa3e2",
+      "bytes": 218906
+    },
+    "00-initial.xml": {
+      "sha256": "7451a9682c7ceef4244b0d7630d6ea2e2b589ea7b63ca7b3032c58d2c4e7fc42",
+      "bytes": 7277
+    },
+    "00-state.txt": {
+      "sha256": "0558be89e8bd9a758114a1c0e249cbf95a27c63964b1c60023c1b6962beaaa89",
+      "bytes": 1954
+    },
+    "01-initial-config.txt": {
+      "sha256": "c89138b984c1ee5420834a66a03713120fdae46115fc9733ea20e3414f8c417c",
+      "bytes": 1523
+    },
+    "02-r11-upgrade.txt": {
+      "sha256": "b413b29eb0d32fed2f8a9264309d47c70284b73b4d59e560bc9a78575100eec0",
+      "bytes": 7568
+    },
+    "03-profile-before.txt": {
+      "sha256": "824b5480bc50fcc0edfb2106bad63f6ff46bddfd05f194d5144e34d7c0dab075",
+      "bytes": 2115
+    },
+    "04-current.png": {
+      "sha256": "808df5a20801c99d79cb2adb2fef682fe83c8300c75c0bcec1a85284e9f9a76e",
+      "bytes": 220219
+    },
+    "04-current.xml": {
+      "sha256": "7451a9682c7ceef4244b0d7630d6ea2e2b589ea7b63ca7b3032c58d2c4e7fc42",
+      "bytes": 7277
+    },
+    "05-native.png": {
+      "sha256": "4edcfeadca5fc197b46886ba943f70c250aa4a0c5389c1edc70e54e2e96a1d54",
+      "bytes": 239419
+    },
+    "05-native.xml": {
+      "sha256": "a941902e2cbf5f3fc907468379eb963bff2e11e01c23bc5634aab315fb9688b6",
+      "bytes": 7645
+    },
+    "06-native.png": {
+      "sha256": "369cb23f2438d74e1aa19a4589becab37967e6d7ebd29a1a0f476d962fecaa76",
+      "bytes": 239148
+    },
+    "06-native.xml": {
+      "sha256": "a941902e2cbf5f3fc907468379eb963bff2e11e01c23bc5634aab315fb9688b6",
+      "bytes": 7645
+    },
+    "07-game-menu.png": {
+      "sha256": "be8e23a6df2641b2a532eaf8ab2821684c4ca9e3c67dc73954fbbf36b7759f7c",
+      "bytes": 225178
+    },
+    "07-game-menu.xml": {
+      "sha256": "120a36d41dd371f2281af6361bfce7514dd011e1828b375c9602891b9fe0b18f",
+      "bytes": 1372
+    },
+    "08-installed-r11.txt": {
+      "sha256": "105f29c6f1f6ca4b416fa8a029b32e49d0480598315ed151ca03aff633725518",
+      "bytes": 152
+    },
+    "09-edit.png": {
+      "sha256": "4ccfb1c4495bfa9088e4abfe2811fdc10e453835aa4a6871ca3e31874f8c3214",
+      "bytes": 1419655
+    },
+    "09-edit.xml": {
+      "sha256": "c3bcb7a7075522a4aa2db61a03270364214093e6080897257ec8530fc280b3c4",
+      "bytes": 6184
+    },
+    "10-runtime.png": {
+      "sha256": "45fc5708bc9ec235974b3e34cf25bfd270e1af09a08ca89e3295437112430d7d",
+      "bytes": 242266
+    },
+    "10-runtime.xml": {
+      "sha256": "f46b685cfd8698fb5fa6a9e6890d7c186e3372452f4b0855394efe94e005f471",
+      "bytes": 10449
+    },
+    "11-environment.png": {
+      "sha256": "7af9a22f06885858d3f00ac219a2dae3bc847d8fef6d3663b908be373c0f8307",
+      "bytes": 147507
+    },
+    "11-environment.xml": {
+      "sha256": "33d80293934837a0f1f74d1cf4010d958b6460666720b42d10ad49ed80e90a3c",
+      "bytes": 8240
+    },
+    "12-driver.png": {
+      "sha256": "f13e5c46502d04f16042471586db3adb0d889c9059fb170171a71f9e6b546638",
+      "bytes": 88755
+    },
+    "12-driver.xml": {
+      "sha256": "05a55d0ae4c946eec7de6feb227cf9a1f466251fd6989ef26dbdcdaf6f12b331",
+      "bytes": 4631
+    },
+    "13-vortek.png": {
+      "sha256": "0b066ac9f70453e7a01dbe55e51b9857867f913346c2721d48864c1de2db0e72",
+      "bytes": 78221
+    },
+    "13-vortek.xml": {
+      "sha256": "130ac24c8d9a6a21a2fd85dba6ae14c533793ae223475085f38c05e767610a3b",
+      "bytes": 3347
+    },
+    "14-vortek-selected.png": {
+      "sha256": "355cf74fb74600d041befe79f0e5301575fcb828bc4843629a0d7eb441f66177",
+      "bytes": 106171
+    },
+    "14-vortek-selected.xml": {
+      "sha256": "7868bb9a2a9a0508104bb96c01135309433fa5de6b1ba67fc6c5c175137cccbe",
+      "bytes": 5619
+    },
+    "15-env-after-driver.png": {
+      "sha256": "3d6598b3c8a543c1bd66b51099d7fd0b972a9236cd8ebbdb0b137b5080eb8fae",
+      "bytes": 147766
+    },
+    "15-env-after-driver.xml": {
+      "sha256": "2f10887b4cc1bd6b51d4b17b25cc715828163c42fd8e7166096d98e9fdc52560",
+      "bytes": 8238
+    },
+    "16-dxvk.png": {
+      "sha256": "3ea7ed2d73b55d0ca59f9fee697e0b400142f9d1d33336d3696fdf6baa1a3a51",
+      "bytes": 111688
+    },
+    "16-dxvk.xml": {
+      "sha256": "89e8b03fddc7a587b96e7e90d4d95cace14a2d72640caf59cb15d5e59e5e6e87",
+      "bytes": 5290
+    },
+    "17-dxvk-versions.png": {
+      "sha256": "a34592f433f1f5f377e3e891932e308d845e6b135f89284118bfd9277cfe0592",
+      "bytes": 211886
+    },
+    "17-dxvk-versions.xml": {
+      "sha256": "e540d2aff24ffd89b43ac6a603dc2e42f3148309c4866fbdfef8e066363c1995",
+      "bytes": 16230
+    },
+    "18-dxvk-selected.png": {
+      "sha256": "1907d2c23e6bc79f5fc6cbd5b2177826075c0de2668490df01f71aeba7ae9c46",
+      "bytes": 107501
+    },
+    "18-dxvk-selected.xml": {
+      "sha256": "5c5cb7aa354f49944dabfa5b07c3d0fc0b774e7cb59b975fcd084895707f4738",
+      "bytes": 5288
+    },
+    "19-profile-saved.png": {
+      "sha256": "e84d27aa1d49d5a9456b6a8c538b8781d1c131ebe774fb735ac5aba7ccf2c84b",
+      "bytes": 238019
+    },
+    "19-profile-saved.xml": {
+      "sha256": "cdaa12b342fe870694ba3b878b0d808951916f4ba6a8cdcc5163f3afc63f8eba",
+      "bytes": 7643
+    },
+    "20-logcat.txt": {
+      "sha256": "1f237b06ad6a2baeff21fe30a0743d5faa40f1e21b0be224872bf316b89061b0",
+      "bytes": 1908072
+    },
+    "21-launch.png": {
+      "sha256": "f6e655c5c952c2fad933ce4ebb5d9b9ea9db473f84a4976783821bb38d7a4c79",
+      "bytes": 323861
+    },
+    "21-launch.xml": {
+      "sha256": "86b05037b5087d326d4cdaf9725115a0531121894358bda3cd2004976adce6de",
+      "bytes": 3977
+    },
+    "22-start.png": {
+      "sha256": "451ef1eb5820fa7833aa24cc304f2a9b02bf284cbaf6efa5ed069295a9d94680",
+      "bytes": 70887
+    },
+    "22-start.xml": {
+      "sha256": "9d3454ef2021b6e05e33ed240969ab70bbcf61bd27fa1aa7ed3946e54817e12f",
+      "bytes": 7641
+    },
+    "23-after-start.png": {
+      "sha256": "c89e2fe15a8062479893da434ddff87c9f0ca59275e32b8d5f9bf19293439648",
+      "bytes": 231536
+    },
+    "24-after-failure.png": {
+      "sha256": "ab5862a73f4523560b8ca297f7fd3504492440ffd50fb161b345c61ed641cdcd",
+      "bytes": 230566
+    },
+    "24-after-failure.xml": {
+      "sha256": "9d3454ef2021b6e05e33ed240969ab70bbcf61bd27fa1aa7ed3946e54817e12f",
+      "bytes": 7641
+    },
+    "25-settings.png": {
+      "sha256": "6d17de74e7013b367326836626751ea22b585e54779134d12e03d32c058339cf",
+      "bytes": 91454
+    },
+    "25-settings.xml": {
+      "sha256": "6d823034c5b1b71b6546a6b8afbe6fb13909b31195eecc6fc1d541729d65595f",
+      "bytes": 8474
+    },
+    "26-io.png": {
+      "sha256": "190fdc6985606df283c5e3473890fb73a7695fee5af94c557d27b10b09e1fb0f",
+      "bytes": 103275
+    },
+    "26-io.xml": {
+      "sha256": "e9474a5c58a5aa4bf48a511d901232547e37ec13f02ab87d34a4ae740f07558a",
+      "bytes": 9127
+    },
+    "27-xserver.png": {
+      "sha256": "5327955111edbf3f29e3f04f7543c7d75798364ea73d39af40e4c1b5d5b9b3b4",
+      "bytes": 134249
+    },
+    "27-xserver.xml": {
+      "sha256": "abbbb608a4f31be1d46c7e4ac55df23660d766fef4e416896f9538289c513202",
+      "bytes": 2514
+    },
+    "28-legacy-selected.png": {
+      "sha256": "1bf39e7090ca0b27a6d6c0b76466d174eb5be8500ca8c1885da63b79440ca4fd",
+      "bytes": 106128
+    },
+    "28-legacy-selected.xml": {
+      "sha256": "eda2a95823020692ebb9fa8267e26c1fb080dc58e47525ca7b55cbfa2e834b3c",
+      "bytes": 9139
+    },
+    "29-library-legacy.png": {
+      "sha256": "1aeb3b9f62f8ff5337df93d1815660a336a287d9957cc92e7779ab3e0b77c49b",
+      "bytes": 231213
+    },
+    "29-library-legacy.xml": {
+      "sha256": "9d3454ef2021b6e05e33ed240969ab70bbcf61bd27fa1aa7ed3946e54817e12f",
+      "bytes": 7641
+    },
+    "30-legacy-sheet.png": {
+      "sha256": "44ebe5cccbdb3d0e37c2f4b993c58af3fff2903dafc52d6ebd276889a8c6fca9",
+      "bytes": 327528
+    },
+    "30-legacy-sheet.xml": {
+      "sha256": "ecae796bbd40e51ba73c5984d29bcf3754103b9d1f8c1429844df548883186c0",
+      "bytes": 3975
+    },
+    "31-legacy-launch.png": {
+      "sha256": "b3365c3f0ffc1e1d77d258e037c3fdd4ed4b44f647027271c3fdc9ec5bb56af3",
+      "bytes": 81914
+    },
+    "31-legacy-launch.xml": {
+      "sha256": "9d3454ef2021b6e05e33ed240969ab70bbcf61bd27fa1aa7ed3946e54817e12f",
+      "bytes": 7641
+    },
+    "32-legacy-result.png": {
+      "sha256": "824e66c76d9e640f4dbf462247618e23f061b9e44c06562331f3537ef6cf036e",
+      "bytes": 231665
+    },
+    "33-vortek-profile-saved.properties": {
+      "sha256": "3a6c8ed4d4ebf6f2d95b87a875d1ca9ca0a733a8aefc882b594ea864242d6f50",
+      "bytes": 1007
+    },
+    "34-ready-diagnostic.png": {
+      "sha256": "dacc8d4f72350f7cd87e1ff9667078207ef08a5e6fa011a53c1bb9b6fa67e12e",
+      "bytes": 231560
+    },
+    "34-ready-diagnostic.xml": {
+      "sha256": "9d3454ef2021b6e05e33ed240969ab70bbcf61bd27fa1aa7ed3946e54817e12f",
+      "bytes": 7641
+    },
+    "35-debug-sheet.png": {
+      "sha256": "fae65fd1d339daea24c2d1f526e77b05ac27231418627386087c4f0b10b16606",
+      "bytes": 328779
+    },
+    "35-debug-sheet.xml": {
+      "sha256": "ecae796bbd40e51ba73c5984d29bcf3754103b9d1f8c1429844df548883186c0",
+      "bytes": 3975
+    },
+    "36-debug-start.png": {
+      "sha256": "1f116de8f6c530e83ce7d6296ce19031cc59131ff17b0928aeb1e6553fbd7188",
+      "bytes": 72399
+    },
+    "36-debug-start.xml": {
+      "sha256": "9d3454ef2021b6e05e33ed240969ab70bbcf61bd27fa1aa7ed3946e54817e12f",
+      "bytes": 7641
+    },
+    "37-diagnostic-no-layer.png": {
+      "sha256": "f3541c011d6163a4cc5796dbc870e415385bce678da401732e8615aff775e708",
+      "bytes": 231790
+    },
+    "37-diagnostic-no-layer.xml": {
+      "sha256": "9d3454ef2021b6e05e33ed240969ab70bbcf61bd27fa1aa7ed3946e54817e12f",
+      "bytes": 7641
+    },
+    "38-no-layer-sheet.png": {
+      "sha256": "cb24c8adfb3106823168c2092a9bfa414d20ee73a599dae0c1a9f4a7030ce255",
+      "bytes": 328476
+    },
+    "38-no-layer-sheet.xml": {
+      "sha256": "ecae796bbd40e51ba73c5984d29bcf3754103b9d1f8c1429844df548883186c0",
+      "bytes": 3975
+    },
+    "39-no-layer-start.png": {
+      "sha256": "686108a45ac307268bb99f7dca1725297d2d242bcd9335ad0e9a6a39b9ea9841",
+      "bytes": 79809
+    },
+    "39-no-layer-start.xml": {
+      "sha256": "aba9ce2374e360a6465fe03b89c0e1711aafe31c2967101d44a3f78be769d32b",
+      "bytes": 1445
+    },
+    "40-restored-config.png": {
+      "sha256": "60082a94818f3270351d72fc451fc1d3cb799aedd9aa258f92b2b4f8651ad2b1",
+      "bytes": 231497
+    },
+    "40-restored-config.xml": {
+      "sha256": "9d3454ef2021b6e05e33ed240969ab70bbcf61bd27fa1aa7ed3946e54817e12f",
+      "bytes": 7641
+    },
+    "41-restored-proot.png": {
+      "sha256": "043e85ff7a921f10a7c1f2d4f462fc46403eda5258750bd69925efac8f7c797b",
+      "bytes": 216784
+    },
+    "41-restored-proot.xml": {
+      "sha256": "8b6e9a7e002a4c51a205f346f7407fa42d37113d0261898e174612c77ba6f12e",
+      "bytes": 7274
+    },
+    "42-final-state.txt": {
+      "sha256": "0ba674f8368ad51c5d3d6d34c58f1b70a008f15308d911f98abf04763e3960b6",
+      "bytes": 787
+    },
+    "before-3848e31e-3db5-4d63-86ca-3db4a2a9a011.properties": {
+      "sha256": "c3c277b333708271b6ce63b4b04c8bdb48d807583d4ba5cddb95429056c18ec1",
+      "bytes": 1023
+    },
+    "before-games_x11_session_preferences.xml": {
+      "sha256": "8a3d226f399f2da9dbdfca6e1962af95c16c8fbb06dfd4bd9eaeb85a1f9dd896",
+      "bytes": 334
+    },
+    "before-local_games_settings.xml": {
+      "sha256": "4e2c49243b133394bb2406c85206b0da834a6fe67762052aae929203c36b9e07",
+      "bytes": 572
+    },
+    "launch-010cce93-5cbc-468c-be9a-b53acfda4139.launchspec": {
+      "sha256": "565209d53a83a108dbc24e6840e884595687e110439d377981d423ac6635957f",
+      "bytes": 2359
+    },
+    "launch-010cce93-5cbc-468c-be9a-b53acfda4139.log": {
+      "sha256": "753cc5d06d58e46cb977d34e614ef249cd408cc6579a41241b02d5cfa0a28f5e",
+      "bytes": 172427
+    },
+    "launch-010cce93-5cbc-468c-be9a-b53acfda4139.properties": {
+      "sha256": "47d612e7a5aaec7a70180d6be6bdbeeb353df3dd68f01dbe005db0e87d45eec6",
+      "bytes": 598
+    },
+    "launch-30ff7356-fe65-4cc0-933e-22bdfc7c5b0d.launchspec": {
+      "sha256": "8651f1c176c6c0315dd622679424597964c5a86f3a5c2959863ae3d710000adb",
+      "bytes": 2146
+    },
+    "launch-30ff7356-fe65-4cc0-933e-22bdfc7c5b0d.log": {
+      "sha256": "b490d0349579d4359b595a31149a2404b7b03a68adcf92dc1c89aa6599880bbe",
+      "bytes": 152243
+    },
+    "launch-30ff7356-fe65-4cc0-933e-22bdfc7c5b0d.properties": {
+      "sha256": "3a2ee0f60526c787d754938b120099aef3dae39d343dcd9114b18de247861d60",
+      "bytes": 610
+    },
+    "launch-52a151ef-d29d-4c15-8512-9e025959caa4.launchspec": {
+      "sha256": "9a37983139fcb898f76f2cea2e59fcebefbd9964f1bb759c7623eceba0598e74",
+      "bytes": 2367
+    },
+    "launch-52a151ef-d29d-4c15-8512-9e025959caa4.log": {
+      "sha256": "c1dabae9ed726e5ca3b87e8ba2ed144429f36bc16785b842edcfd1b6dcce7671",
+      "bytes": 146633
+    },
+    "launch-52a151ef-d29d-4c15-8512-9e025959caa4.properties": {
+      "sha256": "5f7e18a7c0cc52d4e839c73426b2436525070d4f4efe258435e24a200bdf6595",
+      "bytes": 592
+    },
+    "launch-6a3f0a20-6918-4669-9ea4-be0ab9c8586e.launchspec": {
+      "sha256": "ea608bd50b96987b042e4e196ff42349b54fd3de62a40ea46a7083939e8b9966",
+      "bytes": 2146
+    },
+    "launch-6a3f0a20-6918-4669-9ea4-be0ab9c8586e.log": {
+      "sha256": "846e49b857077b510548a7f7c85fd8b2413b7de5db24248c40c69d6399371f0f",
+      "bytes": 143880
+    },
+    "launch-6a3f0a20-6918-4669-9ea4-be0ab9c8586e.properties": {
+      "sha256": "cef3303e9de68a8c8e382fa20b13cf2a37d29e2b068695f0273ed05d8cba392d",
+      "bytes": 598
+    },
+    "logcat-pid.txt": {
+      "sha256": "8f13acfde7ff8853be6a9bda8e64d3886420c11f13ccb1b28d539aebaf048585",
+      "bytes": 5
+    }
+  }
+}

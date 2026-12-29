@@ -1,0 +1,90 @@
+{
+  "schema": "deployment_verification_v1",
+  "change_id": "optimize-vortek-presentation",
+  "authorization": "User_发布组件_编译出apk_2026_12_28",
+  "timestamp": "2026-12-28T15:13:57.919819+00:00",
+  "component_release": "https://github.com/jiaxinchen-max/xserver/releases/tag/libxserver-21.1.16-r11",
+  "component_public_downloads": "12_of_12_full_download_hash_verified",
+  "apk": {
+    "apk": "/home/user/workspace/task-state/optimize-vortek-presentation/compact-signed.apk",
+    "size_bytes": 55620321,
+    "sha256": "78c5f751d81eb33dde3529e09e1db1d83c0654359adb5bc769a0d79a6f199f01",
+    "abi": "arm64-v8a",
+    "signature_verified": true,
+    "certificate_matches_previous": true,
+    "zip_alignment_verified": true,
+    "testOnly": false,
+    "assets_match_working_tree": {
+      "libxserver_install.sh": "1d2d4741b3d1ab3f52018dedaf94a5936bd13003a562425f837f16cbcf824bb9",
+      "x_server_common.sh": "5e57bcdc9feed2bcfb12c6246cbde11b826bd61c4ec9a59e139142d03b2725df",
+      "x_server_libxserver.sh": "d0ea985ec05afa234bec3d67d1708f1ea2b35f9e83d79147f7dd7dd2fed9a89a",
+      "x-server-packages.txt": "18c575989b128629ef26d0468fd78eb5b08e8206f836ea6ce2347a247e20fdd4",
+      "vortek_runtime.sh": "11c8c0e008b697f6db3a2c5009db15c169f55195648ce586a97b07b26182cb73",
+      "desktop_install.sh": "780495ddbea9ef3bfd4ae0acaa6c13e9dd43ee331417a515061813f2c2958b22"
+    },
+    "libXlorie_sha256": "95dfb22160eb2b618db48fa2cad9caa56f90aadbb6126d605006621cdf51ee9f",
+    "component_release": "libxserver-21.1.16-r11",
+    "deliverable": "/home/user/workspace/artifacts/apk-download/termux-app-vortek-r11-20261228-arm64.apk"
+  },
+  "delivery": {
+    "url": "https://de.shopee.io/api/platform/file/v1/objects/skynet-platform/85011213781848a0acfcfdd994809111.apk",
+    "filename": "termux-app-vortek-r11-20261228-arm64.apk",
+    "sha256": "78c5f751d81eb33dde3529e09e1db1d83c0654359adb5bc769a0d79a6f199f01",
+    "bytes": 55620321,
+    "status": "Verified_AnonymousFullDownload",
+    "httpStatus": 200,
+    "contentType": "application/vnd.android.package-archive",
+    "anonymousFullDownloadVerified": true
+  },
+  "compaction": {
+    "gradle_apk": "/home/user/workspace/idap-2031193509335416832/submodule/app/build/intermediates/apk/debug/termux-app_apt-android-7-debug_arm64-v8a.apk",
+    "delivery_apk": "/home/user/workspace/task-state/optimize-vortek-presentation/compact-signed.apk",
+    "raw_bytes": 66066583,
+    "compact_bytes": 55620321,
+    "saved_bytes": 10446262,
+    "all_payload_entries_identical": true,
+    "sha256": "78c5f751d81eb33dde3529e09e1db1d83c0654359adb5bc769a0d79a6f199f01"
+  },
+  "logs": {
+    "apk-build.log": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/apk-build.log",
+      "sha256": "df417a4090dd133e048c9c06e4b25a2d6f67250315834294ee92eeeb3cb76968"
+    },
+    "apk-verification.json": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/apk-verification.json",
+      "sha256": "7823f84f66e24204e5f1b81d889e76b50631e67e6e7920368ae15d6aa3ab0629"
+    },
+    "apk-delivery.json": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/apk-delivery.json",
+      "sha256": "9ba7e290fcaed349d601e63290b27d07e01519b277e214505a1ec569fb95e557"
+    },
+    "apk-compaction.json": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/apk-compaction.json",
+      "sha256": "fd0da622ee208450403a98dbde6aa7cff38a4aa37e526f2782d0c1f49683e9c2"
+    },
+    "release-pins-test.log": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/release-pins-test.log",
+      "sha256": "c35af910a331c9cfd9c2c9b114a3b84e182e3a367a6427c52f8c02d07e55c85d"
+    },
+    "release-xserver-tests.log": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/release-xserver-tests.log",
+      "sha256": "de3c28151178e6bd8885f272e2314f286ae7bbce5ae4f7938d800ca2e6e620bd"
+    },
+    "release-desktop-tests.log": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/release-desktop-tests.log",
+      "sha256": "a4eb20d5a918e21b10ee565f9d65109bb068d203446c47b4aa51c0e569135e1b"
+    },
+    "package-r11.log": {
+      "path": "/home/user/workspace/task-state/optimize-vortek-presentation/package-r11.log",
+      "sha256": "fbdbd2f59e8cf9874f9e8c97d94b3512fa95d0a9e150d5b7a8cd6991ba1686ed"
+    }
+  },
+  "device_installation": "UserInstalled_APK_SHA256Confirmed",
+  "real_gpu_validation": "Pending_BlockedByZinkInitialization",
+  "git_commit_push": "NotAuthorized_NotPerformed",
+  "strict_run": "Unavailable",
+  "device_verification": {
+    "result": "FAILED_BEFORE_GAME_PRESENTATION_UNVERIFIED",
+    "evidence": ".harness/runs/optimize-vortek-presentation/device-verification-mi11.json"
+  }
+}

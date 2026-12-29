@@ -1,0 +1,10 @@
+stage: Verification
+planning: Approved_User_继续执行
+implementation: CandidateImplemented
+verification: Mi11_ComponentInstallVerified_GlibcAndHangoverUI_Partial
+review: DirectSelfReview_Completed_NotIndependent
+acceptance: Pending
+product_consistency: Pending_UserAcceptance
+git: NotAuthorized_ForThisChange
+publication: Published_Prerelease_AnonymousFullDownloadsVerified
+device_deployment: User_Installed_Mi11_UIVerification_Authorized

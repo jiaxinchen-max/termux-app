@@ -1,0 +1,13 @@
+schema: review_findings_v1
+change_id: align-libxserver-feature-parity
+review_type: planning
+reviewer: primary_agent_direct_self_review
+decision: READY_FOR_HUMAN_CONFIRMATION
+independent_review: false
+open_must_fix: 0
+findings: []
+limitations:
+  - 此次为规划复核，尚未实施、编译或验证设备。
+  - libxserver命名范围按独立扩展组件规划，须在本次规划确认中接受。
+  - Harness严格门禁与OpenSpec CLI缺失，不能自动验证完整工作流。
+  - protected-path清单缺失，原生与IPC风险已明确列入用户确认范围。

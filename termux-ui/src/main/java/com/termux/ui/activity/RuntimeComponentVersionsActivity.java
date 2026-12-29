@@ -19,6 +19,7 @@ public final class RuntimeComponentVersionsActivity extends AppUiActivity {
     public static final String EXTRA_KIND = "component.kind";
     public static final String EXTRA_BACKEND = "component.backend";
     public static final String EXTRA_DXVK_FAMILY = "component.dxvk_family";
+    public static final String EXTRA_GRAPHICS_DRIVER = "component.graphics_driver";
     static final String EXTRA_MODE = "component.mode";
     static final String EXTRA_LOCKED_TRANSLATOR = "component.locked_translator";
     enum Mode { MANAGE, SELECT }

@@ -484,9 +484,9 @@
     <string name="desktop_mode_proot_badge">Proot</string>
     <string name="local_games_settings_x_server">X server</string>
     <string name="local_games_x_server_legacy">Termux-X11 (built in)</string>
-    <string name="local_games_x_server_xlorie">Xlorie (experimental)</string>
-    <string name="local_games_x_server_install_message">The Xlorie display service will be installed; it does not yet support Vortek Vulkan.</string>
-    <string name="local_games_x_server_abi_unsupported">No Xlorie package is published for this device\'s architecture yet.</string>
+    <string name="local_games_x_server_libxserver">libxserver</string>
+    <string name="local_games_x_server_install_message">Install the libxserver display service. Vortek requires device validation.</string>
+    <string name="local_games_x_server_abi_unsupported">No libxserver package is published for this device\'s architecture yet.</string>
     <string name="desktop_session_touch_mode_title">Touch mode</string>
     <string name="desktop_session_orientation_title">Orientation</string>
     <string name="desktop_session_follow_global">Follow global setting</string>

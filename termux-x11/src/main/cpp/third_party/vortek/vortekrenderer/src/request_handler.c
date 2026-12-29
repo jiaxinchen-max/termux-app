@@ -2,6 +2,8 @@
 #include "vk_context.h"
 #include "vulkan_helper.h"
 #include "sysvshared_memory.h"
+#include "vulkan_version.h"
+#include "instance_extensions.h"
 
 #define MSG_DEBUG_UNIMPLEMENTED_FUNC "%s not implemented yet\n"
 
@@ -32,7 +34,7 @@ void vt_handle_vkCreateInstance(VkContext* context) {
     VkInstanceCreateInfo createInfo = {0};
     vt_unserialize_vkCreateInstance(&createInfo, NULL, NULL, context->inputBuffer, &context->memoryPool);
 
-    const char* skipExtensions[] = {"VK_KHR_surface", "VK_KHR_xlib_surface"};
+    const char* const* skipExtensions = vortekDesktopExtensions;
 
 #if ENABLE_VALIDATION_LAYER
     createInfo.ppEnabledLayerNames = validationLayers;
@@ -45,9 +47,9 @@ void vt_handle_vkCreateInstance(VkContext* context) {
 
     injectExtensions(context, (char***)&createInfo.ppEnabledExtensionNames, &createInfo.enabledExtensionCount,
                      extraExtensions, ARRAY_SIZE(extraExtensions),
-                     skipExtensions, ARRAY_SIZE(skipExtensions));
+                     skipExtensions, ARRAY_SIZE(vortekDesktopExtensions));
 
-    VkInstance instance;
+    VkInstance instance = VK_NULL_HANDLE;
     VkResult result = vulkanWrapper.vkCreateInstance(&createInfo, NULL, &instance);
     if (result == VK_SUCCESS) initVulkanInstance(context, instance, createInfo.pApplicationInfo);
 
@@ -217,32 +219,21 @@ void vt_handle_vkDestroyDevice(VkContext* context) {
 }
 
 void vt_handle_vkEnumerateInstanceVersion(VkContext* context) {
-    vt_send(context->clientRing, VK_SUCCESS, &context->vkMaxVersion, 4);
+    uint32_t version = VK_API_VERSION_1_0;
+    VkResult result = vortekInstanceVersion(vulkanWrapper.vkEnumerateInstanceVersion,
+                                           context->vkMaxVersion, &version);
+    vt_send(context->clientRing, result, &version, sizeof(version));
 }
 
 void vt_handle_vkEnumerateInstanceExtensionProperties(VkContext* context) {
     uint32_t propertyCount;
     vt_unserialize_vkEnumerateInstanceExtensionProperties(NULL, &propertyCount, NULL, context->inputBuffer, &context->memoryPool);
-    VkResult result;
-
-    uint32_t exposedExtensionCount;
-    result = vulkanWrapper.vkEnumerateInstanceExtensionProperties(NULL, &exposedExtensionCount, NULL);
-
-    VkExtensionProperties* exposedExtensions = vt_alloc(&context->memoryPool, propertyCount * sizeof(VkExtensionProperties));
-    result = vulkanWrapper.vkEnumerateInstanceExtensionProperties(NULL, &exposedExtensionCount, exposedExtensions);
-
-    const char* extraExtensions[] = {"VK_KHR_surface", "VK_KHR_xlib_surface"};
-    const char* skipExtensions[] = {"VK_KHR_android_surface"};
-    injectExtensions2(context, &exposedExtensions, &exposedExtensionCount,
-                      extraExtensions, ARRAY_SIZE(extraExtensions),
-                      skipExtensions, ARRAY_SIZE(skipExtensions));
-
-    bool nullProperties = propertyCount == 0;
-    VkExtensionProperties* properties = !nullProperties ? exposedExtensions : NULL;
-    if (nullProperties) propertyCount = exposedExtensionCount;
-
+    VkExtensionProperties *properties = NULL;
+    VkResult result = vortekInstanceExtensions(vulkanWrapper.vkEnumerateInstanceExtensionProperties,
+        propertyCount, &propertyCount, &properties);
     VT_SERIALIZE_CMD(vkEnumerateInstanceExtensionProperties, NULL, &propertyCount, properties);
     vt_send(context->clientRing, result, outputBuffer, bufferSize);
+    free(properties);
 }
 
 void vt_handle_vkEnumerateDeviceExtensionProperties(VkContext* context) {
@@ -2003,6 +1994,10 @@ void vt_handle_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(VkContext* context) {
 
     VkExtent2D windowSize;
     getWindowExtent(&context->jmethods, windowId, &windowSize);
+    if (!windowSize.width || !windowSize.height) {
+        vt_send(context->clientRing, VK_ERROR_SURFACE_LOST_KHR, NULL, 0);
+        return;
+    }
 
     VkSurfaceCapabilitiesKHR surfaceCapabilities = {0};
     surfaceCapabilities.minImageCount = getSurfaceMinImageCount();
@@ -2140,7 +2135,23 @@ void vt_handle_vkQueuePresentKHR(VkContext* context) {
     VkPresentInfoKHR presentInfo = {0};
     vt_unserialize_VkPresentInfoKHR(&presentInfo, context->inputBuffer, &context->memoryPool);
 
-    for (int i = 0; i < presentInfo.swapchainCount; i++) {
+    if (!presentInfo.swapchainCount || !presentInfo.pSwapchains) return;
+    XWindowSwapchain *first = (XWindowSwapchain *)presentInfo.pSwapchains[0];
+    if (!first) { context->status = VK_ERROR_SURFACE_LOST_KHR; return; }
+    for (uint32_t i = 0; i < presentInfo.swapchainCount; ++i) {
+        XWindowSwapchain *swapchain = (XWindowSwapchain *)presentInfo.pSwapchains[i];
+        if (!swapchain || swapchain->device != first->device) {
+            context->status = VK_ERROR_DEVICE_LOST; return;
+        }
+    }
+    VkResult sync = XWindowSwapchain_waitPresent(first, presentInfo.waitSemaphoreCount,
+                                                presentInfo.pWaitSemaphores);
+    if (sync != VK_SUCCESS) {
+        for (uint32_t i = 0; i < presentInfo.swapchainCount; ++i)
+            ((XWindowSwapchain *)presentInfo.pSwapchains[i])->presentFailed = true;
+        return; /* Report through Acquire; Present has no synchronous reply. */
+    }
+    for (uint32_t i = 0; i < presentInfo.swapchainCount; i++) {
         XWindowSwapchain_presentImage((XWindowSwapchain*)presentInfo.pSwapchains[i],
                                       presentInfo.pImageIndices ? presentInfo.pImageIndices[i] : 0);
     }

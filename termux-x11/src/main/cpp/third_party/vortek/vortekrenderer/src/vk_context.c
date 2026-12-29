@@ -11,11 +11,10 @@ static void loadJMethods(JMethods* jmethods) {
     jmethods->env = env;
 
     jclass cls = (*env)->GetObjectClass(env, jmethods->obj);
-    jmethods->getWindowWidth = (*env)->GetMethodID(env, cls, "getWindowWidth", "(I)I");
-    jmethods->getWindowHeight = (*env)->GetMethodID(env, cls, "getWindowHeight", "(I)I");
+    jmethods->getWindowExtent = (*env)->GetMethodID(env, cls, "getWindowExtent", "(I)J");
     jmethods->getWindowHardwareBuffer = (*env)->GetMethodID(env, cls, "getWindowHardwareBuffer", "(IZ)J");
     jmethods->releaseWindowHardwareBuffer = (*env)->GetMethodID(env, cls, "releaseWindowHardwareBuffer", "(J)V");
-    jmethods->updateWindowContent = (*env)->GetMethodID(env, cls, "updateWindowContent", "(IJ)V");
+    jmethods->updateWindowContent = (*env)->GetMethodID(env, cls, "updateWindowContent", "(IJ)I");
 }
 
 static ExtraDataRequest* waitForExtraDataRequest(VkContext* context, uint16_t requestId) {

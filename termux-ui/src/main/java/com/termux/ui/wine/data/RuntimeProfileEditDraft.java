@@ -171,7 +171,8 @@ public final class RuntimeProfileEditDraft {
         if (value == null || (value.isEmpty() && !field.equals("inputProfileId"))) return "required";
         if ((field.equals("xinputEnabled") || field.equals("dinputEnabled"))
                 && !value.equals("true") && !value.equals("false")) return "true / false";
-        if (field.equals("environment:" + ZinkComponents.KEY) && !ZinkComponents.isBuiltIn(value))
+        if (field.equals("environment:" + ZinkComponents.KEY) &&
+                !ZinkComponents.matchesDriver(getGraphicsDriver(), value))
             return "zink_selection_invalid";
         if (field.equals("environment:" + com.termux.ui.wine.domain.OpenGLComponents.HOST_KEY)
                 && !com.termux.ui.wine.domain.OpenGLComponents.isHost(value)) return "virgl_host_selection_invalid";

@@ -1,15 +1,68 @@
 """Execute the shipped Zink environment, payload and hardware-probe boundaries."""
 from pathlib import Path
+import os
 import shlex
+import signal
 import subprocess
 import tempfile
+import time
 import unittest
-from zink_fixture import ZINK_ID, make_zink_payload, refresh_manifest
+from zink_fixture import ZINK_ID, VORTEK_ZINK_ID, make_zink_payload, refresh_manifest
 
 ASSETS = Path(__file__).resolve().parents[2] / 'main/assets/local-games'
 ZINK = ZINK_ID
 
 class ZinkRuntimeTest(unittest.TestCase):
+    def test_cancelled_probe_removes_its_temporary_output(self):
+        marker = self.root / 'probe-started'
+        script = f'''. {shlex.quote(str(ASSETS / 'zink_runtime.sh'))}
+TERMUX_FILES_DIR={shlex.quote(str(self.root))}
+probe() {{ sleep 30 & child=$!; touch {shlex.quote(str(marker))}; wait "$child"; }}
+zink_probe_renderer "$TERMUX_FILES_DIR/probe.log" probe
+'''
+        process = subprocess.Popen(['sh', '-c', script], start_new_session=True,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            deadline = time.monotonic() + 3
+            while not marker.exists() and time.monotonic() < deadline:
+                time.sleep(.01)
+            self.assertTrue(marker.exists())
+            os.killpg(process.pid, signal.SIGTERM)
+            process.communicate(timeout=3)
+            self.assertNotEqual(0, process.returncode)
+            self.assertFalse(list((self.root / 'usr/tmp').glob('.games-zink-probe.*')))
+        finally:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.communicate()
+
+    def test_zero_exit_without_a_context_is_classified_before_renderer_matching(self):
+        result = self.run_shell('''
+probe() { printf '%s\\n' 'glx: failed to create drisw screen' 'failed to load driver: zink' 'name of display: :0'; }
+GAMES_GRAPHICS_FAILURE_FILE="$TERMUX_FILES_DIR/graphics.error"
+zink_probe_renderer "$TERMUX_FILES_DIR/probe.log" probe
+''', False)
+        self.assertIn('zink_context_probe_failed', result.stderr)
+        self.assertEqual('zink_context_probe_failed\n', (self.root / 'graphics.error').read_text())
+        self.assertFalse(list((self.root / 'usr/tmp').glob('.games-zink-probe.*')))
+
+    def test_vortek_uses_its_fixed_version_and_lazy_descriptors_only_in_the_child(self):
+        result = self.run_shell(f'''
+VORTEK_RUNTIME_ENABLED=1
+ZINK_DESCRIPTORS=db
+zink_activate {VORTEK_ZINK_ID} "$TEST_PAYLOAD" hangover
+[ "$ZINK_DESCRIPTORS" = db ]
+vortek_client_environment() {{ :; }}
+zink_run_client sh -ec '[ "$ZINK_DESCRIPTORS" = lazy ] && [ -z "${{BOX64_LIBGL+x}}" ]'
+probe() {{ printf '%s\\n' 'OpenGL renderer string: zink (Vortek (Mali-G78))' 'OpenGL version string: 4.6 Mesa 24.1.7'; }}
+zink_probe_renderer "$TERMUX_FILES_DIR/probe.log" probe
+''')
+        self.assertIn('component=' + VORTEK_ZINK_ID, result.stdout)
+        self.run_shell(f'VORTEK_RUNTIME_ENABLED=1; zink_activate {ZINK_ID} "$TEST_PAYLOAD" box64', False)
+        self.run_shell(f'zink_activate {VORTEK_ZINK_ID} "$TEST_PAYLOAD" box64', False)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

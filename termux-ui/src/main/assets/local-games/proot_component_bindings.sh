@@ -108,10 +108,11 @@ proot_binding_validate() {
             esac
             pb_expected="/opt/games-runtime/$PB_ID/lib" ;;
         VORTEK)
-            [ "$PB_ID" = shared-vortek-client-r1 ] && [ -z "$PB_CONTENT" ] || return 2
+            [ "$PB_ID" = shared-vortek-client-r4 ] && [ -z "$PB_CONTENT" ] || return 2
             pb_expected="/opt/games-runtime/$PB_ID" ;;
         ZINK)
-            [ "$PB_ID" = mesa-zink-27.0.0-devel-20261129-r1 ] && [ -z "$PB_CONTENT" ] || return 2
+            case "$PB_ID" in mesa-zink-27.0.0-devel-20261129-r1|mesa-zink-vortek-24.1.7-20261228-r1) ;; *) return 2 ;; esac
+            [ -z "$PB_CONTENT" ] || return 2
             pb_expected="/opt/games-runtime/$PB_ID" ;;
         VIRGL_CLIENT)
             case "$PB_ID" in mesa-virgl-24.0.0-devel|mesa-virgl-22.1.7|mesa-virgl-19.1.8|mesa-virgl-18.3.0-devel) ;; *) return 2 ;; esac

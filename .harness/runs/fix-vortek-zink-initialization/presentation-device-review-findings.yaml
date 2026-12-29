@@ -1,0 +1,24 @@
+status: VerificationCompleted_WithLimitsAndUnfixedUiFindings
+scope: 小米11本轮验证；没有修改业务代码
+rendering:
+  glibc_both_xservers: Passed_Observed3dRoom_ExitRestart
+  hangover_external: Passed_Observed3dRoom_Exit
+  proot_wine_external: Passed_GlxAndWineFileManager_GameNotTested
+  turnip66: Passed_GlxAndAnimatedIntro
+  turnip65: Failed_DxvkShaderInt64_NoAdapters
+  turnip65_causality: 无前后版本对照，不归因为本次Vortek修复
+unfixed_findings:
+  - severity: P2
+    title: 设置页对已安装外置XServer不提供更新入口
+    evidence: device-mi11-r4/external-update-method.json
+    source: termux-ui/src/main/java/com/termux/ui/activity/XServerSettings.java:41
+    consequence: 本轮r11升级r12须执行同源安装器，UI更新未验收。
+  - severity: P2
+    title: 程序库移除后遗留配置文件，与确认文案不符
+    evidence: device-mi11-r4/224-test-remove-confirm.png; device-mi11-r4/temporary-container-cleanup.json
+    source: termux-ui/src/main/java/com/termux/ui/activity/LocalGamesActivity.java:1182
+    owning_rule: termux-ui/src/main/java/com/termux/ui/wine/recovery/GameUninstaller.java:80
+    consequence: 临时容器和程序条目删除后仍有孤立profile；本轮生成文件已单独清理，未修业务代码。
+issues: NotSubmitted_OptionalUserChoicePending
+acceptance: Pending
+strict_gate: Unavailable

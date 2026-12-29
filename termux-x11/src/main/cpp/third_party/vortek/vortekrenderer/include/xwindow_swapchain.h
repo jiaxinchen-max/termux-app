@@ -20,6 +20,11 @@ typedef struct XWindowSwapchain {
     VkExtent2D imageExtent;
     VkImageUsageFlags imageUsage;
     VkQueue queue;
+    VkDevice device;
+    VkFence presentFence;
+    bool presentPending;
+    bool presentFailed;
+    VkResult presentResult;
     JMethods* jmethods;
 } XWindowSwapchain;
 
@@ -30,6 +35,7 @@ extern VkSurfaceFormatKHR* getSurfaceFormats(uint32_t* formatCount);
 extern XWindowSwapchain* XWindowSwapchain_create(VkDevice device, uint32_t graphicsQueueIndex, VkSwapchainCreateInfoKHR* swapchainInfo, JMethods* jmethods, int windowId);
 extern void XWindowSwapchain_destroy(VkDevice device, XWindowSwapchain* swapchain);
 extern VkResult XWindowSwapchain_acquireNextImage(XWindowSwapchain* swapchain, uint64_t timeout, VkSemaphore signalSemaphore, VkFence fence, uint32_t* imageIndex);
-extern void XWindowSwapchain_presentImage(XWindowSwapchain* swapchain, uint32_t imageIndex);
+extern VkResult XWindowSwapchain_waitPresent(XWindowSwapchain*, uint32_t, const VkSemaphore*);
+extern VkResult XWindowSwapchain_presentImage(XWindowSwapchain* swapchain, uint32_t imageIndex);
 
 #endif

@@ -111,8 +111,7 @@ typedef struct JMethods {
     JavaVM* jvm;
     JNIEnv* env;
     jobject obj;
-    jmethodID getWindowWidth;
-    jmethodID getWindowHeight;
+    jmethodID getWindowExtent;
     jmethodID getWindowHardwareBuffer;
     jmethodID releaseWindowHardwareBuffer;
     jmethodID updateWindowContent;

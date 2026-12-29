@@ -47,9 +47,9 @@ public final class LaunchScriptInstaller {
     private static final String CUSTOM_GLIBC_WINE_INSTALL_ASSET =
         "local-games/install_custom_glibc_wine_component.sh";
     private static final String[] X_SERVER_ASSETS = {
-        "x_server_common.sh", "x_server_legacy.sh", "x_server_xlorie.sh",
+        "x_server_common.sh", "x_server_legacy.sh", "x_server_libxserver.sh",
         "x_server_dimensions.py"};
-    private static final String XLORIE_INSTALL_ASSET = "local-games/xlorie_install.sh";
+    private static final String LIBXSERVER_INSTALL_ASSET = "local-games/libxserver_install.sh";
     private static final String X_SERVER_MANIFEST_ASSET = "local-games/x-server-packages.txt";
     private static final String DESKTOP_COMMON_ASSET = "local-games/desktop_common.sh";
     private static final String DESKTOP_RENDERING_ASSET = "local-games/desktop_rendering.sh";
@@ -126,10 +126,10 @@ public final class LaunchScriptInstaller {
     }
 
     /** Deploys the Xlorie installer and manifest into the requesting task's directory. */
-    public File installXlorieInstaller(File directory) throws IOException {
+    public File installLibxserverInstaller(File directory) throws IOException {
         installAsset(X_SERVER_MANIFEST_ASSET, new File(directory, "x-server-packages.txt"));
-        File script = new File(directory, "xlorie_install.sh");
-        installAsset(XLORIE_INSTALL_ASSET, script);
+        File script = new File(directory, "libxserver_install.sh");
+        installAsset(LIBXSERVER_INSTALL_ASSET, script);
         return script;
     }
 

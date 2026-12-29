@@ -272,6 +272,9 @@ endforeach ()
 include("${CMAKE_CURRENT_LIST_DIR}/vortek-compat.cmake")
 
 add_library(Xlorie SHARED
+        "lorie/event_channel.c"
+        "lorie/external_window_provider.c"
+        "lorie/stylus.c"
         "xserver/mi/miinitext.c"
         "xserver/hw/xquartz/keysym2ucs.c"
         "libxcvt/lib/libxcvt.c"

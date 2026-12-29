@@ -12,6 +12,11 @@ import tarfile
 
 COMPONENT = 'mesa-zink-27.0.0-devel-20261129-r1'
 COMMIT = '406c855703729224ee9eb2cbe9334f687167f99d'
+VARIANTS = {
+    COMPONENT: ('27.0.0-devel', COMMIT, 'https://github.com/lfdevs/mesa-for-android-container'),
+    'mesa-zink-vortek-24.1.7-20261228-r1': ('24.1.7', 'c096106587dda93e7d80ebef08a61702556c14a9',
+                                         'https://github.com/chaotic-cx/mesa-mirror'),
+}
 CORE = {'libc.so.6', 'libm.so.6', 'libdl.so.2', 'libpthread.so.0', 'librt.so.1',
         'libresolv.so.2', 'libutil.so.1', 'ld-linux-aarch64.so.1'}
 
@@ -25,7 +30,10 @@ def dynamic(path):
     return re.findall(r'Shared library: \[(.*?)\]', data)
 
 
-def package(stage, source, native_xcb_stage, native_xcb_source, output):
+def package(stage, source, native_xcb_stage, native_xcb_source, output, component=COMPONENT):
+    version, commit, source_url = VARIANTS[component]
+    if (source / 'VERSION').read_text().strip() != version:
+        raise ValueError('source version mismatch')
     if output.exists():
         raise ValueError('output already exists')
     output.mkdir(parents=True)
@@ -33,10 +41,12 @@ def package(stage, source, native_xcb_stage, native_xcb_source, output):
     lib.mkdir()
     system = Path('/usr/lib/aarch64-linux-gnu')
     stage = stage / 'opt/wine-zink'
-    pending = [Path('libGL.so.1'), Path('libgallium-27.0.0-devel.so'),
+    pending = [Path('libGL.so.1'),
                Path('libgbm.so.1'), Path('dri/zink_dri.so'), Path('libvulkan.so.1'),
                Path('libGLX_mesa.so.0'), Path('libEGL_mesa.so.0'), Path('libEGL.so.1'),
                Path('libGLX.so.0'), Path('libOpenGL.so.0'), Path('libGLdispatch.so.0')]
+    if component == COMPONENT:
+        pending.append(Path('libgallium-27.0.0-devel.so'))
     seen = set()
     origins = {}
     versions = set()
@@ -103,7 +113,10 @@ def package(stage, source, native_xcb_stage, native_xcb_source, output):
         shutil.copyfile(copyright_file, licenses / (package_name + '.txt'))
     drirc = output / 'share/drirc.d'
     drirc.mkdir()
-    for name in ('00-mesa-defaults.conf', '00-zink-defaults.conf'):
+    drirc_files = ['00-mesa-defaults.conf']
+    if component == COMPONENT:
+        drirc_files.append('00-zink-defaults.conf')
+    for name in drirc_files:
         shutil.copyfile(stage / 'share/drirc.d' / name, drirc / name)
     egl_vendor = output / 'share/glvnd/egl_vendor.d'
     egl_vendor.mkdir(parents=True)
@@ -111,9 +124,9 @@ def package(stage, source, native_xcb_stage, native_xcb_source, output):
         'file_format_version': '1.0.0', 'ICD': {'library_path': 'libEGL_mesa.so.0'}
     }, sort_keys=True) + '\n')
     glibc = max(versions, key=lambda x: tuple(map(int, x.split('.'))))
-    properties = dict(componentId=COMPONENT, architecture='aarch64', libc='glibc',
-                      minimumGlibc=glibc, version='27.0.0-devel', sourceCommit=COMMIT,
-                      source='https://github.com/lfdevs/mesa-for-android-container',
+    properties = dict(componentId=component, architecture='aarch64', libc='glibc',
+                      minimumGlibc=glibc, version=version, sourceCommit=commit,
+                      source=source_url,
                       galliumDrivers='zink', llvm='disabled', glvnd='enabled', glx='dri', egl='enabled',
                       nativeXcbVersion='1.17.0', nativeXcbSocketPrefix=socket_prefix,
                       nativeXcbSourceSha256='2c69287424c9e2128cb47ffe92171e10417041ec2963bceafb65cb3fcf8f0b85')
@@ -132,7 +145,7 @@ def package(stage, source, native_xcb_stage, native_xcb_source, output):
                     stream.addfile(info, data)
             else:
                 stream.addfile(info)
-    record = dict(component=COMPONENT, sourceCommit=COMMIT, minimumGlibc=glibc,
+    record = dict(component=component, sourceCommit=commit, minimumGlibc=glibc,
                   size=archive.stat().st_size, sha256=digest(archive), origins=origins,
                   libraries=sorted(seen))
     archive.with_suffix('.json').write_text(json.dumps(record, indent=2) + '\n')
@@ -146,6 +159,7 @@ if __name__ == '__main__':
     parser.add_argument('--native-xcb-stage', type=Path, required=True)
     parser.add_argument('--native-xcb-source', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--component', choices=VARIANTS, default=COMPONENT)
     args = parser.parse_args()
     package(args.stage.resolve(), args.source.resolve(), args.native_xcb_stage.resolve(),
-            args.native_xcb_source.resolve(), args.output.resolve())
+            args.native_xcb_source.resolve(), args.output.resolve(), args.component)

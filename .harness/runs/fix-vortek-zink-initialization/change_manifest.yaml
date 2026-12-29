@@ -1,0 +1,35 @@
+change_id: fix-vortek-zink-initialization
+baseline: 31965649c1374ad85d874985b6b6cf322b678813
+approval:
+  repair_objective: Approved_User_修复共用的Vortek_Zink初始化链路
+  planning: Approved_User_批准实施
+  implementation: Approved_User_批准实施
+  protected_paths: Approved_User_批准实施
+  presentation_device_verification: Approved_User_小米11装好了apk开始验证
+  presentation_publication: Approved_User_发布组件构建新APK
+  presentation_followup: Approved_User_继续排查修复问题
+  xcb_repair: Approved_User_批准修复方案
+  xcb_candidate_publication: Approved_User_发布组件构建新APK
+  git: NotAuthorized
+  deployment: Approved_User_发布组件编译apk给我
+  device_verification: Approved_User_小米11装好了开始验证
+api_docs:
+  status: N/A
+  reason: 修改本地组件契约、原生ICD与启动脚本，不改变HTTP接口。
+product_docs:
+  status: Required
+  documents: [docs/product/xserver-rendering.md]
+  consistency:
+    status: Pending
+    evidence: .harness/runs/fix-vortek-zink-initialization/product-consistency-evidence.json
+    findings: .harness/runs/fix-vortek-zink-initialization/product-consistency-findings.yaml
+protected_paths:
+  status: PolicyInventoryUnavailable_ConservativeNativeScope
+  scope: Vortek原生能力上报与ICD客户端配方、组件载荷和共用启动脚本
+  impact: 版本协商、函数派发和私有库选择错误可导致GLX或游戏崩溃。
+  rollback: 实施前保存当前逐文件基线，仅撤销本次差异，保留既有未提交改动及dirty子模块。
+  verification: ICD协商行为测试、组件审计、Android原生编译、两个XServer真机GLX与游戏回归。
+  approval: Approved_User_批准实施
+strict_gate:
+  status: Unavailable
+  reason: 仓库缺少Harness bootstrap及verify.sh，环境无OpenSpec CLI；手工规划不得冒充strict-run。

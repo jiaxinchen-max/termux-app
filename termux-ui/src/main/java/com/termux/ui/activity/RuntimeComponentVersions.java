@@ -129,8 +129,8 @@ public final class RuntimeComponentVersions {
             case WINE: return group.startsWith("wine/");
             case BOX64: return group.startsWith("box64/");
             case TURNIP: return group.equals("graphics/turnip-zink/turnip");
-            case ZINK: return group.equals("graphics/turnip-zink/zink");
-            case VORTEK: return group.equals("graphics/vortek");
+            case ZINK: return group.equals("graphics/turnip-zink/zink") || group.equals("graphics/vortek/zink");
+            case VORTEK: return group.equals("graphics/vortek/driver");
             case VIRGL_CLIENT: return group.equals("graphics/virgl/mesa");
             case VIRGL_HOST: return group.equals("graphics/virgl/renderer");
             case DXVK: return group.equals("directx/dxvk") || group.equals("directx/dxvk-gpl-async");

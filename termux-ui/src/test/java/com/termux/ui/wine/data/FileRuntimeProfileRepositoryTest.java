@@ -81,7 +81,7 @@ public class FileRuntimeProfileRepositoryTest {
             try (java.io.InputStream input = new java.io.FileInputStream(file)) { data.load(input); }
             data.setProperty(prefix + ".count", "0");
             data.setProperty(prefix + ".0.key", prefix.equals("environment")
-                ? com.termux.ui.wine.domain.ZinkComponents.KEY : "shared-vortek-client-r1");
+                ? com.termux.ui.wine.domain.ZinkComponents.KEY : "shared-vortek-client-r4");
             data.setProperty(prefix + ".0.value", "shared-zink-27");
             try (FileOutputStream output = new FileOutputStream(file)) { data.store(output, null); }
             try { repository.componentReferences("game"); org.junit.Assert.fail(prefix); }

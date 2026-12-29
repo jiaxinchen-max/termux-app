@@ -18,7 +18,7 @@ public final class SessionOpenPolicy {
 
     public static boolean shouldOpen(XServerBackendType backend, LaunchStage stage, LaunchTaskState state) {
         if (stage == null || state == null || state.isTerminal()) return false;
-        if (backend == XServerBackendType.XLORIE_EXTERNAL) {
+        if (backend == XServerBackendType.LIBXSERVER_EXTERNAL) {
             return stage.ordinal() >= LaunchStage.PREPARING_PREFIX.ordinal()
                 && stage.ordinal() <= LaunchStage.RUNNING.ordinal();
         }

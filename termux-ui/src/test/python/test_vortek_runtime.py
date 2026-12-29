@@ -1,17 +1,75 @@
 """Execute Vortek's payload admission, namespace and renderer failure boundaries."""
 from pathlib import Path
 import hashlib
+import os
 import shlex
+import signal
 import socket
 import subprocess
 import tempfile
+import time
 import unittest
-from zink_fixture import ZINK_ID, make_zink_payload, write_dependency_loader
+from zink_fixture import VORTEK_ZINK_ID as ZINK_ID, make_zink_payload, write_dependency_loader
 
 ASSETS = Path(__file__).resolve().parents[2] / 'main/assets/local-games'
-ID = 'shared-vortek-client-r1'
+ID = 'shared-vortek-client-r4'
 
 class VortekRuntimeTest(unittest.TestCase):
+    def test_native_probe_owns_its_display_without_profile_override(self):
+        source = (ASSETS / 'start_termux_box_game.sh').read_text()
+        function = source[source.index('native_probe_vortek() {'):]
+        function = function[:function.index('\n    }') + 6]
+        body = function + r'''
+TERMUX_BOX_DXWRAPPER=dxvk_verteck_1.10.3
+NATIVE_GLIBC_LOADER=/selected/loader
+NATIVE_GL_LIBRARY_PATH=/selected/lib
+VORTEK_RUNTIME_HOST_ROOT=/selected/vortek
+vortek_probe_option() { printf '%s' --zink; }
+zink_run_client() {
+    test "$DISPLAY" = :0 || exit 92
+    test "$1" = timeout && test "$2" = 20 || exit 93
+    test "$5" = /selected/lib && test "$6" = /selected/vortek/bin/vortek-probe || exit 94
+    test "$7" = --zink || exit 95
+    sh -c 'test "$DISPLAY" = :0' || exit 96
+}
+unset DISPLAY
+native_probe_vortek
+DISPLAY=:99; export DISPLAY
+native_probe_vortek
+test "$DISPLAY" = :99
+'''
+        result = subprocess.run(['sh', '-ec', body], capture_output=True, text=True)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_cancelled_probe_removes_its_temporary_output(self):
+        sock = socket.socket(socket.AF_UNIX)
+        sock.bind(str(self.root / 'broker'))
+        self.addCleanup(sock.close)
+        marker = self.root / 'probe-started'
+        script = f'''. {shlex.quote(str(ASSETS / 'vortek_runtime.sh'))}
+TERMUX_FILES_DIR={shlex.quote(str(self.root))}
+TERMUX_VULKAN_BROKER_SOCKET={shlex.quote(str(self.root / 'broker'))}
+probe() {{ sleep 30 & child=$!; touch {shlex.quote(str(marker))}; wait "$child"; }}
+vortek_probe_renderer "$TERMUX_FILES_DIR/probe.log" probe
+'''
+        process = subprocess.Popen(['sh', '-c', script], start_new_session=True,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            deadline = time.monotonic() + 3
+            while not marker.exists() and time.monotonic() < deadline:
+                time.sleep(.01)
+            self.assertTrue(marker.exists())
+            os.killpg(process.pid, signal.SIGTERM)
+            process.communicate(timeout=3)
+            self.assertNotEqual(0, process.returncode)
+            self.assertFalse(list((self.root / 'usr/tmp').glob('.games-vortek-probe.*')))
+        finally:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.communicate()
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -26,7 +84,7 @@ class VortekRuntimeTest(unittest.TestCase):
             elf[18:20] = bytes.fromhex('b700')
             path.write_bytes(elf)
         (self.payload / 'LICENSE').write_text('LGPL-2.1')
-        (self.payload / 'build.properties').write_text('commit=b1730c5def9b575672e671aee11d79ae7adc63d1\nprotocol=termux-v1\narchitecture=aarch64\nlibc=glibc\n')
+        (self.payload / 'build.properties').write_text('commit=b1730c5def9b575672e671aee11d79ae7adc63d1\nprotocol=termux-v1\nclientRevision=4\nloaderInterface=5\narchitecture=aarch64\nlibc=glibc\n')
         self.manifest()
 
     def manifest(self):
@@ -90,7 +148,7 @@ zink_clear_environment
         components = self.root / 'glibc/components'
         import shutil
         shutil.copytree(self.payload, components / ID)
-        make_zink_payload(components / ZINK_ID)
+        make_zink_payload(components / ZINK_ID, ZINK_ID)
         loader = self.root / 'loader'
         write_dependency_loader(loader)
         self.run_shell(f'''
@@ -115,7 +173,7 @@ zink_run_client sh -ec '[ "$GALLIUM_DRIVER" = zink ] && [ "$TERMUX_VULKAN_BROKER
 ''')
 
     def test_proot_binds_zink_without_native_xcb_and_hangover_never_sets_box64_libgl(self):
-        make_zink_payload(self.root / 'zink')
+        make_zink_payload(self.root / 'zink', ZINK_ID)
         for translator in ('box64', 'hangover'):
             self.run_shell(f'''
 GRAPHICS_DRIVER={ID}
@@ -142,19 +200,41 @@ zink_run_client sh -ec '
 [ -z "${{GALLIUM_DRIVER+x}}" ]
 ''')
 
-    def test_wined3d_and_external_xserver_fail_before_launch(self):
+    def test_wined3d_and_unknown_xserver_fail_before_launch(self):
         for dx in ('wined3d', 'rootfs-wined3d', 'shared-wined3d-10.0'):
             self.run_shell('vortek_require_combination ' + shlex.quote(dx), False)
         self.run_shell('X_SERVER_BACKEND=xlorie; vortek_require_combination shared-dxvk-2.7.1', False)
         self.run_shell('X_SERVER_BACKEND=legacy; vortek_require_combination shared-dxvk-2.7.1')
 
+    def test_external_xserver_requires_matched_executable_bridge_and_protocol(self):
+        command = 'X_SERVER_BACKEND=libxserver; vortek_require_combination shared-dxvk-2.7.1'
+        self.run_shell(command, False)
+        for relative in ('bin/Xlorie', 'lib/libtermux-render.so',
+                         'share/libxserver/protocol-version', 'share/termux-render/protocol-version'):
+            path = self.root / 'usr' / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('2\n' if relative.endswith('protocol-version') else 'fixture')
+            if relative.startswith('bin/'): path.chmod(0o700)
+        self.run_shell(command)
+        (self.root / 'usr/share/termux-render/protocol-version').write_text('1\n')
+        self.run_shell(command, False)
+
+    def test_invalid_marker_and_failed_shared_parser_never_fall_back(self):
+        command = f'SCRIPT_DIR={shlex.quote(str(self.root))}; vortek_require_combination shared-dxvk-2.7.1'
+        self.run_shell(command)
+        marker = self.root / 'x-server-backend'
+        for content in ('', 'unknown\n', 'libxserver\nlegacy\n'):
+            marker.write_text(content)
+            self.run_shell(command, False)
+        self.run_shell('x_server_backend() { return 1; }; vortek_require_combination shared-dxvk-2.7.1', False)
+
     def test_dxvk_capability_probe_follows_the_selected_version_without_downgrade(self):
         for component in ('shared-dxvk-2.7.1', 'shared-dxvk-3.2.1',
                           'shared-dxvk-gplasync-2.7.1-1', 'native-dxvk-async-2.0',
                           'native-dxvk-gplasync-2.3', 'rootfs_dxvk_3.1'):
-            self.run_shell(f'[ "$(vortek_probe_option {component})" = --dxvk2 ]')
+            self.run_shell(f'[ "$(vortek_probe_option {component})" = --zink-dxvk2 ]')
         for component in ('native-dxvk-async-1.10.3', 'custom-dxvk-1234'):
-            self.run_shell(f'[ -z "$(vortek_probe_option {component})" ]')
+            self.run_shell(f'[ "$(vortek_probe_option {component})" = --zink ]')
 
     def test_icd_is_private_atomic_and_refuses_symlinks(self):
         prefix = self.root / 'prefix'; prefix.mkdir()
@@ -173,10 +253,13 @@ zink_run_client sh -ec '
         self.run_shell(header + f'vortek_probe_renderer {log} true', False)
         self.run_shell(header + f'vortek_probe_renderer {log} false', False)
         probe = self.root / 'probe'; probe.write_text('''#!/bin/sh
-printf '%s\\n' 'VORTEK_PROBE_OK' 'VORTEK_DEVICE_MEMORY_SUBMIT_OK' 'Vortek: protocol=termux-v1 client=b1730c5-r1' 'Vortek device: Vortek (Adreno 660)'
+printf '%s\\n' 'VORTEK_XCB_PRESENT_OK frames=1' 'VORTEK_PROBE_OK' 'VORTEK_DEVICE_MEMORY_SUBMIT_OK' 'Vortek: protocol=termux-v1 client=b1730c5-r4' 'Vortek device: Vortek (Adreno 660)'
 '''); probe.chmod(0o700)
         self.run_shell(header + f'vortek_probe_renderer {log} {probe}')
-        probe.write_text(probe.read_text().replace('Vortek device: Vortek (Adreno 660)', 'llvmpipe'))
+        valid = probe.read_text()
+        probe.write_text(valid.replace('VORTEK_XCB_PRESENT_OK frames=1', 'XCB_NOT_TESTED'))
+        self.run_shell(header + f'vortek_probe_renderer {log} {probe}', False)
+        probe.write_text(valid.replace('Vortek device: Vortek (Adreno 660)', 'llvmpipe'))
         self.run_shell(header + f'vortek_probe_renderer {log} {probe}', False)
 
 if __name__ == '__main__': unittest.main()

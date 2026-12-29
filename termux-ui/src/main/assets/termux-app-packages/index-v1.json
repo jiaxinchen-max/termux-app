@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-26T13:01:23Z",
+  "generatedAt": "2026-12-29T03:23:55Z",
   "packages": [
     {
       "id": "glibc_box64_0.2.8",
@@ -1645,25 +1645,46 @@
       "sha256": "553643c35e6e6686a18c62024bce5238a6226d24b01a175687265e96cbc70014"
     },
     {
-      "id": "shared-vortek-client-r1",
+      "id": "shared-vortek-client-r4",
       "category": "runtime",
       "type": "gpu_driver",
-      "displayName": "Vortek r1",
-      "versionName": "b1730c5 / Termux r1",
-      "summary": "ARM64 GLIBC client for the in-app Vortek broker and Android system Vulkan. Requires internal Termux:X11 and Vulkan D3D wrappers; no Turnip/Zink or OpenGL path.",
+      "displayName": "Vortek r4",
+      "versionName": "b1730c5 / Termux r4",
+      "summary": "ARM64 GLIBC Vortek client with XCB WSI, final Present confirmation and real window pixel validation; requires the matching presentation-fixed App and dedicated Zink 24.1.7.",
       "framework": "Vortek / Android system Vulkan / GLIBC / Ubuntu PRoot",
       "base": false,
       "recommended": false,
       "hidden": false,
-      "profileValue": "shared-vortek-client-r1",
+      "profileValue": "shared-vortek-client-r4",
       "runtimeBackends": [
         "glibc_termux_box",
         "rootfs_proot"
       ],
       "version": 1,
-      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-20261223-r1/shared-vortek-client-r1.tar.xz",
-      "size": 127824,
-      "sha256": "34ec9b03226a21201e45d7d6049f746dae4e201a88620af9c0d77c3989ec6c76"
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-presentation-20261229-r1/shared-vortek-client-r4.tar.xz",
+      "size": 131796,
+      "sha256": "c6d2ed99cdda14d85f021db48195dacb79347c377dae443935ea7e58420e39ad"
+    },
+    {
+      "id": "mesa-zink-vortek-24.1.7-20261228-r1",
+      "category": "runtime",
+      "type": "gpu_driver",
+      "displayName": "Zink 24.1.7 (Vortek)",
+      "versionName": "24.1.7 (20261228-r1)",
+      "summary": "Dedicated ARM64 GLIBC Zink client for Vortek; Mesa 24.1.7, lazy descriptors, private GLX/EGL/GLVND libraries, minimum GLIBC 2.38.",
+      "framework": "Mesa Zink / GLIBC / Ubuntu PRoot",
+      "base": false,
+      "recommended": false,
+      "hidden": false,
+      "profileValue": "mesa-zink-vortek-24.1.7-20261228-r1",
+      "runtimeBackends": [
+        "glibc_termux_box",
+        "rootfs_proot"
+      ],
+      "version": 1,
+      "url": "https://github.com/jiaxinchen-max/termux-app-packages/releases/download/wine-vortek-zink-20261228-r1/mesa-zink-vortek-24.1.7-20261228-r1.tar.xz",
+      "size": 5517576,
+      "sha256": "3aeada9761ca46c00d1172ffaaad60b09fdaf05ad26882c8e5c4ad3df24f4a1c"
     }
   ]
 }

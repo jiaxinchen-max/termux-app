@@ -9,7 +9,7 @@ public enum XServerBackendType {
     LEGACY_IN_PROCESS("legacy", "termux-x11"),
     /** The independent {@code Xlorie} executable from the xserver termuxdc package; it connects
      *  to the display view through termux-render, like KWin does. */
-    XLORIE_EXTERNAL("xlorie", "xlorie");
+    LIBXSERVER_EXTERNAL("libxserver", "libxserver");
 
     private final String storageValue;
     private final String hostCapabilityId;

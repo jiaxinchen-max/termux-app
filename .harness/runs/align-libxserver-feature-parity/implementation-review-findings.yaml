@@ -1,0 +1,16 @@
+schema: review_findings_v1
+change_id: align-libxserver-feature-parity
+review_type: implementation_candidate
+reviewer: primary_agent_direct_self_review
+independent_review: false
+decision: CANDIDATE_READY_FOR_DEVICE_VALIDATION
+open_must_fix: 0
+findings: []
+release_readiness: Pending_DeviceValidation
+limitations:
+  - 自审不等于独立审查，也不构成发布或安装授权。
+  - 外部XServer真实窗口/AHB/GPU集成、游戏画面与性能尚未验证；CPU staging不能宣称零拷贝。
+  - 手写笔硬件与事件注入覆盖仍待补齐，不能宣称设备验收通过。
+  - 25项聚焦Java测试通过、1项现有Vortek客户端产物测试因无产物跳过；全量Java尝试出现IDE资源加载失败后中止，未给出全量通过结论。
+  - 异常GPU驱动的vkDeviceWaitIdle调用仍可能阻塞，5秒fence等待不能约束驱动本身。
+  - 仓库缺少Harness严格门禁，strict-run未执行。

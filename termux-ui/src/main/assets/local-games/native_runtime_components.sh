@@ -141,11 +141,11 @@ apply_native_graphics_component() {
     zink_clear_environment
     NATIVE_VIRGL=0
     case "$TERMUX_BOX_GRAPHICS_DRIVER" in
-        custom-turnip-?*|native-turnip-*|shared-vortek-client-r1)
+        custom-turnip-?*|native-turnip-*|shared-vortek-client-r4)
             zink_require_selection "${GAMES_ZINK_COMPONENT_ID:-}" || return 1 ;;
     esac
     case "$TERMUX_BOX_GRAPHICS_DRIVER" in
-        shared-vortek-client-r1)
+        shared-vortek-client-r4)
             vortek_native_configure || return 1
             native_configure_zink
             return $?
@@ -202,7 +202,7 @@ apply_native_graphics_component() {
 
 native_configure_zink() {
     NATIVE_GL_ZINK_ROOT="$TERMUX_GLIBC_DIR/components/$GAMES_ZINK_COMPONENT_ID"
-    zink_check_payload "$NATIVE_GL_ZINK_ROOT" || { native_component_error zink_payload_invalid; return 1; }
+    zink_check_payload "$NATIVE_GL_ZINK_ROOT" "$GAMES_ZINK_COMPONENT_ID" || { native_component_error zink_payload_invalid; return 1; }
     NATIVE_GL_LIBRARY_PATH="$NATIVE_GL_ZINK_ROOT/native/lib:$NATIVE_GL_ZINK_ROOT/lib:${NATIVE_GL_LIBRARY_PATH:-$TERMUX_GLIBC_DIR/lib}"
     for native_zink_library in "$NATIVE_GL_ZINK_ROOT"/native/lib/*.so* "$NATIVE_GL_ZINK_ROOT"/lib/*.so* "$NATIVE_GL_ZINK_ROOT"/lib/dri/*.so; do
         "$NATIVE_GLIBC_LOADER" --library-path "$NATIVE_GL_LIBRARY_PATH" --list "$native_zink_library" || {
