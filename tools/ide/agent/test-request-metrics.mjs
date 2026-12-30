@@ -10,9 +10,9 @@ const done=()=>({role:'assistant',stopReason:'stop',content:[{type:'text',text:'
 const error=text=>({...done(),stopReason:'error',content:[],errorMessage:text});
 let sequence=0;
 function fixture(replies){
-  const calls=[],metrics=[];class Client{
+  const calls=[],headers=[],metrics=[];class Client{
     fetchWithTimeout(){throw new Error('unused');}
-    post(path,options){calls.push(options.body);const reply=replies[Math.min(calls.length-1,replies.length-1)];return {async withResponse(){
+    post(path,options){calls.push(options.body);headers.push(options.headers);const reply=replies[Math.min(calls.length-1,replies.length-1)];return {async withResponse(){
       if(reply.error)throw new Error(reply.error);reply.beforeStream?.();
       return {data:{async *[Symbol.asyncIterator](){for(const c of reply.chunks??[])yield c;}},response:{status:200}};
     }};}
@@ -26,7 +26,7 @@ function fixture(replies){
   }catch(e){s.push({type:'error',error:error(e.message)});}s.end();});return s;};
   const wrapped=recoveringTransport(transport,stream,{onMetrics:m=>metrics.push(m),sleep:async()=>{},isOverflow:m=>explicitContextOverflow(m)});
   const model={id:'metrics-'+(++sequence),baseUrl:'https://fixture.invalid/v1'};
-  return {calls,metrics,run:(options={},context={})=>wrapped(model,context,options).result(),transport,model};
+  return {calls,headers,metrics,run:(options={},context={})=>wrapped(model,context,options).result(),transport,model};
 }
 test('monotonic first meaningful response differs from body text; starts and empty deltas do not count',()=>{
   let now=100;const m=attemptMetrics({request_id:'r',attempt:0,now:()=>now});now=130;m.event({type:'start'});m.event({type:'text_delta',delta:''});
@@ -64,7 +64,32 @@ test('a 400 field refusal retries once and a later request reuses only that iden
   const f=fixture([{error:'400 Unknown parameter: stream_options'},{chunks:[]}]);
   await f.run();assert.equal(f.calls.length,2);assert.ok(f.calls[0].stream_options);assert.equal(f.calls[1].stream_options,undefined);
   assert.deepEqual(f.metrics.map(m=>m.attempt),[0,1]);await f.run();assert.equal(f.calls[2].stream_options,undefined);
+  assert.deepEqual(f.headers.map(h=>h['X-Client-Request-Id']),f.metrics.map(m=>m.client_request_id));
+  assert.equal(new Set(f.metrics.map(m=>m.client_request_id)).size,3);
   const independent=fixture([{chunks:[]}]);await independent.run();assert.ok(independent.calls[0].stream_options);
+});
+test('image diagnostics count wire images and accept only valid provider counters and completion IDs',async()=>{
+  const images={role:'user',content:[
+    {type:'text',text:'PRIVATE_TEXT'},
+    {type:'image_url',image_url:{url:'data:image/jpeg;base64,PRIVATE_IMAGE'}},
+    {type:'image_url',image_url:{url:'https://example.invalid/PRIVATE_URL'}},
+  ]};
+  const f=fixture([{chunks:[{id:'bad/PRIVATE_ID'},{id:'chatcmpl-1',
+    usage:{prompt_tokens:100,prompt_tokens_details:{image_tokens:50}}}]}]);
+  await f.run({},{messages:[images]});
+  const m=f.metrics[0];
+  assert.equal(m.client_request_id,m.request_id+'-0');
+  assert.equal(m.provider_completion_id,'chatcmpl-1');
+  assert.equal(m.image_count,2);
+  assert.equal(m.image_tokens,50);
+  assert.doesNotMatch(JSON.stringify(m),/PRIVATE_/);
+  const raw=attemptMetrics({request_id:'r',attempt:0});
+  for(const bad of [-1,1.5,101,'20',null]){
+    raw.chunk({usage:{prompt_tokens:100,prompt_tokens_details:{image_tokens:bad}}});
+    assert.equal(raw.value.image_tokens,null);
+  }
+  raw.chunk({usage:{prompt_tokens:100,prompt_tokens_details:{image_tokens:0}}});
+  assert.equal(raw.value.image_tokens,0);
 });
 test('auth, general rejection and refusal after body output never downgrade',async()=>{
   for(const reply of [{error:'401 unsupported stream_options'},{error:'400 unsupported other_field'},

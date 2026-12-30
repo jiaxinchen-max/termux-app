@@ -103,6 +103,31 @@ test('ninth screenshot compacts at complete exchanges, retains recent two and re
   assert.ok(f.events.some(e=>e.phase==='complete'&&e.reason==='screenshots'));const calls=f.calls;
   assert.deepEqual(await f.make().transform(messages),view);assert.equal(f.calls,calls);
 });
+test('a known window keeps 16 screenshots append-only before compacting at a complete exchange',async t=>{
+  const config={contextWindow:131072,contextWindowSource:'detected'};
+  const f=fixture(t,{config}),control=f.make(),messages=[user('goal')];
+  let prior=[];
+  for(let i=0;i<16;i++){
+    messages.push(...screenshots(i,1));
+    const view=await control.transform(messages);
+    assert.deepEqual(view.slice(0,prior.length),prior);
+    assert.equal(toolImages(view).length,i+1);
+    prior=view;
+  }
+  assert.equal(f.calls,0);
+  messages.push(...screenshots(16,1));
+  const compacted=await control.transform(messages);
+  assert.deepEqual(toolImages(compacted),['shot-15','shot-16']);
+  assertPaired(compacted);
+  assert.equal(f.calls,1);
+  assert.deepEqual(await f.make().transform(messages),compacted);
+});
+test('a known window still compacts at nine images when the active trigger leaves insufficient room',async t=>{
+  const config={contextWindow:131072,contextWindowSource:'cached',contextTriggerTokens:50000};
+  const f=fixture(t,{config}),messages=[user('goal'),...screenshots(0,9)];
+  assert.deepEqual(toolImages(await f.make().transform(messages)),['shot-7','shot-8']);
+  assert.equal(f.events.find(e=>e.phase==='complete').reason,'screenshots');
+});
 test('screenshot compaction retains the full parallel batch that owns the newest two images',async t=>{
   const f=fixture(t,{config:{contextTriggerTokens:0}}),messages=[user('goal'),...screenshots(0,6),...screenshots(6,4,{parallel:true})];
   const view=await f.make().transform(messages);assertPaired(view);assert.deepEqual(toolImages(view),['shot-6','shot-7','shot-8','shot-9']);

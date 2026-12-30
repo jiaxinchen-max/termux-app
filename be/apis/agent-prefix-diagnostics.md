@@ -30,3 +30,11 @@
 现有运行日志导出包含 ide/agent_request 记录。ide/agent_compaction 记录截图、手动或 token 触发原因及开始/完成/失败状态，不附加会话原文。工具截图结果超过 8 个时进入完整交换边界的摘要整理，保留最新两图所属交换；失败即停止本次发送，包含部分进度已提交后发生失败的情况，原始历史不删除。
 
 原用量缺失/零值、重试归属、维护隔离和未知服务能力协商沿用 `agent-long-session.md`，不引入旧数据兼容。Node 123 项、Java/UI 32 项通过；固定 SDK 与本地 HTTP 服务验证 26 次请求、连续截图及整理边界。真实 LM Studio 缓存表现和设备体验未验证，产品文档待最终验收。
+
+## 图形会话请求关联
+
+状态：客户端实现及本地 HTTP 对照已完成，真实服务日志关联待验。对应 `reduce-agent-gui-round-trip-latency`。
+
+现有流式 `POST /chat/completions` 请求可携带 `X-Client-Request-Id`，其值为本地 `request_id` 加连字符和从零开始的 `attempt`。HTTP 路径、认证、请求体和响应的必填内容沿用现有合同。服务可忽略此头。只有服务日志打印该头或同一已知流完成 ID 时，才能据此直接关联两侧请求。
+
+`ide/agent_request` 增加 `client_request_id`、`provider_completion_id`、`image_count` 和 `image_tokens`。图像数量是最终请求中的图像块次数，含随会话回放的图像。图像用量仅接受服务可选 `usage.prompt_tokens_details.image_tokens` 的有效计数，与已有缓存字段分别校验。完成 ID 仅接受约定的 `chatcmpl-` 格式。服务缺失字段时保持未知，不估算图像编码耗时，不记录 URL 或图像内容。

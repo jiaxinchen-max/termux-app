@@ -56,8 +56,9 @@ export function unlimitedRequests(OpenAI,dispatcher){
     const body={...options.body};
     if(metadata.omitUsage)delete body.stream_options;
     else body.stream_options={...body.stream_options,include_usage:true};
-    metadata.metrics.request(body);
-    const request=post.call(this,path,{...options,body}),withResponse=request.withResponse.bind(request);
+    const traceId=metadata.metrics.request(body);
+    const headers={...options.headers,'X-Client-Request-Id':traceId};
+    const request=post.call(this,path,{...options,body,headers}),withResponse=request.withResponse.bind(request);
     request.withResponse=async()=>{
       const result=await withResponse(),source=result.data;
       if(!source?.[Symbol.asyncIterator])throw new Error('OpenAI SDK 流适配接口已变化');

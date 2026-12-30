@@ -1,0 +1,9 @@
+schema: review_findings_v1
+change_id: reduce-agent-gui-round-trip-latency
+review_type: Implementation
+reviewer: DirectSelfReview
+result: APPROVED_WITH_VERIFICATION_LIMITATIONS
+findings: []
+limitations:
+  - 仓库没有 Harness 独立严格验证器，由 OpenSpec 严格校验与实际验证支撑。
+  - 本地 HTTP 与历史回放无法测得 LM Studio 的真实缓存、图像编码时间或装机后的 GUI 任务延迟。

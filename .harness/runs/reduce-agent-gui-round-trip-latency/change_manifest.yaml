@@ -1,0 +1,28 @@
+change_id: reduce-agent-gui-round-trip-latency
+baseline: 9deb956d5a0c603e73244df42542eec629a46d82
+approval:
+  planning: 已批准上一轮审计三项优化方向，规划据此细化。
+api_docs:
+  status: Required
+  documents: [be/apis/agent-prefix-diagnostics.md]
+  reason: 规划现有模型 HTTP 请求可选关联头和诊断字段。
+product_docs:
+  status: Required
+  documents: [docs/product/android-development.md]
+  consistency:
+    status: Pending
+    evidence: .harness/runs/reduce-agent-gui-round-trip-latency/product-consistency-evidence.json
+    findings: .harness/runs/reduce-agent-gui-round-trip-latency/product-consistency-findings.yaml
+strict_gate:
+  status: Unavailable
+  reason: 目标提交缺少 Harness 引导、策略清单和严格验证脚本。
+implementation_review:
+  status: Approved_DirectSelfReview_WithVerificationLimitations
+  findings: .harness/runs/reduce-agent-gui-round-trip-latency/code-review-findings.yaml
+verification:
+  openspec: Passed
+  node_and_pinned_sdk: Passed_177
+  android_unit: Passed_11
+  gui_session_replay: ThreeToOneCompactions
+  apk: Passed_Same8055Signer_NoTestOnly_18MatchingAgentAssets
+  real_model_and_device: Pending

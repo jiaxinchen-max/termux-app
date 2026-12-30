@@ -4,6 +4,7 @@ export const usageIdentity=(model,options)=>createHash('sha256').update(JSON.str
 export function attemptMetrics({request_id,attempt,purpose='main',now=()=>performance.now(),prefixes,identity}){
   const start=now(),value={type:'request_metrics',request_id,attempt,purpose,first_response_ms:null,first_text_ms:null,
     first_thinking_ms:null,first_tool_ms:null,reasoning_tokens:null,request_prefix:null,
+    client_request_id:null,provider_completion_id:null,image_count:null,image_tokens:null,
     input_tokens:null,output_tokens:null,cache_read_tokens:null,cache_write_tokens:null};
   const elapsed=()=>Math.max(0,Math.round(now()-start));
   const delta=(text,body=false)=>{if(typeof text!=='string'||!text.length)return;
@@ -13,14 +14,29 @@ export function attemptMetrics({request_id,attempt,purpose='main',now=()=>perfor
     if(kind==='tool')value.first_tool_ms??=elapsed();
   }};
   return {value,delta,
-    request(payload){if(prefixes)value.request_prefix=prefixes.observe(identity,payload,{request_id,attempt});},
+    request(payload){
+      value.client_request_id=request_id+'-'+attempt;
+      if(Array.isArray(payload.messages)){
+        value.image_count=0;
+        for(const message of payload.messages){
+          if(!Array.isArray(message?.content))continue;
+          for(const part of message.content)if(part?.type==='image_url'&&typeof part.image_url?.url==='string')value.image_count++;
+        }
+      }
+      if(prefixes)value.request_prefix=prefixes.observe(identity,payload,{request_id,attempt});
+      return value.client_request_id;
+    },
     chunk(chunk){
+      if(value.provider_completion_id===null&&typeof chunk?.id==='string'&&
+        /^chatcmpl-[A-Za-z0-9_-]{1,96}$/.test(chunk.id))value.provider_completion_id=chunk.id;
       for(const choice of chunk?.choices??[]){const d=choice.delta;
         meaningful(d?.content,'text');meaningful(d?.reasoning_content,'thinking');meaningful(d?.reasoning,'thinking');meaningful(d?.thinking,'thinking');
         for(const call of d?.tool_calls??[])meaningful(call.function?.arguments,'tool');
       }
       const raw=chunk?.usage;if(!raw||typeof raw!=='object')return;
       value.input_tokens=integer(raw.prompt_tokens);value.output_tokens=integer(raw.completion_tokens);
+      const imageTokens=integer(raw.prompt_tokens_details?.image_tokens);
+      value.image_tokens=value.input_tokens!==null&&imageTokens!==null&&imageTokens<=value.input_tokens?imageTokens:null;
       const reasoning=integer(raw.completion_tokens_details?.reasoning_tokens);
       value.reasoning_tokens=value.output_tokens!==null&&reasoning!==null&&reasoning<=value.output_tokens?reasoning:null;
       const cached=integer(raw.prompt_tokens_details?.cached_tokens??raw.prompt_cache_hit_tokens);

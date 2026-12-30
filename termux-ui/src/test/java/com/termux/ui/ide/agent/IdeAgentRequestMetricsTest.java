@@ -46,6 +46,18 @@ public class IdeAgentRequestMetricsTest {
         safe=IdeAgentRequestMetrics.diagnostic(metrics().put("cache_read_tokens",0).put("reasoning_tokens",0));
         assertTrue(safe.isNull("uncached_input_tokens"));assertTrue(safe.isNull("reasoning_tokens"));
     }
+    @Test public void correlationAndImageUsageAreValidatedBeforeExport() throws Exception {
+        JSONObject raw=metrics().put("client_request_id",ID+"-0").put("provider_completion_id","chatcmpl-test")
+            .put("image_count",2).put("input_tokens",120).put("image_tokens",0);
+        JSONObject safe=IdeAgentRequestMetrics.diagnostic(raw);
+        assertEquals(ID+"-0",safe.getString("client_request_id"));
+        assertEquals("chatcmpl-test",safe.getString("provider_completion_id"));
+        assertEquals(2,safe.getInt("image_count"));
+        assertEquals(0,safe.getInt("image_tokens"));
+        safe=IdeAgentRequestMetrics.diagnostic(raw.put("client_request_id",ID+"-1").put("provider_completion_id","chatcmpl-bad/path")
+            .put("image_count","2").put("image_tokens",121));
+        for(String key:new String[]{"client_request_id","provider_completion_id","image_count","image_tokens"})assertTrue(key,safe.isNull(key));
+    }
     @Test public void invalidEnumsIdsAndFingerprintsCannotLeakProviderText() throws Exception {
         assertNull(IdeAgentRequestMetrics.diagnostic(metrics().put("request_id","PRIVATE_ID")));
         assertNull(IdeAgentRequestMetrics.diagnostic(metrics().put("purpose","PRIVATE_PURPOSE")));

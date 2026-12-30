@@ -24,9 +24,14 @@ final class IdeAgentRequestMetrics {
             !java.util.Arrays.asList("stop","toolUse","length","error","aborted","correcting").contains(status)||number(value,"attempt")==null)return null;
         JSONObject safe=new JSONObject().put("request_id",id).put("purpose",purpose).put("status",status);
         for(String key:new String[]{"attempt","first_response_ms","first_text_ms","first_thinking_ms","first_tool_ms","elapsed_ms",
-                "input_tokens","output_tokens","cache_read_tokens","cache_write_tokens","reasoning_tokens"})
+                "input_tokens","output_tokens","cache_read_tokens","cache_write_tokens","reasoning_tokens","image_count"})
             safe.put(key,number(value,key)==null?JSONObject.NULL:number(value,key));
+        String clientRequestId=value.optString("client_request_id"),completionId=value.optString("provider_completion_id");
+        safe.put("client_request_id",clientRequestId.equals(id+"-"+number(value,"attempt"))?clientRequestId:JSONObject.NULL);
+        safe.put("provider_completion_id",completionId.matches("chatcmpl-[A-Za-z0-9_-]{1,96}")?completionId:JSONObject.NULL);
         Long input=number(value,"input_tokens"),read=number(value,"cache_read_tokens"),write=number(value,"cache_write_tokens"),output=number(value,"output_tokens"),thinking=number(value,"reasoning_tokens");
+        Long imageTokens=number(value,"image_tokens");
+        safe.put("image_tokens",input!=null&&imageTokens!=null&&imageTokens<=input?imageTokens:JSONObject.NULL);
         if(input==null||read!=null&&read>input||write!=null&&write>input||read!=null&&write!=null&&read>input-write){
             read=null;safe.put("cache_read_tokens",JSONObject.NULL).put("cache_write_tokens",JSONObject.NULL);
         }
