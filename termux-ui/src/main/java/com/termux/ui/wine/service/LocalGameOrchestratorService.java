@@ -33,6 +33,7 @@ import com.termux.ui.wine.data.FileLaunchTaskRepository;
 import com.termux.ui.wine.data.FilePrefixSetupTaskRepository;
 import com.termux.ui.wine.data.FileRuntimeProfileRepository;
 import com.termux.ui.wine.data.FileRuntimeSetupTaskRepository;
+import com.termux.ui.wine.data.GameRepository;
 import com.termux.ui.wine.data.LaunchSpecCodec;
 import com.termux.ui.wine.domain.Game;
 import com.termux.ui.wine.domain.GameRuntimeBackendType;
@@ -108,13 +109,17 @@ public final class LocalGameOrchestratorService extends Service {
         executor = Executors.newSingleThreadScheduledExecutor(runnable ->
             new Thread(runnable, "GamesLaunchOrchestrator"));
         createNotificationChannel();
-        startForeground(NOTIFICATION_ID, notification(null));
+        startForeground(NOTIFICATION_ID, buildNotification(this, games, null));
         executor.scheduleWithFixedDelay(this::reconcileAll, 0, 500, TimeUnit.MILLISECONDS);
     }
 
     @Override
     public int onStartCommand(@Nullable Intent intent, int flags, int startId) {
-        if (intent == null || intent.getAction() == null) return START_STICKY;
+        if (intent == null) {
+            executor.execute(this::restoreRunningNotification);
+            return START_STICKY;
+        }
+        if (intent.getAction() == null) return START_STICKY;
         String action = intent.getAction();
         String taskId = intent.getStringExtra(LaunchTasks.EXTRA_TASK_ID);
         com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "launch", action, taskId, "requested", "", null);
@@ -497,29 +502,62 @@ public final class LocalGameOrchestratorService extends Service {
 
     private void publish(LaunchTask task) {
         ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE))
-            .notify(NOTIFICATION_ID, notification(task));
+            .notify(NOTIFICATION_ID, buildNotification(this, games, task));
     }
 
-    private Notification notification(@Nullable LaunchTask task) {
+    private void restoreRunningNotification() {
+        try {
+            for (LaunchTask task : tasks.list()) {
+                if (isRunning(task)) {
+                    publish(task);
+                    return;
+                }
+            }
+        } catch (IOException error) {
+            Log.w(TAG, "Unable to restore running program notification", error);
+        }
+    }
+
+    static Notification buildNotification(Context context, GameRepository games,
+                                          @Nullable LaunchTask task) {
         Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-            ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
-        Intent target = task == null ? new Intent(this, LocalGamesActivity.class) :
-            GameLaunchActivity.createTaskIntent(this, task.getGameId(), task.getTaskId());
+            ? new Notification.Builder(context, CHANNEL_ID) : new Notification.Builder(context);
+        Intent target = task == null ? new Intent(context, LocalGamesActivity.class) :
+            GameLaunchActivity.createTaskIntent(context, task.getGameId(), task.getTaskId());
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
-        String text = task == null ? getString(R.string.local_game_launch_preparing) :
-            getString(R.string.local_game_launch_notification_status,
-                task.getStage().name(), task.getProgress());
-        return builder.setSmallIcon(R.drawable.local_games_ic_component)
-            .setContentTitle(getString(R.string.local_game_launch_notification_title))
-            .setContentText(text)
-            .setContentIntent(PendingIntent.getActivity(this,
+        builder.setSmallIcon(R.drawable.local_games_ic_component)
+            .setContentIntent(PendingIntent.getActivity(context,
                 task == null ? 0 : task.getTaskId().hashCode(), target, flags))
             .setOnlyAlertOnce(true)
-            .setOngoing(task == null || !task.getState().isTerminal())
+            .setOngoing(task == null || !task.getState().isTerminal());
+        if (task != null && isRunning(task)) {
+            String title = context.getString(R.string.local_game_session_running);
+            try {
+                Game game = games.find(task.getGameId()).orElse(null);
+                if (game != null) {
+                    title = context.getString(R.string.local_game_launch_notification_running,
+                        game.getName());
+                }
+            } catch (IOException | IllegalArgumentException error) {
+                Log.w(TAG, "Unable to read program name for launch notification", error);
+            }
+            return builder.setContentTitle(title)
+                .setCategory(Notification.CATEGORY_STATUS)
+                .build();
+        }
+        String text = task == null ? context.getString(R.string.local_game_launch_preparing) :
+            context.getString(R.string.local_game_launch_notification_status,
+                task.getStage().name(), task.getProgress());
+        return builder.setContentTitle(context.getString(R.string.local_game_launch_notification_title))
+            .setContentText(text)
             .setCategory(Notification.CATEGORY_PROGRESS)
             .setProgress(100, task == null ? 0 : task.getProgress(), task == null)
             .build();
+    }
+
+    private static boolean isRunning(LaunchTask task) {
+        return task.getState() == LaunchTaskState.RUNNING && task.getStage() == LaunchStage.RUNNING;
     }
 
     private void createNotificationChannel() {

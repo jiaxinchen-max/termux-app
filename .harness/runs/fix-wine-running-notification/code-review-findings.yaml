@@ -1,0 +1,9 @@
+schema: review_findings_v1
+change_id: fix-wine-running-notification
+review_type: Implementation
+reviewer: DirectSelfReview
+result: APPROVED_WITH_VERIFICATION_LIMITATIONS
+findings: []
+limitations:
+  - 当前检出缺少 Harness 严格校验脚本。
+  - Android 服务重建由 Robolectric 验证，真机覆盖启动通知、进入同一会话与退出。

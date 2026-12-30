@@ -1,0 +1,21 @@
+change_id: fix-wine-running-notification
+baseline: 4ddc09e138ecc3f78108a5764c992b38c85cb8be
+approval:
+  planning: 用户确认首帧后隐藏进度条，并要求显示具体程序名称。
+  implementation: 用户回复「就按照这个方案修复,程序启动后显示某某程序运行中」。
+  git_publication: 小米 11 验证完成后，用户回复「推送代码」，目标为 Termux App 的 master-x11-submodule-tmp。
+api_docs:
+  status: N/A
+  reason: 本变更只调整 Android 本地通知呈现，无 HTTP 契约变化。
+product_docs:
+  status: Required
+  reason: Windows 程序启动与运行通知属于用户可见行为。
+  documents: [docs/product/wine-runtime.md]
+  consistency:
+    status: Pending
+    evidence_path: .harness/runs/fix-wine-running-notification/product-consistency-evidence.json
+    findings_path: .harness/runs/fix-wine-running-notification/product-consistency-findings.yaml
+strict_gate:
+  status: Unavailable
+  reason: 当前检出缺少 .harness/scripts/verify.sh 和 Harness 引导文件，环境中无 OpenSpec CLI。
+implementation_review: .harness/runs/fix-wine-running-notification/code-review-findings.yaml

@@ -1,0 +1,8 @@
+change_id: fix-wine-running-notification
+stage: UserAcceptance
+status: Implemented_LocalVerificationPassed
+planning_approval: 用户确认并要求实施
+focused_tests: 17_Passed_NoSkips
+apk: Built_ARM64_SignerMatchesBaseline_NoTestOnly
+device_test: Passed_Mi11_Start_FirstFrame_NotificationTap_Exit
+product_consistency: Pending_UserAcceptance

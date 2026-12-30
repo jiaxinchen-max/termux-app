@@ -136,6 +136,7 @@
     <string name="local_game_launch_channel">程序启动任务</string>
     <string name="local_game_launch_channel_description">持久执行本地程序启动任务</string>
     <string name="local_game_launch_notification_title">本地程序启动</string>
+    <string name="local_game_launch_notification_running">%1$s运行中</string>
     <string name="local_game_launch_notification_status">%1$s · %2$d%%</string>
     <string name="local_game_launch_operation_queued">等待启动任务</string>
     <string name="local_game_launch_operation_precheck">正在检查运行组件和程序文件</string>
