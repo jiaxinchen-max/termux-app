@@ -394,9 +394,10 @@ public final class IdeAgentClient implements AutoCloseable {
                             response.put("result",resource(args));
                         }else{
                         if(cfg==null||!cfg.tools.contains(tool))throw new IOException("IDE 工具未启用");
-                        boolean read=tool.startsWith("ui_")?(Arrays.asList("ui_context","ui_logs","ui_files","ui_screenshot").contains(tool)||"ui_terminal".equals(tool)&&"read".equals(args.optString("action","read"))):IdeAgentIdeTools.readOnly(tool,args);
+                        String action=args.optString("action");
+                        boolean read=tool.startsWith("ui_")?(Arrays.asList("ui_context","ui_logs","ui_files","ui_screenshot").contains(tool)||"ui_terminal".equals(tool)&&"read".equals(args.optString("action","read"))||"ui_control".equals(tool)&&Arrays.asList("runtime_plan","runtime_status").contains(action)):IdeAgentIdeTools.readOnly(tool,args);
                         if(("plan".equals(cfg.mode)||event.optBoolean("child"))&&!read)throw new IOException("当前模式不允许修改或执行");
-                        boolean ask=!read&&(!"auto".equals(cfg.mode)||"ide_run".equals(tool)&&"install".equals(args.optString("action")));
+                        boolean ask=!read&&(!"auto".equals(cfg.mode)||"ide_run".equals(tool)&&"install".equals(action)||"ui_control".equals(tool)&&"runtime_apply".equals(action));
                         if(ask){synchronized(this){JSONObject grant=null;for(JSONObject g:ideGrants)if(tool.equals(g.optString("tool"))&&args.toString().equals(g.optJSONObject("input").toString())){grant=g;break;}if(grant==null)throw new IOException("IDE 操作没有对应授权");ideGrants.remove(grant);}}
                         if(tool.startsWith("ui_")&&hostTools==null)throw new IOException("当前会话没有 UI 实体连接");
                         Thread worker=Thread.currentThread();

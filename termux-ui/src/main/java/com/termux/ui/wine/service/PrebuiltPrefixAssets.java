@@ -9,7 +9,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 
 /** Copies the selected resource into the recipe consumed by the restore helper. */
-final class PrebuiltPrefixAssets {
+public final class PrebuiltPrefixAssets {
     static String folder(String wine) {
         if ("rootfs_hangover_11.16".equals(wine)) return "prefix-hangover-pdb2";
         if ("rootfs_wine_10.0".equals(wine)) return "prefix-wine10-wow64";
@@ -17,7 +17,7 @@ final class PrebuiltPrefixAssets {
         return null;
     }
 
-    static String componentId(String wine) {
+    public static String componentId(String wine) {
         String folder = folder(wine);
         return folder == null ? null : "rootfs_" + folder.replace('-', '_') + "_ubuntu2604";
     }

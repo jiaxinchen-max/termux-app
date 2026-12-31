@@ -27,8 +27,9 @@ import java.nio.charset.StandardCharsets;
 public final class XServerTasks {
 
     private static final String MANIFEST_ASSET = "local-games/x-server-packages.txt";
+    public static final String LIBXSERVER_RELEASE = "libxserver-21.1.16-r13";
     private static final String BASE_URL =
-        "https://github.com/jiaxinchen-max/xserver/releases/download/libxserver-21.1.16-r13";
+        "https://github.com/jiaxinchen-max/xserver/releases/download/" + LIBXSERVER_RELEASE;
 
     private final Context context;
     private final GameStoragePaths paths;

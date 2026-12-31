@@ -38,8 +38,9 @@ final class UiAgentTools implements IdeAgentClient.HostTools {
     private volatile String targetId="",boundInfo="{}";
     private final UiAgentScope scope;
     private final File options;
+    private final UiAgentRuntimeRepair repair;
     void follow(Activity activity){try{if(scope.id.equals(UiAgentScope.of(UiAgent.scene(activity)).id)&&targetId.equals(UiAgent.scene(activity).optString("target_id")))bind(activity);}catch(Exception ignored){}}
-    UiAgentTools(Context context,UiAgentScope scope,File storage){app=context.getApplicationContext();this.scope=scope;options=new File(storage,"options.json");}
+    UiAgentTools(Context context,UiAgentScope scope,File storage){app=context.getApplicationContext();this.scope=scope;options=new File(storage,"options.json");repair=new UiAgentRuntimeRepair(app,scope);}
     void bind(Activity activity)throws Exception{JSONObject info=UiAgent.scene(activity);if(!scope.id.equals(UiAgentScope.of(info).id))throw new IOException("不能连接其他页面的上下文");bound=new WeakReference<>(activity);targetId=info.getString("target_id");boundInfo=info.toString();}
     boolean matches(Activity activity)throws Exception{return bound.get()==activity&&scope.id.equals(UiAgentScope.of(UiAgent.scene(activity)).id)&&targetId.equals(UiAgent.scene(activity).getString("target_id"));}
     @Override public List<String> tools(){return scope.tools;}
@@ -120,6 +121,7 @@ final class UiAgentTools implements IdeAgentClient.HostTools {
         }
         if(!"ui_control".equals(tool))throw new IOException("未知 UI 工具");
         target(args);ui((a,t)->true,cancelled);String action=args.getString("action"),id=args.optString("entity_id");if(!scope.control(action))throw new IOException("不能调用其他页面的功能");GameStoragePaths paths=new GameStoragePaths(app.getFilesDir());
+        if(scope.runtimeRepair(action))return repair.execute(args,()->{target(args);ui((a,t)->true,cancelled);});
         if("open_directory".equals(action))return ui((a,t)->{if(t==null||t.agentDirectory()==null)throw new IOException("当前页面不是文件浏览器");File file=checked(t.agentDirectory(),args.optString("path","."));if(!file.isDirectory()||!t.agentOpenDirectory(file))throw new IOException("无法打开此目录");bind(a);return new JSONObject().put("opened",true).put("path",file.getPath());},cancelled);
         if(action.startsWith("desktop_")){
             if(!scope.entity.isEmpty()&&!scope.entity.equals(id))throw new IOException("不是本页桌面");

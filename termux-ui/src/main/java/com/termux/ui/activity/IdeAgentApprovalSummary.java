@@ -9,6 +9,8 @@ import java.io.File;
 final class IdeAgentApprovalSummary {
     static String describe(Context context,String tool,JSONObject input,File project){
         JSONObject args=input==null?new JSONObject():input;
+        if (tool.equals("ui_control") && args.optString("action").equals("runtime_apply"))
+            return shortText(args.optString("confirmation"), 12000);
         if(tool.equals("write")||tool.equals("edit"))return context.getString(tool.equals("write")?R.string.ide_agent_approval_write:R.string.ide_agent_approval_edit)+"\n"+path(args.optString("path"),project);
         if(command(tool)){
             String value=commandText(args);int newline=value.indexOf('\n');

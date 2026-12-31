@@ -31,9 +31,11 @@ final class UiAgentScope {
         return new UiAgentScope(kind,page,entity,context.optString("directory"));
     }
     String storageKey(){try{StringBuilder out=new StringBuilder();for(byte value:MessageDigest.getInstance("SHA-256").digest(id.getBytes(StandardCharsets.UTF_8)))out.append(String.format(Locale.ROOT,"%02x",value&255));return out.toString();}catch(Exception impossible){throw new IllegalStateException(impossible);}}
-    boolean control(String action){return kind.equals("wine")&&action.startsWith("wine_")||kind.equals("desktop")&&action.startsWith("desktop_")||kind.equals("files")&&action.equals("open_directory");}
+    boolean runtimeRepair(String action){return (kind.equals("wine")||kind.equals("desktop"))&&Arrays.asList("runtime_plan","runtime_apply","runtime_status").contains(action);}
+    boolean control(String action){return runtimeRepair(action)||kind.equals("wine")&&action.startsWith("wine_")||kind.equals("desktop")&&action.startsWith("desktop_")||kind.equals("files")&&action.equals("open_directory");}
     String guide(){
         String task=kind.equals("terminal")?"只处理当前终端会话的自然语言任务，先读终端状态，再按权限输入并核对结果。":kind.equals("files")?"只处理文件浏览页面的查找和文件操作，以绑定目录为准。":kind.equals("wine")?"只诊断和配置此 Wine 页面中的 Windows 程序、容器和 Wine 运行环境。":kind.equals("desktop")?"只诊断和配置此桌面页面中的桌面发行版、显示和运行环境。":"只解释当前应用设置或当前页面，不操作终端、文件、Wine 或桌面。";
-        return "当前页面 Agent："+kind+"。"+task+"本页会话、记忆、工具和运行选项与其他页面完全隔离，不继承其他页的任务和上下文。先用 ui_context 读取本页实际实体 ID。页面切换会停止本页 Agent，回到本页可恢复本页记录。运行平台为 Android/Termux/Bionic；Shell 在 Termux HOME 执行，其他目录必须显式 cd。不要混用 Wine GLIBC/RootFS 或桌面 Native/Proot 环境。提交命令或启动请求不等于成功，必须核实状态和日志；不能删除或重置数据来冒充修复。";
+        return "当前页面 Agent："+kind+"。"+task+"本页会话、记忆、工具和运行选项与其他页面完全隔离，不继承其他页的任务和上下文。先用 ui_context 读取本页实际实体 ID。页面切换会停止本页 Agent，回到本页可恢复本页记录。运行平台为 Android/Termux/Bionic；Shell 在 Termux HOME 执行，其他目录必须显式 cd。不要混用 Wine GLIBC/RootFS 或桌面 Native/Proot 环境。提交命令或启动请求不等于成功，必须核实状态和日志；不能删除或重置数据来冒充修复。"+
+            (kind.equals("wine")||kind.equals("desktop")?"修复受管运行环境请用 ui_control 的 runtime_plan、runtime_apply、runtime_status，用户批准后才能应用。":"");
     }
 }

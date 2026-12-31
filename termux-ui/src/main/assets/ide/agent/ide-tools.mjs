@@ -16,7 +16,7 @@ export function decision(mode,tool,args={},child=false){
   const read=uiReadOnly(tool,args)||reads.has(tool)||tool==='memory'&&args.action==='read'||tool==='ide_debug'&&(args.action??'status')==='status';
   if(child||mode==='plan')return read?'allow':'deny';
   if(read)return 'allow';
-  if(tool==='ide_run'&&args.action==='install')return 'ask';
+  if(tool==='ide_run'&&args.action==='install'||tool==='ui_control'&&args.action==='runtime_apply')return 'ask';
   if(mode==='auto'||mode==='accept_edits'&&['write','edit'].includes(tool))return 'allow';
   return 'ask';
 }

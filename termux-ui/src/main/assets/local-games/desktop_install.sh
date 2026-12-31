@@ -48,6 +48,15 @@ finish_operation() {
             rm -f "$PREFIX/share/termux-native-ubuntu/.installed"
         fi
         printf 'exit:%s\n' "$code" > "$DESKTOP_STATUS_FILE" || code=74
+        if [ -n "${DESKTOP_REPAIR_RESULT:-}" ]; then
+            temporary="$DESKTOP_REPAIR_RESULT.tmp.$$"
+            if (set -C; printf 'exit:%s\n' "$code" > "$temporary") && mv "$temporary" "$DESKTOP_REPAIR_RESULT"; then :
+            else
+                log 'Cannot publish desktop repair result'
+                rm -f "$temporary"
+                [ "$code" -ne 0 ] || code=74
+            fi
+        fi
     else
         outcome=failed
         [ "$code" -ne 0 ] || outcome=succeeded
@@ -264,8 +273,7 @@ fetch_debs() { # tag base_url deb_list -> prints paths
         target="$deb_dir/$name"
         asset_url="$base_url/$name"
         case "$name" in
-            termux-render_0.3.0_aarch64.deb) asset_url="$LIBXSERVER_BASE_URL/$name" ;;
-            libandroid-stub_30-3_aarch64.deb) asset_url="https://packages-cf.termux.org/apt/termux-main/pool/main/liba/libandroid-stub/$name" ;;
+            termux-render_0.3.0_aarch64.deb|libandroid-stub_30-3_aarch64.deb) asset_url="$LIBXSERVER_BASE_URL/$name" ;;
         esac
         if [ -f "$target" ]; then
             # stdout of this function is the deb path list; logs go to the file only.
@@ -570,7 +578,7 @@ host_manifest_group() {
     printf '%s\n' "$1" | while read -r name digest; do
         [ -n "$name" ] || continue
         case "$name" in
-            termux-render_0.3.0_aarch64.deb) printf '%s %s %s %s\n' "$name" "$digest" "$LIBXSERVER_RELEASE_TAG" "$LIBXSERVER_BASE_URL" ;;
+            termux-render_0.3.0_aarch64.deb|libandroid-stub_30-3_aarch64.deb) printf '%s %s %s %s\n' "$name" "$digest" "$LIBXSERVER_RELEASE_TAG" "$LIBXSERVER_BASE_URL" ;;
             *) printf '%s %s %s %s\n' "$name" "$digest" "$2" "$3" ;;
         esac
     done
@@ -964,7 +972,7 @@ if [ "$DESKTOP_DE" = gnome ] || [ "$DESKTOP_DE" = ubuntu_gnome ]; then
         DEB_PATHS="$DEB_PATHS $GNOME_PATHS"
     fi
 elif [ "$DESKTOP_DE" = "xfce4" ]; then
-    DEB_PATHS=$(fetch_debs "$LIBXSERVER_RELEASE_TAG" "$LIBXSERVER_BASE_URL" "$LIBXSERVER_DEBS") \
+    DEB_PATHS=$(fetch_verified_debs "$LIBXSERVER_RELEASE_TAG" "$LIBXSERVER_BASE_URL" "$LIBXSERVER_DEBS") \
         || fail "downloading the $DESKTOP_LABEL packages"
 else
     DEB_PATHS=$(fetch_debs "$DESKTOP_RELEASE_TAG" "$BASE_URL" "$DEBS") \

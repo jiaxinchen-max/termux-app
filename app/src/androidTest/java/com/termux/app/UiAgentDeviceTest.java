@@ -10,7 +10,29 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.termux.ui.activity.*;
 import com.termux.ui.agent.UiAgentTarget;
+import com.termux.ui.api.LocalGames;
+import com.termux.ui.data.GameStoragePaths;
+import com.termux.ui.desktop.api.DesktopTasks;
+import com.termux.ui.desktop.activity.DesktopActivity;
+import com.termux.ui.desktop.activity.DesktopSessionActivity;
+import com.termux.ui.desktop.data.FileDesktopDistroRepository;
+import com.termux.ui.desktop.domain.DesktopDe;
+import com.termux.ui.desktop.domain.DesktopDistro;
+import com.termux.ui.desktop.domain.DesktopGlMode;
+import com.termux.ui.desktop.domain.DesktopGuestGlMode;
+import com.termux.ui.desktop.domain.DesktopRunMode;
+import com.termux.ui.desktop.domain.DesktopUsbStorageMode;
 import com.termux.ui.ide.agent.*;
+import com.termux.ui.wine.activity.GameSessionActivity;
+import com.termux.ui.wine.api.LaunchTasks;
+import com.termux.ui.wine.data.FileGameContainerRepository;
+import com.termux.ui.wine.data.FileGameRepository;
+import com.termux.ui.wine.data.FileLaunchTaskRepository;
+import com.termux.ui.wine.data.FileRuntimeProfileRepository;
+import com.termux.ui.wine.domain.Game;
+import com.termux.ui.wine.domain.RuntimeProfilePreset;
+import com.termux.ui.wine.domain.RuntimeProfilePresets;
+import com.termux.ui.wine.runtime.GameContainerFactory;
 import com.termux.terminal.TerminalSession;
 import com.termux.ui.R;
 import org.json.*;
@@ -20,6 +42,7 @@ import java.io.*;
 import java.lang.reflect.*;
 import java.nio.file.*;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.*;
 import static org.junit.Assert.*;
 
@@ -160,6 +183,188 @@ public class UiAgentDeviceTest {
         }
     }
     private <A extends Activity>void open(ActivityScenario<A> scenario){await(scenario,a->a.getWindow().getDecorView().findViewById(R.id.ui_agent_robot)!=null,5000);scenario.onActivity(a->a.getWindow().getDecorView().findViewById(R.id.ui_agent_robot).performClick());await(scenario,a->a.getWindow().getDecorView().findViewById(R.id.ide_agent_prompt)!=null,5000);}
+
+    @Test(timeout = 110000)
+    public void wineAndDesktopRepairStillRequireApprovalInAutoMode() throws Exception {
+        GameStoragePaths paths = new GameStoragePaths(app.getFilesDir());
+        FileGameRepository games = new FileGameRepository(paths.getLibraryDirectory());
+        FileRuntimeProfileRepository profiles = new FileRuntimeProfileRepository(paths.getProfilesDirectory());
+        FileGameContainerRepository containers = new FileGameContainerRepository(paths.getContainersDirectory());
+        FileDesktopDistroRepository desktops = new FileDesktopDistroRepository(paths.getDesktopDistrosDirectory());
+        String wineId = "repair-wine-" + UUID.randomUUID();
+        String desktopId = "repair-desktop-" + UUID.randomUUID();
+        try {
+            games.save(new Game(wineId, "Wine approval fixture", "file:///fixture", "fixture.exe", ".", Collections.emptyList(), "", 0));
+            com.termux.ui.wine.domain.RuntimeProfile profile = RuntimeProfilePresets.create(wineId, RuntimeProfilePreset.COMPATIBILITY)
+                .withResolution("1280x720").withContainerId(wineId);
+            profiles.save(profile);
+            containers.save(GameContainerFactory.fromProfile(profile, paths));
+            desktops.save(new DesktopDistro(desktopId, "Desktop approval fixture", DesktopRunMode.NATIVE, "",
+                DesktopDe.XFCE4, DesktopGlMode.SYSTEM, DesktopGuestGlMode.NONE, "1280x720", 60, DesktopUsbStorageMode.OFF));
+            com.termux.ui.platform.RootTabPreference.WINE.setEnabled(app, true);
+            runtimeRepairThroughAgent(new Intent(app, LocalGamesActivity.class), wineId, "glibc_wine_10.0", false);
+            assertEquals("1280x720", profiles.find(wineId).get().getResolution());
+            runtimeRepairThroughAgent(new Intent(app, DesktopActivity.class), desktopId, "xfce4", false);
+            assertEquals("1280x720", desktops.find(desktopId).get().getResolution());
+        } finally {
+            profiles.delete(wineId);
+            games.delete(wineId);
+            containers.delete(wineId);
+            desktops.delete(desktopId);
+        }
+    }
+
+    @Test(timeout = 360000)
+    public void approvedWineRepairCanPrepareAndRelaunch() throws Exception {
+        GameStoragePaths paths = new GameStoragePaths(app.getFilesDir());
+        String id = "repair-verify-wine-" + UUID.randomUUID();
+        FileGameRepository games = new FileGameRepository(paths.getLibraryDirectory());
+        FileRuntimeProfileRepository profiles = new FileRuntimeProfileRepository(paths.getProfilesDirectory());
+        FileGameContainerRepository containers = new FileGameContainerRepository(paths.getContainersDirectory());
+        FileLaunchTaskRepository launches = new FileLaunchTaskRepository(paths.getLaunchTasksDirectory());
+        File root = Files.createTempDirectory(app.getFilesDir().toPath(), "wine-repair-program-").toFile();
+        try {
+            games.save(new Game(id, "Repair Wine verification", root.toURI().toASCIIString(), "notepad.exe", ".",
+                Collections.emptyList(), "", 0));
+            com.termux.ui.wine.domain.RuntimeProfile profile = RuntimeProfilePresets.create(id, RuntimeProfilePreset.COMPATIBILITY)
+                .withResolution("1280x720").withContainerId(id);
+            profiles.save(profile);
+            containers.save(GameContainerFactory.fromProfile(profile, paths));
+            com.termux.ui.platform.RootTabPreference.WINE.setEnabled(app, true);
+            runtimeRepairThroughAgent(new Intent(app, LocalGamesActivity.class), id, "glibc_wine_10.0", true);
+            File notepad = new File(paths.getNativePrefixDirectory(id, profile.getWinePackage()), "drive_c/windows/system32/notepad.exe");
+            assertTrue("The prepared Wine prefix contains its built-in Notepad", notepad.isFile());
+            Files.copy(notepad.toPath(), new File(root, "notepad.exe").toPath());
+            assertFirstFrame(LocalGames.createGameLaunchIntent(app, id), GameSessionActivity.class);
+            assertTrue("A new Wine launch is running", launches.findActiveForGame(id).isPresent());
+        } finally {
+            for (com.termux.ui.wine.domain.LaunchTask task : launches.list()) {
+                if (id.equals(task.getGameId()) && !task.getState().isTerminal())
+                    app.startService(LaunchTasks.command(app, LaunchTasks.ACTION_CANCEL, task.getTaskId()));
+            }
+            profiles.delete(id);
+            games.delete(id);
+            containers.delete(id);
+            IdeAgentMemoryDeviceTest.remove(root.toPath());
+        }
+    }
+
+    @Test(timeout = 360000)
+    public void approvedDesktopRepairCanInstallAndRelaunch() throws Exception {
+        GameStoragePaths paths = new GameStoragePaths(app.getFilesDir());
+        String id = "repair-verify-desk-" + UUID.randomUUID();
+        FileDesktopDistroRepository desktops = new FileDesktopDistroRepository(paths.getDesktopDistrosDirectory());
+        DesktopDistro desktop = new DesktopDistro(id, "Repair desktop verification", DesktopRunMode.NATIVE, "",
+            DesktopDe.XFCE4, DesktopGlMode.SYSTEM, DesktopGuestGlMode.NONE, "1280x720", 60, DesktopUsbStorageMode.OFF);
+        desktops.save(desktop);
+        try {
+            runtimeRepairThroughAgent(new Intent(app, DesktopActivity.class), id, "xfce4", true);
+            assertFirstFrame(DesktopSessionActivity.createIntent(app, id), DesktopSessionActivity.class);
+            assertEquals(com.termux.ui.desktop.domain.DesktopSessionState.RUNNING, new DesktopTasks(app).sessionState(desktop));
+        } finally {
+            DesktopTasks tasks = new DesktopTasks(app);
+            if (tasks.sessionState(desktop).isActive() && tasks.activeInstallTask(desktop) == null) tasks.stop(desktop);
+            if (tasks.activeInstallTask(desktop) == null) desktops.delete(id);
+        }
+    }
+
+    private void assertFirstFrame(Intent launch, Class<? extends Activity> sessionType) throws Exception {
+        android.app.Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        android.app.Instrumentation.ActivityMonitor monitor = instrumentation.addMonitor(sessionType.getName(), null, false);
+        Activity session = null;
+        try {
+            instrumentation.runOnMainSync(() -> app.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
+            session = instrumentation.waitForMonitorWithTimeout(monitor, 25000);
+            assertNotNull("The repaired environment must open its new X11 session", session);
+            UiAgentTarget target = (UiAgentTarget) session;
+            long deadline = SystemClock.uptimeMillis() + 30000;
+            Exception last = null;
+            while (SystemClock.uptimeMillis() < deadline) {
+                AtomicReference<java.util.concurrent.CompletableFuture<android.graphics.Bitmap>> frame = new AtomicReference<>();
+                instrumentation.runOnMainSync(() -> {
+                    if (target.agentDisplay() != null) frame.set(target.agentDisplay().captureFrame(720));
+                });
+                if (frame.get() != null) {
+                    try {
+                        android.graphics.Bitmap bitmap = frame.get().get(3, TimeUnit.SECONDS);
+                        try { assertTrue(bitmap.getWidth() > 1 && bitmap.getHeight() > 1); }
+                        finally { bitmap.recycle(); }
+                        return;
+                    } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException unavailable) {
+                        last = unavailable;
+                    }
+                }
+                SystemClock.sleep(150);
+            }
+            throw new AssertionError("The new X11 session did not present a frame", last);
+        } finally {
+            instrumentation.removeMonitor(monitor);
+            if (session != null) instrumentation.runOnMainSync(session::finish);
+        }
+    }
+
+    private <A extends Activity> void runtimeRepairThroughAgent(Intent intent, String entity, String expected, boolean approve) throws Exception {
+        try (IdeAgentMemoryDeviceTest.Model model = new IdeAgentMemoryDeviceTest.Model()) {
+            new IdeAgentSettings(model.url(), "fixture-model", "fixture", 0).withMode("auto").save(app);
+            try (ActivityScenario<A> scenario = ActivityScenario.launch(intent)) {
+                scenario.onActivity(activity -> UiAgent.setEnabled(activity, true));
+                open(scenario);
+                IdeAgentClient client = owner();
+                client.saveSettings(client.settings().withMode("auto"));
+                IdeAgentClient.HostTools host = (IdeAgentClient.HostTools) field(client, IdeAgentClient.class, "hostTools");
+                String target = host.execute("ui_context", new JSONObject(), () -> false).getString("target_id");
+                AtomicReference<String> task = new AtomicReference<>();
+                model.reply = request -> {
+                    JSONObject args = new JSONObject().put("target_id", target).put("entity_id", entity);
+                    switch (model.requests.get()) {
+                        case 1:
+                            return call("ui_control", args.put("action", "runtime_plan").put("resolution", "960x540"));
+                        case 2:
+                            JSONObject plan = result(request);
+                            assertTrue(plan.toString(), plan.getString("confirmation").contains(expected));
+                            return call("ui_control", args.put("action", "runtime_apply")
+                                .put("plan_id", plan.getString("plan_id")).put("confirmation", plan.getString("confirmation")));
+                        case 3:
+                            if (approve) {
+                                JSONObject submitted = result(request);
+                                assertEquals("submitted", submitted.getString("state"));
+                                task.set(submitted.getString("task_id"));
+                                return IdeAgentMemoryDeviceTest.answer("RUNTIME_REPAIR_SUBMITTED");
+                            }
+                            assertTrue(request.toString().contains("用户拒绝"));
+                            return IdeAgentMemoryDeviceTest.answer("RUNTIME_REPAIR_DENIED");
+                        default:
+                            throw new AssertionError("Unexpected model turn");
+                    }
+                };
+                client.prompt("预览修复这个运行环境并等待确认");
+                await(scenario, activity -> client.approval != null, 20000);
+                assertEquals("runtime_apply", client.approval.getJSONObject("input").getString("action"));
+                assertTrue(client.approval.getJSONObject("input").getString("confirmation").contains("1280x720 → 960x540"));
+                client.approve(client.approval.getString("id"), approve);
+                await(scenario, activity -> !client.running, 25000);
+                model.check();
+                if (approve) {
+                    assertNotNull("Approved repair should submit an actual task", task.get());
+                    JSONObject args = new JSONObject().put("target_id", target).put("entity_id", entity)
+                        .put("action", "runtime_status").put("task_id", task.get());
+                    long deadline = SystemClock.uptimeMillis() + 280000;
+                    JSONObject status;
+                    do {
+                        status = host.execute("ui_control", args, () -> false);
+                        String value = status.getString("state");
+                        if (value.equals("succeeded")) return;
+                        if (value.equals("failed") || value.equals("cancelled")) break;
+                        SystemClock.sleep(1500);
+                    } while (SystemClock.uptimeMillis() < deadline);
+                    fail(status.toString());
+                } else {
+                    assertTrue(client.transcript().contains("RUNTIME_REPAIR_DENIED"));
+                }
+            }
+        }
+    }
+
     @Test(timeout=45000) public void switchingTheBoundDirectoryRejectsStaleNativeRequests()throws Exception{
         File folder=Files.createTempDirectory(new File(app.getFilesDir(),"home").toPath(),"UiAgentBound-").toFile();File child=new File(folder,"child");assertTrue(child.mkdir());
         try(ActivityScenario<GameFileManagerActivity> scenario=ActivityScenario.launch(new Intent(app,GameFileManagerActivity.class))){

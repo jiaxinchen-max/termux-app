@@ -345,6 +345,33 @@ public final class DesktopTasks {
         return install(distro, false, false);
     }
 
+    /** Prepare missing packages for an existing desktop without replacing its container. */
+    public String repair(@NonNull DesktopDistro current, @NonNull DesktopDistro candidate)
+        throws IOException, LaunchHostException {
+        synchronized (DesktopOperationGate.LOCK) {
+            DesktopRendererPolicy.requireSupported(candidate);
+            DesktopOperationGate.requireAvailable();
+            for (DesktopDistro entry : repository.list()) {
+                requireNoInstallation(entry);
+                if (sessionState(entry).isActive()) throw new IOException("desktop_stop_before_runtime_repair");
+            }
+            if (!current.getResolution().equals(candidate.getResolution()) || current.getRefreshRate() != candidate.getRefreshRate()
+                    || current.getHostGlMode() != candidate.getHostGlMode() || current.getGuestGlMode() != candidate.getGuestGlMode()) {
+                save(candidate);
+            }
+            return install(candidate, false, false, false, false, false, false, true);
+        }
+    }
+
+    public File repairLog(String taskId) { return repairFile(taskId, ".log"); }
+
+    public File repairResult(String taskId) { return repairFile(taskId, ".status"); }
+
+    private File repairFile(String taskId, String suffix) {
+        if (!taskId.matches("desktop-install-[A-Za-z0-9-]{1,100}")) throw new IllegalArgumentException("desktop_repair_task_invalid");
+        return new File(paths.getDesktopLogsDirectory(), taskId + suffix);
+    }
+
     /** Stop desktop process trees before replacing their shared host and guest components. */
     @NonNull
     public String reinstall(@NonNull DesktopDistro desktop) throws LaunchHostException {
@@ -413,6 +440,12 @@ public final class DesktopTasks {
     private String install(DesktopDistro distro, boolean componentSelection, boolean themeOnly,
                            boolean prepareOnly, boolean usbSelection, boolean reinstall,
                            boolean rendererOnly) throws LaunchHostException {
+        return install(distro, componentSelection, themeOnly, prepareOnly, usbSelection, reinstall, rendererOnly, false);
+    }
+
+    private String install(DesktopDistro distro, boolean componentSelection, boolean themeOnly,
+                           boolean prepareOnly, boolean usbSelection, boolean reinstall,
+                           boolean rendererOnly, boolean repair) throws LaunchHostException {
         synchronized (DesktopOperationGate.LOCK) {
             String existing = activeInstallTask(distro);
             if (existing != null) return existing;
@@ -427,6 +460,14 @@ public final class DesktopTasks {
                 if (usbSelection) selections.stage(distro, taskId, usbManagedFiles(distro));
                 LaunchScriptInstaller.DesktopScripts scripts = deploy(distro);
                 commandStatus(distro, "installing");
+                if (repair) {
+                    String fields = "DESKTOP_REPAIR_RESULT='" + repairResult(taskId).getPath().replace("'", "'\\''") + "'\n"
+                        + "DESKTOP_LOG_FILE='" + repairLog(taskId).getPath().replace("'", "'\\''") + "'\n";
+                    try (FileOutputStream output = new FileOutputStream(paths.getDesktopSpecFile(distro.getId()), true)) {
+                        output.write(fields.getBytes(StandardCharsets.UTF_8));
+                        output.getFD().sync();
+                    }
+                }
                 if (reinstall) {
                     try (FileOutputStream output = new FileOutputStream(paths.getDesktopSpecFile(distro.getId()), true)) {
                         output.write("DESKTOP_REINSTALL=1\n".getBytes(StandardCharsets.US_ASCII));
