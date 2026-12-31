@@ -14,7 +14,7 @@ public class IdeAgentSettingsTest {
             assertEquals(level,kept.reasoningLevel);assertEquals(format,kept.reasoningFormat);
             assertEquals("reasoning_effort".equals(format)?"low":"off",light.reasoningLevel);
             for(IdeAgentSettings value:new IdeAgentSettings[]{kept,light}){
-                assertEquals(java.util.Arrays.asList("ide_status","ide_run","ide_wait","ide_logs","ide_screenshot","ide_input"),value.tools);
+                assertEquals(java.util.Arrays.asList("ide_status","ide_run","ide_logs","ide_screenshot","ide_input"),value.tools);
                 assertEquals(source.models,value.models);assertEquals(source.apiKey,value.apiKey);assertEquals(source.baseUrl,value.baseUrl);
                 assertEquals(source.connectionId,value.connectionId);assertEquals(source.mode,value.mode);assertEquals(format,value.reasoningFormat);
                 assertEquals(4096,value.maxTokens);assertEquals(123,value.taskTimeoutSeconds);assertEquals(45,value.apiTimeoutSeconds);
@@ -25,6 +25,7 @@ public class IdeAgentSettingsTest {
         }
         IdeAgentSettings defaults=new IdeAgentSettings("https://example.com/v1","a","fixture",0).withGuiTools(true);
         assertEquals(0,defaults.maxTokens);assertEquals(0,defaults.taskTimeoutSeconds);assertEquals(0,defaults.apiTimeoutSeconds);assertEquals(0,defaults.thinkingTimeoutSeconds);
+        assertTrue(IdeAgentSettings.unconfigured().tools.contains("ide_wait"));
     }
     @Test public void contextBudgetsSurviveModelModeToolAndConnectionCopies()throws Exception {
         IdeAgentSettings base=new IdeAgentSettings("https://example.com/v1","a","fixture",0);

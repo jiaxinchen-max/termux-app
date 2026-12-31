@@ -56,7 +56,7 @@ public final class IdeAgentSettings {
     }
     /** Applied only by the user's explicit preset choice; no implicit reasoning downgrade. */
     public IdeAgentSettings withGuiTools(boolean lightweight) {
-        IdeAgentSettings selected=withChoices(models,Arrays.asList("ide_status","ide_run","ide_wait","ide_logs","ide_screenshot","ide_input"));
+        IdeAgentSettings selected=withChoices(models,Arrays.asList("ide_status","ide_run","ide_logs","ide_screenshot","ide_input"));
         return lightweight?selected.withReasoning("reasoning_effort".equals(reasoningFormat)?"low":"off",reasoningFormat):selected;
     }
     public IdeAgentSettings withModel(String selected) {

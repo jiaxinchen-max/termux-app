@@ -57,7 +57,29 @@
     <string name="ide_agent_gui_no_reasoning">Use GUI tools · thinking off</string>
     <string name="ide_agent_tools_count">Tools · %1$d</string>
     <string name="ide_agent_context">Add context</string>
-    <string-array name="ide_agent_tool_labels"><item>Read files</item><item>List directory</item><item>Find files</item><item>Search text</item><item>Write files</item><item>Edit files</item><item>Shell commands</item><item>Persistent memory</item><item>Task plan</item><item>IDE status</item><item>IDE build</item><item>IDE run/install</item><item>IDE debugging</item><item>IDE diagnostics/logs</item><item>Wait for IDE job</item><item>Subagents</item><item>View running graphics</item><item>UI context</item><item>Program logs</item><item>Terminal interaction</item><item>Find UI files</item><item>Control programs</item><item>Wine/desktop screenshot</item></string-array>
+    <string name="ide_agent_tool_read">Read files</string>
+    <string name="ide_agent_tool_ls">List directory</string>
+    <string name="ide_agent_tool_find">Find files</string>
+    <string name="ide_agent_tool_grep">Search text</string>
+    <string name="ide_agent_tool_write">Write files</string>
+    <string name="ide_agent_tool_edit">Edit files</string>
+    <string name="ide_agent_tool_bash">Shell commands</string>
+    <string name="ide_agent_tool_memory">Persistent memory</string>
+    <string name="ide_agent_tool_ide_status">IDE status</string>
+    <string name="ide_agent_tool_ide_build">IDE build</string>
+    <string name="ide_agent_tool_ide_run">IDE run/install</string>
+    <string name="ide_agent_tool_ide_debug">IDE debugging</string>
+    <string name="ide_agent_tool_ide_logs">IDE diagnostics/logs</string>
+    <string name="ide_agent_tool_ide_wait">Wait for IDE job</string>
+    <string name="ide_agent_tool_subagent">Subagents</string>
+    <string name="ide_agent_tool_ide_screenshot">View running graphics</string>
+    <string name="ide_agent_tool_ide_input">Operate running graphics</string>
+    <string name="ide_agent_tool_ui_context">UI context</string>
+    <string name="ide_agent_tool_ui_logs">Program logs</string>
+    <string name="ide_agent_tool_ui_terminal">Terminal interaction</string>
+    <string name="ide_agent_tool_ui_files">Find UI files</string>
+    <string name="ide_agent_tool_ui_control">Control programs</string>
+    <string name="ide_agent_tool_ui_screenshot">Wine/desktop screenshot</string>
     <item name="ide_agent_composer" type="id"/>
     <item name="ide_agent_model" type="id"/>
     <item name="ide_agent_tools" type="id"/>

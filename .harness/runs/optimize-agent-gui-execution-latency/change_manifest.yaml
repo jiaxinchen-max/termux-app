@@ -1,0 +1,20 @@
+change_id: optimize-agent-gui-execution-latency
+baseline: 1ae55791b150cd5c0050a7eb07faf914e81aab18
+approval:
+  planning: 已展示五项预设、保留等待工具的使用范围，以及菜单标签错位和越界证据。
+  implementation: 用户回复「批准修复」。
+api_docs:
+  status: N/A
+  reason: 预设重选调整发送的工具列表，沿用已有模型服务 HTTP 契约。
+product_docs:
+  status: Required
+  reason: 界面预设的可用工具和菜单标签属于用户可见行为。
+  documents: [docs/product/android-development.md]
+  consistency:
+    status: Pending
+    evidence_path: .harness/runs/optimize-agent-gui-execution-latency/product-consistency-evidence.json
+    findings_path: .harness/runs/optimize-agent-gui-execution-latency/product-consistency-findings.yaml
+strict_gate:
+  status: Unavailable
+  reason: 当前检出缺少 Harness 引导文件和 .harness/scripts/verify.sh。
+implementation_review: .harness/runs/optimize-agent-gui-execution-latency/code-review-findings.yaml

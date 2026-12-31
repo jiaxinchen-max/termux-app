@@ -12,11 +12,12 @@ import {contextWindow} from '../../../termux-ui/src/main/assets/ide/agent/contex
 import {SNAPSHOT,isSnapshot} from '../../../termux-ui/src/main/assets/ide/agent/context-snapshots.mjs';
 import {decision} from '../../../termux-ui/src/main/assets/ide/agent/ide-tools.mjs';
 
-const gui=['ide_status','ide_run','ide_wait','ide_logs','ide_screenshot','ide_input'];
+const gui=['ide_status','ide_run','ide_logs','ide_screenshot','ide_input'];
 const user=text=>({role:'user',content:[{type:'text',text}]});
 const answer=text=>({role:'assistant',stopReason:'stop',content:[{type:'text',text}]});
 test('GUI profile requires explicit GUI tools and excludes coding or other-page tools',()=>{
   assert.equal(guiExecution({tools:gui}),true);
+  assert.equal(guiExecution({tools:[...gui,'ide_wait']}),true);
   for(const config of [{},{tools:[]},{scope:'ui',tools:gui},{tools:gui.filter(t=>t!=='ide_input')},
     {tools:gui.filter(t=>t!=='ide_screenshot')},...['bash','read','write','edit','subagent','ui_control'].map(t=>({tools:[...gui,t]}))])
     assert.equal(guiExecution(config),false,JSON.stringify(config));
@@ -26,7 +27,7 @@ test('GUI prompt uses the real image protocol and does not change mode permissio
     const text=guiSystemPrompt(mode);assert.ok(text.includes(mode));assert.match(text,/frame_id/);assert.match(text,/先只读截图/);
     assert.match(text,/APK 安装始终单独确认/);assert.match(text,/反复读取源码/);
     assert.match(text,/ide_run 返回 running 或 active 后先尝试 ide_screenshot/);
-    assert.doesNotMatch(text,/ide_run 启动并 ide_wait 等待/);
+    assert.doesNotMatch(text,/ide_wait/);
   }
   assert.equal(decision('plan','ide_input',{}),'deny');assert.equal(decision('manual','ide_input',{}),'ask');
   assert.equal(decision('auto','ide_input',{}),'allow');

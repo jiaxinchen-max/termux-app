@@ -5,6 +5,7 @@ import android.graphics.Typeface;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
+import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 import android.text.InputType;
 import android.view.*;
@@ -304,12 +305,46 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
         JSONArray states=client.subagents();StringBuilder text=new StringBuilder();for(int i=0;i<states.length();i++){JSONObject child=states.optJSONObject(i);text.append(child.optString("state")).append(" · ").append(child.optString("task")).append("\n").append(child.optString("progress")).append('\n').append(child.optString("error")).append('\n');}
         auxiliary=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog).setTitle(R.string.ide_agent_subagents).setMessage(text.length()==0?getContext().getString(R.string.ide_agent_no_subagents):text.toString()).setPositiveButton(android.R.string.ok,null).show();
     }
+    @StringRes static int toolLabel(String name) {
+        switch (name) {
+            case "read": return R.string.ide_agent_tool_read;
+            case "ls": return R.string.ide_agent_tool_ls;
+            case "find": return R.string.ide_agent_tool_find;
+            case "grep": return R.string.ide_agent_tool_grep;
+            case "write": return R.string.ide_agent_tool_write;
+            case "edit": return R.string.ide_agent_tool_edit;
+            case "bash": return R.string.ide_agent_tool_bash;
+            case "memory": return R.string.ide_agent_tool_memory;
+            case "update_plan": return R.string.ide_agent_plan;
+            case "ide_status": return R.string.ide_agent_tool_ide_status;
+            case "ide_build": return R.string.ide_agent_tool_ide_build;
+            case "ide_run": return R.string.ide_agent_tool_ide_run;
+            case "ide_debug": return R.string.ide_agent_tool_ide_debug;
+            case "ide_logs": return R.string.ide_agent_tool_ide_logs;
+            case "ide_wait": return R.string.ide_agent_tool_ide_wait;
+            case "subagent": return R.string.ide_agent_tool_subagent;
+            case "ide_screenshot": return R.string.ide_agent_tool_ide_screenshot;
+            case "ide_input": return R.string.ide_agent_tool_ide_input;
+            case "ui_context": return R.string.ide_agent_tool_ui_context;
+            case "ui_logs": return R.string.ide_agent_tool_ui_logs;
+            case "ui_terminal": return R.string.ide_agent_tool_ui_terminal;
+            case "ui_files": return R.string.ide_agent_tool_ui_files;
+            case "ui_control": return R.string.ide_agent_tool_ui_control;
+            case "ui_screenshot": return R.string.ide_agent_tool_ui_screenshot;
+            default: throw new IllegalArgumentException("Unknown Agent tool: " + name);
+        }
+    }
+
     private void tools(){
         if(client.running||deleting)return;
         try{
             IdeAgentSettings cfg=client.settings();
-            List<String> names=client.availableTools();String[] allLabels=getResources().getStringArray(R.array.ide_agent_tool_labels),labels=new String[names.size()];boolean[] checked=new boolean[names.size()];
-            for(int i=0;i<checked.length;i++){labels[i]=allLabels[IdeAgentSettings.TOOL_NAMES.indexOf(names.get(i))];checked[i]=cfg.tools.contains(names.get(i));}
+            List<String> names=client.availableTools();String[] labels=new String[names.size()];boolean[] checked=new boolean[names.size()];
+            for(int i=0;i<checked.length;i++){
+                String name=names.get(i);
+                labels[i]=getResources().getString(toolLabel(name));
+                checked[i]=cfg.tools.contains(name);
+            }
             FrostedDialogBuilder builder=new FrostedDialogBuilder(getContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog);
             builder.setTitle(R.string.ide_agent_tools)
                 .setMultiChoiceItems(labels,checked,(d,i,value)->checked[i]=value)

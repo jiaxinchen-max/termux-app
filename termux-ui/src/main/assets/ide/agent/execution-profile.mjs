@@ -1,12 +1,13 @@
-const GUI_TOOLS=new Set(['ide_status','ide_run','ide_wait','ide_logs','ide_screenshot','ide_input']);
+// Manually enabling the read-only wait tool still supports the GUI prompt.
+const GUI_COMPATIBLE_TOOLS=new Set(['ide_status','ide_run','ide_wait','ide_logs','ide_screenshot','ide_input']);
 
 /** Explicit tool selection, never a language classifier or permission grant. */
 export function guiExecution(config){
   return config.scope!=='ui'&&Array.isArray(config.tools)&&config.tools.includes('ide_screenshot')&&
-    config.tools.includes('ide_input')&&config.tools.every(tool=>GUI_TOOLS.has(tool));
+    config.tools.includes('ide_input')&&config.tools.every(tool=>GUI_COMPATIBLE_TOOLS.has(tool));
 }
 
-export const GUI_FIRST='用户要求操作图形界面时，以当前目标的有效 ide_screenshot 画面确认就绪。ide_run 返回 running 或 active 后先尝试 ide_screenshot，无需用 ide_wait 等常驻进程退出。暂时没有有效画面时先检查 ide_status 或运行日志，再有限重新截图。取得画面后执行一个最小必要动作并检查返回画面。输入前根据当前图片中的目标文字或图标确认中心位置，使用本帧 width/height 的图片像素坐标，不沿用其他分辨率或凭印象猜坐标。目标清楚时直接行动，简短判断；不要为了预测点击或文本输入而反复读取源码、调查实现或重新编译。只有实际运行失败、画面无法解释或用户明确要求修改程序时才进入代码诊断。';
+export const GUI_FIRST='用户要求操作图形界面时，以当前目标的有效 ide_screenshot 画面确认就绪。ide_run 返回 running 或 active 后先尝试 ide_screenshot，无需等常驻进程退出。暂时没有有效画面时先检查 ide_status 或运行日志，再有限重新截图。取得画面后执行一个最小必要动作并检查返回画面。输入前根据当前图片中的目标文字或图标确认中心位置，使用本帧 width/height 的图片像素坐标，不沿用其他分辨率或凭印象猜坐标。目标清楚时直接行动，简短判断；不要为了预测点击或文本输入而反复读取源码、调查实现或重新编译。只有实际运行失败、画面无法解释或用户明确要求修改程序时才进入代码诊断。';
 
 export function guiSystemPrompt(mode){
   return '你是 Termux IDE 当前工程的中文界面操作助手。'+GUI_FIRST+

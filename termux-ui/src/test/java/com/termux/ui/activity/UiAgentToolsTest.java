@@ -1,17 +1,48 @@
 package com.termux.ui.activity;
 
+import android.content.Context;
+import android.content.res.Configuration;
+import com.termux.ui.ide.agent.IdeAgentSettings;
 import java.io.*;
 import java.nio.file.*;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
 import org.json.JSONObject;
 import org.junit.*;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class) @Config(sdk=28)
 public class UiAgentToolsTest {
     @Rule public org.junit.rules.TemporaryFolder temp=new org.junit.rules.TemporaryFolder();
+    @Test public void eachToolHasItsOwnEnglishAndChineseMenuLabel() {
+        Context app = RuntimeEnvironment.getApplication();
+        Set<Integer> labels = new HashSet<>();
+        for (String tool : IdeAgentSettings.TOOL_NAMES) {
+            assertTrue(tool, labels.add(IdeAgentPanel.toolLabel(tool)));
+        }
+
+        Configuration configuration = new Configuration(app.getResources().getConfiguration());
+        configuration.setLocale(Locale.US);
+        Context english = app.createConfigurationContext(configuration);
+        configuration.setLocale(Locale.SIMPLIFIED_CHINESE);
+        Context chinese = app.createConfigurationContext(configuration);
+        for (int label : labels) {
+            assertFalse(english.getString(label).isEmpty());
+            assertFalse(chinese.getString(label).isEmpty());
+        }
+        assertEquals("Operate running graphics", english.getString(IdeAgentPanel.toolLabel("ide_input")));
+        assertEquals("操作运行画面", chinese.getString(IdeAgentPanel.toolLabel("ide_input")));
+        assertEquals("UI context", english.getString(IdeAgentPanel.toolLabel("ui_context")));
+        assertEquals("当前界面与实体", chinese.getString(IdeAgentPanel.toolLabel("ui_context")));
+        assertEquals("Wine/desktop screenshot", english.getString(IdeAgentPanel.toolLabel("ui_screenshot")));
+        assertEquals("Wine/桌面截图", chinese.getString(IdeAgentPanel.toolLabel("ui_screenshot")));
+    }
+
     @Test public void scopesSeparatePagesEntitiesAndNativeCapabilities()throws Exception{
         UiAgentScope settings=UiAgentScope.of(new JSONObject().put("page","LocalGamesActivity").put("kind","settings"));
         UiAgentScope wine=UiAgentScope.of(new JSONObject().put("page","LocalGamesActivity").put("kind","wine"));

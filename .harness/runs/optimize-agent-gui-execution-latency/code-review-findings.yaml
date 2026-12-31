@@ -1,0 +1,9 @@
+schema: review_findings_v1
+change_id: optimize-agent-gui-execution-latency
+review_type: Implementation
+reviewer: DirectSelfReview
+result: APPROVED_WITH_VERIFICATION_LIMITATIONS
+findings: []
+limitations:
+  - 当前检出缺少 Harness 严格校验脚本。
+  - 全量原生重编译遇到既有 X11 after_flip 字段不匹配，交付包复用上一版通过验证的原生库，已逐项比对哈希。

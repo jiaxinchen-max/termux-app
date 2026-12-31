@@ -1,0 +1,9 @@
+change_id: optimize-agent-gui-execution-latency
+stage: UserAcceptance
+status: Implemented_EmulatorVerified
+planning_approval: 用户批准修复五项预设与菜单标签。
+focused_tests: Android_23_Passed_Node_15_Passed
+openspec: Strict_Validation_Passed
+apk: Built_ARM64_Existing_Native_Libraries_Hash_Matched_Signer_Matched_NoTestOnly
+device_test: Passed_8055_IDE_Wine_Desktop_Menus_Saved_Preset_And_SDK_Request
+product_consistency: Pending_UserAcceptance
