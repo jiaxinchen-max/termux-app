@@ -432,7 +432,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if(Build.VERSION.SDK_INT<26 || busy || session.projectClose != null)return;
         try {
             File requested=workspace.project(launch.getString("project"));
-            if(!requested.isDirectory()||!IdeLinuxProject.isLinux(requested))return;
+            if(!requested.isDirectory()||!IdeLinuxProject.isNative(requested))return;
             if (!isProjectActivity() && !inWorkspace) {
                 openProject(requested, IdeWorkspaceActivity.open(this, requested.getName())
                     .putExtra(EXTRA_EMBEDDED_RUN, launch));
@@ -972,16 +972,18 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if (Build.VERSION.SDK_INT < 26) { fail(new IOException(getString(R.string.ide_android_version))); return; }
         new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
             .setTitle(R.string.ide_project_type)
-            .setItems(new String[]{"Android", "Linux", "Algorithm"},(dialog,which)-> {
+            .setItems(new String[]{getString(R.string.ide_android_project), getString(R.string.ide_linux_project),
+                getString(R.string.ide_windows_project), getString(R.string.ide_algorithm_project)}, (dialog,which)-> {
                 if(which==0)createAndroidProject();
                 else if(which==1)createLinuxProject();
+                else if(which==2)IdeLinuxProjectWizard.windows().show(getSupportFragmentManager(), "ide-windows-project-wizard");
                 else IdeLinuxProjectWizard.algorithm().show(getSupportFragmentManager(), "ide-algorithm-project-wizard");
             }).setNegativeButton(android.R.string.cancel,null).show();
     }
     private void createLinuxProject() {
         new IdeLinuxProjectWizard().show(getSupportFragmentManager(), "ide-linux-project-wizard");
     }
-    @Override public void createLinuxProject(String name,String type) throws Exception {
+    @Override public void createNativeProject(String name,String type) throws Exception {
         if(Build.VERSION.SDK_INT<26)throw new IOException(getString(R.string.ide_android_version));
         if(busy)throw new IOException(getString(R.string.ide_template_busy));
         workspace.project(name);
@@ -1250,7 +1252,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if (session.fileMutation != null || session.pendingSave != null || session.projectTransfer != null
                 || document.dependencySource != null || agentRunning()) editor.setEditable(false);
         editor.setText(document.editorText());
-        if(Build.VERSION.SDK_INT>=26&&linuxWorkspace&&document.dependencySource==null&&IdeDebugSources.supported(editing.getName()))try {
+        if(Build.VERSION.SDK_INT>=26&&projectCapabilities.usesNativeTasks()&&document.dependencySource==null&&IdeDebugSources.supported(editing.getName()))try {
             File debugProject=currentProject();if(debugProject!=null)debugEditor=new IdeDebugEditorBinding(editor,debugProject,editing,this::fail);
         }catch(IOException e){fail(e);}
         editor.restoreSelection(document.cursor, Math.max(document.cursor, document.selectionEnd));
@@ -1657,7 +1659,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if (!inWorkspace || busy) return;
         if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null)linuxRunPanel.abandonPresentation();
         activePane = pane; session.treeVisible = true; sidebarHidden = false;
-        if (pane == ProjectPane.BUILD && linuxWorkspace) { build(); return; }
+        if (pane == ProjectPane.BUILD && projectCapabilities.usesNativeTasks()) { build(); return; }
         View existing = projectPanes.get(pane);
         if (existing != null) {
             showTool(pane, existing);
@@ -3231,7 +3233,10 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         boolean program = visible && activeBottomPane == BottomPane.PROGRAM;
         boolean debug = visible && activeBottomPane == BottomPane.DEBUG;
         if (debug && debugPanel == null) showDebugPanel();
-        if (debugPanel != null) debugPanel.setVisibility(debug ? View.VISIBLE : View.GONE);
+        if (debugPanel != null) {
+            debugPanel.setVisibility(debug ? View.VISIBLE : View.GONE);
+            if (debug) debugPanel.refresh();
+        }
         if (runtime && runLogWindow == null) {
             runLogWindow = new IdeRunLogPanel(this, session.runLogState,
                 () -> launchInstalledApp(true), this::exportRuntimeLog, () -> showBottomPane(null));
@@ -3373,7 +3378,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         final File project;
         try { project = currentProject(); if (project == null) return; }
         catch (IOException error) { fail(error); return; }
-        if (IdeLinuxProject.isLinux(project)) { showLinuxBuild(project); return; }
+        if (IdeLinuxProject.isNative(project)) { showLinuxBuild(project); return; }
         TextView loading = text(13);
         loading.setText(R.string.ide_loading_gradle_targets);
         showTool(ProjectPane.BUILD, loading);
@@ -3419,7 +3424,9 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private void runLinux(String action,String target) {
         if(Build.VERSION.SDK_INT<26){fail(new IOException(getString(R.string.ide_android_version)));return;}
         try {
-            File project=currentProject();if(project==null||!IdeLinuxProject.isLinux(project))return;
+            File project=currentProject();if(project==null||!IdeLinuxProject.isNative(project))return;
+            if (IdeLinuxProject.isWindows(project) && "run".equals(action))
+                throw new IOException(getString(R.string.ide_windows_use_wine));
             Properties state=new IdeJobStore(this).read();
             if("stop".equals(action)) {
                 if("linux".equals(state.getProperty("operation")) && project.getName().equals(state.getProperty("project"))
@@ -3485,7 +3492,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
     private void chooseDockPane() {
         PopupMenu menu=new PopupMenu(this,logDock);
         if(Build.VERSION.SDK_INT>=26&&linuxRunPanel!=null)menu.getMenu().add(R.string.ide_linux_program).setOnMenuItemClickListener(item->{showBottomPane(BottomPane.PROGRAM);return true;});
-        if (Build.VERSION.SDK_INT >= 26 && linuxWorkspace) menu.getMenu().add(R.string.ide_debug).setOnMenuItemClickListener(item->{showBottomPane(BottomPane.DEBUG);return true;});
+        if (Build.VERSION.SDK_INT >= 26 && projectCapabilities.usesNativeTasks()) menu.getMenu().add(R.string.ide_debug).setOnMenuItemClickListener(item->{showBottomPane(BottomPane.DEBUG);return true;});
         menu.getMenu().add(R.string.ide_build_log).setOnMenuItemClickListener(item->{showBottomPane(BottomPane.BUILD);return true;});
         menu.getMenu().add(R.string.ide_terminal).setOnMenuItemClickListener(item->{showBottomPane(BottomPane.TERMINAL);return true;});
         menu.getMenu().add(R.string.ide_run_logs).setOnMenuItemClickListener(item->{showBottomPane(BottomPane.RUN);return true;});
@@ -3503,7 +3510,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         else runLinux("stop",null);
     }
     private void showDebugPanel() {
-        if(Build.VERSION.SDK_INT<26||!linuxWorkspace)return;
+        if(Build.VERSION.SDK_INT<26||!projectCapabilities.usesNativeTasks())return;
         try {
             File project=currentProject();if(project==null)return;
             if(debugPanel==null)debugPanel=new IdeDebugPanel(this,project,this::stopDebugOrRun,this::navigateDebugSource,point->new androidx.appcompat.app.AlertDialog.Builder(this)
@@ -3533,7 +3540,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
         if (state.paused && !pause.equals(shownDebugPause)) {
             shownDebugPause = pause; editorFullscreen = false; applyFullscreen(); showBottomPane(BottomPane.DEBUG);
         }
-        String location=state.request+":"+state.pause+":"+state.thread+":"+state.frame;
+        String location=state.request+":"+state.pause+":"+state.thread+":"+state.frame+":"+state.source+":"+state.line;
         if(state.paused&&!location.equals(lastDebugLocation)){lastDebugLocation=location;navigateDebugSource(state.source,state.line);}
     }
     private void navigateDebugSource(String key,Integer line) {
@@ -3893,7 +3900,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                 preferenceRow(R.string.ide_tool_paths, () -> background(() -> new IdeToolchain(this).installedJavaHomes(), this::editPaths));
                 preferenceRow(R.string.ide_preferences_toolchain_status, this::showToolchainStatus);
                 preferenceRow(R.string.ide_check_tools, () -> {
-                    if (inWorkspace && (projectCapabilities == IdeProjectCapabilities.LINUX_NATIVE || IdePractice.isAlgorithm(toolProject))) runLinux("check-native", null);
+                    if (inWorkspace && (usesNativeCompiler() || IdePractice.isAlgorithm(toolProject))) runLinux("check-native", null);
                     else startTask("check", null);
                 });
                 preferenceRow(R.string.ide_prepare_tools, this::confirmPrepareTools);
@@ -3932,12 +3939,18 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                 .setPositiveButton(android.R.string.ok, null).show());
     }
 
+    private boolean usesNativeCompiler() {
+        return projectCapabilities == IdeProjectCapabilities.LINUX_NATIVE
+            || projectCapabilities == IdeProjectCapabilities.WINDOWS_NATIVE;
+    }
+
     private void confirmPrepareTools() {
-        boolean nativeProject = inWorkspace && projectCapabilities == IdeProjectCapabilities.LINUX_NATIVE;
+        boolean nativeProject = inWorkspace && usesNativeCompiler();
         boolean algorithm = inWorkspace && toolProject != null && IdePractice.isAlgorithm(toolProject);
         new FrostedDialogBuilder(this, R.style.ThemeOverlay_TermuxLocalGames_Dialog)
             .setTitle(R.string.ide_prepare_tools)
-            .setMessage(algorithm ? R.string.ide_prepare_algorithm : nativeProject ? R.string.ide_prepare_linux_native : R.string.ide_prepare_warning)
+            .setMessage(inWorkspace && projectCapabilities == IdeProjectCapabilities.WINDOWS_NATIVE ? R.string.ide_prepare_windows
+                : algorithm ? R.string.ide_prepare_algorithm : nativeProject ? R.string.ide_prepare_linux_native : R.string.ide_prepare_warning)
             .setPositiveButton(R.string.ide_accept_prepare, (d, w) -> {
                 if (nativeProject || algorithm) runLinux("prepare-native", null);
                 else startTask("prepare", null);
@@ -4555,7 +4568,7 @@ public class IdeActivity extends AppUiActivity implements IdeTemplateWizard.List
                         || observedProgramActive != linuxProgramActive();
                     nativeBuildActive = taskActive; nativeLinuxTask = matchingLinuxTask;
                     if (activeChanged && workspaceToolbar != null) refreshWorkspaceActions();
-                    if (linuxTargetRefresh.claim(toolProject, task, linuxWorkspace && activePane == ProjectPane.BUILD
+                    if (linuxTargetRefresh.claim(toolProject, task, projectCapabilities.usesNativeTasks() && activePane == ProjectPane.BUILD
                             && !sidebarHidden && session.treeVisible && !busy && inWorkspace))
                         showLinuxBuild(toolProject, "debug".equals(task.getProperty("linuxAction")));
                     if (justFinished && practicePanel != null) practicePanel.refresh();

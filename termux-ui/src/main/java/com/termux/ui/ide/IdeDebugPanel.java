@@ -50,7 +50,7 @@ public final class IdeDebugPanel extends LinearLayout {
         if(v==null||v.pause!=epoch||!v.paused){children.clear();epoch=v==null?-1:v.pause;}
         status.setText(v==null?getContext().getString(R.string.ide_debug_empty):v.phase+(v.message.isEmpty()?"":" · "+v.message));
         boolean active=v!=null&&v.active&&!v.stopping,paused=active&&v.ready&&v.paused;
-        for(int i=0;i<actions.length;i++){String a=actions[i];boolean enable=a.equals("stop")?active:a.equals("pause")?active&&v.ready&&v.phase.equals("running"):paused;controls.get(i).setEnabled(enable);controls.get(i).setAlpha(enable?1f:.35f);}
+        for(int i=0;i<actions.length;i++){String a=actions[i];boolean enable=a.equals("stop")?active:a.equals("pause")?active&&v.ready&&v.canPause&&v.phase.equals("running"):paused;controls.get(i).setEnabled(enable);controls.get(i).setAlpha(enable?1f:.35f);}
         rows.removeAllViews();
         section("threads",R.string.ide_debug_threads,()->{if(v!=null)for(int i=0;i+2<v.threads.size();i+=3){String id=v.threads.get(i);row((id.equals(v.thread)?"● ":"")+v.threads.get(i+1)+" · "+v.threads.get(i+2),()->s.thread(id));}});
         section("stack",R.string.ide_debug_stack,()->{if(v!=null)for(int i=0;i+3<v.frames.size();i+=4){String id=v.frames.get(i),path=v.frames.get(i+2);int line=integer(v.frames.get(i+3));row((id.equals(v.frame)?"● ":"")+v.frames.get(i+1)+"\n"+path+":"+line,()->{s.frame(id);navigate.accept(path,line);});}});

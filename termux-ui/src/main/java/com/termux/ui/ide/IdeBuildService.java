@@ -529,6 +529,9 @@ public final class IdeBuildService extends Service {
         IdeLinuxProject project = new IdeLinuxProject(workspace.project(name),debugging);
         IdeToolchain tools = new IdeToolchain(this);
         String action = state.getProperty("linuxAction", ""), target = state.getProperty("linuxTarget");
+        boolean windows = project.profile == IdeLinuxProfile.WINDOWS;
+        if (windows && "run".equals(action))
+            throw new IOException(getString(R.string.ide_windows_use_wine));
         state.setProperty("linuxConfigureResult", "not_started");
         appendTargetDiagnostics(state);
         String request = state.getProperty("linuxRequest");
@@ -540,13 +543,13 @@ public final class IdeBuildService extends Service {
         boolean runGraphics = !console && ("run".equals(action) || debugging);
         if ((prepareNative || checkNative) && project.profile == IdeLinuxProfile.JAVA && !algorithm)
             throw new IOException("This project uses the Java toolchain.");
-        XServerTasks servers = console ? null : new XServerTasks(this);
+        XServerTasks servers = console || (windows && !debugging && !prepareNative) ? null : new XServerTasks(this);
         XServerBackendType backend = servers == null ? null : servers.selected();
         if (runGraphics) IdeLinuxSession.acquire(this, request);
         new File(taskDirectory,"linux-supervised").createNewFile();
         IdeSupervisor.executable(this); // Fail before building when this APK lacks its ABI helper.
         if(project.profile==IdeLinuxProfile.JAVA && !prepareNative)IdeLinuxJavaBuild.requireJdk(tools.javaHome);
-        if(debugging&&project.profile!=IdeLinuxProfile.JAVA&&!new File(tools.prefix,"bin/gdb").canExecute())throw new IOException("Debug requires Termux gdb. Install it before debugging.");
+        if(debugging&&!windows&&project.profile!=IdeLinuxProfile.JAVA&&!new File(tools.prefix,"bin/gdb").canExecute())throw new IOException("Debug requires Termux gdb. Install it before debugging.");
         state.setProperty("linuxProfile",project.profile.type);
         state.setProperty("linuxRunMode",mode); // Intent cannot override the creation-time profile.
         String practiceId = IdePractice.active(project.root);
@@ -561,9 +564,9 @@ public final class IdeBuildService extends Service {
             ProcessBuilder builder=new ProcessBuilder(IdeSupervisor.command(this,taskDirectory,arguments))
                 .directory(project.root).redirectErrorStream(true);
             builder.environment().clear();builder.environment().putAll(tools.environment(this));
-            if(project.profile==IdeLinuxProfile.JAVA) {
-                builder.environment().remove("ANDROID_HOME");builder.environment().remove("ANDROID_SDK_ROOT");builder.environment().remove("IDE_AAPT2");
-            }
+            if (windows) IdeProjectCapabilities.WINDOWS_NATIVE.configureEnvironment(builder.environment());
+            else if (project.profile == IdeLinuxProfile.JAVA)
+                IdeProjectCapabilities.LINUX_JAVA.configureEnvironment(builder.environment());
             if (practiceId != null) builder.environment().put("IDE_PRACTICE_ID", practiceId);
             if (algorithm) builder.environment().put("IDE_ALGORITHM", "1");
             builder.environment().put("IDE_JOB_DIR",taskDirectory.getPath());
@@ -579,8 +582,9 @@ public final class IdeBuildService extends Service {
             try (InputStream in = getAssets().open("ide/toolchain.sh"); OutputStream out = new FileOutputStream(script)) {
                 copy(in, out);
             }
-            int code = commands.run(Arrays.asList(bash, script.getPath(),
-                prepareNative ? "prepare-linux-native" : "check-linux-native", project.profile.type));
+            String toolAction = windows ? (prepareNative ? "prepare-windows" : debugging ? "check-windows-debug" : "check-windows")
+                : prepareNative ? "prepare-linux-native" : "check-linux-native";
+            int code = commands.run(Arrays.asList(bash, script.getPath(), toolAction, project.profile.type));
             if (cancelled) throw new InterruptedException();
             if (code != 0) throw new IOException(getString(prepareNative
                 ? R.string.ide_linux_tools_prepare_failed : R.string.ide_linux_tools_missing, project.profile.summary()));
@@ -616,6 +620,7 @@ public final class IdeBuildService extends Service {
                         resumeLinuxTask(state); appendTargetDiagnostics(state);
                     }
                 });
+        if (windows && built != null) appendTargetLog("Windows x64: " + built.executable.getPath());
         if(debugging) {
             if(cancelled)throw new InterruptedException();
             state.setProperty("linuxPhase","debugging");state.setProperty("linuxTarget",built.name);resumeLinuxTask(state);

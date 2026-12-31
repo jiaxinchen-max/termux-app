@@ -29,11 +29,20 @@ public final class PeExecutableInspector {
 
     /** Windows GUI/console applications, excluding DLLs, drivers and other PE subsystems. */
     public boolean isWindowsProgram(InputStream input) throws IOException {
+        return isWindowsProgram(input, false);
+    }
+
+    public boolean isWindowsX64Program(InputStream input) throws IOException {
+        return isWindowsProgram(input, true);
+    }
+
+    private boolean isWindowsProgram(InputStream input, boolean x64) throws IOException {
         if (!isPortableExecutable(input)) return false;
         byte[] coff = new byte[20];
         if (!readFully(input, coff, 0, coff.length)) return false;
         int characteristics = unsignedShort(coff, 18);
-        if (unsignedShort(coff, 0) == 0 || unsignedShort(coff, 2) == 0
+        int machine = unsignedShort(coff, 0);
+        if (machine == 0 || (x64 && machine != 0x8664) || unsignedShort(coff, 2) == 0
                 || (characteristics & 0x0002) == 0 || (characteristics & 0x3000) != 0) return false;
         int optionalSize = unsignedShort(coff, 16);
         if (optionalSize < 96) return false;
@@ -41,7 +50,7 @@ public final class PeExecutableInspector {
         byte[] optional = new byte[optionalSize];
         if (!readFully(input, optional, 0, optional.length)) return false;
         int magic = unsignedShort(optional, 0);
-        if (magic != 0x10b && magic != 0x20b) return false;
+        if (magic != 0x20b && (x64 || magic != 0x10b)) return false;
         if (magic == 0x20b && optionalSize < 112) return false;
         int subsystem = unsignedShort(optional, 68);
         return subsystem == 2 || subsystem == 3;

@@ -16,10 +16,10 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
 
 /** Keeps Native prefix resources in the verified component store, outside the GLIBC runtime. */
-final class NativePrefixAssets {
+public final class NativePrefixAssets {
     interface AssetReader { InputStream open(String path) throws IOException; }
 
-    static String bundleSha256(Context context, String wine) throws IOException {
+    public static String bundleSha256(Context context, String wine) throws IOException {
         return identity(context, wine);
     }
 
@@ -60,7 +60,7 @@ final class NativePrefixAssets {
         return true;
     }
 
-    static File requireInstalled(Context context, String wine) throws IOException {
+    public static File requireInstalled(Context context, String wine) throws IOException {
         String id = NativePrebuiltPrefixes.componentId(wine);
         ComponentIndex index;
         try (InputStream input = context.getAssets().open("termux-app-packages/index-v1.json")) {

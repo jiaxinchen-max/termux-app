@@ -20,9 +20,12 @@ public final class IdeLinuxTemplate {
         File target = workspace.project(name);
         if (target.exists()) throw new IOException("Project already exists.");
         File stage = new File(workspace.root, ".create-" + UUID.randomUUID());
-        if (!stage.mkdir()) throw new IOException("Cannot create Linux project.");
+        if (!stage.mkdir()) throw new IOException("Cannot create native project.");
         try {
-            List<String> files=profile==IdeLinuxProfile.JAVA?Arrays.asList("settings.gradle","build.gradle","gradle.properties","src/main/java/Main.java")
+            boolean windows = profile == IdeLinuxProfile.WINDOWS;
+            String template = windows ? "ide/windows/x64/" : "ide/linux/" + framework + "/";
+            List<String> files = windows ? Arrays.asList("CMakeLists.txt", "main.cpp", "cmake/windows-x64.cmake", "README.md")
+                : profile==IdeLinuxProfile.JAVA?Arrays.asList("settings.gradle","build.gradle","gradle.properties","src/main/java/Main.java")
                 :profile==IdeLinuxProfile.C?Arrays.asList("CMakeLists.txt","main.c")
                 :profile==IdeLinuxProfile.CPP?Arrays.asList("CMakeLists.txt","main.cpp")
                 :framework.equals("gtk3")?Arrays.asList("CMakeLists.txt","main.c","main.ui","resources.xml")
@@ -30,15 +33,21 @@ public final class IdeLinuxTemplate {
             for (String path : files) {
                 File output=workspace.checked(new File(stage,path));
                 if(!output.getParentFile().isDirectory()&&!output.getParentFile().mkdirs())throw new IOException("Cannot create template directory.");
-                try (InputStream input = assets.open("ide/linux/" + framework + "/" + path)) {
-                    if(input==null)throw new IOException("Missing Linux template file.");
+                try (InputStream input = assets.open(template + path)) {
+                    if(input==null)throw new IOException("Missing native project template file.");
                     Files.copy(input, output.toPath());
                 }
             }
             if(profile==IdeLinuxProfile.JAVA)javaWrapper(workspace,stage,assets);
-            workspace.write(new File(stage, IdeLinuxProject.MARKER), "{\"version\":2,\"environment\":\"termux-native\",\"type\":\"" + profile.type + "\"}\n");
-            workspace.write(new File(stage, ".gitignore"), "build/\n.gradle/\n");
-            workspace.write(new File(stage, "README.md"), profile==IdeLinuxProfile.JAVA
+            if (windows) {
+                workspace.write(new File(stage, IdeLinuxProject.WINDOWS_MARKER),
+                    "{\"version\":1,\"type\":\"" + profile.type + "\"}\n");
+            } else {
+                workspace.write(new File(stage, IdeLinuxProject.MARKER),
+                    "{\"version\":2,\"environment\":\"termux-native\",\"type\":\"" + profile.type + "\"}\n");
+            }
+            workspace.write(new File(stage, ".gitignore"), windows ? "build/\n" : "build/\n.gradle/\n");
+            if (!windows) workspace.write(new File(stage, "README.md"), profile==IdeLinuxProfile.JAVA
                 ? "# Java / Termux CMD\n\nFixed profile: Java 17 / Gradle application / CMD. Requires a Termux JDK 17–21 and Gradle (Wrapper or selected installation). The first build may download the pinned Gradle 8.7 distribution. No Android SDK, CMake, Clang or X11 is required. Run builds installDist, then starts the distribution in a real interactive terminal floating window. Hide keeps the task alive; Stop reaps this task and its descendants. Final output is retained as bounded text. Source breakpoint debugging is not provided.\n"
                 :!profile.graphics ? "# Termux console project\n\nFixed profile: "+profile.summary()+". Use Build then Run. The terminal floating window supports input, ANSI output and Ctrl-C. Hide keeps this Run alive; Stop ends and reaps it. No X11, GTK, Qt or APK installation is required. Requires the language compiler, cmake and ninja. Source breakpoint debugging is not provided.\n" : "# Linux / Termux native\n\nFixed profile: " + profile.summary()
                 + "\n\nUse Build to configure/build and Run to open the application in a floating window over the IDE. Hide keeps it running; Stop ends this Run. No APK is installed.\n"

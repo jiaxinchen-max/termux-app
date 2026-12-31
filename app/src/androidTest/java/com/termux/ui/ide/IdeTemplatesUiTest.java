@@ -1,5 +1,7 @@
 package com.termux.ui.ide;
 
+import android.app.Activity;
+import android.app.Instrumentation;
 import android.content.*;
 import android.os.SystemClock;
 import android.view.*;
@@ -9,6 +11,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.termux.ui.R;
 import com.termux.ui.activity.IdeActivity;
+import com.termux.ui.activity.IdeWorkspaceActivity;
+import com.termux.ui.wine.importer.PeExecutableInspector;
 import com.termux.ui.platform.IdePreference;
 import java.io.*;
 import java.nio.file.*;
@@ -92,6 +96,68 @@ public class IdeTemplatesUiTest {
    restore(prefs,old);restore(recent,oldRecent);IdePreference.setEnabled(app,enabled);assertEquals(before,ws.projects());
   }
  }
+ @Test(timeout=100000) public void windowsWizardBuildsAnX64PeThroughTheIde() throws Exception {
+  Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+  Context app = instrumentation.getTargetContext();
+  IdeWorkspace workspace = new IdeWorkspace(new File(app.getFilesDir(), "home/projects"));
+  File project = workspace.project("Windows example " + UUID.randomUUID().toString().substring(0, 8));
+  IdeJobStore jobs = new IdeJobStore(app);
+  Properties before = jobs.read();
+  assertFalse("Preserve any running user build", IdeJobStore.active(before));
+  SharedPreferences recent = app.getSharedPreferences("termux_ide_recent_projects", 0);
+  SharedPreferences options = app.getSharedPreferences("termux_ide", 0);
+  String targetKey = "linux-target:" + project.getCanonicalPath();
+  String previousShortcuts = options.getString("workspace_shortcuts", null);
+  Map<String,?> oldRecent = recent.getAll();
+  boolean enabled = IdePreference.isEnabled(app);
+  Activity opened = null;
+  Instrumentation.ActivityMonitor monitor = instrumentation.addMonitor(IdeWorkspaceActivity.class.getName(), null, false);
+  try {
+   IdePreference.setEnabled(app, true);
+   assertTrue(options.edit().putString("workspace_shortcuts", "FILES,BUILD").commit());
+   try (ActivityScenario<IdeActivity> scenario = ActivityScenario.launch(new Intent(app, IdeActivity.class))) {
+    welcome(scenario, workspace);
+    await(scenario, a -> clickLabel(a.findViewById(android.R.id.content), app.getString(R.string.ide_new_project), false));
+    onView(withText(R.string.ide_windows_project)).inRoot(isDialog()).perform(click());
+    onView(isAssignableFrom(EditText.class)).inRoot(isDialog()).perform(replaceText(project.getName()), androidx.test.espresso.action.ViewActions.closeSoftKeyboard());
+    onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());
+    opened = instrumentation.waitForMonitorWithTimeout(monitor, 15000);
+    assertNotNull("The template must open as an IDE workspace", opened);
+    assertEquals(IdeProjectCapabilities.WINDOWS_NATIVE, IdeProjectCapabilities.read(project));
+
+    onView(allOf(withContentDescription(R.string.ide_build), isDisplayed())).perform(click());
+    onView(withContentDescription(R.string.ide_build_project)).perform(scrollTo(), click());
+
+    Properties task = new Properties();
+    long deadline = SystemClock.uptimeMillis() + 50000;
+    do {
+     task = jobs.read();
+     if (project.getName().equals(task.getProperty("project")) && !IdeJobStore.active(task)) break;
+     SystemClock.sleep(150);
+    } while (SystemClock.uptimeMillis() < deadline);
+    assertEquals(project.getName(), task.getProperty("project"));
+    assertEquals(jobs.log(task), "succeeded", task.getProperty("state"));
+    assertEquals(IdeLinuxProfile.WINDOWS.type, task.getProperty("linuxProfile"));
+    assertEquals("Win32App", task.getProperty("linuxTarget"));
+    File executable = new File(project, "build/windows-x64/Win32App.exe");
+    try (InputStream input = new FileInputStream(executable)) {
+     assertTrue(new PeExecutableInspector().isWindowsX64Program(input));
+    }
+    assertTrue(new File(project, "build/windows-x64/compile_commands.json").isFile());
+   }
+  } finally {
+   instrumentation.removeMonitor(monitor);
+   if (opened != null) instrumentation.runOnMainSync(opened::finish);
+   if (project.exists()) {
+    IdeBuildService.finishWorkspace(app, project.getName());
+    workspace.deleteProject(project);
+   }
+   assertTrue(options.edit().remove(targetKey).putString("workspace_shortcuts", previousShortcuts).commit());
+   restore(recent, oldRecent);
+   IdePreference.setEnabled(app, enabled);
+  }
+ }
+
  private static void openWizard(ActivityScenario<IdeActivity> scenario,Context app){
   await(scenario,a->clickLabel(a.findViewById(android.R.id.content),app.getString(R.string.ide_new_project),false));
   onView(withText(app.getString(R.string.ide_android_project))).inRoot(isDialog()).perform(click());

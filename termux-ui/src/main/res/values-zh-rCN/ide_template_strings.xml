@@ -16,4 +16,8 @@
     <string name="ide_template_busy">请等待当前操作完成</string>
     <string name="ide_template_exists">工程已存在</string>
     <string name="ide_template_loading">正在准备原版模板引擎…</string>
+    <string name="ide_windows_project">Windows 项目</string>
+    <string name="ide_windows_dependencies">使用 CMake、Ninja 和 LLVM-MinGW 构建 Windows x64 可执行文件。</string>
+    <string name="ide_prepare_windows">安装缺少的 Windows x64 构建工具和 IDE 调试所需的 X11 依赖，可能需要数百 MB 存储空间。</string>
+    <string name="ide_windows_use_wine">请先构建 Windows 可执行文件，再通过 Wine 文件浏览器打开。</string>
 </resources>

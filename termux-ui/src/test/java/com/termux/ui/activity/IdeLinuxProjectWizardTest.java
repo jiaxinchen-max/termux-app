@@ -16,8 +16,8 @@ import static org.junit.Assert.*;
 public class IdeLinuxProjectWizardTest {
     public static class Host extends AppCompatActivity implements IdeLinuxProjectWizard.Listener {
         String type,name;int creates;
-        @Override public void onCreate(Bundle saved){setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);super.onCreate(saved);}
-        @Override public void createLinuxProject(String name,String type){this.name=name;this.type=type;creates++;}
+        @Override public void onCreate(Bundle saved){setTheme(R.style.Theme_TermuxLocalGames_LinuxRun);super.onCreate(saved);}
+        @Override public void createNativeProject(String name,String type){this.name=name;this.type=type;creates++;}
     }
     private View find(View root,String text) {
         if(root instanceof TextView&&text.contentEquals(((TextView)root).getText()))return root;
@@ -62,6 +62,26 @@ public class IdeLinuxProjectWizardTest {
             dialog=(AlertDialog)wizard.requireDialog();assertEquals("Draft",name(dialog.getWindow().getDecorView()).getText().toString());
             assertEquals(0,dialog.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();assertEquals(0,host.creates);
+        }
+    }
+
+    @Test public void windowsWizardCreatesTheWin32X64Template() {
+        try (ActivityController<Host> controller = Robolectric.buildActivity(Host.class).setup()) {
+            Host host = controller.get();
+            IdeLinuxProjectWizard wizard = IdeLinuxProjectWizard.windows();
+            wizard.showNow(host.getSupportFragmentManager(), "windows");
+            AlertDialog dialog = (AlertDialog) wizard.requireDialog();
+            assertEquals(View.GONE, dialog.getButton(AlertDialog.BUTTON_NEGATIVE).getVisibility());
+            name(dialog.getWindow().getDecorView()).setText("Win32 Test");
+            controller.configurationChange();
+            host = controller.get();
+            wizard = (IdeLinuxProjectWizard) host.getSupportFragmentManager().findFragmentByTag("windows");
+            dialog = (AlertDialog) wizard.requireDialog();
+            assertEquals("Win32 Test", name(dialog.getWindow().getDecorView()).getText().toString());
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertEquals("windows-x64", host.type);
+            assertEquals("Win32 Test", host.name);
+            assertEquals(1, host.creates);
         }
     }
 

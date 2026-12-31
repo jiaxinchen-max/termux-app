@@ -163,7 +163,59 @@ prepare_linux_native() {
   check_linux_native "$profile" || return
   if test "$profile" != java-console; then check_debug_tools; fi
 }
+check_windows() {
+  local executable
+  for executable in cmake ninja; do
+    native_tool_ready "$executable" || { echo "Missing or unusable $executable."; return 1; }
+  done
+  if ! native_tool_ready x86_64-w64-mingw32-clang++ && ! native_tool_ready x86_64-w64-mingw32-g++; then
+    echo 'Missing Windows x64 cross compiler. Install the Termux llvm-mingw-w64 package.'
+    return 1
+  fi
+}
+check_windows_debug() {
+  check_windows || return
+  local executable
+  for executable in x86_64-w64-mingw32-clang++ clang python mkfifo; do
+    native_tool_ready "$executable" || { echo "Missing $executable. Prepare the Windows debug tools."; return 1; }
+  done
+  check_x11_development || { echo 'Missing libx11 development files.'; return 1; }
+}
+prepare_windows() {
+  local -a packages=() apt_options
+  local x11_repo=0
+  if ! native_tool_ready cmake; then packages+=(cmake libexpat); fi
+  if ! native_tool_ready ninja; then packages+=(ninja); fi
+  if ! native_tool_ready x86_64-w64-mingw32-clang++; then packages+=(llvm-mingw-w64); fi
+  if ! native_tool_ready clang; then packages+=(clang); fi
+  if ! native_tool_ready python; then packages+=(python); fi
+  if ! native_tool_ready mkfifo; then packages+=(coreutils); fi
+  if ! check_x11_development; then packages+=(libx11); x11_repo=1; fi
+  if [ "${IDE_X_SERVER:-legacy}" = xlorie ] && ! [ -x "$PREFIX/bin/Xlorie" ] &&
+     ! native_tool_ready curl; then packages+=(curl); fi
+  if test "${#packages[@]}" -gt 0; then
+    apt_options=(-o Dpkg::Use-Pty=0 -o APT::Color=0 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update "${apt_options[@]}" -o APT::Update::Error-Mode=any || return
+    if test "$x11_repo" = 1 &&
+       ! test "$(dpkg-query -W -f='${db:Status-Status}' x11-repo 2>/dev/null)" = installed; then
+      apt-get install "${apt_options[@]}" -y --no-remove --no-install-recommends x11-repo || return
+      apt-get update "${apt_options[@]}" -o APT::Update::Error-Mode=any || return
+    fi
+    apt-get install "${apt_options[@]}" -y --no-remove --no-install-recommends "${packages[@]}" || return
+  fi
+  check_windows_debug
+}
 case "$operation" in
+prepare-windows)
+  prepare_windows
+  ;;
+check-windows)
+  check_windows
+  ;;
+check-windows-debug)
+  check_windows_debug
+  ;;
 prepare-linux-native)
   prepare_linux_native "${2:-}"
   ;;

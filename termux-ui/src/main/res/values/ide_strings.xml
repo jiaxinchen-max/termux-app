@@ -148,4 +148,6 @@
     <string name="ide_keys_scheme_name_invalid">Enter a unique name up to 48 characters.</string>
     <string name="ide_keys_soft_keyboard">Use system keyboard in the editor</string>
     <string name="ide_debug_step_help">Step controls become available when the debugger is paused.</string>
+    <string name="ide_wine_debug_runtime_missing">Prepare the Wine 10.0 runtime and its Windows environment in Wine before starting IDE debugging.</string>
+    <string name="ide_debug_wine">Debug with Wine</string>
 </resources>

@@ -109,7 +109,9 @@ final class IdeWorkspaceToolbar extends LinearLayout {
             && this != RUN_PANEL && this != DEBUG_PANEL && this != PRACTICE; }
         boolean supports(IdeProjectCapabilities kind) {
             switch (this) {
-                case RUN: case DEBUG: case STOP: case RUN_PANEL: case DEBUG_PANEL: return kind.linux;
+                case RUN: return kind.linux;
+                case DEBUG: case RUN_PANEL: case DEBUG_PANEL: return kind.usesNativeTasks();
+                case STOP: return kind.usesNativeTasks();
                 case SYNC: case GRADLE_TASKS: case PROJECT_INDEX: return kind.gradle;
                 case GRADLE_VARIANTS: case LAUNCH_APP: case EXPORT_APK: case RUN_LOGS: return kind.android();
                 default: return true;
@@ -236,7 +238,7 @@ final class IdeWorkspaceToolbar extends LinearLayout {
         EnumSet<Action> visible = pinned.clone();
         visible.removeIf(action -> !action.supports(capabilities));
         if (algorithm) visible.add(Action.PRACTICE);
-        if (capabilities.linux) { visible.add(Action.DEBUG_PANEL); visible.add(Action.RUN_PANEL); }
+        if (capabilities.usesNativeTasks()) { visible.add(Action.DEBUG_PANEL); visible.add(Action.RUN_PANEL); }
         if (algorithm) {
             // Keep the notebook visible within the existing eight-tool limit.
             // Spilled tools stay in More; the user's saved pins are unchanged.

@@ -22,6 +22,10 @@ final class IdeNativeCompilationDatabase {
     }
 
     static File explicit(File project, File source) throws IOException {
+        if (IdeLinuxProject.isWindows(project) && in(project, source)) {
+            File windows = database(project, new File(project, IdeLinuxProject.WINDOWS_BUILD + "/compile_commands.json"));
+            if (windows != null) return windows;
+        }
         for (File directory = source.getParentFile(); directory != null && in(project, directory); directory = directory.getParentFile()) {
             for (String path : new String[] {"compile_commands.json", "build/compile_commands.json", "build/termux-native/compile_commands.json"}) {
                 File candidate = database(project, new File(directory, path));

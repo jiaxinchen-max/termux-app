@@ -23,4 +23,8 @@
     <item name="ide_template_min_sdk" type="id"/>
     <item name="ide_template_kts" type="id"/>
     <item name="ide_template_error" type="id"/>
+    <string name="ide_windows_project">Windows project</string>
+    <string name="ide_windows_dependencies">Builds a Windows x64 executable using CMake, Ninja and LLVM-MinGW.</string>
+    <string name="ide_prepare_windows">Installs missing Windows x64 build tools and the X11 dependencies for IDE debugging. This can require several hundred MB of storage.</string>
+    <string name="ide_windows_use_wine">Build the Windows executable, then open it through the Wine file browser.</string>
 </resources>

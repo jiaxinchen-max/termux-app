@@ -29,7 +29,7 @@ public final class IdeDebugSession {
     private final CompletableFuture<Void> stop=new CompletableFuture<>();
     public static final class Snapshot {
         public final String request,phase,message,thread,source,frame;
-        public final boolean active,paused,stopping,ready;
+        public final boolean active,paused,stopping,ready,canPause;
         public final long revision,pause;
         public final int line;
         public final List<String> threads,frames,variables;
@@ -37,6 +37,7 @@ public final class IdeDebugSession {
         private Snapshot(IdeDebugSession s) {
             request=s.request;phase=s.phase;message=s.message;thread=s.thread;source=s.source;frame=s.frame;active=s.active;
             paused=phase.equals("paused");stopping=s.stopRequested;ready=s.configured;revision=s.revision;pause=s.pause;line=s.line;
+            IdeDebugBackend connection=s.backend;canPause=connection==null||connection.canPause();
             threads=new ArrayList<>(s.threads);frames=new ArrayList<>(s.frames);variables=new ArrayList<>(s.variables);bindings=new HashMap<>(s.bindings);
         }
     }
@@ -107,7 +108,7 @@ public final class IdeDebugSession {
             if(backend==null||stopRequested||!configured)return;
             Snapshot now=snapshot();if(!now.active)return;
             switch(command) {
-                case "pause":backend.call(command);break;
+                case "pause":if(now.canPause)backend.call(command);break;
                 case "continue":if(now.paused&&now.pause==s.pause)backend.call(command,Long.toString(s.pause));break;
                 case "step-over":case "step-into":case "step-out":if(now.paused&&now.pause==s.pause)backend.call(command,s.thread,Long.toString(s.pause));break;
                 default:throw new IOException("Unsupported debug action");
@@ -131,10 +132,15 @@ public final class IdeDebugSession {
     }
     private void reload()throws Exception {
         Snapshot s=snapshot();if(!s.paused||backend==null)return;
+        if(backend instanceof IdeWineDbgBackend)synchronizeBreakpoints();
         List<String> t=backend.call("threads"),f=backend.call("stack",s.thread,Long.toString(s.pause)),v;
         try{v=backend.call("locals",s.thread,s.frame,Long.toString(s.pause));}
         catch(Exception absent){v=Arrays.asList("<unavailable>",rootMessage(absent),"","");}
-        synchronized(lock){if(!phase.equals("paused")||pause!=s.pause||!thread.equals(s.thread))return;threads=t;frames=f;variables=v;revision++;}
+        synchronized(lock){if(!phase.equals("paused")||pause!=s.pause||!thread.equals(s.thread))return;
+            threads=t;frames=f;variables=v;
+            if(line<1&&f.size()>=4){source=f.get(2);line=number(f.get(3));}
+            revision++;
+        }
     }
     public CompletableFuture<Void> requestStop() {
         synchronized(lock){if(stopRequested)return stop;stopRequested=true;phase="stopping";source="";line=-1;variables=frames=threads=Collections.emptyList();revision++;}

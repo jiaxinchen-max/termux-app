@@ -16,13 +16,13 @@ import com.termux.ui.ide.IdeAlgorithmTemplate;
 
 /** A small creation wizard; all routing choices precede publishing the project. */
 public final class IdeLinuxProjectWizard extends DialogFragment {
-    public interface Listener {void createLinuxProject(String name,String type) throws Exception;}
+    public interface Listener {void createNativeProject(String name,String type) throws Exception;}
     private boolean submitted;
     private int step;
     private String name="LinuxApp", type="c-console";
     private LinearLayout body;
     private EditText nameField;
-    private boolean algorithm;
+    private boolean algorithm, windows;
 
     public static IdeLinuxProjectWizard algorithm() {
         IdeLinuxProjectWizard wizard = new IdeLinuxProjectWizard();
@@ -31,14 +31,23 @@ public final class IdeLinuxProjectWizard extends DialogFragment {
         wizard.setArguments(arguments);
         return wizard;
     }
+    public static IdeLinuxProjectWizard windows() {
+        IdeLinuxProjectWizard wizard = new IdeLinuxProjectWizard();
+        Bundle arguments = new Bundle();
+        arguments.putBoolean("windows", true);
+        wizard.setArguments(arguments);
+        return wizard;
+    }
     @NonNull @Override public Dialog onCreateDialog(@Nullable Bundle saved) {
         algorithm = getArguments() != null && getArguments().getBoolean("algorithm");
+        windows = getArguments() != null && getArguments().getBoolean("windows");
         if (algorithm) { name = "AlgorithmApp"; type = "algorithm-java"; }
-        if(saved!=null){submitted=saved.getBoolean("submitted");step=saved.getInt("step");name=saved.getString("name","LinuxApp");type=saved.getString("type","c-console");}
+        if (windows) { name = "Win32App"; type = IdeLinuxProfile.WINDOWS.type; step = 3; }
+        if(saved!=null){submitted=saved.getBoolean("submitted");step=saved.getInt("step",step);name=saved.getString("name",name);type=saved.getString("type",type);}
         body=new LinearLayout(requireContext());body.setOrientation(LinearLayout.VERTICAL);
         int pad=Math.round(16*getResources().getDisplayMetrics().density);body.setPadding(pad,pad,pad,pad);
         return new FrostedDialogBuilder(requireContext(),R.style.ThemeOverlay_TermuxLocalGames_Dialog)
-            .setTitle(algorithm ? R.string.ide_algorithm_project : R.string.ide_linux_project).setView(body)
+            .setTitle(windows ? R.string.ide_windows_project : algorithm ? R.string.ide_algorithm_project : R.string.ide_linux_project).setView(body)
             .setNegativeButton(R.string.ide_linux_previous,null).setNeutralButton(android.R.string.cancel,(d,w)->dismiss())
             .setPositiveButton(R.string.ide_linux_create,null).create();
     }
@@ -53,7 +62,7 @@ public final class IdeLinuxProjectWizard extends DialogFragment {
         });
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             if(submitted)return;
-            try {((Listener)requireActivity()).createLinuxProject(name.trim(),type);submitted=true;dismiss();}
+            try {((Listener)requireActivity()).createNativeProject(name.trim(),type);submitted=true;dismiss();}
             catch(Exception error){if(nameField!=null)nameField.setError(error.getMessage());}
         });
         render();
@@ -67,7 +76,7 @@ public final class IdeLinuxProjectWizard extends DialogFragment {
     }
     private void render() {
         body.removeAllViews();nameField=null;AlertDialog dialog=(AlertDialog)requireDialog();
-        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setVisibility(step==0?View.GONE:View.VISIBLE);
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setVisibility(windows||step==0?View.GONE:View.VISIBLE);
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setVisibility(step==3?View.VISIBLE:View.GONE);
         if(step==0) {
             if (algorithm) {
@@ -98,7 +107,7 @@ public final class IdeLinuxProjectWizard extends DialogFragment {
             });
             TextView summary=new TextView(requireContext());
             try {summary.setText(algorithm ? IdeAlgorithmTemplate.summary(type) : IdeLinuxProfile.require(type).summary());
-                IdeHelp.label(summary, getString(algorithm ? R.string.ide_algorithm_summary : type.equals("java-console")
+                IdeHelp.label(summary, getString(windows ? R.string.ide_windows_dependencies : algorithm ? R.string.ide_algorithm_summary : type.equals("java-console")
                 ?R.string.ide_linux_java_dependencies:type.endsWith("-console")?R.string.ide_linux_cmd_dependencies:R.string.ide_linux_dependencies));}
             catch(Exception invalid){throw new IllegalStateException(invalid);}
             body.addView(summary,new LinearLayout.LayoutParams(-1,-2));

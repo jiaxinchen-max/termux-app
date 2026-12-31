@@ -24,8 +24,11 @@ public class IdeDebugUiTest {
     private List<Button> buttons(View view){List<Button> result=new ArrayList<>();if(view instanceof Button)result.add((Button)view);if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++)result.addAll(buttons(((ViewGroup)view).getChildAt(i)));return result;}
     @Test public void compactAccessibleControlsFollowLiveSessionAcrossViewRecreation()throws Exception {
         File root=temporary.newFolder();
-        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class).setup()) {
-            Activity activity=controller.get();activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
+        try(ActivityController<Activity> controller=Robolectric.buildActivity(Activity.class)) {
+            Activity activity=controller.get();
+            activity.setTheme(android.R.style.Theme_Material_NoActionBar);
+            controller.setup();
+            activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
             AtomicInteger launches=new AtomicInteger();
             IdeDebugPanel first=new IdeDebugPanel(activity,root,()->{},(p,l)->{},p->{});activity.setContentView(first);
             List<Button> controls=buttons(first);assertEquals(6,controls.size());for(Button b:controls)assertFalse(b.isEnabled());

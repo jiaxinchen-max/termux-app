@@ -16,7 +16,7 @@ public class IdeDebugStateTest {
     @Rule public TemporaryFolder temp=new TemporaryFolder();
     private File source,root;
     private IdeBreakpointStore store;
-    @Before public void prepare()throws Exception{root=temp.newFolder();source=new File(root,"src/p/build/Main.java");source.getParentFile().mkdirs();Files.write(source.toPath(),"package p.build;\nclass Main {\n int value=7;\n}\n".getBytes("UTF-8"));store=new IdeBreakpointStore(RuntimeEnvironment.getApplication(),root);}
+    @Before public void prepare()throws Exception{root=temp.newFolder().getCanonicalFile();source=new File(root,"src/p/build/Main.java");source.getParentFile().mkdirs();Files.write(source.toPath(),"package p.build;\nclass Main {\n int value=7;\n}\n".getBytes("UTF-8"));store=new IdeBreakpointStore(RuntimeEnvironment.getApplication(),root);}
     private String text()throws Exception{return new String(Files.readAllBytes(source.toPath()),"UTF-8");}
     @After public void close(){IdeDebugSession session=IdeDebugSession.current();if(session!=null&&session.isActive())session.finish(null);}
     @Test public void snapshotDoesNotSkipBuildPackagesAndRejectsChangedDraftsAndOutsidePaths()throws Exception {

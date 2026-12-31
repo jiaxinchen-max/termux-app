@@ -47,6 +47,15 @@ public class PeExecutableInspectorTest {
         }
     }
 
+    @Test public void x64VerificationRequiresAmd64AndPe32Plus() throws Exception {
+        assertTrue(inspector.isWindowsX64Program(new ByteArrayInputStream(windowsProgram(true, 2, 2))));
+        assertFalse(inspector.isWindowsX64Program(new ByteArrayInputStream(windowsProgram(false, 2, 2))));
+        byte[] arm64 = windowsProgram(true, 2, 2);
+        java.nio.ByteBuffer.wrap(arm64).order(java.nio.ByteOrder.LITTLE_ENDIAN).putShort(132, (short) 0xaa64);
+        assertTrue(program(arm64));
+        assertFalse(inspector.isWindowsX64Program(new ByteArrayInputStream(arm64)));
+    }
+
     @Test public void excludesLibrariesDriversEfiAndNonExecutableImages() throws Exception {
         assertFalse(program(windowsProgram(true, 2, 0x2002)));
         assertFalse(program(windowsProgram(true, 1, 0x1002)));

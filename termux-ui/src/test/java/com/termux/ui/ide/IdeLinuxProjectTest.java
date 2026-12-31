@@ -59,6 +59,19 @@ public class IdeLinuxProjectTest {
         write(new File(reply,"index-test.json"),"{\"objects\":[{\"kind\":\"codemodel\",\"version\":{\"major\":2},\"jsonFile\":\"../../outside.json\"}]}");
         assertThrows(IOException.class,()->project.targets());
     }
+    @Test public void windowsTargetSelectsTheExecutableAlongsideItsPdb() throws Exception {
+        write(new File(root, IdeLinuxProject.WINDOWS_MARKER), "{\"version\":1,\"type\":\"windows-x64\"}");
+        project = new IdeLinuxProject(root);
+        targets("Win32App");
+        File target = new File(project.build, ".cmake/api/v1/reply/Win32App.json");
+        JSONObject metadata = new JSONObject(IdeLinuxProject.read(target, 4096));
+        metadata.put("artifacts", new JSONArray()
+            .put(new JSONObject().put("path", "Win32App.exe"))
+            .put(new JSONObject().put("path", "Win32App.pdb")));
+        write(target, metadata.toString());
+        assertEquals(new File(project.build, "Win32App.exe"), project.requireTarget("Win32App", false).executable);
+    }
+
     @Test public void failedConfigureNeverBuildsOrRunsAnOldBinary()throws Exception {
         targets("app");List<List<String>> calls=new ArrayList<>();
         assertThrows(IOException.class,()->IdeLinuxBuild.execute(project,new File("cmake"),"run","app",command->{calls.add(command);return 1;},()->false));
@@ -73,7 +86,7 @@ public class IdeLinuxProjectTest {
         targets("app");List<List<String>> calls=new ArrayList<>();
         IdeLinuxBuild.execute(project,new File("cmake"),"rebuild","app",command->{calls.add(command);return 0;},()->false);
         assertEquals(3,calls.size());assertEquals("clean",calls.get(1).get(4));assertEquals("app",calls.get(2).get(4));
-        assertTrue(calls.get(0).contains(root.getPath()));
+        assertTrue(calls.get(0).contains(project.root.getPath()));
     }
     @Test public void cancellationAfterCleanPreventsTheBuildPhase()throws Exception {
         targets("app");List<List<String>> calls=new ArrayList<>();boolean[] cancelled={false};

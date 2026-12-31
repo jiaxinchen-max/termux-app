@@ -39,6 +39,23 @@ public class IdeLinuxTemplateTest {
         String cmake=new String(Files.readAllBytes(new File(root,"CMakeLists.txt").toPath()),java.nio.charset.StandardCharsets.UTF_8);
         assertTrue(cmake.contains("add_executable(hello main.c)"));assertFalse(cmake.contains("find_package"));
     }
+    @Test public void windowsTemplatePublishesItsOwnProjectKindAndOutputDirectory() throws Exception {
+        IdeWorkspace workspace = new IdeWorkspace(temporary.newFolder("projects"));
+        File root = IdeLinuxTemplate.create(workspace, "Windows app", IdeLinuxProfile.WINDOWS.type,
+            path -> getClass().getClassLoader().getResourceAsStream(path));
+        IdeLinuxProject.validateRoot(root);
+        assertEquals(IdeProjectCapabilities.WINDOWS_NATIVE, IdeProjectCapabilities.read(root));
+        assertTrue(IdeLinuxProject.isNative(root));
+        assertFalse(IdeLinuxProject.isLinux(root));
+        assertFalse(new File(root, IdeLinuxProject.MARKER).exists());
+        IdeLinuxProject project = new IdeLinuxProject(root);
+        assertEquals(IdeLinuxProfile.WINDOWS, project.profile);
+        assertEquals(new File(root, "build/windows-x64"), project.build);
+        assertTrue(new File(root, "cmake/windows-x64.cmake").isFile());
+        assertTrue(new File(root, "main.cpp").isFile());
+        assertThrows(IOException.class, () -> IdeLinuxBuild.execute(project, new File("/cmake"),
+            "run", null, command -> { throw new AssertionError("Windows target reached the native runner"); }, () -> false));
+    }
     @Test public void failedRecipePublishesNothingAndCleansStaging()throws Exception {
         IdeWorkspace workspace=new IdeWorkspace(temporary.newFolder("projects"));
         assertThrows(IOException.class,()->IdeLinuxTemplate.create(workspace,"Broken","gtk3",path->{throw new IOException("missing asset");}));

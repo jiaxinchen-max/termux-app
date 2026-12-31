@@ -8,20 +8,30 @@ import org.json.*;
 /** Versioned Termux-native project identity and CMake's actual executable targets. */
 public final class IdeLinuxProject {
     public static final String MARKER = ".termux-ide-linux.json";
+    static final String WINDOWS_MARKER = ".termux-ide-windows.json";
+    static final String WINDOWS_BUILD = "build/windows-x64";
     public final File root, build;
     public final String framework;
     public final IdeLinuxProfile profile;
     public IdeLinuxProject(File directory) throws Exception { this(directory,false); }
     public IdeLinuxProject(File directory,boolean debug) throws Exception {
         root = directory.getCanonicalFile();
-        if (!root.isDirectory()) throw new IOException("Linux project root is missing.");
+        if (!root.isDirectory()) throw new IOException("Project root is missing.");
         File marker = new File(root, MARKER);
-        if (marker.exists()) {
+        if (isWindows(root)) {
+            JSONObject value = json(inside(root, new File(root, WINDOWS_MARKER)));
+            if (marker.exists() || value.getInt("version") != 1 || !IdeLinuxProfile.WINDOWS.type.equals(value.getString("type")))
+                throw new IOException("Invalid Windows project configuration.");
+            profile = IdeLinuxProfile.WINDOWS;
+            framework = profile.framework;
+        } else if (marker.exists()) {
             JSONObject value = json(inside(root, marker));
             if (!"termux-native".equals(value.getString("environment"))) throw new IOException("Unsupported Linux environment.");
             int version=value.getInt("version");
             if(version==2) {
-                profile=IdeLinuxProfile.require(value.getString("type"));framework=profile.framework;
+                profile=IdeLinuxProfile.require(value.getString("type"));
+                if (profile == IdeLinuxProfile.WINDOWS) throw new IOException("Windows projects require a Windows project configuration.");
+                framework=profile.framework;
             } else if(version==1) {
                 framework=value.getString("framework");
                 if(!Arrays.asList("gtk3","qt6","console").contains(framework))throw new IOException("Unsupported Linux framework.");
@@ -33,18 +43,30 @@ public final class IdeLinuxProject {
                 if(!inside(root,new File(root,file)).isFile())throw new IOException("Java application project is missing "+file+".");
         } else if(!inside(root,new File(root,"CMakeLists.txt")).isFile())
             throw new IOException("Select a CMake project root containing CMakeLists.txt.");
-        build=inside(root,new File(root,profile==IdeLinuxProfile.JAVA?(debug?"build/termux-debug-java":"build"):(debug?"build/termux-debug":"build/termux-native")));
+        String output;
+        switch (profile) {
+            case WINDOWS: output = debug ? "build/windows-x64-debug" : WINDOWS_BUILD; break;
+            case JAVA: output = debug ? "build/termux-debug-java" : "build"; break;
+            default: output = debug ? "build/termux-debug" : "build/termux-native"; break;
+        }
+        build = inside(root, new File(root, output));
+    }
+    public static boolean isWindows(File project) {
+        return project != null && new File(project, WINDOWS_MARKER).exists();
+    }
+    public static boolean isNative(File project) {
+        return isWindows(project) || isLinux(project);
     }
     public static boolean isLinux(File project) {
-        return project != null && (new File(project, MARKER).exists()
+        return project != null && !isWindows(project) && (new File(project, MARKER).exists()
             || new File(project, "CMakeLists.txt").isFile() && !new File(project, "gradlew").isFile()
                 && !new File(project, "settings.gradle").isFile() && !new File(project, "settings.gradle.kts").isFile());
     }
     public static void validateRoot(File project) throws Exception {
-        if (isLinux(project)) { new IdeLinuxProject(project); return; }
+        if (isNative(project)) { new IdeLinuxProject(project); return; }
         if (!new File(project, "gradlew").isFile() || !(new File(project, "settings.gradle").isFile()
                 || new File(project, "settings.gradle.kts").isFile()))
-            throw new IOException("Select an Android Gradle or Linux CMake project root.");
+            throw new IOException("Select an Android, Linux or Windows project root.");
     }
     public static final class Target {
         public final String name;
@@ -118,18 +140,25 @@ public final class IdeLinuxProject {
             if (name.isEmpty()) throw new TargetException(TargetProblem.INVALID_NAME);
             validateTarget(name);
             JSONArray artifacts = target.optJSONArray("artifacts");
-            if (artifacts == null || artifacts.length() != 1) continue;
-            String path = artifacts.getJSONObject(0).getString("path");
-            File binary = new File(path);
-            binary = inside(build, binary.isAbsolute() ? binary : new File(build, path));
-            if (result.put(name, new Target(name, binary)) != null) throw new IOException("Duplicate CMake target.");
+            if (artifacts == null || (profile != IdeLinuxProfile.WINDOWS && artifacts.length() != 1)) continue;
+            File binary = null;
+            for (int j = 0; j < artifacts.length(); j++) {
+                String path = artifacts.getJSONObject(j).getString("path");
+                // The Windows codemodel can list a PDB alongside the executable.
+                if (profile == IdeLinuxProfile.WINDOWS && !path.toLowerCase(Locale.ROOT).endsWith(".exe")) continue;
+                if (binary != null) throw new IOException("CMake target contains multiple executables.");
+                File candidate = new File(path);
+                binary = inside(build, candidate.isAbsolute() ? candidate : new File(build, path));
+            }
+            if (binary != null && result.put(name, new Target(name, binary)) != null)
+                throw new IOException("Duplicate CMake target.");
         }
         return new ArrayList<>(result.values());
     }
     public Target requireTarget(String name, boolean runnable) throws Exception {
         validateTarget(name);
         Target target = selectTarget(name, targets());
-        if (runnable && (!target.executable.isFile() || !target.executable.canExecute()))
+        if (runnable && (!target.executable.isFile() || (profile != IdeLinuxProfile.WINDOWS && !target.executable.canExecute())))
             throw new IOException("The selected build produced no executable.");
         return target;
     }

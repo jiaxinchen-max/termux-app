@@ -38,7 +38,8 @@ public final class IdeAgentEnvironment {
     }
     public static Map<String,String> environment(Context context,File project,IdeToolchain tools)throws Exception {
         Map<String,String> values=tools.environment(context);
-        if(IdeLinuxProject.isLinux(project))IdeProjectCapabilities.LINUX_NATIVE.configureEnvironment(values);
+        if (IdeLinuxProject.isWindows(project)) IdeProjectCapabilities.WINDOWS_NATIVE.configureEnvironment(values);
+        else if(IdeLinuxProject.isLinux(project))IdeProjectCapabilities.LINUX_NATIVE.configureEnvironment(values);
         return values;
     }
     public static String snapshot(Context context,File project,IdeToolchain tools,Map<String,String> actual)throws Exception {
@@ -47,14 +48,18 @@ public final class IdeAgentEnvironment {
             .append(System.getProperty("os.arch")).append(Process.is64Bit()?" / 64-bit":" / 32-bit").append('\n');
         text.append("项目目录：").append(project.getCanonicalPath()).append('\n');
         String kind="未识别；先检查工程构建文件";
-        if(IdeLinuxProject.isLinux(project)) {
+        if (IdeLinuxProject.isWindows(project)) kind="Windows x64 / C++ Win32 · CMake / LLVM-MinGW";
+        else if(IdeLinuxProject.isLinux(project)) {
             try{kind="Linux / Termux · "+new IdeLinuxProject(project).profile.summary();}
             catch(Exception incomplete){kind="Linux / Termux（工程配置不完整，先检查构建文件和 .termux-ide-linux.json）";}
         }
         else if(new File(project,"settings.gradle").isFile()||new File(project,"settings.gradle.kts").isFile())kind="Gradle（是否为 Android 以插件和模块配置为准）";
         if(new File(project,".termux-ide-algorithm.json").isFile())kind="Algorithm · "+kind;
         text.append("工程类型：").append(kind).append('\n');
-        text.append("图形呈现：IDE Run 将 GTK/Qt 程序嵌入 IDE 底部「程序」面板，运行会展开该面板；X11 窗口桥接服务于这个内置视图，无需 Android 悬浮窗权限。\n");
+        if (IdeLinuxProject.isWindows(project))
+            text.append("Windows 构建：用 ide_build 构建，产物位于 build/windows-x64；请从 Wine 文件浏览器打开生成的 .exe。\n");
+        else
+            text.append("图形呈现：IDE Run 将 GTK/Qt 程序嵌入 IDE 底部「程序」面板，运行会展开该面板；X11 窗口桥接服务于这个内置视图，无需 Android 悬浮窗权限。\n");
         // This explicit allowlist must not grow into a dump of environment variables or credentials.
         for(String name:Arrays.asList("HOME","PREFIX","TMPDIR","JAVA_HOME","ANDROID_HOME","ANDROID_SDK_ROOT","IDE_AAPT2","GRADLE_USER_HOME","PATH"))
             text.append(name).append('=').append(actual.getOrDefault(name,"<未设置>")).append('\n');
@@ -63,7 +68,7 @@ public final class IdeAgentEnvironment {
         text.append("IDE 选择的 Gradle 选项：");for(IdeGradlePreferences.Option option:IdeGradlePreferences.Option.values())if(gradle.enabled(option))text.append(option.label()).append(' ');text.append('\n');
         text.append("工具可执行文件存在性（未执行版本/动态库检查）：\n");
         for(String name:Arrays.asList("java","javac"))appendTool(text,new File(tools.javaHome,"bin/"+name));
-        for(String name:Arrays.asList("bash","aapt2","clang","clang++","clangd","cmake","ninja","python3","pkg-config","git","ssh","ctags","termux-x11","Xlorie"))appendTool(text,new File(tools.prefix,"bin/"+name));
+        for(String name:Arrays.asList("bash","aapt2","clang","clang++","clangd","cmake","ninja","x86_64-w64-mingw32-clang++","python3","pkg-config","git","ssh","ctags","termux-x11","Xlorie"))appendTool(text,new File(tools.prefix,"bin/"+name));
         text.append("SDK 目录清单（未验证兼容性）：\n");
         for(String name:Arrays.asList("platforms","sources","build-tools","ndk")) {
             File folder=new File(tools.sdk,name);String[] installed=folder.list((parent,entry)->new File(parent,entry).isDirectory());

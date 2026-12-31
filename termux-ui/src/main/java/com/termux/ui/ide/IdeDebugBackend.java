@@ -6,5 +6,6 @@ import java.util.*;
 public interface IdeDebugBackend extends AutoCloseable {
     interface Listener { void event(String name,List<String> arguments); }
     List<String> call(String method,String... arguments) throws Exception;
+    default boolean canPause() { return true; }
     @Override void close();
 }

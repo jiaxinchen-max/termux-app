@@ -62,10 +62,11 @@ public final class IdeAgentIdeTools {
         if(!project.equals(new IdeWorkspace(new File(context.getFilesDir(),"home/projects")).project(project.getName()).getCanonicalFile()))throw new IOException("IDE 工具仅作用于当前工作区工程");
         switch(tool){
             case "ide_status":{
-                Properties current=jobs.read();JSONObject out=new JSONObject().put("project",project.getName()).put("linux",IdeLinuxProject.isLinux(project))
+                Properties current=jobs.read();JSONObject out=new JSONObject().put("project",project.getName())
+                    .put("linux",IdeLinuxProject.isLinux(project)).put("windows",IdeLinuxProject.isWindows(project))
                     .put("busy",IdeJobStore.active(current)).put("job",job(task(null))).put("debug",debug());
-                if(IdeLinuxProject.isLinux(project))try{IdeLinuxProject linux=new IdeLinuxProject(project);JSONArray targets=new JSONArray();for(IdeLinuxProject.Target target:linux.targets())targets.put(target.name);out.put("targets",targets).put("profile",linux.profile.type);}catch(Exception missing){out.put("targets_message","先构建以生成目标模型");}
-                if(!IdeLinuxProject.isLinux(project))try{
+                if(IdeLinuxProject.isNative(project))try{IdeLinuxProject nativeProject=new IdeLinuxProject(project);out.put("profile",nativeProject.profile.type);JSONArray targets=new JSONArray();for(IdeLinuxProject.Target target:nativeProject.targets())targets.put(target.name);out.put("targets",targets);}catch(Exception missing){out.put("targets_message","先构建以生成目标模型");}
+                else try{
                     JSONObject model=new IdeProjectModelStore(context.getFilesDir()).readForLanguage(project,new IdeToolchain(context).identity());IdeGradleTargets targets=new IdeGradleTargets(model);JSONArray tasks=new JSONArray(),apps=new JSONArray();
                     for(IdeGradleTargets.Task t:targets.tasks)if(tasks.length()<300)tasks.put(t.path);
                     for(IdeLaunchTargets.Target t:new IdeLaunchTargets(model).applications)apps.put(new JSONObject().put("module",t.module).put("application_id",t.applicationId).put("variant",t.variant));
@@ -74,7 +75,7 @@ public final class IdeAgentIdeTools {
                 return out;
             }
             case "ide_logs":{
-                if("runtime".equals(args.optString("source"))&&!IdeLinuxProject.isLinux(project)){
+                if("runtime".equals(args.optString("source"))&&!IdeLinuxProject.isNative(project)){
                     IdeRunLogs.Snapshot logs=IdeRunLogs.snapshot(args.optString("filter",""),2);
                     JSONObject model=new IdeProjectModelStore(context.getFilesDir()).readForLanguage(project,new IdeToolchain(context).identity());boolean belongs=false;
                     for(IdeLaunchTargets.Target application:new IdeLaunchTargets(model).applications)if(application.applicationId.equals(logs.applicationId))belongs=true;
@@ -100,7 +101,7 @@ public final class IdeAgentIdeTools {
             case "ide_build":return build(args,cancelled);
             case "ide_screenshot":case "ide_input":{
                 workspace();Properties p=task(null);
-                if(!IdeLinuxProject.isLinux(project)||!IdeJobStore.active(p)||!p.containsKey("linuxRequest")||!Arrays.asList("running","debugging").contains(p.getProperty("linuxPhase")))
+                if(!IdeLinuxProject.isNative(project)||!IdeJobStore.active(p)||!p.containsKey("linuxRequest")||!Arrays.asList("running","debugging").contains(p.getProperty("linuxPhase")))
                     return new IdeGuiToolError("no_active_gui_task","当前工程没有活动的内置图形运行任务","先 ide_status / ide_logs 检查任务和退出状态；不支持操作其他应用或系统屏幕").rejected().put("job",job(p));
                 int edge=args.optInt("max_edge",0);if(args.has("max_edge")&&(edge<256||edge>1600))
                     return new IdeGuiToolError("invalid_capture_size","截图边长范围为 256–1600","修正 max_edge").rejected();
@@ -130,6 +131,7 @@ public final class IdeAgentIdeTools {
                     return present("install",new JSONObject().put("path",apk.getPath())).get(15,TimeUnit.SECONDS);
                 }
                 if(!"start".equals(action))throw new IOException("未知运行操作");
+                if(IdeLinuxProject.isWindows(project))throw new IOException("请先构建 Windows 可执行文件，再通过 Wine 文件浏览器打开。");
                 if(!IdeLinuxProject.isLinux(project))return present("launch",args).get(15,TimeUnit.SECONDS);
                 if(IdeJobStore.active(jobs.read()))throw new IOException("已有 IDE 任务运行，请先查询状态");
                 if(IdePractice.isAlgorithm(project)&&args.has("path"))IdePractice.selectSource(project,checked(args.getString("path")));
@@ -143,8 +145,8 @@ public final class IdeAgentIdeTools {
         workspace();if(IdeJobStore.active(jobs.read()))throw new IOException("已有 IDE 任务运行，请使用 ide_wait 或明确停止");
         String action=args.optString("action","build"),request=UUID.randomUUID().toString();
         pending.add(request);if(stopped)IdeBuildService.cancelAgentRequest(context,request);String target=args.optString("target",null);if(target!=null&&(target.length()>200||!target.matches("[A-Za-z0-9_.:+-]+")))throw new IOException("目标名无效");
-        if(IdeLinuxProject.isLinux(project)){
-            if(!Arrays.asList("build","clean","configure","prepare","check").contains(action))throw new IOException("Linux 支持 build/clean/configure/prepare/check；测试可用 IDE 运行或明确的命令");
+        if(IdeLinuxProject.isNative(project)){
+            if(!Arrays.asList("build","clean","configure","prepare","check").contains(action))throw new IOException("此项目支持 build/clean/configure/prepare/check");
             IdeBuildService.startAgent(context,"linux",project.getName(),null,"prepare".equals(action)?"prepare-native":"check".equals(action)?"check-native":action,target,0,request);
         }else if("sync".equals(action))IdeBuildService.startAgent(context,"sync",project.getName(),null,null,null,0,request);
         else{
@@ -182,7 +184,7 @@ public final class IdeAgentIdeTools {
     private JSONObject control(JSONObject args,BooleanSupplier cancelled)throws Exception{
         workspace();String action=args.optString("action","status");if("status".equals(action))return debug().put("job",job(task(null)));
         if("start".equals(action)){
-            if(!IdeLinuxProject.isLinux(project))throw new IOException("当前 IDE 调试后端支持 Linux Java/C/C++，尚不支持 Android 应用调试");
+            if(!IdeLinuxProject.isNative(project))throw new IOException("当前 IDE 调试后端支持 Linux Java/C/C++ 和 Windows C++ 项目");
             if(IdeJobStore.active(jobs.read()))throw new IOException("已有 IDE 任务运行");
             String request=present("debug",args).get(15,TimeUnit.SECONDS).getString("request");return acknowledge(request,true,cancelled);
         }
@@ -205,7 +207,9 @@ public final class IdeAgentIdeTools {
         else if("thread".equals(action)){if(!before.paused)throw new IOException("调试尚未暂停");session.thread(args.getString("thread"));}
         else{
             if(!Arrays.asList("pause","continue","step-over","step-into","step-out").contains(action))throw new IOException("未知调试操作");
-            if(!before.ready||!"pause".equals(action)&&!before.paused)throw new IOException("调试器未就绪或未暂停");session.control(action);
+            if(!before.ready||!"pause".equals(action)&&!before.paused)throw new IOException("调试器未就绪或未暂停");
+            if("pause".equals(action)&&!before.canPause)throw new IOException("当前调试后端不支持运行中暂停");
+            session.control(action);
         }
         long until=android.os.SystemClock.elapsedRealtime()+1500;while(session.snapshot().revision==before.revision&&android.os.SystemClock.elapsedRealtime()<until&&!cancelled.getAsBoolean())Thread.sleep(50);
         return debug().put("command_submitted",true);

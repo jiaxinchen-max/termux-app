@@ -3,6 +3,7 @@ package com.termux.ui.ide;
 import android.content.Context;
 import android.os.*;
 import com.termux.ui.components.DownloadControl;
+import com.termux.ui.wine.service.NativePrefixAssets;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -42,8 +43,15 @@ final class IdeDebugTask {
         }
         StringBuilder snapshot=new StringBuilder();files.forEach((path,hash)->snapshot.append(path).append('\0').append(hash).append('\n'));return IdeBreakpointStore.hash(snapshot.toString());
     }
-    private static void unchanged(IdeLinuxProject project,IdeDebugSources sources,File executable,boolean java,String digest)throws Exception {
-        if(!sources.fingerprint().equals(IdeDebugSources.capture(project.root).fingerprint())||!digest.equals(artifact(executable,java)))throw new IOException("Source or debug artifact changed during setup. Save and debug again.");
+    private static String artifact(IdeLinuxProject project, File executable)throws Exception {
+        if(project.profile!=IdeLinuxProfile.WINDOWS)return artifact(executable,project.profile==IdeLinuxProfile.JAVA);
+        String name=executable.getName();
+        File symbols=IdeLinuxProject.inside(project.build,new File(executable.getParentFile(),name.substring(0,name.length()-4)+".pdb"));
+        if(!symbols.isFile())throw new IOException("The Windows Debug build did not produce "+symbols.getName());
+        return IdeBreakpointStore.hash(digest(executable)+digest(symbols));
+    }
+    private static void unchanged(IdeLinuxProject project,IdeDebugSources sources,File executable,String digest)throws Exception {
+        if(!sources.fingerprint().equals(IdeDebugSources.capture(project.root).fingerprint())||!digest.equals(artifact(project,executable)))throw new IOException("Source or debug artifact changed during setup. Save and debug again.");
     }
     interface Ready { void ready() throws Exception; }
     static int linux(Context context,IdeLinuxProject project,IdeToolchain tools,String request,File directory,
@@ -51,11 +59,13 @@ final class IdeDebugTask {
                      BooleanSupplier cancelled,Runnable terminalStarted,Ready programReady)throws Exception {
         if(!sources.fingerprint().equals(IdeDebugSources.capture(project.root).fingerprint()))throw new IOException("Source changed during debug build. Save and debug again.");
         boolean java=project.profile==IdeLinuxProfile.JAVA;
-        for(String tool:java?Arrays.asList("mkfifo","bash"):Arrays.asList("mkfifo","gdb","bash"))
+        boolean wine=project.profile==IdeLinuxProfile.WINDOWS;
+        List<String> required=java?Arrays.asList("mkfifo","bash"):wine?Arrays.asList("mkfifo","bash","python"):Arrays.asList("mkfifo","gdb","bash");
+        for(String tool:required)
             if(!new File(tools.prefix,"bin/"+tool).canExecute())throw new IOException("Debug requires Termux "+tool+". Prepare the matching tools first.");
         File executable=project.requireTarget(target.name,true).executable;
         if(java&&!IdeLinuxProject.read(executable,1024*1024).contains("JAVA_OPTS"))throw new IOException("The application launcher does not support target-only JVM debug options.");
-        String artifactDigest=artifact(executable,java);
+        String artifactDigest=artifact(project,executable);
         Properties snapshot=new Properties();snapshot.setProperty("executable",executable.getCanonicalPath());snapshot.setProperty("source",sources.fingerprint());snapshot.setProperty("artifact",artifactDigest);
         try(OutputStream out=new FileOutputStream(new File(directory,"debug-snapshot.properties"))){snapshot.store(out,null);}
         File helper=null;
@@ -68,8 +78,21 @@ final class IdeDebugTask {
         }
         if(runner.run(Arrays.asList(new File(tools.prefix,"bin/mkfifo").getPath(),"-m","600",new File(directory,"debug.events").getPath(),new File(directory,"debug.commands").getPath()))!=0)
             throw new IOException("Cannot create private debug channels");
-        File program=new File(directory,"debug-program.sh");copy(context,"ide/debug-program.sh",program);
+        String launcher=wine?"wine-debug.sh":"debug-program.sh";
+        File program=new File(directory,launcher);copy(context,"ide/"+launcher,program);
         if(!program.setExecutable(true,true))throw new IOException("Cannot prepare debugger launcher");
+        File wineAssets=null;
+        String wineIdentity=null;
+        if(wine) {
+            try {
+                wineAssets=NativePrefixAssets.requireInstalled(context,"glibc_wine_10.0");
+                wineIdentity=NativePrefixAssets.bundleSha256(context,"glibc_wine_10.0");
+            } catch(IOException missing) {
+                throw new IOException(context.getString(com.termux.ui.R.string.ide_wine_debug_runtime_missing),missing);
+            }
+            for(String asset:Arrays.asList("restore_wine_prefix.py","wine_font_registry.py","zink_runtime.sh","native_runtime_components.sh"))
+                copy(context,"local-games/"+asset,new File(directory,asset));
+        }
         if(project.profile.graphics) {
             File source=new File(directory,"linux-window.c");copy(context,"ide/linux-window.c",source);
             if(runner.run(Arrays.asList(new File(tools.prefix,"bin/clang").getPath(),"-std=c11","-O2",source.getPath(),"-lX11","-o",new File(directory,"linux-window").getPath()))!=0)
@@ -81,12 +104,22 @@ final class IdeDebugTask {
         Exception failure=null;
         try {
             debug.phase("connecting","");
-            IdeDebugBackend backend=java?new IdeJdiBackend(directory,ended::isDone,debug::event):new IdeGdbBackend(directory,ended::isDone,debug::event);
+            IdeDebugBackend backend=java?new IdeJdiBackend(directory,ended::isDone,debug::event)
+                :wine?new IdeWineDbgBackend(directory,ended::isDone,debug::event):new IdeGdbBackend(directory,ended::isDone,debug::event);
             debug.backend(backend);
             Map<String,String> env=new HashMap<>(tools.environment(context));
             env.put("IDE_JOB_DIR",directory.getPath());env.put("TERM","xterm-256color");env.put("PREFIX",tools.prefix.getPath());
             env.put("IDE_DEBUG_KIND",java?"java":"native");env.put("IDE_DEBUG_EXECUTABLE",executable.getPath());
             if(helper!=null)env.put("IDE_DEBUG_HELPER",helper.getPath());
+            if(wine) {
+                IdeProjectCapabilities.WINDOWS_NATIVE.configureEnvironment(env);
+                Path drive=context.getFilesDir().getCanonicalFile().toPath();
+                Path executablePath=executable.toPath();
+                if(!executablePath.startsWith(drive))throw new IOException("Windows debug executable is outside the Wine project drive.");
+                env.put("IDE_WINE_TARGET",drive.relativize(executablePath).toString());
+                env.put("IDE_WINE_PREFIX_ASSETS",wineAssets.getPath());
+                env.put("IDE_WINE_PREFIX_IDENTITY",wineIdentity);
+            }
             env.remove("JAVA_TOOL_OPTIONS");env.remove("JDK_JAVA_OPTIONS");env.remove("_JAVA_OPTIONS");
             env.put("IDE_LINUX_DISPLAY",IdeLinuxWindow.DEFAULT_SIZE);
             env.put("IDE_X_SERVER",com.termux.ui.runtime.XServerBackendSelection.read(new com.termux.ui.data.GameStoragePaths(context.getFilesDir())).getStorageValue());
@@ -94,7 +127,7 @@ final class IdeDebugTask {
             if(!project.profile.graphics){env.remove("DISPLAY");env.remove("WAYLAND_DISPLAY");}
             List<String> programArgs=new ArrayList<>(Arrays.asList(new File(tools.prefix,"bin/bash").getPath()));
             if(project.profile.graphics)programArgs.add(new File(directory,"linux-run.sh").getPath());programArgs.add(program.getPath());
-            if(!java)programArgs.add(0,"--debug-tty");
+            if(!java&&!wine)programArgs.add(0,"--debug-tty");
             List<String> command=IdeSupervisor.command(context,directory,programArgs);
             CompletableFuture<IdeLinuxConsole.Session> started=new CompletableFuture<>();
             new Handler(Looper.getMainLooper()).post(()->{
@@ -106,12 +139,17 @@ final class IdeDebugTask {
             IdeLinuxConsole.Session console=started.get(5,TimeUnit.SECONDS);
             if(java) {
                 int port=port(console,cancelled);backend.call("attach",Integer.toString(port),"waiting");
-                long epoch=debug.awaitEntry();unchanged(project,sources,executable,java,artifactDigest);debug.synchronizeBreakpoints();backend.call("continue",Long.toString(epoch));
+                long epoch=debug.awaitEntry();unchanged(project,sources,executable,artifactDigest);debug.synchronizeBreakpoints();backend.call("continue",Long.toString(epoch));
+            } else if(wine) {
+                backend.call("attach");
+                unchanged(project,sources,executable,artifactDigest);
+                debug.synchronizeBreakpoints();
+                backend.call("start");
             } else {
                 File tty=new File(directory,"debug.tty");waitFile(tty,ended,cancelled,45);
                 String device=IdeLinuxProject.read(tty,256).trim();
                 if(!device.matches("/dev/pts/[0-9]+"))throw new IOException("Invalid inferior PTY");
-                backend.call("attach",executable.getPath(),device);unchanged(project,sources,executable,java,artifactDigest);debug.synchronizeBreakpoints();backend.call("start");
+                backend.call("attach",executable.getPath(),device);unchanged(project,sources,executable,artifactDigest);debug.synchronizeBreakpoints();backend.call("start");
             }
             debug.ready();programReady.ready();
             for(;;) {
@@ -127,6 +165,10 @@ final class IdeDebugTask {
         }catch(Exception error){
             failure=error;
             File diagnostic=new File(directory,"debug-agent.log");
+            if(ended.isDone()&&!ended.isCompletedExceptionally()) {
+                IdeLinuxConsole.Result result=ended.getNow(null);
+                if(result!=null)try{IdeLinuxConsole.save(directory,result.output);}catch(IOException ignored){}
+            }
             if(diagnostic.isFile()&&diagnostic.length()>0&&diagnostic.length()<=65536){
                 String detail=IdeLinuxProject.read(diagnostic,65536).trim();
                 if(!detail.isEmpty()){failure=new IOException(error.getMessage()+"\n"+detail,error);throw failure;}

@@ -143,4 +143,6 @@
     <string name="ide_keys_scheme_name_invalid">请输入未使用的名称，最多 48 个字符。</string>
     <string name="ide_keys_soft_keyboard">在编辑器中使用系统软键盘</string>
     <string name="ide_debug_step_help">调试器暂停后可使用单步跳过、单步进入和单步跳出。</string>
+    <string name="ide_wine_debug_runtime_missing">请先在 Wine 中准备 Wine 10.0 运行时及其 Windows 环境，再启动 IDE 调试。</string>
+    <string name="ide_debug_wine">使用 Wine 调试</string>
 </resources>

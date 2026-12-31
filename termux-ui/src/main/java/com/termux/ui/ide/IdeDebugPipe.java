@@ -20,13 +20,18 @@ final class IdeDebugPipe implements AutoCloseable {
     private final FileInputStream input;
     final OutputStream output;
     private final boolean framed;
+    private final byte[] delimiter;
     private final Receiver receiver;
     private final BooleanSupplier ended;
     private final java.util.function.Consumer<Exception> failure;
     private final AtomicBoolean closed=new AtomicBoolean();
     private final Thread reader;
     IdeDebugPipe(File directory,boolean framed,Receiver receiver,BooleanSupplier ended,java.util.function.Consumer<Exception> failure)throws IOException {
+        this(directory, framed, "\n", receiver, ended, failure);
+    }
+    IdeDebugPipe(File directory,boolean framed,String delimiter,Receiver receiver,BooleanSupplier ended,java.util.function.Consumer<Exception> failure)throws IOException {
         this.framed=framed;this.receiver=receiver;this.ended=ended;this.failure=failure;
+        this.delimiter=delimiter.getBytes(StandardCharsets.US_ASCII);
         readFile=new RandomAccessFile(new File(directory,"debug.events"),"rw");
         try {
             // Linux O_CLOEXEC has the same UAPI value on the supported ABIs. The
@@ -71,9 +76,9 @@ final class IdeDebugPipe implements AutoCloseable {
                         if(all.length-offset-4<wanted)break;
                         receiver.record(Arrays.copyOfRange(all,offset,offset+4+wanted));offset+=4+wanted;
                     } else {
-                        int end=offset;while(end<all.length&&all[end]!='\n')end++;
-                        if(end==all.length)break;
-                        receiver.record(Arrays.copyOfRange(all,offset,end));offset=end+1;
+                        int end=findDelimiter(all,offset);
+                        if(end<0)break;
+                        receiver.record(Arrays.copyOfRange(all,offset,end));offset=end+delimiter.length;
                     }
                 }
                 pending.reset();pending.write(all,offset,all.length-offset);
@@ -81,6 +86,15 @@ final class IdeDebugPipe implements AutoCloseable {
             if(!closed.get())failure.accept(new EOFException("Debug process ended"));
         }catch(InterruptedException interrupted){Thread.currentThread().interrupt();}
         catch(Exception error){if(!closed.get())failure.accept(error);}
+    }
+    private int findDelimiter(byte[] bytes,int start) {
+        for(int i=start;i<=bytes.length-delimiter.length;i++) {
+            if(delimiter.length>1&&i!=start&&bytes[i-1]!='\n')continue;
+            int j=0;
+            while(j<delimiter.length&&bytes[i+j]==delimiter[j])j++;
+            if(j==delimiter.length)return i;
+        }
+        return -1;
     }
     void text(String line)throws IOException {
         synchronized(output){output.write((line+"\n").getBytes(StandardCharsets.UTF_8));output.flush();}

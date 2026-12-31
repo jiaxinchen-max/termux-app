@@ -192,7 +192,9 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
     }
 
     private void showError(Exception error) {
-        initializing=false;active=false;refreshStop();status.setText(error.getMessage()==null?error.getClass().getSimpleName():error.getMessage());
+        String message=error.getMessage()==null?error.getClass().getSimpleName():error.getMessage();
+        initializing=false;active=false;refreshStop();status.setText(message);
+        if(!visible)Toast.makeText(getContext(),message,Toast.LENGTH_LONG).show();
         unbindDisplay();
     }
 

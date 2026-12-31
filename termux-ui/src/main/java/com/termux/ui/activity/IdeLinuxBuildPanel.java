@@ -54,18 +54,21 @@ final class IdeLinuxBuildPanel extends ScrollView {
         });
         IdeHelp.label(title, project.profile.summary());
         body.addView(selector);
-        String[] commands = {"configure","clean","make","build","rebuild","run","stop"};
+        String[] commands = {"configure","clean","make","build","rebuild","run","debug","stop"};
         int[] names = {R.string.ide_linux_configure,R.string.ide_clean_project,R.string.ide_make_project,
-            R.string.ide_build_project,R.string.ide_rebuild_project,R.string.ide_linux_run,R.string.ide_linux_stop};
+            R.string.ide_build_project,R.string.ide_rebuild_project,R.string.ide_linux_run,R.string.ide_debug_wine,R.string.ide_linux_stop};
         for (int i=0;i<commands.length;i++) {
             final String command=commands[i];
             if("configure".equals(command)&&project.profile==IdeLinuxProfile.JAVA)continue;
+            if("run".equals(command)&&project.profile==IdeLinuxProfile.WINDOWS)continue;
+            if("debug".equals(command)&&project.profile!=IdeLinuxProfile.WINDOWS)continue;
             LinearLayout row = new LinearLayout(context); row.setGravity(Gravity.CENTER_VERTICAL);
             TextView label = new TextView(context); label.setText(names[i]); label.setTextSize(13);
             label.setTextColor(androidx.core.content.ContextCompat.getColor(context,R.color.local_games_on_surface));
             label.setPadding(dp(12),dp(8),0,dp(8));
             row.addView(label,new LinearLayout.LayoutParams(0,-2,1));
-            Button run=IdeWorkspaceToolbar.iconButton(context,names[i],"stop".equals(command)?R.drawable.ide_ic_close:R.drawable.local_games_ic_play);
+            int icon="stop".equals(command)?R.drawable.ide_ic_close:"debug".equals(command)?R.drawable.ide_ic_debug:R.drawable.local_games_ic_play;
+            Button run=IdeWorkspaceToolbar.iconButton(context,names[i],icon);
             run.setOnClickListener(view -> {
                 int position=selector.getSelectedItemPosition();
                 if (targetFailure != null && !Arrays.asList("configure","clean","stop").contains(command)) {

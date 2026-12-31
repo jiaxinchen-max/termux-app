@@ -40,7 +40,7 @@ public final class IdeDebugSources {
         return result;
     }
     public static boolean supported(String name){return name.matches(".+\\.(java|c|cc|cpp|cxx|h|hh|hpp|hxx)");}
-    private static boolean buildInput(String name){return name.equals(".termux-ide-linux.json")||name.equals("CMakeLists.txt")||name.equals("gradle.properties")||name.endsWith(".gradle")||name.endsWith(".gradle.kts")||name.endsWith(".cmake")||name.endsWith(".ui")||name.endsWith(".xml")||name.endsWith(".kt");}
+    private static boolean buildInput(String name){return name.equals(IdeLinuxProject.MARKER)||name.equals(IdeLinuxProject.WINDOWS_MARKER)||name.equals("CMakeLists.txt")||name.equals("gradle.properties")||name.endsWith(".gradle")||name.endsWith(".gradle.kts")||name.endsWith(".cmake")||name.endsWith(".ui")||name.endsWith(".xml")||name.endsWith(".kt");}
     public String key(String relative,boolean java)throws IOException {
         if(!hashes.containsKey(relative))throw new IOException("Source is not in debug snapshot");
         if(!java)return new File(root,relative).getCanonicalPath();
