@@ -89,8 +89,16 @@ public final class UiAgent implements Application.ActivityLifecycleCallbacks,Sha
             themed.applyOverrideConfiguration(config);context=themed;UiThemePreference.applyPalette(context);
             decor=(ViewGroup)activity.getWindow().getDecorView();root=new FrameLayout(context);root.setId(R.id.ui_agent_overlay);root.setClipChildren(false);decor.addView(root,new ViewGroup.LayoutParams(-1,-1));
             robot=new ImageButton(context);robot.setId(R.id.ui_agent_robot);robot.setContentDescription(context.getString(R.string.ui_agent_title));androidx.appcompat.widget.TooltipCompat.setTooltipText(robot,context.getString(R.string.ui_agent_hint));
-            robot.setImageResource(R.drawable.ui_agent_robot);robot.setImageTintList(android.content.res.ColorStateList.valueOf(color(R.color.ide_agent_send_foreground)));robot.setPadding(dp(10),dp(10),dp(10),dp(10));
-            GradientDrawable surface=new GradientDrawable();surface.setShape(GradientDrawable.OVAL);surface.setColor(color(R.color.ide_agent_send_surface));robot.setBackground(surface);robot.setElevation(dp(5));root.addView(robot,new FrameLayout.LayoutParams(dp(46),dp(46)));
+            robot.setImageResource(R.drawable.ui_agent_icon);
+            robot.setImageTintList(android.content.res.ColorStateList.valueOf(color(R.color.local_games_on_surface)));
+            robot.setPadding(dp(10),dp(10),dp(10),dp(10));
+            GradientDrawable surface=new GradientDrawable();
+            surface.setShape(GradientDrawable.OVAL);
+            surface.setColor(color(R.color.local_games_surface));
+            surface.setStroke(dp(1),color(R.color.local_games_outline));
+            robot.setBackground(surface);
+            robot.setElevation(dp(1));
+            root.addView(robot,new FrameLayout.LayoutParams(dp(46),dp(46)));
             robot.setOnClickListener(v->open());robot.setOnTouchListener((v,e)->{
                 if(e.getActionMasked()==MotionEvent.ACTION_DOWN){downX=e.getRawX();downY=e.getRawY();startX=robot.getX();startY=robot.getY();dragged=false;return true;}
                 if(e.getActionMasked()==MotionEvent.ACTION_MOVE){if(Math.hypot(e.getRawX()-downX,e.getRawY()-downY)>ViewConfiguration.get(context).getScaledTouchSlop())dragged=true;if(dragged){robot.setX(clamp(startX+e.getRawX()-downX,0,root.getWidth()-robot.getWidth()));robot.setY(clamp(startY+e.getRawY()-downY,robotTop(),robotBottom()));}return true;}
