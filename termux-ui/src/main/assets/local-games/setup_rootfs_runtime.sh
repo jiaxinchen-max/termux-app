@@ -470,11 +470,19 @@ case " $PROOT_BINDING_ROLES " in *' VIRGL_CLIENT '*|*' ZINK '*)
     mkdir -p "$ROOTFS_CANONICAL/opt/games-runtime/diagnostics"
     ;;
 esac
+ensure_virgl_host_dependencies() {
+    for dependency in "$@"; do
+        if [ "$("$PREFIX/bin/dpkg-query" -W -f='${db:Status-Status}' "$dependency" 2>/dev/null)" != installed ]; then
+            DEBIAN_FRONTEND=noninteractive "$PREFIX/bin/pkg" install -y --no-remove \
+                -o Dpkg::Use-Pty=0 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$@"
+            return
+        fi
+    done
+}
 case " $PROOT_BINDING_ROLES " in *' VIRGL_CLIENT '*)
     progress '==> Checking VirGL client diagnostics and native dependencies'
-    DEBIAN_FRONTEND=noninteractive "$PREFIX/bin/pkg" install -y --no-remove \
-        -o Dpkg::Use-Pty=0 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
-        libdrm libglvnd mesa libepoxy libx11 >> "$LOG_PATH" 2>&1 || fail virgl_host_dependencies_failed 70
+    ensure_virgl_host_dependencies libdrm libglvnd mesa libepoxy libx11 >> "$LOG_PATH" 2>&1 ||
+        fail virgl_host_dependencies_failed 70
     (
         proot_probe_client_dependencies "$ROOTFS_CANONICAL" "$GL_DIAGNOSTICS"
     ) >> "$LOG_PATH" 2>&1 &
@@ -519,11 +527,11 @@ TURNIP_BINDINGS
     ;;
 esac
 resolve_rootfs_translator
+MAINTENANCE_DISPLAY=:9
 # Bundled Hangover/Wine/Proton prefixes only copy files, without a maintenance X server.
 # Unbundled custom runtimes still need a display for their initializer.
 if ! prebuilt_prefix_supported; then
     command -v termux-x11 >/dev/null 2>&1 || fail rootfs_prefix_warmup_display_missing 70
-    MAINTENANCE_DISPLAY=:9
     termux-x11 "$MAINTENANCE_DISPLAY" >> "$LOG_PATH" 2>&1 &
     WARMUP_DISPLAY_PID=$!
 fi
@@ -536,6 +544,22 @@ preparation_record="$PREFIX_PATH/.games-runtime/preparation-recipe"
 [ ! -L "$preparation_record" ] && [ ! -L "$preparation_record.tmp" ] || fail rootfs_prefix_path_invalid 70
 printf '%s\n' "$RECIPE_SHA256" > "$preparation_record.tmp" &&
     mv "$preparation_record.tmp" "$preparation_record" || fail rootfs_preparation_record_failed 70
+WINE_PREPARATION_DIR=$(dirname "$PREFIX_WARMUP_SCRIPT")
+. "$WINE_PREPARATION_DIR/wine_prefix_preparation.sh"
+. "$WINE_PREPARATION_DIR/proot_prefix_resources.sh"
+. "$WINE_PREPARATION_DIR/proot_dxvk_runtime.sh"
+. "$WINE_PREPARATION_DIR/opengl_runtime.sh"
+. "$WINE_PREPARATION_DIR/controller_runtime.sh"
+DX_WRAPPER=$(wine_options_field "$SPEC_PATH.wine-options" dx) ||
+    fail wine_configuration_prepare_required 70
+case "$DX_WRAPPER" in ''|*[!A-Za-z0-9._-]*) fail wine_configuration_prepare_required 70 ;; esac
+progress '==> Applying the saved Wine settings'
+wine_options_tool apply "$PREFIX_PATH" "$SPEC_PATH.wine-options" ||
+    fail wine_configuration_apply_failed 70
+proot_dx_resources prepare || fail wine_dx_preparation_failed 70
+proot_controller_resources prepare || fail controller_runtime_install_failed 70
+wine_options_publish "$PREFIX_PATH" "$CONTAINER_ID" "$SPEC_PATH.wine-options" ||
+    fail wine_configuration_publish_failed 70
 [ -z "$WARMUP_DISPLAY_PID" ] || kill "$WARMUP_DISPLAY_PID" 2>/dev/null || true
 WARMUP_DISPLAY_PID=
 

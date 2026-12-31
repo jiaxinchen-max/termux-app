@@ -183,6 +183,16 @@
                         android:textAllCaps="false"
                         android:textColor="@color/local_games_error"
                         android:visibility="gone" />
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:id="@+id/game_session_common_help"
+                        style="?attr/borderlessButtonStyle"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:contentDescription="@string/local_games_help"
+                        android:focusable="true"
+                        android:scaleType="center"
+                        android:visibility="gone"
+                        app:srcCompat="@drawable/local_games_ic_help" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/game_session_close_drawer"
                         style="@style/Widget.MaterialComponents.Button.TextButton"
@@ -208,13 +218,7 @@
                         android:id="@+id/game_session_panel_operation"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical">
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/local_game_session_input_summary"
-                            android:textColor="@color/local_games_on_surface_secondary" />
-                    </LinearLayout>
+                        android:orientation="vertical" />
 
                     <LinearLayout
                         android:id="@+id/game_session_panel_settings"

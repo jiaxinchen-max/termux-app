@@ -1143,6 +1143,7 @@ public class GameEditorActionsTest {
             assertNull(options.getEditSource().get("xinputEnabled"));
             ((View) field(options, "saveFab")).performClick();
             assertNull(options.getProfileForSave());
+            assertEquals("ADVANCED", field(options, "page").toString());
             chooseInputApi(options, false);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
             controller.recreate();
@@ -1234,11 +1235,14 @@ public class GameEditorActionsTest {
 
     private void chooseInputApi(GameRuntimeOptionsView options, boolean enabled) throws Exception {
         while (!"ROOT".equals(field(options, "page").toString())) options.navigateBack();
-        clickText(options, options.getContext().getString(R.string.local_game_runtime_menu_libraries));
+        clickText(options, options.getContext().getString(R.string.local_game_runtime_menu_advanced));
         assertNotNull(options.findViewWithTag("field-error:xinputEnabled"));
-        clickText(options, options.getContext().getString(R.string.local_game_runtime_enable_xinput));
+        assertNull(findText(options, options.getContext().getString(R.string.local_game_runtime_enable_dinput)));
+        String label = options.getContext().getString(R.string.local_game_runtime_enable_xinput);
+        clickText(options, label);
         clickText(options, options.getContext().getString(enabled
             ? R.string.local_game_runtime_common_on : R.string.local_game_runtime_common_off));
+        assertNull(findText(options, label));
         options.navigateBack();
     }
 

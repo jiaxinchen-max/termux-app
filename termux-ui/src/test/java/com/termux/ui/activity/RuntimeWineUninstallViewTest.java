@@ -1,7 +1,6 @@
 package com.termux.ui.activity;
 
 import android.app.Dialog;
-import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
@@ -14,15 +13,15 @@ import com.termux.ui.components.index.ComponentDescriptor;
 import com.termux.ui.domain.ComponentTask;
 import com.termux.ui.domain.CustomRuntimeComponent;
 import com.termux.ui.wine.domain.GameRuntimeBackendType;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.TimeUnit;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import org.junit.*;
 import org.junit.runner.RunWith;
 import org.robolectric.*;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.*;
 import org.robolectric.shadows.ShadowDialog;
-import org.robolectric.shadows.ShadowPopupMenu;
 import org.robolectric.util.ReflectionHelpers;
 import static org.junit.Assert.*;
 
@@ -30,21 +29,19 @@ import static org.junit.Assert.*;
 public class RuntimeWineUninstallViewTest {
     private ActivityController<RuntimeComponentVersionsActivity> controller;
     private RuntimeComponentVersionsActivity activity;
+    private RuntimeComponentVersionsView browser;
     private Class rowType;
 
-    @Before public void setup() throws Exception {
+    private void openBrowser(CustomRuntimeComponent.Kind kind, GameRuntimeBackendType backend) throws Exception {
         LocalGames.install(context -> new LocalGamesHost() { public boolean isRuntimeAvailable() { return true; } });
         android.content.Context context = RuntimeEnvironment.getApplication();
         controller = Robolectric.buildActivity(RuntimeComponentVersionsActivity.class,
-            RuntimeComponentVersionsActivity.createManageIntent(context, CustomRuntimeComponent.Kind.WINE,
-                GameRuntimeBackendType.GLIBC_TERMUX_BOX));
+            RuntimeComponentVersionsActivity.createManageIntent(context, kind, backend));
         activity = controller.get();
         activity.setTheme(R.style.Theme_TermuxLocalGames_DayNight_NoActionBar);
-        controller.setup().visible();
-        ExecutorService io = ReflectionHelpers.getField(activity, "ioExecutor");
-        io.submit(() -> { }).get(5, TimeUnit.SECONDS);
-        Shadows.shadowOf(Looper.getMainLooper()).idle();
-        rowType = Class.forName(RuntimeComponentVersionsActivity.class.getName() + "$Row");
+        controller.create().start().visible();
+        browser = ReflectionHelpers.getField(activity, "browser");
+        rowType = Class.forName(RuntimeComponentVersionsView.class.getName() + "$Row");
     }
     @After public void close() { if (controller != null) controller.close(); }
 
@@ -56,8 +53,9 @@ public class RuntimeWineUninstallViewTest {
     }
 
     @Test public void uninstallConfirmsCDriveDeletionWithoutAKeepDataSwitchAndCancelDoesNotDispatch() throws Exception {
+        openBrowser(CustomRuntimeComponent.Kind.WINE, GameRuntimeBackendType.GLIBC_TERMUX_BOX);
         while (Shadows.shadowOf(RuntimeEnvironment.getApplication()).getNextStartedService() != null) { }
-        ReflectionHelpers.callInstanceMethod(activity, "uninstall", ReflectionHelpers.ClassParameter.from(rowType, row("glibc_wine_10.0", true)));
+        ReflectionHelpers.callInstanceMethod(browser, "uninstall", ReflectionHelpers.ClassParameter.from(rowType, row("glibc_wine_10.0", true)));
         AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
         assertTrue(dialog.isShowing());
         assertEquals(activity.getString(R.string.component_uninstall_wine_confirm, "Wine test"),
@@ -68,21 +66,63 @@ public class RuntimeWineUninstallViewTest {
     }
 
     @Test public void unavailableWineStillOffersUninstallForResidualFiles() throws Exception {
-        View anchor = new View(activity); activity.addContentView(anchor, new ViewGroup.LayoutParams(40, 40));
-        ReflectionHelpers.callInstanceMethod(activity, "showActions", ReflectionHelpers.ClassParameter.from(View.class, anchor),
-            ReflectionHelpers.ClassParameter.from(rowType, row("glibc_wine_10.0", false)));
-        android.widget.PopupMenu popup = ShadowPopupMenu.getLatestPopupMenu();
-        assertNotNull(popup.getMenu().findItem(1));
-        assertNotNull(popup.getMenu().findItem(3));
+        openBrowser(CustomRuntimeComponent.Kind.WINE, GameRuntimeBackendType.GLIBC_TERMUX_BOX);
+        openDetails(row("glibc_wine_10.0", false), false);
+        assertActions(R.string.component_actions_uninstall, R.string.local_games_component_install);
     }
 
     @Test public void builtInHangoverOffersDataCleanupWithoutAnEngineReinstall() throws Exception {
-        View anchor = new View(activity); activity.addContentView(anchor, new ViewGroup.LayoutParams(40, 40));
-        ReflectionHelpers.callInstanceMethod(activity, "showActions", ReflectionHelpers.ClassParameter.from(View.class, anchor),
-            ReflectionHelpers.ClassParameter.from(rowType, row("rootfs_hangover_11.16", true)));
-        android.widget.PopupMenu popup = ShadowPopupMenu.getLatestPopupMenu();
-        assertEquals(activity.getString(R.string.component_actions_clear_wine_data), popup.getMenu().findItem(1).getTitle());
-        assertNull(popup.getMenu().findItem(2)); assertNull(popup.getMenu().findItem(3));
+        openBrowser(CustomRuntimeComponent.Kind.WINE, GameRuntimeBackendType.ROOTFS_PROOT);
+        openDetails(row(RuntimeComponentVersions.PREINSTALLED_HANGOVER, true), true);
+        assertActions(R.string.component_actions_clear_wine_data);
+    }
+
+    @Test public void componentDetailsRefreshInstallActionWithoutAStatusRow() throws Exception {
+        openBrowser(CustomRuntimeComponent.Kind.DXVK, GameRuntimeBackendType.GLIBC_TERMUX_BOX);
+        String id = "shared-dxvk-3.2.1";
+        Object missing = row(id, false);
+        openDetails(missing, false);
+        assertActions(R.string.local_games_component_install);
+
+        render(row(id, true), true);
+        assertActions(R.string.component_actions_uninstall, R.string.local_games_component_reinstall);
+
+        render(missing, false);
+        assertActions(R.string.local_games_component_install);
+    }
+
+    private void openDetails(Object row, boolean installed) {
+        render(row, installed);
+        ReflectionHelpers.callInstanceMethod(browser, "openOperations", ReflectionHelpers.ClassParameter.from(rowType, row));
+    }
+
+    private void render(Object row, boolean installed) {
+        List<?> versions = Collections.singletonList(row);
+        List<?> empty = Collections.emptyList();
+        ReflectionHelpers.callInstanceMethod(browser, "render",
+            ReflectionHelpers.ClassParameter.from(List.class, installed ? versions : empty),
+            ReflectionHelpers.ClassParameter.from(List.class, installed ? empty : versions));
+    }
+
+    private void assertActions(int... labels) {
+        ViewGroup content = ReflectionHelpers.getField(browser, "content");
+        List<String> actual = new ArrayList<>();
+        for (int i = 0; i < content.getChildCount(); i++) {
+            View action = content.getChildAt(i);
+            assertTrue(action.isClickable());
+            collectText(action, actual);
+        }
+        List<String> expected = new ArrayList<>();
+        for (int label : labels) expected.add(activity.getString(label));
+        assertEquals(expected, actual);
+    }
+
+    private void collectText(View view, List<String> text) {
+        if (view instanceof TextView) text.add(((TextView) view).getText().toString());
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) collectText(group.getChildAt(i), text);
+        }
     }
 
     private boolean hasCheckbox(View view) {

@@ -1,5 +1,6 @@
 OPENGL_SERVER_OWNED=0
 OPENGL_LOCK_OWNED=0
+OPENGL_SOCKET_ID=
 # Shared vtest lifecycle. Never export GLIBC paths into Android host tools.
 opengl_is_client() {
     case "$1" in mesa-virgl-24.0.0-devel|mesa-virgl-22.1.7|mesa-virgl-19.1.8|mesa-virgl-18.3.0-devel) return 0 ;; *) return 1 ;; esac
@@ -28,6 +29,12 @@ opengl_copy_dll_pair() {
     done
 }
 
+opengl_owner() {
+    LD_PRELOAD= LD_LIBRARY_PATH="$TERMUX_FILES_DIR/usr/lib" python3 \
+        "${GAMES_RUNTIME_SCRIPT_DIR:-$(dirname "$0")}/virgl_socket_owner.py" \
+        "$1" "$TERMUX_FILES_DIR/usr/tmp" "$$" "$OPENGL_SOCKET_ID"
+}
+
 opengl_stop_server() {
     if [ "${OPENGL_SERVER_OWNED:-0}" = 1 ]; then
         # The shell has not reaped this child; its PID cannot have been recycled.
@@ -38,15 +45,12 @@ opengl_stop_server() {
         done
         kill -KILL "$OPENGL_SERVER_PID" 2>/dev/null || true
         wait "$OPENGL_SERVER_PID" 2>/dev/null || true
-        rm -f "$OPENGL_SOCKET"
         OPENGL_SERVER_OWNED=0
     fi
     if [ "${OPENGL_LOCK_OWNED:-0}" = 1 ]; then
-        if [ "$(cat "$OPENGL_LOCK/pid" 2>/dev/null)" = "$$" ]; then
-            rm -f "$OPENGL_LOCK/pid"
-            rmdir "$OPENGL_LOCK" 2>/dev/null || true
-        fi
+        opengl_owner release >> "$OPENGL_LOG" 2>&1 || true
         OPENGL_LOCK_OWNED=0
+        OPENGL_SOCKET_ID=
     fi
 }
 
@@ -57,15 +61,16 @@ opengl_start_server() {
     OPENGL_SOCKET="$TERMUX_FILES_DIR/usr/tmp/.virgl_test"
     OPENGL_LOCK="$TERMUX_FILES_DIR/usr/tmp/.games-vtest.lock"
     mkdir -p "$TERMUX_FILES_DIR/usr/tmp" || return 1
-    # A socket without our lock may belong to another application. Never remove it.
-    [ ! -e "$OPENGL_SOCKET" ] && [ ! -L "$OPENGL_SOCKET" ] || {
-        opengl_error "virgl_socket_busy:$OPENGL_SOCKET; stop the existing graphics session"; return 1;
-    }
-    mkdir "$OPENGL_LOCK" 2>/dev/null || {
-        opengl_error "virgl_session_busy:$OPENGL_LOCK; stop the existing graphics session"; return 1;
-    }
+    if ogl_claim=$(opengl_owner claim 2>&1); then
+        [ -z "$ogl_claim" ] || printf '%s\n' "$ogl_claim" >> "$OPENGL_LOG"
+    else
+        case $? in
+            2) opengl_error "virgl_socket_busy:$ogl_claim" ;;
+            *) opengl_error "virgl_session_busy:$ogl_claim" ;;
+        esac
+        return 1
+    fi
     OPENGL_LOCK_OWNED=1
-    printf '%s\n' "$$" > "$OPENGL_LOCK/pid" || { opengl_stop_server; return 1; }
     case "$ogl_host" in
         virglrenderer-host-1.3.0-3|virglrenderer-host-1.1.1-5|virglrenderer-host-1.1.0-19)
             ogl_root="$TERMUX_FILES_DIR/usr/opt/virglrenderer/$ogl_host"
@@ -92,7 +97,10 @@ opengl_start_server() {
         kill -0 "$OPENGL_SERVER_PID" 2>/dev/null || {
             opengl_stop_server; opengl_error "virgl_server_exited; see $OPENGL_LOG (host EGL/library dependencies)"; return 1;
         }
-        [ ! -S "$OPENGL_SOCKET" ] || return 0
+        if [ -S "$OPENGL_SOCKET" ]; then
+            if OPENGL_SOCKET_ID=$(opengl_owner identify); then return 0; fi
+            opengl_stop_server; opengl_error "virgl_socket_busy:unable to verify the new endpoint"; return 1
+        fi
         sleep 1; ogl_wait=$((ogl_wait + 1))
     done
     opengl_stop_server; opengl_error "virgl_socket_timeout; see $OPENGL_LOG"; return 1

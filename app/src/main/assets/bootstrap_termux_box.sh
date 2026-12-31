@@ -64,7 +64,6 @@ if [ -f "$TERMUX_BOX_RUN_DIR/glibc-wine.lock/pid" ]; then
 fi
 : "${NATIVE_PREFIX_IDENTITY:?native_prefix_identity_required}"
 : "${NATIVE_PREFIX_BUNDLE_SHA256:?native_prefix_bundle_required}"
-: "${NATIVE_PREFIX_ASSETS:?native_prefix_resource_required}"
 : "${NATIVE_PREFIX_PREPARATION_IDENTITY:?native_prefix_preparation_identity_required}"
 if [ -f "$WINEPREFIX/.games-runtime/prepared-identity" ]; then
     [ "$(cat "$WINEPREFIX/.games-runtime/wine-dlls")" = "$TERMUX_BOX_WINE_PACKAGE" ] ||
@@ -72,6 +71,7 @@ if [ -f "$WINEPREFIX/.games-runtime/prepared-identity" ]; then
         echo 'ERROR: native_prefix_wine_package_mismatch'; exit 1;
     }
 else
+    : "${NATIVE_PREFIX_ASSETS:?native_prefix_resource_required}"
     [ -x "$PREFIX/bin/python" ] || { echo 'ERROR: native_prefix_restore_runtime_missing'; exit 1; }
     unset LD_PRELOAD
     "$PREFIX/bin/python" "$SCRIPT_DIR/restore_wine_prefix.py" \
@@ -86,10 +86,8 @@ else
     RESTORE_PID=
     [ "$status" -eq 0 ] || exit "$status"
 fi
-# These selections add only graphics/DirectX files, never initialize a Wine prefix.
-apply_native_graphics_component || exit 1
-apply_native_dx_component || exit 1
 ensure_games_wine_fonts || exit 1
+sh "$SCRIPT_DIR/start_termux_box_game.sh" "$CONTAINER_CONF" || exit 1
 printf '%s\n' "$TERMUX_BOX_WINE_PACKAGE" > "$WINEPREFIX/.termux-box-wine-package"
 touch "$WINEPREFIX/.termux-box-bootstrap-done"
 # Data identity is immutable. Only the independent script completion receipt changes.

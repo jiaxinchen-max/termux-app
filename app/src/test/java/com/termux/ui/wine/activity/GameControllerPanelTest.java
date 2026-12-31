@@ -2,6 +2,7 @@ package com.termux.ui.wine.activity;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.os.Looper;
 import androidx.appcompat.app.AppCompatActivity;
 import com.termux.ui.data.GameStoragePaths;
@@ -18,6 +19,8 @@ import java.util.Collections;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.termux.ui.R;
@@ -53,6 +56,8 @@ public class GameControllerPanelTest {
         int apiApplications;
         @Implementation protected void initialize(Context context) {}
         @Implementation protected void bind(AppCompatActivity activity, String resolution, X11SessionView.Listener listener) {}
+        @Implementation protected void onHostPause() {}
+        @Implementation protected void unbind() {}
         @Implementation protected boolean applyInputProfile(String selection) {
             liveSelection = selection;
             profileId = GameInputProfileChoices.profileIdOf(selection);
@@ -68,6 +73,48 @@ public class GameControllerPanelTest {
                 ReflectionHelpers.ClassParameter.from(int.class, 3),
                 ReflectionHelpers.ClassParameter.from(String.class, "Test layout"),
                 ReflectionHelpers.ClassParameter.from(boolean.class, false)));
+        }
+    }
+
+    @Test @Config(sdk = 30, qualifiers = "zh-rCN-w320dp-h520dp-port")
+    public void commonHelpFloatsOutsideSettingsAndClosesWithNavigation() throws Exception {
+        try (ActivityController<GameSessionActivity> host = newHost()) {
+            new Fixture(host);
+            GameSessionActivity activity = host.get();
+            ActivityGameSessionBinding binding = ReflectionHelpers.getField(activity, "binding");
+            activity.onBackPressed();
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(250, TimeUnit.MILLISECONDS);
+            View help = binding.gameSessionCommonHelp;
+            String summary = activity.getString(R.string.local_game_session_input_summary);
+            assertNull(find(binding.gameSessionPanelOperation, summary));
+            assertNotNull(find(binding.gameSessionPanelOperation,
+                activity.getString(R.string.local_game_controller)));
+            assertTrue(help.isShown());
+            assertTrue(help.isFocusable());
+            assertTrue(help.performClick());
+            PopupWindow popup = ReflectionHelpers.getField(activity, "commonHelpPopup");
+            assertTrue(popup.isShowing());
+            assertTrue(popup.isOutsideTouchable());
+            assertTrue(popup.getWidth() <= binding.getRoot().getWidth());
+            ScrollView content = (ScrollView) popup.getContentView();
+            assertEquals(summary, ((TextView) content.getChildAt(0)).getText().toString());
+
+            activity.onBackPressed();
+            assertFalse(popup.isShowing());
+            assertTrue(help.isShown());
+            help.performClick();
+            binding.gameSessionCategorySettings.performClick();
+            assertNull(ReflectionHelpers.getField(activity, "commonHelpPopup"));
+            assertEquals(View.GONE, help.getVisibility());
+
+            binding.gameSessionCategoryOperation.performClick();
+            help.performClick();
+            Configuration landscape = new Configuration(activity.getResources().getConfiguration());
+            landscape.orientation = Configuration.ORIENTATION_LANDSCAPE;
+            activity.onConfigurationChanged(landscape);
+            assertNull(ReflectionHelpers.getField(activity, "commonHelpPopup"));
+            clickRow(binding.gameSessionPanelOperation, activity.getString(R.string.local_game_controller));
+            assertEquals(View.GONE, help.getVisibility());
         }
     }
 

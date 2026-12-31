@@ -85,14 +85,34 @@ zink_run_client sh -ec '[ "$GALLIUM_DRIVER" = zink ] && [ -z "${BOX64_LIBGL+x}" 
   args=(self.root/'argv').read_text().splitlines()
   self.assertIn(str(self.version/'lib')+f':/opt/games-runtime/{self.id}/lib',args)
   self.assertIn('/lib/ld-linux-aarch64.so.1',args);self.assertEqual('--list',args[-2])
- def test_hangover_registry_operations_execute_native_wine_not_empty_guest_argument(self):
-  source=(ASSETS/'start_rootfs_game.sh').read_text()
-  function='run_rootfs_wine() {'+source.split('run_rootfs_wine() {',1)[1].split('\n}',1)[0]+'\n}\n'
-  for translator,command,wine,expected in [
-   ('hangover','/usr/bin/wine','','/usr/bin/wine\nreg\nadd\n'),
-   ('box64','/opt/box64/bin/box64','/opt/wine/bin/wine64','/opt/box64/bin/box64\n/opt/wine/bin/wine64\nreg\nadd\n')]:
-   body=function+f'RUNTIME_TRANSLATOR={translator}\nGUEST_COMMAND={command}\nGUEST_WINE={wine}\n'
-   body+="run_game_session() { printf '%s\\n' \"$@\"; }\nrun_rootfs_wine reg add\n"
-   result=subprocess.run(['sh','-c',body],text=True,capture_output=True,timeout=5)
-   self.assertEqual(0,result.returncode,result.stderr);self.assertEqual(expected,result.stdout)
+ def test_save_applies_wine_settings_before_the_proot_launch_check(self):
+  setup = (ASSETS / 'setup_rootfs_runtime.sh').read_text()
+  launcher = (ASSETS / 'start_rootfs_game.sh').read_text()
+  self.assertLess(setup.index('wine_options_tool apply'), setup.index('wine_options_publish'))
+  self.assertLess(launcher.index('wine_options_tool check'), launcher.index('emit RUNNING STARTING_DISPLAY'))
+  self.assertNotIn(' reg import ', launcher)
+ def test_installed_virgl_host_packages_skip_package_manager(self):
+  source = (ASSETS / 'setup_rootfs_runtime.sh').read_text()
+  name = 'ensure_virgl_host_dependencies() {'
+  function = name + source.split(name, 1)[1].split('\n}', 1)[0] + '\n}\n'
+  prefix = self.root / 'host'
+  commands = prefix / 'bin'
+  commands.mkdir(parents=True)
+  query = commands / 'dpkg-query'
+  query.write_text('#!/bin/sh\nprintf "%s" "${TEST_ANSWER:-installed}"\n')
+  query.chmod(0o700)
+  installer = commands / 'pkg'
+  installer.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+  installer.chmod(0o700)
+  script = function + '\nensure_virgl_host_dependencies libdrm libglvnd mesa libepoxy libx11\n'
+  result = subprocess.run(['sh', '-c', script], env={**os.environ, 'PREFIX': str(prefix)},
+                          text=True, capture_output=True, timeout=5)
+  self.assertEqual(0, result.returncode, result.stderr)
+  self.assertEqual('', result.stdout)
+  missing = subprocess.run(['sh', '-c', script],
+                           env={**os.environ, 'PREFIX': str(prefix), 'TEST_ANSWER': 'missing'},
+                           text=True, capture_output=True, timeout=5)
+  self.assertEqual(0, missing.returncode, missing.stderr)
+  self.assertIn('install', missing.stdout.splitlines())
+  self.assertIn('libglvnd', missing.stdout.splitlines())
 if __name__=='__main__':unittest.main()

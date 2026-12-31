@@ -1,0 +1,11 @@
+schema: review_findings_v1
+change_id: add-custom-wine-dll-overrides
+review_type: Implementation
+reviewer: DirectSelfReview
+result: APPROVED
+findings: []
+verification:
+  - 配置只存入当前游戏，容器创建和解析均隔离自定义 DLL 键。
+  - 校验和合并按标准化名称处理，自定义规则仅替换同名 DLL，不修改组内其他模块。
+  - Native 和 PRoot 使用同一合并脚本，Hangover 控制器纯原生模式由编辑、配置与启动校验拒绝。
+  - UI 支持新增、修改、取消、删除，重建编辑页后按大写无后缀回显。

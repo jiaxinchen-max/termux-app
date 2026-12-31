@@ -1,0 +1,8 @@
+schema: review_findings_v1
+change_id: prepare-wine-settings-before-launch
+review_type: planning
+review_method: direct_self_review
+status: APPROVED
+scope: 规划完整性及当前源码边界审查，等待用户确认。
+findings: []
+unresolved_must_fix: 0

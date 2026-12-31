@@ -8,6 +8,7 @@ import com.termux.ui.domain.CustomRuntimeComponent;
 import com.termux.ui.wine.domain.GameContainer;
 import com.termux.ui.wine.domain.RuntimeProfile;
 import com.termux.ui.wine.domain.RuntimeTranslator;
+import com.termux.ui.wine.domain.WineDllOverrides;
 
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -41,6 +42,8 @@ public final class GameContainerProfileResolver {
         if (!GameContainer.DEFAULT_ID.equals(container.getId())) {
             environment.putAll(container.getEnvironment());
         }
+        // A shared container cannot supply DLL choices to a different game.
+        environment.remove(WineDllOverrides.KEY);
         environment.putAll(gameProfile.getEnvironment());
         // This program-level choice must agree with the editor, including legacy defaults.
         environment.remove(RuntimeProfile.VIRTUAL_DESKTOP_ENV);
@@ -51,6 +54,7 @@ public final class GameContainerProfileResolver {
         // container-creation time and would otherwise go stale the moment the profile's "Wine
         // package" picker changes without the game being re-imported.
         RuntimeTranslator translator = resolveTranslator(gameProfile.getWinePackage(), paths);
+        WineDllOverrides.validate(environment.get(WineDllOverrides.KEY), translator == RuntimeTranslator.HANGOVER);
         environment.put("GAMES_RUNTIME_TRANSLATOR", translator.getStorageValue());
         if (gameProfile.getWinePackage().startsWith("custom-wine-")) {
             // Shell-side path override -- see rootfs_prefix_warmup.sh's resolve_rootfs_translator().

@@ -67,22 +67,29 @@ class SharedDxvkShellTest(unittest.TestCase):
         self.assertEqual('old', existing.read_text())
 
     def test_proot_switch_uses_same_64_and_32_bit_payloads(self):
-        source = (ASSETS / 'start_rootfs_game.sh').read_text()
-        logic = source[source.index('clear_rootfs_dx_dlls() {'):source.index('\napply_rootfs_game_options\n')]
         for component in [IDS[0], next(i for i in IDS if 'gplasync' in i)]:
             root = self.seed(component, component)
             script = '''
-terminal_failure() { exit 67; }
+. "$ASSET_DIR/proot_dxvk_runtime.sh"
+. "$ASSET_DIR/proot_prefix_resources.sh"
+RUNTIME_TRANSLATOR=box64
+WINE_PACKAGE=rootfs_wine_10.0
+LOG_PATH=/dev/null
 rootfs_component_host() {
  case "$1" in
-  */system32) printf '%s/x64\\n' "$PAYLOAD" ;;
-  */syswow64) printf '%s/x32\\n' "$PAYLOAD" ;;
+  */system32) printf '%s/x64\n' "$PAYLOAD" ;;
+  */syswow64) printf '%s/x32\n' "$PAYLOAD" ;;
   *) return 1 ;;
  esac
 }
-''' + logic
+# This fixture checks the selected version and architecture paths. The PE
+# validation tests exercise real DLL headers.
+proot_dxvk_validate_directory() { printf '%s\n' "$2"; }
+wine_resources_publish() { :; }
+proot_dx_resources prepare
+'''
             result = subprocess.run(['sh', '-eu', '-c', script], text=True, capture_output=True,
-                env={**os.environ,'PREFIX_PATH':str(self.prefix),'DX_WRAPPER':component,'PAYLOAD':str(root)})
+                env={**os.environ,'PREFIX_PATH':str(self.prefix),'DX_WRAPPER':component,'PAYLOAD':str(root),'ASSET_DIR':str(ASSETS)})
             self.assertEqual(0,result.returncode,result.stderr)
             self.assertEqual(component+'-x32',(self.prefix/'drive_c/windows/syswow64/d3d11.dll').read_text())
             self.assertEqual(component+'-x64',(self.prefix/'drive_c/windows/system32/d3d11.dll').read_text())

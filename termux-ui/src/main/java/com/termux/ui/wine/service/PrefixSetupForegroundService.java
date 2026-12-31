@@ -25,6 +25,7 @@ import com.termux.ui.service.SetupPreparationLog;
 import com.termux.ui.wine.api.PrefixSetupTasks;
 import com.termux.ui.wine.data.FileGameContainerRepository;
 import com.termux.ui.wine.data.FilePrefixSetupTaskRepository;
+import com.termux.ui.wine.data.PreparedWineOptions;
 import com.termux.ui.wine.data.FileRuntimeProfileRepository;
 import com.termux.ui.wine.domain.GameRuntimeBackendType;
 import com.termux.ui.wine.domain.PrefixSetupTask;
@@ -116,31 +117,23 @@ public final class PrefixSetupForegroundService extends Service {
 
     private void enqueue(String taskId, String gameId) throws Exception {
         RuntimeEditingStop.requireNotCancelled(getFilesDir(), taskId);
-        PrefixSetupTask existing = tasks.find(taskId).orElse(null);
-        if (existing != null) {
-            if (!existing.getState().isTerminal()) prepareAndStart(existing);
-            return;
+        PrefixSetupTask task = requiredTask(taskId);
+        if (!gameId.equals(task.getGameId())) throw new IOException("prefix_setup_owner_mismatch");
+        if (!task.getState().isTerminal()) prepareAndStart(task);
+    }
+
+    private RuntimeProfile selectedProfile(PrefixSetupTask task) throws IOException {
+        RuntimeProfile selected = PrefixSetupTasks.selection(paths, task.getTaskId())
+            .find(task.getGameId()).orElseThrow(() -> new IOException("prefix_setup_selection_missing"));
+        if (selected.getRuntimeBackendType() != GameRuntimeBackendType.GLIBC_TERMUX_BOX ||
+            !selected.getWinePackage().equals(task.getWinePackage())) {
+            throw new IOException("prefix_profile_changed");
         }
-        RuntimeProfile profile = resolveContainer(profiles.find(gameId)
-            .orElseThrow(() -> new IOException("runtime_profile_missing")));
-        if (profile.getRuntimeBackendType() != GameRuntimeBackendType.GLIBC_TERMUX_BOX) return;
-        for (PrefixSetupTask current : tasks.list()) {
-            if (current.getGameId().equals(gameId) && !current.getState().isTerminal()) return;
-        }
-        PrefixSetupTask task = PrefixSetupTask.queued(taskId, gameId,
-            profile.getWinePackage(), System.currentTimeMillis());
-        saveTask(task);
-        prepareAndStart(task, profile);
+        return resolveContainer(selected);
     }
 
     private void prepareAndStart(PrefixSetupTask task) throws Exception {
-        RuntimeProfile profile = resolveContainer(profiles.find(task.getGameId())
-            .orElseThrow(() -> new IOException("runtime_profile_missing")));
-        if (profile.getRuntimeBackendType() != GameRuntimeBackendType.GLIBC_TERMUX_BOX ||
-            !profile.getWinePackage().equals(task.getWinePackage())) {
-            throw new IOException("prefix_profile_changed");
-        }
-        prepareAndStart(task, profile);
+        prepareAndStart(task, selectedProfile(task));
     }
 
     private void prepareAndStart(PrefixSetupTask task, RuntimeProfile profile) throws Exception {
@@ -152,17 +145,14 @@ public final class PrefixSetupForegroundService extends Service {
                 ? transition(task, RuntimeSetupTaskState.PREPARING, "") : task;
             new GlibcRuntimeComponentPreparer(this, host, task.getTaskId()).ensure(profile);
             new SetupPreparationLog(getFilesDir(), task.getTaskId()).append("Components ready; preparing Wine prefix.");
-            if (isReady(preparing)) {
-                PrefixSetupTask verifying = transition(preparing,
-                    RuntimeSetupTaskState.VERIFYING, "");
-                transition(verifying, RuntimeSetupTaskState.SUCCEEDED, "");
-                submitted.remove(task.getTaskId());
-                return;
+            boolean needsRestore = !new File(paths.getNativePrefixDirectory(profile.getContainerId(),
+                profile.getWinePackage()), ".games-runtime/prepared-identity").isFile();
+            if (needsRestore) {
+                String prefixComponent = com.termux.ui.wine.runtime.NativePrebuiltPrefixes
+                    .componentId(profile.getWinePackage());
+                new RootfsRuntimeComponentPreparer(this, task.getTaskId())
+                    .ensure(java.util.Collections.singleton(prefixComponent));
             }
-            String prefixComponent = com.termux.ui.wine.runtime.NativePrebuiltPrefixes
-                .componentId(profile.getWinePackage());
-            new RootfsRuntimeComponentPreparer(this, task.getTaskId())
-                .ensure(java.util.Collections.singleton(prefixComponent));
             new LaunchScriptInstaller(this, paths).install(new GlibcTermuxBoxBackend());
             File script = new File(paths.getRuntimeDirectory(), "setup_glibc_prefix.sh");
             File spec = new File(paths.getPrefixSetupSpecsDirectory(),
@@ -170,7 +160,8 @@ public final class PrefixSetupForegroundService extends Service {
             File event = eventFile(task.getTaskId());
             File log = new File(paths.getPrefixSetupLogsDirectory(),
                 task.getTaskId() + ".log");
-            writeSpec(spec, preparing, profile, event, log);
+            PreparedWineOptions.writeInput(spec, profile);
+            writeSpec(spec, preparing, profile, event, log, needsRestore);
             synchronized (RuntimeEditingStop.LOCK) {
                 RuntimeEditingStop.requireNotCancelled(getFilesDir(), task.getTaskId());
                 com.termux.ui.components.offline.OfflineBundleLease.requireAvailable(getFilesDir());
@@ -212,12 +203,19 @@ public final class PrefixSetupForegroundService extends Service {
     private void reconcile(PrefixSetupTask task) throws Exception {
         RuntimeEditingStop.requireNotCancelled(getFilesDir(), task.getTaskId());
         Event event = readLastEvent(eventFile(task.getTaskId()));
-        if (event == Event.SUCCEEDED || isReady(task)) {
+        if (event == Event.SUCCEEDED) {
             PrefixSetupTask current = requiredTask(task.getTaskId());
             if (!current.getState().isTerminal()) {
                 PrefixSetupTask verifying = transition(current,
                     RuntimeSetupTaskState.VERIFYING, "");
-                if (!isReady(verifying)) throw new IOException("prefix_activation_invalid");
+                RuntimeProfile selected = selectedProfile(verifying);
+                RuntimeProfile saved = profiles.find(task.getGameId())
+                    .orElseThrow(() -> new IOException("runtime_profile_missing"));
+                if (!selected.getContainerId().equals(saved.getContainerId())
+                    || !selected.getWinePackage().equals(saved.getWinePackage())) {
+                    throw new IOException("prefix_profile_changed");
+                }
+                PreparedWineOptions.require(paths, resolveContainer(saved));
                 transition(verifying, RuntimeSetupTaskState.SUCCEEDED, "");
             }
             submitted.remove(task.getTaskId());
@@ -226,24 +224,6 @@ public final class PrefixSetupForegroundService extends Service {
             submitted.remove(task.getTaskId());
         } else if (!submitted.contains(task.getTaskId()) && !hasLiveBootstrap(task)) {
             prepareAndStart(task);
-        }
-    }
-
-    private boolean isReady(PrefixSetupTask task) throws IOException {
-        RuntimeProfile profile = resolveContainer(profiles.find(task.getGameId())
-            .orElseThrow(() -> new IOException("runtime_profile_missing")));
-        File prefix = paths.getNativePrefixDirectory(profile.getContainerId(), profile.getWinePackage());
-        if (!new File(prefix, ".termux-box-bootstrap-done").isFile() ||
-            !new File(prefix, ".update-timestamp").exists()) return false;
-        if (!NativePrefixAssets.isPrepared(this, profile.getWinePackage(), prefix)) return false;
-        // Fonts are prefix assets; locale readiness is owned by the host glibc installer.
-        if (!new File(prefix, "termux-boxmeta/wine-fonts-v2").isFile() ||
-            !com.termux.ui.wine.runtime.NativeGlibcLocale.isReady(
-                new File(paths.getTermuxPrefixDirectory(), "glibc"))) return false;
-        File runtime = new File(prefix, ".termux-box-wine-package");
-        if (!runtime.isFile()) return false;
-        try (BufferedReader reader = new BufferedReader(new FileReader(runtime))) {
-            return task.getWinePackage().equals(reader.readLine());
         }
     }
 
@@ -277,7 +257,7 @@ public final class PrefixSetupForegroundService extends Service {
     }
 
     private void writeSpec(File target, PrefixSetupTask task, RuntimeProfile profile,
-                           File event, File log) throws IOException {
+                           File event, File log, boolean needsRestore) throws IOException {
         ensureDirectory(target.getParentFile());
         ensureDirectory(event.getParentFile());
         ensureDirectory(log.getParentFile());
@@ -292,10 +272,14 @@ public final class PrefixSetupForegroundService extends Service {
             property(writer, "TERMUX_BOX_CONTAINER_PREFIX",
                 paths.getNativePrefixDirectory(profile.getContainerId(), profile.getWinePackage()).getCanonicalPath());
             property(writer, "TERMUX_BOX_WINE_PACKAGE", profile.getWinePackage());
-            property(writer, "NATIVE_PREFIX_ASSETS", NativePrefixAssets.requireInstalled(this,
-                profile.getWinePackage()).getPath());
-            property(writer, "NATIVE_PREFIX_BUNDLE_SHA256", NativePrefixAssets.bundleSha256(this,
-                profile.getWinePackage()));
+            property(writer, "NATIVE_PREFIX_ASSETS", needsRestore
+                ? NativePrefixAssets.requireInstalled(this, profile.getWinePackage()).getPath() : "");
+            property(writer, "NATIVE_PREFIX_BUNDLE_SHA256",
+                NativePrefixAssets.bundleSha256(this, profile.getWinePackage()));
+            property(writer, "WINE_OPTIONS_OWNER", PreparedWineOptions.owner(profile));
+            property(writer, "TERMUX_BOX_SETTINGS_SPEC", PreparedWineOptions.input(target).getCanonicalPath());
+            property(writer, "TERMUX_BOX_PREFIX_PREPARE", "1");
+            property(writer, "TERMUX_BOX_TRANSLATOR", profile.getEnvironment().get("GAMES_RUNTIME_TRANSLATOR"));
             property(writer, "NATIVE_PREFIX_IDENTITY", NativePrefixAssets.identity(this, profile.getWinePackage()));
             property(writer, "NATIVE_PREFIX_PREPARATION_IDENTITY", NativePrefixAssets.preparationIdentity(this));
             property(writer, "GAMES_CUSTOM_BOX64_ID",

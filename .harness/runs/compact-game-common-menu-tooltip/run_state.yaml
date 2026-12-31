@@ -1,0 +1,7 @@
+change_id: compact-game-common-menu-tooltip
+stage: Verification
+status: ApkDeliveredPendingDeviceVerification
+implementation_approval: 用户回复「批准执行,编译apk给我下载」。
+focused_tests: 36_Passed
+openspec: Strict_Validation_Passed
+apk: Built_ARM64_Signer_Matched_NoTestOnly_Download_Hash_Verified

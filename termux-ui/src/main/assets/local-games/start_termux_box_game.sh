@@ -47,7 +47,8 @@ GAMES_RUNTIME_SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$GAMES_RUNTIME_SCRIPT_DIR/vortek_runtime.sh"
 . "$GAMES_RUNTIME_SCRIPT_DIR/glibc_prefix_extras.sh"
 . "$GAMES_RUNTIME_SCRIPT_DIR/native_runtime_components.sh"
-. "$GAMES_RUNTIME_SCRIPT_DIR/native_wine_desktop.sh"
+WINE_PREPARATION_DIR="$GAMES_RUNTIME_SCRIPT_DIR"
+. "$GAMES_RUNTIME_SCRIPT_DIR/wine_prefix_preparation.sh"
 . "$GAMES_RUNTIME_SCRIPT_DIR/opengl_runtime.sh"
 # install_games_controller_runtime / games_controller_dll_overrides: the patched xinput/dinput DLLs and wine-bridge.exe
 . "$GAMES_RUNTIME_SCRIPT_DIR/controller_runtime.sh"
@@ -371,6 +372,35 @@ resolve_resolution() {
     export RESOLUTION
 }
 
+# The selected translator belongs to this container. Missing optional resources
+# fail explicitly instead of silently falling back to Box64.
+run_container_wine() {
+    GAMES_EFFECTIVE_CPU_CORES="${GAMES_CPU_CORES:-${GAMES_CPU_CORES_32:-}}"
+    if [ -n "$GAMES_EFFECTIVE_CPU_CORES" ] && command -v taskset >/dev/null 2>&1; then
+        case "$GAMES_EFFECTIVE_CPU_CORES" in *[!0-9,-]*|'') echo "Invalid CPU affinity: $GAMES_EFFECTIVE_CPU_CORES"; return 2 ;; esac
+        case "$TERMUX_BOX_TRANSLATOR" in
+            box64) zink_run_client taskset -c "$GAMES_EFFECTIVE_CPU_CORES" "$NATIVE_GLIBC_LOADER" --library-path "${NATIVE_GL_LIBRARY_PATH:-$TERMUX_GLIBC_DIR/lib}" "$NATIVE_BOX64_BIN" "$WINE_PATH/bin/wine" "$@"; return $? ;;
+            hangover) taskset -c "$GAMES_EFFECTIVE_CPU_CORES" "$TERMUX_GLIBC_DIR/bin/hangover" "$WINE_PATH/bin/wine" "$@"; return $? ;;
+            fex) taskset -c "$GAMES_EFFECTIVE_CPU_CORES" "$TERMUX_GLIBC_DIR/bin/FEXInterpreter" "$WINE_PATH/bin/wine" "$@"; return $? ;;
+        esac
+    fi
+    case "$TERMUX_BOX_TRANSLATOR" in
+        box64) native_run_box64 "$WINE_PATH/bin/wine" "$@" ;;
+        hangover)
+            [ -x "$TERMUX_GLIBC_DIR/bin/hangover" ] || {
+                echo "ERROR: Missing Hangover translator"; return 127;
+            }
+            "$TERMUX_GLIBC_DIR/bin/hangover" "$WINE_PATH/bin/wine" "$@" ;;
+        fex)
+            [ -x "$TERMUX_GLIBC_DIR/bin/FEXInterpreter" ] || {
+                echo "ERROR: Missing FEX translator"; return 127;
+            }
+            "$TERMUX_GLIBC_DIR/bin/FEXInterpreter" "$WINE_PATH/bin/wine" "$@"
+            ;;
+        *) echo "ERROR: Unsupported translator: $TERMUX_BOX_TRANSLATOR"; return 127 ;;
+    esac
+}
+
 # ============================================================
 # Main
 # ============================================================
@@ -388,6 +418,40 @@ resolve_resolution
 acquire_single_instance_lock
 ensure_runtime_packages
 apply_native_graphics_component || exit 1
+
+# A prefix setup also uses the native runtime lock, without opening the program display.
+unset LD_PRELOAD
+if [ "${TERMUX_BOX_PREFIX_PREPARE:-0}" = 1 ]; then
+    trap release_single_instance_lock EXIT
+    trap 'exit 130' HUP INT TERM
+    wine_options_tool apply "$WINEPREFIX" "$TERMUX_BOX_SETTINGS_SPEC" &&
+        wine_native_dx_resources &&
+        wine_native_controller_resources prepare &&
+        wine_options_publish "$WINEPREFIX" "$WINE_OPTIONS_OWNER" "$TERMUX_BOX_SETTINGS_SPEC" || exit 1
+    exit 0
+fi
+if [ -d "$WINEPREFIX.bootstrap.lock" ]; then
+    preparing_pid=$(cat "$WINEPREFIX.bootstrap.lock/pid" 2>/dev/null || true)
+    case "$preparing_pid" in
+        ''|*[!0-9]*) graphics_record_failure wine_configuration_prepare_required; exit 1 ;;
+        *) if kill -0 "$preparing_pid" 2>/dev/null; then
+               graphics_record_failure wine_configuration_prepare_required
+               exit 1
+           fi ;;
+    esac
+fi
+[ -e "$WINEPREFIX/.termux-box-bootstrap-done" ] &&
+    ensure_games_wine_fonts && ensure_games_cjk_locale &&
+    wine_options_require_prepared "$WINEPREFIX" "$TERMUX_BOX_GAME_ID" "$TERMUX_BOX_SETTINGS_SPEC" &&
+    wine_native_controller_resources check || {
+        graphics_record_failure wine_configuration_prepare_required
+        exit 1
+    }
+wine_options_tool apply "$WINEPREFIX" "$TERMUX_BOX_SETTINGS_SPEC" || {
+    graphics_record_failure wine_configuration_apply_failed
+    exit 1
+}
+wine_native_dx_resources || exit 1
 
 # Stop previous services, then start fresh
 stop_all
@@ -430,95 +494,7 @@ chmod +x "$WINE_PATH/bin/wine" "$WINE_PATH/bin/wineserver" >/dev/null 2>&1 || tr
 # Critical: clear bionic LD_PRELOAD before running glibc binaries
 unset LD_PRELOAD
 
-# The selected translator belongs to this container. Missing optional resources
-# fail explicitly instead of silently falling back to Box64.
-run_container_wine() {
-    GAMES_EFFECTIVE_CPU_CORES="${GAMES_CPU_CORES:-${GAMES_CPU_CORES_32:-}}"
-    if [ -n "$GAMES_EFFECTIVE_CPU_CORES" ] && command -v taskset >/dev/null 2>&1; then
-        case "$GAMES_EFFECTIVE_CPU_CORES" in *[!0-9,-]*|'') echo "Invalid CPU affinity: $GAMES_EFFECTIVE_CPU_CORES"; return 2 ;; esac
-        case "$TERMUX_BOX_TRANSLATOR" in
-            box64) zink_run_client taskset -c "$GAMES_EFFECTIVE_CPU_CORES" "$NATIVE_GLIBC_LOADER" --library-path "${NATIVE_GL_LIBRARY_PATH:-$TERMUX_GLIBC_DIR/lib}" "$NATIVE_BOX64_BIN" "$WINE_PATH/bin/wine" "$@"; return $? ;;
-            hangover) taskset -c "$GAMES_EFFECTIVE_CPU_CORES" "$TERMUX_GLIBC_DIR/bin/hangover" "$WINE_PATH/bin/wine" "$@"; return $? ;;
-            fex) taskset -c "$GAMES_EFFECTIVE_CPU_CORES" "$TERMUX_GLIBC_DIR/bin/FEXInterpreter" "$WINE_PATH/bin/wine" "$@"; return $? ;;
-        esac
-    fi
-    case "$TERMUX_BOX_TRANSLATOR" in
-        box64) native_run_box64 "$WINE_PATH/bin/wine" "$@" ;;
-        hangover)
-            [ -x "$TERMUX_GLIBC_DIR/bin/hangover" ] || {
-                echo "ERROR: Missing Hangover translator"; return 127;
-            }
-            "$TERMUX_GLIBC_DIR/bin/hangover" "$WINE_PATH/bin/wine" "$@" ;;
-        fex)
-            [ -x "$TERMUX_GLIBC_DIR/bin/FEXInterpreter" ] || {
-                echo "ERROR: Missing FEX translator"; return 127;
-            }
-            "$TERMUX_GLIBC_DIR/bin/FEXInterpreter" "$WINE_PATH/bin/wine" "$@"
-            ;;
-        *) echo "ERROR: Unsupported translator: $TERMUX_BOX_TRANSLATOR"; return 127 ;;
-    esac
-}
-
-apply_game_options() {
-    # GAMES_SHOW_FPS is displayed by the Android session host for every renderer.
-    case "${GAMES_MOUSE_WARP:-}" in
-        disable|force)
-            run_container_wine reg add 'HKCU\Software\Wine\X11 Driver' /v MouseWarpOverride \
-                /t REG_SZ /d "$GAMES_MOUSE_WARP" /f >/dev/null 2>&1 || true
-            ;;
-    esac
-    case "${GAMES_WINE_DPI:-}" in
-        96|120|144|192)
-            run_container_wine reg add 'HKCU\Control Panel\Desktop' /v LogPixels \
-                /t REG_DWORD /d "$GAMES_WINE_DPI" /f >/dev/null 2>&1 || true
-            ;;
-    esac
-    case "${GAMES_WINE_FONT:-}" in
-        Tahoma|Arial|'Segoe UI')
-            run_container_wine reg add 'HKCU\Software\Microsoft\Windows NT\CurrentVersion\FontSubstitutes' \
-                /v 'MS Shell Dlg' /t REG_SZ /d "$GAMES_WINE_FONT" /f >/dev/null 2>&1 || true
-            ;;
-    esac
-    case "${GAMES_WINE_BACKGROUND:-}" in
-        '') ;;
-        *) run_container_wine reg add 'HKCU\Control Panel\Desktop' /v Wallpaper /t REG_SZ \
-            /d "$GAMES_WINE_BACKGROUND" /f >/dev/null 2>&1 || true ;;
-    esac
-    apply_native_wine_theme || return 1
-    case "${GAMES_WINDOWS_VERSION:-}" in
-        'Windows 7'|'Windows 10'|'Windows 11')
-            run_container_wine reg add 'HKCU\Software\Wine' /v Version /t REG_SZ \
-                /d "$GAMES_WINDOWS_VERSION" /f >/dev/null 2>&1 || true ;;
-    esac
-    for drive in D E; do
-        eval target='${GAMES_DRIVE_'$drive':-}'
-        case "$target" in ''|*'..'*) continue ;; esac
-        [ -d "$target" ] || continue
-        rm -f "$WINEPREFIX/dosdevices/$(printf '%s' "$drive" | tr A-Z a-z):" 2>/dev/null || true
-        ln -s "$target" "$WINEPREFIX/dosdevices/$(printf '%s' "$drive" | tr A-Z a-z):" || true
-    done
-}
-
-# Check that container was bootstrapped
-echo "[3/4] Checking container initialization"
-if [ ! -e "$WINEPREFIX/.termux-box-bootstrap-done" ]; then
-    echo "ERROR: Container prefix not initialized."
-    echo "The Wine prefix has not been bootstrapped. Re-create the container or run bootstrap manually."
-    exit 1
-fi
-ensure_games_wine_fonts || exit 1
-ensure_games_cjk_locale || exit 1
-apply_native_dx_component || exit 1
-apply_game_options || exit 1
-
-# Release the controller DLLs into the Wine runtime (Wine loads them as builtin DLLs from there) and wine-bridge.exe
-# into this prefix. Both the app and DLLs must use the selected input API flags.
-if install_games_controller_runtime "$WINEPREFIX" "$GAMES_RUNTIME_SCRIPT_DIR" "$WINE_PATH"; then
-    CONTROLLER_WRAPPER=$GAMES_WINE_BRIDGE_WINDOWS_PATH
-else
-    echo "ERROR: controller runtime could not be installed." >&2
-    exit 1
-fi
+CONTROLLER_WRAPPER=$GAMES_WINE_BRIDGE_WINDOWS_PATH
 
 # The game profile may override the runtime locale without changing the shared
 # Termux GLIBC locale setting.
@@ -546,6 +522,13 @@ WINE_DLL_OVERRIDES="${NATIVE_D3D_OVERRIDES};$(games_controller_dll_overrides)"
 [ -n "${GAMES_DLL_DMUSIC:-}" ] && WINE_DLL_OVERRIDES="${WINE_DLL_OVERRIDES}dmusic=${GAMES_DLL_DMUSIC};"
 [ -n "${GAMES_DLL_DSHOW:-}" ] && WINE_DLL_OVERRIDES="${WINE_DLL_OVERRIDES}quartz=${GAMES_DLL_DSHOW};"
 [ -n "${GAMES_DLL_DPLAY:-}" ] && WINE_DLL_OVERRIDES="${WINE_DLL_OVERRIDES}dplayx=${GAMES_DLL_DPLAY};"
+if [ -n "${GAMES_CUSTOM_DLL_OVERRIDES:-}" ]; then
+    . "$GAMES_RUNTIME_SCRIPT_DIR/wine_dll_overrides.sh"
+    if ! WINE_DLL_OVERRIDES=$(games_merge_wine_dll_overrides "$WINE_DLL_OVERRIDES" "$GAMES_CUSTOM_DLL_OVERRIDES" box64); then
+        printf '%s\n' 'custom_dll_overrides_invalid' >&2
+        exit 2
+    fi
+fi
 # The value has to be assigned: a bare `export WINEDLLOVERRIDES` exports nothing while the variable is unset, so
 # neither the controller DLLs nor the D3D/audio overrides would reach Wine.
 [ -n "$WINE_DLL_OVERRIDES" ] && export WINEDLLOVERRIDES="$WINE_DLL_OVERRIDES" || unset WINEDLLOVERRIDES

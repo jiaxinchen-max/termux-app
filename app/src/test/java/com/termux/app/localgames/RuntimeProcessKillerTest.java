@@ -3,6 +3,7 @@ package com.termux.app.localgames;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
+import com.termux.ui.api.LocalGamesHost.LaunchProcessState;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -37,6 +38,20 @@ public class RuntimeProcessKillerTest {
         File proc = temporary.newFolder(); process(proc, 20, 1, 100, "unrelated", "");
         new RuntimeProcessKiller(proc, 10, 100, (pid, freeze) -> fail("no unrelated process may be signalled"))
             .kill(Collections.singletonList(PREFIX));
+    }
+
+    @Test public void launchIdentityRequiresTheExactSpecArgumentAndUid() throws Exception {
+        File proc = temporary.newFolder();
+        File process = new File(proc, "20");
+        String spec = PREFIX + "/launch-one.launchspec";
+        process(proc, 20, 1, 100, "bash\0start_local_game.sh\0" + spec, "");
+        write(new File(process, "stat"), "20 (launch shell) S " + String.join(" ", Collections.nCopies(19, "1")));
+        assertEquals(LaunchProcessState.ACTIVE, RuntimeProcessKiller.launchState(process, 100, spec));
+        assertEquals(LaunchProcessState.GONE, RuntimeProcessKiller.launchState(process, 200, spec));
+        write(new File(process, "cmdline"), "bash\0start_local_game.sh\0" + spec + "-other\0");
+        assertEquals(LaunchProcessState.GONE, RuntimeProcessKiller.launchState(process, 100, spec));
+        write(new File(process, "cmdline"), "");
+        assertEquals(LaunchProcessState.UNKNOWN, RuntimeProcessKiller.launchState(process, 100, spec));
     }
 
     @Test public void capturesChildForkedDuringFreeze() throws Exception {

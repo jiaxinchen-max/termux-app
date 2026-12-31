@@ -8,6 +8,10 @@ import com.termux.ui.wine.domain.RuntimeProfile;
 import com.termux.ui.wine.domain.RuntimeProfilePreset;
 import com.termux.ui.wine.domain.RuntimeProfilePresets;
 import com.termux.ui.wine.domain.RuntimeTranslator;
+import com.termux.ui.wine.domain.WineDllOverrides;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /** Creates the global GLIBC runtime and per-game isolated runtime containers. */
 public final class GameContainerFactory {
@@ -28,7 +32,7 @@ public final class GameContainerFactory {
             profile.getRuntimeBackendType(), profile.getRootfsPackage(), translator,
             profile.getWinePackage(), profile.getGraphicsDriver(), profile.getDxWrapper(),
             profile.getAudioDriver(), profile.getResolution(), profile.getBox64Preset(),
-            profile.getEnvironment());
+            containerEnvironment(profile));
     }
 
     /** The default id is reserved for shared GLIBC infrastructure; prefixes are separated by Wine. */
@@ -41,6 +45,12 @@ public final class GameContainerFactory {
             com.termux.ui.wine.domain.GameRuntimeBackendType.GLIBC_TERMUX_BOX, "",
             RuntimeTranslator.BOX64, source.getWinePackage(), source.getGraphicsDriver(),
             source.getDxWrapper(), source.getAudioDriver(), source.getResolution(),
-            source.getBox64Preset(), source.getEnvironment());
+            source.getBox64Preset(), containerEnvironment(source));
+    }
+
+    private static Map<String, String> containerEnvironment(RuntimeProfile profile) {
+        Map<String, String> environment = new LinkedHashMap<>(profile.getEnvironment());
+        environment.remove(WineDllOverrides.KEY);
+        return environment;
     }
 }

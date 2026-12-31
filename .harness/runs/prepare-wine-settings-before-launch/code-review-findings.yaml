@@ -1,0 +1,8 @@
+schema: review_findings_v1
+change_id: prepare-wine-settings-before-launch
+review_type: implementation
+review_method: direct_self_review
+status: APPROVED
+scope: 本次保存准备与启动改动的源码审查，设备证据单独记录。
+findings: []
+unresolved_must_fix: 0

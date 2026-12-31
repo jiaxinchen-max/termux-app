@@ -12,6 +12,7 @@ import com.termux.ui.wine.service.RootfsBackupForegroundService;
 import com.termux.ui.wine.service.RootfsSetupForegroundService;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -83,8 +84,9 @@ public final class LaunchScriptInstaller {
     public File install(GameRuntimeBackend backend) throws IOException {
         if (backend == null) throw new IllegalArgumentException("runtime_backend_required");
         File launcher = new File(runtimeDirectory, backend.getLauncherFileName());
+        installAsset("local-games/wine_dll_overrides.sh", new File(runtimeDirectory, "wine_dll_overrides.sh"));
         installAsset(backend.getLauncherAssetPath(), launcher);
-        installAsset("local-games/opengl_runtime.sh", new File(runtimeDirectory, "opengl_runtime.sh"));
+        installAsset("local-games/virgl_socket_owner.py", new File(runtimeDirectory, "virgl_socket_owner.py"));
         installZinkRuntime();
         installAsset("local-games/wine_shared_storage.sh",
             new File(runtimeDirectory, "wine_shared_storage.sh"));
@@ -101,8 +103,6 @@ public final class LaunchScriptInstaller {
             installWineFontRepair();
             installAsset("local-games/restore_wine_prefix.py",
                 new File(runtimeDirectory, "restore_wine_prefix.py"));
-            installAsset("local-games/native_wine_desktop.sh",
-                new File(runtimeDirectory, "native_wine_desktop.sh"));
         } else if (backend instanceof RootfsProotBackend) {
             // Co-located with start_rootfs_game.sh itself (same runtimeDirectory), so that
             // script can source it via a path relative to its own install location with no new
@@ -111,7 +111,7 @@ public final class LaunchScriptInstaller {
             // installRootfsPrefixWarmup().
             installRootfsPrefixWarmup();
         }
-        installControllerRuntime();
+        installWinePrefixPreparation();
         installXServerScripts();
         return launcher;
     }
@@ -140,6 +140,15 @@ public final class LaunchScriptInstaller {
         File script = new File(directory, "install");
         installAsset("install", script);
         return script;
+    }
+
+    /** Prefix settings and controller assets used by both preparation services and launchers. */
+    public void installWinePrefixPreparation() throws IOException {
+        installControllerRuntime();
+        for (String name : new String[]{"wine_prepared_options.py", "wine_prefix_preparation.sh",
+                 "proot_prefix_resources.sh", "opengl_runtime.sh"}) {
+            installAsset("local-games/" + name, new File(runtimeDirectory, name));
+        }
     }
 
     /** Deploys controller_runtime.sh and its payload next to the launcher; both launchers source the script and
@@ -308,7 +317,8 @@ public final class LaunchScriptInstaller {
         if (!directory.isDirectory() && !directory.mkdirs()) {
             throw new IOException("launch_runtime_directory_failed");
         }
-        File temporary = new File(directory, target.getName() + ".tmp");
+        if (assetMatches(asset, target)) return;
+        File temporary = File.createTempFile("launch-asset-", ".tmp", directory);
         try (InputStream input = context.getAssets().open(asset);
              FileOutputStream output = new FileOutputStream(temporary)) {
             byte[] buffer = new byte[16384];
@@ -324,6 +334,28 @@ public final class LaunchScriptInstaller {
         if (!temporary.renameTo(target)) {
             temporary.delete();
             throw new IOException("launch_script_publish_failed");
+        }
+    }
+
+    private boolean assetMatches(String asset, File target) throws IOException {
+        if (!target.isFile() || !target.canExecute() || !target.equals(target.getCanonicalFile())) return false;
+        try (InputStream input = context.getAssets().open(asset);
+             FileInputStream installed = new FileInputStream(target)) {
+            byte[] expected = new byte[16384];
+            byte[] actual = new byte[expected.length];
+            int count;
+            while ((count = input.read(expected)) != -1) {
+                int offset = 0;
+                while (offset < count) {
+                    int received = installed.read(actual, offset, count - offset);
+                    if (received < 0) return false;
+                    offset += received;
+                }
+                for (int index = 0; index < count; index++) {
+                    if (expected[index] != actual[index]) return false;
+                }
+            }
+            return installed.read() == -1;
         }
     }
 

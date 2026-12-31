@@ -14,6 +14,8 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -53,6 +55,7 @@ import com.termux.ui.wine.domain.RuntimeProfile;
 import com.termux.ui.wine.domain.RuntimeProfilePresets;
 import com.termux.ui.wine.domain.RuntimeProfileDiff;
 import com.termux.ui.wine.domain.RuntimeTranslator;
+import com.termux.ui.wine.domain.WineDllOverrides;
 import com.termux.ui.wine.importer.LaunchArguments;
 import com.termux.ui.wine.importer.GameLaunchPaths;
 import com.termux.ui.wine.importer.GameWorkingDirectory;
@@ -542,10 +545,12 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         addMenu(s(R.string.local_game_runtime_menu_wine), s(R.string.local_game_runtime_menu_wine_summary), Page.WINE);
         addMenu(s(R.string.local_game_runtime_menu_libraries),
             s(R.string.local_game_runtime_menu_libraries_summary), Page.LIBRARIES);
-        addMenu(s(R.string.local_game_runtime_menu_environment), editSource.getEnvironment().isEmpty()
+        Map<String, String> environment = editSource.getEnvironment();
+        int environmentCount = environment.size() - (environment.containsKey(WineDllOverrides.KEY) ? 1 : 0);
+        addMenu(s(R.string.local_game_runtime_menu_environment), environmentCount == 0
             ? s(R.string.local_game_runtime_env_none)
             : getResources().getQuantityString(R.plurals.local_game_runtime_env_count,
-                editSource.getEnvironment().size(), editSource.getEnvironment().size()), Page.ENVIRONMENT);
+                environmentCount, environmentCount), Page.ENVIRONMENT);
         addMenu(s(R.string.local_game_runtime_menu_folders), s(R.string.local_game_runtime_menu_folders_summary), Page.FOLDERS);
         addMenu(s(R.string.local_game_runtime_menu_advanced), s(R.string.local_game_runtime_menu_advanced_summary), Page.ADVANCED);
     }
@@ -828,14 +833,132 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         addDllChoice("DirectPlay", "GAMES_DLL_DPLAY");
         addControllerDllChoice("DirectInput", "GAMES_DLL_DINPUT");
         addControllerDllChoice("XInput", "GAMES_DLL_XINPUT");
-        addInputApiChoice("xinputEnabled", R.string.local_game_runtime_enable_xinput);
-        addInputApiChoice("dinputEnabled", R.string.local_game_runtime_enable_dinput);
+        renderCustomDllOverrides();
     }
 
-    private void addInputApiChoice(String field, int label) {
-        String value = editSource.get(field);
+    private void renderCustomDllOverrides() {
+        Map<String, WineDllOverrides.Order> overrides;
+        try {
+            overrides = WineDllOverrides.parse(option(WineDllOverrides.KEY));
+        } catch (IllegalArgumentException invalid) {
+            addRow(s(R.string.local_game_runtime_dll_reset), s(R.string.local_game_runtime_dll_invalid_list),
+                true, view -> new FrostedDialogBuilder(getContext(), R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                    .setMessage(R.string.local_game_runtime_dll_invalid_list)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.local_game_runtime_dll_reset, (dialog, which) ->
+                        saveCustomDllOverrides(Collections.emptyMap())).show());
+            addRow(s(R.string.local_game_runtime_dll_add), "", false, null);
+            return;
+        }
+        for (Map.Entry<String, WineDllOverrides.Order> entry : overrides.entrySet()) {
+            addRow(WineDllOverrides.displayName(entry.getKey()), s(customDllOrderLabel(entry.getValue())), true,
+                view -> showCustomDllEditor(overrides, entry.getKey()));
+        }
+        addRow(s(R.string.local_game_runtime_dll_add), "", true, view -> showCustomDllEditor(overrides, null));
+    }
+
+    private void showCustomDllEditor(Map<String, WineDllOverrides.Order> overrides, @Nullable String original) {
+        LinearLayout form = new LinearLayout(getContext());
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(20), 0, dp(20), 0);
+
+        EditText nameInput = new EditText(getContext());
+        nameInput.setSingleLine(true);
+        nameInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        nameInput.setHint(R.string.local_game_runtime_dll_name);
+        nameInput.setTextColor(color(R.color.local_games_on_surface));
+        if (original != null) nameInput.setText(WineDllOverrides.displayName(original));
+        form.addView(nameInput);
+        form.addView(text(s(R.string.local_game_runtime_dll_order), 14, R.color.local_games_on_surface_secondary));
+
+        RadioGroup choices = new RadioGroup(getContext());
+        WineDllOverrides.Order initial = original == null
+            ? WineDllOverrides.Order.NATIVE_BUILTIN : overrides.get(original);
+        for (WineDllOverrides.Order order : WineDllOverrides.Order.values()) {
+            RadioButton button = new RadioButton(getContext());
+            button.setId(View.generateViewId());
+            button.setTag(order);
+            button.setText(customDllOrderLabel(order));
+            button.setTextColor(color(R.color.local_games_on_surface));
+            choices.addView(button);
+            if (order == initial) choices.check(button.getId());
+        }
+        form.addView(choices);
+
+        FrostedDialogBuilder builder = new FrostedDialogBuilder(getContext(), R.style.ThemeOverlay_TermuxLocalGames_Dialog);
+        builder.setTitle(original == null ? R.string.local_game_runtime_dll_add : R.string.local_game_runtime_dll_edit)
+            .setView(scrollable(form))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(original == null ? R.string.local_game_runtime_env_add_action
+                : R.string.local_game_runtime_env_apply, null);
+        if (original != null) builder.setNeutralButton(R.string.local_game_runtime_env_delete, (dialog, which) -> {
+            Map<String, WineDllOverrides.Order> edited = new LinkedHashMap<>(overrides);
+            edited.remove(original);
+            saveCustomDllOverrides(edited);
+        });
+        AlertDialog dialog = builder.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+            String module;
+            try {
+                module = WineDllOverrides.normalizeName(nameInput.getText().toString());
+            } catch (IllegalArgumentException invalid) {
+                nameInput.setError(s(R.string.local_game_runtime_dll_invalid_name));
+                return;
+            }
+            if (!module.equals(original) && overrides.containsKey(module)) {
+                nameInput.setError(s(R.string.local_game_runtime_dll_duplicate));
+                return;
+            }
+            WineDllOverrides.Order order = (WineDllOverrides.Order) choices
+                .findViewById(choices.getCheckedRadioButtonId()).getTag();
+            if (!WineDllOverrides.isAllowed(module, order, customDllUsesHangover())) {
+                nameInput.setError(s(R.string.local_game_runtime_dll_hangover_order));
+                return;
+            }
+            Map<String, WineDllOverrides.Order> edited = new LinkedHashMap<>(overrides);
+            if (original != null && !original.equals(module)) edited.remove(original);
+            edited.put(module, order);
+            try {
+                saveCustomDllOverrides(edited);
+                dialog.dismiss();
+            } catch (IllegalArgumentException invalid) {
+                nameInput.setError(s(R.string.local_game_runtime_dll_cannot_save));
+            }
+        });
+    }
+
+    private void saveCustomDllOverrides(Map<String, WineDllOverrides.Order> overrides) {
+        Map<String, String> environment = new LinkedHashMap<>(editSource.getEnvironment());
+        if (overrides.isEmpty()) environment.remove(WineDllOverrides.KEY);
+        else environment.put(WineDllOverrides.KEY, WineDllOverrides.encode(overrides));
+        editSource.setEnvironment(environment);
+        listener.onRuntimeOptionsChanged();
+        render();
+    }
+
+    private boolean customDllUsesHangover() {
+        if (isHangover()) return true;
+        if (editSource.getRuntimeBackendType() != GameRuntimeBackendType.ROOTFS_PROOT) return false;
+        for (CustomRuntimeComponent component : customEntries) {
+            if (component.getId().equals(editSource.getWinePackage()))
+                return component.getTranslator() == RuntimeTranslator.HANGOVER;
+        }
+        return false;
+    }
+
+    private int customDllOrderLabel(WineDllOverrides.Order order) {
+        switch (order) {
+            case BUILTIN: return R.string.local_game_runtime_dll_builtin;
+            case NATIVE: return R.string.local_game_runtime_dll_native;
+            case NATIVE_BUILTIN: return R.string.local_game_runtime_dll_native_first;
+            default: throw new IllegalArgumentException("Unsupported DLL load order");
+        }
+    }
+
+    private void addInputApiRepair(String field, int label) {
+        if (editSource.fieldError(field) == null) return;
         addChoice(field, s(label), labels(s(R.string.local_game_runtime_common_off),
-            s(R.string.local_game_runtime_common_on)), "false".equals(value) ? 0 : "true".equals(value) ? 1 : -1,
+            s(R.string.local_game_runtime_common_on)), -1,
             which -> { editSource.set(field, which == 1 ? "true" : "false"); listener.onRuntimeOptionsChanged(); });
         addFieldError(field);
     }
@@ -849,6 +972,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     private void renderEnvironment() {
         pageTitle(s(R.string.local_game_runtime_page_environment));
         for (Map.Entry<String, String> entry : editSource.getEnvironment().entrySet()) {
+            if (WineDllOverrides.KEY.equals(entry.getKey())) continue;
             addEnvironmentEntry(entry.getKey(), entry.getValue());
             addFieldError("environment:" + entry.getKey());
         }
@@ -901,6 +1025,10 @@ public final class GameRuntimeOptionsView extends LinearLayout {
             .setPositiveButton(R.string.local_game_runtime_env_add_action, (dialog, which) -> {
                 String name = key.getText().toString().trim();
                 String optionValue = value.getText().toString();
+                if (WineDllOverrides.KEY.equals(name)) {
+                    Toast.makeText(getContext(), R.string.local_game_runtime_dll_use_library, Toast.LENGTH_LONG).show();
+                    return;
+                }
                 if (!name.matches("[A-Za-z_][A-Za-z0-9_]*") || optionValue.isEmpty()) {
                     Toast.makeText(getContext(), R.string.local_game_runtime_env_invalid,
                         Toast.LENGTH_LONG).show();
@@ -1309,6 +1437,8 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     private void renderAdvanced() {
         pageTitle(s(R.string.local_game_runtime_menu_advanced));
+        addInputApiRepair("xinputEnabled", R.string.local_game_runtime_enable_xinput);
+        addInputApiRepair("dinputEnabled", R.string.local_game_runtime_enable_dinput);
         addChoice("box64", s(R.string.local_game_runtime_advanced_box64_preset), withCurrent(editSource.getBox64Preset(), "STABILITY", "INTERMEDIATE", "PERFORMANCE"), editSource.getBox64Preset(),
             value -> replace(editSource.getWinePackage(), editSource.getGraphicsDriver(), editSource.getDxWrapper(),
                 editSource.getAudioDriver(), editSource.getResolution(), value, editSource.getEnvironment(),
@@ -1654,8 +1784,20 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     @Nullable public RuntimeProfile getProfileForSave() {
         if (loadFailure != null || editSource == null) return null;
-        try { return editSource.build(); }
+        try { return buildProfileForSave(); }
         catch (IOException invalid) { return null; }
+    }
+
+    private RuntimeProfile buildProfileForSave() throws IOException {
+        RuntimeProfile profile = editSource.build();
+        if (profile.getWinePackage().startsWith("custom-wine-") && customDllUsesHangover()) {
+            try {
+                WineDllOverrides.validate(profile.getEnvironment().get(WineDllOverrides.KEY), true);
+            } catch (IllegalArgumentException invalid) {
+                throw new IOException(invalid.getMessage(), invalid);
+            }
+        }
+        return profile;
     }
 
     public void showValidationFailure() {
@@ -1663,19 +1805,27 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         browserRequest = null;
         if (componentBrowser != null) closeComponentBrowser();
         String reason;
-        try { editSource.build(); return; }
+        try { buildProfileForSave(); return; }
         catch (IOException invalid) { reason = invalid.getMessage(); }
         page = Page.ENVIRONMENT;
         for (String field : editSource.fields()) if (editSource.fieldError(field) != null) {
             if (field.equals("environment:" + com.termux.ui.wine.domain.ZinkComponents.KEY)) page = zinkSelectionPage();
-            else if (field.equals("xinputEnabled") || field.equals("dinputEnabled")) page = Page.LIBRARIES;
             else if (field.equals("graphicsDriver") || field.equals("audioDriver") || field.equals("resolution")) page = Page.BASE;
             else if (field.equals("dxWrapper")) page = Page.DIRECTX;
-            else if (field.equals("box64Preset") || field.equals("launchExecutionMode") || field.startsWith("componentVersions:")) page = Page.ADVANCED;
+            else if (field.equals("box64Preset") || field.equals("launchExecutionMode")
+                    || field.equals("xinputEnabled") || field.equals("dinputEnabled")
+                    || field.startsWith("componentVersions:")) page = Page.ADVANCED;
             break;
         }
         if (page == Page.ENVIRONMENT && ("zink_selection_required".equals(reason) ||
                 "zink_selection_invalid".equals(reason))) page = zinkSelectionPage();
+        if (WineDllOverrides.INVALID.equals(reason)) {
+            page = Page.LIBRARIES;
+            reason = s(R.string.local_game_runtime_dll_invalid_list);
+        } else if (WineDllOverrides.UNSUPPORTED.equals(reason)) {
+            page = Page.LIBRARIES;
+            reason = s(R.string.local_game_runtime_dll_hangover_order);
+        }
         render();
         Toast.makeText(getContext(), getContext().getString(R.string.local_game_detail_save_failed, reason), Toast.LENGTH_LONG).show();
     }

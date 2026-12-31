@@ -28,6 +28,7 @@ import com.termux.ui.service.RuntimeInstallationGate;
 import com.termux.ui.service.SetupPreparationLog;
 import com.termux.ui.wine.api.RuntimeSetupTasks;
 import com.termux.ui.wine.data.FileGameContainerRepository;
+import com.termux.ui.wine.data.PreparedWineOptions;
 import com.termux.ui.wine.data.FileRuntimeSetupTaskRepository;
 import com.termux.ui.wine.data.RootfsSetupSpecCodec;
 import com.termux.ui.wine.domain.GameContainer;
@@ -285,6 +286,8 @@ public final class RootfsSetupForegroundService extends Service {
                     GameRuntimeBackendType.ROOTFS_PROOT);
                 homeDirectory = paths.getContainerHomeDirectory(task.getContainerId(),
                     GameRuntimeBackendType.ROOTFS_PROOT);
+                PreparedWineOptions.writeInput(spec, selectedProfile(task));
+                scripts.installWinePrefixPreparation();
             }
             java.util.LinkedHashMap<String, File> componentDirectories =
                 new java.util.LinkedHashMap<>();
@@ -351,6 +354,7 @@ public final class RootfsSetupForegroundService extends Service {
                     com.termux.ui.wine.domain.ProotBindingSnapshot snapshot = taskBindings().read(current.getTaskId());
                     new com.termux.ui.wine.runtime.ProotBindingResolver(new ComponentStoragePaths(getFilesDir())
                         .getInstallDirectory()).validate(snapshot.getBindings(), snapshot.getTranslator());
+                    PreparedWineOptions.require(paths, selectedProfile(current));
                     com.termux.ui.wine.runtime.ProotPreparedRuntime.configurations(paths)
                         .write(current.getContainerId(), snapshot);
                 }

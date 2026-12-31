@@ -238,6 +238,15 @@ clear_native_dx_dlls() {
     done
 }
 
+native_dx_overrides() {
+    case "$TERMUX_BOX_DXWRAPPER" in
+        wined3d) NATIVE_D3D_OVERRIDES='d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi,d3d12,d3d12core,ddraw,wined3d=b' ;;
+        shared-wined3d-*) NATIVE_D3D_OVERRIDES='d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi,ddraw,wined3d=n;d3d12,d3d12core=b' ;;
+        *vkd3d*) NATIVE_D3D_OVERRIDES='d3d12,d3d12core=n;d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi,ddraw,wined3d=b' ;;
+        *) NATIVE_D3D_OVERRIDES='d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi=n;d3d12,d3d12core,ddraw,wined3d=b' ;;
+    esac
+}
+
 apply_native_dx_component() {
     native_system32="$WINEPREFIX/drive_c/windows/system32"
     native_syswow64="$WINEPREFIX/drive_c/windows/syswow64"
@@ -248,12 +257,12 @@ apply_native_dx_component() {
             opengl_require_dll_pair "$native_dx_root/system32" "$native_dx_root/syswow64" || return 1
             clear_native_dx_dlls || return 1
             opengl_copy_dll_pair "$native_dx_root/system32" "$native_dx_root/syswow64" "$WINEPREFIX" || return 1
-            NATIVE_D3D_OVERRIDES='d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi,ddraw,wined3d=n;d3d12,d3d12core=b'
+            native_dx_overrides
             return 0
             ;;
         wined3d)
             clear_native_dx_dlls || return 1
-            NATIVE_D3D_OVERRIDES='d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi,d3d12,d3d12core,ddraw,wined3d=b'
+            native_dx_overrides
             return 0
             ;;
         shared-dxvk-verteck-1.10.3|shared-dxvk-3.2.1|shared-dxvk-3.1.1|shared-dxvk-3.0.2|shared-dxvk-2.7.1|shared-dxvk-2.6.2|shared-dxvk-2.5.3|shared-dxvk-2.4.1|shared-dxvk-2.3.1|shared-dxvk-2.2|shared-dxvk-2.1|shared-dxvk-2.0|shared-dxvk-gplasync-3.1.1-1|shared-dxvk-gplasync-3.0-1|shared-dxvk-gplasync-2.7.1-1|shared-dxvk-gplasync-2.6.2-1|shared-dxvk-gplasync-2.5.3-1|shared-dxvk-gplasync-2.4.1-1|shared-dxvk-gplasync-2.3.1-1|shared-dxvk-gplasync-2.1-4)
@@ -287,8 +296,5 @@ apply_native_dx_component() {
     clear_native_dx_dlls || return 1
     native_copy_dlls "$native_dx_64" "$native_system32" || return 1
     native_copy_dlls "$native_dx_32" "$native_syswow64" || return 1
-    case "$TERMUX_BOX_DXWRAPPER" in
-        *vkd3d*) NATIVE_D3D_OVERRIDES='d3d12,d3d12core=n;d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi,ddraw,wined3d=b' ;;
-        *) NATIVE_D3D_OVERRIDES='d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi=n;d3d12,d3d12core,ddraw,wined3d=b' ;;
-    esac
+    native_dx_overrides
 }

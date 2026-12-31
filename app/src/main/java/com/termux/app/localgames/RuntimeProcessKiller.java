@@ -6,11 +6,14 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import com.termux.ui.api.LocalGamesHost.LaunchProcessState;
 
 /** Stops only same-UID processes bound to explicit runtime paths, including their descendants. */
 final class RuntimeProcessKiller {
@@ -94,6 +97,26 @@ final class RuntimeProcessKiller {
             start = end;
         }
         return false;
+    }
+
+    static LaunchProcessState launchState(File process, int uid, String specPath) throws IOException {
+        String status = read(new File(process, "status"));
+        if (fieldNumber(status, "Uid:") != uid || status.contains("State:\tZ"))
+            return LaunchProcessState.GONE;
+        File stat = new File(process, "stat");
+        String start = startTime(read(stat));
+        String args = read(new File(process, "cmdline"));
+        if (args.isEmpty() || !start.equals(startTime(read(stat)))) return LaunchProcessState.UNKNOWN;
+        return Arrays.asList(args.split("\u0000")).contains(specPath)
+            ? LaunchProcessState.ACTIVE : LaunchProcessState.GONE;
+    }
+
+    private static String startTime(String stat) throws IOException {
+        int end = stat.lastIndexOf(')');
+        if (end < 0 || end + 2 >= stat.length()) throw new IOException("invalid_process_stat");
+        String[] fields = stat.substring(end + 2).split(" +");
+        if (fields.length <= 19) throw new IOException("invalid_process_stat");
+        return fields[19];
     }
 
     private static Set<Integer> targets(Map<Integer, Entry> entries) {

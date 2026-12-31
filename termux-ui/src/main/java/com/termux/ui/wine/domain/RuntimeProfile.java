@@ -204,6 +204,8 @@ public final class RuntimeProfile {
     }
 
     private void validateMaps() {
+        WineDllOverrides.validate(environment.get(WineDllOverrides.KEY),
+            runtimeBackendType == GameRuntimeBackendType.ROOTFS_PROOT && winePackage.startsWith("rootfs_hangover_"));
         if (environment.containsKey(ZinkComponents.KEY)) ZinkComponents.validateValue(environment.get(ZinkComponents.KEY));
         String virglHost = environment.get(OpenGLComponents.HOST_KEY);
         if (virglHost != null && !virglHost.isEmpty() && !OpenGLComponents.isHost(virglHost))

@@ -201,6 +201,8 @@ public final class LaunchSpec {
             throw new IllegalArgumentException("runtimeBackendType required");
         }
         this.runtimeBackendType = runtimeBackendType;
+        WineDllOverrides.validate(this.environment.get(WineDllOverrides.KEY),
+            runtimeBackendType == GameRuntimeBackendType.ROOTFS_PROOT && this.winePackage.startsWith("rootfs_hangover_"));
         this.rootfsPackage = DomainValidation.optionalText(rootfsPackage);
         if (!this.rootfsPackage.isEmpty() &&
             !this.rootfsPackage.matches("[A-Za-z0-9._-]{1,128}")) {

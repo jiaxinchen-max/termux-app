@@ -481,8 +481,6 @@ public final class RuntimeComponentVersionsView extends LinearLayout implements 
         restoreScroll = false;
         toolbar.setTitle(row.name);
         SettingsMenuBuilder menu = new SettingsMenuBuilder(activity, content);
-        menu.row(getString(row.available ? R.string.component_versions_installed
-            : R.string.component_versions_not_installed), null, null);
         if (kind == CustomRuntimeComponent.Kind.WINE || row.available) {
             menu.row(getString(bundled ? R.string.component_actions_clear_wine_data : R.string.component_actions_uninstall),
                 null, view -> runOperation(1));

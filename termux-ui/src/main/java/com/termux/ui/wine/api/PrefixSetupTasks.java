@@ -8,6 +8,10 @@ import androidx.annotation.NonNull;
 
 import com.termux.ui.data.GameStoragePaths;
 import com.termux.ui.wine.data.FilePrefixSetupTaskRepository;
+import com.termux.ui.wine.data.FileRuntimeProfileRepository;
+import com.termux.ui.wine.domain.RuntimeProfile;
+
+import java.io.File;
 import com.termux.ui.wine.domain.PrefixSetupTask;
 import com.termux.ui.wine.service.PrefixSetupForegroundService;
 
@@ -37,12 +41,17 @@ public final class PrefixSetupTasks {
                 com.termux.ui.wine.runtime.RuntimeEditingStop.LOCK,
                 () -> {
                     ActiveWineInstallation active = ActiveWineInstallation.find(context.getFilesDir(), gameId);
-                    return active != null && !active.rootfs ? repository.find(active.taskId).orElse(null) : null;
+                    if (active == null) return null;
+                    PrefixSetupTask existing = active.rootfs ? null : repository.find(active.taskId).orElse(null);
+                    if (existing != null && gameId.equals(existing.getGameId())) return existing;
+                    throw new IOException("runtime_installation_busy");
                 },
                 () -> {
-                    com.termux.ui.wine.domain.RuntimeProfile profile = new com.termux.ui.wine.data.FileRuntimeProfileRepository(
+                    RuntimeProfile profile = new FileRuntimeProfileRepository(
                         paths.getProfilesDirectory()).find(gameId).orElseThrow(() -> new IOException("runtime_profile_missing"));
-                    return PrefixSetupTask.queued("prefix-" + UUID.randomUUID(), gameId,
+                    String taskId = "prefix-" + UUID.randomUUID();
+                    selection(paths, taskId).save(profile);
+                    return PrefixSetupTask.queued(taskId, gameId,
                         profile.getWinePackage(), System.currentTimeMillis());
                 }, repository::save,
                 queued -> {
@@ -57,6 +66,11 @@ public final class PrefixSetupTasks {
         } catch (IOException error) {
             throw new IllegalStateException("prefix_setup_submit_failed", error);
         }
+    }
+
+    public static FileRuntimeProfileRepository selection(GameStoragePaths paths, String taskId) {
+        requireId(taskId, "taskId");
+        return new FileRuntimeProfileRepository(new File(paths.getPrefixSetupDirectory(), "selections/" + taskId));
     }
 
     public static void reconcileAll(@NonNull Context context) {

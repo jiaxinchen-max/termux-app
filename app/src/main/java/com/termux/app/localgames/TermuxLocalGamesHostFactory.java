@@ -340,6 +340,18 @@ public final class TermuxLocalGamesHostFactory implements LocalGamesHostFactory 
         }
 
         @Override
+        public LaunchProcessState launchProcessState(long pid, String specPath) {
+            if (pid <= 0 || pid > Integer.MAX_VALUE) return LaunchProcessState.UNKNOWN;
+            try {
+                requirePrivatePath(specPath);
+                return RuntimeProcessKiller.launchState(new File("/proc/" + pid),
+                    android.os.Process.myUid(), specPath);
+            } catch (IOException error) {
+                return isProcessAlive(pid) ? LaunchProcessState.UNKNOWN : LaunchProcessState.GONE;
+            }
+        }
+
+        @Override
         public void stopLaunch(long pid, boolean force) throws LaunchHostException {
             if (pid <= 0 || pid > Integer.MAX_VALUE) return;
             try {

@@ -1,0 +1,16 @@
+change_id: recover-stale-wine-launch-resources
+baseline: a50438a5dd09c1fff426a31654fe50d35b3b2da5
+api_docs:
+  status: N/A
+  reason: 变更涉及本地 Android Wine 启动及 UNIX socket，不修改 HTTP 契约。
+product_docs:
+  status: Required
+  reason: 修复改变用户在异常中断后点击启动的恢复行为。
+  documents: [docs/product/wine-runtime.md]
+  consistency:
+    status: Pending
+    evidence_path: .harness/runs/recover-stale-wine-launch-resources/product-consistency-evidence.json
+    findings_path: .harness/runs/recover-stale-wine-launch-resources/product-consistency-findings.yaml
+strict_gate:
+  status: Unavailable
+  reason: 当前检出缺少 Harness 引导文件及 .harness/scripts/verify.sh。

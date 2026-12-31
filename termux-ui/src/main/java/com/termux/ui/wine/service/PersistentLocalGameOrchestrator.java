@@ -3,6 +3,7 @@ package com.termux.ui.wine.service;
 import android.content.Context;
 import android.os.Build;
 
+import com.termux.ui.api.LocalGames;
 import com.termux.ui.data.GameStoragePaths;
 import com.termux.ui.wine.api.LaunchTasks;
 import com.termux.ui.wine.data.FileLaunchTaskRepository;
@@ -10,6 +11,7 @@ import com.termux.ui.wine.domain.LaunchTask;
 import com.termux.ui.wine.recovery.GameAssetMutationLock;
 import com.termux.ui.wine.runtime.LocalGameOrchestrator;
 import com.termux.ui.wine.runtime.OrchestrationException;
+import com.termux.ui.wine.runtime.RuntimeEditingStop;
 import com.termux.ui.wine.runtime.Subscription;
 import com.termux.ui.wine.runtime.TaskObserver;
 
@@ -61,23 +63,27 @@ public final class PersistentLocalGameOrchestrator implements LocalGameOrchestra
             boolean[] created = {false};
             taskId = GameAssetMutationLock.call(() -> {
                 com.termux.ui.wine.api.WineCDriveBackupTasks.requireAvailable(context.getFilesDir());
-                Optional<LaunchTask> active = repository.findActiveForGame(gameId);
-                if (active.isPresent()) {
-                    return active.get().getTaskId();
+                synchronized (RuntimeEditingStop.LOCK) {
+                    Optional<LaunchTask> active = repository.findActiveForGame(gameId);
+                    if (active.isPresent()) {
+                        LaunchTask task = new LaunchTaskRecovery(context.getFilesDir(), paths, repository,
+                            LocalGames.requireHost(context)).refresh(active.get(), 0);
+                        if (!task.getState().isTerminal()) return task.getTaskId();
+                    }
+                    String createdTaskId = (desktop ? LaunchTasks.DESKTOP_TASK_PREFIX
+                        : LaunchTasks.GAME_TASK_PREFIX) + UUID.randomUUID().toString();
+                    com.termux.ui.wine.data.LaunchWindowGeometry geometry =
+                        new com.termux.ui.wine.data.LaunchWindowGeometry(paths.getLaunchSpecsDirectory());
+                    if (windowWidth > 0 || windowHeight > 0) geometry.write(createdTaskId, windowWidth, windowHeight);
+                    try {
+                        repository.save(LaunchTask.queued(createdTaskId, gameId, System.currentTimeMillis()));
+                    } catch (IOException failure) {
+                        try { geometry.delete(createdTaskId); } catch (IOException cleanup) { failure.addSuppressed(cleanup); }
+                        throw failure;
+                    }
+                    created[0] = true;
+                    return createdTaskId;
                 }
-                String createdTaskId = (desktop ? LaunchTasks.DESKTOP_TASK_PREFIX
-                    : LaunchTasks.GAME_TASK_PREFIX) + UUID.randomUUID().toString();
-                com.termux.ui.wine.data.LaunchWindowGeometry geometry =
-                    new com.termux.ui.wine.data.LaunchWindowGeometry(paths.getLaunchSpecsDirectory());
-                if (windowWidth > 0 || windowHeight > 0) geometry.write(createdTaskId, windowWidth, windowHeight);
-                try {
-                    repository.save(LaunchTask.queued(createdTaskId, gameId, System.currentTimeMillis()));
-                } catch (IOException failure) {
-                    try { geometry.delete(createdTaskId); } catch (IOException cleanup) { failure.addSuppressed(cleanup); }
-                    throw failure;
-                }
-                created[0] = true;
-                return createdTaskId;
             });
             start(LaunchTasks.command(context,
                 created[0] ? LaunchTasks.ACTION_EXECUTE : LaunchTasks.ACTION_RECONCILE,

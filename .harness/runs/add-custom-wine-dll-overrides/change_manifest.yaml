@@ -1,0 +1,20 @@
+change_id: add-custom-wine-dll-overrides
+baseline: a50438a5dd09c1fff426a31654fe50d35b3b2da5
+approval:
+  implementation: 用户回复「批准执行」，确认自定义 DLL 方案与大写无后缀回显。
+api_docs:
+  status: N/A
+  reason: 改动为 Android 游戏配置与本地 Wine 启动，不涉及 HTTP 契约。
+product_docs:
+  status: Required
+  reason: Function Library 的逐游戏配置和加载顺序是用户可见功能。
+  documents: [docs/product/wine-runtime.md]
+  consistency:
+    status: Pending
+    evidence_path: .harness/runs/add-custom-wine-dll-overrides/product-consistency-evidence.json
+    findings_path: .harness/runs/add-custom-wine-dll-overrides/product-consistency-findings.yaml
+strict_gate:
+  status: Unavailable
+  reason: 当前检出缺少 .harness/scripts/verify.sh 和 Harness 引导文件。
+
+implementation_review: .harness/runs/add-custom-wine-dll-overrides/code-review-findings.yaml

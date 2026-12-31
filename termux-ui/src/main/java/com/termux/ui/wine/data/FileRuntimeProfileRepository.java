@@ -240,7 +240,8 @@ public final class FileRuntimeProfileRepository implements RuntimeProfileReposit
                 Arrays.asList("zink_selection_invalid", "virgl_host_selection_invalid", "invalid_wine_virtual_desktop",
                     "malformed_properties", "unsupported_runtime_profile_schema", "runtime_profile_id_file_mismatch",
                     "unknown_runtime_profile_field", "duplicate_runtime_profile_key", "invalid_runtime_profile_count",
-                    "invalid_component_reference").contains(reason))) return reason;
+                    "invalid_component_reference", com.termux.ui.wine.domain.WineDllOverrides.INVALID,
+                    com.termux.ui.wine.domain.WineDllOverrides.UNSUPPORTED).contains(reason))) return reason;
         return error instanceof IOException ? "io_error" : "validation_failed";
     }
 

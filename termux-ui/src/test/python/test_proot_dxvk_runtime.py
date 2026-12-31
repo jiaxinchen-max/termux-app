@@ -159,23 +159,26 @@ class HangoverD3dRestorationTest(unittest.TestCase):
             folder.mkdir(parents=True)
             for name in ('d3d9', 'd3d11', 'dxgi'):
                 (folder / (name + '.dll')).write_bytes(bytes(pe(machine)) + b'DXVK')
-        # Execute the real launcher's entire D3D activation block, including its
-        # source prechecks, cleanup, builtin restoration and DXVK overlay.
-        launcher = (ASSETS / 'start_rootfs_game.sh').read_text()
-        self.activation = 'clear_rootfs_dx_dlls() {' + launcher.split(
-            'clear_rootfs_dx_dlls() {', 1)[1].split('\napply_rootfs_game_options', 1)[0]
+        (self.prefix / '.games-runtime').mkdir()
 
     def activate(self, wrapper=None, translator='hangover', custom='', expected=True):
         script = f'''set -u
 . {shlex.quote(str(ASSETS / 'proot_dxvk_runtime.sh'))}
+. {shlex.quote(str(ASSETS / 'proot_prefix_resources.sh'))}
+WINE_PACKAGE=rootfs_hangover_11.16
 RUNTIME_TRANSLATOR={shlex.quote(translator)}
 SELECTED_CUSTOM_WINE_ROOT={shlex.quote(custom)}
 PREFIX_PATH={shlex.quote(str(self.prefix))}
 LOG_PATH={shlex.quote(str(self.root / 'launch.log'))}
 DX_WRAPPER={shlex.quote(wrapper or self.dxvk_id)}
 rootfs_component_host() {{ printf '%s%s\\n' {shlex.quote(str(self.guest))} "$1"; }}
-terminal_failure() {{ printf '%s\\n' "$1" >&2; exit 7; }}
-''' + self.activation + '\nprintf "%s\\n" "$WINEDLLOVERRIDES"\n'
+wine_resources_publish() {{
+    python3 {shlex.quote(str(ASSETS / 'wine_prepared_options.py'))} resource-publish "$@"
+}}
+proot_dx_resources prepare || exit 7
+proot_dx_overrides
+printf '%s\n' "$WINEDLLOVERRIDES"
+'''
         result = subprocess.run(['sh', '-c', script], text=True, capture_output=True, timeout=15)
         if expected:
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)

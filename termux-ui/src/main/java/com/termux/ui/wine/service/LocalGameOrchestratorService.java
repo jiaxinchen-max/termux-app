@@ -26,15 +26,14 @@ import com.termux.ui.wine.activity.GameLaunchActivity;
 import com.termux.ui.wine.api.LaunchTasks;
 import com.termux.ui.wine.api.PrefixSetupTasks;
 import com.termux.ui.wine.api.ResolvedGameDirectory;
-import com.termux.ui.wine.api.RuntimeSetupTasks;
 import com.termux.ui.wine.data.FileGameContainerRepository;
 import com.termux.ui.wine.data.FileGameRepository;
 import com.termux.ui.wine.data.FileLaunchTaskRepository;
 import com.termux.ui.wine.data.FilePrefixSetupTaskRepository;
 import com.termux.ui.wine.data.FileRuntimeProfileRepository;
-import com.termux.ui.wine.data.FileRuntimeSetupTaskRepository;
 import com.termux.ui.wine.data.GameRepository;
 import com.termux.ui.wine.data.LaunchSpecCodec;
+import com.termux.ui.wine.data.PreparedWineOptions;
 import com.termux.ui.wine.domain.Game;
 import com.termux.ui.wine.domain.GameRuntimeBackendType;
 import com.termux.ui.wine.domain.LaunchEvent;
@@ -43,15 +42,10 @@ import com.termux.ui.wine.domain.LaunchTask;
 import com.termux.ui.wine.domain.LaunchTaskState;
 import com.termux.ui.wine.domain.PrefixSetupTask;
 import com.termux.ui.wine.domain.RuntimeProfile;
-import com.termux.ui.wine.domain.RuntimeProfilePreset;
-import com.termux.ui.wine.domain.RuntimeProfilePresets;
-import com.termux.ui.wine.domain.RuntimeSetupTask;
-import com.termux.ui.wine.domain.RuntimeSetupTaskState;
 import com.termux.ui.wine.runtime.GameContainerFactory;
 import com.termux.ui.wine.runtime.GameContainerProfileResolver;
 import com.termux.ui.wine.runtime.GameRuntimeBackend;
 import com.termux.ui.wine.runtime.GameRuntimeBackendRegistry;
-import com.termux.ui.wine.runtime.LaunchEventLogReader;
 import com.termux.ui.wine.runtime.LaunchPreflightResult;
 import com.termux.ui.wine.runtime.LaunchSpecFactory;
 import com.termux.ui.wine.runtime.LaunchTaskStateMachine;
@@ -88,7 +82,7 @@ public final class LocalGameOrchestratorService extends Service {
     private FileRuntimeProfileRepository profiles;
     private FileGameContainerRepository containers;
     private LocalGamesHost host;
-    private LaunchEventLogReader eventReader;
+    private LaunchTaskRecovery recovery;
     private LaunchTaskStateMachine stateMachine;
     private GameRuntimeBackendRegistry backendRegistry;
     private ComponentStoragePaths componentPaths;
@@ -102,7 +96,7 @@ public final class LocalGameOrchestratorService extends Service {
         profiles = new FileRuntimeProfileRepository(paths.getProfilesDirectory());
         containers = new FileGameContainerRepository(paths.getContainersDirectory());
         host = LocalGames.requireHost(this);
-        eventReader = new LaunchEventLogReader();
+        recovery = new LaunchTaskRecovery(getFilesDir(), paths, tasks, host);
         stateMachine = new LaunchTaskStateMachine();
         backendRegistry = GameRuntimeBackendRegistry.createDefault();
         componentPaths = new ComponentStoragePaths(getFilesDir());
@@ -181,23 +175,19 @@ public final class LocalGameOrchestratorService extends Service {
             if (!specFile.isFile() || task.getEnvironmentFingerprint().isEmpty()) {
                 Game game = games.find(task.getGameId()).orElseThrow(() ->
                     new IOException("game_not_found"));
-                RuntimeProfile gameProfile = profiles.find(game.getId()).orElseGet(() ->
-                    RuntimeProfilePresets.create(game.getId(), RuntimeProfilePreset.RECOMMENDED,
-                        com.termux.ui.wine.runtime.WineDevicePlatform.current()));
+                RuntimeProfile gameProfile = profiles.find(game.getId()).orElseThrow(() ->
+                    new IOException("wine_configuration_prepare_required"));
                 RuntimeProfile profile = resolveContainer(gameProfile);
                 String output = com.termux.ui.wine.runtime.WineDisplayPolicy.NATIVE.equals(profile.getResolution())
                     ? new com.termux.ui.wine.data.LaunchWindowGeometry(paths.getLaunchSpecsDirectory()).read(taskId)
                     : com.termux.ui.wine.runtime.WineDisplayPolicy.requireNumeric(profile.getResolution());
                 profile = com.termux.ui.wine.runtime.WineDisplayPolicy.forLaunch(profile, output);
                 GameRuntimeBackend backend = backendRegistry.require(profile.getRuntimeBackendType());
-                if (profile.getRuntimeBackendType() == GameRuntimeBackendType.GLIBC_TERMUX_BOX &&
-                    !ensureGlibcPrefix(taskId, game, profile)) {
-                    return;
-                }
-                if (profile.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT &&
-                    !ensureRootfsRuntime(taskId, profile)) {
-                    return;
-                }
+                if (game.isNativeDesktop() && !PreparedWineOptions.isReady(paths, profile)
+                    && !PreparedWineOptions.hasPreparation(paths, profile)
+                    && !prepareNativeDesktop(taskId, game)) return;
+                if (!new com.termux.ui.wine.runtime.GameEditorReadiness(paths).isReady(profile))
+                    throw new IOException("wine_configuration_prepare_required");
                 LaunchPreflightResult preflight = new AndroidLaunchPreflight(this)
                     .evaluate(game, profile, host);
                 if (!preflight.isReady()) {
@@ -214,6 +204,7 @@ public final class LocalGameOrchestratorService extends Service {
                 spec = new LaunchSpecFactory(paths)
                     .create(taskId, game, profile, resolved.getPath(), backend, runtimeRoot,
                         com.termux.ui.wine.api.LaunchTasks.isDesktopTaskId(taskId));
+                PreparedWineOptions.writeInput(specFile, profile);
                 codec.write(specFile, spec);
                 task = task.withEnvironmentFingerprint(codec.fingerprint(spec),
                     System.currentTimeMillis());
@@ -221,6 +212,7 @@ public final class LocalGameOrchestratorService extends Service {
             } else {
                 spec = codec.read(specFile);
             }
+            PreparedWineOptions.requireLaunchInput(specFile, spec);
             GameRuntimeBackend backend = backendRegistry.require(spec.getRuntimeBackendType());
             File script = new LaunchScriptInstaller(this, paths).install(backend);
             task = task.touch(Math.max(task.getUpdatedAt(), System.currentTimeMillis()));
@@ -246,42 +238,48 @@ public final class LocalGameOrchestratorService extends Service {
     }
 
     private void cancel(String taskId, boolean force) throws Exception {
-        LaunchTask task = requiredTask(taskId);
-        if (task.getState().isTerminal()) return;
-        if (force) {
-            // The spec path matches the launcher command and the inherited session marker.
-            // Freeze/kill its entire tree and detached children before publishing a terminal state.
-            host.forceStopRuntimeProcesses(Collections.singletonList(specFile(taskId).getCanonicalPath()));
-            // Suppress an Android host command that was submitted but has not spawned yet.
-            File marker = cancelFile(taskId);
-            if (!marker.getParentFile().isDirectory() && !marker.getParentFile().mkdirs())
-                throw new IOException("cancel_directory_failed");
-            if (!marker.createNewFile() && !marker.isFile()) throw new IOException("cancel_record_failed");
-            cancelTask(task, "force_cancelled");
-            cleanupKnownLock(taskId, task.getPid());
-        } else if (task.getPid() <= 0) {
-            cancelTask(task, "cancelled_before_host_start");
-        } else {
-            host.stopLaunch(task.getPid(), false);
+        synchronized (RuntimeEditingStop.LOCK) {
+            LaunchTask task = requiredTask(taskId);
+            if (task.getState().isTerminal()) return;
+            if (force) {
+                // The spec path matches the launcher command and the inherited session marker.
+                // Freeze/kill its entire tree and detached children before publishing a terminal state.
+                host.forceStopRuntimeProcesses(Collections.singletonList(specFile(taskId).getCanonicalPath()));
+                // Suppress an Android host command that was submitted but has not spawned yet.
+                File marker = cancelFile(taskId);
+                if (!marker.getParentFile().isDirectory() && !marker.getParentFile().mkdirs())
+                    throw new IOException("cancel_directory_failed");
+                if (!marker.createNewFile() && !marker.isFile()) throw new IOException("cancel_record_failed");
+                cancelTask(task, "force_cancelled");
+                recovery.cleanupKnownLock(taskId, task.getPid());
+            } else if (task.getPid() <= 0) {
+                cancelTask(task, "cancelled_before_host_start");
+            } else {
+                host.stopLaunch(task.getPid(), false);
+            }
         }
     }
 
     private void updateDisplayConnection(String taskId, boolean connected) throws IOException {
-        LaunchTask current = requiredTask(taskId);
-        LaunchTask updated = stateMachine.observeDisplayConnection(current, connected,
-            System.currentTimeMillis());
-        if (updated != current) {
-            saveTask(updated);
-            publish(updated);
+        synchronized (RuntimeEditingStop.LOCK) {
+            LaunchTask current = requiredTask(taskId);
+            LaunchTask updated = stateMachine.observeDisplayConnection(current, connected,
+                System.currentTimeMillis());
+            if (updated != current) {
+                saveTask(updated);
+                publish(updated);
+            }
         }
     }
 
     private void confirmFirstFrame(String taskId) throws IOException {
-        LaunchTask current = requiredTask(taskId);
-        LaunchTask updated = stateMachine.confirmFirstFrame(current, System.currentTimeMillis());
-        if (updated != current) {
-            saveTask(updated);
-            publish(updated);
+        synchronized (RuntimeEditingStop.LOCK) {
+            LaunchTask current = requiredTask(taskId);
+            LaunchTask updated = stateMachine.confirmFirstFrame(current, System.currentTimeMillis());
+            if (updated != current) {
+                saveTask(updated);
+                publish(updated);
+            }
         }
     }
 
@@ -294,6 +292,8 @@ public final class LocalGameOrchestratorService extends Service {
                 active = true;
                 try {
                     reconcile(task);
+                } catch (LaunchTaskRecovery.CleanupPending error) {
+                    Log.w(TAG, "Launch recovery cleanup pending: " + task.getTaskId(), error);
                 } catch (Exception error) {
                     Log.e(TAG, "Unable to reconcile launch: " + task.getTaskId(), error);
                     com.termux.ui.diagnostics.DiagnosticLog.event(getFilesDir(), "launch", "launch", task.getTaskId(), "failed", "", error);
@@ -314,64 +314,46 @@ public final class LocalGameOrchestratorService extends Service {
     }
 
     private void reconcile(LaunchTask snapshot) throws Exception {
-        LaunchTask current = snapshot;
-        File eventFile = eventFile(current.getTaskId());
-        for (LaunchEvent event : eventReader.readAfter(eventFile, current.getLastEventSequence())) {
-            current = stateMachine.apply(current, event);
-            saveTask(current);
-            publish(current);
+        String taskId = snapshot.getTaskId();
+        synchronized (RuntimeEditingStop.LOCK) {
+            LaunchTask previous = requiredTask(taskId);
+            LaunchTask current = recovery.refresh(previous, HOST_EXIT_GRACE_MS);
+            if (current != previous) publish(current);
             if (current.getState().isTerminal()) {
-                onTerminal(current);
+                submitted.remove(taskId);
+                return;
+            }
+            if (current.getPid() >= 0) return;
+            if (submitted.contains(taskId) || current.getState() != LaunchTaskState.QUEUED) {
+                if (System.currentTimeMillis() - current.getUpdatedAt() >= HOST_START_GRACE_MS)
+                    failTask(taskId, "host_start_timeout", true);
                 return;
             }
         }
-        long age = System.currentTimeMillis() - current.getUpdatedAt();
-        if (current.getPid() > 0 && !host.isProcessAlive(current.getPid()) &&
-            age >= HOST_EXIT_GRACE_MS) {
-            failTask(current.getTaskId(), "host_process_lost", true);
-            cleanupKnownLock(current.getTaskId(), current.getPid());
-        } else if (current.getPid() < 0 && current.getState() == LaunchTaskState.QUEUED &&
-            !submitted.contains(current.getTaskId())) {
-            prepareAndStart(current.getTaskId());
-        } else if (current.getPid() < 0 && age >= HOST_START_GRACE_MS) {
-            failTask(current.getTaskId(), "host_start_timeout", true);
-        }
+        prepareAndStart(taskId);
     }
 
     private void onTerminal(LaunchTask task) {
         submitted.remove(task.getTaskId());
-        if (task.getState() == LaunchTaskState.SUCCEEDED) {
-            try {
-                profiles.find(task.getGameId()).ifPresent(profile -> {
-                    try { profiles.saveLastSuccessful(profile); }
-                    catch (IOException error) { Log.w(TAG, "Unable to persist success profile", error); }
-                });
-                // Merge completion metadata atomically with a cover save finishing at game exit.
-                games.updateLastPlayedAt(task.getGameId(), System.currentTimeMillis());
-            } catch (IOException error) {
-                Log.w(TAG, "Unable to apply launch success metadata", error);
-            }
-        }
-        File marker = cancelFile(task.getTaskId());
-        // Cancelled tasks retain their marker so a delayed Android command cannot restart them.
-        if (task.getState() != LaunchTaskState.CANCELLED && marker.isFile() && !marker.delete())
-            Log.w(TAG, "Unable to remove cancel marker");
+        recovery.complete(task);
     }
 
     private void failTask(String taskId, String errorCode, boolean recoverable) {
-        try {
-            LaunchTask task = requiredTask(taskId);
-            if (task.getState().isTerminal()) return;
-            LaunchEvent event = new LaunchEvent(taskId, task.getLastEventSequence() + 1,
-                LaunchTaskState.FAILED, LaunchStage.COMPLETE, 100,
-                Math.max(System.currentTimeMillis(), task.getUpdatedAt()), task.getPid(), null,
-                errorCode, recoverable, errorCode, task.getLogRef());
-            LaunchTask failed = stateMachine.apply(task, event);
-            saveTask(failed);
-            publish(failed);
-            onTerminal(failed);
-        } catch (Exception persistenceError) {
-            Log.e(TAG, "Unable to persist launch failure: " + taskId, persistenceError);
+        synchronized (RuntimeEditingStop.LOCK) {
+            try {
+                LaunchTask task = requiredTask(taskId);
+                if (task.getState().isTerminal()) return;
+                LaunchEvent event = new LaunchEvent(taskId, task.getLastEventSequence() + 1,
+                    LaunchTaskState.FAILED, LaunchStage.COMPLETE, 100,
+                    Math.max(System.currentTimeMillis(), task.getUpdatedAt()), task.getPid(), null,
+                    errorCode, recoverable, errorCode, task.getLogRef());
+                LaunchTask failed = stateMachine.apply(task, event);
+                saveTask(failed);
+                publish(failed);
+                onTerminal(failed);
+            } catch (Exception persistenceError) {
+                Log.e(TAG, "Unable to persist launch failure: " + taskId, persistenceError);
+            }
         }
     }
 
@@ -386,30 +368,7 @@ public final class LocalGameOrchestratorService extends Service {
         onTerminal(cancelled);
     }
 
-    private void cleanupKnownLock(String taskId, long expectedPid) {
-        File lock = new File(paths.getLaunchLocksDirectory(), taskId);
-        File pid = new File(lock, "pid");
-        if (pid.isFile() && !pid.delete()) Log.w(TAG, "Unable to remove task lock pid");
-        for (String name : new String[] {"bootstrap.conf", "termux-box-game.conf"}) {
-            File config = new File(lock, name);
-            if (config.isFile() && !config.delete()) Log.w(TAG, "Unable to remove task config");
-        }
-        if (lock.isDirectory() && !lock.delete()) Log.w(TAG, "Unable to remove task lock");
-        File global = new File(getFilesDir(), "usr/glibc/termux-box/run/glibc-wine.lock");
-        File globalPid = new File(global, "pid");
-        try (java.io.BufferedReader reader = globalPid.isFile()
-            ? new java.io.BufferedReader(new java.io.FileReader(globalPid)) : null) {
-            if (reader != null && Long.toString(expectedPid).equals(reader.readLine()) &&
-                !host.isProcessAlive(expectedPid)) {
-                if (!globalPid.delete()) Log.w(TAG, "Unable to remove global lock pid");
-                if (global.isDirectory() && !global.delete()) Log.w(TAG, "Unable to remove global lock");
-            }
-        } catch (IOException error) {
-            Log.w(TAG, "Unable to inspect global launch lock", error);
-        }
-    }
-
-    private boolean ensureGlibcPrefix(String launchTaskId, Game game, RuntimeProfile profile)
+    private boolean prepareNativeDesktop(String launchTaskId, Game game)
         throws Exception {
         FilePrefixSetupTaskRepository prefixTasks = new FilePrefixSetupTaskRepository(
             paths.getPrefixSetupTasksDirectory());
@@ -447,20 +406,6 @@ public final class LocalGameOrchestratorService extends Service {
         throw new IOException("prefix_setup_timeout");
     }
 
-    /** Launch consumes only an explicitly prepared configuration. */
-    private boolean ensureRootfsRuntime(String launchTaskId, RuntimeProfile profile)
-        throws Exception {
-        com.termux.ui.wine.runtime.ProotPreparedRuntime.require(paths, profile);
-        File prefix = paths.getContainerPrefixDirectory(profile.getContainerId(),
-            GameRuntimeBackendType.ROOTFS_PROOT);
-        if (!new File(prefix, ".games-runtime/runtime").isFile() ||
-            !new File(prefix, "system.reg").isFile() || !new File(prefix, "user.reg").isFile()) {
-            throw new IOException("rootfs_configuration_prepare_required");
-        }
-        new RootfsHostComponentPreparer(this, launchTaskId).ensure(profile);
-        return true;
-    }
-
     private RuntimeProfile resolveContainer(RuntimeProfile gameProfile) throws IOException {
         com.termux.ui.wine.domain.GameContainer container =
             gameProfile.getRuntimeBackendType() == GameRuntimeBackendType.ROOTFS_PROOT
@@ -470,7 +415,6 @@ public final class LocalGameOrchestratorService extends Service {
             container.getBackendType() !=
                 com.termux.ui.wine.domain.GameRuntimeBackendType.GLIBC_TERMUX_BOX)) {
             container = GameContainerFactory.globalGlibcFromProfile(gameProfile);
-            containers.save(container);
         }
         if (container == null) throw new IOException("bound_container_missing");
         return new GameContainerProfileResolver().resolve(gameProfile, container, paths);
@@ -497,7 +441,6 @@ public final class LocalGameOrchestratorService extends Service {
     }
 
     private File specFile(String taskId) { return new File(paths.getLaunchSpecsDirectory(), taskId + ".launchspec"); }
-    private File eventFile(String taskId) { return new File(paths.getLaunchEventsDirectory(), taskId + ".jsonl"); }
     private File cancelFile(String taskId) { return new File(paths.getLaunchCancelDirectory(), taskId + ".cancel"); }
 
     private void publish(LaunchTask task) {

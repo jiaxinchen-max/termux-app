@@ -1,0 +1,22 @@
+change_id: prepare-wine-settings-before-launch
+baseline: a50438a5dd09c1fff426a31654fe50d35b3b2da5
+approval:
+  implementation: 用户回复「批准执行」。
+api_docs:
+  status: N/A
+  reason: 变更涉及 Android 本地 Wine 保存、准备和启动流程，HTTP 契约无变更。
+product_docs:
+  status: Required
+  reason: 用户可见的保存准备时机、启动准入和失效后的恢复路径发生变化。
+  documents: [docs/product/wine-runtime.md]
+  consistency:
+    status: Pending
+    evidence_path: .harness/runs/prepare-wine-settings-before-launch/product-consistency-evidence.json
+    findings_path: .harness/runs/prepare-wine-settings-before-launch/product-consistency-findings.yaml
+strict_gate:
+  status: Unavailable
+  reason: 当前检出缺少 Harness 引导文件和 .harness/scripts/verify.sh。
+planning_review: .harness/runs/prepare-wine-settings-before-launch/planning-review-findings.yaml
+
+implementation_review: .harness/runs/prepare-wine-settings-before-launch/code-review-findings.yaml
+verification_evidence: .harness/runs/prepare-wine-settings-before-launch/verification.md

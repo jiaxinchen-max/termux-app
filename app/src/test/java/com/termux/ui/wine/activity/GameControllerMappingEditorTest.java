@@ -106,6 +106,9 @@ public class GameControllerMappingEditorTest {
                 clickText(options, activity.getString(R.string.local_game_runtime_menu_libraries));
                 assertNull("Mapping belongs in the running session, not Function Library",
                     findText(options, activity.getString(R.string.local_game_runtime_gamepad_mapping)));
+                assertNull(findText(options, activity.getString(R.string.local_game_runtime_enable_xinput)));
+                assertNull(findText(options, activity.getString(R.string.local_game_runtime_enable_dinput)));
+                assertNotNull(findText(options, "XInput"));
                 View directInputLabel = findText(options, "DirectInput");
                 assertNotNull(directInputLabel);
                 View directInputRow = (View) directInputLabel.getParent().getParent();

@@ -71,6 +71,7 @@ public class WineDisplayPolicyTest {
             environment.put("RESOLUTION", "1280x720");
             environment.put("X_SERVER_SCREEN", "1280x720x24");
             environment.put("OTHER", "keep");
+            environment.put(com.termux.ui.wine.domain.WineDllOverrides.KEY, "winhttp=native,builtin;dxgi=builtin");
             RuntimeProfile original = new RuntimeProfile("game", proot ? "rootfs_wine_test" : "glibc_wine_9.3-vanilla",
                 proot ? "rootfs-llvmpipe" : "virgl", proot ? "rootfs-wined3d" : "wined3d", proot ? "pulseaudio" : "alsa", "native",
                 "INTERMEDIATE", environment, "xinput", com.termux.ui.domain.LaunchExecutionMode.APP_SHELL,
@@ -90,6 +91,8 @@ public class WineDisplayPolicyTest {
                 assertEquals("2400x1080", spec.getEnvironment().get("TERMUX_BOX_RESOLUTION"));
                 assertEquals("2400x1080x24", spec.getEnvironment().get("X_SERVER_SCREEN"));
                 assertEquals("keep", spec.getEnvironment().get("OTHER"));
+                assertEquals("winhttp=native,builtin;dxgi=builtin",
+                    spec.getEnvironment().get(com.termux.ui.wine.domain.WineDllOverrides.KEY));
                 assertEquals(type, spec.getRuntimeBackendType());
                 assertEquals(desktop, spec.isDesktopOnly());
                 assertFalse(spec.isXinputEnabled()); assertTrue(spec.isDinputEnabled());

@@ -1,0 +1,10 @@
+schema: review_findings_v1
+change_id: simplify-component-install-actions
+review_type: Implementation
+reviewer: DirectSelfReview
+result: APPROVED
+findings: []
+verification:
+  - 详情页删除单独状态行，操作可用性仍读取当前组件状态。
+  - 核对已安装分组继续引用中英文状态资源，详情专用资源已无引用。
+  - 运行组件版本、安装判定、自定义组件与详情页合计 20 项 Android 测试通过。

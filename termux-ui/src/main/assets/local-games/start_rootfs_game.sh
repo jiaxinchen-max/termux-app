@@ -69,6 +69,7 @@ ARGUMENT_COUNT=
 ENVIRONMENT_COUNT=
 ACTUAL_ARGUMENT_COUNT=0
 ACTUAL_ENVIRONMENT_COUNT=0
+unset GAMES_CUSTOM_DLL_OVERRIDES
 PENDING_ENV_KEY=
 set --
 
@@ -437,6 +438,15 @@ mkdir "$LOCK_PATH" 2>/dev/null || terminal_failure launch_task_locked null true
 printf '%s\n' "$$" > "$LOCK_PATH/pid"
 TASK_LOCK_OWNED=1
 
+WINE_PREPARATION_DIR=$(dirname "$SCRIPT_PATH")
+. "$WINE_PREPARATION_DIR/wine_prefix_preparation.sh"
+. "$WINE_PREPARATION_DIR/proot_prefix_resources.sh"
+. "$WINE_PREPARATION_DIR/controller_runtime.sh"
+wine_options_require_prepared "$PREFIX_PATH" "$(basename "$(dirname "$PREFIX_PATH")")" "$SPEC_PATH.wine-options" &&
+    wine_options_tool check "$PREFIX_PATH" "$SPEC_PATH.wine-options" &&
+    proot_dx_resources check &&
+    proot_controller_resources check || terminal_failure wine_configuration_prepare_required null true
+
 emit RUNNING PREPARING_PREFIX 25 null '' false preparing_prefix
 export WINEPREFIX="$GUEST_PREFIX"
 export DISPLAY=:0
@@ -539,53 +549,6 @@ run_game_session() {
     else
         run_rootfs_command "$@"
     fi
-}
-
-run_rootfs_wine() {
-    if [ "$RUNTIME_TRANSLATOR" = hangover ]; then
-        ( run_game_session "$GUEST_COMMAND" "$@" )
-    else
-        ( run_game_session "$GUEST_COMMAND" "$GUEST_WINE" "$@" )
-    fi
-}
-
-apply_rootfs_game_options() {
-    # GAMES_SHOW_FPS is displayed by the Android session host for every renderer.
-    case "${GAMES_WINE_DPI:-}" in
-        96|120|144|192) run_rootfs_wine reg add 'HKCU\Control Panel\Desktop' /v LogPixels \
-            /t REG_DWORD /d "$GAMES_WINE_DPI" /f >> "$LOG_PATH" 2>&1 || true ;;
-    esac
-    case "${GAMES_WINE_FONT:-}" in
-        Tahoma|Arial|'Segoe UI') run_rootfs_wine reg add \
-            'HKCU\Software\Microsoft\Windows NT\CurrentVersion\FontSubstitutes' \
-            /v 'MS Shell Dlg' /t REG_SZ /d "$GAMES_WINE_FONT" /f >> "$LOG_PATH" 2>&1 || true ;;
-    esac
-    case "${GAMES_WINE_BACKGROUND:-}" in
-        '') ;;
-        *) run_rootfs_wine reg add 'HKCU\Control Panel\Desktop' /v Wallpaper /t REG_SZ \
-            /d "$GAMES_WINE_BACKGROUND" /f >> "$LOG_PATH" 2>&1 || true ;;
-    esac
-    case "${GAMES_WINE_THEME:-}" in
-        light|dark) run_rootfs_wine reg add \
-            'HKCU\Software\Microsoft\Windows\CurrentVersion\ThemeManager' /v AppsUseLightTheme \
-            /t REG_DWORD /d "$( [ "$GAMES_WINE_THEME" = light ] && echo 1 || echo 0 )" \
-            /f >> "$LOG_PATH" 2>&1 || true ;;
-    esac
-    case "${GAMES_MOUSE_WARP:-}" in
-        disable|force) run_rootfs_wine reg add 'HKCU\Software\Wine\X11 Driver' \
-            /v MouseWarpOverride /t REG_SZ /d "$GAMES_MOUSE_WARP" /f >> "$LOG_PATH" 2>&1 || true ;;
-    esac
-    case "${GAMES_WINDOWS_VERSION:-}" in
-        'Windows 7'|'Windows 10'|'Windows 11') run_rootfs_wine reg add 'HKCU\Software\Wine' \
-            /v Version /t REG_SZ /d "$GAMES_WINDOWS_VERSION" /f >> "$LOG_PATH" 2>&1 || true ;;
-    esac
-    for drive in D E; do
-        eval target='${GAMES_DRIVE_'$drive':-}'
-        case "$target" in ''|*'..'*) continue ;; esac
-        [ -d "$target" ] || continue
-        rm -f "$PREFIX_PATH/dosdevices/$(printf '%s' "$drive" | tr A-Z a-z):" 2>/dev/null || true
-        ln -s "$target" "$PREFIX_PATH/dosdevices/$(printf '%s' "$drive" | tr A-Z a-z):" || true
-    done
 }
 
 case "$PROOT_BINDING_ROLES" in *' TURNIP '*)
@@ -718,75 +681,7 @@ case "${GAMES_LOCALE:-}" in
     zh_CN.UTF-8|zh_CN.utf8) GUEST_LOCALE=zh_CN.UTF-8 ;;
 esac
 
-# Each launch clears the previous D3D layer in this profile's prefix. Hangover's
-# own PE builtins must be restored before the selected DXVK DLLs are overlaid.
-clear_rootfs_dx_dlls() {
-    proot_reset_d3d_dlls || terminal_failure "${PROOT_D3D_ERROR:-rootfs_dx_cleanup_failed}" null true
-}
-case "$DX_WRAPPER" in
-    shared-wined3d-10.0|shared-wined3d-8.20|shared-wined3d-8.0.2|shared-wined3d-7.21|shared-wined3d-7.8|shared-wined3d-7.2|shared-wined3d-4.21|shared-wined3d-4.13)
-        [ "$RUNTIME_TRANSLATOR" = box64 ] || terminal_failure wined3d_requires_box64
-        ogl_64=$(rootfs_component_host "/opt/games-runtime/$DX_WRAPPER/system32") || terminal_failure rootfs_binding_missing
-        ogl_32=$(rootfs_component_host "/opt/games-runtime/$DX_WRAPPER/syswow64") || terminal_failure rootfs_binding_missing
-        opengl_require_dll_pair "$ogl_64" "$ogl_32" || terminal_failure wined3d_payload_missing
-        clear_rootfs_dx_dlls
-        opengl_copy_dll_pair "$ogl_64" "$ogl_32" "$PREFIX_PATH" || terminal_failure wined3d_activation_failed
-        export WINEDLLOVERRIDES='d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi,ddraw,wined3d=n;d3d12,d3d12core=b'
-        ;;
-    rootfs_dxvk_*|custom-dxvk-?*|shared-dxvk-verteck-1.10.3|shared-dxvk-3.2.1|shared-dxvk-3.1.1|shared-dxvk-3.0.2|shared-dxvk-2.7.1|shared-dxvk-2.6.2|shared-dxvk-2.5.3|shared-dxvk-2.4.1|shared-dxvk-2.3.1|shared-dxvk-2.2|shared-dxvk-2.1|shared-dxvk-2.0|shared-dxvk-gplasync-3.1.1-1|shared-dxvk-gplasync-3.0-1|shared-dxvk-gplasync-2.7.1-1|shared-dxvk-gplasync-2.6.2-1|shared-dxvk-gplasync-2.5.3-1|shared-dxvk-gplasync-2.4.1-1|shared-dxvk-gplasync-2.3.1-1|shared-dxvk-gplasync-2.1-4)
-        # The dxWrapper value doubles as the install dir name set up by setup-container.sh.
-        case "$DX_WRAPPER" in custom-dxvk-*)
-            case "$DX_WRAPPER" in *[!A-Za-z0-9._-]*) terminal_failure custom_dxvk_id_invalid ;; esac
-            DXVK_SYSTEM32=$(rootfs_component_host "/opt/dxvk/$DX_WRAPPER/x64") || terminal_failure rootfs_binding_missing
-            DXVK_SYSWOW64=$(rootfs_component_host "/opt/dxvk/$DX_WRAPPER/x32") || terminal_failure rootfs_binding_missing
-            rootfs_require_custom_receipt "/opt/dxvk/$DX_WRAPPER" "$DX_WRAPPER" dxvk
-            ;;
-            *)
-                DXVK_SYSTEM32=$(rootfs_component_host "/opt/games-runtime/$DX_WRAPPER/system32") || terminal_failure rootfs_binding_missing
-                DXVK_SYSWOW64=$(rootfs_component_host "/opt/games-runtime/$DX_WRAPPER/syswow64") || terminal_failure rootfs_binding_missing
-                ;;
-        esac
-        [ -d "$DXVK_SYSTEM32" ] && [ -d "$DXVK_SYSWOW64" ] || \
-            terminal_failure rootfs_dxvk_payload_missing null true
-        for dxvk_source_directory in "$DXVK_SYSTEM32" "$DXVK_SYSWOW64"; do
-            dxvk_arch_count=0
-            for source in "$dxvk_source_directory"/*.dll; do
-                [ ! -f "$source" ] || dxvk_arch_count=$((dxvk_arch_count + 1))
-            done
-            [ "$dxvk_arch_count" -gt 0 ] || terminal_failure rootfs_dxvk_payload_missing null true
-        done
-        DXVK_ARCH64=$(proot_dxvk_validate_directory "$DXVK_SYSTEM32" 64 "$RUNTIME_TRANSLATOR") || \
-            terminal_failure rootfs_dxvk_architecture_mismatch null true
-        DXVK_ARCH32=$(proot_dxvk_validate_directory "$DXVK_SYSWOW64" 32 "$RUNTIME_TRANSLATOR") || \
-            terminal_failure rootfs_dxvk_architecture_mismatch null true
-        printf 'PRoot DXVK: component=%s translator=%s system32=%s syswow64=%s\n' \
-            "$DX_WRAPPER" "$RUNTIME_TRANSLATOR" "$DXVK_ARCH64" "$DXVK_ARCH32" >> "$LOG_PATH"
-        clear_rootfs_dx_dlls
-        mkdir -p "$PREFIX_PATH/drive_c/windows/system32" "$PREFIX_PATH/drive_c/windows/syswow64"
-        DXVK_FILE_COUNT=0
-        for source in "$DXVK_SYSTEM32"/*.dll; do
-            [ -f "$source" ] || continue
-            rm -f "$PREFIX_PATH/drive_c/windows/system32/${source##*/}" || terminal_failure rootfs_dxvk_install_failed
-            cp "$source" "$PREFIX_PATH/drive_c/windows/system32/" || terminal_failure rootfs_dxvk_install_failed
-            DXVK_FILE_COUNT=$((DXVK_FILE_COUNT + 1))
-        done
-        for source in "$DXVK_SYSWOW64"/*.dll; do
-            [ -f "$source" ] || continue
-            rm -f "$PREFIX_PATH/drive_c/windows/syswow64/${source##*/}" || terminal_failure rootfs_dxvk_install_failed
-            cp "$source" "$PREFIX_PATH/drive_c/windows/syswow64/" || terminal_failure rootfs_dxvk_install_failed
-            DXVK_FILE_COUNT=$((DXVK_FILE_COUNT + 1))
-        done
-        [ "$DXVK_FILE_COUNT" -gt 0 ] || terminal_failure rootfs_dxvk_payload_missing null true
-        export WINEDLLOVERRIDES='d3d8,d3d9,d3d10core,d3d11,dxgi=n;d3d12,d3d12core,ddraw,wined3d=b'
-        ;;
-    rootfs-wined3d)
-        clear_rootfs_dx_dlls
-        export WINEDLLOVERRIDES='d3d8,d3d9,d3d10,d3d10_1,d3d10core,d3d11,dxgi,d3d12,d3d12core,ddraw,wined3d=b'
-        ;;
-    *) terminal_failure rootfs_dx_wrapper_missing null true ;;
-esac
-
-apply_rootfs_game_options
+proot_dx_overrides
 if [ "$DESKTOP_ONLY" = 1 ]; then
     shared_guest_target=
     [ -z "$WINE_SHARED_SOURCE" ] || shared_guest_target=/sdcard
@@ -799,32 +694,18 @@ fi
 [ -n "${GAMES_DLL_DSHOW:-}" ] && export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}quartz=${GAMES_DLL_DSHOW}"
 [ -n "${GAMES_DLL_DPLAY:-}" ] && export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}dplayx=${GAMES_DLL_DPLAY}"
 
-# Controller: release the patched xinput/dinput DLLs and wine-bridge.exe into the prefix (the game is then started
-# through wine-bridge.exe, the Wine end of the controller bridge) and switch the DLLs on.
-# Deployment failure terminates launch; API flags must never silently be ignored.
-. "$(dirname "$SCRIPT_PATH")/controller_runtime.sh"
-# The arm64 Hangover Wine takes its own build of the DLLs (wine-hangover/ in the payload) as builtin DLLs from the guest
-# Wine's lib/wine and from the prefix; the x86 copies would break it, and "native" would reject the builtin marker.
-if [ "$RUNTIME_TRANSLATOR" = hangover ] && [ "${WINE_PACKAGE#custom-wine-}" != "$WINE_PACKAGE" ]; then
-    # Custom versions are immutable. The builtin Hangover patcher writes guest /usr/lib/wine
-    # and cannot safely provide the custom build's builtin DLLs. Terminate this launch.
-    printf 'ERROR: controller injection is unavailable for custom Hangover.\n' >> "$LOG_PATH"
-    false
-elif [ "$RUNTIME_TRANSLATOR" = hangover ]; then
-    install_games_controller_hangover "$PREFIX_PATH" "$(dirname "$SCRIPT_PATH")" "$ROOTFS_CANONICAL/usr/lib/wine" >> "$LOG_PATH" 2>&1
-else
-    install_games_controller_runtime "$PREFIX_PATH" "$(dirname "$SCRIPT_PATH")" >> "$LOG_PATH" 2>&1
-fi
-if [ $? -eq 0 ]; then
-    CONTROLLER_WRAPPER=$GAMES_WINE_BRIDGE_WINDOWS_PATH
-else
-    terminal_failure controller_runtime_install_failed
-fi
+CONTROLLER_WRAPPER=$GAMES_WINE_BRIDGE_WINDOWS_PATH
 # Apply both input library settings. Defaults are native,builtin; Hangover also supports builtin, but not pure native.
 if ! CONTROLLER_DLL_OVERRIDES=$(games_controller_dll_overrides "$RUNTIME_TRANSLATOR"); then
     terminal_failure controller_dll_load_order_unsupported
 fi
 [ -z "$CONTROLLER_DLL_OVERRIDES" ] || export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}$CONTROLLER_DLL_OVERRIDES"
+if [ -n "${GAMES_CUSTOM_DLL_OVERRIDES:-}" ]; then
+    . "$(dirname "$SCRIPT_PATH")/wine_dll_overrides.sh"
+    WINEDLLOVERRIDES=$(games_merge_wine_dll_overrides "${WINEDLLOVERRIDES:-}" \
+        "$GAMES_CUSTOM_DLL_OVERRIDES" "$RUNTIME_TRANSLATOR") || terminal_failure custom_dll_overrides_invalid
+    export WINEDLLOVERRIDES
+fi
 
 [ ! -e "$CANCEL_PATH" ] || CANCELLED=1
 if [ "$CANCELLED" = 1 ]; then

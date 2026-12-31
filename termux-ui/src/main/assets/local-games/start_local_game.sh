@@ -60,6 +60,7 @@ ARGUMENT_COUNT=
 ENVIRONMENT_COUNT=
 ACTUAL_ARGUMENT_COUNT=0
 ACTUAL_ENVIRONMENT_COUNT=0
+unset GAMES_CUSTOM_DLL_OVERRIDES
 PENDING_ENV_KEY=
 INHERITED_ENV_KEYS=
 set --
@@ -154,6 +155,11 @@ case "${GAMES_RUNTIME_TRANSLATOR:-box64}" in
     hangover|box64|fex) RUNTIME_TRANSLATOR=${GAMES_RUNTIME_TRANSLATOR:-box64} ;;
     *) fail_before_events runtime_translator_unsupported ;;
 esac
+if [ -n "${GAMES_CUSTOM_DLL_OVERRIDES:-}" ]; then
+    . "$SCRIPT_DIR/wine_dll_overrides.sh"
+    games_merge_wine_dll_overrides "" "$GAMES_CUSTOM_DLL_OVERRIDES" box64 >/dev/null ||
+        fail_before_events custom_dll_overrides_invalid
+fi
 validate_private_path() {
     case "$1" in
         "$GAMES_PRIVATE_ROOT"/*) ;;
@@ -277,7 +283,6 @@ mkdir "$LOCK_PATH" 2>/dev/null || terminal_failure launch_task_locked null true
 printf '%s\n' "$$" > "$LOCK_PATH/pid"
 TASK_LOCK_OWNED=1
 
-emit RUNNING PREPARING_PREFIX 25 null '' false preparing_prefix
 [ -e "$PREFIX_PATH/.termux-box-bootstrap-done" ] || \
     terminal_failure prefix_setup_required null true
 if [ -f "$PREFIX_PATH/.termux-box-wine-package" ]; then
@@ -306,6 +311,8 @@ TERMUX_BOX_GAME_CONF="$LOCK_PATH/termux-box-game.conf"
     write_property TERMUX_BOX_AUDIO_DRIVER "$AUDIO_DRIVER"
     write_property TERMUX_BOX_GAMEPAD_MAPPER "$GAMEPAD_MAPPER"
     write_property TERMUX_BOX_GAME_ID "$GAME_ID"
+    write_property TERMUX_BOX_PREFIX_PREPARE 0
+    write_property TERMUX_BOX_SETTINGS_SPEC "$SPEC_PATH.wine-options"
     write_property TERMUX_BOX_GAME_ROOT "$ROOT_CANONICAL"
     write_property TERMUX_BOX_GAME_WORKDIR "$WORK_CANONICAL"
     write_property TERMUX_BOX_GAME_EXECUTABLE "$EXECUTABLE"

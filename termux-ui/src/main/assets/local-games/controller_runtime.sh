@@ -158,6 +158,33 @@ install_games_controller_hangover() {
     _games_controller_install_bridge "$_prefix" "$_runtime_dir"
 }
 
+# Validates the deployed files without extracting or copying the payload.
+games_controller_ready() (
+    gc_prefix=$1
+    gc_runtime=$2
+    gc_wine=${3:-}
+    gc_hangover=${4:-0}
+    gc_bridge="$gc_prefix/drive_c/windows/wine-bridge.exe"
+    [ -s "$gc_bridge" ] && cmp -s "$gc_bridge" "$gc_runtime/wine-bridge.exe" || return 1
+    [ "$(cat "$gc_runtime/controller-stage/.archive-sum" 2>/dev/null)" = \
+        "$(_games_controller_sum "$gc_runtime/controller_wine.tar")" ] || return 1
+    if [ -n "$gc_wine" ]; then
+        gc_found=false
+        for gc_arch in x86_64-windows i386-windows aarch64-windows; do
+            [ -d "$gc_wine/lib/wine/$gc_arch" ] || continue
+            _games_controller_validate_tree "$gc_wine/lib/wine/$gc_arch" || return 1
+            gc_found=true
+        done
+        [ "$gc_found" = true ] || return 1
+    fi
+    if [ -z "$gc_wine" ] || [ "$gc_hangover" = 1 ]; then
+        _games_controller_validate_tree "$gc_prefix/drive_c/windows/system32" || return 1
+        if [ -d "$gc_prefix/drive_c/windows/syswow64" ]; then
+            _games_controller_validate_tree "$gc_prefix/drive_c/windows/syswow64" || return 1
+        fi
+    fi
+)
+
 # Copies wine-bridge.exe into the prefix unless it is already there.
 _games_controller_install_bridge() {
     _wine_bridge="$1/drive_c/windows/wine-bridge.exe"

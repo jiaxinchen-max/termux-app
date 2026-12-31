@@ -15,7 +15,10 @@ import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
+import android.widget.ScrollView;
 import android.widget.SeekBar;
+import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
@@ -29,6 +32,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.button.MaterialButton;
 import com.termux.ui.R;
 import com.termux.ui.activity.CappedHeightLinearLayout;
+import com.termux.ui.activity.DialogSizing;
 import com.termux.ui.activity.DrawerProcessPageSizing;
 import com.termux.ui.activity.FrostedDialogBuilder;
 import com.termux.ui.activity.GameDialogPalettes;
@@ -130,6 +134,7 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
     @Nullable private GameSessionInteractionPanel interactionPanel;
     /** True while the Controller sub-page (third drawer level) replaces the Operation panel. */
     private boolean controllerPageOpen;
+    @Nullable private PopupWindow commonHelpPopup;
     private String gameId;
     @Nullable private GameSessionCoverController coverController;
     /** Latest xinput/dinput[:id] selection of this session (frozen value until the user changes it). */
@@ -265,6 +270,7 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         binding.gameSessionKeyboard.setOnClickListener(view -> toggleBuiltInKeyboard());
         binding.gameSessionCloseDrawer.setOnClickListener(view -> hideControlDrawer());
+        binding.gameSessionCommonHelp.setOnClickListener(this::showCommonHelp);
         binding.gameSessionDrawerLayer.setOnClickListener(view -> hideControlDrawer());
         binding.gameSessionDrawer.setOnClickListener(view -> { });
         binding.gameSessionProcessNewTask.setOnClickListener(view -> {
@@ -350,15 +356,13 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
     }
 
     /**
-     * Adds the "Controller" row, the Operation panel's only controller entry, below its
-     * summary; the row opens the Controller sub-page.
+     * Adds the "Controller" row, which opens the Controller sub-page.
      */
     private void setUpControllerRow() {
         LinearLayout host = new LinearLayout(this);
         host.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.topMargin = dp(8);
         binding.gameSessionPanelOperation.addView(host, params);
         controllerPanel = new GameControllerPanel(this, binding.gameSessionX11, host,
             binding.gameSessionControllerList, binding.gameSessionControllerNotice, inputSelection,
@@ -603,10 +607,12 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
      */
     private void setControllerPageOpen(boolean open) {
         if (binding == null) return;
+        dismissCommonHelp();
         boolean onOperation = selectedCategory == CATEGORY_OPERATION;
         controllerPageOpen = open && onOperation;
-        binding.gameSessionPanelOperation.setVisibility(
-            onOperation && !controllerPageOpen ? View.VISIBLE : View.GONE);
+        int commonVisibility = onOperation && !controllerPageOpen ? View.VISIBLE : View.GONE;
+        binding.gameSessionPanelOperation.setVisibility(commonVisibility);
+        binding.gameSessionCommonHelp.setVisibility(commonVisibility);
         binding.gameSessionPanelController.setVisibility(
             controllerPageOpen ? View.VISIBLE : View.GONE);
         binding.gameSessionPanelBack.setVisibility(controllerPageOpen ? View.VISIBLE : View.GONE);
@@ -616,6 +622,47 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
         }
         if (controllerPageOpen) binding.gameSessionPanelScroll.scrollTo(0, 0);
         else if (controllerPanel != null) controllerPanel.render();
+    }
+
+    private void showCommonHelp(View anchor) {
+        dismissCommonHelp();
+        float density = getResources().getDisplayMetrics().density;
+        int width = DialogSizing.clamp(dp(288),
+            DialogSizing.maxWidthPx(anchor.getRootView().getWidth(), density));
+        if (width == 0) return;
+
+        TextView message = new TextView(this);
+        message.setText(R.string.local_game_session_input_summary);
+        message.setTextColor(ContextCompat.getColor(this, R.color.local_games_on_surface));
+        message.setTextSize(14);
+        message.setPadding(dp(14), dp(10), dp(14), dp(10));
+        message.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+
+        ScrollView content = new ScrollView(this);
+        content.addView(message, new ScrollView.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        PopupWindow popup = new PopupWindow(content, width, ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        popup.setBackgroundDrawable(ContextCompat.getDrawable(this, R.drawable.local_games_bg_dialog));
+        popup.setElevation(dp(4));
+        popup.setOutsideTouchable(true);
+        popup.setInputMethodMode(PopupWindow.INPUT_METHOD_NOT_NEEDED);
+        int offset = dp(4);
+        int height = DialogSizing.clamp(message.getMeasuredHeight(),
+            popup.getMaxAvailableHeight(anchor, offset));
+        if (height == 0) return;
+        popup.setHeight(height);
+        commonHelpPopup = popup;
+        popup.setOnDismissListener(() -> {
+            if (commonHelpPopup == popup) commonHelpPopup = null;
+        });
+        popup.showAsDropDown(anchor, 0, offset, Gravity.END);
+    }
+
+    private void dismissCommonHelp() {
+        PopupWindow popup = commonHelpPopup;
+        commonHelpPopup = null;
+        if (popup != null) popup.dismiss();
     }
 
     private void setCategorySelected(@NonNull MaterialButton button, boolean selected) {
@@ -664,6 +711,7 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
 
     private void closeDrawerForCover() {
         if (binding == null) return;
+        dismissCommonHelp();
         cancelDrawerAnimation();
         stopProcessRefresh();
         binding.gameSessionDrawerLayer.setVisibility(View.GONE);
@@ -672,6 +720,7 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
     private void hideControlDrawer() {
         if (binding == null || drawerHiding
             || binding.gameSessionDrawerLayer.getVisibility() != View.VISIBLE) return;
+        dismissCommonHelp();
         drawerHiding = true;
         // The process refresh must not keep running behind a closing/closed drawer, and the log
         // search keyboard must not stay up over the game.
@@ -770,6 +819,10 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
         long now = SystemClock.uptimeMillis();
         if (GameSessionBackPolicy.isDuplicate(lastBackHandledAtMs, now)) return;
         lastBackHandledAtMs = now;
+        if (commonHelpPopup != null) {
+            dismissCommonHelp();
+            return;
+        }
         if(com.termux.floatingime.AppKeyboard.showing(this)){com.termux.floatingime.AppKeyboard.hide(this);return;}
         if (coverController != null && coverController.back()) return;
         if(com.termux.ui.activity.UiAgent.dismiss(this))return;
@@ -1002,6 +1055,7 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
     }
 
     @Override protected void onPause() {
+        dismissCommonHelp();
         com.termux.floatingime.AppKeyboard.hide(this);
         if (interactionPanel != null) interactionPanel.pause();
         hostResumed = false;
@@ -1018,6 +1072,7 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
 
     @Override public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        dismissCommonHelp();
         if (binding != null) {
             binding.gameSessionX11.onHostConfigurationChanged(newConfig);
             applyOverlayLayout(newConfig);
@@ -1116,6 +1171,7 @@ public final class GameSessionActivity extends AppCompatActivity implements com.
 
     @Override protected void onDestroy() {
         destroyed = true;
+        dismissCommonHelp();
         com.termux.floatingime.AppKeyboard.unregister(getWindow());
         if (coverController != null) coverController.close(isChangingConfigurations());
         if (exitConfirmation != null) {

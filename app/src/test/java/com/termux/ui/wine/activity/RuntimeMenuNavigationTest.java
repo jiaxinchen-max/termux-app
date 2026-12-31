@@ -2,12 +2,16 @@ package com.termux.ui.wine.activity;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.RadioButton;
 import android.widget.TextView;
+import androidx.appcompat.app.AlertDialog;
 import com.termux.ui.R;
 import com.termux.ui.activity.RuntimeComponentVersionsActivity;
 import com.termux.ui.api.LocalGames;
@@ -17,6 +21,7 @@ import com.termux.ui.data.GameStoragePaths;
 import com.termux.ui.domain.CustomRuntimeComponent;
 import com.termux.ui.wine.api.ResolvedGameDirectory;
 import com.termux.ui.wine.data.FileGameRepository;
+import com.termux.ui.wine.data.FilePrefixSetupTaskRepository;
 import com.termux.ui.wine.data.FileRuntimeProfileRepository;
 import com.termux.ui.wine.domain.*;
 import com.termux.ui.wine.runtime.RootfsSetupRecipe;
@@ -69,6 +74,123 @@ public class RuntimeMenuNavigationTest {
 
     @After public void cleanup() throws Exception {
         Field factory = LocalGames.class.getDeclaredField("hostFactory"); factory.setAccessible(true); factory.set(null, oldHost);
+    }
+
+    @Test public void customDllDisplaysUppercaseAndPersistsOnlyWithTheCurrentGame() throws Exception {
+        Configuration language = new Configuration(context.getResources().getConfiguration());
+        language.setLocale(Locale.ENGLISH);
+        assertEquals("Add Function Library", context.createConfigurationContext(language)
+            .getString(R.string.local_game_runtime_dll_add));
+        language.setLocale(Locale.SIMPLIFIED_CHINESE);
+        assertEquals("添加函数库", context.createConfigurationContext(language)
+            .getString(R.string.local_game_runtime_dll_add));
+        String id = game(false);
+        String otherId = game(false);
+        try (ActivityController<GameRuntimeOptionsActivity> controller = open(id)) {
+            GameRuntimeOptionsView view = options(controller.get());
+            choose(view, R.string.local_game_runtime_menu_libraries);
+            assertAddFunctionLibraryIsLast(view);
+            choose(view, R.string.local_game_runtime_dll_add);
+            AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+            assertNotNull(find(dialog.getWindow().getDecorView(),
+                context.getString(R.string.local_game_runtime_dll_add)));
+            dllNameInput(dialog.getWindow().getDecorView()).setText("winhttp.dll");
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertNotNull(find(view, "WINHTTP"));
+            assertAddFunctionLibraryIsLast(view);
+            assertNull(find(view, "winhttp.dll"));
+            assertEquals("winhttp=native,builtin", profile(view).getEnvironment().get(WineDllOverrides.KEY));
+            assertFalse(saved(id).getEnvironment().containsKey(WineDllOverrides.KEY));
+
+            controller.recreate();
+            view = options(controller.get());
+            choose(view, "WINHTTP");
+            dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+            EditText input = dllNameInput(dialog.getWindow().getDecorView());
+            assertEquals("WINHTTP", input.getText().toString());
+            input.setText("dxgi.dll");
+            find(dialog.getWindow().getDecorView(), context.getString(R.string.local_game_runtime_dll_builtin)).performClick();
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertNull(find(view, "WINHTTP"));
+            assertEquals("dxgi=builtin", profile(view).getEnvironment().get(WineDllOverrides.KEY));
+
+            saveRuntimeOptions(view);
+            assertEquals("dxgi=builtin", saved(id).getEnvironment().get(WineDllOverrides.KEY));
+            assertFalse(saved(otherId).getEnvironment().containsKey(WineDllOverrides.KEY));
+        }
+        // The Robolectric host has no shell runner for the normal post-save prefix preparation.
+        FilePrefixSetupTaskRepository tasks = new FilePrefixSetupTaskRepository(paths.getPrefixSetupTasksDirectory());
+        for (PrefixSetupTask task : tasks.list()) {
+            if (task.getGameId().equals(id) && !task.getState().isTerminal())
+                tasks.save(task.transition(RuntimeSetupTaskState.SUCCEEDED, null, System.currentTimeMillis()));
+        }
+        try (ActivityController<GameRuntimeOptionsActivity> controller = open(id)) {
+            GameRuntimeOptionsView view = options(controller.get());
+            choose(view, R.string.local_game_runtime_menu_libraries);
+            assertAddFunctionLibraryIsLast(view);
+            choose(view, "DXGI");
+            AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+            assertTrue(((RadioButton) find(dialog.getWindow().getDecorView(),
+                context.getString(R.string.local_game_runtime_dll_builtin))).isChecked());
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertNull(find(view, "DXGI"));
+            assertAddFunctionLibraryIsLast(view);
+            assertFalse(profile(view).getEnvironment().containsKey(WineDllOverrides.KEY));
+            saveRuntimeOptions(view);
+            assertFalse(saved(id).getEnvironment().containsKey(WineDllOverrides.KEY));
+        }
+    }
+
+    private void assertAddFunctionLibraryIsLast(GameRuntimeOptionsView view) throws Exception {
+        ViewGroup content = (ViewGroup) field(view, "content");
+        String label = context.getString(R.string.local_game_runtime_dll_add);
+        assertSame(row(content, label), content.getChildAt(content.getChildCount() - 1));
+    }
+
+    @Test public void customDllRejectsInvalidAndDuplicateNamesWithoutClosingTheEditor() throws Exception {
+        try (ActivityController<GameRuntimeOptionsActivity> controller = open(game(false))) {
+            GameRuntimeOptionsView view = options(controller.get());
+            choose(view, R.string.local_game_runtime_menu_libraries);
+            choose(view, R.string.local_game_runtime_dll_add);
+            AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+            EditText input = dllNameInput(dialog.getWindow().getDecorView());
+            input.setText("C:\\windows\\winhttp.dll");
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertTrue(dialog.isShowing());
+            assertNotNull(input.getError());
+            assertFalse(profile(view).getEnvironment().containsKey(WineDllOverrides.KEY));
+            input.setText("WINHTTP");
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+
+            choose(view, R.string.local_game_runtime_dll_add);
+            dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+            input = dllNameInput(dialog.getWindow().getDecorView());
+            input.setText("WinHttp.DLL");
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertTrue(dialog.isShowing());
+            assertEquals(context.getString(R.string.local_game_runtime_dll_duplicate), input.getError().toString());
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+            assertEquals("winhttp=native,builtin", profile(view).getEnvironment().get(WineDllOverrides.KEY));
+        }
+    }
+
+    private static EditText dllNameInput(View view) {
+        if (view instanceof EditText) return (EditText) view;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                EditText input = dllNameInput(group.getChildAt(i));
+                if (input != null) return input;
+            }
+        }
+        return null;
+    }
+
+    private static void saveRuntimeOptions(GameRuntimeOptionsView view) throws Exception {
+        ((View) field(view, "saveFab")).performClick();
+        ((ExecutorService) field(view, "ioExecutor")).submit(() -> {}).get(10, TimeUnit.SECONDS);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
     }
 
     @Test public void graphicsAndDxMenusReturnOneLevelWithoutDialogsOrSaving() throws Exception {

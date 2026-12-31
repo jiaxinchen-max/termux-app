@@ -10,6 +10,7 @@ import com.termux.ui.wine.domain.RuntimeProfile;
 import com.termux.ui.wine.domain.RuntimeProfilePreset;
 import com.termux.ui.wine.domain.RuntimeProfilePresets;
 import com.termux.ui.wine.domain.RuntimeTranslator;
+import com.termux.ui.wine.domain.WineDllOverrides;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -18,6 +19,8 @@ import org.junit.rules.TemporaryFolder;
 import java.util.Collections;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 
 public final class GameContainerProfileResolverTest {
 
@@ -68,6 +71,40 @@ public final class GameContainerProfileResolverTest {
             .resolve(gameProfile, staleContainer);
 
         assertEquals("box64", resolved.getEnvironment().get("GAMES_RUNTIME_TRANSLATOR"));
+    }
+
+    @Test
+    public void customDllOverridesBelongToAGameAndNeverComeFromAContainer() {
+        RuntimeProfile first = prootProfile("first", "rootfs_wine_10.0", "winhttp=native");
+        RuntimeProfile second = prootProfile("second", "rootfs_wine_10.0", null);
+        assertFalse(GameContainerFactory.fromProfile(first).getEnvironment().containsKey(WineDllOverrides.KEY));
+        GameContainer container = new GameContainer("same-container", "Independent container",
+            GameRuntimeBackendType.ROOTFS_PROOT, first.getRootfsPackage(), RuntimeTranslator.BOX64,
+            first.getWinePackage(), first.getGraphicsDriver(), first.getDxWrapper(), first.getAudioDriver(),
+            first.getResolution(), first.getBox64Preset(), Collections.singletonMap(WineDllOverrides.KEY, "foo=builtin"));
+        GameContainerProfileResolver resolver = new GameContainerProfileResolver();
+        assertEquals("winhttp=native", resolver.resolve(first, container).getEnvironment().get(WineDllOverrides.KEY));
+        assertFalse(resolver.resolve(second, container).getEnvironment().containsKey(WineDllOverrides.KEY));
+    }
+
+    @Test
+    public void profileValidatesCanonicalNamesAndHangoverControllerOrder() {
+        assertEquals("DINPUT8", WineDllOverrides.displayName(WineDllOverrides.normalizeName("DInput8.DLL")));
+        assertEquals("dinput8=native,builtin", prootProfile("valid", "rootfs_hangover_11.16",
+            "dinput8=native,builtin").getEnvironment().get(WineDllOverrides.KEY));
+        for (String bad : new String[]{"dinput8=native", "dinput8=disabled", "DINPUT8=builtin",
+                "dinput8.dll=builtin", "dinput8=builtin;dinput8=builtin", "dir/dinput8=builtin"}) {
+            assertThrows(IllegalArgumentException.class,
+                () -> prootProfile("invalid", "rootfs_hangover_11.16", bad));
+        }
+    }
+
+    private static RuntimeProfile prootProfile(String id, String winePackage, String overrides) {
+        return new RuntimeProfile(id, winePackage, "rootfs-llvmpipe", "rootfs-wined3d", "pulseaudio",
+            "1280x720", "INTERMEDIATE", overrides == null ? Collections.emptyMap()
+                : Collections.singletonMap(WineDllOverrides.KEY, overrides),
+            "xinput", LaunchExecutionMode.APP_SHELL, Collections.emptyMap(),
+            GameRuntimeBackendType.ROOTFS_PROOT, "ubuntu-26.04-games-rootfs", "same-container");
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.termux.ui.wine.runtime;
 import com.termux.ui.data.GameStoragePaths;
 import com.termux.ui.wine.data.FilePrefixSetupTaskRepository;
 import com.termux.ui.wine.data.FileRuntimeSetupTaskRepository;
+import com.termux.ui.wine.data.PreparedWineOptions;
 import com.termux.ui.wine.domain.GameRuntimeBackendType;
 import com.termux.ui.wine.domain.PrefixSetupTask;
 import com.termux.ui.wine.domain.RuntimeProfile;
@@ -68,6 +69,7 @@ public final class GameEditorReadiness {
     }
 
     private boolean environmentReady(RuntimeProfile profile) throws IOException {
+        if (!PreparedWineOptions.isReady(paths, profile)) return false;
         RuntimeEnvironmentStatus status = new RuntimeEnvironmentStatus(paths);
         if (profile.getRuntimeBackendType() == GameRuntimeBackendType.GLIBC_TERMUX_BOX) {
             File prefix = paths.getNativePrefixDirectory(profile.getContainerId(), profile.getWinePackage());

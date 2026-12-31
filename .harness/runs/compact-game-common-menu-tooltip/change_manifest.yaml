@@ -1,0 +1,16 @@
+change_id: compact-game-common-menu-tooltip
+baseline: a50438a5dd09c1fff426a31654fe50d35b3b2da5
+api_docs:
+  status: N/A
+  reason: 本次仅调整 Android 游戏运行界面的说明和布局，未变更 HTTP 契约。
+product_docs:
+  status: Required
+  reason: 游戏运行抽屉的说明入口属于用户可见交互。
+  documents: [docs/product/wine-runtime.md]
+  consistency:
+    status: Pending
+    evidence_path: .harness/runs/compact-game-common-menu-tooltip/product-consistency-evidence.json
+    findings_path: .harness/runs/compact-game-common-menu-tooltip/product-consistency-findings.yaml
+strict_gate:
+  status: Unavailable
+  reason: 当前检出缺少 Harness 引导文件和 .harness/scripts/verify.sh。

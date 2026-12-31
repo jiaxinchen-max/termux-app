@@ -1,5 +1,7 @@
 """Exercise launch helpers against real files, processes and Unix sockets."""
 import base64
+from concurrent.futures import ThreadPoolExecutor
+import errno
 import importlib.util
 import hashlib
 import json
@@ -10,6 +12,7 @@ import socket
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ASSETS=Path(__file__).resolve().parents[2]/'main/assets/local-games'
 DLLS='d3d8 d3d9 d3d10 d3d10_1 d3d10core d3d11 dxgi ddraw wined3d'.split()
@@ -23,6 +26,7 @@ TERMUX_FILES_DIR={shlex.quote(str(self.files))}
 TERMUX_GLIBC_DIR="$TERMUX_FILES_DIR/usr/glibc"
 TERMUX_OPT_DIR="$TERMUX_GLIBC_DIR/opt"
 WINEPREFIX="$TERMUX_FILES_DIR/prefix"
+GAMES_RUNTIME_SCRIPT_DIR={shlex.quote(str(ASSETS))}
 . {shlex.quote(str(ASSETS/'opengl_runtime.sh'))}
 . {shlex.quote(str(ASSETS/'zink_runtime.sh'))}
 . {shlex.quote(str(ASSETS/'native_runtime_components.sh'))}
@@ -83,6 +87,77 @@ opengl_stop_server
   s=socket.socket(socket.AF_UNIX);self.addCleanup(s.close);p=self.files/'usr/tmp/.virgl_test';s.bind(str(p));s.listen()
   self.run_shell('opengl_start_server virglrenderer-host-1.3.0-3 "$TERMUX_FILES_DIR/log"\n',False)
   self.assertTrue(p.exists());self.assertFalse((p.parent/'.games-vtest.lock').exists())
+ def owner_lock(self, pid):
+  lock=self.files/'usr/tmp/.games-vtest.lock';lock.mkdir()
+  (lock/'pid').write_text(str(pid)+'\n')
+  return lock
+ def owner_command(self, action, pid=os.getpid()):
+  return subprocess.run(['python3',str(ASSETS/'virgl_socket_owner.py'),action,
+    str(self.files/'usr/tmp'),str(pid)],text=True,capture_output=True,timeout=5)
+ def dead_owner(self):
+  process=subprocess.Popen(['true']);process.wait();return process.pid
+ def test_stale_socket_and_lock_are_reclaimed_before_server_starts(self):
+  path=self.files/'usr/tmp/.virgl_test';self.owner_lock(self.dead_owner())
+  with socket.socket(socket.AF_UNIX) as endpoint:
+   endpoint.bind(str(path));endpoint.listen()
+  self.host('''import socket,sys,time
+s=socket.socket(socket.AF_UNIX);s.bind(sys.argv[sys.argv.index('--socket-path')+1]);s.listen()
+while True:time.sleep(1)
+''')
+  self.run_shell('''trap opengl_stop_server EXIT
+opengl_start_server virglrenderer-host-1.3.0-3 "$TERMUX_FILES_DIR/log"
+[ -S "$OPENGL_SOCKET" ]
+''')
+  self.assertIn('Recovered stale VirGL socket',(self.files/'log').read_text())
+  self.assertFalse(path.exists())
+ def test_stale_lock_with_no_socket_may_be_replaced(self):
+  lock=self.owner_lock(self.dead_owner())
+  result=self.owner_command('claim')
+  self.assertEqual(result.returncode,0,result.stderr)
+  self.assertEqual(int((lock/'pid').read_text()),os.getpid())
+ def test_live_owner_protects_endpoint_even_before_listen(self):
+  path=self.files/'usr/tmp/.virgl_test';self.owner_lock(os.getpid())
+  with socket.socket(socket.AF_UNIX) as endpoint:
+   endpoint.bind(str(path))
+   self.assertEqual(self.owner_command('claim').returncode,3)
+   self.assertTrue(path.is_socket())
+ def test_live_listener_survives_even_when_recorded_owner_exited(self):
+  path=self.files/'usr/tmp/.virgl_test';self.owner_lock(self.dead_owner())
+  with socket.socket(socket.AF_UNIX) as endpoint:
+   endpoint.bind(str(path));endpoint.listen()
+   self.assertEqual(self.owner_command('claim').returncode,2)
+   self.assertTrue(path.is_socket())
+ def test_foreign_socket_file_and_symlink_are_preserved(self):
+  path=self.files/'usr/tmp/.virgl_test'
+  with socket.socket(socket.AF_UNIX) as endpoint:
+   endpoint.bind(str(path))
+  self.assertEqual(self.owner_command('claim').returncode,2)
+  self.assertTrue(path.is_socket());path.unlink()
+  self.owner_lock(self.dead_owner())
+  path.write_text('keep')
+  self.assertEqual(self.owner_command('claim').returncode,2)
+  self.assertEqual(path.read_text(),'keep');path.unlink()
+  target=self.files/'unrelated';target.write_text('keep')
+  path.symlink_to(target)
+  self.assertEqual(self.owner_command('claim').returncode,2)
+  self.assertTrue(path.is_symlink());self.assertEqual(target.read_text(),'keep')
+ def test_endpoint_replaced_during_probe_is_not_unlinked(self):
+  spec=importlib.util.spec_from_file_location('virgl_owner',ASSETS/'virgl_socket_owner.py')
+  helper=importlib.util.module_from_spec(spec);spec.loader.exec_module(helper)
+  path=self.files/'usr/tmp/.virgl_test'
+  with socket.socket(socket.AF_UNIX) as before, socket.socket(socket.AF_UNIX) as after:
+   before.bind(str(path))
+   def replace(*args):
+    path.rename(path.with_name('original'));after.bind(str(path))
+    raise ConnectionRefusedError(errno.ECONNREFUSED,'no listener')
+   with patch.object(socket.socket,'connect',side_effect=replace):
+    with self.assertRaisesRegex(helper.Busy,'endpoint changed'):
+     helper.remove_stale_socket(path,path.lstat())
+   self.assertTrue(path.is_socket());self.assertNotEqual(path.stat().st_ino,path.with_name('original').stat().st_ino)
+ def test_concurrent_claims_have_a_single_owner(self):
+  with ThreadPoolExecutor(max_workers=2) as pool:
+   results=list(pool.map(self.owner_command,('claim','claim')))
+  self.assertEqual(sorted(r.returncode for r in results),[0,3])
  def test_server_crash_releases_lock_and_reports_failure(self):
   self.host('raise SystemExit(7)\n')
   r=self.run_shell('opengl_start_server virglrenderer-host-1.3.0-3 "$TERMUX_FILES_DIR/log"\n',False)

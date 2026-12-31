@@ -1,0 +1,9 @@
+change_id: simplify-component-install-actions
+stage: Verification
+status: AwaitingEmulatorInstallApproval
+implementation_approval: 用户回复「批准」。
+focused_tests: Android_20_Passed
+openspec: Strict_Validation_Passed
+apk: Built_ARM64_Existing_Native_Libraries_Hash_Matched_Signer_Matched_NoTestOnly
+device_test: Pending_APK_Install_Approval_8055
+product_consistency: Pending_UserAcceptance

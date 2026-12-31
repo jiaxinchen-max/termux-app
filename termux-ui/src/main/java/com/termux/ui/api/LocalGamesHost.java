@@ -110,6 +110,13 @@ public interface LocalGamesHost {
     /** Best-effort same-UID process liveness check used only during reconciliation. */
     default boolean isProcessAlive(long pid) { return false; }
 
+    enum LaunchProcessState { ACTIVE, GONE, UNKNOWN }
+
+    /** Checks the process against this launch's private spec, rather than trusting a recycled PID. */
+    default LaunchProcessState launchProcessState(long pid, String specPath) {
+        return LaunchProcessState.UNKNOWN;
+    }
+
     /** Best-effort termination after a cancel marker has already been persisted. */
     default void stopLaunch(long pid, boolean force) throws LaunchHostException {
         throw new UnsupportedOperationException("launch_host_stop_not_supported");

@@ -61,6 +61,7 @@ public final class LaunchPresentation {
             return RecoveryAction.COMPONENTS;
         }
         if ("bound_container_missing".equals(code) || "rootfs_configuration_prepare_required".equals(code)
+                || "wine_configuration_prepare_required".equals(code)
                 || "rootfs_component_prepare_required".equals(code) || "rootfs_configuration_recipe_invalid".equals(code)
                 || "invalid_container".equals(code) || "unsupported_container_schema".equals(code)
                 || "missing_container_field".equals(code) || "unknown_container_field".equals(code)

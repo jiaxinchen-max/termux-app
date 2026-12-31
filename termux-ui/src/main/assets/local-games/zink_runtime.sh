@@ -4,7 +4,7 @@
 # Fixed codes only; a task-private file carries failures across the Native child process.
 graphics_known_failure() {
     case "$1" in
-        zink_selection_required|zink_selection_invalid|zink_payload_invalid|zink_dependencies_missing|zink_binding_missing|zink_context_probe_failed|zink_hardware_renderer_mismatch|zink_client_version_mismatch|vortek_payload_invalid|vortek_dependencies_missing|vortek_broker_socket_missing|vortek_device_probe_failed|vortek_hardware_renderer_mismatch|vortek_xserver_unsupported|virgl_client_library_missing|virgl_client_dependencies_missing|virgl_socket_busy|virgl_session_busy|virgl_server_missing|virgl_server_exited|virgl_socket_timeout|virgl_context_probe_failed|virgl_renderer_mismatch) return 0 ;;
+        zink_selection_required|zink_selection_invalid|zink_payload_invalid|zink_dependencies_missing|zink_binding_missing|zink_context_probe_failed|zink_hardware_renderer_mismatch|zink_client_version_mismatch|vortek_payload_invalid|vortek_dependencies_missing|vortek_broker_socket_missing|vortek_device_probe_failed|vortek_hardware_renderer_mismatch|vortek_xserver_unsupported|virgl_client_library_missing|virgl_client_dependencies_missing|virgl_socket_busy|virgl_session_busy|virgl_server_missing|virgl_server_exited|virgl_socket_timeout|virgl_context_probe_failed|virgl_renderer_mismatch|wine_configuration_prepare_required|wine_configuration_apply_failed) return 0 ;;
         *) return 1 ;;
     esac
 }

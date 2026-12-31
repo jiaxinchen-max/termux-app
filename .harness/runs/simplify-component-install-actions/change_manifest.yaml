@@ -1,0 +1,20 @@
+change_id: simplify-component-install-actions
+baseline: a50438a5dd09c1fff426a31654fe50d35b3b2da5
+approval:
+  implementation: 用户回复「批准」，确认组件详情简化方案。
+api_docs:
+  status: N/A
+  reason: 共用组件详情调整本地显示，复用现有的安装与重装入口。
+product_docs:
+  status: Required
+  reason: 组件详情是用户直接操作的界面，安装状态呈现方式发生变化。
+  documents: [docs/product/runtime-components.md]
+  consistency:
+    status: Pending
+    evidence_path: .harness/runs/simplify-component-install-actions/product-consistency-evidence.json
+    findings_path: .harness/runs/simplify-component-install-actions/product-consistency-findings.yaml
+strict_gate:
+  status: Unavailable
+  reason: 当前检出缺少 .harness/scripts/verify.sh 和 Harness 引导文件。
+
+implementation_review: .harness/runs/simplify-component-install-actions/code-review-findings.yaml
