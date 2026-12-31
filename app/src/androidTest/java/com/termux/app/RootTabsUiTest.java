@@ -26,13 +26,18 @@ import org.junit.runner.RunWith;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
-import static androidx.test.espresso.matcher.RootMatchers.isDialog;
+import static androidx.test.espresso.action.ViewActions.scrollTo;
+import static androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA;
+import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
+import static org.hamcrest.Matchers.allOf;
 import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public class RootTabsUiTest {
-    private static final String[] KEYS = {"wine_tab_enabled", "desktop_tab_enabled", "files_tab_enabled", "ide_enabled"};
+    private static final String[] KEYS = {
+        "wine_tab_enabled", "desktop_tab_enabled", "files_tab_enabled", "ide_enabled", "terminal_tab_enabled"
+    };
     private static final int[] DESTINATIONS = {
         R.id.local_games_navigation_library, R.id.local_games_navigation_desktop,
         R.id.local_games_navigation_file_manager, R.id.local_games_navigation_ide,
@@ -57,30 +62,36 @@ public class RootTabsUiTest {
                 .putExtra(UiNavigation.EXTRA_DESTINATION, R.id.local_games_navigation_settings);
             try (ActivityScenario<LocalGamesActivity> scenario = ActivityScenario.launch(settings)) {
                 awaitOrientation(scenario, Configuration.ORIENTATION_PORTRAIT);
-                assertTabs(scenario, false, true, false, false, false);
-                onView(withText(R.string.settings_advanced)).perform(click());
+                assertTabs(scenario, false, true, false, false, false, true);
+                clickSettingsRow(R.string.settings_advanced);
+                clickSettingsRow(R.string.settings_tabs);
                 choose(context, RootTabPreference.DESKTOP, true);
-                assertTabs(scenario, false, true, true, false, false);
+                assertTabs(scenario, false, true, true, false, false, true);
                 choose(context, RootTabPreference.FILES, true);
-                assertTabs(scenario, false, true, true, true, false);
+                assertTabs(scenario, false, true, true, true, false, true);
                 choose(context, RootTabPreference.WINE, false);
-                assertTabs(scenario, false, false, true, true, false);
+                assertTabs(scenario, false, false, true, true, false, true);
                 choose(context, RootTabPreference.IDE, true);
-                assertTabs(scenario, false, false, true, true, true);
+                assertTabs(scenario, false, false, true, true, true, true);
+                choose(context, RootTabPreference.TERMINAL, false);
+                assertTabs(scenario, false, false, true, true, true, false);
 
                 OrientationPreference.HORIZONTAL.save(context);
                 scenario.recreate();
                 awaitOrientation(scenario, Configuration.ORIENTATION_LANDSCAPE);
-                assertTabs(scenario, true, false, true, true, true);
+                assertTabs(scenario, true, false, true, true, true, false);
+                choose(context, RootTabPreference.TERMINAL, true);
+                assertTabs(scenario, true, false, true, true, true, true);
+                choose(context, RootTabPreference.TERMINAL, false);
                 choose(context, RootTabPreference.DESKTOP, false);
                 choose(context, RootTabPreference.FILES, false);
                 choose(context, RootTabPreference.IDE, false);
-                assertTabs(scenario, true, false, false, false, false);
+                assertTabs(scenario, true, false, false, false, false, false);
             }
             try (ActivityScenario<LocalGamesActivity> scenario =
                      ActivityScenario.launch(new Intent(context, LocalGamesActivity.class))) {
                 awaitOrientation(scenario, Configuration.ORIENTATION_LANDSCAPE);
-                assertTabs(scenario, true, false, false, false, false);
+                assertTabs(scenario, true, false, false, false, false, false);
                 scenario.onActivity(activity ->
                     assertTrue(activity.findViewById(R.id.local_games_settings_page).isShown()));
             }
@@ -99,14 +110,18 @@ public class RootTabsUiTest {
     }
 
     private static void choose(Context context, RootTabPreference tab, boolean enabled) {
-        onView(withText(context.getString(R.string.settings_navigation_tab, context.getString(tab.label)))).perform(click());
-        onView(withText(enabled ? R.string.settings_tab_on : R.string.settings_tab_off)).inRoot(isDialog()).perform(click());
+        clickSettingsRow(tab.label);
         assertEquals(enabled, tab.isEnabled(context));
     }
 
+    private static void clickSettingsRow(int label) {
+        onView(allOf(withText(label), isDescendantOfA(withId(R.id.local_games_settings_menu))))
+            .perform(scrollTo(), click());
+    }
+
     private static void assertTabs(ActivityScenario<LocalGamesActivity> scenario, boolean landscape,
-                                   boolean wine, boolean desktop, boolean files, boolean ide) {
-        boolean[] expected = {wine, desktop, files, ide, true, true};
+                                   boolean wine, boolean desktop, boolean files, boolean ide, boolean terminal) {
+        boolean[] expected = {wine, desktop, files, ide, terminal, true};
         scenario.onActivity(activity -> {
             RootNavigationView bottom = activity.findViewById(R.id.local_games_navigation);
             assertEquals(!landscape, bottom.isShown());

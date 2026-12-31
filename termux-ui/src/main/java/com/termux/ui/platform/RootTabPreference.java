@@ -10,6 +10,7 @@ public enum RootTabPreference {
     WINE(R.id.local_games_navigation_library, R.string.local_games_tab_library, "wine_tab_enabled", true),
     DESKTOP(R.id.local_games_navigation_desktop, R.string.local_games_desktop, "desktop_tab_enabled", false),
     IDE(R.id.local_games_navigation_ide, R.string.ide_title, "ide_enabled", false),
+    TERMINAL(R.id.local_games_navigation_terminal, R.string.local_games_terminal, "terminal_tab_enabled", true),
     FILES(R.id.local_games_navigation_file_manager, R.string.local_games_navigation_files, "files_tab_enabled", false);
 
     private static final RootTabPreference[] OPTIONAL_TABS = values();
