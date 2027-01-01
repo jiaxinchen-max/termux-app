@@ -3,6 +3,7 @@ package com.termux.ui.activity;
 import android.os.Handler;
 import android.os.SystemClock;
 import android.view.KeyEvent;
+import com.termux.x11.X11Automation;
 import com.termux.x11.X11RootGeometry;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -109,6 +110,19 @@ final class IdeGuiInput {
     private static final class Step {
         final int at;final Runnable emit;Step(int at,Runnable emit){this.at=at;this.emit=emit;}
     }
+    static CompletableFuture<JSONObject> run(Handler handler,Command command,X11Automation lease,
+            BooleanSupplier current,BooleanSupplier cancelled) {
+        return run(handler,command,new Sink() {
+            public boolean valid(){return current.getAsBoolean()&&lease.valid();}
+            public void move(float x,float y){lease.move(x,y);}
+            public void button(int button,boolean down){lease.button(button,down);}
+            public void scroll(float dx,float dy){lease.scroll(dx,dy);}
+            public void touch(int action,int x,int y){lease.touch(action,x,y);}
+            public void text(String text){lease.text(text);}
+            public void key(int code,boolean down){lease.key(code,down);}
+            public void close(){lease.close();}
+        },cancelled);
+    }
     static CompletableFuture<JSONObject> run(Handler handler,Command c,Sink sink,BooleanSupplier cancelled) {
         CompletableFuture<JSONObject> result=new CompletableFuture<>();List<Step> steps=new ArrayList<>();
         switch(c.action) {
@@ -135,7 +149,20 @@ final class IdeGuiInput {
                 }));break;
             }
             case "scroll":steps.add(new Step(0,()->{sink.move(c.x,c.y);sink.scroll(c.dx,c.dy);}));break;
-            case "text":steps.add(new Step(0,()->sink.text(c.text)));break;
+            case "text":
+                // Native text sends are paced. Yield between batches so pause and manual input
+                // can cancel a long paste without splitting a Unicode code point.
+                int offset=0,at=0;
+                int remaining=c.text.codePointCount(0,c.text.length());
+                while(remaining>0) {
+                    int points=Math.min(8,remaining);
+                    remaining-=points;
+                    int end=c.text.offsetByCodePoints(offset,points);
+                    String batch=c.text.substring(offset,end);
+                    steps.add(new Step(at++,()->sink.text(batch)));
+                    offset=end;
+                }
+                break;
             case "key":
                 steps.add(new Step(0,()->{for(int code:c.keys)sink.key(code,true);}));
                 steps.add(new Step(100,()->{for(int i=c.keys.length-1;i>=0;i--)sink.key(c.keys[i],false);}));break;

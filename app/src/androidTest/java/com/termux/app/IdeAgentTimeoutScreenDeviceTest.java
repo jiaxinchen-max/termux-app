@@ -54,7 +54,7 @@ public class IdeAgentTimeoutScreenDeviceTest {
         try(ActivityScenario<LocalGamesActivity> scenario=ActivityScenario.launch(new Intent(app,LocalGamesActivity.class).putExtra(UiNavigation.EXTRA_DESTINATION,R.id.local_games_navigation_settings))){
             scenario.onActivity(a->{
                 a.findViewById(R.id.local_games_navigation_settings).performClick();
-                try{java.lang.reflect.Method open=LocalGamesActivity.class.getDeclaredMethod("openSettingsPage",com.termux.ui.data.SettingsPage.class);open.setAccessible(true);open.invoke(a,com.termux.ui.data.SettingsPage.ROOT);}catch(Exception e){throw new RuntimeException(e);}
+                try{java.lang.reflect.Method open=LocalGamesActivity.class.getDeclaredMethod("openSettingsPage",com.termux.ui.data.SettingsPage.class);open.setAccessible(true);open.invoke(a,com.termux.ui.data.SettingsPage.ADVANCED);}catch(Exception e){throw new RuntimeException(e);}
             });
             InstrumentationRegistry.getInstrumentation().waitForIdleSync();
             onView(withText(R.string.ui_keep_screen_on)).perform(click());onView(withText(R.string.settings_tab_on)).perform(click());InstrumentationRegistry.getInstrumentation().waitForIdleSync();

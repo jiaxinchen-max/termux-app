@@ -85,7 +85,7 @@ public final class GameArtworkStore {
         }
     }
 
-    private static void copyBounded(InputStream source, File target) throws IOException {
+    static void copyBounded(InputStream source, File target) throws IOException {
         long total = 0;
         byte[] buffer = new byte[32 * 1024];
         try (FileOutputStream output = new FileOutputStream(target)) {

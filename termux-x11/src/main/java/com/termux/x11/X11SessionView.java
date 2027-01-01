@@ -172,7 +172,7 @@ public final class X11SessionView extends FrameLayout {
         runtime.setTerminalToolbarEnabled(false);
         runtime.setExplicitRefreshRate(refreshRate);
         runtime.attachTermuxScreenView(displayView);
-        if (embeddedHost) runtime.getLorieView().setAutomationInvalidation(this::invalidateAutomation);
+        if (embeddedHost || automationEnabled) runtime.getLorieView().setAutomationInvalidation(this::invalidateAutomation);
         runtime.setX11ConnectionStateListener(this.listener::onConnectionChanged);
         runtime.setX11FirstFrameListener(this.listener::onFirstFramePresented);
     }
@@ -215,7 +215,16 @@ public final class X11SessionView extends FrameLayout {
 
     public View inputView() { return displayView.getLorieView(); }
 
+    private boolean automationEnabled;
     private X11Automation automation;
+
+    /** Allows root capture and input without changing the host window or focus mode. */
+    public void enableAutomation() {
+        X11Automation.mainThread();
+        if (embeddedHost || automationEnabled) return;
+        automationEnabled = true;
+        if (runtime != null) runtime.getLorieView().setAutomationInvalidation(this::invalidateAutomation);
+    }
     private long automationEpoch;
     private void invalidateAutomation() {
         automationEpoch++;
@@ -224,10 +233,13 @@ public final class X11SessionView extends FrameLayout {
     /** Snapshot tokens are local objects tied to the runtime, connection and manual-input epoch. */
     public final class AutomationFrame {
         public final X11RootGeometry geometry;
+        public final boolean compositor;
         private final LorieViewRuntimeController bound;
-        private final long connection,epoch;
-        private AutomationFrame(LorieViewRuntimeController bound,long connection,long epoch,X11RootGeometry geometry) {
-            this.bound=bound;this.connection=connection;this.epoch=epoch;this.geometry=geometry;
+        private final long connection,nativeConnection,epoch;
+        private AutomationFrame(LorieViewRuntimeController bound,long connection,long nativeConnection,long epoch,
+                X11RootGeometry geometry,boolean compositor) {
+            this.bound=bound;this.connection=connection;this.nativeConnection=nativeConnection;
+            this.epoch=epoch;this.geometry=geometry;this.compositor=compositor;
         }
         public boolean current() {
             return invalidReason()==null;
@@ -238,25 +250,25 @@ public final class X11SessionView extends FrameLayout {
             if(!connectionCurrent())return "connection_changed";
             if(epoch!=automationEpoch)return "input_epoch_changed";
             if(!readyForAutomation())return "run_unavailable";
-            try {long[] root=LorieView.rootGeometryNative();return root!=null&&geometry.same(new X11RootGeometry((int)root[0],(int)root[1],root[2]))?null:"geometry_changed";}
+            try {long[] root=LorieView.rootGeometryNative(compositor);return root!=null&&geometry.same(new X11RootGeometry((int)root[0],(int)root[1],root[2]))?null:"geometry_changed";}
             catch(IllegalStateException resizing) {return "geometry_changed";}
         }
         private boolean connectionCurrent() {
             return runtime==bound && bound.isActiveX11Display() && LorieView.connected()
-                && connection==bound.automationConnection();
+                && connection==bound.automationConnection() && nativeConnection==LorieView.serverEventGeneration();
         }
     }
     private boolean readyForAutomation() {
-        return embeddedHost && runtime!=null && activity!=null && !activity.isFinishing() && !activity.isDestroyed()
+        return (embeddedHost || automationEnabled) && runtime!=null && activity!=null && !activity.isFinishing() && !activity.isDestroyed()
             && runtime.isActiveX11Display() && LorieView.connected();
     }
     public X11Automation beginAutomation(AutomationFrame frame) {
         X11Automation.mainThread();
-        if(frame==null||!frame.current())throw new IllegalStateException("截图已失效，请重新截图");
+        if(frame==null||frame.bound!=runtime||!frame.current())throw new IllegalStateException("截图已失效，请重新截图");
         if(automation!=null)throw new IllegalStateException("已有图形输入动作正在执行");
         if(runtime.getLorieView().automationManualBusy())throw new IllegalStateException("请等人工输入释放后重新截图");
         automationEpoch++;
-        AutomationFrame execution=new AutomationFrame(runtime,runtime.automationConnection(),automationEpoch,frame.geometry);
+        AutomationFrame execution=new AutomationFrame(runtime,frame.connection,frame.nativeConnection,automationEpoch,frame.geometry,frame.compositor);
         automation=new X11Automation(runtime.getLorieView(),execution::current,execution::connectionCurrent,()->{automation=null;automationEpoch++;});
         return automation;
     }
@@ -276,6 +288,10 @@ public final class X11SessionView extends FrameLayout {
     }
     /** Fresh native root frame; the presentation Surface is never read or made visible. */
     public java.util.concurrent.CompletableFuture<RootFrame> captureRootFrame(int maxEdge, java.util.function.BooleanSupplier cancelled) {
+        return captureRootFrame(maxEdge,false,cancelled);
+    }
+    public java.util.concurrent.CompletableFuture<RootFrame> captureRootFrame(int maxEdge, boolean allowCompositor,
+            java.util.function.BooleanSupplier cancelled) {
         X11Automation.mainThread();
         java.util.concurrent.CompletableFuture<RootFrame> result=new java.util.concurrent.CompletableFuture<>();
         if(maxEdge<256||maxEdge>1600||automation!=null||!readyForAutomation()) {
@@ -299,16 +315,17 @@ public final class X11SessionView extends FrameLayout {
             android.graphics.Bitmap bitmap=null;
             try {
                 if(result.isDone())return;
-                int[] data=LorieView.captureRootNative(maxEdge,serial,nativeConnection,nativeCancelled);
-                if(data==null||data.length<8||data[0]<1||data[1]<1||data[0]>maxEdge||data[1]>maxEdge||data.length!=8+data[0]*data[1])throw new java.io.IOException("Invalid native root frame");
+                int[] data=LorieView.captureRootNative(maxEdge,serial,nativeConnection,allowCompositor,nativeCancelled);
+                if(data==null||data.length<9||data[0]<1||data[1]<1||data[0]>maxEdge||data[1]>maxEdge||data.length!=9+data[0]*data[1])throw new java.io.IOException("Invalid native root frame");
                 long generation=(data[4]&0xffffffffL)|((long)data[5]<<32);
                 long returnedSerial=(data[6]&0xffffffffL)|((long)data[7]<<32);
                 if(returnedSerial!=serial)throw new java.io.IOException("X11 capture request changed");
                 X11RootGeometry geometry=new X11RootGeometry(data[2],data[3],generation);
-                bitmap=android.graphics.Bitmap.createBitmap(data,8,data[0],data[0],data[1],android.graphics.Bitmap.Config.ARGB_8888);
+                boolean compositor=data[8]!=0;
+                bitmap=android.graphics.Bitmap.createBitmap(data,9,data[0],data[0],data[1],android.graphics.Bitmap.Config.ARGB_8888);
                 android.graphics.Bitmap captured=bitmap;
                 handler.post(()->{
-                    AutomationFrame frame=new AutomationFrame(bound,connection,epoch,geometry);
+                    AutomationFrame frame=new AutomationFrame(bound,connection,nativeConnection,epoch,geometry,compositor);
                     if(result.isDone()||cancelled.getAsBoolean()||!frame.current()) {
                         captured.recycle();result.completeExceptionally(new java.io.IOException("X11 geometry, input or connection changed during capture"));
                     }else if(!result.complete(new RootFrame(captured,frame)))captured.recycle();
@@ -364,7 +381,7 @@ public final class X11SessionView extends FrameLayout {
     }
 
     public void noteManualInput() {
-        if (embeddedHost) displayView.getLorieView().invalidateAutomation();
+        if (embeddedHost || automationEnabled) displayView.getLorieView().invalidateAutomation();
     }
 
     public void releaseEmbeddedInput() {
@@ -402,6 +419,7 @@ public final class X11SessionView extends FrameLayout {
 
     public void onHostPause() {
         com.termux.floatingime.AppKeyboard.invalidate(inputView());
+        if (!embeddedHost && automationEnabled) invalidateAutomation();
         if (runtime != null) runtime.onPause();
     }
 

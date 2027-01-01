@@ -1182,8 +1182,8 @@ public class LorieView extends SurfaceView implements InputStub {
         if (registry != null) registry.onFramePresented();
     }
 
-    static native int[] captureRootNative(int maxEdge, long serial, long connection, java.util.concurrent.atomic.AtomicBoolean cancelled);
-    static native long[] rootGeometryNative();
+    static native int[] captureRootNative(int maxEdge, long serial, long connection, boolean allowCompositor, java.util.concurrent.atomic.AtomicBoolean cancelled);
+    static native long[] rootGeometryNative(boolean compositor);
     @FastNative private native void nativeInit();
     @FastNative private native void surfaceChanged(Surface surface);
     @FastNative private native void setFiltering(int filtering);

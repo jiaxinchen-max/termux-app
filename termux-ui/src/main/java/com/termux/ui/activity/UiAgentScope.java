@@ -18,6 +18,7 @@ final class UiAgentScope {
         if(kind.equals("terminal"))names.add("ui_terminal");
         if(kind.equals("files"))names.addAll(Arrays.asList("ui_files","ui_control"));
         if(kind.equals("wine")||kind.equals("desktop"))names.addAll(Arrays.asList("ui_logs","ui_control","ui_screenshot"));
+        if(page.equals("GameSessionActivity")||page.equals("DesktopSessionActivity"))names.add("ui_input");
         names.retainAll(IdeAgentSettings.TOOL_NAMES);tools=Collections.unmodifiableList(names);
     }
     static UiAgentScope of(JSONObject context){

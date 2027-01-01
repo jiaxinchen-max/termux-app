@@ -330,6 +330,7 @@ final class IdeAgentPanel extends LinearLayout implements IdeAgentClient.Listene
             case "ui_terminal": return R.string.ide_agent_tool_ui_terminal;
             case "ui_files": return R.string.ide_agent_tool_ui_files;
             case "ui_control": return R.string.ide_agent_tool_ui_control;
+            case "ui_input": return R.string.ide_agent_tool_ui_input;
             case "ui_screenshot": return R.string.ide_agent_tool_ui_screenshot;
             default: throw new IllegalArgumentException("Unknown Agent tool: " + name);
         }

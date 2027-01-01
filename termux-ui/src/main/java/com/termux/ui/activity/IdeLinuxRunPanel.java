@@ -257,44 +257,21 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
             android.graphics.Bitmap bitmap=capture.bitmap;
             X11SessionView.AutomationFrame frame=capture.frame;
             try{encoder.execute(()->{
-                android.graphics.Bitmap current=bitmap;
                 try{
-                    java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();
-                    for(int quality=85;;quality-=15){
-                        bytes.reset();if(!current.compress(android.graphics.Bitmap.CompressFormat.JPEG,quality,bytes))throw new java.io.IOException("无法编码运行截图");
-                        if(bytes.size()<=240*1024)break;
-                        if(quality<=40){
-                            android.graphics.Bitmap smaller=android.graphics.Bitmap.createScaledBitmap(current,Math.max(1,current.getWidth()*3/4),Math.max(1,current.getHeight()*3/4),true);
-                            if(current!=bitmap)current.recycle();current=smaller;quality=100;
-                        }
-                    }
-                    int width=current.getWidth(),height=current.getHeight();
-                    java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
-                    java.nio.ByteBuffer row=java.nio.ByteBuffer.allocate(width*4);
-                    int[] pixels=new int[width];
-                    for(int y=0;y<height;y++) {current.getPixels(pixels,0,width,0,y,width,1);row.asIntBuffer().put(pixels);digest.update(row.array());}
-                    StringBuilder hex=new StringBuilder();for(byte b:digest.digest())hex.append(String.format(java.util.Locale.ROOT,"%02x",b&255));
-                    String pixelDigest=width+"x"+height+":"+hex;
-                    org.json.JSONObject image=new org.json.JSONObject().put("project",project).put("request",request).put("scope","x11_root")
-                        .put("width",width).put("height",height).put("captured_at",System.currentTimeMillis())
-                        .put("max_edge",Math.max(width,height)).put("pixel_digest",pixelDigest).put("coordinate_space","image_pixels")
-                        .put("mime_type","image/jpeg").put("data",android.util.Base64.encodeToString(bytes.toByteArray(),android.util.Base64.NO_WRAP));
+                    org.json.JSONObject image=IdeGuiFrame.encode(bitmap).put("project",project).put("request",request);
+                    int width=image.getInt("width"),height=image.getInt("height");
+                    String pixelDigest=image.getString("pixel_digest");
                     handler.post(()->{
                         try {
                             if(result.isDone())return;
                             if(cancelled.getAsBoolean())throw new IdeGuiToolError("observation_cancelled","截图已取消","重新截图");
                             if(closed||!request.equals(expected)||!IdeLinuxSession.owns(request)||!frame.current())throw new IdeGuiToolError("geometry_changed","截图期间源几何或运行已变化","重新 ide_screenshot，不沿用旧坐标");
-                            String id=java.util.UUID.randomUUID().toString();
-                            com.termux.x11.X11RootGeometry g=frame.geometry;
-                            image.put("frame_id",id).put("root_geometry_generation",g.generation)
-                                .put("x11_width",g.width).put("x11_height",g.height).put("cursor_included",false)
-                                .put("coordinate_mapping","floor((image_pixel + 0.5) * x11_size / image_size)");
+                            String id=IdeGuiFrame.identify(image,frame);
                             lastFrame=frame;frameId=id;frameOwner=owner;frameWidth=width;frameHeight=height;
                             frameEdge=Math.max(256,Math.max(width,height));frameDigest=pixelDigest;result.complete(image);
                         }catch(Exception changed){result.completeExceptionally(changed);}
                     });
                 }catch(Exception failure){result.completeExceptionally(failure);}
-                finally{if(current!=bitmap)current.recycle();bitmap.recycle();}
             });}catch(RejectedExecutionException closed){bitmap.recycle();result.completeExceptionally(closed);}
         });
     }
@@ -314,14 +291,7 @@ final class IdeLinuxRunPanel extends LinearLayout implements AutoCloseable {
         int edge=frameEdge;String baseline=frameDigest,inputFrameId=frameId;
         observingInput=true;
         frameId=null;lastFrame=null;frameOwner=null;
-        IdeGuiInput.Sink sink=new IdeGuiInput.Sink(){
-            public boolean valid(){return !closed&&active&&IdeLinuxSession.owns(request)&&lease.valid();}
-            public void move(float x,float y){lease.move(x,y);}public void button(int b,boolean down){lease.button(b,down);}
-            public void scroll(float dx,float dy){lease.scroll(dx,dy);}public void touch(int a,int x,int y){lease.touch(a,x,y);}
-            public void text(String text){lease.text(text);}public void key(int key,boolean down){lease.key(key,down);}
-            public void close(){lease.close();}
-        };
-        return IdeGuiInput.run(new Handler(Looper.getMainLooper()),command,sink,cancelled)
+        return IdeGuiInput.run(handler,command,lease,()->!closed&&active&&IdeLinuxSession.owns(request),cancelled)
             .thenCompose(action->{
                 try {action.put("project",project).put("request",request).put("input_frame_id",inputFrameId);}
                 catch(org.json.JSONException impossible){throw new CompletionException(impossible);}

@@ -16,6 +16,7 @@ import com.termux.ui.desktop.domain.DesktopGlMode;
 import com.termux.ui.desktop.domain.DesktopGuestGlMode;
 import com.termux.ui.ide.agent.IdeAgentClient;
 import com.termux.ui.ide.agent.IdeAgentSettings;
+import com.termux.ui.ide.agent.IdeGuiToolError;
 import android.util.AtomicFile;
 import com.termux.ui.wine.api.LaunchTasks;
 import com.termux.ui.wine.data.*;
@@ -28,6 +29,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 
 /** Native entity adapter; the existing Agent approval gate runs before any mutation here. */
@@ -39,18 +41,39 @@ final class UiAgentTools implements IdeAgentClient.HostTools {
     private final UiAgentScope scope;
     private final File options;
     private final UiAgentRuntimeRepair repair;
+    private final UiAgentGui gui;
+    private long bindingEpoch;
+
+    void pause(Activity activity) {
+        if (bound.get() == activity) invalidateGui();
+    }
+
+    private void invalidateGui() {
+        bindingEpoch++;
+        gui.invalidate();
+    }
     void follow(Activity activity){try{if(scope.id.equals(UiAgentScope.of(UiAgent.scene(activity)).id)&&targetId.equals(UiAgent.scene(activity).optString("target_id")))bind(activity);}catch(Exception ignored){}}
-    UiAgentTools(Context context,UiAgentScope scope,File storage){app=context.getApplicationContext();this.scope=scope;options=new File(storage,"options.json");repair=new UiAgentRuntimeRepair(app,scope);}
-    void bind(Activity activity)throws Exception{JSONObject info=UiAgent.scene(activity);if(!scope.id.equals(UiAgentScope.of(info).id))throw new IOException("不能连接其他页面的上下文");bound=new WeakReference<>(activity);targetId=info.getString("target_id");boundInfo=info.toString();}
+    UiAgentTools(Context context,UiAgentScope scope,File storage){app=context.getApplicationContext();this.scope=scope;options=new File(storage,"options.json");repair=new UiAgentRuntimeRepair(app,scope);gui=new UiAgentGui(main,scope.kind.equals("desktop"));}
+    void bind(Activity activity)throws Exception {
+        JSONObject info=UiAgent.scene(activity);
+        if(!scope.id.equals(UiAgentScope.of(info).id))throw new IOException("不能连接其他页面的上下文");
+        String id=info.getString("target_id");
+        if(bound.get()!=activity||!targetId.equals(id))invalidateGui();
+        bound=new WeakReference<>(activity);
+        targetId=id;
+        boundInfo=info.toString();
+    }
     boolean matches(Activity activity)throws Exception{return bound.get()==activity&&scope.id.equals(UiAgentScope.of(UiAgent.scene(activity)).id)&&targetId.equals(UiAgent.scene(activity).getString("target_id"));}
     @Override public List<String> tools(){return scope.tools;}
     @Override public String pageKind(){return scope.kind;}
     @Override public String guide(){return scope.guide();}
     @Override public IdeAgentSettings settings(IdeAgentSettings base)throws Exception{
-        IdeAgentSettings defaults=base.withChoices(base.models,scope.tools).withMode("manual");
+        List<String> defaultTools=new ArrayList<>(scope.tools);
+        defaultTools.remove("ui_input");
+        IdeAgentSettings defaults=base.withChoices(base.models,defaultTools).withMode("manual");
         if(!options.isFile())return defaults;
         JSONObject saved=new JSONObject(new String(new AtomicFile(options).readFully(),StandardCharsets.UTF_8));if(!base.baseUrl.equals(saved.optString("provider"))||!base.connectionId.equals(saved.optString("connection",base.connectionId.equals("legacy")?"legacy":"")))return defaults;
-        List<String> selected=new ArrayList<>();JSONArray enabled=saved.optJSONArray("tools");if(enabled!=null){for(int i=0;i<enabled.length();i++)if(scope.tools.contains(enabled.optString(i)))selected.add(enabled.getString(i));}else selected.addAll(base.tools);
+        List<String> selected=new ArrayList<>();JSONArray enabled=saved.optJSONArray("tools");if(enabled!=null){for(int i=0;i<enabled.length();i++)if(scope.tools.contains(enabled.optString(i)))selected.add(enabled.getString(i));}else{selected.addAll(base.tools);selected.retainAll(defaultTools);}
         IdeAgentSettings value=base.withChoices(base.models,selected).withMode(saved.optString("mode",base.mode));String model=saved.optString("model",base.model);if(base.models.contains(model))value=value.withModel(model);
         return value.withReasoning(saved.optString("reasoningLevel",base.reasoningLevel),saved.optString("reasoningFormat",base.reasoningFormat));
     }
@@ -111,14 +134,7 @@ final class UiAgentTools implements IdeAgentClient.HostTools {
             File canonical=log.getCanonicalFile();if(!within(paths.getLaunchLogsDirectory(),canonical)&&!within(paths.getDesktopLogsDirectory(),canonical))throw new IOException("日志文件不属于受管日志目录");
             byte[] bytes;try(RandomAccessFile file=new RandomAccessFile(canonical,"r")){file.seek(Math.max(0,file.length()-16000));bytes=new byte[(int)(file.length()-file.getFilePointer())];file.readFully(bytes);}return new JSONObject().put("text",new String(bytes,StandardCharsets.UTF_8)).put("truncated",canonical.length()>16000);
         }
-        if("ui_screenshot".equals(tool)){
-            target(args);CompletableFuture<android.graphics.Bitmap> pending=ui((a,t)->{X11SessionView display=t==null?null:t.agentDisplay();if(display==null)throw new IOException("当前绑定实体没有 X11 渲染画面");return display.captureFrame(1000);},cancelled);
-            android.graphics.Bitmap bitmap=pending.get(8,TimeUnit.SECONDS);try{
-                if(cancelled.getAsBoolean())throw new InterruptedException();ui((a,t)->true,cancelled);ByteArrayOutputStream bytes=new ByteArrayOutputStream();
-                for(int quality=80;;quality-=15){bytes.reset();bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG,quality,bytes);if(bytes.size()<=240*1024)break;if(quality<=35)throw new IOException("截图过大，请缩小运行窗口");}
-                return new JSONObject().put("target_id",targetId).put("scope","x11_presented_viewport").put("width",bitmap.getWidth()).put("height",bitmap.getHeight()).put("mime_type","image/jpeg").put("data",android.util.Base64.encodeToString(bytes.toByteArray(),android.util.Base64.NO_WRAP));
-            }finally{bitmap.recycle();}
-        }
+        if("ui_screenshot".equals(tool)||"ui_input".equals(tool))return gui(tool,args,cancelled);
         if(!"ui_control".equals(tool))throw new IOException("未知 UI 工具");
         target(args);ui((a,t)->true,cancelled);String action=args.getString("action"),id=args.optString("entity_id");if(!scope.control(action))throw new IOException("不能调用其他页面的功能");GameStoragePaths paths=new GameStoragePaths(app.getFilesDir());
         if(scope.runtimeRepair(action))return repair.execute(args,()->{target(args);ui((a,t)->true,cancelled);});
@@ -142,6 +158,32 @@ final class UiAgentTools implements IdeAgentClient.HostTools {
         }
         throw new IOException("未知控制操作");
     }
+    private JSONObject gui(String tool,JSONObject args,BooleanSupplier cancelled)throws Exception {
+        AtomicBoolean finished=new AtomicBoolean();
+        try {
+            return ui((activity,target)->{
+                String id=targetId;
+                if(!id.equals(args.opt("target_id")))
+                    throw new IdeGuiToolError("wrong_target","target_id 与当前绑定实体不一致","先调用 ui_context");
+                X11SessionView display=target==null?null:target.agentDisplay();
+                long epoch=bindingEpoch;
+                return gui.execute(tool,args,id,display,()->finished.get()||cancelled.getAsBoolean()
+                    ||bindingEpoch!=epoch||!UiAgent.isCurrent(activity)||!UiAgent.enabled(app)
+                    ||target.agentDisplay()!=display);
+            },cancelled).get(25,TimeUnit.SECONDS);
+        } catch(InterruptedException interrupted) {
+            throw interrupted;
+        } catch(Exception failure) {
+            Throwable cause=IdeGuiToolError.cause(failure);
+            if(cause instanceof IdeGuiToolError)return ((IdeGuiToolError)cause).rejected();
+            if("ui_input".equals(tool))
+                return IdeGuiToolError.uncertain(cause).put("recovery","动作可能已发送。先用 ui_screenshot 和 ui_logs 核对，避免直接重放。");
+            return new IdeGuiToolError("capture_failed",String.valueOf(cause.getMessage()),UiAgentGui.SCREENSHOT_RECOVERY).rejected();
+        } finally {
+            finished.set(true);
+        }
+    }
+
     private static String tail(String value,int max){return value.length()>max?value.substring(value.length()-max):value;}
     private static boolean within(File root,File file)throws IOException{String base=root.getCanonicalPath(),path=file.getCanonicalPath();return path.equals(base)||path.startsWith(base+File.separator);}
     private static boolean protectedName(String name){return Arrays.asList(".git",".ssh",".npmrc",".netrc",".pypirc").contains(name)||name.equals(".env")||name.startsWith(".env.")||name.toLowerCase(Locale.ROOT).matches(".*\\.(pem|key|jks|keystore)");}

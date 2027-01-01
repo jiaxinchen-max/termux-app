@@ -1,6 +1,7 @@
 #!/bin/sh
 # Shared by configuration preparation and launch. The caller owns the prefix for the duration.
 wine_options_tool() {
+    GAMES_WALLPAPER_DIRECTORY="$TERMUX_FILES_DIR/front/wine-wallpapers" \
     "$TERMUX_FILES_DIR/usr/bin/python" -I "$WINE_PREPARATION_DIR/wine_prepared_options.py" "$@"
 }
 

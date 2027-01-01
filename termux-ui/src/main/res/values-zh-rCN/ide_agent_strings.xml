@@ -64,6 +64,7 @@
     <string name="ide_agent_tool_ui_terminal">终端交互</string>
     <string name="ide_agent_tool_ui_files">查找本页文件</string>
     <string name="ide_agent_tool_ui_control">控制程序与配置</string>
+    <string name="ide_agent_tool_ui_input">Wine／桌面鼠标与键盘</string>
     <string name="ide_agent_tool_ui_screenshot">Wine/桌面截图</string>
     <string name="ide_agent_fetch_models">获取模型</string>
     <string name="ide_agent_models_fetching">正在读取模型列表…</string>

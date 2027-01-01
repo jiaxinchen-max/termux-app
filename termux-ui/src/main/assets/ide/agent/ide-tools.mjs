@@ -1,3 +1,4 @@
+import {guiInputSchema,guiImageResult} from './gui-tools.mjs';
 import {deadline} from './request-policy.mjs';
 import {uiReadOnly} from './ui-tools.mjs';
 import {randomUUID} from 'node:crypto';
@@ -43,16 +44,14 @@ export function ideDefinitions(Type,channel,child=false,mode='manual'){
     ['ide_debug','IDE 调试','复用 IDE Java/C/C++ 调试后端。status 返回暂停位置、线程、栈和局部变量；断点行从 1 开始。操作后重新查询状态，command_submitted 不代表命令已完成。Android 应用调试未接通。',Type.Object({action:action('status','start','stop','pause','continue','step-over','step-into','step-out','breakpoint','thread','frame','children'),target:optionalString(),path:optionalString(),line:Type.Optional(Type.Integer({minimum:1,maximum:1000000})),enabled:Type.Optional(Type.Boolean()),thread:optionalString(),frame:optionalString(),handle:optionalString(),offset:Type.Optional(Type.Integer({minimum:0,maximum:100000})),pause_id:Type.Optional(Type.Number())})],
     ['ide_logs','IDE 诊断日志','读取当前工程构建/运行任务真实日志。source=runtime 在 Linux 工程读取任务/控制台日志（含崩溃退出状态），Android 工程读取所属应用的 IDE 日志桥接。filter 为普通子串；分析编译错误时取日志后修改文件，不把启动请求当作成功。',Type.Object({source:action('build','runtime'),job_id:optionalString(),filter:optionalString(),max_chars:Type.Optional(Type.Integer({minimum:1000,maximum:16000}))})],
     ['ide_wait','等待 IDE 任务','等待构建或需要终态的指定任务完成，最多 60 秒。仍 active 时继续等待；失败时读取日志后修复，不能声称成功。常驻图形目标的就绪由 ide_screenshot 的有效画面确认。',Type.Object({job_id:Type.String({maxLength:100}),timeout_seconds:Type.Optional(Type.Integer({minimum:0,maximum:60}))})],
-    ['ide_input','操作运行界面','仅操作当前工程的内置 Linux GUI。先 ide_screenshot，再使用该图片最新 frame_id 和整数像素坐标；每帧仅可执行一次；工具按最终图片像素中心换算 X11 绝对坐标，越界与源分辨率失效时拒绝。宿主隐藏、缩放或平移不改变该坐标。鼠标 move/click/double_click/drag/scroll，真实单指 touch_tap/touch_swipe，text 输入 UTF-8，key 支持字母数字、Enter/Tab/Escape/Backspace/Delete/Space/ArrowLeft/ArrowRight/ArrowUp/ArrowDown/Home/End/PageUp/PageDown/F1–F12，可组合 Ctrl/Alt/Shift/Meta。scroll delta 为刻度，正值向右/下。动作仅发送一次，之后有界观察并沿用截图尺度。completed 只表示输入序列完成；observation.state=pixels_changed 仅表示呈现像素变化，不是应用确认。no_change_observed、screenshot_error 或 state=unknown 时先 ide_screenshot 只读重新观察，结合 ide_logs 检查；禁止因画面未变化直接重放文字或点击。state=rejected 表示未发送，按 error_code/recovery 恢复。仅传对应动作的字段。',Type.Object({frame_id:Type.String({maxLength:100}),action:Type.Union(['move','click','double_click','drag','scroll','touch_tap','touch_swipe','text','key'].map(v=>Type.Literal(v))),x:Type.Optional(Type.Integer({minimum:0})),y:Type.Optional(Type.Integer({minimum:0})),to_x:Type.Optional(Type.Integer({minimum:0})),to_y:Type.Optional(Type.Integer({minimum:0})),button:action('left','middle','right'),duration_ms:Type.Optional(Type.Integer({minimum:50,maximum:5000})),delta_x:Type.Optional(Type.Integer()),delta_y:Type.Optional(Type.Integer()),text:Type.Optional(Type.String({maxLength:4096})),key:optionalString(),modifiers:Type.Optional(Type.Array(Type.Union(['Ctrl','Alt','Shift','Meta'].map(v=>Type.Literal(v))),{maxItems:4,uniqueItems:true}))})],
+    ['ide_input','操作运行界面','仅操作当前工程的内置 Linux GUI。先 ide_screenshot，再使用该图片最新 frame_id 和整数像素坐标；每帧仅可执行一次；工具按最终图片像素中心换算 X11 绝对坐标，越界与源分辨率失效时拒绝。宿主隐藏、缩放或平移不改变该坐标。鼠标 move/click/double_click/drag/scroll，真实单指 touch_tap/touch_swipe，text 输入 UTF-8，key 支持字母数字、Enter/Tab/Escape/Backspace/Delete/Space/ArrowLeft/ArrowRight/ArrowUp/ArrowDown/Home/End/PageUp/PageDown/F1–F12，可组合 Ctrl/Alt/Shift/Meta。scroll delta 为刻度，正值向右/下。动作仅发送一次，之后有界观察并沿用截图尺度。completed 只表示输入序列完成；observation.state=pixels_changed 仅表示呈现像素变化，不是应用确认。no_change_observed、screenshot_error 或 state=unknown 时先 ide_screenshot 只读重新观察，结合 ide_logs 检查；禁止因画面未变化直接重放文字或点击。state=rejected 表示未发送，按 error_code/recovery 恢复。仅传对应动作的字段。',guiInputSchema(Type)],
     ['ide_screenshot','查看运行画面','截取当前工程内置 X11 完整根画面的实际像素（含 GPU），并以图片返回，供视觉模型检查布局、渲染与运行状态。支持隐藏时按需取帧，不展开面板；不含宿主黑边和 renderer 鼠标光标层。不截取其他应用或系统屏幕；控制台使用 ide_logs。未指定 max_edge 时沿用本会话上一张图片的有效边长，首次默认1280。只用当前图片 width/height 与 frame_id 计算坐标。需先 ide_run 启动图形目标，模型服务必须支持图片输入。',Type.Object({max_edge:Type.Optional(Type.Integer({minimum:256,maximum:1600}))})]
   ];
   return definitions.filter(([name])=>(!child||['ide_status','ide_logs'].includes(name))&&(mode!=='plan'||name!=='ide_input')).map(([name,label,description,parameters])=>({name,label,description,parameters,
     execute:async(id,args)=>{
       const value=await channel.request(name,args,child);
       if(!['ide_screenshot','ide_input'].includes(name)||value.data===undefined)return {content:[{type:'text',text:JSON.stringify(value)}]};
-      const {data,mime_type,...metadata}=value;
-      if(mime_type!=='image/jpeg'||typeof data!=='string'||data.length>327680||!data.startsWith('/9j/')||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))throw new Error('IDE 截图数据无效');
-      return {content:[{type:'text',text:JSON.stringify(metadata)},{type:'image',data,mimeType:mime_type}]};
+      return guiImageResult(value);
     }}));
 }
 

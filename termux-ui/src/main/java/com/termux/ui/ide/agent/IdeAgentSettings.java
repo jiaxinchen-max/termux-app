@@ -29,7 +29,7 @@ public final class IdeAgentSettings {
     public final int maxTokens, taskTimeoutSeconds, apiTimeoutSeconds, thinkingTimeoutSeconds, contextWindow, contextTriggerTokens;
     public static final int MAX_MODELS=1000;
     public static final List<String> TOOL_NAMES = Collections.unmodifiableList(Arrays.asList(
-        "read", "ls", "find", "grep", "write", "edit", "bash", "memory", "update_plan", "ide_status", "ide_build", "ide_run", "ide_debug", "ide_logs", "ide_wait", "subagent", "ide_screenshot", "ide_input", "ui_context", "ui_logs", "ui_terminal", "ui_files", "ui_control", "ui_screenshot"));
+        "read", "ls", "find", "grep", "write", "edit", "bash", "memory", "update_plan", "ide_status", "ide_build", "ide_run", "ide_debug", "ide_logs", "ide_wait", "subagent", "ide_screenshot", "ide_input", "ui_context", "ui_logs", "ui_terminal", "ui_files", "ui_control", "ui_screenshot", "ui_input"));
     public final List<String> models, tools;
 
     private IdeAgentSettings() { this("", "", "", 0, Collections.emptyList(), TOOL_NAMES,"default","reasoning_effort","manual","",0,0,0,131072,-1); }
@@ -119,7 +119,7 @@ public final class IdeAgentSettings {
     static List<String> toolChoices(JSONObject json) {
         List<String> enabled=strings(json.optJSONArray("tools"),TOOL_NAMES);
         // Historical default migrations must not grant the newly introduced input capability.
-        List<String> legacyDefaults=new ArrayList<>(TOOL_NAMES);legacyDefaults.remove("ide_input");
+        List<String> legacyDefaults=new ArrayList<>(TOOL_NAMES);legacyDefaults.removeAll(Arrays.asList("ide_input", "ui_input"));
         if(json.optInt("toolSchemaVersion",1)<2&&new HashSet<>(enabled).equals(new HashSet<>(TOOL_NAMES.subList(0,9))))enabled=legacyDefaults;
         if(json.optInt("toolSchemaVersion",1)<3&&new HashSet<>(enabled).equals(new HashSet<>(TOOL_NAMES.subList(0,16))))enabled=legacyDefaults;
         if(json.optInt("toolSchemaVersion",1)<4&&new HashSet<>(enabled).equals(new HashSet<>(TOOL_NAMES.subList(0,17))))enabled=legacyDefaults;

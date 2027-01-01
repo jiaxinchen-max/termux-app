@@ -14,6 +14,11 @@ final class IdeGuiObservation {
 
     static CompletableFuture<JSONObject> after(Handler handler, JSONObject action, String baseline,
             Supplier<CompletableFuture<JSONObject>> capture, BooleanSupplier cancelled) {
+        return after(handler,action,baseline,capture,cancelled,"ide_screenshot","ide_logs");
+    }
+
+    static CompletableFuture<JSONObject> after(Handler handler, JSONObject action, String baseline,
+            Supplier<CompletableFuture<JSONObject>> capture, BooleanSupplier cancelled, String screenshot, String logs) {
         CompletableFuture<JSONObject> result=new CompletableFuture<>();
         long start=SystemClock.uptimeMillis();
         handler.post(new Runnable() {
@@ -37,7 +42,7 @@ final class IdeGuiObservation {
                         observation.put("error_code",cause instanceof IdeGuiToolError?((IdeGuiToolError)cause).code:"capture_failed");
                     }
                     action.put("observation",observation).put("recovery",
-                        "画面变化不代表应用确认。结果未确认时先 ide_screenshot 只读观察，必要时 ide_logs；不要直接重放文字或点击。");
+                        "画面变化不代表应用确认。结果未确认时先 "+screenshot+" 只读观察，必要时 "+logs+"；不要直接重放文字或点击。");
                     result.complete(action);
                 }catch(Exception failure){result.completeExceptionally(failure);}
             }

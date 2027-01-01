@@ -79,6 +79,7 @@
     <string name="ide_agent_tool_ui_terminal">Terminal interaction</string>
     <string name="ide_agent_tool_ui_files">Find UI files</string>
     <string name="ide_agent_tool_ui_control">Control programs</string>
+    <string name="ide_agent_tool_ui_input">Wine/desktop mouse and keyboard</string>
     <string name="ide_agent_tool_ui_screenshot">Wine/desktop screenshot</string>
     <item name="ide_agent_composer" type="id"/>
     <item name="ide_agent_model" type="id"/>

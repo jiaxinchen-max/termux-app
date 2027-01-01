@@ -226,8 +226,14 @@ public class UiAgentDeviceTest {
         try {
             games.save(new Game(id, "Repair Wine verification", root.toURI().toASCIIString(), "notepad.exe", ".",
                 Collections.emptyList(), "", 0));
-            com.termux.ui.wine.domain.RuntimeProfile profile = RuntimeProfilePresets.create(id, RuntimeProfilePreset.COMPATIBILITY)
-                .withResolution("1280x720").withContainerId(id);
+            com.termux.ui.wine.domain.RuntimeProfile preset = RuntimeProfilePresets.create(id, RuntimeProfilePreset.COMPATIBILITY);
+            Map<String,String> environment = new HashMap<>(preset.getEnvironment());
+            environment.put(com.termux.ui.wine.domain.OpenGLComponents.HOST_KEY,
+                com.termux.ui.wine.domain.OpenGLComponents.DEFAULT_HOST);
+            com.termux.ui.wine.domain.RuntimeProfile profile = new com.termux.ui.wine.domain.RuntimeProfile(
+                id, preset.getWinePackage(), preset.getGraphicsDriver(), preset.getDxWrapper(), preset.getAudioDriver(),
+                "1280x720", preset.getBox64Preset(), environment, preset.getInputProfileId(), preset.getComponentVersions())
+                .withContainerId(id);
             profiles.save(profile);
             containers.save(GameContainerFactory.fromProfile(profile, paths));
             com.termux.ui.platform.RootTabPreference.WINE.setEnabled(app, true);
@@ -289,10 +295,15 @@ public class UiAgentDeviceTest {
                         android.graphics.Bitmap bitmap = frame.get().get(3, TimeUnit.SECONDS);
                         try { assertTrue(bitmap.getWidth() > 1 && bitmap.getHeight() > 1); }
                         finally { bitmap.recycle(); }
-                        return;
                     } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException unavailable) {
                         last = unavailable;
+                        SystemClock.sleep(150);
+                        continue;
                     }
+                    if (session instanceof GameSessionActivity)
+                        waitUntil(() -> "RUNNING".equals(target.agentContext().optString("state")), 10000);
+                    verifySessionInput(session, target);
+                    return;
                 }
                 SystemClock.sleep(150);
             }
@@ -301,6 +312,197 @@ public class UiAgentDeviceTest {
             instrumentation.removeMonitor(monitor);
             if (session != null) instrumentation.runOnMainSync(session::finish);
         }
+    }
+
+    private void verifySessionInput(Activity session, UiAgentTarget target) throws Exception {
+        File prefix = new File(app.getFilesDir(), "usr");
+        File source = new File(base, "ui-agent-input.c"), program = new File(base, "ui-agent-input");
+        File events = new File(base, "input-events.txt"), compileLog = new File(base, "input-compile.txt");
+        android.app.Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        try (InputStream asset = instrumentation.getContext().getAssets().open("ui-agent-input.c")) {
+            Files.copy(asset, source.toPath());
+        }
+        ProcessBuilder compiler = fixtureProcess(prefix, new File(prefix, "bin/clang").getPath(),
+            source.getPath(), "-Wall", "-Wextra", "-Werror", "-lX11", "-o", program.getPath());
+        Process compile = compiler.redirectErrorStream(true).redirectOutput(compileLog).start();
+        try {
+            assertTrue("Timed out compiling the X11 fixture", compile.waitFor(45, TimeUnit.SECONDS));
+            assertEquals(readText(compileLog), 0, compile.exitValue());
+        } finally {
+            if (compile.isAlive()) compile.destroyForcibly();
+        }
+        ProcessBuilder launch = fixtureProcess(prefix, program.getPath()).redirectErrorStream(true).redirectOutput(events);
+        if (session instanceof DesktopSessionActivity) launch.environment().put("UI_AGENT_FIXTURE_WM", "1");
+        Process fixture = launch.start();
+        try (IdeAgentMemoryDeviceTest.Model model = new IdeAgentMemoryDeviceTest.Model()) {
+            waitUntil(() -> !fixture.isAlive() || readText(events).contains("READY"), 10000);
+            assertTrue(readText(events), fixture.isAlive());
+            new IdeAgentSettings(model.url(), "fixture-model", "fixture", 0).save(app);
+            instrumentation.runOnMainSync(() -> UiAgent.setEnabled(session, true));
+            waitUntil(() -> session.findViewById(R.id.ui_agent_robot) != null, 5000);
+            instrumentation.runOnMainSync(() -> session.findViewById(R.id.ui_agent_robot).performClick());
+            waitUntil(() -> owner() != null && session.findViewById(R.id.ide_agent_prompt) != null, 5000);
+            IdeAgentClient client = owner();
+            IdeAgentSettings settings = client.settings();
+            assertFalse(settings.tools.contains("ui_input"));
+            client.saveSettings(settings.withChoices(settings.models, Arrays.asList("ui_context", "ui_screenshot", "ui_input")));
+            IdeAgentClient.HostTools host = (IdeAgentClient.HostTools) field(client, IdeAgentClient.class, "hostTools");
+            String id = host.execute("ui_context", new JSONObject(), () -> false).getString("target_id");
+            JSONObject capture = new JSONObject().put("target_id", id);
+            JSONObject initial = host.execute("ui_screenshot", capture, () -> false);
+            String scope = initial.optString("scope");
+            assertTrue(initial.optString("input_unavailable", initial.optString("reason")),
+                "x11_root".equals(scope) || session instanceof DesktopSessionActivity && "desktop_compositor".equals(scope));
+            JSONObject invalid = guiAction(id + "-other", initial, "click").put("x", 20).put("y", 20);
+            assertEquals("wrong_target", host.execute("ui_input", invalid, () -> false).getString("error_code"));
+            instrumentation.runOnMainSync(() -> target.agentDisplay().noteManualInput());
+            invalid.put("target_id", id);
+            assertEquals("input_epoch_changed", host.execute("ui_input", invalid, () -> false).getString("error_code"));
+
+            // Desktop startup can stack another window after the first rendered frame.
+            // Use the fixture's known pixels to wait until its window is visible before planning actions.
+            waitUntil(() -> {
+                JSONObject frame = host.execute("ui_screenshot", capture, () -> false);
+                return frame.has("frame_id") && guiColorMatches(frame.getString("data"), 0x203050);
+            }, 12000);
+            AtomicReference<JSONObject> clickRequest = new AtomicReference<>(), clickPosition = new AtomicReference<>(),
+                dragPosition = new AtomicReference<>();
+            model.reply = request -> {
+                int step = model.requests.get();
+                if (step == 1) return call("ui_screenshot", capture);
+                JSONObject image = result(request);
+                int width = image.getInt("width"), height = image.getInt("height");
+                switch (step) {
+                    case 2:
+                        assertGuiColor(request, 0x203050);
+                        clickRequest.set(guiAction(id, image, "click").put("x", width / 4).put("y", height / 4));
+                        return call("ui_input", clickRequest.get());
+                    case 3:
+                        assertGuiAction(request, image, 0x305030);
+                        clickPosition.set(image.getJSONObject("mapped_coordinates"));
+                        return call("ui_input", guiAction(id, image, "text").put("text", "agent42"));
+                    case 4:
+                        assertGuiAction(request, image, 0x205090);
+                        return call("ui_input", guiAction(id, image, "key").put("key", "a")
+                            .put("modifiers", new JSONArray().put("Shift")));
+                    case 5:
+                        assertGuiAction(request, image, 0x805080);
+                        return call("ui_input", guiAction(id, image, "drag").put("x", width / 3).put("y", height / 3)
+                            .put("to_x", width * 2 / 3).put("to_y", height * 2 / 3));
+                    case 6:
+                        assertGuiAction(request, image, 0x903010);
+                        dragPosition.set(image.getJSONObject("mapped_coordinates"));
+                        return IdeAgentMemoryDeviceTest.answer("SESSION_INPUT_OK");
+                    default:
+                        throw new AssertionError("Unexpected model turn " + step);
+                }
+            };
+            client.prompt("Verify this X11 test window");
+            for (String action : new String[]{"click", "text", "key", "drag"}) {
+                waitUntil(() -> client.approval != null || !client.running || modelFailed(model), 35000);
+                model.check();
+                JSONObject approval = client.approval;
+                assertNotNull(client.transcript(), approval);
+                assertEquals("ui_input", approval.getString("tool"));
+                assertEquals(action, approval.getJSONObject("input").getString("action"));
+                client.approve(approval.getString("id"), true);
+            }
+            waitUntil(() -> !client.running, 15000);
+            model.check();
+            assertTrue(client.transcript(), client.transcript().contains("SESSION_INPUT_OK"));
+            String eventLog = readText(events);
+            assertEquals(eventLog, 2, Arrays.stream(eventLog.split("\n")).filter(line -> line.startsWith("BUTTON 1 ")).count());
+            assertTrue(eventLog, eventLog.contains("TEXT a\nTEXT g\nTEXT e\nTEXT n\nTEXT t\nTEXT 4\nTEXT 2\nTEXT A\n"));
+            JSONObject click = clickPosition.get(), drag = dragPosition.get();
+            String point = click.getInt("x") + " " + click.getInt("y");
+            assertTrue(eventLog, eventLog.contains("BUTTON 1 " + point + " " + point + "\n"));
+            assertTrue(eventLog, eventLog.contains("BUTTON 1 " + drag.getInt("x") + " " + drag.getInt("y")
+                + " " + drag.getInt("to_x") + " " + drag.getInt("to_y") + "\n"));
+            assertEquals("stale_frame", host.execute("ui_input", clickRequest.get(), () -> false).getString("error_code"));
+        } catch (AssertionError failure) {
+            throw new AssertionError("X11 fixture received:\n" + readText(events), failure);
+        } finally {
+            fixture.destroy();
+            if (!fixture.waitFor(3, TimeUnit.SECONDS)) fixture.destroyForcibly();
+        }
+    }
+
+    private static boolean modelFailed(IdeAgentMemoryDeviceTest.Model model) {
+        try {
+            model.check();
+            return false;
+        } catch (AssertionError failure) {
+            return true;
+        }
+    }
+
+    private static JSONObject guiAction(String id, JSONObject image, String action) throws Exception {
+        return new JSONObject().put("target_id", id).put("frame_id", image.getString("frame_id")).put("action", action);
+    }
+
+    private static void assertGuiAction(JSONObject request, JSONObject image, int color) throws Exception {
+        assertTrue(image.toString(), image.getBoolean("completed"));
+        assertNotEquals(image.getString("input_frame_id"), image.getString("frame_id"));
+        assertGuiColor(request, color);
+    }
+
+    private static void assertGuiColor(JSONObject request, int color) throws Exception {
+        String image = null;
+        JSONArray messages = request.getJSONArray("messages");
+        for (int i = 0; i < messages.length(); i++) {
+            JSONArray content = messages.getJSONObject(i).optJSONArray("content");
+            if (content == null) continue;
+            for (int j = 0; j < content.length(); j++) {
+                JSONObject block = content.getJSONObject(j);
+                if ("image_url".equals(block.optString("type"))) image = block.getJSONObject("image_url").getString("url");
+            }
+        }
+        assertNotNull("The model did not receive an X11 image", image);
+        assertTrue("Fixture color missing from observation: " + Integer.toHexString(color),
+            guiColorMatches(image.substring(image.indexOf(',') + 1), color));
+    }
+
+    private static boolean guiColorMatches(String image, int color) {
+        byte[] jpeg = android.util.Base64.decode(image, android.util.Base64.DEFAULT);
+        android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length);
+        assertNotNull(bitmap);
+        try {
+            int matches = 0;
+            for (int x : new int[]{1, 2, 3}) for (int y : new int[]{1, 2, 3}) {
+                int pixel = bitmap.getPixel(bitmap.getWidth() * x / 4, bitmap.getHeight() * y / 4);
+                if (Math.abs((color & 255) - (pixel & 255)) <= 8
+                    && Math.abs(((color >> 8) & 255) - ((pixel >> 8) & 255)) <= 8
+                    && Math.abs(((color >> 16) & 255) - ((pixel >> 16) & 255)) <= 8) matches++;
+            }
+            return matches >= 5;
+        } finally {
+            bitmap.recycle();
+        }
+    }
+
+    private ProcessBuilder fixtureProcess(File prefix, String... command) {
+        ProcessBuilder process = new ProcessBuilder(command).directory(base);
+        process.environment().put("DISPLAY", ":0");
+        process.environment().put("PREFIX", prefix.getPath());
+        process.environment().put("LD_LIBRARY_PATH", new File(prefix, "lib").getPath());
+        process.environment().put("TMPDIR", new File(prefix, "tmp").getPath());
+        process.environment().put("PATH", new File(prefix, "bin").getPath() + ":/system/bin");
+        return process;
+    }
+
+    private static String readText(File file) throws IOException {
+        return new String(Files.readAllBytes(file.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    private interface Condition { boolean met() throws Exception; }
+
+    private static void waitUntil(Condition condition, long timeout) throws Exception {
+        long end = SystemClock.uptimeMillis() + timeout;
+        while (SystemClock.uptimeMillis() < end) {
+            if (condition.met()) return;
+            SystemClock.sleep(80);
+        }
+        assertTrue("Condition timed out", condition.met());
     }
 
     private <A extends Activity> void runtimeRepairThroughAgent(Intent intent, String entity, String expected, boolean approve) throws Exception {

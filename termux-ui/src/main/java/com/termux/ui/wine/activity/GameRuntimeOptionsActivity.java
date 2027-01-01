@@ -2,6 +2,8 @@ package com.termux.ui.wine.activity;
 
 import android.os.Bundle;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 
 import com.termux.ui.activity.AppUiActivity;
@@ -15,6 +17,10 @@ public final class GameRuntimeOptionsActivity extends AppUiActivity {
     public static final String EXTRA_VIRTUAL_DESKTOP = "com.termux.ui.extra.WINE_VIRTUAL_DESKTOP";
 
     private GameRuntimeOptionsView optionsView;
+    private final ActivityResultLauncher<String[]> wallpaperPicker = registerForActivityResult(
+        new ActivityResultContracts.OpenDocument(), image -> {
+            if (optionsView != null) optionsView.selectWallpaper(image);
+        });
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -22,6 +28,7 @@ public final class GameRuntimeOptionsActivity extends AppUiActivity {
         optionsView = new GameRuntimeOptionsView(this,
             getIntent().getStringExtra(EXTRA_GAME_ID), new GameRuntimeOptionsView.Listener() {
                 @Override public void onRuntimeOptionsClosed() { finish(); }
+                @Override public void onPickWallpaper() { wallpaperPicker.launch(new String[]{"image/*"}); }
 
                 @Override public void onRuntimeOptionsSaved(@Nullable String warmupTaskId,
                                                              boolean rootfs) {

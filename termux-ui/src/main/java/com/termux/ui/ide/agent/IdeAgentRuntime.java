@@ -117,7 +117,7 @@ public final class IdeAgentRuntime {
         }
     }
     private void copyBridge() throws IOException {
-        for(String name:Arrays.asList("bridge.mjs","workspace-resources.mjs","session-fork.mjs","tool-code.mjs","attachments.mjs","policy.mjs","context.mjs","context-guide.mjs","context-window.mjs","context-snapshots.mjs","ide-tools.mjs","ui-tools.mjs","execution-profile.mjs","reasoning-budget.mjs","request-policy.mjs","request-metrics.mjs","request-prefix.mjs"))
+        for(String name:Arrays.asList("bridge.mjs","workspace-resources.mjs","session-fork.mjs","tool-code.mjs","attachments.mjs","policy.mjs","context.mjs","context-guide.mjs","context-window.mjs","context-snapshots.mjs","ide-tools.mjs","ui-tools.mjs","gui-tools.mjs","execution-profile.mjs","reasoning-budget.mjs","request-policy.mjs","request-metrics.mjs","request-prefix.mjs"))
             try (InputStream input = context.getAssets().open("ide/agent/"+name)) {
                 java.nio.file.Path temp=Files.createTempFile(root.toPath(),".adapter-",".tmp");
                 try{Files.copy(input,temp,StandardCopyOption.REPLACE_EXISTING);Files.move(temp,new File(root,name).toPath(),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}

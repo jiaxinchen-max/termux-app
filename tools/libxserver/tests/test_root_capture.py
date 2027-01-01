@@ -2,6 +2,7 @@
 from pathlib import Path
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -45,6 +46,9 @@ static struct lorie_shared_server_state storage, *state=&storage;
 static pthread_cond_t rootCaptureFinished=PTHREAD_COND_INITIALIZER;
 static pthread_spinlock_t bufferLock;
 static int buffers, removedBuffers, addedBuffers;
+static int expectedW, expectedH;
+static uint64_t externalGeometryGeneration=7;
+static bool externalBufferMode;
 static int filtering=GL_NEAREST;
 static GLuint g_texture_program, gv_pos, gv_coords, g_texture_program_bgra, gv_pos_bgra, gv_coords_bgra;
 #define LORIEBUFFER_FD 2
@@ -74,9 +78,10 @@ static void notifyGpuCopyDone(void){notifications++;}
         # First occurrence is a forward declaration; find the actual definition.
         source += '\n' + function(production[production.index('static GLuint loadShader(GLenum'):], 'static GLuint createProgram(const char*')
         source += '\n' + function(production, 'static void drawRegion(GLuint')
+        source += '\n' + function(production, 'static bool externalRootGeometry(int64_t')
         source += '\n' + function(production, 'static void rendererCaptureRootLocked(void)')
         source += r'''
-static void verify(int w,int h,int stride,int swizzle,int edge,int variant){
+static void verify(int w,int h,int stride,int swizzle,int edge,int variant,bool compositor){
  root.desc=(LorieBuffer_Desc){w,h,stride,LORIEBUFFER_FD};root.swizzle=swizzle;root.refs=1;
  uint8_t *bytes=calloc((size_t)stride*h,4);assert(bytes);
  for(int y=0;y<h;y++)for(int x=0;x<stride;x++){
@@ -87,19 +92,32 @@ static void verify(int w,int h,int stride,int swizzle,int edge,int variant){
  glGenTextures(1,&root.texture);glBindTexture(GL_TEXTURE_2D,root.texture);
  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
  glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,stride,h,0,GL_RGBA,GL_UNSIGNED_BYTE,bytes);free(bytes);
- RootCapture capture={.serial=100,.connection=9,.maxEdge=edge};rootCapture=&capture;
- state->rootSnapshot.serial=100;state->rootSnapshot.bufferId=50;state->rootSnapshot.generation=4;
+ RootCapture capture={.serial=100,.connection=9,.maxEdge=edge,.compositor=compositor};rootCapture=&capture;
+ externalBufferMode=compositor;expectedW=w;expectedH=h;
+ state->rootWindowTextureID=50;state->renderedFrames=1;
+ state->rootSnapshot.completedSerial=0;
+ state->rootSnapshot.serial=compositor?0:100;state->rootSnapshot.bufferId=50;state->rootSnapshot.generation=4;
  state->rootSnapshot.width=w;state->rootSnapshot.height=h;
  state->rootGeometry.width=w;state->rootGeometry.height=h;state->rootGeometry.generation=4;
  glViewport(3,4,19,21);glEnable(GL_BLEND);glEnable(GL_SCISSOR_TEST);glScissor(0,0,1,1);glPixelStorei(GL_PACK_ALIGNMENT,8);
  rendererCaptureRootLocked();assert(capture.done&&capture.pixels&&root.refs==1);
- assert(capture.rootWidth==w&&capture.rootHeight==h&&capture.geometry==4);
+ assert(capture.rootWidth==w&&capture.rootHeight==h&&capture.geometry==(compositor?7:4));
  assert(capture.width<=edge&&capture.height<=edge);
  assert(capture.pixels[0]==(0xffff0000u|((uint32_t)variant<<8)));
  assert(capture.pixels[capture.width-1]==0xffffc800u);
  assert(capture.pixels[(capture.height-1)*capture.width]==(0xff0000ffu|((uint32_t)variant<<8)));
  assert(capture.pixels[capture.width*capture.height-1]==0xff00c8ffu);
- assert(state->rootSnapshot.completedSerial==100&&state->gpuCopyQueue.completedSerial==77);
+ assert(state->rootSnapshot.completedSerial==(compositor?0:100)&&state->gpuCopyQueue.completedSerial==77);
+ if(compositor) {
+  int64_t geometry[3];
+  assert(externalRootGeometry(geometry));
+  assert(geometry[0]==w&&geometry[1]==h&&geometry[2]==7);
+  expectedW++;
+  assert(!externalRootGeometry(geometry));
+  RootCapture wrongSize={.serial=101,.connection=9,.maxEdge=edge,.compositor=true};rootCapture=&wrongSize;
+  rendererCaptureRootLocked();assert(wrongSize.done&&!wrongSize.pixels&&root.refs==1);
+  externalBufferMode=false;
+ }
  GLint vp[4],pack;glGetIntegerv(GL_VIEWPORT,vp);glGetIntegerv(GL_PACK_ALIGNMENT,&pack);
  assert(vp[0]==3&&vp[1]==4&&vp[2]==19&&vp[3]==21&&pack==8);
  assert(glIsEnabled(GL_BLEND)&&glIsEnabled(GL_SCISSOR_TEST));
@@ -119,14 +137,15 @@ int main(void){
  gv_pos=glGetAttribLocation(g_texture_program,"position");gv_coords=glGetAttribLocation(g_texture_program,"texCoords");
  gv_pos_bgra=glGetAttribLocation(g_texture_program_bgra,"position");gv_coords_bgra=glGetAttribLocation(g_texture_program_bgra,"texCoords");
  pthread_mutex_init(&state->lock,NULL);pthread_spin_init(&bufferLock,0);
- verify(8,6,12,0,256,20);verify(8,6,12,1,256,40);verify(1024,512,1040,1,256,60);
+ verify(8,6,12,0,256,20,true);verify(8,6,12,0,256,20,false);
+ verify(8,6,12,1,256,40,false);verify(1024,512,1040,1,256,60,false);
  RootCapture invalid={.serial=100,.connection=9,.maxEdge=256};rootCapture=&invalid;
  state->rootGeometry.generation++;rendererCaptureRootLocked();assert(invalid.done&&!invalid.pixels&&root.refs==1);
  invalid=(RootCapture){.serial=100,.connection=8,.maxEdge=256};rendererCaptureRootLocked();assert(invalid.done&&!invalid.pixels);
  invalid=(RootCapture){.serial=100,.connection=9,.maxEdge=256};state->rootGeometry.generation--;missing=true;
  rendererCaptureRootLocked();assert(invalid.done&&!invalid.pixels&&root.refs==1);
- assert(copies==3&&notifications==3);
- puts("production root readback: RGB/BGRA, stride, Y flip, scaled fresh pixels, GL state, ownership and cleanup PASS");
+ assert(copies==4&&notifications==4);
+ puts("production X11 and compositor readback: RGB/BGRA, stride, Y flip, scaling, geometry, GL state and cleanup PASS");
  eglMakeCurrent(egl_display,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);eglDestroySurface(egl_display,surface);eglDestroyContext(egl_display,ctx);eglTerminate(egl_display);
  return 0;
 }
@@ -141,13 +160,14 @@ int main(void){
                 self.skipTest("Host-architecture EGL/GLES libraries unavailable; use ROOT_CAPTURE_ANDROID_SERIAL and ROOT_CAPTURE_CC for Android")
             self.assertEqual(compiled.returncode, 0, compiled.stderr)
             if android:
-                adb = [os.environ.get('ROOT_CAPTURE_ADB', 'adb'), '-s', android]
+                adb = [sys.executable, str(ROOT/'tools/ide/adb-run.py'), '--adb',
+                       os.environ.get('ROOT_CAPTURE_ADB', 'adb'), '--serial', android]
                 remote = '/data/local/tmp/ide-root-capture-'+path.name
                 try:
                     subprocess.run(adb+['push', str(path/'test'), remote], check=True, capture_output=True, timeout=20)
-                    result = subprocess.run(adb+['shell', 'chmod 700 '+remote+' && '+remote], capture_output=True, text=True, timeout=30)
+                    result = subprocess.run(adb+['shell', 'sh', '-c', 'chmod 700 '+remote+' && '+remote], capture_output=True, text=True, timeout=35)
                 finally:
-                    subprocess.run(adb+['shell', 'rm -f '+remote], check=True, capture_output=True, timeout=10)
+                    subprocess.run(adb+['--timeout', '10', 'shell', 'rm', '-f', remote], check=True, capture_output=True, timeout=15)
             else:
                 result = subprocess.run([str(path/'test')], capture_output=True, text=True, timeout=30, env={**os.environ,'EGL_PLATFORM':'surfaceless','LIBGL_ALWAYS_SOFTWARE':'1'})
             self.assertEqual(result.returncode, 0, result.stdout+result.stderr)

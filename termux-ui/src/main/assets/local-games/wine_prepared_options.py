@@ -2,6 +2,7 @@
 """Apply owned HKCU values while the selected Wine prefix is idle."""
 
 import base64
+import hashlib
 import json
 import os
 import re
@@ -11,12 +12,16 @@ from pathlib import Path
 
 THEME = r'Software\Microsoft\Windows\CurrentVersion\ThemeManager'
 DESKTOP = r'Control Panel\Desktop'
+WALLPAPER = 'GAMES_WINE_BACKGROUND'
+WALLPAPER_ASSET = 'termux-wallpaper:'
+WALLPAPER_DIGEST = re.compile(r'[0-9a-f]{64}')
+WALLPAPER_MAX_BYTES = 54 + 2048 * 2048 * 3
 REGISTRY_OPTIONS = {
     'GAMES_MOUSE_WARP': (r'Software\Wine\X11 Driver', 'MouseWarpOverride', ('disable', 'force')),
     'GAMES_WINE_DPI': (DESKTOP, 'LogPixels', ('96', '120', '144', '192')),
     'GAMES_WINE_FONT': (r'Software\Microsoft\Windows NT\CurrentVersion\FontSubstitutes',
                        'MS Shell Dlg', ('Tahoma', 'Arial', 'Segoe UI')),
-    'GAMES_WINE_BACKGROUND': (DESKTOP, 'Wallpaper', None),
+    WALLPAPER: (DESKTOP, 'Wallpaper', None),
     'GAMES_WINDOWS_VERSION': (r'Software\Wine', 'Version', ('Windows 7', 'Windows 10', 'Windows 11')),
 }
 THEME_BUNDLES = {'glibc_wine_8.18-staging', 'glibc_wine_9.0-staging',
@@ -182,10 +187,13 @@ def patch_hive(text, differences):
     return ''.join(output)
 
 
-def desired_options(prefix, options):
+def desired_options(prefix, options, wallpaper=None):
     registry = theme_options(prefix, options)
     for option, (section, name, choices) in REGISTRY_OPTIONS.items():
         value = options[option]
+        if option == WALLPAPER and wallpaper:
+            value = 'C:\\windows\\termux-wallpapers\\' + wallpaper + '.bmp'
+            registry[(DESKTOP, 'TileWallpaper')] = '0'
         if value and (choices is None or value in choices):
             registry[(section, name)] = int(value) if option == 'GAMES_WINE_DPI' else value
     return {key(section, name): [section, name, value]
@@ -206,6 +214,42 @@ def atomic_write(path, data):
 
 def write_json(path, value):
     atomic_write(path, json.dumps(value, ensure_ascii=True).encode('ascii'))
+
+
+def wallpaper_target(prefix, digest):
+    directory = prefix.resolve() / 'drive_c' / 'windows' / 'termux-wallpapers'
+    if directory.resolve() != directory:
+        raise ValueError('symbolic Wine wallpaper directory')
+    return directory / (digest + '.bmp')
+
+
+def wallpaper_bytes(path):
+    if not path.is_file() or path.is_symlink():
+        return b''
+    with path.open('rb') as stream:
+        data = stream.read(WALLPAPER_MAX_BYTES + 1)
+    return data if 54 < len(data) <= WALLPAPER_MAX_BYTES and data.startswith(b'BM') else b''
+
+
+def prepare_wallpaper(prefix, value, directory, check_only):
+    if not value.startswith(WALLPAPER_ASSET):
+        return None
+    digest = value[len(WALLPAPER_ASSET):]
+    if not WALLPAPER_DIGEST.fullmatch(digest):
+        raise ValueError('invalid Wine wallpaper identifier')
+    target = wallpaper_target(prefix, digest)
+    if target.is_symlink():
+        raise ValueError('symbolic Wine wallpaper file')
+    installed = wallpaper_bytes(target)
+    if not installed or hashlib.sha256(installed).hexdigest() != digest:
+        if check_only:
+            raise ValueError('prepared Wine wallpaper changed')
+        source = wallpaper_bytes(directory / target.name) if directory is not None else b''
+        if not source or hashlib.sha256(source).hexdigest() != digest:
+            raise ValueError('missing or invalid Wine wallpaper image')
+        target.parent.mkdir(exist_ok=True)
+        atomic_write(target, source)
+    return digest
 
 
 def desired_drives(prefix, options, previous):
@@ -255,10 +299,11 @@ def state_path(prefix):
     return runtime / 'wine-options-state.json'
 
 
-def apply(prefix, options, check_only=False):
+def apply(prefix, options, check_only=False, wallpaper_directory=None):
     state = state_path(prefix)
     previous = json.loads(state.read_bytes()) if state.is_file() else {'registry': {}, 'drives': {}}
-    desired = desired_options(prefix, options)
+    wallpaper = prepare_wallpaper(prefix, options[WALLPAPER], wallpaper_directory, check_only)
+    desired = desired_options(prefix, options, wallpaper)
     original = dict(previous['registry'])
     text = hive_text(prefix)
     actual = read_hive(text, original.keys() | desired.keys())
@@ -277,7 +322,7 @@ def apply(prefix, options, check_only=False):
         return
     if differences or drive_dirty:
         # The baseline survives interruption between registry and drive updates.
-        write_json(state, {'registry': original, 'drives': original_drives})
+        write_json(state, dict(previous, registry=original, drives=original_drives))
     if differences:
         updated = patch_hive(text, differences)
         # Check the complete candidate before replacing the active hive.
@@ -292,6 +337,13 @@ def apply(prefix, options, check_only=False):
         'drives': {letter: original_drives[letter] for letter in drives
                    if options['GAMES_DRIVE_' + letter.upper()]},
     }
+    if wallpaper is not None:
+        final['wallpaper'] = wallpaper
+    old_wallpaper = previous.get('wallpaper', '')
+    if old_wallpaper != wallpaper and WALLPAPER_DIGEST.fullmatch(old_wallpaper):
+        old_target = wallpaper_target(prefix, old_wallpaper)
+        if old_target.is_file() and not old_target.is_symlink():
+            old_target.unlink()
     if differences or drive_dirty or final != previous:
         write_json(state, final)
 
@@ -338,7 +390,9 @@ def main():
     operation, prefix, *arguments = sys.argv[1:]
     prefix = Path(prefix)
     if operation in ('apply', 'check'):
-        apply(prefix, read_options(Path(arguments[0])), check_only=operation == 'check')
+        directory = os.environ.get('GAMES_WALLPAPER_DIRECTORY')
+        apply(prefix, read_options(Path(arguments[0])), check_only=operation == 'check',
+              wallpaper_directory=Path(directory) if directory else None)
     elif operation in ('resource-check', 'resource-publish'):
         resources(prefix, *arguments, publish=operation == 'resource-publish')
     else:

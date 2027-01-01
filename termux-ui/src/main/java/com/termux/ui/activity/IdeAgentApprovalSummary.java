@@ -5,7 +5,7 @@ import com.termux.ui.R;
 import org.json.JSONObject;
 import java.io.File;
 
-/** Approval prose is assembled from operation targets, never source/diff/content fields. */
+/** Approval prose describes the requested operation and its target. */
 final class IdeAgentApprovalSummary {
     static String describe(Context context,String tool,JSONObject input,File project){
         JSONObject args=input==null?new JSONObject():input;
@@ -19,10 +19,15 @@ final class IdeAgentApprovalSummary {
         }
         StringBuilder body=new StringBuilder();
         // Finite scalar metadata only. Unknown tools cannot accidentally expose entire files.
-        for(String key:new String[]{"action","path","target","module","task","scope","entity_id","resolution","refresh_rate","operation"}){
+        String[] fields=tool.equals("ui_input")
+            ?new String[]{"action","target_id","button","x","y","to_x","to_y","duration_ms","key","modifiers","text"}
+            :new String[]{"action","path","target","module","task","scope","entity_id","resolution","refresh_rate","operation"};
+        for(String key:fields){
             Object value=args.opt(key);
+            if(tool.equals("ui_input")&&key.equals("modifiers")&&value instanceof org.json.JSONArray)
+                value=shortText(value.toString(),160);
             if(value==null||value==JSONObject.NULL||value instanceof JSONObject||value instanceof org.json.JSONArray)continue;
-            if(body.length()>0)body.append('\n');body.append(key).append(": ").append(key.equals("path")?path(String.valueOf(value),project):shortText(String.valueOf(value),160));
+            if(body.length()>0)body.append('\n');body.append(key).append(": ").append(key.equals("path")?path(String.valueOf(value),project):shortText(String.valueOf(value),tool.equals("ui_input")&&key.equals("text")?4096:160));
         }
         return body.length()==0?tool:body.toString();
     }

@@ -1,5 +1,7 @@
 """Exercise the persistent prefix options without a game session."""
 import importlib.util
+import hashlib
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -66,6 +68,36 @@ class WinePreparedOptionsTest(unittest.TestCase):
         self.assertEqual(1, text.count('[' + settings.DESKTOP.replace(chr(92), chr(92) * 2) + ']'))
         owned = settings.key(settings.DESKTOP, 'Wallpaper')
         self.assertEqual(background, settings.read_hive(text, {owned})[owned])
+
+    def test_imported_wallpaper_is_copied_to_c_drive_and_restores_default(self):
+        # One blue pixel in a bottom-up, 24-bit BMP row with one padding byte.
+        bmp = (struct.pack('<2sIHHI', b'BM', 58, 0, 0, 54)
+               + struct.pack('<IiiHHIIiiII', 40, 1, 1, 1, 24, 0, 4, 0, 0, 0, 0)
+               + b'\xff\x00\x00\x00')
+        digest = hashlib.sha256(bmp).hexdigest()
+        store = self.root / 'wallpapers'
+        store.mkdir()
+        (store / (digest + '.bmp')).write_bytes(bmp)
+        self.options[settings.WALLPAPER] = settings.WALLPAPER_ASSET + digest
+
+        settings.apply(self.prefix, self.options, wallpaper_directory=store)
+        installed = self.prefix / 'drive_c/windows/termux-wallpapers' / (digest + '.bmp')
+        self.assertEqual(bmp, installed.read_bytes())
+        wallpaper_key = settings.key(settings.DESKTOP, 'Wallpaper')
+        self.assertEqual(r'C:\windows\termux-wallpapers' + '\\' + installed.name,
+                         settings.read_hive(self.actual.read_text(), {wallpaper_key})[wallpaper_key])
+        settings.apply(self.prefix, self.options, check_only=True)
+
+        installed.write_bytes(b'invalid image')
+        with self.assertRaisesRegex(ValueError, 'prepared Wine wallpaper changed'):
+            settings.apply(self.prefix, self.options, check_only=True)
+        settings.apply(self.prefix, self.options, wallpaper_directory=store)
+        self.assertEqual(bmp, installed.read_bytes())
+
+        self.options[settings.WALLPAPER] = ''
+        settings.apply(self.prefix, self.options)
+        self.assertNotIn(wallpaper_key, settings.read_hive(self.actual.read_text(), {wallpaper_key}))
+        self.assertFalse(installed.exists())
 
     def test_switches_and_restores_only_its_drive(self):
         original = self.root / 'original'

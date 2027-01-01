@@ -44,6 +44,7 @@ import com.termux.ui.data.GameStoragePaths;
 import com.termux.ui.domain.CustomRuntimeComponent;
 import com.termux.ui.domain.LaunchExecutionMode;
 import com.termux.ui.wine.api.RuntimeWarmup;
+import com.termux.ui.wine.artwork.WineWallpaperStore;
 import com.termux.ui.wine.data.FileGameRepository;
 import com.termux.ui.wine.data.FileRuntimeProfileRepository;
 import com.termux.ui.wine.data.RuntimeProfileRepository;
@@ -134,6 +135,8 @@ public final class GameRuntimeOptionsView extends LinearLayout {
     private boolean destroyed;
     private boolean saving;
     private boolean repairingFonts;
+    private boolean importingWallpaper;
+    @Nullable private Uri pendingWallpaper;
     private boolean validatingDirectory;
     private AlertDialog directoryDialog;
     private AlertDialog fontRepairProgress;
@@ -156,6 +159,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         void onRuntimeOptionsSaved(@Nullable String warmupTaskId, boolean rootfs);
         /** Embedded hosts disable actions while runtime settings contain unsaved changes. */
         default void onRuntimeOptionsChanged() {}
+        default void onPickWallpaper() {}
     }
 
     public GameRuntimeOptionsView(Context context, String gameId, Listener listener) {
@@ -342,6 +346,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
                         restoredComponentSelection = null;
                         restoreComponentSelection(pending);
                     }
+                    if (pendingWallpaper != null) selectWallpaper(pendingWallpaper);
                 });
             } catch (IOException | RuntimeException error) {
                 post(() -> {
@@ -765,8 +770,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
             s(R.string.local_game_runtime_wine_theme_light),
             s(R.string.local_game_runtime_wine_theme_dark)),
             "dark".equalsIgnoreCase(option("GAMES_WINE_THEME")) ? 1 : 0, which -> setOption("GAMES_WINE_THEME", which == 0 ? "light" : "dark"));
-        addEdit(s(R.string.local_game_runtime_wine_background), option("GAMES_WINE_BACKGROUND"), false,
-            value -> setOption("GAMES_WINE_BACKGROUND", value));
+        renderWallpaper();
         addChoice("font", s(R.string.local_game_runtime_wine_font), labels("Tahoma", "Arial", "Segoe UI"),
             choiceIndex(option("GAMES_WINE_FONT"), "Tahoma", "Arial", "Segoe UI"),
             which -> setOption("GAMES_WINE_FONT", labels("Tahoma", "Arial", "Segoe UI")[which]));
@@ -783,6 +787,66 @@ public final class GameRuntimeOptionsView extends LinearLayout {
                 s(R.string.local_game_runtime_wine_mouse_force)),
             "force".equals(option("GAMES_MOUSE_WARP")) ? 1 : 0,
             which -> setOption("GAMES_MOUSE_WARP", which == 1 ? "force" : "disable"));
+    }
+
+    private void renderWallpaper() {
+        String background = option(WineWallpaperStore.OPTION);
+        String summary = importingWallpaper ? s(R.string.wine_wallpaper_importing)
+            : background.isEmpty() ? s(R.string.wine_wallpaper_default)
+            : WineWallpaperStore.isImported(background) ? s(R.string.wine_wallpaper_selected) : background;
+        addRow(s(R.string.local_game_runtime_wine_background), summary, !isBusy(), view -> {
+            if (isBusy()) return;
+            new FrostedDialogBuilder(getContext(), R.style.ThemeOverlay_TermuxLocalGames_Dialog)
+                .setTitle(R.string.local_game_runtime_wine_background)
+                .setItems(new String[]{s(R.string.wine_wallpaper_choose), s(R.string.wine_wallpaper_default)},
+                    (dialog, which) -> {
+                        if (which == 0) {
+                            try { listener.onPickWallpaper(); }
+                            catch (android.content.ActivityNotFoundException unavailable) {
+                                Toast.makeText(getContext(), R.string.wine_wallpaper_import_failed, Toast.LENGTH_LONG).show();
+                            }
+                        } else {
+                            setOption(WineWallpaperStore.OPTION, "");
+                            render();
+                        }
+                    }).show();
+        });
+    }
+
+    void selectWallpaper(@Nullable Uri image) {
+        if (image == null || destroyed || loadFailure != null) return;
+        if (editSource == null) {
+            pendingWallpaper = image;
+            return;
+        }
+        if (isBusy()) return;
+        pendingWallpaper = image;
+        importingWallpaper = true;
+        saveFab.setEnabled(false);
+        listener.onRuntimeOptionsChanged();
+        render();
+        String resolution = editSource.getResolution();
+        ioExecutor.execute(() -> {
+            String imported = null;
+            try {
+                imported = WineWallpaperStore.importImage(getContext(), image, resolution);
+            } catch (IOException | RuntimeException error) {
+                android.util.Log.w("GameRuntimeOptions", "Wallpaper import failed", error);
+            }
+            String result = imported;
+            post(() -> {
+                if (destroyed) return;
+                pendingWallpaper = null;
+                importingWallpaper = false;
+                saveFab.setEnabled(true);
+                if (result != null) setOption(WineWallpaperStore.OPTION, result);
+                else {
+                    listener.onRuntimeOptionsChanged();
+                    Toast.makeText(getContext(), R.string.wine_wallpaper_import_failed, Toast.LENGTH_LONG).show();
+                }
+                render();
+            });
+        });
     }
 
     private void confirmFontRepair() {
@@ -1157,12 +1221,14 @@ public final class GameRuntimeOptionsView extends LinearLayout {
         if (editSource == null || game == null) {
             Bundle pending = restoredDraft == null ? new Bundle() : new Bundle(restoredDraft);
             saveEditorState(pending);
+            pending.putParcelable("pendingWallpaper", pendingWallpaper);
             if (virtualDesktopDraft != null) pending.putBoolean("virtualDesktopEnabled", virtualDesktopDraft);
             if (restoredComponentSelection != null) pending.putParcelable("pendingComponentSelection", restoredComponentSelection);
             return pending;
         }
         Bundle state = new Bundle();
         saveEditorState(state);
+        state.putParcelable("pendingWallpaper", pendingWallpaper);
         state.putBoolean("virtualDesktopEnabled", editSource.isVirtualDesktopEnabled());
         if (restoredComponentSelection != null) state.putParcelable("pendingComponentSelection", restoredComponentSelection);
         state.putString("game", gameId);
@@ -1207,6 +1273,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     public void restoreDraftState(@Nullable Bundle state) {
         restoredDraft = state;
+        if (state != null && pendingWallpaper == null) pendingWallpaper = state.getParcelable("pendingWallpaper");
         if (state != null && state.containsKey("pendingComponentSelection"))
             restoredComponentSelection = state.getParcelable("pendingComponentSelection");
         if (state != null && state.containsKey("virtualDesktopEnabled"))
@@ -1222,6 +1289,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
                 restoredComponentSelection = null;
                 restoreComponentSelection(selection);
             }
+            if (pendingWallpaper != null) selectWallpaper(pendingWallpaper);
         }
     }
 
@@ -1841,7 +1909,7 @@ public final class GameRuntimeOptionsView extends LinearLayout {
 
     @Nullable public Game getGameForSave() { return game; }
 
-    public boolean isBusy() { return saving || validatingDirectory || repairingFonts; }
+    public boolean isBusy() { return saving || validatingDirectory || repairingFonts || importingWallpaper; }
 
     private void discardAndClose() {
         if (saving) return;

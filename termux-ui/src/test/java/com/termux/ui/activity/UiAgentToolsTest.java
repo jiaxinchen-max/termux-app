@@ -65,6 +65,23 @@ public class UiAgentToolsTest {
         assertEquals("plan",first.settings(base).mode);assertEquals("manual",second.settings(base).mode);assertEquals("auto",base.mode);
         assertTrue(second.settings(base).tools.contains("ui_files"));assertFalse(second.settings(base).tools.contains("ui_terminal"));assertEquals("fixture",first.settings(base).apiKey);
     }
+    @Test public void guiInputIsOptInAndOnlyAvailableOnRunningSessionPages()throws Exception {
+        Context app=RuntimeEnvironment.getApplication();
+        IdeAgentSettings base=new IdeAgentSettings("https://example.com/v1","fixture","fixture",0).withMode("auto");
+        for(String page:new String[]{"GameSessionActivity","DesktopSessionActivity"}){
+            UiAgentScope session=UiAgentScope.of(new JSONObject().put("page",page));
+            UiAgentTools adapter=new UiAgentTools(app,session,temp.newFolder(page));
+            assertTrue(adapter.tools().contains("ui_input"));
+            IdeAgentSettings defaults=adapter.settings(base);
+            assertEquals("manual",defaults.mode);
+            assertTrue(defaults.tools.contains("ui_screenshot"));
+            assertFalse(defaults.tools.contains("ui_input"));
+            adapter.saveSettings(defaults.withChoices(base.models,java.util.Arrays.asList("ui_screenshot","ui_input")));
+            assertTrue(adapter.settings(base).tools.contains("ui_input"));
+        }
+        for(String page:new String[]{"LocalGamesActivity","DesktopActivity","TermuxActivity","GameFileManagerActivity"})
+            assertFalse(UiAgentScope.of(new JSONObject().put("page",page)).tools.contains("ui_input"));
+    }
     @Test public void searchKeepsTheBoundDirectoryAndSkipsCredentialsAndSymlinks()throws Exception{
         File root=temp.newFolder("root");File nested=new File(root,"nested");assertTrue(nested.mkdir());Files.write(new File(nested,"Target.txt").toPath(),new byte[]{1});Files.write(new File(root,"private.key").toPath(),new byte[]{2});assertTrue(new File(root,".ssh").mkdir());Files.write(new File(root,".ssh/Target.secret").toPath(),new byte[]{3});Files.createSymbolicLink(new File(root,"escape").toPath(),temp.newFolder("outside").toPath());
         JSONObject all=UiAgentTools.files(root,new JSONObject().put("name","target").put("recursive",true),()->false);assertEquals(1,all.getJSONArray("entries").length());assertEquals(new File(nested,"Target.txt").getCanonicalPath(),all.getJSONArray("entries").getJSONObject(0).getString("path"));assertFalse(all.getBoolean("truncated"));

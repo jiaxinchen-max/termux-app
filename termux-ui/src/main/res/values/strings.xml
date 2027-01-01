@@ -355,7 +355,12 @@
     <string name="local_game_runtime_wine_theme">Theme</string>
     <string name="local_game_runtime_wine_theme_light">Light</string>
     <string name="local_game_runtime_wine_theme_dark">Dark</string>
-    <string name="local_game_runtime_wine_background">Background</string>
+    <string name="local_game_runtime_wine_background">Desktop background</string>
+    <string name="wine_wallpaper_choose">Choose image</string>
+    <string name="wine_wallpaper_default">Use default background</string>
+    <string name="wine_wallpaper_selected">Custom image</string>
+    <string name="wine_wallpaper_importing">Importing image…</string>
+    <string name="wine_wallpaper_import_failed">Could not import the background image.</string>
     <string name="local_game_runtime_wine_font">System font</string>
     <string name="local_game_runtime_wine_mouse_overlay">Mouse overlay offset</string>
     <string name="local_game_runtime_wine_mouse_disable">Disable</string>

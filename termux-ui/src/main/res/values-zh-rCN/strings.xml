@@ -318,7 +318,12 @@
     <string name="local_game_runtime_wine_theme">主题</string>
     <string name="local_game_runtime_wine_theme_light">浅色</string>
     <string name="local_game_runtime_wine_theme_dark">深色</string>
-    <string name="local_game_runtime_wine_background">背景</string>
+    <string name="local_game_runtime_wine_background">桌面背景</string>
+    <string name="wine_wallpaper_choose">选择图片</string>
+    <string name="wine_wallpaper_default">使用默认背景</string>
+    <string name="wine_wallpaper_selected">自定义图片</string>
+    <string name="wine_wallpaper_importing">正在导入图片…</string>
+    <string name="wine_wallpaper_import_failed">无法导入背景图片。</string>
     <string name="local_game_runtime_wine_font">系统字体</string>
     <string name="local_game_runtime_wine_mouse_overlay">鼠标叠加偏移</string>
     <string name="local_game_runtime_wine_mouse_disable">禁用</string>

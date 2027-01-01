@@ -71,7 +71,7 @@ function screenshotIndexes(messages){
   const indexes=[];
   for(let i=0;i<messages.length;i++){
     const m=messages[i];
-    if(m.role==='toolResult'&&['ide_screenshot','ide_input','ui_screenshot'].includes(m.toolName)&&
+    if(m.role==='toolResult'&&['ide_screenshot','ide_input','ui_screenshot','ui_input'].includes(m.toolName)&&
       Array.isArray(m.content)&&m.content.some(c=>c.type==='image'))indexes.push(i);
   }
   return indexes;

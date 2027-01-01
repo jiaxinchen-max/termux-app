@@ -80,6 +80,17 @@ public final class GameDetailActivity extends AppUiActivity {
                 data.getData() != null) replaceCover(data.getData());
         });
     private Bundle restoredRuntimeDraft;
+    private final ActivityResultLauncher<String[]> wallpaperPicker = registerForActivityResult(
+        new ActivityResultContracts.OpenDocument(), image -> {
+            if (image == null) return;
+            if (this.runtimeOptionsView != null) this.runtimeOptionsView.selectWallpaper(image);
+            else {
+                if (restoredRuntimeDraft == null) restoredRuntimeDraft = new Bundle();
+                restoredRuntimeDraft.putParcelable("pendingWallpaper", image);
+                sidePanel = SIDE_PANEL_RUNTIME;
+                showRuntimePanel();
+            }
+        });
     private ActivityGameDetailBinding binding;
     private GameRepository gameRepository;
     private LocalGamesHost appHost;
@@ -354,7 +365,9 @@ public final class GameDetailActivity extends AppUiActivity {
         binding.gameDetailRemoveCover.setVisibility(
             game.getArtworkUri().isEmpty() ? View.GONE : View.VISIBLE);
         setFormEnabled(formEnabled);
-        if (!hasEmbeddedSidePanels() && runtimeOptionsView == null) sidePanel = SIDE_PANEL_EDITOR;
+        if (!hasEmbeddedSidePanels() && runtimeOptionsView == null &&
+            (restoredRuntimeDraft == null || restoredRuntimeDraft.getParcelable("pendingWallpaper") == null))
+            sidePanel = SIDE_PANEL_EDITOR;
         if (SIDE_PANEL_STORAGE.equals(sidePanel)) showStoragePanel();
         else if (SIDE_PANEL_RUNTIME.equals(sidePanel)) showRuntimePanel();
         else showEditorPanel();
@@ -461,11 +474,12 @@ public final class GameDetailActivity extends AppUiActivity {
     }
 
     private void showRuntimePanel() {
-        if (game == null || !hasEmbeddedSidePanels()) return;
+        boolean embedded = hasEmbeddedSidePanels();
+        if (game == null || (!embedded &&
+            (restoredRuntimeDraft == null || restoredRuntimeDraft.getParcelable("pendingWallpaper") == null))) return;
         sidePanel = SIDE_PANEL_RUNTIME;
-        setSidePanelVisibility(View.GONE, View.GONE, View.VISIBLE);
+        if (embedded) setSidePanelVisibility(View.GONE, View.GONE, View.VISIBLE);
         if (runtimeOptionsView != null) return;
-        FrameLayout panel = binding.getRoot().findViewById(R.id.game_detail_runtime_panel);
         runtimeOptionsView = new GameRuntimeOptionsView(this, game.getId(),
             new GameRuntimeOptionsView.Listener() {
                 @Override public void onRuntimeOptionsChanged() {
@@ -474,6 +488,7 @@ public final class GameDetailActivity extends AppUiActivity {
                     updatePreparedActions();
                 }
                 @Override public void onRuntimeOptionsClosed() { closeRuntimePanel(); }
+                @Override public void onPickWallpaper() { wallpaperPicker.launch(new String[]{"image/*"}); }
                 @Override public void onImportDiscarded() { finish(); }
 
                 @Override public void onRuntimeOptionsSaved(@Nullable String warmupTaskId,
@@ -484,12 +499,10 @@ public final class GameDetailActivity extends AppUiActivity {
                 }
 
             });
-        runtimeOptionsView.setShowHeader(false);
         runtimeOptionsView.restoreDraftState(restoredRuntimeDraft);
         runtimeOptionsView.setVirtualDesktopEnabled(binding.gameDetailVirtualDesktop.isChecked());
         restoredRuntimeDraft = null;
-        panel.addView(runtimeOptionsView, new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        attachRuntimeView();
     }
 
     private void setSidePanelVisibility(int editorVisibility, int storageVisibility,

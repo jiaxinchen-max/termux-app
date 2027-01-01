@@ -127,6 +127,7 @@ static volatile bool externalBufferMode = false;
 static volatile struct lorie_shared_server_state* pendingState = NULL;
 static volatile ANativeWindow* pendingWin = NULL;
 static volatile int viewportX = 0, viewportY = 0, viewportW = 0, viewportH = 0, expectedW = 0, expectedH = 0;
+static uint64_t externalGeometryGeneration = 1;
 static volatile int zoomPercent = 100;
 static float zoomSourceLeft = 0.f, zoomSourceTop = 0.f;
 static JNIEnv* rendererEnv = NULL;
@@ -640,6 +641,8 @@ void rendererSetViewport(__unused JNIEnv *env, __unused jclass clazz, int x, int
     viewportY = y;
     viewportW = w;
     viewportH = h;
+    if (expectedW != ew || expectedH != eh)
+        externalGeometryGeneration++;
     expectedW = ew;
     expectedH = eh;
     reportedViewportX = reportedViewportY = reportedViewportW = reportedViewportH = -1;
@@ -1057,7 +1060,7 @@ typedef struct {
     int maxEdge, width, height, rootWidth, rootHeight;
     uint64_t geometry;
     uint32_t *pixels;
-    bool done;
+    bool done, compositor;
 } RootCapture;
 static RootCapture *rootCapture;
 static pthread_cond_t rootCaptureFinished = PTHREAD_COND_INITIALIZER;
@@ -1067,10 +1070,29 @@ static void rootCaptureError(JNIEnv *env, const char *message) {
     if (error) (*env)->ThrowNew(env, error, message);
 }
 
-jlongArray rendererRootGeometry(JNIEnv *env, __unused jclass cls) {
+/* The compositor uses the renderer's configured output dimensions for absolute input.
+ * Only publish a mapping when the active buffer has exactly those dimensions. */
+static bool externalRootGeometry(int64_t values[3]) {
+    uint64_t id = __atomic_load_n(&state->rootWindowTextureID, __ATOMIC_ACQUIRE);
+    pthread_spin_lock(&bufferLock);
+    LorieBuffer *buffer = LorieBufferList_findById(&buffers, id);
+    const LorieBuffer_Desc *desc = buffer ? LorieBuffer_description(buffer) : NULL;
+    bool valid = desc && desc->width == expectedW && desc->height == expectedH &&
+        id == __atomic_load_n(&state->rootWindowTextureID, __ATOMIC_ACQUIRE);
+    if (valid) {
+        values[0] = expectedW;
+        values[1] = expectedH;
+        values[2] = externalGeometryGeneration;
+    }
+    pthread_spin_unlock(&bufferLock);
+    return valid;
+}
+
+jlongArray rendererRootGeometry(JNIEnv *env, __unused jclass cls, jboolean compositor) {
     int64_t values[3];
     pthread_mutex_lock(&stateLock);
-    bool valid = state && !stateChanged && lorieRootGeometryRead((struct lorie_shared_server_state*)state, values);
+    bool x11 = state && !stateChanged && lorieRootGeometryRead((struct lorie_shared_server_state*)state, values);
+    bool valid = compositor ? state && !stateChanged && externalBufferMode && !x11 && externalRootGeometry(values) : x11;
     pthread_mutex_unlock(&stateLock);
     if (!valid) return NULL;
     jlongArray result = (*env)->NewLongArray(env, 3);
@@ -1078,7 +1100,7 @@ jlongArray rendererRootGeometry(JNIEnv *env, __unused jclass cls) {
     return result;
 }
 
-jintArray rendererCaptureRoot(JNIEnv *env, __unused jclass cls, jint maxEdge, jlong serial, jlong connection, jobject cancellation) {
+jintArray rendererCaptureRoot(JNIEnv *env, __unused jclass cls, jint maxEdge, jlong serial, jlong connection, jboolean allowCompositor, jobject cancellation) {
     RootCapture capture = { .serial = (uint64_t)serial, .connection = (uint64_t)connection, .maxEdge = maxEdge };
     if (maxEdge < 256 || maxEdge > 1600 || serial <= 0) {
         rootCaptureError(env, "Invalid root capture request"); return NULL;
@@ -1087,13 +1109,19 @@ jintArray rendererCaptureRoot(JNIEnv *env, __unused jclass cls, jint maxEdge, jl
     jmethodID isCancelled = cancellationClass ? (*env)->GetMethodID(env, cancellationClass, "get", "()Z") : NULL;
     if (!isCancelled || (*env)->CallBooleanMethod(env, cancellation, isCancelled)) return NULL;
     pthread_mutex_lock(&stateLock);
-    if (rootCapture || !state || stateChanged || capture.connection != lorieEventGeneration()) {
+    int64_t geometry[3];
+    bool needsCompositor = externalBufferMode && state &&
+        !lorieRootGeometryRead((struct lorie_shared_server_state*)state, geometry);
+    if (rootCapture || !state || stateChanged || (needsCompositor && !allowCompositor) ||
+        capture.connection != lorieEventGeneration()) {
         pthread_mutex_unlock(&stateLock);
         rootCaptureError(env, "X11 root capture unavailable or busy"); return NULL;
     }
     rootCapture = &capture;
+    capture.compositor = needsCompositor;
     lorieEvent event = { .rootSnapshot = { .t = EVENT_ROOT_SNAPSHOT, .serial = capture.serial } };
-    bool sent = lorieSendEventToActiveConnection(&event, NULL, 0);
+    // Compositors publish the active output directly under the shared state lock.
+    bool sent = capture.compositor || lorieSendEventToActiveConnection(&event, NULL, 0);
     struct timespec deadline;
     clock_gettime(CLOCK_REALTIME, &deadline);
     deadline.tv_sec += 6;
@@ -1108,7 +1136,7 @@ jintArray rendererCaptureRoot(JNIEnv *env, __unused jclass cls, jint maxEdge, jl
         pthread_cond_signal(stateCond);
         pthread_cond_timedwait(&rootCaptureFinished, &stateLock, &wake);
     }
-    if (state && capture.connection == lorieEventGeneration())
+    if (state && !capture.compositor && capture.connection == lorieEventGeneration())
         __atomic_store_n(&state->rootSnapshot.completedSerial, capture.serial, __ATOMIC_RELEASE);
     rootCapture = NULL;
     bool valid = capture.done && capture.pixels && !stateChanged &&
@@ -1118,12 +1146,13 @@ jintArray rendererCaptureRoot(JNIEnv *env, __unused jclass cls, jint maxEdge, jl
     jintArray result = NULL;
     if (valid) {
         // Single object carries atomic pixels + geometry; int ARGB values are endian independent.
-        jint header[8] = {capture.width, capture.height, capture.rootWidth, capture.rootHeight,
-            (jint)capture.geometry, (jint)(capture.geometry >> 32), (jint)capture.serial, (jint)(capture.serial >> 32)};
-        result = (*env)->NewIntArray(env, capture.width * capture.height + 8);
+        jint header[9] = {capture.width, capture.height, capture.rootWidth, capture.rootHeight,
+            (jint)capture.geometry, (jint)(capture.geometry >> 32), (jint)capture.serial, (jint)(capture.serial >> 32),
+            capture.compositor};
+        result = (*env)->NewIntArray(env, capture.width * capture.height + 9);
         if (result) {
-            (*env)->SetIntArrayRegion(env, result, 0, 8, header);
-            (*env)->SetIntArrayRegion(env, result, 8, capture.width * capture.height, (jint*)capture.pixels);
+            (*env)->SetIntArrayRegion(env, result, 0, 9, header);
+            (*env)->SetIntArrayRegion(env, result, 9, capture.width * capture.height, (jint*)capture.pixels);
         }
     } else rootCaptureError(env, "X11 root capture cancelled, changed or timed out; request a fresh frame");
     free(capture.pixels);
@@ -1135,13 +1164,19 @@ jintArray rendererCaptureRoot(JNIEnv *env, __unused jclass cls, jint maxEdge, jl
 static void rendererCaptureRootLocked(void) {
     RootCapture *capture = rootCapture;
     if (!capture || capture->done || !state) return;
-    if (capture->connection != lorieEventGeneration()) {
+    if (capture->connection != lorieEventGeneration() || (capture->compositor && !externalBufferMode)) {
         capture->done = true; pthread_cond_signal(&rootCaptureFinished); return;
     }
-    if (__atomic_load_n(&state->rootSnapshot.serial, __ATOMIC_ACQUIRE) != capture->serial) return;
+    if (!capture->compositor &&
+        __atomic_load_n(&state->rootSnapshot.serial, __ATOMIC_ACQUIRE) != capture->serial) return;
     lorie_mutex_lock(&state->lock, &state->lockingPid);
     LorieBuffer *buffer = NULL;
-    if (state->rootSnapshot.generation == state->rootGeometry.generation &&
+    if (capture->compositor && state->renderedFrames) {
+        pthread_spin_lock(&bufferLock);
+        buffer = LorieBufferList_findById(&buffers, state->rootWindowTextureID);
+        LorieBuffer_acquire(buffer);
+        pthread_spin_unlock(&bufferLock);
+    } else if (!capture->compositor && state->rootSnapshot.generation == state->rootGeometry.generation &&
         state->rootSnapshot.width == state->rootGeometry.width && state->rootSnapshot.height == state->rootGeometry.height) {
         // Buffer registration travels on an asynchronous FD channel. Give it a bounded
         // chance to arrive; absence is a failed capture, never an old-frame fallback.
@@ -1160,9 +1195,9 @@ static void rendererCaptureRootLocked(void) {
     }
     if (buffer) {
         const LorieBuffer_Desc *desc = LorieBuffer_description(buffer);
-        capture->rootWidth = state->rootSnapshot.width;
-        capture->rootHeight = state->rootSnapshot.height;
-        capture->geometry = state->rootSnapshot.generation;
+        capture->rootWidth = capture->compositor ? expectedW : state->rootSnapshot.width;
+        capture->rootHeight = capture->compositor ? expectedH : state->rootSnapshot.height;
+        capture->geometry = capture->compositor ? externalGeometryGeneration : state->rootSnapshot.generation;
         if (desc->width == capture->rootWidth && desc->height == capture->rootHeight) {
             double scale = fmin(1., (double)capture->maxEdge / fmax(desc->width, desc->height));
             capture->width = fmax(1., floor(desc->width * scale + .5));
@@ -1220,7 +1255,8 @@ static void rendererCaptureRootLocked(void) {
         LorieBuffer_release(buffer);
     }
     lorie_mutex_unlock(&state->lock, &state->lockingPid);
-    __atomic_store_n(&state->rootSnapshot.completedSerial, capture->serial, __ATOMIC_RELEASE);
+    if (!capture->compositor)
+        __atomic_store_n(&state->rootSnapshot.completedSerial, capture->serial, __ATOMIC_RELEASE);
     capture->done = true;
     pthread_cond_signal(&rootCaptureFinished);
 }
@@ -1233,7 +1269,7 @@ static inline __always_inline bool rendererShouldWait(bool *waitingForBuffers) {
     pthread_spin_unlock(&bufferLock);
     gpuCopyPending = state && state->gpuCopyQueue.readIndex != state->gpuCopyQueue.writeIndex;
     bool snapshotReady = rootCapture && !rootCapture->done && state &&
-        __atomic_load_n(&state->rootSnapshot.serial, __ATOMIC_ACQUIRE) == rootCapture->serial;
+        (rootCapture->compositor || __atomic_load_n(&state->rootSnapshot.serial, __ATOMIC_ACQUIRE) == rootCapture->serial);
     if (stateChanged || windowChanged || buffersChanged || gpuCopyPending || snapshotReady)
         // If there are pending changes we should process them immediately.
         return false;

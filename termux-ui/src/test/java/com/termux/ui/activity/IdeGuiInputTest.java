@@ -80,6 +80,19 @@ public class IdeGuiInputTest {
         assertEquals(Arrays.asList("key:113:true","key:59:true","key:29:true","key:29:false","key:59:false","key:113:false"),key.events);
         Sink text=new Sink();result=run("{action:'text',text:'中文 😀'}",text,new AtomicBoolean());shadowOf(Looper.getMainLooper()).idle();assertTrue(result.get().getBoolean("completed"));assertEquals("text:中文 😀",text.events.get(0));
     }
+    @Test public void longTextYieldsBetweenBatchesAndKeepsUnicodeCodePointsTogether() throws Exception {
+        Sink sink=new Sink();
+        AtomicBoolean cancelled=new AtomicBoolean();
+        CompletableFuture<JSONObject> result=run("{action:'text',text:'1234567😀cancel this part'}",sink,cancelled);
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(Collections.singletonList("text:1234567😀"),sink.events);
+        assertFalse(result.isDone());
+        cancelled.set(true);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20));
+        assertEquals("cancelled",result.get().getString("state"));
+        assertEquals(1,sink.events.size());
+    }
+
     @Test public void delayedFirstDispatchAndMidDoubleClickStallNeverCollapseHolds() throws Exception {
         for(String action:Arrays.asList("click","double_click","key","touch_tap")) {
             Sink sink=new Sink();String fields=action.equals("key")?",key:'a'":",x:100,y:200";
