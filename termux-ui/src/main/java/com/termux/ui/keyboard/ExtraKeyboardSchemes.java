@@ -89,11 +89,11 @@ public final class ExtraKeyboardSchemes {
         return CODING.equals(active) ? ExtraKeyboardLayouts.codingLayout(context) : ExtraKeyboardLayouts.DEFAULT;
     }
 
-    public void updateLayout(String layout) throws JSONException {
+    public void updateLayout(Context context, String layout) throws JSONException {
         ExtraKeyboardLayouts.pages(layout);
         if (STANDARD.equals(active)) standard = layout;
-        else if (CODING.equals(active)) coding = layout;
-        else if (TERMINAL.equals(active)) terminal = layout;
+        else if (CODING.equals(active)) coding = defaultLayout(context).equals(layout) ? null : layout;
+        else if (TERMINAL.equals(active)) terminal = defaultLayout(context).equals(layout) ? null : layout;
         else custom.put(active.substring(CUSTOM_PREFIX.length()), layout);
     }
 

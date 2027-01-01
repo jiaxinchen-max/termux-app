@@ -28,6 +28,14 @@ public interface LocalGamesHost {
         throw new UnsupportedOperationException("open_terminal_not_supported");
     }
 
+    default boolean supportsNaturalLanguageCommands() { return false; }
+
+    default boolean naturalLanguageCommandsEnabled() { return false; }
+
+    default void setNaturalLanguageCommandsEnabled(boolean enabled) throws IOException {
+        throw new UnsupportedOperationException("natural_language_commands_not_supported");
+    }
+
     /** Fully stops the host app, its services and its runtime processes after UI confirmation. */
     default void exitApp() {
         throw new UnsupportedOperationException("app_exit_not_supported");

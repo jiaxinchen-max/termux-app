@@ -22,6 +22,7 @@ import com.termux.R;
 import com.termux.app.event.SystemEventReceiver;
 import com.termux.app.terminal.TermuxTerminalSessionActivityClient;
 import com.termux.app.terminal.TermuxTerminalSessionServiceClient;
+import com.termux.app.terminal.TerminalWishSession;
 import com.termux.app.localgames.TermuxGamesSetupTerminalRegistry;
 import com.termux.shared.termux.plugins.TermuxPluginUtils;
 import com.termux.shared.data.IntentUtils;
@@ -587,6 +588,83 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
     /** Create a {@link TermuxSession}. */
     @Nullable
     public synchronized TermuxSession createTermuxSession(ExecutionCommand executionCommand) {
+        return createTermuxSession(executionCommand, null);
+    }
+
+    /** The Terminal tab and the normal New Session action both enter the interactive shell here. */
+    @Nullable
+    public synchronized TerminalSession createInteractiveTerminalSession(String workingDirectory,
+                                                                          boolean isFailSafe, String sessionName) {
+        if (Build.VERSION.SDK_INT >= 26 && !isFailSafe && usesDefaultBash()) {
+            try {
+                return createTerminalWishSession(workingDirectory, sessionName, true);
+            } catch (java.io.IOException error) {
+                Logger.logStackTraceWithMessage(LOG_TAG, "Could not configure the interactive Bash hooks", error);
+            }
+        }
+        TermuxSession session = createTermuxSession(null, null, null, workingDirectory, isFailSafe, sessionName);
+        return session == null ? null : session.getTerminalSession();
+    }
+
+    @androidx.annotation.RequiresApi(26)
+    private boolean usesDefaultBash() {
+        File bash = new File(TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH, "bash");
+        if (!bash.canExecute()) return false;
+        File userShell = new File(TermuxConstants.TERMUX_HOME_DIR_PATH, ".termux/shell");
+        if (!java.nio.file.Files.exists(userShell.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)) return true;
+        try {
+            return userShell.getCanonicalFile().equals(bash.getCanonicalFile());
+        } catch (java.io.IOException error) {
+            return false;
+        }
+    }
+
+    @androidx.annotation.RequiresApi(26)
+    public synchronized TerminalSession createTerminalWishSession(String workingDirectory) throws java.io.IOException {
+        if (!TerminalWishSession.isEnabled(this)) throw new java.io.IOException("Natural language commands are disabled");
+        return createTerminalWishSession(workingDirectory, getString(R.string.terminal_wish_session), false);
+    }
+
+    @androidx.annotation.RequiresApi(26)
+    private TerminalSession createTerminalWishSession(String workingDirectory, String sessionName, boolean login)
+        throws java.io.IOException {
+        File bash = new File(TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH, "bash");
+        if (!bash.canExecute()) throw new java.io.IOException("Bash is unavailable");
+        File root = new File(getNoBackupFilesDir(), "terminal-wish");
+        java.nio.file.Files.createDirectories(root.toPath());
+        File sessionDirectory = new File(root, java.util.UUID.randomUUID().toString());
+        java.nio.file.Files.createDirectory(sessionDirectory.toPath());
+        File rc = new File(sessionDirectory, "bashrc");
+        try (java.io.InputStream asset = getAssets().open("terminal-wish.bash")) {
+            java.nio.file.Files.copy(asset, rc.toPath());
+        }
+        java.util.HashMap<String, String> environment = new java.util.HashMap<>();
+        environment.put("TERMUX_WISH_DIRECTORY", sessionDirectory.getPath());
+        environment.put("TERMUX_WISH_DISABLED_FILE", TerminalWishSession.disabledFlag(this).getPath());
+        String[] arguments = {"--rcfile", rc.getPath(), "-i"};
+        if (login) {
+            environment.put("TERMUX_WISH_LOGIN", "1");
+            File loginScript = new File(TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH, "login");
+            if (loginScript.canExecute()) {
+                File entry = new File(sessionDirectory, "login.bash");
+                try (java.io.InputStream asset = getAssets().open("terminal-wish-login.bash")) {
+                    java.nio.file.Files.copy(asset, entry.toPath());
+                }
+                arguments = new String[]{"-c", "source \"$1\"", "termux-login", entry.getPath()};
+            }
+        }
+        ExecutionCommand command = new ExecutionCommand(TermuxShellManager.getNextShellId(), bash.getPath(),
+            arguments, null, workingDirectory, Runner.TERMINAL_SESSION.getName(), false);
+        command.shellName = sessionName;
+        TermuxSession created = createTermuxSession(command, environment);
+        if (created == null) throw new java.io.IOException("Cannot create terminal session");
+        TerminalSession terminal = created.getTerminalSession();
+        TerminalWishSession.register(this, terminal, sessionDirectory);
+        return terminal;
+    }
+
+    @Nullable
+    private TermuxSession createTermuxSession(ExecutionCommand executionCommand, java.util.HashMap<String, String> environment) {
         if (executionCommand == null) return null;
 
         Logger.logDebug(LOG_TAG, "Creating \"" + executionCommand.getCommandIdAndLabelLogString() + "\" TermuxSession");
@@ -612,7 +690,7 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
         // Otherwise if command was manually started by the user like by adding a new terminal session,
         // then no need to set stdout
         TermuxSession newTermuxSession = TermuxSession.execute(this, executionCommand, getTermuxTerminalSessionClient(),
-            this, new TermuxShellEnvironment(), null, executionCommand.isPluginExecutionCommand);
+            this, new TermuxShellEnvironment(), environment, executionCommand.isPluginExecutionCommand);
         if (newTermuxSession == null) {
             Logger.logError(LOG_TAG, "Failed to execute new TermuxSession command for:\n" + executionCommand.getCommandIdAndLabelLogString());
             // If the execution command was started for a plugin, then process the error
@@ -696,6 +774,7 @@ public final class TermuxService extends Service implements AppShell.AppShellCli
     @Override
     public void onTermuxSessionExited(final TermuxSession termuxSession) {
         if (termuxSession != null) {
+            if (Build.VERSION.SDK_INT >= 26) TerminalWishSession.release(termuxSession.getTerminalSession());
             if (termuxSession.getTerminalSession() == mTerminalX11Script) mTerminalX11Script = null;
             ExecutionCommand executionCommand = termuxSession.getExecutionCommand();
 

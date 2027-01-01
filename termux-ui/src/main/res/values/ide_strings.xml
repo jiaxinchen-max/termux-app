@@ -20,6 +20,8 @@
     <string name="ide_selection_references">References</string>
     <string name="ide_selection_generate">Generate</string>
     <string name="settings_advanced">Advanced</string>
+    <string name="settings_terminal_natural_language_commands">Natural language commands</string>
+    <string name="settings_terminal_save_failed">Could not save terminal settings.</string>
     <string name="settings_advanced_summary">Optional navigation tabs</string>
     <string name="settings_navigation_tab">%1$s tab</string>
     <string name="settings_tab_on">On</string>

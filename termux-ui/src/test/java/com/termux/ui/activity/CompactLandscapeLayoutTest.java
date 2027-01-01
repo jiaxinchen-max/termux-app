@@ -60,7 +60,7 @@ public class CompactLandscapeLayoutTest {
         return new Intent().putExtra(UiNavigation.EXTRA_DESTINATION, R.id.local_games_navigation_settings);
     }
 
-    @Test public void settingsImmediatelyDisplaysGeneralAndTwoIndependentScrollPanes() {
+    @Test public void settingsImmediatelyDisplaysInputOutputAndTwoIndependentScrollPanes() {
         try (ActivityController<LocalGamesActivity> host = launch(settings())) {
             LocalGamesActivity activity = host.get();
             layout(activity, 800, 420);
@@ -72,11 +72,33 @@ public class CompactLandscapeLayoutTest {
             assertTrue(left.getWidth() >= 160 && left.getWidth() <= 240);
             assertEquals(left.getRight(), right.getLeft());
             assertNull(find(menu(activity), activity.getString(R.string.local_games_app_mode_title)));
-            assertNotNull(find(menu(activity), activity.getString(R.string.ui_keep_screen_on)));
+            assertNull(find(menu(activity), activity.getString(R.string.ui_keep_screen_on)));
+            assertNotNull(find(menu(activity), activity.getString(com.termux.floatingime.R.string.fime_keyboard_short)));
             assertNull(find(menu(activity), activity.getString(R.string.local_games_settings_core_components)));
-            assertSelectedCategory(activity, activity.getString(R.string.local_game_runtime_menu_general));
+            assertSelectedCategory(activity, activity.getString(R.string.settings_input_output));
             assertNull(((Toolbar) activity.findViewById(R.id.local_games_toolbar)).getNavigationIcon());
-            screenshot(activity, "settings-general-landscape.png", 800, 420);
+            screenshot(activity, "settings-input-output-landscape.png", 800, 420);
+        }
+    }
+
+    @Test public void logsAndAdvancedStayLastInBothSettingsLayouts() {
+        try (ActivityController<LocalGamesActivity> host = launch(settings())) {
+            LocalGamesActivity activity = host.get();
+            assertSettingsOrder(activity, (ViewGroup) categories(activity));
+            rotate(host, false);
+            activity = host.get();
+            assertSettingsOrder(activity, (ViewGroup) menu(activity));
+            click(menu(activity), activity.getString(R.string.settings_advanced));
+            assertNotNull(find(menu(activity), activity.getString(R.string.ui_keep_screen_on)));
+        }
+    }
+
+    private static void assertSettingsOrder(LocalGamesActivity activity, ViewGroup rows) {
+        int[] titles = {R.string.settings_input_output, R.string.local_games_settings_core_components,
+            R.string.ide_agent, R.string.settings_logs, R.string.settings_advanced};
+        assertEquals(titles.length, rows.getChildCount());
+        for (int i = 0; i < titles.length; i++) {
+            assertSame(clickable(rows, activity.getString(titles[i])), rows.getChildAt(i));
         }
     }
 

@@ -17,6 +17,8 @@
     <string name="ide_selection_references">引用</string>
     <string name="ide_selection_generate">生成</string>
     <string name="settings_advanced">高级</string>
+    <string name="settings_terminal_natural_language_commands">自然语言命令</string>
+    <string name="settings_terminal_save_failed">无法保存终端设置。</string>
     <string name="settings_advanced_summary">可选导航标签</string>
     <string name="settings_navigation_tab">%1$s 标签</string>
     <string name="settings_tab_on">开启</string>

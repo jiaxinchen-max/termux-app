@@ -39,6 +39,9 @@ public interface TerminalViewClient {
     /** Whether Android may attach a system IME to this terminal. Hardware input is independent. */
     default boolean shouldUseSystemInput() { return true; }
 
+    /** An optional animated ellipsis belonging to this terminal's current output. */
+    default TerminalRenderer.AnimatedDots getAnimatedDots(TerminalSession session) { return null; }
+
 
 
     void copyModeChanged(boolean copyMode);

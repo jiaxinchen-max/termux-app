@@ -106,6 +106,7 @@
     <string name="action_copy">Copy</string>
     <string name="action_share">Share</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
     <string name="action_save_to_file">Save To File</string>
 
     <string name="msg_storage_permission_granted_on_request">The storage permission granted by user on request</string>

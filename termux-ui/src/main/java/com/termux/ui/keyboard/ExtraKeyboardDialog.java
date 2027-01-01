@@ -94,7 +94,7 @@ public final class ExtraKeyboardDialog {
             PopupMenu menu = new PopupMenu(context, scheme);
             draft.names(context).forEach((id, title) -> menu.getMenu().add(title).setOnMenuItemClickListener(item -> {
                 try {
-                    draft.updateLayout(input.getText().toString());
+                    draft.updateLayout(context, input.getText().toString());
                     draft.select(id);
                     openScheme.run();
                 } catch (JSONException error) {
@@ -138,7 +138,7 @@ public final class ExtraKeyboardDialog {
             .setNegativeButton(android.R.string.cancel,null).create();
         dialog.setOnShowListener(ignored->{
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
-                try { draft.updateLayout(input.getText().toString()); confirmed.accept(draft,visible.isChecked()); dialog.dismiss(); }
+                try { draft.updateLayout(context, input.getText().toString()); confirmed.accept(draft,visible.isChecked()); dialog.dismiss(); }
                 catch (JSONException | IllegalStateException error) { input.setError(context.getString(R.string.ide_keys_invalid,error.getMessage())); }
             });
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->refresh.accept(true));

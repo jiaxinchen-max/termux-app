@@ -1,0 +1,15 @@
+<resources>
+    <string name="terminal_wish_new">New AI terminal</string>
+    <string name="terminal_wish_session">AI terminal</string>
+    <string name="terminal_wish_configure">Configure a model in Agent connections first.</string>
+    <string name="terminal_wish_start_failed">Could not start the AI terminal. Check that Termux Bash is installed.</string>
+    <string name="terminal_wish_reply">AI · %1$s</string>
+    <string name="terminal_wish_execute">Run</string>
+    <string name="terminal_wish_edit">Edit</string>
+    <string name="terminal_wish_reject">Reject</string>
+    <string name="terminal_wish_declined">Command rejected.</string>
+    <string name="terminal_wish_thinking">Thinking</string>
+    <string name="terminal_wish_pending">The model is still processing the previous question. Try again after it responds.</string>
+    <string name="terminal_wish_failed">No complete answer. Check the Agent connection and try again.</string>
+    <string name="terminal_wish_prompt_changed">The prompt changed or has a draft. Check the command line before continuing.</string>
+</resources>

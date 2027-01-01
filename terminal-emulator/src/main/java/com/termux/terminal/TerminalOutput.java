@@ -29,4 +29,6 @@ public abstract class TerminalOutput {
 
     public abstract void onColorsChanged();
 
+    protected void onPrivateOsc(String value) {}
+
 }

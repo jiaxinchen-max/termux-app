@@ -17,6 +17,7 @@ import com.termux.app.TermuxService;
 import com.termux.app.activities.termuxbox.TermuxBoxContainerSpec;
 import com.termux.app.activities.termuxbox.TermuxBoxPackageSpec;
 import com.termux.app.activities.termuxbox.TermuxBoxRepository;
+import com.termux.app.terminal.TerminalWishSession;
 import com.termux.shared.logger.Logger;
 import com.termux.shared.shell.command.ExecutionCommand;
 import com.termux.shared.termux.TermuxConstants;
@@ -92,6 +93,21 @@ public final class TermuxLocalGamesHostFactory implements LocalGamesHostFactory 
         @Override
         public void openTerminal() {
             applicationContext.startActivity(com.termux.app.TermuxUiTerminalActivity.createIntent(applicationContext));
+        }
+
+        @Override
+        public boolean supportsNaturalLanguageCommands() {
+            return Build.VERSION.SDK_INT >= 26;
+        }
+
+        @Override
+        public boolean naturalLanguageCommandsEnabled() {
+            return Build.VERSION.SDK_INT >= 26 && TerminalWishSession.isEnabled(applicationContext);
+        }
+
+        @Override
+        public void setNaturalLanguageCommandsEnabled(boolean enabled) throws IOException {
+            if (Build.VERSION.SDK_INT >= 26) TerminalWishSession.setEnabled(applicationContext, enabled);
         }
 
         @Override

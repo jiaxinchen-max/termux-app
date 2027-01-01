@@ -53,6 +53,11 @@ public final class TerminalBuffer {
         return getSelectedText(selX1, selY1, selX2, selY2, true);
     }
 
+    /** Identity of a rendered row across scrolling, or null outside the retained buffer. */
+    public Object getRowIdentity(int row) {
+        return row >= -getActiveTranscriptRows() && row < mScreenRows ? mLines[externalToInternalRow(row)] : null;
+    }
+
     public String getSelectedText(int selX1, int selY1, int selX2, int selY2, boolean joinBackLines) {
         return getSelectedText(selX1, selY1, selX2, selY2, joinBackLines, false);
     }

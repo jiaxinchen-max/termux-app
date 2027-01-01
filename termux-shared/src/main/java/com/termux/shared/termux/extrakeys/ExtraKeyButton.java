@@ -41,6 +41,7 @@ public class ExtraKeyButton {
      * The text that will be displayed on the button.
      */
     private final String display;
+    private final boolean customDisplay;
 
     /**
      * The {@link ExtraKeyButton} containing the information of the popup button (triggered by swipe up).
@@ -101,7 +102,8 @@ public class ExtraKeyButton {
         this.key = TextUtils.join(" ", keys);
 
         String displayFromConfig = getStringFromJson(config, KEY_DISPLAY_NAME);
-        if (displayFromConfig != null) {
+        this.customDisplay = displayFromConfig != null;
+        if (customDisplay) {
             this.display = displayFromConfig;
         } else {
             this.display = Arrays.stream(keys)
@@ -133,6 +135,10 @@ public class ExtraKeyButton {
     /** Get {@link #display}. */
     public String getDisplay() {
         return display;
+    }
+
+    boolean hasCustomDisplay() {
+        return customDisplay;
     }
 
     /** Get {@link #popup}. */

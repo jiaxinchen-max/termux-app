@@ -17,7 +17,26 @@ public final class ExtraKeyboardLayouts {
     public static final String LEGACY_DEFAULT = "[[" + NAVIGATION_KEYS + "," + EDIT_KEYS + "]]";
     public static final String DEFAULT = "[[" + NAVIGATION_KEYS + "],[" + EDIT_KEYS + "]]";
     public static final int MAX_LAYOUT_LENGTH = 16384;
+    private static final ExtraKeysConstants.ExtraKeyDisplayMap KEY_LABELS = compactLabels();
+
     private ExtraKeyboardLayouts() { }
+
+    private static ExtraKeysConstants.ExtraKeyDisplayMap compactLabels() {
+        ExtraKeysConstants.ExtraKeyDisplayMap labels = new ExtraKeysConstants.ExtraKeyDisplayMap();
+        labels.putAll(ExtraKeysInfo.getCharDisplayMapForStyle("all"));
+        labels.remove("ESC");
+        labels.remove("CTRL");
+        labels.remove("ALT");
+        labels.put("SHIFT", "SHFT");
+        labels.put("SPACE", "␣");
+        labels.put("COPY", "Copy");
+        labels.put("CUT", "Cut");
+        labels.put("SAVE", "Save");
+        labels.put("SELECT_ALL", "All");
+        labels.put("UNDO", "↶");
+        labels.put("REDO", "↷");
+        return labels;
+    }
 
     public static int layoutKeys(ExtraKeysView keys, ExtraKeysInfo info) {
         Context context = keys.getContext();
@@ -78,12 +97,12 @@ public final class ExtraKeyboardLayouts {
     }
 
     public static String codingLayout(Context context) {
-        String controls = "[['ESC','TAB','HOME','UP','END','BKSP','DEL','PGUP','PGDN','?'],\n"
-            + "['SHIFT','CTRL','ALT','LEFT','DOWN','RIGHT',{key:'SPACE',display:'␣'},'ENTER',')',']'],\n"
-            + "[{key:'UNDO',display:'↶'},{key:'REDO',display:'↷'},'COPY','CUT','PASTE','SAVE','SELECT_ALL','}','>','!']]";
+        String controls = "[['ESC','TAB','HOME','END','UP','BKSP','DEL','PGUP','PGDN','!'],\n"
+            + "['SHIFT','CTRL','ALT','LEFT','DOWN','RIGHT',{key:'SPACE',display:'␣'},'ENTER','^','&'],\n"
+            + "[{key:'UNDO',display:'↶'},{key:'REDO',display:'↷'},'COPY','CUT','PASTE','SAVE','SELECT_ALL','*','%','$']]";
         String letters = "[['q','w','e','r','t','y','u','i','o','p'],\n"
             + "['a','s','d','f','g','h','j','k','l','BKSP'],\n"
-            + "[{key:'SHIFT',display:'⇧'},'z','x','c','v','b','n','m',{key:'SPACE',display:'␣'},'ENTER']]";
+            + "['SHIFT','z','x','c','v','b','n','m',{key:'SPACE',display:'␣'},'ENTER']]";
         String numbers = "[['1','2','3','4','5','6','7','8','9','0'],\n"
             + "[{key:'(',popup:')'},{key:'[',popup:']'},{key:'{',popup:'}'},{key:'<',popup:'>'},"
             + "{key:'=',popup:'!'},{key:'+',popup:'*'},{key:'-',popup:'/'},{key:'&',popup:'|'},"
@@ -110,8 +129,7 @@ public final class ExtraKeyboardLayouts {
             for (int k = 0; k < row.length(); k++) try { validateKey(row.get(k), false); }
             catch (JSONException error) { throw new JSONException("[" + (r+1) + "," + (k+1) + "] " + error.getMessage()); }
         }
-        ExtraKeysInfo info = new ExtraKeysInfo(text, "all", ExtraKeysConstants.CONTROL_CHARS_ALIASES);
-        return info;
+        return new ExtraKeysInfo(text, KEY_LABELS, ExtraKeysConstants.CONTROL_CHARS_ALIASES);
     }
 
     private static JSONArray layoutArray(String text) throws JSONException {

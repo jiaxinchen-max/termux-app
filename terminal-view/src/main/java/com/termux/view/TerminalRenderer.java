@@ -18,6 +18,29 @@ import com.termux.terminal.WcWidth;
  */
 public final class TerminalRenderer {
 
+    public static final class AnimatedDots {
+        public static final int COUNT = 3;
+        private static final long FRAME_MILLIS = 350;
+
+        private final Object row;
+        private final int column;
+        private final long startUptime;
+
+        public AnimatedDots(Object row, int column, long startUptime) {
+            this.row = row;
+            this.column = column;
+            this.startUptime = startUptime;
+        }
+
+        public int visibleCount(long uptime) {
+            return 1 + (int) (Math.max(0, uptime - startUptime) / FRAME_MILLIS % COUNT);
+        }
+
+        long nextFrameDelay(long uptime) {
+            return FRAME_MILLIS - Math.max(0, uptime - startUptime) % FRAME_MILLIS;
+        }
+    }
+
     final int mTextSize;
     final Typeface mTypeface;
     private final Paint mTextPaint = new Paint();
@@ -62,6 +85,11 @@ public final class TerminalRenderer {
 
     public final void render(TerminalEmulator mEmulator, Canvas canvas, int topRow,
                              int selectionY1, int selectionY2, int selectionX1, int selectionX2, int[] palette) {
+        render(mEmulator, canvas, topRow, selectionY1, selectionY2, selectionX1, selectionX2, palette, null, 0);
+    }
+
+    boolean render(TerminalEmulator mEmulator, Canvas canvas, int topRow, int selectionY1, int selectionY2,
+                   int selectionX1, int selectionX2, int[] palette, AnimatedDots dots, long uptime) {
         final boolean reverseVideo = mEmulator.isReverseVideo();
         final int endRow = topRow + mEmulator.mRows;
         final int columns = mEmulator.mColumns;
@@ -70,6 +98,7 @@ public final class TerminalRenderer {
         final boolean cursorVisible = mEmulator.shouldCursorBeVisible();
         final TerminalBuffer screen = mEmulator.getScreen();
         final int cursorShape = mEmulator.getCursorStyle();
+        boolean animateVisibleDots = false;
 
         if (reverseVideo)
             canvas.drawColor(palette[TextStyle.COLOR_INDEX_FOREGROUND], PorterDuff.Mode.SRC);
@@ -86,8 +115,19 @@ public final class TerminalRenderer {
             }
 
             TerminalRow lineObject = screen.allocateFullLineIfNecessary(screen.externalToInternalRow(row));
-            final char[] line = lineObject.mText;
+            char[] line = lineObject.mText;
             final int charsUsedInLine = lineObject.getSpaceUsed();
+            if (dots != null && lineObject == dots.row && dots.column >= 0 && dots.column + AnimatedDots.COUNT <= columns) {
+                int start = lineObject.findStartOfColumn(dots.column);
+                if (start + AnimatedDots.COUNT <= charsUsedInLine && line[start] == '.' && line[start + 1] == '.' && line[start + 2] == '.') {
+                    animateVisibleDots = true;
+                    int visible = dots.visibleCount(uptime);
+                    if (visible < AnimatedDots.COUNT) {
+                        line = line.clone();
+                        java.util.Arrays.fill(line, start + visible, start + AnimatedDots.COUNT, ' ');
+                    }
+                }
+            }
 
             long lastRunStyle = 0;
             boolean lastRunInsideCursor = false;
@@ -159,6 +199,7 @@ public final class TerminalRenderer {
             drawTextRun(canvas, line, palette, heightOffset, lastRunStartColumn, columnWidthSinceLastRun, lastRunStartIndex, charsSinceLastRun,
                 measuredWidthForRun, cursorColor, cursorShape, lastRunStyle, reverseVideo || invertCursorTextColor || lastRunInsideSelection);
         }
+        return animateVisibleDots;
     }
 
     private void drawTextRun(Canvas canvas, char[] text, int[] palette, float y, int startColumn, int runWidthColumns,

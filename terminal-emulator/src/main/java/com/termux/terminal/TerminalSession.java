@@ -173,10 +173,49 @@ public final class TerminalSession extends TerminalOutput {
 
     }
 
+    private final Object inputLock = new Object();
+    private long inputGeneration;
+    public interface PrivateOscListener { void received(String value); }
+    private PrivateOscListener privateOscListener;
+
+    public void setPrivateOscListener(PrivateOscListener listener) {
+        privateOscListener = listener;
+    }
+
+    @Override
+    protected void onPrivateOsc(String value) {
+        if (privateOscListener != null) privateOscListener.received(value);
+    }
+
+    public synchronized boolean isShellForeground() {
+        return mShellPid > 0 && JNI.getForegroundProcessGroup(mTerminalFileDescriptor) == mShellPid;
+    }
+
+    public long stageShellInput(String key) {
+        synchronized (inputLock) {
+            if (!isShellForeground()) return -1;
+            write(key);
+            return inputGeneration;
+        }
+    }
+
+    public boolean acceptStagedInput(long generation) {
+        synchronized (inputLock) {
+            if (inputGeneration != generation || !isShellForeground()) return false;
+            write("\r");
+            return true;
+        }
+    }
+
     /** Write data to the shell process. */
     @Override
     public void write(byte[] data, int offset, int count) {
-        if (mShellPid > 0) mTerminalToProcessIOQueue.write(data, offset, count);
+        synchronized (inputLock) {
+            if (mShellPid > 0 && count > 0) {
+                inputGeneration++;
+                mTerminalToProcessIOQueue.write(data, offset, count);
+            }
+        }
     }
 
     /** Write the Unicode code point to the terminal encoded in UTF-8. */

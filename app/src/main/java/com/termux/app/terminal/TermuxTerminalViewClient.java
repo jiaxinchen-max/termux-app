@@ -226,7 +226,15 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
 
     @Override
     public void onSingleTapUp(MotionEvent e) {
-        TerminalEmulator term = mActivity.getCurrentSession().getEmulator();
+        TerminalSession session = mActivity.getCurrentSession();
+        TerminalEmulator term = session.getEmulator();
+        if (android.os.Build.VERSION.SDK_INT >= 26 && !term.isMouseTrackingActive()) {
+            TerminalWishSession wish = TerminalWishSession.get(session);
+            if (wish != null) {
+                int[] cell = mActivity.getTerminalView().getColumnAndRow(e, true);
+                if (wish.activate(wish.actionAt(cell[0], cell[1]))) return;
+            }
+        }
 
         if (mActivity.getProperties().shouldOpenTerminalTranscriptURLOnClick()) {
             int[] columnAndRow = mActivity.getTerminalView().getColumnAndRow(e, true);
@@ -246,6 +254,13 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
             else
                 Logger.logVerbose(LOG_TAG, "Not showing soft keyboard onSingleTapUp since its disabled");
         }
+    }
+
+    @Override
+    public com.termux.view.TerminalRenderer.AnimatedDots getAnimatedDots(TerminalSession session) {
+        if (android.os.Build.VERSION.SDK_INT < 26) return null;
+        TerminalWishSession wish = TerminalWishSession.get(session);
+        return wish == null ? null : wish.animatedDots();
     }
 
     @Override
@@ -282,6 +297,13 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent e, TerminalSession currentSession) {
         if (handleVirtualKeys(keyCode, e, true)) return true;
+
+        if (android.os.Build.VERSION.SDK_INT >= 26 && e.getRepeatCount() == 0
+            && e.hasModifiers(KeyEvent.META_ALT_ON) && keyCode >= KeyEvent.KEYCODE_1 && keyCode <= KeyEvent.KEYCODE_3
+            && !mActivity.getProperties().areHardwareKeyboardShortcutsDisabled()) {
+            TerminalWishSession wish = TerminalWishSession.get(currentSession);
+            if (wish != null && wish.activate(TerminalWishSession.Action.values()[keyCode - KeyEvent.KEYCODE_1])) return true;
+        }
 
         if (keyCode == KeyEvent.KEYCODE_ENTER && !currentSession.isRunning()) {
             mTermuxTerminalSessionActivityClient.removeFinishedSession(currentSession);

@@ -41,20 +41,34 @@ public class ExtraKeyboardSchemesTest {
     @Test public void terminalEditsPersistAndResetWithoutChangingOtherSchemes() throws Exception {
         ExtraKeyboardSchemes schemes = new ExtraKeyboardSchemes("[['a']]", null);
         schemes.select(ExtraKeyboardSchemes.CODING);
-        schemes.updateLayout("[['c']]");
+        schemes.updateLayout(context, "[['c']]");
         schemes.select(ExtraKeyboardSchemes.TERMINAL);
-        schemes.updateLayout("[['ESC','b']]");
+        schemes.updateLayout(context, "[['ESC','b']]");
         ExtraKeyboardPreferences.load(context).save(context, schemes, true);
         ExtraKeyboardSchemes loaded = ExtraKeyboardPreferences.load(context).keySchemes();
         assertEquals("terminal", loaded.activeId());
         assertEquals("[['ESC','b']]", loaded.layout(context));
-        loaded.updateLayout(loaded.defaultLayout(context));
+        loaded.updateLayout(context, loaded.defaultLayout(context));
         loaded = new ExtraKeyboardSchemes(loaded.standardLayout(), loaded.encode());
         assertEquals(TermuxPropertyConstants.DEFAULT_IVALUE_EXTRA_KEYS, loaded.layout(context));
         loaded.select(ExtraKeyboardSchemes.CODING);
         assertEquals("[['c']]", loaded.layout(context));
         loaded.select(ExtraKeyboardSchemes.STANDARD);
         assertEquals("[['a']]", loaded.layout(context));
+    }
+
+    @Test public void savingUneditedPresetsKeepsThemLinkedToTheirDefaults() throws Exception {
+        ExtraKeyboardSchemes schemes = new ExtraKeyboardSchemes(ExtraKeyboardLayouts.DEFAULT, null);
+        for (String preset : Arrays.asList(ExtraKeyboardSchemes.CODING, ExtraKeyboardSchemes.TERMINAL)) {
+            schemes.select(preset);
+            String defaultLayout = schemes.defaultLayout(context);
+            schemes.updateLayout(context, defaultLayout);
+            assertFalse(new JSONObject(schemes.encode()).has(preset));
+            schemes.updateLayout(context, "[['x']]");
+            assertEquals("[['x']]", new JSONObject(schemes.encode()).getString(preset));
+            schemes.updateLayout(context, defaultLayout);
+            assertFalse(new JSONObject(schemes.encode()).has(preset));
+        }
     }
 
     @Test public void invalidTerminalOverrideFallsBackToOriginalLayout() throws Exception {

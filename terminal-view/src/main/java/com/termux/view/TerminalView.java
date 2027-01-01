@@ -72,6 +72,7 @@ public final class TerminalView extends View {
     }
 
     public TerminalRenderer mRenderer;
+    private final Runnable mInvalidateAnimatedDots = this::invalidate;
 
     public TerminalViewClient mClient;
 
@@ -1009,7 +1010,14 @@ public final class TerminalView extends View {
                 palette = mRenderPalette;
                 canvas.drawColor(palette[TextStyle.COLOR_INDEX_BACKGROUND]);
             }
-            mRenderer.render(mEmulator, canvas, mTopRow, sel[0], sel[1], sel[2], sel[3], palette);
+            TerminalRenderer.AnimatedDots dots = mEmulator.isAlternateBufferActive() || mClient == null
+                ? null : mClient.getAnimatedDots(mTermSession);
+            long uptime = dots == null ? 0 : SystemClock.uptimeMillis();
+            if (mRenderer.render(mEmulator, canvas, mTopRow, sel[0], sel[1], sel[2], sel[3], palette, dots, uptime)
+                && isShown() && getWindowVisibility() == View.VISIBLE) {
+                removeCallbacks(mInvalidateAnimatedDots);
+                postDelayed(mInvalidateAnimatedDots, dots.nextFrameDelay(uptime));
+            }
 
             // render the text selection handles
             renderTextSelection();
@@ -1347,6 +1355,7 @@ public final class TerminalView extends View {
 
     @Override
     protected void onDetachedFromWindow() {
+        removeCallbacks(mInvalidateAnimatedDots);
         super.onDetachedFromWindow();
 
         if (mTextSelectionCursorController != null) {

@@ -20,6 +20,7 @@ public final class SettingsPageTest {
         assertEquals(SettingsPage.ROOT, SettingsPage.INPUT_OUTPUT.parent());
         assertEquals(SettingsPage.ROOT, SettingsPage.LOGS.parent());
         assertEquals(SettingsPage.ADVANCED, SettingsPage.TABS.parent());
+        assertEquals(SettingsPage.ADVANCED, SettingsPage.TERMINAL.parent());
         assertEquals(SettingsPage.KEYBOARD, SettingsPage.BUILTIN_KEYBOARD.parent());
     }
 

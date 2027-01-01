@@ -2,11 +2,16 @@ package com.termux.app;
 
 import android.content.*;
 import android.graphics.Bitmap;
+import android.view.View;
 import android.widget.*;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.button.MaterialButton;
+import com.termux.shared.termux.extrakeys.ExtraKeyButton;
+import com.termux.shared.termux.extrakeys.ExtraKeysInfo;
+import com.termux.shared.termux.extrakeys.ExtraKeysView;
 import com.termux.ui.R;
 import com.termux.ui.activity.*;
 import com.termux.ui.keyboard.*;
@@ -23,6 +28,82 @@ import static androidx.test.espresso.action.ViewActions.*;
 @RunWith(AndroidJUnit4.class)
 public class ExtraKeyboardDeviceTest {
     @Rule public final IdeAgentUiStateRule state=new IdeAgentUiStateRule();
+    @Test public void denseKeyLabelsStayOnOneLineAndKeepTheirActions() throws Exception {
+        Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        java.util.List<ExtraKeyboardLayouts.Page> coding = ExtraKeyboardLayouts.pages(ExtraKeyboardLayouts.codingLayout(app));
+        ExtraKeyButton lettersShift = coding.get(1).keys.getMatrix()[2][0];
+        assertEquals("SHIFT", lettersShift.getKey());
+        assertEquals("SHFT", lettersShift.getDisplay());
+        ExtraKeysInfo custom = ExtraKeyboardLayouts.parse(
+            "[[{key:'SELECT_ALL',display:'Select all text in this editor'},"
+                + "{key:'COPY',display:'Copy selection'},'b','c','d','e','f','g','h','i']]");
+        try (ActivityScenario<LocalGamesActivity> scenario =
+                 ActivityScenario.launch(new Intent(app, LocalGamesActivity.class))) {
+            scenario.onActivity(activity -> {
+                ExtraKeysView keys = new ExtraKeysView(activity, null);
+                java.util.List<String> presses = new java.util.ArrayList<>();
+                keys.setExtraKeysViewClient(new ExtraKeysView.IExtraKeysView() {
+                    @Override public void onExtraKeyButtonClick(View view, ExtraKeyButton key, MaterialButton button) {
+                        presses.add(key.getKey());
+                    }
+                    @Override public boolean performExtraKeyButtonHapticFeedback(View view, ExtraKeyButton key, MaterialButton button) {
+                        return true;
+                    }
+                });
+                int width = Math.round(320 * activity.getResources().getDisplayMetrics().density);
+                measureKeys(keys, width, ExtraKeyboardLayouts.layoutKeys(keys, coding.get(0).keys));
+                assertEquals("END", keys.getChildAt(3).getContentDescription());
+                assertEquals("UP", keys.getChildAt(4).getContentDescription());
+                for (int i = 0; i < keys.getChildCount(); i++) {
+                    MaterialButton button = (MaterialButton) keys.getChildAt(i);
+                    if (button.getIcon() != null) continue;
+                    assertEquals(button.getText().toString(), 1, button.getLineCount());
+                    assertEquals(button.getText().toString(), 0, button.getLayout().getEllipsisCount(0));
+                }
+                MaterialButton shift = (MaterialButton) keys.getChildAt(10);
+                assertEquals("SHFT", shift.getText().toString());
+                assertEquals("SHIFT", shift.getContentDescription());
+                assertEquals("ESC", ((MaterialButton) keys.getChildAt(0)).getText().toString());
+                assertEquals("CTRL", ((MaterialButton) keys.getChildAt(11)).getText().toString());
+                assertEquals("ALT", ((MaterialButton) keys.getChildAt(12)).getText().toString());
+                int[] actionLabels = {android.R.string.copy, android.R.string.cut, android.R.string.paste,
+                    com.termux.shared.R.string.action_save, android.R.string.selectAll};
+                for (int i = 0; i < actionLabels.length; i++) {
+                    MaterialButton key = (MaterialButton) keys.getChildAt(22 + i);
+                    assertNotNull(key.getIcon());
+                    assertEquals(0, key.getText().length());
+                    assertEquals(activity.getText(actionLabels[i]), key.getContentDescription());
+                    assertTrue(key.performClick());
+                }
+                int[] symbolPositions = {9, 18, 19, 27, 28, 29};
+                String[] symbols = {"!", "^", "&", "*", "%", "$"};
+                for (int i = 0; i < symbols.length; i++) {
+                    MaterialButton key = (MaterialButton) keys.getChildAt(symbolPositions[i]);
+                    assertEquals(symbols[i], key.getText().toString());
+                    assertTrue(key.performClick());
+                }
+
+                measureKeys(keys, width, ExtraKeyboardLayouts.layoutKeys(keys, custom));
+                MaterialButton longLabel = (MaterialButton) keys.getChildAt(0);
+                assertEquals(1, longLabel.getLineCount());
+                assertTrue(longLabel.getLayout().getEllipsisCount(0) > 0);
+                assertEquals("SELECT_ALL", longLabel.getContentDescription());
+                assertTrue(longLabel.performClick());
+                MaterialButton customCopy = (MaterialButton) keys.getChildAt(1);
+                assertNull(customCopy.getIcon());
+                assertEquals("Copy selection", customCopy.getText().toString());
+                assertEquals(java.util.Arrays.asList("COPY", "CUT", "PASTE", "SAVE", "SELECT_ALL",
+                    "!", "^", "&", "*", "%", "$", "SELECT_ALL"), presses);
+            });
+        }
+    }
+
+    private static void measureKeys(ExtraKeysView keys, int width, int height) {
+        keys.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+        keys.layout(0, 0, width, height);
+    }
+
     @Test(timeout=60000) public void terminalUsesSharedSettingsImmediatelyThenRestoresPagesAndTextDraft()throws Exception{
         Context app=InstrumentationRegistry.getInstrumentation().getTargetContext();
         ExtraKeyboardPreferences.preferences(app).edit().clear().commit();

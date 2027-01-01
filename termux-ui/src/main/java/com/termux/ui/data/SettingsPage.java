@@ -15,7 +15,8 @@ public enum SettingsPage {
     BUILTIN_KEYBOARD(KEYBOARD),
     OFFLINE_COMPONENTS(CORE_COMPONENTS),
     LOGS(ROOT),
-    TABS(ADVANCED);
+    TABS(ADVANCED),
+    TERMINAL(ADVANCED);
 
     @Nullable private final SettingsPage parent;
 

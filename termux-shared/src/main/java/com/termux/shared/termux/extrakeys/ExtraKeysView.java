@@ -2,11 +2,14 @@ package com.termux.shared.termux.extrakeys;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +21,7 @@ import java.util.HashMap;
 import java.util.stream.Collectors;
 
 import android.view.HapticFeedbackConstants;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -28,6 +32,8 @@ import android.widget.PopupWindow;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.TooltipCompat;
+import androidx.core.widget.TextViewCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.termux.shared.R;
@@ -430,14 +436,12 @@ public final class ExtraKeysView extends GridLayout {
                     button = new MaterialButton(getContext(), null, android.R.attr.buttonBarButtonStyle);
                 }
 
-                button.setText(buttonInfo.getDisplay());
+                setButtonLabel(button, buttonInfo);
+                TooltipCompat.setTooltipText(button, button.getContentDescription());
                 if (mMinimumKeyWidth > 0) {
                     button.setMinWidth(0); button.setMinimumWidth(0);
-                    button.setContentDescription(buttonInfo.getKey());
-                    androidx.appcompat.widget.TooltipCompat.setTooltipText(button, buttonInfo.getKey());
                 }
                 button.setTextColor(mButtonTextColor);
-                button.setAllCaps(mButtonTextAllCaps);
                 button.setPadding(0, 0, 0, 0);
 
                 button.setOnClickListener(view -> {
@@ -516,6 +520,46 @@ public final class ExtraKeysView extends GridLayout {
         }
     }
 
+    private void setButtonLabel(MaterialButton button, ExtraKeyButton key) {
+        if (!key.isMacro() && !key.hasCustomDisplay() && setActionIcon(button, key.getKey())) return;
+        button.setText(key.getDisplay());
+        button.setContentDescription(key.getKey());
+        button.setSingleLine(true);
+        button.setHorizontallyScrolling(false);
+        button.setAllCaps(mButtonTextAllCaps);
+        button.setEllipsize(TextUtils.TruncateAt.END);
+
+        int maxSize = Math.round(button.getTextSize());
+        int minSize = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 11,
+            getResources().getDisplayMetrics()));
+        if (minSize < maxSize) {
+            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                button, Math.max(1, minSize), maxSize, 1, TypedValue.COMPLEX_UNIT_PX);
+        }
+    }
+
+    private boolean setActionIcon(MaterialButton button, String key) {
+        int icon;
+        int label;
+        switch (key) {
+            case "COPY": icon = R.drawable.ic_copy; label = android.R.string.copy; break;
+            case "CUT": icon = R.drawable.ic_content_cut; label = android.R.string.cut; break;
+            case "PASTE": icon = R.drawable.ic_content_paste; label = android.R.string.paste; break;
+            case "SAVE": icon = R.drawable.ic_save; label = R.string.action_save; break;
+            case "SELECT_ALL": icon = R.drawable.ic_select_all; label = android.R.string.selectAll; break;
+            default: return false;
+        }
+        button.setText(null);
+        button.setContentDescription(getResources().getText(label));
+        button.setGravity(Gravity.CENTER);
+        button.setIconPadding(0);
+        button.setIconSize(Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 18,
+            getResources().getDisplayMetrics())));
+        button.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
+        button.setIconTint(ColorStateList.valueOf(mButtonTextColor));
+        button.setIconResource(icon);
+        return true;
+    }
 
 
     public void onExtraKeyButtonClick(View view, ExtraKeyButton buttonInfo, MaterialButton button) {
@@ -636,8 +680,7 @@ public final class ExtraKeysView extends GridLayout {
             button = new MaterialButton(getContext(), null, android.R.attr.buttonBarButtonStyle);
             button.setTextColor(mButtonTextColor);
         }
-        button.setText(extraButton.getDisplay());
-        button.setAllCaps(mButtonTextAllCaps);
+        setButtonLabel(button, extraButton);
         button.setPadding(0, 0, 0, 0);
         button.setMinHeight(0);
         button.setMinWidth(0);

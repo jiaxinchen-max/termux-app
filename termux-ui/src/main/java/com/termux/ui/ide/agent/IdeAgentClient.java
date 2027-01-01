@@ -73,6 +73,8 @@ public final class IdeAgentClient implements AutoCloseable {
     private volatile boolean persistenceFailed;
     private final CountDownLatch stopped = new CountDownLatch(1);
     private final StringBuilder transcript = new StringBuilder();
+    private final StringBuilder terminalReply = new StringBuilder();
+    private int terminalReplyCheckpoint;
     private final List<IdeAgentToolOutput> toolOutputs=new ArrayList<>();
     private final IdeAgentChat.Buffer chat=new IdeAgentChat.Buffer();
     public volatile IdeAgentChat.Source chatHistory;
@@ -156,7 +158,17 @@ public final class IdeAgentClient implements AutoCloseable {
         IdeAgentAttachments.Message attached=role.startsWith("你")?IdeAgentAttachments.restore(state,value):null;
         chat.append(role,attached==null?redact(value):redact(attached.display));if(attached!=null)chat.attachImages(attached.previews);transcript.append('\n').append(role).append("\n").append(redact(value)).append('\n'); trim(); changed();
     }
-    private synchronized void text(String value) { chat.delta(redact(value));transcript.append(redact(value)); trim(); changed(); }
+    private synchronized void text(String value) {
+        String safe = redact(value);
+        chat.delta(safe);transcript.append(safe);trim();
+        if (hostTools != null && "terminal_wish".equals(hostTools.pageKind()) && terminalReply.length() < 8193)
+            terminalReply.append(safe, 0, Math.min(safe.length(), 8193 - terminalReply.length()));
+        changed();
+    }
+    synchronized String terminalReply() {
+        return running || closed || incompleteResponse || persistenceFailed || !reasoningPause.isEmpty()
+            || terminalReply.length() > 8192 ? "" : terminalReply.toString();
+    }
     private synchronized void persist(String status,boolean newTurn) {
         if(persistenceFailed)return;
         try{store.snapshot(conversationId,redact(transcript.toString()),status,redact(lastPrompt),newTurn,plan);}
@@ -205,7 +217,7 @@ public final class IdeAgentClient implements AutoCloseable {
             if(!id.equals(requestId)){
                 if(!requestId.isEmpty())retiredRequests.add(requestId);
                 while(retiredRequests.size()>64)retiredRequests.remove(retiredRequests.iterator().next());
-                requestMetrics.begin(id);requestId=id;requestAttempt=-1;requestOpen=true;requestTranscript=transcript.toString();chat.beginRequest();
+                requestMetrics.begin(id);requestId=id;requestAttempt=-1;requestOpen=true;requestTranscript=transcript.toString();terminalReplyCheckpoint=terminalReply.length();chat.beginRequest();
             }
             if(!requestOpen||attempt<=requestAttempt)return;
             if(requestAttempt>=0)resetRequest();
@@ -221,7 +233,7 @@ public final class IdeAgentClient implements AutoCloseable {
         }
     }
     private synchronized void resetRequest(){
-        chat.resetRequest();generatingCode.clear();transcript.setLength(0);transcript.append(requestTranscript);changed();
+        chat.resetRequest();generatingCode.clear();transcript.setLength(0);transcript.append(requestTranscript);terminalReply.setLength(terminalReplyCheckpoint);changed();
     }
     public synchronized void prompt(String message) { start(message,false); }
     public synchronized void compactContext() { start("",true); }
@@ -256,6 +268,8 @@ public final class IdeAgentClient implements AutoCloseable {
     }
     private synchronized void start(String message,boolean maintenance) {
         if (closed || running || !maintenance&&message.trim().isEmpty()) return;
+        terminalReply.setLength(0);
+        terminalReplyCheckpoint=0;
         chatEpoch++;
         maintenanceOnly=maintenance;maintenanceInterrupted=interrupted;
         final IdeAgentSettings configured;

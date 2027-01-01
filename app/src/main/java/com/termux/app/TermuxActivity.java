@@ -68,6 +68,7 @@ import com.termux.app.terminal.TermuxActivityRootView;
 import com.termux.app.terminal.TermuxSessionsListViewController;
 import com.termux.app.terminal.TermuxTerminalSessionActivityClient;
 import com.termux.app.terminal.TermuxTerminalViewClient;
+import com.termux.app.terminal.TerminalWishSession;
 import com.termux.app.terminal.io.TerminalToolbarViewPager;
 import com.termux.app.terminal.io.TermuxTerminalExtraKeys;
 import com.termux.app.terminal.utils.CommandUtils;
@@ -275,6 +276,7 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
     private static final int CONTEXT_MENU_HELP_ID = 7;
     private static final int CONTEXT_MENU_SETTINGS_ID = 8;
     private static final int CONTEXT_MENU_REPORT_ID = 9;
+    private static final int CONTEXT_MENU_TERMINAL_WISH_ID = 11;
 
     private static final String ARG_TERMINAL_TOOLBAR_TEXT_INPUT = "terminal_toolbar_text_input";
     private static final String ARG_ACTIVITY_RECREATED = "activity_recreated";
@@ -1443,6 +1445,8 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
 
         menu.add(Menu.NONE, CONTEXT_MENU_SELECT_URL_ID, Menu.NONE, R.string.action_select_url);
         menu.add(Menu.NONE, CONTEXT_MENU_SHARE_TRANSCRIPT_ID, Menu.NONE, R.string.action_share_transcript);
+        if (Build.VERSION.SDK_INT >= 26 && TerminalWishSession.isEnabled(this))
+            menu.add(Menu.NONE, CONTEXT_MENU_TERMINAL_WISH_ID, Menu.NONE, R.string.terminal_wish_new);
         if (!DataUtils.isNullOrEmpty(mTerminalView.getStoredSelectedText()))
             menu.add(Menu.NONE, CONTEXT_MENU_SHARE_SELECTED_TEXT, Menu.NONE, R.string.action_share_selected_text);
         if (addAutoFillMenu)
@@ -1470,6 +1474,10 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
         TerminalSession session = getCurrentSession();
 
         switch (item.getItemId()) {
+            case CONTEXT_MENU_TERMINAL_WISH_ID:
+                if (Build.VERSION.SDK_INT >= 26 && TerminalWishSession.isEnabled(this))
+                    mTermuxTerminalSessionActivityClient.addTerminalWishSession();
+                return true;
             case CONTEXT_MENU_SELECT_URL_ID:
                 mTermuxTerminalViewClient.showUrlSelection();
                 return true;
@@ -1726,6 +1734,7 @@ public class TermuxActivity extends AppCompatActivity implements com.termux.ui.a
     public TerminalView getTerminalView() {
         return mTerminalView;
     }
+
 
     public TermuxTerminalViewClient getTermuxTerminalViewClient() {
         return mTermuxTerminalViewClient;
